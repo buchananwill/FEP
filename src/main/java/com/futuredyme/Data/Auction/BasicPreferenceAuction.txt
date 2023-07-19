@@ -1,0 +1,183 @@
+package com.futuredyme.Data.Auction;
+
+import com.futuredyme.Utils.BidQueue;
+import com.futuredyme.Utils.PascalsTriangle;
+import com.futuredyme.Utils.Biddable;
+
+import java.util.*;
+import java.util.concurrent.Callable;
+import java.util.stream.Collectors;
+
+public class BasicPreferenceAuction<E> implements Callable<AuctionResult<E>> {
+
+    public enum AuctionState {
+        INITIALISED,
+        INVITING_BUYERS,
+        AWAITING_BIDS,
+        ALLOCATING_WINS,
+        COMPLETE_SUCCESS, // Every buyer bought.
+        COMPLETE_FAILURE, // No buyers bought.
+        PARTIAL_SUCCESS, // Some buyers bought.
+        COMPLETE_NULL // No buyers joined the auction.
+
+    }
+
+    private AuctionResult<E> result;
+
+    private AuctionState currentState;
+
+    private final Set<PrioritizedElement<E>> lots = new HashSet<>();
+    private final List<Buyer<E>> buyers = new ArrayList<>();
+
+    private Map<Boolean, List<Buyer<E>>> participatingBuyerMap;
+    private PascalsTriangle normalisedBidValues;
+    private final List<Trader<E>> traders = new ArrayList<>();
+
+    // TODO could this map be extracted to a Priority Queue of BPQs mapped to their owners?
+    private final Map<BoundedPriorityQueue<E>, Trader<E>> mapBidsToTraders = new HashMap<>();
+
+    private final Map<Buyer<E>, PrioritizedElement<E>> winningBuyerMap;
+
+    public BasicPreferenceAuction(List<PrioritizedElement<E>> lots, List<Buyer<E>> potentialBuyers) {
+        this.buyers.addAll(potentialBuyers);
+        this.lots.addAll(lots);
+        winningBuyerMap = new HashMap<>();
+        this.currentState = AuctionState.INITIALISED;
+    }
+
+    @Override
+    public AuctionResult<E> call() {
+
+
+//         1. Invite buyers to join the auction.
+        currentState = AuctionState.INVITING_BUYERS;
+        inviteBuyers();
+        if (buyers.size() > lots.size())
+            throw new IllegalArgumentException(this
+                    + ": Number of buyers ("
+                    + buyers.size()
+                    +") cannot exceed number of lots ("
+                    + lots.size()
+                    +").");
+
+//        If no buyers, end the auction.
+        if (buyers.size() == 0) {
+            currentState = AuctionState.COMPLETE_NULL;
+            result = new AuctionResult<>(null, null, null);
+            return result;
+        }
+
+//         2. Use buyer count to set maximum bid count.
+        normalisedBidValues = new PascalsTriangle(buyers.size() - 1);
+
+//         3. Instruct traders to submit bids (traders request valuation from the buyer).
+        currentState = AuctionState.AWAITING_BIDS;
+        requestBids();
+
+//        4. Iterate until all traders have been allocated a sale.
+        currentState = AuctionState.ALLOCATING_WINS;
+        while (!mapBidsToTraders.isEmpty()) {
+            if (!allocateWinner()) return result;
+        }
+
+//        5. Reaching here assumes a successful auction.
+        currentState = AuctionState.COMPLETE_SUCCESS;
+//        Return the result to update the pool of available PrioritisedElements.
+        return new AuctionResult<>(winningBuyerMap, null,  null);
+
+    }
+
+    private boolean allocateWinner() {
+        // Check that none of the unfulfilled queues have already lost all their bids.
+        if (mapBidsToTraders.keySet().stream().anyMatch(BoundedPriorityQueue::isEmpty)) {
+            handleFailedAuction();
+            return false;
+        }
+
+        // Find queue with the highest top bid.
+        Comparator<BoundedPriorityQueue<E>> queuePeek = Comparator.comparingDouble(BoundedPriorityQueue::peek);
+        Optional<BoundedPriorityQueue<E>> highestBidderQueue = mapBidsToTraders.keySet().stream().max(queuePeek);
+
+        System.out.println(highestBidderQueue);
+
+        if (highestBidderQueue.isEmpty()) throw new IllegalArgumentException("Winning Bidder Not Found");
+
+        // Check for tied bids and award to the buyer with the fewest lots remaining in the pool.
+        BoundedPriorityQueue<E> winningQueue;
+        Comparator<BoundedPriorityQueue<E>> queueLength = Comparator.comparingInt(BoundedPriorityQueue::size);
+
+        double highestBid = highestBidderQueue.get().peek();
+        System.out.println(highestBid);
+        List<BoundedPriorityQueue<E>> tiedBidders = mapBidsToTraders.keySet().stream().filter(queue -> queue.peek() == highestBid).toList();
+        System.out.println("Tied Bidders(" + tiedBidders.size() + "): \n ----- \n " + tiedBidders);
+        if (tiedBidders.size() > 1) {
+            winningQueue = tiedBidders.stream().min(queueLength).get();
+        } else winningQueue = highestBidderQueue.get();
+
+        System.out.println("Winning Queue: \n ----- \n " + winningQueue);
+
+        // Unite winning buyer with their purchase.
+        PrioritizedElement<E> winningLot = winningQueue.poll();
+        Trader<E> winningTrader = mapBidsToTraders.get(winningQueue);
+        Buyer<E> winningBuyer = winningTrader.getBuyer();
+        winningBuyer.receivePurchase(winningLot.getElement());
+        winningBuyerMap.put(winningBuyer, winningLot);
+
+        // Remove the queue that has been fulfilled.
+        mapBidsToTraders.remove(winningQueue);
+
+        // Remove this PrioritisedElement from any other queues.
+        mapBidsToTraders.keySet().forEach(queue -> queue.lose(winningLot));
+
+        return true;
+    }
+
+    private void handleFailedAuction() {
+        // Set end state
+        currentState = winningBuyerMap.size() == 0 ? AuctionState.COMPLETE_FAILURE : AuctionState.PARTIAL_SUCCESS;
+        var remainingKeys = mapBidsToTraders.keySet();
+
+        List<Buyer<E>> failedBuyerList = new ArrayList<>(remainingKeys
+                .stream()
+                .filter(BoundedPriorityQueue::isEmpty)
+                .map(bidQ -> mapBidsToTraders.get(bidQ).getBuyer())
+                .toList()
+        );
+
+        List<Buyer<E>> interruptedBuyerList = new ArrayList<>(remainingKeys
+                .stream()
+                .filter(BoundedPriorityQueue::isNotEmpty)
+                .map(bidQ -> mapBidsToTraders.get(bidQ).getBuyer())
+                .toList()
+        );
+
+        result = new AuctionResult<>(winningBuyerMap, failedBuyerList, interruptedBuyerList);
+    }
+
+    private void requestBids() {
+        participatingBuyerMap.get(true)
+                .forEach(eBuyer -> traders.add(new Trader<>(eBuyer)));
+
+        traders.forEach(t -> mapBidsToTraders.put(
+                t.calculateBids(buyers.size(), normalisedBidValues), t)
+        );
+    }
+
+    private void inviteBuyers() {
+        //            - trader assigned to buyers that join.
+
+        participatingBuyerMap = buyers
+                .stream()
+                .collect(Collectors.partitioningBy(
+                        eBuyer -> eBuyer.joinAuction(lots)
+                        )
+                );
+
+        buyers.removeAll(participatingBuyerMap.get(false));
+
+    }
+
+    public AuctionState getCurrentState() {
+        return currentState;
+    }
+}

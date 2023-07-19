@@ -1,0 +1,56 @@
+package com.futuredyme.Data.Auction;
+
+import com.futuredyme.Utils.Biddable;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+import java.util.stream.Collectors;
+
+public class PascalsAuctionHouse<E> {
+    public ArrayList<TokenEntryAuction<E>> holdAuctionSeries(List<E> lotList, List<Buyer<E>> potentialBuyers, int tokenSize) {
+        Lot<E> inventory = new Lot<>(
+                lotList.stream().map(e -> new PrioritizedElement<>(e, 0D)).collect(Collectors.toSet())
+        );
+
+        // Initialise auction queue and finished auction list.
+        Deque<TokenEntryAuction<E>> runningAuctions = new ArrayDeque<>();
+        ArrayList<TokenEntryAuction<E>> finishedAuctions = new ArrayList<>();
+
+
+
+        boolean auctionJoined = true;
+        while (auctionJoined) {
+            TokenEntryAuction<E> tokenEntryAuction = new TokenEntryAuction<>(tokenSize, inventory, potentialBuyers);
+
+            // Start the auction running.
+            tokenEntryAuction.run();
+            if (tokenEntryAuction.getCurrentState() == TokenEntryAuction.AuctionState.COMPLETE_NULL)
+                auctionJoined = false;
+            // Add the auction to the top of the queue.
+            else runningAuctions.push(tokenEntryAuction);
+        }
+
+        AuctionResult<E> result = null;
+        while (runningAuctions.size() > 0) {
+            try {
+                TokenEntryAuction<E> auction = runningAuctions.pop();
+                result = auction.call();
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+
+            if (result.getFailedBuyers() != null) {
+                return finishedAuctions;
+            } else if (result.getSuccessfulBuyerMap() != null) {
+                List<PrioritizedElement<E>> soldElements = result.getSoldLots();
+                inventory.sellAll(soldElements);
+            } else {
+                System.out.println("No more buyers. Auction List size:" + runningAuctions.size());
+            }
+
+        }
+            return finishedAuctions;
+    }
+    }

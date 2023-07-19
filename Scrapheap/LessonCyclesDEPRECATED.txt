@@ -1,0 +1,211 @@
+package com.futuredyme.Data.Registry;
+
+import com.futuredyme.Data.Education.AcademicSubject;
+import com.futuredyme.Data.EducationScheduling.Filters;
+import com.futuredyme.Data.EducationScheduling.LessonCycle;
+import com.futuredyme.Data.EducationScheduling.LessonCycleSet;
+import com.futuredyme.Data.EducationScheduling.SubjectCycleSet;
+import com.futuredyme.Data.Interface.Student;
+import com.futuredyme.Data.Scheduling.TimetablePeriod;
+
+import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+public class LessonCycles {
+
+    private final Set<LessonCycle> allLessonCycles = new HashSet<>();
+
+    public Set<LessonCycle> getAllLessonCycles() {
+        return allLessonCycles;
+    }
+
+    public Stream<LessonCycle> stream(){
+        return allLessonCycles.stream();
+    }
+
+    public void enrollStudentInCycle(Student student, LessonCycle lessonCycle) {
+        System.out.println("Not yet implemented - enroll student.");
+    }
+
+    public void unEnrollStudentFromCycle(Student student, LessonCycle lessonCycle) {
+        System.out.println("Not yet implemented - un-enroll student.");
+    }
+
+    public void removeLessonCycle(LessonCycle lessonCycle) {
+        System.out.println("Not yet implemented - remove lesson cycle.");
+    }
+
+    public LessonCycles addLessonCycle(LessonCycle lessonCycle) {
+        allLessonCycles.add(lessonCycle);
+        return this;
+    }
+
+    public List<LessonCycle> getCyclesForStudent(Student student) {
+        return stream().filter(cycle -> Filters.cycleContainsStudent(cycle, student)).toList();
+    }
+
+    public Set<TimetablePeriod> getPeriodsForStudent(Student student) {
+        return getCyclesForStudent(student).stream()
+                .flatMap(LessonCycle::stream)
+                .collect(Collectors.toSet());
+    }
+
+    public Map<AcademicSubject, List<SubjectCycleSet>> getSubjectCycleSets(int maxSetSize) {
+        Map<AcademicSubject, List<SubjectCycleSet>> minimumSufficientSubjectSets = new HashMap<>();
+        List<SubjectCycleSet> aggregatedSets;
+
+        Map<AcademicSubject, List<SubjectCycleSet[]>> setArraysMap = getMapOfArrays(maxSetSize);
+
+        if (setArraysMap == null || setArraysMap.isEmpty()) {
+
+            return minimumSufficientSubjectSets;
+        }
+
+        for (AcademicSubject academicSubject : setArraysMap.keySet()) {
+            System.out.println("\n -------------------------------------------------- \n" + "Now optimising " + academicSubject);
+//            TODO Check we aren't missing any periods yet!
+            LinkedList<SubjectCycleSet[]> arraysOfSets = new LinkedList<>(setArraysMap.get(academicSubject));
+            int requiredSize = arraysOfSets.get(0).length;
+            aggregatedSets = new ArrayList<>(); // Aggregated sets
+            for (int set = 0; set < requiredSize; set++) {
+                aggregatedSets.add(new SubjectCycleSet(academicSubject));
+            }
+
+                Comparator<SubjectCycleSet[]> setArraySum = (subjectCycleSets, subjectCycleSets2) -> {
+                    int sumOfFirstSetSizes = Arrays.stream(subjectCycleSets)
+                            .map(LessonCycleSet::countPeriods)
+                            .mapToInt(Integer::intValue)
+                            .sum();
+
+                    int sumOfSecondSetSizes = Arrays.stream(subjectCycleSets2)
+                            .map(LessonCycleSet::countPeriods)
+                            .mapToInt(Integer::intValue)
+                            .sum();
+                    return sumOfFirstSetSizes - sumOfSecondSetSizes;
+                };
+
+            arraysOfSets.sort(setArraySum.reversed());
+
+
+            for (int setArray = 0; setArray < arraysOfSets.size(); setArray++) {
+                // Find the next setArray with the largest sum and convert to ArrayList.
+                SubjectCycleSet[] largestSetArray = arraysOfSets.pop();
+                LinkedList<SubjectCycleSet> largestSetArrayList = new LinkedList<>(Arrays.stream(largestSetArray).toList());
+
+                // Order the arrayList elements from largest to smallest, and the aggregate SetArrayList smallest to largest
+                largestSetArrayList.sort(Comparator.comparing(SubjectCycleSet::countPeriods).reversed());
+                aggregatedSets.sort(Comparator.comparing(SubjectCycleSet::countPeriods));
+
+                int loopTermination = largestSetArrayList.size();
+                // Try to put the elements of the nextBinArray into the aggregateSetArray in this order.
+                for (int unallocatedNum = 0; unallocatedNum < loopTermination; unallocatedNum++) {
+                    var unallocatedSet = largestSetArrayList.pop();
+                    if (unallocatedSet != null) {
+                        int fixedLimit = aggregatedSets.size();
+                        for (int aggregateSet = 0; aggregateSet < fixedLimit; aggregateSet++) {
+                            if (aggregatedSets.get(aggregateSet).addAll(unallocatedSet.getAll())) break;
+                            else if (aggregateSet + 1 == aggregatedSets.size()) {
+                                var additionalSet = new SubjectCycleSet(academicSubject);
+                                aggregatedSets.add(additionalSet);
+                                additionalSet.addAll(unallocatedSet.getAll());
+                            }
+                        }
+                    }
+                }
+                // If an item is too large for its bin, we may need an extra bin. Not sure about this part yet.
+            }
+            Deque<SubjectCycleSet> cullEmptySets = new ArrayDeque<>(aggregatedSets);
+            int loopLength = cullEmptySets.size();
+            for (int i = 0; i < loopLength; i++) {
+
+                var checkASet = cullEmptySets.pop();
+
+                if (checkASet.size()>0) {
+                    cullEmptySets.add(checkASet);
+                } else {
+                    continue;
+                };
+
+            }
+
+            var finishedAggregate = new ArrayList<>(cullEmptySets);
+
+            minimumSufficientSubjectSets.put(academicSubject, finishedAggregate);
+
+            System.out.println("Finished optimising " + academicSubject +
+                    "\n Sets are: \n \n " +
+                    finishedAggregate +
+                    "\n /-+-/-+-/-+-/-+-/-+-/-+-/-+-/-+-/-+-/-+-/-+-/-+-/-+-/ \n");
+        }
+
+
+        return minimumSufficientSubjectSets;
+    }
+
+    public Map<AcademicSubject, List<SubjectCycleSet[]>> getMapOfArrays(int maxSetSize) {
+        Map<AcademicSubject, List<SubjectCycleSet[]>> subjectSetsListMap = new HashMap<>();
+        Map<AcademicSubject, Set<LessonCycle>> cyclesBySubject = new HashMap<>();
+        for (LessonCycle cycle: allLessonCycles
+             ) {
+            AcademicSubject academicSubject = cycle.getSubject();
+            if (cyclesBySubject.get(academicSubject)==null) {
+                Set<LessonCycle> cyclesInThisSubject = new HashSet<>(Collections.singleton(cycle));
+                cyclesBySubject.put(academicSubject, cyclesInThisSubject);
+            } else cyclesBySubject.get(academicSubject).add(cycle);
+        }
+
+        for (AcademicSubject academicSubjectKey : cyclesBySubject.keySet()) {
+
+            List<SubjectCycleSet[]> listOfSetArrays = getListOfSetArrays(cyclesBySubject.get(academicSubjectKey), maxSetSize);
+            subjectSetsListMap.put(academicSubjectKey, listOfSetArrays);
+        }
+        return subjectSetsListMap;
+    }
+
+    private List<SubjectCycleSet[]> getListOfSetArrays(Set<LessonCycle> setBySubject, int maxSetSize) {
+        List<SubjectCycleSet[]> listOfSetArrays = null;
+        int totalPeriods = setBySubject.stream().map(LessonCycle::getNumPeriods).mapToInt(Integer::intValue).sum();
+        AcademicSubject academicSubject = setBySubject.stream().findFirst().orElseThrow().getSubject();
+
+        int initialBins = (int) Math.ceil((double) totalPeriods / maxSetSize);
+
+//            Find the smallest combination of sets that is sufficient to include every cycle.
+        for (int sets = initialBins; sets < setBySubject.size(); sets++) {
+            listOfSetArrays = new ArrayList<>();
+            Deque<LessonCycle> cycleDeque = new ArrayDeque<>(setBySubject);
+
+            SubjectCycleSet[] currentSetArray =null;
+
+            int globalBinNumber = 0;
+            while (globalBinNumber + 1 < sets) {
+                if (cycleDeque.isEmpty()) return listOfSetArrays;
+                if (globalBinNumber==0) {
+                    currentSetArray = new SubjectCycleSet[sets];
+                    for (int set = 0; set < sets; set++) {
+                    currentSetArray[set] = new SubjectCycleSet(academicSubject);
+                    }
+                    listOfSetArrays.add(currentSetArray);
+                    currentSetArray[globalBinNumber].add(cycleDeque.pop());
+                }
+                int iterationLength = cycleDeque.size();
+                for (int cycleNumber = 0; cycleNumber < iterationLength; cycleNumber++) {
+                    LessonCycle headOfCycleDeque = cycleDeque.pop();
+                    if (currentSetArray[globalBinNumber].overlaps(headOfCycleDeque)) {
+                        globalBinNumber++;
+                        currentSetArray[globalBinNumber] = new SubjectCycleSet(academicSubject);
+                        currentSetArray[globalBinNumber].add(headOfCycleDeque);
+                        if (cycleDeque.isEmpty()) {
+
+                            return listOfSetArrays;}
+                        break;
+                    } else cycleDeque.add(headOfCycleDeque);
+                    globalBinNumber=0;
+                }
+            }
+
+        }
+        return listOfSetArrays != null ? listOfSetArrays : new ArrayList<>();
+    }
+
+}

@@ -1,0 +1,28 @@
+        public BidQueue<LessonTime> assessValuesWeakConcurrency(int maxBidCount, Lot<LessonTime> inventory) throws NoFeasibleLessonsException {
+            BidQueue<LessonTime> lessonsInValueOrder = new BidQueue<>(
+                    maxBidCount,
+                    BidQueue.Mode.KEEP_SMALLEST,
+                    this);
+
+            updateFeasibleLessons(inventory.getForSaleElements());
+
+            // Assess elements for proximity to ideal period.
+            feasibleLessons.forEach(lessonPrioritizedElement -> {
+                lessonPrioritizedElement.setValue(this,
+                        timetableQuery.getPhaseDifference(
+                                lessonPrioritizedElement.getElement().getTimetablePeriods().get(0),
+                                idealPeriod));
+                lessonsInValueOrder.offer(lessonPrioritizedElement);
+            });
+
+            // Modify in accordance with concurrency.
+            lessonsInValueOrder.streamElements().forEach(this::concurrencyOverPhaseDifference);
+
+            return lessonsInValueOrder;
+        }
+
+        private void concurrencyOverPhaseDifference(Biddable<LessonTime> lessonTimeBiddable) {
+            double existingValue = lessonTimeBiddable.getValue(this);
+            double updatedValue = existingValue + concurrencyQuery.getMaxConcurrency(lessonCycle.getSubject(), lessonTimeBiddable.getElement());
+            lessonTimeBiddable.setValue(this, updatedValue);
+        }
