@@ -1,12 +1,13 @@
 package com.futuredyme.Data.Education;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
-    public class Course {
+public class Course {
         private Curriculum curriculum;
-        private int periodsPerCycle = 0;
-        private List<Integer> spreadLessons = new ArrayList<>();
+        private final List<Integer> lessonsTokens = new ArrayList<>();
 
         public Course(Curriculum curriculum) {
             if (curriculum == null) {
@@ -20,35 +21,41 @@ import java.util.List;
         }
 
         public int getPeriodsPerCycle() {
-            return periodsPerCycle;
+            return lessonsTokens.stream().reduce(0, Integer::sum);
         }
 
-        public void setPeriodsPerCycle(int periodsPerCycle) {
-            this.periodsPerCycle = periodsPerCycle;
-        }
 
-        public List<Integer> getSpreadLessons() {
+        public List<Integer> getLessonsTokens() {
             // Return a new list to prevent external modification
-            return new ArrayList<>(spreadLessons);
+            return new ArrayList<>(lessonsTokens);
         }
 
-        public void setSpreadLessons(List<Integer> spreadLessons) {
-            if (spreadLessons.stream().mapToInt(Integer::intValue).sum() > periodsPerCycle) {
-                throw new IllegalArgumentException("Not enough periods allocated to deliver " + spreadLessons.stream().mapToInt(Integer::intValue).sum() + " periods.");
-            }
-            this.spreadLessons = new ArrayList<>(spreadLessons);  // Copy the list to prevent external modification
+        public void addLessonsTokens(List<Integer> lessonsTokens) {
+            this.lessonsTokens.addAll(lessonsTokens); // Add the contents of the list to prevent external modification
+            Collections.sort(lessonsTokens);
         }
 
         public String getDescription() {
-            return curriculum + " delivered across " + getPeriodsPerCycle() + " periods per cycle with these spreads: " + spreadLessons;
+            return curriculum + " delivered across " + getPeriodsPerCycle() + " periods per cycle with these spreads: " + lessonsTokens;
         }
 
-        @Override
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Course course)) return false;
+        return Objects.equals(lessonsTokens, course.lessonsTokens) && Objects.equals(curriculum, course.curriculum);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(curriculum, lessonsTokens);
+    }
+
+    @Override
         public String toString() {
             return "Course{" +
                     curriculum +
-                    ", periodsPerCycle=" + periodsPerCycle +
-                    ", spreadLessons=" + spreadLessons +
+                    ", lessonTokens=" + lessonsTokens +
                     '}';
         }
 
@@ -59,16 +66,8 @@ import java.util.List;
                 this.course = new Course(curriculum);
             }
 
-            public Builder setTotalPeriods(int allocation) {
-                if (allocation < 1) {
-                    throw new IllegalArgumentException("Allocation of periods cannot be less than 1.");
-                }
-                this.course.setPeriodsPerCycle(allocation);
-                return this;  // return this to allow method chaining
-            }
-
-            public Builder setSpreadLessons(List<Integer> spreads) {
-                this.course.setSpreadLessons(spreads);
+            public Builder setLessonTokens(List<Integer> tokens) {
+                this.course.addLessonsTokens(tokens);
                 return this;
             }
 

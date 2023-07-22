@@ -10,8 +10,10 @@ import com.futuredyme.Data.Tessellation.CanTessellate;
 import com.futuredyme.Data.Tessellation.Boxes.TessellationBox;
 import com.futuredyme.Sandbox.JuddTimetableConstants;
 import com.futuredyme.Sandbox.RandomLessonCycles;
+import com.futuredyme.Utils.Collatz;
 
 import java.util.*;
+import java.util.function.DoubleToIntFunction;
 import java.util.stream.Collectors;
 
 public class Main {
@@ -21,8 +23,12 @@ public class Main {
         LessonCycles cycleRegistry = new LessonCycles();
         Random rand = new Random();
 
-        List<LessonCycle> randomCycles = RandomLessonCycles.generateViaTokenAuction(queryEngine, 500, cycleRegistry);
 
+
+
+        List<LessonCycle> randomCycles = RandomLessonCycles.generateViaTokenAuction(queryEngine, 1000, cycleRegistry);
+
+///** COMMENTED OUT STUFF STARTS HERE!
         System.out.println("Cycles generated. Beginning tessellation.");
 
 //        var allSets = cycleRegistry.getSubjectCycleSets(60);
@@ -38,17 +44,19 @@ public class Main {
             var firstSubjectSet = groupedCycles.get(key);
             System.out.println("Number of periods in these cycles: " + firstSubjectSet.stream().mapToInt(LessonCycle::getNumPeriods).sum());
             Set<CanTessellate<TimetablePeriod>> firstUntessellatedSet = new HashSet<>(firstSubjectSet);
-            System.out.println("Number of periods in these cycles ignoring apparent duplicates: " + firstUntessellatedSet.stream().mapToInt(CanTessellate::getSize).sum());
             SubjectBoxTessellator myFirstTessellator = new SubjectBoxTessellator(key, 60, queryEngine);
             System.out.println("Beginning Tessellation");
             if (myFirstTessellator.solve(firstUntessellatedSet)) {
                 Set<TessellationBox<TimetablePeriod>> boxTessellatorSet = myFirstTessellator.getTessellatedItems();
-                System.out.println("Number of boxes created: " + boxTessellatorSet.size());
+                int numBoxes = boxTessellatorSet.size();
+                System.out.println("Number of boxes created: " + numBoxes);
                 Set<SubjectCycleBox> subjectCycleBoxSet = boxTessellatorSet
                         .stream()
                         .map(timetablePeriodTessellationBox -> (SubjectCycleBox) timetablePeriodTessellationBox)
                         .collect(Collectors.toSet());
-                System.out.println("Number of periods in the box set: " + subjectCycleBoxSet.stream().mapToInt(SubjectCycleBox::countPeriods).sum());
+                int numOfPeriods = subjectCycleBoxSet.stream().mapToInt(SubjectCycleBox::countPeriods).sum();
+                System.out.println("Number of periods in the box set: " + numOfPeriods);
+                System.out.println("Ratio periods per box: " + (numOfPeriods/numBoxes));
 //                subjectCycleBoxSet.forEach(System.out::println);
                 System.out.println(" ");
         }
@@ -75,7 +83,7 @@ public class Main {
 //            }
 //            else System.out.println("Subject key returned null.");
 //        }
-
+//**/ MEGA COMMENT ENDS HERE
     }
 
 }

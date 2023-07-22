@@ -1,6 +1,7 @@
 package com.futuredyme.Data.Scheduling;
 
 import com.futuredyme.Data.Interface.ITimetable;
+import com.futuredyme.Utils.Collatz;
 import com.futuredyme.Utils.NDiagonalMatrix;
 
 import java.time.Duration;
@@ -16,10 +17,25 @@ public class TimetableQuery {
     private final ITimetable timetable;
 
     private final NDiagonalMatrix<Double> absPhaseDifferenceCache = new NDiagonalMatrix<>();
+    private final List<TimetablePeriod> periodSeedList = new ArrayList<>();
 
     public TimetableQuery(ITimetable timetable) {
         this.timetable = timetable;
         cachePhaseDifferenceValues();
+        cacheSeedSequence();
+    }
+
+    private void cacheSeedSequence() {
+        Set<TimetablePeriod> unsequencedPeriods = new HashSet<>(timetable.getPeriods());
+        int currentSeed = Collatz.PRINCIPAL_SEED;
+        while (unsequencedPeriods.size() > 0) {
+            double phase = Collatz.mantissaBase2(currentSeed);
+            TimetablePeriod period = getNearestPeriodFromPhase(phase, unsequencedPeriods);
+            periodSeedList.add(period);
+            unsequencedPeriods.remove(period);
+            currentSeed = Collatz.next(currentSeed);
+            if (currentSeed==1) currentSeed = Collatz.PRINCIPAL_SEED;
+        }
     }
 
     private void cachePhaseDifferenceValues() {
@@ -63,7 +79,7 @@ public class TimetableQuery {
          * This method returns 0 when the arguments are the same period.
          * */
 
-        if (period1.equals(period2)) return 0F;
+        if (period1.equals(period2)) return 0D;
 
         double period1Phase = getPhase(period1);
         double period2phase = getPhase(period2);
@@ -103,7 +119,21 @@ public class TimetableQuery {
         return true;
     }
 
-    public TimetablePeriod timetablePeriodFromPhase(double phase) {
+    public TimetablePeriod getIdealPeriod(int seed) {
+        /**
+         *
+         * TODO Currently skews towards Week 1: investigate this!
+         *
+         * **/
+
+        if (seed >= periodSeedList.size()) {
+            seed = seed % periodSeedList.size();
+        }
+
+        return periodSeedList.get(seed);
+
+    }
+    public TimetablePeriod getNearestPeriodFromPhase(double phase, Set<TimetablePeriod> possiblePeriods) {
         /**
          *
          * TODO Currently skews towards Week 1: investigate this!
@@ -112,10 +142,8 @@ public class TimetableQuery {
 
         double normalisedPhase = normalise(phase);
 
-        var periods = timetable.getPeriods();
 
-
-        Optional<TimetablePeriod> min = periods.stream()
+        Optional<TimetablePeriod> min = possiblePeriods.stream()
                 .min(Comparator
                         .comparingDouble(tPeriod -> {
                             double diff = Math.abs(this.getPhase(tPeriod) - normalisedPhase);

@@ -1,63 +1,135 @@
 package com.futuredyme.Data.Auction;
 
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Deque;
-import java.util.List;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 public class PascalsAuctionHouse<E> {
-    public ArrayList<TokenEntryAuction<E>> holdAuctionSeries(List<E> lotList, List<Buyer<E>> potentialBuyers, int tokenSize) {
+    AtomicInteger cancelledAuctionCounter = new AtomicInteger();
+
+    // Initialise auction queue and finished auction list.
+    Deque<TokenEntryAuction<E>> runningAuctions;
+    ArrayList<TokenEntryAuction<E>> completedAuctions;
+
+    Map<Integer, List<TokenEntryAuction<E>>> completedSeries = new HashMap<>();
+
+    public void holdAuctionSeries(List<E> lotList, List<Buyer<E>> potentialBuyers, int tokenSize) {
+        runningAuctions = new ArrayDeque<>();
+        completedAuctions = new ArrayList<>();
         Lot<E> inventory = new Lot<>(
                 lotList.stream().map(Biddable::new).collect(Collectors.toSet())
         );
+        List<Buyer<E>> actualBuyers = potentialBuyers
+                .stream()
+                .filter(buyer -> buyer.hasTokensOfSize(tokenSize))
+                .toList();
 
-        // Initialise auction queue and finished auction list.
-        Deque<TokenEntryAuction<E>> runningAuctions = new ArrayDeque<>();
-        ArrayList<TokenEntryAuction<E>> finishedAuctions = new ArrayList<>();
 
-
-        while(true) {
+        while (true) {
             // List new auctions until there aren't any interested buyers
-            createAuctions(potentialBuyers, tokenSize, inventory, runningAuctions);
+            if (buyersHaveTokens(tokenSize, actualBuyers))
+                createAuctions(actualBuyers, tokenSize, inventory);
+
 
             // Call the results of the auctions until an auction comes back with unsuccessful buyers.
+            if (runningAuctions.size() == 0 &&
+                    buyersHaveEnoughBiddables(actualBuyers, tokenSize)) {
+                if (completedSeries.containsKey(tokenSize)) {
+                    List<TokenEntryAuction<E>> seriesForTokenSize = completedSeries.get(tokenSize);
+                    seriesForTokenSize.addAll(completedAuctions);
+                } else {
+                    completedSeries.put(tokenSize, new ArrayList<>(completedAuctions));
+                }
+                return;
+            } else {
+                callNextAuction(tokenSize, inventory, actualBuyers);
+            }
 
-            if (runningAuctions.size() == 0) return finishedAuctions;
-
-            callNextAuction(tokenSize, inventory, runningAuctions);
+//            giveToTheNeedy(actualBuyers, inventory, tokenSize);
         }
-
 
 
     }
 
-    private void callNextAuction(int tokenSize, Lot<E> inventory, Deque<TokenEntryAuction<E>> runningAuctions) {
+    private boolean buyersHaveEnoughBiddables(List<Buyer<E>> actualBuyers, int tokenSize) {
+        if (actualBuyers.stream().allMatch(buyer -> buyer.hasEnoughBiddablesOfSize(tokenSize)))
+            return true;
+        else {
+            restartAuctionSeries(actualBuyers, tokenSize);
+            return false;
+        }
+    }
+
+    private boolean buyersHaveTokens(int tokenSize, List<Buyer<E>> actualBuyers) {
+        return actualBuyers.stream().anyMatch(ebuyer -> ebuyer.hasTokensOfSize(tokenSize));
+    }
+
+//    private void giveToTheNeedy(List<Buyer<E>> actualBuyers, Lot<E> inventory, int tokenSize) {
+//        // TODO Check that buyers will have enough tokens when they get here.
+//        for (Buyer<E> needyBuyer : actualBuyers
+//        ) {
+//            int neediness = needyBuyer.checkFeasibilityCount(inventory, tokenSize);
+//            if (neediness < 0) {
+//                restartAuctionSeries(actualBuyers, tokenSize);
+//                return;
+//            } else if (neediness == 0) {
+////                List<E> essentialNeeds = needyBuyer.getEssentialBiddables().stream().map(Biddable::getElement).toList();
+////
+////                holdAuctionSeries(essentialNeeds, Collections.singletonList(needyBuyer), tokenSize);
+//                restartAuctionSeries(actualBuyers, tokenSize);
+//            }
+//        }
+//    }
+
+
+    private void restartAuctionSeries(List<Buyer<E>> actualBuyers, int tokenSize) {
+//        Do something to void the purchases so far and return the most constrained success.
+
+        runningAuctions.forEach(eTokenEntryAuction -> {
+            eTokenEntryAuction.cancel();
+            cancelledAuctionCounter.getAndIncrement();
+        });
+        runningAuctions.clear();
+
+        completedAuctions.forEach(eTokenEntryAuction -> {
+            eTokenEntryAuction.undo();
+            cancelledAuctionCounter.getAndIncrement();
+        });
+        completedAuctions.clear();
+
+        actualBuyers.forEach(ebuyer -> ebuyer.resetTokens(tokenSize));
+    }
+
+    private void callNextAuction(int tokenSize, Lot<E> inventory, List<Buyer<E>> actualBuyers) {
+        // Everybody must leave the auction with a biddable or a rebate.
+
         TokenEntryAuction<E> auction = runningAuctions.pop();
         AuctionResult<E> result = auction.call();
+        if (auction.getCurrentState() != TokenEntryAuction.AuctionState.SUCCESS) {
+            runningAuctions.push(auction);
+            restartAuctionSeries(actualBuyers, tokenSize);
+            return;
+        }
+
 //        System.out.println("Calling auction.");
+        Map<Buyer<E>, Biddable<E>> winningBuyerMap = result.getWinningBuyerMap();
 
 //        Sell the winning lots.
-        if (result.getSuccessfulBuyerMap() != null) {
+        if (winningBuyerMap != null) {
 //            System.out.println("Selling Lots.");
             List<Biddable<E>> soldElements = result.getSoldLots();
             inventory.sellAll(soldElements);
+            winningBuyerMap.keySet().forEach(buyer -> {
+                Biddable<E> eBiddable = winningBuyerMap.get(buyer);
+                buyer.receivePurchase(eBiddable.getElement());
+                    }
+            );
         }
-        // If there are unsuccessful buyers, rebate them.
-        if (result.getFailedBuyers() != null) {
-//            System.out.println("Rebating buyers.");
-            rebateUnsuccessfulBuyers(result, tokenSize);
-        }
+
+        completedAuctions.add(auction);
     }
 
-    private void rebateUnsuccessfulBuyers(AuctionResult<E> result, int tokenSize) {
-        List<Buyer<E>> unsuccessfulBuyers = new ArrayList<>(result.getFailedBuyers());
-
-        unsuccessfulBuyers.forEach(eBuyer -> eBuyer.rebateToken(tokenSize));
-
-    }
-
-    private void createAuctions(List<Buyer<E>> potentialBuyers, int tokenSize, Lot<E> inventory, Deque<TokenEntryAuction<E>> runningAuctions) {
+    private void createAuctions(List<Buyer<E>> potentialBuyers, int tokenSize, Lot<E> inventory) {
 
         //        Janky infinite loop risk.
         while (true) {

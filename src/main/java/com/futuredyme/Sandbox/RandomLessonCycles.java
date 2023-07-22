@@ -28,33 +28,34 @@ public class RandomLessonCycles {
         RandomCourses randomCourses = new RandomCourses();
 
         for (int i = 0; i < howManyToRun; i++) {
-            System.out.println("Auction " + i);
+            System.out.println("Auction series " + i);
 
-            List<Course> randomList = randomCourses.getRandomCourses(4, 60);
+            List<Course> randomList = randomCourses.getRandomCourses(5, 60);
 
             List<Builder> cycleBuilderList = randomList.stream().map(course -> new Builder(course, cyclesRegistry, queryEngine))
                     .map(builder1 -> builder1.setCapacity(28))
                     .peek(buyerList::add)
                     .toList();
 
-            // Attempt to distribute the lesson cycles non-competitively.
-            Set<TimetablePeriod> idealPeriodSet = new HashSet<>();
-            for (Builder cycleBuilder: cycleBuilderList
-                 ) {
-                int loopCounter = 0;
-                int loopLimit = queryEngine.getAllPeriods().size();
-                while (idealPeriodSet.contains(cycleBuilder.getIdealPeriod()) && loopCounter < loopLimit) {
-                    cycleBuilder.rotateSeed(1);
-                    loopCounter++;
-                }
-                idealPeriodSet.add(cycleBuilder.getIdealPeriod());
-            }
+            System.out.println("Number of periods needed for these cycles: " + cycleBuilderList.stream().mapToInt(builder -> builder.getRemainingTokens().stream().mapToInt(Integer::intValue).sum()).sum());
+
+//            // Attempt to distribute the lesson cycles non-competitively.
+//            Set<TimetablePeriod> idealPeriodSet = new HashSet<>();
+//            for (Builder cycleBuilder: cycleBuilderList
+//                 ) {
+//                int loopCounter = 0;
+//                int loopLimit = queryEngine.getAllPeriods().size();
+//                while (idealPeriodSet.contains(cycleBuilder.getIdealPeriod()) && loopCounter < loopLimit) {
+//                    cycleBuilder.rotateSeed(1);
+//                    loopCounter++;
+//                }
+//                idealPeriodSet.add(cycleBuilder.getIdealPeriod());
+//            }
 
 
 //        Allocate spreads first.
-            long totalSpreadsNeeded = cycleBuilderList.stream().map(builder -> builder.getRemainingTokens().stream().filter(token -> token>1)).count();
 
-            ArrayList<TokenEntryAuction<LessonTime>> tokenEntryAuctions = pascalsAuctionHouse.holdAuctionSeries(doublePeriodLessonTimes, buyerList, 2);
+            pascalsAuctionHouse.holdAuctionSeries(doublePeriodLessonTimes, buyerList, 2);
 
 //        Allocate singles next.
             Set<TimetablePeriod> allocatedPeriods = cycleBuilderList.stream()
@@ -63,7 +64,7 @@ public class RandomLessonCycles {
 
             List<LessonTime> remainingLessonTimes = queryEngine.getAvailablePeriods(allocatedPeriods).map(LessonTime::new).toList();
 
-            ArrayList<TokenEntryAuction<LessonTime>> singlesTokenEntryAuctionList = pascalsAuctionHouse.holdAuctionSeries(remainingLessonTimes, buyerList, 1);
+            pascalsAuctionHouse.holdAuctionSeries(remainingLessonTimes, buyerList, 1);
 
 //            System.out.println("Number of auctions needed to complete singles allocation: " + singlesTokenEntryAuctionList.size());
 
@@ -75,6 +76,7 @@ public class RandomLessonCycles {
 //                lessonCycle.getAllLessons().forEach(System.out::println);
 //                System.out.println("----");
             });
+            buyerList.clear();
         }
         return allGeneratedCycles;
     }

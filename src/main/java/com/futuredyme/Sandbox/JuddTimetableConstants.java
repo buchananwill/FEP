@@ -7,9 +7,8 @@ import java.time.DayOfWeek;
 import java.time.LocalTime;
 
 public class JuddTimetableConstants {
-    private static final int NUMBER_OF_PERIODS = 7;
+    private static final int NUMBER_OF_PERIODS = 6;
     private static final int[][] PERIOD_START_TIMES = {
-            {8, 40},
             {9, 10},
             {10, 0},
             {11, 20},
@@ -19,7 +18,6 @@ public class JuddTimetableConstants {
     };
 
     private static final int[][] PERIOD_END_TIMES = {
-            {9, 10},
             {10, 00},
             {10, 55},
             {12, 10},
@@ -55,24 +53,19 @@ public class JuddTimetableConstants {
         }
 
         if (day == DayOfWeek.MONDAY) {
-            if (period > 2) {
+            if (period > 1) {
                 hour = PERIOD_START_TIMES[period][0];
                 minute = PERIOD_START_TIMES[period][1];
                 startTime = LocalTime.of(hour, minute);
             }
-           if (period == 2) {
+           if (period == 1) {
                hour = 10;
                minute = 25;
                startTime = LocalTime.of(hour, minute);
 
            }
-           if (period == 1) {
-               hour = 9;
-               minute = 40;
-               startTime = LocalTime.of(hour, minute);
-           }
            if (period == 0) {
-               hour = 8;
+               hour = 9;
                minute = 40;
                startTime = LocalTime.of(hour, minute);
            }
@@ -95,27 +88,23 @@ public class JuddTimetableConstants {
         }
 
         if (day == DayOfWeek.MONDAY) {
-            if (period > 2) {
+            if (period > 1) {
                 hour = PERIOD_END_TIMES[period][0];
                 minute = PERIOD_END_TIMES[period][1];
                 endTime = LocalTime.of(hour, minute);
             }
-            if (period == 2) {
+            if (period == 1) {
                 hour = 11;
                 minute = 20;
                 endTime = LocalTime.of(hour, minute);
 
             }
-            if (period == 1) {
+            if (period == 0) {
                 hour = 10;
                 minute = 10;
                 endTime = LocalTime.of(hour, minute);
             }
-            if (period == 0) {
-                hour = 9;
-                minute = 40;
-                endTime = LocalTime.of(hour, minute);
-            }
+
 
         }
 

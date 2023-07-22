@@ -36,9 +36,11 @@ public class RandomCourses {
                         allCurriculums.get(curriculum.level().rank()).add(curriculum);
                         return new Course.Builder(curriculum);
                     })
-                    .map(this::randomLessonAllocation)
-                    .map(Course.Builder::build)
-                    .forEach(course -> allCourses.put(course.getCurriculum(), course));
+                    .forEach(builder -> {
+                        randomLessonAllocation(builder);
+                        Course createdCourse = builder.build();
+                        allCourses.put(createdCourse.getCurriculum(), createdCourse);
+                    });
         }
     }
 
@@ -56,14 +58,14 @@ public class RandomCourses {
         return randomCourses;
     }
 
-    private Course.Builder randomLessonAllocation(Course.Builder builder) {
+    private void randomLessonAllocation(Course.Builder builder) {
         int singleLessonCount = random.nextInt(0,7);
-        List<Integer> spreadAllocation = randomSpreadAllocation();
-        int totalPeriods = singleLessonCount + spreadAllocation.stream().mapToInt(Integer::intValue).sum();
-        if (totalPeriods == 0) totalPeriods = 1;
-        builder.setTotalPeriods(totalPeriods);
-        builder.setSpreadLessons(spreadAllocation);
-        return builder;
+        List<Integer> totalAllocation = randomSpreadAllocation();
+        for (int i = 0; i < singleLessonCount; i++) {
+            totalAllocation.add(1);
+        }
+        if (totalAllocation.size()==0) totalAllocation.add(1);
+        builder.setLessonTokens(totalAllocation);
     }
 
     private List<Integer> randomSpreadAllocation() {

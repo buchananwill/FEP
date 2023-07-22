@@ -2,24 +2,25 @@ package com.futuredyme.Data.Auction;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 
 public class AuctionResult<E> {
     private final Map<Buyer<E>, Biddable<E>> successfulBuyers;
-    private final List<Buyer<E>> failedBuyers;
+    private final Set<Buyer<E>> failedBuyers;
 
 
-    public AuctionResult(Map<Buyer<E>, Biddable<E>> successfulBuyersMap, List<Buyer<E>> failedBuyers) {
+    public AuctionResult(Map<Buyer<E>, Biddable<E>> successfulBuyersMap, Set<Buyer<E>> failedBuyers) {
         this.successfulBuyers = successfulBuyersMap;
         this.failedBuyers = failedBuyers;
     }
 
     // getters
-    public Map<Buyer<E>, Biddable<E>> getSuccessfulBuyerMap() {
+    public Map<Buyer<E>, Biddable<E>> getWinningBuyerMap() {
         return successfulBuyers;
     }
 
-    public List<Buyer<E>> getFailedBuyers() {
+    public Set<Buyer<E>> getFailedBuyers() {
         return failedBuyers;
     }
 

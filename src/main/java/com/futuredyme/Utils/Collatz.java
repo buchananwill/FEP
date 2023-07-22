@@ -7,7 +7,7 @@ import java.util.List;
 
 public class Collatz {
 
-    public static final int PRINCIPAL_SEED = 2047;
+    public static final int PRINCIPAL_SEED = 6375;
 
     public static List<Integer> fullSequence(int number) {
         List<Integer> outcome = new ArrayList<>();
@@ -20,10 +20,10 @@ public class Collatz {
             outcome.add(currentNumber);
         } else if (currentNumber % 2 == 1) {
             outcome.add(currentNumber);
-            conjecture(currentNumber * 3 + 1, outcome);
+            conjecture(next(currentNumber), outcome);
         } else {
             outcome.add(currentNumber);
-            conjecture(currentNumber / 2, outcome);
+            conjecture(next(currentNumber), outcome);
         }
     }
 

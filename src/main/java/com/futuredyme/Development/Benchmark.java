@@ -42,8 +42,7 @@ public class Benchmark {
         for (int i = 0; i < 100; i++) {
             int seed = Math.abs(rand.nextInt(0, 1209600));
             randomSeeds.add(seed);
-            double phase = Collatz.mantissaBase2(seed);
-            TimetablePeriod randomPeriod = timetableQuery.timetablePeriodFromPhase(phase);
+            TimetablePeriod randomPeriod = timetableQuery.getIdealPeriod(seed);
             randomPeriods.add(randomPeriod);
         }
 
@@ -83,8 +82,7 @@ public class Benchmark {
 
         for (int i = 0; i < 100; i++) {
             int seed = Math.abs(rand.nextInt(0, 1209600));
-            double phase = Collatz.mantissaBase2(seed);
-            TimetablePeriod period = timetableQuery.timetablePeriodFromPhase(phase);
+            TimetablePeriod period = timetableQuery.getIdealPeriod(seed);
             map.put(seed, period);
         }
 

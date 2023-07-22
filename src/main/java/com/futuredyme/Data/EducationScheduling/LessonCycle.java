@@ -20,7 +20,6 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static com.futuredyme.Utils.Collatz.PRINCIPAL_SEED;
 import static com.futuredyme.Data.Scheduling.Timetable.SECONDS_IN_A_DAY;
 
 public class LessonCycle implements CanTessellate<TimetablePeriod> {
@@ -197,6 +196,8 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
 
     public static class Builder implements Buyer<LessonTime> {
 
+        Map<LessonTime, Set<LessonCycle>> exclusionCache = new HashMap<>();
+
         private String buildLog = "";
         private final Course course;
         private final LessonCycle lessonCycle;
@@ -244,20 +245,17 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
         }
 
         private void setRequiredLessons() {
-            List<Integer> requiredSpreads = course.getSpreadLessons();
+            List<Integer> lessonsTokens = course.getLessonsTokens();
 
-            auctionTokens.addAll(requiredSpreads);
-
-            int singlePeriods = course.getPeriodsPerCycle() - requiredSpreads.stream().mapToInt(Integer::intValue).sum();
-
-            for (int singlePeriod = 0; singlePeriod < singlePeriods; singlePeriod++) {
-//                requiredLessons.add(new Lesson(1));
-                auctionTokens.add(1);
-            }
+            auctionTokens.addAll(lessonsTokens);
 
             if (auctionTokens.size() == 0) {
                 throw new IllegalArgumentException("Required lessons must be at least 1");
             }
+
+            int totalAuctionTokenValue = auctionTokens.stream().mapToInt(Integer::intValue).sum();
+            if (totalAuctionTokenValue != course.getPeriodsPerCycle())
+                throw new IllegalStateException("Not enough tokens were generated to begin with!");
 
             addToLog("Auction tokens: " + auctionTokens);
             addToLog("Total periods needed: " + auctionTokens.stream().mapToInt(Integer::intValue).sum());
@@ -283,10 +281,10 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
         public void rotateSeed(int numberOfTimes) {
 //            addToLog("Number of rotations: " + numberOfTimes);
             for (int rotation = 0; rotation < numberOfTimes; rotation++) {
-            this.currentSeed = nextSeed() == 1 ? PRINCIPAL_SEED : nextSeed();
+            this.currentSeed++;
+            if (currentSeed > 1000) currentSeed = 0;
             }
-            double currentPhase = Collatz.mantissaBase2(this.currentSeed);
-            idealPeriod = timetableQuery.timetablePeriodFromPhase(currentPhase);
+            idealPeriod = timetableQuery.getIdealPeriod(currentSeed);
 
 //            addToLog("Current seed " + currentSeed + " gives phase " + currentPhase + " and ideal period: " + idealPeriod);
         }
@@ -326,14 +324,28 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
         *  The current algorithm used by the token entry auction Buyer interface.
         * **/
         @Override
-        public BidQueue<LessonTime> assessValues(int maxBidCount, Lot<LessonTime> inventory) {
+        public BidQueue<LessonTime> assessValues(Lot<LessonTime> inventory) {
             BidQueue<LessonTime> exclusionWeightedQueue = new BidQueue<>(
-                    maxBidCount,
                     this
             );
             updateFeasibleLessons(inventory.getForSaleElements());
-//            addToLog("Number of feasible lessons: " + feasibleLessons.size());
-            if (feasibleLessons.size()==0) return exclusionWeightedQueue;
+            addToLog("Number of feasible lessons: " + feasibleLessons.size());
+            if (feasibleLessons.size()==0) {
+//                System.out.println("No feasible periods remaining!");
+                return exclusionWeightedQueue;}
+
+            if (feasibleLessons.size()==1) {
+//                System.out.println("Only one feasible period remaining!");
+                feasibleLessons.forEach(
+                        lessonTimeBiddable -> {
+                            lessonTimeBiddable.modifyValueSum(this, Double.NEGATIVE_INFINITY);
+                            exclusionWeightedQueue.offer(lessonTimeBiddable);
+                        }
+                );
+                return exclusionWeightedQueue;
+            }
+            ;
+
 
             // Measure phase and then modify via exclusion increase.
             // Assess elements for exclusion.
@@ -341,11 +353,23 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
                 resetValue(biddable);
                 phaseFromIdealPeriod(biddable);
                 modifyValueWithExclusionIncrease(biddable);
+                avoidTakingTheLastPeriodOnThatDay(biddable, inventory);
                 exclusionWeightedQueue.offer(biddable);
             });
 
+
+
 //            addToLog("Final bid queue: " + exclusionWeightedQueue);
             return exclusionWeightedQueue;
+        }
+
+        private void avoidTakingTheLastPeriodOnThatDay(Biddable<LessonTime> biddable, Lot<LessonTime> inventory) {
+            int cycleDay = biddable.getElement().getCycleDay();
+            long numberOfBiddablesLeftThatDay = inventory.getForSaleElements()
+                    .stream()
+                    .filter(availableBiddable -> availableBiddable.getElement().getCycleDay()==cycleDay)
+                    .count();
+            if (numberOfBiddablesLeftThatDay == 1) biddable.modifyValueSum(this, 1000);
         }
 
         private void resetValue(Biddable<LessonTime> lessonTimeBiddable) {
@@ -354,9 +378,21 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
         }
 
         private void modifyValueWithExclusionIncrease(Biddable<LessonTime> lessonTimeBiddable) {
+            LessonTime prospectiveLessonTime = lessonTimeBiddable.getElement();
+//            int increase = concurrencyQuery.getExclusionIncrease(lessonCycle, lessonTimeBiddable.getElement());
 
-            int increase = concurrencyQuery.getExclusionIncrease(lessonCycle, lessonTimeBiddable.getElement());
+            Set<LessonCycle> prospectiveExclusions = concurrencyQuery.getExclusions(
+                    this.lessonCycle.getSubject(),
+                    prospectiveLessonTime
+            );
+
+            prospectiveExclusions.removeAll(getExistingExclusions());
+            int increase = prospectiveExclusions.size();
             lessonTimeBiddable.modifyValueSum(this, increase);
+        }
+
+        private Collection<LessonCycle> getExistingExclusions() {
+            return exclusionCache.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
         }
 
         private void phaseFromIdealPeriod(Biddable<LessonTime> lessonTimeBiddable) {
@@ -381,12 +417,16 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
                 }
             }
             return false;
-//                    throw new IllegalArgumentException(this + " spread lesson not unallocated. Must allocate lessons in descending size order.");
         }
 
         @Override
         public void receivePurchase(LessonTime purchase) {
             lessonCycle.addLesson(purchase);
+            exclusionCache.put(
+                    purchase,
+                    concurrencyQuery.getExclusions(this.lessonCycle.getSubject(), purchase)
+            );
+
             rotateSeed(1);
             addToLog("Lesson purchased: " + purchase);
 //            addToLog("Next ideal period: " + idealPeriod);
@@ -398,15 +438,68 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
         }
 
         @Override
-        public void rebateToken(int tokenSize) {
-            auctionTokens.add(tokenSize);
-            addToLog("Token rebated: " + tokenSize);
+        public void resetTokens(int tokenSize) {
+//            Get the original quota of tokens this size.
+            List<Integer> list = course.getLessonsTokens().stream().filter(integer -> integer == tokenSize).toList();
+
+//            Remove any other tokens of this size currenttly held.
+            auctionTokens.removeIf(integer -> integer==tokenSize);
+
+//            Restore the original quota.
+            auctionTokens.addAll(list);
+
+            addToLog("Tokens reset: " + tokenSize);
         }
+
+        @Override
+        public boolean hasTokensOfSize(int tokenSize) {
+            return auctionTokens.stream().anyMatch(integer -> integer.equals(tokenSize));
+        }
+
+        @Override
+        public int checkFeasibilityCount(Lot<LessonTime> inventory, int tokenSize) {
+            int lessonsNeededTotal = (int) course.getLessonsTokens().stream().filter(integer -> integer.equals(tokenSize)).count();
+            int lessonsPurchasedThisSize = (int) lessonCycle.getAllLessons().stream().filter(lessonTime -> lessonTime.streamPeriods().count() == tokenSize).count();
+            int remainingLessonsNeeded = lessonsNeededTotal - lessonsPurchasedThisSize;
+            if (remainingLessonsNeeded > 0) {
+                updateFeasibleLessons(inventory.getForSaleElements());
+                return feasibleLessons.size() - remainingLessonsNeeded;
+            }
+            else return 1;
+        }
+
+        @Override
+        public List<Biddable<LessonTime>> getEssentialBiddables() {
+            return new ArrayList<>(feasibleLessons);
+        }
+
+        @Override
+        public void recallPurchase(LessonTime element) {
+            lessonCycle.removeLesson(element);
+            exclusionCache.remove(element);
+            rotateSeed(1);
+//            auctionTokens.add(tokenSize);
+        }
+
+        @Override
+        public boolean hasEnoughBiddablesOfSize(int tokenSize) {
+            int lessonsAllocatedThisSize = (int) lessonCycle.getAllLessons().stream().filter(lessonTime -> lessonTime.streamPeriods().count() == tokenSize).count();
+            int lessonsNeeded;
+                lessonsNeeded = (int) course.getLessonsTokens().stream().filter(integer -> integer.equals(tokenSize)).count();
+            return lessonsNeeded == lessonsAllocatedThisSize;
+        }
+
 
         public LessonCycle build() {
             addToLog("Number of periods in this cycle: " + lessonCycle.stream().count());
-//            System.out.println(buildLog);
-            // TODO needs probably more validation logic!!
+            if (course.getPeriodsPerCycle() != lessonCycle.allPeriods.size())
+                throw new IllegalStateException(
+                        "Cannot build " +
+                                this.lessonCycle +
+                                " insufficient periods have been allocated."
+                );
+////            System.out.println(buildLog);
+
             return this.lessonCycle;
         }
 

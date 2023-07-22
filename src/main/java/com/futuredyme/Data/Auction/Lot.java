@@ -36,4 +36,9 @@ public class Lot<E> {
     public void sellAll(List<Biddable<E>> soldElements) {
         soldElements.forEach(this::sellElement);
     }
+
+    public void reList(Biddable<E> biddable) {
+        soldElements.remove(biddable);
+        forSaleElements.add(biddable);
+    }
 }

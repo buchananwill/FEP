@@ -5,9 +5,12 @@ import java.util.stream.Stream;
 
 public class BidQueue<E> {
 
+    public Buyer<E> getBuyer() {
+        return buyer;
+    }
+
     private final Buyer<E> buyer;
     private final TreeSet<Biddable<E>> queue;
-    private final int maxSize;
 
     public void lose(Biddable<E> winningLot) {
         queue.remove(winningLot);
@@ -17,7 +20,6 @@ public class BidQueue<E> {
     public String toString() {
         return "BidQueue{" +
                 "queue=" + queue +
-                ", maxSize=" + maxSize +
                 '}';
     }
 
@@ -25,8 +27,7 @@ public class BidQueue<E> {
         return queue.stream();
     }
 
-    public BidQueue(int maxSize, Buyer<E> buyer) {
-        this.maxSize = maxSize;
+    public BidQueue(Buyer<E> buyer) {
         this.buyer = buyer;
 
         Comparator<Biddable<E>> biddableComparator = Comparator.<Biddable<E>, Double>comparing(b -> b.getValue(buyer))
@@ -36,14 +37,7 @@ public class BidQueue<E> {
     }
 
     public void offer(Biddable<E> e) {
-        if (queue.size() < maxSize) {
             queue.add(e);
-        } else if (queue.comparator() != null && queue.comparator().compare(e, queue.last()) < 0) {
-            // Only add the new element if it is smaller than the largest (last) element in the queue
-            Biddable<E> lastBiddable = queue.last();
-            queue.remove(lastBiddable);
-            queue.add(e);
-        }
     }
 
     public Biddable<E> poll() {

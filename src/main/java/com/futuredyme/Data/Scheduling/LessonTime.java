@@ -105,4 +105,7 @@ public class LessonTime implements Comparable<LessonTime>{
         return Objects.equals(timetablePeriods, otherLessonTime.timetablePeriods);
     }
 
+    public int getCycleDay() {
+        return timetablePeriods.get(0).cycleDay();
+    }
 }

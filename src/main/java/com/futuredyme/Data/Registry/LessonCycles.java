@@ -51,7 +51,7 @@ public class LessonCycles implements SimpleRegistryQueries<LessonCycle>, Subject
     private void addTimetablePeriodToCache(TimetablePeriod period, LessonCycle lessonCycle) {
         AcademicSubject subject = lessonCycle.getSubject();
         if (!exclusionCache.containsKey(subject)) exclusionCache.put(subject, new HashMap<>());
-        Map<TimetablePeriod, Set<LessonCycle>> subjectExclusionCache = exclusionCache.get(lessonCycle.getSubject());
+        Map<TimetablePeriod, Set<LessonCycle>> subjectExclusionCache = exclusionCache.get(subject);
 
         if (!subjectExclusionCache.containsKey(period)) subjectExclusionCache.put(period, new HashSet<>());
 
@@ -81,24 +81,24 @@ public class LessonCycles implements SimpleRegistryQueries<LessonCycle>, Subject
         return maxConcurrency.orElse(0);
     }
 
-    @Override
     public int getExclusionIncrease(LessonCycle lessonCycle, LessonTime lessonTime) {
 //        Suppose lessonCycle wants to add lessonTime to its allocation. How many new tessellation exclusions will that create?
-        Set<LessonCycle> existingExclusions = getExistingExclusions(lessonCycle);
+        Set<LessonCycle> existingExclusions = getCycleExclusions(lessonCycle);
         Set<LessonCycle> possibleNewExclusions = getExclusions(lessonCycle.getSubject(), lessonTime);
         possibleNewExclusions.removeAll(existingExclusions);
 
         return possibleNewExclusions.size();
     }
 
-    private Set<LessonCycle> getExistingExclusions(LessonCycle lessonCycle) {
+public Set<LessonCycle> getCycleExclusions(LessonCycle lessonCycle) {
 //        For a Lesson Cycle that is not yet in the registry, returns a set of Lesson Cycles in the registry that it already excludes.
         Set<LessonCycle> existingExclusions = new HashSet<>();
         lessonCycle.getAllLessons().forEach(lessonTime -> existingExclusions.addAll(getExclusions(lessonCycle.getSubject(), lessonTime)));
         return existingExclusions;
     }
 
-    private Set<LessonCycle> getExclusions(AcademicSubject subject, LessonTime lessonTime) {
+@Override
+    public Set<LessonCycle> getExclusions(AcademicSubject subject, LessonTime lessonTime) {
         Set<LessonCycle> allExclusions = new HashSet<>();
         Map<TimetablePeriod, Set<LessonCycle>> subjectExclusionCache = exclusionCache.get(subject);
         if (subjectExclusionCache == null || subjectExclusionCache.isEmpty()) return allExclusions;
