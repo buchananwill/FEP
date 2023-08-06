@@ -11,10 +11,9 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public class LessonCycles implements SimpleRegistryQueries<LessonCycle>, SubjectConcurrency{
+public class LessonCycles implements SimpleRegistryQueries<LessonCycle>{
 
     private final Set<LessonCycle> allLessonCycles = new HashSet<>();
-    private final HashMap<AcademicSubject, Map<TimetablePeriod, Set<LessonCycle>>> exclusionCache = new HashMap<>();
 
     public Set<LessonCycle> getAllEntries() {
         return new HashSet<>(allLessonCycles);
@@ -41,14 +40,10 @@ public class LessonCycles implements SimpleRegistryQueries<LessonCycle>, Subject
     }
 
     public boolean add(LessonCycle lessonCycle) {
-        // ExclusionCache is dependent on LessonCycle being immutable with respect to the Lesson Times it contains.
-        if (allLessonCycles.add(lessonCycle)) {
-            lessonCycle.stream().forEach(tPeriod -> this.addTimetablePeriodToCache(tPeriod, lessonCycle));;
-            return true;
-        } else return false;
+        return allLessonCycles.add(lessonCycle);
     }
 
-    private void addTimetablePeriodToCache(TimetablePeriod period, LessonCycle lessonCycle) {
+    private void addTimetablePeriodToCache(TimetablePeriod period, LessonCycle lessonCycle, HashMap<AcademicSubject, Map<TimetablePeriod, Set<LessonCycle>>> exclusionCache) {
         AcademicSubject subject = lessonCycle.getSubject();
         if (!exclusionCache.containsKey(subject)) exclusionCache.put(subject, new HashMap<>());
         Map<TimetablePeriod, Set<LessonCycle>> subjectExclusionCache = exclusionCache.get(subject);
@@ -70,53 +65,27 @@ public class LessonCycles implements SimpleRegistryQueries<LessonCycle>, Subject
                 .collect(Collectors.toSet());
     }
 
-
-    @Override
-    public int getMaxConcurrency(AcademicSubject subject, LessonTime lessonTime) {
-        Optional<Integer> maxConcurrency = lessonTime.streamPeriods()
-                .map(timetablePeriod -> {
-                    return this.getConcurrency(subject, timetablePeriod);
-                })
-                .max(Comparator.naturalOrder());
-        return maxConcurrency.orElse(0);
-    }
-
-    public int getExclusionIncrease(LessonCycle lessonCycle, LessonTime lessonTime) {
-//        Suppose lessonCycle wants to add lessonTime to its allocation. How many new tessellation exclusions will that create?
-        Set<LessonCycle> existingExclusions = getCycleExclusions(lessonCycle);
-        Set<LessonCycle> possibleNewExclusions = getExclusions(lessonCycle.getSubject(), lessonTime);
-        possibleNewExclusions.removeAll(existingExclusions);
-
-        return possibleNewExclusions.size();
-    }
-
-public Set<LessonCycle> getCycleExclusions(LessonCycle lessonCycle) {
-//        For a Lesson Cycle that is not yet in the registry, returns a set of Lesson Cycles in the registry that it already excludes.
-        Set<LessonCycle> existingExclusions = new HashSet<>();
-        lessonCycle.getAllLessons().forEach(lessonTime -> existingExclusions.addAll(getExclusions(lessonCycle.getSubject(), lessonTime)));
-        return existingExclusions;
-    }
-
-@Override
-    public Set<LessonCycle> getExclusions(AcademicSubject subject, LessonTime lessonTime) {
-        Set<LessonCycle> allExclusions = new HashSet<>();
-        Map<TimetablePeriod, Set<LessonCycle>> subjectExclusionCache = exclusionCache.get(subject);
-        if (subjectExclusionCache == null || subjectExclusionCache.isEmpty()) return allExclusions;
-
-        lessonTime.streamPeriods().forEach(tPeriod -> {
-            if (subjectExclusionCache.containsKey(tPeriod)) allExclusions.addAll(subjectExclusionCache.get(tPeriod));
+    public SubjectConcurrency getRegistrySnapshot() {
+        HashMap<AcademicSubject, Map<TimetablePeriod, Set<LessonCycle>>> exclusionCache = new HashMap<>();
+        for (LessonCycle lessonCycle:allLessonCycles
+             ) {
+        lessonCycle.stream().forEach(tPeriod -> this.addTimetablePeriodToCache(tPeriod, lessonCycle, exclusionCache));;
         }
+
+
+        return new LessonCyclesSnapshot(
+                new HashSet<>(allLessonCycles),
+                new HashMap<>(exclusionCache)
         );
-        return allExclusions;
     }
 
-    @Override
-    public int getConcurrency(AcademicSubject subject, TimetablePeriod timetablePeriod) {
-        return (int) allLessonCycles.stream()
-                .filter(lessonCycle -> lessonCycle.getSubject().equals(subject))
-                .flatMap(LessonCycle::stream)
-                .filter(period -> period.equals(timetablePeriod))
-                .count();
-    }
+
+
+
+
+
+
+
+
 
 }

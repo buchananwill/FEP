@@ -1,0 +1,103 @@
+package com.futuredyme.Sandbox;
+
+import com.futuredyme.Data.Education.Course;
+import com.futuredyme.Data.EducationScheduling.LessonCycle;
+import com.futuredyme.Data.Registry.LessonCycles;
+import com.futuredyme.Data.Scheduling.LessonTime;
+import com.futuredyme.Data.Scheduling.Timetable;
+import com.futuredyme.Data.Scheduling.TimetablePeriod;
+import com.futuredyme.Data.Scheduling.TimetableQuery;
+
+import java.time.DayOfWeek;
+import java.time.LocalTime;
+import java.util.*;
+
+public class JuddFixedCycles implements FixedCycles {
+    private final JuddCoursePresets juddCourses;
+    private final Timetable juddTimetable;
+    private final LessonCycles cycleRegistry;
+
+    private final TimetableQuery timetableQuery;
+
+    private final HashMap<YearGroup, Set<LessonCycle>> fixedCycleMap = new HashMap<>();
+
+    public JuddFixedCycles(JuddCoursePresets juddCourses, Timetable juddTimetable, LessonCycles cycleRegistry) {
+        this.juddCourses = juddCourses;
+        this.juddTimetable = juddTimetable;
+        this.cycleRegistry = cycleRegistry;
+        timetableQuery = new TimetableQuery(juddTimetable);
+
+        compileFixedPeriods();
+    }
+
+    public Set<LessonCycle> getFixedCycles(YearGroup yearGroup) {
+        return new HashSet<>(fixedCycleMap.get(yearGroup));
+    }
+
+    public void compileFixedPeriods() {
+        fixedCycleMap.put(
+                YearGroup.YEAR_7,
+                Set.of(gamesFixedCycle(YearGroup.YEAR_7, DayOfWeek.FRIDAY, List.of(0, 1))
+                )
+        );
+        fixedCycleMap.put(YearGroup.YEAR_8,
+                Set.of(gamesFixedCycle(YearGroup.YEAR_8, DayOfWeek.MONDAY, List.of(0, 1))
+                )
+        );
+        fixedCycleMap.put(YearGroup.YEAR_9,
+                Set.of(gamesFixedCycle(YearGroup.YEAR_9, DayOfWeek.TUESDAY, List.of(0, 1))
+                )
+        );
+        fixedCycleMap.put(YearGroup.YEAR_10,
+                Set.of(gamesFixedCycle(YearGroup.YEAR_10, DayOfWeek.THURSDAY, List.of(0))
+                )
+        );
+        fixedCycleMap.put(YearGroup.YEAR_11,
+                Set.of(gamesFixedCycle(YearGroup.YEAR_11, DayOfWeek.WEDNESDAY, List.of(0)),
+                        gamesFixedCycle(YearGroup.YEAR_11, DayOfWeek.WEDNESDAY, List.of(1))
+                )
+        );
+        fixedCycleMap.put(YearGroup.YEAR_12,
+                Set.of(gamesFixedCycle(YearGroup.YEAR_12, DayOfWeek.WEDNESDAY, List.of(0)),
+                        gamesFixedCycle(YearGroup.YEAR_12, DayOfWeek.WEDNESDAY, List.of(1)),
+                        formPeriodCycle(YearGroup.YEAR_12, DayOfWeek.FRIDAY, 0))
+                );
+        fixedCycleMap.put(YearGroup.YEAR_13,
+                Set.of(formPeriodCycle(YearGroup.YEAR_13, DayOfWeek.FRIDAY, 1))
+                );
+        }
+
+    private LessonCycle formPeriodCycle(YearGroup yearGroup, DayOfWeek dayOfWeek, int weekNumber) {
+        Course formPeriod = juddCourses.getCourse(yearGroup, SubjectName.FORM_PERIOD);
+        Optional<TimetablePeriod> firstPeriodFriday0 = juddTimetable.stream()
+                .filter(tP -> tP.getDayOfWeek().equals(dayOfWeek))
+                .filter(tp -> tp.getZeroIndexedWeekNumber()==weekNumber)
+                .sorted()
+                .findFirst();
+        LessonTime formPeriodLessonTime;
+        if (firstPeriodFriday0.isPresent()) {formPeriodLessonTime = new LessonTime(firstPeriodFriday0.get());
+        LessonCycle.Factory formPeriodFactory = new LessonCycle.Factory(formPeriod, cycleRegistry, timetableQuery);
+        formPeriodFactory.receiveWorker(formPeriodLessonTime);
+        return formPeriodFactory.build();
+        } else throw new IllegalStateException("Optional " + firstPeriodFriday0 + " empty - couldn't create cycle.");
+    }
+
+
+    private LessonCycle gamesFixedCycle(YearGroup yearGroup, DayOfWeek dayOfWeek, List<Integer> weekNumbers) {
+        Course games = juddCourses.getCourse(yearGroup, SubjectName.GAMES);
+        LessonCycle.Factory gamesFactory = new LessonCycle.Factory(games, cycleRegistry, timetableQuery);
+
+        weekNumbers.stream().map(weekNumber -> {
+                            List<TimetablePeriod> afternoonPeriods = juddTimetable.stream()
+                                    .filter(tP -> tP.getDayOfWeek().equals(dayOfWeek))
+                                    .filter(tp -> tp.getStartTime().isAfter(LocalTime.of(13, 0)))
+                                    .filter(tp -> tp.getZeroIndexedWeekNumber() == weekNumber)
+                                    .toList();
+                            return new LessonTime(afternoonPeriods);
+                        }
+                )
+                .forEach(gamesFactory::receiveWorker);
+
+        return gamesFactory.build();
+    }
+}

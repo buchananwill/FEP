@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Auction;
+package com.futuredyme.Data.HungarianAuction;
 
 public class BidValue {
     private double sum = 0;

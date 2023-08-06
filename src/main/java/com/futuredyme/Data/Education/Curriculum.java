@@ -1,8 +1,8 @@
 package com.futuredyme.Data.Education;
 
-public record Curriculum(AcademicSubject academicSubject, Level level) {
+public record Curriculum(AcademicSubject academicSubject, AcademicLevel academicLevel) {
     public Curriculum {
-        if (academicSubject == null || level == null) {
+        if (academicSubject == null || academicLevel == null) {
             throw new IllegalArgumentException("Subject and Level must be provided.");
         }
     }
@@ -10,6 +10,6 @@ public record Curriculum(AcademicSubject academicSubject, Level level) {
 
     @Override
     public String toString() {
-        return level.toString() + " " + academicSubject.toString();
+        return academicLevel.toString() + " " + academicSubject.toString();
     }
 }

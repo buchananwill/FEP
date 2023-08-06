@@ -2,7 +2,7 @@ package com.futuredyme.Sandbox;
 
 import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.Education.Curriculum;
-import com.futuredyme.Data.Education.Level;
+import com.futuredyme.Data.Education.AcademicLevel;
 import com.futuredyme.Data.Education.AcademicSubject;
 
 import java.util.*;
@@ -28,12 +28,12 @@ public class RandomCourses {
 
             allCurriculums.put(level, new ArrayList<>());
 
-            Level courseLevel = new Level(levels.get(level), level);
+            AcademicLevel courseAcademicLevel = new AcademicLevel(levels.get(level), level);
             subjects.stream()
                     .map(AcademicSubject::new)
-                    .map(subject -> new Curriculum(subject, courseLevel))
+                    .map(subject -> new Curriculum(subject, courseAcademicLevel))
                     .map(curriculum -> {
-                        allCurriculums.get(curriculum.level().rank()).add(curriculum);
+                        allCurriculums.get(curriculum.academicLevel().rank()).add(curriculum);
                         return new Course.Builder(curriculum);
                     })
                     .forEach(builder -> {

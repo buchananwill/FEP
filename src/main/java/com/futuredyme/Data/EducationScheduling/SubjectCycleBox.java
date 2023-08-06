@@ -37,7 +37,7 @@ public class SubjectCycleBox extends LessonCycleSet<AcademicSubject> implements 
     }
 
     @Override
-    public boolean addAll(List<LessonCycle> lessonCycleList) {
+    public boolean addAll(Collection<LessonCycle> lessonCycleList) {
         List<Boolean> successList = new ArrayList<>();
         lessonCycleList.forEach(
                 lessonCycle -> successList.add(

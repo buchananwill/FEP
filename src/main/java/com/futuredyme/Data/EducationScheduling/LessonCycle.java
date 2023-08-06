@@ -1,9 +1,12 @@
 package com.futuredyme.Data.EducationScheduling;
 
-import com.futuredyme.Data.Auction.Buyer;
-import com.futuredyme.Data.Auction.Lot;
+import com.futuredyme.Data.HungarianAuction.TaskOffering;
+import com.futuredyme.Data.HungarianAuction.TaskSource;
+import com.futuredyme.Data.HungarianAuction.Worker;
+import com.futuredyme.Data.HungarianAuction.WorkerPool;
 import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.Education.AcademicSubject;
+import com.futuredyme.Data.Registry.LessonCycles;
 import com.futuredyme.Data.Registry.SubjectConcurrency;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
 import com.futuredyme.Data.Interface.Student;
@@ -11,8 +14,6 @@ import com.futuredyme.Data.Interface.Teacher;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Tessellation.CanTessellate;
-import com.futuredyme.Data.Auction.BidQueue;
-import com.futuredyme.Data.Auction.Biddable;
 import com.futuredyme.Utils.Collatz;
 
 import java.time.Duration;
@@ -145,7 +146,7 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
         this.allPeriods = updatedPeriods;
     }
 
-    private void setCapacity(int capacity) {
+    public void setCapacity(int capacity) {
         if (capacity < 0) {
             throw new IllegalArgumentException("Invalid capacity - cannot be negative.");
         }
@@ -194,8 +195,11 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
                 id == otherLessonCycle.id;
     }
 
-    public static class Builder implements Buyer<LessonTime> {
+    public static class Factory implements TaskSource<LessonCycle.Factory> {
 
+        private final LessonCycles cyclesRegistry;
+
+        private LevelCycleBox boxToContainCycle;
         Map<LessonTime, Set<LessonCycle>> exclusionCache = new HashMap<>();
 
         private String buildLog = "";
@@ -203,7 +207,7 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
         private final LessonCycle lessonCycle;
         private final List<Integer> auctionTokens = new LinkedList<>();
         private TimetableQuery timetableQuery;
-        private final SubjectConcurrency concurrencyQuery;
+        private SubjectConcurrency registrySnapshot;
         private int auctionEntryCounter = 0 ;
         private int logCounter = 0;
 
@@ -218,16 +222,18 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
         private Duration minInterLessonDelta;
         private int currentSeed;
 
-        private Set<Biddable<LessonTime>> feasibleLessons;
+        private Set<LessonTime> feasibleLessons;
 
         private TimetablePeriod idealPeriod; // Changes in every round of the auction.
 
-        public Builder(Course course, SubjectConcurrency concurrencyQuery, TimetableQuery queryEngine) {
+        public Factory(Course course, LessonCycles cyclesRegistry, TimetableQuery queryEngine) {
             this.course = course;
+            this.cyclesRegistry = cyclesRegistry;
             addToLog(course.toString());
-            this.concurrencyQuery = concurrencyQuery;
             this.timetableQuery = queryEngine;
             this.lessonCycle = new LessonCycle(course);
+            cyclesRegistry.add(this.lessonCycle);
+            registrySnapshot = cyclesRegistry.getRegistrySnapshot();
             this.minInterLessonDelta = Duration.ofHours(12);
 
             // Initialise seed and rotate to dis-align cycles in the same subject.
@@ -262,22 +268,6 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
 
         }
 
-        public Builder setTimetableQuery(TimetableQuery timetableQuery) {
-            this.timetableQuery = timetableQuery;
-            return this;
-        }
-
-        public Builder setCapacity(int capacity) {
-            this.lessonCycle.setCapacity(capacity);
-            return this;
-        }
-
-        private int nextSeed() {
-            int seedToReturn = this.currentSeed;
-            this.currentSeed = Collatz.next(this.currentSeed);
-            return seedToReturn;
-        }
-
         public void rotateSeed(int numberOfTimes) {
 //            addToLog("Number of rotations: " + numberOfTimes);
             for (int rotation = 0; rotation < numberOfTimes; rotation++) {
@@ -307,11 +297,11 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
             return true;
         }
 
-        private void updateFeasibleLessons(Set<Biddable<LessonTime>> availableLessons) {
+        private void updateFeasibleLessons(Set<LessonTime> availableLessons) {
 
             feasibleLessons = availableLessons.stream()
-            .filter(pElement ->
-                            pElement.getElement().streamPeriods().allMatch(this::proximityFilter))
+            .filter(lessonTime ->
+                            lessonTime.streamPeriods().allMatch(this::proximityFilter))
             .collect(Collectors.toSet());
 
         }
@@ -323,96 +313,58 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
        /**
         *  The current algorithm used by the token entry auction Buyer interface.
         * **/
-        @Override
-        public BidQueue<LessonTime> assessValues(Lot<LessonTime> inventory) {
-            BidQueue<LessonTime> exclusionWeightedQueue = new BidQueue<>(
-                    this
-            );
-            updateFeasibleLessons(inventory.getForSaleElements());
-            addToLog("Number of feasible lessons: " + feasibleLessons.size());
-            if (feasibleLessons.size()==0) {
-//                System.out.println("No feasible periods remaining!");
-                return exclusionWeightedQueue;}
 
-            if (feasibleLessons.size()==1) {
-//                System.out.println("Only one feasible period remaining!");
-                feasibleLessons.forEach(
-                        lessonTimeBiddable -> {
-                            lessonTimeBiddable.modifyValueSum(this, Double.NEGATIVE_INFINITY);
-                            exclusionWeightedQueue.offer(lessonTimeBiddable);
-                        }
-                );
-                return exclusionWeightedQueue;
-            }
-            ;
-
-
-            // Measure phase and then modify via exclusion increase.
-            // Assess elements for exclusion.
-            feasibleLessons.forEach(biddable -> {
-                resetValue(biddable);
-                phaseFromIdealPeriod(biddable);
-                modifyValueWithExclusionIncrease(biddable);
-                avoidTakingTheLastPeriodOnThatDay(biddable, inventory);
-                exclusionWeightedQueue.offer(biddable);
-            });
-
-
-
-//            addToLog("Final bid queue: " + exclusionWeightedQueue);
-            return exclusionWeightedQueue;
-        }
-
-        private void avoidTakingTheLastPeriodOnThatDay(Biddable<LessonTime> biddable, Lot<LessonTime> inventory) {
-            int cycleDay = biddable.getElement().getCycleDay();
-            long numberOfBiddablesLeftThatDay = inventory.getForSaleElements()
+        private double avoidTakingTheLastPeriodOnThatDay(LessonTime lessonTime, Set<LessonTime> availableLessons) {
+            int cycleDay = lessonTime.getCycleDay();
+            long numberOfWorkersLeftThatDay = availableLessons
                     .stream()
-                    .filter(availableBiddable -> availableBiddable.getElement().getCycleDay()==cycleDay)
+                    .filter(availableWorker -> availableWorker.getCycleDay()==cycleDay)
                     .count();
-            if (numberOfBiddablesLeftThatDay == 1) biddable.modifyValueSum(this, 1000);
+            if (numberOfWorkersLeftThatDay == 1) return 1000;
+            return 0;
         }
 
-        private void resetValue(Biddable<LessonTime> lessonTimeBiddable) {
-            lessonTimeBiddable.resetValueSum(this);
-            lessonTimeBiddable.resetValueProduct(this);
+        private LessonTime castToLessonTime(Worker<Factory> factoryWorker) {
+            if (factoryWorker instanceof LessonTime)
+                return (LessonTime) factoryWorker;
+            throw new IllegalArgumentException("Cannot handle workers not of type LessonTime");
         }
 
-        private void modifyValueWithExclusionIncrease(Biddable<LessonTime> lessonTimeBiddable) {
-            LessonTime prospectiveLessonTime = lessonTimeBiddable.getElement();
+        private int modifyValueWithExclusionIncrease(LessonTime prospectiveLessonTime) {
+
 //            int increase = concurrencyQuery.getExclusionIncrease(lessonCycle, lessonTimeBiddable.getElement());
 
-            Set<LessonCycle> prospectiveExclusions = concurrencyQuery.getExclusions(
+            Set<LessonCycle> prospectiveExclusions = registrySnapshot.getExclusions(
                     this.lessonCycle.getSubject(),
                     prospectiveLessonTime
             );
 
             prospectiveExclusions.removeAll(getExistingExclusions());
-            int increase = prospectiveExclusions.size();
-            lessonTimeBiddable.modifyValueSum(this, increase);
+            return prospectiveExclusions.size();
         }
 
         private Collection<LessonCycle> getExistingExclusions() {
             return exclusionCache.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
         }
 
-        private void phaseFromIdealPeriod(Biddable<LessonTime> lessonTimeBiddable) {
-            double phaseDifference = timetableQuery.getPhaseDifference(
-                    lessonTimeBiddable.getElement().getTimetablePeriods().get(0),
-                    idealPeriod);
+        private double phaseFromIdealPeriod(LessonTime lessonTime) {
 
-            lessonTimeBiddable.modifyValueSum(this, phaseDifference);
+            return timetableQuery.getPhaseDifference(
+                    lessonTime.getTimetablePeriods().get(0),
+                    idealPeriod);
         }
 
 
 
 
         @Override
-        public boolean joinAuction(int tokenSize, Lot<LessonTime> inventory) {
+        public boolean joinAuction(int tokenSize, WorkerPool<Factory> inventory) {
             for (int token = 0; token < auctionTokens.size(); token++) {
                 int currentToken = auctionTokens.get(token);
                 if (currentToken==tokenSize) {
                     auctionTokens.remove(Integer.valueOf(currentToken));
                     auctionEntryCounter++;
+                    registrySnapshot = cyclesRegistry.getRegistrySnapshot();
                     return true;
                 }
             }
@@ -420,15 +372,16 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
         }
 
         @Override
-        public void receivePurchase(LessonTime purchase) {
-            lessonCycle.addLesson(purchase);
+        public void receiveWorker(Worker<Factory> worker) {
+            LessonTime lessonTime = this.castToLessonTime(worker);
+            lessonCycle.addLesson(lessonTime);
             exclusionCache.put(
-                    purchase,
-                    concurrencyQuery.getExclusions(this.lessonCycle.getSubject(), purchase)
+                    lessonTime,
+                    registrySnapshot.getExclusions(this.lessonCycle.getSubject(), lessonTime)
             );
 
             rotateSeed(1);
-            addToLog("Lesson purchased: " + purchase);
+            addToLog("Lesson purchased: " + worker);
 //            addToLog("Next ideal period: " + idealPeriod);
         }
 
@@ -442,7 +395,7 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
 //            Get the original quota of tokens this size.
             List<Integer> list = course.getLessonsTokens().stream().filter(integer -> integer == tokenSize).toList();
 
-//            Remove any other tokens of this size currenttly held.
+//            Remove any other tokens of this size currently held.
             auctionTokens.removeIf(integer -> integer==tokenSize);
 
 //            Restore the original quota.
@@ -457,36 +410,47 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
         }
 
         @Override
-        public int checkFeasibilityCount(Lot<LessonTime> inventory, int tokenSize) {
+        public int checkFeasibilityCount(WorkerPool<Factory> workerPool, int tokenSize) {
             int lessonsNeededTotal = (int) course.getLessonsTokens().stream().filter(integer -> integer.equals(tokenSize)).count();
             int lessonsPurchasedThisSize = (int) lessonCycle.getAllLessons().stream().filter(lessonTime -> lessonTime.streamPeriods().count() == tokenSize).count();
             int remainingLessonsNeeded = lessonsNeededTotal - lessonsPurchasedThisSize;
             if (remainingLessonsNeeded > 0) {
-                updateFeasibleLessons(inventory.getForSaleElements());
+                Set<LessonTime> lessonTimeSet = workerPool.getAvailableWorkers()
+                                .stream()
+                                        .map(this::castToLessonTime)
+                                                .collect(Collectors.toSet());
+                updateFeasibleLessons(lessonTimeSet);
                 return feasibleLessons.size() - remainingLessonsNeeded;
             }
             else return 1;
         }
 
         @Override
-        public List<Biddable<LessonTime>> getEssentialBiddables() {
+        public List<Worker<Factory>> getEssentialWorkers() {
             return new ArrayList<>(feasibleLessons);
         }
 
         @Override
-        public void recallPurchase(LessonTime element) {
-            lessonCycle.removeLesson(element);
-            exclusionCache.remove(element);
+        public void recallWorker(Worker<Factory> worker) {
+            LessonTime lessonTime = this.castToLessonTime(worker);
+            lessonCycle.removeLesson(lessonTime);
+            exclusionCache.remove(lessonTime);
             rotateSeed(1);
 //            auctionTokens.add(tokenSize);
         }
 
         @Override
-        public boolean hasEnoughBiddablesOfSize(int tokenSize) {
+        public boolean hasEnoughWorkersOfSize(int tokenSize) {
             int lessonsAllocatedThisSize = (int) lessonCycle.getAllLessons().stream().filter(lessonTime -> lessonTime.streamPeriods().count() == tokenSize).count();
             int lessonsNeeded;
                 lessonsNeeded = (int) course.getLessonsTokens().stream().filter(integer -> integer.equals(tokenSize)).count();
             return lessonsNeeded == lessonsAllocatedThisSize;
+        }
+
+        @Override
+        public TaskOffering<Factory> getTask() {
+            LessonCycle.Factory factoryTask = this;
+            return new TaskOffering<>(factoryTask);
         }
 
 
@@ -509,8 +473,8 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
 
         private Comparator<LessonTime> sortConcurrency() {
             return (LessonTime time1, LessonTime time2) -> {
-                int time1concurrency = concurrencyQuery.getMaxConcurrency(lessonCycle.getSubject(), time1);
-                int time2concurrency = concurrencyQuery.getMaxConcurrency(lessonCycle.getSubject(), time2);
+                int time1concurrency = registrySnapshot.getMaxConcurrency(lessonCycle.getSubject(), time1);
+                int time2concurrency = registrySnapshot.getMaxConcurrency(lessonCycle.getSubject(), time2);
                 return time1concurrency-time2concurrency;
             };
         }
@@ -518,13 +482,35 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
         @Override
         public boolean equals(Object o) {
             if (this == o) return true;
-            if (!(o instanceof Builder builder)) return false;
-            return Objects.equals(lessonCycle, builder.lessonCycle);
+            if (!(o instanceof Factory factory)) return false;
+            return Objects.equals(lessonCycle, factory.lessonCycle);
         }
 
         @Override
         public int hashCode() {
             return Objects.hash(lessonCycle);
+        }
+
+        public LevelCycleBox getBoxToContainCycle() {
+            return boxToContainCycle;
+        }
+
+        public void setBoxToContainCycle(LevelCycleBox boxToContainCycle) {
+            this.boxToContainCycle = boxToContainCycle;
+        }
+
+
+        public double offerFee(LessonTime lessonTime) {
+
+            if (!feasibleLessons.contains(lessonTime)) return Double.POSITIVE_INFINITY;
+
+            double fee = 0;
+
+            fee += phaseFromIdealPeriod(lessonTime);
+            fee += modifyValueWithExclusionIncrease(lessonTime);
+            fee += avoidTakingTheLastPeriodOnThatDay(lessonTime, this.feasibleLessons);
+
+            return fee;
         }
     }
 }

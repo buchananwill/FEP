@@ -1,0 +1,327 @@
+package com.futuredyme.Sandbox;
+
+import com.futuredyme.Data.Education.AcademicSubject;
+import com.futuredyme.Data.Education.Course;
+import com.futuredyme.Data.Education.Curriculum;
+import com.futuredyme.Data.Education.AcademicLevel;
+import com.futuredyme.Data.EducationScheduling.LessonCycle;
+
+import java.util.*;
+
+public class JuddCoursePresets implements CoursePresets {
+
+    private HashMap<AcademicLevel, Set<LessonCycle>> fixedCycles;
+
+    private final List<AcademicLevel> juddLevels = List.of(
+            new AcademicLevel("KS3 (Year 7)", 7),
+            new AcademicLevel("KS3 (Year 8)", 8),
+            new AcademicLevel("KS3 (Year 9)", 9),
+            new AcademicLevel("GCSE (Year 10)", 10),
+            new AcademicLevel("GCSE (Year 11)", 11),
+            new AcademicLevel("A-Level (Year 12)", 12),
+            new AcademicLevel("A-Level (Year 13)", 13)
+    );
+
+    private final Map<YearGroup, AcademicLevel> levelMap = new HashMap<>();
+
+
+    private Map<YearGroup, Map<SubjectName, Course>> yearSubjectCourseMap = new HashMap<>();
+
+    private Map<YearGroup, Map<SubjectName, Curriculum>> yearSubjectCurriculumMap = new HashMap<>();
+
+    public Collection<LessonCycle> getFixedCycles(AcademicLevel level) {
+        return fixedCycles.get(level);
+    }
+
+    public Course getCourse(YearGroup yearGroup, SubjectName subjectName) {
+        return yearSubjectCourseMap.get(yearGroup).get(subjectName);
+    }
+
+    @Override
+    public Set<Course> getObligatoryCourses(YearGroup yearGroup) {
+        return switch (yearGroup) {
+            case YEAR_7, YEAR_8 -> obligatoryLowerSchoolCourses(yearGroup);
+            case YEAR_9, YEAR_10, YEAR_11 -> obligatoryGCSECourses(yearGroup);
+            case YEAR_12 -> obligatoryYear12Courses();
+            case YEAR_13 -> obligatoryYear13Courses();
+            default -> throw new IllegalArgumentException("No courses for year group " + yearGroup);
+        };
+    }
+
+    private Set<Course> obligatoryLowerSchoolCourses(YearGroup yearGroup) {
+        Set<Course> obligatoryCourses = new HashSet<>(yearSubjectCourseMap.get(yearGroup).values());
+        obligatoryCourses.removeIf(course -> course.getCurriculum().academicSubject().equals(subjectNameMap.get(SubjectName.GAMES)));
+        return obligatoryCourses;
+    }
+
+    private Set<Course> obligatoryYear13Courses() {
+
+        return Set.of(yearSubjectCourseMap.get(YearGroup.YEAR_13).get(SubjectName.FORM_PERIOD));
+    }
+
+    private Set<Course> obligatoryYear12Courses() {
+        return null;
+    }
+
+    private Set<Course> obligatoryGCSECourses(YearGroup yearGroup) {
+        Set<Course> obligatoryCourses = new HashSet<>();
+        List<SubjectName> subjectNames = List.of(
+                SubjectName.ENGLISH,
+                SubjectName.MATHS,
+                SubjectName.PE,
+                SubjectName.RS,
+                SubjectName.BIOLOGY,
+                SubjectName.CHEMISTRY,
+                SubjectName.PHYSICS);
+        subjectNames.forEach(subjectName -> obligatoryCourses.add(yearSubjectCourseMap.get(yearGroup).get(subjectName)));
+        return obligatoryCourses;
+    }
+
+
+
+    @Override
+    public Set<Course> getOptionalCourses(YearGroup yearGroup) {
+        HashSet<Course> optionalCourses = new HashSet<>(yearSubjectCourseMap.get(yearGroup).values());
+        optionalCourses.removeAll(getObligatoryCourses(yearGroup));
+        return optionalCourses;
+    }
+
+    private enum GcseSubjectCategories {
+        ENGLISH,
+        GAMES,
+        MATHS,
+        OPTION,
+        PE,
+        RS,
+        SCIENCE
+
+    }
+
+    private enum ALevelSubjectCategories {
+        FORM_PERIOD,
+        GAMES,
+        STANDARD_OPTION,
+        DT_AND_ART,
+        FURTHER_MATHS
+
+    }
+
+
+    private final HashMap<SubjectName, AcademicSubject> subjectNameMap = new HashMap<>();
+
+
+    private final HashMap<SubjectName, List<Integer>> year7And8CommonLessonAllocations = new HashMap<>();
+    private final HashMap<SubjectName, List<Integer>> year7LessonAllocations = new HashMap<>();
+    private final HashMap<SubjectName, List<Integer>> year8LessonAllocations = new HashMap<>();
+    private final HashMap<GcseSubjectCategories, List<Integer>> year9LessonAllocations = new HashMap<>();
+
+    private final HashMap<GcseSubjectCategories, List<Integer>> GCSELessonAllocations = new HashMap<>();
+
+    private final HashMap<ALevelSubjectCategories, List<Integer>> ALevelLessonAllocations = new HashMap<>();
+
+
+    private void inputYear7and8CommonAllocations() {
+        year7And8CommonLessonAllocations.put(SubjectName.ART, List.of(2, 1));
+        year7And8CommonLessonAllocations.put(SubjectName.COMPUTING, List.of(1));
+        year7And8CommonLessonAllocations.put(SubjectName.DESIGN_AND_T, List.of(2, 1));
+        year7And8CommonLessonAllocations.put(SubjectName.ENGLISH, List.of(1, 1, 1, 1, 1, 1, 1));
+        year7And8CommonLessonAllocations.put(SubjectName.FRENCH, List.of(1, 1, 1, 1));
+        year7And8CommonLessonAllocations.put(SubjectName.GAMES, List.of(2, 2));
+        year7And8CommonLessonAllocations.put(SubjectName.GEOGRAPHY, List.of(1, 1, 1));
+        year7And8CommonLessonAllocations.put(SubjectName.GERMAN, List.of(1, 1, 1, 1));
+        year7And8CommonLessonAllocations.put(SubjectName.HISTORY, List.of(1, 1, 1));
+        year7And8CommonLessonAllocations.put(SubjectName.LATIN, List.of(1, 1, 1));
+        year7And8CommonLessonAllocations.put(SubjectName.MATHS, List.of(1, 1, 1, 1, 1, 1));
+        year7And8CommonLessonAllocations.put(SubjectName.MUSIC, List.of(1, 1, 1));
+        year7And8CommonLessonAllocations.put(SubjectName.RS, List.of(1, 1, 1));
+    }
+
+
+    private void inputYear7Allocations() {
+        year7LessonAllocations.put(SubjectName.BIOLOGY, List.of(1, 1));
+        year7LessonAllocations.put(SubjectName.CHEMISTRY, List.of(1, 1));
+        year7LessonAllocations.put(SubjectName.LEARNING_DEVELOPMENT, List.of(1));
+        year7LessonAllocations.put(SubjectName.PE, List.of(1, 1, 1, 1));
+        year7LessonAllocations.put(SubjectName.PHYSICS, List.of(1, 1));
+    }
+
+
+    private void inputYear8Allocations() {
+        year8LessonAllocations.put(SubjectName.BIOLOGY, List.of(1, 1, 1));
+        year8LessonAllocations.put(SubjectName.CHEMISTRY, List.of(1, 1, 1));
+        year8LessonAllocations.put(SubjectName.PE, List.of(1, 1));
+        year8LessonAllocations.put(SubjectName.PHYSICS, List.of(1, 1, 1));
+    }
+
+
+    private void inputYear9Allocations() {
+        year9LessonAllocations.put(GcseSubjectCategories.ENGLISH, List.of(1, 1, 1, 1, 1));
+        year9LessonAllocations.put(GcseSubjectCategories.GAMES, List.of(2, 2));
+        year9LessonAllocations.put(GcseSubjectCategories.MATHS, List.of(1, 1, 1, 1, 1, 1));
+        year9LessonAllocations.put(GcseSubjectCategories.OPTION, List.of(1, 1, 1, 1, 1));
+        year9LessonAllocations.put(GcseSubjectCategories.PE, List.of(1, 1));
+        year9LessonAllocations.put(GcseSubjectCategories.RS, List.of(1, 1, 1, 1));
+        year9LessonAllocations.put(GcseSubjectCategories.SCIENCE, List.of(1, 1, 1, 1));
+    }
+
+
+    private void inputGCSEAllocations() {
+        GCSELessonAllocations.put(GcseSubjectCategories.ENGLISH, List.of(2, 1, 1, 1, 1, 1, 1));
+        GCSELessonAllocations.put(GcseSubjectCategories.GAMES, List.of(2));
+        GCSELessonAllocations.put(GcseSubjectCategories.MATHS, List.of(1, 1, 1, 1, 1, 1));
+        GCSELessonAllocations.put(GcseSubjectCategories.OPTION, List.of(1, 1, 1, 1, 1));
+        GCSELessonAllocations.put(GcseSubjectCategories.PE, List.of(1, 1, 1));
+        GCSELessonAllocations.put(GcseSubjectCategories.RS, List.of(1, 1, 1, 1));
+        GCSELessonAllocations.put(GcseSubjectCategories.SCIENCE, List.of(1, 1, 1, 1));
+    }
+
+
+    private void inputALevelAllocations() {
+        ALevelLessonAllocations.put(ALevelSubjectCategories.FORM_PERIOD, List.of(1));
+        ALevelLessonAllocations.put(ALevelSubjectCategories.FURTHER_MATHS, List.of(2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1));
+        ALevelLessonAllocations.put(ALevelSubjectCategories.GAMES, List.of(2));
+        ALevelLessonAllocations.put(ALevelSubjectCategories.STANDARD_OPTION, List.of(2, 2, 2, 1, 1, 1, 1, 1));
+        ALevelLessonAllocations.put(ALevelSubjectCategories.DT_AND_ART, List.of(2, 2, 2, 2, 1, 1));
+
+    }
+
+
+    private final Map<YearGroup, List<Curriculum>> curriculumMap = new HashMap<>();
+
+    private final Map<Curriculum, Course> allCourses = new HashMap<>();
+
+    public JuddCoursePresets() {
+        inputYear7and8CommonAllocations();
+        inputYear7Allocations();
+        inputYear8Allocations();
+        inputYear9Allocations();
+        inputGCSEAllocations();
+        inputALevelAllocations();
+        compileSubjectMap();
+        compileLevelMap();
+
+        Arrays.stream(YearGroup.values()).forEach(yearGroup -> {
+                    compileCurriculumMap(yearGroup);
+                    compileCourseMap(yearGroup);
+                }
+        );
+    }
+
+    private void compileLevelMap() {
+        juddLevels.forEach(level -> {
+            levelMap.put(YearGroup.values()[level.rank()-1], level);
+        });
+    }
+
+    private void compileSubjectMap() {
+        Arrays.stream(SubjectName.values())
+                .forEach(subjectName -> {
+                    subjectNameMap.put(
+                            subjectName,
+                            new AcademicSubject(subjectName.toString())
+                    );
+                });
+    }
+
+    private void compileCurriculumMap(YearGroup yearGroup) {
+        yearSubjectCurriculumMap.put(yearGroup, new HashMap<>());
+        Map<SubjectName, Curriculum> subjectNameCurriculumMap = yearSubjectCurriculumMap.get(yearGroup);
+        AcademicLevel level = levelMap.get(yearGroup);
+        if (level==null) return;
+        Arrays.stream(SubjectName.values()).forEach(subjectName -> {
+            AcademicSubject subject = subjectNameMap.get(subjectName);
+            Curriculum curriculum = new Curriculum(subject, level);
+            subjectNameCurriculumMap.put(subjectName, curriculum);
+        });
+
+    }
+
+    private void compileCourseMap(YearGroup yearGroup) {
+        Map<SubjectName, Curriculum> subjectNameCurriculumMap = yearSubjectCurriculumMap.get(yearGroup);
+        Map<SubjectName, Course> subjectNameCourseMap = new HashMap<>();
+        yearSubjectCourseMap.put(yearGroup, subjectNameCourseMap);
+
+        subjectNameCurriculumMap.keySet()
+                .forEach(subjectName -> {
+                    Curriculum curriculum = subjectNameCurriculumMap.get(subjectName);
+                    Course.Builder builder = new Course.Builder(curriculum);
+                    if (specificLessonAllocation(builder)) {
+                        Course createdCourse = builder.build();
+                        subjectNameCourseMap.put(subjectName, createdCourse);
+                    }
+                });
+    }
+
+
+    public Map<Curriculum, Course> getAllCourses() {
+        return Collections.unmodifiableMap(allCourses);
+    }
+
+    private boolean specificLessonAllocation(Course.Builder builder) {
+        Curriculum curriculum = builder.getCurriculum();
+        int level = curriculum.academicLevel().rank();
+        SubjectName name = SubjectName.valueOf(curriculum.academicSubject().toString());
+        List<Integer> totalAllocation;
+
+
+        switch (level) {
+            case 7 -> totalAllocation = year7And8CommonLessonAllocations.containsKey(name) ?
+                    year7And8CommonLessonAllocations.get(name) :
+                    year7LessonAllocations.get(name);
+            case 8 -> totalAllocation = year7And8CommonLessonAllocations.containsKey(name) ?
+                    year7And8CommonLessonAllocations.get(name) :
+                    year8LessonAllocations.get(name);
+            case 9 -> totalAllocation = getYear9Allocation(name);
+            case 10, 11 -> totalAllocation = getGCSEAllocation(name);
+            case 12, 13 -> totalAllocation = getALevelAllocation(name);
+            default -> throw new IllegalStateException("Unexpected value: " + level);
+        }
+
+
+        if (totalAllocation == null) return false;
+        else builder.setLessonTokens(totalAllocation);
+        return true;
+    }
+
+
+    private List<Integer> getYear9Allocation(SubjectName name) {
+        return switch (name) {
+            case ENGLISH -> year9LessonAllocations.get(GcseSubjectCategories.ENGLISH);
+            case MATHS -> year9LessonAllocations.get(GcseSubjectCategories.MATHS);
+            case GAMES -> year9LessonAllocations.get(GcseSubjectCategories.GAMES);
+            case PE -> year9LessonAllocations.get(GcseSubjectCategories.PE);
+            case RS -> year9LessonAllocations.get(GcseSubjectCategories.RS);
+            case PHYSICS, CHEMISTRY, BIOLOGY -> year9LessonAllocations.get(GcseSubjectCategories.SCIENCE);
+            default -> year9LessonAllocations.get(GcseSubjectCategories.OPTION);
+        };
+    }
+
+    private List<Integer> getGCSEAllocation(SubjectName name) {
+        return switch (name) {
+            case ENGLISH -> GCSELessonAllocations.get(GcseSubjectCategories.ENGLISH);
+            case MATHS -> GCSELessonAllocations.get(GcseSubjectCategories.MATHS);
+            case GAMES -> GCSELessonAllocations.get(GcseSubjectCategories.GAMES);
+            case PE -> GCSELessonAllocations.get(GcseSubjectCategories.PE);
+            case RS -> GCSELessonAllocations.get(GcseSubjectCategories.RS);
+            case PHYSICS, CHEMISTRY, BIOLOGY -> GCSELessonAllocations.get(GcseSubjectCategories.SCIENCE);
+            default -> GCSELessonAllocations.get(GcseSubjectCategories.OPTION);
+        };
+    }
+
+    private List<Integer> getALevelAllocation(SubjectName name) {
+        return switch (name) {
+            case PE -> ALevelLessonAllocations.get(ALevelSubjectCategories.DT_AND_ART);
+            case FORM_PERIOD -> ALevelLessonAllocations.get(ALevelSubjectCategories.FORM_PERIOD);
+            case FURTHER_MATHS -> ALevelLessonAllocations.get(ALevelSubjectCategories.FURTHER_MATHS);
+            case GAMES -> ALevelLessonAllocations.get(ALevelSubjectCategories.GAMES);
+            default -> ALevelLessonAllocations.get(ALevelSubjectCategories.STANDARD_OPTION);
+        };
+    }
+
+    @Override
+    public AcademicLevel getAcademicLevel(YearGroup yearGroup) {
+        return levelMap.get(yearGroup);
+    }
+
+
+}

@@ -1,11 +1,14 @@
 package com.futuredyme.Data.Scheduling;
 
+import com.futuredyme.Data.EducationScheduling.LessonCycle;
+import com.futuredyme.Data.HungarianAuction.TaskCost;
+import com.futuredyme.Data.HungarianAuction.TaskOffering;
+import com.futuredyme.Data.HungarianAuction.TaskSource;
+import com.futuredyme.Data.HungarianAuction.Worker;
+
 import java.time.Duration;
 import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Stream;
 
 /*
@@ -16,7 +19,7 @@ import java.util.stream.Stream;
 * If Lesson objects are mutable and you want to prevent them from being changed, consider deep copying them or making Lesson immutable.
 * */
 
-public class LessonTime implements Comparable<LessonTime>{
+public class LessonTime extends Worker<LessonCycle.Factory> implements Comparable<LessonTime> {
     private final List<TimetablePeriod> timetablePeriods = new ArrayList<>();
     private final int length;
 
@@ -107,5 +110,17 @@ public class LessonTime implements Comparable<LessonTime>{
 
     public int getCycleDay() {
         return timetablePeriods.get(0).cycleDay();
+    }
+
+    public boolean fits(Set<TimetablePeriod> residual) {
+        return streamPeriods().allMatch(residual::contains);
+    }
+
+
+    @Override
+    public TaskCost calculateBaseCost(TaskOffering<LessonCycle.Factory> taskOffering) {
+        LessonCycle.Factory cycleFactory = taskOffering.getTask();
+        double cost = cycleFactory.offerFee(this);
+        return new TaskCost(cost);
     }
 }

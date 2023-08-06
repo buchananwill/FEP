@@ -1,15 +1,12 @@
 package com.futuredyme.Development;
 
 import com.futuredyme.Data.Education.AcademicSubject;
-import com.futuredyme.Data.EducationScheduling.LessonCycle;
-import com.futuredyme.Data.EducationScheduling.LessonCycleClique;
-import com.futuredyme.Data.EducationScheduling.LessonCycleGraph;
+import com.futuredyme.Data.EducationScheduling.*;
 import com.futuredyme.Data.Registry.LessonCycles;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
+import com.futuredyme.Data.Tessellation.Boxes.TessellationBox;
 import com.futuredyme.Data.Tessellation.CanTessellate;
-import com.futuredyme.Sandbox.RandomLessonCycles;
-import com.futuredyme.Utils.Collatz;
 import com.futuredyme.Utils.HashUtils;
 
 import java.time.Duration;
@@ -89,38 +86,52 @@ public class Benchmark {
         return map;
     }
 
-    public static void tokenAuctionSeries(
-            TimetableQuery queryEngine,
-            int howManyToRun,
-            LessonCycles cycleRegistry) {
-        LocalTime then = LocalTime.now();
-        RandomLessonCycles.generateViaTokenAuction(queryEngine, howManyToRun, cycleRegistry);
-        LocalTime now = LocalTime.now();
-        Duration timeForAllocations = Duration.between(then, now);
-        long timePerAllocation = timeForAllocations.toNanos() / howManyToRun;
-        System.out.println("Time taken per allocation = " + timePerAllocation + "ns");
-    }
+//    public static void tokenAuctionSeries(
+//            TimetableQuery queryEngine,
+//            int howManyToRun,
+//            LessonCycles cycleRegistry) {
+//        LocalTime then = LocalTime.now();
+//        RandomLessonCycles.generateViaTokenAuction(queryEngine, howManyToRun, cycleRegistry);
+//        LocalTime now = LocalTime.now();
+//        Duration timeForAllocations = Duration.between(then, now);
+//        long timePerAllocation = timeForAllocations.toNanos() / howManyToRun;
+//        System.out.println("Time taken per allocation = " + timePerAllocation + "ns");
+//    }
 
-    public static void benchmarkCliques(Map<AcademicSubject, Set<LessonCycle>> groupedCycles) {
-        var firstKey = groupedCycles.keySet().stream().findFirst();
 
-        if (firstKey.isPresent()) {
-            AcademicSubject academicSubjectKey = firstKey.get();
-            var firstSubjectSet = groupedCycles.get(academicSubjectKey).stream().map(cycle -> (CanTessellate<TimetablePeriod>) cycle).collect(Collectors.toSet());
-            LessonCycleGraph firstGraph;
-            firstGraph = new LessonCycleGraph(firstSubjectSet);
-            var cliques = firstGraph.getBalancedCliques();
-            System.out.println("Number of cliques created: " + cliques.size());
-            var periodsAcrossAllCliques = cliques.stream().mapToInt(LessonCycleClique::sizeInU).sum();
-            System.out.println("Periods across all cliques: " + periodsAcrossAllCliques);
-            System.out.println(" ");
-//            cliques.forEach(lessonCycleClique -> {
-//                    System.out.println("Clique has " + lessonCycleClique.nodeCount() + " nodes with a total of " + lessonCycleClique.sizeInU() + " periods.");
-//                        System.out.println(lessonCycleClique);
-//        }
-//            );
+
+    public static void bencharkAllocatedCycleEfficiency(TimetableQuery queryEngine, LessonCycles cycleRegistry) {
+
+        System.out.println("Cycles generated. Beginning tessellation.");
+
+
+        Map<AcademicSubject, Set<LessonCycle>> groupedCycles = cycleRegistry.stream()
+                .collect(Collectors.groupingBy(LessonCycle::getSubject, Collectors.toSet()
+                        )
+                );
+
+        for (AcademicSubject key:groupedCycles.keySet()
+             ) {
+
+            var firstSubjectSet = groupedCycles.get(key);
+            System.out.println("Number of periods in " + key + " cycles: " + firstSubjectSet.stream().mapToInt(LessonCycle::getNumPeriods).sum());
+            Set<CanTessellate<TimetablePeriod>> firstUntessellatedSet = new HashSet<>(firstSubjectSet);
+            SubjectBoxTessellator myFirstTessellator = new SubjectBoxTessellator(key, 60, queryEngine);
+            System.out.println("Beginning Tessellation");
+            if (myFirstTessellator.solve(firstUntessellatedSet)) {
+                Set<TessellationBox<TimetablePeriod>> boxTessellatorSet = myFirstTessellator.getTessellatedItems();
+                int numBoxes = boxTessellatorSet.size();
+                System.out.println("Number of boxes created: " + numBoxes);
+                Set<SubjectCycleBox> subjectCycleBoxSet = boxTessellatorSet
+                        .stream()
+                        .map(timetablePeriodTessellationBox -> (SubjectCycleBox) timetablePeriodTessellationBox)
+                        .collect(Collectors.toSet());
+                int numOfPeriods = subjectCycleBoxSet.stream().mapToInt(SubjectCycleBox::countPeriods).sum();
+                System.out.println("Number of periods in the box set: " + numOfPeriods);
+                System.out.println("Ratio periods per box: " + (numOfPeriods/numBoxes));
+                System.out.println(" ");
+        }
 
         }
     }
-
 }

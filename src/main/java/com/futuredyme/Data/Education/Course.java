@@ -32,7 +32,7 @@ public class Course {
 
         public void addLessonsTokens(List<Integer> lessonsTokens) {
             this.lessonsTokens.addAll(lessonsTokens); // Add the contents of the list to prevent external modification
-            Collections.sort(lessonsTokens);
+            Collections.sort(this.lessonsTokens);
         }
 
         public String getDescription() {
@@ -79,6 +79,11 @@ public class Course {
                     throw new IllegalArgumentException("Period allocation must be at least one before building a Course");
                 }
                 return this.course;
+            }
+
+
+            public Curriculum getCurriculum() {
+                return course.getCurriculum();
             }
         }
     }

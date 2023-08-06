@@ -1,7 +1,7 @@
 package com.futuredyme.Data.Education;
 
-public record Level(String description, int rank) implements Comparable<Level> {
-    public Level {
+public record AcademicLevel(String description, int rank) implements Comparable<AcademicLevel> {
+    public AcademicLevel {
         if (description == null || description.isBlank()) {
             throw new IllegalArgumentException("Description must not be blank");
         }
@@ -11,7 +11,7 @@ public record Level(String description, int rank) implements Comparable<Level> {
     }
 
     @Override
-    public int compareTo(Level other) {
+    public int compareTo(AcademicLevel other) {
         return Integer.compare(this.rank, other.rank);
     }
 

@@ -1,89 +1,77 @@
 package com.futuredyme;
 
-import com.futuredyme.Data.Education.AcademicSubject;
-import com.futuredyme.Data.EducationScheduling.*;
+import com.futuredyme.Data.EducationScheduling.LessonCycle;
+import com.futuredyme.Data.EducationScheduling.LevelCycleBox;
 import com.futuredyme.Data.Registry.LessonCycles;
 import com.futuredyme.Data.Scheduling.Timetable;
-import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
-import com.futuredyme.Data.Tessellation.CanTessellate;
-import com.futuredyme.Data.Tessellation.Boxes.TessellationBox;
-import com.futuredyme.Sandbox.JuddTimetableConstants;
-import com.futuredyme.Sandbox.RandomLessonCycles;
-import com.futuredyme.Utils.Collatz;
+import com.futuredyme.Development.Benchmark;
+import com.futuredyme.Sandbox.*;
 
 import java.util.*;
-import java.util.function.DoubleToIntFunction;
-import java.util.stream.Collectors;
 
 public class Main {
     public static void main(String[] args) {
-        Timetable testTimetable = JuddTimetableConstants.buildTimetable();
-        TimetableQuery queryEngine = new TimetableQuery(testTimetable);
+        Timetable juddTimetableConstants = JuddTimetableConstants.buildTimetable();
         LessonCycles cycleRegistry = new LessonCycles();
-        Random rand = new Random();
+        JuddCoursePresets juddCourses = new JuddCoursePresets();
+        JuddFixedCycles juddFixedCycles = new JuddFixedCycles(juddCourses, juddTimetableConstants, cycleRegistry);
 
+        SpecificSchoolBuilder juddBuilder = new SpecificSchoolBuilder(juddTimetableConstants, cycleRegistry, juddCourses, juddFixedCycles);
+        Set<LessonCycle> allCycles = new HashSet<>();
+        Map<LevelCycleBox, Set<LessonCycle.Factory>> boxBuilderMap = new HashMap<>();
 
+        for (int i = 0; i < 100; i++) {
 
-
-        List<LessonCycle> randomCycles = RandomLessonCycles.generateViaTokenAuction(queryEngine, 1000, cycleRegistry);
-
-///** COMMENTED OUT STUFF STARTS HERE!
-        System.out.println("Cycles generated. Beginning tessellation.");
-
-//        var allSets = cycleRegistry.getSubjectCycleSets(60);
-
-        Map<AcademicSubject, Set<LessonCycle>> groupedCycles = randomCycles.stream()
-                .collect(Collectors.groupingBy(LessonCycle::getSubject, Collectors.toSet()
-                        )
-                );
-
-        for (AcademicSubject key:groupedCycles.keySet()
-             ) {
-
-            var firstSubjectSet = groupedCycles.get(key);
-            System.out.println("Number of periods in these cycles: " + firstSubjectSet.stream().mapToInt(LessonCycle::getNumPeriods).sum());
-            Set<CanTessellate<TimetablePeriod>> firstUntessellatedSet = new HashSet<>(firstSubjectSet);
-            SubjectBoxTessellator myFirstTessellator = new SubjectBoxTessellator(key, 60, queryEngine);
-            System.out.println("Beginning Tessellation");
-            if (myFirstTessellator.solve(firstUntessellatedSet)) {
-                Set<TessellationBox<TimetablePeriod>> boxTessellatorSet = myFirstTessellator.getTessellatedItems();
-                int numBoxes = boxTessellatorSet.size();
-                System.out.println("Number of boxes created: " + numBoxes);
-                Set<SubjectCycleBox> subjectCycleBoxSet = boxTessellatorSet
-                        .stream()
-                        .map(timetablePeriodTessellationBox -> (SubjectCycleBox) timetablePeriodTessellationBox)
-                        .collect(Collectors.toSet());
-                int numOfPeriods = subjectCycleBoxSet.stream().mapToInt(SubjectCycleBox::countPeriods).sum();
-                System.out.println("Number of periods in the box set: " + numOfPeriods);
-                System.out.println("Ratio periods per box: " + (numOfPeriods/numBoxes));
-//                subjectCycleBoxSet.forEach(System.out::println);
-                System.out.println(" ");
-        }
+            LevelCycleBox box = juddBuilder.getLevelCycleBox(YearGroup.YEAR_7);
+            Set<LessonCycle.Factory> factories = juddBuilder.initialiseObligatoryBuilders(YearGroup.YEAR_7, box);
+            boxBuilderMap.put(box, factories);
 
         }
 
+        List<LevelCycleBox> boxList = boxBuilderMap.keySet().stream().toList();
 
+        boxBuilderMap.keySet().forEach(levelCycleBox -> {
+            juddBuilder.addTokenAuctionsToQueue(boxBuilderMap.get(levelCycleBox), levelCycleBox, 1);
+        });
 
-//        System.out.println(allSets);
+        boxBuilderMap.keySet().forEach(levelCycleBox -> {
+            juddBuilder.addTokenAuctionsToQueue(boxBuilderMap.get(levelCycleBox), levelCycleBox, 2);
+        });
 
-//        for (Subject subjectKey:allSets.keySet()
-//             ) {
-//            if (allSets.get(subjectKey)!=null) {
-//                System.out.println(subjectKey.subjectName() + " has " + allSets.get(subjectKey).size() + " sets of cycles.");
-//                var cyclesOfSubject =randomCycles.stream().filter(lessonCycle -> lessonCycle.getSubject().equals(subjectKey)).toList();
-//                long numOfCycles = cyclesOfSubject.size();
-//                System.out.println("Total number of cycles: " +numOfCycles);
-//                long numOfPeriods = cyclesOfSubject.stream().map(LessonCycle::getNumPeriods).mapToInt(Integer::intValue).sum();
-//                long periodsFromSets = allSets.get(subjectKey).stream().map(LessonCycleSet::countPeriods).mapToInt(Integer::intValue).sum();
-//                System.out.println(numOfPeriods);
-//                System.out.println(periodsFromSets);
-//                System.out.println("No missing periods = " + (numOfPeriods==periodsFromSets) + "\n");
-//
-//            }
-//            else System.out.println("Subject key returned null.");
+        juddBuilder.callAuctions();
+
+//        boolean moreDoubles = true;
+//        while (moreDoubles) {
+//            moreDoubles = builders.stream().anyMatch(builder -> builder.hasTokensOfSize(2));
+//            juddBuilder.addTokenAuctionsToQueue(builders, box, 2);
 //        }
-//**/ MEGA COMMENT ENDS HERE
+//
+//        boolean moreSingles = true;
+//        while (moreSingles) {
+//            moreSingles = builders.stream().anyMatch(builder -> builder.hasTokensOfSize(1));
+//            juddBuilder.addTokenAuctionsToQueue(builders, box, 1);
+//        }
+//            Set<LessonCycle> lessonCycleSet = builders.stream().map(LessonCycle.Builder::build).collect(Collectors.toSet());
+//            allCycles.addAll(lessonCycleSet);
+
+        Benchmark.bencharkAllocatedCycleEfficiency(new TimetableQuery(juddTimetableConstants), cycleRegistry);
+
+
+
+
+        /** 1. Create LevelCycleBoxes for each year group.
+         *  2. Years 7 & 8 have no options.
+         *  3. Years 9-11 have 4 options, plus obligatory courses.
+         *  4. Years 12-13 have 4 options, plus 2 obligatory courses in Year 12 and 1 in year 13.
+         *
+         **/
+
+
+
+
+
+
     }
 
 }

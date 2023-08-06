@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Scheduling;
 
+import com.futuredyme.Data.EducationScheduling.PeriodCapacity;
 import com.futuredyme.Data.Interface.ITimetable;
 import com.futuredyme.Utils.Collatz;
 import com.futuredyme.Utils.NDiagonalMatrix;
@@ -220,5 +221,7 @@ public class TimetableQuery {
     }
 
 
-
+    public PeriodCapacity getStartingCapacity() {
+        return new PeriodCapacity(timetable.getPeriods().size(), getAllPeriods());
+    }
 }

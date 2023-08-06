@@ -47,8 +47,8 @@ public abstract class LessonCycleSet<T> implements ILessonCycleSet{
         return getAllPeriods().size();
     }
 
-    public List<LessonCycle> getAll() {
-        return lessonCycles.stream().toList();
+    public Set<LessonCycle> getAll() {
+        return new HashSet<>(lessonCycles);
     }
 
     public int hashCode() {
