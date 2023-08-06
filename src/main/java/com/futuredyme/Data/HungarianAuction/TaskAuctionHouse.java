@@ -51,7 +51,7 @@ public class TaskAuctionHouse<T> {
 
 
             // Call the results of the auctions until an auction comes back with unsuccessful buyers.
-            if (runningAuctions.size() == 0) {
+            if (runningAuctions.isEmpty()) {
                 return;
             } else {
                 callNextAuction();
@@ -84,8 +84,6 @@ public class TaskAuctionHouse<T> {
         completedAuctions.clear();
 
         actualTaskSources.forEach(ebuyer -> ebuyer.resetTokens(tokenSize));
-
-
     }
 */
 
@@ -110,7 +108,7 @@ public class TaskAuctionHouse<T> {
         if (winningWorkerMap != null) {
 //            System.out.println("Selling Lots.");
             List<Worker<T>> assignedWorkers = result.getAssignedWorkers();
-            series.getInventory().assignAll(assignedWorkers);
+            series.getWorkerPool().assignAll(assignedWorkers);
             winningWorkerMap.keySet().forEach(taskOffering -> {
                 Worker<T> worker = winningWorkerMap.get(taskOffering);
                 TaskSource<T> taskSource = auction.getSource(taskOffering);
@@ -124,7 +122,7 @@ public class TaskAuctionHouse<T> {
 
     private void createAuctions(AuctionSeries<T> auctionSeries) {
         Set<TaskSource<T>> actualTaskSources = auctionSeries.getBuyerSet();
-        WorkerPool<T> inventory = auctionSeries.getInventory();
+        WorkerPool<T> inventory = auctionSeries.getWorkerPool();
         int tokenSize = auctionSeries.getTokenSize();
         int auctionSeriesLimit = inventory.countAvailableWorkers();
 
