@@ -22,7 +22,7 @@ public abstract class TessellationBoxSolver<U> {
         tessellationQueue.addAll(itemsToBeTessellated);
         tessellationQueue.sort(this.getTessellatorComparator());
 
-        while(tessellationQueue.size() > 0) {
+        while(!tessellationQueue.isEmpty()) {
             CanTessellate<U> nextCanTessellate = tessellationQueue.pop();
             if (!insertNextItem(nextCanTessellate)) {
                 tessellationQueue.push(nextCanTessellate);

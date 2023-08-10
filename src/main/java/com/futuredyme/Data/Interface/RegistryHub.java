@@ -1,6 +1,6 @@
 package com.futuredyme.Data.Interface;
 
-import com.futuredyme.Data.Registry.SimpleRegistryQueries;
+import com.futuredyme.Data.EducationScheduling.Cycle.SimpleRegistryQueries;
 
 
 public interface RegistryHub {

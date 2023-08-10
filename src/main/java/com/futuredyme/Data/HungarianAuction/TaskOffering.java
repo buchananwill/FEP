@@ -3,6 +3,8 @@ package com.futuredyme.Data.HungarianAuction;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class TaskOffering<T> {
     private final T task;
@@ -65,12 +67,17 @@ public class TaskOffering<T> {
 
 
     public void tenderCosts(Set<Worker<T>> unassignedWorkers) {
+
         for (Worker<T> worker:unassignedWorkers
              ) {
-            TaskCost cost = worker.calculateBaseCost(this);
-            if (cost.getFinalValue()==Double.POSITIVE_INFINITY) continue;
-            modifyValueSum(worker, cost.getFinalValue());
+            tenderWorkerOffer(worker);
         }
+    }
+
+    private void tenderWorkerOffer(Worker<T> worker) {
+        TaskCost cost = worker.calculateBaseCost(this);
+        if (cost.getFinalValue()==Double.POSITIVE_INFINITY) return;
+        modifyValueSum(worker, cost.getFinalValue());
     }
 
 

@@ -12,7 +12,7 @@ public class AuctionSeries<E> {
         return workerPool;
     }
 
-    public Set<TaskSource<E>> getBuyerSet() {
+    public Set<TaskSource<E>> getTaskSourceSet() {
         return taskSourceSet;
     }
 

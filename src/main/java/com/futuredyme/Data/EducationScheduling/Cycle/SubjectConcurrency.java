@@ -1,7 +1,7 @@
-package com.futuredyme.Data.Registry;
+package com.futuredyme.Data.EducationScheduling.Cycle;
 
 import com.futuredyme.Data.Education.AcademicSubject;
-import com.futuredyme.Data.EducationScheduling.LessonCycle;
+import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 

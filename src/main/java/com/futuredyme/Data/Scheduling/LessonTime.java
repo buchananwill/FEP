@@ -1,9 +1,8 @@
 package com.futuredyme.Data.Scheduling;
 
-import com.futuredyme.Data.EducationScheduling.LessonCycle;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.HungarianAuction.TaskCost;
 import com.futuredyme.Data.HungarianAuction.TaskOffering;
-import com.futuredyme.Data.HungarianAuction.TaskSource;
 import com.futuredyme.Data.HungarianAuction.Worker;
 
 import java.time.Duration;
@@ -19,7 +18,7 @@ import java.util.stream.Stream;
 * If Lesson objects are mutable and you want to prevent them from being changed, consider deep copying them or making Lesson immutable.
 * */
 
-public class LessonTime extends Worker<LessonCycle.Factory> implements Comparable<LessonTime> {
+public class LessonTime extends Worker<CycleFactory> implements Comparable<LessonTime> {
     private final List<TimetablePeriod> timetablePeriods = new ArrayList<>();
     private final int length;
 
@@ -118,8 +117,8 @@ public class LessonTime extends Worker<LessonCycle.Factory> implements Comparabl
 
 
     @Override
-    public TaskCost calculateBaseCost(TaskOffering<LessonCycle.Factory> taskOffering) {
-        LessonCycle.Factory cycleFactory = taskOffering.getTask();
+    public TaskCost calculateBaseCost(TaskOffering<CycleFactory> taskOffering) {
+        CycleFactory cycleFactory = taskOffering.getTask();
         double cost = cycleFactory.offerFee(this);
         return new TaskCost(cost);
     }

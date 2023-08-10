@@ -4,7 +4,7 @@ import com.futuredyme.Data.Education.AcademicSubject;
 import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.Education.Curriculum;
 import com.futuredyme.Data.Education.AcademicLevel;
-import com.futuredyme.Data.EducationScheduling.LessonCycle;
+import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 
 import java.util.*;
 

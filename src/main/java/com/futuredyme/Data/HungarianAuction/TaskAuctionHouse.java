@@ -4,6 +4,11 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
+/**
+ * Responsible for determining who is able to enter an auction series, on the basis of who has tokens of the stated size.
+ * All auctions in the stack all called in LIFO order, as soon as the callRunningAuctions method is called.
+ * */
+
 public class TaskAuctionHouse<T> {
     AtomicInteger cancelledAuctionCounter = new AtomicInteger();
 
@@ -121,7 +126,7 @@ public class TaskAuctionHouse<T> {
     }
 
     private void createAuctions(AuctionSeries<T> auctionSeries) {
-        Set<TaskSource<T>> actualTaskSources = auctionSeries.getBuyerSet();
+        Set<TaskSource<T>> actualTaskSources = auctionSeries.getTaskSourceSet();
         WorkerPool<T> inventory = auctionSeries.getWorkerPool();
         int tokenSize = auctionSeries.getTokenSize();
         int auctionSeriesLimit = inventory.countAvailableWorkers();

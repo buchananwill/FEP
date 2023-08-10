@@ -1,10 +1,11 @@
 package com.futuredyme.Data.EducationScheduling;
 
 import com.futuredyme.Data.Education.Course;
+import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.Interface.RegistryHub;
 import com.futuredyme.Data.Registry.Courses;
-import com.futuredyme.Data.Registry.LessonCycles;
-import com.futuredyme.Data.Registry.SimpleRegistryQueries;
+import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycles;
+import com.futuredyme.Data.EducationScheduling.Cycle.SimpleRegistryQueries;
 import com.futuredyme.Data.Registry.Students;
 
 public class NativeDataHub implements RegistryHub {

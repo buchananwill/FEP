@@ -1,4 +1,4 @@
-package com.futuredyme.Data.EducationScheduling;
+package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Tessellation.Capacity;

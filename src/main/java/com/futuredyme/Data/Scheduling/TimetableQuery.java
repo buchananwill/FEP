@@ -1,6 +1,6 @@
 package com.futuredyme.Data.Scheduling;
 
-import com.futuredyme.Data.EducationScheduling.PeriodCapacity;
+import com.futuredyme.Data.EducationScheduling.Boxes.PeriodCapacity;
 import com.futuredyme.Data.Interface.ITimetable;
 import com.futuredyme.Utils.Collatz;
 import com.futuredyme.Utils.NDiagonalMatrix;

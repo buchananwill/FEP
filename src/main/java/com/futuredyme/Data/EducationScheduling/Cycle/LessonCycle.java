@@ -1,0 +1,196 @@
+package com.futuredyme.Data.EducationScheduling.Cycle;
+
+
+import com.futuredyme.Data.Education.Course;
+import com.futuredyme.Data.Education.AcademicSubject;
+import com.futuredyme.Data.Interface.Student;
+import com.futuredyme.Data.Interface.Teacher;
+import com.futuredyme.Data.Scheduling.LessonTime;
+import com.futuredyme.Data.Scheduling.TimetablePeriod;
+import com.futuredyme.Data.Tessellation.CanTessellate;
+
+import java.time.Duration;
+import java.util.*;
+import java.util.stream.Stream;
+
+import static com.futuredyme.Data.Scheduling.Timetable.SECONDS_IN_A_DAY;
+
+public class LessonCycle implements CanTessellate<TimetablePeriod> {
+    final Course course;
+    Teacher teacher;
+    private final Set<LessonTime> lessonTimes = new HashSet<>();
+
+    Set<TimetablePeriod> allPeriods = new HashSet<>();
+
+    private final Set<Student> enrolledStudents = new HashSet<>();
+
+    private int capacity = 0;
+
+    final int id;
+    private static final SubjectSpecificCounters subjectIdentifier = new SubjectSpecificCounters();
+
+
+    public LessonCycle(Course course) {
+        if (course == null) {
+            throw new IllegalArgumentException("Course must be provided.");
+        }
+        this.course = course;
+        this.id = subjectIdentifier.getNextID(course.getCurriculum().academicSubject());
+    }
+
+    public int getCapacity() {
+        return this.capacity;
+    }
+    public int getVacancies() {
+
+        return this.capacity - enrolledStudents.size();
+    }
+    public Set<Student> getEnrolledStudents() {
+        return new HashSet<>(enrolledStudents);
+    }
+
+    public Course getCourse() {
+        return this.course;
+    }
+
+    public int getEnrollmentCount() {
+        return enrolledStudents.size();
+    }
+
+    public List<TimetablePeriod> getPeriodsList() {
+    List<TimetablePeriod> timetablePeriodList = new ArrayList<>(allPeriods);
+    timetablePeriodList.sort(Comparator.naturalOrder());
+        return timetablePeriodList;
+
+    }
+
+    public Stream<TimetablePeriod> stream() {
+        return allPeriods.stream();
+    }
+
+    public void enrollStudent(Student student) {
+        if (enrolledStudents.size() == this.capacity) {
+            throw new IllegalArgumentException("Enrollment not possible - lesson cycle is at capacity.");
+        }
+        enrolledStudents.add(student);
+    }
+
+    public void removeStudent(Student student) {
+        enrolledStudents.remove(student);
+    }
+
+
+    public long getStartTime() {
+        if (this.lessonTimes.isEmpty()) {
+            throw new IllegalArgumentException("Cannot get start time of empty lesson cycle.");
+        }
+        TimetablePeriod firstPeriod = getPeriodsList().get(0);
+        int startTimeSeconds = firstPeriod.getStartTime().toSecondOfDay();
+        int daysToSeconds = (firstPeriod.cycleDay()-1) * SECONDS_IN_A_DAY;
+        return (long) startTimeSeconds + daysToSeconds;
+
+    }
+
+    public long getEndTime() {
+        if (this.lessonTimes.isEmpty()) {
+            throw new IllegalArgumentException("Cannot get start time of empty lesson cycle.");
+        }
+
+        TimetablePeriod lastPeriod = getPeriodsList().get(getPeriodsList().size()-1);
+        int endTimeSeconds = lastPeriod.getEndTime().toSecondOfDay();
+        int daysToSeconds = (lastPeriod.cycleDay()-1) * SECONDS_IN_A_DAY;
+        return (long) endTimeSeconds + daysToSeconds;
+
+    }
+
+    public Duration getTotalDuration() {
+        Duration totalDuration = Duration.ZERO;
+        for (LessonTime eachLessonTime : this.lessonTimes) {
+            totalDuration = totalDuration.plus(eachLessonTime.getTotalDuration());
+        }
+        return totalDuration;
+    }
+
+    public void getTimeEnclosure() {
+        // Implementation required
+    }
+
+    public Set<LessonTime> getAllLessons() {
+        return new HashSet<>(lessonTimes);
+    }
+
+    public int getNumLessons() {
+        return this.lessonTimes.size();
+    }
+
+    public boolean addLesson(LessonTime lessonTime) {
+        if (lessonTime.streamPeriods().anyMatch(allPeriods::contains)) return false;
+        this.lessonTimes.add(lessonTime);
+        this.allPeriods = new HashSet<>(
+                lessonTimes.stream()
+                        .flatMap(LessonTime::streamPeriods)
+                        .toList());
+        return true;
+    }
+
+    public boolean removeLesson(LessonTime lessonTime) {
+        boolean stateChange = this.lessonTimes.remove(lessonTime);
+        if (stateChange) {
+            Set<TimetablePeriod> updatedPeriods = new HashSet<>(allPeriods);
+            lessonTime.getTimetablePeriods().forEach(updatedPeriods::remove);
+            this.allPeriods = updatedPeriods;
+        }
+        return stateChange;
+    }
+
+    public void setCapacity(int capacity) {
+        if (capacity < 0) {
+            throw new IllegalArgumentException("Invalid capacity - cannot be negative.");
+        }
+        this.capacity = capacity;
+    }
+
+
+
+    @Override
+    public String toString() {
+        return "LessonCycle{" + course +
+                ", capacity=" + capacity +
+                '}';
+    }
+
+    public AcademicSubject getSubject() {
+        return course.getCurriculum().academicSubject();
+    }
+
+    public int getNumPeriods() {
+        return allPeriods.size();
+    }
+
+    @Override
+    public Set<TimetablePeriod> getShape() {
+        return new HashSet<>(allPeriods);
+    }
+
+    @Override
+    public int getSize() {
+        return getNumPeriods();
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getSubject(), id);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass())
+            return false;
+        LessonCycle otherLessonCycle = (LessonCycle) obj;
+        return getSubject().equals(otherLessonCycle.getSubject()) &&
+                id == otherLessonCycle.id;
+    }
+
+
+}

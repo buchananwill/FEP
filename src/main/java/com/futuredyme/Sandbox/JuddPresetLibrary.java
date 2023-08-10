@@ -1,15 +1,7 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.Education.AcademicLevel;
-import com.futuredyme.Data.Education.Course;
-import com.futuredyme.Data.EducationScheduling.LessonCycle;
-import com.futuredyme.Data.EducationScheduling.LevelCycleBox;
-import com.futuredyme.Data.EducationScheduling.PeriodCapacity;
-import com.futuredyme.Data.Registry.LessonCycles;
+import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycles;
 import com.futuredyme.Data.Scheduling.Timetable;
-
-import java.util.HashSet;
-import java.util.Set;
 
 public class JuddPresetLibrary {
 

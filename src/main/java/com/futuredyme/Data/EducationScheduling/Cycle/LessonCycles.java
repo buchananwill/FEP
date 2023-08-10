@@ -1,8 +1,7 @@
-package com.futuredyme.Data.Registry;
+package com.futuredyme.Data.EducationScheduling.Cycle;
 
 import com.futuredyme.Data.Education.AcademicSubject;
 import com.futuredyme.Data.EducationScheduling.Filters;
-import com.futuredyme.Data.EducationScheduling.LessonCycle;
 import com.futuredyme.Data.Interface.Student;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
@@ -14,6 +13,8 @@ import java.util.stream.Stream;
 public class LessonCycles implements SimpleRegistryQueries<LessonCycle>{
 
     private final Set<LessonCycle> allLessonCycles = new HashSet<>();
+
+    private LessonCyclesSnapshot currentSnapshot;
 
     public Set<LessonCycle> getAllEntries() {
         return new HashSet<>(allLessonCycles);
@@ -27,21 +28,38 @@ public class LessonCycles implements SimpleRegistryQueries<LessonCycle>{
         return allLessonCycles.stream();
     }
 
-    public void enrollStudentInCycle(Student student, LessonCycle lessonCycle) {
+    public synchronized void enrollStudentInCycle(Student student, LessonCycle lessonCycle) {
         System.out.println("Not yet implemented - enroll student.");
     }
 
-    public void unEnrollStudentFromCycle(Student student, LessonCycle lessonCycle) {
+    public synchronized void unEnrollStudentFromCycle(Student student, LessonCycle lessonCycle) {
         System.out.println("Not yet implemented - un-enroll student.");
     }
 
-    public boolean remove(LessonCycle lessonCycle) {
-        return allLessonCycles.remove(lessonCycle);
+    public synchronized boolean removeCycle(LessonCycle lessonCycle) {
+        boolean stateChange = allLessonCycles.remove(lessonCycle);
+        if (stateChange) currentSnapshot = null;
+        return stateChange;
     }
 
-    public boolean add(LessonCycle lessonCycle) {
-        return allLessonCycles.add(lessonCycle);
+    public synchronized boolean addCycle(LessonCycle lessonCycle) {
+        boolean stateChange = allLessonCycles.add(lessonCycle);
+        if (stateChange) currentSnapshot = null;
+        return stateChange;
     }
+    public synchronized boolean removeLessonFromCycle(LessonTime lessonTime, LessonCycle lessonCycle) {
+        boolean stateChange = lessonCycle.removeLesson(lessonTime);
+        if (stateChange) currentSnapshot = null;
+        return stateChange;
+    }
+
+    public synchronized boolean addLessonToCycle(LessonTime lessonTime, LessonCycle lessonCycle) {
+        boolean stateChange = lessonCycle.addLesson(lessonTime);
+        if (stateChange) currentSnapshot = null;
+        return stateChange;
+    }
+
+
 
     private void addTimetablePeriodToCache(TimetablePeriod period, LessonCycle lessonCycle, HashMap<AcademicSubject, Map<TimetablePeriod, Set<LessonCycle>>> exclusionCache) {
         AcademicSubject subject = lessonCycle.getSubject();
@@ -65,18 +83,21 @@ public class LessonCycles implements SimpleRegistryQueries<LessonCycle>{
                 .collect(Collectors.toSet());
     }
 
-    public SubjectConcurrency getRegistrySnapshot() {
-        HashMap<AcademicSubject, Map<TimetablePeriod, Set<LessonCycle>>> exclusionCache = new HashMap<>();
-        for (LessonCycle lessonCycle:allLessonCycles
-             ) {
-        lessonCycle.stream().forEach(tPeriod -> this.addTimetablePeriodToCache(tPeriod, lessonCycle, exclusionCache));;
+    public synchronized SubjectConcurrency getRegistrySnapshot() {
+        if (currentSnapshot==null) {
+            HashMap<AcademicSubject, Map<TimetablePeriod, Set<LessonCycle>>> exclusionCache = new HashMap<>();
+            for (LessonCycle lessonCycle : allLessonCycles
+            ) {
+                lessonCycle.stream().forEach(tPeriod -> this.addTimetablePeriodToCache(tPeriod, lessonCycle, exclusionCache));
+                ;
+            }
+            currentSnapshot = new LessonCyclesSnapshot(
+                    new HashSet<>(allLessonCycles),
+                    new HashMap<>(exclusionCache)
+            );
         }
 
-
-        return new LessonCyclesSnapshot(
-                new HashSet<>(allLessonCycles),
-                new HashMap<>(exclusionCache)
-        );
+        return currentSnapshot;
     }
 
 

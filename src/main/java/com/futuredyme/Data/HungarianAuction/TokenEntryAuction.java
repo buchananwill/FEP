@@ -4,6 +4,12 @@ import java.util.*;
 import java.util.concurrent.Callable;
 import java.util.concurrent.atomic.AtomicInteger;
 
+/**
+ * Within the allocation framework, TokenEntryAuction handles the decisions of:
+ *  - Who joins this allocation round, on the basis of who has tokens remaining.
+ * The actual allocation decision is deferred to the Hungarian Algorithm.
+ * */
+
 public class TokenEntryAuction<T> implements Runnable, Callable<AuctionResult<T>> {
 
     private static final AtomicInteger auctionCounter = new AtomicInteger(0);

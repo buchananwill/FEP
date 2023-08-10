@@ -1,8 +1,11 @@
 package com.futuredyme.Development;
 
 import com.futuredyme.Data.Education.AcademicSubject;
-import com.futuredyme.Data.EducationScheduling.*;
-import com.futuredyme.Data.Registry.LessonCycles;
+import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxTessellator;
+import com.futuredyme.Data.EducationScheduling.Boxes.LessonCycleBox;
+import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
+import com.futuredyme.Data.People.Person;
+import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycles;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
 import com.futuredyme.Data.Tessellation.Boxes.TessellationBox;
@@ -116,17 +119,17 @@ public class Benchmark {
             var firstSubjectSet = groupedCycles.get(key);
             System.out.println("Number of periods in " + key + " cycles: " + firstSubjectSet.stream().mapToInt(LessonCycle::getNumPeriods).sum());
             Set<CanTessellate<TimetablePeriod>> firstUntessellatedSet = new HashSet<>(firstSubjectSet);
-            SubjectBoxTessellator myFirstTessellator = new SubjectBoxTessellator(key, 60, queryEngine);
+            CycleBoxTessellator myFirstTessellator = new CycleBoxTessellator(key, 60, queryEngine);
             System.out.println("Beginning Tessellation");
             if (myFirstTessellator.solve(firstUntessellatedSet)) {
                 Set<TessellationBox<TimetablePeriod>> boxTessellatorSet = myFirstTessellator.getTessellatedItems();
                 int numBoxes = boxTessellatorSet.size();
                 System.out.println("Number of boxes created: " + numBoxes);
-                Set<SubjectCycleBox> subjectCycleBoxSet = boxTessellatorSet
+                Set<LessonCycleBox<Person>> subjectCycleBoxSet = boxTessellatorSet
                         .stream()
-                        .map(timetablePeriodTessellationBox -> (SubjectCycleBox) timetablePeriodTessellationBox)
+                        .map(timetablePeriodTessellationBox -> (LessonCycleBox<Person>) timetablePeriodTessellationBox)
                         .collect(Collectors.toSet());
-                int numOfPeriods = subjectCycleBoxSet.stream().mapToInt(SubjectCycleBox::countPeriods).sum();
+                int numOfPeriods = subjectCycleBoxSet.stream().mapToInt(LessonCycleBox::countPeriods).sum();
                 System.out.println("Number of periods in the box set: " + numOfPeriods);
                 System.out.println("Ratio periods per box: " + (numOfPeriods/numBoxes));
                 System.out.println(" ");

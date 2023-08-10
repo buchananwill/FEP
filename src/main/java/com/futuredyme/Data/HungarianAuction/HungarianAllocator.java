@@ -2,6 +2,10 @@ package com.futuredyme.Data.HungarianAuction;
 
 import java.util.*;
 
+/**
+ * Responsible for the decision of which worker to allocate to which task, on the basis of their stated fee.
+ * */
+
 public class HungarianAllocator<T> {
     private final CostMatrix<T> absoluteCostMatrix;
     private final CostMatrix<T> relativeCostMatrix;
@@ -115,6 +119,7 @@ public class HungarianAllocator<T> {
     }
 
     private void computeBaseCosts() {
+
         for (TaskOffering<T> offering:unassignedTasks
              ) {
            offering.tenderCosts(unassignedWorkers);

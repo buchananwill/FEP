@@ -1,13 +1,18 @@
 package com.futuredyme;
 
-import com.futuredyme.Data.EducationScheduling.LessonCycle;
-import com.futuredyme.Data.EducationScheduling.LevelCycleBox;
-import com.futuredyme.Data.Registry.LessonCycles;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
+import com.futuredyme.Data.EducationScheduling.Boxes.LessonCycleBox;
+
+import com.futuredyme.Data.People.Person;
+import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycles;
 import com.futuredyme.Data.Scheduling.Timetable;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
 import com.futuredyme.Development.Benchmark;
 import com.futuredyme.Sandbox.*;
 
+import java.time.Duration;
+import java.time.LocalTime;
 import java.util.*;
 
 public class Main {
@@ -19,17 +24,18 @@ public class Main {
 
         SpecificSchoolBuilder juddBuilder = new SpecificSchoolBuilder(juddTimetableConstants, cycleRegistry, juddCourses, juddFixedCycles);
         Set<LessonCycle> allCycles = new HashSet<>();
-        Map<LevelCycleBox, Set<LessonCycle.Factory>> boxBuilderMap = new HashMap<>();
+        Map<LessonCycleBox<Person>, Set<CycleFactory>> boxBuilderMap = new HashMap<>();
+        int numberOfAllocations = 100;
 
-        for (int i = 0; i < 100; i++) {
+        for (int i = 0; i < numberOfAllocations; i++) {
 
-            LevelCycleBox box = juddBuilder.getLevelCycleBox(YearGroup.YEAR_7);
-            Set<LessonCycle.Factory> factories = juddBuilder.initialiseObligatoryBuilders(YearGroup.YEAR_7, box);
+            LessonCycleBox<Person> box = juddBuilder.getLessonCycleBox(YearGroup.YEAR_7);
+            Set<CycleFactory> factories = juddBuilder.initialiseObligatoryBuilders(YearGroup.YEAR_7, box);
             boxBuilderMap.put(box, factories);
 
         }
 
-        List<LevelCycleBox> boxList = boxBuilderMap.keySet().stream().toList();
+        List<LessonCycleBox<Person>> boxList = boxBuilderMap.keySet().stream().toList();
 
         boxBuilderMap.keySet().forEach(levelCycleBox -> {
             juddBuilder.addTokenAuctionsToQueue(boxBuilderMap.get(levelCycleBox), levelCycleBox, 1);
@@ -38,8 +44,11 @@ public class Main {
         boxBuilderMap.keySet().forEach(levelCycleBox -> {
             juddBuilder.addTokenAuctionsToQueue(boxBuilderMap.get(levelCycleBox), levelCycleBox, 2);
         });
-
+        LocalTime before = LocalTime.now();
         juddBuilder.callAuctions();
+        LocalTime after = LocalTime.now();
+        Duration between = Duration.between(before, after);
+        System.out.println("Time taken for " + numberOfAllocations + " allocations: " + between.toMillis());
 
 //        boolean moreDoubles = true;
 //        while (moreDoubles) {
@@ -55,12 +64,14 @@ public class Main {
 //            Set<LessonCycle> lessonCycleSet = builders.stream().map(LessonCycle.Builder::build).collect(Collectors.toSet());
 //            allCycles.addAll(lessonCycleSet);
 
+
+
         Benchmark.bencharkAllocatedCycleEfficiency(new TimetableQuery(juddTimetableConstants), cycleRegistry);
 
 
 
 
-        /** 1. Create LevelCycleBoxes for each year group.
+        /** 1. Create LessonCycleBox<Student> for each year group.
          *  2. Years 7 & 8 have no options.
          *  3. Years 9-11 have 4 options, plus obligatory courses.
          *  4. Years 12-13 have 4 options, plus 2 obligatory courses in Year 12 and 1 in year 13.

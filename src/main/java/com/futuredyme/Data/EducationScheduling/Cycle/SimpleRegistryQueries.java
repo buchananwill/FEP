@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Registry;
+package com.futuredyme.Data.EducationScheduling.Cycle;
 
 import java.util.Set;
 
@@ -6,9 +6,9 @@ import java.util.Set;
 public interface SimpleRegistryQueries<T> {
     Set<T> getAllEntries();
 
-    boolean add(T entry);
+    boolean addCycle(T entry);
 
-    boolean remove(T entry);
+    boolean removeCycle(T entry);
 
     boolean contains(T entry);
 }

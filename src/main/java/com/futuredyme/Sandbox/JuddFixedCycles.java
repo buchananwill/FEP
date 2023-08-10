@@ -1,8 +1,9 @@
 package com.futuredyme.Sandbox;
 
 import com.futuredyme.Data.Education.Course;
-import com.futuredyme.Data.EducationScheduling.LessonCycle;
-import com.futuredyme.Data.Registry.LessonCycles;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
+import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycles;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.Timetable;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
@@ -76,7 +77,7 @@ public class JuddFixedCycles implements FixedCycles {
                 .findFirst();
         LessonTime formPeriodLessonTime;
         if (firstPeriodFriday0.isPresent()) {formPeriodLessonTime = new LessonTime(firstPeriodFriday0.get());
-        LessonCycle.Factory formPeriodFactory = new LessonCycle.Factory(formPeriod, cycleRegistry, timetableQuery);
+        CycleFactory formPeriodFactory = new CycleFactory(formPeriod, cycleRegistry, timetableQuery);
         formPeriodFactory.receiveWorker(formPeriodLessonTime);
         return formPeriodFactory.build();
         } else throw new IllegalStateException("Optional " + firstPeriodFriday0 + " empty - couldn't create cycle.");
@@ -85,7 +86,7 @@ public class JuddFixedCycles implements FixedCycles {
 
     private LessonCycle gamesFixedCycle(YearGroup yearGroup, DayOfWeek dayOfWeek, List<Integer> weekNumbers) {
         Course games = juddCourses.getCourse(yearGroup, SubjectName.GAMES);
-        LessonCycle.Factory gamesFactory = new LessonCycle.Factory(games, cycleRegistry, timetableQuery);
+        CycleFactory gamesFactory = new CycleFactory(games, cycleRegistry, timetableQuery);
 
         weekNumbers.stream().map(weekNumber -> {
                             List<TimetablePeriod> afternoonPeriods = juddTimetable.stream()

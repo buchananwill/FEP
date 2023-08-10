@@ -3,9 +3,9 @@
 //import com.futuredyme.Data.HungarianAuction.TaskSource;
 //import com.futuredyme.Data.HungarianAuction.TaskAuctionHouse;
 //import com.futuredyme.Data.Education.Course;
-//import com.futuredyme.Data.EducationScheduling.LessonCycle;
-//import com.futuredyme.Data.EducationScheduling.LessonCycle.Factory;
-//import com.futuredyme.Data.Registry.LessonCycles;
+//import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
+//import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle.Factory;
+//import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycles;
 //import com.futuredyme.Data.Scheduling.LessonTime;
 //import com.futuredyme.Data.Scheduling.TimetablePeriod;
 //import com.futuredyme.Data.Scheduling.TimetableQuery;
