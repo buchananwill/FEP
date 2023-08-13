@@ -9,6 +9,8 @@ import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycles;
 import com.futuredyme.Data.Scheduling.Timetable;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
 import com.futuredyme.Development.Benchmark;
+import com.futuredyme.GUI.Frames.GUITest;
+import com.futuredyme.GUI.UISetup;
 import com.futuredyme.Sandbox.*;
 
 import java.time.Duration;
@@ -17,6 +19,7 @@ import java.util.*;
 
 public class Main {
     public static void main(String[] args) {
+        UISetup.initLAF();
         Timetable juddTimetableConstants = JuddTimetableConstants.buildTimetable();
         LessonCycles cycleRegistry = new LessonCycles();
         JuddCoursePresets juddCourses = new JuddCoursePresets();
@@ -25,7 +28,7 @@ public class Main {
         SpecificSchoolBuilder juddBuilder = new SpecificSchoolBuilder(juddTimetableConstants, cycleRegistry, juddCourses, juddFixedCycles);
         Set<LessonCycle> allCycles = new HashSet<>();
         Map<LessonCycleBox<Person>, Set<CycleFactory>> boxBuilderMap = new HashMap<>();
-        int numberOfAllocations = 100;
+        int numberOfAllocations = 50;
 
         for (int i = 0; i < numberOfAllocations; i++) {
 
@@ -64,6 +67,7 @@ public class Main {
 //            Set<LessonCycle> lessonCycleSet = builders.stream().map(LessonCycle.Builder::build).collect(Collectors.toSet());
 //            allCycles.addAll(lessonCycleSet);
 
+        GUITest GUITestFrame = new GUITest(juddTimetableConstants);
 
 
         Benchmark.bencharkAllocatedCycleEfficiency(new TimetableQuery(juddTimetableConstants), cycleRegistry);
