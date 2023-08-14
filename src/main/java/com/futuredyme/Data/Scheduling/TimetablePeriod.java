@@ -1,11 +1,16 @@
 package com.futuredyme.Data.Scheduling;
 
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.Data.HungarianAuction.TaskCost;
+import com.futuredyme.Data.HungarianAuction.TaskOffering;
+import com.futuredyme.Data.HungarianAuction.Worker;
+
 import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalTime;
 import java.util.Objects;
 
-public class TimetablePeriod implements Comparable<TimetablePeriod> {
+public class TimetablePeriod implements Comparable<TimetablePeriod>, Worker<CycleFactory> {
 
     private final Period period;
     private final DayOfWeek dayOfWeek;
@@ -26,8 +31,8 @@ public class TimetablePeriod implements Comparable<TimetablePeriod> {
     }
 
     public boolean isBefore(TimetablePeriod other) {
-        if (this.cycleDay() < other.cycleDay()) return true;
-        else if (this.cycleDay() > other.cycleDay()) return false;
+        if (this.getCycleDay() < other.getCycleDay()) return true;
+        else if (this.getCycleDay() > other.getCycleDay()) return false;
         else return this.period.isBefore(other.period);
     }
 
@@ -60,13 +65,13 @@ public class TimetablePeriod implements Comparable<TimetablePeriod> {
         return Duration.between(period.getStartTime(), period.getEndTime());
     }
 
-    public int cycleDay() {
+    public int getCycleDay() {
         return dayOfWeek.getValue() + zeroIndexedWeekNumber * 7; // (Days in the week)
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(period, cycleDay());
+        return Objects.hash(period, getCycleDay());
     }
 
     @Override
@@ -79,7 +84,13 @@ public class TimetablePeriod implements Comparable<TimetablePeriod> {
         }
         TimetablePeriod other = (TimetablePeriod) obj;
         return Objects.equals(period, other.period) &&
-                Objects.equals(cycleDay(), other.cycleDay());
+                Objects.equals(getCycleDay(), other.getCycleDay());
     }
 
+    @Override
+    public TaskCost calculateBaseCost(TaskOffering<CycleFactory> taskOffering) {
+        CycleFactory cycleFactory = taskOffering.getTask();
+        double cost = cycleFactory.offerFee(new LessonTime(this));
+        return new TaskCost(cost);
+    }
 }

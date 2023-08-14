@@ -86,7 +86,7 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
         }
         TimetablePeriod firstPeriod = getPeriodsList().get(0);
         int startTimeSeconds = firstPeriod.getStartTime().toSecondOfDay();
-        int daysToSeconds = (firstPeriod.cycleDay()-1) * SECONDS_IN_A_DAY;
+        int daysToSeconds = (firstPeriod.getCycleDay()-1) * SECONDS_IN_A_DAY;
         return (long) startTimeSeconds + daysToSeconds;
 
     }
@@ -98,7 +98,7 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
 
         TimetablePeriod lastPeriod = getPeriodsList().get(getPeriodsList().size()-1);
         int endTimeSeconds = lastPeriod.getEndTime().toSecondOfDay();
-        int daysToSeconds = (lastPeriod.cycleDay()-1) * SECONDS_IN_A_DAY;
+        int daysToSeconds = (lastPeriod.getCycleDay()-1) * SECONDS_IN_A_DAY;
         return (long) endTimeSeconds + daysToSeconds;
 
     }

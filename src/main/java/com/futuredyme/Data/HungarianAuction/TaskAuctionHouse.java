@@ -21,8 +21,7 @@ public class TaskAuctionHouse<T> {
     Map<TokenEntryAuction<T>, AuctionSeries<T>> auctionSeriesMap = new HashMap<>();
 
 
-    public void openAuctionSeries(Set<? extends Worker<T>> workerSet, Set<TaskSource<T>> potentialTaskSources, int tokenSize) {
-        WorkerPool<T> workerPool = new WorkerPool<>(workerSet);
+    public void openAuctionSeries(WorkerPool<T> workerPool, Set<TaskSource<T>> potentialTaskSources, int tokenSize) {
 
         Set<TaskSource<T>> actualTaskSources = potentialTaskSources
                 .stream()
@@ -105,19 +104,19 @@ public class TaskAuctionHouse<T> {
         }
 
 //        System.out.println("Calling auction.");
-        Map<TaskOffering<T>, Worker<T>> winningWorkerMap = result.getAssignedWorkerMap();
+        Map<TaskOffering<T>, WorkerGrouping<T>> winningWorkerMap = result.getAssignedWorkerMap();
 
         AuctionSeries<T> series = auctionSeriesMap.get(auction);
 
 //        Assign the winning workers.
         if (winningWorkerMap != null) {
 //            System.out.println("Selling Lots.");
-            List<Worker<T>> assignedWorkers = result.getAssignedWorkers();
+            List<WorkerGrouping<T>> assignedWorkers = result.getAssignedWorkers();
             series.getWorkerPool().assignAll(assignedWorkers);
             winningWorkerMap.keySet().forEach(taskOffering -> {
-                Worker<T> worker = winningWorkerMap.get(taskOffering);
+                WorkerGrouping<T> workerGrouping = winningWorkerMap.get(taskOffering);
                 TaskSource<T> taskSource = auction.getSource(taskOffering);
-                taskSource.receiveWorker(worker);
+                taskSource.receiveWorkerGrouping(workerGrouping);
                     }
             );
         }
@@ -127,13 +126,13 @@ public class TaskAuctionHouse<T> {
 
     private void createAuctions(AuctionSeries<T> auctionSeries) {
         Set<TaskSource<T>> actualTaskSources = auctionSeries.getTaskSourceSet();
-        WorkerPool<T> inventory = auctionSeries.getWorkerPool();
+        WorkerPool<T> workerPool = auctionSeries.getWorkerPool();
         int tokenSize = auctionSeries.getTokenSize();
-        int auctionSeriesLimit = inventory.countAvailableWorkers();
+        int auctionSeriesLimit = workerPool.countAvailableWorkerGroupings(tokenSize);
 
-        //        Janky infinite loop risk.
+
         while (auctionSeriesLimit > 0) {
-            TokenEntryAuction<T> tokenEntryAuction = new TokenEntryAuction<>(tokenSize, inventory, actualTaskSources);
+            TokenEntryAuction<T> tokenEntryAuction = new TokenEntryAuction<>(tokenSize, workerPool, actualTaskSources);
             // Start the auction running.
             tokenEntryAuction.run();
             if (tokenEntryAuction.getCurrentState() == TokenEntryAuction.AuctionState.COMPLETE_NULL) {

@@ -2,10 +2,7 @@ package com.futuredyme.Data.EducationScheduling.Cycle;
 
 import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.LessonCycleBox;
-import com.futuredyme.Data.HungarianAuction.TaskOffering;
-import com.futuredyme.Data.HungarianAuction.TaskSource;
-import com.futuredyme.Data.HungarianAuction.Worker;
-import com.futuredyme.Data.HungarianAuction.WorkerPool;
+import com.futuredyme.Data.HungarianAuction.*;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
@@ -43,7 +40,7 @@ public class CycleFactory implements TaskSource<CycleFactory> {
     private Duration minInterLessonDelta;
     private int currentSeed;
 
-    private Set<LessonTime> feasibleLessons;
+    private final Map<Integer, WorkerPool<CycleFactory>> mapTokensToWorkerPools = new HashMap<>();
 
     private TimetablePeriod idealPeriod; // Changes in every round of the auction.
 
@@ -118,13 +115,20 @@ public class CycleFactory implements TaskSource<CycleFactory> {
         return true;
     }
 
-    private void updateFeasibleLessons(Set<LessonTime> availableLessons) {
-
-        feasibleLessons = availableLessons.stream()
-                .filter(lessonTime ->
-                        lessonTime.streamPeriods().allMatch(this::proximityFilter))
+    private Set<WorkerGrouping<CycleFactory>> getFeasibleWorkerGroupings(List<WorkerGrouping<CycleFactory>> workerPool) {
+        return workerPool
+                .stream()
+                .filter(this::workerGroupingIsFeasible)
                 .collect(Collectors.toSet());
+    }
 
+    private boolean workerGroupingIsFeasible(WorkerGrouping<CycleFactory> cycleFactoryWorkerGrouping) {
+            LessonTime candidateTime = this.castToLessonTime(cycleFactoryWorkerGrouping);
+            return lessonTimeIsFeasible(candidateTime);
+    }
+
+    private boolean lessonTimeIsFeasible(LessonTime candidateTime) {
+        return candidateTime.streamPeriods().allMatch(this::proximityFilter);
     }
 
     public TimetablePeriod getIdealPeriod(){
@@ -135,17 +139,25 @@ public class CycleFactory implements TaskSource<CycleFactory> {
      *  The current algorithm used by the token entry auction Buyer interface.
      * **/
 
-    private double avoidTakingTheLastPeriodOnThatDay(LessonTime lessonTime, Set<LessonTime> availableLessons) {
+    /*
+     *
+     // Temporarily disabled method.
+
+    private double avoidTakingTheLastPeriodOnThatDay(LessonTime lessonTime) {
         int cycleDay = lessonTime.getCycleDay();
-        long numberOfWorkersLeftThatDay = availableLessons
+        int tokenSize = lessonTime.length();
+        long numberOfWorkersLeftThatDay = getFeasibleWorkerGroupings(tokenSize)
                 .stream()
+                .map(this::castToLessonTime)
                 .filter(availableWorker -> availableWorker.getCycleDay()==cycleDay)
                 .count();
-        if (numberOfWorkersLeftThatDay == 1) return 0.1;
+        if (numberOfWorkersLeftThatDay == 1) return 0.5;
         return 0;
     }
+    */
 
-    private LessonTime castToLessonTime(Worker<CycleFactory> factoryWorker) {
+
+    private LessonTime castToLessonTime(WorkerGrouping<CycleFactory> factoryWorker) {
         if (factoryWorker instanceof LessonTime)
             return (LessonTime) factoryWorker;
         throw new IllegalArgumentException("Cannot handle workers not of type LessonTime");
@@ -179,13 +191,14 @@ public class CycleFactory implements TaskSource<CycleFactory> {
 
 
     @Override
-    public boolean joinAuction(int tokenSize, WorkerPool<CycleFactory> inventory) {
+    public boolean joinAuction(int tokenSize, WorkerPool<CycleFactory> workerPool) {
         for (int token = 0; token < auctionTokens.size(); token++) {
             int currentToken = auctionTokens.get(token);
             if (currentToken==tokenSize) {
                 auctionTokens.remove(Integer.valueOf(currentToken));
                 auctionEntryCounter++;
                 registrySnapshot = cyclesRegistry.getRegistrySnapshot();
+                mapTokensToWorkerPools.put(tokenSize, workerPool);
                 return true;
             }
         }
@@ -193,8 +206,10 @@ public class CycleFactory implements TaskSource<CycleFactory> {
     }
 
     @Override
-    public void receiveWorker(Worker<CycleFactory> worker) {
-        LessonTime lessonTime = this.castToLessonTime(worker);
+    public void receiveWorkerGrouping(WorkerGrouping<CycleFactory> workerGrouping) {
+        LessonTime lessonTime = this.castToLessonTime(workerGrouping);
+        if (boxToContainCycle != null && !lessonTime.fits(boxToContainCycle.getResidual().getShape())) throw new IllegalStateException("Incorrect allocation has occurred.");
+
         cyclesRegistry.addLessonToCycle(lessonTime, lessonCycle);
 //        TODO Remove the exclusion cache for the CycleFactory??
         exclusionCache.put(
@@ -203,7 +218,7 @@ public class CycleFactory implements TaskSource<CycleFactory> {
         );
 
         rotateSeed(1);
-        addToLog("Lesson purchased: " + worker);
+        addToLog("Lesson purchased: " + workerGrouping);
 //            addToLog("Next ideal period: " + idealPeriod);
     }
 
@@ -232,29 +247,37 @@ public class CycleFactory implements TaskSource<CycleFactory> {
     }
 
     @Override
-    public int checkFeasibilityCount(WorkerPool<CycleFactory> workerPool, int tokenSize) {
-        int lessonsNeededTotal = (int) course.getLessonsTokens().stream().filter(integer -> integer.equals(tokenSize)).count();
-        int lessonsPurchasedThisSize = (int) lessonCycle.getAllLessons().stream().filter(lessonTime -> lessonTime.streamPeriods().count() == tokenSize).count();
-        int remainingLessonsNeeded = lessonsNeededTotal - lessonsPurchasedThisSize;
+    public int getFeasibilitySurplus(List<WorkerGrouping<CycleFactory>> availableGroupings, int tokenSize) {
+        // Check number of unallocated lessons.
+        int remainingLessonsNeeded = countUnallocatedLessons(tokenSize);
+
         if (remainingLessonsNeeded > 0) {
-            Set<LessonTime> lessonTimeSet = workerPool.getAvailableWorkers()
+            Set<LessonTime> lessonTimeSet = availableGroupings
                     .stream()
                     .map(this::castToLessonTime)
                     .collect(Collectors.toSet());
-            updateFeasibleLessons(lessonTimeSet);
-            return feasibleLessons.size() - remainingLessonsNeeded;
+            Set<WorkerGrouping<CycleFactory>> feasibleWorkers = getFeasibleWorkerGroupings(availableGroupings);
+            //
+            return feasibleWorkers.size() - remainingLessonsNeeded;
         }
         else return 1;
     }
 
-    @Override
-    public List<Worker<CycleFactory>> getEssentialWorkers() {
-        return new ArrayList<>(feasibleLessons);
+    private int countUnallocatedLessons(int tokenSize) {
+        int workersNeededTotal = (int) course.getLessonsTokens().stream().filter(integer -> integer.equals(tokenSize)).count();
+        int workersHiredThisSize = (int) lessonCycle.getAllLessons().stream().filter(lessonTime -> lessonTime.streamPeriods().count() == tokenSize).count();
+        int remainingLessonsNeeded = workersNeededTotal - workersHiredThisSize;
+        return remainingLessonsNeeded;
     }
 
     @Override
-    public void recallWorker(Worker<CycleFactory> worker) {
-        LessonTime lessonTime = this.castToLessonTime(worker);
+    public List<Worker<CycleFactory>> getEssentialWorkers(int tokenSize) {
+        return null;
+    }
+
+    @Override
+    public void recallWorkerGrouping(WorkerGrouping<CycleFactory> workerGrouping) {
+        LessonTime lessonTime = this.castToLessonTime(workerGrouping);
         lessonCycle.removeLesson(lessonTime);
         exclusionCache.remove(lessonTime);
         rotateSeed(1);
@@ -324,7 +347,8 @@ public class CycleFactory implements TaskSource<CycleFactory> {
 
     public double offerFee(LessonTime lessonTime) {
 
-        if (!feasibleLessons.contains(lessonTime)) return Double.POSITIVE_INFINITY;
+
+        if (!lessonTimeIsFeasible(lessonTime)) return Double.POSITIVE_INFINITY;
 
         double fee = 0;
 
@@ -332,7 +356,7 @@ public class CycleFactory implements TaskSource<CycleFactory> {
 
         fee += phaseFromIdealPeriod(lessonTime);
         fee += modifyValueWithExclusionIncrease(lessonTime);
-        fee += avoidTakingTheLastPeriodOnThatDay(lessonTime, this.feasibleLessons);
+//        fee += avoidTakingTheLastPeriodOnThatDay(lessonTime);
 
         return fee;
     }

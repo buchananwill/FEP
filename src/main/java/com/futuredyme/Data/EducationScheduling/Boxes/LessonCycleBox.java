@@ -65,13 +65,14 @@ public class LessonCycleBox<P extends Person> implements TessellationBox<Timetab
 
     @Override
     public String toString() {
-        String cyclesAsString = "";
-
-        for (LessonCycle cycle : lessonCycles) {
-            cyclesAsString = cyclesAsString.concat("\n " + cycle);
-        }
-
-        return "\n CycleSet{" + cyclesAsString + '}';
+        return "Box " + id;
+//        String cyclesAsString = "";
+//
+//        for (LessonCycle cycle : lessonCycles) {
+//            cyclesAsString = cyclesAsString.concat("\n " + cycle);
+//        }
+//
+//        return "\n CycleSet{" + cyclesAsString + '}';
     }
 
     @Override

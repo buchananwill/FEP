@@ -78,7 +78,7 @@ public class JuddFixedCycles implements FixedCycles {
         LessonTime formPeriodLessonTime;
         if (firstPeriodFriday0.isPresent()) {formPeriodLessonTime = new LessonTime(firstPeriodFriday0.get());
         CycleFactory formPeriodFactory = new CycleFactory(formPeriod, cycleRegistry, timetableQuery);
-        formPeriodFactory.receiveWorker(formPeriodLessonTime);
+        formPeriodFactory.receiveWorkerGrouping(formPeriodLessonTime);
         return formPeriodFactory.build();
         } else throw new IllegalStateException("Optional " + firstPeriodFriday0 + " empty - couldn't create cycle.");
     }
@@ -97,7 +97,7 @@ public class JuddFixedCycles implements FixedCycles {
                             return new LessonTime(afternoonPeriods);
                         }
                 )
-                .forEach(gamesFactory::receiveWorker);
+                .forEach(gamesFactory::receiveWorkerGrouping);
 
         return gamesFactory.build();
     }

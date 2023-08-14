@@ -4,6 +4,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.HungarianAuction.TaskCost;
 import com.futuredyme.Data.HungarianAuction.TaskOffering;
 import com.futuredyme.Data.HungarianAuction.Worker;
+import com.futuredyme.Data.HungarianAuction.WorkerGrouping;
 
 import java.time.Duration;
 import java.time.LocalTime;
@@ -18,7 +19,7 @@ import java.util.stream.Stream;
 * If Lesson objects are mutable and you want to prevent them from being changed, consider deep copying them or making Lesson immutable.
 * */
 
-public class LessonTime extends Worker<CycleFactory> implements Comparable<LessonTime> {
+public class LessonTime implements Comparable<LessonTime>, WorkerGrouping<CycleFactory>  {
     private final List<TimetablePeriod> timetablePeriods = new ArrayList<>();
     private final int length;
 
@@ -108,7 +109,7 @@ public class LessonTime extends Worker<CycleFactory> implements Comparable<Lesso
     }
 
     public int getCycleDay() {
-        return timetablePeriods.get(0).cycleDay();
+        return timetablePeriods.get(0).getCycleDay();
     }
 
     public boolean fits(Set<TimetablePeriod> residual) {
@@ -116,10 +117,37 @@ public class LessonTime extends Worker<CycleFactory> implements Comparable<Lesso
     }
 
 
+
+
+    public Set<TimetablePeriod> getPeriodSet() {
+        return new HashSet<>(timetablePeriods);
+    }
+
     @Override
-    public TaskCost calculateBaseCost(TaskOffering<CycleFactory> taskOffering) {
+    public Set<Worker<CycleFactory>> getWorkers() {
+        return new HashSet<>(timetablePeriods);
+    }
+
+    @Override
+    public int getSize() {
+        return length;
+    }
+
+    @Override
+    public TaskCost calculateMaxWorkerCost(TaskOffering<CycleFactory> taskOffering) {
         CycleFactory cycleFactory = taskOffering.getTask();
         double cost = cycleFactory.offerFee(this);
         return new TaskCost(cost);
+    }
+
+    @Override
+    public TaskCost calculateMinWorkerCost(TaskOffering<CycleFactory> taskOffering) {
+        return null;
+    }
+
+    @Override
+    public TaskCost calculateTotalCost(TaskOffering<CycleFactory> taskOffering) {
+        // TODO Implement this!!!
+        return null;
     }
 }

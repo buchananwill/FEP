@@ -5,20 +5,20 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 public class AuctionResult<T> {
-    private final Map<TaskOffering<T>, Worker<T>> taskOfferingsAssignments;
+    private final Map<TaskOffering<T>, WorkerGrouping<T>> taskOfferingsAssignments;
 
 
-    public AuctionResult(Map<TaskOffering<T>, Worker<T>> assignedWorkerMap) {
-        this.taskOfferingsAssignments = assignedWorkerMap;
+    public AuctionResult(Map<TaskOffering<T>, WorkerGrouping<T>> assignedWorkerGroupingMap) {
+        this.taskOfferingsAssignments = assignedWorkerGroupingMap;
 
     }
 
     // getters
-    public Map<TaskOffering<T>, Worker<T>> getAssignedWorkerMap() {
+    public Map<TaskOffering<T>, WorkerGrouping<T>> getAssignedWorkerMap() {
         return taskOfferingsAssignments;
     }
 
-    public List<Worker<T>> getAssignedWorkers() {
+    public List<WorkerGrouping<T>> getAssignedWorkers() {
         Stream<TaskOffering<T>> assignedTasks = this.taskOfferingsAssignments.keySet().stream();
         return assignedTasks.map(this.taskOfferingsAssignments::get).toList();
     }

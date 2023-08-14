@@ -28,7 +28,7 @@ public class Main {
         SpecificSchoolBuilder juddBuilder = new SpecificSchoolBuilder(juddTimetableConstants, cycleRegistry, juddCourses, juddFixedCycles);
         Set<LessonCycle> allCycles = new HashSet<>();
         Map<LessonCycleBox<Person>, Set<CycleFactory>> boxBuilderMap = new HashMap<>();
-        int numberOfAllocations = 50;
+        int numberOfAllocations = 6;
 
         for (int i = 0; i < numberOfAllocations; i++) {
 
@@ -53,6 +53,23 @@ public class Main {
         Duration between = Duration.between(before, after);
         System.out.println("Time taken for " + numberOfAllocations + " allocations: " + between.toMillis());
 
+        int boxCounter = 0;
+
+        for (LessonCycleBox<Person> box : boxList) {
+            System.out.println("Box Counter: " + boxCounter);
+            int cycleCounter = 0;
+            boxCounter++;
+            Set<CycleFactory> cycleFactories = boxBuilderMap.get(box);
+            for (CycleFactory cycleFactory : cycleFactories) {
+                LessonCycle builtCycle = cycleFactory.build();
+                System.out.println(builtCycle);
+                if (!box.add(builtCycle)) throw new IllegalStateException("Cycle not fitting box!!");
+                System.out.println("Cycle Counter: " + cycleCounter);
+                cycleCounter++;
+            }
+            System.out.println("Box filled! \n -------- \n" );
+        }
+
 //        boolean moreDoubles = true;
 //        while (moreDoubles) {
 //            moreDoubles = builders.stream().anyMatch(builder -> builder.hasTokensOfSize(2));
@@ -67,10 +84,10 @@ public class Main {
 //            Set<LessonCycle> lessonCycleSet = builders.stream().map(LessonCycle.Builder::build).collect(Collectors.toSet());
 //            allCycles.addAll(lessonCycleSet);
 
-        GUITest GUITestFrame = new GUITest(juddTimetableConstants);
+        GUITest GUITestFrame = new GUITest(juddTimetableConstants, boxList);
 
 
-        Benchmark.bencharkAllocatedCycleEfficiency(new TimetableQuery(juddTimetableConstants), cycleRegistry);
+//        Benchmark.bencharkAllocatedCycleEfficiency(new TimetableQuery(juddTimetableConstants), cycleRegistry);
 
 
 

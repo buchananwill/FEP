@@ -194,7 +194,7 @@ public class TimetableQuery {
     }
 
     public int countPeriods(int dayNum) {
-        return (int) timetable.stream().filter(period -> period.cycleDay() == dayNum).count();
+        return (int) timetable.stream().filter(period -> period.getCycleDay() == dayNum).count();
     }
 
     public boolean proximityViolation(TimetablePeriod period, TimetablePeriod otherPeriod, Duration minimum) {

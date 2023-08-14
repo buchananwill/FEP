@@ -3,13 +3,12 @@ package com.futuredyme.Data.HungarianAuction;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 public class TaskOffering<T> {
     private final T task;
 
-    private final ConcurrentMap<Worker<T>, TaskCost> costMap = new ConcurrentHashMap<>();
+    private final ConcurrentMap<Worker<T>, TaskCost> mapWorkerTaskCost = new ConcurrentHashMap<>();
+    private final ConcurrentMap<WorkerGrouping<T>, TaskCost> mapWorkerGroupingTaskCost = new ConcurrentHashMap<>();
 
     public TaskOffering(T task) {
         this.task = task;
@@ -20,28 +19,40 @@ public class TaskOffering<T> {
     }
 
     public double getCost(Worker<T> worker) {
-        return costMap.getOrDefault(worker, new TaskCost(Double.POSITIVE_INFINITY)).getFinalValue();
+        return mapWorkerTaskCost.getOrDefault(worker, new TaskCost(Double.POSITIVE_INFINITY)).getFinalValue();
     }
 
+    public double getCost(WorkerGrouping<T> workerGrouping) {
+        return mapWorkerGroupingTaskCost.getOrDefault(workerGrouping, new TaskCost(Double.POSITIVE_INFINITY)).getFinalValue();
+    }
+
+
+
     public int countAvailableWorkers() {
-        return costMap.size();
+        return mapWorkerTaskCost.size();
+    }
+    public int countAvailableWorkerGroupings() {
+        return mapWorkerGroupingTaskCost.size();
     }
 
 
 
     public void modifyValueSum(Worker<T> worker, double increase) {
-        costMap.computeIfAbsent(worker, k -> new TaskCost()).modifySum(increase);
+        mapWorkerTaskCost.computeIfAbsent(worker, k -> new TaskCost()).modifySum(increase);
+    }
+    public void modifyValueSum(WorkerGrouping<T> worker, double increase) {
+        mapWorkerGroupingTaskCost.computeIfAbsent(worker, k -> new TaskCost()).modifySum(increase);
     }
 
     public void modifyValueProduct(Worker<T> worker, double coefficient) {
-        costMap.computeIfAbsent(worker, k -> new TaskCost()).modifyProduct(coefficient);
+        mapWorkerTaskCost.computeIfAbsent(worker, k -> new TaskCost()).modifyProduct(coefficient);
     }
 
     @Override
     public String toString() {
         return "TaskOffering{" +
                 "element=" + task +
-                ", bids=" + costMap +
+                ", bids=" + mapWorkerTaskCost +
                 '}';
     }
 
@@ -59,10 +70,10 @@ public class TaskOffering<T> {
     }
 
     public void resetValueSum(Worker<T> eWorker) {
-        costMap.computeIfAbsent(eWorker, k -> new TaskCost()).resetSum();
+        mapWorkerTaskCost.computeIfAbsent(eWorker, k -> new TaskCost()).resetSum();
     }
     public void resetValueProduct(Worker<T> eWorker) {
-        costMap.computeIfAbsent(eWorker, k -> new TaskCost()).resetProduct();
+        mapWorkerTaskCost.computeIfAbsent(eWorker, k -> new TaskCost()).resetProduct();
     }
 
 
@@ -73,19 +84,37 @@ public class TaskOffering<T> {
             tenderWorkerOffer(worker);
         }
     }
+    public void tenderGroupingCosts(Set<WorkerGrouping<T>> unassignedWorkerGroupings) {
+
+        for (WorkerGrouping<T> workerGrouping:unassignedWorkerGroupings
+             ) {
+            tenderWorkerGroupingOffer(workerGrouping);
+        }
+    }
 
     private void tenderWorkerOffer(Worker<T> worker) {
         TaskCost cost = worker.calculateBaseCost(this);
         if (cost.getFinalValue()==Double.POSITIVE_INFINITY) return;
         modifyValueSum(worker, cost.getFinalValue());
     }
+    private void tenderWorkerGroupingOffer(WorkerGrouping<T> workerGrouping) {
+        TaskCost cost = workerGrouping.calculateTotalCost(this);
+        if (cost.getFinalValue()==Double.POSITIVE_INFINITY) return;
+        modifyValueSum(workerGrouping, cost.getFinalValue());
+    }
 
 
     public Map<Worker<T>, TaskCost> getWorkerMap() {
-        return Collections.unmodifiableMap(new HashMap<>(costMap));
+        return Collections.unmodifiableMap(new HashMap<>(mapWorkerTaskCost));
+    }
+    public Map<WorkerGrouping<T>, TaskCost> getWorkerGroupingMap() {
+        return Collections.unmodifiableMap(new HashMap<>(mapWorkerGroupingTaskCost));
     }
 
     public boolean removeWorkerOffer(Worker<T> tWorker) {
-        return (costMap.remove(tWorker)!=null);
+        return (mapWorkerTaskCost.remove(tWorker)!=null);
+    }
+    public boolean removeWorkerGroupingOffer(WorkerGrouping<T> tWorker) {
+        return (mapWorkerTaskCost.remove(tWorker)!=null);
     }
 }

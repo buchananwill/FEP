@@ -2,13 +2,12 @@ package com.futuredyme.Sandbox;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Boxes.LessonCycleBox;
-import com.futuredyme.Data.HungarianAuction.TaskSource;
-import com.futuredyme.Data.HungarianAuction.TaskAuctionHouse;
+import com.futuredyme.Data.HungarianAuction.*;
 import com.futuredyme.Data.Education.Course;
-import com.futuredyme.Data.HungarianAuction.Worker;
 import com.futuredyme.Data.Interface.ITimetable;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycles;
+import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
 
 import java.util.*;
@@ -23,6 +22,7 @@ public class SpecificSchoolBuilder {
     private final LessonCycles cycleRegistry;
     private final CoursePresets coursePresets;
     private final TaskAuctionHouse<CycleFactory> taskAuctionHouse = new TaskAuctionHouse<>();
+    private final Map<LessonCycleBox<Person>, WorkerPool<CycleFactory>> lessonCycleBoxWorkerPoolMap = new HashMap<>();
     private final FixedCycles fixedCycles;
 
     public SpecificSchoolBuilder(ITimetable schoolTimetableModel,
@@ -53,12 +53,17 @@ public class SpecificSchoolBuilder {
 
     public void addTokenAuctionsToQueue(Set<CycleFactory> factories, LessonCycleBox<Person> boxForCycles, int lessonSize) {
         Set<TaskSource<CycleFactory>> taskSourceSet = new HashSet<>(factories);
+        Set<TimetablePeriod> shape = boxForCycles.getResidual().getShape();
 
-        Set<Worker<CycleFactory>> lessonTimes = queryEngine.getLessons(lessonSize)
-                .filter(lessonTime -> lessonTime.fits(boxForCycles.getResidual().getShape()))
+        // Set the WorkerPool one time. Add valid WorkerGroupings as you need them.I
+        WorkerPool<CycleFactory> workerPool = lessonCycleBoxWorkerPoolMap.computeIfAbsent(boxForCycles, k -> new WorkerPool<>(shape));
+
+        Set<WorkerGrouping<CycleFactory>> lessonTimeWorkers = queryEngine.getLessons(lessonSize)
+                .filter(lessonTime -> lessonTime.fits(shape))
                 .collect(Collectors.toSet());
+        workerPool.addValidWorkerGroupings(lessonTimeWorkers);
 
-            taskAuctionHouse.openAuctionSeries(lessonTimes, taskSourceSet, lessonSize);
+            taskAuctionHouse.openAuctionSeries(workerPool, taskSourceSet, lessonSize);
     }
 
     public void callAuctions() {

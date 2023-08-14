@@ -6,7 +6,7 @@ public interface TaskSource<T> {
 
     public boolean joinAuction(int tokenSize, WorkerPool<T> inventory);
 
-    void receiveWorker(Worker<T> worker);
+    void receiveWorkerGrouping(WorkerGrouping<T> workerGrouping);
 
     List<Integer> getRemainingTokens();
 
@@ -14,11 +14,11 @@ public interface TaskSource<T> {
 
     boolean hasTokensOfSize(int tokenSize);
 
-    int checkFeasibilityCount(WorkerPool<T> inventory, int tokenSize);
+    int getFeasibilitySurplus(List<WorkerGrouping<T>> availableGroupings, int tokenSize);
 
-    List<Worker<T>> getEssentialWorkers();
+    List<Worker<T>> getEssentialWorkers(int tokenSize);
 
-    void recallWorker(Worker<T> tWorker);
+    void recallWorkerGrouping(WorkerGrouping<T> workerGrouping);
 
     boolean hasEnoughWorkersOfSize(int tokenSize);
 

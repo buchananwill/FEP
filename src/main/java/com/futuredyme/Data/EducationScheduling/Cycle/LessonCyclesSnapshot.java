@@ -61,10 +61,10 @@ public class LessonCyclesSnapshot implements SubjectConcurrency{
         Map<TimetablePeriod, Set<LessonCycle>> subjectExclusionCache = exclusionCacheSnapshot.get(subject);
         if (subjectExclusionCache == null || subjectExclusionCache.isEmpty()) return allExclusions;
 
-        lessonTime.streamPeriods().forEach(tPeriod -> {
-            if (subjectExclusionCache.containsKey(tPeriod)) allExclusions.addAll(subjectExclusionCache.get(tPeriod));
-        }
-        );
+        lessonTime.streamPeriods().forEach(timetablePeriod -> {
+            if (subjectExclusionCache.containsKey(lessonTime)) allExclusions.addAll(subjectExclusionCache.get(lessonTime));
+        });
+
         return allExclusions;
     }
 
