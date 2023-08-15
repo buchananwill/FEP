@@ -107,6 +107,8 @@ public class CycleFactory implements TaskSource<CycleFactory> {
     }
 
     private boolean proximityFilter(TimetablePeriod candidatePeriod) {
+//        TODO figure out why this is not appyling correctly - we landed with 2 english lessons on one day...
+
         for (TimetablePeriod allocatedPeriod : lessonCycle.allPeriods
         ) {
             if (timetableQuery.proximityViolation(allocatedPeriod, candidatePeriod, minInterLessonDelta))

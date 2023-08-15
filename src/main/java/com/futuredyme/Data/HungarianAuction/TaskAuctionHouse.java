@@ -104,18 +104,18 @@ public class TaskAuctionHouse<T> {
         }
 
 //        System.out.println("Calling auction.");
-        Map<TaskOffering<T>, WorkerGrouping<T>> winningWorkerMap = result.getAssignedWorkerMap();
+        Set<Assignment<T>> winningAssignmentSet = result.getAssignmentSet();
 
         AuctionSeries<T> series = auctionSeriesMap.get(auction);
 
 //        Assign the winning workers.
-        if (winningWorkerMap != null) {
+        if (winningAssignmentSet != null) {
 //            System.out.println("Selling Lots.");
             List<WorkerGrouping<T>> assignedWorkers = result.getAssignedWorkers();
             series.getWorkerPool().assignAll(assignedWorkers);
-            winningWorkerMap.keySet().forEach(taskOffering -> {
-                WorkerGrouping<T> workerGrouping = winningWorkerMap.get(taskOffering);
-                TaskSource<T> taskSource = auction.getSource(taskOffering);
+            winningAssignmentSet.forEach(assignment -> {
+                WorkerGrouping<T> workerGrouping = assignment.workers();
+                TaskSource<T> taskSource = auction.getSource(assignment.task());
                 taskSource.receiveWorkerGrouping(workerGrouping);
                     }
             );

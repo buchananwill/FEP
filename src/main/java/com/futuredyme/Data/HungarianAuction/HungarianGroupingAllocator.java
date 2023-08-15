@@ -1,33 +1,25 @@
 package com.futuredyme.Data.HungarianAuction;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Responsible for the decision of which worker to allocate to which task, on the basis of their stated fee.
  * */
 
 public class HungarianGroupingAllocator<T> {
-    private final CostMatrixWorkerGroupings<T> absoluteCostMatrix;
-    private final CostMatrixWorkerGroupings<T> relativeCostMatrix;
+    private CostMatrixWorkerGroupings<T> bestCostMatrix;
+    private CostMatrixWorkerGroupings<T> activeCostMatrix;
     private final List<WorkerGrouping<T>> workers;
     private final List<TaskOffering<T>> taskOfferings;
 
     private final Set<WorkerGrouping<T>> unassignedWorkerGroupings = new HashSet<>();
 
     private final Set<TaskOffering<T>> unassignedTasks = new HashSet<>();
+    private final Set<Assignment<T>> assignmentList = new HashSet<>();
 
-    public Map<TaskOffering<T>, WorkerGrouping<T>> getAssignedTasks() {
-        Map<TaskOffering<T>, WorkerGrouping<T>> realAssignments = new HashMap<>();
-
-        assignedTasks.keySet()
-                .stream()
-                .filter(key -> !key.getClass().equals(DoNothingTask.class))
-                .forEach(key -> realAssignments.put(key, assignedTasks.get(key)));
-
-        return Collections.unmodifiableMap(realAssignments);
-    }
-
-    private final Map<TaskOffering<T>, WorkerGrouping<T>> assignedTasks = new HashMap<>();
+    private final List<Set<Assignment<T>>> invalidAssignmentCombinations = new ArrayList<>();
+    private final List<CostMatrixWorkerGroupings<T>> invalidMatrices = new ArrayList<>();
 
 
     public HungarianGroupingAllocator(List<WorkerGrouping<T>> workers, List<TaskOffering<T>> taskOfferings) {
@@ -50,28 +42,78 @@ public class HungarianGroupingAllocator<T> {
         addDoNothingTasks();
 
 //        * 7. Create the absolutCostMatrix and relativeCostMatrix from these two pools.
-        this.absoluteCostMatrix = computeCostMatrix();
-        this.relativeCostMatrix = computeCostMatrix();
 
-//        * 8. Apply the algorithm.
+        this.activeCostMatrix = computeCostMatrix();
+
+    }
+
+    public void applyAlgorithm() {
+        //        * 8. Apply the algorithm.
         applyHungarianAlgorithm();
 
+
+
 //        * 9. Get assignments from the relative cost matrix, add them to the assignedTasks map.
-        assignedTasks.putAll(relativeCostMatrix.getAssignments());
+        assignmentList.addAll(activeCostMatrix.getAssignments());
+    }
+
+    private void repeatMatrixWithOverriddenCosts(List<Set<Assignment<T>>> invalidAssignmentsFound) {
+//      // TODO extend this to the branch and bound approach.
+        System.out.println("Overriding and repeating...");
+
+        this.invalidMatrices.add(this.activeCostMatrix);
+        this.activeCostMatrix = computeCostMatrix();
+        // TODO Need a cartesian product for the invalidAssignmentSet list..
+        invalidAssignmentsFound.forEach(invalidAssignmentSet -> {
+            Assignment<T> firstAssignment = invalidAssignmentSet.stream().findFirst().orElseThrow();
+            activeCostMatrix.overrideAssignmentCost(firstAssignment, Double.POSITIVE_INFINITY);
+        });
+
+        applyHungarianAlgorithm();
+
+    }
+
+    private List<Set<Assignment<T>>> checkForInvalidAssignments() {
+        Set<Assignment<T>> assignments = activeCostMatrix.getAssignments();
+        return invalidAssignmentCombinations.stream()
+                .filter(assignments::containsAll)
+                .toList();
+    }
+
+    public Set<Assignment<T>> getAssignedTasks() {
+        return assignmentList
+                .stream()
+                .filter(assignment -> !assignment.task().getClass().equals(DoNothingTask.class))
+                .collect(Collectors.toUnmodifiableSet());
+    }
+
+    public void addInvalidAssignmentSet(Set<Assignment<T>> invalidSet) {
+        invalidAssignmentCombinations.add(invalidSet);
+    }
+
+    public void removeInvalidAssignmentSet(Set<Assignment<T>> invalidSet){
+        invalidAssignmentCombinations.remove(invalidSet);
     }
 
     private void applyHungarianAlgorithm() {
 //        1. For each column, subtract the lowest value from every value.
-            relativeCostMatrix.computeMarginalTaskCosts();
+            activeCostMatrix.computeMarginalTaskCosts();
 
         while(true) {
 
 //        2. Find minimum crossings needed to cross all zeros and compare with size.
-            if (relativeCostMatrix.applyMinimumCrossings()) return;
+            if (activeCostMatrix.applyMinimumCrossings()) {
+                List<Set<Assignment<T>>> invalidAssignmentsFound = checkForInvalidAssignments();
+                int count = invalidAssignmentsFound.size();
+                if(count > 0) {
+                    repeatMatrixWithOverriddenCosts(invalidAssignmentsFound);
+                };
+                return;
+            }
 
 //        3. Assuming solution not reached, find the lowest value that isn't crossed out, and...
 //        4. Subtract this value from all the uncrossed values, and add it to any doubly crossed values.
-            relativeCostMatrix.modifyCostsByLowestUncrossedValue();
+            activeCostMatrix.modifyCostsByLowestUncrossedValue();
         }
     }
 
@@ -108,7 +150,7 @@ public class HungarianGroupingAllocator<T> {
     }
 
     private void assignTask(TaskOffering<T> task, WorkerGrouping<T> tWorkerGrouping) {
-        assignedTasks.put(task, tWorkerGrouping);
+        assignmentList.add(new Assignment<>(task, tWorkerGrouping));
         unassignedTasks.remove(task);
         unassignedWorkerGroupings.remove(tWorkerGrouping);
 

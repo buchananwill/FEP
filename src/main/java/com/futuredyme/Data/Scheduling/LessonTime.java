@@ -147,7 +147,7 @@ public class LessonTime implements Comparable<LessonTime>, WorkerGrouping<CycleF
 
     @Override
     public TaskCost calculateTotalCost(TaskOffering<CycleFactory> taskOffering) {
-        // TODO Implement this!!!
-        return null;
+        double fee = taskOffering.getTask().offerFee(this);
+        return new TaskCost(fee);
     }
 }

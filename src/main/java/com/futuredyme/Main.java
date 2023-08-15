@@ -56,7 +56,7 @@ public class Main {
         int boxCounter = 0;
 
         for (LessonCycleBox<Person> box : boxList) {
-            System.out.println("Box Counter: " + boxCounter);
+
             int cycleCounter = 0;
             boxCounter++;
             Set<CycleFactory> cycleFactories = boxBuilderMap.get(box);
@@ -64,10 +64,8 @@ public class Main {
                 LessonCycle builtCycle = cycleFactory.build();
                 System.out.println(builtCycle);
                 if (!box.add(builtCycle)) throw new IllegalStateException("Cycle not fitting box!!");
-                System.out.println("Cycle Counter: " + cycleCounter);
                 cycleCounter++;
             }
-            System.out.println("Box filled! \n -------- \n" );
         }
 
 //        boolean moreDoubles = true;

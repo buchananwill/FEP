@@ -7,7 +7,7 @@ public class CostMatrixWorkerGroupings<T> {
     public static final int NEGATIVE_SEARCH_RESULT = -1;
     public static final int ROW_INDEX = 0;
     public static final int COLUMN_INDEX = 1;
-    private final double[][] costs;
+    private final double[][] costsWorkerTask;
     private final List<WorkerGrouping<T>> workers;
     private final List<TaskOffering<T>> tasks;
     private final boolean[] rowsCrossed;
@@ -19,12 +19,12 @@ public class CostMatrixWorkerGroupings<T> {
     private final int size;
 
     enum Dimension {
-        ROW,
-        COLUMN
+        WORKER,
+        TASK
     }
 
 
-    private final Map<TaskOffering<T>, WorkerGrouping<T>> assignedTasks = new HashMap<>();
+    private final Set<Assignment<T>> assignedTasks = new HashSet<>();
 
     public CostMatrixWorkerGroupings(List<WorkerGrouping<T>> workerGroupings, List<TaskOffering<T>> tasks) {
         if (workerGroupings.size() != tasks.size())
@@ -35,7 +35,7 @@ public class CostMatrixWorkerGroupings<T> {
         this.workers = workerGroupings;
         this.tasks = tasks;
 
-        costs = new double[size][size];
+        costsWorkerTask = new double[size][size];
         rowsCrossed = new boolean[size];
         columnsCrossed = new boolean[size];
         starredValues = new boolean[size][size];
@@ -44,7 +44,7 @@ public class CostMatrixWorkerGroupings<T> {
         uncrossAllRowsAndColumns();
 
         for (int array = 0; array < size; array++) {
-            double[] row = costs[array];
+            double[] row = costsWorkerTask[array];
             Arrays.fill(row, Double.POSITIVE_INFINITY);
         }
 
@@ -67,10 +67,10 @@ public class CostMatrixWorkerGroupings<T> {
     private void addCostsToMatrix(WorkerGrouping<T> workerGrouping) {
         for (TaskOffering<T> task :
                 tasks) {
-            int row = workers.indexOf(workerGrouping);
-            int column = tasks.indexOf(task);
+            int workerIndex = workers.indexOf(workerGrouping);
+            int taskIndex = tasks.indexOf(task);
             double cost = task.getCost(workerGrouping);
-            costs[row][column] = cost;
+            costsWorkerTask[workerIndex][taskIndex] = cost;
         }
     }
 
@@ -78,31 +78,31 @@ public class CostMatrixWorkerGroupings<T> {
 //        For each COLUMN and ROW:
 //              - find the minimum value
 //              - subtract it from all the values
-        normaliseDimension(Dimension.COLUMN);
+        normaliseDimension(Dimension.TASK);
 
-        normaliseDimension(Dimension.ROW);
+        normaliseDimension(Dimension.WORKER);
 
     }
 
     private void normaliseDimension(Dimension normalisedAxis) {
-        int row = 0;
-        int column = 0;
+        int worker = 0;
+        int task = 0;
 
         for (int outer = 0; outer < this.size; outer++) {
             double lowestValueChecked = Double.MAX_VALUE;
-            if (normalisedAxis == Dimension.COLUMN) column = outer;
-            else row = outer;
+            if (normalisedAxis == Dimension.TASK) task = outer;
+            else worker = outer;
             for (int inner = 0; inner < this.size; inner++) {
-                if (normalisedAxis == Dimension.ROW) row = inner;
-                else column = inner;
-                double nextValue = costs[row][column];
+                if (normalisedAxis == Dimension.TASK) worker = inner;
+                else task = inner;
+                double nextValue = costsWorkerTask[worker][task];
                 lowestValueChecked = Math.min(lowestValueChecked, nextValue);
             }
             for (int inner = 0; inner < this.size; inner++) {
-                if (normalisedAxis == Dimension.ROW) row = inner;
-                else column = inner;
-                double absoluteValue = costs[row][outer];
-                costs[row][outer] = absoluteValue - lowestValueChecked;
+                if (normalisedAxis == Dimension.WORKER) worker = inner;
+                else task = inner;
+                double absoluteValue = costsWorkerTask[worker][task];
+                costsWorkerTask[worker][task] = absoluteValue - lowestValueChecked;
             }
         }
 
@@ -195,7 +195,7 @@ public class CostMatrixWorkerGroupings<T> {
                     TaskOffering<T> task = tasks.get(column);
                     if (task instanceof DoNothingTask<T>) continue;
                     WorkerGrouping<T> worker = workers.get(row);
-                    assignedTasks.put(task, worker);
+                    assignedTasks.add(new Assignment<>(task, worker));
                 }
             }
         }
@@ -237,13 +237,13 @@ public class CostMatrixWorkerGroupings<T> {
     }
 
     private int[] findUnCrossedZero() {
-        for (int row = 0; row < size; row++) {
-            if (rowsCrossed[row]) continue;
-            for (int column = 0; column < size; column++) {
-                if (columnsCrossed[column]) continue;
-                if (costs[row][column] == 0) {
-                    primedValues[row][column] = true;
-                    return new int[]{row, column};
+        for (int worker = 0; worker < size; worker++) {
+            if (rowsCrossed[worker]) continue;
+            for (int task = 0; task < size; task++) {
+                if (columnsCrossed[task]) continue;
+                if (costsWorkerTask[worker][task] == 0) {
+                    primedValues[worker][task] = true;
+                    return new int[]{worker, task};
                 }
             }
         }
@@ -263,42 +263,62 @@ public class CostMatrixWorkerGroupings<T> {
 
     private void starSingleZeroColumns() {
 
-        for (int column = 0; column < this.size; column++) {
+        for (int task = 0; task < this.size; task++) {
             int countZeros = 0;
             int workerIndex = 0;
-            for (int row = 0; row < this.size; row++) {
-                if (costs[row][column] == 0D) {
+            for (int worker = 0; worker < this.size; worker++) {
+                if (costsWorkerTask[worker][task] == 0D) {
                     countZeros++;
-                    workerIndex = row;
+                    workerIndex = worker;
                 }
             }
             if (countZeros == 1 && (checkForStarInRow(workerIndex) == NEGATIVE_SEARCH_RESULT)) {
-                starredValues[workerIndex][column] = true;
+                starredValues[workerIndex][task] = true;
             }
         }
     }
 
     public void modifyCostsByLowestUncrossedValue() {
         double lowestUncrossedValue = Double.MAX_VALUE;
-        for (int row = 0; row < this.size; row++) {
-            for (int column = 0; column < this.size; column++) {
-                if (!rowsCrossed[row] && !columnsCrossed[column])
-                    lowestUncrossedValue = Math.min(lowestUncrossedValue, costs[row][column]);
+        for (int worker = 0; worker < this.size; worker++) {
+            for (int task = 0; task < this.size; task++) {
+                if (!rowsCrossed[worker] && !columnsCrossed[task])
+                    lowestUncrossedValue = Math.min(lowestUncrossedValue, costsWorkerTask[worker][task]);
             }
         }
-        for (int row = 0; row < this.size; row++) {
-            for (int column = 0; column < this.size; column++) {
+        for (int worker = 0; worker < this.size; worker++) {
+            for (int task = 0; task < this.size; task++) {
                 int crossingsCoefficient = -1;
-                if (rowsCrossed[row]) crossingsCoefficient += 1;
-                if (columnsCrossed[column]) crossingsCoefficient += 1;
-                double modifiedValue = costs[row][column] + (crossingsCoefficient * lowestUncrossedValue);
-                costs[row][column] = modifiedValue;
+                if (rowsCrossed[worker]) crossingsCoefficient += 1;
+                if (columnsCrossed[task]) crossingsCoefficient += 1;
+                double modifiedValue = costsWorkerTask[worker][task] + (crossingsCoefficient * lowestUncrossedValue);
+                costsWorkerTask[worker][task] = modifiedValue;
             }
         }
 
     }
 
-    public Map<TaskOffering<T>, WorkerGrouping<T>> getAssignments() {
-        return Collections.unmodifiableMap(assignedTasks);
+    public Set<Assignment<T>> getAssignments() {
+        return Collections.unmodifiableSet(assignedTasks);
+    }
+
+    public void overrideAssignmentCost(Assignment<T> invalidAssignment, double cost){
+//        TODO Add logic to manually override the cost of a particular assignment.
+        int taskIndex = tasks.indexOf(invalidAssignment.task());
+        int workerIndex = workers.indexOf(invalidAssignment.workers());
+        costsWorkerTask[workerIndex][taskIndex] = cost;
+    }
+
+    public double getSumOfAssignments() {
+        if (assignedTasks.isEmpty()) throw new IllegalStateException("Cannot return sum for unsolved matrix: " + this);
+        return assignedTasks.stream()
+                .mapToDouble(this::getAssignmentCost)
+                .sum();
+    }
+
+    private double getAssignmentCost(Assignment<T> assignment) {
+        int worker = workers.indexOf(assignment.workers());
+        int task = tasks.indexOf(assignment.task());
+        return costsWorkerTask[worker][task];
     }
 }

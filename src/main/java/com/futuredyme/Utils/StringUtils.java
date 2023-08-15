@@ -1,16 +1,18 @@
 package com.futuredyme.Utils;
 
 public class StringUtils {
-    public static java.lang.String toTitleCase(java.lang.String input) {
+    public static String toTitleCase(String input) {
         StringBuilder titleCase = new StringBuilder();
         boolean nextTitleCase = true;
 
         for (char c : input.toCharArray()) {
-            if (Character.isSpaceChar(c)) {
+            if (Character.isSpaceChar(c) || !Character.isLetterOrDigit(c)) {
                 nextTitleCase = true;
             } else if (nextTitleCase) {
                 c = Character.toTitleCase(c);
                 nextTitleCase = false;
+            } else {
+                c = Character.toLowerCase(c);
             }
 
             titleCase.append(c);
@@ -18,5 +20,4 @@ public class StringUtils {
 
         return titleCase.toString();
     }
-
 }

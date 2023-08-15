@@ -38,6 +38,7 @@ public class WorkerPool<T> {
     }
 
     public Set<WorkerGrouping<T>> getAvailableWorkerGroupings(int groupingSize) {
+        // TODO check this logic
         HashSet<WorkerGrouping<T>> workerGroupings = new HashSet<>(setValidWorkerGroupings.stream() .filter(tWorkerGrouping -> tWorkerGrouping.getSize()==groupingSize).toList());
         HashSet<WorkerGrouping<T>> availableWorkerGroupings = new HashSet<>();
         for (WorkerGrouping<T> grouping:workerGroupings) {

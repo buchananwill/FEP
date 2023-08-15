@@ -7,9 +7,11 @@ import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.Interface.ITimetable;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycles;
+import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
 
+import java.time.LocalTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -60,10 +62,20 @@ public class SpecificSchoolBuilder {
 
         Set<WorkerGrouping<CycleFactory>> lessonTimeWorkers = queryEngine.getLessons(lessonSize)
                 .filter(lessonTime -> lessonTime.fits(shape))
+                .filter(this::filterExceptionLessonTimes)
                 .collect(Collectors.toSet());
+
+
+
         workerPool.addValidWorkerGroupings(lessonTimeWorkers);
 
             taskAuctionHouse.openAuctionSeries(workerPool, taskSourceSet, lessonSize);
+    }
+
+    private boolean filterExceptionLessonTimes(LessonTime lessonTime) {
+        if (lessonTime.length()==2
+                && lessonTime.getStartTime().equals(LocalTime.of(10,25))) return false;
+        else return true;
     }
 
     public void callAuctions() {

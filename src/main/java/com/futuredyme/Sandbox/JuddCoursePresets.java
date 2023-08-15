@@ -51,6 +51,7 @@ public class JuddCoursePresets implements CoursePresets {
     private Set<Course> obligatoryLowerSchoolCourses(YearGroup yearGroup) {
         Set<Course> obligatoryCourses = new HashSet<>(yearSubjectCourseMap.get(yearGroup).values());
         obligatoryCourses.removeIf(course -> course.getCurriculum().academicSubject().equals(subjectNameMap.get(SubjectName.GAMES)));
+        obligatoryCourses.removeIf(course -> course.getCurriculum().academicSubject().equals(subjectNameMap.get(SubjectName.REGISTRATION)));
         return obligatoryCourses;
     }
 
@@ -93,7 +94,8 @@ public class JuddCoursePresets implements CoursePresets {
         OPTION,
         PE,
         RS,
-        SCIENCE
+        SCIENCE,
+        REGISTRATION
 
     }
 
@@ -102,7 +104,8 @@ public class JuddCoursePresets implements CoursePresets {
         GAMES,
         STANDARD_OPTION,
         DT_AND_ART,
-        FURTHER_MATHS
+        FURTHER_MATHS,
+        REGISTRATION
 
     }
 
@@ -185,6 +188,14 @@ public class JuddCoursePresets implements CoursePresets {
 
     }
 
+    private void inputRegistrationAllocation() {
+        year7LessonAllocations.put(SubjectName.REGISTRATION, List.of(1,1));
+        year8LessonAllocations.put(SubjectName.REGISTRATION, List.of(1, 1));
+        year9LessonAllocations.put(GcseSubjectCategories.REGISTRATION, List.of(1, 1));
+        GCSELessonAllocations.put(GcseSubjectCategories.REGISTRATION, List.of(1, 1));
+        ALevelLessonAllocations.put(ALevelSubjectCategories.REGISTRATION, List.of(1, 1));
+    }
+
 
     private final Map<YearGroup, List<Curriculum>> curriculumMap = new HashMap<>();
 
@@ -197,6 +208,7 @@ public class JuddCoursePresets implements CoursePresets {
         inputYear9Allocations();
         inputGCSEAllocations();
         inputALevelAllocations();
+        inputRegistrationAllocation();
         compileSubjectMap();
         compileLevelMap();
 
@@ -206,6 +218,8 @@ public class JuddCoursePresets implements CoursePresets {
                 }
         );
     }
+
+
 
     private void compileLevelMap() {
         juddLevels.forEach(level -> {
@@ -286,6 +300,7 @@ public class JuddCoursePresets implements CoursePresets {
 
     private List<Integer> getYear9Allocation(SubjectName name) {
         return switch (name) {
+            case REGISTRATION -> year9LessonAllocations.get(GcseSubjectCategories.REGISTRATION);
             case ENGLISH -> year9LessonAllocations.get(GcseSubjectCategories.ENGLISH);
             case MATHS -> year9LessonAllocations.get(GcseSubjectCategories.MATHS);
             case GAMES -> year9LessonAllocations.get(GcseSubjectCategories.GAMES);
@@ -298,6 +313,7 @@ public class JuddCoursePresets implements CoursePresets {
 
     private List<Integer> getGCSEAllocation(SubjectName name) {
         return switch (name) {
+            case REGISTRATION -> GCSELessonAllocations.get(GcseSubjectCategories.REGISTRATION);
             case ENGLISH -> GCSELessonAllocations.get(GcseSubjectCategories.ENGLISH);
             case MATHS -> GCSELessonAllocations.get(GcseSubjectCategories.MATHS);
             case GAMES -> GCSELessonAllocations.get(GcseSubjectCategories.GAMES);
@@ -310,6 +326,7 @@ public class JuddCoursePresets implements CoursePresets {
 
     private List<Integer> getALevelAllocation(SubjectName name) {
         return switch (name) {
+            case REGISTRATION -> ALevelLessonAllocations.get(ALevelSubjectCategories.REGISTRATION);
             case PE -> ALevelLessonAllocations.get(ALevelSubjectCategories.DT_AND_ART);
             case FORM_PERIOD -> ALevelLessonAllocations.get(ALevelSubjectCategories.FORM_PERIOD);
             case FURTHER_MATHS -> ALevelLessonAllocations.get(ALevelSubjectCategories.FURTHER_MATHS);

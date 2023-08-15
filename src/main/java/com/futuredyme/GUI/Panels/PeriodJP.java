@@ -3,6 +3,7 @@ package com.futuredyme.GUI.Panels;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.GUI.Components.StandardLabel;
 import com.futuredyme.GUI.Interfaces.SchedulingAction;
+import com.futuredyme.Utils.StringUtils;
 
 import javax.swing.*;
 import java.awt.*;

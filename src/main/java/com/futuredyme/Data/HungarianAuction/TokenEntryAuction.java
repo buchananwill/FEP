@@ -3,6 +3,7 @@ package com.futuredyme.Data.HungarianAuction;
 import java.util.*;
 import java.util.concurrent.Callable;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 /**
  * Within the allocation framework, TokenEntryAuction handles the decisions of:
@@ -129,7 +130,18 @@ public class TokenEntryAuction<T> implements Runnable, Callable<AuctionResult<T>
             offeringTaskSourceMap.put(taskOffering, taskSource);
             taskOfferingList.add(taskOffering);
         });
+        // TODO Check through this logic - why are groupings try to assign that shouldn't be available?
         HungarianGroupingAllocator<T> hungarianAllocator = new HungarianGroupingAllocator<>(workerList, taskOfferingList);
+
+        TaskOffering<T> tTaskOffering = taskOfferingList.get(0);
+        Set<Assignment<T>> invalidAssignmentSet = workerList.stream()
+                .limit(1)
+                .map(workerGrouping -> new Assignment<>(tTaskOffering, workerGrouping))
+                .collect(Collectors.toSet());
+
+        hungarianAllocator.addInvalidAssignmentSet(invalidAssignmentSet);
+
+        hungarianAllocator.applyAlgorithm();
 
         this.result = new AuctionResult<>(hungarianAllocator.getAssignedTasks());
 

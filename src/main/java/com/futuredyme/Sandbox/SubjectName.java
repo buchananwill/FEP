@@ -23,5 +23,6 @@ public enum SubjectName {
     PE,
     PHILOSOPHY,
     PHYSICS,
-    RS
+    RS,
+    REGISTRATION
 }

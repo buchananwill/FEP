@@ -38,33 +38,41 @@ public class JuddFixedCycles implements FixedCycles {
     public void compileFixedPeriods() {
         fixedCycleMap.put(
                 YearGroup.YEAR_7,
-                Set.of(gamesFixedCycle(YearGroup.YEAR_7, DayOfWeek.FRIDAY, List.of(0, 1))
+                Set.of(gamesFixedCycle(YearGroup.YEAR_7, DayOfWeek.FRIDAY, List.of(0, 1)),
+                        registrationFixedCycle(YearGroup.YEAR_7, List.of(0, 1))
                 )
         );
         fixedCycleMap.put(YearGroup.YEAR_8,
-                Set.of(gamesFixedCycle(YearGroup.YEAR_8, DayOfWeek.MONDAY, List.of(0, 1))
+                Set.of(gamesFixedCycle(YearGroup.YEAR_8, DayOfWeek.MONDAY, List.of(0, 1)),
+                        registrationFixedCycle(YearGroup.YEAR_8, List.of(0, 1))
                 )
         );
         fixedCycleMap.put(YearGroup.YEAR_9,
-                Set.of(gamesFixedCycle(YearGroup.YEAR_9, DayOfWeek.TUESDAY, List.of(0, 1))
+                Set.of(gamesFixedCycle(YearGroup.YEAR_9, DayOfWeek.TUESDAY, List.of(0, 1)),
+                        registrationFixedCycle(YearGroup.YEAR_9, List.of(0, 1))
                 )
         );
         fixedCycleMap.put(YearGroup.YEAR_10,
-                Set.of(gamesFixedCycle(YearGroup.YEAR_10, DayOfWeek.THURSDAY, List.of(0))
+                Set.of(gamesFixedCycle(YearGroup.YEAR_10, DayOfWeek.THURSDAY, List.of(0)),
+                        registrationFixedCycle(YearGroup.YEAR_10, List.of(0, 1))
                 )
         );
         fixedCycleMap.put(YearGroup.YEAR_11,
                 Set.of(gamesFixedCycle(YearGroup.YEAR_11, DayOfWeek.WEDNESDAY, List.of(0)),
-                        gamesFixedCycle(YearGroup.YEAR_11, DayOfWeek.WEDNESDAY, List.of(1))
+                        gamesFixedCycle(YearGroup.YEAR_11, DayOfWeek.WEDNESDAY, List.of(1)),
+                        registrationFixedCycle(YearGroup.YEAR_11, List.of(0, 1))
                 )
         );
         fixedCycleMap.put(YearGroup.YEAR_12,
                 Set.of(gamesFixedCycle(YearGroup.YEAR_12, DayOfWeek.WEDNESDAY, List.of(0)),
                         gamesFixedCycle(YearGroup.YEAR_12, DayOfWeek.WEDNESDAY, List.of(1)),
-                        formPeriodCycle(YearGroup.YEAR_12, DayOfWeek.FRIDAY, 0))
+                        formPeriodCycle(YearGroup.YEAR_12, DayOfWeek.FRIDAY, 0),
+                        registrationFixedCycle(YearGroup.YEAR_12, List.of(0, 1))
+                        )
                 );
         fixedCycleMap.put(YearGroup.YEAR_13,
-                Set.of(formPeriodCycle(YearGroup.YEAR_13, DayOfWeek.FRIDAY, 1))
+                Set.of(formPeriodCycle(YearGroup.YEAR_13, DayOfWeek.FRIDAY, 1),
+                        registrationFixedCycle(YearGroup.YEAR_13, List.of(0, 1)))
                 );
         }
 
@@ -100,5 +108,23 @@ public class JuddFixedCycles implements FixedCycles {
                 .forEach(gamesFactory::receiveWorkerGrouping);
 
         return gamesFactory.build();
+    }
+
+    private LessonCycle registrationFixedCycle(YearGroup yearGroup, List<Integer> weekNumbers) {
+        Course registration = juddCourses.getCourse(yearGroup, SubjectName.REGISTRATION);
+        CycleFactory registrationFactory = new CycleFactory(registration, cycleRegistry, timetableQuery);
+
+        weekNumbers.forEach(integer -> {
+            LessonTime lessonTime = juddTimetable.stream()
+                    .sorted()
+                    .filter(timetablePeriod -> timetablePeriod.getZeroIndexedWeekNumber() == integer)
+                    .map(tP -> new LessonTime(tP))
+                    .findFirst()
+                    .orElseThrow();
+            registrationFactory.receiveWorkerGrouping(lessonTime);
+        });
+
+        return registrationFactory.build();
+
     }
 }

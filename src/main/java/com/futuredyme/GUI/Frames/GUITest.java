@@ -1,5 +1,6 @@
 package com.futuredyme.GUI.Frames;
 
+import com.futuredyme.Data.Education.AcademicSubject;
 import com.futuredyme.Data.EducationScheduling.Boxes.LessonCycleBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.People.Person;
@@ -12,6 +13,7 @@ import com.futuredyme.GUI.Panels.CycleBoxJP;
 import com.futuredyme.GUI.Panels.PeriodJP;
 import com.futuredyme.GUI.Utils.CycleBoxJPFactory;
 import com.futuredyme.GUI.Utils.HTML;
+import com.futuredyme.Utils.StringUtils;
 
 import javax.swing.*;
 import javax.swing.border.LineBorder;
@@ -81,19 +83,24 @@ public class GUITest extends JFrame implements ItemListener {
                 .forEach(this::sendCycleToPanels);
         int numberOfCycles = selection.getAll().size();
         System.out.println("Cycles sent: " + numberOfCycles);
-        if (!allPeriods.isEmpty()) {
-            allPeriods.forEach(tPeriod -> this.sendInfoToPanel("", tPeriod));
-        }
+//        if (!allPeriods.isEmpty()) {
+//            allPeriods.forEach(tPeriod -> this.sendInfoToPanel("", tPeriod));
+//        }
     }
 
     private void sendCycleToPanels(LessonCycle lessonCycle) {
         String subject = lessonCycle.getSubject().subjectName();
-        lessonCycle.stream().forEach(timetablePeriod -> this.sendInfoToPanel(subject, timetablePeriod));
+        String formattedSubject;
+        if (subject.equals("PE") || subject.equals("RS")) {
+            formattedSubject = subject;
+        } else {
+            formattedSubject = StringUtils.toTitleCase(subject);
+        }
+        lessonCycle.stream().forEach(timetablePeriod -> this.sendInfoToPanel(formattedSubject, timetablePeriod));
     }
 
     private void sendInfoToPanel(String info, TimetablePeriod timetablePeriod) {
-        String wrappedInHTML = HTML.wrapInHTML(info);
         PeriodJP periodJP = periodToPanelMap.get(timetablePeriod);
-        SwingUtilities.invokeLater(() -> periodJP.setInfoText(wrappedInHTML));
+        SwingUtilities.invokeLater(() -> periodJP.setInfoText(info));
     }
 }
