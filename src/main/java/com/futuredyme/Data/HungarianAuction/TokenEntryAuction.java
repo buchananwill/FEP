@@ -133,13 +133,7 @@ public class TokenEntryAuction<T> implements Runnable, Callable<AuctionResult<T>
         // TODO Check through this logic - why are groupings try to assign that shouldn't be available?
         HungarianGroupingAllocator<T> hungarianAllocator = new HungarianGroupingAllocator<>(workerList, taskOfferingList);
 
-        TaskOffering<T> tTaskOffering = taskOfferingList.get(0);
-        Set<Assignment<T>> invalidAssignmentSet = workerList.stream()
-                .limit(1)
-                .map(workerGrouping -> new Assignment<>(tTaskOffering, workerGrouping))
-                .collect(Collectors.toSet());
-
-        hungarianAllocator.addInvalidAssignmentSet(invalidAssignmentSet);
+        // Here is where invalid assignment sets need to be added.
 
         hungarianAllocator.applyAlgorithm();
 

@@ -28,7 +28,7 @@ public class Main {
         SpecificSchoolBuilder juddBuilder = new SpecificSchoolBuilder(juddTimetableConstants, cycleRegistry, juddCourses, juddFixedCycles);
         Set<LessonCycle> allCycles = new HashSet<>();
         Map<LessonCycleBox<Person>, Set<CycleFactory>> boxBuilderMap = new HashMap<>();
-        int numberOfAllocations = 6;
+        int numberOfAllocations = 200;
 
         for (int i = 0; i < numberOfAllocations; i++) {
 
@@ -62,7 +62,6 @@ public class Main {
             Set<CycleFactory> cycleFactories = boxBuilderMap.get(box);
             for (CycleFactory cycleFactory : cycleFactories) {
                 LessonCycle builtCycle = cycleFactory.build();
-                System.out.println(builtCycle);
                 if (!box.add(builtCycle)) throw new IllegalStateException("Cycle not fitting box!!");
                 cycleCounter++;
             }

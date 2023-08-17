@@ -3,19 +3,28 @@ package com.futuredyme.Data.HungarianAuction;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class TaskOffering<T> {
-    private final T task;
+    private final TaskSource<T> taskSource;
+
+    private static final AtomicInteger taskOfferingCounter = new AtomicInteger();
+
+    private final int taskSize;
+
+    private final int taskID;
 
     private final ConcurrentMap<Worker<T>, TaskCost> mapWorkerTaskCost = new ConcurrentHashMap<>();
     private final ConcurrentMap<WorkerGrouping<T>, TaskCost> mapWorkerGroupingTaskCost = new ConcurrentHashMap<>();
 
-    public TaskOffering(T task) {
-        this.task = task;
+    public TaskOffering(TaskSource<T> taskSource, int taskSize) {
+        this.taskSource = taskSource;
+        this.taskSize = taskSize;
+        taskID = taskOfferingCounter.incrementAndGet();
     }
 
-    public T getTask() {
-        return task;
+    public TaskSource<T> getTaskSource() {
+        return taskSource;
     }
 
     public double getCost(Worker<T> worker) {
@@ -24,6 +33,10 @@ public class TaskOffering<T> {
 
     public double getCost(WorkerGrouping<T> workerGrouping) {
         return mapWorkerGroupingTaskCost.getOrDefault(workerGrouping, new TaskCost(Double.POSITIVE_INFINITY)).getFinalValue();
+    }
+
+    public int getTaskSize() {
+        return taskSize;
     }
 
 
@@ -51,7 +64,7 @@ public class TaskOffering<T> {
     @Override
     public String toString() {
         return "TaskOffering{" +
-                "element=" + task +
+                "element=" + taskSource +
                 ", bids=" + mapWorkerTaskCost +
                 '}';
     }
@@ -61,12 +74,12 @@ public class TaskOffering<T> {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         TaskOffering<?> that = (TaskOffering<?>) o;
-        return getTask().equals(that.getTask());
+        return this.taskID == that.taskID;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getTask());
+        return Objects.hash(taskID);
     }
 
     public void resetValueSum(Worker<T> eWorker) {

@@ -9,8 +9,8 @@ public class DoNothingTask<T> extends TaskOffering<T> {
     private static final AtomicInteger doNothingTaskCounter = new AtomicInteger();
 
     private final int id;
-    public DoNothingTask() {
-        super(null);
+    public DoNothingTask(int taskSize) {
+        super(null, taskSize);
         this.id = doNothingTaskCounter.incrementAndGet();
     }
 

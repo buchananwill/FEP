@@ -1,0 +1,66 @@
+package com.futuredyme.Data.HungarianAuction;
+
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class TaskBatch<T> implements Comparable<TaskBatch<T>>{
+
+    private final Set<TaskOffering<T>> tasks = new HashSet<>();
+
+    private static final AtomicInteger taskBatchCounter = new AtomicInteger();
+
+    private final int taskBatchID;
+
+    public TaskBatch(Collection<TaskOffering<T>> taskOfferings) {
+        if (taskOfferings.isEmpty()) throw new IllegalArgumentException(
+                "No tasks provided: " +
+                        this +
+                        " : " +
+                        taskOfferings);
+        tasks.addAll(taskOfferings);
+        taskBatchID = taskBatchCounter.getAndIncrement();
+    }
+
+    private int getLargestTaskSize(){
+        return tasks.stream()
+                .mapToInt(TaskOffering::getTaskSize)
+                .max()
+                .getAsInt();
+    }
+
+    @Override
+    public int compareTo(TaskBatch<T> otherTaskBatch) {
+        if (otherTaskBatch.equals(this)) return 0;
+        /** Compare on:
+         * 1. Task size (greater comes first).
+         * 2. Number of tasks (fewest comes first)
+         */
+        int largestTaskSize = this.getLargestTaskSize();
+        int otherLargestTaskSize = otherTaskBatch.getLargestTaskSize();
+        if (otherLargestTaskSize !=this.getLargestTaskSize()){
+            return otherLargestTaskSize - largestTaskSize;
+        }
+        int size = tasks.size();
+        int otherSize = otherTaskBatch.tasks.size();
+        if (size != otherSize) {
+            return size-otherSize;
+        }
+        return 0;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        TaskBatch<?> taskBatch = (TaskBatch<?>) o;
+        return taskBatchID == taskBatch.taskBatchID;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(taskBatchID);
+    }
+}

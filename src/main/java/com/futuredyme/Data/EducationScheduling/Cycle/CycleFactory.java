@@ -7,7 +7,6 @@ import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
-import com.futuredyme.Utils.Collatz;
 
 import java.time.Duration;
 import java.util.*;
@@ -38,7 +37,9 @@ public class CycleFactory implements TaskSource<CycleFactory> {
     }
 
     private Duration minInterLessonDelta;
-    private int currentSeed;
+    private List<Integer> seedList;
+
+    private final static SubjectSpecificCounters subjectCounters = SubjectSpecificCounters.getInstance();
 
     private final Map<Integer, WorkerPool<CycleFactory>> mapTokensToWorkerPools = new HashMap<>();
 
@@ -55,12 +56,17 @@ public class CycleFactory implements TaskSource<CycleFactory> {
         this.minInterLessonDelta = Duration.ofHours(12);
 
         // Initialise seed and rotate to dis-align cycles in the same subject.
-        this.currentSeed = Collatz.PRINCIPAL_SEED;
-        addToLog("Starting seed: " + this.currentSeed);
-        rotateSeed((lessonCycle.id-1));
+        this.seedList = generateSeedList();
         addToLog("Lesson Cycle ID: " + lessonCycle.id);
         setRequiredLessons();
 
+    }
+
+    private List<Integer> generateSeedList() {
+        int countLessons = course.getLessonsTokens().size();
+        return subjectCounters.allocateNextSubjectSeeds(
+                course.getCurriculum().academicSubject(),
+                countLessons);
     }
 
     private void addToLog(String string) {
@@ -86,16 +92,16 @@ public class CycleFactory implements TaskSource<CycleFactory> {
 
     }
 
-    public void rotateSeed(int numberOfTimes) {
-//            addToLog("Number of rotations: " + numberOfTimes);
-        for (int rotation = 0; rotation < numberOfTimes; rotation++) {
-            this.currentSeed++;
-            if (currentSeed > 1000) currentSeed = 0;
-        }
-        idealPeriod = timetableQuery.getIdealPeriod(currentSeed);
-
-//            addToLog("Current seed " + currentSeed + " gives phase " + currentPhase + " and ideal period: " + idealPeriod);
-    }
+//    public void rotateSeed(int numberOfTimes) {
+////            addToLog("Number of rotations: " + numberOfTimes);
+//        for (int rotation = 0; rotation < numberOfTimes; rotation++) {
+//            this.currentSeed++;
+//            if (currentSeed > 1000) currentSeed = 0;
+//        }
+//        idealPeriod = timetableQuery.getIdealPeriod(currentSeed);
+//
+////            addToLog("Current seed " + currentSeed + " gives phase " + currentPhase + " and ideal period: " + idealPeriod);
+//    }
 
     private void checkPreBuildParameters() {
         if (this.auctionTokens.size() == 0) {
@@ -107,7 +113,7 @@ public class CycleFactory implements TaskSource<CycleFactory> {
     }
 
     private boolean proximityFilter(TimetablePeriod candidatePeriod) {
-//        TODO figure out why this is not appyling correctly - we landed with 2 english lessons on one day...
+//        TODO figure out why this is not applying correctly - we landed with 2 english lessons on one day...
 
         for (TimetablePeriod allocatedPeriod : lessonCycle.allPeriods
         ) {
@@ -134,7 +140,9 @@ public class CycleFactory implements TaskSource<CycleFactory> {
     }
 
     public TimetablePeriod getIdealPeriod(){
-        return idealPeriod;
+        int lessonsAllocated = lessonCycle.getNumLessons();
+        int nextSeed = seedList.get(lessonsAllocated); // For one allocation gets the second list item, etc.
+        return timetableQuery.getIdealPeriod(nextSeed);
     }
 
     /**
@@ -186,7 +194,7 @@ public class CycleFactory implements TaskSource<CycleFactory> {
 
         return timetableQuery.getPhaseDifference(
                 lessonTime.getTimetablePeriods().get(0),
-                idealPeriod);
+                getIdealPeriod());
     }
 
 
@@ -219,8 +227,7 @@ public class CycleFactory implements TaskSource<CycleFactory> {
                 registrySnapshot.getExclusions(this.lessonCycle.getSubject(), lessonTime)
         );
 
-        rotateSeed(1);
-        addToLog("Lesson purchased: " + workerGrouping);
+        addToLog("Lesson acquired: " + lessonTime);
 //            addToLog("Next ideal period: " + idealPeriod);
     }
 
@@ -282,7 +289,6 @@ public class CycleFactory implements TaskSource<CycleFactory> {
         LessonTime lessonTime = this.castToLessonTime(workerGrouping);
         lessonCycle.removeLesson(lessonTime);
         exclusionCache.remove(lessonTime);
-        rotateSeed(1);
 //            auctionTokens.add(tokenSize);
     }
 
@@ -297,7 +303,17 @@ public class CycleFactory implements TaskSource<CycleFactory> {
     @Override
     public TaskOffering<CycleFactory> getTask() {
         CycleFactory cycleFactoryTask = this;
-        return new TaskOffering<>(cycleFactoryTask);
+        return new TaskOffering<>(cycleFactoryTask, getNextUnallocatedLessonSize());
+    }
+
+    private int getNextUnallocatedLessonSize() {
+        List<Integer> lessonsTokens = new ArrayList<>(course.getLessonsTokens());
+        lessonsTokens.removeAll(lessonCycle.getAllLessons());
+        return lessonsTokens.stream().mapToInt(Integer::intValue).max().getAsInt();
+    }
+
+    private int getNextAuctionTokenSize() {
+        return auctionTokens.stream().mapToInt(Integer::intValue).max().getAsInt();
     }
 
 

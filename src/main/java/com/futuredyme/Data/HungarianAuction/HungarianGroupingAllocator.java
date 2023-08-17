@@ -1,5 +1,7 @@
 package com.futuredyme.Data.HungarianAuction;
 
+import com.futuredyme.Utils.CartesianProduct;
+
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -21,6 +23,8 @@ public class HungarianGroupingAllocator<T> {
     private final List<Set<Assignment<T>>> invalidAssignmentCombinations = new ArrayList<>();
     private final List<CostMatrixWorkerGroupings<T>> invalidMatrices = new ArrayList<>();
 
+    private CartesianProduct<Assignment<T>> cartesianProductGenerator;
+
 
     public HungarianGroupingAllocator(List<WorkerGrouping<T>> workers, List<TaskOffering<T>> taskOfferings) {
         this.workers = workers;
@@ -41,9 +45,10 @@ public class HungarianGroupingAllocator<T> {
 //        * 6. If there are more workers than tasks, add additional tasks which will have a cost of zero. DONE.
         addDoNothingTasks();
 
-//        * 7. Create the absolutCostMatrix and relativeCostMatrix from these two pools.
-
+//        * 7. Create an active matrix from these two pools.
         this.activeCostMatrix = computeCostMatrix();
+        this.activeCostMatrix.computeMarginalTaskCosts();
+        this.bestCostMatrix = activeCostMatrix;
 
     }
 
@@ -51,25 +56,40 @@ public class HungarianGroupingAllocator<T> {
         //        * 8. Apply the algorithm.
         applyHungarianAlgorithm();
 
-
-
 //        * 9. Get assignments from the relative cost matrix, add them to the assignedTasks map.
-        assignmentList.addAll(activeCostMatrix.getAssignments());
+        assignmentList.addAll(bestCostMatrix.getAssignments());
     }
 
-    private void repeatMatrixWithOverriddenCosts(List<Set<Assignment<T>>> invalidAssignmentsFound) {
-//      // TODO extend this to the branch and bound approach.
+    private void repeatMatrixCartesianProduct() {
+
+        CartesianProduct generator;
+
+        // Initialise the generator if this is the first method call.
+        if (this.cartesianProductGenerator == null) {
+            List<List<Assignment<T>>> listList = invalidAssignmentCombinations.stream()
+                    .map(setOfInvalidAssignments -> setOfInvalidAssignments.stream().toList())
+                    .toList();
+            this.cartesianProductGenerator = new CartesianProduct<>(listList);
+        }
         System.out.println("Overriding and repeating...");
+
+        // Pull in the generator as a local variable.
+        generator = this.cartesianProductGenerator;
 
         this.invalidMatrices.add(this.activeCostMatrix);
         this.activeCostMatrix = computeCostMatrix();
-        // TODO Need a cartesian product for the invalidAssignmentSet list..
-        invalidAssignmentsFound.forEach(invalidAssignmentSet -> {
-            Assignment<T> firstAssignment = invalidAssignmentSet.stream().findFirst().orElseThrow();
-            activeCostMatrix.overrideAssignmentCost(firstAssignment, Double.POSITIVE_INFINITY);
-        });
+        activeCostMatrix.computeMarginalTaskCosts();
 
-        applyHungarianAlgorithm();
+
+        // Use a cartesian product to check which of the valid assignment options is optimal.
+        while(generator.hasNextList()) {
+        List<Assignment<T>> nextList = generator.getNextList();
+            nextList.forEach(invalidAssignment ->
+                    activeCostMatrix.overrideAssignmentCost(invalidAssignment, Double.POSITIVE_INFINITY)
+            );
+            applyHungarianAlgorithm();
+
+        }
 
     }
 
@@ -96,23 +116,29 @@ public class HungarianGroupingAllocator<T> {
     }
 
     private void applyHungarianAlgorithm() {
-//        1. For each column, subtract the lowest value from every value.
-            activeCostMatrix.computeMarginalTaskCosts();
 
         while(true) {
 
-//        2. Find minimum crossings needed to cross all zeros and compare with size.
+//        1. Find minimum crossings needed to cross all zeros and compare with size.
             if (activeCostMatrix.applyMinimumCrossings()) {
+                // 4. Check all the assignments are valid as a set.
                 List<Set<Assignment<T>>> invalidAssignmentsFound = checkForInvalidAssignments();
                 int count = invalidAssignmentsFound.size();
                 if(count > 0) {
-                    repeatMatrixWithOverriddenCosts(invalidAssignmentsFound);
-                };
+                    // If there are some, recurse.
+                    repeatMatrixCartesianProduct();
+                } else {
+                    // If there are no clashes in this matrix, check whether the current matrix is an improvement on the best.
+                    double sumOfAssignmentsActive = activeCostMatrix.getSumOfAssignments();
+                    double sumOfAssignmentsBest = bestCostMatrix.getSumOfAssignments();
+                    if (sumOfAssignmentsActive < sumOfAssignmentsBest)
+                        bestCostMatrix = activeCostMatrix;
+                }
                 return;
             }
 
-//        3. Assuming solution not reached, find the lowest value that isn't crossed out, and...
-//        4. Subtract this value from all the uncrossed values, and add it to any doubly crossed values.
+//        2. Assuming solution not reached, find the lowest value that isn't crossed out, and...
+//        3. Subtract this value from all the uncrossed values, and add it to any doubly crossed values.
             activeCostMatrix.modifyCostsByLowestUncrossedValue();
         }
     }
@@ -121,7 +147,7 @@ public class HungarianGroupingAllocator<T> {
         int extraTasksNeeded = unassignedWorkerGroupings.size() - unassignedTasks.size();
         List<DoNothingTask<T>> extraTasks = new ArrayList<>();
         for (int i = 0; i < extraTasksNeeded; i++) {
-            extraTasks.add(new DoNothingTask<>());
+            extraTasks.add(new DoNothingTask<>(unassignedTasks.stream().findAny().get().getTaskSize()));
         }
         extraTasks.forEach(t -> t.tenderGroupingCosts(unassignedWorkerGroupings));
         unassignedTasks.addAll(extraTasks);

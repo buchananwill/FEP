@@ -89,7 +89,7 @@ public class TimetablePeriod implements Comparable<TimetablePeriod>, Worker<Cycl
 
     @Override
     public TaskCost calculateBaseCost(TaskOffering<CycleFactory> taskOffering) {
-        CycleFactory cycleFactory = taskOffering.getTask();
+        CycleFactory cycleFactory = (CycleFactory) taskOffering.getTaskSource();
         double cost = cycleFactory.offerFee(new LessonTime(this));
         return new TaskCost(cost);
     }

@@ -48,7 +48,7 @@ public class CostMatrixWorkerGroupings<T> {
             Arrays.fill(row, Double.POSITIVE_INFINITY);
         }
 
-        workerGroupings.forEach(this::addCostsToMatrix);
+        workers.forEach(this::addCostsToMatrix);
 
 
     }
@@ -303,7 +303,6 @@ public class CostMatrixWorkerGroupings<T> {
     }
 
     public void overrideAssignmentCost(Assignment<T> invalidAssignment, double cost){
-//        TODO Add logic to manually override the cost of a particular assignment.
         int taskIndex = tasks.indexOf(invalidAssignment.task());
         int workerIndex = workers.indexOf(invalidAssignment.workers());
         costsWorkerTask[workerIndex][taskIndex] = cost;

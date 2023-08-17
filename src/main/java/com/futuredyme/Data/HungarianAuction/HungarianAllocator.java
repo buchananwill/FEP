@@ -79,7 +79,7 @@ public class HungarianAllocator<T> {
         int extraTasksNeeded = unassignedWorkers.size() - unassignedTasks.size();
         List<DoNothingTask<T>> extraTasks = new ArrayList<>();
         for (int i = 0; i < extraTasksNeeded; i++) {
-            extraTasks.add(new DoNothingTask<>());
+            extraTasks.add(new DoNothingTask<>(unassignedTasks.stream().findAny().get().getTaskSize()));
         }
         extraTasks.forEach(t -> t.tenderCosts(unassignedWorkers));
         unassignedTasks.addAll(extraTasks);

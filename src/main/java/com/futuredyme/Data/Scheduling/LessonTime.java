@@ -135,7 +135,7 @@ public class LessonTime implements Comparable<LessonTime>, WorkerGrouping<CycleF
 
     @Override
     public TaskCost calculateMaxWorkerCost(TaskOffering<CycleFactory> taskOffering) {
-        CycleFactory cycleFactory = taskOffering.getTask();
+        CycleFactory cycleFactory = (CycleFactory) taskOffering.getTaskSource();
         double cost = cycleFactory.offerFee(this);
         return new TaskCost(cost);
     }
@@ -147,7 +147,8 @@ public class LessonTime implements Comparable<LessonTime>, WorkerGrouping<CycleF
 
     @Override
     public TaskCost calculateTotalCost(TaskOffering<CycleFactory> taskOffering) {
-        double fee = taskOffering.getTask().offerFee(this);
+        CycleFactory taskSource = (CycleFactory) taskOffering.getTaskSource();
+        double fee = taskSource.offerFee(this);
         return new TaskCost(fee);
     }
 }

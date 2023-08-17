@@ -22,6 +22,8 @@ public class TaskAuctionHouse<T> {
 
 
     public void openAuctionSeries(WorkerPool<T> workerPool, Set<TaskSource<T>> potentialTaskSources, int tokenSize) {
+    // TODO pull up the TaskSource set so the Tasks are created externally, just like the WorkerPool is.
+    // TODO Implement a method to add invalid assignment sets from outside the auction house.
 
         Set<TaskSource<T>> actualTaskSources = potentialTaskSources
                 .stream()
@@ -115,7 +117,7 @@ public class TaskAuctionHouse<T> {
             series.getWorkerPool().assignAll(assignedWorkers);
             winningAssignmentSet.forEach(assignment -> {
                 WorkerGrouping<T> workerGrouping = assignment.workers();
-                TaskSource<T> taskSource = auction.getSource(assignment.task());
+                TaskSource<T> taskSource = assignment.task().getTaskSource();
                 taskSource.receiveWorkerGrouping(workerGrouping);
                     }
             );

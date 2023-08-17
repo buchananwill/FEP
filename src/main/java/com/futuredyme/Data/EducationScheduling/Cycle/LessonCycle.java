@@ -27,7 +27,7 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
     private int capacity = 0;
 
     final int id;
-    private static final SubjectSpecificCounters subjectIdentifier = new SubjectSpecificCounters();
+    private static final SubjectSpecificCounters subjectIdentifier = SubjectSpecificCounters.getInstance();
 
 
     public LessonCycle(Course course) {
