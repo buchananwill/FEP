@@ -3,7 +3,6 @@ package com.futuredyme.Data.HungarianAuction;
 import java.util.*;
 import java.util.concurrent.Callable;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.stream.Collectors;
 
 /**
  * Within the allocation framework, TokenEntryAuction handles the decisions of:
@@ -11,7 +10,7 @@ import java.util.stream.Collectors;
  * The actual allocation decision is deferred to the Hungarian Algorithm.
  */
 
-public class TokenEntryAuction<T> implements Runnable, Callable<AuctionResult<T>> {
+public class AllocationAuction<T> implements Runnable, Callable<AuctionResult<T>>, Comparable<AllocationAuction<T>>{
 
     private static final AtomicInteger auctionCounter = new AtomicInteger(0);
 
@@ -24,7 +23,7 @@ public class TokenEntryAuction<T> implements Runnable, Callable<AuctionResult<T>
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof TokenEntryAuction<?> that)) return false;
+        if (!(o instanceof AllocationAuction<?> that)) return false;
         return auctionId == that.auctionId;
     }
 
@@ -58,15 +57,23 @@ public class TokenEntryAuction<T> implements Runnable, Callable<AuctionResult<T>
        }
    */
     public int countBuyers() {
-        return taskSources.size();
+        return taskBatch.size();
     }
 
-    public TaskSource<T> getSource(TaskOffering<T> taskOffering) {
-        return offeringTaskSourceMap.get(taskOffering);
+    @Override
+    public int compareTo(AllocationAuction<T> otherAuction) {
+        if (otherAuction.equals(this)) return 0;
+        int otherTaskSize = otherAuction.taskSize;
+        if (taskSize > otherTaskSize) return -1;
+        if (taskSize < otherTaskSize) return 1;
+        int otherTaskBatchSize = otherAuction.taskBatch.size();
+        if (taskBatch.size() < otherTaskBatchSize) return -1;
+        if (taskBatch.size() > otherTaskBatchSize) return 1;
+        return auctionId - otherAuction.auctionId;
     }
 
     public enum AuctionState {
-        INITIALISED, INVITING_BUYERS, AWAITING_BIDS, ALLOCATING_WINS, SUCCESS, // Every buyer bought.
+        INITIALISED, VALIDATING_TASKS, AWAITING_BIDS, ALLOCATING_WINS, SUCCESS, // Every buyer bought.
         FAILURE, // No buyers bought.
         COMPLETE_NULL, // No buyers joined the auction.
 
@@ -74,43 +81,41 @@ public class TokenEntryAuction<T> implements Runnable, Callable<AuctionResult<T>
 
     }
 
-    private final int tokenSize;
+    private final int taskSize;
 
     private AuctionResult<T> result;
 
     private AuctionState currentState;
 
-    private final List<TaskSource<T>> taskSources = new ArrayList<>();
+    private final TaskBatch<T> taskBatch;
 
     private final Map<TaskOffering<T>, TaskSource<T>> offeringTaskSourceMap = new HashMap<>();
     private final WorkerPool<T> workerPool;
 
 
-    public TokenEntryAuction(int tokenSize, WorkerPool<T> workerPool, Set<TaskSource<T>> potentialTaskSources) {
-        this.tokenSize = tokenSize;
-        this.taskSources.addAll(potentialTaskSources);
+    public AllocationAuction(WorkerPool<T> workerPool, TaskBatch<T> taskBatch) {
+        this.taskBatch = taskBatch;
         this.workerPool = workerPool;
         this.currentState = AuctionState.INITIALISED;
         this.auctionId = auctionCounter.incrementAndGet();
+        this.taskSize = taskBatch.getLargestTaskSize();
     }
 
     @Override
     public void run() {
 //         1. Invite buyers to join the auction.
-        currentState = AuctionState.INVITING_BUYERS;
+        currentState = AuctionState.VALIDATING_TASKS;
 
-        inviteBuyers();
-
-        if (taskSources.size() > workerPool.countAvailableWorkerGroupings(tokenSize))
+        if (taskBatch.size() > workerPool.countAvailableWorkerGroupings(taskSize))
             throw new IllegalArgumentException(
                     this + ": Number of buyers (" +
-                            taskSources.size() +
+                            taskBatch.size() +
                             ") cannot exceed number of lots (" +
-                            workerPool.countAvailableWorkerGroupings(tokenSize) +
+                            workerPool.countAvailableWorkerGroupings(taskSize) +
                             ").");
 
 //        If no buyers, end the auction.
-        if (taskSources.isEmpty()) {
+        if (taskBatch.size() == 0) {
             currentState = AuctionState.COMPLETE_NULL;
         } else currentState = AuctionState.AWAITING_BIDS;
     }
@@ -119,18 +124,15 @@ public class TokenEntryAuction<T> implements Runnable, Callable<AuctionResult<T>
     public AuctionResult<T> call() {
         if (!currentState.equals(AuctionState.AWAITING_BIDS))
             throw new IllegalStateException("Auction not awaiting bids.");
-        List<WorkerGrouping<T>> workerList = new ArrayList<>(this.workerPool.getAvailableWorkerGroupings(tokenSize));
+        List<WorkerGrouping<T>> workerList = new ArrayList<>(this.workerPool.getAvailableWorkerGroupings(taskSize));
 
-        taskSources.forEach(tTaskSource -> tTaskSource.getFeasibilitySurplus(workerList, tokenSize));
+
+
+//        taskBatch.forEach(tTaskSource -> tTaskSource.getFeasibilitySurplus(workerList, tokenSize));
 
 //      Use Hungarian Algorithm to Allocate tasks.
-        List<TaskOffering<T>> taskOfferingList = new ArrayList<>();
-        taskSources.forEach(taskSource -> {
-            TaskOffering<T> taskOffering = taskSource.getTask();
-            offeringTaskSourceMap.put(taskOffering, taskSource);
-            taskOfferingList.add(taskOffering);
-        });
-        // TODO Check through this logic - why are groupings try to assign that shouldn't be available?
+        List<TaskOffering<T>> taskOfferingList = new ArrayList<>(taskBatch.getTasks());
+
         HungarianGroupingAllocator<T> hungarianAllocator = new HungarianGroupingAllocator<>(workerList, taskOfferingList);
 
         // Here is where invalid assignment sets need to be added.
@@ -142,17 +144,6 @@ public class TokenEntryAuction<T> implements Runnable, Callable<AuctionResult<T>
         this.currentState = AuctionState.SUCCESS;
 
         return result;
-    }
-
-
-    private void inviteBuyers() {
-        //            - trader assigned to buyers that join.
-        HashSet<TaskSource<T>> participatingTaskSourceSet = new HashSet<>();
-        for (TaskSource<T> taskSource : taskSources) {
-            if (taskSource.joinAuction(tokenSize, workerPool)) participatingTaskSourceSet.add(taskSource);
-        }
-        taskSources.retainAll(participatingTaskSourceSet);
-
     }
 
     public AuctionState getCurrentState() {

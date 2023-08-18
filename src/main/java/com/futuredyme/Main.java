@@ -4,18 +4,23 @@ import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.Boxes.LessonCycleBox;
 
+import com.futuredyme.Data.HungarianAuction.TaskOffering;
+import com.futuredyme.Data.HungarianAuction.TaskExtractor;
+import com.futuredyme.Data.HungarianAuction.TaskPool;
+import com.futuredyme.Data.HungarianAuction.TaskSource;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycles;
 import com.futuredyme.Data.Scheduling.Timetable;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
 import com.futuredyme.Development.Benchmark;
-import com.futuredyme.GUI.Frames.GUITest;
 import com.futuredyme.GUI.UISetup;
+import com.futuredyme.GUI.Frames.GUITest;
 import com.futuredyme.Sandbox.*;
 
 import java.time.Duration;
 import java.time.LocalTime;
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class Main {
     public static void main(String[] args) {
@@ -29,6 +34,8 @@ public class Main {
         Set<LessonCycle> allCycles = new HashSet<>();
         Map<LessonCycleBox<Person>, Set<CycleFactory>> boxBuilderMap = new HashMap<>();
         int numberOfAllocations = 200;
+        Set<TaskOffering<CycleFactory>> taskOfferings = new HashSet<>();
+        TaskExtractor<CycleFactory> factoryTaskExtractor = new TaskExtractor<>();
 
         for (int i = 0; i < numberOfAllocations; i++) {
 
@@ -40,18 +47,28 @@ public class Main {
 
         List<LessonCycleBox<Person>> boxList = boxBuilderMap.keySet().stream().toList();
 
-        boxBuilderMap.keySet().forEach(levelCycleBox -> {
-            juddBuilder.addTokenAuctionsToQueue(boxBuilderMap.get(levelCycleBox), levelCycleBox, 1);
+        Map<LessonCycleBox<Person>, TaskPool<CycleFactory>> boxTaskPoolMap = new HashMap<>();
+
+        boxList.forEach(levelCycleBox -> {
+            Set<CycleFactory> cycleFactories = boxBuilderMap.get(levelCycleBox);
+            Set<TaskOffering<CycleFactory>> taskOfferingList = cycleFactories
+                    .stream()
+                    .flatMap(
+                            (TaskSource<CycleFactory> source) ->
+                                    factoryTaskExtractor.getAllTasksFromSource(source).stream())
+                    .collect(Collectors.toSet());
+            TaskPool<CycleFactory> cycleFactoryTaskPool = new TaskPool<>(taskOfferingList);
+            boxTaskPoolMap.put(levelCycleBox, cycleFactoryTaskPool);
         });
 
-        boxBuilderMap.keySet().forEach(levelCycleBox -> {
-            juddBuilder.addTokenAuctionsToQueue(boxBuilderMap.get(levelCycleBox), levelCycleBox, 2);
+
+
+        /* START OF ALLOCATION TEST CODE */
+
+        boxList.forEach(levelCycleBox -> {
+            juddBuilder.addAllocationsToQueue(levelCycleBox, boxTaskPoolMap.get(levelCycleBox));
+            juddBuilder.callAuctions();
         });
-        LocalTime before = LocalTime.now();
-        juddBuilder.callAuctions();
-        LocalTime after = LocalTime.now();
-        Duration between = Duration.between(before, after);
-        System.out.println("Time taken for " + numberOfAllocations + " allocations: " + between.toMillis());
 
         int boxCounter = 0;
 
@@ -67,29 +84,17 @@ public class Main {
             }
         }
 
-//        boolean moreDoubles = true;
-//        while (moreDoubles) {
-//            moreDoubles = builders.stream().anyMatch(builder -> builder.hasTokensOfSize(2));
-//            juddBuilder.addTokenAuctionsToQueue(builders, box, 2);
-//        }
-//
-//        boolean moreSingles = true;
-//        while (moreSingles) {
-//            moreSingles = builders.stream().anyMatch(builder -> builder.hasTokensOfSize(1));
-//            juddBuilder.addTokenAuctionsToQueue(builders, box, 1);
-//        }
-//            Set<LessonCycle> lessonCycleSet = builders.stream().map(LessonCycle.Builder::build).collect(Collectors.toSet());
-//            allCycles.addAll(lessonCycleSet);
+
 
         GUITest GUITestFrame = new GUITest(juddTimetableConstants, boxList);
 
 
-//        Benchmark.bencharkAllocatedCycleEfficiency(new TimetableQuery(juddTimetableConstants), cycleRegistry);
+        Benchmark.bencharkAllocatedCycleEfficiency(new TimetableQuery(juddTimetableConstants), cycleRegistry);
 
 
 
-
-        /** 1. Create LessonCycleBox<Student> for each year group.
+        /** TODO:
+         *  1. Create LessonCycleBox<Student> for each year group.
          *  2. Years 7 & 8 have no options.
          *  3. Years 9-11 have 4 options, plus obligatory courses.
          *  4. Years 12-13 have 4 options, plus 2 obligatory courses in Year 12 and 1 in year 13.

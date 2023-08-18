@@ -62,7 +62,7 @@ public class HungarianGroupingAllocator<T> {
 
     private void repeatMatrixCartesianProduct() {
 
-        CartesianProduct generator;
+        CartesianProduct<Assignment<T>> generator;
 
         // Initialise the generator if this is the first method call.
         if (this.cartesianProductGenerator == null) {

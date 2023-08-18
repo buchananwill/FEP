@@ -67,4 +67,8 @@ public class TaskPool<T> {
         return taskBatches.poll();
     }
 
+    public Set<Integer> getTaskSizesSet() {
+        return nestedTaskOfferingListsMap.keySet();
+    }
+
 }

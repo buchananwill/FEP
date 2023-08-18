@@ -2,7 +2,6 @@ package com.futuredyme.Data.HungarianAuction;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.stream.Collectors;
 
 /**
  * Responsible for determining who is able to enter an auction series, on the basis of who has tokens of the stated size.
@@ -13,24 +12,19 @@ public class TaskAuctionHouse<T> {
     AtomicInteger cancelledAuctionCounter = new AtomicInteger();
 
     // Initialise auction queue and finished auction list.
-    private final Deque<TokenEntryAuction<T>> runningAuctions = new ArrayDeque<>();
-    private final ArrayList<TokenEntryAuction<T>> completedAuctions = new ArrayList<>();
+    private final Queue<AllocationAuction<T>> runningAuctions = new PriorityQueue<>();
+    private final ArrayList<AllocationAuction<T>> completedAuctions = new ArrayList<>();
 
 
 
-    Map<TokenEntryAuction<T>, AuctionSeries<T>> auctionSeriesMap = new HashMap<>();
+    Map<AllocationAuction<T>, AuctionSeries<T>> auctionSeriesMap = new HashMap<>();
 
 
-    public void openAuctionSeries(WorkerPool<T> workerPool, Set<TaskSource<T>> potentialTaskSources, int tokenSize) {
+    public void openAuctionSeries(WorkerPool<T> workerPool, TaskPool<T> taskPool) {
     // TODO pull up the TaskSource set so the Tasks are created externally, just like the WorkerPool is.
     // TODO Implement a method to add invalid assignment sets from outside the auction house.
 
-        Set<TaskSource<T>> actualTaskSources = potentialTaskSources
-                .stream()
-                .filter(source -> source.hasTokensOfSize(tokenSize))
-                .collect(Collectors.toSet());
-
-        AuctionSeries<T> auctionSeries = new AuctionSeries<>(workerPool, actualTaskSources, tokenSize);
+        AuctionSeries<T> auctionSeries = new AuctionSeries<>(workerPool, taskPool);
 
         createAuctions(auctionSeries);
 
@@ -96,11 +90,11 @@ public class TaskAuctionHouse<T> {
 
     private void callNextAuction() {
         // Everybody must leave the auction with a biddable or a rebate.
-
-        TokenEntryAuction<T> auction = runningAuctions.pop();
+        if (runningAuctions.isEmpty()) return;
+        AllocationAuction<T> auction = runningAuctions.poll();
         AuctionResult<T> result = auction.call();
-        if (auction.getCurrentState() != TokenEntryAuction.AuctionState.SUCCESS) {
-            runningAuctions.push(auction);
+        if (auction.getCurrentState() != AllocationAuction.AuctionState.SUCCESS) {
+            runningAuctions.add(auction);
 //            restartAuctionSeries();
             throw new IllegalStateException("Need to re-do handling failed auction series.");
         }
@@ -127,27 +121,25 @@ public class TaskAuctionHouse<T> {
     }
 
     private void createAuctions(AuctionSeries<T> auctionSeries) {
-        Set<TaskSource<T>> actualTaskSources = auctionSeries.getTaskSourceSet();
+        TaskPool<T> taskPool = auctionSeries.getTaskPool();
         WorkerPool<T> workerPool = auctionSeries.getWorkerPool();
-        int tokenSize = auctionSeries.getTokenSize();
-        int auctionSeriesLimit = workerPool.countAvailableWorkerGroupings(tokenSize);
 
 
-        while (auctionSeriesLimit > 0) {
-            TokenEntryAuction<T> tokenEntryAuction = new TokenEntryAuction<>(tokenSize, workerPool, actualTaskSources);
+        while (taskPool.hasNextTaskBatch()) {
+            TaskBatch<T> nextBatch = taskPool.getNextTaskBatch();
+            AllocationAuction<T> allocationAuction = new AllocationAuction<>(workerPool, nextBatch);
             // Start the auction running.
-            tokenEntryAuction.run();
-            if (tokenEntryAuction.getCurrentState() == TokenEntryAuction.AuctionState.COMPLETE_NULL) {
+            allocationAuction.run();
+            if (allocationAuction.getCurrentState() == AllocationAuction.AuctionState.COMPLETE_NULL) {
 //                System.out.println("Run out of buyers.");
                 return;
             }
             // Add the auction to the top of the queue.
             else {
 //                System.out.println("Adding auctions with buyers to the queue.");
-                auctionSeriesMap.put(tokenEntryAuction, auctionSeries);
-                runningAuctions.push(tokenEntryAuction);
+                auctionSeriesMap.put(allocationAuction, auctionSeries);
+                runningAuctions.add(allocationAuction);
 
-                auctionSeriesLimit--;
             }
         }
     }

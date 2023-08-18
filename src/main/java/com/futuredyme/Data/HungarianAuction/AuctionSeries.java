@@ -2,29 +2,22 @@ package com.futuredyme.Data.HungarianAuction;
 
 import java.util.Set;
 
-public class AuctionSeries<E> {
-    private final WorkerPool<E> workerPool;
+public class AuctionSeries<T> {
+    private final WorkerPool<T> workerPool;
 
-    private final Set<TaskSource<E>> taskSourceSet;
-
-    private final int tokenSize;
-    public WorkerPool<E> getWorkerPool() {
+    private final TaskPool<T> taskPool;
+    public WorkerPool<T> getWorkerPool() {
         return workerPool;
     }
 
-    public Set<TaskSource<E>> getTaskSourceSet() {
-        return taskSourceSet;
-    }
-
-    public int getTokenSize() {
-        return tokenSize;
+    public TaskPool<T> getTaskPool() {
+        return taskPool;
     }
 
 
-    public AuctionSeries(WorkerPool<E> workerPool, Set<TaskSource<E>> taskSourceSet, int tokenSize) {
+    public AuctionSeries(WorkerPool<T> workerPool, TaskPool<T> taskPool) {
         this.workerPool = workerPool;
-        this.taskSourceSet = taskSourceSet;
-        this.tokenSize = tokenSize;
+        this.taskPool = taskPool;
     }
 
     /*

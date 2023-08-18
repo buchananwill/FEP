@@ -1,9 +1,6 @@
 package com.futuredyme.Data.HungarianAuction;
 
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class TaskBatch<T> implements Comparable<TaskBatch<T>>{
@@ -24,11 +21,12 @@ public class TaskBatch<T> implements Comparable<TaskBatch<T>>{
         taskBatchID = taskBatchCounter.getAndIncrement();
     }
 
-    private int getLargestTaskSize(){
-        return tasks.stream()
+    public int getLargestTaskSize(){
+        OptionalInt max = tasks.stream()
                 .mapToInt(TaskOffering::getTaskSize)
-                .max()
-                .getAsInt();
+                .max();
+
+        return max.isPresent() ? max.getAsInt() : 0;
     }
 
     @Override
@@ -62,5 +60,20 @@ public class TaskBatch<T> implements Comparable<TaskBatch<T>>{
     @Override
     public int hashCode() {
         return Objects.hash(taskBatchID);
+    }
+
+    @Override
+    public String toString() {
+        return "TaskBatch{" +
+                "tasks=" + tasks +
+                '}';
+    }
+
+    public Set<TaskOffering<T>> getTasks() {
+        return new HashSet<>(tasks);
+    }
+
+    public int size() {
+        return tasks.size();
     }
 }

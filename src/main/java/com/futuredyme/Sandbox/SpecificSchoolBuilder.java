@@ -53,23 +53,26 @@ public class SpecificSchoolBuilder {
         return box;
     }
 
-    public void addTokenAuctionsToQueue(Set<CycleFactory> factories, LessonCycleBox<Person> boxForCycles, int lessonSize) {
-        Set<TaskSource<CycleFactory>> taskSourceSet = new HashSet<>(factories);
+    public void addAllocationsToQueue(LessonCycleBox<Person> boxForCycles, TaskPool<CycleFactory> taskPool) {
+        Set<Integer> taskSizesSet = taskPool.getTaskSizesSet();
         Set<TimetablePeriod> shape = boxForCycles.getResidual().getShape();
 
         // Set the WorkerPool one time. Add valid WorkerGroupings as you need them.I
         WorkerPool<CycleFactory> workerPool = lessonCycleBoxWorkerPoolMap.computeIfAbsent(boxForCycles, k -> new WorkerPool<>(shape));
 
-        Set<WorkerGrouping<CycleFactory>> lessonTimeWorkers = queryEngine.getLessons(lessonSize)
-                .filter(lessonTime -> lessonTime.fits(shape))
-                .filter(this::filterExceptionLessonTimes)
-                .collect(Collectors.toSet());
+        for (Integer taskSize:taskSizesSet) {
+
+            Set<WorkerGrouping<CycleFactory>> validWorkerGroupings = queryEngine.getLessons(taskSize)
+                    .filter(lessonTime -> lessonTime.fits(shape))
+                    .filter(this::filterExceptionLessonTimes)
+                    .map(lessonTime -> (WorkerGrouping<CycleFactory>) lessonTime)
+                    .collect(Collectors.toSet());
 
 
+            workerPool.addValidWorkerGroupings(validWorkerGroupings);
+        }
 
-        workerPool.addValidWorkerGroupings(lessonTimeWorkers);
-
-            taskAuctionHouse.openAuctionSeries(workerPool, taskSourceSet, lessonSize);
+            taskAuctionHouse.openAuctionSeries(workerPool, taskPool);
     }
 
     private boolean filterExceptionLessonTimes(LessonTime lessonTime) {

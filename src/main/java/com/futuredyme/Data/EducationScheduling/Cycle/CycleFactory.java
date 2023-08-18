@@ -22,7 +22,9 @@ public class CycleFactory implements TaskSource<CycleFactory> {
     private String buildLog = "";
     private final Course course;
     private final LessonCycle lessonCycle;
-    private final List<Integer> auctionTokens = new LinkedList<>();
+    private final List<Integer> lessonAllocationTokens = new LinkedList<>();
+    private final List<Integer> pendingAllocationTokens = new LinkedList<>();
+    private final List<Integer> completedAllocationTokens = new LinkedList<>();
     private TimetableQuery timetableQuery;
     private SubjectConcurrency registrySnapshot;
     private int auctionEntryCounter = 0 ;
@@ -77,18 +79,18 @@ public class CycleFactory implements TaskSource<CycleFactory> {
     private void setRequiredLessons() {
         List<Integer> lessonsTokens = course.getLessonsTokens();
 
-        auctionTokens.addAll(lessonsTokens);
+        lessonAllocationTokens.addAll(lessonsTokens);
 
-        if (auctionTokens.isEmpty()) {
+        if (lessonAllocationTokens.isEmpty()) {
             throw new IllegalArgumentException("Required lessons must be at least 1");
         }
 
-        int totalAuctionTokenValue = auctionTokens.stream().mapToInt(Integer::intValue).sum();
+        int totalAuctionTokenValue = lessonAllocationTokens.stream().mapToInt(Integer::intValue).sum();
         if (totalAuctionTokenValue != course.getPeriodsPerCycle())
             throw new IllegalStateException("Not enough tokens were generated to begin with!");
 
-        addToLog("Auction tokens: " + auctionTokens);
-        addToLog("Total periods needed: " + auctionTokens.stream().mapToInt(Integer::intValue).sum());
+        addToLog("Auction tokens: " + lessonAllocationTokens);
+        addToLog("Total periods needed: " + lessonAllocationTokens.stream().mapToInt(Integer::intValue).sum());
 
     }
 
@@ -104,7 +106,7 @@ public class CycleFactory implements TaskSource<CycleFactory> {
 //    }
 
     private void checkPreBuildParameters() {
-        if (this.auctionTokens.size() == 0) {
+        if (this.lessonAllocationTokens.size() == 0) {
             throw new IllegalArgumentException("No period requirement established. Duration of lesson cycle would be 0");
         }
         if (this.timetableQuery == null) {
@@ -202,10 +204,10 @@ public class CycleFactory implements TaskSource<CycleFactory> {
 
     @Override
     public boolean joinAuction(int tokenSize, WorkerPool<CycleFactory> workerPool) {
-        for (int token = 0; token < auctionTokens.size(); token++) {
-            int currentToken = auctionTokens.get(token);
+        for (int token = 0; token < lessonAllocationTokens.size(); token++) {
+            int currentToken = lessonAllocationTokens.get(token);
             if (currentToken==tokenSize) {
-                auctionTokens.remove(Integer.valueOf(currentToken));
+                lessonAllocationTokens.remove(Integer.valueOf(currentToken));
                 auctionEntryCounter++;
                 registrySnapshot = cyclesRegistry.getRegistrySnapshot();
                 mapTokensToWorkerPools.put(tokenSize, workerPool);
@@ -226,14 +228,18 @@ public class CycleFactory implements TaskSource<CycleFactory> {
                 lessonTime,
                 registrySnapshot.getExclusions(this.lessonCycle.getSubject(), lessonTime)
         );
-
+        // TODO SORT OUT FIXED CYCLE CREATION TO AVOID BACK DOOR BUGS.
+        if (pendingAllocationTokens.contains(lessonTime.getSize())) {
+            pendingAllocationTokens.remove((Integer) lessonTime.getSize());
+            completedAllocationTokens.add(lessonTime.getSize());
+        }
         addToLog("Lesson acquired: " + lessonTime);
 //            addToLog("Next ideal period: " + idealPeriod);
     }
 
     @Override
     public List<Integer> getRemainingTokens() {
-        return new LinkedList<>(auctionTokens);
+        return new LinkedList<>(lessonAllocationTokens);
     }
 
     @Override
@@ -242,17 +248,17 @@ public class CycleFactory implements TaskSource<CycleFactory> {
         List<Integer> list = course.getLessonsTokens().stream().filter(integer -> integer == tokenSize).toList();
 
 //            Remove any other tokens of this size currently held.
-        auctionTokens.removeIf(integer -> integer==tokenSize);
+        lessonAllocationTokens.removeIf(integer -> integer==tokenSize);
 
 //            Restore the original quota.
-        auctionTokens.addAll(list);
+        lessonAllocationTokens.addAll(list);
 
         addToLog("Tokens reset: " + tokenSize);
     }
 
     @Override
     public boolean hasTokensOfSize(int tokenSize) {
-        return auctionTokens.stream().anyMatch(integer -> integer.equals(tokenSize));
+        return lessonAllocationTokens.stream().anyMatch(integer -> integer.equals(tokenSize));
     }
 
     @Override
@@ -275,8 +281,7 @@ public class CycleFactory implements TaskSource<CycleFactory> {
     private int countUnallocatedLessons(int tokenSize) {
         int workersNeededTotal = (int) course.getLessonsTokens().stream().filter(integer -> integer.equals(tokenSize)).count();
         int workersHiredThisSize = (int) lessonCycle.getAllLessons().stream().filter(lessonTime -> lessonTime.streamPeriods().count() == tokenSize).count();
-        int remainingLessonsNeeded = workersNeededTotal - workersHiredThisSize;
-        return remainingLessonsNeeded;
+        return workersNeededTotal - workersHiredThisSize;
     }
 
     @Override
@@ -303,17 +308,22 @@ public class CycleFactory implements TaskSource<CycleFactory> {
     @Override
     public TaskOffering<CycleFactory> getTask() {
         CycleFactory cycleFactoryTask = this;
-        return new TaskOffering<>(cycleFactoryTask, getNextUnallocatedLessonSize());
+        int nextAllocationToken = getNextUnallocatedLessonSize();
+        return new TaskOffering<>(cycleFactoryTask, nextAllocationToken);
     }
 
     private int getNextUnallocatedLessonSize() {
-        List<Integer> lessonsTokens = new ArrayList<>(course.getLessonsTokens());
-        lessonsTokens.removeAll(lessonCycle.getAllLessons());
-        return lessonsTokens.stream().mapToInt(Integer::intValue).max().getAsInt();
+        // TODO replace this verbose code with a PriorityQueue of AllocationTokens.
+        OptionalInt asInt = lessonAllocationTokens.stream().mapToInt(Integer::intValue).max();
+        if (asInt.isEmpty()) throw new IllegalArgumentException("No more lesson allocation tasks needed!");
+        int nextLessonToken = asInt.getAsInt();
+        lessonAllocationTokens.remove((Integer) nextLessonToken);
+        pendingAllocationTokens.add(nextLessonToken);
+        return nextLessonToken;
     }
 
     private int getNextAuctionTokenSize() {
-        return auctionTokens.stream().mapToInt(Integer::intValue).max().getAsInt();
+        return lessonAllocationTokens.stream().mapToInt(Integer::intValue).max().getAsInt();
     }
 
 
