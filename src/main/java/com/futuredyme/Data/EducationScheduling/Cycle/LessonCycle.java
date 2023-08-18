@@ -177,6 +177,10 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
         return getNumPeriods();
     }
 
+    /**
+     *  ID-number based identity
+     *  TODO refactor to use CycleFactories as proxy for Cycle until the Cycle is complete.
+     */
     @Override
     public int hashCode() {
         return Objects.hash(getSubject(), id);
@@ -191,6 +195,9 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
         return getSubject().equals(otherLessonCycle.getSubject()) &&
                 id == otherLessonCycle.id;
     }
+
+
+
 
 
 }

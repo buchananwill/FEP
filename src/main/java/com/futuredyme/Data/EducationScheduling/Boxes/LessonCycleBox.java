@@ -16,7 +16,7 @@ public class LessonCycleBox<P extends Person> implements TessellationBox<Timetab
     protected static final AtomicInteger containerCount = new AtomicInteger();
 
     protected final int id;
-    protected final Set<LessonCycle> lessonCycles = new HashSet<>();
+    protected final Set<LessonCycle> lessonCycleSet = new HashSet<>();
     protected final Capacity<TimetablePeriod> periodCapacity;
 
     public LessonCycleBox(PeriodCapacity periodCapacity) {
@@ -26,7 +26,7 @@ public class LessonCycleBox<P extends Person> implements TessellationBox<Timetab
 
     public boolean add(LessonCycle lessonCycle) {
         if (overlaps(lessonCycle)) return false;
-        lessonCycles.add(lessonCycle);
+        lessonCycleSet.add(lessonCycle);
         return true;
     }    public boolean overlaps(LessonCycle lessonCycle) {
         Set<TimetablePeriod> allPeriods = getAllPeriods();
@@ -34,7 +34,7 @@ public class LessonCycleBox<P extends Person> implements TessellationBox<Timetab
     }
 
     public int size() {
-        return lessonCycles.size();
+        return lessonCycleSet.size();
     }
 
     public int countPeriods() {
@@ -42,13 +42,13 @@ public class LessonCycleBox<P extends Person> implements TessellationBox<Timetab
     }
 
     private Set<TimetablePeriod> getAllPeriods() {
-        return lessonCycles.stream().flatMap(LessonCycle::stream).collect(Collectors.toSet());
+        return lessonCycleSet.stream().flatMap(LessonCycle::stream).collect(Collectors.toSet());
     }    public boolean remove(LessonCycle lessonCycle) {
-        return lessonCycles.remove(lessonCycle);
+        return lessonCycleSet.remove(lessonCycle);
     }
 
     public Set<LessonCycle> getAll() {
-        return new HashSet<>(lessonCycles);
+        return new HashSet<>(lessonCycleSet);
     }
 
     @Override
@@ -93,7 +93,7 @@ public class LessonCycleBox<P extends Person> implements TessellationBox<Timetab
 
     @Override
     public Capacity<TimetablePeriod> getOccupied() {
-        return new PeriodCapacity(lessonCycles.stream().map(LessonCycle::getNumPeriods).mapToInt(Integer::intValue).sum(), lessonCycles.stream().flatMap(LessonCycle::stream).collect(Collectors.toSet()));
+        return new PeriodCapacity(lessonCycleSet.stream().map(LessonCycle::getNumPeriods).mapToInt(Integer::intValue).sum(), lessonCycleSet.stream().flatMap(LessonCycle::stream).collect(Collectors.toSet()));
     }
 
     @Override
@@ -135,7 +135,7 @@ public class LessonCycleBox<P extends Person> implements TessellationBox<Timetab
 
     @Override
     public Set<CanTessellate<TimetablePeriod>> getContents() {
-        return new HashSet<>(lessonCycles);
+        return new HashSet<>(lessonCycleSet);
     }
 
 
