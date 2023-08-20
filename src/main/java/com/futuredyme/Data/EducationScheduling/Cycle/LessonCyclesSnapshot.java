@@ -48,9 +48,7 @@ public class LessonCyclesSnapshot implements SubjectConcurrency{
     @Override
     public int getMaxConcurrency(AcademicSubject subject, LessonTime lessonTime) {
         Optional<Integer> maxConcurrency = lessonTime.streamPeriods()
-                .map(timetablePeriod -> {
-                    return this.getConcurrency(subject, timetablePeriod);
-                })
+                .map(timetablePeriod -> this.getConcurrency(subject, timetablePeriod))
                 .max(Comparator.naturalOrder());
         return maxConcurrency.orElse(0);
     }
@@ -62,7 +60,7 @@ public class LessonCyclesSnapshot implements SubjectConcurrency{
         if (subjectExclusionCache == null || subjectExclusionCache.isEmpty()) return allExclusions;
 
         lessonTime.streamPeriods().forEach(timetablePeriod -> {
-            if (subjectExclusionCache.containsKey(lessonTime)) allExclusions.addAll(subjectExclusionCache.get(lessonTime));
+            if (subjectExclusionCache.containsKey(timetablePeriod)) allExclusions.addAll(subjectExclusionCache.get(timetablePeriod));
         });
 
         return allExclusions;

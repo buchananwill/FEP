@@ -76,12 +76,10 @@ public class LessonCycleBox<P extends Person> implements TessellationBox<Timetab
     }
 
     @Override
-    public int compareTo(TessellationBox<TimetablePeriod> object) {
-        if (this.equals(object)) return 0;
-        if (!(object instanceof LessonCycleBox<?> otherSCBox))
-            throw new IllegalArgumentException(object + "Must compare to same type of box." + this);
-        int capacityComparison = this.getResidual().getSize() - object.getResidual().getSize();
-        return capacityComparison == 0 ? this.id - otherSCBox.id : capacityComparison;
+    public int compareTo(TessellationBox<TimetablePeriod> otherTessellationBox) {
+        if (this.equals(otherTessellationBox)) return 0;
+        int capacityComparison = this.getResidual().getSize() - otherTessellationBox.getResidual().getSize();
+        return capacityComparison == 0 ? this.hashCode() - otherTessellationBox.hashCode() : capacityComparison;
     }
 
 

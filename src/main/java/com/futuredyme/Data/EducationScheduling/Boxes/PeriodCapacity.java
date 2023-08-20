@@ -26,4 +26,18 @@ public class PeriodCapacity implements Capacity<TimetablePeriod> {
     public Set<TimetablePeriod> getShape() {
         return new HashSet<>(shape);
     }
+
+    @Override
+    public Capacity<TimetablePeriod> getIntersectionOfCapacities(Capacity<TimetablePeriod> otherCapacity) {
+        HashSet<TimetablePeriod> intersection = new HashSet<>(shape);
+        intersection.retainAll(otherCapacity.getShape());
+        return new PeriodCapacity(intersection.size(), intersection);
+    }
+
+    @Override
+    public Capacity<TimetablePeriod> getUnionOfCapacities(Capacity<TimetablePeriod> otherCapacity) {
+        HashSet<TimetablePeriod> union = new HashSet<>(shape);
+        union.addAll(otherCapacity.getShape());
+        return new PeriodCapacity(union.size(), union);
+    }
 }

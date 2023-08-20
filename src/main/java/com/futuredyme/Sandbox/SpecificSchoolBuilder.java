@@ -10,6 +10,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycles;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
+import com.futuredyme.Data.EducationScheduling.Boxes.IntersectedCycleBoxSet;
 
 import java.time.LocalTime;
 import java.util.*;
@@ -43,7 +44,7 @@ public class SpecificSchoolBuilder {
         Set<CycleFactory> factorySet = courses.stream()
                 .map(course -> new CycleFactory(course, cycleRegistry, queryEngine))
                 .collect(Collectors.toSet());
-        factorySet.forEach(builder -> builder.setBoxToContainCycle(levelCycleBox));
+        factorySet.forEach(builder -> builder.addBoxToConstrainCycle(levelCycleBox));
         return factorySet;
     }
 
@@ -53,11 +54,18 @@ public class SpecificSchoolBuilder {
         return box;
     }
 
+    public void addAllocationsToQueue(IntersectedCycleBoxSet<Person> intersectedCycleBoxSet, TaskPool<CycleFactory> taskPool) {
+        Set<Integer> taskSizesSet = taskPool.getTaskSizesSet();
+        Set<TimetablePeriod> shape = intersectedCycleBoxSet.getResidual().getShape();
+
+        // TODO complete the logic of this method to correspond with the existing allocation adder.
+    }
+
     public void addAllocationsToQueue(LessonCycleBox<Person> boxForCycles, TaskPool<CycleFactory> taskPool) {
         Set<Integer> taskSizesSet = taskPool.getTaskSizesSet();
         Set<TimetablePeriod> shape = boxForCycles.getResidual().getShape();
 
-        // Set the WorkerPool one time. Add valid WorkerGroupings as you need them.I
+        // Set the WorkerPool one time. Add valid WorkerGroupings as you need them.
         WorkerPool<CycleFactory> workerPool = lessonCycleBoxWorkerPoolMap.computeIfAbsent(boxForCycles, k -> new WorkerPool<>(shape));
 
         for (Integer taskSize:taskSizesSet) {

@@ -4,8 +4,6 @@ import java.util.List;
 
 public interface TaskSource<T> {
 
-    public boolean joinAuction(int tokenSize, WorkerPool<T> inventory);
-
     void receiveWorkerGrouping(WorkerGrouping<T> workerGrouping);
 
     List<Integer> getRemainingTokens();
@@ -23,4 +21,6 @@ public interface TaskSource<T> {
     boolean hasEnoughWorkersOfSize(int tokenSize);
 
     TaskOffering<T> getTask();
+
+    int getTaskBandwidth();
 }

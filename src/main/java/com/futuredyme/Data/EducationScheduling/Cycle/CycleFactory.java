@@ -16,7 +16,7 @@ public class CycleFactory implements TaskSource<CycleFactory> {
 
     private final LessonCycles cyclesRegistry;
 
-    private LessonCycleBox<Person> boxToContainCycle;
+    private final Set<LessonCycleBox<Person>> boxesToConstrainCycle = new HashSet<>();
     Map<LessonTime, Set<LessonCycle>> exclusionCache = new HashMap<>();
 
     private String buildLog = "";
@@ -45,7 +45,12 @@ public class CycleFactory implements TaskSource<CycleFactory> {
 
     private final Map<Integer, WorkerPool<CycleFactory>> mapTokensToWorkerPools = new HashMap<>();
 
-    private TimetablePeriod idealPeriod; // Changes in every round of the auction.
+    @Override
+    public String toString() {
+        return "CycleFactory{" +
+                "lessonCycle=" + lessonCycle.course.getCurriculum() +
+                '}';
+    }
 
     public CycleFactory(Course course, LessonCycles cyclesRegistry, TimetableQuery queryEngine) {
         this.course = course;
@@ -106,7 +111,7 @@ public class CycleFactory implements TaskSource<CycleFactory> {
 //    }
 
     private void checkPreBuildParameters() {
-        if (this.lessonAllocationTokens.size() == 0) {
+        if (this.lessonAllocationTokens.isEmpty()) {
             throw new IllegalArgumentException("No period requirement established. Duration of lesson cycle would be 0");
         }
         if (this.timetableQuery == null) {
@@ -199,28 +204,11 @@ public class CycleFactory implements TaskSource<CycleFactory> {
                 getIdealPeriod());
     }
 
-
-
-
-    @Override
-    public boolean joinAuction(int tokenSize, WorkerPool<CycleFactory> workerPool) {
-        for (int token = 0; token < lessonAllocationTokens.size(); token++) {
-            int currentToken = lessonAllocationTokens.get(token);
-            if (currentToken==tokenSize) {
-                lessonAllocationTokens.remove(Integer.valueOf(currentToken));
-                auctionEntryCounter++;
-                registrySnapshot = cyclesRegistry.getRegistrySnapshot();
-                mapTokensToWorkerPools.put(tokenSize, workerPool);
-                return true;
-            }
-        }
-        return false;
-    }
-
     @Override
     public void receiveWorkerGrouping(WorkerGrouping<CycleFactory> workerGrouping) {
         LessonTime lessonTime = this.castToLessonTime(workerGrouping);
-        if (boxToContainCycle != null && !lessonTime.fits(boxToContainCycle.getResidual().getShape())) throw new IllegalStateException("Incorrect allocation has occurred.");
+        Set<TimetablePeriod> availablePeriods = getInterSectionOfBoxes();
+        if (!boxesToConstrainCycle.isEmpty() && !lessonTime.fits(availablePeriods)) throw new IllegalStateException("Incorrect allocation has occurred.");
 
         cyclesRegistry.addLessonToCycle(lessonTime, lessonCycle);
 //        TODO Remove the exclusion cache for the CycleFactory??
@@ -235,6 +223,20 @@ public class CycleFactory implements TaskSource<CycleFactory> {
         }
         addToLog("Lesson acquired: " + lessonTime);
 //            addToLog("Next ideal period: " + idealPeriod);
+    }
+
+    public int getNumberOfConstrainingBoxes() {
+        return boxesToConstrainCycle.size();
+    }
+
+    private Set<TimetablePeriod> getInterSectionOfBoxes() {
+        Set<TimetablePeriod> boxesIntersection = new HashSet<>(timetableQuery.getAllPeriods());
+        if (!boxesToConstrainCycle.isEmpty()) {
+            for (LessonCycleBox<Person> box:boxesToConstrainCycle) {
+                boxesIntersection.retainAll(box.getResidual().getShape());
+            }
+        }
+        return boxesIntersection;
     }
 
     @Override
@@ -312,6 +314,11 @@ public class CycleFactory implements TaskSource<CycleFactory> {
         return new TaskOffering<>(cycleFactoryTask, nextAllocationToken);
     }
 
+    @Override
+    public int getTaskBandwidth() {
+        return boxesToConstrainCycle.size();
+    }
+
     private int getNextUnallocatedLessonSize() {
         // TODO replace this verbose code with a PriorityQueue of AllocationTokens.
         OptionalInt asInt = lessonAllocationTokens.stream().mapToInt(Integer::intValue).max();
@@ -320,10 +327,6 @@ public class CycleFactory implements TaskSource<CycleFactory> {
         lessonAllocationTokens.remove((Integer) nextLessonToken);
         pendingAllocationTokens.add(nextLessonToken);
         return nextLessonToken;
-    }
-
-    private int getNextAuctionTokenSize() {
-        return lessonAllocationTokens.stream().mapToInt(Integer::intValue).max().getAsInt();
     }
 
 
@@ -340,18 +343,6 @@ public class CycleFactory implements TaskSource<CycleFactory> {
         return this.lessonCycle;
     }
 
-    public List<TimetablePeriod> getAllocatedPeriods() {
-        return lessonCycle.getPeriodsList();
-    }
-
-    private Comparator<LessonTime> sortConcurrency() {
-        return (LessonTime time1, LessonTime time2) -> {
-            int time1concurrency = registrySnapshot.getMaxConcurrency(lessonCycle.getSubject(), time1);
-            int time2concurrency = registrySnapshot.getMaxConcurrency(lessonCycle.getSubject(), time2);
-            return time1concurrency-time2concurrency;
-        };
-    }
-
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -364,12 +355,12 @@ public class CycleFactory implements TaskSource<CycleFactory> {
         return Objects.hash(lessonCycle);
     }
 
-    public LessonCycleBox<Person> getBoxToContainCycle() {
-        return boxToContainCycle;
+    public Set<LessonCycleBox<Person>> getBoxesToConstrainCycle() {
+        return boxesToConstrainCycle;
     }
 
-    public void setBoxToContainCycle(LessonCycleBox<Person> boxToContainCycle) {
-        this.boxToContainCycle = boxToContainCycle;
+    public void addBoxToConstrainCycle(LessonCycleBox<Person> boxToContainCycle) {
+        this.boxesToConstrainCycle.add(boxToContainCycle);
     }
 
 
@@ -385,7 +376,6 @@ public class CycleFactory implements TaskSource<CycleFactory> {
         fee += phaseFromIdealPeriod(lessonTime);
         fee += modifyValueWithExclusionIncrease(lessonTime);
 //        fee += avoidTakingTheLastPeriodOnThatDay(lessonTime);
-
         return fee;
     }
 }

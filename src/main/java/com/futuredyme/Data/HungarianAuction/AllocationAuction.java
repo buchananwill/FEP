@@ -5,8 +5,8 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Within the allocation framework, TokenEntryAuction handles the decisions of:
- * - Who joins this allocation round, on the basis of who has tokens remaining.
+ * Within the allocation framework, AllocationAuction handles priority ranking of the allocations.
+ * The CompareTo method is its core feature.
  * The actual allocation decision is deferred to the Hungarian Algorithm.
  */
 
@@ -63,13 +63,7 @@ public class AllocationAuction<T> implements Runnable, Callable<AuctionResult<T>
     @Override
     public int compareTo(AllocationAuction<T> otherAuction) {
         if (otherAuction.equals(this)) return 0;
-        int otherTaskSize = otherAuction.taskSize;
-        if (taskSize > otherTaskSize) return -1;
-        if (taskSize < otherTaskSize) return 1;
-        int otherTaskBatchSize = otherAuction.taskBatch.size();
-        if (taskBatch.size() < otherTaskBatchSize) return -1;
-        if (taskBatch.size() > otherTaskBatchSize) return 1;
-        return auctionId - otherAuction.auctionId;
+        return (taskBatch.compareTo(otherAuction.taskBatch));
     }
 
     public enum AuctionState {
@@ -118,6 +112,14 @@ public class AllocationAuction<T> implements Runnable, Callable<AuctionResult<T>
         if (taskBatch.size() == 0) {
             currentState = AuctionState.COMPLETE_NULL;
         } else currentState = AuctionState.AWAITING_BIDS;
+    }
+
+    @Override
+    public String toString() {
+        return "AllocationAuction{" +
+                "auctionId=" + auctionId +
+                ", taskBatch=" + taskBatch +
+                '}';
     }
 
     @Override

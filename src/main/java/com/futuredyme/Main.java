@@ -1,5 +1,6 @@
 package com.futuredyme;
 
+import com.futuredyme.Data.Education.AcademicSubject;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.Boxes.LessonCycleBox;
@@ -61,14 +62,16 @@ public class Main {
             boxTaskPoolMap.put(levelCycleBox, cycleFactoryTaskPool);
         });
 
+        SubjectName maths = SubjectName.MATHS;
+
 
 
         /* START OF ALLOCATION TEST CODE */
 
         boxList.forEach(levelCycleBox -> {
             juddBuilder.addAllocationsToQueue(levelCycleBox, boxTaskPoolMap.get(levelCycleBox));
-            juddBuilder.callAuctions();
         });
+            juddBuilder.callAuctions();
 
         int boxCounter = 0;
 
@@ -86,7 +89,7 @@ public class Main {
 
 
 
-        GUITest GUITestFrame = new GUITest(juddTimetableConstants, boxList);
+//        GUITest GUITestFrame = new GUITest(juddTimetableConstants, boxList);
 
 
         Benchmark.bencharkAllocatedCycleEfficiency(new TimetableQuery(juddTimetableConstants), cycleRegistry);
