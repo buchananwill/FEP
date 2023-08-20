@@ -84,10 +84,12 @@ public class TimetableQuery {
 
         double period1Phase = getPhase(period1);
         double period2phase = getPhase(period2);
-        double phaseDifference1 = Math.abs(period1Phase - period2phase);
-        double phaseDifference2 = Math.abs(period2phase - period1Phase);
+        double phaseDifference1 = normalisePhaseDelta(period1Phase - period2phase);
+        double phaseDifference2 = normalisePhaseDelta(period2phase - period1Phase);
         return Math.min(phaseDifference1, phaseDifference2);
     }
+
+
 
     public double getPhaseDifference(TimetablePeriod period1, TimetablePeriod period2) {
         return absPhaseDifferenceCache.get(period1, period2);
@@ -135,13 +137,7 @@ public class TimetableQuery {
 
     }
     public TimetablePeriod getNearestPeriodFromPhase(double phase, Set<TimetablePeriod> possiblePeriods) {
-        /**
-         *
-         * TODO Currently skews towards Week 1: investigate this!
-         *
-         * **/
-
-        double normalisedPhase = normalise(phase);
+        double normalisedPhase = normalisePhaseDelta(phase);
 
 
         Optional<TimetablePeriod> min = possiblePeriods.stream()
@@ -158,15 +154,15 @@ public class TimetableQuery {
     }
 
     private long phaseToSeconds(double phase) {
-        if (phase > 1 || phase < 0) phase = TimetableQuery.normalise(phase);
+        if (phase > 1 || phase < 0) phase = TimetableQuery.normalisePhaseDelta(phase);
         return (long) (phase * timetable.getCycleLengthInSeconds());
     }
 
-    static double normalise(double number) {
+    public static double normalisePhaseDelta(double number) {
         if (number > 0) {
             return number - Math.floor(number);
         } else {
-            return Math.ceil(number) - number;
+            return (Math.floor(number)*-1) + number;
         }
     }
 
@@ -199,7 +195,7 @@ public class TimetableQuery {
 
     public boolean proximityViolation(TimetablePeriod period, TimetablePeriod otherPeriod, Duration minimum) {
         long betweenPeriods = phaseToSeconds(getPhaseDifference(period, otherPeriod));
-        return betweenPeriods - minimum.toSeconds() <= 0;
+        return betweenPeriods < minimum.toSeconds();
     }
 
     public Stream<TimetablePeriod> getAvailablePeriods(Set<TimetablePeriod> enrolledPeriods) {

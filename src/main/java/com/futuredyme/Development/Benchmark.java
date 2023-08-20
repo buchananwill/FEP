@@ -116,12 +116,23 @@ public class Benchmark {
         for (AcademicSubject key:groupedCycles.keySet()
              ) {
 
-            var firstSubjectSet = groupedCycles.get(key);
-            System.out.println("Number of periods in " + key + " cycles: " + firstSubjectSet.stream().mapToInt(LessonCycle::getNumPeriods).sum());
-            Set<CanTessellate<TimetablePeriod>> firstUntessellatedSet = new HashSet<>(firstSubjectSet);
+            var nextSubjectSet = groupedCycles.get(key);
+            List<LessonCycle> cyclesList = new ArrayList<>(nextSubjectSet);
+            List<LessonCycle> intersectedCyclesList = nextSubjectSet.stream()
+                    .filter(lessonCycle -> lessonCycle.getRequiredTeachersNumber() > 0)
+                    .toList();
+            for (LessonCycle lessonCycle:intersectedCyclesList
+                 ) {
+                int numberOfTeachers = lessonCycle.getRequiredTeachersNumber();
+                for (int teacher = 1; teacher < numberOfTeachers; teacher++) {
+                    cyclesList.add(lessonCycle);
+                }
+            }
+            System.out.println("Number of periods in " + key + " cycles: " + cyclesList.stream().mapToInt(LessonCycle::getNumPeriods).sum());
+            List<CanTessellate<TimetablePeriod>> nextUntessellatedList = new ArrayList<>(cyclesList);
             CycleBoxTessellator myFirstTessellator = new CycleBoxTessellator(key, 60, queryEngine);
             System.out.println("Beginning Tessellation");
-            if (myFirstTessellator.solve(firstUntessellatedSet)) {
+            if (myFirstTessellator.solve(nextUntessellatedList)) {
                 Set<TessellationBox<TimetablePeriod>> boxTessellatorSet = myFirstTessellator.getTessellatedItems();
                 int numBoxes = boxTessellatorSet.size();
                 System.out.println("Number of boxes created: " + numBoxes);

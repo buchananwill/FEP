@@ -135,7 +135,7 @@ public class AllocationAuction<T> implements Runnable, Callable<AuctionResult<T>
 //      Use Hungarian Algorithm to Allocate tasks.
         List<TaskOffering<T>> taskOfferingList = new ArrayList<>(taskBatch.getTasks());
 
-        HungarianGroupingAllocator<T> hungarianAllocator = new HungarianGroupingAllocator<>(workerList, taskOfferingList);
+        HungarianGroupingAllocator<T> hungarianAllocator = new HungarianGroupingAllocator<>(workerList, taskOfferingList, taskSize);
 
         // Here is where invalid assignment sets need to be added.
 

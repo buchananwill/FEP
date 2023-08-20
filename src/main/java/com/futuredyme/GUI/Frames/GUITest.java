@@ -1,28 +1,26 @@
 package com.futuredyme.GUI.Frames;
 
-import com.futuredyme.Data.Education.AcademicSubject;
-import com.futuredyme.Data.EducationScheduling.Boxes.LessonCycleBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
-import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.Scheduling.Timetable;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
+import com.futuredyme.Data.Tessellation.Boxes.TessellationBox;
+import com.futuredyme.Data.Tessellation.CanTessellate;
 import com.futuredyme.GUI.Actions.DummyAction;
 import com.futuredyme.GUI.Components.CycleBoxChooser;
 import com.futuredyme.GUI.Interfaces.SchedulingAction;
 import com.futuredyme.GUI.Panels.CycleBoxJP;
 import com.futuredyme.GUI.Panels.PeriodJP;
 import com.futuredyme.GUI.Utils.CycleBoxJPFactory;
-import com.futuredyme.GUI.Utils.HTML;
 import com.futuredyme.Utils.StringUtils;
 
 import javax.swing.*;
 import javax.swing.border.LineBorder;
-import javax.swing.event.ChangeListener;
 import java.awt.*;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 import java.util.*;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class GUITest extends JFrame implements ItemListener {
     private Timetable timetable;
@@ -34,7 +32,7 @@ public class GUITest extends JFrame implements ItemListener {
 
     private SchedulingAction action = new DummyAction();
 
-    public GUITest(Timetable timetable, List<LessonCycleBox<Person>> boxList) {
+    public GUITest(Timetable timetable, List<TessellationBox<TimetablePeriod>> boxList) {
         this.timetable = timetable;
         Container contentPane = this.getContentPane();
         List<TimetablePeriod> periodsList = timetable.getPeriods();
@@ -71,21 +69,26 @@ public class GUITest extends JFrame implements ItemListener {
     public void itemStateChanged(ItemEvent e) {
         if (e.getStateChange() == ItemEvent.SELECTED &&
         e.getSource() == this.boxChooser.getBoxChooser()) {
-            LessonCycleBox<Person> selection = this.boxChooser.getSelection();
+            TessellationBox<TimetablePeriod> selection = this.boxChooser.getSelection();
             sendBoxToPanels(selection);
             this.repaint();
         }
     }
 
-    private void sendBoxToPanels(LessonCycleBox<Person> selection) {
+    private void sendBoxToPanels(TessellationBox<TimetablePeriod> selection) {
         Set<TimetablePeriod> allPeriods = new HashSet<>(timetable.getPeriods());
-        selection.getAll()
+        selection.getContents().stream().map(canTessellate -> (LessonCycle) canTessellate)
                 .forEach(this::sendCycleToPanels);
-        int numberOfCycles = selection.getAll().size();
+        int numberOfCycles = selection.getContents().size();
         System.out.println("Cycles sent: " + numberOfCycles);
-//        if (!allPeriods.isEmpty()) {
-//            allPeriods.forEach(tPeriod -> this.sendInfoToPanel("", tPeriod));
-//        }
+        Set<TimetablePeriod> timetablePeriods = selection.getContents().stream()
+                .map(CanTessellate::getShape)
+                .flatMap(Set::stream)
+                .collect(Collectors.toSet());
+        allPeriods.removeAll(timetablePeriods);
+        if (!allPeriods.isEmpty()) {
+            allPeriods.forEach(tPeriod -> this.sendInfoToPanel("", tPeriod));
+        }
     }
 
     private void sendCycleToPanels(LessonCycle lessonCycle) {

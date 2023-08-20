@@ -14,6 +14,7 @@ public class HungarianGroupingAllocator<T> {
     private CostMatrixWorkerGroupings<T> activeCostMatrix;
     private final List<WorkerGrouping<T>> workers;
     private final List<TaskOffering<T>> taskOfferings;
+    private final int taskSize;
 
     private final Set<WorkerGrouping<T>> unassignedWorkerGroupings = new HashSet<>();
 
@@ -26,9 +27,10 @@ public class HungarianGroupingAllocator<T> {
     private CartesianProduct<Assignment<T>> cartesianProductGenerator;
 
 
-    public HungarianGroupingAllocator(List<WorkerGrouping<T>> workers, List<TaskOffering<T>> taskOfferings) {
+    public HungarianGroupingAllocator(List<WorkerGrouping<T>> workers, List<TaskOffering<T>> taskOfferings, int taskSize) {
         this.workers = workers;
         this.taskOfferings = taskOfferings;
+        this.taskSize = taskSize;
         unassignedWorkerGroupings.addAll(workers);
         unassignedTasks.addAll(taskOfferings);
 
@@ -146,8 +148,9 @@ public class HungarianGroupingAllocator<T> {
     private void addDoNothingTasks() {
         int extraTasksNeeded = unassignedWorkerGroupings.size() - unassignedTasks.size();
         List<DoNothingTask<T>> extraTasks = new ArrayList<>();
+
         for (int i = 0; i < extraTasksNeeded; i++) {
-            extraTasks.add(new DoNothingTask<>(unassignedTasks.stream().findAny().get().getTaskSize()));
+            extraTasks.add(new DoNothingTask<>(taskSize));
         }
         extraTasks.forEach(t -> t.tenderGroupingCosts(unassignedWorkerGroupings));
         unassignedTasks.addAll(extraTasks);

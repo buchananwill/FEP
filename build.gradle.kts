@@ -12,8 +12,10 @@ repositories {
 dependencies {
     implementation("com.formdev:flatlaf:3.0")
     implementation("com.formdev:flatlaf:3.0")
-    testImplementation(platform("org.junit:junit-bom:5.9.1"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
+    implementation("org.realityforge.org.jetbrains.annotations:org.jetbrains.annotations:1.7.0")
+    implementation("org.jetbrains:annotations:24.0.0")
+    testImplementation(platform("org.junit:junit-bom:5.9.2"))
+    testImplementation("org.junit.jupiter:junit-jupiter:5.9.2")
 }
 
 tasks.test {

@@ -17,7 +17,7 @@ public abstract class TessellationBoxSolver<U> {
         return new HashSet<>(tessellationBoxTreeSet);
     };
 
-    public boolean solve(Set<CanTessellate<U>> itemsToBeTessellated) {
+    public boolean solve(Collection<CanTessellate<U>> itemsToBeTessellated) {
         // Begin logic for solving Tessellation.
         tessellationQueue.addAll(itemsToBeTessellated);
         tessellationQueue.sort(this.getTessellatorComparator());

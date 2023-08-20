@@ -42,8 +42,9 @@ public class TaskBatch<T> implements Comparable<TaskBatch<T>>{
     public int compareTo(TaskBatch<T> otherTaskBatch) {
         if (otherTaskBatch.equals(this)) return 0;
         /** Compare on:
-         * 1. Task size (greater comes first).
-         * 2. Number of tasks (fewest comes first)
+         * 1. Task Bandwidth (intersected workers)
+         * 2. Task size (greater comes first).
+         * 3. Number of tasks (fewest comes first)
          */
         int maxBandwidth = getMaxTaskBandwidth();
         int otherBandwidth = otherTaskBatch.getMaxTaskBandwidth();

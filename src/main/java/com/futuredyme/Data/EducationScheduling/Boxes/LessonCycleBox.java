@@ -83,6 +83,10 @@ public class LessonCycleBox<P extends Person> implements TessellationBox<Timetab
     }
 
 
+    @Override
+    public int countBoxIntersections() {
+        return 1;
+    }
 
     @Override
     public Capacity<TimetablePeriod> getTotalCapacity() {

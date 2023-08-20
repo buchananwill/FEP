@@ -6,6 +6,8 @@ import com.futuredyme.Data.Tessellation.Capacity;
 import java.util.Set;
 
 public interface TessellationBox<U> extends Comparable<TessellationBox<U>>{
+
+    int countBoxIntersections();
     Capacity<U> getTotalCapacity();
     Capacity<U> getOccupied();
     Capacity<U> getResidual();

@@ -31,11 +31,11 @@ public class IntersectedCycleBoxSet<P extends Person> implements TessellationBox
         return residual.getIntersectionOfCapacities(candidateResidual);
     }
 
-    public boolean syncBox(LessonCycleBox<P> boxToSync) {
+    public boolean alignBox(LessonCycleBox<P> boxToSync) {
         return intersectingBoxes.add(boxToSync);
     }
 
-    public boolean unSyncBox(LessonCycleBox<P> boxToUnSync) {
+    public boolean unAlignBox(LessonCycleBox<P> boxToUnSync) {
         return intersectingBoxes.remove(boxToUnSync);
     }
 
@@ -51,6 +51,11 @@ public class IntersectedCycleBoxSet<P extends Person> implements TessellationBox
             intersectedCapacity = (PeriodCapacity) intersectedCapacity.getIntersectionOfCapacities(capacityExtractor.apply(nextLessonCycleBox));
         }
         return intersectedCapacity;
+    }
+
+    @Override
+    public int countBoxIntersections() {
+        return intersectingBoxes.size();
     }
 
     @Override
@@ -94,7 +99,7 @@ public class IntersectedCycleBoxSet<P extends Person> implements TessellationBox
         LessonCycle lessonCycle = (LessonCycle) iCanTessellate;
         if (couldInclude(iCanTessellate)) {
             for (LessonCycleBox<P> pLessonCycleBox : intersectingBoxes) {
-                alteration = alteration || pLessonCycleBox.add(lessonCycle);
+                alteration = pLessonCycleBox.add(lessonCycle) || alteration;
             }
         }
         return alteration;

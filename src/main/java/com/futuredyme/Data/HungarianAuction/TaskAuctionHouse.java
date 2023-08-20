@@ -21,8 +21,6 @@ public class TaskAuctionHouse<T> {
 
 
     public void openAuctionSeries(WorkerPool<T> workerPool, TaskPool<T> taskPool) {
-    // TODO pull up the TaskSource set so the Tasks are created externally, just like the WorkerPool is.
-    // TODO Implement a method to add invalid assignment sets from outside the auction house.
 
         AuctionSeries<T> auctionSeries = new AuctionSeries<>(workerPool, taskPool);
 
@@ -92,7 +90,6 @@ public class TaskAuctionHouse<T> {
         // Everybody must leave the auction with a biddable or a rebate.
         if (runningAuctions.isEmpty()) return;
         AllocationAuction<T> auction = runningAuctions.poll();
-        System.out.println("Next auction called: " + auction);
         AuctionResult<T> result = auction.call();
         if (auction.getCurrentState() != AllocationAuction.AuctionState.SUCCESS) {
             runningAuctions.add(auction);
@@ -128,7 +125,6 @@ public class TaskAuctionHouse<T> {
 
         while (taskPool.hasNextTaskBatch()) {
             TaskBatch<T> nextBatch = taskPool.getNextTaskBatch();
-            System.out.println(nextBatch);
             AllocationAuction<T> allocationAuction = new AllocationAuction<>(workerPool, nextBatch);
             // Start the auction running.
             allocationAuction.run();

@@ -16,8 +16,8 @@ public class TaskPool<T> {
 
     private final Map<Integer, List<List<TaskOffering<T>>>> nestedTaskOfferingListsMap = new HashMap<>();
 
-    public TaskPool(Set<TaskOffering<T>> taskOfferings) {
-        this.taskOfferings = taskOfferings;
+    public TaskPool(Collection<TaskOffering<T>> taskOfferings) {
+        this.taskOfferings = new HashSet<>(taskOfferings);
         sortTasksIntoNestedLists();
         nestedTaskOfferingListsMap.keySet().forEach(this::mapListOfListsToBatches);
     }

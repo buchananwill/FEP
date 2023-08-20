@@ -2,6 +2,8 @@ package com.futuredyme.GUI.Components;
 
 import com.futuredyme.Data.EducationScheduling.Boxes.LessonCycleBox;
 import com.futuredyme.Data.People.Person;
+import com.futuredyme.Data.Scheduling.TimetablePeriod;
+import com.futuredyme.Data.Tessellation.Boxes.TessellationBox;
 import com.futuredyme.Main;
 
 import javax.swing.*;
@@ -11,9 +13,9 @@ import java.util.Map;
 
 public class CycleBoxChooser {
     private JComboBox<String> boxChooser = new JComboBox<>();
-    private Map<String, LessonCycleBox<Person>> stringLessonCycleBoxMap = new HashMap<>();
+    private Map<String,TessellationBox<TimetablePeriod>> stringLessonCycleBoxMap = new HashMap<>();
 
-    public void addBoxToChooser(LessonCycleBox<Person> box){
+    public void addBoxToChooser(TessellationBox<TimetablePeriod> box){
         stringLessonCycleBoxMap.put(box.toString(), box);
         boxChooser.addItem(box.toString());
 
@@ -27,9 +29,8 @@ public class CycleBoxChooser {
         return boxChooser;
     }
 
-    public LessonCycleBox<Person> getSelection() {
+    public TessellationBox<TimetablePeriod> getSelection() {
         String selection = (String) boxChooser.getSelectedItem();
-        LessonCycleBox selectedBox = stringLessonCycleBoxMap.get(selection);
-        return selectedBox;
+        return stringLessonCycleBoxMap.get(selection);
     }
 }

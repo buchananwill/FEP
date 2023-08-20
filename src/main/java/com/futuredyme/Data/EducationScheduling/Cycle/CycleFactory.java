@@ -7,6 +7,8 @@ import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
+import com.futuredyme.Data.Tessellation.Boxes.TessellationBox;
+import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
 import java.util.*;
@@ -16,10 +18,10 @@ public class CycleFactory implements TaskSource<CycleFactory> {
 
     private final LessonCycles cyclesRegistry;
 
-    private final Set<LessonCycleBox<Person>> boxesToConstrainCycle = new HashSet<>();
+    private TessellationBox<TimetablePeriod> boxToConstrainCycle;
     Map<LessonTime, Set<LessonCycle>> exclusionCache = new HashMap<>();
 
-    private String buildLog = "";
+    private final StringBuilder buildLog = new StringBuilder();
     private final Course course;
     private final LessonCycle lessonCycle;
     private final List<Integer> lessonAllocationTokens = new LinkedList<>();
@@ -27,7 +29,6 @@ public class CycleFactory implements TaskSource<CycleFactory> {
     private final List<Integer> completedAllocationTokens = new LinkedList<>();
     private TimetableQuery timetableQuery;
     private SubjectConcurrency registrySnapshot;
-    private int auctionEntryCounter = 0 ;
     private int logCounter = 0;
 
     public void setMinInterLessonDelta(Duration minInterLessonDelta) {
@@ -76,9 +77,17 @@ public class CycleFactory implements TaskSource<CycleFactory> {
                 countLessons);
     }
 
+    public Course getCourse() {
+        return course;
+    }
+
     private void addToLog(String string) {
         logCounter++;
-        buildLog = buildLog.concat("Log #" + logCounter + " -- " + string + "\n");
+        buildLog.append("Log #")
+                .append(logCounter)
+                .append(" -- ")
+                .append(string)
+                .append("\n");
     }
 
     private void setRequiredLessons() {
@@ -120,8 +129,6 @@ public class CycleFactory implements TaskSource<CycleFactory> {
     }
 
     private boolean proximityFilter(TimetablePeriod candidatePeriod) {
-//        TODO figure out why this is not applying correctly - we landed with 2 english lessons on one day...
-
         for (TimetablePeriod allocatedPeriod : lessonCycle.allPeriods
         ) {
             if (timetableQuery.proximityViolation(allocatedPeriod, candidatePeriod, minInterLessonDelta))
@@ -207,9 +214,12 @@ public class CycleFactory implements TaskSource<CycleFactory> {
     @Override
     public void receiveWorkerGrouping(WorkerGrouping<CycleFactory> workerGrouping) {
         LessonTime lessonTime = this.castToLessonTime(workerGrouping);
-        Set<TimetablePeriod> availablePeriods = getInterSectionOfBoxes();
-        if (!boxesToConstrainCycle.isEmpty() && !lessonTime.fits(availablePeriods)) throw new IllegalStateException("Incorrect allocation has occurred.");
-
+        Set<TimetablePeriod> availablePeriods;
+        if (boxToConstrainCycle!=null) {
+            availablePeriods = boxToConstrainCycle.getResidual().getShape();
+            if (!lessonTime.fits(availablePeriods))
+                throw new IllegalStateException("Incorrect allocation has occurred.");
+        }
         cyclesRegistry.addLessonToCycle(lessonTime, lessonCycle);
 //        TODO Remove the exclusion cache for the CycleFactory??
         exclusionCache.put(
@@ -223,20 +233,6 @@ public class CycleFactory implements TaskSource<CycleFactory> {
         }
         addToLog("Lesson acquired: " + lessonTime);
 //            addToLog("Next ideal period: " + idealPeriod);
-    }
-
-    public int getNumberOfConstrainingBoxes() {
-        return boxesToConstrainCycle.size();
-    }
-
-    private Set<TimetablePeriod> getInterSectionOfBoxes() {
-        Set<TimetablePeriod> boxesIntersection = new HashSet<>(timetableQuery.getAllPeriods());
-        if (!boxesToConstrainCycle.isEmpty()) {
-            for (LessonCycleBox<Person> box:boxesToConstrainCycle) {
-                boxesIntersection.retainAll(box.getResidual().getShape());
-            }
-        }
-        return boxesIntersection;
     }
 
     @Override
@@ -316,7 +312,8 @@ public class CycleFactory implements TaskSource<CycleFactory> {
 
     @Override
     public int getTaskBandwidth() {
-        return boxesToConstrainCycle.size();
+        if (boxToConstrainCycle == null) return 1;
+        return boxToConstrainCycle.countBoxIntersections();
     }
 
     private int getNextUnallocatedLessonSize() {
@@ -340,6 +337,9 @@ public class CycleFactory implements TaskSource<CycleFactory> {
             );
 ////            System.out.println(buildLog);
 
+        int requiredTeachers = getTaskBandwidth();
+        lessonCycle.setRequiredTeachersNumber(requiredTeachers);
+
         return this.lessonCycle;
     }
 
@@ -355,12 +355,13 @@ public class CycleFactory implements TaskSource<CycleFactory> {
         return Objects.hash(lessonCycle);
     }
 
-    public Set<LessonCycleBox<Person>> getBoxesToConstrainCycle() {
-        return boxesToConstrainCycle;
+    @Nullable
+    public TessellationBox<TimetablePeriod> getBoxConstrainingCycle() {
+        return boxToConstrainCycle;
     }
 
-    public void addBoxToConstrainCycle(LessonCycleBox<Person> boxToContainCycle) {
-        this.boxesToConstrainCycle.add(boxToContainCycle);
+    public void setBoxToConstrainCycle(TessellationBox<TimetablePeriod> boxToConstrainCycle) {
+        this.boxToConstrainCycle = boxToConstrainCycle;
     }
 
 
@@ -377,5 +378,9 @@ public class CycleFactory implements TaskSource<CycleFactory> {
         fee += modifyValueWithExclusionIncrease(lessonTime);
 //        fee += avoidTakingTheLastPeriodOnThatDay(lessonTime);
         return fee;
+    }
+
+    public String getSubjectName() {
+        return getCourse().getCurriculum().academicSubject().subjectName();
     }
 }
