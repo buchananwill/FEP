@@ -129,6 +129,7 @@ public class CycleFactory implements TaskSource<CycleFactory> {
     }
 
     private boolean proximityFilter(TimetablePeriod candidatePeriod) {
+        // TODO Investigate this method again!
         for (TimetablePeriod allocatedPeriod : lessonCycle.allPeriods
         ) {
             if (timetableQuery.proximityViolation(allocatedPeriod, candidatePeriod, minInterLessonDelta))
@@ -367,7 +368,7 @@ public class CycleFactory implements TaskSource<CycleFactory> {
 
     public double offerFee(LessonTime lessonTime) {
 
-
+        // This is not working at the moment.
         if (!lessonTimeIsFeasible(lessonTime)) return Double.POSITIVE_INFINITY;
 
         double fee = 0;

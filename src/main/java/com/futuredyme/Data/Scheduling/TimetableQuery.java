@@ -194,6 +194,7 @@ public class TimetableQuery {
     }
 
     public boolean proximityViolation(TimetablePeriod period, TimetablePeriod otherPeriod, Duration minimum) {
+        // TODO either this isn't working.... or the OfferFee method in CycleFactory
         long betweenPeriods = phaseToSeconds(getPhaseDifference(period, otherPeriod));
         return betweenPeriods < minimum.toSeconds();
     }

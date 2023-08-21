@@ -19,7 +19,7 @@ public class CycleBoxChooser {
         stringLessonCycleBoxMap.put(box.toString(), box);
         boxChooser.addItem(box.toString());
 
-        Dimension chooserSize = new Dimension(120, 60);
+        Dimension chooserSize = new Dimension(300, 60);
         boxChooser.setPreferredSize(chooserSize);
         boxChooser.setMaximumSize(chooserSize);
         boxChooser.setMinimumSize(chooserSize);

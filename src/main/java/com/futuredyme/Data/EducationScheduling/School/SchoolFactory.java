@@ -59,6 +59,7 @@ public class SchoolFactory {
             
             // Align all boxes in this allocation (which is an entire year group at the moment).
             intersectedCycleBoxSet.alignBox(box);
+            intersectingFactories.forEach(cycleFactory -> cycleFactory.setBoxToConstrainCycle(intersectedCycleBoxSet));
 
 
             // Store the non-intersecting factories for later reference

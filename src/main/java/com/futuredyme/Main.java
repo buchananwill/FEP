@@ -27,7 +27,7 @@ public class Main {
         UISetup.initLAF();
 
         // Loop length control.
-        int numberOfAllocations = 6;
+        int numberOfAllocations = 8;
 
         // Intersection test subjects.
         List<SubjectName> intersectingSubjects = List.of(SubjectName.DESIGN_AND_T, SubjectName.MATHS);
