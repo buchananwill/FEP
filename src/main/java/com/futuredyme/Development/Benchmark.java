@@ -118,10 +118,10 @@ public class Benchmark {
 
             var nextSubjectSet = groupedCycles.get(key);
             List<LessonCycle> cyclesList = new ArrayList<>(nextSubjectSet);
-            List<LessonCycle> intersectedCyclesList = nextSubjectSet.stream()
+            List<LessonCycle> lessonCycles = nextSubjectSet.stream()
                     .filter(lessonCycle -> lessonCycle.getRequiredTeachersNumber() > 0)
                     .toList();
-            for (LessonCycle lessonCycle:intersectedCyclesList
+            for (LessonCycle lessonCycle:lessonCycles
                  ) {
                 int numberOfTeachers = lessonCycle.getRequiredTeachersNumber();
                 for (int teacher = 1; teacher < numberOfTeachers; teacher++) {

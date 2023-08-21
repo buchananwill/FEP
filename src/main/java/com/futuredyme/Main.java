@@ -27,13 +27,14 @@ public class Main {
         UISetup.initLAF();
 
         // Loop length control.
-        int numberOfAllocations = 20;
+        int numberOfAllocations = 6;
 
-        // Intersection test subject.
-        SubjectName anIntersectingSubject = SubjectName.DESIGN_AND_T;
+        // Intersection test subjects.
+        List<SubjectName> intersectingSubjects = List.of(SubjectName.DESIGN_AND_T, SubjectName.MATHS);
 
-        // Test Year group.
-        YearGroup testYearGroup = YearGroup.YEAR_8;
+        // Test Year groups.
+        YearGroup year8Group = YearGroup.YEAR_8;
+        YearGroup year7Group = YearGroup.YEAR_7;
 
         // Generalised LessonCycle Registry.
         LessonCycles cycleRegistry = new LessonCycles();
@@ -49,7 +50,8 @@ public class Main {
         SchoolFactory factory = new SchoolFactory(juddBuilder);
 
         // Injected test arguments.
-        factory.buildYearGroup(numberOfAllocations, testYearGroup, anIntersectingSubject);
+        factory.buildYearGroup(numberOfAllocations, year8Group, intersectingSubjects);
+        factory.buildYearGroup(numberOfAllocations, year7Group, intersectingSubjects);
 
         List<TessellationBox<TimetablePeriod>> allBoxes = factory.getAllBoxes();
 

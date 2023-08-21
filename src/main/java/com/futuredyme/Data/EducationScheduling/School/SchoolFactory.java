@@ -13,9 +13,11 @@ import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Tessellation.Boxes.TessellationBox;
 import com.futuredyme.Sandbox.SubjectName;
 import com.futuredyme.Sandbox.YearGroup;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class SchoolFactory {
     private final SchoolBuilder builder;
@@ -30,12 +32,12 @@ public class SchoolFactory {
         this.builder = builder;
     }
     
-    public void buildYearGroup(int numberOfAllocations, YearGroup yearGroup, SubjectName anIntersectingSubject) {
-        TaskExtractor<CycleFactory> factoryTaskExtractor = new TaskExtractor<>();
+    public void buildYearGroup(int numberOfAllocations, YearGroup yearGroup, List<SubjectName> intersectingSubjectList) {
+        ArrayList<LessonCycleBox<Person>> yearGroupBoxes = new ArrayList<>();
 
 
-        // Data map for non-intersecting boxes
-        Map<TessellationBox<TimetablePeriod>, Set<CycleFactory>> boxBuilderMap = new HashMap<>();
+        // Data maps
+        Map<TessellationBox<TimetablePeriod>, List<CycleFactory>> boxBuilderMap = new HashMap<>();
         IntersectedCycleBoxSet<Person> intersectedCycleBoxSet = new IntersectedCycleBoxSet<>();
         Map<String, List<CycleFactory>> intersectingSubjectFactoryMap = new HashMap<>();
 
@@ -51,44 +53,34 @@ public class SchoolFactory {
             Set<CycleFactory> obligatoryFactories = builder.initialiseObligatoryFactories(yearGroup, box);
 
 
-            // Align all boxes in this allocation (which is an entire year group at the moment).
-            Set<CycleFactory> intersectingFactories = filterFactoriesBySubjectList(List.of(anIntersectingSubject), obligatoryFactories);
+            // Sorting the intersecting factories from the standard ones.
+            Set<CycleFactory> intersectingFactories = filterFactoriesBySubjectList(intersectingSubjectList, obligatoryFactories);
             addFactoriesToSubjectLists(intersectingSubjectFactoryMap, intersectingFactories);
+            
+            // Align all boxes in this allocation (which is an entire year group at the moment).
             intersectedCycleBoxSet.alignBox(box);
 
+
             // Store the non-intersecting factories for later reference
-            HashSet<CycleFactory> normalFactories = new HashSet<>(obligatoryFactories);
-            normalFactories.removeAll(intersectingFactories);
+            List<CycleFactory> normalFactories = obligatoryFactories.stream()
+                    .filter(cycleFactory -> !intersectingFactories.contains(cycleFactory))
+                    .toList();
             boxBuilderMap.put(box, normalFactories);
+            yearGroupBoxes.add(box);
             allBoxes.add(box);
-
-
         }
-
-
-        // Sorting the intersecting factories from the standard ones.
-
-
+        
 
         // Create the intersecting task pool.
-        List<CycleFactory> intersectingFactories = intersectingSubjectFactoryMap.get(anIntersectingSubject.toString());
-        CycleFactory representativeIntersectingFactory = intersectingFactories.get(0);
-        List<TaskOffering<CycleFactory>> intersectingAllocationTasks = factoryTaskExtractor.getAllTasksFromSource(representativeIntersectingFactory);
-        TaskPool<CycleFactory> intersectedTaskPool = new TaskPool<>(intersectingAllocationTasks);
+
+        List<CycleFactory> representativeFactoryList = getRepresentativeFactoryList(intersectingSubjectList, intersectingSubjectFactoryMap);
+
+        List<TaskOffering<CycleFactory>> intersectedTaskOfferingList = getTaskOfferingList(representativeFactoryList);
+
+        TaskPool<CycleFactory> intersectedTaskPool = new TaskPool<>(intersectedTaskOfferingList);
 
         // Create the non-intersecting task pools.
-        Map<TessellationBox<TimetablePeriod>, TaskPool<CycleFactory>> boxTaskPoolMap = new HashMap<>();
-        allBoxes.forEach(levelCycleBox -> {
-            Set<CycleFactory> nonMathsCycleFactories = boxBuilderMap.get(levelCycleBox);
-            Set<TaskOffering<CycleFactory>> taskOfferingSet = nonMathsCycleFactories
-                    .stream()
-                    .flatMap(
-                            (TaskSource<CycleFactory> source) ->
-                                    factoryTaskExtractor.getAllTasksFromSource(source).stream())
-                    .collect(Collectors.toSet());
-            TaskPool<CycleFactory> cycleFactoryTaskPool = new TaskPool<>(taskOfferingSet);
-            boxTaskPoolMap.put(levelCycleBox, cycleFactoryTaskPool);
-        });
+        Map<TessellationBox<TimetablePeriod>, TaskPool<CycleFactory>> boxTaskPoolMap = getTessellationBoxTaskPoolMap(boxBuilderMap);
 
 
         /* START OF ALLOCATION PROCESS TEST CODE */
@@ -97,34 +89,72 @@ public class SchoolFactory {
         builder.addAllocationsToQueue(intersectedCycleBoxSet, intersectedTaskPool);
         builder.callAuctions();
 
-        // Add them to the boxes.
-        LessonCycle mathsCycle = representativeIntersectingFactory.build();
-        intersectedCycleBoxSet.add(mathsCycle);
+        // Add the intersectedCycles to the boxes.
+        representativeFactoryList.stream()
+                        .map(CycleFactory::build)
+                                .forEach(intersectedCycleBoxSet::add);
+        
 
         // Then do the non-intersecting cycles.
-        allBoxes.forEach(levelCycleBox -> {
+        yearGroupBoxes.forEach(levelCycleBox -> {
             builder.addAllocationsToQueue(levelCycleBox, boxTaskPoolMap.get(levelCycleBox));
         });
         builder.callAuctions();
 
-        int boxCounter = 0;
 
         // Build all the complete cycles and put them in the boxes.
-        for (TessellationBox<TimetablePeriod> box : allBoxes) {
-            if (box.equals(intersectedCycleBoxSet)) continue;
-            int cycleCounter = 0;
-            boxCounter++;
-            Set<CycleFactory> cycleFactories = boxBuilderMap.get(box);
-            for (CycleFactory cycleFactory : cycleFactories) {
-                LessonCycle builtCycle = cycleFactory.build();
-                if (!box.add(builtCycle)) throw new IllegalStateException("Cycle not fitting box!!");
-                cycleCounter++;
-
-            }
-        }
+        buildCyclesAndPutIntoBoxes(boxBuilderMap);
 
 
         /* END OF THE ALLOCATION TEST CODE */
+    }
+
+    @NotNull
+    private Map<TessellationBox<TimetablePeriod>, TaskPool<CycleFactory>> getTessellationBoxTaskPoolMap(
+            Map<TessellationBox<TimetablePeriod>, List<CycleFactory>> boxBuilderMap) {
+        Map<TessellationBox<TimetablePeriod>, TaskPool<CycleFactory>> boxTaskPoolMap = new HashMap<>();
+        List<TessellationBox<TimetablePeriod>> yearGroupBoxes = boxBuilderMap.keySet().stream().toList();
+
+        yearGroupBoxes
+                .forEach(levelCycleBox -> {
+            List<CycleFactory> nonIntersectingCycleFactories = new ArrayList<>(boxBuilderMap.get(levelCycleBox));
+            List<TaskOffering<CycleFactory>> taskOfferingList = getTaskOfferingList(nonIntersectingCycleFactories);
+            TaskPool<CycleFactory> cycleFactoryTaskPool = new TaskPool<>(taskOfferingList);
+            boxTaskPoolMap.put(levelCycleBox, cycleFactoryTaskPool);
+        });
+        return boxTaskPoolMap;
+    }
+
+    @NotNull
+    private static List<TaskOffering<CycleFactory>> getTaskOfferingList(List<CycleFactory> cycleFactoryList) {
+        TaskExtractor<CycleFactory> factoryTaskExtractor = new TaskExtractor<>();
+
+        return cycleFactoryList.stream()
+                .map(factoryTaskExtractor::getAllTasksFromSource)
+                .flatMap(List::stream)
+                .toList();
+    }
+
+    private void buildCyclesAndPutIntoBoxes(Map<TessellationBox<TimetablePeriod>, List<CycleFactory>> boxBuilderMap) {
+        List<TessellationBox<TimetablePeriod>> boxes = boxBuilderMap.keySet().stream().toList();
+        for (TessellationBox<TimetablePeriod> box : boxes) {
+            List<CycleFactory> cycleFactories = boxBuilderMap.get(box);
+            for (CycleFactory cycleFactory : cycleFactories) {
+                LessonCycle builtCycle = cycleFactory.build();
+                if (!box.add(builtCycle)) throw new IllegalStateException("Cycle not fitting box!!");
+            }
+        }
+    }
+
+    @NotNull
+    private static List<CycleFactory> getRepresentativeFactoryList(List<SubjectName> intersectingSubjectList, Map<String, List<CycleFactory>> intersectingSubjectFactoryMap) {
+        return intersectingSubjectList.stream()
+                .map(SubjectName::toString)
+                .map(intersectingSubjectFactoryMap::get)
+                .map(List::stream)
+                .map(Stream::findFirst)
+                .map(Optional::orElseThrow)
+                .toList();
     }
 
     private static void addFactoriesToSubjectLists(Map<String, List<CycleFactory>> intersectingSubjectFactoryMap, Set<CycleFactory> intersectingFactories) {
@@ -143,22 +173,9 @@ public class SchoolFactory {
                 .filter(cycleFactory ->
                         subjectNameSet.contains(cycleFactory.getSubjectName()))
                 .collect(Collectors.toSet());
-
-        /* Old iterative approach.
-        int numberOfFactories = factories.size();
-        ArrayList<CycleFactory> factoryArrayList = new ArrayList<>(factories);
-        for (int facIndex = 0; facIndex < numberOfFactories; facIndex++) {
-            CycleFactory cycleFactory = factoryArrayList.get(facIndex);
-            if (cycleFactory.getSubjectName().equals(intersectingSubjectList.toString())) {
-                cycleFactory.setBoxToConstrainCycle(intersectedCycleBoxSet);
-                factories.remove(cycleFactory);
-                intersectingFactories.add(cycleFactory);
-                break;
-            }
-
-        }
-          */
     }
+    
+
 
 
 }
