@@ -1,17 +1,7 @@
 package com.futuredyme;
 
-import com.futuredyme.Data.EducationScheduling.Boxes.IntersectedCycleBoxSet;
-import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
-import com.futuredyme.Data.EducationScheduling.Boxes.LessonCycleBox;
-
 import com.futuredyme.Data.EducationScheduling.School.SchoolBuilder;
 import com.futuredyme.Data.EducationScheduling.School.SchoolFactory;
-import com.futuredyme.Data.HungarianAuction.TaskOffering;
-import com.futuredyme.Data.HungarianAuction.TaskExtractor;
-import com.futuredyme.Data.HungarianAuction.TaskPool;
-import com.futuredyme.Data.HungarianAuction.TaskSource;
-import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycles;
 import com.futuredyme.Data.Scheduling.Timetable;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
@@ -23,7 +13,6 @@ import com.futuredyme.GUI.UISetup;
 import com.futuredyme.Sandbox.*;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class Main {
 
@@ -60,7 +49,7 @@ public class Main {
         SchoolFactory factory = new SchoolFactory(juddBuilder);
 
         // Injected test arguments.
-        factory.buildSchool(numberOfAllocations, testYearGroup, anIntersectingSubject);
+        factory.buildYearGroup(numberOfAllocations, testYearGroup, anIntersectingSubject);
 
         List<TessellationBox<TimetablePeriod>> allBoxes = factory.getAllBoxes();
 

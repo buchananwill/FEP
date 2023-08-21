@@ -39,7 +39,7 @@ public class SchoolBuilder {
         this.fixedCycles = fixedCycles;
     }
 
-    public Set<CycleFactory> initialiseObligatoryBuilders (YearGroup yearGroup, LessonCycleBox<Person> levelCycleBox){
+    public Set<CycleFactory> initialiseObligatoryFactories(YearGroup yearGroup, LessonCycleBox<Person> levelCycleBox){
         Set<Course> courses = new HashSet<>(coursePresets.getObligatoryCourses(yearGroup));
 
         Set<CycleFactory> factorySet = courses.stream()
