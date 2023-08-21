@@ -5,6 +5,7 @@ import com.futuredyme.Data.Scheduling.Timetable;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Tessellation.Boxes.TessellationBox;
 import com.futuredyme.Data.Tessellation.CanTessellate;
+import com.futuredyme.GUI.Actions.ConsolePrintPeriodAndSubjects;
 import com.futuredyme.GUI.Actions.DummyAction;
 import com.futuredyme.GUI.Components.CycleBoxChooser;
 import com.futuredyme.GUI.Interfaces.SchedulingAction;
@@ -30,7 +31,7 @@ public class GUITest extends JFrame implements ItemListener {
     private Map<PeriodJP, TimetablePeriod> panelToPeriodMap = new HashMap<>();
     private Map<TimetablePeriod, PeriodJP> periodToPanelMap = new HashMap<>();
 
-    private SchedulingAction action = new DummyAction();
+    private SchedulingAction action = new ConsolePrintPeriodAndSubjects();
 
     public GUITest(Timetable timetable, List<TessellationBox<TimetablePeriod>> boxList) {
         this.timetable = timetable;
@@ -40,7 +41,7 @@ public class GUITest extends JFrame implements ItemListener {
 
         boxChooser = new CycleBoxChooser();
         boxList.forEach(boxChooser::addBoxToChooser);
-        boxChooser.getBoxChooser().addItemListener(this::itemStateChanged);
+        boxChooser.getBoxChooser().addItemListener(this);
 
         CycleBoxJPFactory factory = new CycleBoxJPFactory(timetable, action);
 
@@ -49,6 +50,7 @@ public class GUITest extends JFrame implements ItemListener {
         scrollPane.setViewportView(cyclePanel);
         scrollPane.setViewportBorder(new LineBorder(Color.GREEN, 2));
         scrollPane.setBorder(new LineBorder(Color.BLUE, 2));
+
 
         this.add(boxChooser.getBoxChooser());
         this.add(scrollPane);
@@ -59,9 +61,11 @@ public class GUITest extends JFrame implements ItemListener {
 
         this.setExtendedState(JFrame.MAXIMIZED_BOTH);
 
+
         this.setSize((int) width, (int) height);
         this.setVisible(true);
         this.setDefaultCloseOperation(EXIT_ON_CLOSE);
+        sendBoxToPanels(boxChooser.getSelection());
 
     }
 
@@ -71,11 +75,13 @@ public class GUITest extends JFrame implements ItemListener {
         e.getSource() == this.boxChooser.getBoxChooser()) {
             TessellationBox<TimetablePeriod> selection = this.boxChooser.getSelection();
             sendBoxToPanels(selection);
+
             this.repaint();
         }
     }
 
     private void sendBoxToPanels(TessellationBox<TimetablePeriod> selection) {
+        action.setBoxInFocus(selection);
         Set<TimetablePeriod> allPeriods = new HashSet<>(timetable.getPeriods());
         selection.getContents().stream().map(canTessellate -> (LessonCycle) canTessellate)
                 .forEach(this::sendCycleToPanels);

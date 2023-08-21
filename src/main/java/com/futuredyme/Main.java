@@ -5,6 +5,8 @@ import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.Boxes.LessonCycleBox;
 
+import com.futuredyme.Data.EducationScheduling.School.SchoolBuilder;
+import com.futuredyme.Data.EducationScheduling.School.SchoolFactory;
 import com.futuredyme.Data.HungarianAuction.TaskOffering;
 import com.futuredyme.Data.HungarianAuction.TaskExtractor;
 import com.futuredyme.Data.HungarianAuction.TaskPool;
@@ -19,118 +21,48 @@ import com.futuredyme.Development.Benchmark;
 import com.futuredyme.GUI.Frames.GUITest;
 import com.futuredyme.GUI.UISetup;
 import com.futuredyme.Sandbox.*;
-import com.futuredyme.Utils.CartesianProduct;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
 public class Main {
+
+    /** General Notes On Current Allocation Workflow:
+     * 1. Creation of timetable framework.
+     * 2. Manual designation of fixed cycles (e.g. Games)
+     * 3. Allocation of AcademicSubjects or Courses designated as part of an intersecting box.
+     * 4. Allocation of remaining courses.
+     * */
+
     public static void main(String[] args) {
         UISetup.initLAF();
-        Timetable juddTimetableConstants = JuddTimetableConstants.buildTimetable();
+
+        // Loop length control.
+        int numberOfAllocations = 20;
+
+        // Intersection test subject.
+        SubjectName anIntersectingSubject = SubjectName.DESIGN_AND_T;
+
+        // Test Year group.
+        YearGroup testYearGroup = YearGroup.YEAR_8;
+
+        // Generalised LessonCycle Registry.
         LessonCycles cycleRegistry = new LessonCycles();
+
+        // Judd Sandbox Data.
+        Timetable juddTimetableConstants = JuddTimetableConstants.buildTimetable();
         JuddCoursePresets juddCourses = new JuddCoursePresets();
         JuddFixedCycles juddFixedCycles = new JuddFixedCycles(juddCourses, juddTimetableConstants, cycleRegistry);
+        SchoolBuilder juddBuilder = new SchoolBuilder(juddTimetableConstants, cycleRegistry, juddCourses, juddFixedCycles);
 
-        SpecificSchoolBuilder juddBuilder = new SpecificSchoolBuilder(juddTimetableConstants, cycleRegistry, juddCourses, juddFixedCycles);
-        Set<LessonCycle> allCycles = new HashSet<>();
-        Map<TessellationBox<TimetablePeriod>, Set<CycleFactory>> boxBuilderMap = new HashMap<>();
-        int numberOfAllocations = 200;
-        Set<TaskOffering<CycleFactory>> taskOfferings = new HashSet<>();
-        TaskExtractor<CycleFactory> factoryTaskExtractor = new TaskExtractor<>();
-        Set<CycleFactory> nonMathsFactories = new HashSet<>();
-        List<CycleFactory> mathsFactories = new ArrayList<>();
-        List<TessellationBox<TimetablePeriod>> allBoxes = new ArrayList<>();
-        IntersectedCycleBoxSet<Person> intersectedCycleBoxSet = new IntersectedCycleBoxSet<>();
+        // Generalised Workflow instantiation.
 
-        SubjectName maths = SubjectName.MATHS;
+        SchoolFactory factory = new SchoolFactory(juddBuilder);
 
-        for (int i = 0; i < numberOfAllocations; i++) {
+        // Injected test arguments.
+        factory.buildSchool(numberOfAllocations, testYearGroup, anIntersectingSubject);
 
-            LessonCycleBox<Person> box = juddBuilder.getLessonCycleBox(YearGroup.YEAR_7);
-            Set<CycleFactory> factories = juddBuilder.initialiseObligatoryBuilders(YearGroup.YEAR_7, box);
-            boxBuilderMap.put(box, factories);
-            allBoxes.add(box);
-            intersectedCycleBoxSet.alignBox(box);
-            int numberOfFactories = factories.size();
-            ArrayList<CycleFactory> factoryArrayList = new ArrayList<>(factories);
-            for (int facIndex = 0; facIndex < numberOfFactories; facIndex++) {
-                CycleFactory cycleFactory = factoryArrayList.get(facIndex);
-                if (cycleFactory.getSubjectName().equals(maths.toString())) {
-                    cycleFactory.setBoxToConstrainCycle(intersectedCycleBoxSet);
-                    factories.remove(cycleFactory);
-                    mathsFactories.add(cycleFactory);
-                    break;
-                }
-            nonMathsFactories.addAll(factories);
-            }
-        }
-
-
-
-
-
-        Map<TessellationBox<TimetablePeriod>, TaskPool<CycleFactory>> boxTaskPoolMap = new HashMap<>();
-
-        CycleFactory mathsFactory1 = mathsFactories.get(0);
-        List<TaskOffering<CycleFactory>> mathsTasks = factoryTaskExtractor.getAllTasksFromSource(mathsFactory1);
-        TaskPool<CycleFactory> mathsFactoryTaskPool = new TaskPool<>(mathsTasks);
-
-        allBoxes.forEach(levelCycleBox -> {
-            Set<CycleFactory> nonMathsCycleFactories = boxBuilderMap.get(levelCycleBox);
-            Set<TaskOffering<CycleFactory>> taskOfferingSet = nonMathsCycleFactories
-                    .stream()
-                    .flatMap(
-                            (TaskSource<CycleFactory> source) ->
-                                    factoryTaskExtractor.getAllTasksFromSource(source).stream())
-                    .collect(Collectors.toSet());
-            TaskPool<CycleFactory> cycleFactoryTaskPool = new TaskPool<>(taskOfferingSet);
-            boxTaskPoolMap.put(levelCycleBox, cycleFactoryTaskPool);
-        });
-
-
-        TimetableQuery timetableQuery = new TimetableQuery(juddTimetableConstants);
-        List<TimetablePeriod> list1 = timetableQuery.getAllPeriods().stream().toList();
-        List<TimetablePeriod> list2 = timetableQuery.getAllPeriods().stream().toList();
-
-        CartesianProduct<TimetablePeriod> timetablePeriodCartesianProduct = new CartesianProduct<>(List.of(list1, list2));
-
-        double value = 27.75;
-        double negativeNormalised = TimetableQuery.normalisePhaseDelta(-value);
-        double positiveNormalised = TimetableQuery.normalisePhaseDelta(value);
-
-
-
-
-        /* START OF ALLOCATION TEST CODE */
-
-        juddBuilder.addAllocationsToQueue(intersectedCycleBoxSet, mathsFactoryTaskPool);
-        juddBuilder.callAuctions();
-        LessonCycle mathsCycle = mathsFactory1.build();
-        intersectedCycleBoxSet.add(mathsCycle);
-
-        allBoxes.forEach(levelCycleBox -> {
-            juddBuilder.addAllocationsToQueue(levelCycleBox, boxTaskPoolMap.get(levelCycleBox));
-        });
-            juddBuilder.callAuctions();
-
-        int boxCounter = 0;
-
-        for (TessellationBox<TimetablePeriod> box : allBoxes) {
-            if (box.equals(intersectedCycleBoxSet)) continue;
-            int cycleCounter = 0;
-            boxCounter++;
-            Set<CycleFactory> cycleFactories = boxBuilderMap.get(box);
-            for (CycleFactory cycleFactory : cycleFactories) {
-                LessonCycle builtCycle = cycleFactory.build();
-                if (!box.add(builtCycle)) throw new IllegalStateException("Cycle not fitting box!!");
-                cycleCounter++;
-
-            }
-        }
-
-
-
+        List<TessellationBox<TimetablePeriod>> allBoxes = factory.getAllBoxes();
 
         GUITest GUITestFrame = new GUITest(juddTimetableConstants, allBoxes);
 

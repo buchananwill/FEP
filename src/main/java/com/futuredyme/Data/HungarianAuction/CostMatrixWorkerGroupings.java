@@ -7,6 +7,7 @@ public class CostMatrixWorkerGroupings<T> {
     public static final int NEGATIVE_SEARCH_RESULT = -1;
     public static final int ROW_INDEX = 0;
     public static final int COLUMN_INDEX = 1;
+    private static final double NO_ASSIGNMENTS_MADE = -1;
     private final double[][] costsWorkerTask;
     private final List<WorkerGrouping<T>> workers;
     private final List<TaskOffering<T>> tasks;
@@ -309,7 +310,7 @@ public class CostMatrixWorkerGroupings<T> {
     }
 
     public double getSumOfAssignments() {
-        if (assignedTasks.isEmpty()) throw new IllegalStateException("Cannot return sum for unsolved matrix: " + this);
+        if (assignedTasks.isEmpty()) return NO_ASSIGNMENTS_MADE;
         return assignedTasks.stream()
                 .mapToDouble(this::getAssignmentCost)
                 .sum();

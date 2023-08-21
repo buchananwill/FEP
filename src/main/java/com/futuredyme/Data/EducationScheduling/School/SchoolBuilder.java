@@ -1,4 +1,4 @@
-package com.futuredyme.Sandbox;
+package com.futuredyme.Data.EducationScheduling.School;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Boxes.LessonCycleBox;
@@ -10,8 +10,8 @@ import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycles;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
-import com.futuredyme.Data.EducationScheduling.Boxes.IntersectedCycleBoxSet;
 import com.futuredyme.Data.Tessellation.Boxes.TessellationBox;
+import com.futuredyme.Sandbox.YearGroup;
 
 import java.time.LocalTime;
 import java.util.*;
@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
  * Currently responsible for the order in which auctions are added to the stack, on the basis on the token size.
  * */
 
-public class SpecificSchoolBuilder {
+public class SchoolBuilder {
     private final TimetableQuery queryEngine;
     private final LessonCycles cycleRegistry;
     private final CoursePresets coursePresets;
@@ -29,10 +29,10 @@ public class SpecificSchoolBuilder {
     private final Map<TessellationBox<TimetablePeriod>, WorkerPool<CycleFactory>> lessonCycleBoxWorkerPoolMap = new HashMap<>();
     private final FixedCycles fixedCycles;
 
-    public SpecificSchoolBuilder(ITimetable schoolTimetableModel,
-                                 LessonCycles cycleRegistry,
-                                 CoursePresets coursePresets,
-                                 FixedCycles fixedCycles) {
+    public SchoolBuilder(ITimetable schoolTimetableModel,
+                         LessonCycles cycleRegistry,
+                         CoursePresets coursePresets,
+                         FixedCycles fixedCycles) {
         this.queryEngine = new TimetableQuery(schoolTimetableModel);
         this.cycleRegistry = cycleRegistry;
         this.coursePresets = coursePresets;
@@ -78,9 +78,8 @@ public class SpecificSchoolBuilder {
     }
 
     private boolean filterExceptionLessonTimes(LessonTime lessonTime) {
-        if (lessonTime.length()==2
-                && lessonTime.getStartTime().equals(LocalTime.of(10,25))) return false;
-        else return true;
+        return lessonTime.length() != 2
+                || !lessonTime.getStartTime().equals(LocalTime.of(10, 25));
     }
 
     public void callAuctions() {

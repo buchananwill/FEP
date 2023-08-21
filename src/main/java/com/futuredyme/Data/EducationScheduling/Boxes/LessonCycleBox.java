@@ -16,17 +16,29 @@ public class LessonCycleBox<P extends Person> implements TessellationBox<Timetab
     protected static final AtomicInteger containerCount = new AtomicInteger();
 
     protected final int id;
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    protected String description;
     protected final Set<LessonCycle> lessonCycleSet = new HashSet<>();
     protected final Capacity<TimetablePeriod> periodCapacity;
 
     public LessonCycleBox(PeriodCapacity periodCapacity) {
         this.id = containerCount.incrementAndGet();
         this.periodCapacity = periodCapacity;
+        setDescription("Box " + id);
     }
 
     public boolean add(LessonCycle lessonCycle) {
         if (overlaps(lessonCycle)) return false;
         lessonCycleSet.add(lessonCycle);
+        setDescription(lessonCycle.getCourse().getCurriculum().academicLevel().toString() + " #" + id);
         return true;
     }    public boolean overlaps(LessonCycle lessonCycle) {
         Set<TimetablePeriod> allPeriods = getAllPeriods();
@@ -65,7 +77,7 @@ public class LessonCycleBox<P extends Person> implements TessellationBox<Timetab
 
     @Override
     public String toString() {
-        return "Box " + id;
+        return description;
 //        String cyclesAsString = "";
 //
 //        for (LessonCycle cycle : lessonCycles) {
@@ -138,6 +150,15 @@ public class LessonCycleBox<P extends Person> implements TessellationBox<Timetab
     @Override
     public Set<CanTessellate<TimetablePeriod>> getContents() {
         return new HashSet<>(lessonCycleSet);
+    }
+
+    @Override
+    public List<CanTessellate<TimetablePeriod>> getOwnersOf(TimetablePeriod tessellationUnit) {
+        return lessonCycleSet.stream()
+                .filter(lessonCycle -> lessonCycle.stream()
+                        .anyMatch(timetablePeriod -> timetablePeriod.equals(tessellationUnit)))
+                .map(lessonCycle -> (CanTessellate<TimetablePeriod>) lessonCycle)
+                .toList();
     }
 
 

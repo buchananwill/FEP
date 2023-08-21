@@ -7,9 +7,7 @@ import com.futuredyme.Data.Tessellation.Boxes.TessellationBox;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 import com.futuredyme.Data.Tessellation.Capacity;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -121,6 +119,16 @@ public class IntersectedCycleBoxSet<P extends Person> implements TessellationBox
                 .map(LessonCycleBox::getContents)
                 .flatMap(Set::stream)
                 .collect(Collectors.toSet());
+    }
+
+    @Override
+    public List<CanTessellate<TimetablePeriod>> getOwnersOf(TimetablePeriod tessellationUnit) {
+        return intersectingBoxes.stream()
+                .filter(pLessonCycleBox -> !getOwnersOf(tessellationUnit).isEmpty())
+                .map(pLessonCycleBox -> pLessonCycleBox.getOwnersOf(tessellationUnit))
+                .flatMap(Collection::stream)
+                .toList();
+
     }
 
     @Override

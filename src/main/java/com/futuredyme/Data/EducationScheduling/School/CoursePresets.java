@@ -1,7 +1,8 @@
-package com.futuredyme.Sandbox;
+package com.futuredyme.Data.EducationScheduling.School;
 
 import com.futuredyme.Data.Education.AcademicLevel;
 import com.futuredyme.Data.Education.Course;
+import com.futuredyme.Sandbox.YearGroup;
 
 import java.util.Set;
 

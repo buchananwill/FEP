@@ -174,7 +174,7 @@ public class HungarianGroupingAllocator<T> {
 
     private void assignUniqueWorkerGroupingBid(TaskOffering<T> task) {
         Map<WorkerGrouping<T>, TaskCost> workerMap = task.getWorkerGroupingMap();
-        WorkerGrouping<T> singleWorkerGrouping = workerMap.keySet().stream().findFirst().get();
+        WorkerGrouping<T> singleWorkerGrouping = workerMap.keySet().stream().findFirst().orElseThrow();
         assignTask(task, singleWorkerGrouping);
     }
 

@@ -18,5 +18,6 @@ public class StandardLabel extends JLabel {
     private void sharedSetupFunctions() {
         this.setFont(DEFAULT_SANS_FONT);
         this.setBorder(new EmptyBorder(2,2,2,2));
+        this.setHorizontalAlignment(CENTER);
     }
 }

@@ -1,6 +1,7 @@
-package com.futuredyme.Sandbox;
+package com.futuredyme.Data.EducationScheduling.School;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
+import com.futuredyme.Sandbox.YearGroup;
 
 import java.util.Set;
 
