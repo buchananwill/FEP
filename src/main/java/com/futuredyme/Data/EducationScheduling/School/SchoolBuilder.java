@@ -1,17 +1,19 @@
 package com.futuredyme.Data.EducationScheduling.School;
 
+import com.futuredyme.Data.EducationScheduling.Boxes.IntersectedCycleBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Boxes.LessonCycleBox;
 import com.futuredyme.Data.HungarianAuction.*;
 import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.Interface.ITimetable;
 import com.futuredyme.Data.People.Person;
-import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycles;
+import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
 import com.futuredyme.Data.Tessellation.Boxes.TessellationBox;
 import com.futuredyme.Sandbox.YearGroup;
+import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalTime;
 import java.util.*;
@@ -23,14 +25,14 @@ import java.util.stream.Collectors;
 
 public class SchoolBuilder {
     private final TimetableQuery queryEngine;
-    private final LessonCycles cycleRegistry;
+    private final LessonCycleRegistry cycleRegistry;
     private final CoursePresets coursePresets;
     private final TaskAuctionHouse<CycleFactory> taskAuctionHouse = new TaskAuctionHouse<>();
     private final Map<TessellationBox<TimetablePeriod>, WorkerPool<CycleFactory>> lessonCycleBoxWorkerPoolMap = new HashMap<>();
     private final FixedCycles fixedCycles;
 
     public SchoolBuilder(ITimetable schoolTimetableModel,
-                         LessonCycles cycleRegistry,
+                         LessonCycleRegistry cycleRegistry,
                          CoursePresets coursePresets,
                          FixedCycles fixedCycles) {
         this.queryEngine = new TimetableQuery(schoolTimetableModel);
@@ -39,17 +41,27 @@ public class SchoolBuilder {
         this.fixedCycles = fixedCycles;
     }
 
-    public Set<CycleFactory> initialiseObligatoryFactories(YearGroup yearGroup, LessonCycleBox<Person> levelCycleBox){
-        Set<Course> courses = new HashSet<>(coursePresets.getObligatoryCourses(yearGroup));
+    public List<CycleFactory> initObligFactories(YearGroup yearGroup, TessellationBox<TimetablePeriod> box, AllocationType aType){
+        if (aType==AllocationType.INDEPENDENT && box.getClass() == IntersectedCycleBox.class ||
+            aType!=AllocationType.INDEPENDENT && box.getClass() == LessonCycleBox.class) throw new
+                IllegalArgumentException("Box type must match allocation type: " + box + aType);
 
-        Set<CycleFactory> factorySet = courses.stream()
-                .map(course -> new CycleFactory(course, cycleRegistry, queryEngine))
-                .collect(Collectors.toSet());
-        factorySet.forEach(builder -> builder.setBoxToConstrainCycle(levelCycleBox));
-        return factorySet;
+        Set<Course> courses = getObligatoryCourses(yearGroup, aType);
+
+        List<CycleFactory> factoryList = convertCoursesToCycleFactories(courses);
+        factoryList.forEach(factory -> factory.setBoxToConstrainCycle(box));
+        return factoryList;
     }
 
-    public LessonCycleBox<Person> getLessonCycleBox(YearGroup yearGroup){
+    @NotNull
+    private Set<Course> getObligatoryCourses(YearGroup yearGroup, AllocationType allocationType) {
+        return coursePresets.getObligatoryCourses(yearGroup)
+                .stream()
+                .filter(course -> course.getAllocationType().equals(allocationType))
+                .collect(Collectors.toSet());
+    }
+
+    public LessonCycleBox<Person> initLessonCycleBox(YearGroup yearGroup){
         LessonCycleBox<Person> box = new LessonCycleBox<>(queryEngine.getStartingCapacity());
         box.addAll(this.fixedCycles.getFixedCycles(yearGroup));
         return box;
@@ -84,5 +96,12 @@ public class SchoolBuilder {
 
     public void callAuctions() {
         taskAuctionHouse.callRunningAuctions();
+    }
+
+    @NotNull
+    private List<CycleFactory> convertCoursesToCycleFactories(Set<Course> courses) {
+        return courses.stream()
+                .map(course -> new CycleFactory(course, cycleRegistry, queryEngine))
+                .toList();
     }
 }

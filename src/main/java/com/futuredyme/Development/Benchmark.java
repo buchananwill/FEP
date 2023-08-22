@@ -1,20 +1,24 @@
 package com.futuredyme.Development;
 
 import com.futuredyme.Data.Education.AcademicSubject;
+import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxTessellator;
 import com.futuredyme.Data.EducationScheduling.Boxes.LessonCycleBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.People.Person;
-import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycles;
+import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
+import com.futuredyme.Data.Scheduling.Timetable;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
 import com.futuredyme.Data.Tessellation.Boxes.TessellationBox;
 import com.futuredyme.Data.Tessellation.CanTessellate;
+import com.futuredyme.Utils.CartesianProduct;
 import com.futuredyme.Utils.HashUtils;
 
 import java.time.Duration;
 import java.time.LocalTime;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class Benchmark {
@@ -103,7 +107,7 @@ public class Benchmark {
 
 
 
-    public static void bencharkAllocatedCycleEfficiency(TimetableQuery queryEngine, LessonCycles cycleRegistry) {
+    public static void bencharkAllocatedCycleEfficiency(TimetableQuery queryEngine, LessonCycleRegistry cycleRegistry, CycleBoxRegistry boxRegistry) {
 
         System.out.println("Cycles generated. Beginning tessellation.");
 
@@ -123,8 +127,8 @@ public class Benchmark {
                     .toList();
             for (LessonCycle lessonCycle:lessonCycles
                  ) {
-                int numberOfTeachers = lessonCycle.getRequiredTeachersNumber();
-                for (int teacher = 1; teacher < numberOfTeachers; teacher++) {
+                int requiredTeachersNumber = lessonCycle.getRequiredTeachersNumber();
+                for (int teacher = 1; teacher < requiredTeachersNumber; teacher++) {
                     cyclesList.add(lessonCycle);
                 }
             }
@@ -146,6 +150,26 @@ public class Benchmark {
                 System.out.println(" ");
         }
 
+        }
+    }
+
+    public static void phaseBenchMarks(Timetable juddTimetableConstants) {
+        // Further Testing on Phase Calculations
+        TimetableQuery timetableQuery = new TimetableQuery(juddTimetableConstants);
+        Map<TimetablePeriod, Double> phaseMap = timetableQuery.getAllPeriods()
+                .stream()
+                .collect(Collectors.toMap(
+                        Function.identity(),
+                        timetableQuery::getPhase
+                ));
+
+        timetableQuery.getAllPeriods().stream().sorted().forEach(timetablePeriod -> System.out.println(timetablePeriod + " has phase: " + phaseMap.get(timetablePeriod)));
+        CartesianProduct<TimetablePeriod> timetablePeriodCartesianProduct = new CartesianProduct<>(List.of(timetableQuery.getAllPeriods().stream().sorted().toList(), timetableQuery.getAllPeriods().stream().sorted().toList()));
+        while (timetablePeriodCartesianProduct.hasNextList()) {
+            List<TimetablePeriod> nextList = timetablePeriodCartesianProduct.getNextList();
+            TimetablePeriod period1 = nextList.get(0);
+            TimetablePeriod period2 = nextList.get(1);
+            if (timetableQuery.getPhaseDifference(period1, period2) > 0.5) System.out.println("Phase difference greater than 0.5: " + period1 + period2);
         }
     }
 }

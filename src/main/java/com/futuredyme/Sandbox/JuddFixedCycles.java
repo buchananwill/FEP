@@ -3,7 +3,7 @@ package com.futuredyme.Sandbox;
 import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
-import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycles;
+import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.School.FixedCycles;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.Timetable;
@@ -17,13 +17,13 @@ import java.util.*;
 public class JuddFixedCycles implements FixedCycles {
     private final JuddCoursePresets juddCourses;
     private final Timetable juddTimetable;
-    private final LessonCycles cycleRegistry;
+    private final LessonCycleRegistry cycleRegistry;
 
     private final TimetableQuery timetableQuery;
 
     private final HashMap<YearGroup, Set<LessonCycle>> fixedCycleMap = new HashMap<>();
 
-    public JuddFixedCycles(JuddCoursePresets juddCourses, Timetable juddTimetable, LessonCycles cycleRegistry) {
+    public JuddFixedCycles(JuddCoursePresets juddCourses, Timetable juddTimetable, LessonCycleRegistry cycleRegistry) {
         this.juddCourses = juddCourses;
         this.juddTimetable = juddTimetable;
         this.cycleRegistry = cycleRegistry;

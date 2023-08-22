@@ -109,7 +109,7 @@ public class LessonTime implements Comparable<LessonTime>, WorkerGrouping<CycleF
     }
 
     public int getCycleDay() {
-        return timetablePeriods.get(0).getCycleDay();
+        return timetablePeriods.get(0).getZeroIndexedCycleDay();
     }
 
     public boolean fits(Set<TimetablePeriod> residual) {

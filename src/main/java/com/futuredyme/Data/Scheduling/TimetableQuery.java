@@ -168,11 +168,13 @@ public class TimetableQuery {
 
     public double getPhase(TimetablePeriod period) {
         double secondOfDay = period.getStartTime().toSecondOfDay();
-        double dayValue = period.getDayOfWeek().getValue() - 1; // DayOfWeek is 1-7, so a period on Monday has 0 days elapsed.
-        double weekValue = period.getZeroIndexedWeekNumber(); // Week numbering starts at 0
-        double totalDays = dayValue + weekValue * 7;
-        double v = ((totalDays * SECONDS_IN_A_DAY + secondOfDay)) / timetable.getCycleLengthInSeconds();
-        return v;
+        double cycleDayValue = period.getZeroIndexedCycleDay();
+//        double dayValue = period.getDayOfWeek().getValue() - 1; // DayOfWeek is 1-7, so a period on Monday has 0 days elapsed.
+        double weekDifferencekValue = period.getZeroIndexedWeekNumber(); // Week numbering starts at 0
+//                + weekValue * 7;
+        double totalSeconds = cycleDayValue * SECONDS_IN_A_DAY + secondOfDay;
+        double phase = totalSeconds / timetable.getCycleLengthInSeconds();
+        return phase;
     }
 
     public double getStartTimePhase() {
@@ -190,12 +192,13 @@ public class TimetableQuery {
     }
 
     public int countPeriods(int dayNum) {
-        return (int) timetable.stream().filter(period -> period.getCycleDay() == dayNum).count();
+        return (int) timetable.stream().filter(period -> period.getZeroIndexedCycleDay() == dayNum).count();
     }
 
     public boolean proximityViolation(TimetablePeriod period, TimetablePeriod otherPeriod, Duration minimum) {
         // TODO either this isn't working.... or the OfferFee method in CycleFactory
         long betweenPeriods = phaseToSeconds(getPhaseDifference(period, otherPeriod));
+        long minimumSeconds = minimum.toSeconds();
         return betweenPeriods < minimum.toSeconds();
     }
 

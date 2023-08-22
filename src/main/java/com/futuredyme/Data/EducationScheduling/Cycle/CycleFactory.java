@@ -1,9 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Cycle;
 
 import com.futuredyme.Data.Education.Course;
-import com.futuredyme.Data.EducationScheduling.Boxes.LessonCycleBox;
 import com.futuredyme.Data.HungarianAuction.*;
-import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
@@ -16,7 +14,7 @@ import java.util.stream.Collectors;
 
 public class CycleFactory implements TaskSource<CycleFactory> {
 
-    private final LessonCycles cyclesRegistry;
+    private final LessonCycleRegistry cyclesRegistry;
 
     private TessellationBox<TimetablePeriod> boxToConstrainCycle;
     Map<LessonTime, Set<LessonCycle>> exclusionCache = new HashMap<>();
@@ -53,7 +51,7 @@ public class CycleFactory implements TaskSource<CycleFactory> {
                 '}';
     }
 
-    public CycleFactory(Course course, LessonCycles cyclesRegistry, TimetableQuery queryEngine) {
+    public CycleFactory(Course course, LessonCycleRegistry cyclesRegistry, TimetableQuery queryEngine) {
         this.course = course;
         this.cyclesRegistry = cyclesRegistry;
         addToLog(course.toString());
@@ -339,7 +337,7 @@ public class CycleFactory implements TaskSource<CycleFactory> {
 ////            System.out.println(buildLog);
 
         int requiredTeachers = getTaskBandwidth();
-        lessonCycle.setRequiredTeachersNumber(requiredTeachers);
+        course.setTeachersRequiredPerCycle(requiredTeachers);
 
         return this.lessonCycle;
     }

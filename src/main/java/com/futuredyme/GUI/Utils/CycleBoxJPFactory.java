@@ -46,7 +46,7 @@ public class CycleBoxJPFactory {
             periodsInSetsPerDay.add(periodsInDay);
         }
         timetable.stream().forEach(timetablePeriod ->
-                periodsInSetsPerDay.get(timetablePeriod.getCycleDay())
+                periodsInSetsPerDay.get(timetablePeriod.getZeroIndexedCycleDay())
                         .add(timetablePeriod));
         List<List<List<TimetablePeriod>>> periodsSeparatedToWeeks = new ArrayList<>();
         for (int week = 0; week < numberOfWeeks; week++) {

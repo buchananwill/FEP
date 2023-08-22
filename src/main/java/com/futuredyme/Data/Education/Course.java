@@ -1,43 +1,56 @@
 package com.futuredyme.Data.Education;
 
+import com.futuredyme.Data.EducationScheduling.School.AllocationType;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
 public class Course {
-        private Curriculum curriculum;
-        private final List<Integer> lessonsTokens = new ArrayList<>();
 
-        public Course(Curriculum curriculum) {
-            if (curriculum == null) {
-                throw new IllegalArgumentException("Curriculum must be provided.");
-            }
-            this.curriculum = curriculum;
+    public AllocationType getAllocationType() {
+        return allocationType;
+    }
+
+    public void setAllocationType(AllocationType allocationType) {
+        this.allocationType = allocationType;
+    }
+
+    private AllocationType allocationType = AllocationType.INDEPENDENT;
+    private int teachersRequiredPerCycle;
+    private final Curriculum curriculum;
+    private final List<Integer> lessonsTokens = new ArrayList<>();
+
+    public Course(Curriculum curriculum) {
+        if (curriculum == null) {
+            throw new IllegalArgumentException("Curriculum must be provided.");
         }
+        this.curriculum = curriculum;
+    }
 
-        public Curriculum getCurriculum() {
-            return curriculum;
-        }
+    public Curriculum getCurriculum() {
+        return curriculum;
+    }
 
-        public int getPeriodsPerCycle() {
-            return lessonsTokens.stream().reduce(0, Integer::sum);
-        }
+    public int getPeriodsPerCycle() {
+        return lessonsTokens.stream().reduce(0, Integer::sum);
+    }
 
 
-        public List<Integer> getLessonsTokens() {
-            // Return a new list to prevent external modification
-            return new ArrayList<>(lessonsTokens);
-        }
+    public List<Integer> getLessonsTokens() {
+        // Return a new list to prevent external modification
+        return new ArrayList<>(lessonsTokens);
+    }
 
-        public void addLessonsTokens(List<Integer> lessonsTokens) {
-            this.lessonsTokens.addAll(lessonsTokens); // Add the contents of the list to prevent external modification
-            Collections.sort(this.lessonsTokens);
-        }
+    public void addLessonsTokens(List<Integer> lessonsTokens) {
+        this.lessonsTokens.addAll(lessonsTokens); // Add the contents of the list to prevent external modification
+        Collections.sort(this.lessonsTokens);
+    }
 
-        public String getDescription() {
-            return curriculum + " delivered across " + getPeriodsPerCycle() + " periods per cycle with these spreads: " + lessonsTokens;
-        }
+    public String getDescription() {
+        return curriculum + " delivered across " + getPeriodsPerCycle() + " periods per cycle with these spreads: " + lessonsTokens;
+    }
 
     @Override
     public boolean equals(Object o) {
@@ -52,38 +65,58 @@ public class Course {
     }
 
     @Override
-        public String toString() {
-            return "Course{" +
-                    curriculum +
-                    ", lessonTokens=" + lessonsTokens +
-                    '}';
+    public String toString() {
+        return "Course{" +
+                curriculum +
+                ", lessonTokens=" + lessonsTokens +
+                '}';
+    }
+
+    public int getTeachersRequiredPerCycle() {
+        return teachersRequiredPerCycle;
+    }
+
+    public void setTeachersRequiredPerCycle(int teachersRequiredPerCycle) {
+        this.teachersRequiredPerCycle = teachersRequiredPerCycle;
+    }
+
+    public static class Builder {
+        private static final int DEFAULT_TEACHERS_PER_STUDENT_BOX = 1;
+        private final Course course;
+
+        public Builder(Curriculum curriculum) {
+            this.course = new Course(curriculum);
+            this.course.setTeachersRequiredPerCycle(DEFAULT_TEACHERS_PER_STUDENT_BOX);
         }
 
-        public static class Builder {
-            private final Course course;
+        public Builder setLessonTokens(List<Integer> tokens) {
+            this.course.addLessonsTokens(tokens);
+            return this;
+        }
 
-            public Builder(Curriculum curriculum) {
-                this.course = new Course(curriculum);
+        public Builder setTeachersPerStudentBox(int teachersPerStudentBox) {
+            course.setTeachersRequiredPerCycle(teachersPerStudentBox);
+            return this;
+        }
+
+        public Course build() {
+            if (this.course.getCurriculum() == null) {
+                throw new IllegalArgumentException("Curriculum must be set before building a Course");
             }
-
-            public Builder setLessonTokens(List<Integer> tokens) {
-                this.course.addLessonsTokens(tokens);
-                return this;
+            if (this.course.getPeriodsPerCycle() < 1) {
+                throw new IllegalArgumentException("Period allocation must be at least one before building a Course");
             }
-
-            public Course build() {
-                if (this.course.getCurriculum() == null) {
-                    throw new IllegalArgumentException("Curriculum must be set before building a Course");
-                }
-                if (this.course.getPeriodsPerCycle() < 1) {
-                    throw new IllegalArgumentException("Period allocation must be at least one before building a Course");
-                }
-                return this.course;
-            }
+            return this.course;
+        }
 
 
-            public Curriculum getCurriculum() {
-                return course.getCurriculum();
-            }
+        public Curriculum getCurriculum() {
+            return course.getCurriculum();
+        }
+
+        public Builder setAllocationType(AllocationType allocationType) {
+            course.setAllocationType(allocationType);
+            return this;
         }
     }
+}

@@ -10,7 +10,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public class LessonCycles implements SimpleRegistryQueries<LessonCycle>{
+public class LessonCycleRegistry implements SimpleRegistryQueries<LessonCycle>{
 
     private final Set<LessonCycle> allLessonCycles = new HashSet<>();
 

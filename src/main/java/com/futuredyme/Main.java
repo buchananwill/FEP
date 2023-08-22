@@ -1,8 +1,9 @@
 package com.futuredyme;
 
+import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
 import com.futuredyme.Data.EducationScheduling.School.SchoolBuilder;
+import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.School.SchoolFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycles;
 import com.futuredyme.Data.Scheduling.Timetable;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
@@ -27,7 +28,7 @@ public class Main {
         UISetup.initLAF();
 
         // Loop length control.
-        int numberOfAllocations = 8;
+        int numberOfAllocations = 4;
 
         // Intersection test subjects.
         List<SubjectName> intersectingSubjects = List.of(SubjectName.DESIGN_AND_T, SubjectName.MATHS);
@@ -37,7 +38,8 @@ public class Main {
         YearGroup year7Group = YearGroup.YEAR_7;
 
         // Generalised LessonCycle Registry.
-        LessonCycles cycleRegistry = new LessonCycles();
+        LessonCycleRegistry cycleRegistry = new LessonCycleRegistry();
+        CycleBoxRegistry cycleBoxRegistry = new CycleBoxRegistry();
 
         // Judd Sandbox Data.
         Timetable juddTimetableConstants = JuddTimetableConstants.buildTimetable();
@@ -45,20 +47,25 @@ public class Main {
         JuddFixedCycles juddFixedCycles = new JuddFixedCycles(juddCourses, juddTimetableConstants, cycleRegistry);
         SchoolBuilder juddBuilder = new SchoolBuilder(juddTimetableConstants, cycleRegistry, juddCourses, juddFixedCycles);
 
+//        Benchmark.phaseBenchMarks(juddTimetableConstants);
+
+
         // Generalised Workflow instantiation.
 
-        SchoolFactory factory = new SchoolFactory(juddBuilder);
+        SchoolFactory factory = new SchoolFactory(juddBuilder, cycleBoxRegistry);
 
         // Injected test arguments.
-        factory.buildYearGroup(numberOfAllocations, year8Group, intersectingSubjects);
-        factory.buildYearGroup(numberOfAllocations, year7Group, intersectingSubjects);
+        factory.buildYearGroup(numberOfAllocations, year8Group);
+        factory.buildYearGroup(numberOfAllocations, year7Group);
+        factory.buildYearGroup(numberOfAllocations, year8Group);
+        factory.buildYearGroup(numberOfAllocations, year7Group);
 
         List<TessellationBox<TimetablePeriod>> allBoxes = factory.getAllBoxes();
 
         GUITest GUITestFrame = new GUITest(juddTimetableConstants, allBoxes);
 
 
-        Benchmark.bencharkAllocatedCycleEfficiency(new TimetableQuery(juddTimetableConstants), cycleRegistry);
+        Benchmark.bencharkAllocatedCycleEfficiency(new TimetableQuery(juddTimetableConstants), cycleRegistry, cycleBoxRegistry);
 
 
 

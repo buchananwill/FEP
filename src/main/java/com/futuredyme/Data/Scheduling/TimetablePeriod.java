@@ -31,8 +31,8 @@ public class TimetablePeriod implements Comparable<TimetablePeriod>, Worker<Cycl
     }
 
     public boolean isBefore(TimetablePeriod other) {
-        if (this.getCycleDay() < other.getCycleDay()) return true;
-        else if (this.getCycleDay() > other.getCycleDay()) return false;
+        if (this.getZeroIndexedCycleDay() < other.getZeroIndexedCycleDay()) return true;
+        else if (this.getZeroIndexedCycleDay() > other.getZeroIndexedCycleDay()) return false;
         else return this.period.isBefore(other.period);
     }
 
@@ -65,13 +65,13 @@ public class TimetablePeriod implements Comparable<TimetablePeriod>, Worker<Cycl
         return Duration.between(period.getStartTime(), period.getEndTime());
     }
 
-    public int getCycleDay() {
-        return dayOfWeek.getValue() + zeroIndexedWeekNumber * 7; // (Days in the week)
+    public int getZeroIndexedCycleDay() {
+        return (dayOfWeek.getValue() - Constants.ZERO_INDEX_OFFSET) + zeroIndexedWeekNumber * 7; // (Days in the week)
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(period, getCycleDay());
+        return Objects.hash(period, getZeroIndexedCycleDay());
     }
 
     @Override
@@ -84,7 +84,7 @@ public class TimetablePeriod implements Comparable<TimetablePeriod>, Worker<Cycl
         }
         TimetablePeriod other = (TimetablePeriod) obj;
         return Objects.equals(period, other.period) &&
-                Objects.equals(getCycleDay(), other.getCycleDay());
+                Objects.equals(getZeroIndexedCycleDay(), other.getZeroIndexedCycleDay());
     }
 
     @Override

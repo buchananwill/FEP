@@ -12,14 +12,14 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-public class IntersectedCycleBoxSet<P extends Person> implements TessellationBox<TimetablePeriod> {
+public class IntersectedCycleBox<P extends Person> implements TessellationBox<TimetablePeriod> {
 
     protected static final AtomicInteger containerCount = new AtomicInteger();
     protected final int id;
 
     protected final Set<LessonCycleBox<P>> intersectingBoxes = new HashSet<>();
 
-    public IntersectedCycleBoxSet() {
+    public IntersectedCycleBox() {
         id = containerCount.incrementAndGet();
     }
 

@@ -162,7 +162,7 @@ public class LessonCycleBox<P extends Person> implements TessellationBox<Timetab
     }
 
 
-    public void addAll(Set<LessonCycle> lessonCycles) {
+    public void addAll(Collection<LessonCycle> lessonCycles) {
         lessonCycles.forEach(this::add);
     }
 }

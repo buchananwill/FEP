@@ -5,6 +5,7 @@ import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.Education.Curriculum;
 import com.futuredyme.Data.Education.AcademicLevel;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
+import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 
 import java.util.*;
@@ -280,9 +281,11 @@ public class JuddCoursePresets implements CoursePresets {
 
 
         switch (level) {
-            case 7 -> totalAllocation = year7And8CommonLessonAllocations.containsKey(name) ?
+            case 7 -> {
+                totalAllocation = year7And8CommonLessonAllocations.containsKey(name) ?
                     year7And8CommonLessonAllocations.get(name) :
                     year7LessonAllocations.get(name);
+            }
             case 8 -> totalAllocation = year7And8CommonLessonAllocations.containsKey(name) ?
                     year7And8CommonLessonAllocations.get(name) :
                     year8LessonAllocations.get(name);
@@ -295,7 +298,23 @@ public class JuddCoursePresets implements CoursePresets {
 
         if (totalAllocation == null) return false;
         else builder.setLessonTokens(totalAllocation);
+
+        setAllocationType(builder, level, name);
+
         return true;
+    }
+
+    private void setAllocationType(Course.Builder builder, int level, SubjectName name) {
+        switch (name) {
+            case MATHS -> {
+                switch (level) {
+                    case 12, 13 -> builder.setAllocationType(AllocationType.INDEPENDENT);
+                    default -> builder.setAllocationType(AllocationType.YEAR_GROUP_INTERSECTION);
+                }
+            }
+            case GAMES -> builder.setAllocationType(AllocationType.YEAR_GROUP_INTERSECTION);
+            default -> builder.setAllocationType(AllocationType.INDEPENDENT);
+        }
     }
 
 
