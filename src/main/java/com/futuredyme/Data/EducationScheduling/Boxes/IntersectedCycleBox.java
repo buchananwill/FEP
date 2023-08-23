@@ -6,6 +6,7 @@ import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Tessellation.Boxes.TessellationBox;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 import com.futuredyme.Data.Tessellation.Capacity;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -17,7 +18,9 @@ public class IntersectedCycleBox<P extends Person> implements TessellationBox<Ti
     protected static final AtomicInteger containerCount = new AtomicInteger();
     protected final int id;
 
-    protected final Set<LessonCycleBox<P>> intersectingBoxes = new HashSet<>();
+    protected final Set<CanTessellate<TimetablePeriod>> intersectedCycles = new HashSet<>();
+
+    protected final Set<TessellationBox<TimetablePeriod>> intersectingBoxes = new HashSet<TessellationBox<TimetablePeriod>>();
 
     public IntersectedCycleBox() {
         id = containerCount.incrementAndGet();
@@ -29,23 +32,31 @@ public class IntersectedCycleBox<P extends Person> implements TessellationBox<Ti
         return residual.getIntersectionOfCapacities(candidateResidual);
     }
 
-    public boolean alignBox(LessonCycleBox<P> boxToSync) {
-        return intersectingBoxes.add(boxToSync);
+    public boolean alignBox(TessellationBox<TimetablePeriod> boxToAlign) {
+        boolean boxAligned = intersectingBoxes.add(boxToAlign);
+        if (boxAligned && !intersectedCycles.isEmpty()) {
+            intersectedCycles.forEach(boxToAlign::add);
+        }
+        return boxAligned;
     }
 
-    public boolean unAlignBox(LessonCycleBox<P> boxToUnSync) {
-        return intersectingBoxes.remove(boxToUnSync);
+    public boolean unAlignBox(LessonCycleBox<P> boxToUnAlign) {
+        boolean boxUnaligned = intersectingBoxes.remove(boxToUnAlign);
+        if (boxUnaligned && !intersectedCycles.isEmpty()) {
+            intersectedCycles.forEach(boxToUnAlign::remove);
+        }
+        return boxUnaligned;
     }
 
     private Capacity<TimetablePeriod> getIntersectedCapacity(
-            Function<LessonCycleBox<P>, Capacity<TimetablePeriod>> capacityExtractor) {
+            Function<TessellationBox<TimetablePeriod>, Capacity<TimetablePeriod>> capacityExtractor) {
         if (intersectingBoxes.isEmpty()) return new PeriodCapacity(0, new HashSet<>());
-        ArrayList<LessonCycleBox<P>> lessonCycleBoxes = new ArrayList<>(intersectingBoxes);
-        LessonCycleBox<P> firstLessonCycleBox = lessonCycleBoxes.get(0);
-        PeriodCapacity intersectedCapacity = new PeriodCapacity(firstLessonCycleBox.size(), capacityExtractor.apply(firstLessonCycleBox).getShape());
+        ArrayList<TessellationBox<TimetablePeriod>> lessonCycleBoxes = new ArrayList<>(intersectingBoxes);
+        TessellationBox<TimetablePeriod> firstLessonCycleBox = lessonCycleBoxes.get(0);
+        PeriodCapacity intersectedCapacity = new PeriodCapacity(firstLessonCycleBox.getTotalCapacity().getSize(), capacityExtractor.apply(firstLessonCycleBox).getShape());
 
         for (int nextCycleBoxIndex = 1; nextCycleBoxIndex < lessonCycleBoxes.size(); nextCycleBoxIndex++) {
-            LessonCycleBox<P> nextLessonCycleBox = lessonCycleBoxes.get(nextCycleBoxIndex);
+            TessellationBox<TimetablePeriod> nextLessonCycleBox = lessonCycleBoxes.get(nextCycleBoxIndex);
             intersectedCapacity = (PeriodCapacity) intersectedCapacity.getIntersectionOfCapacities(capacityExtractor.apply(nextLessonCycleBox));
         }
         return intersectedCapacity;
@@ -58,18 +69,18 @@ public class IntersectedCycleBox<P extends Person> implements TessellationBox<Ti
 
     @Override
     public Capacity<TimetablePeriod> getTotalCapacity() {
-        return getIntersectedCapacity(LessonCycleBox::getTotalCapacity);
+        return getIntersectedCapacity(TessellationBox::getTotalCapacity);
 
     }
 
     @Override
     public Capacity<TimetablePeriod> getOccupied() {
-        return getIntersectedCapacity(LessonCycleBox::getOccupied);
+        return getIntersectedCapacity(TessellationBox::getOccupied);
     }
 
     @Override
     public Capacity<TimetablePeriod> getResidual() {
-        return getIntersectedCapacity(LessonCycleBox::getResidual);
+        return getIntersectedCapacity(TessellationBox::getResidual);
     }
 
     @Override
@@ -96,10 +107,11 @@ public class IntersectedCycleBox<P extends Person> implements TessellationBox<Ti
         boolean alteration = false;
         LessonCycle lessonCycle = (LessonCycle) iCanTessellate;
         if (couldInclude(iCanTessellate)) {
-            for (LessonCycleBox<P> pLessonCycleBox : intersectingBoxes) {
+            for (TessellationBox<TimetablePeriod> pLessonCycleBox : intersectingBoxes) {
                 alteration = pLessonCycleBox.add(lessonCycle) || alteration;
             }
         }
+        if (alteration) intersectedCycles.add(iCanTessellate);
         return alteration;
     }
 
@@ -107,16 +119,17 @@ public class IntersectedCycleBox<P extends Person> implements TessellationBox<Ti
     public boolean remove(CanTessellate<TimetablePeriod> iCanTessellate) {
         boolean alteration = false;
         LessonCycle lessonCycle = (LessonCycle) iCanTessellate;
-            for (LessonCycleBox<P> pLessonCycleBox : intersectingBoxes) {
+            for (TessellationBox<TimetablePeriod> pLessonCycleBox : intersectingBoxes) {
                 alteration = alteration || pLessonCycleBox.remove(lessonCycle);
             }
+            if (alteration) intersectedCycles.remove(iCanTessellate);
         return alteration;
     }
 
     @Override
     public Set<CanTessellate<TimetablePeriod>> getContents() {
         return intersectingBoxes.stream()
-                .map(LessonCycleBox::getContents)
+                .map(TessellationBox::getContents)
                 .flatMap(Set::stream)
                 .collect(Collectors.toSet());
     }
@@ -124,15 +137,15 @@ public class IntersectedCycleBox<P extends Person> implements TessellationBox<Ti
     @Override
     public List<CanTessellate<TimetablePeriod>> getOwnersOf(TimetablePeriod tessellationUnit) {
         return intersectingBoxes.stream()
-                .filter(pLessonCycleBox -> !getOwnersOf(tessellationUnit).isEmpty())
-                .map(pLessonCycleBox -> pLessonCycleBox.getOwnersOf(tessellationUnit))
+                .filter(tBox -> !tBox.getOwnersOf(tessellationUnit).isEmpty())
+                .map(tBox -> tBox.getOwnersOf(tessellationUnit))
                 .flatMap(Collection::stream)
                 .toList();
 
     }
 
     @Override
-    public int compareTo(TessellationBox<TimetablePeriod> otherTessellationBox) {
+    public int compareTo(@NotNull TessellationBox<TimetablePeriod> otherTessellationBox) {
         if (this.equals(otherTessellationBox)) return 0;
         int capacityComparison = this.getResidual().getSize() - otherTessellationBox.getResidual().getSize();
         return capacityComparison == 0 ? this.hashCode() - otherTessellationBox.hashCode() : capacityComparison;

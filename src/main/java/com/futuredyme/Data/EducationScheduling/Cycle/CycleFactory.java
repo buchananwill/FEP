@@ -104,6 +104,18 @@ public class CycleFactory implements TaskSource<CycleFactory> {
         addToLog("Auction tokens: " + lessonAllocationTokens);
         addToLog("Total periods needed: " + lessonAllocationTokens.stream().mapToInt(Integer::intValue).sum());
 
+
+        increaseSpacingBetweenLessonCyclesWithTwoLessons(lessonsTokens);
+
+    }
+
+    private void increaseSpacingBetweenLessonCyclesWithTwoLessons(List<Integer> lessonsTokens) {
+        if (lessonsTokens.size() == 2) {
+            long cycleLengthInSeconds = timetableQuery.getCycleLengthInSeconds();
+            long minimumDeltaInSeconds = cycleLengthInSeconds/3;
+            setMinInterLessonDelta(Duration.ofSeconds(minimumDeltaInSeconds));
+
+        }
     }
 
 //    public void rotateSeed(int numberOfTimes) {

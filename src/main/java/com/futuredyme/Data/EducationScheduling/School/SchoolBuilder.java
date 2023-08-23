@@ -3,6 +3,7 @@ package com.futuredyme.Data.EducationScheduling.School;
 import com.futuredyme.Data.EducationScheduling.Boxes.IntersectedCycleBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Boxes.LessonCycleBox;
+import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.HungarianAuction.*;
 import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.Interface.ITimetable;
@@ -62,9 +63,7 @@ public class SchoolBuilder {
     }
 
     public LessonCycleBox<Person> initLessonCycleBox(YearGroup yearGroup){
-        LessonCycleBox<Person> box = new LessonCycleBox<>(queryEngine.getStartingCapacity());
-        box.addAll(this.fixedCycles.getFixedCycles(yearGroup));
-        return box;
+        return new LessonCycleBox<>(queryEngine.getStartingCapacity());
     }
 
     public void addAllocationsToQueue(TessellationBox<TimetablePeriod> boxForCycles, TaskPool<CycleFactory> taskPool) {
@@ -103,5 +102,9 @@ public class SchoolBuilder {
         return courses.stream()
                 .map(course -> new CycleFactory(course, cycleRegistry, queryEngine))
                 .toList();
+    }
+
+    public Set<LessonCycle> getFixedCycles(YearGroup yearGroup) {
+        return fixedCycles.getFixedCycles(yearGroup);
     }
 }

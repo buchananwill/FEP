@@ -28,10 +28,7 @@ public class Main {
         UISetup.initLAF();
 
         // Loop length control.
-        int numberOfAllocations = 4;
-
-        // Intersection test subjects.
-        List<SubjectName> intersectingSubjects = List.of(SubjectName.DESIGN_AND_T, SubjectName.MATHS);
+        int numberOfAllocations = 3;
 
         // Test Year groups.
         YearGroup year8Group = YearGroup.YEAR_8;
@@ -45,19 +42,15 @@ public class Main {
         Timetable juddTimetableConstants = JuddTimetableConstants.buildTimetable();
         JuddCoursePresets juddCourses = new JuddCoursePresets();
         JuddFixedCycles juddFixedCycles = new JuddFixedCycles(juddCourses, juddTimetableConstants, cycleRegistry);
-        SchoolBuilder juddBuilder = new SchoolBuilder(juddTimetableConstants, cycleRegistry, juddCourses, juddFixedCycles);
-
-//        Benchmark.phaseBenchMarks(juddTimetableConstants);
-
 
         // Generalised Workflow instantiation.
-
+        SchoolBuilder juddBuilder = new SchoolBuilder(juddTimetableConstants, cycleRegistry, juddCourses, juddFixedCycles);
         SchoolFactory factory = new SchoolFactory(juddBuilder, cycleBoxRegistry);
 
         // Injected test arguments.
         factory.buildYearGroup(numberOfAllocations, year8Group);
-        factory.buildYearGroup(numberOfAllocations, year7Group);
         factory.buildYearGroup(numberOfAllocations, year8Group);
+        factory.buildYearGroup(numberOfAllocations, year7Group);
         factory.buildYearGroup(numberOfAllocations, year7Group);
 
         List<TessellationBox<TimetablePeriod>> allBoxes = factory.getAllBoxes();

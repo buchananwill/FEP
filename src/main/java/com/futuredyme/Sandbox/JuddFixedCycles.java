@@ -119,7 +119,7 @@ public class JuddFixedCycles implements FixedCycles {
             LessonTime lessonTime = juddTimetable.stream()
                     .sorted()
                     .filter(timetablePeriod -> timetablePeriod.getZeroIndexedWeekNumber() == integer)
-                    .map(tP -> new LessonTime(tP))
+                    .map(LessonTime::new)
                     .findFirst()
                     .orElseThrow();
             registrationFactory.receiveWorkerGrouping(lessonTime);

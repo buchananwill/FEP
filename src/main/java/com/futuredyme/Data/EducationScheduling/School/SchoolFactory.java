@@ -12,6 +12,7 @@ import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Tessellation.Boxes.TessellationBox;
 import com.futuredyme.Sandbox.YearGroup;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
@@ -55,8 +56,11 @@ public class SchoolFactory {
         // Initialise the cycles and boxes for allocation.
         for (int i = 0; i < numberOfAllocations; i++) {
 
-            // Make a new cycle box (comes with fixed cycles in place).
+            // Make a new cycle box.
             LessonCycleBox<Person> box = builder.initLessonCycleBox(yearGroup);
+
+            // Check for the fixedCycles or generate them.
+            getOrGenerateFixedCycles(box, yearGroup);
 
             // Get the independent factories.
             List<CycleFactory> independentFactories = builder.initObligFactories(yearGroup, box, AllocationType.INDEPENDENT);
@@ -72,9 +76,38 @@ public class SchoolFactory {
         // Get or generate the yearGroup intersecting cycles.
         getOrGenerateYearGroupCycles(yearGroupBoxes, yearGroup);
 
+        // Generate partially intersecting cycles.
+        generatePartiallyIntersectingCycles(yearGroupBoxes, yearGroup);
+
         // Generate the independent cycles.
         allocateIndependentCycles(boxBuilderMap, yearGroupBoxes);
 
+    }
+
+    private void getOrGenerateFixedCycles(LessonCycleBox<Person> box, YearGroup yearGroup) {
+        IntersectedCycleBox<Person> personIntersectedCycleBox = yearGroupIntersectionBoxMap.computeIfAbsent(yearGroup, k -> new IntersectedCycleBox<>());
+        Set<LessonCycle> fixedCycles = builder.getFixedCycles(yearGroup);
+        personIntersectedCycleBox.alignBox(box);
+        fixedCycles.forEach(personIntersectedCycleBox::add);
+        Utils.incrementCourseTeacherRequirements(
+                new ArrayList<>(fixedCycles)
+        );
+
+    }
+
+    private void generatePartiallyIntersectingCycles(Collection<LessonCycleBox<Person>> yearGroupBoxes, YearGroup yearGroup) {
+        IntersectedCycleBox<Person> intersectedCycleBox = new IntersectedCycleBox<>();
+        yearGroupBoxes.forEach(intersectedCycleBox::alignBox);
+        List<CycleFactory> cycleFactories = builder.initObligFactories(yearGroup, intersectedCycleBox, AllocationType.PARTIAL_INTERSECTION);
+        if (cycleFactories.isEmpty()) return;
+        @NotNull TaskPool<CycleFactory> taskPool = Utils.getTaskPool(cycleFactories);
+        builder.addAllocationsToQueue(intersectedCycleBox, taskPool);
+        builder.callAuctions();
+        cycleFactories.forEach(cycleFactory -> {
+            LessonCycle cycle = cycleFactory.build();
+            intersectedCycleBox.add(cycle);
+        });
+        cycleBoxRegistry.add(intersectedCycleBox);
     }
 
     private void allocateIndependentCycles(Map<TessellationBox<TimetablePeriod>, List<CycleFactory>> boxBuilderMap, ArrayList<LessonCycleBox<Person>> yearGroupBoxes) {
@@ -93,7 +126,10 @@ public class SchoolFactory {
 
     private void getOrGenerateYearGroupCycles(List<LessonCycleBox<Person>> boxList, YearGroup yearGroup) {
 
-        IntersectedCycleBox<Person> intersectedCycleBox = new IntersectedCycleBox<>();
+        IntersectedCycleBox<Person> intersectedCycleBox = yearGroupIntersectionBoxMap.computeIfAbsent(
+                yearGroup,
+                k -> new IntersectedCycleBox<>()
+        );
         List<CycleFactory> representativeFactoryList = builder.initObligFactories(yearGroup, intersectedCycleBox, AllocationType.YEAR_GROUP_INTERSECTION);
         if (representativeFactoryList.isEmpty()) return;
 
@@ -102,22 +138,24 @@ public class SchoolFactory {
 
 
         if (existingIntersectionCycleCount == representativeFactoryList.size()) {
-            List<LessonCycle> lessonCycleList = courseList.stream()
-                    .map(yearGroupIntersectionCourseCycleMap::get)
-                    .toList();
-            IntersectedCycleBox<Person> existingIntersectedCycleBox = yearGroupIntersectionBoxMap.get(yearGroup);
-            boxList.forEach(lessonCycleBox -> {
-                lessonCycleBox.addAll(lessonCycleList);
-                existingIntersectedCycleBox.alignBox(lessonCycleBox);
-                Utils.incrementCourseTeacherRequirements(lessonCycleList);
-            });
-
+            getExistingYearGroupCycles(boxList, yearGroup, courseList);
         } else if (existingIntersectionCycleCount == 0) {
-            yearGroupIntersectionBoxMap.put(yearGroup, intersectedCycleBox);
             generateYearGroupCycles(boxList, intersectedCycleBox, representativeFactoryList);
         } else {
             throw new IllegalStateException("Mismatch between number of yeargroup cycles needed and number found: " + courseList + representativeFactoryList);
         }
+    }
+
+    private void getExistingYearGroupCycles(List<LessonCycleBox<Person>> boxList, YearGroup yearGroup, List<Course> courseList) {
+        List<LessonCycle> lessonCycleList = courseList.stream()
+                .map(yearGroupIntersectionCourseCycleMap::get)
+                .toList();
+        IntersectedCycleBox<Person> existingIntersectedCycleBox = yearGroupIntersectionBoxMap.get(yearGroup);
+        boxList.forEach(lessonCycleBox -> {
+            lessonCycleBox.addAll(lessonCycleList);
+            existingIntersectedCycleBox.alignBox(lessonCycleBox);
+            Utils.incrementCourseTeacherRequirements(lessonCycleList);
+    });
     }
 
     private void generateYearGroupCycles(List<LessonCycleBox<Person>> boxList,
@@ -127,8 +165,7 @@ public class SchoolFactory {
         boxList.forEach(intersectedCycleBox::alignBox);
 
         // Create the intersecting task pool.
-        List<TaskOffering<CycleFactory>> intersectedTaskOfferingList = Utils.getTaskOfferingList(representativeFactoryList);
-        TaskPool<CycleFactory> intersectedTaskPool = new TaskPool<>(intersectedTaskOfferingList);
+        @NotNull TaskPool<CycleFactory> intersectedTaskPool = Utils.getTaskPool(representativeFactoryList);
 
         // Do the YearGroup cycles first.
         builder.addAllocationsToQueue(intersectedCycleBox, intersectedTaskPool);

@@ -9,6 +9,7 @@ import com.futuredyme.Data.Tessellation.Capacity;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class LessonCycleBox<P extends Person> implements TessellationBox<TimetablePeriod> {

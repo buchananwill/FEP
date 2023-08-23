@@ -16,13 +16,13 @@ import java.util.stream.Stream;
 
 public class Utils {
     @NotNull
-    static List<TaskOffering<CycleFactory>> getTaskOfferingList(List<CycleFactory> cycleFactoryList) {
+    static TaskPool<CycleFactory> getTaskPool(List<CycleFactory> cycleFactoryList) {
         TaskExtractor<CycleFactory> factoryTaskExtractor = new TaskExtractor<>();
 
-        return cycleFactoryList.stream()
+        return new TaskPool<>(cycleFactoryList.stream()
                 .map(factoryTaskExtractor::getAllTasksFromSource)
                 .flatMap(List::stream)
-                .toList();
+                .toList());
     }
 
     @NotNull
@@ -74,8 +74,8 @@ public class Utils {
         yearGroupBoxes
                 .forEach(levelCycleBox -> {
             List<CycleFactory> nonIntersectingCycleFactories = new ArrayList<>(boxCycleFactoryMap.get(levelCycleBox));
-            List<TaskOffering<CycleFactory>> taskOfferingList = getTaskOfferingList(nonIntersectingCycleFactories);
-            TaskPool<CycleFactory> cycleFactoryTaskPool = new TaskPool<>(taskOfferingList);
+            @NotNull TaskPool<CycleFactory> cycleFactoryTaskPool = getTaskPool(nonIntersectingCycleFactories);
+
             boxTaskPoolMap.put(levelCycleBox, cycleFactoryTaskPool);
         });
         return boxTaskPoolMap;
