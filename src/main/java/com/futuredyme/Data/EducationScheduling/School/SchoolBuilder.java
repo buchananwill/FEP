@@ -9,6 +9,7 @@ import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.Interface.ITimetable;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
+import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
@@ -18,7 +19,10 @@ import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalTime;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Currently responsible for the order in which auctions are added to the stack, on the basis on the token size.
@@ -62,7 +66,7 @@ public class SchoolBuilder {
                 .collect(Collectors.toSet());
     }
 
-    public LessonCycleBox<Person> initLessonCycleBox(YearGroup yearGroup){
+    public LessonCycleBox<Person> initLessonCycleBox(){
         return new LessonCycleBox<>(queryEngine.getStartingCapacity());
     }
 
@@ -107,4 +111,68 @@ public class SchoolBuilder {
     public Set<LessonCycle> getFixedCycles(YearGroup yearGroup) {
         return fixedCycles.getFixedCycles(yearGroup);
     }
+
+    public List<LessonCycleBox<Student>> makeIndependentCycleBoxes(YearGroup yearGroup, Collection<Student> studentsToAllocate) {
+        return this.getYearGroupCycleBoxes(yearGroup, new ArrayList<>(studentsToAllocate));
+    }
+
+    private List<LessonCycleBox<Student>> getYearGroupCycleBoxes(YearGroup key, List<Student> students) {
+        int boxCapacity = coursePresets.getIndependentTutorGroupSize(key);
+        int numberOfIndependentBoxes = computeNumberOfBoxesNeeded(boxCapacity, students);
+
+        return Stream.generate(() -> new LessonCycleBox<Student>(queryEngine.getStartingCapacity()))
+                .limit(numberOfIndependentBoxes)
+                .toList();
+    }
+
+    private int computeNumberOfBoxesNeeded(int boxCapacity, Collection<Student> students) {
+        int numberOfStudents = students.size();
+        int integerDivision = numberOfStudents / boxCapacity;
+        return numberOfStudents % boxCapacity == 0 ?
+                integerDivision : integerDivision +1;
+    }
+
+    public Map<IntersectedCycleBox<Student>, List<CycleFactory>> makePartiallyIntersectingCyclesBoxes(YearGroup key, Collection<Student> studentsToAllocate) {
+        Map<Integer, List<Course>> boxCountCourseMap = coursePresets.getObligatoryCourses(key)
+                .stream().filter(course -> course.getAllocationType().equals(AllocationType.PARTIAL_INTERSECTION))
+                .collect(Collectors.toMap(
+                        Function.identity(),
+                        course -> computeNumberOfBoxesNeeded(course.getMaximumStudentsPerCycle(), studentsToAllocate)
+                ))
+                .entrySet()
+                .stream()
+                .collect(Collectors.groupingBy(
+                        Map.Entry::getValue,
+                        Collectors.mapping(Map.Entry::getKey, Collectors.toList())
+                ));
+        // Integer -> how many boxes to make.
+        // Courses -> what cycles to associate with these boxes.
+        Map<IntersectedCycleBox<Student>, List<CycleFactory>> masterMap = boxCountCourseMap.entrySet()
+                .stream()
+                .flatMap(entry -> {
+                            Integer numberOfBoxes = entry.getKey();
+                            List<Course> courseList = entry.getValue();
+                            List<IntersectedCycleBox<Student>> boxList = Stream.generate(IntersectedCycleBox<Student>::new).limit(numberOfBoxes).toList();
+                            List<List<CycleFactory>> factoryList = Stream.generate(() -> courseList.stream().map(course -> new CycleFactory(course, cycleRegistry, queryEngine)).toList()).limit(numberOfBoxes).toList();
+                            Map<IntersectedCycleBox<Student>, List<CycleFactory>> cycleBoxListMap = IntStream.range(0, numberOfBoxes)
+                                    .boxed()
+                                    .collect(Collectors.toMap(
+                                            boxList::get,
+                                            factoryList::get
+                                    ));
+                            return cycleBoxListMap.entrySet().stream();
+                        }
+
+                )
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        Map.Entry::getValue
+                ));
+        return masterMap;
+    }
+
 }
+
+
+
+

@@ -9,7 +9,6 @@ import com.futuredyme.Data.Tessellation.Capacity;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class LessonCycleBox<P extends Person> implements TessellationBox<TimetablePeriod> {
@@ -29,6 +28,11 @@ public class LessonCycleBox<P extends Person> implements TessellationBox<Timetab
     protected String description;
     protected final Set<LessonCycle> lessonCycleSet = new HashSet<>();
     protected final Capacity<TimetablePeriod> periodCapacity;
+
+    public int getMinimumStudentVacancy() {
+        int i = lessonCycleSet.stream().mapToInt(LessonCycle::getVacancies).min().orElse(0);
+        return i;
+    }
 
     public LessonCycleBox(PeriodCapacity periodCapacity) {
         this.id = containerCount.incrementAndGet();
@@ -108,14 +112,14 @@ public class LessonCycleBox<P extends Person> implements TessellationBox<Timetab
 
     @Override
     public Capacity<TimetablePeriod> getOccupied() {
-        return new PeriodCapacity(lessonCycleSet.stream().map(LessonCycle::getNumPeriods).mapToInt(Integer::intValue).sum(), lessonCycleSet.stream().flatMap(LessonCycle::stream).collect(Collectors.toSet()));
+        return new PeriodCapacity(lessonCycleSet.stream().flatMap(LessonCycle::stream).collect(Collectors.toSet()));
     }
 
     @Override
     public Capacity<TimetablePeriod> getResidual() {
         Capacity<TimetablePeriod> total = getTotalCapacity();
         Capacity<TimetablePeriod> occupied = getOccupied();
-        return new PeriodCapacity(total.getSize() - occupied.getSize(), total.getShape().stream().filter(tp -> !occupied.getShape().contains(tp)).collect(Collectors.toSet()));
+        return new PeriodCapacity(total.getShape().stream().filter(tp -> !occupied.getShape().contains(tp)).collect(Collectors.toSet()));
     }
 
     @Override

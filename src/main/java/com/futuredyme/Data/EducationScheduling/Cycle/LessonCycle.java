@@ -3,8 +3,8 @@ package com.futuredyme.Data.EducationScheduling.Cycle;
 
 import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.Education.AcademicSubject;
-import com.futuredyme.Data.Interface.Student;
-import com.futuredyme.Data.Interface.Teacher;
+import com.futuredyme.Data.People.Student;
+import com.futuredyme.Data.People.Teacher;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Tessellation.CanTessellate;
@@ -20,15 +20,13 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
     private final List<Teacher> teachersList = new ArrayList<>();
 
     public int getRequiredTeachersNumber() {
-        return course.getTeachersRequiredPerCycle();
+        return course.getTeacherToStudentRatio();
     }
     private final Set<LessonTime> lessonTimes = new HashSet<>();
 
     Set<TimetablePeriod> allPeriods = new HashSet<>();
 
     private final Set<Student> enrolledStudents = new HashSet<>();
-
-    private int studentCapacity = 0;
 
     final int id;
     private static final SubjectSpecificCounters subjectIdentifier = SubjectSpecificCounters.getInstance();
@@ -43,11 +41,10 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
     }
 
     public int getStudentCapacity() {
-        return this.studentCapacity;
+        return course.getMaximumStudentsPerCycle();
     }
     public int getVacancies() {
-
-        return this.studentCapacity - enrolledStudents.size();
+        return getStudentCapacity() - enrolledStudents.size();
     }
     public Set<Student> getEnrolledStudents() {
         return new HashSet<>(enrolledStudents);
@@ -73,7 +70,7 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
     }
 
     public void enrollStudent(Student student) {
-        if (enrolledStudents.size() == this.studentCapacity) {
+        if (getVacancies()==0) {
             throw new IllegalArgumentException("Enrollment not possible - lesson cycle is at capacity.");
         }
         enrolledStudents.add(student);
@@ -147,19 +144,13 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
         return stateChange;
     }
 
-    public void setStudentCapacity(int studentCapacity) {
-        if (studentCapacity < 0) {
-            throw new IllegalArgumentException("Invalid capacity - cannot be negative.");
-        }
-        this.studentCapacity = studentCapacity;
-    }
-
 
 
     @Override
     public String toString() {
         return "LessonCycle{" + course +
-                ", capacity=" + studentCapacity +
+                ", capacity=" + getStudentCapacity() +
+                ", vacancies=" + getVacancies() +
                 '}';
     }
 

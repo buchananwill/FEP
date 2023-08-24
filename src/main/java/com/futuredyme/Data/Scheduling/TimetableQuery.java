@@ -222,7 +222,7 @@ public class TimetableQuery {
 
 
     public PeriodCapacity getStartingCapacity() {
-        return new PeriodCapacity(timetable.getPeriods().size(), getAllPeriods());
+        return new PeriodCapacity(getAllPeriods());
     }
 
     public long getCycleLengthInSeconds() {

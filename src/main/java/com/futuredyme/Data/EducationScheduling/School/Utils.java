@@ -3,7 +3,6 @@ package com.futuredyme.Data.EducationScheduling.School;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.HungarianAuction.TaskExtractor;
-import com.futuredyme.Data.HungarianAuction.TaskOffering;
 import com.futuredyme.Data.HungarianAuction.TaskPool;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Tessellation.Boxes.TessellationBox;
@@ -86,8 +85,8 @@ public class Utils {
         lessonCycleList.stream()
                 .map(LessonCycle::getCourse)
                 .forEach(course -> {
-                    int teachersNowRequired = course.getTeachersRequiredPerCycle() + 1;
-                    course.setTeachersRequiredPerCycle(teachersNowRequired);
+                    int teachersNowRequired = course.getTeacherToStudentRatio() + 1;
+                    course.setTeacherToStudentRatio(teachersNowRequired);
                 });
     }
 }

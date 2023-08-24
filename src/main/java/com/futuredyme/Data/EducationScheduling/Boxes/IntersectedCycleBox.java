@@ -50,10 +50,10 @@ public class IntersectedCycleBox<P extends Person> implements TessellationBox<Ti
 
     private Capacity<TimetablePeriod> getIntersectedCapacity(
             Function<TessellationBox<TimetablePeriod>, Capacity<TimetablePeriod>> capacityExtractor) {
-        if (intersectingBoxes.isEmpty()) return new PeriodCapacity(0, new HashSet<>());
+        if (intersectingBoxes.isEmpty()) return new PeriodCapacity(new HashSet<>());
         ArrayList<TessellationBox<TimetablePeriod>> lessonCycleBoxes = new ArrayList<>(intersectingBoxes);
         TessellationBox<TimetablePeriod> firstLessonCycleBox = lessonCycleBoxes.get(0);
-        PeriodCapacity intersectedCapacity = new PeriodCapacity(firstLessonCycleBox.getTotalCapacity().getSize(), capacityExtractor.apply(firstLessonCycleBox).getShape());
+        PeriodCapacity intersectedCapacity = new PeriodCapacity(capacityExtractor.apply(firstLessonCycleBox).getShape());
 
         for (int nextCycleBoxIndex = 1; nextCycleBoxIndex < lessonCycleBoxes.size(); nextCycleBoxIndex++) {
             TessellationBox<TimetablePeriod> nextLessonCycleBox = lessonCycleBoxes.get(nextCycleBoxIndex);

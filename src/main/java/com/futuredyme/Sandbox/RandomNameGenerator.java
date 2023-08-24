@@ -1,0 +1,118 @@
+package com.futuredyme.Sandbox;
+import com.futuredyme.Utils.CartesianProduct;
+
+import java.util.*;
+
+public class RandomNameGenerator {
+    private static final List<String> FIRST_NAMES = Arrays.asList(
+            "Mohammed", "Juan", "Olivia", "Sofia", "Ethan", "Emma", "Satoshi", "Aiden", "Fatima",
+            "Chloe", "Arjun", "Isabella", "Levi", "Mia", "Jing", "Alexander", "Aaliyah", "Liam",
+            "Nia", "Noah", "Ravi", "Ava", "Yusuf", "Lucas", "Zara", "Emily", "Tyrone", "Sophia",
+            "Ken", "Grace", "William", "Michael", "David", "James", "Brian", "George", "Mary",
+            "Linda", "Patricia", "Elizabeth", "Barbara", "Sarah", "Jason", "Jessica", "Amanda",
+            "Melissa", "Laura", "Karen"
+    );
+
+    private static final List<String> LAST_NAMES = Arrays.asList(
+            "Smith", "Kim", "Garcia", "Patel", "Nguyen", "Johnson", "Tanaka", "Brown",
+            "Hernandez", "Chen", "Jones", "Davis", "Martinez", "Taylor", "Anderson", "Thomas",
+            "Jackson", "White", "Harris", "Nelson", "Hall", "Adams", "Thompson", "Lee", "Walker",
+            "Turner", "Perez", "Lewis", "Hill", "Roberts", "Clark", "Mitchell", "Wright", "Green",
+            "Baker", "Scott", "Phillips", "Carter", "Evans", "Edwards", "Collins", "Stewart", "Sanchez",
+            "Morris", "Rogers", "Reed", "Cook", "Morgan", "Bell"
+    );
+    public static final String NO_MORE_NAMES = "No more names available!";
+    private final List<NameEntry> firstNames;
+    private final List<NameEntry> lastNames;
+
+    private final Set<String> usedNames = new HashSet<>();
+    private final Random random = new Random();
+
+    public RandomNameGenerator() {
+        firstNames = initializeNames(FIRST_NAMES);
+        lastNames = initializeNames(LAST_NAMES);
+    }
+
+    public String getNextName() {
+        String firstName = selectName(firstNames);
+        String lastName = selectName(lastNames);
+
+        if (firstName != null && lastName != null) {
+            String fullName = firstName + " " + lastName;
+            while (usedNames.contains(fullName)) {
+                lastName = reselectName(lastNames, lastName);
+                fullName = firstName + " " + lastName;
+            }
+            return fullName;
+        }
+
+        return NO_MORE_NAMES;
+    }
+
+    private String reselectName(List<NameEntry> lastNames, String lastName) {
+        lastNames.stream()
+                .filter(nameEntry -> nameEntry.name.equals(lastName))
+                .forEach(NameEntry::incrementCounter);
+        return selectName(lastNames);
+
+    }
+
+    private List<NameEntry> initializeNames(List<String> names) {
+        List<NameEntry> nameEntries = new ArrayList<>();
+        for (String name : names) {
+            nameEntries.add(new NameEntry(name));
+        }
+        return nameEntries;
+    }
+
+    private String selectName(List<NameEntry> names) {
+        int totalCounter = names.stream().mapToInt(NameEntry::getCounter).sum();
+
+        if (totalCounter == 0) return null;
+
+
+        int selection = random.nextInt(totalCounter) + 1;
+        int currentSum = 0;
+
+        for (NameEntry entry : names) {
+            currentSum += entry.getCounter();
+            if (selection <= currentSum) {
+                entry.decrementCounter();
+                return entry.getName();
+            }
+        }
+
+        return null;
+    }
+
+    private static class NameEntry {
+        private final String name;
+        private int counter;
+
+        public NameEntry(String name) {
+            this.name = name;
+            this.counter = 60; // Initial count can be adjusted if needed
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public int getCounter() {
+            return counter;
+        }
+
+        public void decrementCounter() {
+            if (counter > 0) {
+                counter--;
+            }
+        }
+
+        public void incrementCounter() {
+            counter++;
+        }
+    }
+}
+
+
+

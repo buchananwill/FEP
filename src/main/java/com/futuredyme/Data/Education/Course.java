@@ -18,7 +18,8 @@ public class Course {
     }
 
     private AllocationType allocationType = AllocationType.INDEPENDENT;
-    private int teachersRequiredPerCycle;
+    private int teacherToStudentRatio;
+    private int maximumStudentsPerCycle;
     private final Curriculum curriculum;
     private final List<Integer> lessonsTokens = new ArrayList<>();
 
@@ -72,12 +73,20 @@ public class Course {
                 '}';
     }
 
-    public int getTeachersRequiredPerCycle() {
-        return teachersRequiredPerCycle;
+    public int getTeacherToStudentRatio() {
+        return teacherToStudentRatio;
     }
 
-    public void setTeachersRequiredPerCycle(int teachersRequiredPerCycle) {
-        this.teachersRequiredPerCycle = teachersRequiredPerCycle;
+    public void setTeacherToStudentRatio(int teacherToStudentRatio) {
+        this.teacherToStudentRatio = teacherToStudentRatio;
+    }
+
+    public int getMaximumStudentsPerCycle() {
+        return maximumStudentsPerCycle;
+    }
+
+    public void setMaximumStudentsPerCycle(int maximumStudentsPerCycle) {
+        this.maximumStudentsPerCycle = maximumStudentsPerCycle;
     }
 
     public static class Builder {
@@ -86,7 +95,7 @@ public class Course {
 
         public Builder(Curriculum curriculum) {
             this.course = new Course(curriculum);
-            this.course.setTeachersRequiredPerCycle(DEFAULT_TEACHERS_PER_STUDENT_BOX);
+            this.course.setTeacherToStudentRatio(DEFAULT_TEACHERS_PER_STUDENT_BOX);
         }
 
         public Builder setLessonTokens(List<Integer> tokens) {
@@ -95,7 +104,7 @@ public class Course {
         }
 
         public Builder setTeachersPerStudentBox(int teachersPerStudentBox) {
-            course.setTeachersRequiredPerCycle(teachersPerStudentBox);
+            course.setTeacherToStudentRatio(teachersPerStudentBox);
             return this;
         }
 
@@ -106,6 +115,14 @@ public class Course {
             if (this.course.getPeriodsPerCycle() < 1) {
                 throw new IllegalArgumentException("Period allocation must be at least one before building a Course");
             }
+            int maxStudentsPerCycle;
+            if (course.getAllocationType()==AllocationType.INDEPENDENT) {
+                maxStudentsPerCycle = 30;
+            } else {
+                maxStudentsPerCycle = 200;
+            }
+            course.setMaximumStudentsPerCycle(maxStudentsPerCycle);
+
             return this.course;
         }
 

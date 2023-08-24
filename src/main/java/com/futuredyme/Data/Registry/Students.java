@@ -1,6 +1,6 @@
 package com.futuredyme.Data.Registry;
 
-import com.futuredyme.Data.Interface.Student;
+import com.futuredyme.Data.People.Student;
 
 import java.util.ArrayList;
 

@@ -4,6 +4,7 @@ import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
 import com.futuredyme.Data.EducationScheduling.School.SchoolBuilder;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.School.SchoolFactory;
+import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.Timetable;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
@@ -14,6 +15,7 @@ import com.futuredyme.GUI.UISetup;
 import com.futuredyme.Sandbox.*;
 
 import java.util.*;
+import java.util.stream.Stream;
 
 public class Main {
 
@@ -27,12 +29,20 @@ public class Main {
     public static void main(String[] args) {
         UISetup.initLAF();
 
-        // Loop length control.
-        int numberOfAllocations = 3;
+        RandomNameGenerator randomNameGenerator = new RandomNameGenerator();
+
 
         // Test Year groups.
-        YearGroup year8Group = YearGroup.YEAR_8;
         YearGroup year7Group = YearGroup.YEAR_7;
+        YearGroup year8Group = YearGroup.YEAR_8;
+
+        // Loop length control.
+        int numberOfStudentsPerYear = 180;
+        List<Student> year7Students = generateStudents(numberOfStudentsPerYear, randomNameGenerator, year7Group);
+        List<Student> year8Students = generateStudents(numberOfStudentsPerYear, randomNameGenerator, year8Group);
+        ArrayList<Student> allStudents = new ArrayList<>(year8Students);
+        allStudents.addAll(year7Students);
+
 
         // Generalised LessonCycle Registry.
         LessonCycleRegistry cycleRegistry = new LessonCycleRegistry();
@@ -48,10 +58,7 @@ public class Main {
         SchoolFactory factory = new SchoolFactory(juddBuilder, cycleBoxRegistry);
 
         // Injected test arguments.
-        factory.buildYearGroup(numberOfAllocations, year8Group);
-        factory.buildYearGroup(numberOfAllocations, year8Group);
-        factory.buildYearGroup(numberOfAllocations, year7Group);
-        factory.buildYearGroup(numberOfAllocations, year7Group);
+        factory.buildYearGroup(allStudents);
 
         List<TessellationBox<TimetablePeriod>> allBoxes = factory.getAllBoxes();
 
@@ -63,8 +70,8 @@ public class Main {
 
 
         /** TODO:
-         *  1. Create LessonCycleBox<Student> for each year group.
-         *  2. Years 7 & 8 have no options.
+         *  1. Create LessonCycleBox<Student> for each year group. DONE
+         *  2. Years 7 & 8 have no options. DONE
          *  3. Years 9-11 have 4 options, plus obligatory courses.
          *  4. Years 12-13 have 4 options, plus 2 obligatory courses in Year 12 and 1 in year 13.
          *
@@ -75,6 +82,15 @@ public class Main {
 
 
 
+    }
+
+    private static List<Student> generateStudents(int numberOfStudentsPerYear, RandomNameGenerator randomNameGenerator, YearGroup yearGroup) {
+        return Stream.generate(randomNameGenerator::getNextName)
+                .limit(numberOfStudentsPerYear)
+                .map(fullName -> fullName.split(" "))
+                .map(array -> new Student(array[0], array[1]))
+                .map(student -> student.setCurrentYearGroup(yearGroup))
+                .toList();
     }
 
 }

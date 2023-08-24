@@ -11,4 +11,6 @@ public interface CoursePresets {
     Set<Course> getOptionalCourses(YearGroup yearGroup);
 
     AcademicLevel getAcademicLevel(YearGroup yearGroup);
+
+    int getIndependentTutorGroupSize(YearGroup yearGroup);
 }

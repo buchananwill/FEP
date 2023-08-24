@@ -312,7 +312,7 @@ public class JuddCoursePresets implements CoursePresets {
                     default -> builder.setAllocationType(AllocationType.YEAR_GROUP_INTERSECTION);
                 }
             }
-            case GAMES -> builder.setAllocationType(AllocationType.YEAR_GROUP_INTERSECTION);
+            case GAMES, REGISTRATION -> builder.setAllocationType(AllocationType.YEAR_GROUP_INTERSECTION);
             case DESIGN_AND_T -> {
                 switch (level) {
                     case 7,8 -> builder.setAllocationType(AllocationType.PARTIAL_INTERSECTION);
@@ -364,6 +364,11 @@ public class JuddCoursePresets implements CoursePresets {
     @Override
     public AcademicLevel getAcademicLevel(YearGroup yearGroup) {
         return levelMap.get(yearGroup);
+    }
+
+    @Override
+    public int getIndependentTutorGroupSize(YearGroup yearGroup) {
+        return 30;
     }
 
 

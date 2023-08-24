@@ -105,14 +105,15 @@ public class CycleFactory implements TaskSource<CycleFactory> {
         addToLog("Total periods needed: " + lessonAllocationTokens.stream().mapToInt(Integer::intValue).sum());
 
 
-        increaseSpacingBetweenLessonCyclesWithTwoLessons(lessonsTokens);
+        // increaseSpacingBetweenLessonCyclesWithTwoLessons(lessonsTokens);
 
     }
 
     private void increaseSpacingBetweenLessonCyclesWithTwoLessons(List<Integer> lessonsTokens) {
+        // TODO prevent this from causing impossible allocation searches.
         if (lessonsTokens.size() == 2) {
             long cycleLengthInSeconds = timetableQuery.getCycleLengthInSeconds();
-            long minimumDeltaInSeconds = cycleLengthInSeconds/3;
+            long minimumDeltaInSeconds = cycleLengthInSeconds/4;
             setMinInterLessonDelta(Duration.ofSeconds(minimumDeltaInSeconds));
 
         }
@@ -349,7 +350,7 @@ public class CycleFactory implements TaskSource<CycleFactory> {
 ////            System.out.println(buildLog);
 
         int requiredTeachers = getTaskBandwidth();
-        course.setTeachersRequiredPerCycle(requiredTeachers);
+        course.setTeacherToStudentRatio(requiredTeachers);
 
         return this.lessonCycle;
     }

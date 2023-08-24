@@ -28,7 +28,7 @@ public class CycleBoxTessellator extends TessellationBoxSolver<TimetablePeriod> 
 
             LessonCycleBox<Person> createdBox = new LessonCycleBox<>(
                     new PeriodCapacity(
-                            periodCapacityPerBox, queryEngine.getAllPeriods()
+                            queryEngine.getAllPeriods()
                     )
             );
             createdBox.add(lessonCycle);
