@@ -4,10 +4,10 @@ import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
 import com.futuredyme.Data.EducationScheduling.Boxes.IntersectedCycleBox;
 import com.futuredyme.Data.EducationScheduling.Boxes.LessonCycleBox;
+import com.futuredyme.Data.EducationScheduling.Cycle.CarouselFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.HungarianAuction.TaskPool;
-import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Tessellation.Boxes.TessellationBox;
@@ -15,7 +15,6 @@ import com.futuredyme.Sandbox.YearGroup;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class SchoolFactory {
     private final SchoolBuilder builder;
@@ -26,8 +25,9 @@ public class SchoolFactory {
 
 
 
+
     private final Map<YearGroup, IntersectedCycleBox<Student>> yearGroupIntersectionBoxMap = new HashMap<>();
-    private Map<YearGroup, List<LessonCycleBox<Student>>> yearGroupLessonCycleBoxMap;
+    private final Map<YearGroup, List<LessonCycleBox<Student>>> yearGroupLessonCycleBoxMap = new HashMap<>();
 
     public List<TessellationBox<TimetablePeriod>> getAllBoxes() {
         return allBoxes;
@@ -40,18 +40,26 @@ public class SchoolFactory {
         this.cycleBoxRegistry = cycleBoxRegistry;
     }
 
-    /**
+    /* TODO
      * Three possible kinds of allocation:
      * 1. Full year group intersection.
-     * 2. Partial year group intersection.
+     * 2. Partial year group intersection - must divide the year group evenly.
      * 3. Independent allocation.
      * CASE:
      * 1. If adding a box after the initial allocation round, the box must include the intersecting cycles that already were generated.
      * -> FixedCycles are a special case where the allocation has been manually decided in advance.
      * 2. Allocations must be done in groups according to the size of the intersection. Incomplete intersection sizes must not be allocated.
+     *      Additionally: smaller intersection sizes must only subdivide the hierarchy above, they cannot remix from further up the hierarchy.
      * 3. Can only complete after 1 and 2, and fills in remaining space.
+     *
+     * Additional concept: carousel allocations. Cycles with equal length can be linked into a carousel, so that alternative student groupings can be shared across the carousel.
+     * Carousel Allocation is a type of Partial Year Group Intersection.
+     *
+     * So where does that leave us? The logic for partially intersecting cycles is considerably more intertwined than I initially thought.
+     *
+     * SOLUTION: for now, put in a simple placeholder set up, where only one set of partially intersecting cycles is allowed, with a single computation to determine the size.
      */
-    public void buildYearGroup(Collection<Student> studentsToAllocate) {
+    public void buildYearGroup(Collection<Student> studentsToAllocate, YearGroup yearGroup, List<Set<Course>> electiveChoices) {
 
         /* What are the options?
         1. Fixed cycle - ignores number of students.
@@ -78,25 +86,23 @@ public class SchoolFactory {
 
          */
 
-        Map<YearGroup, List<Student>> yearGroupListMap = studentsToAllocate.stream().collect(Collectors.groupingBy(Student::getCurrentYearGroup));
 
-        yearGroupLessonCycleBoxMap = yearGroupListMap.entrySet().stream().collect(Collectors.toMap(
-                Map.Entry::getKey,
-                entry -> builder.makeIndependentCycleBoxes(entry.getKey(), entry.getValue())
-        ));
+
+        yearGroupLessonCycleBoxMap.computeIfAbsent(yearGroup, k -> new ArrayList<>()).addAll(builder.makeIndependentCycleBoxes(yearGroup, studentsToAllocate));
+
 
 //        Map<YearGroup, List<LessonCycleBox<Student>>> yearGroupLessonCycleBoxMap = builder.makeIndependentCycleBoxes(studentsToAllocate);
 
-        Map<YearGroup, Map<IntersectedCycleBox<Student>, List<CycleFactory>>> yearGroupMapMap = yearGroupListMap.entrySet().stream().collect(Collectors.toMap(
-                Map.Entry::getKey,
-                entry -> builder.makePartiallyIntersectingCyclesBoxes(entry.getKey(), entry.getValue())
-        ));
+//        Map<YearGroup, Map<IntersectedCycleBox<Student>, List<CycleFactory>>> yearGroupMapMap = yearGroupListMap.entrySet().stream().collect(Collectors.toMap(
+//                Map.Entry::getKey,
+//                entry -> builder.makePartiallyIntersectingCyclesBoxes(entry.getKey(), entry.getValue())
+//        ));
 
-        yearGroupMapMap.forEach(this::allocatePartiallyIntersectingCycles);
+//        yearGroupMapMap.forEach(this::allocatePartiallyIntersectingCycles);
 
-        yearGroupLessonCycleBoxMap.forEach(this::allocateYearGroup);
+        allocateYearGroup(yearGroup, yearGroupLessonCycleBoxMap.get(yearGroup), electiveChoices);
 
-        divideStudentsBetweenBoxes(yearGroupLessonCycleBoxMap, studentsToAllocate);
+        divideStudentsBetweenBoxes(yearGroupLessonCycleBoxMap.get(yearGroup), studentsToAllocate);
 
     }
 
@@ -105,21 +111,21 @@ public class SchoolFactory {
         // TODO get out of this mess.
     }
 
-    private void allocateYearGroup(YearGroup yearGroup, List<LessonCycleBox<Student>> yearGroupBoxes) {
-        Map<TessellationBox<TimetablePeriod>, List<CycleFactory>> boxBuilderMap = getTessellationBoxCycleFactoriesMap(yearGroup, yearGroupBoxes);
+    private void allocateYearGroup(YearGroup yearGroup, List<LessonCycleBox<Student>> formGroupBoxes, List<Set<Course>> electiveChoices) {
+        Map<TessellationBox<TimetablePeriod>, List<CycleFactory>> boxBuilderMap = getTessellationBoxCycleFactoriesMap(yearGroup, formGroupBoxes);
 //        }
 
         // Store the boxes in the master list.
-        allBoxes.addAll(yearGroupBoxes);
+        allBoxes.addAll(formGroupBoxes);
 
         // Get or generate the yearGroup intersecting cycles.
-        getOrGenerateYearGroupCycles(yearGroupBoxes, yearGroup);
+        generateYearGroupCycles(formGroupBoxes, yearGroup, electiveChoices);
 
         // Generate partially intersecting cycles.
-        generatePartiallyIntersectingCycles(yearGroupBoxes, yearGroup);
+        generatePartiallyIntersectingCycles(formGroupBoxes, yearGroup);
 
         // Generate the independent cycles.
-        allocateIndependentCycles(boxBuilderMap, yearGroupBoxes);
+        allocateIndependentCycles(boxBuilderMap, formGroupBoxes);
     }
 
     @NotNull
@@ -139,33 +145,30 @@ public class SchoolFactory {
         return boxBuilderMap;
     }
 
-    private void divideStudentsBetweenBoxes(Map<YearGroup, List<LessonCycleBox<Student>>> yearGroupLessonCycleBoxMap, Collection<Student> studentsToAllocate) {
-//        studentsToAllocate.forEach(student -> {
-//            List<LessonCycleBox<Student>> lessonCycleBoxes = yearGroupLessonCycleBoxMap.get(student.getCurrentYearGroup());
-//            LessonCycleBox<Student> mostVacantBox = lessonCycleBoxes.stream().max(Comparator.comparingInt(LessonCycleBox::getMinimumStudentVacancy)).orElseThrow();
-//            if (mostVacantBox.getMinimumStudentVacancy()==0) throw new IllegalStateException("No space to allocate remaining students: " + mostVacantBox);
-//            mostVacantBox.getContents().stream()
-//                    .map(timetablePeriodCanTessellate -> (LessonCycle) timetablePeriodCanTessellate)
-//                    .forEach(lessonCycle -> lessonCycle.enrollStudent(student));
-//        });
-
+    private void divideStudentsBetweenBoxes(List<LessonCycleBox<Student>> formGroupBoxList, Collection<Student> studentsToAllocate) {
+        Deque<LessonCycleBox<Student>> formGroupBoxDeque = new ArrayDeque<>(formGroupBoxList);
         for (Student student : studentsToAllocate) {
-            List<LessonCycleBox<Student>> lessonCycleBoxes = yearGroupLessonCycleBoxMap.get(student.getCurrentYearGroup());
-            boolean seen = false;
-            LessonCycleBox<Student> best = null;
-            Comparator<LessonCycleBox<Student>> comparator = Comparator.comparingInt(LessonCycleBox::getMinimumStudentVacancy);
-            for (LessonCycleBox<Student> lessonCycleBox : lessonCycleBoxes) {
-                if (!seen || comparator.compare(lessonCycleBox, best) > 0) {
-                    seen = true;
-                    best = lessonCycleBox;
-                }
-            }
-            LessonCycleBox<Student> mostVacantBox = (seen ? Optional.of(best) : Optional.<LessonCycleBox<Student>>empty()).orElseThrow();
-            if (mostVacantBox.getMinimumStudentVacancy() == 0)
-                throw new IllegalStateException("No space to allocate remaining students: " + mostVacantBox);
-            mostVacantBox.getContents().stream()
+            if (formGroupBoxDeque.isEmpty()) throw new IllegalArgumentException("Where are the boxes?");
+            LessonCycleBox<Student> nextBox = formGroupBoxDeque.poll();
+            if (nextBox.getMinimumStudentVacancy() == 0)
+                throw new IllegalStateException("No space to allocate remaining students: " + nextBox);
+            nextBox.getContents().stream()
                     .map(timetablePeriodCanTessellate -> (LessonCycle) timetablePeriodCanTessellate)
-                    .forEach(lessonCycle -> lessonCycle.enrollStudent(student));
+                    .forEach(lessonCycle -> this.enrollStudent(lessonCycle, student));
+            formGroupBoxDeque.add(nextBox);
+        }
+
+    }
+
+    private void enrollStudent(LessonCycle lessonCycle, Student student) {
+        if (!lessonCycle.getCourse().getCurriculum().academicSubject().equals(CarouselFactory.CAROUSEL)) {
+            lessonCycle.enrollStudent(student);
+        } else {
+            Set<Course> electives = student.getElectives();
+            List<LessonCycle> cyclesFromCarousel = builder.getCyclesFromCarousel(student.getCurrentYearGroup(), electives);
+            cyclesFromCarousel.forEach(lessonCycleFromCarousel -> {
+                if (!lessonCycleFromCarousel.hasStudent(student)) lessonCycleFromCarousel.enrollStudent(student);
+            });
         }
     }
 
@@ -181,18 +184,20 @@ public class SchoolFactory {
     }
 
     private void generatePartiallyIntersectingCycles(Collection<LessonCycleBox<Student>> yearGroupBoxes, YearGroup yearGroup) {
-        IntersectedCycleBox<Person> intersectedCycleBox = new IntersectedCycleBox<>();
-        yearGroupBoxes.forEach(intersectedCycleBox::alignBox);
-        List<CycleFactory> cycleFactories = builder.initObligFactories(yearGroup, intersectedCycleBox, AllocationType.PARTIAL_INTERSECTION);
-        if (cycleFactories.isEmpty()) return;
-        @NotNull TaskPool<CycleFactory> taskPool = Utils.getTaskPool(cycleFactories);
-        builder.addAllocationsToQueue(intersectedCycleBox, taskPool);
-        builder.callAuctions();
-        cycleFactories.forEach(cycleFactory -> {
-            LessonCycle cycle = cycleFactory.build();
-            intersectedCycleBox.add(cycle);
+        Map<IntersectedCycleBox<Student>, List<CycleFactory>> intersectedCycleBoxListMap = builder.makePartiallyIntersectingCyclesBoxes(yearGroup, yearGroupBoxes);
+
+        if (intersectedCycleBoxListMap.isEmpty()) return;
+
+        intersectedCycleBoxListMap.forEach((box, factoryList) -> {
+            @NotNull TaskPool<CycleFactory> taskPool = Utils.getTaskPool(factoryList);
+            builder.addAllocationsToQueue(box, taskPool);
+            builder.callAuctions();
+            factoryList.forEach(cycleFactory -> {
+                LessonCycle cycle = cycleFactory.build();
+                box.add(cycle);
+            });
+            cycleBoxRegistry.add(box);
         });
-        cycleBoxRegistry.add(intersectedCycleBox);
     }
 
     private void allocateIndependentCycles(Map<TessellationBox<TimetablePeriod>, List<CycleFactory>> boxBuilderMap, List<LessonCycleBox<Student>> yearGroupBoxes) {
@@ -209,26 +214,24 @@ public class SchoolFactory {
         Utils.buildCyclesAndPutIntoBoxes(boxBuilderMap);
     }
 
-    private void getOrGenerateYearGroupCycles(List<LessonCycleBox<Student>> boxList, YearGroup yearGroup) {
+    private void generateYearGroupCycles(List<LessonCycleBox<Student>> boxList, YearGroup yearGroup, List<Set<Course>> electiveChoices) {
 
         IntersectedCycleBox<Student> intersectedCycleBox = yearGroupIntersectionBoxMap.computeIfAbsent(
                 yearGroup,
                 k -> new IntersectedCycleBox<>()
         );
-        List<CycleFactory> representativeFactoryList = builder.initObligFactories(yearGroup, intersectedCycleBox, AllocationType.YEAR_GROUP_INTERSECTION);
-        if (representativeFactoryList.isEmpty()) return;
+        List<CycleFactory> representativeFactoryList = new ArrayList<>(
+                builder.initObligFactories(yearGroup, intersectedCycleBox, AllocationType.YEAR_GROUP_INTERSECTION)
+        );
 
-        List<Course> courseList = representativeFactoryList.stream().map(CycleFactory::getCourse).toList();
-        long existingIntersectionCycleCount = courseList.stream().filter(yearGroupIntersectionCourseCycleMap::containsKey).count();
-
-
-        if (existingIntersectionCycleCount == representativeFactoryList.size()) {
-            getExistingYearGroupCycles(boxList, yearGroup, courseList);
-        } else if (existingIntersectionCycleCount == 0) {
-            generateYearGroupCycles(boxList, intersectedCycleBox, representativeFactoryList);
-        } else {
-            throw new IllegalStateException("Mismatch between number of yeargroup cycles needed and number found: " + courseList + representativeFactoryList);
+        if (!electiveChoices.isEmpty()) {
+            List<CarouselFactory> carouselCycleList = builder.initCarouselFactories(yearGroup, electiveChoices);
+            carouselCycleList.forEach(cycleFactory -> cycleFactory.setBoxToConstrainCycle(intersectedCycleBox));
+            representativeFactoryList.addAll(carouselCycleList);
         }
+        if (representativeFactoryList.isEmpty()) return;
+        generateYearGroupCycles(boxList, intersectedCycleBox, representativeFactoryList);
+
     }
 
     private void getExistingYearGroupCycles(List<LessonCycleBox<Student>> boxList, YearGroup yearGroup, List<Course> courseList) {

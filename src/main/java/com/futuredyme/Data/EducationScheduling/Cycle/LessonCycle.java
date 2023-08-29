@@ -19,6 +19,12 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
     final Course course;
     private final List<Teacher> teachersList = new ArrayList<>();
 
+    public void setBuildStatus(boolean buildStatus) {
+        this.buildStatus = buildStatus;
+    }
+
+    private boolean buildStatus = false;
+
     public int getRequiredTeachersNumber() {
         return course.getTeacherToStudentRatio();
     }
@@ -192,7 +198,11 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
     }
 
 
+    public boolean isNotBuilt() {
+        return !this.buildStatus;
+    }
 
-
-
+    public boolean hasStudent(Student student) {
+        return enrolledStudents.contains(student);
+    }
 }

@@ -1,6 +1,9 @@
 package com.futuredyme.Data.EducationScheduling.School;
 
+import com.futuredyme.Data.Education.AcademicLevel;
 import com.futuredyme.Data.EducationScheduling.Boxes.IntersectedCycleBox;
+import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCourseBuilder;
+import com.futuredyme.Data.EducationScheduling.Cycle.CarouselFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Boxes.LessonCycleBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
@@ -19,9 +22,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalTime;
 import java.util.*;
-import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -35,6 +36,7 @@ public class SchoolBuilder {
     private final TaskAuctionHouse<CycleFactory> taskAuctionHouse = new TaskAuctionHouse<>();
     private final Map<TessellationBox<TimetablePeriod>, WorkerPool<CycleFactory>> lessonCycleBoxWorkerPoolMap = new HashMap<>();
     private final FixedCycles fixedCycles;
+    private final Map<YearGroup, Map<Set<Course>, List<CycleFactory>>> yearGroupElectiveFactoryMap = new HashMap<>();
 
     public SchoolBuilder(ITimetable schoolTimetableModel,
                          LessonCycleRegistry cycleRegistry,
@@ -132,45 +134,115 @@ public class SchoolBuilder {
                 integerDivision : integerDivision +1;
     }
 
-    public Map<IntersectedCycleBox<Student>, List<CycleFactory>> makePartiallyIntersectingCyclesBoxes(YearGroup key, Collection<Student> studentsToAllocate) {
-        Map<Integer, List<Course>> boxCountCourseMap = coursePresets.getObligatoryCourses(key)
-                .stream().filter(course -> course.getAllocationType().equals(AllocationType.PARTIAL_INTERSECTION))
-                .collect(Collectors.toMap(
-                        Function.identity(),
-                        course -> computeNumberOfBoxesNeeded(course.getMaximumStudentsPerCycle(), studentsToAllocate)
-                ))
-                .entrySet()
-                .stream()
-                .collect(Collectors.groupingBy(
-                        Map.Entry::getValue,
-                        Collectors.mapping(Map.Entry::getKey, Collectors.toList())
-                ));
-        // Integer -> how many boxes to make.
-        // Courses -> what cycles to associate with these boxes.
-        Map<IntersectedCycleBox<Student>, List<CycleFactory>> masterMap = boxCountCourseMap.entrySet()
-                .stream()
-                .flatMap(entry -> {
-                            Integer numberOfBoxes = entry.getKey();
-                            List<Course> courseList = entry.getValue();
-                            List<IntersectedCycleBox<Student>> boxList = Stream.generate(IntersectedCycleBox<Student>::new).limit(numberOfBoxes).toList();
-                            List<List<CycleFactory>> factoryList = Stream.generate(() -> courseList.stream().map(course -> new CycleFactory(course, cycleRegistry, queryEngine)).toList()).limit(numberOfBoxes).toList();
-                            Map<IntersectedCycleBox<Student>, List<CycleFactory>> cycleBoxListMap = IntStream.range(0, numberOfBoxes)
-                                    .boxed()
-                                    .collect(Collectors.toMap(
-                                            boxList::get,
-                                            factoryList::get
-                                    ));
-                            return cycleBoxListMap.entrySet().stream();
-                        }
+    public Map<IntersectedCycleBox<Student>, List<CycleFactory>> makePartiallyIntersectingCyclesBoxes(YearGroup key, Collection<LessonCycleBox<Student>> independentBoxes) {
+        HashMap<IntersectedCycleBox<Student>, List<CycleFactory>> boxToFactoriesMap = new HashMap<>();
+        Set<Course> partiallyIntersectingCourses = getObligatoryCourses(key, AllocationType.PARTIAL_INTERSECTION);
+        if (partiallyIntersectingCourses.isEmpty()) return boxToFactoriesMap;
+        int numberOfIndependentBoxes = independentBoxes.size();
+        List<Integer> permittedIntersectionFactors = coursePresets.getPermittedIntersectionFactors(key);
+        int highestIntersectionFactor = permittedIntersectionFactors.stream()
+                .filter(integer -> (numberOfIndependentBoxes % integer == 0))
+                .max(Comparator.naturalOrder())
+                .orElse(1);
+        int numberOfPartIntersectBoxes = numberOfIndependentBoxes / highestIntersectionFactor;
+        LinkedList<LessonCycleBox<Student>> lessonCycleBoxes = new LinkedList<>(independentBoxes);
+        for (int i = 0; i < numberOfPartIntersectBoxes; i++) {
+            IntersectedCycleBox<Student> personIntersectedCycleBox = new IntersectedCycleBox<>();
+            List<CycleFactory> cycleFactories = convertCoursesToCycleFactories(partiallyIntersectingCourses);
+            for (int j = 0; j < highestIntersectionFactor; j++) {
+                personIntersectedCycleBox.alignBox(lessonCycleBoxes.poll());
+            }
+            boxToFactoriesMap.put(personIntersectedCycleBox, cycleFactories);
+        }
+        return boxToFactoriesMap;
 
-                )
-                .collect(Collectors.toMap(
-                        Map.Entry::getKey,
-                        Map.Entry::getValue
-                ));
-        return masterMap;
     }
 
+    public List<CarouselFactory> initCarouselFactories(YearGroup yearGroup, List<Set<Course>> electiveChoices) {
+        Set<Course> optionalCourses = coursePresets.getOptionalCourses(yearGroup);
+        int electivesPerStudent = coursePresets.getElectivesPerStudent(yearGroup);
+
+        Map<Course, CarouselElement<Course>> courseCarouselElementMap = optionalCourses.stream()
+                .collect(Collectors.toMap(
+                        course -> course,
+                        CarouselElement::new
+                ));
+
+        List<Set<CarouselElement<Course>>> list = electiveChoices.stream().map(
+                courses -> courses.stream().map(courseCarouselElementMap::get).collect(Collectors.toSet())
+        ).toList();
+
+        ElectiveCarouselMatrix<Course> courseElectiveCarouselMatrix = new ElectiveCarouselMatrix<>(
+                new HashSet<>(courseCarouselElementMap.values()),
+                electivesPerStudent,
+                list);
+
+        List<Set<CarouselElement<Course>>> carouselGroupings = courseElectiveCarouselMatrix.getCarouselGroupings();
+
+        List<Set<Course>> courseGroupingList = carouselGroupings.stream().map(
+                grouping -> grouping.stream().map(CarouselElement::getMappedElement).collect(Collectors.toSet())
+        ).toList();
+
+        Map<Set<CarouselElement<Course>>, List<CarouselElement<Course>>> carouselSequenceMap = courseElectiveCarouselMatrix.getCarouselSequenceMap();
+
+        List<CarouselFactory> cycleFactoryList = courseGroupingList.stream().map(courses -> getCarouselFactory(courses, yearGroup)).toList();
+
+        coordinateCarouselFactoriesAndCourseSets(carouselSequenceMap, cycleFactoryList, yearGroup);
+
+        return cycleFactoryList;
+    }
+
+    private void coordinateCarouselFactoriesAndCourseSets(Map<Set<CarouselElement<Course>>, List<CarouselElement<Course>>> carouselSequenceMap, List<CarouselFactory> cycleFactoryList, YearGroup yearGroup) {
+        Map<Set<Course>, List<Course>> collect = carouselSequenceMap.entrySet()
+                .stream()
+                .collect(Collectors.toMap(SchoolBuilder::unpackCarouselSet, SchoolBuilder::unPackCarouselList));
+
+        Map<Set<Course>, List<CycleFactory>> courseSetToFactoryMap = collect.entrySet().stream().collect(Collectors.toMap(
+                Map.Entry::getKey,
+                setListEntry -> this.replaceCoursesWithCycleFactories(setListEntry.getValue(), cycleFactoryList)
+
+        ));
+        yearGroupElectiveFactoryMap.put(yearGroup, courseSetToFactoryMap);
+    }
+
+    private List<CycleFactory> replaceCoursesWithCycleFactories(List<Course> courses, List<CarouselFactory> carouselFactoryList) {
+        List<CycleFactory> factories = new ArrayList<>();
+        for (int i = 0; i < courses.size(); i++) {
+            Course course = courses.get(i);
+            CarouselFactory carouselFactory = carouselFactoryList.get(i);
+            CycleFactory factory = carouselFactory.getFactory(course);
+            factories.add(factory);
+        }
+        return factories;
+    }
+
+    @NotNull
+    private static List<Course> unPackCarouselList(Map.Entry<Set<CarouselElement<Course>>, List<CarouselElement<Course>>> setListEntry) {
+        return setListEntry.getValue().stream().map(CarouselElement::getMappedElement).toList();
+    }
+
+    @NotNull
+    private static Set<Course> unpackCarouselSet(Map.Entry<Set<CarouselElement<Course>>, List<CarouselElement<Course>>> setListEntry) {
+        return setListEntry.getKey().stream().map(CarouselElement::getMappedElement).collect(Collectors.toSet());
+    }
+
+    private CarouselFactory getCarouselFactory(Set<Course> courses, YearGroup yearGroup) {
+
+        AcademicLevel academicLevel = coursePresets.getAcademicLevel(yearGroup);
+        Course carouselCourse = new CarouselCourseBuilder(academicLevel)
+                .setTeacherStudentRatio(coursePresets.getIndependentTutorGroupSize(yearGroup))
+                .setLessonTokens(coursePresets.getElectiveLessonAllocation(yearGroup))
+                .getCourse();
+
+        Set<CycleFactory> cycleFactorySet = courses.stream().map(course -> new CycleFactory(course, cycleRegistry, queryEngine)).collect(Collectors.toSet());
+
+        return new CarouselFactory(carouselCourse, cycleFactorySet, cycleRegistry, queryEngine);
+    }
+
+    public List<LessonCycle> getCyclesFromCarousel(YearGroup currentYearGroup, Set<Course> electives) {
+        return yearGroupElectiveFactoryMap.get(currentYearGroup).get(electives).stream().map(CycleFactory::build).toList();
+
+    }
 }
 
 

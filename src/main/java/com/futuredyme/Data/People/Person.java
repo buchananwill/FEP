@@ -47,8 +47,7 @@ public abstract class Person {
 
     @Override
     public String toString() {
-        return "{" + this.getClass() + ": " +
-                "name='" + getFirstAndLastNames() + "'" +
+        return "{name='" + getFirstAndLastNames() + "'" +
                 " id=" + id +
                 '}';
     }

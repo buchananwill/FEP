@@ -140,7 +140,6 @@ public class CycleFactory implements TaskSource<CycleFactory> {
     }
 
     private boolean proximityFilter(TimetablePeriod candidatePeriod) {
-        // TODO Investigate this method again!
         for (TimetablePeriod allocatedPeriod : lessonCycle.allPeriods
         ) {
             if (timetableQuery.proximityViolation(allocatedPeriod, candidatePeriod, minInterLessonDelta))
@@ -340,18 +339,20 @@ public class CycleFactory implements TaskSource<CycleFactory> {
 
 
     public LessonCycle build() {
-        addToLog("Number of periods in this cycle: " + lessonCycle.stream().count());
-        if (course.getPeriodsPerCycle() != lessonCycle.allPeriods.size())
-            throw new IllegalStateException(
-                    "Cannot build " +
-                            this.lessonCycle +
-                            " insufficient periods have been allocated."
-            );
+        if (this.lessonCycle.isNotBuilt()) {
+            addToLog("Number of periods in this cycle: " + lessonCycle.stream().count());
+            if (course.getPeriodsPerCycle() != lessonCycle.allPeriods.size())
+                throw new IllegalStateException(
+                        "Cannot build " +
+                                this.lessonCycle +
+                                " insufficient periods have been allocated."
+                );
 ////            System.out.println(buildLog);
 
-        int requiredTeachers = getTaskBandwidth();
-        course.setTeacherToStudentRatio(requiredTeachers);
-
+            int requiredTeachers = getTaskBandwidth();
+            course.setTeacherToStudentRatio(requiredTeachers);
+            this.lessonCycle.setBuildStatus(true);
+        }
         return this.lessonCycle;
     }
 
@@ -372,8 +373,9 @@ public class CycleFactory implements TaskSource<CycleFactory> {
         return boxToConstrainCycle;
     }
 
-    public void setBoxToConstrainCycle(TessellationBox<TimetablePeriod> boxToConstrainCycle) {
+    public CycleFactory setBoxToConstrainCycle(TessellationBox<TimetablePeriod> boxToConstrainCycle) {
         this.boxToConstrainCycle = boxToConstrainCycle;
+        return this;
     }
 
 

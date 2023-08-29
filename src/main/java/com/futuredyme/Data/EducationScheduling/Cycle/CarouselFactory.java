@@ -1,0 +1,72 @@
+package com.futuredyme.Data.EducationScheduling.Cycle;
+
+import com.futuredyme.Data.Education.AcademicSubject;
+import com.futuredyme.Data.Education.Course;
+import com.futuredyme.Data.HungarianAuction.WorkerGrouping;
+import com.futuredyme.Data.Scheduling.LessonTime;
+import com.futuredyme.Data.Scheduling.TimetablePeriod;
+import com.futuredyme.Data.Scheduling.TimetableQuery;
+import com.futuredyme.Data.Tessellation.Boxes.TessellationBox;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+public class CarouselFactory extends CycleFactory{
+    public static final AcademicSubject CAROUSEL = new AcademicSubject("Carousel");
+
+    private final Set<CycleFactory> cycleFactories;
+
+    public Set<LessonCycle> getFinishedCycles() {
+        return new HashSet<>(finishedCycles);
+    }
+
+    private final Set<LessonCycle> finishedCycles = new HashSet<>();
+    public CarouselFactory(Course carouselCourse, Set<CycleFactory> cycleFactories, LessonCycleRegistry cyclesRegistry, TimetableQuery queryEngine) {
+        super(carouselCourse, cyclesRegistry, queryEngine);
+        this.cycleFactories = cycleFactories;
+    }
+
+    @Override
+    public int getFeasibilitySurplus(List<WorkerGrouping<CycleFactory>> availableGroupings, int tokenSize) {
+        return super.getFeasibilitySurplus(availableGroupings, tokenSize);
+    }
+
+    @Override
+    public int getTaskBandwidth() {
+        return super.getTaskBandwidth();
+    }
+
+    @Override
+    public CycleFactory setBoxToConstrainCycle(TessellationBox<TimetablePeriod> boxToConstrainCycle) {
+        super.setBoxToConstrainCycle(boxToConstrainCycle);
+        return this;
+    }
+
+    @Override
+    public double offerFee(LessonTime lessonTime) {
+        List<Double> list = cycleFactories.stream().map(cycleFactory -> cycleFactory.offerFee(lessonTime)).toList();
+        return list.stream().reduce(Double::sum).map(aDouble -> aDouble / list.size()).orElse(0D);
+    }
+
+    @Override
+    public void receiveWorkerGrouping(WorkerGrouping<CycleFactory> workerGrouping) {
+        super.receiveWorkerGrouping(workerGrouping);
+        cycleFactories.forEach(cycleFactory -> cycleFactory.receiveWorkerGrouping(workerGrouping));
+    }
+
+    @Override
+    public LessonCycle build() {
+        LessonCycle build = super.build();
+        finishedCycles.addAll(buildCarouselCycles());
+        return build;
+    }
+
+    public List<LessonCycle> buildCarouselCycles() {
+        return cycleFactories.stream().map(CycleFactory::build).toList();
+    }
+
+    public CycleFactory getFactory(Course course) {
+        return cycleFactories.stream().filter(cycleFactory -> cycleFactory.getCourse().equals(course)).findFirst().orElseThrow();
+    }
+}

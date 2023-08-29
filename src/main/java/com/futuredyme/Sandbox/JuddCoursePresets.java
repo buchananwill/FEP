@@ -77,6 +77,8 @@ public class JuddCoursePresets implements CoursePresets {
                 SubjectName.CHEMISTRY,
                 SubjectName.PHYSICS);
         subjectNames.forEach(subjectName -> obligatoryCourses.add(yearSubjectCourseMap.get(yearGroup).get(subjectName)));
+        obligatoryCourses.removeIf(course -> course.getCurriculum().academicSubject().equals(subjectNameMap.get(SubjectName.GAMES)));
+        obligatoryCourses.removeIf(course -> course.getCurriculum().academicSubject().equals(subjectNameMap.get(SubjectName.REGISTRATION)));
         return obligatoryCourses;
     }
 
@@ -86,6 +88,8 @@ public class JuddCoursePresets implements CoursePresets {
     public Set<Course> getOptionalCourses(YearGroup yearGroup) {
         HashSet<Course> optionalCourses = new HashSet<>(yearSubjectCourseMap.get(yearGroup).values());
         optionalCourses.removeAll(getObligatoryCourses(yearGroup));
+        optionalCourses.removeIf(course -> course.getCurriculum().academicSubject().equals(subjectNameMap.get(SubjectName.GAMES)));
+        optionalCourses.removeIf(course -> course.getCurriculum().academicSubject().equals(subjectNameMap.get(SubjectName.REGISTRATION)));
         return optionalCourses;
     }
 
@@ -333,6 +337,7 @@ public class JuddCoursePresets implements CoursePresets {
             case PE -> year9LessonAllocations.get(GcseSubjectCategories.PE);
             case RS -> year9LessonAllocations.get(GcseSubjectCategories.RS);
             case PHYSICS, CHEMISTRY, BIOLOGY -> year9LessonAllocations.get(GcseSubjectCategories.SCIENCE);
+            case FURTHER_MATHS, LEARNING_DEVELOPMENT, PHILOSOPHY, ECONOMICS, FORM_PERIOD, GP -> null;
             default -> year9LessonAllocations.get(GcseSubjectCategories.OPTION);
         };
     }
@@ -346,6 +351,7 @@ public class JuddCoursePresets implements CoursePresets {
             case PE -> GCSELessonAllocations.get(GcseSubjectCategories.PE);
             case RS -> GCSELessonAllocations.get(GcseSubjectCategories.RS);
             case PHYSICS, CHEMISTRY, BIOLOGY -> GCSELessonAllocations.get(GcseSubjectCategories.SCIENCE);
+            case FURTHER_MATHS, LEARNING_DEVELOPMENT, PHILOSOPHY, ECONOMICS, FORM_PERIOD, GP -> null;
             default -> GCSELessonAllocations.get(GcseSubjectCategories.OPTION);
         };
     }
@@ -371,5 +377,25 @@ public class JuddCoursePresets implements CoursePresets {
         return 30;
     }
 
+    @Override
+    public List<Integer> getPermittedIntersectionFactors(YearGroup yearGroup) {
+        return List.of(2, 3);
+    }
 
+    @Override
+    public int getElectivesPerStudent(YearGroup yearGroup) {
+        int ELECTIVES_YEAR_9 = 5;
+        int ELECTIVES_YEAR_10_OR_11 = 4;
+
+        return yearGroup == YearGroup.YEAR_9 ? ELECTIVES_YEAR_9: ELECTIVES_YEAR_10_OR_11;
+    }
+
+    @Override
+    public List<Integer> getElectiveLessonAllocation(YearGroup yearGroup) {
+        return switch (yearGroup) {
+            case YEAR_9 -> year9LessonAllocations.get(GcseSubjectCategories.OPTION);
+            case YEAR_10, YEAR_11 -> GCSELessonAllocations.get(GcseSubjectCategories.OPTION);
+            default -> List.of();
+        };
+    }
 }

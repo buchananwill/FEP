@@ -1,6 +1,8 @@
 package com.futuredyme;
 
+import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
+import com.futuredyme.Data.EducationScheduling.School.MinimumElectiveMatrix;
 import com.futuredyme.Data.EducationScheduling.School.SchoolBuilder;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.School.SchoolFactory;
@@ -15,6 +17,8 @@ import com.futuredyme.GUI.UISetup;
 import com.futuredyme.Sandbox.*;
 
 import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class Main {
@@ -35,13 +39,14 @@ public class Main {
         // Test Year groups.
         YearGroup year7Group = YearGroup.YEAR_7;
         YearGroup year8Group = YearGroup.YEAR_8;
+        YearGroup year9Group = YearGroup.YEAR_9;
 
         // Loop length control.
-        int numberOfStudentsPerYear = 180;
+        int numberOfStudentsPerYear = 120;
         List<Student> year7Students = generateStudents(numberOfStudentsPerYear, randomNameGenerator, year7Group);
         List<Student> year8Students = generateStudents(numberOfStudentsPerYear, randomNameGenerator, year8Group);
-        ArrayList<Student> allStudents = new ArrayList<>(year8Students);
-        allStudents.addAll(year7Students);
+        List<Student> year9Students = generateStudents(numberOfStudentsPerYear, randomNameGenerator, year9Group);
+
 
 
         // Generalised LessonCycle Registry.
@@ -53,19 +58,40 @@ public class Main {
         JuddCoursePresets juddCourses = new JuddCoursePresets();
         JuddFixedCycles juddFixedCycles = new JuddFixedCycles(juddCourses, juddTimetableConstants, cycleRegistry);
 
+        // Random Year 9 Subject choices.
+        RandomElectiveSubjects randomElectiveSubjects = new RandomElectiveSubjects(juddCourses);
+        Set<String> optionalCourses = juddCourses.getOptionalCourses(year9Group).stream().map(course -> course.getCurriculum().academicSubject().subjectName()).collect(Collectors.toSet());
+        Map<Student, Set<Course>> studentElectives = year9Students.stream().collect(Collectors.toMap(
+                        student -> student,
+                        student -> new HashSet<>(randomElectiveSubjects.getRandomElectives(5, year9Group))
+                )
+        );
+
+        List<Set<Course>> list1 = studentElectives.values()
+                .stream()
+                .toList();
+
+        studentElectives.forEach((Student::setElectives));
+
+
+
         // Generalised Workflow instantiation.
         SchoolBuilder juddBuilder = new SchoolBuilder(juddTimetableConstants, cycleRegistry, juddCourses, juddFixedCycles);
         SchoolFactory factory = new SchoolFactory(juddBuilder, cycleBoxRegistry);
 
         // Injected test arguments.
-        factory.buildYearGroup(allStudents);
+        factory.buildYearGroup(year8Students, year8Group, new ArrayList<>());
+        factory.buildYearGroup(year7Students, year7Group, new ArrayList<>());
+        factory.buildYearGroup(year9Students, year9Group, list1);
 
         List<TessellationBox<TimetablePeriod>> allBoxes = factory.getAllBoxes();
+
+
 
         GUITest GUITestFrame = new GUITest(juddTimetableConstants, allBoxes);
 
 
-        Benchmark.bencharkAllocatedCycleEfficiency(new TimetableQuery(juddTimetableConstants), cycleRegistry, cycleBoxRegistry);
+//        Benchmark.bencharkAllocatedCycleEfficiency(new TimetableQuery(juddTimetableConstants), cycleRegistry, cycleBoxRegistry);
 
 
 
