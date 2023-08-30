@@ -26,7 +26,7 @@ public class CycleBoxTessellator extends TessellationBoxSolver<TimetablePeriod> 
     protected void createBox(CanTessellate<TimetablePeriod> iCanTessellate) {
         if (iCanTessellate instanceof LessonCycle lessonCycle) {
 
-            LessonCycleBox<Person> createdBox = new LessonCycleBox<>(
+            UnifiedCycleBox<Person> createdBox = new UnifiedCycleBox<>(
                     new PeriodCapacity(
                             queryEngine.getAllPeriods()
                     )

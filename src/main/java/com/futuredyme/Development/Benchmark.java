@@ -3,7 +3,7 @@ package com.futuredyme.Development;
 import com.futuredyme.Data.Education.AcademicSubject;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxTessellator;
-import com.futuredyme.Data.EducationScheduling.Boxes.LessonCycleBox;
+import com.futuredyme.Data.EducationScheduling.Boxes.UnifiedCycleBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
@@ -140,11 +140,11 @@ public class Benchmark {
                 Set<TessellationBox<TimetablePeriod>> boxTessellatorSet = myFirstTessellator.getTessellatedItems();
                 int numBoxes = boxTessellatorSet.size();
                 System.out.println("Number of boxes created: " + numBoxes);
-                Set<LessonCycleBox<Person>> subjectCycleBoxSet = boxTessellatorSet
+                Set<UnifiedCycleBox<Person>> subjectCycleBoxSet = boxTessellatorSet
                         .stream()
-                        .map(timetablePeriodTessellationBox -> (LessonCycleBox<Person>) timetablePeriodTessellationBox)
+                        .map(timetablePeriodTessellationBox -> (UnifiedCycleBox<Person>) timetablePeriodTessellationBox)
                         .collect(Collectors.toSet());
-                int numOfPeriods = subjectCycleBoxSet.stream().mapToInt(LessonCycleBox::countPeriods).sum();
+                int numOfPeriods = subjectCycleBoxSet.stream().mapToInt(UnifiedCycleBox::countPeriods).sum();
                 System.out.println("Number of periods in the box set: " + numOfPeriods);
                 System.out.println("Ratio periods per box: " + (numOfPeriods/numBoxes));
                 System.out.println(" ");

@@ -3,7 +3,7 @@ package com.futuredyme.Data.EducationScheduling.School;
 import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
 import com.futuredyme.Data.EducationScheduling.Boxes.IntersectedCycleBox;
-import com.futuredyme.Data.EducationScheduling.Boxes.LessonCycleBox;
+import com.futuredyme.Data.EducationScheduling.Boxes.UnifiedCycleBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.CarouselFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
@@ -23,11 +23,9 @@ public class SchoolFactory {
 
     private final Map<Course, LessonCycle> yearGroupIntersectionCourseCycleMap = new HashMap<>();
 
-
-
-
+    private final Map<Student, UnifiedCycleBox> studentUnifiedCycleBoxMap = new HashMap<>();
     private final Map<YearGroup, IntersectedCycleBox<Student>> yearGroupIntersectionBoxMap = new HashMap<>();
-    private final Map<YearGroup, List<LessonCycleBox<Student>>> yearGroupLessonCycleBoxMap = new HashMap<>();
+    private final Map<YearGroup, List<UnifiedCycleBox<Student>>> yearGroupLessonCycleBoxMap = new HashMap<>();
 
     public List<TessellationBox<TimetablePeriod>> getAllBoxes() {
         return allBoxes;
@@ -40,65 +38,17 @@ public class SchoolFactory {
         this.cycleBoxRegistry = cycleBoxRegistry;
     }
 
-    /* TODO
-     * Three possible kinds of allocation:
-     * 1. Full year group intersection.
-     * 2. Partial year group intersection - must divide the year group evenly.
-     * 3. Independent allocation.
-     * CASE:
-     * 1. If adding a box after the initial allocation round, the box must include the intersecting cycles that already were generated.
-     * -> FixedCycles are a special case where the allocation has been manually decided in advance.
-     * 2. Allocations must be done in groups according to the size of the intersection. Incomplete intersection sizes must not be allocated.
-     *      Additionally: smaller intersection sizes must only subdivide the hierarchy above, they cannot remix from further up the hierarchy.
-     * 3. Can only complete after 1 and 2, and fills in remaining space.
-     *
-     * Additional concept: carousel allocations. Cycles with equal length can be linked into a carousel, so that alternative student groupings can be shared across the carousel.
-     * Carousel Allocation is a type of Partial Year Group Intersection.
-     *
-     * So where does that leave us? The logic for partially intersecting cycles is considerably more intertwined than I initially thought.
-     *
-     * SOLUTION: for now, put in a simple placeholder set up, where only one set of partially intersecting cycles is allowed, with a single computation to determine the size.
-     */
-    public void buildYearGroup(Collection<Student> studentsToAllocate, YearGroup yearGroup, List<Set<Course>> electiveChoices) {
+    /** 1. Takes a collection of students, a YearGroup and their electives.
+     *  2. Assigns each student a new UnifiedCycleBox. TODO: create this method.
+     *  3. Creates the required number of FormGroupBoxes TODO: change the FormGroupBoxes to be Intersected ones.
+     *  4. Carries out YearGroup level allocation.
+     *  5. Carries out FormGroup level allocation.
+     * */
+    public void buildYearGroup(List<Student> studentsToAllocate, YearGroup yearGroup, List<Set<Course>> electiveChoices) {
 
-        /* What are the options?
-        1. Fixed cycle - ignores number of students.
-        2. YearGroupIntersection - ignores number of students.
-        3. Partially intersecting cycles - needs to check student per cycle limit and create enough unique cycles for the student number.
-        4. Independent cycles - same as 3, but will be larger number of cycles as this is the smallest student group size.
+        // map the student list to a unified box list.
 
-        So:
-         1. Find the most restricted size for the independent cycles, and make that number of LessonCycleBoxes. DONE.
-         2. Carry out the allocation as previously.
-         3. Evenly spread the students between the boxes. DO THIS LAST.
-
-         Partially intersecting cycles:
-         1. Need a priority queue ordered by the boxes with the largest intersection first.
-         2. If Cycles have the same student capacity , i.e. the same number of intersecting boxes are required, they will join the same round of allocation - as before.
-         3. Each yearGroup needs its own PriorityQueue.
-        So:
-            Map<YearGroup, PriorityQueue<List<IntersectingBoxes>>>
-
-        And then:
-           1. Retrieve each queue.
-           2. Process each item as previously.
-
-
-         */
-
-
-
-        yearGroupLessonCycleBoxMap.computeIfAbsent(yearGroup, k -> new ArrayList<>()).addAll(builder.makeIndependentCycleBoxes(yearGroup, studentsToAllocate));
-
-
-//        Map<YearGroup, List<LessonCycleBox<Student>>> yearGroupLessonCycleBoxMap = builder.makeIndependentCycleBoxes(studentsToAllocate);
-
-//        Map<YearGroup, Map<IntersectedCycleBox<Student>, List<CycleFactory>>> yearGroupMapMap = yearGroupListMap.entrySet().stream().collect(Collectors.toMap(
-//                Map.Entry::getKey,
-//                entry -> builder.makePartiallyIntersectingCyclesBoxes(entry.getKey(), entry.getValue())
-//        ));
-
-//        yearGroupMapMap.forEach(this::allocatePartiallyIntersectingCycles);
+        yearGroupLessonCycleBoxMap.computeIfAbsent(yearGroup, k -> new ArrayList<>()).addAll(builder.createFormGroupCycleBoxes(yearGroup, studentsToAllocate));
 
         allocateYearGroup(yearGroup, yearGroupLessonCycleBoxMap.get(yearGroup), electiveChoices);
 
@@ -107,11 +57,11 @@ public class SchoolFactory {
     }
 
     private void allocatePartiallyIntersectingCycles(YearGroup yearGroup, Map<IntersectedCycleBox<Student>, List<CycleFactory>> intersectedCycleBoxListMap) {
-        List<LessonCycleBox<Student>> lessonCycleBoxes = yearGroupLessonCycleBoxMap.get(yearGroup);
+        List<UnifiedCycleBox<Student>> unifiedCycleBoxes = yearGroupLessonCycleBoxMap.get(yearGroup);
         // TODO get out of this mess.
     }
 
-    private void allocateYearGroup(YearGroup yearGroup, List<LessonCycleBox<Student>> formGroupBoxes, List<Set<Course>> electiveChoices) {
+    private void allocateYearGroup(YearGroup yearGroup, List<UnifiedCycleBox<Student>> formGroupBoxes, List<Set<Course>> electiveChoices) {
         Map<TessellationBox<TimetablePeriod>, List<CycleFactory>> boxBuilderMap = getTessellationBoxCycleFactoriesMap(yearGroup, formGroupBoxes);
 //        }
 
@@ -129,10 +79,10 @@ public class SchoolFactory {
     }
 
     @NotNull
-    private Map<TessellationBox<TimetablePeriod>, List<CycleFactory>> getTessellationBoxCycleFactoriesMap(YearGroup yearGroup, List<LessonCycleBox<Student>> yearGroupBoxes) {
+    private Map<TessellationBox<TimetablePeriod>, List<CycleFactory>> getTessellationBoxCycleFactoriesMap(YearGroup yearGroup, List<UnifiedCycleBox<Student>> yearGroupBoxes) {
         Map<TessellationBox<TimetablePeriod>, List<CycleFactory>> boxBuilderMap = new HashMap<>();
         // Check for the fixedCycles or generate them.
-        for (LessonCycleBox<Student> box:yearGroupBoxes
+        for (UnifiedCycleBox<Student> box:yearGroupBoxes
              ) {
             getOrGenerateFixedCycles(box, yearGroup);
 
@@ -145,11 +95,11 @@ public class SchoolFactory {
         return boxBuilderMap;
     }
 
-    private void divideStudentsBetweenBoxes(List<LessonCycleBox<Student>> formGroupBoxList, Collection<Student> studentsToAllocate) {
-        Deque<LessonCycleBox<Student>> formGroupBoxDeque = new ArrayDeque<>(formGroupBoxList);
+    private void divideStudentsBetweenBoxes(List<UnifiedCycleBox<Student>> formGroupBoxList, Collection<Student> studentsToAllocate) {
+        Deque<UnifiedCycleBox<Student>> formGroupBoxDeque = new ArrayDeque<>(formGroupBoxList);
         for (Student student : studentsToAllocate) {
             if (formGroupBoxDeque.isEmpty()) throw new IllegalArgumentException("Where are the boxes?");
-            LessonCycleBox<Student> nextBox = formGroupBoxDeque.poll();
+            UnifiedCycleBox<Student> nextBox = formGroupBoxDeque.poll();
             if (nextBox.getMinimumStudentVacancy() == 0)
                 throw new IllegalStateException("No space to allocate remaining students: " + nextBox);
             nextBox.getContents().stream()
@@ -172,7 +122,7 @@ public class SchoolFactory {
         }
     }
 
-    private void getOrGenerateFixedCycles(LessonCycleBox<Student> box, YearGroup yearGroup) {
+    private void getOrGenerateFixedCycles(UnifiedCycleBox<Student> box, YearGroup yearGroup) {
         IntersectedCycleBox<Student> studentIntersectedCycleBox = yearGroupIntersectionBoxMap.computeIfAbsent(yearGroup, k -> new IntersectedCycleBox<>());
         Set<LessonCycle> fixedCycles = builder.getFixedCycles(yearGroup);
         studentIntersectedCycleBox.alignBox(box);
@@ -183,7 +133,7 @@ public class SchoolFactory {
 
     }
 
-    private void generatePartiallyIntersectingCycles(Collection<LessonCycleBox<Student>> yearGroupBoxes, YearGroup yearGroup) {
+    private void generatePartiallyIntersectingCycles(Collection<UnifiedCycleBox<Student>> yearGroupBoxes, YearGroup yearGroup) {
         Map<IntersectedCycleBox<Student>, List<CycleFactory>> intersectedCycleBoxListMap = builder.makePartiallyIntersectingCyclesBoxes(yearGroup, yearGroupBoxes);
 
         if (intersectedCycleBoxListMap.isEmpty()) return;
@@ -200,7 +150,7 @@ public class SchoolFactory {
         });
     }
 
-    private void allocateIndependentCycles(Map<TessellationBox<TimetablePeriod>, List<CycleFactory>> boxBuilderMap, List<LessonCycleBox<Student>> yearGroupBoxes) {
+    private void allocateIndependentCycles(Map<TessellationBox<TimetablePeriod>, List<CycleFactory>> boxBuilderMap, List<UnifiedCycleBox<Student>> yearGroupBoxes) {
         // Create the non-intersecting task pools.
         Map<TessellationBox<TimetablePeriod>, TaskPool<CycleFactory>> boxTaskPoolMap = Utils.getTessellationBoxTaskPoolMap(boxBuilderMap);
 
@@ -214,7 +164,7 @@ public class SchoolFactory {
         Utils.buildCyclesAndPutIntoBoxes(boxBuilderMap);
     }
 
-    private void generateYearGroupCycles(List<LessonCycleBox<Student>> boxList, YearGroup yearGroup, List<Set<Course>> electiveChoices) {
+    private void generateYearGroupCycles(List<UnifiedCycleBox<Student>> boxList, YearGroup yearGroup, List<Set<Course>> electiveChoices) {
 
         IntersectedCycleBox<Student> intersectedCycleBox = yearGroupIntersectionBoxMap.computeIfAbsent(
                 yearGroup,
@@ -234,7 +184,7 @@ public class SchoolFactory {
 
     }
 
-    private void getExistingYearGroupCycles(List<LessonCycleBox<Student>> boxList, YearGroup yearGroup, List<Course> courseList) {
+    private void getExistingYearGroupCycles(List<UnifiedCycleBox<Student>> boxList, YearGroup yearGroup, List<Course> courseList) {
         List<LessonCycle> lessonCycleList = courseList.stream()
                 .map(yearGroupIntersectionCourseCycleMap::get)
                 .toList();
@@ -246,7 +196,7 @@ public class SchoolFactory {
     });
     }
 
-    private void generateYearGroupCycles(List<LessonCycleBox<Student>> boxList,
+    private void generateYearGroupCycles(List<UnifiedCycleBox<Student>> boxList,
                                          IntersectedCycleBox<Student> intersectedCycleBox,
                                          List<CycleFactory> representativeFactoryList) {
         // Align all boxes in this allocation (which is an entire year group at the moment).

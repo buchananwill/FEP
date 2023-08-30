@@ -5,7 +5,7 @@ import com.futuredyme.Data.EducationScheduling.Boxes.IntersectedCycleBox;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCourseBuilder;
 import com.futuredyme.Data.EducationScheduling.Cycle.CarouselFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Boxes.LessonCycleBox;
+import com.futuredyme.Data.EducationScheduling.Boxes.UnifiedCycleBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.HungarianAuction.*;
 import com.futuredyme.Data.Education.Course;
@@ -50,7 +50,7 @@ public class SchoolBuilder {
 
     public List<CycleFactory> initObligFactories(YearGroup yearGroup, TessellationBox<TimetablePeriod> box, AllocationType aType){
         if (aType==AllocationType.INDEPENDENT && box.getClass() == IntersectedCycleBox.class ||
-            aType!=AllocationType.INDEPENDENT && box.getClass() == LessonCycleBox.class) throw new
+            aType!=AllocationType.INDEPENDENT && box.getClass() == UnifiedCycleBox.class) throw new
                 IllegalArgumentException("Box type must match allocation type: " + box + aType);
 
         Set<Course> courses = getObligatoryCourses(yearGroup, aType);
@@ -68,8 +68,8 @@ public class SchoolBuilder {
                 .collect(Collectors.toSet());
     }
 
-    public LessonCycleBox<Person> initLessonCycleBox(){
-        return new LessonCycleBox<>(queryEngine.getStartingCapacity());
+    public UnifiedCycleBox<Person> initLessonCycleBox(){
+        return new UnifiedCycleBox<>(queryEngine.getStartingCapacity());
     }
 
     public void addAllocationsToQueue(TessellationBox<TimetablePeriod> boxForCycles, TaskPool<CycleFactory> taskPool) {
@@ -114,15 +114,11 @@ public class SchoolBuilder {
         return fixedCycles.getFixedCycles(yearGroup);
     }
 
-    public List<LessonCycleBox<Student>> makeIndependentCycleBoxes(YearGroup yearGroup, Collection<Student> studentsToAllocate) {
-        return this.getYearGroupCycleBoxes(yearGroup, new ArrayList<>(studentsToAllocate));
-    }
-
-    private List<LessonCycleBox<Student>> getYearGroupCycleBoxes(YearGroup key, List<Student> students) {
+    public List<UnifiedCycleBox<Student>> createFormGroupCycleBoxes(YearGroup key, List<Student> students) {
         int boxCapacity = coursePresets.getIndependentTutorGroupSize(key);
         int numberOfIndependentBoxes = computeNumberOfBoxesNeeded(boxCapacity, students);
 
-        return Stream.generate(() -> new LessonCycleBox<Student>(queryEngine.getStartingCapacity()))
+        return Stream.generate(() -> new UnifiedCycleBox<Student>(queryEngine.getStartingCapacity()))
                 .limit(numberOfIndependentBoxes)
                 .toList();
     }
@@ -134,7 +130,7 @@ public class SchoolBuilder {
                 integerDivision : integerDivision +1;
     }
 
-    public Map<IntersectedCycleBox<Student>, List<CycleFactory>> makePartiallyIntersectingCyclesBoxes(YearGroup key, Collection<LessonCycleBox<Student>> independentBoxes) {
+    public Map<IntersectedCycleBox<Student>, List<CycleFactory>> makePartiallyIntersectingCyclesBoxes(YearGroup key, Collection<UnifiedCycleBox<Student>> independentBoxes) {
         HashMap<IntersectedCycleBox<Student>, List<CycleFactory>> boxToFactoriesMap = new HashMap<>();
         Set<Course> partiallyIntersectingCourses = getObligatoryCourses(key, AllocationType.PARTIAL_INTERSECTION);
         if (partiallyIntersectingCourses.isEmpty()) return boxToFactoriesMap;
@@ -145,12 +141,12 @@ public class SchoolBuilder {
                 .max(Comparator.naturalOrder())
                 .orElse(1);
         int numberOfPartIntersectBoxes = numberOfIndependentBoxes / highestIntersectionFactor;
-        LinkedList<LessonCycleBox<Student>> lessonCycleBoxes = new LinkedList<>(independentBoxes);
+        LinkedList<UnifiedCycleBox<Student>> unifiedCycleBoxes = new LinkedList<>(independentBoxes);
         for (int i = 0; i < numberOfPartIntersectBoxes; i++) {
             IntersectedCycleBox<Student> personIntersectedCycleBox = new IntersectedCycleBox<>();
             List<CycleFactory> cycleFactories = convertCoursesToCycleFactories(partiallyIntersectingCourses);
             for (int j = 0; j < highestIntersectionFactor; j++) {
-                personIntersectedCycleBox.alignBox(lessonCycleBoxes.poll());
+                personIntersectedCycleBox.alignBox(unifiedCycleBoxes.poll());
             }
             boxToFactoriesMap.put(personIntersectedCycleBox, cycleFactories);
         }

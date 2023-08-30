@@ -11,7 +11,11 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
-public class LessonCycleBox<P extends Person> implements TessellationBox<TimetablePeriod> {
+/** Controls the allocation of Cycles that have unified attendance for everyone sharing this box.
+ * (This is rare.)
+ * Aggregates Cycles that have been allocated via an IntersectedCycleBox.
+ * */
+public class UnifiedCycleBox<P extends Person> implements TessellationBox<TimetablePeriod> {
 
     protected static final AtomicInteger containerCount = new AtomicInteger();
 
@@ -34,7 +38,7 @@ public class LessonCycleBox<P extends Person> implements TessellationBox<Timetab
         return i;
     }
 
-    public LessonCycleBox(PeriodCapacity periodCapacity) {
+    public UnifiedCycleBox(PeriodCapacity periodCapacity) {
         this.id = containerCount.incrementAndGet();
         this.periodCapacity = periodCapacity;
         setDescription("Box " + id);
@@ -76,7 +80,7 @@ public class LessonCycleBox<P extends Person> implements TessellationBox<Timetab
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
-        if (!(obj instanceof LessonCycleBox<?> otherCycleSet)) return false;
+        if (!(obj instanceof UnifiedCycleBox<?> otherCycleSet)) return false;
         return id == otherCycleSet.id;
     }
 

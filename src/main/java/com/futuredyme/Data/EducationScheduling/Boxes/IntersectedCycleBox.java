@@ -13,6 +13,10 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/** Controls the allocation availability of cycles that synchronise attendance across individuals with diverging CycleBoxes.
+ * (This is the majority of LessonCycles.)
+ * Examples: FormGroupBox (unless students are exactly aligned their attendance), YearGroupCycleBox
+ * */
 public class IntersectedCycleBox<P extends Person> implements TessellationBox<TimetablePeriod> {
 
     protected static final AtomicInteger containerCount = new AtomicInteger();
@@ -26,7 +30,7 @@ public class IntersectedCycleBox<P extends Person> implements TessellationBox<Ti
         id = containerCount.incrementAndGet();
     }
 
-    public Capacity<TimetablePeriod> projectIntersection(LessonCycleBox<P> candidateBox) {
+    public Capacity<TimetablePeriod> projectIntersection(UnifiedCycleBox<P> candidateBox) {
         Capacity<TimetablePeriod> candidateResidual = candidateBox.getResidual();
         Capacity<TimetablePeriod> residual = getResidual();
         return residual.getIntersectionOfCapacities(candidateResidual);
@@ -40,7 +44,7 @@ public class IntersectedCycleBox<P extends Person> implements TessellationBox<Ti
         return boxAligned;
     }
 
-    public boolean unAlignBox(LessonCycleBox<P> boxToUnAlign) {
+    public boolean unAlignBox(UnifiedCycleBox<P> boxToUnAlign) {
         boolean boxUnaligned = intersectingBoxes.remove(boxToUnAlign);
         if (boxUnaligned && !intersectedCycles.isEmpty()) {
             intersectedCycles.forEach(boxToUnAlign::remove);
