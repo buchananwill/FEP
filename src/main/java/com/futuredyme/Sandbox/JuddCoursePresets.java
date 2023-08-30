@@ -181,7 +181,7 @@ public class JuddCoursePresets implements CoursePresets {
         GCSELessonAllocations.put(GcseSubjectCategories.OPTION, List.of(1, 1, 1, 1, 1));
         GCSELessonAllocations.put(GcseSubjectCategories.PE, List.of(1, 1, 1));
         GCSELessonAllocations.put(GcseSubjectCategories.RS, List.of(1, 1, 1, 1));
-        GCSELessonAllocations.put(GcseSubjectCategories.SCIENCE, List.of(1, 1, 1, 1));
+        GCSELessonAllocations.put(GcseSubjectCategories.SCIENCE, List.of(1, 1, 1, 1, 1));
     }
 
 

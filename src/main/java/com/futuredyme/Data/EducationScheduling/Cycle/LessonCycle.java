@@ -25,8 +25,9 @@ public class LessonCycle implements CanTessellate<TimetablePeriod> {
 
     private boolean buildStatus = false;
 
-    public int getRequiredTeachersNumber() {
-        return course.getTeacherToStudentRatio();
+    public float getRequiredTeachersNumber() {
+        if (enrolledStudents.isEmpty()) return 0;
+        return (float) Math.ceil(enrolledStudents.size() / course.getStudentToTeacherRatio());
     }
     private final Set<LessonTime> lessonTimes = new HashSet<>();
 

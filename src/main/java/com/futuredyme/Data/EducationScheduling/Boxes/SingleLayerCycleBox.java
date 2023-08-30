@@ -11,11 +11,11 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
-/** Controls the allocation of Cycles that have unified attendance for everyone sharing this box.
- * (This is rare.)
- * Aggregates Cycles that have been allocated via an IntersectedCycleBox.
+/** SingleLayerCycleBox is the base case for the nested structure of LessonCycle allocation dependencies. 
+ * SingleLayerCycleBox comprises the full set of all LessonCycles attended by subscribers to the box, i.e.
+ * this box is a single layer slice through the organisation's scheduling structure.
  * */
-public class UnifiedCycleBox<P extends Person> implements TessellationBox<TimetablePeriod> {
+public class SingleLayerCycleBox<P extends Person> implements TessellationBox<TimetablePeriod> {
 
     protected static final AtomicInteger containerCount = new AtomicInteger();
 
@@ -38,7 +38,7 @@ public class UnifiedCycleBox<P extends Person> implements TessellationBox<Timeta
         return i;
     }
 
-    public UnifiedCycleBox(PeriodCapacity periodCapacity) {
+    public SingleLayerCycleBox(PeriodCapacity periodCapacity) {
         this.id = containerCount.incrementAndGet();
         this.periodCapacity = periodCapacity;
         setDescription("Box " + id);
@@ -80,7 +80,7 @@ public class UnifiedCycleBox<P extends Person> implements TessellationBox<Timeta
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
-        if (!(obj instanceof UnifiedCycleBox<?> otherCycleSet)) return false;
+        if (!(obj instanceof SingleLayerCycleBox<?> otherCycleSet)) return false;
         return id == otherCycleSet.id;
     }
 

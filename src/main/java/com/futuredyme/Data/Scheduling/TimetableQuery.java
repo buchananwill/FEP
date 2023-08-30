@@ -1,10 +1,15 @@
 package com.futuredyme.Data.Scheduling;
 
 import com.futuredyme.Data.EducationScheduling.Boxes.PeriodCapacity;
+import com.futuredyme.Data.EducationScheduling.School.MinimumElectiveMatrix;
+import com.futuredyme.Data.EducationScheduling.School.Utils;
 import com.futuredyme.Data.Interface.ITimetable;
+import com.futuredyme.Utils.CartesianProduct;
 import com.futuredyme.Utils.Collatz;
 import com.futuredyme.Utils.NDiagonalMatrix;
+import com.futuredyme.Utils.RecursiveCombinatorialGenerator;
 
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.util.*;
 import java.util.stream.IntStream;
@@ -17,7 +22,7 @@ public class TimetableQuery {
     private static final int DAYS_IN_A_WEEK = 7;
     private final ITimetable timetable;
 
-    private final NDiagonalMatrix<Double> absPhaseDifferenceCache = new NDiagonalMatrix<>();
+    private final Map<TimetablePeriod, Map<TimetablePeriod, Double>> absPhaseDifferenceCache = new HashMap<>();
     private final List<TimetablePeriod> periodSeedList = new ArrayList<>();
 
     public TimetableQuery(ITimetable timetable) {
@@ -40,16 +45,44 @@ public class TimetableQuery {
     }
 
     private void cachePhaseDifferenceValues() {
-        int countPeriods = timetable.getPeriods().size();
-        for (int tPeriod1 = 0; tPeriod1 < countPeriods; tPeriod1++) {
-            TimetablePeriod firstPeriod = timetable.getPeriods().get(tPeriod1);
-            for (int tPeriod2 = 0; tPeriod2 < countPeriods; tPeriod2++) {
-                TimetablePeriod secondPeriod = timetable.getPeriods().get(tPeriod2);
-                double phaseDifference = calculatePhaseDifference(firstPeriod, secondPeriod);
-                absPhaseDifferenceCache.put(phaseDifference, firstPeriod, secondPeriod);
-            }
+        List<TimetablePeriod> timetablePeriods = new ArrayList<>(timetable.getPeriods());
+        CartesianProduct<TimetablePeriod> product = new CartesianProduct<>(List.of(timetablePeriods, timetablePeriods));
+
+//        int countPeriods = periodList.size();
+//        for (int tPeriod1 = 0; tPeriod1 < countPeriods; tPeriod1++) {
+//            TimetablePeriod firstPeriod = periodList.get(tPeriod1);
+//            for (int tPeriod2 = 0; tPeriod2 < countPeriods; tPeriod2++) {
+//                TimetablePeriod secondPeriod = periodList.get(tPeriod2);
+//                double phaseDifference = calculatePhaseDifference(firstPeriod, secondPeriod);
+//                absPhaseDifferenceCache.put(phaseDifference, firstPeriod, secondPeriod);
+//            }
+//        }
+        while (product.hasNextList()) {
+            List<TimetablePeriod> nextList = product.getNextList();
+            cachePairOfPeriods(nextList);
         }
+
     }
+
+    private void cachePairOfPeriods(List<TimetablePeriod> timetablePeriods) {
+        if (timetablePeriods.size() != 2) throw new IllegalArgumentException("Must be pair!");
+        ArrayList<TimetablePeriod> timetablePeriods1 = new ArrayList<>(timetablePeriods);
+        TimetablePeriod period1 = timetablePeriods1.get(0);
+        TimetablePeriod period2 = timetablePeriods1.get(1);
+
+//        if (period1.getZeroIndexedCycleDay()==1 && period2.getZeroIndexedCycleDay()==1){
+//            System.out.println("Danger");
+//        }
+
+        double phaseDifference = calculatePhaseDifference(period1, period2);
+        addToPhaseCache(phaseDifference, period1, period2);
+    }
+
+    private void addToPhaseCache(double phaseDifference, TimetablePeriod period1, TimetablePeriod period2) {
+        absPhaseDifferenceCache.computeIfAbsent(period1, k -> new HashMap<>()).put(period2, phaseDifference);
+        absPhaseDifferenceCache.computeIfAbsent(period2, k -> new HashMap<>()).put(period1, phaseDifference);
+    }
+
 
     public Duration shortestDurationBetween(TimetablePeriod period1, TimetablePeriod period2) {
         /**
@@ -92,7 +125,8 @@ public class TimetableQuery {
 
 
     public double getPhaseDifference(TimetablePeriod period1, TimetablePeriod period2) {
-        return absPhaseDifferenceCache.get(period1, period2);
+
+        return absPhaseDifferenceCache.get(period1).get(period2);
     }
 
 
@@ -123,11 +157,6 @@ public class TimetableQuery {
     }
 
     public TimetablePeriod getIdealPeriod(int seed) {
-        /**
-         *
-         * TODO Currently skews towards Week 1: investigate this!
-         *
-         * **/
 
         if (seed >= periodSeedList.size()) {
             seed = seed % periodSeedList.size();
@@ -196,10 +225,10 @@ public class TimetableQuery {
     }
 
     public boolean proximityViolation(TimetablePeriod period, TimetablePeriod otherPeriod, Duration minimum) {
-        // TODO either this isn't working.... or the OfferFee method in CycleFactory
+        // TODO this is broken again! X-D
         long betweenPeriods = phaseToSeconds(getPhaseDifference(period, otherPeriod));
         long minimumSeconds = minimum.toSeconds();
-        return betweenPeriods < minimum.toSeconds();
+        return betweenPeriods < minimumSeconds;
     }
 
     public Stream<TimetablePeriod> getAvailablePeriods(Set<TimetablePeriod> enrolledPeriods) {

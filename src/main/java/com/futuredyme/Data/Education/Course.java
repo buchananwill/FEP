@@ -18,7 +18,7 @@ public class Course {
     }
 
     private AllocationType allocationType = AllocationType.INDEPENDENT;
-    private int teacherToStudentRatio;
+    private float studentToTeacherRatio;
     private int maximumStudentsPerCycle;
     private final Curriculum curriculum;
     private final List<Integer> lessonsTokens = new ArrayList<>();
@@ -73,12 +73,12 @@ public class Course {
                 '}';
     }
 
-    public int getTeacherToStudentRatio() {
-        return teacherToStudentRatio;
+    public float getStudentToTeacherRatio() {
+        return studentToTeacherRatio;
     }
 
-    public void setTeacherToStudentRatio(int teacherToStudentRatio) {
-        this.teacherToStudentRatio = teacherToStudentRatio;
+    public void setStudentToTeacherRatio(float studentToTeacherRatio) {
+        this.studentToTeacherRatio = studentToTeacherRatio;
     }
 
     public int getMaximumStudentsPerCycle() {
@@ -90,12 +90,12 @@ public class Course {
     }
 
     public static class Builder {
-        private static final int DEFAULT_TEACHERS_PER_STUDENT_BOX = 1;
+        private static final int DEFAULT_STUDENTS_PER_TEACHER = 30;
         private final Course course;
 
         public Builder(Curriculum curriculum) {
             this.course = new Course(curriculum);
-            this.course.setTeacherToStudentRatio(DEFAULT_TEACHERS_PER_STUDENT_BOX);
+            this.course.setStudentToTeacherRatio(DEFAULT_STUDENTS_PER_TEACHER);
         }
 
         public Builder setLessonTokens(List<Integer> tokens) {
@@ -103,8 +103,8 @@ public class Course {
             return this;
         }
 
-        public Builder setTeachersPerStudentBox(int teachersPerStudentBox) {
-            course.setTeacherToStudentRatio(teachersPerStudentBox);
+        public Builder setTeachersPerStudentBox(float studentsPerTeacher) {
+            course.setStudentToTeacherRatio(studentsPerTeacher);
             return this;
         }
 

@@ -17,11 +17,11 @@ public class CycleFactory implements TaskSource<CycleFactory> {
     private final LessonCycleRegistry cyclesRegistry;
 
     private TessellationBox<TimetablePeriod> boxToConstrainCycle;
-    Map<LessonTime, Set<LessonCycle>> exclusionCache = new HashMap<>();
+//    Map<LessonTime, Set<LessonCycle>> exclusionCache = new HashMap<>();
 
     private final StringBuilder buildLog = new StringBuilder();
     private final Course course;
-    private final LessonCycle lessonCycle;
+    protected final LessonCycle lessonCycle;
     private final List<Integer> lessonAllocationTokens = new LinkedList<>();
     private final List<Integer> pendingAllocationTokens = new LinkedList<>();
     private final List<Integer> completedAllocationTokens = new LinkedList<>();
@@ -212,7 +212,13 @@ public class CycleFactory implements TaskSource<CycleFactory> {
     }
 
     private Collection<LessonCycle> getExistingExclusions() {
-        return exclusionCache.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
+//        return exclusionCache.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
+        Collection<LessonCycle> existingExclusions = new HashSet<>();
+        lessonCycle.getAllLessons().forEach(lessonTime -> {
+            Set<LessonCycle> exclusions = registrySnapshot.getExclusions(this.lessonCycle.getSubject(), lessonTime);
+            existingExclusions.addAll(exclusions);
+        });
+        return existingExclusions;
     }
 
     private double phaseFromIdealPeriod(LessonTime lessonTime) {
@@ -232,11 +238,11 @@ public class CycleFactory implements TaskSource<CycleFactory> {
                 throw new IllegalStateException("Incorrect allocation has occurred.");
         }
         cyclesRegistry.addLessonToCycle(lessonTime, lessonCycle);
-//        TODO Remove the exclusion cache for the CycleFactory??
-        exclusionCache.put(
-                lessonTime,
-                registrySnapshot.getExclusions(this.lessonCycle.getSubject(), lessonTime)
-        );
+
+//        exclusionCache.put(
+//                lessonTime,
+//                registrySnapshot.getExclusions(this.lessonCycle.getSubject(), lessonTime)
+//        );
         // TODO SORT OUT FIXED CYCLE CREATION TO AVOID BACK DOOR BUGS.
         if (pendingAllocationTokens.contains(lessonTime.getSize())) {
             pendingAllocationTokens.remove((Integer) lessonTime.getSize());
@@ -302,7 +308,7 @@ public class CycleFactory implements TaskSource<CycleFactory> {
     public void recallWorkerGrouping(WorkerGrouping<CycleFactory> workerGrouping) {
         LessonTime lessonTime = this.castToLessonTime(workerGrouping);
         lessonCycle.removeLesson(lessonTime);
-        exclusionCache.remove(lessonTime);
+//        exclusionCache.remove(lessonTime);
 //            auctionTokens.add(tokenSize);
     }
 
@@ -348,9 +354,6 @@ public class CycleFactory implements TaskSource<CycleFactory> {
                                 " insufficient periods have been allocated."
                 );
 ////            System.out.println(buildLog);
-
-            int requiredTeachers = getTaskBandwidth();
-            course.setTeacherToStudentRatio(requiredTeachers);
             this.lessonCycle.setBuildStatus(true);
         }
         return this.lessonCycle;
@@ -381,7 +384,7 @@ public class CycleFactory implements TaskSource<CycleFactory> {
 
     public double offerFee(LessonTime lessonTime) {
 
-        // This is not working at the moment.
+        // TODO This is not working at the moment.
         if (!lessonTimeIsFeasible(lessonTime)) return Double.POSITIVE_INFINITY;
 
         double fee = 0;

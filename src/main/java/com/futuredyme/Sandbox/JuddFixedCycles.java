@@ -60,7 +60,7 @@ public class JuddFixedCycles implements FixedCycles {
         );
         fixedCycleMap.put(YearGroup.YEAR_11,
                 Set.of(gamesFixedCycle(YearGroup.YEAR_11, DayOfWeek.WEDNESDAY, List.of(0)),
-                        gamesFixedCycle(YearGroup.YEAR_11, DayOfWeek.WEDNESDAY, List.of(1)),
+//                        gamesFixedCycle(YearGroup.YEAR_11, DayOfWeek.WEDNESDAY, List.of(1)),
                         registrationFixedCycle(YearGroup.YEAR_11, List.of(0, 1))
                 )
         );

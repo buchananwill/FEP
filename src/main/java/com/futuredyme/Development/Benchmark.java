@@ -3,7 +3,7 @@ package com.futuredyme.Development;
 import com.futuredyme.Data.Education.AcademicSubject;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxTessellator;
-import com.futuredyme.Data.EducationScheduling.Boxes.UnifiedCycleBox;
+import com.futuredyme.Data.EducationScheduling.Boxes.SingleLayerCycleBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
@@ -127,7 +127,7 @@ public class Benchmark {
                     .toList();
             for (LessonCycle lessonCycle:lessonCycles
                  ) {
-                int requiredTeachersNumber = lessonCycle.getRequiredTeachersNumber();
+                float requiredTeachersNumber = lessonCycle.getRequiredTeachersNumber();
                 for (int teacher = 1; teacher < requiredTeachersNumber; teacher++) {
                     cyclesList.add(lessonCycle);
                 }
@@ -140,11 +140,11 @@ public class Benchmark {
                 Set<TessellationBox<TimetablePeriod>> boxTessellatorSet = myFirstTessellator.getTessellatedItems();
                 int numBoxes = boxTessellatorSet.size();
                 System.out.println("Number of boxes created: " + numBoxes);
-                Set<UnifiedCycleBox<Person>> subjectCycleBoxSet = boxTessellatorSet
+                Set<SingleLayerCycleBox<Person>> subjectCycleBoxSet = boxTessellatorSet
                         .stream()
-                        .map(timetablePeriodTessellationBox -> (UnifiedCycleBox<Person>) timetablePeriodTessellationBox)
+                        .map(timetablePeriodTessellationBox -> (SingleLayerCycleBox<Person>) timetablePeriodTessellationBox)
                         .collect(Collectors.toSet());
-                int numOfPeriods = subjectCycleBoxSet.stream().mapToInt(UnifiedCycleBox::countPeriods).sum();
+                int numOfPeriods = subjectCycleBoxSet.stream().mapToInt(SingleLayerCycleBox::countPeriods).sum();
                 System.out.println("Number of periods in the box set: " + numOfPeriods);
                 System.out.println("Ratio periods per box: " + (numOfPeriods/numBoxes));
                 System.out.println(" ");
@@ -170,6 +170,26 @@ public class Benchmark {
             TimetablePeriod period1 = nextList.get(0);
             TimetablePeriod period2 = nextList.get(1);
             if (timetableQuery.getPhaseDifference(period1, period2) > 0.5) System.out.println("Phase difference greater than 0.5: " + period1 + period2);
+        }
+    }
+
+    public static void moreProximityBenchMarking(Timetable juddTimetableConstants) {
+        List<TimetablePeriod> list = juddTimetableConstants.stream().toList();
+
+        CartesianProduct<TimetablePeriod> timetablePeriodCartesianProduct = new CartesianProduct<>(List.of(list, list));
+
+        TimetableQuery timetableQuery = new TimetableQuery(juddTimetableConstants);
+
+        while (timetablePeriodCartesianProduct.hasNextList()) {
+            List<TimetablePeriod> nextList = timetablePeriodCartesianProduct.getNextList();
+            TimetablePeriod timetablePeriod1 = nextList.get(0);
+            TimetablePeriod timetablePeriod2 = nextList.get(1);
+            boolean violation = timetableQuery.proximityViolation(timetablePeriod1, timetablePeriod2, Duration.ofHours(12));
+            if (timetablePeriod1.getZeroIndexedCycleDay()==(timetablePeriod2.getZeroIndexedCycleDay()) &&
+                    !violation) {
+                System.out.println("Violation? " + timetablePeriod1 + timetablePeriod2 + violation);
+                timetableQuery.proximityViolation(timetablePeriod1, timetablePeriod2, Duration.ofHours(12));
+            }
         }
     }
 }

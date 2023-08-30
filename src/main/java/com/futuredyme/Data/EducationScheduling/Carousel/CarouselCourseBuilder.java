@@ -18,8 +18,8 @@ public class CarouselCourseBuilder {
 
     }
 
-    public CarouselCourseBuilder setTeacherStudentRatio(int teachersPerStudentRatio) {
-        builder.setTeachersPerStudentBox(teachersPerStudentRatio);
+    public CarouselCourseBuilder setStudentTeacherRatio(float studentTeacherRatio) {
+        builder.setTeachersPerStudentBox(studentTeacherRatio);
         return this;
     }
 

@@ -2,8 +2,8 @@ package com.futuredyme.Data.EducationScheduling.School;
 
 import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
-import com.futuredyme.Data.EducationScheduling.Boxes.IntersectedCycleBox;
-import com.futuredyme.Data.EducationScheduling.Boxes.UnifiedCycleBox;
+import com.futuredyme.Data.EducationScheduling.Boxes.MultiLayerCycleBox;
+import com.futuredyme.Data.EducationScheduling.Boxes.SingleLayerCycleBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.CarouselFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
@@ -23,12 +23,16 @@ public class SchoolFactory {
 
     private final Map<Course, LessonCycle> yearGroupIntersectionCourseCycleMap = new HashMap<>();
 
-    private final Map<Student, UnifiedCycleBox> studentUnifiedCycleBoxMap = new HashMap<>();
-    private final Map<YearGroup, IntersectedCycleBox<Student>> yearGroupIntersectionBoxMap = new HashMap<>();
-    private final Map<YearGroup, List<UnifiedCycleBox<Student>>> yearGroupLessonCycleBoxMap = new HashMap<>();
+    private final Map<Student, SingleLayerCycleBox<Student>> studentLayerCycleBoxMap = new HashMap<>();
+    private final Map<YearGroup, MultiLayerCycleBox<Student>> yearGroupCycleBoxMap = new HashMap<>();
+    private final Map<YearGroup, List<MultiLayerCycleBox<Student>>> yearGroupLessonCycleBoxMap = new HashMap<>();
 
     public List<TessellationBox<TimetablePeriod>> getAllBoxes() {
         return allBoxes;
+    }
+
+    public Map<Student, SingleLayerCycleBox<Student>> getStudentBoxesMap() {
+        return Collections.unmodifiableMap(studentLayerCycleBoxMap);
     }
 
     private final List<TessellationBox<TimetablePeriod>> allBoxes = new ArrayList<>();
@@ -38,52 +42,59 @@ public class SchoolFactory {
         this.cycleBoxRegistry = cycleBoxRegistry;
     }
 
-    /** 1. Takes a collection of students, a YearGroup and their electives.
-     *  2. Assigns each student a new UnifiedCycleBox. TODO: create this method.
-     *  3. Creates the required number of FormGroupBoxes TODO: change the FormGroupBoxes to be Intersected ones.
-     *  4. Carries out YearGroup level allocation.
-     *  5. Carries out FormGroup level allocation.
-     * */
+    /**
+     * 1. Takes a collection of students, a YearGroup and their electives.
+     * 2. Assigns each student a new SingleLayerCycleBox.
+     * 3. Creates the required number of FormGroupBoxes
+     * 4. Carries out YearGroup level allocation.
+     * 5. Carries out FormGroup level allocation.
+     */
     public void buildYearGroup(List<Student> studentsToAllocate, YearGroup yearGroup, List<Set<Course>> electiveChoices) {
 
-        // map the student list to a unified box list.
 
         yearGroupLessonCycleBoxMap.computeIfAbsent(yearGroup, k -> new ArrayList<>()).addAll(builder.createFormGroupCycleBoxes(yearGroup, studentsToAllocate));
 
-        allocateYearGroup(yearGroup, yearGroupLessonCycleBoxMap.get(yearGroup), electiveChoices);
+        List<MultiLayerCycleBox<Student>> formGroupBoxes = yearGroupLessonCycleBoxMap.get(yearGroup);
 
-        divideStudentsBetweenBoxes(yearGroupLessonCycleBoxMap.get(yearGroup), studentsToAllocate);
+        // Assign the students to formBoxes before the allocation begins.
+        divideStudentsBetweenBoxes(formGroupBoxes, studentsToAllocate);
 
+
+        allocateYearGroup(yearGroup, formGroupBoxes, electiveChoices);
+
+        studentsToAllocate.forEach(this::enrollStudent);
     }
 
-    private void allocatePartiallyIntersectingCycles(YearGroup yearGroup, Map<IntersectedCycleBox<Student>, List<CycleFactory>> intersectedCycleBoxListMap) {
-        List<UnifiedCycleBox<Student>> unifiedCycleBoxes = yearGroupLessonCycleBoxMap.get(yearGroup);
-        // TODO get out of this mess.
+    private void enrollStudent(Student student) {
+        SingleLayerCycleBox<Student> studentSingleLayerCycleBox = studentLayerCycleBoxMap.get(student);
+        studentSingleLayerCycleBox.getContents().stream()
+                .map(tessellates -> (LessonCycle) tessellates)
+                .forEach(lessonCycle -> enrollStudentInCycle(lessonCycle, student));
     }
 
-    private void allocateYearGroup(YearGroup yearGroup, List<UnifiedCycleBox<Student>> formGroupBoxes, List<Set<Course>> electiveChoices) {
-        Map<TessellationBox<TimetablePeriod>, List<CycleFactory>> boxBuilderMap = getTessellationBoxCycleFactoriesMap(yearGroup, formGroupBoxes);
-//        }
+    private void allocateYearGroup(YearGroup yearGroup, List<MultiLayerCycleBox<Student>> formGroupBoxes, List<Set<Course>> electiveChoices) {
+
+        Map<TessellationBox<TimetablePeriod>, List<CycleFactory>> boxBuilderMap = getFormGroupCycleFactoriesMap(yearGroup, formGroupBoxes);
 
         // Store the boxes in the master list.
         allBoxes.addAll(formGroupBoxes);
 
         // Get or generate the yearGroup intersecting cycles.
-        generateYearGroupCycles(formGroupBoxes, yearGroup, electiveChoices);
+        allocateYearGroupCycles(formGroupBoxes, yearGroup, electiveChoices);
 
         // Generate partially intersecting cycles.
-        generatePartiallyIntersectingCycles(formGroupBoxes, yearGroup);
+        allocatePartiallyIntersectingCycles(formGroupBoxes, yearGroup);
 
         // Generate the independent cycles.
         allocateIndependentCycles(boxBuilderMap, formGroupBoxes);
     }
 
     @NotNull
-    private Map<TessellationBox<TimetablePeriod>, List<CycleFactory>> getTessellationBoxCycleFactoriesMap(YearGroup yearGroup, List<UnifiedCycleBox<Student>> yearGroupBoxes) {
+    private Map<TessellationBox<TimetablePeriod>, List<CycleFactory>> getFormGroupCycleFactoriesMap(YearGroup yearGroup, List<MultiLayerCycleBox<Student>> formGroupBoxes) {
         Map<TessellationBox<TimetablePeriod>, List<CycleFactory>> boxBuilderMap = new HashMap<>();
         // Check for the fixedCycles or generate them.
-        for (UnifiedCycleBox<Student> box:yearGroupBoxes
-             ) {
+        for (MultiLayerCycleBox<Student> box : formGroupBoxes
+        ) {
             getOrGenerateFixedCycles(box, yearGroup);
 
             // Get the independent factories.
@@ -95,22 +106,26 @@ public class SchoolFactory {
         return boxBuilderMap;
     }
 
-    private void divideStudentsBetweenBoxes(List<UnifiedCycleBox<Student>> formGroupBoxList, Collection<Student> studentsToAllocate) {
-        Deque<UnifiedCycleBox<Student>> formGroupBoxDeque = new ArrayDeque<>(formGroupBoxList);
+    private void divideStudentsBetweenBoxes(List<MultiLayerCycleBox<Student>> formGroupBoxList, Collection<Student> studentsToAllocate) {
+        // Map the student list to a SingleLayerCycleBox list.
+        studentsToAllocate.forEach(student -> studentLayerCycleBoxMap.put(
+                student, builder.initStudentLayerCycleBox()
+        ));
+
+        Deque<MultiLayerCycleBox<Student>> formGroupBoxDeque = new ArrayDeque<>(formGroupBoxList);
         for (Student student : studentsToAllocate) {
             if (formGroupBoxDeque.isEmpty()) throw new IllegalArgumentException("Where are the boxes?");
-            UnifiedCycleBox<Student> nextBox = formGroupBoxDeque.poll();
-            if (nextBox.getMinimumStudentVacancy() == 0)
-                throw new IllegalStateException("No space to allocate remaining students: " + nextBox);
-            nextBox.getContents().stream()
-                    .map(timetablePeriodCanTessellate -> (LessonCycle) timetablePeriodCanTessellate)
-                    .forEach(lessonCycle -> this.enrollStudent(lessonCycle, student));
+            SingleLayerCycleBox<Student> studentSingleLayerCycleBox = studentLayerCycleBoxMap.get(student);
+            MultiLayerCycleBox<Student> nextBox = formGroupBoxDeque.poll();
+            if (studentSingleLayerCycleBox != null && nextBox != null)
+                nextBox.alignBox(studentSingleLayerCycleBox);
             formGroupBoxDeque.add(nextBox);
         }
 
     }
 
-    private void enrollStudent(LessonCycle lessonCycle, Student student) {
+
+    private void enrollStudentInCycle(LessonCycle lessonCycle, Student student) {
         if (!lessonCycle.getCourse().getCurriculum().academicSubject().equals(CarouselFactory.CAROUSEL)) {
             lessonCycle.enrollStudent(student);
         } else {
@@ -119,22 +134,34 @@ public class SchoolFactory {
             cyclesFromCarousel.forEach(lessonCycleFromCarousel -> {
                 if (!lessonCycleFromCarousel.hasStudent(student)) lessonCycleFromCarousel.enrollStudent(student);
             });
+            SingleLayerCycleBox<Student> studentSingleLayerCycleBox = studentLayerCycleBoxMap.get(student);
+            List<LessonCycle> carouselCyclesList = studentSingleLayerCycleBox.getContents().stream()
+                    .map(tessellates -> (LessonCycle) tessellates)
+                    .filter(otherLessonCycle -> otherLessonCycle.getCourse().getCurriculum().academicSubject().equals(CarouselFactory.CAROUSEL))
+                    .toList();
+            if (!carouselCyclesList.isEmpty()) {
+                carouselCyclesList.forEach(studentSingleLayerCycleBox::remove);
+                cyclesFromCarousel.forEach(studentSingleLayerCycleBox::add);
+            }
         }
     }
 
-    private void getOrGenerateFixedCycles(UnifiedCycleBox<Student> box, YearGroup yearGroup) {
-        IntersectedCycleBox<Student> studentIntersectedCycleBox = yearGroupIntersectionBoxMap.computeIfAbsent(yearGroup, k -> new IntersectedCycleBox<>());
-        Set<LessonCycle> fixedCycles = builder.getFixedCycles(yearGroup);
-        studentIntersectedCycleBox.alignBox(box);
-        fixedCycles.forEach(studentIntersectedCycleBox::add);
-        Utils.incrementCourseTeacherRequirements(
-                new ArrayList<>(fixedCycles)
-        );
+    private void getOrGenerateFixedCycles(TessellationBox<TimetablePeriod> box, YearGroup yearGroup) {
+        if (yearGroupCycleBoxMap.containsKey(yearGroup)) {
+            MultiLayerCycleBox<Student> studentMultiLayerCycleBox = yearGroupCycleBoxMap.get(yearGroup);
+            studentMultiLayerCycleBox.alignBox(box);
+        } else {
+            yearGroupCycleBoxMap.put(yearGroup, new MultiLayerCycleBox<>());
+            MultiLayerCycleBox<Student> yearGroupCycleBox = yearGroupCycleBoxMap.get(yearGroup);
+            Set<LessonCycle> fixedCycles = builder.getFixedCycles(yearGroup);
+            yearGroupCycleBox.alignBox(box);
+            fixedCycles.forEach(yearGroupCycleBox::add);
+        }
 
     }
 
-    private void generatePartiallyIntersectingCycles(Collection<UnifiedCycleBox<Student>> yearGroupBoxes, YearGroup yearGroup) {
-        Map<IntersectedCycleBox<Student>, List<CycleFactory>> intersectedCycleBoxListMap = builder.makePartiallyIntersectingCyclesBoxes(yearGroup, yearGroupBoxes);
+    private void allocatePartiallyIntersectingCycles(List<MultiLayerCycleBox<Student>> yearGroupBoxes, YearGroup yearGroup) {
+        Map<MultiLayerCycleBox<Student>, List<CycleFactory>> intersectedCycleBoxListMap = builder.makePartiallyIntersectingCyclesBoxes(yearGroup, yearGroupBoxes);
 
         if (intersectedCycleBoxListMap.isEmpty()) return;
 
@@ -150,7 +177,7 @@ public class SchoolFactory {
         });
     }
 
-    private void allocateIndependentCycles(Map<TessellationBox<TimetablePeriod>, List<CycleFactory>> boxBuilderMap, List<UnifiedCycleBox<Student>> yearGroupBoxes) {
+    private void allocateIndependentCycles(Map<TessellationBox<TimetablePeriod>, List<CycleFactory>> boxBuilderMap, List<MultiLayerCycleBox<Student>> yearGroupBoxes) {
         // Create the non-intersecting task pools.
         Map<TessellationBox<TimetablePeriod>, TaskPool<CycleFactory>> boxTaskPoolMap = Utils.getTessellationBoxTaskPoolMap(boxBuilderMap);
 
@@ -164,59 +191,59 @@ public class SchoolFactory {
         Utils.buildCyclesAndPutIntoBoxes(boxBuilderMap);
     }
 
-    private void generateYearGroupCycles(List<UnifiedCycleBox<Student>> boxList, YearGroup yearGroup, List<Set<Course>> electiveChoices) {
+    private void allocateYearGroupCycles(List<MultiLayerCycleBox<Student>> boxList, YearGroup yearGroup, List<Set<Course>> electiveChoices) {
 
-        IntersectedCycleBox<Student> intersectedCycleBox = yearGroupIntersectionBoxMap.computeIfAbsent(
+        MultiLayerCycleBox<Student> yearGroupCycleBox = yearGroupCycleBoxMap.computeIfAbsent(
                 yearGroup,
-                k -> new IntersectedCycleBox<>()
+                k -> new MultiLayerCycleBox<>()
         );
         List<CycleFactory> representativeFactoryList = new ArrayList<>(
-                builder.initObligFactories(yearGroup, intersectedCycleBox, AllocationType.YEAR_GROUP_INTERSECTION)
+                builder.initObligFactories(yearGroup, yearGroupCycleBox, AllocationType.YEAR_GROUP_INTERSECTION)
         );
 
         if (!electiveChoices.isEmpty()) {
             List<CarouselFactory> carouselCycleList = builder.initCarouselFactories(yearGroup, electiveChoices);
-            carouselCycleList.forEach(cycleFactory -> cycleFactory.setBoxToConstrainCycle(intersectedCycleBox));
+            carouselCycleList.forEach(cycleFactory -> cycleFactory.setBoxToConstrainCycle(yearGroupCycleBox));
             representativeFactoryList.addAll(carouselCycleList);
         }
         if (representativeFactoryList.isEmpty()) return;
-        generateYearGroupCycles(boxList, intersectedCycleBox, representativeFactoryList);
+        generateYearGroupCycles(boxList, yearGroupCycleBox, representativeFactoryList);
 
     }
 
-    private void getExistingYearGroupCycles(List<UnifiedCycleBox<Student>> boxList, YearGroup yearGroup, List<Course> courseList) {
+    private void getExistingYearGroupCycles(List<SingleLayerCycleBox<Student>> boxList, YearGroup yearGroup, List<Course> courseList) {
         List<LessonCycle> lessonCycleList = courseList.stream()
                 .map(yearGroupIntersectionCourseCycleMap::get)
                 .toList();
-        IntersectedCycleBox<Student> existingIntersectedCycleBox = yearGroupIntersectionBoxMap.get(yearGroup);
+        MultiLayerCycleBox<Student> existingMultiLayerCycleBox = yearGroupCycleBoxMap.get(yearGroup);
         boxList.forEach(lessonCycleBox -> {
             lessonCycleBox.addAll(lessonCycleList);
-            existingIntersectedCycleBox.alignBox(lessonCycleBox);
-            Utils.incrementCourseTeacherRequirements(lessonCycleList);
-    });
+            existingMultiLayerCycleBox.alignBox(lessonCycleBox);
+//            Utils.incrementCourseTeacherRequirements(lessonCycleList);
+        });
     }
 
-    private void generateYearGroupCycles(List<UnifiedCycleBox<Student>> boxList,
-                                         IntersectedCycleBox<Student> intersectedCycleBox,
+    private void generateYearGroupCycles(List<MultiLayerCycleBox<Student>> boxList,
+                                         MultiLayerCycleBox<Student> multiLayerCycleBox,
                                          List<CycleFactory> representativeFactoryList) {
         // Align all boxes in this allocation (which is an entire year group at the moment).
-        boxList.forEach(intersectedCycleBox::alignBox);
+        boxList.forEach(multiLayerCycleBox::alignBox);
 
         // Create the intersecting task pool.
         @NotNull TaskPool<CycleFactory> intersectedTaskPool = Utils.getTaskPool(representativeFactoryList);
 
         // Do the YearGroup cycles first.
-        builder.addAllocationsToQueue(intersectedCycleBox, intersectedTaskPool);
+        builder.addAllocationsToQueue(multiLayerCycleBox, intersectedTaskPool);
         builder.callAuctions();
 
         // Add the intersectedCycles to the boxes.
         representativeFactoryList.stream()
                 .map(CycleFactory::build)
                 .forEach(lessonCycle -> {
-                    intersectedCycleBox.add(lessonCycle);
+                    multiLayerCycleBox.add(lessonCycle);
                     yearGroupIntersectionCourseCycleMap.put(lessonCycle.getCourse(), lessonCycle);
                 });
-        cycleBoxRegistry.add(intersectedCycleBox);
+        cycleBoxRegistry.add(multiLayerCycleBox);
     }
 
 

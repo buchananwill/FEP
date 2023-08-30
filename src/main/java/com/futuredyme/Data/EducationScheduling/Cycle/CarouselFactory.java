@@ -12,7 +12,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+// TODO Handle the case where no students have selected a certain elective.
 public class CarouselFactory extends CycleFactory{
+
     public static final AcademicSubject CAROUSEL = new AcademicSubject("Carousel");
 
     private final Set<CycleFactory> cycleFactories;
@@ -46,6 +48,9 @@ public class CarouselFactory extends CycleFactory{
     @Override
     public double offerFee(LessonTime lessonTime) {
         List<Double> list = cycleFactories.stream().map(cycleFactory -> cycleFactory.offerFee(lessonTime)).toList();
+        if (list.stream().anyMatch(aDouble -> aDouble.isInfinite())) {
+            return Double.POSITIVE_INFINITY;
+        }
         return list.stream().reduce(Double::sum).map(aDouble -> aDouble / list.size()).orElse(0D);
     }
 
@@ -57,9 +62,12 @@ public class CarouselFactory extends CycleFactory{
 
     @Override
     public LessonCycle build() {
-        LessonCycle build = super.build();
-        finishedCycles.addAll(buildCarouselCycles());
-        return build;
+
+        if (this.lessonCycle.isNotBuilt()) {
+            finishedCycles.addAll(buildCarouselCycles());
+        }
+
+        return super.build();
     }
 
     public List<LessonCycle> buildCarouselCycles() {
