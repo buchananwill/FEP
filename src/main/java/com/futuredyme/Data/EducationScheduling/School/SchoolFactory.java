@@ -4,7 +4,7 @@ import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
 import com.futuredyme.Data.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Data.EducationScheduling.Boxes.SingleLayerCycleBox;
-import com.futuredyme.Data.EducationScheduling.Cycle.CarouselFactory;
+import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.HungarianAuction.TaskPool;
@@ -173,16 +173,16 @@ public class SchoolFactory {
                 LessonCycle cycle = cycleFactory.build();
                 box.add(cycle);
             });
-            cycleBoxRegistry.add(box);
+            cycleBoxRegistry.addEntry(box);
         });
     }
 
-    private void allocateIndependentCycles(Map<TessellationBox<TimetablePeriod>, List<CycleFactory>> boxBuilderMap, List<MultiLayerCycleBox<Student>> yearGroupBoxes) {
+    private void allocateIndependentCycles(Map<TessellationBox<TimetablePeriod>, List<CycleFactory>> boxBuilderMap, List<MultiLayerCycleBox<Student>> formGroupBoxes) {
         // Create the non-intersecting task pools.
         Map<TessellationBox<TimetablePeriod>, TaskPool<CycleFactory>> boxTaskPoolMap = Utils.getTessellationBoxTaskPoolMap(boxBuilderMap);
 
         // Do the independent cycle allocation.
-        yearGroupBoxes.forEach(levelCycleBox -> {
+        formGroupBoxes.forEach(levelCycleBox -> {
             builder.addAllocationsToQueue(levelCycleBox, boxTaskPoolMap.get(levelCycleBox));
         });
         builder.callAuctions();
@@ -243,7 +243,7 @@ public class SchoolFactory {
                     multiLayerCycleBox.add(lessonCycle);
                     yearGroupIntersectionCourseCycleMap.put(lessonCycle.getCourse(), lessonCycle);
                 });
-        cycleBoxRegistry.add(multiLayerCycleBox);
+        cycleBoxRegistry.addEntry(multiLayerCycleBox);
     }
 
 

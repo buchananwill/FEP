@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Interface;
+package com.futuredyme.Data.Scheduling;
 
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 

@@ -8,6 +8,7 @@ import com.futuredyme.Data.EducationScheduling.School.SchoolFactory;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.Timetable;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
+import com.futuredyme.Data.Scheduling.TimetableQuery;
 import com.futuredyme.Data.Tessellation.Boxes.TessellationBox;
 import com.futuredyme.Development.Benchmark;
 import com.futuredyme.GUI.Frames.GUITest;
@@ -77,9 +78,9 @@ public class Main {
         SchoolFactory factory = new SchoolFactory(juddBuilder, cycleBoxRegistry);
 
         // Injected test arguments.
-        factory.buildYearGroup(year11Students, year11Group, year11Electives);
-        factory.buildYearGroup(year10Students, year10Group, year10Electives);
-        factory.buildYearGroup(year9Students, year9Group, year9Electives);
+//        factory.buildYearGroup(year11Students, year11Group, year11Electives);
+//        factory.buildYearGroup(year10Students, year10Group, year10Electives);
+//        factory.buildYearGroup(year9Students, year9Group, year9Electives);
         factory.buildYearGroup(year8Students, year8Group, new ArrayList<>());
         factory.buildYearGroup(year7Students, year7Group, new ArrayList<>());
 
@@ -91,10 +92,10 @@ public class Main {
                 .map(box -> (TessellationBox<TimetablePeriod>) box)
                 .toList();
 
-        GUITest GUITestFrame = new GUITest(juddTimetableConstants, allBoxes);
+//        GUITest GUITestFrame = new GUITest(juddTimetableConstants, allBoxes);
 
 
-//        Benchmark.bencharkAllocatedCycleEfficiency(new TimetableQuery(juddTimetableConstants), cycleRegistry, cycleBoxRegistry);
+        Benchmark.bencharkAllocatedCycleEfficiency(new TimetableQuery(juddTimetableConstants), cycleRegistry, cycleBoxRegistry);
 
 
 

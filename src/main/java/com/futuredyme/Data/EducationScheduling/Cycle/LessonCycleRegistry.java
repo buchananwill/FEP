@@ -3,6 +3,8 @@ package com.futuredyme.Data.EducationScheduling.Cycle;
 import com.futuredyme.Data.Education.AcademicSubject;
 import com.futuredyme.Data.EducationScheduling.Filters;
 import com.futuredyme.Data.People.Student;
+import com.futuredyme.Data.Registry.RegistryReadQueries;
+import com.futuredyme.Data.Registry.RegistryWriteQueries;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 
@@ -10,7 +12,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public class LessonCycleRegistry implements SimpleRegistryQueries<LessonCycle>{
+public class LessonCycleRegistry implements RegistryReadQueries<LessonCycle>, RegistryWriteQueries<LessonCycle> {
 
     private final Set<LessonCycle> allLessonCycles = new HashSet<>();
 
@@ -29,20 +31,22 @@ public class LessonCycleRegistry implements SimpleRegistryQueries<LessonCycle>{
     }
 
     public synchronized void enrollStudentInCycle(Student student, LessonCycle lessonCycle) {
-        System.out.println("Not yet implemented - enroll student.");
+        lessonCycle.enrollStudent(student);
     }
 
     public synchronized void unEnrollStudentFromCycle(Student student, LessonCycle lessonCycle) {
-        System.out.println("Not yet implemented - un-enroll student.");
+        lessonCycle.enrollStudent(student);
     }
 
-    public synchronized boolean removeCycle(LessonCycle lessonCycle) {
+    @Override
+    public synchronized boolean removeEntry(LessonCycle lessonCycle) {
         boolean stateChange = allLessonCycles.remove(lessonCycle);
         if (stateChange) currentSnapshot = null;
         return stateChange;
     }
 
-    public synchronized boolean addCycle(LessonCycle lessonCycle) {
+    @Override
+    public synchronized boolean addEntry(LessonCycle lessonCycle) {
         boolean stateChange = allLessonCycles.add(lessonCycle);
         if (stateChange) currentSnapshot = null;
         return stateChange;

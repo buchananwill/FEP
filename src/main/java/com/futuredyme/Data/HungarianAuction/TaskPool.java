@@ -31,7 +31,7 @@ public class TaskPool<T> {
 
     private void sortTasksIntoNestedLists() {
         for (TaskOffering<T> task : taskOfferings) {
-            int taskSize = task.getTaskSize();
+            int taskSize = task.getEntryTokenSize();
             TaskSource<T> source = task.getTaskSource();
             List<List<TaskOffering<T>>> listOfLists = nestedTaskOfferingListsMap.computeIfAbsent(
                     taskSize,

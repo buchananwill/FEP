@@ -1,10 +1,10 @@
 package com.futuredyme.Data.EducationScheduling.Cycle;
 
 import com.futuredyme.Data.Education.Course;
+import com.futuredyme.Data.EducationScheduling.AllocationData;
+import com.futuredyme.Data.EducationScheduling.Cycle.AllocationCostFunctions.AllocationCostFunction;
 import com.futuredyme.Data.HungarianAuction.*;
-import com.futuredyme.Data.Scheduling.LessonTime;
-import com.futuredyme.Data.Scheduling.TimetablePeriod;
-import com.futuredyme.Data.Scheduling.TimetableQuery;
+import com.futuredyme.Data.Scheduling.*;
 import com.futuredyme.Data.Tessellation.Boxes.TessellationBox;
 import org.jetbrains.annotations.Nullable;
 
@@ -22,12 +22,17 @@ public class CycleFactory implements TaskSource<CycleFactory> {
     private final StringBuilder buildLog = new StringBuilder();
     private final Course course;
     protected final LessonCycle lessonCycle;
-    private final List<Integer> lessonAllocationTokens = new LinkedList<>();
-    private final List<Integer> pendingAllocationTokens = new LinkedList<>();
-    private final List<Integer> completedAllocationTokens = new LinkedList<>();
+    private final List<EntryToken<CycleFactory>> lessonAllocationTokens = new LinkedList<>();
+    private final List<EntryToken<CycleFactory>> pendingAllocationTokens = new LinkedList<>();
+    private final List<EntryToken<CycleFactory>> completedAllocationTokens = new LinkedList<>();
+    private final List<TimetablePeriod> idealPeriods = new LinkedList<>();
+    private final List<TimetablePeriod> allocatedIdealPeriods = new LinkedList<>();
     private TimetableQuery timetableQuery;
-    private SubjectConcurrency registrySnapshot;
+
     private int logCounter = 0;
+    private final Set<Domain> allDomains;
+    private final Set<Domain> availableDomains = new HashSet<>();
+    private final Set<Domain> filledDomains = new HashSet<>();
 
     public void setMinInterLessonDelta(Duration minInterLessonDelta) {
         this.minInterLessonDelta = minInterLessonDelta;
@@ -42,7 +47,7 @@ public class CycleFactory implements TaskSource<CycleFactory> {
 
     private final static SubjectSpecificCounters subjectCounters = SubjectSpecificCounters.getInstance();
 
-    private final Map<Integer, WorkerPool<CycleFactory>> mapTokensToWorkerPools = new HashMap<>();
+    private final Map<EntryToken, WorkerPool<CycleFactory>> mapTokensToWorkerPools = new HashMap<>();
 
     @Override
     public String toString() {
@@ -57,19 +62,22 @@ public class CycleFactory implements TaskSource<CycleFactory> {
         addToLog(course.toString());
         this.timetableQuery = queryEngine;
         this.lessonCycle = new LessonCycle(course);
-        cyclesRegistry.addCycle(this.lessonCycle);
-        registrySnapshot = cyclesRegistry.getRegistrySnapshot();
+        cyclesRegistry.addEntry(this.lessonCycle);
+
         this.minInterLessonDelta = Duration.ofHours(12);
 
         // Initialise seed and rotate to dis-align cycles in the same subject.
+        setRequiredLessons();
         this.seedList = generateSeedList();
         addToLog("Lesson Cycle ID: " + lessonCycle.id);
-        setRequiredLessons();
 
+
+        allDomains = DomainDivision.calculateDomains(timetableQuery, queryEngine.getAllPeriods(), minInterLessonDelta);
+        availableDomains.addAll(allDomains);
     }
 
     private List<Integer> generateSeedList() {
-        int countLessons = course.getLessonsTokens().size();
+        int countLessons =this.lessonAllocationTokens.size();
         return subjectCounters.allocateNextSubjectSeeds(
                 course.getCurriculum().academicSubject(),
                 countLessons);
@@ -89,7 +97,7 @@ public class CycleFactory implements TaskSource<CycleFactory> {
     }
 
     private void setRequiredLessons() {
-        List<Integer> lessonsTokens = course.getLessonsTokens();
+        List<EntryToken<CycleFactory>> lessonsTokens = course.getLessonsTokens(this);
 
         lessonAllocationTokens.addAll(lessonsTokens);
 
@@ -97,19 +105,27 @@ public class CycleFactory implements TaskSource<CycleFactory> {
             throw new IllegalArgumentException("Required lessons must be at least 1");
         }
 
-        int totalAuctionTokenValue = lessonAllocationTokens.stream().mapToInt(Integer::intValue).sum();
+        setIdealPeriods(lessonAllocationTokens.stream().map(EntryToken::size).toList());
+
+        int totalAuctionTokenValue = lessonAllocationTokens.stream().mapToInt(EntryToken::size).sum();
         if (totalAuctionTokenValue != course.getPeriodsPerCycle())
             throw new IllegalStateException("Not enough tokens were generated to begin with!");
 
         addToLog("Auction tokens: " + lessonAllocationTokens);
-        addToLog("Total periods needed: " + lessonAllocationTokens.stream().mapToInt(Integer::intValue).sum());
+        addToLog("Total periods needed: " + lessonAllocationTokens.stream().mapToInt(EntryToken::size).sum());
 
 
         // increaseSpacingBetweenLessonCyclesWithTwoLessons(lessonsTokens);
 
     }
 
-    private void increaseSpacingBetweenLessonCyclesWithTwoLessons(List<Integer> lessonsTokens) {
+    private void setIdealPeriods(List<Integer> lessonAllocationTokens) {
+        for (int idealLessonIndex = 0; idealLessonIndex < lessonAllocationTokens.size(); idealLessonIndex++) {
+            idealPeriods.add(timetableQuery.getIdealPeriod(idealLessonIndex+this.lessonCycle.id));
+        }
+    }
+
+    private void increaseSpacingBetweenLessonCyclesWithTwoLessons(List<EntryToken> lessonsTokens) {
         // TODO prevent this from causing impossible allocation searches.
         if (lessonsTokens.size() == 2) {
             long cycleLengthInSeconds = timetableQuery.getCycleLengthInSeconds();
@@ -117,35 +133,6 @@ public class CycleFactory implements TaskSource<CycleFactory> {
             setMinInterLessonDelta(Duration.ofSeconds(minimumDeltaInSeconds));
 
         }
-    }
-
-//    public void rotateSeed(int numberOfTimes) {
-////            addToLog("Number of rotations: " + numberOfTimes);
-//        for (int rotation = 0; rotation < numberOfTimes; rotation++) {
-//            this.currentSeed++;
-//            if (currentSeed > 1000) currentSeed = 0;
-//        }
-//        idealPeriod = timetableQuery.getIdealPeriod(currentSeed);
-//
-////            addToLog("Current seed " + currentSeed + " gives phase " + currentPhase + " and ideal period: " + idealPeriod);
-//    }
-
-    private void checkPreBuildParameters() {
-        if (this.lessonAllocationTokens.isEmpty()) {
-            throw new IllegalArgumentException("No period requirement established. Duration of lesson cycle would be 0");
-        }
-        if (this.timetableQuery == null) {
-            throw new IllegalArgumentException("No timetable set - LessonCycle requires timetable context for generation.");
-        }
-    }
-
-    private boolean proximityFilter(TimetablePeriod candidatePeriod) {
-        for (TimetablePeriod allocatedPeriod : lessonCycle.allPeriods
-        ) {
-            if (timetableQuery.proximityViolation(allocatedPeriod, candidatePeriod, minInterLessonDelta))
-                return false;
-        }
-        return true;
     }
 
     private Set<WorkerGrouping<CycleFactory>> getFeasibleWorkerGroupings(List<WorkerGrouping<CycleFactory>> workerPool) {
@@ -161,18 +148,23 @@ public class CycleFactory implements TaskSource<CycleFactory> {
     }
 
     private boolean lessonTimeIsFeasible(LessonTime candidateTime) {
-        return candidateTime.streamPeriods().allMatch(this::proximityFilter);
+        return candidateTime.streamPeriods().allMatch(tP ->
+                availableDomains.stream().anyMatch(domain -> domain.periodsInThisDomain().contains(tP)));
     }
+
+    public int projectDomainSurplusWithout(LessonTime lessonTime) {
+        if (!lessonTimeIsFeasible(lessonTime)) return countAvailableDomainSurplus();
+        HashSet<Domain> domains = new HashSet<>(availableDomains);
+        Set<TimetablePeriod> prospectiveLostPeriods = lessonTime.streamPeriods().collect(Collectors.toSet());
+        domains.removeIf(domain ->
+            domain.periodsInThisDomain().containsAll(prospectiveLostPeriods)
+        );
+        return domains.size() - lessonAllocationTokens.size() - pendingAllocationTokens.size();
+        }
 
     public TimetablePeriod getIdealPeriod(){
-        int lessonsAllocated = lessonCycle.getNumLessons();
-        int nextSeed = seedList.get(lessonsAllocated); // For one allocation gets the second list item, etc.
-        return timetableQuery.getIdealPeriod(nextSeed);
+        return idealPeriods.get(0);
     }
-
-    /**
-     *  The current algorithm used by the token entry auction Buyer interface.
-     * **/
 
     /*
      *
@@ -198,36 +190,6 @@ public class CycleFactory implements TaskSource<CycleFactory> {
         throw new IllegalArgumentException("Cannot handle workers not of type LessonTime");
     }
 
-    private int modifyValueWithExclusionIncrease(LessonTime prospectiveLessonTime) {
-
-//            int increase = concurrencyQuery.getExclusionIncrease(lessonCycle, lessonTimeBiddable.getElement());
-
-        Set<LessonCycle> prospectiveExclusions = registrySnapshot.getExclusions(
-                this.lessonCycle.getSubject(),
-                prospectiveLessonTime
-        );
-
-        prospectiveExclusions.removeAll(getExistingExclusions());
-        return prospectiveExclusions.size();
-    }
-
-    private Collection<LessonCycle> getExistingExclusions() {
-//        return exclusionCache.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
-        Collection<LessonCycle> existingExclusions = new HashSet<>();
-        lessonCycle.getAllLessons().forEach(lessonTime -> {
-            Set<LessonCycle> exclusions = registrySnapshot.getExclusions(this.lessonCycle.getSubject(), lessonTime);
-            existingExclusions.addAll(exclusions);
-        });
-        return existingExclusions;
-    }
-
-    private double phaseFromIdealPeriod(LessonTime lessonTime) {
-
-        return timetableQuery.getPhaseDifference(
-                lessonTime.getTimetablePeriods().get(0),
-                getIdealPeriod());
-    }
-
     @Override
     public void receiveWorkerGrouping(WorkerGrouping<CycleFactory> workerGrouping) {
         LessonTime lessonTime = this.castToLessonTime(workerGrouping);
@@ -239,31 +201,41 @@ public class CycleFactory implements TaskSource<CycleFactory> {
         }
         cyclesRegistry.addLessonToCycle(lessonTime, lessonCycle);
 
-//        exclusionCache.put(
-//                lessonTime,
-//                registrySnapshot.getExclusions(this.lessonCycle.getSubject(), lessonTime)
-//        );
+        List<Domain> list = lessonTime.streamPeriods().flatMap(
+                        timetablePeriod -> availableDomains.stream().filter(domain -> domain.periodsInThisDomain().contains(timetablePeriod)))
+                .toList();
+        list.forEach(domain -> {
+            availableDomains.remove(domain);
+            filledDomains.add(domain);
+        });
+
         // TODO SORT OUT FIXED CYCLE CREATION TO AVOID BACK DOOR BUGS.
-        if (pendingAllocationTokens.contains(lessonTime.getSize())) {
-            pendingAllocationTokens.remove((Integer) lessonTime.getSize());
-            completedAllocationTokens.add(lessonTime.getSize());
+        if (pendingAllocationTokens.stream().anyMatch(token -> token.size()==lessonTime.getSize())) {
+            EntryToken<CycleFactory> entryToken = pendingAllocationTokens.stream().filter(token -> token.size() == lessonTime.getSize()).findFirst().orElseThrow();
+            completedAllocationTokens.add(entryToken);
         }
         addToLog("Lesson acquired: " + lessonTime);
 //            addToLog("Next ideal period: " + idealPeriod);
+
+        if (idealPeriods.isEmpty()) throw new IllegalStateException("Run out of ideal periods");
+        TimetablePeriod timetablePeriod = idealPeriods.remove(0);
+        allocatedIdealPeriods.add(timetablePeriod);
+
+
     }
 
     @Override
-    public List<Integer> getRemainingTokens() {
+    public List<EntryToken<CycleFactory>> getRemainingTokens() {
         return new LinkedList<>(lessonAllocationTokens);
     }
 
     @Override
     public void resetTokens(int tokenSize) {
 //            Get the original quota of tokens this size.
-        List<Integer> list = course.getLessonsTokens().stream().filter(integer -> integer == tokenSize).toList();
+        List<EntryToken<CycleFactory>> list = course.getLessonsTokens(this).stream().filter(token -> token.size() == tokenSize).toList();
 
 //            Remove any other tokens of this size currently held.
-        lessonAllocationTokens.removeIf(integer -> integer==tokenSize);
+        lessonAllocationTokens.removeIf(token -> token.size()==tokenSize);
 
 //            Restore the original quota.
         lessonAllocationTokens.addAll(list);
@@ -273,19 +245,15 @@ public class CycleFactory implements TaskSource<CycleFactory> {
 
     @Override
     public boolean hasTokensOfSize(int tokenSize) {
-        return lessonAllocationTokens.stream().anyMatch(integer -> integer.equals(tokenSize));
+        return lessonAllocationTokens.stream().anyMatch(token -> token.size()==tokenSize);
     }
 
     @Override
-    public int getFeasibilitySurplus(List<WorkerGrouping<CycleFactory>> availableGroupings, int tokenSize) {
+    public int getRemainingFeasibleWorkers(List<WorkerGrouping<CycleFactory>> availableGroupings, int tokenSize) {
         // Check number of unallocated lessons.
         int remainingLessonsNeeded = countUnallocatedLessons(tokenSize);
 
         if (remainingLessonsNeeded > 0) {
-            Set<LessonTime> lessonTimeSet = availableGroupings
-                    .stream()
-                    .map(this::castToLessonTime)
-                    .collect(Collectors.toSet());
             Set<WorkerGrouping<CycleFactory>> feasibleWorkers = getFeasibleWorkerGroupings(availableGroupings);
             //
             return feasibleWorkers.size() - remainingLessonsNeeded;
@@ -293,8 +261,13 @@ public class CycleFactory implements TaskSource<CycleFactory> {
         else return 1;
     }
 
+    public int countAvailableDomainSurplus() {
+        return availableDomains.size() - (lessonAllocationTokens.size() + pendingAllocationTokens.size());
+    }
+
     private int countUnallocatedLessons(int tokenSize) {
-        int workersNeededTotal = (int) course.getLessonsTokens().stream().filter(integer -> integer.equals(tokenSize)).count();
+        int workersNeededTotal = (int) lessonAllocationTokens.stream().filter(token -> token.size() ==tokenSize).count()
+                + (int) pendingAllocationTokens.stream().filter(token -> token.size() ==tokenSize).count();
         int workersHiredThisSize = (int) lessonCycle.getAllLessons().stream().filter(lessonTime -> lessonTime.streamPeriods().count() == tokenSize).count();
         return workersNeededTotal - workersHiredThisSize;
     }
@@ -308,22 +281,22 @@ public class CycleFactory implements TaskSource<CycleFactory> {
     public void recallWorkerGrouping(WorkerGrouping<CycleFactory> workerGrouping) {
         LessonTime lessonTime = this.castToLessonTime(workerGrouping);
         lessonCycle.removeLesson(lessonTime);
-//        exclusionCache.remove(lessonTime);
-//            auctionTokens.add(tokenSize);
+        int size = workerGrouping.getSize();
+        EntryToken<CycleFactory> cycleFactoryEntryToken = completedAllocationTokens.stream().filter(toke -> toke.size() == size).findFirst().orElseThrow();
+        completedAllocationTokens.remove(cycleFactoryEntryToken);
+        lessonAllocationTokens.add(cycleFactoryEntryToken);
     }
 
     @Override
     public boolean hasEnoughWorkersOfSize(int tokenSize) {
-        int lessonsAllocatedThisSize = (int) lessonCycle.getAllLessons().stream().filter(lessonTime -> lessonTime.streamPeriods().count() == tokenSize).count();
-        int lessonsNeeded;
-        lessonsNeeded = (int) course.getLessonsTokens().stream().filter(integer -> integer.equals(tokenSize)).count();
-        return lessonsNeeded == lessonsAllocatedThisSize;
+
+        return countUnallocatedLessons(tokenSize) == 0;
     }
 
     @Override
     public TaskOffering<CycleFactory> getTask() {
         CycleFactory cycleFactoryTask = this;
-        int nextAllocationToken = getNextUnallocatedLessonSize();
+        EntryToken nextAllocationToken = getNextUnallocatedLessonToken();
         return new TaskOffering<>(cycleFactoryTask, nextAllocationToken);
     }
 
@@ -333,12 +306,12 @@ public class CycleFactory implements TaskSource<CycleFactory> {
         return boxToConstrainCycle.countBoxIntersections();
     }
 
-    private int getNextUnallocatedLessonSize() {
+    private EntryToken<CycleFactory> getNextUnallocatedLessonToken() {
         // TODO replace this verbose code with a PriorityQueue of AllocationTokens.
-        OptionalInt asInt = lessonAllocationTokens.stream().mapToInt(Integer::intValue).max();
-        if (asInt.isEmpty()) throw new IllegalArgumentException("No more lesson allocation tasks needed!");
-        int nextLessonToken = asInt.getAsInt();
-        lessonAllocationTokens.remove((Integer) nextLessonToken);
+        Optional<EntryToken<CycleFactory>> optionalEntryToken = lessonAllocationTokens.stream().max((token1, token2) -> token2.size()-token1.size());
+        if (optionalEntryToken.isEmpty()) throw new IllegalArgumentException("No more lesson allocation tasks needed!");
+        EntryToken<CycleFactory> nextLessonToken = optionalEntryToken.get();
+        lessonAllocationTokens.remove(nextLessonToken);
         pendingAllocationTokens.add(nextLessonToken);
         return nextLessonToken;
     }
@@ -378,26 +351,38 @@ public class CycleFactory implements TaskSource<CycleFactory> {
 
     public CycleFactory setBoxToConstrainCycle(TessellationBox<TimetablePeriod> boxToConstrainCycle) {
         this.boxToConstrainCycle = boxToConstrainCycle;
+
         return this;
     }
 
 
     public double offerFee(LessonTime lessonTime) {
-
-        // TODO This is not working at the moment.
         if (!lessonTimeIsFeasible(lessonTime)) return Double.POSITIVE_INFINITY;
 
         double fee = 0;
 
-        registrySnapshot = cyclesRegistry.getRegistrySnapshot();
+        AllocationData allocationData = new AllocationData(this.cyclesRegistry, this.timetableQuery);
 
-        fee += phaseFromIdealPeriod(lessonTime);
-        fee += modifyValueWithExclusionIncrease(lessonTime);
-//        fee += avoidTakingTheLastPeriodOnThatDay(lessonTime);
+        CycleAllocationCalculator cycleAllocationCalculator = new CycleAllocationCalculator(allocationData);
+        List<AllocationCostFunction> allocationCostFunctionList = cycleAllocationCalculator.apply(this);
+
+
+        for (AllocationCostFunction function : allocationCostFunctionList) {
+            fee += function.apply(lessonTime);
+        }
+
         return fee;
     }
 
     public String getSubjectName() {
         return getCourse().getCurriculum().academicSubject().subjectName();
+    }
+
+    public TimetableQuery getTimetableQuery() {
+        return timetableQuery;
+    }
+
+    public SubjectConcurrency getSubjectConcurrency() {
+        return cyclesRegistry.getRegistrySnapshot();
     }
 }

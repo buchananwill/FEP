@@ -3,7 +3,6 @@ package com.futuredyme.Data.EducationScheduling.Carousel;
 import com.futuredyme.Data.Education.AcademicLevel;
 import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.Education.Curriculum;
-import com.futuredyme.Data.EducationScheduling.Cycle.CarouselFactory;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 
 import java.util.List;

@@ -1,7 +1,5 @@
 package com.futuredyme.Data.Scheduling;
 
-import com.futuredyme.Data.Interface.ITimetable;
-
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;

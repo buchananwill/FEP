@@ -4,6 +4,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.HungarianAuction.TaskCost;
 import com.futuredyme.Data.HungarianAuction.TaskOffering;
 import com.futuredyme.Data.HungarianAuction.Worker;
+import org.jetbrains.annotations.NotNull;
 
 import java.time.DayOfWeek;
 import java.time.Duration;
@@ -42,7 +43,7 @@ public class TimetablePeriod implements Comparable<TimetablePeriod>, Worker<Cycl
     }
 
     @Override
-    public int compareTo(TimetablePeriod other) {
+    public int compareTo(@NotNull TimetablePeriod other) {
         if (isBefore(other)) return -1;
         if (this.equals(other)) return 0;
         return 1;

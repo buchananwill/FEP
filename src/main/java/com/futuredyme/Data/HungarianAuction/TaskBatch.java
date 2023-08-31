@@ -23,7 +23,7 @@ public class TaskBatch<T> implements Comparable<TaskBatch<T>>{
 
     public int getLargestTaskSize(){
         OptionalInt max = tasks.stream()
-                .mapToInt(TaskOffering::getTaskSize)
+                .mapToInt(TaskOffering::getEntryTokenSize)
                 .max();
 
         return max.isPresent() ? max.getAsInt() : 0;

@@ -1,6 +1,9 @@
 package com.futuredyme.Data.Education;
 
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
+import com.futuredyme.Data.HungarianAuction.EntryToken;
+import com.futuredyme.Data.HungarianAuction.TaskSource;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -39,9 +42,9 @@ public class Course {
     }
 
 
-    public List<Integer> getLessonsTokens() {
+    public List<EntryToken<CycleFactory>> getLessonsTokens(TaskSource<CycleFactory> tokenSource) {
         // Return a new list to prevent external modification
-        return new ArrayList<>(lessonsTokens);
+        return lessonsTokens.stream().map(size -> new EntryToken<CycleFactory>(size, tokenSource)).toList();
     }
 
     public void addLessonsTokens(List<Integer> lessonsTokens) {

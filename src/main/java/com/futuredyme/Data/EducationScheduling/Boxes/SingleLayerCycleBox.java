@@ -49,7 +49,8 @@ public class SingleLayerCycleBox<P extends Person> implements TessellationBox<Ti
         lessonCycleSet.add(lessonCycle);
         setDescription(lessonCycle.getCourse().getCurriculum().academicLevel().toString() + " #" + id);
         return true;
-    }    public boolean overlaps(LessonCycle lessonCycle) {
+    }
+    public boolean overlaps(LessonCycle lessonCycle) {
         Set<TimetablePeriod> allPeriods = getAllPeriods();
         return lessonCycle.stream().anyMatch(allPeriods::contains);
     }

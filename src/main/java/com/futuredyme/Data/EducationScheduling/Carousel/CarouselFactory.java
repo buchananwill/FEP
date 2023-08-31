@@ -1,7 +1,10 @@
-package com.futuredyme.Data.EducationScheduling.Cycle;
+package com.futuredyme.Data.EducationScheduling.Carousel;
 
 import com.futuredyme.Data.Education.AcademicSubject;
 import com.futuredyme.Data.Education.Course;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
+import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.HungarianAuction.WorkerGrouping;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
@@ -13,7 +16,7 @@ import java.util.List;
 import java.util.Set;
 
 // TODO Handle the case where no students have selected a certain elective.
-public class CarouselFactory extends CycleFactory{
+public class CarouselFactory extends CycleFactory {
 
     public static final AcademicSubject CAROUSEL = new AcademicSubject("Carousel");
 
@@ -30,8 +33,8 @@ public class CarouselFactory extends CycleFactory{
     }
 
     @Override
-    public int getFeasibilitySurplus(List<WorkerGrouping<CycleFactory>> availableGroupings, int tokenSize) {
-        return super.getFeasibilitySurplus(availableGroupings, tokenSize);
+    public int getRemainingFeasibleWorkers(List<WorkerGrouping<CycleFactory>> availableGroupings, int tokenSize) {
+        return super.getRemainingFeasibleWorkers(availableGroupings, tokenSize);
     }
 
     @Override

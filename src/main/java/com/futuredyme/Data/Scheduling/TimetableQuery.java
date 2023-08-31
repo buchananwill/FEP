@@ -1,15 +1,9 @@
 package com.futuredyme.Data.Scheduling;
 
 import com.futuredyme.Data.EducationScheduling.Boxes.PeriodCapacity;
-import com.futuredyme.Data.EducationScheduling.School.MinimumElectiveMatrix;
-import com.futuredyme.Data.EducationScheduling.School.Utils;
-import com.futuredyme.Data.Interface.ITimetable;
 import com.futuredyme.Utils.CartesianProduct;
 import com.futuredyme.Utils.Collatz;
-import com.futuredyme.Utils.NDiagonalMatrix;
-import com.futuredyme.Utils.RecursiveCombinatorialGenerator;
 
-import java.time.DayOfWeek;
 import java.time.Duration;
 import java.util.*;
 import java.util.stream.IntStream;
@@ -225,7 +219,7 @@ public class TimetableQuery {
     }
 
     public boolean proximityViolation(TimetablePeriod period, TimetablePeriod otherPeriod, Duration minimum) {
-        // TODO this is broken again! X-D
+
         long betweenPeriods = phaseToSeconds(getPhaseDifference(period, otherPeriod));
         long minimumSeconds = minimum.toSeconds();
         return betweenPeriods < minimumSeconds;

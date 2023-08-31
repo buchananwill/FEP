@@ -20,12 +20,12 @@ import java.util.stream.Stream;
 * */
 
 public class LessonTime implements Comparable<LessonTime>, WorkerGrouping<CycleFactory>  {
-    private final List<TimetablePeriod> timetablePeriods = new ArrayList<>();
+    private final Set<TimetablePeriod> timetablePeriods = new HashSet<>();
     private final int length;
 
     public LessonTime(List<TimetablePeriod> periods) {
         timetablePeriods.addAll(periods);
-        Collections.sort(this.timetablePeriods);
+
         length = timetablePeriods.size();
     }
 
@@ -40,12 +40,12 @@ public class LessonTime implements Comparable<LessonTime>, WorkerGrouping<CycleF
     }
 
     public List<TimetablePeriod> getTimetablePeriods() {
-        return new ArrayList<>(this.timetablePeriods);
+        return this.timetablePeriods.stream().sorted().toList();
     }
 
     public LessonTime addTimetablePeriod(TimetablePeriod timetablePeriod) {
         this.timetablePeriods.add(timetablePeriod);
-        Collections.sort(this.timetablePeriods);
+
         return this;
     }
 
@@ -63,16 +63,19 @@ public class LessonTime implements Comparable<LessonTime>, WorkerGrouping<CycleF
     }
 
     public LocalTime getStartTime() {
-        return this.timetablePeriods.get(0).getStartTime();
+        return timetablePeriods.stream().sorted(Comparator.naturalOrder()).toList().get(0).getStartTime();
     }
 
     public LocalTime getEndTime() {
-        return this.timetablePeriods.get(this.timetablePeriods.size() - 1).getEndTime();
+        List<TimetablePeriod> periodList = timetablePeriods.stream().sorted(Comparator.naturalOrder()).toList();
+        return periodList.get(periodList.size() - 1).getEndTime();
     }
 
     @Override
     public int compareTo(LessonTime otherLessonTime) {
-        return timetablePeriods.get(0).compareTo(otherLessonTime.timetablePeriods.get(0));
+        List<TimetablePeriod> timetablePeriods1 = getTimetablePeriods();
+        List<TimetablePeriod> timetablePeriods2 = otherLessonTime.getTimetablePeriods();
+        return timetablePeriods1.get(0).compareTo(timetablePeriods2.get(0));
     }
 
     public int length() {
@@ -80,7 +83,7 @@ public class LessonTime implements Comparable<LessonTime>, WorkerGrouping<CycleF
     }
 
     public Stream<TimetablePeriod> streamPeriods() {
-        return timetablePeriods.stream();
+        return timetablePeriods.stream().sorted(Comparator.naturalOrder());
     }
 
     @Override
@@ -109,7 +112,7 @@ public class LessonTime implements Comparable<LessonTime>, WorkerGrouping<CycleF
     }
 
     public int getCycleDay() {
-        return timetablePeriods.get(0).getZeroIndexedCycleDay();
+        return getTimetablePeriods().get(0).getZeroIndexedCycleDay();
     }
 
     public boolean fits(Set<TimetablePeriod> residual) {

@@ -6,13 +6,13 @@ public interface TaskSource<T> {
 
     void receiveWorkerGrouping(WorkerGrouping<T> workerGrouping);
 
-    List<Integer> getRemainingTokens();
+    List<EntryToken<T>> getRemainingTokens();
 
     void resetTokens(int tokenSize);
 
     boolean hasTokensOfSize(int tokenSize);
 
-    int getFeasibilitySurplus(List<WorkerGrouping<T>> availableGroupings, int tokenSize);
+    int getRemainingFeasibleWorkers(List<WorkerGrouping<T>> availableGroupings, int tokenSize);
 
     List<Worker<T>> getEssentialWorkers(int tokenSize);
 

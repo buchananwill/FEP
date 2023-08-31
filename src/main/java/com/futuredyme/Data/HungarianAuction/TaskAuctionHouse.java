@@ -16,6 +16,9 @@ public class TaskAuctionHouse<T> {
     private final ArrayList<AllocationAuction<T>> completedAuctions = new ArrayList<>();
 
 
+    public int countRunningAuctions() {
+        return runningAuctions.size();
+    }
 
     Map<AllocationAuction<T>, AuctionSeries<T>> auctionSeriesMap = new HashMap<>();
 
@@ -37,28 +40,7 @@ public class TaskAuctionHouse<T> {
 //
 //    }
 
-    public void callRunningAuctions() {
 
-
-
-
-        while (true) {
-//            // List new auctions until there aren't any interested buyers
-//            if (buyersHaveTokens(tokenSize, actualBuyers))
-
-
-
-            // Call the results of the auctions until an auction comes back with unsuccessful buyers.
-            if (runningAuctions.isEmpty()) {
-                return;
-            } else {
-                callNextAuction();
-            }
-
-        }
-
-
-    }
 
 
     private boolean buyersHaveTokens(int tokenSize, List<TaskSource<T>> actualTaskSources) {
@@ -86,7 +68,7 @@ public class TaskAuctionHouse<T> {
 */
 
 
-    private void callNextAuction() {
+    public void callNextAuction() {
         // Everybody must leave the auction with a biddable or a rebate.
         if (runningAuctions.isEmpty()) return;
         AllocationAuction<T> auction = runningAuctions.poll();

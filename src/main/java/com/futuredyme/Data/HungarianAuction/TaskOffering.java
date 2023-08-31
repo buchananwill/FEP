@@ -10,16 +10,16 @@ public class TaskOffering<T> {
 
     private static final AtomicInteger taskOfferingCounter = new AtomicInteger();
 
-    private final int taskSize;
+    private final EntryToken entryToken;
 
     private final int taskID;
 
     private final ConcurrentMap<Worker<T>, TaskCost> mapWorkerTaskCost = new ConcurrentHashMap<>();
     private final ConcurrentMap<WorkerGrouping<T>, TaskCost> mapWorkerGroupingTaskCost = new ConcurrentHashMap<>();
 
-    public TaskOffering(TaskSource<T> taskSource, int taskSize) {
+    public TaskOffering(TaskSource<T> taskSource, EntryToken token) {
         this.taskSource = taskSource;
-        this.taskSize = taskSize;
+        this.entryToken = token;
         taskID = taskOfferingCounter.incrementAndGet();
     }
 
@@ -35,8 +35,8 @@ public class TaskOffering<T> {
         return mapWorkerGroupingTaskCost.getOrDefault(workerGrouping, new TaskCost(Double.POSITIVE_INFINITY)).getFinalValue();
     }
 
-    public int getTaskSize() {
-        return taskSize;
+    public int getEntryTokenSize() {
+        return entryToken.size();
     }
 
 
@@ -129,5 +129,9 @@ public class TaskOffering<T> {
     }
     public boolean removeWorkerGroupingOffer(WorkerGrouping<T> tWorker) {
         return (mapWorkerTaskCost.remove(tWorker)!=null);
+    }
+
+    public boolean noFiniteCostOffered() {
+        return mapWorkerGroupingTaskCost.values().stream().allMatch(taskCost -> taskCost.getFinalValue()==Double.POSITIVE_INFINITY);
     }
 }

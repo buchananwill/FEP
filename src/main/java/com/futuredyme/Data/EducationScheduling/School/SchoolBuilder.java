@@ -3,13 +3,13 @@ package com.futuredyme.Data.EducationScheduling.School;
 import com.futuredyme.Data.Education.AcademicLevel;
 import com.futuredyme.Data.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCourseBuilder;
-import com.futuredyme.Data.EducationScheduling.Cycle.CarouselFactory;
+import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Boxes.SingleLayerCycleBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.HungarianAuction.*;
 import com.futuredyme.Data.Education.Course;
-import com.futuredyme.Data.Interface.ITimetable;
+import com.futuredyme.Data.Scheduling.ITimetable;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.LessonTime;
@@ -36,6 +36,7 @@ public class SchoolBuilder {
     private final Map<TessellationBox<TimetablePeriod>, WorkerPool<CycleFactory>> lessonCycleBoxWorkerPoolMap = new HashMap<>();
     private final FixedCycles fixedCycles;
     private final Map<YearGroup, Map<Set<Course>, List<CycleFactory>>> yearGroupElectiveFactoryMap = new HashMap<>();
+    private final Set<CycleFactory> factorySet = new HashSet<>();
 
     public SchoolBuilder(ITimetable schoolTimetableModel,
                          LessonCycleRegistry cycleRegistry,
@@ -54,6 +55,7 @@ public class SchoolBuilder {
         List<CycleFactory> factoryList = convertCoursesToCycleFactories(courses);
 
         factoryList.forEach(factory -> factory.setBoxToConstrainCycle(box));
+        factorySet.addAll(factoryList);
         return factoryList;
     }
 
@@ -97,7 +99,16 @@ public class SchoolBuilder {
     }
 
     public void callAuctions() {
-        taskAuctionHouse.callRunningAuctions();
+        while (taskAuctionHouse.countRunningAuctions()>0) {
+            taskAuctionHouse.callNextAuction();
+            checkFactoriesHaveDomainSurplus();
+        }
+    }
+
+    private void checkFactoriesHaveDomainSurplus() {
+        factorySet.stream()
+                .filter(factory -> factory.countAvailableDomainSurplus() == 0)
+                .forEach(cycleFactory -> System.out.println("Factory has no surplus: " + cycleFactory));
     }
 
     @NotNull
@@ -206,6 +217,7 @@ public class SchoolBuilder {
             CycleFactory factory = carouselFactory.getFactory(course);
             factories.add(factory);
         }
+        factorySet.addAll(factories);
         return factories;
     }
 
