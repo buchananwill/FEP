@@ -9,16 +9,12 @@ import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.Timetable;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
-import com.futuredyme.Data.Tessellation.Boxes.TessellationBox;
+import com.futuredyme.Data.Tessellation.TessellationBox;
 import com.futuredyme.Development.Benchmark;
-import com.futuredyme.GUI.Frames.GUITest;
 import com.futuredyme.GUI.UISetup;
 import com.futuredyme.Sandbox.*;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 public class Main {
 
@@ -44,11 +40,11 @@ public class Main {
 
         // Loop length control.
         int numberOfStudentsPerYear = 180;
-        List<Student> year7Students = generateStudents(numberOfStudentsPerYear, randomNameGenerator, year7Group);
-        List<Student> year8Students = generateStudents(numberOfStudentsPerYear, randomNameGenerator, year8Group);
-        List<Student> year9Students = generateStudents(numberOfStudentsPerYear, randomNameGenerator, year9Group);
-        List<Student> year10Students = generateStudents(numberOfStudentsPerYear, randomNameGenerator, year10Group);
-        List<Student> year11Students = generateStudents(numberOfStudentsPerYear, randomNameGenerator, year11Group);
+        List<Student> year7Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year7Group);
+        List<Student> year8Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year8Group);
+        List<Student> year9Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year9Group);
+        List<Student> year10Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year10Group);
+        List<Student> year11Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year11Group);
 
 
 
@@ -68,9 +64,9 @@ public class Main {
         // Random Year 9 Subject choices.
         RandomElectiveSubjects randomElectiveSubjects = new RandomElectiveSubjects(juddCourses);
 
-        List<Set<Course>> year9Electives = randomiseElectives(year9Students, randomElectiveSubjects, year9Group, 5);
-        List<Set<Course>> year10Electives = randomiseElectives(year10Students, randomElectiveSubjects, year10Group, 4);
-        List<Set<Course>> year11Electives = randomiseElectives(year11Students, randomElectiveSubjects, year11Group, 4);
+        List<Set<Course>> year9Electives = Utils.randomiseElectives(year9Students, randomElectiveSubjects, year9Group, 5);
+        List<Set<Course>> year10Electives = Utils.randomiseElectives(year10Students, randomElectiveSubjects, year10Group, 4);
+        List<Set<Course>> year11Electives = Utils.randomiseElectives(year11Students, randomElectiveSubjects, year11Group, 4);
 
 
         // Generalised Workflow instantiation.
@@ -81,7 +77,7 @@ public class Main {
 //        factory.buildYearGroup(year11Students, year11Group, year11Electives);
 //        factory.buildYearGroup(year10Students, year10Group, year10Electives);
 //        factory.buildYearGroup(year9Students, year9Group, year9Electives);
-        factory.buildYearGroup(year8Students, year8Group, new ArrayList<>());
+//        factory.buildYearGroup(year8Students, year8Group, new ArrayList<>());
         factory.buildYearGroup(year7Students, year7Group, new ArrayList<>());
 
 //        List<TessellationBox<TimetablePeriod>> allBoxes = factory.getAllBoxes();
@@ -101,29 +97,6 @@ public class Main {
 
 
 
-    }
-
-    @NotNull
-    private static List<Set<Course>> randomiseElectives(List<Student> studentList, RandomElectiveSubjects randomElectiveSubjects, YearGroup year9Group, int howMany) {
-        Map<Student, Set<Course>> studentElectives = studentList.stream().collect(Collectors.toMap(
-                        student -> student,
-                        student -> new HashSet<>(randomElectiveSubjects.getRandomElectives(howMany, year9Group))
-                )
-        );
-        studentElectives.forEach((Student::setElectives));
-
-        return studentElectives.values()
-                .stream()
-                .toList();
-    }
-
-    private static List<Student> generateStudents(int numberOfStudentsPerYear, RandomNameGenerator randomNameGenerator, YearGroup yearGroup) {
-        return Stream.generate(randomNameGenerator::getNextName)
-                .limit(numberOfStudentsPerYear)
-                .map(fullName -> fullName.split(" "))
-                .map(array -> new Student(array[0], array[1]))
-                .map(student -> student.setCurrentYearGroup(yearGroup))
-                .toList();
     }
 
 }

@@ -126,6 +126,10 @@ public class JuddTimetableConstants {
                 }
             }
         }
+
+        juddTimetable.addValidLessonTimeSize(1);
+        juddTimetable.addValidLessonTimeSize(2);
+
         return juddTimetable;
     }
 }

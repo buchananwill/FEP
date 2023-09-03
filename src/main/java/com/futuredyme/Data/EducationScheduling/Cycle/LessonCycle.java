@@ -8,6 +8,7 @@ import com.futuredyme.Data.People.Teacher;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Tessellation.CanTessellate;
+import com.futuredyme.Data.Tessellation.Occupier;
 
 import java.time.Duration;
 import java.util.*;
@@ -15,7 +16,7 @@ import java.util.stream.Stream;
 
 import static com.futuredyme.Data.Scheduling.Timetable.SECONDS_IN_A_DAY;
 
-public class LessonCycle implements CanTessellate<TimetablePeriod> {
+public class LessonCycle implements CanTessellate<TimetablePeriod>, Occupier<TimetablePeriod> {
     final Course course;
     private final List<Teacher> teachersList = new ArrayList<>();
 

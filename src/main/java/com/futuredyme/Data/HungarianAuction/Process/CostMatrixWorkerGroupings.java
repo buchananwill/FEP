@@ -1,0 +1,329 @@
+package com.futuredyme.Data.HungarianAuction.Process;
+
+import com.futuredyme.Data.HungarianAuction.Elements.DoNothingTask;
+import com.futuredyme.Data.HungarianAuction.Elements.Assignment;
+import com.futuredyme.Data.HungarianAuction.Elements.TaskOffering;
+import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
+
+import java.util.*;
+
+public class CostMatrixWorkerGroupings<T> {
+    public static final int NUMBER_OF_ARRAY_DIMENSIONS = 2;
+    public static final int NEGATIVE_SEARCH_RESULT = -1;
+    public static final int ROW_INDEX = 0;
+    public static final int COLUMN_INDEX = 1;
+    private static final double NO_ASSIGNMENTS_MADE = -1;
+    private final double[][] costsWorkerTask;
+    private final List<WorkerGrouping<T>> workers;
+    private final List<TaskOffering<T>> tasks;
+    private final boolean[] rowsCrossed;
+    private final boolean[] columnsCrossed;
+
+    private final boolean[][] starredValues;
+    private final boolean[][] primedValues;
+
+    private final int size;
+
+    enum Dimension {
+        WORKER,
+        TASK
+    }
+
+
+    private final Set<Assignment<T>> assignedTasks = new HashSet<>();
+
+    public CostMatrixWorkerGroupings(List<WorkerGrouping<T>> workerGroupings, List<TaskOffering<T>> tasks) {
+        if (workerGroupings.size() != tasks.size())
+            throw new IllegalArgumentException(workerGroupings + " size must equal " + tasks + " size.");
+
+        this.size = workerGroupings.size();
+
+        this.workers = workerGroupings;
+        this.tasks = tasks;
+
+        costsWorkerTask = new double[size][size];
+        rowsCrossed = new boolean[size];
+        columnsCrossed = new boolean[size];
+        starredValues = new boolean[size][size];
+        primedValues = new boolean[size][size];
+
+        uncrossAllRowsAndColumns();
+
+        for (int array = 0; array < size; array++) {
+            double[] row = costsWorkerTask[array];
+            Arrays.fill(row, Double.POSITIVE_INFINITY);
+        }
+
+        workers.forEach(this::addCostsToMatrix);
+
+
+    }
+
+    private void uncrossAllRowsAndColumns() {
+        Arrays.fill(rowsCrossed, false);
+        Arrays.fill(columnsCrossed, false);
+    }
+
+    private void unPrimeAllValues() {
+        for (int row = 0; row < size; row++) {
+            Arrays.fill(primedValues[row], false);
+        }
+    }
+
+    private void addCostsToMatrix(WorkerGrouping<T> workerGrouping) {
+        for (TaskOffering<T> task :
+                tasks) {
+            int workerIndex = workers.indexOf(workerGrouping);
+            int taskIndex = tasks.indexOf(task);
+            double cost = task.getCost(workerGrouping);
+            costsWorkerTask[workerIndex][taskIndex] = cost;
+        }
+    }
+
+    public void computeMarginalTaskCosts() {
+//        For each COLUMN and ROW:
+//              - find the minimum value
+//              - subtract it from all the values
+        normaliseDimension(Dimension.TASK);
+
+        normaliseDimension(Dimension.WORKER);
+
+    }
+
+    private void normaliseDimension(Dimension normalisedAxis) {
+        int worker = 0;
+        int task = 0;
+
+        for (int outer = 0; outer < this.size; outer++) {
+            double lowestValueChecked = Double.MAX_VALUE;
+            if (normalisedAxis == Dimension.TASK) task = outer;
+            else worker = outer;
+            for (int inner = 0; inner < this.size; inner++) {
+                if (normalisedAxis == Dimension.TASK) worker = inner;
+                else task = inner;
+                double nextValue = costsWorkerTask[worker][task];
+                lowestValueChecked = Math.min(lowestValueChecked, nextValue);
+            }
+            for (int inner = 0; inner < this.size; inner++) {
+                if (normalisedAxis == Dimension.WORKER) worker = inner;
+                else task = inner;
+                double absoluteValue = costsWorkerTask[worker][task];
+                costsWorkerTask[worker][task] = absoluteValue - lowestValueChecked;
+            }
+        }
+
+    }
+
+    public boolean applyMinimumCrossings() {
+        uncrossAllRowsAndColumns();
+        starSingleZeroColumns();
+
+        if (countStarredValues() == size) {
+            confirmStarredAssignments();
+            return true;
+        }
+
+        boolean coveringAllZeros = true;
+        int[] uncrossedZero = new int[NUMBER_OF_ARRAY_DIMENSIONS];
+        while (coveringAllZeros) {
+            crossStarredColumns();
+            boolean columnSwappingLoop = true;
+            while (columnSwappingLoop) {
+                uncrossedZero = findUnCrossedZero();
+                if (uncrossedZero[ROW_INDEX] == NEGATIVE_SEARCH_RESULT) {
+                    columnSwappingLoop = false;
+                    coveringAllZeros = false;
+                }
+                else
+                    columnSwappingLoop = swapColumnForRow(uncrossedZero);
+            }
+            if (coveringAllZeros) {
+                Deque<int[]> primeStarWalk = findPrimeStarWalk(uncrossedZero);
+                permutationPrimesAndStars(primeStarWalk);
+                uncrossAllRowsAndColumns();
+                unPrimeAllValues();
+            }
+        }
+        return false;
+    }
+    
+    private void permutationPrimesAndStars(Deque<int[]> primeStarWalk) {
+        boolean prime = true;
+        while(!primeStarWalk.isEmpty()) {
+            int[] nextValue = primeStarWalk.poll();
+            int row = nextValue[ROW_INDEX];
+            int column = nextValue[COLUMN_INDEX];
+            if (prime) {
+                primedValues[row][column] = false;
+                starredValues[row][column] = true;
+                prime = false;
+            } else {
+                starredValues[row][column] = false;
+                prime = true;
+            }
+        }
+    }
+    
+    private Deque<int[]> findPrimeStarWalk(int[] uncrossedZero) {
+        Deque<int[]> walkList = new ArrayDeque<>();
+        walkList.push(uncrossedZero);
+        boolean continuingWalk = true;
+        while(continuingWalk) {
+            int[] primedZero  = walkList.peek();
+            if (primedZero==null)
+                throw new IllegalArgumentException("Uncrossed zero cannot be null." + this);
+            int[] nextStarredZero = findStarInColumn(primedZero);
+            if (nextStarredZero[ROW_INDEX] == NEGATIVE_SEARCH_RESULT) continuingWalk = false;
+            else {
+                walkList.push(nextStarredZero);
+                int[] nextPrimeZero = findPrimeInRow(nextStarredZero);
+                walkList.push(nextPrimeZero);
+            }
+        }
+        return walkList;
+    }
+
+    
+    private boolean swapColumnForRow(int[] primedZero) {
+        int row = primedZero[ROW_INDEX];
+        int column = checkForStarInRow(row);
+            if (column != NEGATIVE_SEARCH_RESULT) {
+                columnsCrossed[column] = false;
+                rowsCrossed[row] = true;
+                return true;
+            } else return false;
+    }
+
+    private void confirmStarredAssignments() {
+        for (int row = 0; row < size; row++) {
+            for (int column = 0; column < size; column++) {
+                if (starredValues[row][column]) {
+                    TaskOffering<T> task = tasks.get(column);
+                    if (task instanceof DoNothingTask<T>) continue;
+                    WorkerGrouping<T> worker = workers.get(row);
+                    assignedTasks.add(new Assignment<>(task, worker));
+                }
+            }
+        }
+    }
+
+    private void crossStarredColumns() {
+        for (int row = 0; row < size; row++) {
+            for (int column = 0; column < size; column++) {
+                if (starredValues[row][column]) columnsCrossed[column] = true;
+            }
+        }
+    }
+
+    private int[] findPrimeInRow(int[] starredZero) {
+        int row = starredZero[ROW_INDEX];
+        for (int column = 0; column < size; column++) {
+            if (primedValues[row][column]) {
+                return new int[]{row, column};
+            }
+        }
+        return new int[]{NEGATIVE_SEARCH_RESULT,NEGATIVE_SEARCH_RESULT};
+    }
+
+    private int[] findStarInColumn(int[] primedColumn) {
+    int column = primedColumn[COLUMN_INDEX];
+        for (int row = 0; row < size; row++) {
+            if (starredValues[row][column]) {
+                return new int[]{row, column};
+            }
+        }
+        return new int[]{NEGATIVE_SEARCH_RESULT, NEGATIVE_SEARCH_RESULT};
+    }
+
+    private int checkForStarInRow(int row) {
+        for (int column = 0; column < size; column++) {
+            if (starredValues[row][column]) return column;
+        }
+        return NEGATIVE_SEARCH_RESULT;
+    }
+
+    private int[] findUnCrossedZero() {
+        for (int worker = 0; worker < size; worker++) {
+            if (rowsCrossed[worker]) continue;
+            for (int task = 0; task < size; task++) {
+                if (columnsCrossed[task]) continue;
+                if (costsWorkerTask[worker][task] == 0) {
+                    primedValues[worker][task] = true;
+                    return new int[]{worker, task};
+                }
+            }
+        }
+        return new int[]{NEGATIVE_SEARCH_RESULT,NEGATIVE_SEARCH_RESULT};
+    }
+
+
+    private int countStarredValues() {
+        int starCount = 0;
+        for (int row = 0; row < size; row++) {
+            int column = checkForStarInRow(row);
+            if (column != NEGATIVE_SEARCH_RESULT) starCount++;
+        }
+        return starCount;
+    }
+
+
+    private void starSingleZeroColumns() {
+
+        for (int task = 0; task < this.size; task++) {
+            int countZeros = 0;
+            int workerIndex = 0;
+            for (int worker = 0; worker < this.size; worker++) {
+                if (costsWorkerTask[worker][task] == 0D) {
+                    countZeros++;
+                    workerIndex = worker;
+                }
+            }
+            if (countZeros == 1 && (checkForStarInRow(workerIndex) == NEGATIVE_SEARCH_RESULT)) {
+                starredValues[workerIndex][task] = true;
+            }
+        }
+    }
+
+    public void modifyCostsByLowestUncrossedValue() {
+        double lowestUncrossedValue = Double.MAX_VALUE;
+        for (int worker = 0; worker < this.size; worker++) {
+            for (int task = 0; task < this.size; task++) {
+                if (!rowsCrossed[worker] && !columnsCrossed[task])
+                    lowestUncrossedValue = Math.min(lowestUncrossedValue, costsWorkerTask[worker][task]);
+            }
+        }
+        for (int worker = 0; worker < this.size; worker++) {
+            for (int task = 0; task < this.size; task++) {
+                int crossingsCoefficient = -1;
+                if (rowsCrossed[worker]) crossingsCoefficient += 1;
+                if (columnsCrossed[task]) crossingsCoefficient += 1;
+                double modifiedValue = costsWorkerTask[worker][task] + (crossingsCoefficient * lowestUncrossedValue);
+                costsWorkerTask[worker][task] = modifiedValue;
+            }
+        }
+
+    }
+
+    public Set<Assignment<T>> getAssignments() {
+        return Collections.unmodifiableSet(assignedTasks);
+    }
+
+    public void overrideAssignmentCost(Assignment<T> invalidAssignment, double cost){
+        int taskIndex = tasks.indexOf(invalidAssignment.task());
+        int workerIndex = workers.indexOf(invalidAssignment.workers());
+        costsWorkerTask[workerIndex][taskIndex] = cost;
+    }
+
+    public double getSumOfAssignments() {
+        if (assignedTasks.isEmpty()) return NO_ASSIGNMENTS_MADE;
+        return assignedTasks.stream()
+                .mapToDouble(this::getAssignmentCost)
+                .sum();
+    }
+
+    private double getAssignmentCost(Assignment<T> assignment) {
+        int worker = workers.indexOf(assignment.workers());
+        int task = tasks.indexOf(assignment.task());
+        return costsWorkerTask[worker][task];
+    }
+}

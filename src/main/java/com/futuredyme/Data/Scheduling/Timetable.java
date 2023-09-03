@@ -1,9 +1,7 @@
 package com.futuredyme.Data.Scheduling;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Stream;
 
 public class Timetable implements ITimetable {
@@ -11,6 +9,12 @@ public class Timetable implements ITimetable {
     public static final int SECONDS_IN_A_DAY = 86400;
     private final List<TimetablePeriod> periods;
     private final int cycleLengthInWeeks;
+
+    public Set<Integer> getValidLessonTimeSizes() {
+        return new HashSet<>(validLessonTimeSizes);
+    }
+
+    private final Set<Integer> validLessonTimeSizes = new HashSet<>();
 
     public Timetable(int cycleLengthInWeeks) {
         this.periods = new ArrayList<>();
@@ -21,6 +25,12 @@ public class Timetable implements ITimetable {
         periods.add(period);
         periods.sort(Comparator.naturalOrder());
     }
+
+    public void addValidLessonTimeSize(int validLessonTimeSize) {
+        validLessonTimeSizes.add(validLessonTimeSize);
+    }
+
+
 
     @Override
     public List<TimetablePeriod> getPeriods() {

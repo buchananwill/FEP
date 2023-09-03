@@ -1,7 +1,7 @@
 //package com.futuredyme.Sandbox;
 //
-//import com.futuredyme.Data.HungarianAuction.TaskSource;
-//import com.futuredyme.Data.HungarianAuction.TaskAuctionHouse;
+//import com.futuredyme.Data.HungarianAuction.Elements.TaskSource;
+//import com.futuredyme.Data.HungarianAuction.Process.TaskAuctionHouse;
 //import com.futuredyme.Data.Education.Course;
 //import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 //import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle.Factory;

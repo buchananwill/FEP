@@ -1,0 +1,27 @@
+package com.futuredyme.Data.HungarianAuction.Elements;
+
+import java.util.List;
+import java.util.Set;
+
+public class AuctionResult<T> {
+
+    private final Set<Assignment<T>> assignmentSet;
+
+
+    public AuctionResult(Set<Assignment<T>> assignedWorkerGroupingList) {
+        this.assignmentSet = assignedWorkerGroupingList;
+
+    }
+
+    // getters
+    public Set<Assignment<T>> getAssignmentSet() {
+        return assignmentSet;
+    }
+
+    public List<WorkerGrouping<T>> getAssignedWorkers() {
+        return this.assignmentSet.stream().map(Assignment::workers).toList();
+
+    }
+
+
+}

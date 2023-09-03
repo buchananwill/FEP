@@ -1,7 +1,7 @@
 package com.futuredyme.GUI.Interfaces;
 
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
-import com.futuredyme.Data.Tessellation.Boxes.TessellationBox;
+import com.futuredyme.Data.Tessellation.TessellationBox;
 
 public interface SchedulingAction {
     void setBoxInFocus(TessellationBox<TimetablePeriod> boxInFocus);

@@ -3,7 +3,7 @@ package com.futuredyme.Data.EducationScheduling.Boxes;
 import com.futuredyme.Data.Registry.RegistryReadQueries;
 import com.futuredyme.Data.Registry.RegistryWriteQueries;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
-import com.futuredyme.Data.Tessellation.Boxes.TessellationBox;
+import com.futuredyme.Data.Tessellation.TessellationBox;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;

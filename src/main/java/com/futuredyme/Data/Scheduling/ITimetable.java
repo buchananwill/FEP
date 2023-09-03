@@ -1,8 +1,7 @@
 package com.futuredyme.Data.Scheduling;
 
-import com.futuredyme.Data.Scheduling.TimetablePeriod;
-
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
 public interface ITimetable {
@@ -14,4 +13,5 @@ public interface ITimetable {
 
     long getCycleLengthInSeconds();
 
+    Set<Integer> getValidLessonTimeSizes();
 }

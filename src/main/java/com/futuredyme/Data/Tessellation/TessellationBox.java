@@ -1,0 +1,50 @@
+package com.futuredyme.Data.Tessellation;
+
+import com.futuredyme.Data.Scheduling.LessonTime;
+import com.futuredyme.Data.Scheduling.TimetablePeriod;
+
+import java.util.List;
+import java.util.Set;
+
+/** Needs to build on the domain, subdomain hierarchy.
+ * Domain needs to replace capacity.
+ * */
+public interface TessellationBox<U extends Comparable<U>> extends Comparable<TessellationBox<U>>{
+    void addObserver(Observer o);
+    void removeObserver(Observer o);
+    void notifyObservers();
+
+
+    boolean assignSubDomain(SubDomain<TimetablePeriod> subDomain, Occupier<TimetablePeriod> occupier);
+
+    long countAvailability(int subDomainSize);
+
+    boolean subDomainIsAvailable(SubDomain<U> uSubDomain);
+
+    int countBoxIntersections();
+    Capacity<U> getTotalCapacity();
+    Capacity<U> getOccupied();
+    Capacity<U> getResidual();
+    boolean contains(CanTessellate<U> iCanTessellate);
+    boolean excludes(CanTessellate<U> iCanTessellate);
+    boolean couldInclude(CanTessellate<U> iCanTessellate);
+    boolean add(CanTessellate<U> iCanTessellate);
+    boolean remove(CanTessellate<U> iCanTessellate);
+    Set<CanTessellate<U>> getContents(); // Returns an unmodifiable view of the items in the box.
+
+    List<CanTessellate<U>> getOwnersOf(U tessellationUnit);
+
+    /** Returns true if the box has a cache, or false if cache is null.
+     * */
+    boolean checkResidualCache();
+
+    void clearCache();
+
+    Set<Domain<U>> getDomains();
+
+    Set<Domain<U>> getDomains(SubDomain<U> subDomain);
+    Set<Domain<U>> getDomainsWithAvailability();
+
+    Set<U> getUnMappedUnits();
+}
+

@@ -2,10 +2,10 @@ package com.futuredyme.Data.EducationScheduling.School;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
-import com.futuredyme.Data.HungarianAuction.TaskExtractor;
-import com.futuredyme.Data.HungarianAuction.TaskPool;
+import com.futuredyme.Data.HungarianAuction.Process.TaskExtractor;
+import com.futuredyme.Data.HungarianAuction.Elements.TaskPool;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
-import com.futuredyme.Data.Tessellation.Boxes.TessellationBox;
+import com.futuredyme.Data.Tessellation.TessellationBox;
 import com.futuredyme.Sandbox.SubjectName;
 import org.jetbrains.annotations.NotNull;
 

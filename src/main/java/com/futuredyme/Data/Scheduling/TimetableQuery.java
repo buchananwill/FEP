@@ -6,6 +6,7 @@ import com.futuredyme.Utils.Collatz;
 
 import java.time.Duration;
 import java.util.*;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -28,7 +29,7 @@ public class TimetableQuery {
     private void cacheSeedSequence() {
         Set<TimetablePeriod> unsequencedPeriods = new HashSet<>(timetable.getPeriods());
         int currentSeed = Collatz.PRINCIPAL_SEED;
-        while (unsequencedPeriods.size() > 0) {
+        while (!unsequencedPeriods.isEmpty()) {
             double phase = Collatz.mantissaBase2(currentSeed);
             TimetablePeriod period = getNearestPeriodFromPhase(phase, unsequencedPeriods);
             periodSeedList.add(period);
@@ -135,6 +136,7 @@ public class TimetableQuery {
                 .map(LessonTime::new);
     }
 
+    // TODO replace this logic with cached and/or user defined values for valid LessonTime subdomains.
     private boolean isContinuousLesson(List<TimetablePeriod> potentialSpread) {
         Duration epsilon = Duration.ofSeconds(1);
         Collections.sort(potentialSpread);
@@ -250,5 +252,11 @@ public class TimetableQuery {
 
     public long getCycleLengthInSeconds() {
         return timetable.getCycleLengthInSeconds();
+    }
+
+    public Set<LessonTime> getLessonsAllSizes() {
+        Set<Integer> validLessonTimeSizes = timetable.getValidLessonTimeSizes();
+        return validLessonTimeSizes.stream().flatMap(this::getLessons)
+                .collect(Collectors.toSet());
     }
 }

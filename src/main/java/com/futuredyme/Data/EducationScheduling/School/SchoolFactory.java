@@ -7,10 +7,10 @@ import com.futuredyme.Data.EducationScheduling.Boxes.SingleLayerCycleBox;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
-import com.futuredyme.Data.HungarianAuction.TaskPool;
+import com.futuredyme.Data.HungarianAuction.Elements.TaskPool;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
-import com.futuredyme.Data.Tessellation.Boxes.TessellationBox;
+import com.futuredyme.Data.Tessellation.TessellationBox;
 import com.futuredyme.Sandbox.YearGroup;
 import org.jetbrains.annotations.NotNull;
 
@@ -25,7 +25,7 @@ public class SchoolFactory {
 
     private final Map<Student, SingleLayerCycleBox<Student>> studentLayerCycleBoxMap = new HashMap<>();
     private final Map<YearGroup, MultiLayerCycleBox<Student>> yearGroupCycleBoxMap = new HashMap<>();
-    private final Map<YearGroup, List<MultiLayerCycleBox<Student>>> yearGroupLessonCycleBoxMap = new HashMap<>();
+    private final Map<YearGroup, List<MultiLayerCycleBox<Student>>> formGroupCycleBoxMap = new HashMap<>();
 
     public List<TessellationBox<TimetablePeriod>> getAllBoxes() {
         return allBoxes;
@@ -52,9 +52,9 @@ public class SchoolFactory {
     public void buildYearGroup(List<Student> studentsToAllocate, YearGroup yearGroup, List<Set<Course>> electiveChoices) {
 
 
-        yearGroupLessonCycleBoxMap.computeIfAbsent(yearGroup, k -> new ArrayList<>()).addAll(builder.createFormGroupCycleBoxes(yearGroup, studentsToAllocate));
+        formGroupCycleBoxMap.computeIfAbsent(yearGroup, k -> new ArrayList<>()).addAll(builder.createFormGroupCycleBoxes(yearGroup, studentsToAllocate));
 
-        List<MultiLayerCycleBox<Student>> formGroupBoxes = yearGroupLessonCycleBoxMap.get(yearGroup);
+        List<MultiLayerCycleBox<Student>> formGroupBoxes = formGroupCycleBoxMap.get(yearGroup);
 
         // Assign the students to formBoxes before the allocation begins.
         divideStudentsBetweenBoxes(formGroupBoxes, studentsToAllocate);
@@ -107,9 +107,10 @@ public class SchoolFactory {
     }
 
     private void divideStudentsBetweenBoxes(List<MultiLayerCycleBox<Student>> formGroupBoxList, Collection<Student> studentsToAllocate) {
+
         // Map the student list to a SingleLayerCycleBox list.
         studentsToAllocate.forEach(student -> studentLayerCycleBoxMap.put(
-                student, builder.initStudentLayerCycleBox()
+                student, builder.initSingleLayerCycleBox()
         ));
 
         Deque<MultiLayerCycleBox<Student>> formGroupBoxDeque = new ArrayDeque<>(formGroupBoxList);
@@ -117,8 +118,10 @@ public class SchoolFactory {
             if (formGroupBoxDeque.isEmpty()) throw new IllegalArgumentException("Where are the boxes?");
             SingleLayerCycleBox<Student> studentSingleLayerCycleBox = studentLayerCycleBoxMap.get(student);
             MultiLayerCycleBox<Student> nextBox = formGroupBoxDeque.poll();
-            if (studentSingleLayerCycleBox != null && nextBox != null)
+            if (studentSingleLayerCycleBox != null && nextBox != null) {
                 nextBox.alignBox(studentSingleLayerCycleBox);
+                studentSingleLayerCycleBox.setDomains(nextBox.getDomains());
+            }
             formGroupBoxDeque.add(nextBox);
         }
 
@@ -151,7 +154,7 @@ public class SchoolFactory {
             MultiLayerCycleBox<Student> studentMultiLayerCycleBox = yearGroupCycleBoxMap.get(yearGroup);
             studentMultiLayerCycleBox.alignBox(box);
         } else {
-            yearGroupCycleBoxMap.put(yearGroup, new MultiLayerCycleBox<>());
+            yearGroupCycleBoxMap.put(yearGroup, builder.getMultiLayerCycleBox());
             MultiLayerCycleBox<Student> yearGroupCycleBox = yearGroupCycleBoxMap.get(yearGroup);
             Set<LessonCycle> fixedCycles = builder.getFixedCycles(yearGroup);
             yearGroupCycleBox.alignBox(box);
@@ -195,7 +198,7 @@ public class SchoolFactory {
 
         MultiLayerCycleBox<Student> yearGroupCycleBox = yearGroupCycleBoxMap.computeIfAbsent(
                 yearGroup,
-                k -> new MultiLayerCycleBox<>()
+                k -> builder.getMultiLayerCycleBox()
         );
         List<CycleFactory> representativeFactoryList = new ArrayList<>(
                 builder.initObligFactories(yearGroup, yearGroupCycleBox, AllocationType.YEAR_GROUP_INTERSECTION)

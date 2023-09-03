@@ -2,8 +2,8 @@ package com.futuredyme.Data.Education;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
-import com.futuredyme.Data.HungarianAuction.EntryToken;
-import com.futuredyme.Data.HungarianAuction.TaskSource;
+import com.futuredyme.Data.HungarianAuction.Elements.EntryToken;
+import com.futuredyme.Data.HungarianAuction.Elements.TaskSource;
 
 import java.util.ArrayList;
 import java.util.Collections;

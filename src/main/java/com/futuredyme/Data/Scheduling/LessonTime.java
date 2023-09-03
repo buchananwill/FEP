@@ -1,10 +1,11 @@
 package com.futuredyme.Data.Scheduling;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
-import com.futuredyme.Data.HungarianAuction.TaskCost;
-import com.futuredyme.Data.HungarianAuction.TaskOffering;
-import com.futuredyme.Data.HungarianAuction.Worker;
-import com.futuredyme.Data.HungarianAuction.WorkerGrouping;
+import com.futuredyme.Data.HungarianAuction.Elements.TaskCost;
+import com.futuredyme.Data.HungarianAuction.Elements.TaskOffering;
+import com.futuredyme.Data.HungarianAuction.Elements.Worker;
+import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
+import com.futuredyme.Data.Tessellation.SubDomain;
 
 import java.time.Duration;
 import java.time.LocalTime;
@@ -19,24 +20,24 @@ import java.util.stream.Stream;
 * If Lesson objects are mutable and you want to prevent them from being changed, consider deep copying them or making Lesson immutable.
 * */
 
-public class LessonTime implements Comparable<LessonTime>, WorkerGrouping<CycleFactory>  {
+public class LessonTime implements Comparable<LessonTime>, WorkerGrouping<CycleFactory>, SubDomain<TimetablePeriod> {
     private final Set<TimetablePeriod> timetablePeriods = new HashSet<>();
-    private final int length;
+    private final int size;
 
     public LessonTime(List<TimetablePeriod> periods) {
         timetablePeriods.addAll(periods);
 
-        length = timetablePeriods.size();
+        size = timetablePeriods.size();
     }
 
     public LessonTime(TimetablePeriod period) {
         timetablePeriods.add(period);
-        length = timetablePeriods.size();
+        size = timetablePeriods.size();
     }
 
 
     public LessonTime(int length) {
-        this.length = length;
+        this.size = length;
     }
 
     public List<TimetablePeriod> getTimetablePeriods() {
@@ -78,10 +79,6 @@ public class LessonTime implements Comparable<LessonTime>, WorkerGrouping<CycleF
         return timetablePeriods1.get(0).compareTo(timetablePeriods2.get(0));
     }
 
-    public int length() {
-        return this.length;
-    }
-
     public Stream<TimetablePeriod> streamPeriods() {
         return timetablePeriods.stream().sorted(Comparator.naturalOrder());
     }
@@ -90,7 +87,7 @@ public class LessonTime implements Comparable<LessonTime>, WorkerGrouping<CycleF
     public String toString() {
         return "Lesson{" +
                 "timetablePeriods=" + timetablePeriods +
-                ", length=" + length +
+                ", length=" + size +
                 '}';
     }
 
@@ -119,21 +116,23 @@ public class LessonTime implements Comparable<LessonTime>, WorkerGrouping<CycleF
         return streamPeriods().allMatch(residual::contains);
     }
 
-
-
+    @Override
+    public Set<TimetablePeriod> getUnits() {
+        return getPeriodSet();
+    }
 
     public Set<TimetablePeriod> getPeriodSet() {
         return new HashSet<>(timetablePeriods);
     }
 
     @Override
-    public Set<Worker<CycleFactory>> getWorkers() {
+    public Set<Worker<CycleFactory>> getWorkerUnits() {
         return new HashSet<>(timetablePeriods);
     }
 
     @Override
     public int getSize() {
-        return length;
+        return size;
     }
 
     @Override
