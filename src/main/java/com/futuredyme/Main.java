@@ -74,8 +74,8 @@ public class Main {
         SchoolFactory factory = new SchoolFactory(juddBuilder, cycleBoxRegistry);
 
         // Injected test arguments.
-//        factory.buildYearGroup(year11Students, year11Group, year11Electives);
-//        factory.buildYearGroup(year10Students, year10Group, year10Electives);
+        factory.buildYearGroup(year11Students, year11Group, year11Electives);
+        factory.buildYearGroup(year10Students, year10Group, year10Electives);
         factory.buildYearGroup(year9Students, year9Group, year9Electives);
         factory.buildYearGroup(year8Students, year8Group, new ArrayList<>());
         factory.buildYearGroup(year7Students, year7Group, new ArrayList<>());

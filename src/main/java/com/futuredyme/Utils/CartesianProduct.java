@@ -49,7 +49,6 @@ public class CartesianProduct<T> {
         if (nextCounterValue + 1 == nextLimit) {
             if (counter == numberOfLists()-1) {
                 counters[counter] += 1;
-                System.out.println(counters[counter]);
                 return;
             }
             counters[counter] = 0;

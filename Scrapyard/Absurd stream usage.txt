@@ -1,0 +1,36 @@
+    Map<Integer, List<Course>> boxCountCourseMap = coursePresets.getObligatoryCourses(key)
+                .stream().filter(course -> course.getAllocationType().equals(AllocationType.PARTIAL_INTERSECTION))
+                .collect(Collectors.toMap(
+                        Function.identity(),
+                        course -> computeNumberOfBoxesNeeded(course.getMaximumStudentsPerCycle(), studentsToAllocate)
+                ))
+                .entrySet()
+                .stream()
+                .collect(Collectors.groupingBy(
+                        Map.Entry::getValue,
+                        Collectors.mapping(Map.Entry::getKey, Collectors.toList())
+                ));
+        // Integer -> how many boxes to make.
+        // Courses -> what cycles to associate with these boxes.
+        Map<IntersectedCycleBox<Student>, List<CycleFactory>> masterMap = boxCountCourseMap.entrySet()
+                .stream()
+                .flatMap(entry -> {
+                            Integer numberOfBoxes = entry.getKey();
+                            List<Course> courseList = entry.getValue();
+                            List<IntersectedCycleBox<Student>> boxList = Stream.generate(IntersectedCycleBox<Student>::new).limit(numberOfBoxes).toList();
+                            List<List<CycleFactory>> factoryList = Stream.generate(() -> courseList.stream().map(course -> new CycleFactory(course, cycleRegistry, queryEngine)).toList()).limit(numberOfBoxes).toList();
+                            Map<IntersectedCycleBox<Student>, List<CycleFactory>> cycleBoxListMap = IntStream.range(0, numberOfBoxes)
+                                    .boxed()
+                                    .collect(Collectors.toMap(
+                                            boxList::get,
+                                            factoryList::get
+                                    ));
+                            return cycleBoxListMap.entrySet().stream();
+                        }
+
+                )
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        Map.Entry::getValue
+                ));
+        return masterMap;

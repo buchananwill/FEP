@@ -16,7 +16,7 @@ public class RandomElectiveSubjects {
         initialiseControlledRandomElectives();
     }
 
-    public List<Course> getRandomElectives(int howMany, YearGroup yearGroup) {
+    public List<Course> getControlledRandomElectives(int howMany, YearGroup yearGroup) {
         Set<Course> optionalCourses = coursePresets.getOptionalCourses(yearGroup);
         LinkedList<Course> courseLinkedList = new LinkedList<>(optionalCourses);
         Collections.shuffle(courseLinkedList);
@@ -34,6 +34,14 @@ public class RandomElectiveSubjects {
         controlledRandomDeque.add(poll);
 //        return Stream.generate(() -> courseLinkedList.remove(0)).limit(howMany).toList();
         return endList;
+    }
+    public List<Course> getRandomElectives(int howMany, YearGroup yearGroup) {
+        Set<Course> optionalCourses = coursePresets.getOptionalCourses(yearGroup);
+        LinkedList<Course> courseLinkedList = new LinkedList<>(optionalCourses);
+        Collections.shuffle(courseLinkedList);
+        if (howMany > optionalCourses.size()) throw new IllegalArgumentException("Not enough electives");
+        return Stream.generate(() -> courseLinkedList.remove(0)).limit(howMany).toList();
+
     }
 
     private void initialiseControlledRandomElectives() {

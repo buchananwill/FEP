@@ -17,6 +17,7 @@ import com.futuredyme.Data.HungarianAuction.Process.TaskAuctionHouse;
 import com.futuredyme.Data.Scheduling.*;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
+import com.futuredyme.Development.TimerLogger;
 import com.futuredyme.Sandbox.YearGroup;
 import org.jetbrains.annotations.NotNull;
 
@@ -113,34 +114,21 @@ public class SchoolBuilder {
     }
 
     public void callAuctions() {
-        Map<LocalTime, String> timerMap = new HashMap<>();
+        TimerLogger timerLogger = new TimerLogger();
         int runningAuctions = taskAuctionHouse.countRunningAuctions();
-        timerMap.put(LocalTime.now(), "Start Auctions: " + runningAuctions);
+
+        timerLogger.log("Start Auctions: " + runningAuctions);
+
         while (runningAuctions > 0 ) {
             taskAuctionHouse.callNextAuction();
-
-
             runningAuctions--;
-            timerMap.put(LocalTime.now(), "Auctions left: " + runningAuctions);
-//            taskAuctionHouse.getTaskSourcesFromLastAuction().stream().map(taskSource -> (CycleFactory) taskSource).forEach(CycleFactory::updateDomainAvailability);
-//            checkFactoriesHaveDomainSurplus();
-            timerMap.put(LocalTime.now(), "Domains updated.");
+            timerLogger.log("Auctions left: " + runningAuctions);
+            timerLogger.log("Domains updated.");
         }
 
-        StringBuilder callAuctionLog = new StringBuilder();
-        List<LocalTime> timesInOrder = timerMap.keySet().stream().sorted(Comparator.naturalOrder()).toList();
-        LocalTime previousTimeMarker = timesInOrder.get(0);
-        callAuctionLog.append(timerMap.get(previousTimeMarker)).append("\n");
-        for (int nextTime = 1; nextTime < timesInOrder.size(); nextTime++) {
-            LocalTime nextTimeMarker = timesInOrder.get(nextTime);
-            long millis = Duration.between(previousTimeMarker, nextTimeMarker).toMillis();
-            callAuctionLog.append(millis).append("ms : ").append(timerMap.get(nextTimeMarker)).append("\n");
-            previousTimeMarker = nextTimeMarker;
-        }
-
-        System.out.println(callAuctionLog);
-
+        timerLogger.printLog();
     }
+
 
     private void checkFactoriesHaveDomainSurplus() {
 //        factoryRegistry.getAllEntries().forEach(CycleFactory::updateDomainAvailability);
@@ -154,12 +142,22 @@ public class SchoolBuilder {
         List<CycleFactory> cycleFactoryList = courses.stream()
                 .map(course -> new CycleFactory(course, cycleRegistry, queryEngine))
                 .toList();
-        cycleFactoryList.forEach(cycleFactory -> cycleFactory.setAllocationCostCalculator(allocationCalculator));
+        cycleFactoryList.forEach(cycleFactory -> {
+            cycleFactory.setAllocationCostCalculator(allocationCalculator);
+            factoryRegistry.addEntry(cycleFactory);
+        });
         return cycleFactoryList;
     }
 
-    public Set<LessonCycle> getFixedCycles(YearGroup yearGroup) {
-        return fixedCycles.getFixedCycles(yearGroup);
+    public void inputFixedCycles(YearGroup yearGroup, TessellationBox<TimetablePeriod> yearGroupBox) {
+        Set<LessonCycle> fixedLessonCycles = fixedCycles.getFixedCycles(yearGroup);
+        fixedLessonCycles.forEach(lessonCycle -> {
+            lessonCycle.getAllLessons().forEach(lessonTime -> {
+                yearGroupBox.assignSubDomain(lessonTime, lessonCycle);
+            });
+            yearGroupBox.add(lessonCycle);
+        });
+
     }
 
     public List<MultiLayerCycleBox<Student>> createFormGroupCycleBoxes(YearGroup key, List<Student> students) {
@@ -291,8 +289,10 @@ public class SchoolBuilder {
                 .getCourse();
 
         Set<CycleFactory> cycleFactorySet = courses.stream().map(course -> new CycleFactory(course, cycleRegistry, queryEngine)).collect(Collectors.toSet());
-
-        return new CarouselFactory(carouselCourse, cycleFactorySet, cycleRegistry, queryEngine);
+        CarouselFactory carouselFactory = new CarouselFactory(carouselCourse, cycleFactorySet, cycleRegistry, queryEngine);
+        factoryRegistry.addEntry(carouselFactory);
+        carouselFactory.setAllocationCostCalculator(this.allocationCalculator);
+        return carouselFactory;
     }
 
     public List<LessonCycle> getCyclesFromCarousel(YearGroup currentYearGroup, Set<Course> electives) {

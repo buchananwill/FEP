@@ -66,20 +66,19 @@ public class MultiLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
         return timetablePeriods;
     }
 
+    @Override @NotNull
+    public Set<CanTessellate<TimetablePeriod>> getContentsIncludingChildren() {
+        Set<CanTessellate<TimetablePeriod>> allContentsIncludingChildren = multiLayerCycles.isEmpty() ?
+                new HashSet<>() : new HashSet<>(multiLayerCycles);
+        if (!childBoxes.isEmpty()) childBoxes.stream()
+                .map(TessellationBox::getContentsIncludingChildren)
+                .forEach(allContentsIncludingChildren::addAll);
+        return allContentsIncludingChildren;
+    }
+
     @Override
     public boolean add(CanTessellate<TimetablePeriod> iCanTessellate) {
-        boolean alteration = false;
-        LessonCycle lessonCycle = (LessonCycle) iCanTessellate;
-        if (couldInclude(iCanTessellate)) {
-            for (TessellationBox<TimetablePeriod> pLessonCycleBox : childBoxes) {
-                alteration = pLessonCycleBox.add(lessonCycle) || alteration;
-            }
-        }
-        if (alteration) {
-            multiLayerCycles.add(iCanTessellate);
-            residualCache = null;
-        }
-        return alteration;
+      return multiLayerCycles.add(iCanTessellate);
     }
 
     @Override

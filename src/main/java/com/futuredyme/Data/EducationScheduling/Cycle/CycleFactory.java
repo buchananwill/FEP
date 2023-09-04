@@ -17,7 +17,6 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
 
     private final static SubjectSpecificCounters subjectCounters = SubjectSpecificCounters.getInstance();
     protected final LessonCycle lessonCycle;
-//    Map<LessonTime, Set<LessonCycle>> exclusionCache = new HashMap<>();
     private final LessonCycleRegistry cyclesRegistry;
     private final StringBuilder buildLog = new StringBuilder();
     private final Course course;
@@ -36,6 +35,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     private Duration minInterLessonDelta;
     private List<Integer> seedList;
     private CycleAllocationCalculator allocationCostCalculator;
+    private List<AllocationCostFunction> allocationCostFunctionList;
 
     public CycleFactory(Course course, LessonCycleRegistry cyclesRegistry, TimetableQuery queryEngine) {
         this.course = course;
@@ -52,9 +52,6 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         this.seedList = generateSeedList();
         addToLog("Lesson Cycle ID: " + lessonCycle.id);
 
-
-//        allDomains = DomainDivisionViaHourDurations.calculateDomains(timetableQuery, queryEngine.getAllPeriods(), minInterLessonDelta);
-//        availableDomains.addAll(allDomains);
     }
 
     private void addToLog(String string) {
@@ -86,7 +83,6 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
 
 
         // increaseSpacingBetweenLessonCyclesWithTwoLessons(lessonsTokens);
-
     }
 
     private List<Integer> generateSeedList() {
@@ -123,13 +119,13 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     public int projectDomainSurplusWithout(LessonTime lessonTime) {
         if (!lessonTimeIsFeasible(lessonTime)) return countAvailableDomainSurplus();
 
-        HashSet<TimetablePeriod> timetablePeriods = new HashSet<>(boxToConstrainCycle.getUnMappedUnitsThisLevel());
+        HashSet<TimetablePeriod> timetablePeriods = new HashSet<>(boxToConstrainCycle.getUnMappedUnitsIncludingParents());
 
-        HashSet<Domain<TimetablePeriod>> domains = new HashSet<>(unusedDomains);
+        HashSet<Domain<TimetablePeriod>> remainingDomains = new HashSet<>(unusedDomains);
         Set<TimetablePeriod> prospectiveLostPeriods = lessonTime.streamPeriods().collect(Collectors.toSet());
         timetablePeriods.removeAll(prospectiveLostPeriods);
-        domains.removeIf(domain -> domain.unitsInThisDomain().stream().noneMatch(timetablePeriods::contains));
-        return domains.size() - lessonAllocationTokens.size() - pendingAllocationTokens.size();
+        remainingDomains.removeIf(domain -> domain.unitsInThisDomain().stream().noneMatch(timetablePeriods::contains));
+        return remainingDomains.size() - lessonAllocationTokens.size() - pendingAllocationTokens.size();
         }
 
     private boolean lessonTimeIsFeasible(LessonTime candidateTime) {
@@ -145,7 +141,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     public void updateDomainAvailability(LessonTime acquiredLessonTime) {
         if (boxToConstrainCycle==null) {
 //            throw new IllegalArgumentException("Cannot update domains without constraining box");
-            System.out.println("No box with domains to update");
+//            System.out.println("No box with domains to update");
             return;
         }
         Set<Domain<TimetablePeriod>> domainsUsed = boxToConstrainCycle.getDomains(acquiredLessonTime);
@@ -163,14 +159,15 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         Set<TimetablePeriod> availablePeriods;
         if (boxToConstrainCycle!=null) {
             availablePeriods = boxToConstrainCycle.getUnMappedUnitsThisLevel();
-            if (!lessonTime.fits(availablePeriods))
-                throw new IllegalStateException("Incorrect allocation has occurred.");
-            boxToConstrainCycle.clearCache();
-            boxToConstrainCycle.assignSubDomain(lessonTime, this.lessonCycle);
+//      TODO  If this lesson time doesn't fit in the box - probably means this is a carousel. Need to handle this more elegantly though!
+            if (lessonTime.fits(availablePeriods)) {
+//                throw new IllegalStateException("Incorrect allocation has occurred.");
+                boxToConstrainCycle.clearCache();
+                boxToConstrainCycle.assignSubDomain(lessonTime, this.lessonCycle);
+            }
         }
         cyclesRegistry.addLessonToCycle(lessonTime, lessonCycle);
         updateDomainAvailability(lessonTime);
-
 
         // TODO SORT OUT FIXED CYCLE CREATION TO AVOID BACK DOOR BUGS.
         if (pendingAllocationTokens.stream().anyMatch(token -> token.size()==lessonTime.getSize())) {
@@ -203,13 +200,10 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     public void resetTokens(int tokenSize) {
 //            Get the original quota of tokens this size.
         List<EntryToken<CycleFactory>> list = course.getLessonsTokens(this).stream().filter(token -> token.size() == tokenSize).toList();
-
 //            Remove any other tokens of this size currently held.
         lessonAllocationTokens.removeIf(token -> token.size()==tokenSize);
-
 //            Restore the original quota.
         lessonAllocationTokens.addAll(list);
-
         addToLog("Tokens reset: " + tokenSize);
     }
 
@@ -298,7 +292,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     public LessonCycle build() {
-        if (this.lessonCycle.isNotBuilt()) {
+        if (this.lessonCycle.isIncomplete()) {
             addToLog("Number of periods in this cycle: " + lessonCycle.stream().count());
             if (course.getPeriodsPerCycle() != lessonCycle.allPeriods.size())
                 throw new IllegalStateException(
@@ -361,16 +355,13 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     public double offerFee(LessonTime lessonTime) {
+        if (allocationCostCalculator==null) throw new IllegalStateException("Need calculator to return cost!" + this);
+        if (allocationCostFunctionList==null) allocationCostFunctionList=allocationCostCalculator.apply(this);
         if (!lessonTimeIsFeasible(lessonTime)) return Double.POSITIVE_INFINITY;
-
         double fee = 0;
-
-        List<AllocationCostFunction> allocationCostFunctionList = allocationCostCalculator.apply(this);
-
         for (AllocationCostFunction function : allocationCostFunctionList) {
             fee += function.apply(lessonTime);
         }
-
         return fee;
     }
 
@@ -404,5 +395,6 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
             domainsNoLongerAvailable.removeAll(availableDomains);
         }
         unusedDomains.removeAll(domainsNoLongerAvailable);
+        allocationCostFunctionList = allocationCostCalculator.apply(this);
     }
 }

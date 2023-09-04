@@ -2,6 +2,7 @@ package com.futuredyme.Data.EducationScheduling.Carousel;
 
 import com.futuredyme.Data.Education.AcademicSubject;
 import com.futuredyme.Data.Education.Course;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleAllocationCalculator;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
@@ -11,6 +12,7 @@ import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -45,12 +47,23 @@ public class CarouselFactory extends CycleFactory {
     @Override
     public CycleFactory setBoxToConstrainCycle(TessellationBox<TimetablePeriod> boxToConstrainCycle) {
         super.setBoxToConstrainCycle(boxToConstrainCycle);
+        cycleFactories.forEach(cycleFactory -> cycleFactory.setBoxToConstrainCycle(boxToConstrainCycle));
         return this;
     }
 
     @Override
+    public void setAllocationCostCalculator(CycleAllocationCalculator allocationCalculator) {
+        super.setAllocationCostCalculator(allocationCalculator);
+        cycleFactories.forEach(cycleFactory -> cycleFactory.setAllocationCostCalculator(allocationCalculator));
+    }
+
+    @Override
     public double offerFee(LessonTime lessonTime) {
-        List<Double> list = cycleFactories.stream().map(cycleFactory -> cycleFactory.offerFee(lessonTime)).toList();
+        List<Double> list = new ArrayList<>();
+        for (CycleFactory cycleFactory : cycleFactories) {
+            Double offerFee = cycleFactory.offerFee(lessonTime);
+            list.add(offerFee);
+        }
         if (list.stream().anyMatch(aDouble -> aDouble.isInfinite())) {
             return Double.POSITIVE_INFINITY;
         }
@@ -66,7 +79,7 @@ public class CarouselFactory extends CycleFactory {
     @Override
     public LessonCycle build() {
 
-        if (this.lessonCycle.isNotBuilt()) {
+        if (this.lessonCycle.isIncomplete()) {
             finishedCycles.addAll(buildCarouselCycles());
         }
 

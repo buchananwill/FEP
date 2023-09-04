@@ -3,12 +3,12 @@ package com.futuredyme.Data.EducationScheduling.Cycle;
 import com.futuredyme.Data.Registry.RegistryReadQueries;
 import com.futuredyme.Data.Registry.RegistryWriteQueries;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 
 public class FactoryRegistry implements RegistryReadQueries<CycleFactory>, RegistryWriteQueries<CycleFactory> {
     private final Set<CycleFactory> activeFactories = new HashSet<>();
     private final Set<CycleFactory> completedFactories = new HashSet<>();
+    private final Map<LessonCycle, CycleFactory> lessonCycleCycleFactoryMap= new HashMap<>();
 
     @Override
     public Set<CycleFactory> getAllEntries() {
@@ -22,11 +22,19 @@ public class FactoryRegistry implements RegistryReadQueries<CycleFactory>, Regis
 
     @Override
     public boolean addEntry(CycleFactory entry) {
-        return activeFactories.add(entry);
+        if (activeFactories.add(entry)) {
+            lessonCycleCycleFactoryMap.put(entry.lessonCycle, entry);
+        return true;
+        }
+        else return false;
     }
 
     @Override
     public boolean removeEntry(CycleFactory entry) {
         return activeFactories.remove(entry);
+    }
+
+    public Map<LessonCycle, CycleFactory> getCycleToFactoryMap() {
+        return Collections.unmodifiableMap(lessonCycleCycleFactoryMap);
     }
 }

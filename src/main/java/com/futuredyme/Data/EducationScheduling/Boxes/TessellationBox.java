@@ -2,6 +2,7 @@ package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Tessellation.*;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Set;
@@ -47,5 +48,8 @@ public interface TessellationBox<U extends Comparable<U>> extends Comparable<Tes
     Set<U> getUnMappedUnitsThisLevel();
 
     Set<U> getMappedUnitsIncludingChildren();
+
+    @NotNull
+    Set<CanTessellate<U>> getContentsIncludingChildren();
 }
 

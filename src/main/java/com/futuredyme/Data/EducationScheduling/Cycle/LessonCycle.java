@@ -180,6 +180,11 @@ public class LessonCycle implements CanTessellate<TimetablePeriod>, Occupier<Tim
         return getNumPeriods();
     }
 
+    @Override
+    public boolean isIncomplete() {
+        return !this.buildStatus;
+    }
+
     /**
      *  ID-number based identity
      *  TODO refactor to use CycleFactories as proxy for Cycle until the Cycle is complete.
@@ -198,12 +203,6 @@ public class LessonCycle implements CanTessellate<TimetablePeriod>, Occupier<Tim
         return getSubject().equals(otherLessonCycle.getSubject()) &&
                 id == otherLessonCycle.id;
     }
-
-
-    public boolean isNotBuilt() {
-        return !this.buildStatus;
-    }
-
     public boolean hasStudent(Student student) {
         return enrolledStudents.contains(student);
     }

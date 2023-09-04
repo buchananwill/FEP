@@ -11,6 +11,7 @@ import com.futuredyme.Data.HungarianAuction.Elements.TaskPool;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
+import com.futuredyme.Development.TimerLogger;
 import com.futuredyme.Sandbox.YearGroup;
 import org.jetbrains.annotations.NotNull;
 
@@ -76,33 +77,46 @@ public class SchoolFactory {
     }
 
     private void allocateYearGroup(YearGroup yearGroup, List<MultiLayerCycleBox<Student>> formGroupBoxes, List<Set<Course>> electiveChoices) {
+        TimerLogger timerLogger = new TimerLogger();
+        timerLogger.log("Beginning year group allocation: " + yearGroup.toString());
 
-        // Make the Highest Level Box First.
+        timerLogger.log("Make the Highest Level Box First.");
         MultiLayerCycleBox<Student> yearGroupCycleBox = getYearGroupMultiLayerBox(yearGroup);
+        formGroupBoxes.forEach(yearGroupCycleBox::alignBox);
+        timerLogger.log("Done");
 
-        // Generate partially intersecting cycles and boxes. Currently has a "side effect" of aligned the three main hierarchy levels. Move to another separate method?
+        // Generate partially intersecting cycles and boxes. Overrides the year group to form group hierarchy connection when in use.
+        timerLogger.log("Generate partially intersecting cycles and boxes.");
         generateIntersectingFactories(formGroupBoxes, yearGroup, yearGroupCycleBox);
+        timerLogger.log("Done");
 
         // Initialise the lowest level factories next.
+        timerLogger.log("Initialise the lowest level factories next.");
         Map<TessellationBox<TimetablePeriod>, List<CycleFactory>> boxBuilderMap = getFormGroupCycleFactoriesMap(yearGroup, formGroupBoxes);
+        timerLogger.log("Done");
 
-        // Generate the yearGroup intersecting cycles.
-        allocateYearGroupCycles(formGroupBoxes, yearGroup, electiveChoices);
+        // Generate the yearGroup cycles.
+        timerLogger.log(" Generate the yearGroup cycles.");
+        allocateYearGroupCycles(yearGroup, electiveChoices);
+        timerLogger.log("Done");
 
+        timerLogger.log("Generate the intersecting cycles.");
         runYearGroupIntersectingAllocation(yearGroup);
+        timerLogger.log("Done");
 
+        timerLogger.log("Generate the independent cycles.");
         // Generate the independent cycles.
         allocateFormGroupCycles(boxBuilderMap, formGroupBoxes);
+        timerLogger.log("Done");
+
+        timerLogger.printLog();
     }
 
     @NotNull
     private Map<TessellationBox<TimetablePeriod>, List<CycleFactory>> getFormGroupCycleFactoriesMap(YearGroup yearGroup, List<MultiLayerCycleBox<Student>> formGroupBoxes) {
         Map<TessellationBox<TimetablePeriod>, List<CycleFactory>> boxBuilderMap = new HashMap<>();
-        // Check for the fixedCycles or generate them.
         for (MultiLayerCycleBox<Student> formGroupBox : formGroupBoxes
         ) {
-            getOrGenerateFixedCycles(formGroupBox, yearGroup);
-
             // Get the independent factories.
             List<CycleFactory> independentFactories = builder.initObligFactories(yearGroup, formGroupBox, AllocationType.INDEPENDENT);
 
@@ -155,20 +169,6 @@ public class SchoolFactory {
         }
     }
 
-    private void getOrGenerateFixedCycles(TessellationBox<TimetablePeriod> box, YearGroup yearGroup) {
-        if (yearGroupCycleBoxMap.containsKey(yearGroup)) {
-            MultiLayerCycleBox<Student> yearGroupCycleBox = yearGroupCycleBoxMap.get(yearGroup);
-            yearGroupCycleBox.alignBox(box);
-        } else {
-            yearGroupCycleBoxMap.put(yearGroup, builder.getMultiLayerCycleBox());
-            MultiLayerCycleBox<Student> yearGroupCycleBox = yearGroupCycleBoxMap.get(yearGroup);
-            Set<LessonCycle> fixedCycles = builder.getFixedCycles(yearGroup);
-            yearGroupCycleBox.alignBox(box);
-            fixedCycles.forEach(yearGroupCycleBox::add);
-        }
-
-    }
-
     private void generateIntersectingFactories(List<MultiLayerCycleBox<Student>> formGroupBoxes, YearGroup yearGroup, MultiLayerCycleBox<Student> yearGroupCycleBox) {
         Map<MultiLayerCycleBox<Student>, List<CycleFactory>> intersectedCycleBoxListMap = builder.makeIntersectingCyclesBoxes(yearGroup, formGroupBoxes,yearGroupCycleBox);
 
@@ -206,9 +206,11 @@ public class SchoolFactory {
 //        Utils.buildCyclesAndPutIntoBoxes(boxBuilderMap);
     }
 
-    private void allocateYearGroupCycles(List<MultiLayerCycleBox<Student>> boxList, YearGroup yearGroup, List<Set<Course>> electiveChoices) {
+    private void allocateYearGroupCycles(YearGroup yearGroup, List<Set<Course>> electiveChoices) {
 
         MultiLayerCycleBox<Student> yearGroupCycleBox = getYearGroupMultiLayerBox(yearGroup);
+        builder.inputFixedCycles(yearGroup, yearGroupCycleBox);
+
         List<CycleFactory> representativeFactoryList = new ArrayList<>(
                 builder.initObligFactories(yearGroup, yearGroupCycleBox, AllocationType.YEAR_GROUP)
         );
@@ -219,7 +221,7 @@ public class SchoolFactory {
             representativeFactoryList.addAll(carouselCycleList);
         }
         if (representativeFactoryList.isEmpty()) return;
-        generateYearGroupCycles(boxList, yearGroupCycleBox, representativeFactoryList);
+        generateYearGroupCycles(yearGroupCycleBox, representativeFactoryList);
 
     }
 
@@ -242,17 +244,13 @@ public class SchoolFactory {
         });
     }
 
-    private void generateYearGroupCycles(List<MultiLayerCycleBox<Student>> boxList,
-                                         MultiLayerCycleBox<Student> multiLayerCycleBox,
+    private void generateYearGroupCycles(MultiLayerCycleBox<Student> multiLayerCycleBox,
                                          List<CycleFactory> representativeFactoryList) {
-        // Align all boxes in this allocation (which is an entire year group at the moment).
-        boxList.forEach(multiLayerCycleBox::alignBox);
-
         // Create the intersecting task pool.
-        @NotNull TaskPool<CycleFactory> intersectedTaskPool = Utils.getTaskPool(representativeFactoryList);
+        @NotNull TaskPool<CycleFactory> yearGroupTaskPool = Utils.getTaskPool(representativeFactoryList);
 
         // Do the YearGroup cycles first.
-        builder.addAllocationsToQueue(multiLayerCycleBox, intersectedTaskPool);
+        builder.addAllocationsToQueue(multiLayerCycleBox, yearGroupTaskPool);
         builder.callAuctions();
 
         // Add the intersectedCycles to the boxes.

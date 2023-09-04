@@ -53,6 +53,11 @@ public class SingleLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
         return domainAvailableHashSet;
     }
 
+    @Override @NotNull
+    public Set<CanTessellate<TimetablePeriod>> getContentsIncludingChildren() {
+        return lessonCycleSet.isEmpty() ? new HashSet<>() : new HashSet<>(lessonCycleSet);
+    }
+
     public Person getOwner() {
         return owner;
     }

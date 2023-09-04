@@ -15,4 +15,5 @@ public interface CanTessellate<U> {
      */
     int getSize();
 
+    boolean isIncomplete();
 }
