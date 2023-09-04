@@ -1,7 +1,7 @@
 package com.futuredyme.GUI.Actions;
 
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
-import com.futuredyme.Data.Tessellation.TessellationBox;
+import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 import com.futuredyme.GUI.Interfaces.SchedulingAction;
 
 public class DummyAction implements SchedulingAction {

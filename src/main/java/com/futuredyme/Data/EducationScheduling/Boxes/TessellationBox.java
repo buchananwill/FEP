@@ -1,7 +1,7 @@
-package com.futuredyme.Data.Tessellation;
+package com.futuredyme.Data.EducationScheduling.Boxes;
 
-import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
+import com.futuredyme.Data.Tessellation.*;
 
 import java.util.List;
 import java.util.Set;
@@ -9,15 +9,14 @@ import java.util.Set;
 /** Needs to build on the domain, subdomain hierarchy.
  * Domain needs to replace capacity.
  * */
-public interface TessellationBox<U extends Comparable<U>> extends Comparable<TessellationBox<U>>{
-    void addObserver(Observer o);
-    void removeObserver(Observer o);
-    void notifyObservers();
+public interface TessellationBox<U extends Comparable<U>> extends Comparable<TessellationBox<U>>, Subject, DataHierarchy {
 
+
+    Set<TimetablePeriod> getUnMappedUnitsIncludingParents();
 
     boolean assignSubDomain(SubDomain<TimetablePeriod> subDomain, Occupier<TimetablePeriod> occupier);
 
-    long countAvailability(int subDomainSize);
+    long countLocalAvailability(int subDomainSize);
 
     boolean subDomainIsAvailable(SubDomain<U> uSubDomain);
 
@@ -45,6 +44,8 @@ public interface TessellationBox<U extends Comparable<U>> extends Comparable<Tes
     Set<Domain<U>> getDomains(SubDomain<U> subDomain);
     Set<Domain<U>> getDomainsWithAvailability();
 
-    Set<U> getUnMappedUnits();
+    Set<U> getUnMappedUnitsThisLevel();
+
+    Set<U> getMappedUnitsIncludingChildren();
 }
 

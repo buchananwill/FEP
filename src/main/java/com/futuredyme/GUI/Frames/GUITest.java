@@ -3,7 +3,7 @@ package com.futuredyme.GUI.Frames;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.Scheduling.Timetable;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
-import com.futuredyme.Data.Tessellation.TessellationBox;
+import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 import com.futuredyme.GUI.Actions.ConsolePrintPeriodAndSubjects;
 import com.futuredyme.GUI.Components.CycleBoxChooser;

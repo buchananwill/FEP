@@ -10,7 +10,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.Scheduling.Timetable;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
-import com.futuredyme.Data.Tessellation.TessellationBox;
+import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 import com.futuredyme.Utils.CartesianProduct;
 import com.futuredyme.Utils.HashUtils;

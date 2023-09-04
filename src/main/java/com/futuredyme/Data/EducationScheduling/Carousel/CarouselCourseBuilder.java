@@ -13,7 +13,7 @@ public class CarouselCourseBuilder {
         Curriculum curriculum = new Curriculum(CarouselFactory.CAROUSEL, academicLevel);
         this.builder = new Course.Builder(curriculum);
         
-        builder.setAllocationType(AllocationType.YEAR_GROUP_INTERSECTION);
+        builder.setAllocationType(AllocationType.YEAR_GROUP);
 
     }
 

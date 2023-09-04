@@ -1,5 +1,7 @@
 package com.futuredyme.Data.Tessellation;
 
+import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
+
 import java.util.*;
 
 public abstract class TessellationBoxSolver<U extends Comparable<U>> {

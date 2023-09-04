@@ -1,0 +1,11 @@
+package com.futuredyme.Data.EducationScheduling.Boxes;
+
+import com.futuredyme.Data.People.Person;
+
+public interface DataHierarchy {
+    boolean setParent(MultiLayerCycleBox<? extends Person> pMultiLayerCycleBox);
+
+    void clearParent();
+
+    MultiLayerCycleBox<? extends Person> getParent();
+}

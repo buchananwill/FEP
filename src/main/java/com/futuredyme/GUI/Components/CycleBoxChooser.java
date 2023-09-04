@@ -1,7 +1,7 @@
 package com.futuredyme.GUI.Components;
 
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
-import com.futuredyme.Data.Tessellation.TessellationBox;
+import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 
 import javax.swing.*;
 import java.awt.*;

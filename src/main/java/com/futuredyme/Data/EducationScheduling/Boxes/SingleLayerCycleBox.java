@@ -5,6 +5,7 @@ import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Tessellation.*;
 import com.futuredyme.Data.Tessellation.Observer;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -14,41 +15,23 @@ import java.util.stream.Collectors;
  * SingleLayerCycleBox comprises the full set of all LessonCycles attended by subscribers to the box, i.e.
  * this box is a single layer slice through the organisation's scheduling structure.
  * */
-public class SingleLayerCycleBox<P extends Person> implements TessellationBox<TimetablePeriod> {
+public class SingleLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
 
-    protected static final AtomicInteger containerCount = new AtomicInteger();
-    protected final int id;
     protected final Set<LessonCycle> lessonCycleSet = new HashSet<>();
     protected String description;
-    protected Capacity<TimetablePeriod> residualCache = null;
     protected Capacity<TimetablePeriod> periodCapacity;
-    private Set<Domain<TimetablePeriod>> domains;
-    private final Map<TimetablePeriod, Set<Domain<TimetablePeriod>>> unitToDomainSetMap = new HashMap<>();
-    private final Map<TimetablePeriod, Occupier<TimetablePeriod>> unitToOccupierMap = new HashMap<>();
     private Person owner;
-    private Map<SubDomain<TimetablePeriod>, Occupier<TimetablePeriod>> subDomainOccupierMap = new HashMap<>();
-    private final List<Observer> observers = new ArrayList<>();
 
     public SingleLayerCycleBox(PeriodCapacity periodCapacity, Set<Domain<TimetablePeriod>> domains) {
-        this.domains = domains;
-        this.id = containerCount.incrementAndGet();
-        this.periodCapacity = periodCapacity;
+        super(domains);
+        this.periodCapacity=periodCapacity;
         setDescription("Box " + id);
     }
 
     public SingleLayerCycleBox(PeriodCapacity periodCapacity) {
-        this.domains = new HashSet<>();
-        this.id = containerCount.incrementAndGet();
+        super(new HashSet<>());
         this.periodCapacity = periodCapacity;
         setDescription("Box " + id);
-    }
-
-    public long countAvailability(int subDomainSize) {
-        Set<SubDomain<TimetablePeriod>> setOfSubDomains = getSubDomains();
-        return setOfSubDomains.stream()
-                .filter(subDomain -> subDomain.getSize() == subDomainSize)
-                .filter(this::subDomainIsAvailable)
-                .count();
     }
 
 
@@ -68,22 +51,6 @@ public class SingleLayerCycleBox<P extends Person> implements TessellationBox<Ti
             }
         }
         return domainAvailableHashSet;
-    }
-
-    @Override
-    public Set<TimetablePeriod> getUnMappedUnits() {
-        HashSet<TimetablePeriod> timetablePeriods = new HashSet<>(unitToDomainSetMap.keySet());
-        timetablePeriods.removeAll(unitToOccupierMap.keySet());
-        return timetablePeriods;
-    }
-
-    private Set<SubDomain<TimetablePeriod>> getSubDomains() {
-        return getDomains().stream().flatMap(aDomain -> aDomain.getAllSubDomains().stream()).collect(Collectors.toSet());
-    }
-
-    @Override
-    public boolean subDomainIsAvailable(SubDomain<TimetablePeriod> uSubDomain) {
-        return uSubDomain.getUnits().stream().noneMatch(unitToOccupierMap::containsKey);
     }
 
     public Person getOwner() {
@@ -125,7 +92,7 @@ private Set<TimetablePeriod> getAllPeriods() {
     }
 
         @Override
-    public int compareTo(TessellationBox<TimetablePeriod> otherTessellationBox) {
+    public int compareTo(@NotNull TessellationBox<TimetablePeriod> otherTessellationBox) {
         if (this.equals(otherTessellationBox)) return 0;
         int capacityComparison = this.getResidual().getSize() - otherTessellationBox.getResidual().getSize();
         return capacityComparison == 0 ? this.hashCode() - otherTessellationBox.hashCode() : capacityComparison;
@@ -253,11 +220,6 @@ public boolean remove(LessonCycle lessonCycle) {
         return this.domains == null ? new HashSet<>() : this.domains;
     }
 
-    @Override
-    public Set<Domain<TimetablePeriod>> getDomains(SubDomain<TimetablePeriod> subDomain) {
-        return subDomain.getUnits().stream().map(unitToDomainSetMap::get).flatMap(Set::stream).collect(Collectors.toSet());
-    }
-
     public void setDomains(Set<Domain<TimetablePeriod>> domains) {
         this.domains = domains;
     }
@@ -271,33 +233,5 @@ public boolean remove(LessonCycle lessonCycle) {
         lessonCycleSet.add(lessonCycle);
         setDescription(lessonCycle.getCourse().getCurriculum().academicLevel().toString() + " #" + id);
         return true;
-    }
-
-    @Override
-    public void addObserver(Observer o) {
-        observers.add(o);
-    }
-
-    @Override
-    public void removeObserver(Observer o) {
-        observers.remove(o);
-    }
-
-    @Override
-    public void notifyObservers() {
-        for (Observer o :
-                observers) {
-            o.update();
-        }
-    }
-
-    public boolean assignSubDomain(SubDomain<TimetablePeriod> subDomain, Occupier<TimetablePeriod> occupier) {
-        Set<Domain<TimetablePeriod>> currentDomains = getDomains();
-        Set<SubDomain<TimetablePeriod>> subDomainSet = currentDomains.stream().flatMap(aDomain -> aDomain.getAllSubDomains().stream()).collect(Collectors.toSet());
-        if (subDomainSet.contains(subDomain) && !subDomainOccupierMap.containsKey(subDomain)) {
-            subDomainOccupierMap.put(subDomain, occupier);
-            return true;
-        }
-        else return false;
     }
 }

@@ -313,10 +313,10 @@ public class JuddCoursePresets implements CoursePresets {
             case MATHS -> {
                 switch (level) {
                     case 12, 13 -> builder.setAllocationType(AllocationType.INDEPENDENT);
-                    default -> builder.setAllocationType(AllocationType.YEAR_GROUP_INTERSECTION);
+                    default -> builder.setAllocationType(AllocationType.YEAR_GROUP);
                 }
             }
-            case GAMES, REGISTRATION -> builder.setAllocationType(AllocationType.YEAR_GROUP_INTERSECTION);
+            case GAMES, REGISTRATION -> builder.setAllocationType(AllocationType.YEAR_GROUP);
             case DESIGN_AND_T -> {
                 switch (level) {
                     case 7,8 -> builder.setAllocationType(AllocationType.PARTIAL_INTERSECTION);

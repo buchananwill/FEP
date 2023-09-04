@@ -16,7 +16,7 @@ import com.futuredyme.Data.HungarianAuction.Elements.WorkerPool;
 import com.futuredyme.Data.HungarianAuction.Process.TaskAuctionHouse;
 import com.futuredyme.Data.Scheduling.*;
 import com.futuredyme.Data.People.Student;
-import com.futuredyme.Data.Tessellation.TessellationBox;
+import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 import com.futuredyme.Sandbox.YearGroup;
 import org.jetbrains.annotations.NotNull;
 
@@ -87,7 +87,7 @@ public class SchoolBuilder {
     public void addAllocationsToQueue(TessellationBox<TimetablePeriod> boxForCycles, TaskPool<CycleFactory> taskPool) {
         Set<Integer> taskSizesSet = taskPool.getTaskSizesSet();
 //        Set<TimetablePeriod> unMappedUnits = boxForCycles.getResidual().getShape();
-        Set<TimetablePeriod> unMappedUnits = boxForCycles.getUnMappedUnits();
+        Set<TimetablePeriod> unMappedUnits = boxForCycles.getUnMappedUnitsIncludingParents();
 
         // Set the WorkerPool one time. Add valid WorkerGroupings as you need them.
         WorkerPool<CycleFactory> workerPool = lessonCycleBoxWorkerPoolMap.computeIfAbsent(boxForCycles, k -> new WorkerPool<>(unMappedUnits));
@@ -178,26 +178,35 @@ public class SchoolBuilder {
                 integerDivision : integerDivision +1;
     }
 
-    public Map<MultiLayerCycleBox<Student>, List<CycleFactory>> makePartiallyIntersectingCyclesBoxes(YearGroup key, Collection<MultiLayerCycleBox<Student>> independentBoxes) {
+    public Map<MultiLayerCycleBox<Student>, List<CycleFactory>> makeIntersectingCyclesBoxes(YearGroup key, Collection<MultiLayerCycleBox<Student>> lowerLevelBoxes, MultiLayerCycleBox<Student> yearGroupBox) {
+        if (lowerLevelBoxes.isEmpty()) throw new IllegalArgumentException("Cannot make intersecting boxes without lower level ones: " + lowerLevelBoxes);
+
+        // Check if there are any intersecting courses.
         HashMap<MultiLayerCycleBox<Student>, List<CycleFactory>> boxToFactoriesMap = new HashMap<>();
         Set<Course> partiallyIntersectingCourses = getObligatoryCourses(key, AllocationType.PARTIAL_INTERSECTION);
         if (partiallyIntersectingCourses.isEmpty()) return boxToFactoriesMap;
-        int numberOfIndependentBoxes = independentBoxes.size();
+
+        // Calculate how many boxes are needed at this level.
+        int numberOfIndependentBoxes = lowerLevelBoxes.size();
         List<Integer> permittedIntersectionFactors = coursePresets.getPermittedIntersectionFactors(key);
         int highestIntersectionFactor = permittedIntersectionFactors.stream()
                 .filter(integer -> (numberOfIndependentBoxes % integer == 0))
                 .max(Comparator.naturalOrder())
                 .orElse(1);
         int numberOfPartIntersectBoxes = numberOfIndependentBoxes / highestIntersectionFactor;
-        LinkedList<MultiLayerCycleBox<Student>> singleLayerCycleBoxes = new LinkedList<>(independentBoxes);
+        LinkedList<MultiLayerCycleBox<Student>> formGroupBoxes = new LinkedList<>(lowerLevelBoxes);
+
+        // Divide the form group boxes amongst the intersecting ones.
         for (int i = 0; i < numberOfPartIntersectBoxes; i++) {
-            MultiLayerCycleBox<Student> personMultiLayerCycleBox = new MultiLayerCycleBox<>(domainFactory.createDomains(STANDARD_DOMAIN_SIZE));
+            MultiLayerCycleBox<Student> intersectingYearGroupBox = new MultiLayerCycleBox<>(domainFactory.createDomains(STANDARD_DOMAIN_SIZE));
+            yearGroupBox.alignBox(intersectingYearGroupBox);
             List<CycleFactory> cycleFactories = convertCoursesToCycleFactories(partiallyIntersectingCourses);
             for (int j = 0; j < highestIntersectionFactor; j++) {
-                personMultiLayerCycleBox.alignBox(singleLayerCycleBoxes.poll());
+                if (formGroupBoxes.isEmpty()) break;
+                boolean aligned = intersectingYearGroupBox.alignBox(formGroupBoxes.poll());
             }
-            cycleFactories.forEach(cycleFactory -> cycleFactory.setBoxToConstrainCycle(personMultiLayerCycleBox));
-            boxToFactoriesMap.put(personMultiLayerCycleBox, cycleFactories);
+            cycleFactories.forEach(cycleFactory -> cycleFactory.setBoxToConstrainCycle(intersectingYearGroupBox));
+            boxToFactoriesMap.put(intersectingYearGroupBox, cycleFactories);
         }
         return boxToFactoriesMap;
 
