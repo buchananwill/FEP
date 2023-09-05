@@ -43,7 +43,7 @@ public abstract class TessellationBoxSolver<U extends Comparable<U>> {
 
     protected boolean insertNextItem(CanTessellate<U> iCanTessellate) {
         Optional<TessellationBox<U>> suitableBox = tessellationBoxTreeSet.stream()
-                .filter(uTessellationBox -> uTessellationBox.couldInclude(iCanTessellate))
+                .filter(uTessellationBox -> !uTessellationBox.excludes(iCanTessellate))
                 .findFirst();
         if (suitableBox.isPresent()) {
             TessellationBox<U> box = suitableBox.get();

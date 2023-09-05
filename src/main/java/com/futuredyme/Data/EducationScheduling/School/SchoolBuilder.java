@@ -81,7 +81,7 @@ public class SchoolBuilder {
     }
 
     public SingleLayerCycleBox<Student> initSingleLayerCycleBox(){
-        return new SingleLayerCycleBox<>(queryEngine.getStartingCapacity());
+        return new SingleLayerCycleBox<>(domainFactory.createDomains(STANDARD_DOMAIN_SIZE));
 //        return new SingleLayerCycleBox<>(queryEngine.getStartingCapacity());
     }
 
@@ -152,10 +152,10 @@ public class SchoolBuilder {
     public void inputFixedCycles(YearGroup yearGroup, TessellationBox<TimetablePeriod> yearGroupBox) {
         Set<LessonCycle> fixedLessonCycles = fixedCycles.getFixedCycles(yearGroup);
         fixedLessonCycles.forEach(lessonCycle -> {
+            yearGroupBox.add(lessonCycle);
             lessonCycle.getAllLessons().forEach(lessonTime -> {
                 yearGroupBox.assignSubDomain(lessonTime, lessonCycle);
             });
-            yearGroupBox.add(lessonCycle);
         });
 
     }

@@ -3,12 +3,12 @@ package com.futuredyme.Data.EducationScheduling.Boxes;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Tessellation.CanTessellate;
-import com.futuredyme.Data.Tessellation.Capacity;
 import com.futuredyme.Data.Tessellation.Domain;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.*;
-import java.util.function.Function;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -19,7 +19,6 @@ import java.util.stream.Collectors;
 public class MultiLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
 
 
-    protected final Set<CanTessellate<TimetablePeriod>> multiLayerCycles = new HashSet<>();
     protected final Set<TessellationBox<TimetablePeriod>> childBoxes = new HashSet<>();
 
 
@@ -33,21 +32,14 @@ public class MultiLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
     }
 
     @Override
-    public Capacity<TimetablePeriod> getResidual() {
-        if (checkResidualCache()) return residualCache;
-        residualCache = getIntersectedCapacity(TessellationBox::getResidual);
-        return residualCache;
-    }
-
-    @Override
     public boolean contains(CanTessellate<TimetablePeriod> iCanTessellate) {
         Set<CanTessellate<TimetablePeriod>> contents = getContents();
         return contents.contains(iCanTessellate);
     }
 
     @Override
-    public Set<CanTessellate<TimetablePeriod>> getContents() {
-        return new HashSet<>(multiLayerCycles);
+    public @NotNull Set<CanTessellate<TimetablePeriod>> getContents() {
+        return Collections.unmodifiableSet(cyclesAtThisLevel);
     }
 
     @Override
@@ -64,30 +56,12 @@ public class MultiLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
 
     @Override @NotNull
     public Set<CanTessellate<TimetablePeriod>> getContentsIncludingChildren() {
-        Set<CanTessellate<TimetablePeriod>> allContentsIncludingChildren = multiLayerCycles.isEmpty() ?
-                new HashSet<>() : new HashSet<>(multiLayerCycles);
+        Set<CanTessellate<TimetablePeriod>> allContentsIncludingChildren = cyclesAtThisLevel.isEmpty() ?
+                new HashSet<>() : new HashSet<>(cyclesAtThisLevel);
         if (!childBoxes.isEmpty()) childBoxes.stream()
                 .map(TessellationBox::getContentsIncludingChildren)
                 .forEach(allContentsIncludingChildren::addAll);
         return allContentsIncludingChildren;
-    }
-
-    @Override
-    public boolean add(CanTessellate<TimetablePeriod> iCanTessellate) {
-      return multiLayerCycles.add(iCanTessellate);
-    }
-
-    @Override
-    public boolean remove(CanTessellate<TimetablePeriod> iCanTessellate) {
-        boolean alteration = multiLayerCycles.remove(iCanTessellate);
-        if (alteration) residualCache = null;
-        return alteration;
-    }
-
-    @Override
-    public void clearCache() {
-        residualCache = null;
-        childBoxes.forEach(TessellationBox::clearCache);
     }
 
 
@@ -103,11 +77,6 @@ public class MultiLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
         if (this.domains!=null) domainSet.addAll(this.domains);
         domainSet.addAll(domainsFromLayers);
         return domainSet;
-    }
-
-    @Override
-    public boolean checkResidualCache() {
-        return residualCache != null && checkIntersectedCaches();
     }
 
     /** Returns: true to indicate any change in state.
@@ -129,45 +98,4 @@ public class MultiLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
         return process;
     }
 
-    public boolean checkIntersectedCaches() {
-        return childBoxes.stream().allMatch(TessellationBox::checkResidualCache);
-    }
-
-    public Capacity<TimetablePeriod> projectIntersection(SingleLayerCycleBox<P> candidateBox) {
-        Capacity<TimetablePeriod> candidateResidual = candidateBox.getResidual();
-        Capacity<TimetablePeriod> residual = getResidual();
-        return residual.getIntersectionOfCapacities(candidateResidual);
-    }
-
-    @Override
-    public int compareTo(@NotNull TessellationBox<TimetablePeriod> otherTessellationBox) {
-        if (this.equals(otherTessellationBox)) return 0;
-        int capacityComparison = this.getResidual().getSize() - otherTessellationBox.getResidual().getSize();
-        return capacityComparison == 0 ? this.hashCode() - otherTessellationBox.hashCode() : capacityComparison;
-    }
-
-    public Capacity<TimetablePeriod> getIntersectedCapacity(
-            Function<TessellationBox<TimetablePeriod>, Capacity<TimetablePeriod>> capacityExtractor) {
-        if (childBoxes.isEmpty()) return new PeriodCapacity(new HashSet<>());
-        ArrayList<TessellationBox<TimetablePeriod>> lessonCycleBoxes = new ArrayList<>(childBoxes);
-        TessellationBox<TimetablePeriod> firstLessonCycleBox = lessonCycleBoxes.get(0);
-        PeriodCapacity intersectedCapacity = new PeriodCapacity(capacityExtractor.apply(firstLessonCycleBox).getShape());
-
-        for (int nextCycleBoxIndex = 1; nextCycleBoxIndex < lessonCycleBoxes.size(); nextCycleBoxIndex++) {
-            TessellationBox<TimetablePeriod> nextLessonCycleBox = lessonCycleBoxes.get(nextCycleBoxIndex);
-            intersectedCapacity = (PeriodCapacity) intersectedCapacity.getIntersectionOfCapacities(capacityExtractor.apply(nextLessonCycleBox));
-        }
-        return intersectedCapacity;
-    }
-
-    @Override
-    public Capacity<TimetablePeriod> getTotalCapacity() {
-        return getIntersectedCapacity(TessellationBox::getTotalCapacity);
-
-    }
-
-    @Override
-    public Capacity<TimetablePeriod> getOccupied() {
-        return getIntersectedCapacity(TessellationBox::getOccupied);
-    }
 }

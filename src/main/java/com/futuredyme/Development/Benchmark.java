@@ -134,7 +134,7 @@ public class Benchmark {
             }
             System.out.println("Number of periods in " + key + " cycles: " + cyclesList.stream().mapToInt(LessonCycle::getNumPeriods).sum());
             List<CanTessellate<TimetablePeriod>> nextUntessellatedList = new ArrayList<>(cyclesList);
-            CycleBoxTessellator myFirstTessellator = new CycleBoxTessellator(key, 60, queryEngine);
+            CycleBoxTessellator myFirstTessellator = new CycleBoxTessellator(key, queryEngine);
             System.out.println("Beginning Tessellation");
             if (myFirstTessellator.solve(nextUntessellatedList)) {
                 Set<TessellationBox<TimetablePeriod>> boxTessellatorSet = myFirstTessellator.getTessellatedItems();

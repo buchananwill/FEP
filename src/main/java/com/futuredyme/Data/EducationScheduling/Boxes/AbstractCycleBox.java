@@ -12,9 +12,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 /**
- * Controls the allocation availability of cycles that synchronise attendance across individual CycleBox layers.
- * (This is the majority of LessonCycles.)
- * Examples: FormGroupBox (unless students are exactly aligned in their attendance), YearGroupCycleBox
+ * Controls the allocation availability of cycles.
+ * Examples: FormGroupBox (unless students are exactly aligned in their attendance), YearGroupCycleBox <br/>
+ * <b>Needs an observer pattern method to ring fence allocations that aren't urgent but are constrained.</b>
  */
 public abstract class AbstractCycleBox<P extends Person> implements TessellationBox<TimetablePeriod> {
 
@@ -22,9 +22,8 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
     protected final int id;
     protected final Map<TimetablePeriod, Set<Domain<TimetablePeriod>>> unitToDomainSetMap = new HashMap<>();
     protected final Map<TimetablePeriod, CanTessellate<TimetablePeriod>> unitToOccupierMap = new HashMap<>();
-    protected final Map<TimetablePeriod, SubDomain<TimetablePeriod>> unitToSubDomainMap = new HashMap<>();
+    protected final Set<CanTessellate<TimetablePeriod>> cyclesAtThisLevel = new HashSet<>();
     protected Set<Domain<TimetablePeriod>> domains;
-    protected Capacity<TimetablePeriod> residualCache = null;
     protected List<Observer> observers = new ArrayList<>();
     protected MultiLayerCycleBox<? extends Person> parentBox;
     protected String description;
@@ -34,42 +33,67 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
         this.domains = domains;
         performUnitToDomainMapping();
     }
-
-    protected void performUnitToDomainMapping() {
+    private void performUnitToDomainMapping() {
         domains.forEach(domain ->
                 domain.unitsInThisDomain().forEach(unit ->
                         unitToDomainSetMap.computeIfAbsent(unit, k -> new HashSet<>()).add(domain))
         );
     }
 
-    public Set<TimetablePeriod> getMappedUnitsIncludingParents() {
-        Set<TimetablePeriod> mappedUnits = unitToOccupierMap.isEmpty() ? new HashSet<>() : new HashSet<>(unitToOccupierMap.keySet());
-        if (parentBox != null) {
-            mappedUnits.addAll(parentBox.getMappedUnitsIncludingParents());
+    @Override
+    public boolean assignSubDomain(@NotNull SubDomain<TimetablePeriod> subDomain, CanTessellate<TimetablePeriod> occupier) {
+        Set<TimetablePeriod> units = subDomain.getUnits();
+        if (occupier == null) {
+            units.forEach(unitToOccupierMap::remove);
+            notifyObservers();
         }
-        return mappedUnits;
-    }
-
-    @Override
-    public Set<TimetablePeriod> getUnMappedUnitsIncludingParents() {
-        HashSet<TimetablePeriod> unmappedPeriods = new HashSet<>(getUnMappedUnitsThisLevel());
-        if (parentBox != null) unmappedPeriods.removeAll(parentBox.getMappedUnitsIncludingParents());
-        return unmappedPeriods;
-    }
-
-    @Override
-    public boolean assignSubDomain(SubDomain<TimetablePeriod> subDomain, CanTessellate<TimetablePeriod> occupier) {
         HashSet<TimetablePeriod> timetablePeriods = new HashSet<>(unitToDomainSetMap.keySet());
         timetablePeriods.removeAll(this.getMappedUnitsIncludingChildren());
-        if (timetablePeriods.containsAll(subDomain.getUnits())) {
-            subDomain.getUnits().forEach(timetablePeriod -> {
+        if (timetablePeriods.containsAll(units)) {
+            units.forEach(timetablePeriod -> {
                         unitToOccupierMap.put(timetablePeriod, occupier);
-                        unitToSubDomainMap.put(timetablePeriod, subDomain);
                     }
             );
             notifyObservers();
             return true;
         } else return false;
+    }
+
+    @Override
+    public boolean contains(CanTessellate<TimetablePeriod> iCanTessellate) {
+        return cyclesAtThisLevel.contains(iCanTessellate);
+    }
+
+    @Override
+    public boolean excludes(CanTessellate<TimetablePeriod> iCanTessellate) {
+        if (!(iCanTessellate instanceof LessonCycle candidateLessonCycle)) return true;
+        Set<TimetablePeriod> occupied = new HashSet<>(getMappedUnitsIncludingChildren());
+        occupied.addAll(getMappedUnitsIncludingParents());
+        return iCanTessellate.getShape().stream().anyMatch(occupied::contains);
+    }
+
+    @Override
+    public boolean add(CanTessellate<TimetablePeriod> canTessellate) {
+        if (excludes(canTessellate)) return false;
+        cyclesAtThisLevel.add(canTessellate);
+        return true;
+    }
+
+    @Override
+    public boolean remove(CanTessellate<TimetablePeriod> iCanTessellate) {
+        return cyclesAtThisLevel.remove(iCanTessellate);
+    }
+
+    @Override
+    public @NotNull Set<CanTessellate<TimetablePeriod>> getContents() {
+        return Collections.unmodifiableSet(cyclesAtThisLevel);
+    }
+
+    @Override
+    public @NotNull Set<CanTessellate<TimetablePeriod>> getContentsIncludingParents() {
+        Set<CanTessellate<TimetablePeriod>> contents = new HashSet<>(this.getContents());
+        if (this.parentBox!=null) contents.addAll(parentBox.getContentsIncludingParents());
+        return contents;
     }
 
     @Override
@@ -83,48 +107,9 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
     }
 
     @Override
-    public long countLocalAvailability(int subDomainSize) {
-        Set<SubDomain<TimetablePeriod>> setOfSubDomains = getSubDomains();
-        return setOfSubDomains.stream()
-                .filter(subDomain -> subDomain.getSize() == subDomainSize)
-                .filter(this::subDomainIsAvailable)
-                .count();
-    }
-
     @NotNull
-    protected Set<SubDomain<TimetablePeriod>> getSubDomains() {
+    public Set<SubDomain<TimetablePeriod>> getSubDomains() {
         return getDomains().stream().flatMap(aDomain -> aDomain.getAllSubDomains().stream()).collect(Collectors.toSet());
-    }
-
-    @Override
-    public boolean subDomainIsAvailable(SubDomain<TimetablePeriod> uSubDomain) {
-        return uSubDomain.getUnits().stream().noneMatch(unitToOccupierMap::containsKey);
-    }
-
-    @Override
-    public boolean contains(CanTessellate<TimetablePeriod> iCanTessellate) {
-        Set<CanTessellate<TimetablePeriod>> contents = getContents();
-        return contents.contains(iCanTessellate);
-    }
-
-    @Override
-    public Set<CanTessellate<TimetablePeriod>> getContentsIncludingParents() {
-        Set<CanTessellate<TimetablePeriod>> contents = new HashSet<>(this.getContents());
-        if (this.parentBox!=null) contents.addAll(parentBox.getContentsIncludingParents());
-        return contents;
-    }
-
-    @Override
-    public boolean excludes(CanTessellate<TimetablePeriod> iCanTessellate) {
-        if (!(iCanTessellate instanceof LessonCycle candidateLessonCycle)) return true;
-        Capacity<TimetablePeriod> residual = getResidual();
-        if (candidateLessonCycle.getNumPeriods() > residual.getSize()) return true;
-        return !((LessonCycle) iCanTessellate).stream().allMatch(timetablePeriod -> residual.getShape().contains(timetablePeriod));
-    }
-
-    @Override
-    public boolean couldInclude(CanTessellate<TimetablePeriod> iCanTessellate) {
-        return !excludes(iCanTessellate);
     }
 
     @Override
@@ -149,6 +134,20 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
     }
 
     @Override
+    public Set<TimetablePeriod> getMappedUnitsIncludingParents() {
+        Set<TimetablePeriod> mappedUnits = unitToOccupierMap.isEmpty() ? new HashSet<>() : new HashSet<>(unitToOccupierMap.keySet());
+        if (parentBox != null) {
+            mappedUnits.addAll(parentBox.getMappedUnitsIncludingParents());
+        }
+        return mappedUnits;
+    }
+
+    @Override
+    public Set<TimetablePeriod> getMappedUnitsIncludingChildren() {
+        return unitToOccupierMap.keySet();
+    }
+
+    @Override
     public Set<TimetablePeriod> getUnMappedUnitsThisLevel() {
         HashSet<TimetablePeriod> timetablePeriods = new HashSet<>(unitToDomainSetMap.keySet());
         timetablePeriods.removeAll(unitToOccupierMap.keySet());
@@ -156,8 +155,18 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
     }
 
     @Override
-    public Set<TimetablePeriod> getMappedUnitsIncludingChildren() {
-        return unitToOccupierMap.keySet();
+    public Set<TimetablePeriod> getUnMappedUnitsIncludingParents() {
+        HashSet<TimetablePeriod> unmappedPeriods = new HashSet<>(getUnMappedUnitsThisLevel());
+        if (parentBox != null) unmappedPeriods.removeAll(parentBox.getMappedUnitsIncludingParents());
+        return unmappedPeriods;
+    }
+
+    @Override
+    public Set<TimetablePeriod> getUnMappedUnitsFullHierarchy() {
+        Set<TimetablePeriod> unMappedUnitsThisLevel = new HashSet<>(getUnMappedUnitsThisLevel());
+        unMappedUnitsThisLevel.removeAll(getMappedUnitsIncludingParents());
+        unMappedUnitsThisLevel.removeAll(getMappedUnitsIncludingChildren());
+        return unMappedUnitsThisLevel;
     }
 
     @Override
@@ -204,6 +213,7 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
         return description;
     }
 
+
     public AbstractCycleBox<P> setDescription(String description) {
         this.description = description;
         return this;
@@ -212,7 +222,7 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
     @Override
     public int compareTo(@NotNull TessellationBox<TimetablePeriod> otherTessellationBox) {
         if (this.equals(otherTessellationBox)) return 0;
-        int capacityComparison = this.getResidual().getSize() - otherTessellationBox.getResidual().getSize();
+        int capacityComparison = this.getUnMappedUnitsFullHierarchy().size() - otherTessellationBox.getUnMappedUnitsFullHierarchy().size();
         return capacityComparison == 0 ? this.hashCode() - otherTessellationBox.hashCode() : capacityComparison;
     }
 }

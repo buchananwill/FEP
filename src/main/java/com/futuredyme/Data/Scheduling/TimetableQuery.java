@@ -1,6 +1,5 @@
 package com.futuredyme.Data.Scheduling;
 
-import com.futuredyme.Data.EducationScheduling.Boxes.PeriodCapacity;
 import com.futuredyme.Utils.CartesianProduct;
 import com.futuredyme.Utils.Collatz;
 
@@ -243,11 +242,6 @@ public class TimetableQuery {
 
     public Set<TimetablePeriod> getAllPeriods() {
         return new HashSet<>(timetable.getPeriods());
-    }
-
-
-    public PeriodCapacity getStartingCapacity() {
-        return new PeriodCapacity(getAllPeriods());
     }
 
     public long getCycleLengthInSeconds() {

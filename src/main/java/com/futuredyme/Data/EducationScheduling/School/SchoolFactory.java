@@ -76,6 +76,28 @@ public class SchoolFactory {
                 .forEach(lessonCycle -> enrollStudentInCycle(lessonCycle, student));
     }
 
+    /**<p style="font-size: 14px">
+     * Currently works in a linear fashion, allocating the highest level cycles first.
+     * This is running into issues when there are cycles further down the hierarchy that need a high number of domains.
+     * <p>
+     * <ul>
+     *     <li>
+     *      The CycleBox itself needs a mechanism to alert the allocation process when domain scarcity arises.
+     *     </li>
+     *     <li>
+     *      The allocation process needs to become reactive and only use the linear path as a default.
+     *     </li>
+     *     <li>
+     *      The auction series concept does not work.
+     *     </li>
+     *     <li>
+     *      Auctions need to be generated at the point of use from the remaining resources.
+     *     </li>
+     *     <li>
+     *      CycleBox needs to be able to request an auction of specific Units to a specific set of CanTessellates
+     *     </li>
+     * </ul>
+     * */
     private void allocateYearGroup(YearGroup yearGroup, List<MultiLayerCycleBox<Student>> formGroupBoxes, List<Set<Course>> electiveChoices) {
         TimerLogger timerLogger = new TimerLogger();
         timerLogger.log("Beginning year group allocation: " + yearGroup.toString());

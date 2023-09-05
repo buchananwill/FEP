@@ -163,7 +163,6 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
 //      TODO  If this lesson time doesn't fit in the box - probably means this is a carousel. Need to handle this more elegantly though!
             if (lessonTime.fits(availablePeriods)) {
 //                throw new IllegalStateException("Incorrect allocation has occurred.");
-                boxToConstrainCycle.clearCache();
                 boxToConstrainCycle.assignSubDomain(lessonTime, this.lessonCycle);
             }
         }
@@ -258,9 +257,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         EntryToken<CycleFactory> cycleFactoryEntryToken = completedAllocationTokens.stream().filter(toke -> toke.size() == size).findFirst().orElseThrow();
         completedAllocationTokens.remove(cycleFactoryEntryToken);
         lessonAllocationTokens.add(cycleFactoryEntryToken);
-        if (boxToConstrainCycle!=null) {
-            boxToConstrainCycle.clearCache();
-        }
+        boxToConstrainCycle.assignSubDomain(lessonTime, null);
     }
 
     @Override
