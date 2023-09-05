@@ -1,6 +1,5 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
-import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Tessellation.CanTessellate;
@@ -48,10 +47,7 @@ public class MultiLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
 
     @Override
     public Set<CanTessellate<TimetablePeriod>> getContents() {
-        return childBoxes.stream()
-                .map(TessellationBox::getContents)
-                .flatMap(Set::stream)
-                .collect(Collectors.toSet());
+        return new HashSet<>(multiLayerCycles);
     }
 
     @Override
@@ -83,26 +79,9 @@ public class MultiLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
 
     @Override
     public boolean remove(CanTessellate<TimetablePeriod> iCanTessellate) {
-        boolean alteration = false;
-        LessonCycle lessonCycle = (LessonCycle) iCanTessellate;
-        for (TessellationBox<TimetablePeriod> pLessonCycleBox : childBoxes) {
-            alteration = alteration || pLessonCycleBox.remove(lessonCycle);
-        }
-        if (alteration) {
-            multiLayerCycles.remove(iCanTessellate);
-            residualCache = null;
-        }
+        boolean alteration = multiLayerCycles.remove(iCanTessellate);
+        if (alteration) residualCache = null;
         return alteration;
-    }
-
-    @Override
-    public List<CanTessellate<TimetablePeriod>> getOwnersOf(TimetablePeriod tessellationUnit) {
-        return childBoxes.stream()
-                .filter(tBox -> !tBox.getOwnersOf(tessellationUnit).isEmpty())
-                .map(tBox -> tBox.getOwnersOf(tessellationUnit))
-                .flatMap(Collection::stream)
-                .toList();
-
     }
 
     @Override

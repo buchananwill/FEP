@@ -24,10 +24,10 @@ public class ConsolePrintPeriodAndSubjects implements SchedulingAction {
                 period +
                 ": ");
 
-        List<CanTessellate<TimetablePeriod>> ownersOf = boxInFocus.getOwnersOf(period);
-        ownersOf.stream()
-                .map(canTessellate -> (LessonCycle) canTessellate)
-                .map(LessonCycle::getSubject)
-                .forEach(System.out::println);
+        LessonCycle ownerOf = (LessonCycle) boxInFocus.getOwnerOf(period);
+        if (ownerOf!=null)
+            System.out.println(ownerOf.getSubject());
+        else System.out.println("Not assigned at this level or higher.");
+
     }
 }

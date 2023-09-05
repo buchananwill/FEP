@@ -22,7 +22,7 @@ public class SchoolFactory {
 
     private final CycleBoxRegistry cycleBoxRegistry;
 
-    private final Map<Course, LessonCycle> yearGroupIntersectionCourseCycleMap = new HashMap<>();
+    private final Map<Course, LessonCycle> yearGroupCourseCycleMap = new HashMap<>();
 
     private final Map<Student, SingleLayerCycleBox<Student>> studentLayerCycleBoxMap = new HashMap<>();
     private final Map<YearGroup, MultiLayerCycleBox<Student>> yearGroupCycleBoxMap = new HashMap<>();
@@ -71,7 +71,7 @@ public class SchoolFactory {
 
     private void enrollStudent(Student student) {
         SingleLayerCycleBox<Student> studentSingleLayerCycleBox = studentLayerCycleBoxMap.get(student);
-        studentSingleLayerCycleBox.getContents().stream()
+        studentSingleLayerCycleBox.getContentsIncludingParents().stream()
                 .map(tessellates -> (LessonCycle) tessellates)
                 .forEach(lessonCycle -> enrollStudentInCycle(lessonCycle, student));
     }
@@ -85,7 +85,7 @@ public class SchoolFactory {
         formGroupBoxes.forEach(yearGroupCycleBox::alignBox);
         timerLogger.log("Done");
 
-        // Generate partially intersecting cycles and boxes. Overrides the year group to form group hierarchy connection when in use.
+        // Generate intersecting CycleFactories and boxes. Overrides the year group to form group hierarchy connection when in use.
         timerLogger.log("Generate partially intersecting cycles and boxes.");
         generateIntersectingFactories(formGroupBoxes, yearGroup, yearGroupCycleBox);
         timerLogger.log("Done");
@@ -130,8 +130,10 @@ public class SchoolFactory {
 
         // Map the student list to a SingleLayerCycleBox list.
         studentsToAllocate.forEach(student -> studentLayerCycleBoxMap.put(
-                student, builder.initSingleLayerCycleBox()
-        ));
+                        student,
+                        (SingleLayerCycleBox<Student>) builder.initSingleLayerCycleBox().setOwner(student)
+                )
+        );
 
         Deque<MultiLayerCycleBox<Student>> formGroupBoxDeque = new ArrayDeque<>(formGroupBoxList);
         for (Student student : studentsToAllocate) {
@@ -202,6 +204,11 @@ public class SchoolFactory {
         });
         builder.callAuctions();
 
+        formGroupBoxes.stream()
+                .map(boxBuilderMap::get)
+                .flatMap(List::stream)
+                .forEach(CycleFactory::build);
+
         // Build all the independent cycles and put them in the boxes.
 //        Utils.buildCyclesAndPutIntoBoxes(boxBuilderMap);
     }
@@ -234,7 +241,7 @@ public class SchoolFactory {
 
     private void getExistingYearGroupCycles(List<SingleLayerCycleBox<Student>> boxList, YearGroup yearGroup, List<Course> courseList) {
         List<LessonCycle> lessonCycleList = courseList.stream()
-                .map(yearGroupIntersectionCourseCycleMap::get)
+                .map(yearGroupCourseCycleMap::get)
                 .toList();
         MultiLayerCycleBox<Student> existingMultiLayerCycleBox = yearGroupCycleBoxMap.get(yearGroup);
         boxList.forEach(lessonCycleBox -> {
@@ -249,16 +256,16 @@ public class SchoolFactory {
         // Create the intersecting task pool.
         @NotNull TaskPool<CycleFactory> yearGroupTaskPool = Utils.getTaskPool(representativeFactoryList);
 
-        // Do the YearGroup cycles first.
+        // Year Group Cycles Generated Via Allocation Auction
         builder.addAllocationsToQueue(multiLayerCycleBox, yearGroupTaskPool);
         builder.callAuctions();
 
-        // Add the intersectedCycles to the boxes.
+        // Add the YearGroup Cycles to the box.
         representativeFactoryList.stream()
                 .map(CycleFactory::build)
                 .forEach(lessonCycle -> {
                     multiLayerCycleBox.add(lessonCycle);
-                    yearGroupIntersectionCourseCycleMap.put(lessonCycle.getCourse(), lessonCycle);
+                    yearGroupCourseCycleMap.put(lessonCycle.getCourse(), lessonCycle);
                 });
         cycleBoxRegistry.addEntry(multiLayerCycleBox);
     }

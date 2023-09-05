@@ -21,12 +21,13 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
     protected static final AtomicInteger containerCount = new AtomicInteger();
     protected final int id;
     protected final Map<TimetablePeriod, Set<Domain<TimetablePeriod>>> unitToDomainSetMap = new HashMap<>();
-    protected final Map<TimetablePeriod, Occupier<TimetablePeriod>> unitToOccupierMap = new HashMap<>();
+    protected final Map<TimetablePeriod, CanTessellate<TimetablePeriod>> unitToOccupierMap = new HashMap<>();
     protected final Map<TimetablePeriod, SubDomain<TimetablePeriod>> unitToSubDomainMap = new HashMap<>();
     protected Set<Domain<TimetablePeriod>> domains;
     protected Capacity<TimetablePeriod> residualCache = null;
     protected List<Observer> observers = new ArrayList<>();
     protected MultiLayerCycleBox<? extends Person> parentBox;
+    protected String description;
 
     public AbstractCycleBox(Set<Domain<TimetablePeriod>> domains) {
         id = containerCount.incrementAndGet();
@@ -52,12 +53,12 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
     @Override
     public Set<TimetablePeriod> getUnMappedUnitsIncludingParents() {
         HashSet<TimetablePeriod> unmappedPeriods = new HashSet<>(getUnMappedUnitsThisLevel());
-        if (parentBox != null) unmappedPeriods.addAll(parentBox.getUnMappedUnitsIncludingParents());
+        if (parentBox != null) unmappedPeriods.removeAll(parentBox.getMappedUnitsIncludingParents());
         return unmappedPeriods;
     }
 
     @Override
-    public boolean assignSubDomain(SubDomain<TimetablePeriod> subDomain, Occupier<TimetablePeriod> occupier) {
+    public boolean assignSubDomain(SubDomain<TimetablePeriod> subDomain, CanTessellate<TimetablePeriod> occupier) {
         HashSet<TimetablePeriod> timetablePeriods = new HashSet<>(unitToDomainSetMap.keySet());
         timetablePeriods.removeAll(this.getMappedUnitsIncludingChildren());
         if (timetablePeriods.containsAll(subDomain.getUnits())) {
@@ -69,6 +70,16 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
             notifyObservers();
             return true;
         } else return false;
+    }
+
+    @Override
+    public CanTessellate<TimetablePeriod> getOwnerOf(TimetablePeriod tessellationUnit) {
+        if (unitToOccupierMap.containsKey(tessellationUnit)) {
+            return unitToOccupierMap.get(tessellationUnit);
+        } else if (parentBox!=null) {
+            return parentBox.getOwnerOf(tessellationUnit);
+        }
+        return null;
     }
 
     @Override
@@ -94,6 +105,13 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
     public boolean contains(CanTessellate<TimetablePeriod> iCanTessellate) {
         Set<CanTessellate<TimetablePeriod>> contents = getContents();
         return contents.contains(iCanTessellate);
+    }
+
+    @Override
+    public Set<CanTessellate<TimetablePeriod>> getContentsIncludingParents() {
+        Set<CanTessellate<TimetablePeriod>> contents = new HashSet<>(this.getContents());
+        if (this.parentBox!=null) contents.addAll(parentBox.getContentsIncludingParents());
+        return contents;
     }
 
     @Override
@@ -180,6 +198,15 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
     @Override
     public MultiLayerCycleBox<? extends Person> getParent() {
         return this.parentBox;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public AbstractCycleBox<P> setDescription(String description) {
+        this.description = description;
+        return this;
     }
 
     @Override

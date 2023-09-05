@@ -3,6 +3,7 @@ package com.futuredyme.Data.EducationScheduling.Boxes;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Tessellation.*;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Set;
@@ -10,12 +11,12 @@ import java.util.Set;
 /** Needs to build on the domain, subdomain hierarchy.
  * Domain needs to replace capacity.
  * */
-public interface TessellationBox<U extends Comparable<U>> extends Comparable<TessellationBox<U>>, Subject, DataHierarchy {
+public interface TessellationBox<U extends Comparable<U>> extends Comparable<TessellationBox<U>>, Subject, SchedulingHierarchy {
 
 
     Set<TimetablePeriod> getUnMappedUnitsIncludingParents();
 
-    boolean assignSubDomain(SubDomain<TimetablePeriod> subDomain, Occupier<TimetablePeriod> occupier);
+    boolean assignSubDomain(SubDomain<TimetablePeriod> subDomain, CanTessellate<U> occupier);
 
     long countLocalAvailability(int subDomainSize);
 
@@ -32,7 +33,8 @@ public interface TessellationBox<U extends Comparable<U>> extends Comparable<Tes
     boolean remove(CanTessellate<U> iCanTessellate);
     Set<CanTessellate<U>> getContents(); // Returns an unmodifiable view of the items in the box.
 
-    List<CanTessellate<U>> getOwnersOf(U tessellationUnit);
+    @Nullable
+    CanTessellate<U> getOwnerOf(U tessellationUnit);
 
     /** Returns true if the box has a cache, or false if cache is null.
      * */
@@ -51,5 +53,7 @@ public interface TessellationBox<U extends Comparable<U>> extends Comparable<Tes
 
     @NotNull
     Set<CanTessellate<U>> getContentsIncludingChildren();
+
+    Set<CanTessellate<U>> getContentsIncludingParents();
 }
 

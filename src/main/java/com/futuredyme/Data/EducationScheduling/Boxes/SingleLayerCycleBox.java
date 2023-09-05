@@ -4,11 +4,9 @@ import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Tessellation.*;
-import com.futuredyme.Data.Tessellation.Observer;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 /** SingleLayerCycleBox is the base case for the nested structure of LessonCycle allocation dependencies. 
@@ -18,7 +16,6 @@ import java.util.stream.Collectors;
 public class SingleLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
 
     protected final Set<LessonCycle> lessonCycleSet = new HashSet<>();
-    protected String description;
     protected Capacity<TimetablePeriod> periodCapacity;
     private Person owner;
 
@@ -62,17 +59,10 @@ public class SingleLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
         return owner;
     }
 
-    public void setOwner(Person owner) {
+    public AbstractCycleBox<P> setOwner(Person owner) {
         this.owner = owner;
         setDescription("Single Layer Box: " + owner.getFirstAndLastNames());
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
+        return this;
     }
 
     public int getMinimumStudentVacancy() {
@@ -117,7 +107,7 @@ private Set<TimetablePeriod> getAllPeriods() {
 
     @Override
     public String toString() {
-        return description;
+        return getDescription();
 //        String cyclesAsString = "";
 //
 //        for (LessonCycle cycle : lessonCycles) {
@@ -199,15 +189,6 @@ public boolean remove(LessonCycle lessonCycle) {
     @Override
     public Set<CanTessellate<TimetablePeriod>> getContents() {
         return new HashSet<>(lessonCycleSet);
-    }
-
-    @Override
-    public List<CanTessellate<TimetablePeriod>> getOwnersOf(TimetablePeriod tessellationUnit) {
-        return lessonCycleSet.stream()
-                .filter(lessonCycle -> lessonCycle.stream()
-                        .anyMatch(timetablePeriod -> timetablePeriod.equals(tessellationUnit)))
-                .map(lessonCycle -> (CanTessellate<TimetablePeriod>) lessonCycle)
-                .toList();
     }
 
     @Override

@@ -27,6 +27,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     private final List<TimetablePeriod> allocatedIdealPeriods = new LinkedList<>();
     private final Set<Domain<TimetablePeriod>> unusedDomains = new HashSet<>();
     private final Map<LessonTime, Set<Domain<TimetablePeriod>>> usedDomainMap = new HashMap<>();
+    private Set<TimetablePeriod> unMappedPeriodCache;
 
     private final Map<EntryToken<CycleFactory>, WorkerPool<CycleFactory>> mapTokensToWorkerPools = new HashMap<>();
     private TessellationBox<TimetablePeriod> boxToConstrainCycle;
@@ -118,8 +119,8 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
 
     public int projectDomainSurplusWithout(LessonTime lessonTime) {
         if (!lessonTimeIsFeasible(lessonTime)) return countAvailableDomainSurplus();
-
-        HashSet<TimetablePeriod> timetablePeriods = new HashSet<>(boxToConstrainCycle.getUnMappedUnitsIncludingParents());
+        if (unMappedPeriodCache==null || unMappedPeriodCache.isEmpty()) updateUnMappedPeriodCache();
+        Set<TimetablePeriod> timetablePeriods = new HashSet<>(unMappedPeriodCache);
 
         HashSet<Domain<TimetablePeriod>> remainingDomains = new HashSet<>(unusedDomains);
         Set<TimetablePeriod> prospectiveLostPeriods = lessonTime.streamPeriods().collect(Collectors.toSet());
@@ -335,6 +336,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         this.boxToConstrainCycle = boxToConstrainCycle;
         observe(boxToConstrainCycle);
         acquireDomains(boxToConstrainCycle);
+        updateUnMappedPeriodCache();
         return this;
     }
 
@@ -385,6 +387,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
             return;
         }
         Deque<TimetablePeriod> unMappedUnitsIncludingParents = new ArrayDeque<>(boxToConstrainCycle.getUnMappedUnitsIncludingParents());
+        updateUnMappedPeriodCache();
         HashSet<Domain<TimetablePeriod>> domainsNoLongerAvailable = new HashSet<>(unusedDomains);
         while (!unMappedUnitsIncludingParents.isEmpty() && !domainsNoLongerAvailable.isEmpty()) {
             TimetablePeriod nextTPeriod = unMappedUnitsIncludingParents.poll();
@@ -396,5 +399,10 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         }
         unusedDomains.removeAll(domainsNoLongerAvailable);
         allocationCostFunctionList = allocationCostCalculator.apply(this);
+    }
+
+    private void updateUnMappedPeriodCache() {
+        if (boxToConstrainCycle==null) return;
+        unMappedPeriodCache = Set.copyOf(boxToConstrainCycle.getUnMappedUnitsIncludingParents());
     }
 }

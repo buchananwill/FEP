@@ -107,12 +107,14 @@ public class TaskOffering<T> {
 
     private void tenderWorkerOffer(Worker<T> worker) {
         TaskCost cost = worker.calculateBaseCost(this);
-        if (cost.getFinalValue()==Double.POSITIVE_INFINITY) return;
+        if (cost.getFinalValue()==Double.POSITIVE_INFINITY)
+            return;
         modifyValueSum(worker, cost.getFinalValue());
     }
     private void tenderWorkerGroupingOffer(WorkerGrouping<T> workerGrouping) {
         TaskCost cost = workerGrouping.calculateTotalCost(this);
-        if (cost.getFinalValue()==Double.POSITIVE_INFINITY) return;
+        if (cost.getFinalValue()==Double.POSITIVE_INFINITY)
+            return;
         modifyValueSum(workerGrouping, cost.getFinalValue());
     }
 

@@ -201,8 +201,12 @@ public class HungarianGroupingAllocator<T> {
            offering.tenderGroupingCosts(unassignedWorkerGroupings);
         }
 
-        if (unassignedTasks.stream().anyMatch(TaskOffering::noFiniteCostOffered))
-            throw new IllegalStateException("Run out of workers for able to fulfill these tasks.");
+        for (TaskOffering<T> unassignedTask : unassignedTasks) {
+            if (unassignedTask.noFiniteCostOffered()) {
+                unassignedTask.tenderGroupingCosts(unassignedWorkerGroupings);
+                throw new IllegalStateException("Run out of workers for able to fulfill these tasks.");
+            }
+        }
     }
 
     private CostMatrixWorkerGroupings<T> computeCostMatrix() {

@@ -82,11 +82,13 @@ public class GUITest extends JFrame implements ItemListener {
     private void sendBoxToPanels(TessellationBox<TimetablePeriod> selection) {
         action.setBoxInFocus(selection);
         Set<TimetablePeriod> allPeriods = new HashSet<>(timetable.getPeriods());
-        selection.getContents().stream().map(canTessellate -> (LessonCycle) canTessellate)
+        Set<CanTessellate<TimetablePeriod>> contentsIncludingParents = selection.getContentsIncludingParents();
+                contentsIncludingParents.stream().map(canTessellate -> (LessonCycle) canTessellate)
                 .forEach(this::sendCycleToPanels);
-        int numberOfCycles = selection.getContents().size();
+//        selection.getContents().stream().map(canTessellate -> (LessonCycle) canTessellate).forEach(this::sendCycleToPanels);
+        int numberOfCycles =     contentsIncludingParents.size();
         System.out.println("Cycles sent: " + numberOfCycles);
-        Set<TimetablePeriod> timetablePeriods = selection.getContents().stream()
+        Set<TimetablePeriod> timetablePeriods = contentsIncludingParents.stream()
                 .map(CanTessellate::getShape)
                 .flatMap(Set::stream)
                 .collect(Collectors.toSet());
