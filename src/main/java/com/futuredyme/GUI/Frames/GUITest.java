@@ -32,7 +32,9 @@ public class GUITest extends JFrame implements ItemListener {
 
     private SchedulingAction action = new ConsolePrintPeriodAndSubjects();
 
-    public GUITest(Timetable timetable, List<TessellationBox<TimetablePeriod>> boxList) {
+    public GUITest(Timetable timetable, List<TessellationBox<TimetablePeriod>> injectedBoxList) {
+        List<TessellationBox<TimetablePeriod>> boxList = new ArrayList<>(injectedBoxList);
+        Collections.shuffle(boxList);
         this.timetable = timetable;
         Container contentPane = this.getContentPane();
         List<TimetablePeriod> periodsList = timetable.getPeriods();
