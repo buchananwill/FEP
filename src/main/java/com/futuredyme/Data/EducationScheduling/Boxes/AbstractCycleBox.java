@@ -1,7 +1,11 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
+import com.futuredyme.Data.EducationScheduling.School.RaisePriorityAllocation;
+import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
 import com.futuredyme.Data.People.Person;
+import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Tessellation.Observer;
 import com.futuredyme.Data.Tessellation.*;
@@ -16,7 +20,7 @@ import java.util.stream.Collectors;
  * Examples: FormGroupBox (unless students are exactly aligned in their attendance), YearGroupCycleBox <br/>
  * <b>Needs an observer pattern method to ring fence allocations that aren't urgent but are constrained.</b>
  */
-public abstract class AbstractCycleBox<P extends Person> implements TessellationBox<TimetablePeriod> {
+public abstract class AbstractCycleBox<P extends Person> implements TessellationBox<TimetablePeriod>, ResourceMonitor<CycleFactory, LessonTime> {
 
     protected static final AtomicInteger containerCount = new AtomicInteger();
     protected final int id;
@@ -27,12 +31,42 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
     protected List<Observer> observers = new ArrayList<>();
     protected MultiLayerCycleBox<? extends Person> parentBox;
     protected String description;
+    protected Map<Integer, Set<CycleFactory>> alerts = new HashMap<>();
+    protected RaisePriorityAllocation raisePriorityAllocation;
 
-    public AbstractCycleBox(Set<Domain<TimetablePeriod>> domains) {
+    public AbstractCycleBox(Set<Domain<TimetablePeriod>> domains, RaisePriorityAllocation raisePriorityAllocation) {
         id = containerCount.incrementAndGet();
         this.domains = domains;
         performUnitToDomainMapping();
+        this.raisePriorityAllocation = raisePriorityAllocation;
     }
+
+    @Override
+    public void yellowAlertResourceLimit(CycleFactory consumer, int resourceSize) {
+        alerts.computeIfAbsent(resourceSize, k -> new HashSet<>()).add(consumer);
+        alerts.forEach(this::checkYellowAlertLevel);
+    }
+
+    private void checkYellowAlertLevel(Integer integer, Set<CycleFactory> cycleFactories) {
+        int maxBandwidth = integer * cycleFactories.size();
+        Set<TimetablePeriod> unMappedUnitsFullHierarchy = getUnMappedUnitsFullHierarchy();
+        domains.forEach(domain -> {
+            HashSet<TimetablePeriod> timetablePeriods = new HashSet<>(domain.unitsInThisDomain());
+            timetablePeriods.retainAll(unMappedUnitsFullHierarchy);
+            if (timetablePeriods.size() == maxBandwidth) {
+                Set<LessonTime> lessonTimeSet = timetablePeriods.stream().map(LessonTime::new).collect(Collectors.toSet());
+                System.out.println("Yellow Alert");
+                raisePriorityAllocation.priorityAllocation(cycleFactories, lessonTimeSet);
+            }
+        });
+    }
+
+    @Override
+    public void redAlertResourceLimit(CycleFactory consumer, LessonTime resource) {
+        System.out.println("Red Alert");
+        raisePriorityAllocation.priorityAllocation(Set.of(consumer), Set.of(resource));
+    }
+
     private void performUnitToDomainMapping() {
         domains.forEach(domain ->
                 domain.unitsInThisDomain().forEach(unit ->
@@ -69,7 +103,10 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
         if (!(iCanTessellate instanceof LessonCycle candidateLessonCycle)) return true;
         Set<TimetablePeriod> occupied = new HashSet<>(getMappedUnitsIncludingChildren());
         occupied.addAll(getMappedUnitsIncludingParents());
-        return iCanTessellate.getShape().stream().anyMatch(occupied::contains);
+        return !iCanTessellate.getShape().stream()
+                .filter(occupied::contains)
+                .allMatch(timetablePeriod -> unitToOccupierMap.get(timetablePeriod).equals(iCanTessellate));
+
     }
 
     @Override

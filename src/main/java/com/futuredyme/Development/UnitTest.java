@@ -2,7 +2,7 @@ package com.futuredyme.Development;
 
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
-import com.futuredyme.Data.EducationScheduling.School.SchoolBuilder;
+import com.futuredyme.Data.EducationScheduling.School.CycleFactoryBuilder;
 import com.futuredyme.Data.EducationScheduling.School.SchoolFactory;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.Timetable;
@@ -36,12 +36,7 @@ public class UnitTest {
         JuddCoursePresets juddCourses = new JuddCoursePresets();
         JuddFixedCycles juddFixedCycles = new JuddFixedCycles(juddCourses, juddTimetableConstants, cycleRegistry);
 
-        // Generalised Workflow instantiation.
-        SchoolBuilder juddBuilder = new SchoolBuilder(juddTimetableConstants, cycleRegistry, juddCourses, juddFixedCycles);
-        SchoolFactory factory = new SchoolFactory(juddBuilder, cycleBoxRegistry);
 
-        // Injected test arguments.
-        factory.buildYearGroup(year7Students, year7Group, new ArrayList<>());
 
     }
 }

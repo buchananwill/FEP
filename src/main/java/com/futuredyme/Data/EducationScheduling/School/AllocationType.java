@@ -2,6 +2,6 @@ package com.futuredyme.Data.EducationScheduling.School;
 
 public enum AllocationType {
     INDEPENDENT,
-    PARTIAL_INTERSECTION,
+    INTERSECTING_COURSES,
     YEAR_GROUP
 }

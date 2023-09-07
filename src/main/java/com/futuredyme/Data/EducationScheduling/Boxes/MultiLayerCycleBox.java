@@ -1,5 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
+import com.futuredyme.Data.EducationScheduling.School.RaisePriorityAllocation;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Tessellation.CanTessellate;
@@ -22,8 +23,8 @@ public class MultiLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
     protected final Set<TessellationBox<TimetablePeriod>> childBoxes = new HashSet<>();
 
 
-    public MultiLayerCycleBox(Set<Domain<TimetablePeriod>> domains) {
-        super(domains);
+    public MultiLayerCycleBox(Set<Domain<TimetablePeriod>> domains, RaisePriorityAllocation raisePriorityAllocation) {
+        super(domains, raisePriorityAllocation);
     }
 
     @Override

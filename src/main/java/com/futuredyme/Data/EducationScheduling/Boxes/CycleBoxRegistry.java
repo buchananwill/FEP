@@ -1,16 +1,32 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
+import com.futuredyme.Data.People.Person;
+import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Registry.RegistryReadQueries;
-import com.futuredyme.Data.Registry.RegistryWriteQueries;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
+import com.futuredyme.Sandbox.YearGroup;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
-public class CycleBoxRegistry implements RegistryReadQueries<TessellationBox<TimetablePeriod>>, RegistryWriteQueries<TessellationBox<TimetablePeriod>> {
+public class CycleBoxRegistry implements RegistryReadQueries<TessellationBox<TimetablePeriod>>, CycleBoxRegistryReadOnly {
     private final Set<TessellationBox<TimetablePeriod>> allBoxes = new HashSet<>();
+
+
+    private final Map<YearGroup, MultiLayerCycleBox<Student>> yearGroupCycleBoxMap = new ConcurrentHashMap<>();
+
+    private final Map<YearGroup, Set<MultiLayerCycleBox<Student>>> intersectingCycleBoxMap = new ConcurrentHashMap<>();
+
+    private final Map<YearGroup, Set<MultiLayerCycleBox<Student>>> formGroupCycleBoxMap = new ConcurrentHashMap<>();
+
+    private final Map<Student, SingleLayerCycleBox<Student>> studentCycleBoxMap = new ConcurrentHashMap<>();
+    @Override
+    public Map<? extends Person, SingleLayerCycleBox<? extends Person>> getPersonBoxesMap() {
+        return Collections.unmodifiableMap(studentCycleBoxMap);
+    }
+
 
     public int size() {
         return allBoxes.size();
@@ -22,39 +38,60 @@ public class CycleBoxRegistry implements RegistryReadQueries<TessellationBox<Tim
 
     @Override
     public Set<TessellationBox<TimetablePeriod>> getAllEntries() {
-        return new HashSet<>(allBoxes);
+        return Collections.unmodifiableSet(allBoxes);
     }
 
     public boolean contains(TessellationBox<TimetablePeriod> o) {
         return allBoxes.contains(o);
     }
 
-    @Override
-    public boolean addEntry(TessellationBox<TimetablePeriod> tessellationBox) {
-        return allBoxes.add(tessellationBox);
-    }
-    @Override
-    public boolean removeEntry(TessellationBox<TimetablePeriod> tessellationBox) {
-        return allBoxes.remove(tessellationBox);
-    }
-
     public boolean addAll(@NotNull Collection<TessellationBox<TimetablePeriod>> tessellationBoxCollection) {
         return allBoxes.addAll(tessellationBoxCollection);
     }
 
-    public void clear() {
-        allBoxes.clear();
-    }
-
-    public boolean removeAll(@NotNull Collection<TessellationBox<TimetablePeriod>> tessellationBoxCollection) {
-        return allBoxes.removeAll(tessellationBoxCollection);
-    }
-
-    public boolean retainAll(@NotNull Collection<TessellationBox<TimetablePeriod>> tessellationBoxCollection) {
-        return allBoxes.retainAll(tessellationBoxCollection);
-    }
-
+    @Override
     public boolean containsAll(@NotNull Collection<TessellationBox<TimetablePeriod>> tessellationBoxCollection) {
         return allBoxes.containsAll(tessellationBoxCollection);
+    }
+
+
+
+    @Nullable
+    public SingleLayerCycleBox<Student> getStudentBox(Student student) {
+        return studentCycleBoxMap.get(student);
+    }
+
+    public void putStudentBox(SingleLayerCycleBox<Student> studentCycleBox) {
+        studentCycleBoxMap.put(studentCycleBox.getOwner(), studentCycleBox);
+    }
+
+    @Override
+    public List<MultiLayerCycleBox<Student>> getFormGroupBoxes(YearGroup yearGroup) {
+        return formGroupCycleBoxMap.get(yearGroup).stream().toList();
+    }
+
+    public void putFormGroupBoxes(YearGroup yearGroup, List<MultiLayerCycleBox<Student>> formGroupBoxes) {
+        formGroupCycleBoxMap.computeIfAbsent(yearGroup, k -> new HashSet<>()).addAll(formGroupBoxes);
+    }
+
+
+
+    @Override
+    @Nullable
+    public MultiLayerCycleBox<Student> getYearGroupBox(YearGroup yearGroup) {
+        return yearGroupCycleBoxMap.get(yearGroup);
+    }
+
+    public void putYearGroupBox(YearGroup yearGroup, MultiLayerCycleBox<Student> yearGroupBox) {
+        yearGroupCycleBoxMap.put(yearGroup, yearGroupBox);
+    }
+
+    public void putIntersectingBoxes(YearGroup yearGroup, List<MultiLayerCycleBox<Student>> intersectedCycleBoxList) {
+        intersectingCycleBoxMap.computeIfAbsent(yearGroup, k -> new HashSet<>()).addAll(intersectedCycleBoxList);
+    }
+
+    @Override
+    public List<MultiLayerCycleBox<Student>> getIntersectingBoxes(YearGroup yearGroup) {
+        return List.copyOf(intersectingCycleBoxMap.get(yearGroup));
     }
 }

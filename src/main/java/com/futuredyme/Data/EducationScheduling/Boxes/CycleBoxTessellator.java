@@ -36,7 +36,7 @@ public class CycleBoxTessellator extends TessellationBoxSolver<TimetablePeriod> 
     protected void createBox(CanTessellate<TimetablePeriod> iCanTessellate) {
         if (iCanTessellate instanceof LessonCycle lessonCycle) {
 
-            SingleLayerCycleBox<Person> createdBox = new SingleLayerCycleBox<>(domainSet);
+            SingleLayerCycleBox<Person> createdBox = new SingleLayerCycleBox<>(domainSet, null);
             createdBox.add(lessonCycle);
             tessellationBoxTreeSet.add(createdBox);
         }

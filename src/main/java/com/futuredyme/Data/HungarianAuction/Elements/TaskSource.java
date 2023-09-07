@@ -14,8 +14,6 @@ public interface TaskSource<T> {
 
     int getRemainingFeasibleWorkers(List<WorkerGrouping<T>> availableGroupings, int tokenSize);
 
-    List<Worker<T>> getEssentialWorkers(int tokenSize);
-
     void recallWorkerGrouping(WorkerGrouping<T> workerGrouping);
 
     boolean hasEnoughWorkersOfSize(int tokenSize);

@@ -1,6 +1,10 @@
 package com.futuredyme.Data.EducationScheduling.Cycle;
 
 import com.futuredyme.Data.Education.Course;
+import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
+import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
+import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
+import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.Tessellation.Domain;
 import com.futuredyme.Data.EducationScheduling.Cycle.AllocationCostFunctions.AllocationCostFunction;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
@@ -15,7 +19,6 @@ import java.util.stream.Collectors;
 
 public class CycleFactory implements TaskSource<CycleFactory>, Observer {
 
-    private final static SubjectSpecificCounters subjectCounters = SubjectSpecificCounters.getInstance();
     protected final LessonCycle lessonCycle;
     private final LessonCycleRegistry cyclesRegistry;
     private final StringBuilder buildLog = new StringBuilder();
@@ -29,14 +32,12 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     private final Map<LessonTime, Set<Domain<TimetablePeriod>>> usedDomainMap = new HashMap<>();
     private Set<TimetablePeriod> unMappedPeriodCache;
 
-    private final Map<EntryToken<CycleFactory>, WorkerPool<CycleFactory>> mapTokensToWorkerPools = new HashMap<>();
     private TessellationBox<TimetablePeriod> boxToConstrainCycle;
     private TimetableQuery timetableQuery;
     private int logCounter = 0;
-    private Duration minInterLessonDelta;
-    private List<Integer> seedList;
     private CycleAllocationCalculator allocationCostCalculator;
     private List<AllocationCostFunction> allocationCostFunctionList;
+    private ResourceMonitor<CycleFactory, LessonTime> resourceMonitor;
 
     public CycleFactory(Course course, LessonCycleRegistry cyclesRegistry, TimetableQuery queryEngine) {
         this.course = course;
@@ -46,11 +47,10 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         this.lessonCycle = new LessonCycle(course);
         cyclesRegistry.addEntry(this.lessonCycle);
 
-        this.minInterLessonDelta = Duration.ofHours(12);
+
 
         // Initialise seed and rotate to dis-align cycles in the same subject.
         setRequiredLessons();
-        this.seedList = generateSeedList();
         addToLog("Lesson Cycle ID: " + lessonCycle.id);
 
     }
@@ -82,38 +82,11 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         addToLog("Auction tokens: " + lessonAllocationTokens);
         addToLog("Total periods needed: " + lessonAllocationTokens.stream().mapToInt(EntryToken::size).sum());
 
-
-        // increaseSpacingBetweenLessonCyclesWithTwoLessons(lessonsTokens);
-    }
-
-    private List<Integer> generateSeedList() {
-        int countLessons =this.lessonAllocationTokens.size();
-        return subjectCounters.allocateNextSubjectSeeds(
-                course.getCurriculum().academicSubject(),
-                countLessons);
     }
 
     private void setIdealPeriods(List<Integer> lessonAllocationTokens) {
         for (int idealLessonIndex = 0; idealLessonIndex < lessonAllocationTokens.size(); idealLessonIndex++) {
             idealPeriods.add(timetableQuery.getIdealPeriod(idealLessonIndex+this.lessonCycle.id));
-        }
-    }
-
-    public Duration getMinInterLessonDelta() {
-        return minInterLessonDelta;
-    }
-
-    public void setMinInterLessonDelta(Duration minInterLessonDelta) {
-        this.minInterLessonDelta = minInterLessonDelta;
-    }
-
-    private void increaseSpacingBetweenLessonCyclesWithTwoLessons(List<EntryToken> lessonsTokens) {
-        // TODO prevent this from causing impossible allocation searches.
-        if (lessonsTokens.size() == 2) {
-            long cycleLengthInSeconds = timetableQuery.getCycleLengthInSeconds();
-            long minimumDeltaInSeconds = cycleLengthInSeconds/4;
-            setMinInterLessonDelta(Duration.ofSeconds(minimumDeltaInSeconds));
-
         }
     }
 
@@ -245,11 +218,6 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     @Override
-    public List<Worker<CycleFactory>> getEssentialWorkers(int tokenSize) {
-        return null;
-    }
-
-    @Override
     public void recallWorkerGrouping(WorkerGrouping<CycleFactory> workerGrouping) {
         LessonTime lessonTime = this.castToLessonTime(workerGrouping);
         lessonCycle.removeLesson(lessonTime);
@@ -329,8 +297,9 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     public CycleFactory setBoxToConstrainCycle(TessellationBox<TimetablePeriod> boxToConstrainCycle) {
-        boxToConstrainCycle.add(this.lessonCycle);
+//        boxToConstrainCycle.add(this.lessonCycle);
         this.boxToConstrainCycle = boxToConstrainCycle;
+        this.resourceMonitor = (AbstractCycleBox<? extends Person>) boxToConstrainCycle;
         observe(boxToConstrainCycle);
         acquireDomains(boxToConstrainCycle);
         updateUnMappedPeriodCache();
@@ -383,11 +352,11 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
             System.out.println("No box with domains to update");
             return;
         }
-        Deque<TimetablePeriod> unMappedUnitsIncludingParents = new ArrayDeque<>(boxToConstrainCycle.getUnMappedUnitsIncludingParents());
         updateUnMappedPeriodCache();
+        Deque<TimetablePeriod> unMappedUnits = new ArrayDeque<>(unMappedPeriodCache);
         HashSet<Domain<TimetablePeriod>> domainsNoLongerAvailable = new HashSet<>(unusedDomains);
-        while (!unMappedUnitsIncludingParents.isEmpty() && !domainsNoLongerAvailable.isEmpty()) {
-            TimetablePeriod nextTPeriod = unMappedUnitsIncludingParents.poll();
+        while (!unMappedUnits.isEmpty() && !domainsNoLongerAvailable.isEmpty()) {
+            TimetablePeriod nextTPeriod = unMappedUnits.poll();
             Set<Domain<TimetablePeriod>> availableDomains = domainsNoLongerAvailable
                     .stream()
                     .filter(timetablePeriodDomain -> timetablePeriodDomain.unitsInThisDomain().contains(nextTPeriod))
@@ -396,10 +365,30 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         }
         unusedDomains.removeAll(domainsNoLongerAvailable);
         allocationCostFunctionList = allocationCostCalculator.apply(this);
+        assessResourceAvailability();
+    }
+
+    private void assessResourceAvailability() {
+        Set<EntryToken<CycleFactory>> largeEntryTokens = lessonAllocationTokens.stream().filter(factoryEntryToken -> factoryEntryToken.size() > 1).collect(Collectors.toSet());
+        if (!largeEntryTokens.isEmpty()) {
+            assessLargeTokenAvailability();
+        } else {
+            if (countAvailableDomainSurplus() == 0) resourceMonitor.yellowAlertResourceLimit(this, 1);
+        }
+
+    }
+
+    private void assessLargeTokenAvailability() {
+        // How do I devise an efficient system to check whether there are still enough double periods for everyone?
+        System.out.println("Checking that LessonTimes larger than 1 are not about to run out.");
     }
 
     private void updateUnMappedPeriodCache() {
         if (boxToConstrainCycle==null) return;
-        unMappedPeriodCache = Set.copyOf(boxToConstrainCycle.getUnMappedUnitsIncludingParents());
+        unMappedPeriodCache = Set.copyOf(boxToConstrainCycle.getUnMappedUnitsFullHierarchy());
+    }
+
+    public void setResourceMonitor(ResourceMonitor<CycleFactory, LessonTime> resourceMonitor) {
+        this.resourceMonitor = resourceMonitor;
     }
 }

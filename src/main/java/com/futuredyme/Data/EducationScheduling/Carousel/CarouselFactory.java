@@ -6,6 +6,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.CycleAllocationCalculator;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
+import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
@@ -18,7 +19,7 @@ import java.util.List;
 import java.util.Set;
 
 // TODO Handle the case where no students have selected a certain elective.
-public class CarouselFactory extends CycleFactory {
+public class CarouselFactory extends CycleFactory implements ResourceMonitor<CycleFactory, LessonTime> {
 
     public static final AcademicSubject CAROUSEL = new AcademicSubject("Carousel");
 
@@ -32,6 +33,7 @@ public class CarouselFactory extends CycleFactory {
     public CarouselFactory(Course carouselCourse, Set<CycleFactory> cycleFactories, LessonCycleRegistry cyclesRegistry, TimetableQuery queryEngine) {
         super(carouselCourse, cyclesRegistry, queryEngine);
         this.cycleFactories = cycleFactories;
+
     }
 
     @Override
@@ -48,6 +50,7 @@ public class CarouselFactory extends CycleFactory {
     public CycleFactory setBoxToConstrainCycle(TessellationBox<TimetablePeriod> boxToConstrainCycle) {
         super.setBoxToConstrainCycle(boxToConstrainCycle);
         cycleFactories.forEach(cycleFactory -> cycleFactory.setBoxToConstrainCycle(boxToConstrainCycle));
+        cycleFactories.forEach(cycleFactory -> cycleFactory.setResourceMonitor(this));
         return this;
     }
 
@@ -92,5 +95,15 @@ public class CarouselFactory extends CycleFactory {
 
     public CycleFactory getFactory(Course course) {
         return cycleFactories.stream().filter(cycleFactory -> cycleFactory.getCourse().equals(course)).findFirst().orElseThrow();
+    }
+
+    @Override
+    public void yellowAlertResourceLimit(CycleFactory consumer, int resourceSize) {
+        System.out.println("I know mate." + this + consumer);
+    }
+
+    @Override
+    public void redAlertResourceLimit(CycleFactory consumer, LessonTime resource) {
+        System.out.println("I know mate." + this + consumer);
     }
 }

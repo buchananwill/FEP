@@ -1,9 +1,10 @@
 package com.futuredyme;
 
 import com.futuredyme.Data.Education.Course;
+import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxBuilder;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
-import com.futuredyme.Data.EducationScheduling.School.SchoolBuilder;
+import com.futuredyme.Data.EducationScheduling.School.CycleFactoryBuilder;
 import com.futuredyme.Data.EducationScheduling.School.SchoolFactory;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.Timetable;
@@ -57,7 +58,7 @@ public class Main {
         Timetable juddTimetableConstants = JuddTimetableConstants.buildTimetable();
         JuddCoursePresets juddCourses = new JuddCoursePresets();
         JuddFixedCycles juddFixedCycles = new JuddFixedCycles(juddCourses, juddTimetableConstants, cycleRegistry);
-
+        TimetableQuery timetableQuery = new TimetableQuery(juddTimetableConstants);
 
 
 
@@ -71,19 +72,21 @@ public class Main {
 
 
         // Generalised Workflow instantiation.
-        SchoolBuilder juddBuilder = new SchoolBuilder(juddTimetableConstants, cycleRegistry, juddCourses, juddFixedCycles);
-        SchoolFactory factory = new SchoolFactory(juddBuilder, cycleBoxRegistry);
+        CycleBoxBuilder juddBoxBuilder = new CycleBoxBuilder(timetableQuery, cycleBoxRegistry);
+        CycleFactoryBuilder juddCycleBuilder = new CycleFactoryBuilder(juddTimetableConstants, cycleRegistry, juddCourses, juddFixedCycles, cycleBoxRegistry);
+
+        SchoolFactory factory = new SchoolFactory(juddBoxBuilder, juddCycleBuilder);
 
         // Injected test arguments.
 //        factory.buildYearGroup(year11Students, year11Group, year11Electives);
 //        factory.buildYearGroup(year10Students, year10Group, year10Electives);
-//        factory.buildYearGroup(year9Students, year9Group, year9Electives);
-        factory.buildYearGroup(year8Students, year8Group, new ArrayList<>());
-        factory.buildYearGroup(year7Students, year7Group, new ArrayList<>());
+//        factory.buildYearGroup(year9Students, year9Group, year9Electives, 30);
+        factory.buildYearGroup(year8Students, year8Group, new ArrayList<>(), 30);
+        factory.buildYearGroup(year7Students, year7Group, new ArrayList<>(), 30);
 
 //        List<TessellationBox<TimetablePeriod>> allBoxes = factory.getAllBoxes();
 
-        List<TessellationBox<TimetablePeriod>> allBoxes = factory.getStudentBoxesMap()
+        List<TessellationBox<TimetablePeriod>> allBoxes = factory.getPersonBoxesMap()
                 .values()
                 .stream()
                 .map(box -> (TessellationBox<TimetablePeriod>) box)

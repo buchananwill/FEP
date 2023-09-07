@@ -1,6 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
+import com.futuredyme.Data.EducationScheduling.School.RaisePriorityAllocation;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Tessellation.*;
@@ -15,10 +16,10 @@ import java.util.stream.Collectors;
  * */
 public class SingleLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
 
-    private Person owner;
+    private P owner;
 
-    public SingleLayerCycleBox(Set<Domain<TimetablePeriod>> domains) {
-        super(domains);
+    public SingleLayerCycleBox(Set<Domain<TimetablePeriod>> domains, RaisePriorityAllocation raisePriorityAllocation) {
+        super(domains, raisePriorityAllocation);
         setDescription("Box " + id);
     }
 
@@ -46,11 +47,11 @@ public class SingleLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
         return cyclesAtThisLevel.isEmpty() ? Set.of() : Collections.unmodifiableSet(cyclesAtThisLevel);
     }
 
-    public Person getOwner() {
+    public P getOwner() {
         return owner;
     }
 
-    public AbstractCycleBox<P> setOwner(Person owner) {
+    public SingleLayerCycleBox<P> setOwner(P owner) {
         this.owner = owner;
         setDescription("Single Layer Box: " + owner.getFirstAndLastNames());
         return this;

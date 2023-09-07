@@ -17,28 +17,14 @@ import java.util.stream.Stream;
 import static com.futuredyme.Data.Scheduling.Timetable.SECONDS_IN_A_DAY;
 
 public class LessonCycle implements CanTessellate<TimetablePeriod>, Occupier<TimetablePeriod> {
-    final Course course;
-    private final List<Teacher> teachersList = new ArrayList<>();
-
-    public void setBuildStatus(boolean buildStatus) {
-        this.buildStatus = buildStatus;
-    }
-
-    private boolean buildStatus = false;
-
-    public float getRequiredTeachersNumber() {
-        if (enrolledStudents.isEmpty()) return 0;
-        return (float) Math.ceil(enrolledStudents.size() / course.getStudentToTeacherRatio());
-    }
-    private final Set<LessonTime> lessonTimes = new HashSet<>();
-
-    Set<TimetablePeriod> allPeriods = new HashSet<>();
-
-    private final Set<Student> enrolledStudents = new HashSet<>();
-
-    final int id;
     private static final SubjectSpecificCounters subjectIdentifier = SubjectSpecificCounters.getInstance();
-
+    final Course course;
+    final int id;
+    private final List<Teacher> teachersList = new ArrayList<>();
+    private final Set<LessonTime> lessonTimes = new HashSet<>();
+    private final Set<Student> enrolledStudents = new HashSet<>();
+    Set<TimetablePeriod> allPeriods = new HashSet<>();
+    private boolean buildStatus = false;
 
     public LessonCycle(Course course) {
         if (course == null) {
@@ -48,12 +34,15 @@ public class LessonCycle implements CanTessellate<TimetablePeriod>, Occupier<Tim
         this.id = subjectIdentifier.getNextID(course.getCurriculum().academicSubject());
     }
 
-    public int getStudentCapacity() {
-        return course.getMaximumStudentsPerCycle();
+    public void setBuildStatus(boolean buildStatus) {
+        this.buildStatus = buildStatus;
     }
-    public int getVacancies() {
-        return getStudentCapacity() - enrolledStudents.size();
+
+    public float getRequiredTeachersNumber() {
+        if (enrolledStudents.isEmpty()) return 0;
+        return (float) Math.ceil(enrolledStudents.size() / course.getStudentToTeacherRatio());
     }
+
     public Set<Student> getEnrolledStudents() {
         return new HashSet<>(enrolledStudents);
     }
@@ -64,13 +53,6 @@ public class LessonCycle implements CanTessellate<TimetablePeriod>, Occupier<Tim
 
     public int getEnrollmentCount() {
         return enrolledStudents.size();
-    }
-
-    public List<TimetablePeriod> getPeriodsList() {
-    List<TimetablePeriod> timetablePeriodList = new ArrayList<>(allPeriods);
-    timetablePeriodList.sort(Comparator.naturalOrder());
-        return timetablePeriodList;
-
     }
 
     public Stream<TimetablePeriod> stream() {
@@ -84,10 +66,17 @@ public class LessonCycle implements CanTessellate<TimetablePeriod>, Occupier<Tim
         enrolledStudents.add(student);
     }
 
+    public int getVacancies() {
+        return getStudentCapacity() - enrolledStudents.size();
+    }
+
+    public int getStudentCapacity() {
+        return course.getMaximumStudentsPerCycle();
+    }
+
     public void removeStudent(Student student) {
         enrolledStudents.remove(student);
     }
-
 
     public long getStartTime() {
         if (this.lessonTimes.isEmpty()) {
@@ -97,6 +86,13 @@ public class LessonCycle implements CanTessellate<TimetablePeriod>, Occupier<Tim
         int startTimeSeconds = firstPeriod.getStartTime().toSecondOfDay();
         int daysToSeconds = (firstPeriod.getZeroIndexedCycleDay()) * SECONDS_IN_A_DAY;
         return (long) startTimeSeconds + daysToSeconds;
+
+    }
+
+    public List<TimetablePeriod> getPeriodsList() {
+    List<TimetablePeriod> timetablePeriodList = new ArrayList<>(allPeriods);
+    timetablePeriodList.sort(Comparator.naturalOrder());
+        return timetablePeriodList;
 
     }
 
@@ -152,24 +148,6 @@ public class LessonCycle implements CanTessellate<TimetablePeriod>, Occupier<Tim
         return stateChange;
     }
 
-
-
-    @Override
-    public String toString() {
-        return "LessonCycle{" + course +
-                ", capacity=" + getStudentCapacity() +
-                ", vacancies=" + getVacancies() +
-                '}';
-    }
-
-    public AcademicSubject getSubject() {
-        return course.getCurriculum().academicSubject();
-    }
-
-    public int getNumPeriods() {
-        return allPeriods.size();
-    }
-
     @Override
     public Set<TimetablePeriod> getShape() {
         return new HashSet<>(allPeriods);
@@ -178,6 +156,10 @@ public class LessonCycle implements CanTessellate<TimetablePeriod>, Occupier<Tim
     @Override
     public int getSize() {
         return getNumPeriods();
+    }
+
+    public int getNumPeriods() {
+        return allPeriods.size();
     }
 
     @Override
@@ -194,6 +176,10 @@ public class LessonCycle implements CanTessellate<TimetablePeriod>, Occupier<Tim
         return Objects.hash(getSubject(), id);
     }
 
+    public AcademicSubject getSubject() {
+        return course.getCurriculum().academicSubject();
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
@@ -203,6 +189,15 @@ public class LessonCycle implements CanTessellate<TimetablePeriod>, Occupier<Tim
         return getSubject().equals(otherLessonCycle.getSubject()) &&
                 id == otherLessonCycle.id;
     }
+
+    @Override
+    public String toString() {
+        return "LessonCycle{" + course +
+                ", capacity=" + getStudentCapacity() +
+                ", vacancies=" + getVacancies() +
+                '}';
+    }
+
     public boolean hasStudent(Student student) {
         return enrolledStudents.contains(student);
     }

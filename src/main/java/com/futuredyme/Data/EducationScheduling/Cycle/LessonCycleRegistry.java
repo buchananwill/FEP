@@ -4,7 +4,6 @@ import com.futuredyme.Data.Education.AcademicSubject;
 import com.futuredyme.Data.EducationScheduling.Filters;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Registry.RegistryReadQueries;
-import com.futuredyme.Data.Registry.RegistryWriteQueries;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 
@@ -12,7 +11,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public class LessonCycleRegistry implements RegistryReadQueries<LessonCycle>, RegistryWriteQueries<LessonCycle> {
+public class LessonCycleRegistry implements RegistryReadQueries<LessonCycle> {
 
     private final Set<LessonCycle> allLessonCycles = new HashSet<>();
 
@@ -38,14 +37,13 @@ public class LessonCycleRegistry implements RegistryReadQueries<LessonCycle>, Re
         lessonCycle.enrollStudent(student);
     }
 
-    @Override
+
     public synchronized boolean removeEntry(LessonCycle lessonCycle) {
         boolean stateChange = allLessonCycles.remove(lessonCycle);
         if (stateChange) currentSnapshot = null;
         return stateChange;
     }
 
-    @Override
     public synchronized boolean addEntry(LessonCycle lessonCycle) {
         boolean stateChange = allLessonCycles.add(lessonCycle);
         if (stateChange) currentSnapshot = null;

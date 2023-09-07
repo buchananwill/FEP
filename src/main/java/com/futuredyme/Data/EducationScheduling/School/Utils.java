@@ -15,7 +15,7 @@ import java.util.stream.Stream;
 
 public class Utils {
     @NotNull
-    static TaskPool<CycleFactory> getTaskPool(List<CycleFactory> cycleFactoryList) {
+    static TaskPool<CycleFactory> getTaskPool(List<? extends CycleFactory> cycleFactoryList) {
         TaskExtractor<CycleFactory> factoryTaskExtractor = new TaskExtractor<>();
 
         return new TaskPool<>(cycleFactoryList.stream()
@@ -66,7 +66,7 @@ public class Utils {
 
     @NotNull
     public static Map<TessellationBox<TimetablePeriod>, TaskPool<CycleFactory>> getTessellationBoxTaskPoolMap(
-            @NotNull Map<TessellationBox<TimetablePeriod>, List<CycleFactory>> boxCycleFactoryMap) {
+            @NotNull Map<TessellationBox<TimetablePeriod>, List<? extends CycleFactory>> boxCycleFactoryMap) {
         Map<TessellationBox<TimetablePeriod>, TaskPool<CycleFactory>> boxTaskPoolMap = new HashMap<>();
         List<TessellationBox<TimetablePeriod>> yearGroupBoxes = boxCycleFactoryMap.keySet().stream().toList();
 

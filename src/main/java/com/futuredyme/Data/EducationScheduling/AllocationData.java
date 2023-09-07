@@ -2,7 +2,7 @@ package com.futuredyme.Data.EducationScheduling;
 
 import com.futuredyme.Data.Education.CourseRegistry;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
-import com.futuredyme.Data.EducationScheduling.Cycle.FactoryRegistry;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryRegistry;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.People.StudentRegistry;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
@@ -50,7 +50,7 @@ public class AllocationData {
     private StudentRegistry studentRegistry;
     private CycleBoxRegistry cycleBoxRegistry;
     private TimetableQuery timetableQuery;
-    private FactoryRegistry factoryRegistry;
+    private CycleFactoryRegistry cycleFactoryRegistry;
 
     public AllocationData(LessonCycleRegistry lessonCycles, TimetableQuery timetableQuery) {
         setLessonCycles(lessonCycles);
@@ -104,11 +104,11 @@ public class AllocationData {
         this.timetableQuery = timetableQuery;
     }
 
-    public FactoryRegistry getFactoryRegistry() {
-        return factoryRegistry;
+    public CycleFactoryRegistry getFactoryRegistry() {
+        return cycleFactoryRegistry;
     }
 
-    public void setFactoryRegistry(FactoryRegistry factoryRegistry) {
-        this.factoryRegistry = factoryRegistry;
+    public void setFactoryRegistry(CycleFactoryRegistry cycleFactoryRegistry) {
+        this.cycleFactoryRegistry = cycleFactoryRegistry;
     }
 }
