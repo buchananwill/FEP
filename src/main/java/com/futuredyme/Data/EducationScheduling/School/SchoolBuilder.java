@@ -4,9 +4,14 @@ import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryBuilder;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryRegistryReadOnly;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskPool;
+import com.futuredyme.Data.HungarianAuction.Elements.TaskSource;
+import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
+import com.futuredyme.Data.HungarianAuction.Elements.WorkerPool;
+import com.futuredyme.Data.HungarianAuction.Process.TaskAuctionHouse;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.LessonTime;
@@ -18,15 +23,15 @@ import org.jetbrains.annotations.NotNull;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class SchoolFactory implements RaisePriorityAllocation {
+public class SchoolBuilder implements RaisePriorityAllocation {
     private final CycleFactoryBuilder cycleFactoryBuilder;
     private final CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly;
     private final CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly;
     private final Map<Course, LessonCycle> yearGroupCourseCycleMap = new HashMap<>();
-    private final List<TessellationBox<TimetablePeriod>> allBoxes = new ArrayList<>();
     private final CycleBoxBuilder cycleBoxBuilder;
+    private final TaskAuctionHouse<CycleFactory> taskAuctionHouse = new TaskAuctionHouse<>();
 
-    public SchoolFactory(CycleBoxBuilder cycleBoxBuilder, CycleFactoryBuilder cycleFactoryBuilder) {
+    public SchoolBuilder(CycleBoxBuilder cycleBoxBuilder, CycleFactoryBuilder cycleFactoryBuilder) {
         this.cycleFactoryBuilder = cycleFactoryBuilder;
         this.cycleFactoryRegistryReadOnly = cycleFactoryBuilder.getCycleFactoryRegistry();
         this.cycleBoxBuilder = cycleBoxBuilder;
@@ -50,7 +55,6 @@ public class SchoolFactory implements RaisePriorityAllocation {
 
         studentsToAllocate.forEach(this::enrollStudent);
     }
-
 
     /**
      * <p style="font-size: 14px">
@@ -80,13 +84,13 @@ public class SchoolFactory implements RaisePriorityAllocation {
         timerLogger.log("Beginning year group allocation: " + yearGroup.toString());
 
         timerLogger.log("Make the Highest Level Box First.");
-        MultiLayerCycleBox<Student> yearGroupCycleBox = getYearGroupBox(yearGroup);
+        MultiLayerCycleBox<Student> yearGroupCycleBox = generateYearGroupBox(yearGroup);
         formGroupBoxes.forEach(yearGroupCycleBox::alignBox);
         timerLogger.log("Done");
 
         // Generate intersecting factories and boxes. Overrides the year group to form group hierarchy connection when in use.
         timerLogger.log("Generate partially intersecting cycles and boxes.");
-        generateIntersectingFactories(formGroupBoxes, yearGroup, yearGroupCycleBox);
+        generateIntersectingBoxes(formGroupBoxes, yearGroup);
         timerLogger.log("Done");
 
         // Initialise the lowest level factories next.
@@ -112,15 +116,9 @@ public class SchoolFactory implements RaisePriorityAllocation {
         timerLogger.printLog();
     }
 
-    private void enrollStudent(Student student) {
-        SingleLayerCycleBox<Student> studentSingleLayerCycleBox = cycleBoxRegistryReadOnly.getStudentBox(student);
-        if (studentSingleLayerCycleBox == null)
-            throw new IllegalStateException("Could not find SingleLayerCycleBox for " + student + " in " + cycleBoxRegistryReadOnly);
-        studentSingleLayerCycleBox.getContentsIncludingParents().stream().map(tessellates -> (LessonCycle) tessellates).forEach(lessonCycle -> enrollStudentInCycle(lessonCycle, student));
-    }
 
     @NotNull
-    private MultiLayerCycleBox<Student> getYearGroupBox(YearGroup yearGroup) {
+    private MultiLayerCycleBox<Student> generateYearGroupBox(YearGroup yearGroup) {
         MultiLayerCycleBox<Student> yearGroupBox = cycleBoxRegistryReadOnly.getYearGroupBox(yearGroup);
         if (yearGroupBox == null) {
             yearGroupBox = cycleBoxBuilder.createYearGroupBox(yearGroup);
@@ -128,13 +126,82 @@ public class SchoolFactory implements RaisePriorityAllocation {
         return yearGroupBox;
     }
 
-    private void generateIntersectingFactories(List<MultiLayerCycleBox<Student>> formGroupBoxes, YearGroup yearGroup, MultiLayerCycleBox<Student> yearGroupCycleBox) {
+    private void runYearGroupAllocation(YearGroup yearGroup, List<Set<Course>> electiveChoices) {
+        MultiLayerCycleBox<Student> yearGroupCycleBox = generateYearGroupBox(yearGroup);
+        cycleFactoryBuilder.inputFixedCycles(yearGroup, yearGroupCycleBox);
+        List<CycleFactory> representativeFactoryList = new ArrayList<>(cycleFactoryBuilder.initObligatoryFactories(yearGroup, yearGroupCycleBox, AllocationType.YEAR_GROUP));
+        if (!electiveChoices.isEmpty()) {
+            List<CarouselFactory> carouselCycleList = cycleFactoryBuilder.initCarouselFactories(yearGroup, electiveChoices);
+            carouselCycleList.forEach(cycleFactory -> cycleFactory.setBoxToConstrainCycle(yearGroupCycleBox));
+            representativeFactoryList.addAll(carouselCycleList);
+        }
+        if (representativeFactoryList.isEmpty()) return;
+        runAllocationLoop(yearGroupCycleBox, representativeFactoryList);
+
+        representativeFactoryList.stream().map(CycleFactory::build).forEach(lessonCycle -> {
+            yearGroupCycleBox.add(lessonCycle);
+            yearGroupCourseCycleMap.put(lessonCycle.getCourse(), lessonCycle);
+        });
+    }
+
+    private void runAllocationLoop(AbstractCycleBox<? extends Person> cycleBox, List<CycleFactory> cycleFactoryList) {
+        List<TaskSource<CycleFactory>> taskSourceList = cycleFactoryList.stream()
+                .map(cycleFactory -> (TaskSource<CycleFactory>) cycleFactory)
+                .toList();
+
+        @NotNull TaskPool<CycleFactory> cycleFactoryTaskPool = Utils.getNextTaskPool(taskSourceList);
+
+        while (cycleFactoryTaskPool.hasNextTaskBatch()) {
+            // Create the Year Group task pool.
+            WorkerPool<CycleFactory> workerPool = Utils.getCycleFactoryWorkerPool(cycleBox, cycleFactoryTaskPool);
+
+            // Year Group Cycles Generated Via Allocation Auction
+
+            taskAuctionHouse.openAuctionSeries(workerPool, cycleFactoryTaskPool);
+
+            this.callAuctions();
+            cycleBox.notifyObservers();
+            cycleFactoryTaskPool = Utils.getNextTaskPool(taskSourceList);
+        }
+    }
+
+    public void callAuctions() {
+        TimerLogger timerLogger = new TimerLogger();
+        int runningAuctions = taskAuctionHouse.countRunningAuctions();
+
+        timerLogger.log("Start Auctions: " + runningAuctions);
+
+        while (runningAuctions > 0) {
+            taskAuctionHouse.callNextAuction();
+            runningAuctions--;
+            timerLogger.log("Auctions left: " + runningAuctions);
+            timerLogger.log("Domains updated.");
+        }
+
+        timerLogger.printLog();
+    }
+
+    private void generateIntersectingBoxes(List<MultiLayerCycleBox<Student>> formGroupBoxes, YearGroup yearGroup) {
         int numberOfIntersectingBoxes = cycleFactoryBuilder.computeNumberOfIntersectingBoxes(yearGroup, formGroupBoxes);
         List<MultiLayerCycleBox<Student>> intersectingCycleBoxList = cycleBoxBuilder.createIntersectingCyclesBoxes(yearGroup, numberOfIntersectingBoxes);
         cycleFactoryBuilder.createIntersectingFactories(yearGroup, intersectingCycleBoxList);
+    }
 
-
-
+    private void runIntersectingCycleAllocation(YearGroup yearGroup) {
+        List<MultiLayerCycleBox<Student>> intersectingBoxes = cycleBoxRegistryReadOnly.getIntersectingBoxes(yearGroup);
+        Map<MultiLayerCycleBox<Student>, ? extends List<? extends CycleFactory>> cycleBoxListMap = intersectingBoxes.stream().collect(Collectors.toMap(
+                box -> box,
+                cycleFactoryRegistryReadOnly::getFactoriesForBox
+        ));
+        if (cycleBoxListMap.isEmpty()) return;
+        cycleBoxListMap.forEach((box, factoryList) -> {
+            List<CycleFactory> cycleFactoryList = factoryList.stream().map(cycleFactory -> (CycleFactory) cycleFactory).toList();
+            this.runAllocationLoop(box, cycleFactoryList);
+            factoryList.forEach(cycleFactory -> {
+                LessonCycle cycle = cycleFactory.build();
+                box.add(cycle);
+            });
+        });
     }
 
     private void initFormGroupCycleFactories(YearGroup yearGroup, List<MultiLayerCycleBox<Student>> formGroupBoxes) {
@@ -146,58 +213,44 @@ public class SchoolFactory implements RaisePriorityAllocation {
 
     }
 
-    private void runYearGroupAllocation(YearGroup yearGroup, List<Set<Course>> electiveChoices) {
-        MultiLayerCycleBox<Student> yearGroupCycleBox = getYearGroupBox(yearGroup);
-        cycleFactoryBuilder.inputFixedCycles(yearGroup, yearGroupCycleBox);
-        List<CycleFactory> representativeFactoryList = new ArrayList<>(cycleFactoryBuilder.initObligatoryFactories(yearGroup, yearGroupCycleBox, AllocationType.YEAR_GROUP));
-        if (!electiveChoices.isEmpty()) {
-            List<CarouselFactory> carouselCycleList = cycleFactoryBuilder.initCarouselFactories(yearGroup, electiveChoices);
-            carouselCycleList.forEach(cycleFactory -> cycleFactory.setBoxToConstrainCycle(yearGroupCycleBox));
-            representativeFactoryList.addAll(carouselCycleList);
-        }
-        if (representativeFactoryList.isEmpty()) return;
-        generateYearGroupCycles(yearGroupCycleBox, representativeFactoryList);
-    }
-
-    private void runIntersectingCycleAllocation(YearGroup yearGroup) {
-        List<MultiLayerCycleBox<Student>> intersectingBoxes = cycleBoxRegistryReadOnly.getIntersectingBoxes(yearGroup);
-        Map<MultiLayerCycleBox<Student>, ? extends List<? extends CycleFactory>> cycleBoxListMap = intersectingBoxes.stream().collect(Collectors.toMap(
-                box -> box,
-                cycleFactoryRegistryReadOnly::getFactoriesForBox
-        ));
-        if (cycleBoxListMap.isEmpty()) return;
-        cycleBoxListMap.forEach((box, factoryList) -> {
-            @NotNull TaskPool<CycleFactory> taskPool = Utils.getTaskPool(factoryList);
-            cycleFactoryBuilder.addAllocationsToQueue(box, taskPool);
-            cycleFactoryBuilder.callAuctions();
-            factoryList.forEach(cycleFactory -> {
-                LessonCycle cycle = cycleFactory.build();
-                box.add(cycle);
-            });
-        });
-    }
-
     private void runFormGroupCycleAllocation(List<MultiLayerCycleBox<Student>> formGroupBoxes) {
         // Create the Form Group task pools.
-        Map<TessellationBox<TimetablePeriod>, List<? extends CycleFactory>> redundantMap = new HashMap<>();
-        formGroupBoxes.forEach(formGroupBox -> redundantMap.put(formGroupBox, cycleFactoryRegistryReadOnly.getFactoriesForBox(formGroupBox)));
-
-        Map<TessellationBox<TimetablePeriod>, TaskPool<CycleFactory>> boxTaskPoolMap = Utils.getTessellationBoxTaskPoolMap(redundantMap);
-
-        // Do the independent cycle allocation.
-        formGroupBoxes.forEach(levelCycleBox -> {
-            cycleFactoryBuilder.addAllocationsToQueue(levelCycleBox, boxTaskPoolMap.get(levelCycleBox));
-        });
-        cycleFactoryBuilder.callAuctions();
-
         formGroupBoxes.forEach(formGroupBox -> {
-                    List<? extends CycleFactory> cycleFactories = redundantMap.get(formGroupBox);
-                    cycleFactories.stream().map(CycleFactory::build).forEach(formGroupBox::add);
-                }
-        );
+            List<CycleFactory> cycleFactoryList = cycleFactoryRegistryReadOnly.getFactoriesForBox(formGroupBox).stream().map(cycleFactory -> (CycleFactory) cycleFactory).toList();
+            runAllocationLoop(formGroupBox, cycleFactoryList);
+            cycleFactoryList.stream().map(CycleFactory::build).forEach(formGroupBox::add);
+        });
 
-        // Build all the independent cycles and put them in the boxes.
-//        Utils.buildCyclesAndPutIntoBoxes(boxBuilderMap);
+    }
+
+    @Override
+    public void priorityAllocation(Set<CycleFactory> priorityFactories, Set<LessonTime> specifiedLessonTimes, AbstractCycleBox<? extends Person> requestSource) {
+        List<TaskSource<CycleFactory>> taskSourceList = priorityFactories.stream().toList().stream()
+                .map(cycleFactory -> (TaskSource<CycleFactory>) cycleFactory)
+                .toList();
+
+        @NotNull TaskPool<CycleFactory> priorityTaskPool = Utils.getNextTaskPool(taskSourceList);
+
+        while (priorityTaskPool.hasNextTaskBatch()) {
+            // Create the Year Group task pool.
+            Set<WorkerGrouping<CycleFactory>> workerGroupingSet = specifiedLessonTimes.stream().map(lessonTime -> (WorkerGrouping<CycleFactory>) lessonTime).collect(Collectors.toSet());
+            WorkerPool<CycleFactory> cycleFactoryWorkerPool = new WorkerPool<>(specifiedLessonTimes.stream().map(LessonTime::getWorkerUnits).flatMap(Set::stream).collect(Collectors.toSet()));
+            cycleFactoryWorkerPool.addValidWorkerGroupings(workerGroupingSet);
+
+            // Year Group Cycles Generated Via Allocation Auction
+
+            taskAuctionHouse.openAuctionSeries(cycleFactoryWorkerPool, priorityTaskPool);
+
+            this.callAuctions();
+            requestSource.notifyObservers();
+        }
+    }
+
+    private void enrollStudent(Student student) {
+        SingleLayerCycleBox<Student> studentSingleLayerCycleBox = cycleBoxRegistryReadOnly.getStudentBox(student);
+        if (studentSingleLayerCycleBox == null)
+            throw new IllegalStateException("Could not find SingleLayerCycleBox for " + student + " in " + cycleBoxRegistryReadOnly);
+        studentSingleLayerCycleBox.getContentsIncludingParents().stream().map(tessellates -> (LessonCycle) tessellates).forEach(lessonCycle -> enrollStudentInCycle(lessonCycle, student));
     }
 
     private void enrollStudentInCycle(LessonCycle lessonCycle, Student student) {
@@ -214,27 +267,6 @@ public class SchoolFactory implements RaisePriorityAllocation {
                 throw new IllegalStateException("Could not find SingleLayerCycleBox for " + student + " in " + cycleBoxRegistryReadOnly);
             cyclesFromCarousel.forEach(studentSingleLayerCycleBox::add);
         }
-    }
-
-    private void generateYearGroupCycles(MultiLayerCycleBox<Student> multiLayerCycleBox, List<CycleFactory> representativeFactoryList) {
-        // Create the Year Group task pool.
-        @NotNull TaskPool<CycleFactory> yearGroupTaskPool = Utils.getTaskPool(representativeFactoryList);
-
-        // Year Group Cycles Generated Via Allocation Auction
-        cycleFactoryBuilder.addAllocationsToQueue(multiLayerCycleBox, yearGroupTaskPool);
-        cycleFactoryBuilder.callAuctions();
-
-        // Add the YearGroup Cycles to the box.
-        representativeFactoryList.stream().map(CycleFactory::build).forEach(lessonCycle -> {
-            multiLayerCycleBox.add(lessonCycle);
-            yearGroupCourseCycleMap.put(lessonCycle.getCourse(), lessonCycle);
-        });
-    }
-
-
-    @Override
-    public void priorityAllocation(Set<CycleFactory> priorityFactories, Set<LessonTime> specifiedLessonTimes) {
-        System.out.println("Need to Allocate: \n" + priorityFactories + "\n" + specifiedLessonTimes);
     }
 
     public Map<? extends Person, SingleLayerCycleBox<? extends Person>> getPersonBoxesMap() {

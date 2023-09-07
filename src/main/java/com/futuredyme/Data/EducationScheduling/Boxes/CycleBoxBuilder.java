@@ -1,7 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.EducationScheduling.School.RaisePriorityAllocation;
-import com.futuredyme.Data.EducationScheduling.School.SchoolFactory;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.TimetablePeriodDomainFactory;
 import com.futuredyme.Data.Scheduling.TimetableQuery;

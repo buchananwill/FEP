@@ -9,7 +9,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public final class EntryToken<T> {
     private final int size;
 
-    private final TaskSource<T> tokenSource;
+    private TaskOffering<T> taskOffering;
 
     private static final AtomicInteger tokenCounter = new AtomicInteger();
 
@@ -18,9 +18,9 @@ public final class EntryToken<T> {
     /** With serial numbers - a traceable audit trail for the allocation process.
      *
      */
-    public EntryToken(int size, TaskSource<T> tokenSource) {
+    public EntryToken(int size) {
         this.size = size;
-        this.tokenSource = tokenSource;
+        this.taskOffering = taskOffering;
         ID = tokenCounter.getAndIncrement();
     }
 
@@ -48,4 +48,7 @@ public final class EntryToken<T> {
                 ", ID="+ ID + ']';
     }
 
+    public TaskOffering<T> getTaskOffering() {
+        return this.taskOffering;
+    }
 }

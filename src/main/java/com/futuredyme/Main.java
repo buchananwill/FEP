@@ -4,8 +4,8 @@ import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxBuilder;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
-import com.futuredyme.Data.EducationScheduling.School.CycleFactoryBuilder;
-import com.futuredyme.Data.EducationScheduling.School.SchoolFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryBuilder;
+import com.futuredyme.Data.EducationScheduling.School.SchoolBuilder;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.Timetable;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
@@ -75,7 +75,7 @@ public class Main {
         CycleBoxBuilder juddBoxBuilder = new CycleBoxBuilder(timetableQuery, cycleBoxRegistry);
         CycleFactoryBuilder juddCycleBuilder = new CycleFactoryBuilder(juddTimetableConstants, cycleRegistry, juddCourses, juddFixedCycles, cycleBoxRegistry);
 
-        SchoolFactory factory = new SchoolFactory(juddBoxBuilder, juddCycleBuilder);
+        SchoolBuilder factory = new SchoolBuilder(juddBoxBuilder, juddCycleBuilder);
 
         // Injected test arguments.
 //        factory.buildYearGroup(year11Students, year11Group, year11Electives);

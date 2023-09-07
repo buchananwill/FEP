@@ -2,14 +2,11 @@ package com.futuredyme.Development;
 
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
-import com.futuredyme.Data.EducationScheduling.School.CycleFactoryBuilder;
-import com.futuredyme.Data.EducationScheduling.School.SchoolFactory;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.Timetable;
 import com.futuredyme.GUI.UISetup;
 import com.futuredyme.Sandbox.*;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import static com.futuredyme.Sandbox.Utils.generateStudents;

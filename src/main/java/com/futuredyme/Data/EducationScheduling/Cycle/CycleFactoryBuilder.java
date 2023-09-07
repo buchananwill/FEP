@@ -1,4 +1,4 @@
-package com.futuredyme.Data.EducationScheduling.School;
+package com.futuredyme.Data.EducationScheduling.Cycle;
 
 import com.futuredyme.Data.Education.AcademicLevel;
 import com.futuredyme.Data.EducationScheduling.AllocationData;
@@ -9,13 +9,14 @@ import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCourseBuilder;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselElement;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
 import com.futuredyme.Data.EducationScheduling.Carousel.ElectiveCarouselMatrix;
-import com.futuredyme.Data.EducationScheduling.Cycle.*;
 import com.futuredyme.Data.Education.Course;
+import com.futuredyme.Data.EducationScheduling.School.AllocationType;
+import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
+import com.futuredyme.Data.EducationScheduling.School.FixedCycles;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskPool;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerPool;
 import com.futuredyme.Data.HungarianAuction.Process.TaskAuctionHouse;
-import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.*;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
@@ -36,7 +37,6 @@ public class CycleFactoryBuilder {
     private final LessonCycleRegistry cycleRegistry;
     private final CoursePresets coursePresets;
     private final TaskAuctionHouse<CycleFactory> taskAuctionHouse = new TaskAuctionHouse<>();
-    private final Map<TessellationBox<TimetablePeriod>, WorkerPool<CycleFactory>> lessonCycleBoxWorkerPoolMap = new HashMap<>();
     private final FixedCycles fixedCycles;
     private final Map<YearGroup, Map<Set<Course>, List<CycleFactory>>> yearGroupElectiveFactoryMap = new HashMap<>();
     private final CycleFactoryRegistry cycleFactoryRegistry = new CycleFactoryRegistry();
@@ -59,11 +59,9 @@ public class CycleFactoryBuilder {
     public List<CycleFactory> initObligatoryFactories(YearGroup yearGroup, AbstractCycleBox<Student> box, AllocationType aType) {
         Set<Course> courses = getObligatoryCourses(yearGroup, aType);
         List<CycleFactory> factoryList = convertCoursesToCycleFactories(courses);
-        factoryList.forEach(factory -> {
-                    factory.setBoxToConstrainCycle(box);
-                    cycleFactoryRegistry.putBoxWithCycleFactories(box, factoryList);
-                }
+        factoryList.forEach(factory -> factory.setBoxToConstrainCycle(box)
         );
+        cycleFactoryRegistry.putBoxWithCycleFactories(box, factoryList);
         return factoryList;
     }
 
@@ -79,37 +77,6 @@ public class CycleFactoryBuilder {
             cycleFactory.setAllocationCostCalculator(allocationCalculator);
         });
         return cycleFactoryList;
-    }
-
-    public void addAllocationsToQueue(TessellationBox<TimetablePeriod> boxForCycles, TaskPool<CycleFactory> taskPool) {
-        Set<Integer> taskSizesSet = taskPool.getTaskSizesSet();
-//        Set<TimetablePeriod> unMappedUnits = boxForCycles.getResidual().getShape();
-        Set<TimetablePeriod> unMappedUnits = boxForCycles.getUnMappedUnitsIncludingParents();
-
-        // Set the WorkerPool one time. Add valid WorkerGroupings as you need them.
-        WorkerPool<CycleFactory> workerPool = lessonCycleBoxWorkerPoolMap.computeIfAbsent(boxForCycles, k -> new WorkerPool<>(unMappedUnits));
-
-        for (Integer taskSize : taskSizesSet) {
-            Set<WorkerGrouping<CycleFactory>> validWorkerGroupings = queryEngine.getLessons(taskSize).filter(lessonTime -> lessonTime.fits(unMappedUnits)).filter(this::filterExceptionLessonTimes).map(lessonTime -> (WorkerGrouping<CycleFactory>) lessonTime).collect(Collectors.toSet());
-            workerPool.addValidWorkerGroupings(validWorkerGroupings);
-        }
-        taskAuctionHouse.openAuctionSeries(workerPool, taskPool);
-    }
-
-    public void callAuctions() {
-        TimerLogger timerLogger = new TimerLogger();
-        int runningAuctions = taskAuctionHouse.countRunningAuctions();
-
-        timerLogger.log("Start Auctions: " + runningAuctions);
-
-        while (runningAuctions > 0) {
-            taskAuctionHouse.callNextAuction();
-            runningAuctions--;
-            timerLogger.log("Auctions left: " + runningAuctions);
-            timerLogger.log("Domains updated.");
-        }
-
-        timerLogger.printLog();
     }
 
     private boolean filterExceptionLessonTimes(LessonTime lessonTime) {
@@ -157,7 +124,7 @@ public class CycleFactoryBuilder {
 
         MultiLayerCycleBox<Student> yearGroupBox = cycleBoxRegistryReadOnly.getYearGroupBox(yearGroup);
 
-        cycleFactoryRegistry.putBoxWithCycleFactories(yearGroupBox,  carouselFactoryList);
+        cycleFactoryRegistry.putBoxWithCycleFactories(yearGroupBox,  carouselFactoryList.stream().map(carouselFactory -> (CycleFactory) carouselFactory).toList());
 
         coordinateCarouselFactoriesAndCourseSets(carouselSequenceMap, carouselFactoryList, yearGroup);
 

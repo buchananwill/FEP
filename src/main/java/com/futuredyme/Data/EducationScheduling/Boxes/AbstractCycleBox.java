@@ -56,7 +56,7 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
             if (timetablePeriods.size() == maxBandwidth) {
                 Set<LessonTime> lessonTimeSet = timetablePeriods.stream().map(LessonTime::new).collect(Collectors.toSet());
                 System.out.println("Yellow Alert");
-                raisePriorityAllocation.priorityAllocation(cycleFactories, lessonTimeSet);
+                raisePriorityAllocation.priorityAllocation(cycleFactories, lessonTimeSet, this);
             }
         });
     }
@@ -64,7 +64,7 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
     @Override
     public void redAlertResourceLimit(CycleFactory consumer, LessonTime resource) {
         System.out.println("Red Alert");
-        raisePriorityAllocation.priorityAllocation(Set.of(consumer), Set.of(resource));
+        raisePriorityAllocation.priorityAllocation(Set.of(consumer), Set.of(resource), this);
     }
 
     private void performUnitToDomainMapping() {
@@ -88,7 +88,7 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
                         unitToOccupierMap.put(timetablePeriod, occupier);
                     }
             );
-            notifyObservers();
+
             return true;
         } else return false;
     }

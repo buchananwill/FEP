@@ -94,7 +94,7 @@ public class TaskAuctionHouse<T> {
             winningAssignmentSet.forEach(assignment -> {
                 WorkerGrouping<T> workerGrouping = assignment.workers();
                 TaskSource<T> taskSource = assignment.task().getTaskSource();
-                taskSource.receiveWorkerGrouping(workerGrouping);
+                taskSource.receiveWorkerGrouping(workerGrouping, assignment.task().getEntryToken());
                     }
             );
         }

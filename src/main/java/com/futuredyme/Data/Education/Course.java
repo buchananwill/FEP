@@ -42,9 +42,9 @@ public class Course {
     }
 
 
-    public List<EntryToken<CycleFactory>> getLessonsTokens(TaskSource<CycleFactory> tokenSource) {
+    public List<EntryToken<CycleFactory>> getLessonsTokens() {
         // Return a new list to prevent external modification
-        return lessonsTokens.stream().map(size -> new EntryToken<CycleFactory>(size, tokenSource)).toList();
+        return lessonsTokens.stream().map(size -> new EntryToken<CycleFactory>(size)).toList();
     }
 
     public void addLessonsTokens(List<Integer> lessonsTokens) {

@@ -7,16 +7,16 @@ import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
+import com.futuredyme.Data.HungarianAuction.Elements.EntryToken;
+import com.futuredyme.Data.HungarianAuction.Elements.TaskOffering;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
+import java.util.stream.Collectors;
 
 // TODO Handle the case where no students have selected a certain elective.
 public class CarouselFactory extends CycleFactory implements ResourceMonitor<CycleFactory, LessonTime> {
@@ -24,6 +24,7 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor<Cyc
     public static final AcademicSubject CAROUSEL = new AcademicSubject("Carousel");
 
     private final Set<CycleFactory> cycleFactories;
+    private final Map<EntryToken<CycleFactory>, Map<CycleFactory, EntryToken<CycleFactory>>> carouselTokenFactoryTokenMapMap = new HashMap<>();
 
     public Set<LessonCycle> getFinishedCycles() {
         return new HashSet<>(finishedCycles);
@@ -74,9 +75,17 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor<Cyc
     }
 
     @Override
-    public void receiveWorkerGrouping(WorkerGrouping<CycleFactory> workerGrouping) {
-        super.receiveWorkerGrouping(workerGrouping);
-        cycleFactories.forEach(cycleFactory -> cycleFactory.receiveWorkerGrouping(workerGrouping));
+    public void receiveWorkerGrouping(WorkerGrouping<CycleFactory> workerGrouping, EntryToken<CycleFactory> cycleFactoryEntryToken) {
+        super.receiveWorkerGrouping(workerGrouping, cycleFactoryEntryToken);
+        cycleFactories.forEach(cycleFactory -> {
+                    EntryToken<CycleFactory> cycleFactoryEntryToken1 = retrieveEntryToken(cycleFactoryEntryToken, cycleFactory);
+                    cycleFactory.receiveWorkerGrouping(workerGrouping, cycleFactoryEntryToken1);
+    }
+        );
+    }
+
+    private EntryToken<CycleFactory> retrieveEntryToken(EntryToken<CycleFactory> carouselEntryToken, CycleFactory cycleFactory) {
+        return carouselTokenFactoryTokenMapMap.get(carouselEntryToken).get(cycleFactory);
     }
 
     @Override
@@ -105,5 +114,20 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor<Cyc
     @Override
     public void redAlertResourceLimit(CycleFactory consumer, LessonTime resource) {
         System.out.println("I know mate." + this + consumer);
+    }
+
+    @Override
+    public TaskOffering<CycleFactory> getTask() {
+        TaskOffering<CycleFactory> task = super.getTask();
+        EntryToken<CycleFactory> entryToken = task.getEntryToken();
+        Map<CycleFactory, EntryToken<CycleFactory>> entryTokenCycleFactoryMap = cycleFactories.stream().collect(Collectors.toMap(
+                cycleFactory -> cycleFactory,
+                CycleFactory::getTask
+        )).entrySet().stream().collect(Collectors.toMap(
+                Map.Entry::getKey,
+                entry -> entry.getValue().getEntryToken()
+        ));
+        carouselTokenFactoryTokenMapMap.put(entryToken, entryTokenCycleFactoryMap);
+        return task;
     }
 }

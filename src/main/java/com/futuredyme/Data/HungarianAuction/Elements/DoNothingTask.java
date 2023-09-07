@@ -10,7 +10,7 @@ public class DoNothingTask<T> extends TaskOffering<T> {
 
     private final int id;
     public DoNothingTask(int taskSize) {
-        super(null, new EntryToken<>(taskSize, null));
+        super(null, new EntryToken<>(taskSize));
         this.id = doNothingTaskCounter.incrementAndGet();
     }
 

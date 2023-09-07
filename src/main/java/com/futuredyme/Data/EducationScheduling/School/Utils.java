@@ -2,8 +2,12 @@ package com.futuredyme.Data.EducationScheduling.School;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
-import com.futuredyme.Data.HungarianAuction.Process.TaskExtractor;
+import com.futuredyme.Data.HungarianAuction.Elements.TaskSource;
+import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
+import com.futuredyme.Data.HungarianAuction.Elements.WorkerPool;
+import com.futuredyme.Data.HungarianAuction.Process.TaskSlicer;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskPool;
+import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 import com.futuredyme.Sandbox.SubjectName;
@@ -15,13 +19,11 @@ import java.util.stream.Stream;
 
 public class Utils {
     @NotNull
-    static TaskPool<CycleFactory> getTaskPool(List<? extends CycleFactory> cycleFactoryList) {
-        TaskExtractor<CycleFactory> factoryTaskExtractor = new TaskExtractor<>();
+    static TaskPool<CycleFactory> getNextTaskPool(List<TaskSource<CycleFactory>> cycleFactoryList) {
+        TaskSlicer<CycleFactory> factoryTaskSlicer = new TaskSlicer<>();
 
-        return new TaskPool<>(cycleFactoryList.stream()
-                .map(factoryTaskExtractor::getAllTasksFromSource)
-                .flatMap(List::stream)
-                .toList());
+//        return new TaskPool<>(cycleFactoryList.stream().map(factoryTaskSlicer::getAllTasksFromSource).flatMap(List::stream).toList());
+        return new TaskPool<>(factoryTaskSlicer.sliceNextSetOfTasks(cycleFactoryList));
     }
 
     @NotNull
@@ -73,7 +75,11 @@ public class Utils {
         yearGroupBoxes
                 .forEach(levelCycleBox -> {
             List<CycleFactory> nonIntersectingCycleFactories = new ArrayList<>(boxCycleFactoryMap.get(levelCycleBox));
-            @NotNull TaskPool<CycleFactory> cycleFactoryTaskPool = getTaskPool(nonIntersectingCycleFactories);
+            @NotNull TaskPool<CycleFactory> cycleFactoryTaskPool = getNextTaskPool(
+                    nonIntersectingCycleFactories.stream().map(
+                            cycleFactory -> (TaskSource<CycleFactory>) cycleFactory
+                    ).toList()
+            );
 
             boxTaskPoolMap.put(levelCycleBox, cycleFactoryTaskPool);
         });
@@ -124,5 +130,25 @@ public class Utils {
             setOfCombinations.addAll(sets);
         }
         return setOfCombinations;
+    }
+
+    @NotNull
+    static WorkerPool<CycleFactory> getCycleFactoryWorkerPool(TessellationBox<TimetablePeriod> boxForCycles, TaskPool<CycleFactory> taskPool) {
+        Set<Integer> taskSizesSet = taskPool.getTaskSizesSet();
+
+        Set<TimetablePeriod> unMappedUnits = boxForCycles.getUnMappedUnitsFullHierarchy();
+
+        // Set the WorkerPool one time. Add valid WorkerGroupings as you need them.
+        WorkerPool<CycleFactory> workerPool = new WorkerPool<>(unMappedUnits);
+
+        Set<WorkerGrouping<CycleFactory>> validWorkerGroupings = boxForCycles.getSubDomains().stream()
+                .filter(subDomain -> unMappedUnits.containsAll(subDomain.getUnits()))
+                .filter(subDomain -> taskSizesSet.contains(subDomain.getSize()))
+                .map(subDomain -> (LessonTime) subDomain)
+                .map(lessonTime -> (WorkerGrouping<CycleFactory>) lessonTime)
+                .collect(Collectors.toSet());
+
+        workerPool.addValidWorkerGroupings(validWorkerGroupings);
+        return workerPool;
     }
 }

@@ -4,7 +4,7 @@ import java.util.List;
 
 public interface TaskSource<T> {
 
-    void receiveWorkerGrouping(WorkerGrouping<T> workerGrouping);
+    void receiveWorkerGrouping(WorkerGrouping<T> workerGrouping, EntryToken<T> entryToken);
 
     List<EntryToken<T>> getRemainingTokens();
 
@@ -21,4 +21,6 @@ public interface TaskSource<T> {
     TaskOffering<T> getTask();
 
     int getTaskBandwidth();
+
+    int getMaxUnallocatedTokenSize();
 }

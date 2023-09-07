@@ -13,7 +13,7 @@ public class CycleFactoryRegistry implements RegistryReadQueries<CycleFactory>, 
     private final Set<CycleFactory> activeFactories = new HashSet<>();
     private final Set<CycleFactory> completedFactories = new HashSet<>();
     private final Map<LessonCycle, CycleFactory> lessonCycleCycleFactoryMap= new ConcurrentHashMap<>();
-    private final Map<AbstractCycleBox<? extends Person>, List<? extends CycleFactory>> cycleBoxFactoryMap = new ConcurrentHashMap<>();
+    private final Map<AbstractCycleBox<? extends Person>, Set<CycleFactory>> cycleBoxFactoryMap = new ConcurrentHashMap<>();
 
     @Override
     public Set<CycleFactory> getAllEntries() {
@@ -30,12 +30,13 @@ public class CycleFactoryRegistry implements RegistryReadQueries<CycleFactory>, 
         return Collections.unmodifiableMap(lessonCycleCycleFactoryMap);
     }
 
-    public void putBoxWithCycleFactories(AbstractCycleBox<Student> intersectingCycleBox, List<? extends CycleFactory> cycleFactories) {
-        cycleBoxFactoryMap.put(intersectingCycleBox, cycleFactories);
+    public void putBoxWithCycleFactories(AbstractCycleBox<? extends Person> cycleBox, List<CycleFactory> cycleFactories) {
+        cycleBoxFactoryMap.computeIfAbsent(cycleBox, k -> new HashSet<>()).addAll(cycleFactories);
+
     }
 
     @Override
     public List<? extends CycleFactory> getFactoriesForBox(AbstractCycleBox<? extends Person> box) {
-        return cycleBoxFactoryMap.get(box);
+        return cycleBoxFactoryMap.get(box).stream().toList();
     }
 }

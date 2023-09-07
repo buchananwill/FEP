@@ -65,7 +65,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     private void setRequiredLessons() {
-        List<EntryToken<CycleFactory>> lessonsTokens = course.getLessonsTokens(this);
+        List<EntryToken<CycleFactory>> lessonsTokens = course.getLessonsTokens();
 
         lessonAllocationTokens.addAll(lessonsTokens);
 
@@ -128,7 +128,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     @Override
-    public void receiveWorkerGrouping(WorkerGrouping<CycleFactory> workerGrouping) {
+    public void receiveWorkerGrouping(WorkerGrouping<CycleFactory> workerGrouping, EntryToken<CycleFactory> entryToken) {
         LessonTime lessonTime = this.castToLessonTime(workerGrouping);
         Set<TimetablePeriod> availablePeriods;
         if (boxToConstrainCycle!=null) {
@@ -143,8 +143,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         updateDomainAvailability(lessonTime);
 
         // TODO SORT OUT FIXED CYCLE CREATION TO AVOID BACK DOOR BUGS.
-        if (pendingAllocationTokens.stream().anyMatch(token -> token.size()==lessonTime.getSize())) {
-            EntryToken<CycleFactory> entryToken = pendingAllocationTokens.stream().filter(token -> token.size() == lessonTime.getSize()).findFirst().orElseThrow();
+        if (entryToken!=null) {
             pendingAllocationTokens.remove(entryToken);
             completedAllocationTokens.add(entryToken);
         }
@@ -172,7 +171,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     @Override
     public void resetTokens(int tokenSize) {
 //            Get the original quota of tokens this size.
-        List<EntryToken<CycleFactory>> list = course.getLessonsTokens(this).stream().filter(token -> token.size() == tokenSize).toList();
+        List<EntryToken<CycleFactory>> list = course.getLessonsTokens().stream().filter(token -> token.size() == tokenSize).toList();
 //            Remove any other tokens of this size currently held.
         lessonAllocationTokens.removeIf(token -> token.size()==tokenSize);
 //            Restore the original quota.
@@ -237,7 +236,8 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     @Override
     public TaskOffering<CycleFactory> getTask() {
         CycleFactory cycleFactoryTask = this;
-        EntryToken nextAllocationToken = getNextUnallocatedLessonToken();
+        EntryToken<CycleFactory> nextAllocationToken = getNextUnallocatedLessonToken();
+
         return new TaskOffering<>(cycleFactoryTask, nextAllocationToken);
     }
 
@@ -245,6 +245,11 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     public int getTaskBandwidth() {
         if (boxToConstrainCycle == null) return 1;
         return boxToConstrainCycle.countBoxIntersections();
+    }
+
+    @Override
+    public int getMaxUnallocatedTokenSize() {
+        return lessonAllocationTokens.stream().map(EntryToken::size).max(Comparator.naturalOrder()).orElse(0);
     }
 
     private EntryToken<CycleFactory> getNextUnallocatedLessonToken() {
