@@ -157,6 +157,7 @@ public class SchoolBuilder implements RaisePriorityAllocation {
 
             // Year Group Cycles Generated Via Allocation Auction
 
+            // TODO Need to check yellow alerts and inject protected WorkerGroupings.
             taskAuctionHouse.openAuctionSeries(workerPool, cycleFactoryTaskPool);
 
             this.callAuctions();
@@ -215,11 +216,11 @@ public class SchoolBuilder implements RaisePriorityAllocation {
 
     private void runFormGroupCycleAllocation(List<MultiLayerCycleBox<Student>> formGroupBoxes) {
         // Create the Form Group task pools.
-        formGroupBoxes.forEach(formGroupBox -> {
+        for (MultiLayerCycleBox<Student> formGroupBox : formGroupBoxes) {
             List<CycleFactory> cycleFactoryList = cycleFactoryRegistryReadOnly.getFactoriesForBox(formGroupBox).stream().map(cycleFactory -> (CycleFactory) cycleFactory).toList();
             runAllocationLoop(formGroupBox, cycleFactoryList);
             cycleFactoryList.stream().map(CycleFactory::build).forEach(formGroupBox::add);
-        });
+        }
 
     }
 

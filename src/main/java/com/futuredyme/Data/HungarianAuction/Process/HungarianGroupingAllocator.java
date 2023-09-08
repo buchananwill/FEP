@@ -1,11 +1,8 @@
 package com.futuredyme.Data.HungarianAuction.Process;
 
-import com.futuredyme.Data.HungarianAuction.Elements.Assignment;
-import com.futuredyme.Data.HungarianAuction.Elements.DoNothingTask;
-import com.futuredyme.Data.HungarianAuction.Elements.TaskCost;
-import com.futuredyme.Data.HungarianAuction.Elements.TaskOffering;
-import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
+import com.futuredyme.Data.HungarianAuction.Elements.*;
 import com.futuredyme.Utils.CartesianProduct;
+import com.futuredyme.Utils.RecursiveCombinatorialGenerator;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -27,9 +24,13 @@ public class HungarianGroupingAllocator<T> {
     private final Set<Assignment<T>> assignmentList = new HashSet<>();
 
     private final List<Set<Assignment<T>>> invalidAssignmentCombinations = new ArrayList<>();
+    private final List<ProtectedWorkers<T>> protectedWorkersList = new ArrayList<>();
+    private boolean useInvalidAssignmentCombinatorial = false;
+    private boolean useProtectedWorkersCombinatorial = false;
     private final List<CostMatrixWorkerGroupings<T>> invalidMatrices = new ArrayList<>();
 
     private CartesianProduct<Assignment<T>> cartesianProductGenerator;
+    private CartesianProduct<Set<WorkerGrouping<T>>> cartProdProtectWorkers;
 
 
     public HungarianGroupingAllocator(List<WorkerGrouping<T>> workers, List<TaskOffering<T>> taskOfferings, int taskSize) {
@@ -67,44 +68,90 @@ public class HungarianGroupingAllocator<T> {
         assignmentList.addAll(bestCostMatrix.getAssignments());
     }
 
-    private void repeatMatrixCartesianProduct() {
+    private void findRecursiveSolutionWithoutInvalidCombinations() {
+        if (useProtectedWorkersCombinatorial && useInvalidAssignmentCombinatorial) throw new IllegalStateException("Too many constraints for current algorithm");
 
+
+        if (useInvalidAssignmentCombinatorial) {
         CartesianProduct<Assignment<T>> generator;
+            // Initialise the generator if this is the first method call.
+            if (this.cartesianProductGenerator == null) {
+                List<List<Assignment<T>>> listList = this.invalidAssignmentCombinations.stream()
+                        .map(setOfInvalidAssignments -> setOfInvalidAssignments.stream().toList())
+                        .toList();
+                this.cartesianProductGenerator = new CartesianProduct<>(listList);
+            }
+            System.out.println("Overriding and repeating...");
 
-        // Initialise the generator if this is the first method call.
-        if (this.cartesianProductGenerator == null) {
-            List<List<Assignment<T>>> listList = invalidAssignmentCombinations.stream()
-                    .map(setOfInvalidAssignments -> setOfInvalidAssignments.stream().toList())
-                    .toList();
-            this.cartesianProductGenerator = new CartesianProduct<>(listList);
+            // Pull in the generator as a local variable.
+            generator = this.cartesianProductGenerator;
+
+            this.invalidMatrices.add(this.activeCostMatrix);
+            this.activeCostMatrix = computeCostMatrix();
+            activeCostMatrix.computeMarginalTaskCosts();
+
+
+            // Use a cartesian product to check which of the valid assignment options is optimal.
+            while (generator.hasNextList()) {
+                List<Assignment<T>> nextList = generator.getNextList();
+                nextList.forEach(invalidAssignment ->
+                        activeCostMatrix.overrideAssignmentCost(invalidAssignment, Double.POSITIVE_INFINITY)
+                );
+                applyHungarianAlgorithm();
+
+            }
         }
-        System.out.println("Overriding and repeating...");
 
-        // Pull in the generator as a local variable.
-        generator = this.cartesianProductGenerator;
+        if (useProtectedWorkersCombinatorial) {
+            CartesianProduct<Set<WorkerGrouping<T>>> generator;
+            // Initialise the generator if this is the first method call.
+            if (this.cartProdProtectWorkers == null) {
+                RecursiveCombinatorialGenerator<WorkerGrouping<T>> protectedWorkersRecursiveCombinatorialGenerator = new RecursiveCombinatorialGenerator<>();
+                List<List<Set<WorkerGrouping<T>>>> protectionMatrix = new ArrayList<>();
+                for (ProtectedWorkers<T> protectedWorkers:
+                        protectedWorkersList) {
+                    int numberToRemove = protectedWorkers.protectedWorkerGroupings().size() - protectedWorkers.allocationLimit();
+                    Deque<WorkerGrouping<T>> workerGroupings = new ArrayDeque<>(protectedWorkers.protectedWorkerGroupings());
+                    List<Set<WorkerGrouping<T>>> listOfSets = protectedWorkersRecursiveCombinatorialGenerator.generateCombinatorialViaRecursion(workerGroupings, numberToRemove).stream().toList();
+                    protectionMatrix.add(listOfSets);
+                }
 
-        this.invalidMatrices.add(this.activeCostMatrix);
-        this.activeCostMatrix = computeCostMatrix();
-        activeCostMatrix.computeMarginalTaskCosts();
+                this.cartProdProtectWorkers = new CartesianProduct<>(protectionMatrix);
+                this.invalidMatrices.add(this.activeCostMatrix);
+            }
+            System.out.println("Overriding and repeating...");
+
+            // Pull in the generator as a local variable.
+            generator = this.cartProdProtectWorkers;
+
+            if (!generator.hasNextList()) throw new IllegalStateException("Run out of assignments combinations without success");
+
+            Set<WorkerGrouping<T>> tryWithoutTheseWorkers = generator.getNextList().stream().flatMap(Set::stream).collect(Collectors.toSet());
+            unassignedWorkerGroupings.clear();
+            unassignedWorkerGroupings.addAll(workers);
+            unassignedWorkerGroupings.removeAll(assignmentList.stream().map(Assignment::workers).collect(Collectors.toSet()));
+            unassignedWorkerGroupings.removeAll(tryWithoutTheseWorkers);
 
 
-        // Use a cartesian product to check which of the valid assignment options is optimal.
-        while(generator.hasNextList()) {
-        List<Assignment<T>> nextList = generator.getNextList();
-            nextList.forEach(invalidAssignment ->
-                    activeCostMatrix.overrideAssignmentCost(invalidAssignment, Double.POSITIVE_INFINITY)
-            );
+            this.activeCostMatrix = computeCostMatrix();
+            activeCostMatrix.computeMarginalTaskCosts();
+
             applyHungarianAlgorithm();
 
-        }
+            }
+
 
     }
 
-    private List<Set<Assignment<T>>> checkForInvalidAssignments() {
+    private void checkForInvalidAssignments() {
         Set<Assignment<T>> assignments = activeCostMatrix.getAssignments();
-        return invalidAssignmentCombinations.stream()
+
+        List<Set<Assignment<T>>> list = invalidAssignmentCombinations.stream()
                 .filter(assignments::containsAll)
                 .toList();
+
+        if (!list.isEmpty()) useInvalidAssignmentCombinatorial = true;
+        else useInvalidAssignmentCombinatorial = false;
     }
 
     public Set<Assignment<T>> getAssignedTasks() {
@@ -128,12 +175,12 @@ public class HungarianGroupingAllocator<T> {
 
 //        1. Find minimum crossings needed to cross all zeros and compare with size.
             if (activeCostMatrix.applyMinimumCrossings()) {
-                // 4. Check all the assignments are valid as a set.
-                List<Set<Assignment<T>>> invalidAssignmentsFound = checkForInvalidAssignments();
-                int count = invalidAssignmentsFound.size();
-                if(count > 0) {
+                // 4. Check all the assignments are valid as a set. TODO There may be a back door here where it can flip between these states...
+                checkForInvalidAssignments();
+                checkForProtectedGroupingViolation();
+                if(useInvalidAssignmentCombinatorial || useProtectedWorkersCombinatorial) {
                     // If there are some, recurse.
-                    repeatMatrixCartesianProduct();
+                    findRecursiveSolutionWithoutInvalidCombinations();
                 } else {
                     // If there are no clashes in this matrix, check whether the current matrix is an improvement on the best.
                     double sumOfAssignmentsActive = activeCostMatrix.getSumOfAssignments();
@@ -148,6 +195,22 @@ public class HungarianGroupingAllocator<T> {
 //        3. Subtract this value from all the uncrossed values, and add it to any doubly crossed values.
             activeCostMatrix.modifyCostsByLowestUncrossedValue();
         }
+    }
+
+    private void checkForProtectedGroupingViolation() {
+        Set<Assignment<T>> proposedAssignments = activeCostMatrix.getAssignments();
+        Set<WorkerGrouping<T>> proposedWorkerGroupingAssignments = proposedAssignments.stream().map(Assignment::workers).collect(Collectors.toSet());
+        for (ProtectedWorkers<T> protectedGrouping:
+                protectedWorkersList) {
+            int allocationLimit = protectedGrouping.allocationLimit();
+            Set<WorkerGrouping<T>> protectedWorkersForAssignment = new HashSet<>(protectedGrouping.protectedWorkerGroupings());
+            protectedWorkersForAssignment.retainAll(proposedWorkerGroupingAssignments);
+            if (protectedWorkersForAssignment.size() > allocationLimit) {
+                useProtectedWorkersCombinatorial = true;
+                return;
+            }
+        }
+        useProtectedWorkersCombinatorial = false;
     }
 
     private void addDoNothingTasks() {

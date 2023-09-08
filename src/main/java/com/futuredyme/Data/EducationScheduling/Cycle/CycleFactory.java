@@ -252,6 +252,11 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         return lessonAllocationTokens.stream().map(EntryToken::size).max(Comparator.naturalOrder()).orElse(0);
     }
 
+    @Override
+    public int countTokensOfSize(int tokenSize) {
+        return (int) lessonAllocationTokens.stream().filter(cycleFactoryEntryToken -> cycleFactoryEntryToken.size()==tokenSize).count();
+    }
+
     private EntryToken<CycleFactory> getNextUnallocatedLessonToken() {
         // TODO replace this verbose code with a PriorityQueue of AllocationTokens.
         Optional<EntryToken<CycleFactory>> optionalEntryToken = lessonAllocationTokens.stream().max((token1, token2) -> token2.size()-token1.size());
@@ -359,16 +364,16 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         }
         updateUnMappedPeriodCache();
         Deque<TimetablePeriod> unMappedUnits = new ArrayDeque<>(unMappedPeriodCache);
-        HashSet<Domain<TimetablePeriod>> domainsNoLongerAvailable = new HashSet<>(unusedDomains);
-        while (!unMappedUnits.isEmpty() && !domainsNoLongerAvailable.isEmpty()) {
+        HashSet<Domain<TimetablePeriod>> domainsWaitingToBeChecked = new HashSet<>(unusedDomains);
+        while (!unMappedUnits.isEmpty() && !domainsWaitingToBeChecked.isEmpty()) {
             TimetablePeriod nextTPeriod = unMappedUnits.poll();
-            Set<Domain<TimetablePeriod>> availableDomains = domainsNoLongerAvailable
+            Set<Domain<TimetablePeriod>> availableDomains = domainsWaitingToBeChecked
                     .stream()
                     .filter(timetablePeriodDomain -> timetablePeriodDomain.unitsInThisDomain().contains(nextTPeriod))
                     .collect(Collectors.toSet());
-            domainsNoLongerAvailable.removeAll(availableDomains);
+            domainsWaitingToBeChecked.removeAll(availableDomains);
         }
-        unusedDomains.removeAll(domainsNoLongerAvailable);
+        unusedDomains.removeAll(domainsWaitingToBeChecked);
         allocationCostFunctionList = allocationCostCalculator.apply(this);
         assessResourceAvailability();
     }
@@ -377,10 +382,9 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         Set<EntryToken<CycleFactory>> largeEntryTokens = lessonAllocationTokens.stream().filter(factoryEntryToken -> factoryEntryToken.size() > 1).collect(Collectors.toSet());
         if (!largeEntryTokens.isEmpty()) {
             assessLargeTokenAvailability();
-        } else {
-            if (countAvailableDomainSurplus() == 0) resourceMonitor.yellowAlertResourceLimit(this, 1);
         }
-
+        if (countAvailableDomainSurplus() == 0 && (lessonAllocationTokens.size() + pendingAllocationTokens.size()) > 0)
+            resourceMonitor.yellowAlertResourceLimit(this, 1);
     }
 
     private void assessLargeTokenAvailability() {
