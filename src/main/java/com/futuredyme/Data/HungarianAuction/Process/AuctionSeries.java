@@ -1,5 +1,6 @@
 package com.futuredyme.Data.HungarianAuction.Process;
 
+import com.futuredyme.Data.HungarianAuction.Elements.ProtectedWorkers;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskPool;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskSource;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerPool;
@@ -10,6 +11,8 @@ public class AuctionSeries<T> {
     private final WorkerPool<T> workerPool;
 
     private final TaskPool<T> taskPool;
+
+    private Set<ProtectedWorkers<T>> protectedWorkersSet;
     public WorkerPool<T> getWorkerPool() {
         return workerPool;
     }
@@ -19,6 +22,8 @@ public class AuctionSeries<T> {
     }
 
 
+
+
     public AuctionSeries(WorkerPool<T> workerPool, TaskPool<T> taskPool) {
         this.workerPool = workerPool;
         this.taskPool = taskPool;
@@ -26,6 +31,14 @@ public class AuctionSeries<T> {
 
     public Set<TaskSource<T>> getTaskSources() {
         return taskPool.getSources();
+    }
+
+    public Set<ProtectedWorkers<T>> getProtectedWorkersSet() {
+        return protectedWorkersSet;
+    }
+
+    public void setProtectedWorkersSet(Set<ProtectedWorkers<T>> protectedWorkersSet) {
+        this.protectedWorkersSet = protectedWorkersSet;
     }
 
     /*

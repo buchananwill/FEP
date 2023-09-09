@@ -13,14 +13,11 @@ import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Data.EducationScheduling.School.FixedCycles;
-import com.futuredyme.Data.HungarianAuction.Elements.TaskPool;
-import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
-import com.futuredyme.Data.HungarianAuction.Elements.WorkerPool;
+import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.HungarianAuction.Process.TaskAuctionHouse;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.*;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
-import com.futuredyme.Development.TimerLogger;
 import com.futuredyme.Sandbox.YearGroup;
 import org.jetbrains.annotations.NotNull;
 
@@ -36,11 +33,9 @@ public class CycleFactoryBuilder {
     private final TimetableQuery queryEngine;
     private final LessonCycleRegistry cycleRegistry;
     private final CoursePresets coursePresets;
-    private final TaskAuctionHouse<CycleFactory> taskAuctionHouse = new TaskAuctionHouse<>();
     private final FixedCycles fixedCycles;
     private final Map<YearGroup, Map<Set<Course>, List<CycleFactory>>> yearGroupElectiveFactoryMap = new HashMap<>();
     private final CycleFactoryRegistry cycleFactoryRegistry = new CycleFactoryRegistry();
-    private final AllocationData allocationData;
     private final CycleAllocationCalculator allocationCalculator;
     private final CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly;
 
@@ -50,7 +45,7 @@ public class CycleFactoryBuilder {
         this.cycleRegistry = cycleRegistry;
         this.coursePresets = coursePresets;
         this.fixedCycles = fixedCycles;
-        allocationData = new AllocationData(cycleRegistry, queryEngine);
+        AllocationData allocationData = new AllocationData(cycleRegistry, queryEngine);
         this.cycleBoxRegistryReadOnly = cycleBoxRegistryReadOnly;
         allocationData.setFactoryRegistry(cycleFactoryRegistry);
         allocationCalculator = new CycleAllocationCalculator(allocationData);
@@ -79,13 +74,8 @@ public class CycleFactoryBuilder {
         return cycleFactoryList;
     }
 
-    private boolean filterExceptionLessonTimes(LessonTime lessonTime) {
-        return lessonTime.getSize() != 2 || !lessonTime.getStartTime().equals(LocalTime.of(10, 25));
-    }
 
-
-
-    public void inputFixedCycles(YearGroup yearGroup, TessellationBox<TimetablePeriod> yearGroupBox) {
+    public void inputFixedCycles(YearGroup yearGroup, TessellationBox<Worker<CycleFactory>> yearGroupBox) {
         Set<LessonCycle> fixedLessonCycles = fixedCycles.getFixedCycles(yearGroup);
         fixedLessonCycles.forEach(lessonCycle -> {
             yearGroupBox.add(lessonCycle);

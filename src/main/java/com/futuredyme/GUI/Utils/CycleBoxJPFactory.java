@@ -1,5 +1,7 @@
 package com.futuredyme.GUI.Utils;
 
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.Scheduling.Timetable;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.GUI.Interfaces.SchedulingAction;
@@ -19,8 +21,8 @@ public class CycleBoxJPFactory {
     private final Timetable timetable;
 
     private final SchedulingAction schedulingAction;
-    private Map<PeriodJP, TimetablePeriod> panelToPeriodMap;
-    private Map<TimetablePeriod, PeriodJP> periodToPanelMap;
+    private Map<PeriodJP, Worker<CycleFactory>> panelToPeriodMap;
+    private Map<Worker<CycleFactory>, PeriodJP> periodToPanelMap;
 
     public CycleBoxJPFactory(Timetable timetable, SchedulingAction schedulingAction) {
         this.timetable = timetable;
@@ -35,29 +37,29 @@ public class CycleBoxJPFactory {
         return timetable.getCycleLengthInWeeks();
     }
 
-    public CycleBoxJP getCycleBoxPanel(Map<PeriodJP, TimetablePeriod> panelToPeriodMap, Map<TimetablePeriod, PeriodJP> periodToPanelMap){
+    public CycleBoxJP getCycleBoxPanel(Map<PeriodJP, Worker<CycleFactory>> panelToPeriodMap, Map<Worker<CycleFactory>, PeriodJP> periodToPanelMap){
         this.panelToPeriodMap = panelToPeriodMap;
         this.periodToPanelMap = periodToPanelMap;
         int numberOfDaysInCycle = timetable.getCycleLengthInDays();
         int numberOfWeeks = getCycleLengthInWeeks();
-        List<List<TimetablePeriod>> periodsInSetsPerDay = new ArrayList<>();
+        List<List<Worker<CycleFactory>>> periodsInSetsPerDay = new ArrayList<>();
         for (int day = 0; day < numberOfDaysInCycle; day++) {
-            List<TimetablePeriod> periodsInDay = new ArrayList<>();
+            List<Worker<CycleFactory>> periodsInDay = new ArrayList<>();
             periodsInSetsPerDay.add(periodsInDay);
         }
         timetable.stream().forEach(timetablePeriod ->
                 periodsInSetsPerDay.get(timetablePeriod.getZeroIndexedCycleDay())
                         .add(timetablePeriod));
-        List<List<List<TimetablePeriod>>> periodsSeparatedToWeeks = new ArrayList<>();
+        List<List<List<Worker<CycleFactory>>>> periodsSeparatedToWeeks = new ArrayList<>();
         for (int week = 0; week < numberOfWeeks; week++) {
-            List<List<TimetablePeriod>> daysInWeek = new ArrayList<>();
+            List<List<Worker<CycleFactory>>> daysInWeek = new ArrayList<>();
             periodsSeparatedToWeeks.add(daysInWeek);
         }
 
         periodsInSetsPerDay.stream().forEach(periodList -> {
             if (!periodList.isEmpty()){
-                TimetablePeriod firstPeriod = periodList.get(0);
-                int weekNumber = firstPeriod.getZeroIndexedWeekNumber();
+                Worker<CycleFactory> firstPeriod = periodList.get(0);
+                int weekNumber = ((TimetablePeriod) firstPeriod).getZeroIndexedWeekNumber();
                 if (!periodsSeparatedToWeeks.get(weekNumber).contains(periodList)) {
                     periodsSeparatedToWeeks.get(weekNumber).add(periodList);
 
@@ -73,20 +75,20 @@ public class CycleBoxJPFactory {
 
 
 
-    private WideJP makeWideJP(List<List<TimetablePeriod>> lists) {
+    private WideJP makeWideJP(List<List<Worker<CycleFactory>>> lists) {
         List<TallJP> list = lists.stream().map(this::makeTallJP).toList();
         return new WideJP(list);
     }
 
-    private TallJP makeTallJP(List<TimetablePeriod> periodList) {
+    private TallJP makeTallJP(List<Worker<CycleFactory>> periodList) {
         List<PeriodJP> list = periodList.stream().map(this::makePeriodJP).toList();
         return new TallJP(list);
 
 
     }
 
-    private PeriodJP makePeriodJP(TimetablePeriod timetablePeriod) {
-        PeriodJP periodJP = new PeriodJP(timetablePeriod, this.schedulingAction);
+    private PeriodJP makePeriodJP(Worker<CycleFactory> timetablePeriod) {
+        PeriodJP periodJP = new PeriodJP((TimetablePeriod) timetablePeriod, this.schedulingAction);
         periodToPanelMap.put(timetablePeriod, periodJP);
         panelToPeriodMap.put(periodJP, timetablePeriod);
         return periodJP;

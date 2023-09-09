@@ -2,18 +2,19 @@ package com.futuredyme.Data.EducationScheduling.Cycle;
 
 import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
-import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
-import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
-import com.futuredyme.Data.People.Person;
-import com.futuredyme.Data.Tessellation.Domain;
-import com.futuredyme.Data.EducationScheduling.Cycle.AllocationCostFunctions.AllocationCostFunction;
-import com.futuredyme.Data.HungarianAuction.Elements.*;
-import com.futuredyme.Data.Scheduling.*;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
+import com.futuredyme.Data.EducationScheduling.Cycle.AllocationCostFunctions.AllocationCostFunction;
+import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
+import com.futuredyme.Data.HungarianAuction.Elements.*;
+import com.futuredyme.Data.People.Person;
+import com.futuredyme.Data.Scheduling.LessonTime;
+import com.futuredyme.Data.Scheduling.TimetablePeriod;
+import com.futuredyme.Data.Scheduling.TimetableQuery;
+import com.futuredyme.Data.Tessellation.Domain;
 import com.futuredyme.Data.Tessellation.Observer;
+import com.futuredyme.Data.Tessellation.SubDomain;
 import org.jetbrains.annotations.Nullable;
 
-import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -28,16 +29,16 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     private final List<EntryToken<CycleFactory>> completedAllocationTokens = new LinkedList<>();
     private final List<TimetablePeriod> idealPeriods = new LinkedList<>();
     private final List<TimetablePeriod> allocatedIdealPeriods = new LinkedList<>();
-    private final Set<Domain<TimetablePeriod>> unusedDomains = new HashSet<>();
-    private final Map<LessonTime, Set<Domain<TimetablePeriod>>> usedDomainMap = new HashMap<>();
-    private Set<TimetablePeriod> unMappedPeriodCache;
+    private final Set<Domain<Worker<CycleFactory>>> unusedDomains = new HashSet<>();
+    private final Map<LessonTime, Set<Domain<Worker<CycleFactory>>>> usedDomainMap = new HashMap<>();
+    private Set<Worker<CycleFactory>> unMappedPeriodCache;
 
-    private TessellationBox<TimetablePeriod> boxToConstrainCycle;
+    protected AbstractCycleBox<? extends Person> boxToConstrainCycle;
     private TimetableQuery timetableQuery;
     private int logCounter = 0;
     private CycleAllocationCalculator allocationCostCalculator;
     private List<AllocationCostFunction> allocationCostFunctionList;
-    private ResourceMonitor<CycleFactory, LessonTime> resourceMonitor;
+    private ResourceMonitor<CycleFactory> resourceMonitor;
 
     public CycleFactory(Course course, LessonCycleRegistry cyclesRegistry, TimetableQuery queryEngine) {
         this.course = course;
@@ -90,12 +91,13 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         }
     }
 
-    public int projectDomainSurplusWithout(LessonTime lessonTime) {
+    public int projectDomainSurplusWithout(SubDomain<Worker<CycleFactory>> workerSubDomain) {
+        LessonTime lessonTime = castToLessonTime(workerSubDomain);
         if (!lessonTimeIsFeasible(lessonTime)) return countAvailableDomainSurplus();
         if (unMappedPeriodCache==null || unMappedPeriodCache.isEmpty()) updateUnMappedPeriodCache();
-        Set<TimetablePeriod> timetablePeriods = new HashSet<>(unMappedPeriodCache);
+        Set<Worker<CycleFactory>> timetablePeriods = new HashSet<>(unMappedPeriodCache);
 
-        HashSet<Domain<TimetablePeriod>> remainingDomains = new HashSet<>(unusedDomains);
+        HashSet<Domain<Worker<CycleFactory>>> remainingDomains = new HashSet<>(unusedDomains);
         Set<TimetablePeriod> prospectiveLostPeriods = lessonTime.streamPeriods().collect(Collectors.toSet());
         timetablePeriods.removeAll(prospectiveLostPeriods);
         remainingDomains.removeIf(domain -> domain.unitsInThisDomain().stream().noneMatch(timetablePeriods::contains));
@@ -118,7 +120,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
 //            System.out.println("No box with domains to update");
             return;
         }
-        Set<Domain<TimetablePeriod>> domainsUsed = boxToConstrainCycle.getDomains(acquiredLessonTime);
+        Set<Domain<Worker<CycleFactory>>> domainsUsed = boxToConstrainCycle.getDomains(acquiredLessonTime);
         unusedDomains.removeAll(domainsUsed);
         usedDomainMap.put(acquiredLessonTime, domainsUsed);
     }
@@ -130,11 +132,11 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     @Override
     public void receiveWorkerGrouping(WorkerGrouping<CycleFactory> workerGrouping, EntryToken<CycleFactory> entryToken) {
         LessonTime lessonTime = this.castToLessonTime(workerGrouping);
-        Set<TimetablePeriod> availablePeriods;
+        Set<Worker<CycleFactory>> availableWorkers;
         if (boxToConstrainCycle!=null) {
-            availablePeriods = boxToConstrainCycle.getUnMappedUnitsThisLevel();
+            availableWorkers = boxToConstrainCycle.getUnMappedUnitsThisLevel();
 //      TODO  If this lesson time doesn't fit in the box - probably means this is a carousel. Need to handle this more elegantly though!
-            if (lessonTime.fits(availablePeriods)) {
+            if (availableWorkers.containsAll(workerGrouping.getWorkerUnits())) {
 //                throw new IllegalStateException("Incorrect allocation has occurred.");
                 boxToConstrainCycle.assignSubDomain(lessonTime, this.lessonCycle);
             }
@@ -163,9 +165,17 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         throw new IllegalArgumentException("Cannot handle workers not of type LessonTime");
     }
 
+    private LessonTime castToLessonTime(SubDomain<Worker<CycleFactory>> subDomain) {
+        if (subDomain instanceof LessonTime)
+            return (LessonTime) subDomain;
+        throw new IllegalArgumentException("Cannot handle workers not of type LessonTime");
+    }
+
     @Override
-    public List<EntryToken<CycleFactory>> getRemainingTokens() {
-        return new LinkedList<>(lessonAllocationTokens);
+    public List<EntryToken<CycleFactory>> getUnfulfilledTokens() {
+        List<EntryToken<CycleFactory>> entryTokens = new ArrayList<>(lessonAllocationTokens);
+        entryTokens.addAll(pendingAllocationTokens);
+        return  entryTokens;
     }
 
     @Override
@@ -236,7 +246,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     @Override
     public TaskOffering<CycleFactory> getTask() {
         CycleFactory cycleFactoryTask = this;
-        EntryToken<CycleFactory> nextAllocationToken = getNextUnallocatedLessonToken();
+        EntryToken<CycleFactory> nextAllocationToken = getLargestUnallocatedLessonToken();
 
         return new TaskOffering<>(cycleFactoryTask, nextAllocationToken);
     }
@@ -257,9 +267,9 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         return (int) lessonAllocationTokens.stream().filter(cycleFactoryEntryToken -> cycleFactoryEntryToken.size()==tokenSize).count();
     }
 
-    private EntryToken<CycleFactory> getNextUnallocatedLessonToken() {
+    private EntryToken<CycleFactory> getLargestUnallocatedLessonToken() {
         // TODO replace this verbose code with a PriorityQueue of AllocationTokens.
-        Optional<EntryToken<CycleFactory>> optionalEntryToken = lessonAllocationTokens.stream().max((token1, token2) -> token2.size()-token1.size());
+        Optional<EntryToken<CycleFactory>> optionalEntryToken = lessonAllocationTokens.stream().max(Comparator.comparingInt(EntryToken::size));
         if (optionalEntryToken.isEmpty()) throw new IllegalArgumentException("No more lesson allocation tasks needed!");
         EntryToken<CycleFactory> nextLessonToken = optionalEntryToken.get();
         lessonAllocationTokens.remove(nextLessonToken);
@@ -302,32 +312,38 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     @Nullable
-    public TessellationBox<TimetablePeriod> getBoxConstrainingCycle() {
+    public TessellationBox<Worker<CycleFactory>> getBoxConstrainingCycle() {
         return boxToConstrainCycle;
     }
 
-    public CycleFactory setBoxToConstrainCycle(TessellationBox<TimetablePeriod> boxToConstrainCycle) {
+    public CycleFactory setBoxToConstrainCycle(AbstractCycleBox<? extends Person> boxToConstrainCycle) {
 //        boxToConstrainCycle.add(this.lessonCycle);
         this.boxToConstrainCycle = boxToConstrainCycle;
-        this.resourceMonitor = (AbstractCycleBox<? extends Person>) boxToConstrainCycle;
-        observe(boxToConstrainCycle);
+        if (resourceMonitor!=null) this.resourceMonitor.removeObserver(this);
+        setResourceMonitor(boxToConstrainCycle);
         acquireDomains(boxToConstrainCycle);
         updateUnMappedPeriodCache();
         return this;
     }
 
-    private void observe(TessellationBox<TimetablePeriod> boxToConstrainCycle) {
-        List<TessellationBox<TimetablePeriod>> subjectList = new ArrayList<>();
-        TessellationBox<TimetablePeriod> nextBox = boxToConstrainCycle;
-        do {
-            subjectList.add(nextBox);
-            nextBox = nextBox.getParent();
-        } while (nextBox!=null);
-        subjectList.forEach(tBox -> tBox.addObserver(this));
+    private void observe(ResourceMonitor<CycleFactory> resourceMonitor) {
+//        List<ResourceMonitor<CycleFactory>> subjectList = new ArrayList<>();
+//        ResourceMonitor<CycleFactory> nextBox = resourceMonitor;
+//        do {
+//            subjectList.add(nextBox);
+//            nextBox = nextBox.getParent();
+//        } while (nextBox!=null);
+//        subjectList.forEach(tBox -> {
+//                    if (tBox instanceof AbstractCycleBox<Person> cycleBox) {
+//                        cycleBox.addObserver(this);
+//                    }
+//                }
+//            );
+        resourceMonitor.addObserver(this);
     }
 
-    private void acquireDomains(TessellationBox<TimetablePeriod> boxToConstrainCycle) {
-        Set<Domain<TimetablePeriod>> domains = boxToConstrainCycle.getDomainsWithAvailability();
+    private void acquireDomains(TessellationBox<Worker<CycleFactory>> boxToConstrainCycle) {
+        Set<Domain<Worker<CycleFactory>>> domains = boxToConstrainCycle.getDomainsWithAvailability();
         this.unusedDomains.addAll(domains);
 
     }
@@ -341,6 +357,11 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
             fee += function.apply(lessonTime);
         }
         return fee;
+    }
+
+    @Override
+    public Set<Domain<Worker<CycleFactory>>> getUnusedDomains() {
+        return Collections.unmodifiableSet(unusedDomains);
     }
 
     public String getSubjectName() {
@@ -363,17 +384,8 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
             return;
         }
         updateUnMappedPeriodCache();
-        Deque<TimetablePeriod> unMappedUnits = new ArrayDeque<>(unMappedPeriodCache);
-        HashSet<Domain<TimetablePeriod>> domainsWaitingToBeChecked = new HashSet<>(unusedDomains);
-        while (!unMappedUnits.isEmpty() && !domainsWaitingToBeChecked.isEmpty()) {
-            TimetablePeriod nextTPeriod = unMappedUnits.poll();
-            Set<Domain<TimetablePeriod>> availableDomains = domainsWaitingToBeChecked
-                    .stream()
-                    .filter(timetablePeriodDomain -> timetablePeriodDomain.unitsInThisDomain().contains(nextTPeriod))
-                    .collect(Collectors.toSet());
-            domainsWaitingToBeChecked.removeAll(availableDomains);
-        }
-        unusedDomains.removeAll(domainsWaitingToBeChecked);
+        Set<Domain<Worker<CycleFactory>>> domainsWithAvailability = boxToConstrainCycle.getDomainsWithAvailability();
+        unusedDomains.retainAll(domainsWithAvailability);
         allocationCostFunctionList = allocationCostCalculator.apply(this);
         assessResourceAvailability();
     }
@@ -397,7 +409,10 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         unMappedPeriodCache = Set.copyOf(boxToConstrainCycle.getUnMappedUnitsFullHierarchy());
     }
 
-    public void setResourceMonitor(ResourceMonitor<CycleFactory, LessonTime> resourceMonitor) {
+    public void setResourceMonitor(ResourceMonitor<CycleFactory> resourceMonitor) {
         this.resourceMonitor = resourceMonitor;
+        observe(resourceMonitor);
     }
+
+    
 }

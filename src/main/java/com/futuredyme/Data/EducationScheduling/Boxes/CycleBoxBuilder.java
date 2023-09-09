@@ -54,7 +54,7 @@ public class CycleBoxBuilder {
     }
 
     public List<MultiLayerCycleBox<Student>> createIntersectingCyclesBoxes(YearGroup yearGroup, int numberOfIntersectingBoxes) {
-
+        if (numberOfIntersectingBoxes==0) return new ArrayList<>();
         MultiLayerCycleBox<Student> yearGroupBox = cycleBoxRegistry.getYearGroupBox(yearGroup);
         List<MultiLayerCycleBox<Student>> formGroupBoxes = cycleBoxRegistry.getFormGroupBoxes(yearGroup);
 

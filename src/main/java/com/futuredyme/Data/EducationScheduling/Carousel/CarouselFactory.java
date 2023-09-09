@@ -2,24 +2,26 @@ package com.futuredyme.Data.EducationScheduling.Carousel;
 
 import com.futuredyme.Data.Education.AcademicSubject;
 import com.futuredyme.Data.Education.Course;
+import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleAllocationCalculator;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
 import com.futuredyme.Data.HungarianAuction.Elements.EntryToken;
+import com.futuredyme.Data.HungarianAuction.Elements.ProtectedWorkers;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskOffering;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
+import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.Scheduling.LessonTime;
-import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
-import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
+import com.futuredyme.Data.Tessellation.Observer;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
 // TODO Handle the case where no students have selected a certain elective.
-public class CarouselFactory extends CycleFactory implements ResourceMonitor<CycleFactory, LessonTime> {
+public class CarouselFactory extends CycleFactory implements ResourceMonitor<CycleFactory> {
 
     public static final AcademicSubject CAROUSEL = new AcademicSubject("Carousel");
 
@@ -29,6 +31,8 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor<Cyc
     public Set<LessonCycle> getFinishedCycles() {
         return new HashSet<>(finishedCycles);
     }
+
+    private final Set<Observer> observers = new HashSet<>();
 
     private final Set<LessonCycle> finishedCycles = new HashSet<>();
     public CarouselFactory(Course carouselCourse, Set<CycleFactory> cycleFactories, LessonCycleRegistry cyclesRegistry, TimetableQuery queryEngine) {
@@ -48,10 +52,12 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor<Cyc
     }
 
     @Override
-    public CycleFactory setBoxToConstrainCycle(TessellationBox<TimetablePeriod> boxToConstrainCycle) {
+    public CycleFactory setBoxToConstrainCycle(AbstractCycleBox<? extends Person> boxToConstrainCycle) {
         super.setBoxToConstrainCycle(boxToConstrainCycle);
-        cycleFactories.forEach(cycleFactory -> cycleFactory.setBoxToConstrainCycle(boxToConstrainCycle));
-        cycleFactories.forEach(cycleFactory -> cycleFactory.setResourceMonitor(this));
+        for (CycleFactory factory : cycleFactories) {
+            factory.setBoxToConstrainCycle(boxToConstrainCycle);
+            factory.setResourceMonitor(this);
+        }
         return this;
     }
 
@@ -112,8 +118,34 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor<Cyc
     }
 
     @Override
-    public void redAlertResourceLimit(CycleFactory consumer, LessonTime resource) {
+    public void redAlertResourceLimit(CycleFactory consumer, WorkerGrouping<CycleFactory> resource) {
         System.out.println("I know mate." + this + consumer);
+    }
+
+    @Override
+    public Set<ProtectedWorkers<CycleFactory>> getProtectedResources() {
+        return null;
+    }
+
+    @Override
+    public void addObserver(Observer o) {
+        observers.add(o);
+    }
+
+    @Override
+    public void removeObserver(Observer o) {
+        observers.remove(o);
+    }
+
+    @Override
+    public void notifyFullStack() {
+        observers.forEach(Observer::update);
+    }
+
+    @Override
+    public void update() {
+        super.update();
+        notifyFullStack();
     }
 
     @Override

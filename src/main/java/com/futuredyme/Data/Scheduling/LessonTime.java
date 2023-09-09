@@ -20,7 +20,7 @@ import java.util.stream.Stream;
 * If Lesson objects are mutable and you want to prevent them from being changed, consider deep copying them or making Lesson immutable.
 * */
 
-public class LessonTime implements Comparable<LessonTime>, WorkerGrouping<CycleFactory>, SubDomain<TimetablePeriod> {
+public class LessonTime implements Comparable<LessonTime>, WorkerGrouping<CycleFactory>, SubDomain<Worker<CycleFactory>> {
     private final Set<TimetablePeriod> timetablePeriods = new HashSet<>();
     private final int size;
 
@@ -112,13 +112,9 @@ public class LessonTime implements Comparable<LessonTime>, WorkerGrouping<CycleF
         return getTimetablePeriods().get(0).getZeroIndexedCycleDay();
     }
 
-    public boolean fits(Set<TimetablePeriod> residual) {
-        return streamPeriods().allMatch(residual::contains);
-    }
-
     @Override
-    public Set<TimetablePeriod> getUnits() {
-        return getPeriodSet();
+    public Set<Worker<CycleFactory>> getUnits() {
+        return new HashSet<>(getPeriodSet());
     }
 
     public Set<TimetablePeriod> getPeriodSet() {

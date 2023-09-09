@@ -11,7 +11,7 @@ import java.time.Duration;
 import java.time.LocalTime;
 import java.util.Objects;
 
-public class TimetablePeriod implements Comparable<TimetablePeriod>, Worker<CycleFactory> {
+public class TimetablePeriod implements Worker<CycleFactory> {
 
     private final Period period;
     private final DayOfWeek dayOfWeek;
@@ -31,19 +31,17 @@ public class TimetablePeriod implements Comparable<TimetablePeriod>, Worker<Cycl
         return zeroIndexedWeekNumber;
     }
 
-    public boolean isBefore(TimetablePeriod other) {
-        if (this.getZeroIndexedCycleDay() < other.getZeroIndexedCycleDay()) return true;
-        else if (this.getZeroIndexedCycleDay() > other.getZeroIndexedCycleDay()) return false;
-        else return this.period.isBefore(other.period);
-    }
-
-
-    public boolean isAfter(TimetablePeriod other) {
-        return (other.isBefore(this));
+    public boolean isBefore(Worker<CycleFactory> other) {
+        if (other instanceof TimetablePeriod otherTimetablePeriod) {
+            if (this.getZeroIndexedCycleDay() < otherTimetablePeriod.getZeroIndexedCycleDay()) return true;
+            else if (this.getZeroIndexedCycleDay() > otherTimetablePeriod.getZeroIndexedCycleDay()) return false;
+            else return this.period.isBefore(otherTimetablePeriod.period);
+        }
+        return false;
     }
 
     @Override
-    public int compareTo(@NotNull TimetablePeriod other) {
+    public int compareTo(@NotNull Worker<CycleFactory> other) {
         if (isBefore(other)) return -1;
         if (this.equals(other)) return 0;
         return 1;

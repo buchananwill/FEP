@@ -21,7 +21,7 @@ public class HungarianGroupingAllocator<T> {
     private final Set<WorkerGrouping<T>> unassignedWorkerGroupings = new HashSet<>();
 
     private final Set<TaskOffering<T>> unassignedTasks = new HashSet<>();
-    private final Set<Assignment<T>> assignmentList = new HashSet<>();
+    private final Set<Assignment<T>> confirmedAssignmentSet = new HashSet<>();
 
     private final List<Set<Assignment<T>>> invalidAssignmentCombinations = new ArrayList<>();
     private final List<ProtectedWorkers<T>> protectedWorkersList = new ArrayList<>();
@@ -34,8 +34,8 @@ public class HungarianGroupingAllocator<T> {
 
 
     public HungarianGroupingAllocator(List<WorkerGrouping<T>> workers, List<TaskOffering<T>> taskOfferings, int taskSize) {
-        this.workers = workers;
-        this.taskOfferings = taskOfferings;
+        this.workers = Collections.unmodifiableList(workers);
+        this.taskOfferings = Collections.unmodifiableList(taskOfferings);
         this.taskSize = taskSize;
         unassignedWorkerGroupings.addAll(workers);
         unassignedTasks.addAll(taskOfferings);
@@ -65,10 +65,10 @@ public class HungarianGroupingAllocator<T> {
         applyHungarianAlgorithm();
 
 //        * 9. Get assignments from the relative cost matrix, add them to the assignedTasks map.
-        assignmentList.addAll(bestCostMatrix.getAssignments());
+        confirmedAssignmentSet.addAll(bestCostMatrix.getAssignments());
     }
 
-    private void findRecursiveSolutionWithoutInvalidCombinations() {
+    private void findRecursiveSolution() {
         if (useProtectedWorkersCombinatorial && useInvalidAssignmentCombinatorial) throw new IllegalStateException("Too many constraints for current algorithm");
 
 
@@ -124,13 +124,20 @@ public class HungarianGroupingAllocator<T> {
             // Pull in the generator as a local variable.
             generator = this.cartProdProtectWorkers;
 
-            if (!generator.hasNextList()) throw new IllegalStateException("Run out of assignments combinations without success");
+            if (!generator.hasNextList())
+                throw new IllegalStateException("Run out of assignments combinations without success");
 
             Set<WorkerGrouping<T>> tryWithoutTheseWorkers = generator.getNextList().stream().flatMap(Set::stream).collect(Collectors.toSet());
             unassignedWorkerGroupings.clear();
             unassignedWorkerGroupings.addAll(workers);
-            unassignedWorkerGroupings.removeAll(assignmentList.stream().map(Assignment::workers).collect(Collectors.toSet()));
+            unassignedWorkerGroupings.removeAll(confirmedAssignmentSet.stream().map(Assignment::workers).collect(Collectors.toSet()));
             unassignedWorkerGroupings.removeAll(tryWithoutTheseWorkers);
+            int workersOmitted = tryWithoutTheseWorkers.size();
+            Set<TaskOffering<T>> doNothingTasks = unassignedTasks.stream()
+                    .filter(taskOffering -> taskOffering.getClass() == DoNothingTask.class)
+                    .limit(workersOmitted)
+                    .collect(Collectors.toSet());
+            unassignedTasks.removeAll(doNothingTasks);
 
 
             this.activeCostMatrix = computeCostMatrix();
@@ -155,7 +162,7 @@ public class HungarianGroupingAllocator<T> {
     }
 
     public Set<Assignment<T>> getAssignedTasks() {
-        return assignmentList
+        return confirmedAssignmentSet
                 .stream()
                 .filter(assignment -> !assignment.task().getClass().equals(DoNothingTask.class))
                 .collect(Collectors.toUnmodifiableSet());
@@ -180,7 +187,7 @@ public class HungarianGroupingAllocator<T> {
                 checkForProtectedGroupingViolation();
                 if(useInvalidAssignmentCombinatorial || useProtectedWorkersCombinatorial) {
                     // If there are some, recurse.
-                    findRecursiveSolutionWithoutInvalidCombinations();
+                    findRecursiveSolution();
                 } else {
                     // If there are no clashes in this matrix, check whether the current matrix is an improvement on the best.
                     double sumOfAssignmentsActive = activeCostMatrix.getSumOfAssignments();
@@ -198,19 +205,76 @@ public class HungarianGroupingAllocator<T> {
     }
 
     private void checkForProtectedGroupingViolation() {
-        Set<Assignment<T>> proposedAssignments = activeCostMatrix.getAssignments();
-        Set<WorkerGrouping<T>> proposedWorkerGroupingAssignments = proposedAssignments.stream().map(Assignment::workers).collect(Collectors.toSet());
+        Set<Assignment<T>> proposedAssignments = new HashSet<>(activeCostMatrix.getAssignments());
+
+        // Filter out the protected assignments that safely assigned in this allocation round.
+        confirmProtectedAssignments(proposedAssignments);
+
+        if (protectedWorkersList.isEmpty() || proposedAssignments.isEmpty()) return;
+
+        // Check if the proposed assignments that remain violate the remaining protections.
         for (ProtectedWorkers<T> protectedGrouping:
                 protectedWorkersList) {
             int allocationLimit = protectedGrouping.allocationLimit();
             Set<WorkerGrouping<T>> protectedWorkersForAssignment = new HashSet<>(protectedGrouping.protectedWorkerGroupings());
-            protectedWorkersForAssignment.retainAll(proposedWorkerGroupingAssignments);
+            protectedWorkersForAssignment.retainAll(proposedAssignments.stream().map(Assignment::workers).collect(Collectors.toSet()));
+
+            // We only need to find a single violation of the protected allocation limit to be worth running a recursive combinatorial check.
             if (protectedWorkersForAssignment.size() > allocationLimit) {
                 useProtectedWorkersCombinatorial = true;
                 return;
             }
         }
         useProtectedWorkersCombinatorial = false;
+    }
+
+    private void confirmProtectedAssignments(Set<Assignment<T>> proposedAssignments) {
+        // Somewhere to cache the assignments we have safely confirmed.
+        Set<Assignment<T>> confirmedAssignments = new HashSet<>();
+
+        // Somewhere to cache the claimant sets that are emptied.
+        Set<ProtectedWorkers<T>> emptyClaimantSets = new HashSet<>();
+
+        // Somewhere to cache the claimant sets that need updating
+        Map<ProtectedWorkers<T>, ProtectedWorkers<T>> updatedProtectionsMap = new HashMap<>();
+
+        // Compare all the assignments with all the protected groups, and confirm the safe ones.
+        for (ProtectedWorkers<T> tProtectedWorkers : protectedWorkersList) {
+            Set<TaskSource<T>> claimants = tProtectedWorkers.claimants();
+            Set<WorkerGrouping<T>> protectedGroupingSet = tProtectedWorkers.protectedWorkerGroupings();
+            for (Assignment<T> tAssignment : proposedAssignments) {
+                TaskSource<T> taskSource = tAssignment.task().getTaskSource();
+                WorkerGrouping<T> tWorkerGrouping = tAssignment.workers();
+                if (claimants.contains(taskSource) && protectedGroupingSet.contains(tWorkerGrouping)) {
+                    assignTask(tAssignment.task(), tWorkerGrouping);
+                    confirmedAssignments.add(tAssignment);
+                    claimants.remove(taskSource);
+                    protectedGroupingSet.remove(tWorkerGrouping);
+
+                    // Map an updated version of the protection group:
+                    updatedProtectionsMap.put(tProtectedWorkers, new ProtectedWorkers<>(protectedGroupingSet, claimants));
+
+                }
+            }
+            // Cache the protected sets that are fully resolved.
+            if (claimants.isEmpty()) {
+                emptyClaimantSets.add(tProtectedWorkers);
+                updatedProtectionsMap.remove(tProtectedWorkers);
+            }
+
+        }
+        // Update any protected groupings are modified but still on alert.
+        updatedProtectionsMap.forEach(((oldProtectedGroup, updatedProtectedGroup) -> {
+                    protectedWorkersList.remove(oldProtectedGroup);
+                    protectedWorkersList.add(updatedProtectedGroup);
+                })
+        );
+
+        // Clean up the ones that are fully resolved.
+        protectedWorkersList.removeAll(emptyClaimantSets);
+
+        // Clean up this round of proposed assignments before we check for violations.
+        proposedAssignments.removeAll(confirmedAssignments);
     }
 
     private void addDoNothingTasks() {
@@ -247,7 +311,7 @@ public class HungarianGroupingAllocator<T> {
     }
 
     private void assignTask(TaskOffering<T> task, WorkerGrouping<T> tWorkerGrouping) {
-        assignmentList.add(new Assignment<>(task, tWorkerGrouping));
+        confirmedAssignmentSet.add(new Assignment<>(task, tWorkerGrouping));
         unassignedTasks.remove(task);
         unassignedWorkerGroupings.remove(tWorkerGrouping);
 
@@ -267,7 +331,7 @@ public class HungarianGroupingAllocator<T> {
         for (TaskOffering<T> unassignedTask : unassignedTasks) {
             if (unassignedTask.noFiniteCostOffered()) {
                 unassignedTask.tenderGroupingCosts(unassignedWorkerGroupings);
-                throw new IllegalStateException("Run out of workers for able to fulfill these tasks.");
+                throw new IllegalStateException("Run out of workers able to fulfill these tasks.");
             }
         }
     }
@@ -279,4 +343,8 @@ public class HungarianGroupingAllocator<T> {
         );
     }
 
+    public void addProtectedWorkers(Set<ProtectedWorkers<T>> protectedWorkersSet) {
+        if (protectedWorkersSet==null) return;
+        this.protectedWorkersList.addAll(protectedWorkersSet);
+    }
 }

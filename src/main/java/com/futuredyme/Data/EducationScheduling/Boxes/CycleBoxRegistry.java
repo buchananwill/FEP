@@ -1,5 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Registry.RegistryReadQueries;
@@ -11,8 +13,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class CycleBoxRegistry implements RegistryReadQueries<TessellationBox<TimetablePeriod>>, CycleBoxRegistryReadOnly {
-    private final Set<TessellationBox<TimetablePeriod>> allBoxes = new HashSet<>();
+public class CycleBoxRegistry implements CycleBoxRegistryReadOnly {
+    private final Set<TessellationBox<Worker<CycleFactory>>> allBoxes = new HashSet<>();
 
 
     private final Map<YearGroup, MultiLayerCycleBox<Student>> yearGroupCycleBoxMap = new ConcurrentHashMap<>();
@@ -36,21 +38,20 @@ public class CycleBoxRegistry implements RegistryReadQueries<TessellationBox<Tim
         return allBoxes.isEmpty();
     }
 
-    @Override
-    public Set<TessellationBox<TimetablePeriod>> getAllEntries() {
+    public Set<TessellationBox<Worker<CycleFactory>>> getAllEntries() {
         return Collections.unmodifiableSet(allBoxes);
     }
 
-    public boolean contains(TessellationBox<TimetablePeriod> o) {
+    public boolean contains(TessellationBox<Worker<CycleFactory>> o) {
         return allBoxes.contains(o);
     }
 
-    public boolean addAll(@NotNull Collection<TessellationBox<TimetablePeriod>> tessellationBoxCollection) {
+    public boolean addAll(@NotNull Collection<TessellationBox<Worker<CycleFactory>>> tessellationBoxCollection) {
         return allBoxes.addAll(tessellationBoxCollection);
     }
 
     @Override
-    public boolean containsAll(@NotNull Collection<TessellationBox<TimetablePeriod>> tessellationBoxCollection) {
+    public boolean containsAll(@NotNull Collection<TessellationBox<Worker<CycleFactory>>> tessellationBoxCollection) {
         return allBoxes.containsAll(tessellationBoxCollection);
     }
 
@@ -92,6 +93,7 @@ public class CycleBoxRegistry implements RegistryReadQueries<TessellationBox<Tim
 
     @Override
     public List<MultiLayerCycleBox<Student>> getIntersectingBoxes(YearGroup yearGroup) {
+        if (intersectingCycleBoxMap.get(yearGroup)==null) return new ArrayList<>();
         return List.copyOf(intersectingCycleBoxMap.get(yearGroup));
     }
 }

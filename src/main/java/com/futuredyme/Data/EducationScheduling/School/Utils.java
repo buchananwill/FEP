@@ -2,11 +2,8 @@ package com.futuredyme.Data.EducationScheduling.School;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
-import com.futuredyme.Data.HungarianAuction.Elements.TaskSource;
-import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
-import com.futuredyme.Data.HungarianAuction.Elements.WorkerPool;
+import com.futuredyme.Data.HungarianAuction.Elements.*;
 import com.futuredyme.Data.HungarianAuction.Process.TaskSlicer;
-import com.futuredyme.Data.HungarianAuction.Elements.TaskPool;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
@@ -55,9 +52,9 @@ public class Utils {
                 .collect(Collectors.toSet());
     }
 
-    public static void buildCyclesAndPutIntoBoxes(@NotNull Map<TessellationBox<TimetablePeriod>, List<CycleFactory>> boxCycleFactoryMap) {
-        List<TessellationBox<TimetablePeriod>> boxes = boxCycleFactoryMap.keySet().stream().toList();
-        for (TessellationBox<TimetablePeriod> box : boxes) {
+    public static void buildCyclesAndPutIntoBoxes(@NotNull Map<TessellationBox<Worker<CycleFactory>>, List<CycleFactory>> boxCycleFactoryMap) {
+        List<TessellationBox<Worker<CycleFactory>>> boxes = boxCycleFactoryMap.keySet().stream().toList();
+        for (TessellationBox<Worker<CycleFactory>> box : boxes) {
             List<CycleFactory> cycleFactories = boxCycleFactoryMap.get(box);
             for (CycleFactory cycleFactory : cycleFactories) {
                 LessonCycle builtCycle = cycleFactory.build();
@@ -67,10 +64,10 @@ public class Utils {
     }
 
     @NotNull
-    public static Map<TessellationBox<TimetablePeriod>, TaskPool<CycleFactory>> getTessellationBoxTaskPoolMap(
-            @NotNull Map<TessellationBox<TimetablePeriod>, List<? extends CycleFactory>> boxCycleFactoryMap) {
-        Map<TessellationBox<TimetablePeriod>, TaskPool<CycleFactory>> boxTaskPoolMap = new HashMap<>();
-        List<TessellationBox<TimetablePeriod>> yearGroupBoxes = boxCycleFactoryMap.keySet().stream().toList();
+    public static Map<TessellationBox<Worker<CycleFactory>>, TaskPool<CycleFactory>> getTessellationBoxTaskPoolMap(
+            @NotNull Map<TessellationBox<Worker<CycleFactory>>, List<? extends CycleFactory>> boxCycleFactoryMap) {
+        Map<TessellationBox<Worker<CycleFactory>>, TaskPool<CycleFactory>> boxTaskPoolMap = new HashMap<>();
+        List<TessellationBox<Worker<CycleFactory>>> yearGroupBoxes = boxCycleFactoryMap.keySet().stream().toList();
 
         yearGroupBoxes
                 .forEach(levelCycleBox -> {
@@ -133,10 +130,10 @@ public class Utils {
     }
 
     @NotNull
-    static WorkerPool<CycleFactory> getCycleFactoryWorkerPool(TessellationBox<TimetablePeriod> boxForCycles, TaskPool<CycleFactory> taskPool) {
+    static WorkerPool<CycleFactory> getCycleFactoryWorkerPool(TessellationBox<Worker<CycleFactory>> boxForCycles, TaskPool<CycleFactory> taskPool) {
         Set<Integer> taskSizesSet = taskPool.getTaskSizesSet();
 
-        Set<TimetablePeriod> unMappedUnits = boxForCycles.getUnMappedUnitsFullHierarchy();
+        Set<Worker<CycleFactory>> unMappedUnits = boxForCycles.getUnMappedUnitsFullHierarchy();
 
         // Set the WorkerPool one time. Add valid WorkerGroupings as you need them.
         WorkerPool<CycleFactory> workerPool = new WorkerPool<>(unMappedUnits);

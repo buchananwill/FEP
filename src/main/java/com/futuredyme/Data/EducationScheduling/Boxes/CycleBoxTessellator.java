@@ -1,7 +1,9 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.Education.AcademicSubject;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
+import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.Scheduling.DomainDivisionViaHourDurations;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
@@ -15,7 +17,7 @@ import java.time.Duration;
 import java.time.temporal.ChronoUnit;
 import java.util.Set;
 
-public class CycleBoxTessellator extends TessellationBoxSolver<TimetablePeriod> {
+public class CycleBoxTessellator extends TessellationBoxSolver<Worker<CycleFactory>> {
 
     private final AcademicSubject academicSubject;
 
@@ -23,7 +25,7 @@ public class CycleBoxTessellator extends TessellationBoxSolver<TimetablePeriod> 
 
     private final TimetablePeriodDomainFactory domainFactory;
 
-    private final Set<Domain<TimetablePeriod>> domainSet;
+    private final Set<Domain<Worker<CycleFactory>>> domainSet;
 
     public CycleBoxTessellator(AcademicSubject academicSubject, TimetableQuery queryEngine) {
         this.academicSubject = academicSubject;
@@ -33,7 +35,7 @@ public class CycleBoxTessellator extends TessellationBoxSolver<TimetablePeriod> 
     }
 
     @Override
-    protected void createBox(CanTessellate<TimetablePeriod> iCanTessellate) {
+    protected void createBox(CanTessellate<Worker<CycleFactory>> iCanTessellate) {
         if (iCanTessellate instanceof LessonCycle lessonCycle) {
 
             SingleLayerCycleBox<Person> createdBox = new SingleLayerCycleBox<>(domainSet, null);

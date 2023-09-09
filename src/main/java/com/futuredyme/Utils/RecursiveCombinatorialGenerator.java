@@ -36,8 +36,11 @@ public class RecursiveCombinatorialGenerator<T> {
             Deque<T> queueToRecurse = new ArrayDeque<>(electiveQueue);
             Set<T> partialCombination = new HashSet<>();
             partialCombination.add(principleElective);
-            Set<Set<T>> sets = generateNextCombinationSubset(queueToRecurse, partialCombination, combinatorialSize);
-            setOfCombinations.addAll(sets);
+            if (combinatorialSize==1) setOfCombinations.add(partialCombination);
+            else {
+                Set<Set<T>> sets = generateNextCombinationSubset(queueToRecurse, partialCombination, combinatorialSize);
+                setOfCombinations.addAll(sets);
+            }
         }
         return setOfCombinations;
     }

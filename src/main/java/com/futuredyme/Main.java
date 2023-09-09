@@ -3,9 +3,11 @@ package com.futuredyme;
 import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxBuilder;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryBuilder;
 import com.futuredyme.Data.EducationScheduling.School.SchoolBuilder;
+import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.Timetable;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
@@ -78,18 +80,18 @@ public class Main {
         SchoolBuilder factory = new SchoolBuilder(juddBoxBuilder, juddCycleBuilder);
 
         // Injected test arguments.
-//        factory.buildYearGroup(year11Students, year11Group, year11Electives);
-//        factory.buildYearGroup(year10Students, year10Group, year10Electives);
-//        factory.buildYearGroup(year9Students, year9Group, year9Electives, 30);
+//        factory.buildYearGroup(year11Students, year11Group, year11Electives, 30);
+        factory.buildYearGroup(year10Students, year10Group, year10Electives, 30);
+        factory.buildYearGroup(year9Students, year9Group, year9Electives, 30);
         factory.buildYearGroup(year8Students, year8Group, new ArrayList<>(), 30);
         factory.buildYearGroup(year7Students, year7Group, new ArrayList<>(), 30);
 
 //        List<TessellationBox<TimetablePeriod>> allBoxes = factory.getAllBoxes();
 
-        List<TessellationBox<TimetablePeriod>> allBoxes = factory.getPersonBoxesMap()
+        List<TessellationBox<Worker<CycleFactory>>> allBoxes = factory.getPersonBoxesMap()
                 .values()
                 .stream()
-                .map(box -> (TessellationBox<TimetablePeriod>) box)
+                .map(box -> (TessellationBox<Worker<CycleFactory>>) box)
                 .toList();
 
         GUITest GUITestFrame = new GUITest(juddTimetableConstants, allBoxes);

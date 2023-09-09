@@ -1,12 +1,15 @@
 package com.futuredyme.Data.HungarianAuction.Elements;
 
+import com.futuredyme.Data.Tessellation.Domain;
+
 import java.util.List;
+import java.util.Set;
 
 public interface TaskSource<T> {
 
     void receiveWorkerGrouping(WorkerGrouping<T> workerGrouping, EntryToken<T> entryToken);
 
-    List<EntryToken<T>> getRemainingTokens();
+    List<EntryToken<T>> getUnfulfilledTokens();
 
     void resetTokens(int tokenSize);
 
@@ -25,4 +28,6 @@ public interface TaskSource<T> {
     int getMaxUnallocatedTokenSize();
 
     int countTokensOfSize(int tokenSize);
+
+    Set<Domain<Worker<T>>> getUnusedDomains();
 }

@@ -7,15 +7,10 @@ import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryBuilder;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryRegistryReadOnly;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
-import com.futuredyme.Data.HungarianAuction.Elements.TaskPool;
-import com.futuredyme.Data.HungarianAuction.Elements.TaskSource;
-import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
-import com.futuredyme.Data.HungarianAuction.Elements.WorkerPool;
+import com.futuredyme.Data.HungarianAuction.Elements.*;
 import com.futuredyme.Data.HungarianAuction.Process.TaskAuctionHouse;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.People.Student;
-import com.futuredyme.Data.Scheduling.LessonTime;
-import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Development.TimerLogger;
 import com.futuredyme.Sandbox.YearGroup;
 import org.jetbrains.annotations.NotNull;
@@ -23,7 +18,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class SchoolBuilder implements RaisePriorityAllocation {
+public class SchoolBuilder implements RaisePriorityAllocation<CycleFactory> {
     private final CycleFactoryBuilder cycleFactoryBuilder;
     private final CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly;
     private final CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly;
@@ -158,10 +153,11 @@ public class SchoolBuilder implements RaisePriorityAllocation {
             // Year Group Cycles Generated Via Allocation Auction
 
             // TODO Need to check yellow alerts and inject protected WorkerGroupings.
-            taskAuctionHouse.openAuctionSeries(workerPool, cycleFactoryTaskPool);
+            Set<ProtectedWorkers<CycleFactory>> protectedResources = cycleBox.getProtectedResources();
+            taskAuctionHouse.openAuctionSeries(workerPool, cycleFactoryTaskPool, protectedResources);
 
             this.callAuctions();
-            cycleBox.notifyObservers();
+            cycleBox.notifyFullStack();
             cycleFactoryTaskPool = Utils.getNextTaskPool(taskSourceList);
         }
     }
@@ -185,11 +181,13 @@ public class SchoolBuilder implements RaisePriorityAllocation {
     private void generateIntersectingBoxes(List<MultiLayerCycleBox<Student>> formGroupBoxes, YearGroup yearGroup) {
         int numberOfIntersectingBoxes = cycleFactoryBuilder.computeNumberOfIntersectingBoxes(yearGroup, formGroupBoxes);
         List<MultiLayerCycleBox<Student>> intersectingCycleBoxList = cycleBoxBuilder.createIntersectingCyclesBoxes(yearGroup, numberOfIntersectingBoxes);
+        if (intersectingCycleBoxList.isEmpty()) return;
         cycleFactoryBuilder.createIntersectingFactories(yearGroup, intersectingCycleBoxList);
     }
 
     private void runIntersectingCycleAllocation(YearGroup yearGroup) {
         List<MultiLayerCycleBox<Student>> intersectingBoxes = cycleBoxRegistryReadOnly.getIntersectingBoxes(yearGroup);
+        if (intersectingBoxes.isEmpty()) return;
         Map<MultiLayerCycleBox<Student>, ? extends List<? extends CycleFactory>> cycleBoxListMap = intersectingBoxes.stream().collect(Collectors.toMap(
                 box -> box,
                 cycleFactoryRegistryReadOnly::getFactoriesForBox
@@ -225,7 +223,7 @@ public class SchoolBuilder implements RaisePriorityAllocation {
     }
 
     @Override
-    public void priorityAllocation(Set<CycleFactory> priorityFactories, Set<LessonTime> specifiedLessonTimes, AbstractCycleBox<? extends Person> requestSource) {
+    public void priorityAllocation(Set<CycleFactory> priorityFactories, Set<WorkerGrouping<CycleFactory>> specifiedWorkerGroupings, ResourceMonitor<CycleFactory> requestSource) {
         List<TaskSource<CycleFactory>> taskSourceList = priorityFactories.stream().toList().stream()
                 .map(cycleFactory -> (TaskSource<CycleFactory>) cycleFactory)
                 .toList();
@@ -234,16 +232,16 @@ public class SchoolBuilder implements RaisePriorityAllocation {
 
         while (priorityTaskPool.hasNextTaskBatch()) {
             // Create the Year Group task pool.
-            Set<WorkerGrouping<CycleFactory>> workerGroupingSet = specifiedLessonTimes.stream().map(lessonTime -> (WorkerGrouping<CycleFactory>) lessonTime).collect(Collectors.toSet());
-            WorkerPool<CycleFactory> cycleFactoryWorkerPool = new WorkerPool<>(specifiedLessonTimes.stream().map(LessonTime::getWorkerUnits).flatMap(Set::stream).collect(Collectors.toSet()));
-            cycleFactoryWorkerPool.addValidWorkerGroupings(workerGroupingSet);
+            WorkerPool<CycleFactory> cycleFactoryWorkerPool = new WorkerPool<>(specifiedWorkerGroupings.stream().map(WorkerGrouping::getWorkerUnits).flatMap(Set::stream).collect(Collectors.toSet()));
+            cycleFactoryWorkerPool.addValidWorkerGroupings(specifiedWorkerGroupings);
 
             // Year Group Cycles Generated Via Allocation Auction
 
-            taskAuctionHouse.openAuctionSeries(cycleFactoryWorkerPool, priorityTaskPool);
+            taskAuctionHouse.openAuctionSeries(cycleFactoryWorkerPool, priorityTaskPool, null);
 
             this.callAuctions();
-            requestSource.notifyObservers();
+
+            requestSource.notifyFullStack();
         }
     }
 

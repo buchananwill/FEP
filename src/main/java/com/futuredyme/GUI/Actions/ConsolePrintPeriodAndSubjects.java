@@ -1,6 +1,8 @@
 package com.futuredyme.GUI.Actions;
 
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
+import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 import com.futuredyme.Data.Tessellation.CanTessellate;
@@ -10,10 +12,10 @@ import java.util.List;
 
 public class ConsolePrintPeriodAndSubjects implements SchedulingAction {
 
-    private TessellationBox<TimetablePeriod> boxInFocus;
+    private TessellationBox<Worker<CycleFactory>> boxInFocus;
 
     @Override
-    public void setBoxInFocus(TessellationBox<TimetablePeriod> boxInFocus) {
+    public void setBoxInFocus(TessellationBox<Worker<CycleFactory>> boxInFocus) {
         this.boxInFocus = boxInFocus;
     }
 

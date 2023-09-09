@@ -1,5 +1,7 @@
 package com.futuredyme.Data.Scheduling;
 
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.Tessellation.Domain;
 
 import java.time.Duration;
@@ -14,7 +16,7 @@ import java.util.*;
  * - A location that straddle two domains and blocks parts of each.
  */
 public class DomainDivisionViaHourDurations {
-    public static Set<Domain<TimetablePeriod>> calculateDomains(
+    public static Set<Domain<Worker<CycleFactory>>> calculateDomains(
             TimetableQuery timetableQuery,
             Set<TimetablePeriod> timetablePeriods,
             Duration minimumInterEventDuration) {
@@ -23,8 +25,8 @@ public class DomainDivisionViaHourDurations {
         // 2. Make a set containing the first TimetablePeriod.
         Deque<TimetablePeriod> domainedPeriodDeque = new ArrayDeque<>();
 
-        Set<Domain<TimetablePeriod>> domainSet = new HashSet<>();
-        Set<TimetablePeriod> currentSet = new HashSet<>();
+        Set<Domain<Worker<CycleFactory>>> domainSet = new HashSet<>();
+        Set<Worker<CycleFactory>> currentSet = new HashSet<>();
 
         while (!periodPriorityQueue.isEmpty()) {
             TimetablePeriod centralMemberOfSet = periodPriorityQueue.poll();

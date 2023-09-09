@@ -3,6 +3,7 @@ package com.futuredyme.Data.EducationScheduling.Cycle;
 
 import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.Education.AcademicSubject;
+import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.People.Teacher;
 import com.futuredyme.Data.Scheduling.LessonTime;
@@ -16,7 +17,7 @@ import java.util.stream.Stream;
 
 import static com.futuredyme.Data.Scheduling.Timetable.SECONDS_IN_A_DAY;
 
-public class LessonCycle implements CanTessellate<TimetablePeriod>, Occupier<TimetablePeriod> {
+public class LessonCycle implements CanTessellate<Worker<CycleFactory>>, Occupier<Worker<CycleFactory>> {
     private static final SubjectSpecificCounters subjectIdentifier = SubjectSpecificCounters.getInstance();
     final Course course;
     final int id;
@@ -149,7 +150,7 @@ public class LessonCycle implements CanTessellate<TimetablePeriod>, Occupier<Tim
     }
 
     @Override
-    public Set<TimetablePeriod> getShape() {
+    public Set<Worker<CycleFactory>> getShape() {
         return new HashSet<>(allPeriods);
     }
 

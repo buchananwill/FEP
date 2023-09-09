@@ -11,7 +11,7 @@ import java.util.function.Function;
 public class TaskSlicer<T> {
     public List<TaskOffering<T>> getAllTasksFromSource(TaskSource<T> source) {
         ArrayList<TaskOffering<T>> tasks = new ArrayList<>();
-        while (!source.getRemainingTokens().isEmpty()) {
+        while (!source.getUnfulfilledTokens().isEmpty()) {
             tasks.add(source.getTask());
         }
         return tasks;
@@ -30,7 +30,7 @@ public class TaskSlicer<T> {
         getPrioritisedSources(
                 taskSourceList,
                 taskSource -> taskSource.countTokensOfSize(tokenSize),
-                Integer::compareTo
+                Comparator.comparingInt(integer -> integer)
         );
     }
 
@@ -38,7 +38,7 @@ public class TaskSlicer<T> {
         return getPrioritisedSources(
                 taskSourceList,
                 TaskSource::getMaxUnallocatedTokenSize,
-                Integer::compareTo
+                Comparator.comparingInt(integer -> integer)
         );
     }
 

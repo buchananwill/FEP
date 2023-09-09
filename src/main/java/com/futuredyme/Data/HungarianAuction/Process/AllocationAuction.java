@@ -15,6 +15,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class AllocationAuction<T> implements Runnable, Callable<AuctionResult<T>>, Comparable<AllocationAuction<T>>{
 
     private static final AtomicInteger auctionCounter = new AtomicInteger(0);
+    private Set<ProtectedWorkers<T>> protectedWorkersSet;
 
     public int getAuctionId() {
         return auctionId;
@@ -66,6 +67,10 @@ public class AllocationAuction<T> implements Runnable, Callable<AuctionResult<T>
     public int compareTo(AllocationAuction<T> otherAuction) {
         if (otherAuction.equals(this)) return 0;
         return (taskBatch.compareTo(otherAuction.taskBatch));
+    }
+
+    public void setProtectedResources(Set<ProtectedWorkers<T>> protectedWorkersSet) {
+        this.protectedWorkersSet = protectedWorkersSet;
     }
 
     public enum AuctionState {
@@ -140,7 +145,7 @@ public class AllocationAuction<T> implements Runnable, Callable<AuctionResult<T>
         HungarianGroupingAllocator<T> hungarianAllocator = new HungarianGroupingAllocator<>(workerList, taskOfferingList, taskSize);
 
         // Here is where invalid assignment sets need to be added.
-
+        hungarianAllocator.addProtectedWorkers(this.protectedWorkersSet);
         hungarianAllocator.applyAlgorithm();
 
         this.result = new AuctionResult<>(hungarianAllocator.getAssignedTasks());

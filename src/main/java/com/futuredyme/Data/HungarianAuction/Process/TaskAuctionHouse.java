@@ -25,10 +25,10 @@ public class TaskAuctionHouse<T> {
     Map<AllocationAuction<T>, AuctionSeries<T>> auctionSeriesMap = new HashMap<>();
 
 
-    public void openAuctionSeries(WorkerPool<T> workerPool, TaskPool<T> taskPool) {
+    public void openAuctionSeries(WorkerPool<T> workerPool, TaskPool<T> taskPool, Set<ProtectedWorkers<T>> protectedResources) {
 
         AuctionSeries<T> auctionSeries = new AuctionSeries<>(workerPool, taskPool);
-
+        auctionSeries.setProtectedWorkersSet(protectedResources);
         createAuctions(auctionSeries);
 
     }
@@ -111,6 +111,7 @@ public class TaskAuctionHouse<T> {
             TaskBatch<T> nextBatch = taskPool.getNextTaskBatch();
             AllocationAuction<T> allocationAuction = new AllocationAuction<>(workerPool, nextBatch);
             // Start the auction running.
+            allocationAuction.setProtectedResources(auctionSeries.getProtectedWorkersSet());
             allocationAuction.run();
             if (allocationAuction.getCurrentState() == AllocationAuction.AuctionState.COMPLETE_NULL) {
 //                System.out.println("Run out of buyers.");

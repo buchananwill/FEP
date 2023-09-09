@@ -1,7 +1,9 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.School.RaisePriorityAllocation;
+import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Tessellation.*;
@@ -18,22 +20,22 @@ public class SingleLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
 
     private P owner;
 
-    public SingleLayerCycleBox(Set<Domain<TimetablePeriod>> domains, RaisePriorityAllocation raisePriorityAllocation) {
+    public SingleLayerCycleBox(Set<Domain<Worker<CycleFactory>>> domains, RaisePriorityAllocation<CycleFactory> raisePriorityAllocation) {
         super(domains, raisePriorityAllocation);
         setDescription("Box " + id);
     }
 
 
     @Override
-    public Set<Domain<TimetablePeriod>> getDomainsWithAvailability() {
-        HashSet<Domain<TimetablePeriod>> domainAvailableHashSet = new HashSet<>();
-        HashSet<Domain<TimetablePeriod>> domainHashSetUnchecked = new HashSet<>(this.domains);
-        Deque<SubDomain<TimetablePeriod>> subDomains = new ArrayDeque<>(getSubDomains());
+    public Set<Domain<Worker<CycleFactory>>> getDomainsWithAvailability() {
+        HashSet<Domain<Worker<CycleFactory>>> domainAvailableHashSet = new HashSet<>();
+        HashSet<Domain<Worker<CycleFactory>>> domainHashSetUnchecked = new HashSet<>(this.domains);
+        Deque<SubDomain<Worker<CycleFactory>>> subDomains = new ArrayDeque<>(getSubDomains());
         while (!domainHashSetUnchecked.isEmpty() && !subDomains.isEmpty()) {
-            SubDomain<TimetablePeriod> nextSubdomain = subDomains.poll();
+            SubDomain<Worker<CycleFactory>> nextSubdomain = subDomains.poll();
             if (nextSubdomain.getUnits().stream().noneMatch(unitToOccupierMap::containsKey)) {
                 nextSubdomain.getUnits().forEach(timetablePeriod -> {
-                    Set<Domain<TimetablePeriod>> domainSet = unitToDomainSetMap.get(timetablePeriod);
+                    Set<Domain<Worker<CycleFactory>>> domainSet = unitToDomainSetMap.get(timetablePeriod);
                     domainAvailableHashSet.addAll(domainSet);
                     domainHashSetUnchecked.removeAll(domainSet);
                 });
@@ -43,7 +45,7 @@ public class SingleLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
     }
 
     @Override @NotNull
-    public Set<CanTessellate<TimetablePeriod>> getContentsIncludingChildren() {
+    public Set<CanTessellate<Worker<CycleFactory>>> getContentsIncludingChildren() {
         return cyclesAtThisLevel.isEmpty() ? Set.of() : Collections.unmodifiableSet(cyclesAtThisLevel);
     }
 
@@ -71,14 +73,19 @@ public class SingleLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
     }
 
 private Set<TimetablePeriod> getAllPeriods() {
-        return cyclesAtThisLevel.stream().map(CanTessellate::getShape).flatMap(Set::stream).collect(Collectors.toSet());
+        return cyclesAtThisLevel.stream().map(CanTessellate::getShape).flatMap(Set::stream).map(worker -> (TimetablePeriod) worker).collect(Collectors.toSet());
     }
 
         @Override
-    public int compareTo(@NotNull TessellationBox<TimetablePeriod> otherTessellationBox) {
+    public int compareTo(@NotNull TessellationBox<Worker<CycleFactory>> otherTessellationBox) {
         if (this.equals(otherTessellationBox)) return 0;
         int capacityComparison = this.getUnMappedUnitsFullHierarchy().size() - otherTessellationBox.getUnMappedUnitsFullHierarchy().size();
         return capacityComparison == 0 ? this.hashCode() - otherTessellationBox.hashCode() : capacityComparison;
+    }
+
+    @Override
+    public void propagateNotifyDownwards() {
+        notifyThisLevel();
     }
 
     @Override
@@ -111,11 +118,11 @@ private Set<TimetablePeriod> getAllPeriods() {
     }
 
     @Override
-    public Set<Domain<TimetablePeriod>> getDomains() {
+    public Set<Domain<Worker<CycleFactory>>> getDomains() {
         return this.domains == null ? new HashSet<>() : this.domains;
     }
 
-    public void setDomains(Set<Domain<TimetablePeriod>> domains) {
+    public void setDomains(Set<Domain<Worker<CycleFactory>>> domains) {
         this.domains = domains;
     }
 
