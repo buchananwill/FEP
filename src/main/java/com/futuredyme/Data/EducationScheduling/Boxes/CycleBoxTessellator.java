@@ -5,8 +5,6 @@ import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.People.Person;
-import com.futuredyme.Data.Scheduling.DomainDivisionViaHourDurations;
-import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Scheduling.TimetablePeriodDomainFactory;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
 import com.futuredyme.Data.Tessellation.CanTessellate;

@@ -1,36 +1,34 @@
 package com.futuredyme.Development;
 import java.time.Duration;
 import java.time.LocalTime;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class TimerLogger {
+    private final List<LocalTime> times = new ArrayList<>();
+    private final List<String> strings = new ArrayList<>();
+    private int counter = 0;
 
-    private final Map<LocalTime, String> timerMap = new HashMap<>();
-    private LocalTime previousTimeMarker;
 
     public void log(String message) {
         LocalTime now = LocalTime.now();
-        timerMap.put(now, message);
-        if (previousTimeMarker == null) {
-            previousTimeMarker = now;
-        }
+        times.add(counter, now);
+        strings.add(counter, message);
+        counter++;
     }
 
     public void printLog() {
-        StringBuilder callAuctionLog = new StringBuilder();
-        List<LocalTime> timesInOrder = timerMap.keySet().stream().sorted(Comparator.naturalOrder()).toList();
-        previousTimeMarker = timesInOrder.get(0);
-        callAuctionLog.append(timerMap.get(previousTimeMarker)).append("\n");
-        for (int nextTime = 1; nextTime < timesInOrder.size(); nextTime++) {
-            LocalTime nextTimeMarker = timesInOrder.get(nextTime);
-            long millis = Duration.between(previousTimeMarker, nextTimeMarker).toMillis();
-            callAuctionLog.append(millis).append("ms : ").append(timerMap.get(nextTimeMarker)).append("\n");
+        if (times.isEmpty()) return;
+
+        LocalTime previousTimeMarker = times.get(0);
+
+        for (int nextTime = 0; nextTime < times.size(); nextTime++) {
+            LocalTime nextTimeMarker = times.get(nextTime);
+            double micros = (double) Duration.between(previousTimeMarker, nextTimeMarker).toNanos() / 1000;
+            String formattedDuration = String.format("%.2e", micros);
+            System.out.println("micro seconds: " + micros);
+            System.out.println(strings.get(nextTime));
             previousTimeMarker = nextTimeMarker;
         }
-
-        System.out.println(callAuctionLog);
     }
 }

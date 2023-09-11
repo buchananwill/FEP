@@ -4,7 +4,6 @@ import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.School.RaisePriorityAllocation;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.People.Person;
-import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 import com.futuredyme.Data.Tessellation.Domain;
 import org.jetbrains.annotations.NotNull;
@@ -12,7 +11,6 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * Controls the allocation availability of cycles that synchronise attendance across individual CycleBox layers.
@@ -78,17 +76,6 @@ public class MultiLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
     public void propagateNotifyDownwards() {
         notifyThisLevel();
         if (!childBoxes.isEmpty()) childBoxes.forEach(AbstractCycleBox::propagateNotifyDownwards);
-    }
-
-    @Override
-    public Set<Domain<Worker<CycleFactory>>> getDomains() {
-        Set<Domain<Worker<CycleFactory>>> domainSet = new HashSet<>();
-        Set<Domain<Worker<CycleFactory>>> domainsFromLayers = childBoxes.stream()
-                .map(TessellationBox::getDomains)
-                .flatMap(Set::stream).collect(Collectors.toSet());
-        if (this.domains!=null) domainSet.addAll(this.domains);
-        domainSet.addAll(domainsFromLayers);
-        return domainSet;
     }
 
     /** Returns: true to indicate any change in state.

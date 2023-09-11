@@ -5,6 +5,7 @@ import com.futuredyme.Data.HungarianAuction.Elements.*;
 import java.util.*;
 import java.util.concurrent.Callable;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 /**
  * Within the allocation framework, AllocationAuction handles priority ranking of the allocations.
@@ -73,6 +74,10 @@ public class AllocationAuction<T> implements Runnable, Callable<AuctionResult<T>
         this.protectedWorkersSet = protectedWorkersSet;
     }
 
+    public Set<TaskSource<T>> getTaskSources() {
+        return taskBatch.getTasks().stream().map(TaskOffering::getTaskSource).collect(Collectors.toSet());
+    }
+
     public enum AuctionState {
         INITIALISED, VALIDATING_TASKS, AWAITING_BIDS, ALLOCATING_WINS, SUCCESS, // Every buyer bought.
         FAILURE, // No buyers bought.
@@ -99,7 +104,7 @@ public class AllocationAuction<T> implements Runnable, Callable<AuctionResult<T>
         this.workerPool = workerPool;
         this.currentState = AuctionState.INITIALISED;
         this.auctionId = auctionCounter.incrementAndGet();
-        this.taskSize = taskBatch.getLargestTaskSize();
+        this.taskSize = taskBatch.getTaskSize();
     }
 
     @Override

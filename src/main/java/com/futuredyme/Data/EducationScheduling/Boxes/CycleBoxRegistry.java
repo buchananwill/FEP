@@ -4,8 +4,6 @@ import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.People.Student;
-import com.futuredyme.Data.Registry.RegistryReadQueries;
-import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Sandbox.YearGroup;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

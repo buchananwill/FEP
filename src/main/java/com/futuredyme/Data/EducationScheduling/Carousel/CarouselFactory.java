@@ -9,12 +9,12 @@ import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
 import com.futuredyme.Data.HungarianAuction.Elements.EntryToken;
-import com.futuredyme.Data.HungarianAuction.Elements.ProtectedWorkers;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskOffering;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
+import com.futuredyme.Data.Tessellation.AlertLevel;
 import com.futuredyme.Data.Tessellation.Observer;
 
 import java.util.*;
@@ -113,8 +113,8 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor<Cyc
     }
 
     @Override
-    public void yellowAlertResourceLimit(CycleFactory consumer, int resourceSize) {
-        System.out.println("I know mate." + this + consumer);
+    public void yellowAlertResourceLimit(AlertLevel<CycleFactory> alertLevel) {
+        System.out.println("I know mate." + this + alertLevel.getAlertOwner());
     }
 
     @Override
@@ -123,7 +123,7 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor<Cyc
     }
 
     @Override
-    public Set<ProtectedWorkers<CycleFactory>> getProtectedResources() {
+    public Map<CycleFactory, AlertLevel<CycleFactory>> getAlertLevels() {
         return null;
     }
 

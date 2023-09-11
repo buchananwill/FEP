@@ -117,15 +117,6 @@ private Set<TimetablePeriod> getAllPeriods() {
         return 1;
     }
 
-    @Override
-    public Set<Domain<Worker<CycleFactory>>> getDomains() {
-        return this.domains == null ? new HashSet<>() : this.domains;
-    }
-
-    public void setDomains(Set<Domain<Worker<CycleFactory>>> domains) {
-        this.domains = domains;
-    }
-
     public void addAll(Collection<LessonCycle> lessonCycles) {
         lessonCycles.forEach(this::add);
     }

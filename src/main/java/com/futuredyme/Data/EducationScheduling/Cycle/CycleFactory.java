@@ -10,6 +10,7 @@ import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
+import com.futuredyme.Data.Tessellation.AlertLevel;
 import com.futuredyme.Data.Tessellation.Domain;
 import com.futuredyme.Data.Tessellation.Observer;
 import com.futuredyme.Data.Tessellation.SubDomain;
@@ -395,8 +396,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         if (!largeEntryTokens.isEmpty()) {
             assessLargeTokenAvailability();
         }
-        if (countAvailableDomainSurplus() == 0 && (lessonAllocationTokens.size() + pendingAllocationTokens.size()) > 0)
-            resourceMonitor.yellowAlertResourceLimit(this, 1);
+        resourceMonitor.yellowAlertResourceLimit(new AlertLevel<>(unusedDomains, new HashSet<>(lessonAllocationTokens), this));
     }
 
     private void assessLargeTokenAvailability() {

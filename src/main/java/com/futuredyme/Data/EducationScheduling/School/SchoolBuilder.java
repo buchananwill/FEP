@@ -8,7 +8,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryBuilder;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryRegistryReadOnly;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
-import com.futuredyme.Data.HungarianAuction.Process.TaskAuctionHouse;
+import com.futuredyme.Data.HungarianAuction.Process.NoQueueAuctionHouse;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Development.TimerLogger;
@@ -18,13 +18,14 @@ import org.jetbrains.annotations.NotNull;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class SchoolBuilder implements RaisePriorityAllocation<CycleFactory> {
+public class SchoolBuilder implements RaisePriorityAllocation<CycleFactory>, SchoolBuilderInterface {
     private final CycleFactoryBuilder cycleFactoryBuilder;
     private final CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly;
     private final CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly;
     private final Map<Course, LessonCycle> yearGroupCourseCycleMap = new HashMap<>();
     private final CycleBoxBuilder cycleBoxBuilder;
-    private final TaskAuctionHouse<CycleFactory> taskAuctionHouse = new TaskAuctionHouse<>();
+//    private final TaskAuctionHouse<CycleFactory> taskAuctionHouse = new TaskAuctionHouse<>();
+    private final NoQueueAuctionHouse<CycleFactory> noQueueAuctionHouse = new NoQueueAuctionHouse<>();
 
     public SchoolBuilder(CycleBoxBuilder cycleBoxBuilder, CycleFactoryBuilder cycleFactoryBuilder) {
         this.cycleFactoryBuilder = cycleFactoryBuilder;
@@ -153,30 +154,32 @@ public class SchoolBuilder implements RaisePriorityAllocation<CycleFactory> {
             // Year Group Cycles Generated Via Allocation Auction
 
             // TODO Need to check yellow alerts and inject protected WorkerGroupings.
-            Set<ProtectedWorkers<CycleFactory>> protectedResources = cycleBox.getProtectedResources();
-            taskAuctionHouse.openAuctionSeries(workerPool, cycleFactoryTaskPool, protectedResources);
+//            Set<ProtectedWorkers<CycleFactory>> protectedResources = cycleBox.getAlertLevels();
+//            taskAuctionHouse.openAuctionSeries(workerPool, cycleFactoryTaskPool, protectedResources);
+//
+//            this.callAuctions();
 
-            this.callAuctions();
+
             cycleBox.notifyFullStack();
             cycleFactoryTaskPool = Utils.getNextTaskPool(taskSourceList);
         }
     }
 
-    public void callAuctions() {
-        TimerLogger timerLogger = new TimerLogger();
-        int runningAuctions = taskAuctionHouse.countRunningAuctions();
-
-        timerLogger.log("Start Auctions: " + runningAuctions);
-
-        while (runningAuctions > 0) {
-            taskAuctionHouse.callNextAuction();
-            runningAuctions--;
-            timerLogger.log("Auctions left: " + runningAuctions);
-            timerLogger.log("Domains updated.");
-        }
-
-        timerLogger.printLog();
-    }
+//    public void callAuctions() {
+//        TimerLogger timerLogger = new TimerLogger();
+//        int runningAuctions = taskAuctionHouse.countRunningAuctions();
+//
+//        timerLogger.log("Start Auctions: " + runningAuctions);
+//
+//        while (runningAuctions > 0) {
+//            taskAuctionHouse.callNextAuction();
+//            runningAuctions--;
+//            timerLogger.log("Auctions left: " + runningAuctions);
+//            timerLogger.log("Domains updated.");
+//        }
+//
+//        timerLogger.printLog();
+//    }
 
     private void generateIntersectingBoxes(List<MultiLayerCycleBox<Student>> formGroupBoxes, YearGroup yearGroup) {
         int numberOfIntersectingBoxes = cycleFactoryBuilder.computeNumberOfIntersectingBoxes(yearGroup, formGroupBoxes);
@@ -236,10 +239,13 @@ public class SchoolBuilder implements RaisePriorityAllocation<CycleFactory> {
             cycleFactoryWorkerPool.addValidWorkerGroupings(specifiedWorkerGroupings);
 
             // Year Group Cycles Generated Via Allocation Auction
+//
+//            taskAuctionHouse.openAuctionSeries(cycleFactoryWorkerPool, priorityTaskPool, null);
+//
+//            this.callAuctions();
+            TaskBatch<CycleFactory> taskBatch = priorityTaskPool.getNextTaskBatch();
 
-            taskAuctionHouse.openAuctionSeries(cycleFactoryWorkerPool, priorityTaskPool, null);
-
-            this.callAuctions();
+            noQueueAuctionHouse.holdAuction(cycleFactoryWorkerPool, taskBatch, null);
 
             requestSource.notifyFullStack();
         }

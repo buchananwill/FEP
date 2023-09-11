@@ -33,6 +33,7 @@ public interface TessellationBox<U extends Comparable<U>> extends Comparable<Tes
     @Nullable CanTessellate<U> getOwnerOf(U tessellationUnit);
 
     @NotNull Set<SubDomain<U>> getSubDomains();
+    @NotNull Set<SubDomain<U>> getSubDomains(int subDomainSize);
 
     Set<Domain<U>> getDomains();
 

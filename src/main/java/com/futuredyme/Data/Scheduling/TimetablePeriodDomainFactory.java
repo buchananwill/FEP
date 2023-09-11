@@ -3,14 +3,12 @@ package com.futuredyme.Data.Scheduling;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.Tessellation.Domain;
-import com.futuredyme.Data.Tessellation.SubDomain;
 
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /** Takes a duration, uses the division calculation already in place, and compiles the list of domains corresponding to this division.
  * Caches a template of this time domain size.

@@ -21,7 +21,8 @@ public class TaskBatch<T> implements Comparable<TaskBatch<T>>{
         taskBatchID = taskBatchCounter.getAndIncrement();
     }
 
-    public int getLargestTaskSize(){
+    // TODO Make taskSize an explicit property, and check that all offerings match?
+    public int getTaskSize(){
         OptionalInt max = tasks.stream()
                 .mapToInt(TaskOffering::getEntryTokenSize)
                 .max();
@@ -51,9 +52,9 @@ public class TaskBatch<T> implements Comparable<TaskBatch<T>>{
         if (maxBandwidth != otherBandwidth) {
             return otherBandwidth - maxBandwidth;
         }
-        int largestTaskSize = this.getLargestTaskSize();
-        int otherLargestTaskSize = otherTaskBatch.getLargestTaskSize();
-        if (otherLargestTaskSize !=this.getLargestTaskSize()) {
+        int largestTaskSize = this.getTaskSize();
+        int otherLargestTaskSize = otherTaskBatch.getTaskSize();
+        if (otherLargestTaskSize !=this.getTaskSize()) {
             return otherLargestTaskSize - largestTaskSize;
         }
         int size = tasks.size();
@@ -80,7 +81,7 @@ public class TaskBatch<T> implements Comparable<TaskBatch<T>>{
     @Override
     public String toString() {
         return "TaskBatch{" +
-                "TaskSize: " + getLargestTaskSize() +
+                "TaskSize: " + getTaskSize() +
                 "; tasks=" + tasks +
                 '}';
     }

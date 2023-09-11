@@ -6,7 +6,6 @@ import com.futuredyme.Data.EducationScheduling.Cycle.AllocationCostFunctions.Dom
 import com.futuredyme.Data.EducationScheduling.Cycle.AllocationCostFunctions.ExclusionCostFunction;
 import com.futuredyme.Data.EducationScheduling.Cycle.AllocationCostFunctions.PhaseCostFunction;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 

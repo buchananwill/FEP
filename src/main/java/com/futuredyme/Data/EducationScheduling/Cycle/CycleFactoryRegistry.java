@@ -1,9 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Cycle;
 
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
-import com.futuredyme.Data.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Data.People.Person;
-import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Registry.RegistryReadQueries;
 
 import java.util.*;

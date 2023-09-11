@@ -14,14 +14,12 @@ import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Data.EducationScheduling.School.FixedCycles;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
-import com.futuredyme.Data.HungarianAuction.Process.TaskAuctionHouse;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.*;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 import com.futuredyme.Sandbox.YearGroup;
 import org.jetbrains.annotations.NotNull;
 
-import java.time.LocalTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -113,6 +111,8 @@ public class CycleFactoryBuilder {
                 courseGroupingList.stream().map(courses -> createCarouselFactory(courses, yearGroup)).toList();
 
         MultiLayerCycleBox<Student> yearGroupBox = cycleBoxRegistryReadOnly.getYearGroupBox(yearGroup);
+
+        carouselFactoryList.forEach(carouselFactory -> carouselFactory.setBoxToConstrainCycle(yearGroupBox));
 
         cycleFactoryRegistry.putBoxWithCycleFactories(yearGroupBox,  carouselFactoryList.stream().map(carouselFactory -> (CycleFactory) carouselFactory).toList());
 

@@ -1,5 +1,7 @@
 package com.futuredyme.Data.HungarianAuction.Elements;
 
+import org.jetbrains.annotations.NotNull;
+
 import java.util.List;
 import java.util.Set;
 
@@ -8,7 +10,7 @@ public class AuctionResult<T> {
     private final Set<Assignment<T>> assignmentSet;
 
 
-    public AuctionResult(Set<Assignment<T>> assignedWorkerGroupingList) {
+    public AuctionResult(@NotNull Set<Assignment<T>> assignedWorkerGroupingList) {
         this.assignmentSet = assignedWorkerGroupingList;
 
     }

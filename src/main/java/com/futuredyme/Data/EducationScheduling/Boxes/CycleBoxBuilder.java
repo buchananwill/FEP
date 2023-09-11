@@ -1,5 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.School.RaisePriorityAllocation;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.TimetablePeriodDomainFactory;
@@ -14,7 +15,7 @@ public class CycleBoxBuilder {
 
     private final TimetablePeriodDomainFactory domainFactory;
     public static final Duration STANDARD_DOMAIN_SIZE = Duration.of(12, ChronoUnit.HOURS);
-    private RaisePriorityAllocation raisePriorityAllocation;
+    private RaisePriorityAllocation<CycleFactory> raisePriorityAllocation;
     private final CycleBoxRegistry cycleBoxRegistry;
 
     public CycleBoxBuilder(TimetableQuery timetableQuery, CycleBoxRegistry cycleBoxRegistry) {
@@ -99,7 +100,7 @@ public class CycleBoxBuilder {
 
     }
 
-    public void setRaisePriorityAllocation(RaisePriorityAllocation raisePriorityAllocation) {
+    public void setRaisePriorityAllocation(RaisePriorityAllocation<CycleFactory> raisePriorityAllocation) {
         this.raisePriorityAllocation = raisePriorityAllocation;
     }
 }
