@@ -360,11 +360,11 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     @Override
-    public Collection<TaskOffering<CycleFactory>> getTaskOfSize(int size) {
+    public TaskOffering<CycleFactory> getTaskOfSize(int size) {
         EntryToken<CycleFactory> factoryEntryToken = lessonAllocationTokens.stream().filter(token -> token.size() == size).findFirst().orElseThrow();
         lessonAllocationTokens.remove(factoryEntryToken);
         pendingAllocationTokens.add(factoryEntryToken);
-        return Set.of(new TaskOffering<>(this, factoryEntryToken));
+        return new TaskOffering<>(this, factoryEntryToken);
     }
 
     public String getSubjectName() {

@@ -29,7 +29,7 @@ public class NoQueueAuctionHouse<T> implements AuctionHouse<T> {
             return;
         }
 
-        AuctionResult<T> result = auction.call();
+        AuctionResult<T> result = auction.callAuction();
         if (auction.getCurrentState() != AllocationAuction.AuctionState.SUCCESS) {
             throw new IllegalStateException("Need to re-do handling failed auction series.");
         }

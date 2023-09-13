@@ -25,7 +25,9 @@ public class WorkerPool<T> {
         if (availableWorkers.remove(worker)) {
             assignedWorkers.add(worker);
             return true;
-        } else throw new IllegalStateException("Cannot assign " + worker + " - wasn't available.");
+        } else {
+            throw new IllegalStateException("Cannot assign " + worker + " - wasn't available.");
+        }
     }
 
     public int countAvailableWorkerGroupings(int groupingSize) {

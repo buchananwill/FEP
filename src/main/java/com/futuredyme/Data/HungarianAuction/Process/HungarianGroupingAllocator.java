@@ -65,7 +65,18 @@ public class HungarianGroupingAllocator<T> {
         applyHungarianAlgorithm();
 
 //        * 9. Get assignments from the relative cost matrix, add them to the assignedTasks map.
-        confirmedAssignmentSet.addAll(bestCostMatrix.getAssignments());
+        confirmedAssignments();
+    }
+
+    private void confirmedAssignments() {
+        Set<Assignment<T>> assignments = bestCostMatrix.getAssignments();
+        for (Assignment<T> assignment :
+                assignments) {
+            TaskOffering<T> task = assignment.task();
+            if (confirmedAssignmentSet.stream().noneMatch(assignmentAlreadyConfirmed -> assignmentAlreadyConfirmed.task().equals(task))) {
+                confirmedAssignmentSet.add(assignment);
+            }
+        }
     }
 
     private void findRecursiveSolution() {
@@ -127,17 +138,24 @@ public class HungarianGroupingAllocator<T> {
             if (!generator.hasNextList())
                 throw new IllegalStateException("Run out of assignments combinations without success");
 
-            Set<WorkerGrouping<T>> tryWithoutTheseWorkers = generator.getNextList().stream().flatMap(Set::stream).collect(Collectors.toSet());
+            Set<Worker<T>> tryWithoutTheseWorkers = generator.getNextList().stream().flatMap(Set::stream).map(WorkerGrouping::getWorkerUnits).flatMap(Set::stream).collect(Collectors.toSet());
+
             unassignedWorkerGroupings.clear();
             unassignedWorkerGroupings.addAll(workers);
             unassignedWorkerGroupings.removeAll(confirmedAssignmentSet.stream().map(Assignment::workers).collect(Collectors.toSet()));
-            unassignedWorkerGroupings.removeAll(tryWithoutTheseWorkers);
-            int workersOmitted = tryWithoutTheseWorkers.size();
+            unassignedWorkerGroupings.removeIf(workerGrouping -> {
+                if (workerGrouping instanceof DomainProxy<T> proxy) {
+                    return tryWithoutTheseWorkers.containsAll(proxy.getWorkerUnits());
+                }
+                else return tryWithoutTheseWorkers.containsAll(workerGrouping.getWorkerUnits());
+            });
+            int workersOmitted = protectedWorkersList.stream().map(ProtectedWorkers::claimants).collect(Collectors.toSet()).size();
             Set<TaskOffering<T>> doNothingTasks = unassignedTasks.stream()
                     .filter(taskOffering -> taskOffering.getClass() == DoNothingTask.class)
                     .limit(workersOmitted)
                     .collect(Collectors.toSet());
             unassignedTasks.removeAll(doNothingTasks);
+
 
 
             this.activeCostMatrix = computeCostMatrix();
@@ -206,18 +224,25 @@ public class HungarianGroupingAllocator<T> {
 
     private void checkForProtectedGroupingViolation() {
         Set<Assignment<T>> proposedAssignments = new HashSet<>(activeCostMatrix.getAssignments());
-
+        Set<Assignment<T>> assignmentsWithProxiesMappedBack = proposedAssignments.stream().map(proposedAssignment ->
+        {
+            TaskOffering<T> task = proposedAssignment.task();
+            WorkerGrouping<T> tWorkerGrouping = proposedAssignment.workers();
+            if (tWorkerGrouping instanceof DomainProxy<T> domainProxy)
+                tWorkerGrouping = domainProxy.getOptimalWorkerGrouping(task);
+            return new Assignment<>(task, tWorkerGrouping);
+        }).collect(Collectors.toSet());
         // Filter out the protected assignments that safely assigned in this allocation round.
-        confirmProtectedAssignments(proposedAssignments);
+        confirmProtectedAssignments(assignmentsWithProxiesMappedBack);
 
-        if (protectedWorkersList.isEmpty() || proposedAssignments.isEmpty()) return;
+        if (protectedWorkersList.isEmpty() || assignmentsWithProxiesMappedBack.isEmpty()) return;
 
         // Check if the proposed assignments that remain violate the remaining protections.
         for (ProtectedWorkers<T> protectedGrouping:
                 protectedWorkersList) {
             int allocationLimit = protectedGrouping.allocationLimit();
             Set<WorkerGrouping<T>> protectedWorkersForAssignment = new HashSet<>(protectedGrouping.protectedWorkerGroupings());
-            protectedWorkersForAssignment.retainAll(proposedAssignments.stream().map(Assignment::workers).collect(Collectors.toSet()));
+            protectedWorkersForAssignment.retainAll(assignmentsWithProxiesMappedBack.stream().map(Assignment::workers).collect(Collectors.toSet()));
 
             // We only need to find a single violation of the protected allocation limit to be worth running a recursive combinatorial check.
             if (protectedWorkersForAssignment.size() > allocationLimit) {

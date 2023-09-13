@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
  * The actual allocation decision is deferred to the Hungarian Algorithm.
  */
 
-public class AllocationAuction<T> implements Runnable, Callable<AuctionResult<T>>, Comparable<AllocationAuction<T>>{
+public class AllocationAuction<T> implements Runnable, Comparable<AllocationAuction<T>>{
 
     private static final AtomicInteger auctionCounter = new AtomicInteger(0);
     private Set<ProtectedWorkers<T>> protectedWorkersSet;
@@ -133,8 +133,7 @@ public class AllocationAuction<T> implements Runnable, Callable<AuctionResult<T>
                 '}';
     }
 
-    @Override
-    public AuctionResult<T> call() {
+    public AuctionResult<T> callAuction() {
         if (!currentState.equals(AuctionState.AWAITING_BIDS))
             throw new IllegalStateException("Auction not awaiting bids.");
         List<WorkerGrouping<T>> workerList = new ArrayList<>(this.workerPool.getAvailableWorkerGroupings(taskSize));

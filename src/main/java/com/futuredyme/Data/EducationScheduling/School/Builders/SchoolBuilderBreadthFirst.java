@@ -9,7 +9,6 @@ import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryRegistryReadOnl
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.School.*;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
-import com.futuredyme.Data.HungarianAuction.Elements.RedundantSeeming.TaskPool;
 import com.futuredyme.Data.HungarianAuction.Process.AuctionHouse;
 import com.futuredyme.Data.HungarianAuction.Process.DomainLimitedAuctionHouse;
 import com.futuredyme.Data.People.Person;
@@ -27,12 +26,15 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleFactory>, SchoolBuilderInterface {
+    public static final int SO_DOKU_CONDITION = 1;
+    private static final int SMALL_TOKEN_SIZE = 1;
+    private static final int ZERO_TOKEN_SIZE = 0;
     private final CycleFactoryBuilder cycleFactoryBuilder;
     private final CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly;
     private final CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly;
     private final CycleBoxBuilder cycleBoxBuilder;
     private final AuctionHouse<CycleFactory> auctionHouse = new DomainLimitedAuctionHouse<>();
-    private List<TessellationBox<CycleFactory>> currentAllocationHierarchy;
+    private Queue<TessellationBox<CycleFactory>> allocationBoxQueue;
 
     public SchoolBuilderBreadthFirst(CycleBoxBuilder cycleBoxBuilder, CycleFactoryBuilder cycleFactoryBuilder) {
         this.cycleFactoryBuilder = cycleFactoryBuilder;
@@ -89,42 +91,53 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
 
         // EnQueue the yearGroup cycles.
         timerLogger.log("Build the factory hierarchy queue");
-        this.currentAllocationHierarchy = new ArrayList<>();
-        currentAllocationHierarchy.add(cycleBoxRegistryReadOnly.getYearGroupBox(yearGroup));
+        this.allocationBoxQueue = new LinkedList<>();
+        allocationBoxQueue.add(cycleBoxRegistryReadOnly.getYearGroupBox(yearGroup));
 
         // EnQueue the intersecting cycles.
-        currentAllocationHierarchy.addAll(cycleBoxRegistryReadOnly.getIntersectingBoxes(yearGroup));
+        allocationBoxQueue.addAll(cycleBoxRegistryReadOnly.getIntersectingBoxes(yearGroup));
         // Enqueue the independent cycles.
-        currentAllocationHierarchy.addAll(cycleBoxRegistryReadOnly.getFormGroupBoxes(yearGroup));
         timerLogger.log("Done");
 
         StringBuilder stringBuilder = new StringBuilder();
 
-        currentAllocationHierarchy.forEach(list -> stringBuilder.append("Next factory list: \n ").append(list).append("\n ---- \n"));
+        allocationBoxQueue.forEach(list -> stringBuilder.append("Next factory list: \n ").append(list).append("\n ---- \n"));
 
         timerLogger.log(stringBuilder.toString());
 
         timerLogger.log("Commence allocation");
-        currentAllocationHierarchy.forEach(this::engageAllocationTree);
+        while (!allocationBoxQueue.isEmpty()) {
+            TessellationBox<CycleFactory> tessellationBox = allocationBoxQueue.poll();
+                allocateForThisBox(tessellationBox);
+            }
 
+        List<MultiLayerCycleBox<Student>> formGroupBoxesToAllocate = cycleBoxRegistryReadOnly.getFormGroupBoxes(yearGroup);
+
+        formGroupBoxesToAllocate.forEach(this::allocateLargeLessonTimes);
+
+        allocationBoxQueue.addAll(formGroupBoxesToAllocate);
+
+        while (!allocationBoxQueue.isEmpty()) {
+            TessellationBox<CycleFactory> tessellationBox = allocationBoxQueue.poll();
+            allocateForThisBox(tessellationBox);
+        }
 
         timerLogger.log("Done");
 
         timerLogger.printLog();
 
-        System.out.flush();
 
-//        buildCompletedCycles(yearGroup);
+        buildCompletedCycles(yearGroup);
 
 //        studentsToAllocate.forEach(this::enrollStudent);
     }
 
-    private void engageAllocationTree(TessellationBox<CycleFactory> tessellationBox) {
+    private void allocateLargeLessonTimes(TessellationBox<CycleFactory> tessellationBox) {
         List<? extends CycleFactory> factoriesForBox = cycleFactoryRegistryReadOnly.getFactoriesForBox(tessellationBox);
 
         while (true) {
             int currentTokenSize = factoriesForBox.stream().map(CycleFactory::getMaxUnallocatedTokenSize).max(Comparator.naturalOrder()).orElse(0);
-            if (currentTokenSize==0) return;
+            if (currentTokenSize<=SMALL_TOKEN_SIZE) return;
 
             List<? extends CycleFactory> cycleFactories = factoriesForBox.stream().filter(cycleFactory -> cycleFactory.hasTokensOfSize(currentTokenSize)).toList();
             Set<TaskSource<CycleFactory>> taskSources = cycleFactories.stream().map(cycleFactory -> (TaskSource<CycleFactory>) cycleFactory).collect(Collectors.toSet());
@@ -142,6 +155,34 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
 
             ((AbstractCycleBox<Person>) tessellationBox).notifyFullStack();
 
+            checkDomainsForUniqueEmployers(tessellationBox);
+        }
+    }
+
+    private void allocateForThisBox(TessellationBox<CycleFactory> tessellationBox) {
+        List<? extends CycleFactory> factoriesForBox = cycleFactoryRegistryReadOnly.getFactoriesForBox(tessellationBox);
+
+        while (true) {
+            int currentTokenSize = factoriesForBox.stream().map(CycleFactory::getMaxUnallocatedTokenSize).max(Comparator.naturalOrder()).orElse(0);
+            if (currentTokenSize==ZERO_TOKEN_SIZE) return;
+
+            List<? extends CycleFactory> cycleFactories = factoriesForBox.stream().filter(cycleFactory -> cycleFactory.hasTokensOfSize(currentTokenSize)).toList();
+            Set<TaskSource<CycleFactory>> taskSources = cycleFactories.stream().map(cycleFactory -> (TaskSource<CycleFactory>) cycleFactory).collect(Collectors.toSet());
+
+            Set<Worker<CycleFactory>> unMappedWorkersFullHierarchy = tessellationBox.getUnMappedWorkersFullHierarchy();
+            Set<WorkerDomain<CycleFactory>> tessellationBoxDomains = tessellationBox.getDomains();
+
+            WorkerPool<CycleFactory> cycleFactoryWorkerPool = new WorkerPool<>(unMappedWorkersFullHierarchy);
+            cycleFactoryWorkerPool.setDomains(tessellationBoxDomains);
+            Map<CycleFactory, AlertLevel<CycleFactory>> alertLevels = ((AbstractCycleBox<Person>) tessellationBox).getAlertLevels();
+            Set<Worker<CycleFactory>> unMappedWorkersFullHierarchy1 = new HashSet<>(tessellationBox.getUnMappedWorkersFullHierarchy());
+            calculateAlertThresholdsForSingletonGroupings(alertLevels, unMappedWorkersFullHierarchy1);
+            Set<ProtectedWorkers<CycleFactory>> protectedWorkers = computeProtectedWorkers(taskSources.size(), alertLevels, currentTokenSize);
+            auctionHouse.holdAuction(cycleFactoryWorkerPool, taskSources, protectedWorkers, currentTokenSize);
+
+            ((AbstractCycleBox<Person>) tessellationBox).notifyFullStack();
+
+            checkDomainsForUniqueEmployers(tessellationBox);
         }
 
 
@@ -156,7 +197,7 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
         int taskBandwidthThisAllocation = numberOfAllocationEntrants * taskSize;
         alertLevels.values().forEach(factoryAlertLevel -> {
             int threshold = factoryAlertLevel.checkThreshold(taskBandwidthThisAllocation);
-            if (threshold >= 0) {
+            if (threshold > 0) {
                 Map<WorkerDomain<CycleFactory>, Set<Worker<CycleFactory>>> protectedWorkers = factoryAlertLevel.getProtectedDomainsMap(threshold);
                 for (WorkerDomain<CycleFactory> key:protectedWorkers.keySet()
                      ) {
@@ -184,18 +225,18 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
                 workersAtThisThreshold.addAll(workers);
                 cumulativeWorkers.addAll(workers);
                 int thresholdLevel = alertLevel.getDomainSurplus() - domainNumber;
-                if (alertLevel.getDomainSurplus() - domainNumber <= 0)
+                if (thresholdLevel < 0)
                     alertLevel.setThreshold(workersAtThisThreshold, thresholdLevel);
             }
         }
     }
 
-    private void checkDomainsForUniqueEmployers() {
+    private void checkDomainsForUniqueEmployers(TessellationBox<CycleFactory> tessellationBox) {
         Map<WorkerDomain<CycleFactory>, Set<CycleFactory>> domainsInThisHierarchy = new HashMap<>();
-        if (currentAllocationHierarchy==null || currentAllocationHierarchy.isEmpty()) return;
+        if (allocationBoxQueue ==null || allocationBoxQueue.isEmpty()) return;
         Set<Integer> remainingTaskSizes = new HashSet<>();
 
-        for (TessellationBox<CycleFactory> tBox : currentAllocationHierarchy) {
+        for (TessellationBox<CycleFactory> tBox : allocationBoxQueue) {
             tBox.getDomains().forEach(cycleFactoryWorkerDomain ->
                     domainsInThisHierarchy.computeIfAbsent(
                             cycleFactoryWorkerDomain,
@@ -215,16 +256,17 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
             }
         }
 
+
+        // This test requires much more complicated logic if there are still multiple task sizes to allocate.
         if (remainingTaskSizes.size() > 1) return;
 
-        TessellationBox<CycleFactory> tessellationBox = currentAllocationHierarchy.get(0);
         Set<Worker<CycleFactory>> unMappedWorkersFullHierarchy = tessellationBox.getUnMappedWorkersFullHierarchy();
 
         for (Map.Entry<WorkerDomain<CycleFactory>, Set<CycleFactory>> domainWithFactoriesSet:
              domainsInThisHierarchy.entrySet()) {
             // Begin by setting up the sets of data we're checking.
             WorkerDomain<CycleFactory> domain = domainWithFactoriesSet.getKey();
-            Set<CycleFactory> cycleFactorySet = domainWithFactoriesSet.getValue();
+            Set<CycleFactory> cycleFactorySetForThisDomain = domainWithFactoriesSet.getValue();
             Set<WorkerGrouping<CycleFactory>> workerGroupings = new HashSet<>(domain.getAllSubDomains());
 
             // Make sure we've filter unavailable groupings,
@@ -236,38 +278,145 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
             // Within this domain, form a map for each grouping to assess how many factories could still employ that grouping.
             Map<WorkerGrouping<CycleFactory>, Set<CycleFactory>> mapWorkerGroupingsToFactories = workerGroupings.stream().collect(Collectors.toMap(
                     Function.identity(),
-                    workerGrouping -> cycleFactorySet.stream().filter(cycleFactory -> cycleFactory.workerGroupingIsFeasible(workerGrouping)).collect(Collectors.toSet())
+                    workerGrouping -> cycleFactorySetForThisDomain.stream().filter(cycleFactory -> cycleFactory.workerGroupingIsFeasible(workerGrouping)).collect(Collectors.toSet())
             ));
 
             // Then check for any groupings only able to be employed by a single factory.
             boolean modified;
+            Set<WorkerGrouping<CycleFactory>> allocatedGroupings = new HashSet<>();
             do {
                 modified = false;
                 for (WorkerGrouping<CycleFactory> workerGrouping : workerGroupings
                 ) {
                     Set<CycleFactory> cycleFactoriesForThisGrouping = mapWorkerGroupingsToFactories.get(workerGrouping);
-                    if (cycleFactoriesForThisGrouping.size() == 1) {
+                    // Conditions:
+                    //  1. Only a single factory.
+                    if (cycleFactoriesForThisGrouping.size() == SO_DOKU_CONDITION) {
                         CycleFactory singletonFactory = cycleFactoriesForThisGrouping.stream().toList().get(0);
                         singleSoDokuAllocation(singletonFactory, workerGrouping);
 
                         // Then remove the factory from all the other workers in the in this domain, and the master set for this domain.
+                        // Also note the grouping, to remove from the set afterwards.
                         mapWorkerGroupingsToFactories.values().forEach(set -> set.remove(singletonFactory));
-                        cycleFactorySet.remove(singletonFactory);
+                        cycleFactorySetForThisDomain.remove(singletonFactory);
+                        allocatedGroupings.add(workerGrouping);
                         modified = true;
+                    }
+//                  //  2. Only a single factory per branch.
+                    if (cycleFactoriesForThisGrouping.size() > 1) {
+                        Set<TessellationBox<CycleFactory>> tessellationBoxSet = cycleFactorySetForThisDomain.stream().map(CycleFactory::getBoxConstrainingCycle).collect(Collectors.toSet());
+
+                        if (tessellationBoxSet.size()==1) continue;
+
+                        Map<TessellationBox<CycleFactory>, Set<CycleFactory>> boxToFactoriesMap = new HashMap<>();
+
+                        cycleFactorySetForThisDomain.stream().filter(cycleFactory -> cycleFactory.getBoxConstrainingCycle() != null)
+                                .forEach(cycleFactory -> {
+                                    TessellationBox<CycleFactory> boxConstrainingCycle = cycleFactory.getBoxConstrainingCycle();
+                                    boxToFactoriesMap.computeIfAbsent(boxConstrainingCycle, k -> new HashSet<>()).add(cycleFactory);
+                                });
+
+                        boxToFactoriesMap.keySet().removeIf(tBox -> boxToFactoriesMap.get(tBox).size() > 1);
+
+
+
+                        Set<TessellationBox<CycleFactory>> keySetForBranches = boxToFactoriesMap.keySet();
+
+                        // Only having a single box implies not isolate branches, so ignore the rest of the logic.
+                        if (keySetForBranches.size() <= 1) continue;
+                        Map<TessellationBox<CycleFactory>, HashSet<TessellationBox<CycleFactory>>> boxBranchesMap = keySetForBranches.stream().collect(Collectors.toMap(
+                                tBox -> tBox,
+                                tBox -> new HashSet<>()
+                        ));
+                        for (TessellationBox<CycleFactory> tBox:
+                             keySetForBranches) {
+                            TessellationBox<CycleFactory> parentBox;
+                            parentBox = tBox.getParent();
+                            while (parentBox!=null) {
+                                boxBranchesMap.get(tBox).add(parentBox);
+                                parentBox = parentBox.getParent();
+                            }
+                        }
+                        // Compare the branches in the map, and remove any that are equivalent
+                        Set<TessellationBox<CycleFactory>> duplicateKeys = new HashSet<>();
+                        boxBranchesMap.entrySet().stream()
+                                .filter(entry -> entry.getValue().stream().anyMatch(keySetForBranches::contains))
+                                .forEach(entry -> {
+                                    duplicateKeys.add(entry.getKey());
+                                });
+                        duplicateKeys.forEach(tBox -> {
+                            keySetForBranches.remove(tBox);
+                            boxToFactoriesMap.remove(tBox);
+                        });
+
+                        if (keySetForBranches.isEmpty()) continue;
+
+                        boxToFactoriesMap.keySet().removeIf(tBox -> boxToFactoriesMap.get(tBox).size() > 1);
+                        Set<CycleFactory> isolatedFactorySet = boxToFactoriesMap.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
+
+                        // Allocate the current workerGrouping to each factory that is alone on its branch.
+                        boxToFactoriesMap.keySet().forEach(tBox -> this.singleSoDokuAllocation(boxToFactoriesMap.get(tBox).stream().toList().get(0), workerGrouping));
+                        cycleFactorySetForThisDomain.removeAll(isolatedFactorySet);
+                        mapWorkerGroupingsToFactories.values().forEach(set -> set.removeAll(isolatedFactorySet));
+                        allocatedGroupings.add(workerGrouping);
+                        modified=true;
                     }
 
                 }
+            workerGroupings.removeAll(allocatedGroupings);
+            allocatedGroupings.forEach(mapWorkerGroupingsToFactories::remove);
+
                 // Need to repeat the loop if we made any modifications, in case the modification results in a new Su Doku allocation appearing in a set that had been previously checked.
             } while (modified);
 
             // Finally, check the number of factories that are still able to allocate to this domain, and if we have reached parity, run an allocation for the group.
+            Map<TessellationBox<CycleFactory>, List<CycleFactory>> mapBoxesToCycles = cycleFactorySetForThisDomain.stream().filter(cycleFactory -> cycleFactory.getBoxConstrainingCycle() != null).collect(Collectors.groupingBy(CycleFactory::getBoxConstrainingCycle));
 
+            for (TessellationBox<CycleFactory> boxForParityCheck : mapBoxesToCycles.keySet()) {
+                List<CycleFactory> cycleFactories = mapBoxesToCycles.get(boxForParityCheck);
+                if (workerGroupings.size() == cycleFactories.size())
+                    priorityAllocation(new HashSet<>(cycleFactories), workerGroupings, (ResourceMonitor<CycleFactory>) (AbstractCycleBox<Person>)boxForParityCheck);
+            }
         }
-
+        ((AbstractCycleBox<Person>) tessellationBox).notifyFullStack();
     }
 
-    private void singleSoDokuAllocation(CycleFactory singletonFactory, WorkerGrouping<CycleFactory> singletonWorkerGrouping) {
-        TaskBatch<CycleFactory> cycleFactoryTaskBatch = new TaskBatch<>(singletonFactory.getTaskOfSize(singletonWorkerGrouping.getSize()));
+    private Set<TessellationBox<CycleFactory>> removeDuplicateBranches(Set<TessellationBox<CycleFactory>> keySetForBranches) {
+
+
+
+        // Only having a single box implies not isolate branches, so ignore the rest of the logic.
+        if (keySetForBranches.size() == 1) {
+            keySetForBranches.clear();
+            return keySetForBranches;
+        }
+        Map<TessellationBox<CycleFactory>, HashSet<TessellationBox<CycleFactory>>> boxBranchesMap = keySetForBranches.stream().collect(Collectors.toMap(
+                tBox -> tBox,
+                tBox -> new HashSet<>()
+        ));
+        for (TessellationBox<CycleFactory> tBox:
+                keySetForBranches) {
+            TessellationBox<CycleFactory> parentBox;
+            parentBox = tBox.getParent();
+            while (parentBox!=null) {
+                boxBranchesMap.get(tBox).add(parentBox);
+                parentBox = parentBox.getParent();
+            }
+        }
+        // Compare the branches in the map, and remove any that are equivalent
+        Set<TessellationBox<CycleFactory>> duplicateKeys = new HashSet<>();
+        boxBranchesMap.entrySet().stream()
+                .filter(entry -> entry.getValue().stream().anyMatch(keySetForBranches::contains))
+                .forEach(entry -> {
+                    duplicateKeys.add(entry.getKey());
+                });
+        duplicateKeys.forEach(keySetForBranches::remove);
+        return keySetForBranches;
+    }
+
+    @Override
+    public void singleSoDokuAllocation(CycleFactory singletonFactory, WorkerGrouping<CycleFactory> singletonWorkerGrouping) {
+        TaskBatch<CycleFactory> cycleFactoryTaskBatch = new TaskBatch<>(Set.of(singletonFactory.getTaskOfSize(singletonWorkerGrouping.getSize())));
 
         WorkerPool<CycleFactory> cycleFactoryWorkerPool = new WorkerPool<>(singletonWorkerGrouping.getWorkerUnits());
         cycleFactoryWorkerPool.addValidWorkerGroupings(Set.of(singletonWorkerGrouping));
@@ -377,31 +526,7 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
         });
 
         return allocationQueue;
-
-//        @NotNull TaskPool<CycleFactory> cycleFactoryTaskPool = Utils.getNextTaskPool(taskSourceList);
-//
-//        while (cycleFactoryTaskPool.hasNextTaskBatch()) {
-//            // Create the Year Group task pool.
-//            WorkerPool<CycleFactory> workerPool = Utils.getCycleFactoryWorkerPool(cycleBox, cycleFactoryTaskPool);
-//
-//            // Year Group Cycles Generated Via Allocation Auction
-//
-//            // TODO Need to check yellow alerts and inject protected WorkerGroupings.
-//            Set<ProtectedWorkers<CycleFactory>> protectedResources = cycleBox.getProtectedResources();
-////            taskAuctionHouse.openAuctionSeries(workerPool, cycleFactoryTaskPool, protectedResources);
-////
-////            this.callAuctions();
-//
-//
-//            cycleBox.notifyFullStack();
-//            cycleFactoryTaskPool = Utils.getNextTaskPool(taskSourceList);
-
-
     }
-
-    /** Returns null if there are no tasks to be allocated from the argument list (which may itself be null).
-     * */
-
 
     private void generateIntersectingBoxes(List<MultiLayerCycleBox<Student>> formGroupBoxes, YearGroup yearGroup) {
         int numberOfIntersectingBoxes = cycleFactoryBuilder.computeNumberOfIntersectingBoxes(yearGroup, formGroupBoxes);
@@ -450,28 +575,18 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
 
     @Override
     public void priorityAllocation(Set<CycleFactory> priorityFactories, Set<WorkerGrouping<CycleFactory>> specifiedWorkerGroupings, ResourceMonitor<CycleFactory> requestSource) {
-        List<TaskSource<CycleFactory>> taskSourceList = priorityFactories.stream().toList().stream()
-                .map(cycleFactory -> (TaskSource<CycleFactory>) cycleFactory)
+        WorkerGrouping<CycleFactory> cycleFactoryWorkerGrouping = specifiedWorkerGroupings.stream().toList().get(0);
+        List<TaskOffering<CycleFactory>> taskOfferingList = priorityFactories.stream()
+                .map(cycleFactory -> cycleFactory.getTaskOfSize(cycleFactoryWorkerGrouping.getSize()))
                 .toList();
 
-        @NotNull TaskPool<CycleFactory> priorityTaskPool = Utils.getNextTaskPool(taskSourceList);
+        TaskBatch<CycleFactory> priorityTaskBatch = new TaskBatch<>(taskOfferingList);
 
-        while (priorityTaskPool.hasNextTaskBatch()) {
             // Create the Year Group task pool.
             WorkerPool<CycleFactory> cycleFactoryWorkerPool = new WorkerPool<>(specifiedWorkerGroupings.stream().map(WorkerGrouping::getWorkerUnits).flatMap(Set::stream).collect(Collectors.toSet()));
             cycleFactoryWorkerPool.addValidWorkerGroupings(specifiedWorkerGroupings);
 
-            // Year Group Cycles Generated Via Allocation Auction
-//
-//            taskAuctionHouse.openAuctionSeries(cycleFactoryWorkerPool, priorityTaskPool, null);
-//
-//            this.callAuctions();
-            TaskBatch<CycleFactory> taskBatch = priorityTaskPool.getNextTaskBatch();
-
-            auctionHouse.holdAuction(cycleFactoryWorkerPool, taskBatch, null);
-
-            requestSource.notifyFullStack();
-        }
+            auctionHouse.holdAuction(cycleFactoryWorkerPool, priorityTaskBatch, null);
     }
 
     private void enrollStudent(Student student) {

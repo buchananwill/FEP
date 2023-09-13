@@ -142,6 +142,16 @@ public class SchoolBuilderOne implements RaisePriorityAllocation<CycleFactory>, 
         });
     }
 
+    @Override
+    public void singleSoDokuAllocation(CycleFactory singletonFactory, WorkerGrouping<CycleFactory> singletonWorkerGrouping) {
+        TaskBatch<CycleFactory> cycleFactoryTaskBatch = new TaskBatch<>(Set.of(singletonFactory.getTaskOfSize(singletonWorkerGrouping.getSize())));
+
+        WorkerPool<CycleFactory> cycleFactoryWorkerPool = new WorkerPool<>(singletonWorkerGrouping.getWorkerUnits());
+        cycleFactoryWorkerPool.addValidWorkerGroupings(Set.of(singletonWorkerGrouping));
+
+        noQueueAuctionHouse.holdAuction(cycleFactoryWorkerPool, cycleFactoryTaskBatch, null);
+    }
+
     private void runAllocationLoop(AbstractCycleBox<? extends Person> cycleBox, List<CycleFactory> cycleFactoryList) {
         List<TaskSource<CycleFactory>> taskSourceList = cycleFactoryList.stream()
                 .map(cycleFactory -> (TaskSource<CycleFactory>) cycleFactory)

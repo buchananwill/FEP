@@ -13,7 +13,7 @@ import java.util.Set;
  * Needs to build on the domain, subdomain hierarchy.
  * Domain needs to replace capacity.
  */
-public interface TessellationBox<T> extends Comparable<TessellationBox<T>>, Subject, SchedulingHierarchy {
+public interface TessellationBox<T> extends Comparable<TessellationBox<T>>, SchedulingNode {
 
     boolean assignWorkerGrouping(WorkerGrouping<T> workerGrouping, CanTessellate<T> employer);
 

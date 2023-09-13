@@ -39,7 +39,7 @@ public class AlertLevel<T> {
     }
 
     public AlertLevel(Set<WorkerDomain<T>> unusedWorkerDomains, Set<EntryToken<T>> unallocatedTokens, T alertOwner) {
-        thresholdLevels = new ArrayList<>(Collections.nCopies(unallocatedTokens.size(), null));
+        thresholdLevels = new ArrayList<>(Collections.nCopies(unallocatedTokens.size()+1, null));
         this.unusedWorkerDomains = unusedWorkerDomains;
         this.unallocatedTokens = unallocatedTokens;
         this.alertOwner = alertOwner;
@@ -73,7 +73,7 @@ public class AlertLevel<T> {
     }
 
     public void setThreshold(Set<Worker<T>> alertWorkers, int thresholdLevel) {
-        if (thresholdLevel > 0) throw new IllegalArgumentException("Argument thresholdLevel must be <= 0 : " + this);
+        if (thresholdLevel > 0) throw new IllegalArgumentException("Argument thresholdLevel must be < 0 : " + this);
         int positiveThresholdLevel = thresholdLevel * -1;
         this.thresholdLevels.add(positiveThresholdLevel, alertWorkers);
     }
@@ -89,7 +89,7 @@ public class AlertLevel<T> {
 
     public Map<WorkerDomain<T>, Set<Worker<T>>> getProtectedDomainsMap(int threshold) {
         Map<WorkerDomain<T>, Set<Worker<T>>> domainMap = new HashMap<>();
-        for (int i = 0; i < threshold; i++) {
+        for (int i = 1; i <= threshold; i++) {
             Set<Worker<T>> workers = thresholdLevels.get(i);
             if (workers == null || workers.isEmpty()) continue;
             for (WorkerDomain<T> workerDomain : unusedWorkerDomains

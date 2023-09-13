@@ -75,7 +75,7 @@ public class TaskAuctionHouse<T> {
         // Everybody must leave the auction with a biddable or a rebate.
         if (runningAuctions.isEmpty()) return;
         AllocationAuction<T> auction = runningAuctions.poll();
-        AuctionResult<T> result = auction.call();
+        AuctionResult<T> result = auction.callAuction();
         if (auction.getCurrentState() != AllocationAuction.AuctionState.SUCCESS) {
             runningAuctions.add(auction);
 //            restartAuctionSeries();

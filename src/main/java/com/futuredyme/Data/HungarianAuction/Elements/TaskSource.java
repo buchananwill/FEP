@@ -34,5 +34,5 @@ public interface TaskSource<T> {
 
     Set<WorkerDomain<T>> getUnusedDomains();
 
-    Collection<TaskOffering<T>> getTaskOfSize(int size);
+    TaskOffering<T> getTaskOfSize(int size);
 }

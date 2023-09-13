@@ -48,7 +48,7 @@ public class DomainLimitedAuctionHouse<T> implements AuctionHouse<T> {
             return;
         }
 
-        AuctionResult<T> result = auction.call();
+        AuctionResult<T> result = auction.callAuction();
         if (auction.getCurrentState() != AllocationAuction.AuctionState.SUCCESS) {
             throw new IllegalStateException("Need to re-do handling failed auction series.");
         }
@@ -62,9 +62,11 @@ public class DomainLimitedAuctionHouse<T> implements AuctionHouse<T> {
             winningAssignmentSet.forEach(assignment -> {
                 WorkerGrouping<T> workerGrouping = assignment.workers();
                 TaskSource<T> taskSource = assignment.task().getTaskSource();
-                WorkerGrouping<T> optimalWorkerGrouping = ((DomainProxy<T>) workerGrouping).getOptimalWorkerGrouping(assignment.task());
-                taskSource.receiveWorkerGrouping(optimalWorkerGrouping, assignment.task().getEntryToken());
-                workerPool.assignAll(List.of(optimalWorkerGrouping));
+                if (workerGrouping instanceof DomainProxy<T> domainProxy) {
+                    workerGrouping = domainProxy.getOptimalWorkerGrouping(assignment.task());
+                }
+                taskSource.receiveWorkerGrouping(workerGrouping, assignment.task().getEntryToken());
+                workerPool.assignAll(List.of(workerGrouping));
                     }
             );
 
