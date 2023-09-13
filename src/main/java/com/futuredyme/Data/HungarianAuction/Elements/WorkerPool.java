@@ -2,6 +2,7 @@ package com.futuredyme.Data.HungarianAuction.Elements;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 public class WorkerPool<T> {
     private final static AtomicInteger workerPoolCounter = new AtomicInteger(0);
@@ -9,9 +10,10 @@ public class WorkerPool<T> {
     private final int poolID;
     private final Set<Worker<T>> availableWorkers;
 
-    private final Set<WorkerGrouping<T>> setValidWorkerGroupings = new HashSet<>();
+    private final Set<WorkerGrouping<T>> validWorkerGroupings = new HashSet<>();
 
     private final Set<Worker<T>> assignedWorkers;
+    private Set<WorkerDomain<T>> domains;
 
     public WorkerPool(Set<? extends Worker<T>> availableWorkers) {
         this.availableWorkers = new HashSet<>(availableWorkers);
@@ -32,20 +34,16 @@ public class WorkerPool<T> {
     }
 
 
-    public Set<Worker<T>> getAssignedWorkers() {
-        return assignedWorkers;
-    }
-
     public Set<WorkerGrouping<T>> getAvailableWorkerGroupings(int groupingSize) {
 
-        HashSet<WorkerGrouping<T>> validWorkerGroupings = new HashSet<>(setValidWorkerGroupings.stream()
+        HashSet<WorkerGrouping<T>> validWorkerGroupings = new HashSet<>(this.validWorkerGroupings.stream()
                 .filter(tWorkerGrouping -> tWorkerGrouping.getSize() == groupingSize)
                 .toList()
         );
 
         HashSet<WorkerGrouping<T>> availableWorkerGroupings = new HashSet<>();
 
-        for (WorkerGrouping<T> grouping:validWorkerGroupings) {
+        for (WorkerGrouping<T> grouping: validWorkerGroupings) {
             boolean addThisGrouping = true;
             for (Worker<T> worker:grouping.getWorkerUnits()
                  ) {
@@ -57,6 +55,41 @@ public class WorkerPool<T> {
                 if (addThisGrouping) availableWorkerGroupings.add(grouping);
         }
         return availableWorkerGroupings;
+
+    }
+
+    public Map<WorkerDomain<T>, Set<WorkerGrouping<T>>> getAvailableWorkerGroupings(int groupingSize, int minimumDomainNumber, Set<WorkerDomain<T>> feasibleDomains) {
+        Set<WorkerGrouping<T>> availableWorkerGroupings = getAvailableWorkerGroupings(groupingSize);
+
+        // Map feasible domains to their available workers.
+        Map<WorkerDomain<T>, Set<WorkerGrouping<T>>> availableWorkersByDomain = domains.stream().filter(feasibleDomains::contains)
+                .collect(Collectors.toMap(
+                domain -> domain,
+                domain -> {
+                    Set<WorkerGrouping<T>> workerSet = new HashSet<>(domain.getAllSubDomains());
+                    workerSet.retainAll(availableWorkerGroupings);
+                    return workerSet;
+                }
+        ));
+
+        Map<WorkerDomain<T>, Set<WorkerGrouping<T>>> workerDomainSetMap = new HashMap<>();
+
+        while(workerDomainSetMap.size() < minimumDomainNumber) {
+            int mostDomainAvailability = availableWorkersByDomain.values().stream().map(Set::size).max(Comparator.naturalOrder()).orElse(0);
+            if (mostDomainAvailability==0)
+                throw new IllegalStateException("No domains with availability - allocation cannot proceed." + availableWorkersByDomain);
+            Set<WorkerDomain<T>> workerDomains = new HashSet<>(availableWorkersByDomain.keySet());
+            for (WorkerDomain<T> domain: workerDomains
+                 ) {
+                Set<WorkerGrouping<T>> workerGroupings = availableWorkersByDomain.get(domain);
+                if (workerGroupings.size()==mostDomainAvailability) {
+                    workerDomainSetMap.put(domain, workerGroupings);
+                    availableWorkersByDomain.remove(domain);
+                }
+            }
+        }
+
+        return workerDomainSetMap;
 
     }
 
@@ -85,6 +118,17 @@ public class WorkerPool<T> {
     }
 
     public boolean addValidWorkerGroupings(Set<WorkerGrouping<T>> lessonTimeWorkers) {
-        return setValidWorkerGroupings.addAll(lessonTimeWorkers);
+        return validWorkerGroupings.addAll(lessonTimeWorkers);
     }
+
+    public void setDomains(Set<WorkerDomain<T>> tessellationBoxDomains) {
+        this.domains = tessellationBoxDomains;
+        addValidWorkerGroupings(tessellationBoxDomains.stream()
+                .map(WorkerDomain::getAllSubDomains)
+                .flatMap(Set::stream)
+                .collect(Collectors.toSet()));
+    }
+
+
+
 }

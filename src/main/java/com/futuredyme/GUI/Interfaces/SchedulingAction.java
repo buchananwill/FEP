@@ -6,7 +6,7 @@ import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 
 public interface SchedulingAction {
-    void setBoxInFocus(TessellationBox<Worker<CycleFactory>> boxInFocus);
+    void setBoxInFocus(TessellationBox<CycleFactory> boxInFocus);
 
     void updateSchedule(TimetablePeriod period);
 }

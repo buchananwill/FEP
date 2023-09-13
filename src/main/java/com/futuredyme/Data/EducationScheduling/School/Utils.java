@@ -3,6 +3,7 @@ package com.futuredyme.Data.EducationScheduling.School;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
+import com.futuredyme.Data.HungarianAuction.Elements.RedundantSeeming.TaskPool;
 import com.futuredyme.Data.HungarianAuction.Process.TaskSlicer;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
@@ -15,7 +16,7 @@ import java.util.stream.Stream;
 
 public class Utils {
     @NotNull
-    static TaskPool<CycleFactory> getNextTaskPool(List<TaskSource<CycleFactory>> cycleFactoryList) {
+    public static TaskPool<CycleFactory> getNextTaskPool(List<TaskSource<CycleFactory>> cycleFactoryList) {
         TaskSlicer<CycleFactory> factoryTaskSlicer = new TaskSlicer<>();
 
 //        return new TaskPool<>(cycleFactoryList.stream().map(factoryTaskSlicer::getAllTasksFromSource).flatMap(List::stream).toList());
@@ -23,7 +24,7 @@ public class Utils {
     }
 
     @NotNull
-    static List<CycleFactory> getRepresentativeFactoryList(List<SubjectName> intersectingSubjectList, Map<String, List<CycleFactory>> intersectingSubjectFactoryMap) {
+    public static List<CycleFactory> getRepresentativeFactoryList(List<SubjectName> intersectingSubjectList, Map<String, List<CycleFactory>> intersectingSubjectFactoryMap) {
         return intersectingSubjectList.stream()
                 .map(SubjectName::toString)
                 .map(intersectingSubjectFactoryMap::get)
@@ -33,7 +34,7 @@ public class Utils {
                 .toList();
     }
 
-    static void addFactoriesToSubjectLists(Map<String, List<CycleFactory>> intersectingSubjectFactoryMap, List<CycleFactory> intersectingFactories) {
+    public static void addFactoriesToSubjectLists(Map<String, List<CycleFactory>> intersectingSubjectFactoryMap, List<CycleFactory> intersectingFactories) {
         intersectingFactories.forEach(cycleFactory -> {
             String subjectName = cycleFactory.getSubjectName();
             intersectingSubjectFactoryMap.computeIfAbsent(subjectName, k -> new ArrayList<>()).add(cycleFactory);
@@ -51,9 +52,9 @@ public class Utils {
                 .collect(Collectors.toSet());
     }
 
-    public static void buildCyclesAndPutIntoBoxes(@NotNull Map<TessellationBox<Worker<CycleFactory>>, List<CycleFactory>> boxCycleFactoryMap) {
-        List<TessellationBox<Worker<CycleFactory>>> boxes = boxCycleFactoryMap.keySet().stream().toList();
-        for (TessellationBox<Worker<CycleFactory>> box : boxes) {
+    public static void buildCyclesAndPutIntoBoxes(@NotNull Map<TessellationBox<CycleFactory>, List<CycleFactory>> boxCycleFactoryMap) {
+        List<TessellationBox<CycleFactory>> boxes = boxCycleFactoryMap.keySet().stream().toList();
+        for (TessellationBox<CycleFactory> box : boxes) {
             List<CycleFactory> cycleFactories = boxCycleFactoryMap.get(box);
             for (CycleFactory cycleFactory : cycleFactories) {
                 LessonCycle builtCycle = cycleFactory.build();
@@ -129,16 +130,16 @@ public class Utils {
     }
 
     @NotNull
-    static WorkerPool<CycleFactory> getCycleFactoryWorkerPool(TessellationBox<Worker<CycleFactory>> boxForCycles, TaskPool<CycleFactory> taskPool) {
+    public static WorkerPool<CycleFactory> getCycleFactoryWorkerPool(TessellationBox<CycleFactory> boxForCycles, TaskPool<CycleFactory> taskPool) {
         Set<Integer> taskSizesSet = taskPool.getTaskSizesSet();
 
-        Set<Worker<CycleFactory>> unMappedUnits = boxForCycles.getUnMappedUnitsFullHierarchy();
+        Set<Worker<CycleFactory>> unMappedWorkers = boxForCycles.getUnMappedWorkersFullHierarchy();
 
         // Set the WorkerPool one time. Add valid WorkerGroupings as you need them.
-        WorkerPool<CycleFactory> workerPool = new WorkerPool<>(unMappedUnits);
+        WorkerPool<CycleFactory> workerPool = new WorkerPool<>(unMappedWorkers);
 
-        Set<WorkerGrouping<CycleFactory>> validWorkerGroupings = boxForCycles.getSubDomains().stream()
-                .filter(subDomain -> unMappedUnits.containsAll(subDomain.getUnits()))
+        Set<WorkerGrouping<CycleFactory>> validWorkerGroupings = boxForCycles.getWorkerGroupings().stream()
+                .filter(subDomain -> unMappedWorkers.containsAll(subDomain.getWorkerUnits()))
                 .filter(subDomain -> taskSizesSet.contains(subDomain.getSize()))
                 .map(subDomain -> (LessonTime) subDomain)
                 .map(lessonTime -> (WorkerGrouping<CycleFactory>) lessonTime)

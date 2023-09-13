@@ -9,10 +9,10 @@ import com.futuredyme.GUI.Interfaces.SchedulingAction;
 
 public class ConsolePrintPeriodAndSubjects implements SchedulingAction {
 
-    private TessellationBox<Worker<CycleFactory>> boxInFocus;
+    private TessellationBox<CycleFactory> boxInFocus;
 
     @Override
-    public void setBoxInFocus(TessellationBox<Worker<CycleFactory>> boxInFocus) {
+    public void setBoxInFocus(TessellationBox<CycleFactory> boxInFocus) {
         this.boxInFocus = boxInFocus;
     }
 
@@ -23,7 +23,7 @@ public class ConsolePrintPeriodAndSubjects implements SchedulingAction {
                 period +
                 ": ");
 
-        LessonCycle ownerOf = (LessonCycle) boxInFocus.getOwnerOf(period);
+        LessonCycle ownerOf = (LessonCycle) boxInFocus.getEmployerOf(period);
         if (ownerOf!=null)
             System.out.println(ownerOf.getSubject());
         else System.out.println("Not assigned at this level or higher.");

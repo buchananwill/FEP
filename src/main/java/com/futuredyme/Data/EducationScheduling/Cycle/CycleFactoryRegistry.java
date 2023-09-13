@@ -1,6 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Cycle;
 
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
+import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.Registry.RegistryReadQueries;
 
@@ -34,7 +35,7 @@ public class CycleFactoryRegistry implements RegistryReadQueries<CycleFactory>, 
     }
 
     @Override
-    public List<? extends CycleFactory> getFactoriesForBox(AbstractCycleBox<? extends Person> box) {
+    public List<? extends CycleFactory> getFactoriesForBox(TessellationBox<CycleFactory> box) {
         return cycleBoxFactoryMap.get(box).stream().toList();
     }
 }

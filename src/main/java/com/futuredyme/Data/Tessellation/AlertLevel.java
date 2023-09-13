@@ -2,31 +2,32 @@ package com.futuredyme.Data.Tessellation;
 
 import com.futuredyme.Data.HungarianAuction.Elements.EntryToken;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
+import com.futuredyme.Data.HungarianAuction.Elements.WorkerDomain;
 
 import java.time.LocalTime;
 import java.util.*;
 
-public class AlertLevel<U> {
-    private final Set<Domain<Worker<U>>> unusedDomains;
-    private final Set<EntryToken<U>> unallocatedTokens;
+public class AlertLevel<T> {
+    private final Set<WorkerDomain<T>> unusedWorkerDomains;
+    private final Set<EntryToken<T>> unallocatedTokens;
     private final LocalTime alertTimeStamp;
-    private final U alertOwner;
-    private List<Set<Worker<U>>> thresholdLevels;
+    private final T alertOwner;
+    private List<Set<Worker<T>>> thresholdLevels;
 
-    public Set<Domain<Worker<U>>> getUnusedDomains() {
-        return unusedDomains;
+    public Set<WorkerDomain<T>> getUnusedDomains() {
+        return unusedWorkerDomains;
     }
 
     public int getDomainsRequired() {
         return unallocatedTokens.size();
     }
 
-    public Set<EntryToken<U>> getUnallocatedTokens() {
+    public Set<EntryToken<T>> getUnallocatedTokens() {
         return unallocatedTokens;
     }
 
     public int getDomainSurplus() {
-        return unusedDomains.size() - getDomainsRequired();
+        return unusedWorkerDomains.size() - getDomainsRequired();
     }
 
     public LocalTime getAlertTimeStamp() {
@@ -37,15 +38,15 @@ public class AlertLevel<U> {
         return unallocatedTokens.stream().anyMatch(uEntryToken -> uEntryToken.size()==tokenSize);
     }
 
-    public AlertLevel(Set<Domain<Worker<U>>> unusedDomains, Set<EntryToken<U>> unallocatedTokens, U alertOwner) {
+    public AlertLevel(Set<WorkerDomain<T>> unusedWorkerDomains, Set<EntryToken<T>> unallocatedTokens, T alertOwner) {
         thresholdLevels = new ArrayList<>(Collections.nCopies(unallocatedTokens.size(), null));
-        this.unusedDomains = unusedDomains;
+        this.unusedWorkerDomains = unusedWorkerDomains;
         this.unallocatedTokens = unallocatedTokens;
         this.alertOwner = alertOwner;
         alertTimeStamp = LocalTime.now();
     }
 
-    public U getAlertOwner() {
+    public T getAlertOwner() {
         return alertOwner;
     }
 
@@ -61,17 +62,17 @@ public class AlertLevel<U> {
         return Objects.hash(alertTimeStamp, alertOwner);
     }
 
-    public Comparator<Domain<Worker<U>>> getDomainResourceComparator(Set<Worker<U>> availableDomainWorkers) {
+    public Comparator<WorkerDomain<T>> getDomainResourceComparator(Set<Worker<T>> availableDomainWorkers) {
         return (domain1, domain2) -> {
-            Set<Worker<U>> workers1 = domain1.unitsInThisDomain();
+            Set<Worker<T>> workers1 = new HashSet<>(domain1.workersInThisDomain());
             workers1.retainAll(availableDomainWorkers);
-            Set<Worker<U>> workers2 = domain2.unitsInThisDomain();
+            Set<Worker<T>> workers2 = new HashSet<>(domain2.workersInThisDomain());
             workers2.retainAll(availableDomainWorkers);
             return workers1.size() - workers2.size();
         };
     }
 
-    public void setThreshold(Set<Worker<U>> alertWorkers, int thresholdLevel) {
+    public void setThreshold(Set<Worker<T>> alertWorkers, int thresholdLevel) {
         if (thresholdLevel > 0) throw new IllegalArgumentException("Argument thresholdLevel must be <= 0 : " + this);
         int positiveThresholdLevel = thresholdLevel * -1;
         this.thresholdLevels.add(positiveThresholdLevel, alertWorkers);
@@ -79,22 +80,23 @@ public class AlertLevel<U> {
 
     public int checkThreshold(int numberOfAllocationEntrants) {
         for (int i = thresholdLevels.size()-1; i > 0; i--) {
-            Set<Worker<U>> workers = thresholdLevels.get(i);
+            Set<Worker<T>> workers = thresholdLevels.get(i);
             if (workers==null) continue;
-            if (workers.size() <= numberOfAllocationEntrants) return workers.size();
+            if (workers.size() <= numberOfAllocationEntrants) return i;
         }
         return 0;
     }
 
-    public Map<Domain<Worker<U>>, Set<Worker<U>>> getProtectedDomainsMap(int threshold) {
-        Map<Domain<Worker<U>>, Set<Worker<U>>> domainMap = new HashMap<>();
+    public Map<WorkerDomain<T>, Set<Worker<T>>> getProtectedDomainsMap(int threshold) {
+        Map<WorkerDomain<T>, Set<Worker<T>>> domainMap = new HashMap<>();
         for (int i = 0; i < threshold; i++) {
-            Set<Worker<U>> workers = thresholdLevels.get(i);
-            for (Domain<Worker<U>> domain:unusedDomains
+            Set<Worker<T>> workers = thresholdLevels.get(i);
+            if (workers == null || workers.isEmpty()) continue;
+            for (WorkerDomain<T> workerDomain : unusedWorkerDomains
                  ) {
-                Set<Worker<U>> workerHashSet = new HashSet<>(workers);
-                workerHashSet.retainAll(domain.unitsInThisDomain());
-                if (!workerHashSet.isEmpty()) domainMap.computeIfAbsent(domain, k -> new HashSet<>()).addAll(workerHashSet);
+                Set<Worker<T>> workerHashSet = new HashSet<>(workers);
+                workerHashSet.retainAll(workerDomain.workersInThisDomain());
+                if (!workerHashSet.isEmpty()) domainMap.computeIfAbsent(workerDomain, k -> new HashSet<>()).addAll(workerHashSet);
             }
         }
         return domainMap;

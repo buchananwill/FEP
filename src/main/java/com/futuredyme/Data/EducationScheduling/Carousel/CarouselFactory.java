@@ -149,12 +149,12 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor<Cyc
     }
 
     @Override
-    public TaskOffering<CycleFactory> getTask() {
-        TaskOffering<CycleFactory> task = super.getTask();
+    public TaskOffering<CycleFactory> getLargestUnallocatedTask() {
+        TaskOffering<CycleFactory> task = super.getLargestUnallocatedTask();
         EntryToken<CycleFactory> entryToken = task.getEntryToken();
         Map<CycleFactory, EntryToken<CycleFactory>> entryTokenCycleFactoryMap = cycleFactories.stream().collect(Collectors.toMap(
                 cycleFactory -> cycleFactory,
-                CycleFactory::getTask
+                CycleFactory::getLargestUnallocatedTask
         )).entrySet().stream().collect(Collectors.toMap(
                 Map.Entry::getKey,
                 entry -> entry.getValue().getEntryToken()

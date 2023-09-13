@@ -1,7 +1,8 @@
 package com.futuredyme.Data.HungarianAuction.Elements;
 
-import com.futuredyme.Data.Tessellation.Domain;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
@@ -17,11 +18,13 @@ public interface TaskSource<T> {
 
     int getRemainingFeasibleWorkers(List<WorkerGrouping<T>> availableGroupings, int tokenSize);
 
+    boolean workerGroupingIsFeasible(WorkerGrouping<CycleFactory> cycleFactoryWorkerGrouping);
+
     void recallWorkerGrouping(WorkerGrouping<T> workerGrouping);
 
     boolean hasEnoughWorkersOfSize(int tokenSize);
 
-    TaskOffering<T> getTask();
+    TaskOffering<T> getLargestUnallocatedTask();
 
     int getTaskBandwidth();
 
@@ -29,5 +32,7 @@ public interface TaskSource<T> {
 
     int countTokensOfSize(int tokenSize);
 
-    Set<Domain<Worker<T>>> getUnusedDomains();
+    Set<WorkerDomain<T>> getUnusedDomains();
+
+    Collection<TaskOffering<T>> getTaskOfSize(int size);
 }

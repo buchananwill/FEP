@@ -6,15 +6,12 @@ import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryBuilder;
-import com.futuredyme.Data.EducationScheduling.School.SchoolBuilder;
-import com.futuredyme.Data.EducationScheduling.School.SchoolBuilderCaterpillar;
+import com.futuredyme.Data.EducationScheduling.School.Builders.SchoolBuilderBreadthFirst;
 import com.futuredyme.Data.EducationScheduling.School.SchoolBuilderInterface;
-import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.Timetable;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
-import com.futuredyme.Development.Benchmark;
 import com.futuredyme.GUI.Frames.GUITest;
 import com.futuredyme.GUI.UISetup;
 import com.futuredyme.Sandbox.*;
@@ -78,7 +75,7 @@ public class Main {
         CycleBoxBuilder juddBoxBuilder = new CycleBoxBuilder(timetableQuery, cycleBoxRegistry);
         CycleFactoryBuilder juddCycleBuilder = new CycleFactoryBuilder(juddTimetableConstants, cycleRegistry, juddCourses, juddFixedCycles, cycleBoxRegistry);
 
-        SchoolBuilderInterface builder = new SchoolBuilderCaterpillar(juddBoxBuilder, juddCycleBuilder);
+        SchoolBuilderInterface builder = new SchoolBuilderBreadthFirst(juddBoxBuilder, juddCycleBuilder);
 
         // Injected test arguments.
         builder.buildYearGroup(year11Students, year11Group, year11Electives, 30);
@@ -89,10 +86,10 @@ public class Main {
 
 //        List<TessellationBox<TimetablePeriod>> allBoxes = factory.getAllBoxes();
 
-        List<TessellationBox<Worker<CycleFactory>>> allBoxes = builder.getPersonBoxesMap()
+        List<TessellationBox<CycleFactory>> allBoxes = builder.getPersonBoxesMap()
                 .values()
                 .stream()
-                .map(box -> (TessellationBox<Worker<CycleFactory>>) box)
+                .map(box -> (TessellationBox<CycleFactory>) box)
                 .toList();
 
         GUITest GUITestFrame = new GUITest(juddTimetableConstants, allBoxes);

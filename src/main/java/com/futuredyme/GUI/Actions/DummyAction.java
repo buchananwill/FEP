@@ -8,7 +8,7 @@ import com.futuredyme.GUI.Interfaces.SchedulingAction;
 
 public class DummyAction implements SchedulingAction {
     @Override
-    public void setBoxInFocus(TessellationBox<Worker<CycleFactory>> boxInFocus) {
+    public void setBoxInFocus(TessellationBox<CycleFactory> boxInFocus) {
 
     }
 

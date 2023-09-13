@@ -12,7 +12,7 @@ public class TaskSlicer<T> {
     public List<TaskOffering<T>> getAllTasksFromSource(TaskSource<T> source) {
         ArrayList<TaskOffering<T>> tasks = new ArrayList<>();
         while (!source.getUnfulfilledTokens().isEmpty()) {
-            tasks.add(source.getTask());
+            tasks.add(source.getLargestUnallocatedTask());
         }
         return tasks;
     }
@@ -23,7 +23,7 @@ public class TaskSlicer<T> {
 
         filterQuantityPriority(taskSourcesToSlice, taskSourceSize);
 
-        return taskSourcesToSlice.stream().map(TaskSource::getTask).toList();
+        return taskSourcesToSlice.stream().map(TaskSource::getLargestUnallocatedTask).toList();
     }
 
     private void filterQuantityPriority(List<TaskSource<T>> taskSourceList, int tokenSize) {

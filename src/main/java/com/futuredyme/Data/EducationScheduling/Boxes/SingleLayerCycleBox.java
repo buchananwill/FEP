@@ -3,6 +3,8 @@ package com.futuredyme.Data.EducationScheduling.Boxes;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.School.RaisePriorityAllocation;
+import com.futuredyme.Data.HungarianAuction.Elements.WorkerDomain;
+import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
@@ -20,32 +22,32 @@ public class SingleLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
 
     private P owner;
 
-    public SingleLayerCycleBox(Set<Domain<Worker<CycleFactory>>> domains, RaisePriorityAllocation<CycleFactory> raisePriorityAllocation) {
-        super(domains, raisePriorityAllocation);
+    public SingleLayerCycleBox(Set<WorkerDomain<CycleFactory>> workerDomains, RaisePriorityAllocation<CycleFactory> raisePriorityAllocation) {
+        super(workerDomains, raisePriorityAllocation);
         setDescription("Box " + id);
     }
 
 
     @Override
-    public Set<Domain<Worker<CycleFactory>>> getDomainsWithAvailability() {
-        HashSet<Domain<Worker<CycleFactory>>> domainAvailableHashSet = new HashSet<>();
-        HashSet<Domain<Worker<CycleFactory>>> domainHashSetUnchecked = new HashSet<>(this.domains);
-        Deque<SubDomain<Worker<CycleFactory>>> subDomains = new ArrayDeque<>(getSubDomains());
-        while (!domainHashSetUnchecked.isEmpty() && !subDomains.isEmpty()) {
-            SubDomain<Worker<CycleFactory>> nextSubdomain = subDomains.poll();
-            if (nextSubdomain.getUnits().stream().noneMatch(unitToOccupierMap::containsKey)) {
-                nextSubdomain.getUnits().forEach(timetablePeriod -> {
-                    Set<Domain<Worker<CycleFactory>>> domainSet = unitToDomainSetMap.get(timetablePeriod);
-                    domainAvailableHashSet.addAll(domainSet);
-                    domainHashSetUnchecked.removeAll(domainSet);
+    public Set<WorkerDomain<CycleFactory>> getDomainsWithAvailability() {
+        HashSet<WorkerDomain<CycleFactory>> workerDomainAvailableHashSet = new HashSet<>();
+        HashSet<WorkerDomain<CycleFactory>> workerDomainHashSetUnchecked = new HashSet<>(this.workerDomains);
+        Deque<WorkerGrouping<CycleFactory>> workerGroupings = new ArrayDeque<>(getWorkerGroupings());
+        while (!workerDomainHashSetUnchecked.isEmpty() && !workerGroupings.isEmpty()) {
+            WorkerGrouping<CycleFactory> nextSubdomain = workerGroupings.poll();
+            if (nextSubdomain.getWorkerUnits().stream().noneMatch(workerToOccupierMap::containsKey)) {
+                nextSubdomain.getWorkerUnits().forEach(timetablePeriod -> {
+                    Set<WorkerDomain<CycleFactory>> workerDomainSet = workerToDomainSetMap.get(timetablePeriod);
+                    workerDomainAvailableHashSet.addAll(workerDomainSet);
+                    workerDomainHashSetUnchecked.removeAll(workerDomainSet);
                 });
             }
         }
-        return domainAvailableHashSet;
+        return workerDomainAvailableHashSet;
     }
 
     @Override @NotNull
-    public Set<CanTessellate<Worker<CycleFactory>>> getContentsIncludingChildren() {
+    public Set<CanTessellate<CycleFactory>> getContentsIncludingChildren() {
         return cyclesAtThisLevel.isEmpty() ? Set.of() : Collections.unmodifiableSet(cyclesAtThisLevel);
     }
 
@@ -77,9 +79,9 @@ private Set<TimetablePeriod> getAllPeriods() {
     }
 
         @Override
-    public int compareTo(@NotNull TessellationBox<Worker<CycleFactory>> otherTessellationBox) {
+    public int compareTo(@NotNull TessellationBox<CycleFactory> otherTessellationBox) {
         if (this.equals(otherTessellationBox)) return 0;
-        int capacityComparison = this.getUnMappedUnitsFullHierarchy().size() - otherTessellationBox.getUnMappedUnitsFullHierarchy().size();
+        int capacityComparison = this.getUnMappedWorkersFullHierarchy().size() - otherTessellationBox.getUnMappedWorkersFullHierarchy().size();
         return capacityComparison == 0 ? this.hashCode() - otherTessellationBox.hashCode() : capacityComparison;
     }
 

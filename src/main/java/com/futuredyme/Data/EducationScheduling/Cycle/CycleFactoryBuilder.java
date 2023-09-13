@@ -73,12 +73,12 @@ public class CycleFactoryBuilder {
     }
 
 
-    public void inputFixedCycles(YearGroup yearGroup, TessellationBox<Worker<CycleFactory>> yearGroupBox) {
+    public void inputFixedCycles(YearGroup yearGroup, TessellationBox<CycleFactory> yearGroupBox) {
         Set<LessonCycle> fixedLessonCycles = fixedCycles.getFixedCycles(yearGroup);
         fixedLessonCycles.forEach(lessonCycle -> {
             yearGroupBox.add(lessonCycle);
             lessonCycle.getAllLessons().forEach(lessonTime -> {
-                yearGroupBox.assignSubDomain(lessonTime, lessonCycle);
+                yearGroupBox.assignWorkerGrouping(lessonTime, lessonCycle);
             });
         });
 

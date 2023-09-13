@@ -25,7 +25,7 @@ public class DoNothingTask<T> extends TaskOffering<T> {
 
     @Override
     public void tenderGroupingCosts(Set<WorkerGrouping<T>> unassignedWorkerGroupings) {
-        for (WorkerGrouping<T> worker:unassignedWorkerGroupings
+        for (WorkerGrouping<T> worker: unassignedWorkerGroupings
         ) {
             TaskCost cost = new TaskCost(0);
             modifyValueSum(worker, cost.getFinalValue());

@@ -5,7 +5,6 @@ import com.futuredyme.Data.HungarianAuction.Elements.TaskCost;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskOffering;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
-import com.futuredyme.Data.Tessellation.SubDomain;
 
 import java.time.Duration;
 import java.time.LocalTime;
@@ -20,7 +19,7 @@ import java.util.stream.Stream;
 * If Lesson objects are mutable and you want to prevent them from being changed, consider deep copying them or making Lesson immutable.
 * */
 
-public class LessonTime implements Comparable<LessonTime>, WorkerGrouping<CycleFactory>, SubDomain<Worker<CycleFactory>> {
+public class LessonTime implements Comparable<LessonTime>, WorkerGrouping<CycleFactory>{
     private final Set<TimetablePeriod> timetablePeriods = new HashSet<>();
     private final int size;
 
@@ -112,18 +111,13 @@ public class LessonTime implements Comparable<LessonTime>, WorkerGrouping<CycleF
         return getTimetablePeriods().get(0).getZeroIndexedCycleDay();
     }
 
-    @Override
-    public Set<Worker<CycleFactory>> getUnits() {
-        return new HashSet<>(getPeriodSet());
-    }
-
     public Set<TimetablePeriod> getPeriodSet() {
         return new HashSet<>(timetablePeriods);
     }
 
     @Override
     public Set<Worker<CycleFactory>> getWorkerUnits() {
-        return new HashSet<>(timetablePeriods);
+        return Set.copyOf(timetablePeriods);
     }
 
     @Override

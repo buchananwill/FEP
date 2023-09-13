@@ -1,5 +1,8 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
+import com.futuredyme.Data.HungarianAuction.Elements.Worker;
+import com.futuredyme.Data.HungarianAuction.Elements.WorkerDomain;
+import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 import com.futuredyme.Data.Tessellation.*;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -10,46 +13,46 @@ import java.util.Set;
  * Needs to build on the domain, subdomain hierarchy.
  * Domain needs to replace capacity.
  */
-public interface TessellationBox<U extends Comparable<U>> extends Comparable<TessellationBox<U>>, Subject, SchedulingHierarchy {
+public interface TessellationBox<T> extends Comparable<TessellationBox<T>>, Subject, SchedulingHierarchy {
 
-    boolean assignSubDomain(SubDomain<U> subDomain, CanTessellate<U> occupier);
+    boolean assignWorkerGrouping(WorkerGrouping<T> workerGrouping, CanTessellate<T> employer);
 
     int countBoxIntersections();
 
-    boolean contains(CanTessellate<U> iCanTessellate);
+    boolean contains(CanTessellate<T> iCanTessellate);
 
-    boolean excludes(CanTessellate<U> iCanTessellate);
+    boolean excludes(CanTessellate<T> iCanTessellate);
 
-    boolean add(CanTessellate<U> iCanTessellate);
+    boolean add(CanTessellate<T> iCanTessellate);
 
-    boolean remove(CanTessellate<U> iCanTessellate);
+    boolean remove(CanTessellate<T> iCanTessellate);
 
-    @NotNull Set<CanTessellate<U>> getContents(); // Returns an unmodifiable view of the items in the box.
+    @NotNull Set<CanTessellate<T>> getContents(); // Returns an unmodifiable view of the items in the box.
 
-    @NotNull Set<CanTessellate<U>> getContentsIncludingChildren();
+    @NotNull Set<CanTessellate<T>> getContentsIncludingChildren();
 
-    @NotNull Set<CanTessellate<U>> getContentsIncludingParents();
+    @NotNull Set<CanTessellate<T>> getContentsIncludingParents();
 
-    @Nullable CanTessellate<U> getOwnerOf(U tessellationUnit);
+    @Nullable CanTessellate<T> getEmployerOf(Worker<T> tessellationUnit);
 
-    @NotNull Set<SubDomain<U>> getSubDomains();
-    @NotNull Set<SubDomain<U>> getSubDomains(int subDomainSize);
+    @NotNull Set<WorkerGrouping<T>> getWorkerGroupings();
+    @NotNull Set<WorkerGrouping<T>> getWorkerGroupings(int workerGroupingSize);
 
-    Set<Domain<U>> getDomains();
+    Set<WorkerDomain<T>> getDomains();
 
-    Set<Domain<U>> getDomains(SubDomain<U> subDomain);
+    Set<WorkerDomain<T>> getDomains(WorkerGrouping<T> workerGrouping);
 
-    Set<Domain<U>> getDomainsWithAvailability();
+    Set<WorkerDomain<T>> getDomainsWithAvailability();
 
-    Set<U> getMappedUnitsIncludingParents();
+    Set<Worker<T>> getMappedWorkersIncludingParents();
 
-    Set<U> getMappedUnitsIncludingChildren();
+    Set<Worker<T>> getMappedWorkersIncludingChildren();
 
 
-    Set<U> getUnMappedUnitsThisLevel();
+    Set<Worker<T>> getUnMappedWorkersThisLevel();
 
-    Set<U> getUnMappedUnitsIncludingParents();
+    Set<Worker<T>> getUnMappedWorkersIncludingParents();
 
-    Set<U> getUnMappedUnitsFullHierarchy();
+    Set<Worker<T>> getUnMappedWorkersFullHierarchy();
 }
 

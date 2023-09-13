@@ -11,7 +11,7 @@ public class AuctionResult<T> {
 
 
     public AuctionResult(@NotNull Set<Assignment<T>> assignedWorkerGroupingList) {
-        this.assignmentSet = assignedWorkerGroupingList;
+        this.assignmentSet = Set.copyOf(assignedWorkerGroupingList);
 
     }
 

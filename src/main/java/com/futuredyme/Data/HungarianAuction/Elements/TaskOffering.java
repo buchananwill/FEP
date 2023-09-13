@@ -99,7 +99,7 @@ public class TaskOffering<T> {
     }
     public void tenderGroupingCosts(Set<WorkerGrouping<T>> unassignedWorkerGroupings) {
 
-        for (WorkerGrouping<T> workerGrouping:unassignedWorkerGroupings
+        for (WorkerGrouping<T> workerGrouping : unassignedWorkerGroupings
              ) {
             tenderWorkerGroupingOffer(workerGrouping);
         }

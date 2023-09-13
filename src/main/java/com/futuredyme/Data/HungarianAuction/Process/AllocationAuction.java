@@ -95,7 +95,6 @@ public class AllocationAuction<T> implements Runnable, Callable<AuctionResult<T>
 
     private final TaskBatch<T> taskBatch;
 
-    private final Map<TaskOffering<T>, TaskSource<T>> offeringTaskSourceMap = new HashMap<>();
     private final WorkerPool<T> workerPool;
 
 

@@ -11,9 +11,9 @@ import java.util.Map;
 
 public class CycleBoxChooser {
     private JComboBox<String> boxChooser = new JComboBox<>();
-    private Map<String,TessellationBox<Worker<CycleFactory>>> stringLessonCycleBoxMap = new HashMap<>();
+    private Map<String,TessellationBox<CycleFactory>> stringLessonCycleBoxMap = new HashMap<>();
 
-    public void addBoxToChooser(TessellationBox<Worker<CycleFactory>> box){
+    public void addBoxToChooser(TessellationBox<CycleFactory> box){
         stringLessonCycleBoxMap.put(box.toString(), box);
         boxChooser.addItem(box.toString());
 
@@ -27,7 +27,7 @@ public class CycleBoxChooser {
         return boxChooser;
     }
 
-    public TessellationBox<Worker<CycleFactory>> getSelection() {
+    public TessellationBox<CycleFactory> getSelection() {
         String selection = (String) boxChooser.getSelectedItem();
         return stringLessonCycleBoxMap.get(selection);
     }

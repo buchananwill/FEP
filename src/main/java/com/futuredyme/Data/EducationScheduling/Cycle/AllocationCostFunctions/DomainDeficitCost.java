@@ -1,11 +1,9 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.AllocationCostFunctions;
 
+import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
-import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.Scheduling.LessonTime;
-
-import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 
 import java.util.Map;
@@ -25,11 +23,11 @@ public class DomainDeficitCost extends AllocationCostFunction{
 
     @Override
     public Double apply(LessonTime lessonTime) {
-        TessellationBox<Worker<CycleFactory>> boxConstrainingCycle = functionOwner.getBoxConstrainingCycle();
+        TessellationBox<CycleFactory> boxConstrainingCycle = functionOwner.getBoxConstrainingCycle();
         if (boxConstrainingCycle==null) return 0D;
-        Set<CanTessellate<Worker<CycleFactory>>> contentsIncludingChildren = boxConstrainingCycle.getContentsIncludingChildren();
+        Set<CanTessellate<CycleFactory>> contentsIncludingChildren = boxConstrainingCycle.getContentsIncludingChildren();
         boolean anyMatch = false;
-        for (CanTessellate<Worker<CycleFactory>> canTessellate : contentsIncludingChildren) {
+        for (CanTessellate<CycleFactory> canTessellate : contentsIncludingChildren) {
             if (canTessellate.isIncomplete()) {
                 LessonCycle tessellate = (LessonCycle) canTessellate;
                 CycleFactory cycleFactory = factoryRegistryReadQueries.get(tessellate);

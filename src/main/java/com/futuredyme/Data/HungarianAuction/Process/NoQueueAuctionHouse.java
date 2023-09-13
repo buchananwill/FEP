@@ -10,13 +10,14 @@ import java.util.concurrent.atomic.AtomicInteger;
  * All auctions in the stack all called in LIFO order, as soon as the callRunningAuctions method is called.
  * */
 
-public class NoQueueAuctionHouse<T> {
+public class NoQueueAuctionHouse<T> implements AuctionHouse<T> {
     AtomicInteger cancelledAuctionCounter = new AtomicInteger();
 
     // Initialise auction queue and finished auction list.
     private final Deque<AllocationAuction<T>> completedAuctions = new ArrayDeque<>();
     private final Deque<AllocationAuction<T>> voidedAuctions = new ArrayDeque<>();
 
+    @Override
     public void holdAuction(WorkerPool<T> workerPool, TaskBatch<T> taskBatch, Set<ProtectedWorkers<T>> protectedResources) {
 
         AllocationAuction<T> auction = new AllocationAuction<>(workerPool, taskBatch);
@@ -50,7 +51,13 @@ public class NoQueueAuctionHouse<T> {
         completedAuctions.push(auction);
     }
 
+    @Override
+    public void holdAuction(WorkerPool<T> workerPool, Set<TaskSource<T>> taskSources, Set<ProtectedWorkers<T>> protectedResources, int currentTokenSize) {
 
+    }
+
+
+    @Override
     public Set<TaskSource<T>> getTaskSourcesFromLastAuction() {
         if (!completedAuctions.isEmpty()) {
             AllocationAuction<T> peek = completedAuctions.peek();

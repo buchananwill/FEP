@@ -4,8 +4,9 @@ import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.School.RaisePriorityAllocation;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
-import com.futuredyme.Data.HungarianAuction.Elements.Worker;
+import com.futuredyme.Data.HungarianAuction.Elements.WorkerDomain;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
+import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
@@ -22,14 +23,14 @@ import java.util.stream.Collectors;
  * Examples: FormGroupBox (unless students are exactly aligned in their attendance), YearGroupCycleBox <br/>
  * <b>Needs an observer pattern method to ring fence allocations that aren't urgent but are constrained.</b>
  */
-public abstract class AbstractCycleBox<P extends Person> implements TessellationBox<Worker<CycleFactory>>, ResourceMonitor<CycleFactory> {
+public abstract class AbstractCycleBox<P extends Person> implements TessellationBox<CycleFactory>, ResourceMonitor<CycleFactory> {
 
     protected static final AtomicInteger containerCount = new AtomicInteger();
     protected final int id;
-    protected final Map<Worker<CycleFactory>, Set<Domain<Worker<CycleFactory>>>> unitToDomainSetMap = new HashMap<>();
-    protected final Map<Worker<CycleFactory>, CanTessellate<Worker<CycleFactory>>> unitToOccupierMap = new HashMap<>();
-    protected final Set<CanTessellate<Worker<CycleFactory>>> cyclesAtThisLevel = new HashSet<>();
-    protected Set<Domain<Worker<CycleFactory>>> domains;
+    protected final Map<Worker<CycleFactory>, Set<WorkerDomain<CycleFactory>>> workerToDomainSetMap = new HashMap<>();
+    protected final Map<Worker<CycleFactory>, CanTessellate<CycleFactory>> workerToOccupierMap = new HashMap<>();
+    protected final Set<CanTessellate<CycleFactory>> cyclesAtThisLevel = new HashSet<>();
+    protected Set<WorkerDomain<CycleFactory>> workerDomains;
     protected List<Observer> observers = new ArrayList<>();
     protected MultiLayerCycleBox<? extends Person> parentBox;
     protected String description;
@@ -37,9 +38,9 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
     protected Map<CycleFactory, AlertLevel<CycleFactory>> alertLevels = new HashMap<>();
     protected RaisePriorityAllocation<CycleFactory> raisePriorityAllocation;
 
-    public AbstractCycleBox(@NotNull Set<Domain<Worker<CycleFactory>>> domains, RaisePriorityAllocation<CycleFactory> raisePriorityAllocation) {
+    public AbstractCycleBox(@NotNull Set<WorkerDomain<CycleFactory>> workerDomains, RaisePriorityAllocation<CycleFactory> raisePriorityAllocation) {
         id = containerCount.incrementAndGet();
-        this.domains = domains;
+        this.workerDomains = workerDomains;
         performUnitToDomainMapping();
         this.raisePriorityAllocation = raisePriorityAllocation;
     }
@@ -53,11 +54,11 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
 
     private void checkYellowAlertLevel(Integer integer, Set<CycleFactory> cycleFactories) {
         int maxBandwidth = integer * cycleFactories.size();
-        Set<Worker<CycleFactory>> unMappedUnitsFullHierarchy = getUnMappedUnitsFullHierarchy();
-        Set<Domain<Worker<CycleFactory>>> unusedDomainsOnYellowAlert = cycleFactories.stream().map(CycleFactory::getUnusedDomains).flatMap(Set::stream).collect(Collectors.toSet());
+        Set<Worker<CycleFactory>> unMappedWorkersFullHierarchy = getUnMappedWorkersFullHierarchy();
+        Set<WorkerDomain<CycleFactory>> unusedDomainsOnYellowAlert = cycleFactories.stream().map(CycleFactory::getUnusedDomains).flatMap(Set::stream).collect(Collectors.toSet());
         unusedDomainsOnYellowAlert.forEach(domain -> {
-            HashSet<Worker<CycleFactory>> timetablePeriods = new HashSet<>(domain.unitsInThisDomain());
-            timetablePeriods.retainAll(unMappedUnitsFullHierarchy);
+            HashSet<Worker<CycleFactory>> timetablePeriods = new HashSet<>(domain.workersInThisDomain());
+            timetablePeriods.retainAll(unMappedWorkersFullHierarchy);
             if (timetablePeriods.size() == maxBandwidth && cycleFactories.stream().allMatch(cycleFactory -> cycleFactory.getUnusedDomains().contains(domain))) {
                 Set<WorkerGrouping<CycleFactory>> lessonTimeSet = timetablePeriods.stream().map(cycleFactoryWorker -> (TimetablePeriod) cycleFactoryWorker).map(LessonTime::new).collect(Collectors.toSet());
                 System.out.println("Yellow Alert");
@@ -73,23 +74,23 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
     }
 
     private void performUnitToDomainMapping() {
-        domains.forEach(domain ->
-                domain.unitsInThisDomain().forEach(unit ->
-                        unitToDomainSetMap.computeIfAbsent(unit, k -> new HashSet<>()).add(domain))
+        workerDomains.forEach(domain ->
+                domain.workersInThisDomain().forEach(worker ->
+                        workerToDomainSetMap.computeIfAbsent(worker, k -> new HashSet<>()).add(domain))
         );
     }
 
     @Override
-    public boolean assignSubDomain(@NotNull SubDomain<Worker<CycleFactory>> subDomain, CanTessellate<Worker<CycleFactory>> occupier) {
-        Set<Worker<CycleFactory>> units = subDomain.getUnits();
+    public boolean assignWorkerGrouping(@NotNull WorkerGrouping<CycleFactory> workerGrouping, CanTessellate<CycleFactory> occupier) {
+        Set<Worker<CycleFactory>> units = workerGrouping.getWorkerUnits();
         if (occupier == null) {
-            units.forEach(unitToOccupierMap::remove);
+            units.forEach(workerToOccupierMap::remove);
         }
-        HashSet<Worker<CycleFactory>> timetablePeriods = new HashSet<>(unitToDomainSetMap.keySet());
-        timetablePeriods.removeAll(this.getMappedUnitsIncludingChildren());
+        HashSet<Worker<CycleFactory>> timetablePeriods = new HashSet<>(workerToDomainSetMap.keySet());
+        timetablePeriods.removeAll(this.getMappedWorkersIncludingChildren());
         if (timetablePeriods.containsAll(units)) {
             units.forEach(timetablePeriod -> {
-                        unitToOccupierMap.put(timetablePeriod, occupier);
+                        workerToOccupierMap.put(timetablePeriod, occupier);
                     }
             );
 
@@ -98,7 +99,7 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
     }
 
     @Override
-    public boolean contains(CanTessellate<Worker<CycleFactory>> iCanTessellate) {
+    public boolean contains(CanTessellate<CycleFactory> iCanTessellate) {
         return cyclesAtThisLevel.contains(iCanTessellate);
     }
 
@@ -161,116 +162,116 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
      */
 
     @Override
-    public boolean excludes(CanTessellate<Worker<CycleFactory>> iCanTessellate) {
+    public boolean excludes(CanTessellate<CycleFactory> iCanTessellate) {
         if (!(iCanTessellate instanceof LessonCycle)) return true;
-        Set<Worker<CycleFactory>> occupied = new HashSet<>(getMappedUnitsIncludingChildren());
-        occupied.addAll(getMappedUnitsIncludingParents());
+        Set<Worker<CycleFactory>> occupied = new HashSet<>(getMappedWorkersIncludingChildren());
+        occupied.addAll(getMappedWorkersIncludingParents());
         return !iCanTessellate.getShape().stream()
                 .filter(occupied::contains)
                 .allMatch(timetablePeriod -> {
-                    if (!unitToOccupierMap.containsKey(timetablePeriod)) return true;
-                    else return unitToOccupierMap.get(timetablePeriod).equals(iCanTessellate);
+                    if (!workerToOccupierMap.containsKey(timetablePeriod)) return true;
+                    else return workerToOccupierMap.get(timetablePeriod).equals(iCanTessellate);
                 });
 
     }
 
     @Override
-    public boolean add(CanTessellate<Worker<CycleFactory>> canTessellate) {
+    public boolean add(CanTessellate<CycleFactory> canTessellate) {
         if (excludes(canTessellate)) return false;
         cyclesAtThisLevel.add(canTessellate);
         return true;
     }
 
     @Override
-    public boolean remove(CanTessellate<Worker<CycleFactory>> iCanTessellate) {
+    public boolean remove(CanTessellate<CycleFactory> iCanTessellate) {
         return cyclesAtThisLevel.remove(iCanTessellate);
     }
 
     @Override
-    public @NotNull Set<CanTessellate<Worker<CycleFactory>>> getContents() {
+    public @NotNull Set<CanTessellate<CycleFactory>> getContents() {
         return Collections.unmodifiableSet(cyclesAtThisLevel);
     }
 
     @Override
-    public @NotNull Set<CanTessellate<Worker<CycleFactory>>> getContentsIncludingParents() {
-        Set<CanTessellate<Worker<CycleFactory>>> contents = new HashSet<>(this.getContents());
+    public @NotNull Set<CanTessellate<CycleFactory>> getContentsIncludingParents() {
+        Set<CanTessellate<CycleFactory>> contents = new HashSet<>(this.getContents());
         if (this.parentBox!=null) contents.addAll(parentBox.getContentsIncludingParents());
         return contents;
     }
 
     @Override
-    public CanTessellate<Worker<CycleFactory>> getOwnerOf(Worker<CycleFactory> tessellationUnit) {
-        if (unitToOccupierMap.containsKey(tessellationUnit)) {
-            return unitToOccupierMap.get(tessellationUnit);
+    public CanTessellate<CycleFactory> getEmployerOf(Worker<CycleFactory> cycleFactoryWorker) {
+        if (workerToOccupierMap.containsKey(cycleFactoryWorker)) {
+            return workerToOccupierMap.get(cycleFactoryWorker);
         } else if (parentBox!=null) {
-            return parentBox.getOwnerOf(tessellationUnit);
+            return parentBox.getEmployerOf(cycleFactoryWorker);
         }
         return null;
     }
 
     @Override
     @NotNull
-    public Set<SubDomain<Worker<CycleFactory>>> getSubDomains() {
+    public Set<WorkerGrouping<CycleFactory>> getWorkerGroupings() {
         return getDomains().stream().flatMap(aDomain -> aDomain.getAllSubDomains().stream()).collect(Collectors.toSet());
     }
 
     @Override
-    public @NotNull Set<SubDomain<Worker<CycleFactory>>> getSubDomains(int subDomainSize) {
-        return getSubDomains().stream().filter(subD -> subD.getSize()==subDomainSize).collect(Collectors.toSet());
+    public @NotNull Set<WorkerGrouping<CycleFactory>> getWorkerGroupings(int workerGroupingSize) {
+        return getWorkerGroupings().stream().filter(subD -> subD.getSize()== workerGroupingSize).collect(Collectors.toSet());
     }
 
     @Override
-    public Set<Domain<Worker<CycleFactory>>> getDomains(SubDomain<Worker<CycleFactory>> subDomain) {
-        return subDomain.getUnits().stream().map(unitToDomainSetMap::get).flatMap(Set::stream).collect(Collectors.toSet());
+    public Set<WorkerDomain<CycleFactory>> getDomains(WorkerGrouping<CycleFactory> workerGrouping) {
+        return workerGrouping.getWorkerUnits().stream().map(workerToDomainSetMap::get).flatMap(Set::stream).collect(Collectors.toSet());
     }
 
     @Override
-    public Set<Domain<Worker<CycleFactory>>> getDomainsWithAvailability() {
-        HashSet<Domain<Worker<CycleFactory>>> domainsAvailableHashSet = new HashSet<>();
-        HashSet<Domain<Worker<CycleFactory>>> domainsHashSetUnchecked = new HashSet<>(this.domains);
-        Deque<Worker<CycleFactory>> unmappedWorkerDeque = new ArrayDeque<>(getUnMappedUnitsFullHierarchy());
+    public Set<WorkerDomain<CycleFactory>> getDomainsWithAvailability() {
+        HashSet<WorkerDomain<CycleFactory>> domainsAvailableHashSet = new HashSet<>();
+        HashSet<WorkerDomain<CycleFactory>> domainsHashSetUnchecked = new HashSet<>(this.workerDomains);
+        Deque<Worker<CycleFactory>> unmappedWorkerDeque = new ArrayDeque<>(getUnMappedWorkersFullHierarchy());
         while (!domainsHashSetUnchecked.isEmpty() && !unmappedWorkerDeque.isEmpty()) {
             Worker<CycleFactory> nextAvailableWorker = unmappedWorkerDeque.poll();
-                Set<Domain<Worker<CycleFactory>>> domainSet = unitToDomainSetMap.get(nextAvailableWorker);
-                domainsAvailableHashSet.addAll(domainSet);
-                domainsHashSetUnchecked.removeAll(domainSet);
+                Set<WorkerDomain<CycleFactory>> workerDomainSet = workerToDomainSetMap.get(nextAvailableWorker);
+                domainsAvailableHashSet.addAll(workerDomainSet);
+                domainsHashSetUnchecked.removeAll(workerDomainSet);
         }
         return domainsAvailableHashSet;
     }
 
     @Override
-    public Set<Worker<CycleFactory>> getMappedUnitsIncludingParents() {
-        Set<Worker<CycleFactory>> mappedUnits = unitToOccupierMap.isEmpty() ? new HashSet<>() : new HashSet<>(unitToOccupierMap.keySet());
+    public Set<Worker<CycleFactory>> getMappedWorkersIncludingParents() {
+        Set<Worker<CycleFactory>> mappedUnits = workerToOccupierMap.isEmpty() ? new HashSet<>() : new HashSet<>(workerToOccupierMap.keySet());
         if (parentBox != null) {
-            mappedUnits.addAll(parentBox.getMappedUnitsIncludingParents());
+            mappedUnits.addAll(parentBox.getMappedWorkersIncludingParents());
         }
         return mappedUnits;
     }
 
     @Override
-    public Set<Worker<CycleFactory>> getMappedUnitsIncludingChildren() {
-        return unitToOccupierMap.keySet();
+    public Set<Worker<CycleFactory>> getMappedWorkersIncludingChildren() {
+        return workerToOccupierMap.keySet();
     }
 
     @Override
-    public Set<Worker<CycleFactory>> getUnMappedUnitsThisLevel() {
-        HashSet<Worker<CycleFactory>> timetablePeriods = new HashSet<>(unitToDomainSetMap.keySet());
-        timetablePeriods.removeAll(unitToOccupierMap.keySet());
+    public Set<Worker<CycleFactory>> getUnMappedWorkersThisLevel() {
+        HashSet<Worker<CycleFactory>> timetablePeriods = new HashSet<>(workerToDomainSetMap.keySet());
+        timetablePeriods.removeAll(workerToOccupierMap.keySet());
         return timetablePeriods;
     }
 
     @Override
-    public Set<Worker<CycleFactory>> getUnMappedUnitsIncludingParents() {
-        HashSet<Worker<CycleFactory>> unmappedPeriods = new HashSet<>(getUnMappedUnitsThisLevel());
-        if (parentBox != null) unmappedPeriods.removeAll(parentBox.getMappedUnitsIncludingParents());
+    public Set<Worker<CycleFactory>> getUnMappedWorkersIncludingParents() {
+        HashSet<Worker<CycleFactory>> unmappedPeriods = new HashSet<>(getUnMappedWorkersThisLevel());
+        if (parentBox != null) unmappedPeriods.removeAll(parentBox.getMappedWorkersIncludingParents());
         return unmappedPeriods;
     }
 
     @Override
-    public Set<Worker<CycleFactory>> getUnMappedUnitsFullHierarchy() {
-        Set<Worker<CycleFactory>> unMappedUnitsThisLevel = new HashSet<>(getUnMappedUnitsThisLevel());
-        unMappedUnitsThisLevel.removeAll(getMappedUnitsIncludingParents());
-        unMappedUnitsThisLevel.removeAll(getMappedUnitsIncludingChildren());
+    public Set<Worker<CycleFactory>> getUnMappedWorkersFullHierarchy() {
+        Set<Worker<CycleFactory>> unMappedUnitsThisLevel = new HashSet<>(getUnMappedWorkersThisLevel());
+        unMappedUnitsThisLevel.removeAll(getMappedWorkersIncludingParents());
+        unMappedUnitsThisLevel.removeAll(getMappedWorkersIncludingChildren());
         return unMappedUnitsThisLevel;
     }
 
@@ -337,16 +338,16 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
     }
 
     @Override
-    public int compareTo(@NotNull TessellationBox<Worker<CycleFactory>> otherTessellationBox) {
+    public int compareTo(@NotNull TessellationBox<CycleFactory> otherTessellationBox) {
         if (this.equals(otherTessellationBox)) return 0;
-        int capacityComparison = this.getUnMappedUnitsFullHierarchy().size() - otherTessellationBox.getUnMappedUnitsFullHierarchy().size();
+        int capacityComparison = this.getUnMappedWorkersFullHierarchy().size() - otherTessellationBox.getUnMappedWorkersFullHierarchy().size();
         return capacityComparison == 0 ? this.hashCode() - otherTessellationBox.hashCode() : capacityComparison;
     }
 
     abstract protected void propagateNotifyDownwards();
 
     @Override
-    public Set<Domain<Worker<CycleFactory>>> getDomains() {
-        return Collections.unmodifiableSet(domains);
+    public Set<WorkerDomain<CycleFactory>> getDomains() {
+        return Collections.unmodifiableSet(workerDomains);
     }
 }

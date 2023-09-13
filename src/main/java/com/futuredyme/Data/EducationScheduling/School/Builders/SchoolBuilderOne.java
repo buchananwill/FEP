@@ -1,4 +1,4 @@
-package com.futuredyme.Data.EducationScheduling.School;
+package com.futuredyme.Data.EducationScheduling.School.Builders;
 
 import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
@@ -7,7 +7,9 @@ import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryBuilder;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryRegistryReadOnly;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
+import com.futuredyme.Data.EducationScheduling.School.*;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
+import com.futuredyme.Data.HungarianAuction.Elements.RedundantSeeming.TaskPool;
 import com.futuredyme.Data.HungarianAuction.Process.NoQueueAuctionHouse;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.People.Student;
@@ -18,7 +20,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class SchoolBuilder implements RaisePriorityAllocation<CycleFactory>, SchoolBuilderInterface {
+public class SchoolBuilderOne implements RaisePriorityAllocation<CycleFactory>, SchoolBuilderInterface {
     private final CycleFactoryBuilder cycleFactoryBuilder;
     private final CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly;
     private final CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly;
@@ -27,7 +29,7 @@ public class SchoolBuilder implements RaisePriorityAllocation<CycleFactory>, Sch
 //    private final TaskAuctionHouse<CycleFactory> taskAuctionHouse = new TaskAuctionHouse<>();
     private final NoQueueAuctionHouse<CycleFactory> noQueueAuctionHouse = new NoQueueAuctionHouse<>();
 
-    public SchoolBuilder(CycleBoxBuilder cycleBoxBuilder, CycleFactoryBuilder cycleFactoryBuilder) {
+    public SchoolBuilderOne(CycleBoxBuilder cycleBoxBuilder, CycleFactoryBuilder cycleFactoryBuilder) {
         this.cycleFactoryBuilder = cycleFactoryBuilder;
         this.cycleFactoryRegistryReadOnly = cycleFactoryBuilder.getCycleFactoryRegistry();
         this.cycleBoxBuilder = cycleBoxBuilder;
@@ -149,7 +151,7 @@ public class SchoolBuilder implements RaisePriorityAllocation<CycleFactory>, Sch
 
         while (cycleFactoryTaskPool.hasNextTaskBatch()) {
             // Create the Year Group task pool.
-            WorkerPool<CycleFactory> workerPool = Utils.getCycleFactoryWorkerPool(cycleBox, cycleFactoryTaskPool);
+//            WorkerPool<CycleFactory> workerPool;  = Utils.getCycleFactoryWorkerPool(cycleBox, cycleFactoryTaskPool);
 
             // Year Group Cycles Generated Via Allocation Auction
 

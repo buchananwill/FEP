@@ -4,26 +4,26 @@ import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 
 import java.util.*;
 
-public abstract class TessellationBoxSolver<U extends Comparable<U>> {
+public abstract class TessellationBoxSolver<T> {
 
-    protected final LinkedList<CanTessellate<U>> tessellationQueue = new LinkedList<>();
+    protected final LinkedList<CanTessellate<T>> tessellationQueue = new LinkedList<>();
 
-    protected final TreeSet<TessellationBox<U>> tessellationBoxTreeSet = new TreeSet<>();
+    protected final TreeSet<TessellationBox<T>> tessellationBoxTreeSet = new TreeSet<>();
 
     public TessellationBoxSolver() {
 
     }
-    public Set<TessellationBox<U>> getTessellatedItems() {
+    public Set<TessellationBox<T>> getTessellatedItems() {
         return new HashSet<>(tessellationBoxTreeSet);
     };
 
-    public boolean solve(Collection<CanTessellate<U>> itemsToBeTessellated) {
+    public boolean solve(Collection<CanTessellate<T>> itemsToBeTessellated) {
         // Begin logic for solving Tessellation.
         tessellationQueue.addAll(itemsToBeTessellated);
         tessellationQueue.sort(this.getTessellatorComparator());
 
         while(!tessellationQueue.isEmpty()) {
-            CanTessellate<U> nextCanTessellate = tessellationQueue.pop();
+            CanTessellate<T> nextCanTessellate = tessellationQueue.pop();
             if (!insertNextItem(nextCanTessellate)) {
                 tessellationQueue.push(nextCanTessellate);
                 addMoreBoxes();
@@ -32,7 +32,7 @@ public abstract class TessellationBoxSolver<U extends Comparable<U>> {
         return true;
     }
 
-    protected Comparator<CanTessellate<U>> getTessellatorComparator() {
+    protected Comparator<CanTessellate<T>> getTessellatorComparator() {
         return (o1, o2) -> {
                 if (o1 != null && o2 != null){
                     return Integer.compare(o1.getSize(), o2.getSize());
@@ -41,12 +41,12 @@ public abstract class TessellationBoxSolver<U extends Comparable<U>> {
             };
         }
 
-    protected boolean insertNextItem(CanTessellate<U> iCanTessellate) {
-        Optional<TessellationBox<U>> suitableBox = tessellationBoxTreeSet.stream()
+    protected boolean insertNextItem(CanTessellate<T> iCanTessellate) {
+        Optional<TessellationBox<T>> suitableBox = tessellationBoxTreeSet.stream()
                 .filter(uTessellationBox -> !uTessellationBox.excludes(iCanTessellate))
                 .findFirst();
         if (suitableBox.isPresent()) {
-            TessellationBox<U> box = suitableBox.get();
+            TessellationBox<T> box = suitableBox.get();
             tessellationBoxTreeSet.remove(box);
             suitableBox.get().add(iCanTessellate);
             tessellationBoxTreeSet.add(box);
@@ -56,7 +56,7 @@ public abstract class TessellationBoxSolver<U extends Comparable<U>> {
 
 
     private void addMoreBoxes(){
-        Set<CanTessellate<U>> itemsNeedingBoxes = new HashSet<>();
+        Set<CanTessellate<T>> itemsNeedingBoxes = new HashSet<>();
 
         tessellationQueue.forEach(item -> {
             if (itemNeedsNewBox(item)) {
@@ -69,9 +69,9 @@ public abstract class TessellationBoxSolver<U extends Comparable<U>> {
     }
 
 
-    private boolean itemNeedsNewBox(CanTessellate<U> iCanTessellate) {
+    private boolean itemNeedsNewBox(CanTessellate<T> iCanTessellate) {
        return tessellationBoxTreeSet.stream().allMatch(tessellationBox -> tessellationBox.excludes(iCanTessellate));
     }
 
-    protected abstract void createBox(CanTessellate<U> iCanTessellate);
+    protected abstract void createBox(CanTessellate<T> iCanTessellate);
     }

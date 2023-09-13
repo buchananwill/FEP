@@ -3,7 +3,7 @@ package com.futuredyme.Data.EducationScheduling.Boxes;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.School.RaisePriorityAllocation;
 import com.futuredyme.Data.People.Student;
-import com.futuredyme.Data.Scheduling.TimetablePeriodDomainFactory;
+import com.futuredyme.Data.Scheduling.CycleDomainFactory;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
 import com.futuredyme.Sandbox.YearGroup;
 
@@ -13,13 +13,13 @@ import java.util.*;
 
 public class CycleBoxBuilder {
 
-    private final TimetablePeriodDomainFactory domainFactory;
+    private final CycleDomainFactory domainFactory;
     public static final Duration STANDARD_DOMAIN_SIZE = Duration.of(12, ChronoUnit.HOURS);
     private RaisePriorityAllocation<CycleFactory> raisePriorityAllocation;
     private final CycleBoxRegistry cycleBoxRegistry;
 
     public CycleBoxBuilder(TimetableQuery timetableQuery, CycleBoxRegistry cycleBoxRegistry) {
-        domainFactory = new TimetablePeriodDomainFactory(timetableQuery);
+        domainFactory = new CycleDomainFactory(timetableQuery);
         this.cycleBoxRegistry = cycleBoxRegistry;
     }
 

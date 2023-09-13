@@ -1,7 +1,7 @@
 package com.futuredyme.Data.HungarianAuction.Process;
 
 import com.futuredyme.Data.HungarianAuction.Elements.ProtectedWorkers;
-import com.futuredyme.Data.HungarianAuction.Elements.TaskPool;
+import com.futuredyme.Data.HungarianAuction.Elements.RedundantSeeming.TaskPool;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskSource;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerPool;
 

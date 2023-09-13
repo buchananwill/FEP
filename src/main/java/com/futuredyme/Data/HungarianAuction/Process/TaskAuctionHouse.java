@@ -1,6 +1,7 @@
 package com.futuredyme.Data.HungarianAuction.Process;
 
 import com.futuredyme.Data.HungarianAuction.Elements.*;
+import com.futuredyme.Data.HungarianAuction.Elements.RedundantSeeming.TaskPool;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;

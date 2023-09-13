@@ -135,11 +135,11 @@ public class Benchmark {
                 }
             }
             System.out.println("Number of periods in " + key + " cycles: " + cyclesList.stream().mapToInt(LessonCycle::getNumPeriods).sum());
-            List<CanTessellate<Worker<CycleFactory>>> nextUntessellatedList = new ArrayList<>(cyclesList);
+            List<CanTessellate<CycleFactory>> nextUntessellatedList = new ArrayList<>(cyclesList);
             CycleBoxTessellator myFirstTessellator = new CycleBoxTessellator(key, queryEngine);
             System.out.println("Beginning Tessellation");
             if (myFirstTessellator.solve(nextUntessellatedList)) {
-                Set<TessellationBox<Worker<CycleFactory>>> boxTessellatorSet = myFirstTessellator.getTessellatedItems();
+                Set<TessellationBox<CycleFactory>> boxTessellatorSet = myFirstTessellator.getTessellatedItems();
                 int numBoxes = boxTessellatorSet.size();
                 System.out.println("Number of boxes created: " + numBoxes);
                 Set<SingleLayerCycleBox<Person>> subjectCycleBoxSet = boxTessellatorSet

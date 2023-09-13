@@ -1,13 +1,16 @@
 package com.futuredyme.Data.Tessellation;
 
+import com.futuredyme.Data.HungarianAuction.Elements.Worker;
+
 import java.util.Set;
 
-public interface CanTessellate<U> {
+public interface CanTessellate<T> {
     /**
      * Returns the shape of this item.
+     *
      * @return A list representing the shape of this item.
      */
-    Set<U> getShape();
+    Set<Worker<T>> getShape();
 
     /**
      * Returns the size of this item.

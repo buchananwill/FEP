@@ -34,8 +34,8 @@ public class GUITest extends JFrame implements ItemListener {
 
     private SchedulingAction action = new ConsolePrintPeriodAndSubjects();
 
-    public GUITest(Timetable timetable, List<TessellationBox<Worker<CycleFactory>>> injectedBoxList) {
-        List<TessellationBox<Worker<CycleFactory>>> boxList = new ArrayList<>(injectedBoxList);
+    public GUITest(Timetable timetable, List<TessellationBox<CycleFactory>> injectedBoxList) {
+        List<TessellationBox<CycleFactory>> boxList = new ArrayList<>(injectedBoxList);
         Collections.shuffle(boxList);
         this.timetable = timetable;
         Container contentPane = this.getContentPane();
@@ -76,17 +76,17 @@ public class GUITest extends JFrame implements ItemListener {
     public void itemStateChanged(ItemEvent e) {
         if (e.getStateChange() == ItemEvent.SELECTED &&
         e.getSource() == this.boxChooser.getBoxChooser()) {
-            TessellationBox<Worker<CycleFactory>> selection = this.boxChooser.getSelection();
+            TessellationBox<CycleFactory> selection = this.boxChooser.getSelection();
             sendBoxToPanels(selection);
 
             this.repaint();
         }
     }
 
-    private void sendBoxToPanels(TessellationBox<Worker<CycleFactory>> selection) {
+    private void sendBoxToPanels(TessellationBox<CycleFactory> selection) {
         action.setBoxInFocus(selection);
         Set<Worker<CycleFactory>> allPeriods = new HashSet<>(timetable.getPeriods());
-        Set<CanTessellate<Worker<CycleFactory>>> contentsIncludingParents = selection.getContentsIncludingParents();
+        Set<CanTessellate<CycleFactory>> contentsIncludingParents = selection.getContentsIncludingParents();
                 contentsIncludingParents.stream().map(canTessellate -> (LessonCycle) canTessellate)
                 .forEach(this::sendCycleToPanels);
 //        selection.getContents().stream().map(canTessellate -> (LessonCycle) canTessellate).forEach(this::sendCycleToPanels);

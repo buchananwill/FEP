@@ -1,7 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Cycle;
 
-import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
-import com.futuredyme.Data.People.Person;
+import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 
 import java.util.List;
 import java.util.Map;
@@ -14,5 +13,5 @@ public interface CycleFactoryRegistryReadOnly {
 
     Map<LessonCycle, CycleFactory> getCycleToFactoryMap();
 
-    List<? extends CycleFactory> getFactoriesForBox(AbstractCycleBox<? extends Person> box);
+    List<? extends CycleFactory> getFactoriesForBox(TessellationBox<CycleFactory> box);
 }

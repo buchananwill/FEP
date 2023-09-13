@@ -1,4 +1,8 @@
-package com.futuredyme.Data.HungarianAuction.Elements;
+package com.futuredyme.Data.HungarianAuction.Elements.RedundantSeeming;
+
+import com.futuredyme.Data.HungarianAuction.Elements.TaskBatch;
+import com.futuredyme.Data.HungarianAuction.Elements.TaskOffering;
+import com.futuredyme.Data.HungarianAuction.Elements.TaskSource;
 
 import java.util.*;
 import java.util.stream.Collectors;
