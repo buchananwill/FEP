@@ -18,42 +18,41 @@ public class NoQueueAuctionHouse<T> implements AuctionHouse<T> {
     private final Deque<AllocationAuction<T>> voidedAuctions = new ArrayDeque<>();
 
     @Override
-    public void holdAuction(WorkerPool<T> workerPool, TaskBatch<T> taskBatch, Set<ProtectedWorkers<T>> protectedResources) {
+    public AllocationAuction.AuctionState holdAuction(WorkerPool<T> workerPool, TaskBatch<T> taskBatch, Set<ProtectedWorkers<T>> protectedResources) {
 
         AllocationAuction<T> auction = new AllocationAuction<>(workerPool, taskBatch);
         auction.setProtectedResources(protectedResources);
-        auction.run();
+        auction.validateState();
 
-        if (auction.getCurrentState() == AllocationAuction.AuctionState.COMPLETE_NULL) {
-//                System.out.println("Run out of buyers.");
-            return;
+
+        AllocationAuction.AuctionState auctionState = auction.callAuction();
+        if (auctionState != AllocationAuction.AuctionState.SUCCESS) {
+            return auctionState;
         }
 
-        AuctionResult<T> result = auction.callAuction();
-        if (auction.getCurrentState() != AllocationAuction.AuctionState.SUCCESS) {
-            throw new IllegalStateException("Need to re-do handling failed auction series.");
-        }
+        AuctionResult<T> result = auction.getResult();
 
 //        System.out.println("Calling auction.");
         Set<Assignment<T>> winningAssignmentSet = result.getAssignmentSet();
 
-//        Assign the winning workers.
+//        Assign the winning workerGrouping.
 //            System.out.println("Selling Lots.");
             List<WorkerGrouping<T>> assignedWorkers = result.getAssignedWorkers();
             workerPool.assignAll(assignedWorkers);
             winningAssignmentSet.forEach(assignment -> {
-                WorkerGrouping<T> workerGrouping = assignment.workers();
+                WorkerGrouping<T> workerGrouping = assignment.workerGrouping();
                 TaskSource<T> taskSource = assignment.task().getTaskSource();
                 taskSource.receiveWorkerGrouping(workerGrouping, assignment.task().getEntryToken());
                     }
             );
 
         completedAuctions.push(auction);
+        return auctionState;
     }
 
     @Override
-    public void holdAuction(WorkerPool<T> workerPool, Set<TaskSource<T>> taskSources, Set<ProtectedWorkers<T>> protectedResources, int currentTokenSize) {
-
+    public AllocationAuction.AuctionState holdAuction(WorkerPool<T> workerPool, Set<TaskSource<T>> taskSources, Set<ProtectedWorkers<T>> protectedResources, int currentTokenSize) {
+        return AllocationAuction.AuctionState.COMPLETE_NULL;
     }
 
 
@@ -65,5 +64,17 @@ public class NoQueueAuctionHouse<T> implements AuctionHouse<T> {
 
         }
         else return new HashSet<>();
+    }
+
+    @Override
+    public boolean rebateTokensForLastFailedAuctions() {
+
+        return false;
+    }
+
+    @Override
+    public boolean revokeAssignmentsForLastSuccessfulAuction() {
+
+        return false;
     }
 }

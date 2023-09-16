@@ -20,7 +20,7 @@ public interface TaskSource<T> {
 
     boolean workerGroupingIsFeasible(WorkerGrouping<CycleFactory> cycleFactoryWorkerGrouping);
 
-    void recallWorkerGrouping(WorkerGrouping<T> workerGrouping);
+    void recallWorkerGrouping(WorkerGrouping<T> workerGrouping, EntryToken<T> entryToken);
 
     boolean hasEnoughWorkersOfSize(int tokenSize);
 
@@ -35,4 +35,6 @@ public interface TaskSource<T> {
     Set<WorkerDomain<T>> getUnusedDomains();
 
     TaskOffering<T> getTaskOfSize(int size);
+
+    void rebateToken(EntryToken<T> entryToken);
 }

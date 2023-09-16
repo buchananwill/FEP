@@ -9,6 +9,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryRegistryReadOnl
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.School.*;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
+import com.futuredyme.Data.HungarianAuction.Process.AllocationAuction;
 import com.futuredyme.Data.HungarianAuction.Process.AuctionHouse;
 import com.futuredyme.Data.HungarianAuction.Process.DomainLimitedAuctionHouse;
 import com.futuredyme.Data.People.Person;
@@ -162,31 +163,67 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
     private void allocateForThisBox(TessellationBox<CycleFactory> tessellationBox) {
         List<? extends CycleFactory> factoriesForBox = cycleFactoryRegistryReadOnly.getFactoriesForBox(tessellationBox);
 
-        while (true) {
+        boolean extendBranch = true;
+
+        while (extendBranch) {
             int currentTokenSize = factoriesForBox.stream().map(CycleFactory::getMaxUnallocatedTokenSize).max(Comparator.naturalOrder()).orElse(0);
             if (currentTokenSize==ZERO_TOKEN_SIZE) return;
 
+            // Acquiring data to set up a new auction.
+
+            // 1. Tasks
             List<? extends CycleFactory> cycleFactories = factoriesForBox.stream().filter(cycleFactory -> cycleFactory.hasTokensOfSize(currentTokenSize)).toList();
             Set<TaskSource<CycleFactory>> taskSources = cycleFactories.stream().map(cycleFactory -> (TaskSource<CycleFactory>) cycleFactory).collect(Collectors.toSet());
 
+            // 2. Workers
             Set<Worker<CycleFactory>> unMappedWorkersFullHierarchy = tessellationBox.getUnMappedWorkersFullHierarchy();
             Set<WorkerDomain<CycleFactory>> tessellationBoxDomains = tessellationBox.getDomains();
-
             WorkerPool<CycleFactory> cycleFactoryWorkerPool = new WorkerPool<>(unMappedWorkersFullHierarchy);
             cycleFactoryWorkerPool.setDomains(tessellationBoxDomains);
+
+            // 3. Alert levels
             Map<CycleFactory, AlertLevel<CycleFactory>> alertLevels = ((AbstractCycleBox<Person>) tessellationBox).getAlertLevels();
             Set<Worker<CycleFactory>> unMappedWorkersFullHierarchy1 = new HashSet<>(tessellationBox.getUnMappedWorkersFullHierarchy());
             calculateAlertThresholdsForSingletonGroupings(alertLevels, unMappedWorkersFullHierarchy1);
             Set<ProtectedWorkers<CycleFactory>> protectedWorkers = computeProtectedWorkers(taskSources.size(), alertLevels, currentTokenSize);
-            auctionHouse.holdAuction(cycleFactoryWorkerPool, taskSources, protectedWorkers, currentTokenSize);
+
+            // Holding the auction.
+
+            AllocationAuction.AuctionState auctionState = auctionHouse.holdAuction(cycleFactoryWorkerPool, taskSources, protectedWorkers, currentTokenSize);
+
+
+
+            // Here is where we handle a auction that failed.
+            if (auctionState != AllocationAuction.AuctionState.SUCCESS) {
+                extendBranch = false;
+
+                handleAuctionFailure();
+            }
+
+
+            //
 
             ((AbstractCycleBox<Person>) tessellationBox).notifyFullStack();
 
             checkDomainsForUniqueEmployers(tessellationBox);
         }
 
+        boolean findAlternativeBranch = true;
+
+        while (findAlternativeBranch) {
+            auctionHouse.branchFromLastSuccessfulAuction();
+        }
 
 
+
+    }
+
+    private void handleAuctionFailure() {
+        // 1. Roll back the initialisation of the failed auction.
+        auctionHouse.rebateTokensForLastFailedAuctions();
+
+        // 2. Reset the workers and tasks of the previous auction
+        auctionHouse.revokeAssignmentsForLastSuccessfulAuction();
     }
 
     private Set<ProtectedWorkers<CycleFactory>> computeProtectedWorkers(int numberOfAllocationEntrants, Map<CycleFactory, AlertLevel<CycleFactory>> alertLevels, int taskSize) {
@@ -295,7 +332,7 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
                         CycleFactory singletonFactory = cycleFactoriesForThisGrouping.stream().toList().get(0);
                         singleSoDokuAllocation(singletonFactory, workerGrouping);
 
-                        // Then remove the factory from all the other workers in the in this domain, and the master set for this domain.
+                        // Then remove the factory from all the other workerGrouping in the in this domain, and the master set for this domain.
                         // Also note the grouping, to remove from the set afterwards.
                         mapWorkerGroupingsToFactories.values().forEach(set -> set.remove(singletonFactory));
                         cycleFactorySetForThisDomain.remove(singletonFactory);

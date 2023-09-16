@@ -21,7 +21,7 @@ public class AuctionResult<T> {
     }
 
     public List<WorkerGrouping<T>> getAssignedWorkers() {
-        return this.assignmentSet.stream().map(Assignment::workers).toList();
+        return this.assignmentSet.stream().map(Assignment::workerGrouping).toList();
 
     }
 

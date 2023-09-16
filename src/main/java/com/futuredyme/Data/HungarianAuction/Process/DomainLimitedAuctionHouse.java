@@ -16,15 +16,16 @@ public class DomainLimitedAuctionHouse<T> implements AuctionHouse<T> {
 
     // Initialise auction queue and finished auction list.
     private final Deque<AllocationAuction<T>> completedAuctions = new ArrayDeque<>();
-    private final Deque<AllocationAuction<T>> voidedAuctions = new ArrayDeque<>();
+    private final Deque<AllocationAuction<T>> failedAuctions = new ArrayDeque<>();
+    private final List<AllocationAuction<T>> voidedAuctions = new ArrayList<>();
 
     @Override
-    public void holdAuction(WorkerPool<T> workerPool, TaskBatch<T> taskBatch, Set<ProtectedWorkers<T>> protectedResources) {
-
+    public AllocationAuction.AuctionState holdAuction(WorkerPool<T> workerPool, TaskBatch<T> taskBatch, Set<ProtectedWorkers<T>> protectedResources) {
+        return AllocationAuction.AuctionState.COMPLETE_NULL;
     }
 
     @Override
-    public void holdAuction(WorkerPool<T> workerPool, Set<TaskSource<T>> taskSourceSet, Set<ProtectedWorkers<T>> protectedResources, int currentTokenSize) {
+    public AllocationAuction.AuctionState holdAuction(WorkerPool<T> workerPool, Set<TaskSource<T>> taskSourceSet, Set<ProtectedWorkers<T>> protectedResources, int currentTokenSize) {
         Set<WorkerDomain<T>> unusedDomainsInThisFactoryBatch = taskSourceSet.stream().map(TaskSource::getUnusedDomains).flatMap(Set::stream).collect(Collectors.toSet());
 
         Map<WorkerDomain<T>, Set<WorkerGrouping<T>>> availableWorkerGroupings = workerPool.getAvailableWorkerGroupings(currentTokenSize, taskSourceSet.size(), unusedDomainsInThisFactoryBatch);
@@ -41,36 +42,44 @@ public class DomainLimitedAuctionHouse<T> implements AuctionHouse<T> {
 
         AllocationAuction<T> auction = new AllocationAuction<>(proxyPool, tTaskBatch);
         auction.setProtectedResources(protectedResources);
-        auction.run();
+        auction.validateState();
 
-        if (auction.getCurrentState() == AllocationAuction.AuctionState.COMPLETE_NULL) {
-//                System.out.println("Run out of buyers.");
-            return;
+        AllocationAuction.AuctionState auctionState = auction.callAuction();
+        if (auctionState != AllocationAuction.AuctionState.SUCCESS) {
+            return auctionState;
         }
 
-        AuctionResult<T> result = auction.callAuction();
-        if (auction.getCurrentState() != AllocationAuction.AuctionState.SUCCESS) {
-            throw new IllegalStateException("Need to re-do handling failed auction series.");
-        }
-
-//        System.out.println("Calling auction.");
+        AuctionResult<T> result = auction.getResult();
         Set<Assignment<T>> winningAssignmentSet = result.getAssignmentSet();
 
-//        Assign the winning workers.
-//            System.out.println("Selling Lots.");
-
+//        Assign the winning workerGroupings.
             winningAssignmentSet.forEach(assignment -> {
-                WorkerGrouping<T> workerGrouping = assignment.workers();
-                TaskSource<T> taskSource = assignment.task().getTaskSource();
-                if (workerGrouping instanceof DomainProxy<T> domainProxy) {
-                    workerGrouping = domainProxy.getOptimalWorkerGrouping(assignment.task());
-                }
-                taskSource.receiveWorkerGrouping(workerGrouping, assignment.task().getEntryToken());
-                workerPool.assignAll(List.of(workerGrouping));
+                        confirmAssignment(workerPool, assignment);
                     }
             );
 
         completedAuctions.push(auction);
+        return auctionState;
+    }
+
+    private static <T> void confirmAssignment(WorkerPool<T> workerPool, Assignment<T> assignment) {
+        WorkerGrouping<T> workerGrouping = assignment.workerGrouping();
+        TaskSource<T> taskSource = assignment.task().getTaskSource();
+        if (workerGrouping instanceof DomainProxy<T> domainProxy) {
+            workerGrouping = domainProxy.getOptimalWorkerGrouping(assignment.task());
+        }
+        taskSource.receiveWorkerGrouping(workerGrouping, assignment.task().getEntryToken());
+        workerPool.assignAll(List.of(workerGrouping));
+    }
+
+    private static <T> void revokeAssignment(WorkerPool<T> workerPool, Assignment<T> assignment) {
+        WorkerGrouping<T> workerGrouping = assignment.workerGrouping();
+        TaskSource<T> taskSource = assignment.task().getTaskSource();
+        if (workerGrouping instanceof DomainProxy<T> domainProxy) {
+            workerGrouping = domainProxy.getOptimalWorkerGrouping(assignment.task());
+        }
+        taskSource.recallWorkerGrouping(workerGrouping, assignment.task().getEntryToken());
+        workerPool.resetWorkerAvailability();
     }
 
 
@@ -81,5 +90,30 @@ public class DomainLimitedAuctionHouse<T> implements AuctionHouse<T> {
 
         }
         else return new HashSet<>();
+    }
+
+    @Override
+    public boolean rebateTokensForLastFailedAuctions() {
+        if (failedAuctions.isEmpty()) return false;
+        AllocationAuction<T> lastFailedAuction = failedAuctions.poll();
+        lastFailedAuction.rebateTaskSources();
+        return true;
+    }
+
+    @Override
+    public boolean revokeAssignmentsForLastSuccessfulAuction() {
+        if (completedAuctions.isEmpty()) return false;
+        AllocationAuction<T> lastSuccessfulAuction = completedAuctions.peek();
+        Set<Assignment<T>> assignmentSet = lastSuccessfulAuction.getResult().getAssignmentSet();
+        WorkerPool<T> workerPool = lastSuccessfulAuction.getWorkerPool();
+        assignmentSet.forEach(assignment -> revokeAssignment(workerPool, assignment));
+        return true;
+    }
+
+    @Override
+    public AllocationAuction.AuctionState branchFromLastSuccessfulAuction() {
+        if (completedAuctions.isEmpty()) return AllocationAuction.AuctionState.TREE_FAILURE;
+        // TODO create the logic to successfully find a new branch from which to proceed.
+        return AllocationAuction.AuctionState.SUCCESS;
     }
 }

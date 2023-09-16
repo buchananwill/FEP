@@ -3,7 +3,7 @@ package com.futuredyme.Data.EducationScheduling.School;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
-import com.futuredyme.Data.HungarianAuction.Elements.RedundantSeeming.TaskPool;
+import com.futuredyme.Data.HungarianAuction.Elements.TaskPool;
 import com.futuredyme.Data.HungarianAuction.Process.TaskSlicer;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;

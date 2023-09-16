@@ -40,7 +40,7 @@ public class HungarianGroupingAllocator<T> {
         unassignedWorkerGroupings.addAll(workers);
         unassignedTasks.addAll(taskOfferings);
 
-//        * 1. Iterate through each task, asking the list of workers for their price. DONE
+//        * 1. Iterate through each task, asking the list of workerGrouping for their price. DONE
         computeBaseCosts();
 
 //        * 2. If any tasks can only be performed by a single worker, assign those, and remove the worker from the pool. DONE
@@ -48,9 +48,9 @@ public class HungarianGroupingAllocator<T> {
         removeSingleWorkerGroupingTasks();
 
 //        * 4. Adding the remaining tasks to a pool. DONE (It's whatever is left in the set.)
-//        * 5. Create a pool of workers. DONE (Same as above.)
+//        * 5. Create a pool of workerGrouping. DONE (Same as above.)
 
-//        * 6. If there are more workers than tasks, add additional tasks which will have a cost of zero. DONE.
+//        * 6. If there are more workerGrouping than tasks, add additional tasks which will have a cost of zero. DONE.
         addDoNothingTasks();
 
 //        * 7. Create an active matrix from these two pools.
@@ -65,10 +65,10 @@ public class HungarianGroupingAllocator<T> {
         applyHungarianAlgorithm();
 
 //        * 9. Get assignments from the relative cost matrix, add them to the assignedTasks map.
-        confirmedAssignments();
+        confirmAssignments();
     }
 
-    private void confirmedAssignments() {
+    private void confirmAssignments() {
         Set<Assignment<T>> assignments = bestCostMatrix.getAssignments();
         for (Assignment<T> assignment :
                 assignments) {
@@ -142,7 +142,7 @@ public class HungarianGroupingAllocator<T> {
 
             unassignedWorkerGroupings.clear();
             unassignedWorkerGroupings.addAll(workers);
-            unassignedWorkerGroupings.removeAll(confirmedAssignmentSet.stream().map(Assignment::workers).collect(Collectors.toSet()));
+            unassignedWorkerGroupings.removeAll(confirmedAssignmentSet.stream().map(Assignment::workerGrouping).collect(Collectors.toSet()));
             unassignedWorkerGroupings.removeIf(workerGrouping -> {
                 if (workerGrouping instanceof DomainProxy<T> proxy) {
                     return tryWithoutTheseWorkers.containsAll(proxy.getWorkerUnits());
@@ -175,7 +175,10 @@ public class HungarianGroupingAllocator<T> {
                 .filter(assignments::containsAll)
                 .toList();
 
-        if (!list.isEmpty()) useInvalidAssignmentCombinatorial = true;
+        if (!list.isEmpty()) {
+            useInvalidAssignmentCombinatorial = true;
+            bestCostMatrix = null;
+        }
         else useInvalidAssignmentCombinatorial = false;
     }
 
@@ -186,7 +189,7 @@ public class HungarianGroupingAllocator<T> {
                 .collect(Collectors.toUnmodifiableSet());
     }
 
-    public void addInvalidAssignmentSet(Set<Assignment<T>> invalidSet) {
+    public void addUnviableAssignmentSet(Set<Assignment<T>> invalidSet) {
         invalidAssignmentCombinations.add(invalidSet);
     }
 
@@ -209,7 +212,7 @@ public class HungarianGroupingAllocator<T> {
                 } else {
                     // If there are no clashes in this matrix, check whether the current matrix is an improvement on the best.
                     double sumOfAssignmentsActive = activeCostMatrix.getSumOfAssignments();
-                    double sumOfAssignmentsBest = bestCostMatrix.getSumOfAssignments();
+                    double sumOfAssignmentsBest = bestCostMatrix == null ? Double.POSITIVE_INFINITY : bestCostMatrix.getSumOfAssignments();
                     if (sumOfAssignmentsActive < sumOfAssignmentsBest)
                         bestCostMatrix = activeCostMatrix;
                 }
@@ -227,7 +230,7 @@ public class HungarianGroupingAllocator<T> {
         Set<Assignment<T>> assignmentsWithProxiesMappedBack = proposedAssignments.stream().map(proposedAssignment ->
         {
             TaskOffering<T> task = proposedAssignment.task();
-            WorkerGrouping<T> tWorkerGrouping = proposedAssignment.workers();
+            WorkerGrouping<T> tWorkerGrouping = proposedAssignment.workerGrouping();
             if (tWorkerGrouping instanceof DomainProxy<T> domainProxy)
                 tWorkerGrouping = domainProxy.getOptimalWorkerGrouping(task);
             return new Assignment<>(task, tWorkerGrouping);
@@ -242,11 +245,12 @@ public class HungarianGroupingAllocator<T> {
                 protectedWorkersList) {
             int allocationLimit = protectedGrouping.allocationLimit();
             Set<WorkerGrouping<T>> protectedWorkersForAssignment = new HashSet<>(protectedGrouping.protectedWorkerGroupings());
-            protectedWorkersForAssignment.retainAll(assignmentsWithProxiesMappedBack.stream().map(Assignment::workers).collect(Collectors.toSet()));
+            protectedWorkersForAssignment.retainAll(assignmentsWithProxiesMappedBack.stream().map(Assignment::workerGrouping).collect(Collectors.toSet()));
 
             // We only need to find a single violation of the protected allocation limit to be worth running a recursive combinatorial check.
             if (protectedWorkersForAssignment.size() > allocationLimit) {
                 useProtectedWorkersCombinatorial = true;
+                bestCostMatrix = null;
                 return;
             }
         }
@@ -269,7 +273,7 @@ public class HungarianGroupingAllocator<T> {
             Set<WorkerGrouping<T>> protectedGroupingSet = tProtectedWorkers.protectedWorkerGroupings();
             for (Assignment<T> tAssignment : proposedAssignments) {
                 TaskSource<T> taskSource = tAssignment.task().getTaskSource();
-                WorkerGrouping<T> tWorkerGrouping = tAssignment.workers();
+                WorkerGrouping<T> tWorkerGrouping = tAssignment.workerGrouping();
                 if (claimants.contains(taskSource) && protectedGroupingSet.contains(tWorkerGrouping)) {
                     assignTask(tAssignment.task(), tWorkerGrouping);
                     confirmedAssignments.add(tAssignment);
@@ -356,7 +360,7 @@ public class HungarianGroupingAllocator<T> {
         for (TaskOffering<T> unassignedTask : unassignedTasks) {
             if (unassignedTask.noFiniteCostOffered()) {
                 unassignedTask.tenderGroupingCosts(unassignedWorkerGroupings);
-                throw new IllegalStateException("Run out of workers able to fulfill these tasks.");
+                throw new IllegalStateException("Run out of workerGrouping able to fulfill these tasks.");
             }
         }
     }
@@ -372,4 +376,23 @@ public class HungarianGroupingAllocator<T> {
         if (protectedWorkersSet==null) return;
         this.protectedWorkersList.addAll(protectedWorkersSet);
     }
+
+    public double getSumOfAssignmentCosts() {
+        return bestCostMatrix.getSumOfAssignments();
+    }
+
+    public double sumRowAndColumnForAssignment(Assignment<T> assignment) {
+        double sum = 0D;
+        TaskOffering<T> task = assignment.task();
+        WorkerGrouping<T> tWorkerGrouping = assignment.workerGrouping();
+        for (WorkerGrouping<T> worker : workers) {
+            sum += task.getCost(worker);
+        }
+        for (TaskOffering<T> taskOffering : taskOfferings) {
+            if (taskOffering == task) continue;
+            sum += taskOffering.getCost(tWorkerGrouping);
+        }
+        return sum;
+    }
+
 }

@@ -1,7 +1,7 @@
 package com.futuredyme.Data.HungarianAuction.Process;
 
 import com.futuredyme.Data.HungarianAuction.Elements.ProtectedWorkers;
-import com.futuredyme.Data.HungarianAuction.Elements.RedundantSeeming.TaskPool;
+import com.futuredyme.Data.HungarianAuction.Elements.TaskPool;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskSource;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerPool;
 
@@ -47,7 +47,7 @@ public class AuctionSeries<T> {
      *      - currently a deque
      *      - consider if a priority queue would be more appropriate.
      * 2. Calculate ratio of Workers to TaskOfferings needing assigning.
-     *      - Number of workers = workerPool.countAvailableWorkers
+     *      - Number of workerGrouping = workerPool.countAvailableWorkers
      *      - Number of required purchases = count the number of auction tokens collected by this series.
      * 3. Add a method to call the next auction in the queue for this series.
      * */

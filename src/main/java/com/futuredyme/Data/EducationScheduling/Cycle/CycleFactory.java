@@ -162,7 +162,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     private LessonTime castToLessonTime(WorkerGrouping<CycleFactory> workerGrouping) {
         if (workerGrouping instanceof LessonTime)
             return (LessonTime) workerGrouping;
-        throw new IllegalArgumentException("Cannot handle workers not of type LessonTime");
+        throw new IllegalArgumentException("Cannot handle workerGrouping not of type LessonTime");
     }
 
     @Override
@@ -222,13 +222,13 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     @Override
-    public void recallWorkerGrouping(WorkerGrouping<CycleFactory> workerGrouping) {
+    public void recallWorkerGrouping(WorkerGrouping<CycleFactory> workerGrouping, EntryToken<CycleFactory> entryToken) {
         LessonTime lessonTime = this.castToLessonTime(workerGrouping);
-        lessonCycle.removeLesson(lessonTime);
+        cyclesRegistry.removeLessonFromCycle(lessonTime, this.lessonCycle);
         int size = workerGrouping.getSize();
-        EntryToken<CycleFactory> cycleFactoryEntryToken = completedAllocationTokens.stream().filter(toke -> toke.size() == size).findFirst().orElseThrow();
-        completedAllocationTokens.remove(cycleFactoryEntryToken);
-        lessonAllocationTokens.add(cycleFactoryEntryToken);
+
+        completedAllocationTokens.remove(entryToken);
+        pendingAllocationTokens.add(entryToken);
         boxToConstrainCycle.assignWorkerGrouping(lessonTime, null);
     }
 
@@ -416,5 +416,10 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         observe(resourceMonitor);
     }
 
-    
+    @Override
+    public void rebateToken(EntryToken<CycleFactory> entryToken) {
+        lessonAllocationTokens.add(entryToken);
+        pendingAllocationTokens.remove(entryToken);
+        completedAllocationTokens.remove(entryToken);
+    }
 }

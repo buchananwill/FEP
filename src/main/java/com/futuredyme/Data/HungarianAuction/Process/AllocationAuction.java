@@ -1,28 +1,66 @@
 package com.futuredyme.Data.HungarianAuction.Process;
 
 import com.futuredyme.Data.HungarianAuction.Elements.*;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
-import java.util.concurrent.Callable;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 /**
- * Within the allocation framework, AllocationAuction handles priority ranking of the allocations.
+ * Within the allocation framework, AllocationAuction acts as:
+ * <ol>
+ * <li>
+ * A node with the decision tree. Alternative allocation outcomes can be explored by adding invalid assignment sets and re-running the auction.
+ * </li>
+ * <li>
+ * Ranking of the allocations in some algorithms.
+ * </li>
+ * </ol>
  * The CompareTo method is its core feature.
  * The actual allocation decision is deferred to the Hungarian Algorithm.
  */
 
-public class AllocationAuction<T> implements Runnable, Comparable<AllocationAuction<T>>{
+public class AllocationAuction<T> implements Comparable<AllocationAuction<T>>{
 
     private static final AtomicInteger auctionCounter = new AtomicInteger(0);
+    private final int auctionId;
+    private final int taskSize;
+    private final TaskBatch<T> taskBatch;
+    private final WorkerPool<T> workerPool;
     private Set<ProtectedWorkers<T>> protectedWorkersSet;
+    private final List<Set<Assignment<T>>> unviableAssignmentSets = new ArrayList<>();
+    private AuctionResult<T> currentResult;
+    private AuctionState currentState;
+
+    public String getFailureMessage() {
+        return failureMessage;
+    }
+
+    private String failureMessage = "";
+
+    public AllocationAuction(WorkerPool<T> workerPool, @NotNull TaskBatch<T> taskBatch) {
+        this.taskBatch = taskBatch;
+        this.workerPool = workerPool;
+        this.currentState = AuctionState.INITIALISED;
+        this.auctionId = auctionCounter.incrementAndGet();
+        this.taskSize = taskBatch.getMaxTaskSize();
+    }
 
     public int getAuctionId() {
         return auctionId;
     }
 
-    private final int auctionId;
+    @Override
+    public int hashCode() {
+        return Objects.hash(auctionId);
+    }
+
+    public void addInvalidAssignmentSet(Set<Assignment<T>> unviableAssignmentSet) {
+        Set<Set<Assignment<T>>> sets = new HashSet<>(unviableAssignmentSets);
+        if (sets.contains(unviableAssignmentSet)) return;
+        unviableAssignmentSets.add(unviableAssignmentSet);
+    }
 
     @Override
     public boolean equals(Object o) {
@@ -32,34 +70,13 @@ public class AllocationAuction<T> implements Runnable, Comparable<AllocationAuct
     }
 
     @Override
-    public int hashCode() {
-        return Objects.hash(auctionId);
+    public String toString() {
+        return "AllocationAuction{" +
+                "auctionId=" + auctionId +
+                ", taskBatch=" + taskBatch +
+                '}';
     }
 
-    /* CANCEL AND UNDO
-       public void cancel() {
-   //        System.out.println("Cancelling: " + this + this.currentState);
-   //            buyers.forEach(buyer -> buyer.resetTokens(tokenSize));
-               this.currentState = AuctionState.CANCELLED;
-       }
-
-
-       public void undo() {
-   //        System.out.println("Undoing: " + this);
-           if (getCurrentState() == AuctionState.COMPLETE_NULL) return;
-
-           Map<TaskSource<E>, Biddable<E>> winningBuyers = result.getWinningBuyerMap();
-           winningBuyers.keySet().forEach(buyer -> {
-               Biddable<E> eBiddable = winningBuyers.get(buyer);
-               E element = eBiddable.getElement();
-               buyer.recallWorker(element);
-   //            buyer.resetTokens(tokenSize);
-               inventory.unassignWorker(eBiddable);
-           });
-
-           currentState = AuctionState.CANCELLED;
-       }
-   */
     public int countBuyers() {
         return taskBatch.size();
     }
@@ -78,46 +95,17 @@ public class AllocationAuction<T> implements Runnable, Comparable<AllocationAuct
         return taskBatch.getTasks().stream().map(TaskOffering::getTaskSource).collect(Collectors.toSet());
     }
 
-    public enum AuctionState {
-        INITIALISED, VALIDATING_TASKS, AWAITING_BIDS, ALLOCATING_WINS, SUCCESS, // Every buyer bought.
-        FAILURE, // No buyers bought.
-        COMPLETE_NULL, // No buyers joined the auction.
-
-        CANCELLED // Cancelled due to the failure of an auction high in the stack.
-
-    }
-
-    private final int taskSize;
-
-    private AuctionResult<T> result;
-
-    private AuctionState currentState;
-
-    private final TaskBatch<T> taskBatch;
-
-    private final WorkerPool<T> workerPool;
-
-
-    public AllocationAuction(WorkerPool<T> workerPool, TaskBatch<T> taskBatch) {
-        this.taskBatch = taskBatch;
-        this.workerPool = workerPool;
-        this.currentState = AuctionState.INITIALISED;
-        this.auctionId = auctionCounter.incrementAndGet();
-        this.taskSize = taskBatch.getTaskSize();
-    }
-
-    @Override
-    public void run() {
-//         1. Invite buyers to join the auction.
+    public void validateState() {
         currentState = AuctionState.VALIDATING_TASKS;
 
-        if (taskBatch.size() > workerPool.countAvailableWorkerGroupings(taskSize))
-            throw new IllegalArgumentException(
-                    this + ": Number of buyers (" +
-                            taskBatch.size() +
-                            ") cannot exceed number of lots (" +
-                            workerPool.countAvailableWorkerGroupings(taskSize) +
-                            ").");
+        if (taskBatch.size() > workerPool.countAvailableWorkerGroupings(taskSize)) {
+            failureMessage = "%s: Number of buyers (%d) cannot exceed number of lots (%d).".formatted(
+                    this,
+                    taskBatch.size(),
+                    workerPool.countAvailableWorkerGroupings(taskSize));
+            currentState = AuctionState.FAILURE;
+            return;
+        }
 
 //        If no buyers, end the auction.
         if (taskBatch.size() == 0) {
@@ -125,40 +113,68 @@ public class AllocationAuction<T> implements Runnable, Comparable<AllocationAuct
         } else currentState = AuctionState.AWAITING_BIDS;
     }
 
-    @Override
-    public String toString() {
-        return "AllocationAuction{" +
-                "auctionId=" + auctionId +
-                ", taskBatch=" + taskBatch +
-                '}';
-    }
-
-    public AuctionResult<T> callAuction() {
-        if (!currentState.equals(AuctionState.AWAITING_BIDS))
-            throw new IllegalStateException("Auction not awaiting bids.");
+    public AuctionState callAuction() {
+        switch (currentState) {
+            case AWAITING_BIDS -> {
+                break;
+            }
+            case FAILURE, COMPLETE_NULL, CANCELLED -> {
+                return getCurrentState();
+            }
+            default -> {
+                // other logic needed to handle different states?
+            }
+        }
         List<WorkerGrouping<T>> workerList = new ArrayList<>(this.workerPool.getAvailableWorkerGroupings(taskSize));
-
-
-
-//        taskBatch.forEach(tTaskSource -> tTaskSource.getFeasibilitySurplus(workerList, tokenSize));
 
 //      Use Hungarian Algorithm to Allocate tasks.
         List<TaskOffering<T>> taskOfferingList = new ArrayList<>(taskBatch.getTasks());
 
         HungarianGroupingAllocator<T> hungarianAllocator = new HungarianGroupingAllocator<>(workerList, taskOfferingList, taskSize);
 
-        // Here is where invalid assignment sets need to be added.
+        // Here is where protected workers and unviable assignment sets need to be added.
         hungarianAllocator.addProtectedWorkers(this.protectedWorkersSet);
+        unviableAssignmentSets.forEach(hungarianAllocator::addUnviableAssignmentSet);
         hungarianAllocator.applyAlgorithm();
 
-        this.result = new AuctionResult<>(hungarianAllocator.getAssignedTasks());
+        this.currentResult = new AuctionResult<>(hungarianAllocator.getAssignedTasks());
 
         this.currentState = AuctionState.SUCCESS;
 
-        return result;
+        return this.currentState;
+    }
+
+    public AuctionState findAlternativeAllocation() {
+        if (this.currentState == AuctionState.FAILURE) return getCurrentState();
+        this.addInvalidAssignmentSet(currentResult.getAssignmentSet());
+        return this.callAuction();
     }
 
     public AuctionState getCurrentState() {
         return currentState;
+    }
+
+    public AuctionResult<T> getResult() {
+        return this.currentResult;
+    }
+
+    public void rebateTaskSources() {
+        taskBatch.getTasks().forEach(taskOffering -> {
+            TaskSource<T> taskSource = taskOffering.getTaskSource();
+            EntryToken<T> entryToken = taskOffering.getEntryToken();
+            taskSource.rebateToken(entryToken);
+        });
+    }
+
+    public WorkerPool<T> getWorkerPool() {
+        return this.workerPool;
+    }
+
+    public enum AuctionState {
+        INITIALISED, VALIDATING_TASKS, AWAITING_BIDS, ALLOCATING_WINS, SUCCESS, // Normal state sequence.
+        FAILURE, // E.g. not enough workerGroupings, one or more tasks have no valid workerGroupings.
+        TREE_FAILURE, // When we reach the root of an Allocation Tree without finding a viable path to completion.
+        COMPLETE_NULL, // No tasks in the batch provided.
+        CANCELLED // Cancelled due to the failure of an auction higher up in the stack.
     }
 }

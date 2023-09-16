@@ -11,7 +11,7 @@
 //import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 //import com.futuredyme.Data.EducationScheduling.School.*;
 //import com.futuredyme.Data.HungarianAuction.Elements.*;
-//import com.futuredyme.Data.HungarianAuction.Elements.RedundantSeeming.TaskPool;
+//import com.futuredyme.Data.HungarianAuction.Elements.TaskPool;
 //import com.futuredyme.Data.HungarianAuction.Process.NoQueueAuctionHouse;
 //import com.futuredyme.Data.People.Person;
 //import com.futuredyme.Data.People.Student;
@@ -202,10 +202,10 @@
 //            Set<Worker<CycleFactory>> cumulativeWorkers = new HashSet<>();
 //            for (int domainNumber = 0; domainNumber < workerDomainArrayList.size(); domainNumber++) {
 //                Set<Worker<CycleFactory>> workersAtThisThreshold = new HashSet<>(cumulativeWorkers);
-//                Set<Worker<CycleFactory>> workers = workerDomainArrayList.get(domainNumber).workersInThisDomain();
-//                workers.retainAll(availableWorkers);
-//                workersAtThisThreshold.addAll(workers);
-//                cumulativeWorkers.addAll(workers);
+//                Set<Worker<CycleFactory>> workerGrouping = workerDomainArrayList.get(domainNumber).workersInThisDomain();
+//                workerGrouping.retainAll(availableWorkers);
+//                workersAtThisThreshold.addAll(workerGrouping);
+//                cumulativeWorkers.addAll(workerGrouping);
 //                int thresholdLevel = alertLevel.getDomainSurplus() - domainNumber;
 //                if (alertLevel.getDomainSurplus() - domainNumber <= 0)
 //                    alertLevel.setThreshold(workersAtThisThreshold, thresholdLevel);

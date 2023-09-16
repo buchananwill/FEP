@@ -63,7 +63,7 @@ public class WorkerPool<T> {
     public Map<WorkerDomain<T>, Set<WorkerGrouping<T>>> getAvailableWorkerGroupings(int groupingSize, int minimumDomainNumber, Set<WorkerDomain<T>> feasibleDomains) {
         Set<WorkerGrouping<T>> availableWorkerGroupings = getAvailableWorkerGroupings(groupingSize);
 
-        // Map feasible domains to their available workers.
+        // Map feasible domains to their available workerGrouping.
         Map<WorkerDomain<T>, Set<WorkerGrouping<T>>> availableWorkersByDomain = domains.stream().filter(feasibleDomains::contains)
                 .collect(Collectors.toMap(
                 domain -> domain,
@@ -129,6 +129,11 @@ public class WorkerPool<T> {
                 .map(WorkerDomain::getAllSubDomains)
                 .flatMap(Set::stream)
                 .collect(Collectors.toSet()));
+    }
+
+    public void resetWorkerAvailability() {
+        availableWorkers.addAll(assignedWorkers);
+        assignedWorkers.clear();
     }
 
 

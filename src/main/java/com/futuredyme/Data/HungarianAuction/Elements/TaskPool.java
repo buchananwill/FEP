@@ -1,4 +1,4 @@
-package com.futuredyme.Data.HungarianAuction.Elements.RedundantSeeming;
+package com.futuredyme.Data.HungarianAuction.Elements;
 
 import com.futuredyme.Data.HungarianAuction.Elements.TaskBatch;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskOffering;

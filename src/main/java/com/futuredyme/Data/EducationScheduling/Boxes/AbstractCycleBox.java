@@ -110,7 +110,7 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
            2. Which domains they still need allocations in.
            3. Make a map of domains to factories needing a protected resource in this domain.
            4. For each domain in the map:
-                a) designate the unmapped units as protected workers
+                a) designate the unmapped units as protected workerGrouping
                 b) with an allocation limit equal to the number of factories in the set mapped to that domain.
            5. Return this set of Protected Workers
         * */

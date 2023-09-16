@@ -310,20 +310,24 @@ public class CostMatrixWorkerGroupings<T> {
 
     public void overrideAssignmentCost(Assignment<T> invalidAssignment, double cost){
         int taskIndex = tasks.indexOf(invalidAssignment.task());
-        int workerIndex = workers.indexOf(invalidAssignment.workers());
+        int workerIndex = workers.indexOf(invalidAssignment.workerGrouping());
         costsWorkerTask[workerIndex][taskIndex] = cost;
     }
 
     public double getSumOfAssignments() {
         if (assignedTasks.isEmpty()) return NO_ASSIGNMENTS_MADE;
-        return assignedTasks.stream()
-                .mapToDouble(this::getAssignmentCost)
-                .sum();
+        double sum = 0.0;
+        for (Assignment<T> assignedTask : assignedTasks) {
+            double trueAssignmentCost = getTrueAssignmentCost(assignedTask);
+            sum += trueAssignmentCost;
+        }
+        return sum;
     }
 
-    private double getAssignmentCost(Assignment<T> assignment) {
-        int worker = workers.indexOf(assignment.workers());
-        int task = tasks.indexOf(assignment.task());
-        return costsWorkerTask[worker][task];
+    private double getTrueAssignmentCost(Assignment<T> assignment) {
+
+        double cost = assignment.task().getCost(assignment.workerGrouping());
+
+        return cost;
     }
 }

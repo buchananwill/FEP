@@ -112,6 +112,7 @@ public class TaskOffering<T> {
         modifyValueSum(worker, cost.getFinalValue());
     }
     private void tenderWorkerGroupingOffer(WorkerGrouping<T> workerGrouping) {
+        if (mapWorkerGroupingTaskCost.containsKey(workerGrouping)) return;
         TaskCost cost = workerGrouping.calculateTotalCost(this);
         if (cost.getFinalValue()==Double.POSITIVE_INFINITY)
             return;

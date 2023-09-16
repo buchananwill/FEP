@@ -1,7 +1,7 @@
 package com.futuredyme.Data.HungarianAuction.Process;
 
 import com.futuredyme.Data.HungarianAuction.Elements.*;
-import com.futuredyme.Data.HungarianAuction.Elements.RedundantSeeming.TaskPool;
+import com.futuredyme.Data.HungarianAuction.Elements.TaskPool;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -75,25 +75,25 @@ public class TaskAuctionHouse<T> {
         // Everybody must leave the auction with a biddable or a rebate.
         if (runningAuctions.isEmpty()) return;
         AllocationAuction<T> auction = runningAuctions.poll();
-        AuctionResult<T> result = auction.callAuction();
-        if (auction.getCurrentState() != AllocationAuction.AuctionState.SUCCESS) {
-            runningAuctions.add(auction);
-//            restartAuctionSeries();
+
+        AllocationAuction.AuctionState auctionState = auction.callAuction();
+        if (auctionState != AllocationAuction.AuctionState.SUCCESS) {
             throw new IllegalStateException("Need to re-do handling failed auction series.");
         }
 
+        AuctionResult<T> result = auction.getResult();
 //        System.out.println("Calling auction.");
         Set<Assignment<T>> winningAssignmentSet = result.getAssignmentSet();
 
         AuctionSeries<T> series = auctionSeriesMap.get(auction);
 
-//        Assign the winning workers.
+//        Assign the winning workerGrouping.
         if (winningAssignmentSet != null) {
 //            System.out.println("Selling Lots.");
             List<WorkerGrouping<T>> assignedWorkers = result.getAssignedWorkers();
             series.getWorkerPool().assignAll(assignedWorkers);
             winningAssignmentSet.forEach(assignment -> {
-                WorkerGrouping<T> workerGrouping = assignment.workers();
+                WorkerGrouping<T> workerGrouping = assignment.workerGrouping();
                 TaskSource<T> taskSource = assignment.task().getTaskSource();
                 taskSource.receiveWorkerGrouping(workerGrouping, assignment.task().getEntryToken());
                     }
@@ -113,7 +113,7 @@ public class TaskAuctionHouse<T> {
             AllocationAuction<T> allocationAuction = new AllocationAuction<>(workerPool, nextBatch);
             // Start the auction running.
             allocationAuction.setProtectedResources(auctionSeries.getProtectedWorkersSet());
-            allocationAuction.run();
+            allocationAuction.validateState();
             if (allocationAuction.getCurrentState() == AllocationAuction.AuctionState.COMPLETE_NULL) {
 //                System.out.println("Run out of buyers.");
                 return;

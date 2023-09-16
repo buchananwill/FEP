@@ -2,6 +2,7 @@ package com.futuredyme.Data.HungarianAuction.Elements;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -14,8 +15,20 @@ public class DomainProxy<T> implements WorkerGrouping<T>{
 
 
     public DomainProxy(Set<WorkerGrouping<T>> proxySet, int proxySize) {
-        this.proxySet = proxySet;
+        this.proxySet = Set.copyOf(proxySet);
         this.proxySize = proxySize;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof DomainProxy<?> that)) return false;
+        return proxySize == that.proxySize && Objects.equals(proxySet, that.proxySet);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(proxySize, proxySet);
     }
 
     @Override

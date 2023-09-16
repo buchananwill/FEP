@@ -9,7 +9,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryRegistryReadOnl
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.School.*;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
-import com.futuredyme.Data.HungarianAuction.Elements.RedundantSeeming.TaskPool;
+import com.futuredyme.Data.HungarianAuction.Elements.TaskPool;
 import com.futuredyme.Data.HungarianAuction.Process.NoQueueAuctionHouse;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.People.Student;
