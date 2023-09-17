@@ -78,8 +78,10 @@ public class WorkerPool<T> {
 
         while(workerDomainSetMap.size() < minimumDomainNumber) {
             int mostDomainAvailability = availableWorkersByDomain.values().stream().map(Set::size).max(Comparator.naturalOrder()).orElse(0);
-            if (mostDomainAvailability==0)
-                throw new IllegalStateException("No domains with availability - allocation cannot proceed." + availableWorkersByDomain);
+            if (mostDomainAvailability==0) {
+                return null;
+            }
+
             Set<WorkerDomain<T>> workerDomains = new HashSet<>(availableWorkersByDomain.keySet());
             for (WorkerDomain<T> domain: workerDomains
                  ) {

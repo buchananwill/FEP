@@ -131,7 +131,7 @@ public class TaskOffering<T> {
         return (mapWorkerTaskCost.remove(tWorker)!=null);
     }
     public boolean removeWorkerGroupingOffer(WorkerGrouping<T> tWorker) {
-        return (mapWorkerTaskCost.remove(tWorker)!=null);
+        return (mapWorkerGroupingTaskCost.remove(tWorker)!=null);
     }
 
     public boolean noFiniteCostOffered() {

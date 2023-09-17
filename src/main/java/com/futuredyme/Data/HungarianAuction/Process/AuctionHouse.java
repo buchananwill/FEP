@@ -11,9 +11,7 @@ public interface AuctionHouse<T> {
 
     Set<TaskSource<T>> getTaskSourcesFromLastAuction();
 
-    boolean rebateTokensForLastFailedAuctions();
-
-    boolean revokeAssignmentsForLastSuccessfulAuction();
+    boolean rebateTokensForFailedAuction();
 
     AllocationAuction.AuctionState branchFromLastSuccessfulAuction();
 }

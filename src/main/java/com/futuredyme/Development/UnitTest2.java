@@ -47,41 +47,40 @@ public class UnitTest2 {
 
         /* TODO! Turn this code into the algorithm that picks the next solution to try.
         * */
+        HungarianGroupingAllocator<Integer> alternativeAssignment = new HungarianGroupingAllocator<>(workerGroupings, taskList, 1);
+        alternativeAssignment.addUnviableAssignmentSet(assignedTasks);
+        List<Double> assignmentCosts = new ArrayList<>();
+        assignmentCosts.add(initialAssignment.getSumOfAssignmentCosts());
 
-        for (int i = 0; i < list1.size(); i++) {
+        boolean allocatorNotFailedYet = true;
+        while (allocatorNotFailedYet) {
 
-            WorkerGrouping<Integer> invalidWorker = list1.get(i);
-            TaskOffering<Integer> invalidTask = null;
-            for (int j = 0; j < list2.size(); j++) {
-                invalidTask = taskList.get(j);
-                if (invalidWorker.calculateTotalCost(invalidTask).getFinalValue() == 0) break;
-            }
-            Assignment<Integer> invalidTest = new Assignment<>(invalidTask, invalidWorker);
+//            WorkerGrouping<Integer> invalidWorker = list1.get(i);
+//            TaskOffering<Integer> invalidTask = null;
+//            for (int j = 0; j < list2.size(); j++) {
+//                invalidTask = taskList.get(j);
+//                if (invalidWorker.calculateTotalCost(invalidTask).getFinalValue() == 0) break;
+//            }
+//            Assignment<Integer> invalidTest = new Assignment<>(invalidTask, invalidWorker);
 
-            HungarianGroupingAllocator<Integer> alternativeAssignment = new HungarianGroupingAllocator<>(workerGroupings, taskList, 1);
 
-            alternativeAssignment.addUnviableAssignmentSet(Set.of(invalidTest));
-            alternativeAssignment.applyAlgorithm();
+            allocatorNotFailedYet = alternativeAssignment.applyAlgorithm();
             Set<Assignment<Integer>> reassignedTasks = alternativeAssignment.getAssignedTasks();
-            double sumOfAssignmentCosts = alternativeAssignment.getSumOfAssignmentCosts();
-            double sumOfCurrentSecondBest = secondBestSolution == null ? Double.POSITIVE_INFINITY : secondBestSolution.getSumOfAssignmentCosts();
-            if (sumOfAssignmentCosts < sumOfCurrentSecondBest) {
-                secondBestSolution = alternativeAssignment;
-                assignmentToInvalidate = invalidTest;
+            if (allocatorNotFailedYet) {
+                double sumOfAssignmentCosts = alternativeAssignment.getSumOfAssignmentCosts();
+                assignmentCosts.add(sumOfAssignmentCosts);
+                alternativeAssignment.addUnviableAssignmentSet(reassignedTasks);
+
+                System.out.println("Leading to alternative cost: ");
+                System.out.println(sumOfAssignmentCosts);
+
+                System.out.println("Invalid assignment on the next round: ");
+                System.out.println(reassignedTasks);
             }
-            System.out.println("Invalid assignment on this round: ");
-            System.out.println(invalidTest);
-            System.out.println("Leading to alternative cost: ");
-            System.out.println(sumOfAssignmentCosts);
-            reassignedTasks.forEach(System.out::println);
         }
 
-        assert secondBestSolution != null;
-        System.out.println(" \n \n Winning solution with one assignment void: ");
-        secondBestSolution.getAssignedTasks().forEach(System.out::println);
-        System.out.println(" \n Invalidated assignment: ");
-        System.out.println(assignmentToInvalidate);
-        System.out.println(secondBestSolution.getSumOfAssignmentCosts());
+      assignmentCosts.forEach(System.out::println);
+
 
 
     }

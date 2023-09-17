@@ -30,8 +30,10 @@ public class AllocationAuction<T> implements Comparable<AllocationAuction<T>>{
     private final WorkerPool<T> workerPool;
     private Set<ProtectedWorkers<T>> protectedWorkersSet;
     private final List<Set<Assignment<T>>> unviableAssignmentSets = new ArrayList<>();
+    private HungarianGroupingAllocator<T> hungarianGroupingAllocator = null;
     private AuctionResult<T> currentResult;
     private AuctionState currentState;
+    private Set<AuctionResult<T>> unviableResults = new TreeSet<>(Comparator.comparing(AuctionResult::getTimestamp));
 
     public String getFailureMessage() {
         return failureMessage;
@@ -56,7 +58,7 @@ public class AllocationAuction<T> implements Comparable<AllocationAuction<T>>{
         return Objects.hash(auctionId);
     }
 
-    public void addInvalidAssignmentSet(Set<Assignment<T>> unviableAssignmentSet) {
+    public void addUnviableAssignmentSet(Set<Assignment<T>> unviableAssignmentSet) {
         Set<Set<Assignment<T>>> sets = new HashSet<>(unviableAssignmentSets);
         if (sets.contains(unviableAssignmentSet)) return;
         unviableAssignmentSets.add(unviableAssignmentSet);
@@ -125,28 +127,42 @@ public class AllocationAuction<T> implements Comparable<AllocationAuction<T>>{
                 // other logic needed to handle different states?
             }
         }
-        List<WorkerGrouping<T>> workerList = new ArrayList<>(this.workerPool.getAvailableWorkerGroupings(taskSize));
 
-//      Use Hungarian Algorithm to Allocate tasks.
-        List<TaskOffering<T>> taskOfferingList = new ArrayList<>(taskBatch.getTasks());
 
-        HungarianGroupingAllocator<T> hungarianAllocator = new HungarianGroupingAllocator<>(workerList, taskOfferingList, taskSize);
+        if (hungarianGroupingAllocator == null) {
+            List<WorkerGrouping<T>> workerList = new ArrayList<>(this.workerPool.getAvailableWorkerGroupings(taskSize));
 
-        // Here is where protected workers and unviable assignment sets need to be added.
-        hungarianAllocator.addProtectedWorkers(this.protectedWorkersSet);
-        unviableAssignmentSets.forEach(hungarianAllocator::addUnviableAssignmentSet);
-        hungarianAllocator.applyAlgorithm();
+        //  Use Hungarian Algorithm to Allocate tasks.
+            List<TaskOffering<T>> taskOfferingList = new ArrayList<>(taskBatch.getTasks());
 
-        this.currentResult = new AuctionResult<>(hungarianAllocator.getAssignedTasks());
+            this.hungarianGroupingAllocator = new HungarianGroupingAllocator<>(workerList, taskOfferingList, taskSize);
 
-        this.currentState = AuctionState.SUCCESS;
 
+            // Here is where protected workers and unviable assignment sets need to be added.
+            this.hungarianGroupingAllocator.addProtectedWorkers(this.protectedWorkersSet);
+            unviableAssignmentSets.forEach(this.hungarianGroupingAllocator::addUnviableAssignmentSet);
+        }
+        this.hungarianGroupingAllocator.applyAlgorithm();
+
+
+        this.currentResult = new AuctionResult<>(this.hungarianGroupingAllocator.getAssignedTasks());
+        if (this.currentResult.getAssignmentSet().isEmpty()) {
+            this.currentState = AuctionState.FAILURE;
+        } else {
+            this.currentState = AuctionState.SUCCESS;
+        }
         return this.currentState;
     }
 
     public AuctionState findAlternativeAllocation() {
         if (this.currentState == AuctionState.FAILURE) return getCurrentState();
-        this.addInvalidAssignmentSet(currentResult.getAssignmentSet());
+        Set<Assignment<T>> assignmentSet = currentResult.getAssignmentSet();
+        this.addUnviableAssignmentSet(assignmentSet);
+        this.hungarianGroupingAllocator.addUnviableAssignmentSet(assignmentSet);
+        this.unviableResults.add(currentResult);
+
+        currentResult = null;
+        currentState = AuctionState.AWAITING_BIDS;
         return this.callAuction();
     }
 

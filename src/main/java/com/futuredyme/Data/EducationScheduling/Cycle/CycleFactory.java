@@ -15,7 +15,9 @@ import com.futuredyme.Data.Tessellation.Observer;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 import org.jetbrains.annotations.Nullable;
 
+import java.awt.*;
 import java.util.*;
+import java.util.List;
 import java.util.stream.Collectors;
 
 public class CycleFactory implements TaskSource<CycleFactory>, Observer {
@@ -27,8 +29,8 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     private final List<EntryToken<CycleFactory>> lessonAllocationTokens = new LinkedList<>();
     private final List<EntryToken<CycleFactory>> pendingAllocationTokens = new LinkedList<>();
     private final List<EntryToken<CycleFactory>> completedAllocationTokens = new LinkedList<>();
-    private final List<TimetablePeriod> idealPeriods = new LinkedList<>();
-    private final List<TimetablePeriod> allocatedIdealPeriods = new LinkedList<>();
+    private final Deque<TimetablePeriod> idealPeriods = new ArrayDeque<>();
+    private Deque<TimetablePeriod> assignedIdealPeriods = new ArrayDeque<>();
     private final Set<WorkerDomain<CycleFactory>> unusedWorkerDomains = new HashSet<>();
     private final Map<LessonTime, Set<WorkerDomain<CycleFactory>>> usedDomainMap = new HashMap<>();
     private Set<Worker<CycleFactory>> unMappedPeriodCache;
@@ -114,7 +116,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         return unusedWorkerDomains.size() - (lessonAllocationTokens.size() + pendingAllocationTokens.size());
     }
 
-    public void updateDomainAvailability(LessonTime acquiredLessonTime) {
+    private void removeDomainAvailability(LessonTime acquiredLessonTime) {
         if (boxToConstrainCycle==null) {
 //            throw new IllegalArgumentException("Cannot update domains without constraining box");
 //            System.out.println("No box with domains to update");
@@ -124,9 +126,18 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         unusedWorkerDomains.removeAll(domainsUsed);
         usedDomainMap.put(acquiredLessonTime, domainsUsed);
     }
+    private void restoreDomainAvailability(LessonTime recalledLessonTime) {
+        if (boxToConstrainCycle==null) {
+//            throw new IllegalArgumentException("Cannot update domains without constraining box");
+//            System.out.println("No box with domains to update");
+            return;
+        }
+        usedDomainMap.remove(recalledLessonTime);
+        this.update();
+    }
 
-    public TimetablePeriod getIdealPeriod(){
-        return idealPeriods.get(0);
+    public TimetablePeriod peekIdealPeriod(){
+        return idealPeriods.peek();
     }
 
     @Override
@@ -142,7 +153,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
             }
         }
         cyclesRegistry.addLessonToCycle(lessonTime, lessonCycle);
-        updateDomainAvailability(lessonTime);
+        removeDomainAvailability(lessonTime);
 
         // TODO SORT OUT FIXED CYCLE CREATION TO AVOID BACK DOOR BUGS.
         if (entryToken!=null) {
@@ -152,11 +163,24 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         addToLog("Lesson acquired: " + lessonTime);
 //            addToLog("Next ideal period: " + idealPeriod);
 
-        if (idealPeriods.isEmpty()) throw new IllegalStateException("Run out of ideal periods");
-        TimetablePeriod timetablePeriod = idealPeriods.remove(0);
-        allocatedIdealPeriods.add(timetablePeriod);
+        decrementIdealPeriods();
+    }
 
+    /**
+     * Rotates the idealPeriods list by moving the first item to the end of the list.
+     */
+    private void decrementIdealPeriods() {
+        if (idealPeriods.isEmpty())
+            throw new IllegalStateException("Cannot decrement - no more ideal periods." + this);
+        TimetablePeriod timetablePeriod = idealPeriods.poll();
+        assignedIdealPeriods.push(timetablePeriod);
+    }
 
+    private void incrementIdealPeriod() {
+        if (assignedIdealPeriods.isEmpty())
+            throw new IllegalStateException("Cannot increment - no more ideal periods." + this);
+        TimetablePeriod timetablePeriod = assignedIdealPeriods.poll();
+        idealPeriods.push(timetablePeriod);
     }
 
     private LessonTime castToLessonTime(WorkerGrouping<CycleFactory> workerGrouping) {
@@ -230,6 +254,8 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         completedAllocationTokens.remove(entryToken);
         pendingAllocationTokens.add(entryToken);
         boxToConstrainCycle.assignWorkerGrouping(lessonTime, null);
+        restoreDomainAvailability(lessonTime);
+        incrementIdealPeriod();
     }
 
     @Override
@@ -388,7 +414,8 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         }
         updateUnMappedPeriodCache();
         Set<WorkerDomain<CycleFactory>> domainsWithAvailability = boxToConstrainCycle.getDomainsWithAvailability();
-        unusedWorkerDomains.retainAll(domainsWithAvailability);
+        unusedWorkerDomains.addAll(domainsWithAvailability);
+        unusedWorkerDomains.removeAll(usedDomainMap.values().stream().flatMap(Set::stream).collect(Collectors.toSet()));
         allocationCostFunctionList = allocationCostCalculator.apply(this);
         assessResourceAvailability();
     }
@@ -398,7 +425,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         if (!largeEntryTokens.isEmpty()) {
             assessLargeTokenAvailability();
         }
-        resourceMonitor.yellowAlertResourceLimit(new AlertLevel<>(unusedWorkerDomains, new HashSet<>(lessonAllocationTokens), this));
+//        resourceMonitor.yellowAlertResourceLimit(new AlertLevel<>(unusedWorkerDomains, new HashSet<>(lessonAllocationTokens), this));
     }
 
     private void assessLargeTokenAvailability() {

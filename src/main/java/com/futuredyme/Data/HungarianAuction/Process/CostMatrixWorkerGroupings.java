@@ -7,6 +7,15 @@ import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 
 import java.util.*;
 
+/** <ul>
+ * <li>
+ *      Designed to have no memory.
+ * </li>
+ * <li>
+ *      Carries out one set of assignment decisions on the basis of the supplied data.
+ * </li>
+ * </ul>
+ * */
 public class CostMatrixWorkerGroupings<T> {
     public static final int NUMBER_OF_ARRAY_DIMENSIONS = 2;
     public static final int NEGATIVE_SEARCH_RESULT = -1;
@@ -23,6 +32,23 @@ public class CostMatrixWorkerGroupings<T> {
     private final boolean[][] primedValues;
 
     private final int size;
+
+    public boolean checkForRowsAndColumnsAreViable() {
+        int arraysToCheck = this.size * 2;
+        int[] infinityCount = new int[arraysToCheck];
+        for (int row = 0; row < size; row++){
+            for (int column = 0; column < size; column++) {
+                if (costsWorkerTask[row][column] == Double.POSITIVE_INFINITY) {
+                    infinityCount[row]++;
+                    infinityCount[size+column]++;
+                }
+            }
+        }
+        for (int anyCount : infinityCount) {
+            if(anyCount==size) return false;
+        }
+        return true;
+    }
 
     enum Dimension {
         WORKER,
@@ -105,7 +131,7 @@ public class CostMatrixWorkerGroupings<T> {
                 lowestValueChecked = Math.min(lowestValueChecked, nextValue);
             }
             for (int inner = 0; inner < this.size; inner++) {
-                if (normalisedAxis == Dimension.WORKER) worker = inner;
+                if (normalisedAxis == Dimension.TASK) worker = inner;
                 else task = inner;
                 double absoluteValue = costsWorkerTask[worker][task];
                 costsWorkerTask[worker][task] = absoluteValue - lowestValueChecked;

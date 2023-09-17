@@ -67,13 +67,18 @@ public class NoQueueAuctionHouse<T> implements AuctionHouse<T> {
     }
 
     @Override
-    public boolean rebateTokensForLastFailedAuctions() {
+    public boolean rebateTokensForFailedAuction() {
 
         return false;
     }
 
     @Override
-    public boolean revokeAssignmentsForLastSuccessfulAuction() {
+    public AllocationAuction.AuctionState branchFromLastSuccessfulAuction() {
+        return null;
+    }
+
+
+    private boolean revokeAssignmentsForLastSuccessfulAuction() {
 
         return false;
     }

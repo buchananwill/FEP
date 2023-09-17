@@ -83,19 +83,23 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
     @Override
     public boolean assignWorkerGrouping(@NotNull WorkerGrouping<CycleFactory> workerGrouping, CanTessellate<CycleFactory> occupier) {
         Set<Worker<CycleFactory>> units = workerGrouping.getWorkerUnits();
+        boolean modification = false;
         if (occupier == null) {
-            units.forEach(workerToOccupierMap::remove);
+            for (Worker<CycleFactory> unit : units) {
+                boolean nextModification = workerToOccupierMap.remove(unit) != null;
+                modification = modification || nextModification;
+            }
+        } else {
+            HashSet<Worker<CycleFactory>> timetablePeriods = new HashSet<>(workerToDomainSetMap.keySet());
+            timetablePeriods.removeAll(this.getMappedWorkersIncludingChildren());
+            if (timetablePeriods.containsAll(units)) {
+                for (Worker<CycleFactory> timetablePeriod : units) {
+                    boolean nextModification = workerToOccupierMap.put(timetablePeriod, occupier) != occupier;
+                    modification = modification || nextModification;
+                }
+            }
         }
-        HashSet<Worker<CycleFactory>> timetablePeriods = new HashSet<>(workerToDomainSetMap.keySet());
-        timetablePeriods.removeAll(this.getMappedWorkersIncludingChildren());
-        if (timetablePeriods.containsAll(units)) {
-            units.forEach(timetablePeriod -> {
-                        workerToOccupierMap.put(timetablePeriod, occupier);
-                    }
-            );
-
-            return true;
-        } else return false;
+            return modification;
     }
 
     @Override

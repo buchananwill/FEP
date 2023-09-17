@@ -81,8 +81,8 @@ public class Main {
         builder.buildYearGroup(year11Students, year11Group, year11Electives, 30);
         builder.buildYearGroup(year10Students, year10Group, year10Electives, 30);
         builder.buildYearGroup(year9Students, year9Group, year9Electives, 30);
-        builder.buildYearGroup(year8Students, year8Group, new ArrayList<>(), 30);
-        builder.buildYearGroup(year7Students, year7Group, new ArrayList<>(), 30);
+//        builder.buildYearGroup(year8Students, year8Group, new ArrayList<>(), 30);
+//        builder.buildYearGroup(year7Students, year7Group, new ArrayList<>(), 30);
 
 //        List<TessellationBox<TimetablePeriod>> allBoxes = factory.getAllBoxes();
 

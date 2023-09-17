@@ -21,7 +21,7 @@ public class PhaseCostFunction extends AllocationCostFunction{
 
         return dataSource.getPhaseDifference(
                 lessonTime.getTimetablePeriods().get(0),
-                functionOwner.getIdealPeriod());
+                functionOwner.peekIdealPeriod());
     }
     @Override
     public Double apply(LessonTime lessonTime) {
