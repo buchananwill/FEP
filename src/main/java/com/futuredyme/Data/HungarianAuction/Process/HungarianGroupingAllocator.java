@@ -134,6 +134,7 @@ public class HungarianGroupingAllocator<T> {
                 exhaustedAssignments.size() >= (taskOfferings.size()*taskOfferings.size()- workers.size()) ||
         maxTheoreticalAssignments == 0) {
             this.viability = AllocationViability.COMBINATORIAL_SEARCH_EXHAUSTED;
+            confirmedAssignmentSet.clear();
             return outcome;
         }
 

@@ -132,6 +132,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
 //            System.out.println("No box with domains to update");
             return;
         }
+        addToLog("Lesson time recalled: " + recalledLessonTime);
         usedDomainMap.remove(recalledLessonTime);
         this.update();
     }

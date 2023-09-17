@@ -1,5 +1,6 @@
 package com.futuredyme.Data.HungarianAuction.Process;
 
+import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
 
 import java.util.*;
@@ -18,6 +19,7 @@ public class DomainLimitedAuctionHouse<T> implements AuctionHouse<T> {
     private final Deque<AllocationAuction<T>> successfulAuctions = new ArrayDeque<>();
     private final Deque<AllocationAuction<T>> failedAuctions = new ArrayDeque<>();
     private final List<AllocationAuction<T>> voidedAuctions = new ArrayList<>();
+    private final List<List<AllocationAuction<T>>> auctionSeries= new ArrayList<>();
 
     @Override
     public AllocationAuction.AuctionState holdAuction(WorkerPool<T> workerPool, TaskBatch<T> taskBatch, Set<ProtectedWorkers<T>> protectedResources) {
@@ -134,5 +136,11 @@ public class DomainLimitedAuctionHouse<T> implements AuctionHouse<T> {
             failedAuctions.push(lastSuccessfulAuction);
         }
         return stateAfterAlternativeSearch;
+    }
+
+    @Override
+    public void ringFenceCompletedAuctions() {
+        this.auctionSeries.add(new ArrayList<>(this.successfulAuctions));
+        successfulAuctions.clear();
     }
 }

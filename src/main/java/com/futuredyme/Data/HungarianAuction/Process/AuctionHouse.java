@@ -14,4 +14,6 @@ public interface AuctionHouse<T> {
     boolean rebateTokensForFailedAuction();
 
     AllocationAuction.AuctionState branchFromLastSuccessfulAuction();
+
+    void ringFenceCompletedAuctions();
 }

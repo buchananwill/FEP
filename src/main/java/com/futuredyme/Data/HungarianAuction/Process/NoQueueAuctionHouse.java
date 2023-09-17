@@ -77,6 +77,11 @@ public class NoQueueAuctionHouse<T> implements AuctionHouse<T> {
         return null;
     }
 
+    @Override
+    public void ringFenceCompletedAuctions() {
+        throw new IllegalStateException("Not yet supported.");
+    }
+
 
     private boolean revokeAssignmentsForLastSuccessfulAuction() {
 

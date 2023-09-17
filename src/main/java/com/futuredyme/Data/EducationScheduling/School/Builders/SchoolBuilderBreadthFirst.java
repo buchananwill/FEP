@@ -113,6 +113,7 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
             if (!boxTreeResult)
                 throw new IllegalStateException("And you need error handling for when you reach a box with no viable allocations.");
         }
+        auctionHouse.ringFenceCompletedAuctions();
 
         List<MultiLayerCycleBox<Student>> formGroupBoxesToAllocate = cycleBoxRegistryReadOnly.getFormGroupBoxes(yearGroup);
 
@@ -122,7 +123,7 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
 
         while (!allocationBoxQueue.isEmpty()) {
             TessellationBox<CycleFactory> tessellationBox = allocationBoxQueue.poll();
-            allocateForThisBox(tessellationBox);
+            if (!allocateForThisBox(tessellationBox)) throw new IllegalStateException("Stuck!");
         }
 
         timerLogger.log("Done");
@@ -164,6 +165,7 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
     }
 
     private boolean allocateForThisBox(TessellationBox<CycleFactory> tessellationBox) {
+
         List<? extends CycleFactory> factoriesForBox = cycleFactoryRegistryReadOnly.getFactoriesForBox(tessellationBox);
 
         boolean growTree = true;
@@ -248,14 +250,6 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
         }
 
         return resultOfTree;
-
-    }
-
-    private void handleAuctionFailure() {
-        // 1. Roll back the initialisation of the failed auction.
-
-
-        // 2. Reset the workers and tasks of the previous auction
 
     }
 
