@@ -7,8 +7,11 @@ import com.futuredyme.Data.HungarianAuction.Elements.WorkerDomain;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.People.Person;
+import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Tessellation.*;
+import com.futuredyme.Sandbox.YearGroup;
+import com.futuredyme.Utils.StringUtils;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -58,6 +61,11 @@ public class SingleLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
     public SingleLayerCycleBox<P> setOwner(P owner) {
         this.owner = owner;
         setDescription("Single Layer Box: " + owner.getFirstAndLastNames());
+        if (owner instanceof Student studentOwner) {
+            String currentDescription = getDescription();
+            String yearGroupDescription = StringUtils.toTitleCase(studentOwner.getCurrentYearGroup().toString());
+            setDescription(currentDescription + " " + yearGroupDescription);
+        }
         return this;
     }
 
@@ -81,6 +89,15 @@ private Set<TimetablePeriod> getAllPeriods() {
         @Override
     public int compareTo(@NotNull TessellationBox<CycleFactory> otherTessellationBox) {
         if (this.equals(otherTessellationBox)) return 0;
+        /*
+        if (otherTessellationBox instanceof SingleLayerCycleBox<P> studentSingleLayerCycleBox && this.owner instanceof Student student) {
+            YearGroup currentYearGroup = student.getCurrentYearGroup();
+            Student otherStudent = (Student) studentSingleLayerCycleBox.owner;
+            YearGroup otherYearGroup = otherStudent.getCurrentYearGroup();
+            if (currentYearGroup.equals(otherYearGroup)) return student.getLastName().compareTo(otherStudent.getLastName());
+            else return currentYearGroup.compareTo(otherYearGroup);
+        }
+        */
         int capacityComparison = this.getUnMappedWorkersFullHierarchy().size() - otherTessellationBox.getUnMappedWorkersFullHierarchy().size();
         return capacityComparison == 0 ? this.hashCode() - otherTessellationBox.hashCode() : capacityComparison;
     }
