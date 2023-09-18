@@ -1,0 +1,124 @@
+package com.futuredyme.Data.HungarianAuction.Process;
+
+import com.futuredyme.Data.HungarianAuction.Elements.*;
+
+import java.util.*;
+
+public abstract class AbstractAuctionHouse<T> implements AuctionHouse<T> {
+    // Initialise auction queue and finished auction list.
+    protected final Deque<AllocationAuction<T>> successfulAuctions = new ArrayDeque<>();
+    protected final Deque<AllocationAuction<T>> failedAuctions = new ArrayDeque<>();
+    protected final List<AllocationAuction<T>> voidedAuctions = new ArrayList<>();
+    protected final List<List<AllocationAuction<T>>> auctionSeries = new ArrayList<>();
+
+
+    @Override
+    public AllocationAuction.AuctionState suDokuAuction(WorkerPool<T> workerPool, TaskBatch<T> taskBatch) {
+        throw new IllegalArgumentException("This house does not support this auction");
+    }
+
+    @Override
+    public abstract AllocationAuction.AuctionState openAuction(WorkerPool<T> workerPool, Set<TaskSource<T>> taskSourceSet, int currentTokenSize);
+
+    protected void processSuccessfulAuction(AllocationAuction<T> auction) {
+        AuctionResult<T> result = auction.getResult();
+        Set<Assignment<T>> winningAssignmentSet = result.getAssignmentSet();
+        WorkerPool<T> workerPool = auction.getWorkerPool();
+
+//        Assign the winning workerGroupings.
+        winningAssignmentSet.forEach(assignment -> {
+                    AbstractAuctionHouse.confirmAssignment(workerPool, assignment);
+                }
+        );
+
+        successfulAuctions.push(auction);
+    }
+
+    protected static <T> void confirmAssignment(WorkerPool<T> workerPool, Assignment<T> assignment) {
+        WorkerGrouping<T> workerGrouping = assignment.workerGrouping();
+        TaskSource<T> taskSource = assignment.task().getTaskSource();
+        if (workerGrouping instanceof DomainProxy<T> domainProxy) {
+            workerGrouping = domainProxy.getOptimalWorkerGrouping(assignment.task());
+        }
+        taskSource.receiveWorkerGrouping(workerGrouping, assignment.task().getEntryToken());
+        workerPool.assignAll(List.of(workerGrouping));
+    }
+
+    public Set<TaskSource<T>> getTaskSourcesFromLastAuction() {
+        if (!successfulAuctions.isEmpty()) {
+            AllocationAuction<T> peek = successfulAuctions.peek();
+            return peek.getTaskSources();
+
+        } else return new HashSet<>();
+    }
+
+    @Override
+    public boolean rebateTokensForFailedAuction() {
+        if (failedAuctions.isEmpty()) return false;
+        while (!failedAuctions.isEmpty()) {
+            AllocationAuction<T> lastFailedAuction = failedAuctions.poll();
+            lastFailedAuction.rebateTaskSources();
+            lastFailedAuction.getWorkerPool().resetWorkerAvailability();
+            voidedAuctions.add(lastFailedAuction);
+        }
+        return true;
+    }
+
+    @Override
+    public AllocationAuction.AuctionState branchFromLastSuccessfulAuction() {
+        if (successfulAuctions.isEmpty())
+            return AllocationAuction.AuctionState.TREE_FAILURE;
+
+        AllocationAuction<T> lastSuccessfulAuction = successfulAuctions.poll();
+        AbstractAuctionHouse.undoAuction(lastSuccessfulAuction);
+        AllocationAuction.AuctionState stateAfterAlternativeSearch = lastSuccessfulAuction.findAlternativeAllocation();
+        if (stateAfterAlternativeSearch == AllocationAuction.AuctionState.SUCCESS) {
+            processSuccessfulAuction(lastSuccessfulAuction);
+        } else {
+            failedAuctions.push(lastSuccessfulAuction);
+        }
+        return stateAfterAlternativeSearch;
+    }
+
+    protected static <T> void undoAuction(AllocationAuction<T> successfulAuction) {
+        Set<Assignment<T>> assignmentSet = successfulAuction.getResult().getAssignmentSet();
+        WorkerPool<T> workerPool = successfulAuction.getWorkerPool();
+        assignmentSet.forEach(assignment -> AbstractAuctionHouse.revokeAssignment(workerPool, assignment));
+
+    }
+
+    protected static <T> void revokeAssignment(WorkerPool<T> workerPool, Assignment<T> assignment) {
+        WorkerGrouping<T> workerGrouping = assignment.workerGrouping();
+        TaskSource<T> taskSource = assignment.task().getTaskSource();
+        if (workerGrouping instanceof DomainProxy<T> domainProxy) {
+            workerGrouping = domainProxy.getOptimalWorkerGrouping(assignment.task());
+        }
+        taskSource.recallWorkerGrouping(workerGrouping, assignment.task().getEntryToken());
+        workerPool.resetWorkerAvailability();
+    }
+
+    @Override
+    public void ringFenceCompletedAuctions() {
+        this.auctionSeries.add(new ArrayList<>(this.successfulAuctions));
+        successfulAuctions.clear();
+    }
+
+    protected AllocationAuction.AuctionState processAuction(WorkerPool<T> workerPool, TaskBatch<T> tTaskBatch) {
+        AllocationAuction<T> auction = new AllocationAuction<>(workerPool, tTaskBatch);
+        auction.validateState();
+
+        AllocationAuction.AuctionState auctionState = auction.callAuction();
+        if (auctionState != AllocationAuction.AuctionState.SUCCESS) {
+            failedAuctions.push(auction);
+            return auctionState;
+        }
+
+        processSuccessfulAuction(auction);
+        return auctionState;
+    }
+
+    public enum AuctionOrientation {
+        TOP_HEAVY,
+        BOTTOM_HEAVY
+    }
+}

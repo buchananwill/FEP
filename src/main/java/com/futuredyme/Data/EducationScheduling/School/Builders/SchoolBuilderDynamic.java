@@ -9,6 +9,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryRegistryReadOnl
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.School.*;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
+import com.futuredyme.Data.HungarianAuction.Process.AbstractAuctionHouse;
 import com.futuredyme.Data.HungarianAuction.Process.AllocationAuction;
 import com.futuredyme.Data.HungarianAuction.Process.AuctionHouse;
 import com.futuredyme.Data.HungarianAuction.Process.BreadthFirstAuctionHouse;
@@ -26,7 +27,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleFactory>, SchoolBuilderInterface {
+public class SchoolBuilderDynamic implements RaisePriorityAllocation<CycleFactory>, SchoolBuilderInterface {
     public static final int SO_DOKU_CONDITION = 1;
     private static final int SMALL_TOKEN_SIZE = 1;
     private static final int ZERO_TOKEN_SIZE = 0;
@@ -37,7 +38,7 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
     private final AuctionHouse<CycleFactory> auctionHouse = new BreadthFirstAuctionHouse<>();
     private Queue<TessellationBox<CycleFactory>> allocationBoxQueue;
 
-    public SchoolBuilderBreadthFirst(CycleBoxBuilder cycleBoxBuilder, CycleFactoryBuilder cycleFactoryBuilder) {
+    public SchoolBuilderDynamic(CycleBoxBuilder cycleBoxBuilder, CycleFactoryBuilder cycleFactoryBuilder) {
         this.cycleFactoryBuilder = cycleFactoryBuilder;
         this.cycleFactoryRegistryReadOnly = cycleFactoryBuilder.getCycleFactoryRegistry();
         this.cycleBoxBuilder = cycleBoxBuilder;
@@ -109,7 +110,7 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
         timerLogger.log("Commence allocation");
         while (!allocationBoxQueue.isEmpty()) {
             TessellationBox<CycleFactory> tessellationBox = allocationBoxQueue.poll();
-            boolean boxTreeResult = allocateForThisBox(tessellationBox);
+            boolean boxTreeResult = allocateSmallLessonsThisBox(tessellationBox);
             if (!boxTreeResult)
                 throw new IllegalStateException("And you need error handling for when you reach a box with no viable allocations.");
             auctionHouse.ringFenceCompletedAuctions();
@@ -123,8 +124,8 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
 
         while (!allocationBoxQueue.isEmpty()) {
             TessellationBox<CycleFactory> tessellationBox = allocationBoxQueue.poll();
-            allocateLargeLessonTimes(tessellationBox);
-            if (!allocateForThisBox(tessellationBox)) throw new IllegalStateException("Stuck!");
+            allocateLargeLessonsThisBox(tessellationBox);
+            if (!allocateSmallLessonsThisBox(tessellationBox)) throw new IllegalStateException("Stuck!");
             auctionHouse.ringFenceCompletedAuctions();
         }
 
@@ -138,7 +139,7 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
 //        studentsToAllocate.forEach(this::enrollStudent);
     }
 
-    private void allocateLargeLessonTimes(TessellationBox<CycleFactory> tessellationBox) {
+    private void allocateLargeLessonsThisBox(TessellationBox<CycleFactory> tessellationBox) {
         List<? extends CycleFactory> factoriesForBox = cycleFactoryRegistryReadOnly.getFactoriesForBox(tessellationBox);
 
         while (true) {
@@ -153,11 +154,15 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
 
             WorkerPool<CycleFactory> cycleFactoryWorkerPool = new WorkerPool<>(unMappedWorkersFullHierarchy);
             cycleFactoryWorkerPool.setDomains(tessellationBoxDomains);
+
+            /*
             Map<CycleFactory, AlertLevel<CycleFactory>> alertLevels = ((AbstractCycleBox<Person>) tessellationBox).getAlertLevels();
             Set<Worker<CycleFactory>> unMappedWorkersFullHierarchy1 = new HashSet<>(tessellationBox.getUnMappedWorkersFullHierarchy());
             calculateAlertThresholdsForSingletonGroupings(alertLevels, unMappedWorkersFullHierarchy1);
             Set<ProtectedWorkers<CycleFactory>> protectedWorkers = computeProtectedWorkers(taskSources.size(), alertLevels, currentTokenSize);
-            auctionHouse.holdAuction(cycleFactoryWorkerPool, taskSources, null, currentTokenSize);
+             */
+
+            auctionHouse.openAuction(cycleFactoryWorkerPool, taskSources, currentTokenSize);
 
             ((AbstractCycleBox<Person>) tessellationBox).notifyFullStack();
 
@@ -168,7 +173,7 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
         }
     }
 
-    private boolean allocateForThisBox(TessellationBox<CycleFactory> tessellationBox) {
+    private boolean allocateSmallLessonsThisBox(TessellationBox<CycleFactory> tessellationBox) {
 
         List<? extends CycleFactory> factoriesForBox = cycleFactoryRegistryReadOnly.getFactoriesForBox(tessellationBox);
 
@@ -176,9 +181,13 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
         boolean extendBranch = true;
         boolean findAlternativeBranch = false;
         boolean resultOfTree = false;
+        AbstractAuctionHouse.AuctionOrientation auctionOrientation = AbstractAuctionHouse.AuctionOrientation.TOP_HEAVY;
+
 
         while (growTree) {
 
+
+            AuctionHouse<CycleFactory> auctionHouseThisLoop = this.auctionHouse;
 
             while (extendBranch) {
                 int currentTokenSize = factoriesForBox.stream().map(CycleFactory::getMaxUnallocatedTokenSize).max(Comparator.naturalOrder()).orElse(0);
@@ -190,9 +199,36 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
                 ;
 
                 // Acquiring data to set up a new auction.
+                int maxTokensHeld = factoriesForBox.stream()
+                        .map(CycleFactory::getUnfulfilledTokens)
+                        .map(List::size)
+                        .max(Comparator.naturalOrder())
+                        .orElse(-1);
+                if (maxTokensHeld < 0)
+                    throw new IllegalStateException("Where are the tokens???");
+                boolean seen = false;
+                Integer best = null;
+                for (CycleFactory factory : factoriesForBox) {
+                    List<EntryToken<CycleFactory>> unfulfilledTokens = factory.getUnfulfilledTokens();
+                    Integer integer = unfulfilledTokens.size();
+                    if (!integer.equals(maxTokensHeld)) {
+                        Integer i = maxTokensHeld - integer;
+                        if (!seen || i.compareTo(best) < 0) {
+                            seen = true;
+                            best = i;
+                        }
+                    }
+                }
+                int differenceMaxToNext = seen ? best : -1;
+
+
+                if (differenceMaxToNext > 1)
+                    auctionOrientation = AbstractAuctionHouse.AuctionOrientation.BOTTOM_HEAVY;
+//                else auctionOrientation = AbstractAuctionHouse.AuctionOrientation.TOP_HEAVY;
+
 
                 // 1. Tasks
-                List<? extends CycleFactory> cycleFactories = factoriesForBox.stream().filter(cycleFactory -> cycleFactory.hasTokensOfSize(currentTokenSize)).toList();
+                List<? extends CycleFactory> cycleFactories = filterFactories(factoriesForBox, currentTokenSize, auctionOrientation, maxTokensHeld);
                 Set<TaskSource<CycleFactory>> taskSources = cycleFactories.stream().map(cycleFactory -> (TaskSource<CycleFactory>) cycleFactory).collect(Collectors.toSet());
 
                 // 2. Workers
@@ -211,13 +247,13 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
 
                 // Holding the auction.
                 // CURRENTLY: NO PROTECTED WORKERS. Trying out failfast treesearch instead.
-                AllocationAuction.AuctionState auctionState = auctionHouse.holdAuction(cycleFactoryWorkerPool, taskSources, null, currentTokenSize);
+                AllocationAuction.AuctionState auctionState = auctionHouseThisLoop.openAuction(cycleFactoryWorkerPool, taskSources, currentTokenSize);
 
 
                 // Here is where we handle a auction that failed.
                 if (auctionState != AllocationAuction.AuctionState.SUCCESS) {
                     extendBranch = false;
-                    auctionHouse.rebateTokensForFailedAuction();
+                    auctionHouseThisLoop.rebateTokensForFailedAuction();
                     findAlternativeBranch = true;
                 }
 
@@ -233,13 +269,13 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
 
             while (findAlternativeBranch) {
 
-                AllocationAuction.AuctionState auctionState = auctionHouse.branchFromLastSuccessfulAuction();
+                AllocationAuction.AuctionState auctionState = auctionHouseThisLoop.branchFromLastSuccessfulAuction();
                 switch (auctionState) {
                     case SUCCESS -> {
                         findAlternativeBranch = false;
                         extendBranch = true;
                     }
-                    case FAILURE -> auctionHouse.rebateTokensForFailedAuction();
+                    case FAILURE -> auctionHouseThisLoop.rebateTokensForFailedAuction();
 
                     case TREE_FAILURE -> {
                         findAlternativeBranch = false;
@@ -255,6 +291,17 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
 
         return resultOfTree;
 
+    }
+
+    @NotNull
+    private static List<? extends CycleFactory> filterFactories(List<? extends CycleFactory> factoriesForBox, int currentTokenSize, AbstractAuctionHouse.AuctionOrientation orientation, int maxTokensHeld) {
+        List<? extends CycleFactory> factoryList = new ArrayList<>(factoriesForBox.stream().filter(cycleFactory -> cycleFactory.hasTokensOfSize(currentTokenSize)).toList());
+        if (orientation == AbstractAuctionHouse.AuctionOrientation.BOTTOM_HEAVY) {
+            factoryList.removeIf(cycleFactory ->
+                    !(cycleFactory.getUnfulfilledTokens().size()==maxTokensHeld)
+            );
+        }
+        return factoryList;
     }
 
     private Set<ProtectedWorkers<CycleFactory>> computeProtectedWorkers(int numberOfAllocationEntrants, Map<CycleFactory, AlertLevel<CycleFactory>> alertLevels, int taskSize) {
@@ -487,7 +534,7 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
         WorkerPool<CycleFactory> cycleFactoryWorkerPool = new WorkerPool<>(singletonWorkerGrouping.getWorkerUnits());
         cycleFactoryWorkerPool.addValidWorkerGroupings(Set.of(singletonWorkerGrouping));
 
-        auctionHouse.holdAuction(cycleFactoryWorkerPool, cycleFactoryTaskBatch, null);
+        auctionHouse.suDokuAuction(cycleFactoryWorkerPool, cycleFactoryTaskBatch);
     }
 
     private void buildCompletedCycles(YearGroup yearGroup) {
@@ -651,7 +698,7 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
         WorkerPool<CycleFactory> cycleFactoryWorkerPool = new WorkerPool<>(specifiedWorkerGroupings.stream().map(WorkerGrouping::getWorkerUnits).flatMap(Set::stream).collect(Collectors.toSet()));
         cycleFactoryWorkerPool.addValidWorkerGroupings(specifiedWorkerGroupings);
 
-        auctionHouse.holdAuction(cycleFactoryWorkerPool, priorityTaskBatch, null);
+        auctionHouse.suDokuAuction(cycleFactoryWorkerPool, priorityTaskBatch);
     }
 
     private void enrollStudent(Student student) {

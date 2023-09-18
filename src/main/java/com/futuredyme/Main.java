@@ -6,7 +6,7 @@ import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryBuilder;
-import com.futuredyme.Data.EducationScheduling.School.Builders.SchoolBuilderBreadthFirst;
+import com.futuredyme.Data.EducationScheduling.School.Builders.SchoolBuilderDynamic;
 import com.futuredyme.Data.EducationScheduling.School.SchoolBuilderInterface;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.Timetable;
@@ -75,14 +75,14 @@ public class Main {
         CycleBoxBuilder juddBoxBuilder = new CycleBoxBuilder(timetableQuery, cycleBoxRegistry);
         CycleFactoryBuilder juddCycleBuilder = new CycleFactoryBuilder(juddTimetableConstants, cycleRegistry, juddCourses, juddFixedCycles, cycleBoxRegistry);
 
-        SchoolBuilderInterface builder = new SchoolBuilderBreadthFirst(juddBoxBuilder, juddCycleBuilder);
+        SchoolBuilderInterface builder = new SchoolBuilderDynamic(juddBoxBuilder, juddCycleBuilder);
 
         // Injected test arguments.
         builder.buildYearGroup(year11Students, year11Group, year11Electives, 30);
         builder.buildYearGroup(year10Students, year10Group, year10Electives, 30);
         builder.buildYearGroup(year9Students, year9Group, year9Electives, 30);
         builder.buildYearGroup(year8Students, year8Group, new ArrayList<>(), 30);
-//        builder.buildYearGroup(year7Students, year7Group, new ArrayList<>(), 30);
+        builder.buildYearGroup(year7Students, year7Group, new ArrayList<>(), 30);
 
 //        List<TessellationBox<TimetablePeriod>> allBoxes = factory.getAllBoxes();
 

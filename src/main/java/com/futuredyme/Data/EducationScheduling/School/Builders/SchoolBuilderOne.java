@@ -10,7 +10,8 @@ import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.School.*;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskPool;
-import com.futuredyme.Data.HungarianAuction.Process.NoQueueAuctionHouse;
+import com.futuredyme.Data.HungarianAuction.Process.AuctionHouse;
+
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Development.TimerLogger;
@@ -27,7 +28,7 @@ public class SchoolBuilderOne implements RaisePriorityAllocation<CycleFactory>, 
     private final Map<Course, LessonCycle> yearGroupCourseCycleMap = new HashMap<>();
     private final CycleBoxBuilder cycleBoxBuilder;
 //    private final TaskAuctionHouse<CycleFactory> taskAuctionHouse = new TaskAuctionHouse<>();
-    private final NoQueueAuctionHouse<CycleFactory> noQueueAuctionHouse = new NoQueueAuctionHouse<>();
+    private AuctionHouse<CycleFactory> noQueueAuctionHouse;
 
     public SchoolBuilderOne(CycleBoxBuilder cycleBoxBuilder, CycleFactoryBuilder cycleFactoryBuilder) {
         this.cycleFactoryBuilder = cycleFactoryBuilder;
@@ -149,7 +150,7 @@ public class SchoolBuilderOne implements RaisePriorityAllocation<CycleFactory>, 
         WorkerPool<CycleFactory> cycleFactoryWorkerPool = new WorkerPool<>(singletonWorkerGrouping.getWorkerUnits());
         cycleFactoryWorkerPool.addValidWorkerGroupings(Set.of(singletonWorkerGrouping));
 
-        noQueueAuctionHouse.holdAuction(cycleFactoryWorkerPool, cycleFactoryTaskBatch, null);
+        noQueueAuctionHouse.suDokuAuction(cycleFactoryWorkerPool, cycleFactoryTaskBatch);
     }
 
     private void runAllocationLoop(AbstractCycleBox<? extends Person> cycleBox, List<CycleFactory> cycleFactoryList) {
@@ -257,7 +258,7 @@ public class SchoolBuilderOne implements RaisePriorityAllocation<CycleFactory>, 
 //            this.callAuctions();
             TaskBatch<CycleFactory> taskBatch = priorityTaskPool.getNextTaskBatch();
 
-            noQueueAuctionHouse.holdAuction(cycleFactoryWorkerPool, taskBatch, null);
+            noQueueAuctionHouse.suDokuAuction(cycleFactoryWorkerPool, taskBatch);
 
             requestSource.notifyFullStack();
         }

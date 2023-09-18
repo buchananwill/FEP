@@ -5,9 +5,9 @@ import com.futuredyme.Data.HungarianAuction.Elements.*;
 import java.util.Set;
 
 public interface AuctionHouse<T> {
-    AllocationAuction.AuctionState holdAuction(WorkerPool<T> workerPool, TaskBatch<T> taskBatch, Set<ProtectedWorkers<T>> protectedResources);
+    AllocationAuction.AuctionState suDokuAuction(WorkerPool<T> workerPool, TaskBatch<T> taskBatch);
 
-    AllocationAuction.AuctionState holdAuction(WorkerPool<T> workerPool, Set<TaskSource<T>> taskSourceSet, Set<ProtectedWorkers<T>> protectedResources, int currentTokenSize);
+    AllocationAuction.AuctionState openAuction(WorkerPool<T> workerPool, Set<TaskSource<T>> taskSourceSet, int currentTokenSize);
 
     Set<TaskSource<T>> getTaskSourcesFromLastAuction();
 
