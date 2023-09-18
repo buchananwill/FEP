@@ -130,40 +130,59 @@ public class AllocationAuction<T> implements Comparable<AllocationAuction<T>>{
 
 
         if (hungarianGroupingAllocator == null) {
-            List<WorkerGrouping<T>> workerList = new ArrayList<>(this.workerPool.getAvailableWorkerGroupings(taskSize));
-
-        //  Use Hungarian Algorithm to Allocate tasks.
-            List<TaskOffering<T>> taskOfferingList = new ArrayList<>(taskBatch.getTasks());
-
-            this.hungarianGroupingAllocator = new HungarianGroupingAllocator<>(workerList, taskOfferingList, taskSize);
-
-
-            // Here is where protected workers and unviable assignment sets need to be added.
-            this.hungarianGroupingAllocator.addProtectedWorkers(this.protectedWorkersSet);
-            unviableAssignmentSets.forEach(this.hungarianGroupingAllocator::addUnviableAssignmentSet);
+            initializeHungarianGroupingAllocator();
         }
-        this.hungarianGroupingAllocator.applyAlgorithm();
 
-
-        this.currentResult = new AuctionResult<>(this.hungarianGroupingAllocator.getAssignedTasks());
-        if (this.currentResult.getAssignmentSet().isEmpty()) {
+        boolean attempt = this.hungarianGroupingAllocator.applyAlgorithm();
+        if (attempt) {
+            this.currentResult = new AuctionResult<>(this.hungarianGroupingAllocator.getAssignedTasks());
+            if (this.currentResult.getAssignmentSet().size() == taskBatch.size())
+                this.currentState = AuctionState.SUCCESS;
+            else this.currentState = AuctionState.FAILURE;
+        } else
             this.currentState = AuctionState.FAILURE;
-        } else {
-            this.currentState = AuctionState.SUCCESS;
-        }
+
         return this.currentState;
     }
 
-    public AuctionState findAlternativeAllocation() {
-        if (this.currentState == AuctionState.FAILURE) return getCurrentState();
-        Set<Assignment<T>> assignmentSet = currentResult.getAssignmentSet();
-        this.addUnviableAssignmentSet(assignmentSet);
-        this.hungarianGroupingAllocator.addUnviableAssignmentSet(assignmentSet);
-        this.unviableResults.add(currentResult);
+    private void initializeHungarianGroupingAllocator() {
+        List<WorkerGrouping<T>> workerList = new ArrayList<>(this.workerPool.getAvailableWorkerGroupings(taskSize));
 
-        currentResult = null;
-        currentState = AuctionState.AWAITING_BIDS;
-        return this.callAuction();
+        //  Use Hungarian Algorithm to Allocate tasks.
+        List<TaskOffering<T>> taskOfferingList = new ArrayList<>(taskBatch.getTasks());
+
+        this.hungarianGroupingAllocator = new HungarianGroupingAllocator<>(workerList, taskOfferingList, taskSize);
+
+
+        // Here is where protected workers and unviable assignment sets need to be added.
+        this.hungarianGroupingAllocator.addProtectedWorkers(this.protectedWorkersSet);
+        unviableAssignmentSets.forEach(this.hungarianGroupingAllocator::addUnviableAssignmentSet);
+    }
+
+    public AuctionState findAlternativeAllocation() {
+
+        boolean lookForAlternative = true;
+        while (lookForAlternative) {
+            if (this.currentState==AuctionState.SUCCESS) {
+                Set<Assignment<T>> assignmentSet = currentResult.getAssignmentSet();
+                this.hungarianGroupingAllocator.addUnviableAssignmentSet(assignmentSet);
+                this.unviableResults.add(currentResult);
+                this.addUnviableAssignmentSet(assignmentSet);
+                currentResult = null;
+            }
+            currentState = AuctionState.AWAITING_BIDS;
+            AuctionState nextResult = this.callAuction();
+            if (this.currentState == AuctionState.SUCCESS) {
+                lookForAlternative = false;
+            } else if (!this.hungarianGroupingAllocator.getViability().equals(HungarianGroupingAllocator.AllocationViability.LIVE)) {
+                lookForAlternative = false;
+            } else {
+                System.out.println("Continuing the search...");
+            }
+        }
+
+
+        return this.currentState;
     }
 
     public AuctionState getCurrentState() {

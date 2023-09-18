@@ -17,11 +17,13 @@ public class ExhuastiveIterativeCombinatorial<T> {
     }
 
     public boolean hasNextCombination() {
-        if (combinationCounter.get() == maxCombinations) return false;
+        if (combinationCounter.get() >= maxCombinations)
+            return false;
         return true;
     }
 
     public Set<T> getNextCombination() {
+        if (!hasNextCombination()) return null;
         int nextCombinationBinary = combinationCounter.getAndIncrement();
         Set<T> nextCombination = new HashSet<>();
         for (int include = 0; include < elements.size(); include++) {

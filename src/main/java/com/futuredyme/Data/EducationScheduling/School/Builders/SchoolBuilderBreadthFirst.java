@@ -11,7 +11,7 @@ import com.futuredyme.Data.EducationScheduling.School.*;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
 import com.futuredyme.Data.HungarianAuction.Process.AllocationAuction;
 import com.futuredyme.Data.HungarianAuction.Process.AuctionHouse;
-import com.futuredyme.Data.HungarianAuction.Process.DomainLimitedAuctionHouse;
+import com.futuredyme.Data.HungarianAuction.Process.BreadthFirstAuctionHouse;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.LessonTime;
@@ -34,7 +34,7 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
     private final CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly;
     private final CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly;
     private final CycleBoxBuilder cycleBoxBuilder;
-    private final AuctionHouse<CycleFactory> auctionHouse = new DomainLimitedAuctionHouse<>();
+    private final AuctionHouse<CycleFactory> auctionHouse = new BreadthFirstAuctionHouse<>();
     private Queue<TessellationBox<CycleFactory>> allocationBoxQueue;
 
     public SchoolBuilderBreadthFirst(CycleBoxBuilder cycleBoxBuilder, CycleFactoryBuilder cycleFactoryBuilder) {
@@ -112,18 +112,20 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
             boolean boxTreeResult = allocateForThisBox(tessellationBox);
             if (!boxTreeResult)
                 throw new IllegalStateException("And you need error handling for when you reach a box with no viable allocations.");
+            auctionHouse.ringFenceCompletedAuctions();
         }
-        auctionHouse.ringFenceCompletedAuctions();
 
         List<MultiLayerCycleBox<Student>> formGroupBoxesToAllocate = cycleBoxRegistryReadOnly.getFormGroupBoxes(yearGroup);
 
-        formGroupBoxesToAllocate.forEach(this::allocateLargeLessonTimes);
+
 
         allocationBoxQueue.addAll(formGroupBoxesToAllocate);
 
         while (!allocationBoxQueue.isEmpty()) {
             TessellationBox<CycleFactory> tessellationBox = allocationBoxQueue.poll();
+            allocateLargeLessonTimes(tessellationBox);
             if (!allocateForThisBox(tessellationBox)) throw new IllegalStateException("Stuck!");
+            auctionHouse.ringFenceCompletedAuctions();
         }
 
         timerLogger.log("Done");
@@ -158,6 +160,8 @@ public class SchoolBuilderBreadthFirst implements RaisePriorityAllocation<CycleF
             auctionHouse.holdAuction(cycleFactoryWorkerPool, taskSources, null, currentTokenSize);
 
             ((AbstractCycleBox<Person>) tessellationBox).notifyFullStack();
+
+
 
             // Trying to run the algorithm with a tree search instead of queue jumping.
 //            checkDomainsForUniqueEmployers(tessellationBox);
