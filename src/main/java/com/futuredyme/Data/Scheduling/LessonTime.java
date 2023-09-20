@@ -2,7 +2,7 @@ package com.futuredyme.Data.Scheduling;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskCost;
-import com.futuredyme.Data.HungarianAuction.Elements.TaskOffering;
+import com.futuredyme.Data.HungarianAuction.Elements.TaskRequest;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 
@@ -126,20 +126,20 @@ public class LessonTime implements Comparable<LessonTime>, WorkerGrouping<CycleF
     }
 
     @Override
-    public TaskCost calculateMaxWorkerCost(TaskOffering<CycleFactory> taskOffering) {
-        CycleFactory cycleFactory = (CycleFactory) taskOffering.getTaskSource();
+    public TaskCost calculateMaxWorkerCost(TaskRequest<CycleFactory> taskRequest) {
+        CycleFactory cycleFactory = (CycleFactory) taskRequest.getTaskSource();
         double cost = cycleFactory.offerFee(this);
         return new TaskCost(cost);
     }
 
     @Override
-    public TaskCost calculateMinWorkerCost(TaskOffering<CycleFactory> taskOffering) {
+    public TaskCost calculateMinWorkerCost(TaskRequest<CycleFactory> taskRequest) {
         return null;
     }
 
     @Override
-    public TaskCost calculateTotalCost(TaskOffering<CycleFactory> taskOffering) {
-        CycleFactory taskSource = (CycleFactory) taskOffering.getTaskSource();
+    public TaskCost calculateTotalCost(TaskRequest<CycleFactory> taskRequest) {
+        CycleFactory taskSource = (CycleFactory) taskRequest.getTaskSource();
         double fee = taskSource.offerFee(this);
         return new TaskCost(fee);
     }

@@ -6,9 +6,9 @@ public interface WorkerGrouping<T> {
     Set<Worker<T>> getWorkerUnits();
     int getSize();
 
-    TaskCost calculateMaxWorkerCost(TaskOffering<T> taskOffering);
-    TaskCost calculateMinWorkerCost(TaskOffering<T> taskOffering);
-    TaskCost calculateTotalCost(TaskOffering<T> taskOffering);
+    TaskCost calculateMaxWorkerCost(TaskRequest<T> taskRequest);
+    TaskCost calculateMinWorkerCost(TaskRequest<T> taskRequest);
+    TaskCost calculateTotalCost(TaskRequest<T> taskRequest);
 
 
 

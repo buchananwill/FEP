@@ -15,6 +15,7 @@ import com.futuredyme.Utils.StringUtils;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /** SingleLayerCycleBox is the base case for the nested structure of LessonCycle allocation dependencies. 
@@ -22,6 +23,8 @@ import java.util.stream.Collectors;
  * this box is a single layer slice through the organisation's scheduling structure.
  * */
 public class SingleLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
+
+    Map<CanTessellate<CycleFactory>, CanTessellate<CycleFactory>> overrideMap = new HashMap<>();
 
     private P owner;
 
@@ -67,6 +70,26 @@ public class SingleLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
             setDescription(currentDescription + " " + yearGroupDescription);
         }
         return this;
+    }
+
+    @Override
+    public boolean add(CanTessellate<CycleFactory> canTessellate) {
+
+        // Single Layer Cycle Box allows Tessellations to override existing entries, such as carousels.
+        // This may call for a more nuanced architecture that separates the dynamic process of allocation, and the static outcome of enrollment.
+        if (excludes(canTessellate)) {
+            Set<Worker<CycleFactory>> shape = canTessellate.getShape();
+            Map<CanTessellate<CycleFactory>, Set<Worker<CycleFactory>>> collect = getContentsIncludingParents().stream()
+                    .collect(Collectors.toMap(
+                            Function.identity(),
+                            CanTessellate::getShape));
+            Map<Worker<CycleFactory>, CanTessellate<CycleFactory>> workerToOverridenCycleMap = new HashMap<>();
+            collect.forEach((cycle, workerSet) -> workerSet.forEach(nextWorker -> workerToOverridenCycleMap.put(nextWorker, cycle)));
+            shape.stream().filter(workerToOverridenCycleMap::containsKey).forEach(worker -> overrideMap.put(canTessellate, workerToOverridenCycleMap.get(worker)));
+            cyclesAtThisLevel.add(canTessellate);
+            return true;
+        } else
+            return super.add(canTessellate);
     }
 
     public int getMinimumStudentVacancy() {

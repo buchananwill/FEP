@@ -9,7 +9,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public final class EntryToken<T> {
     private final int size;
 
-    private TaskOffering<T> taskOffering;
+    private TaskRequest<T> taskRequest;
 
     private static final AtomicInteger tokenCounter = new AtomicInteger();
 
@@ -20,7 +20,7 @@ public final class EntryToken<T> {
      */
     public EntryToken(int size) {
         this.size = size;
-        this.taskOffering = taskOffering;
+        this.taskRequest = taskRequest;
         ID = tokenCounter.getAndIncrement();
     }
 
@@ -48,7 +48,7 @@ public final class EntryToken<T> {
                 ", ID="+ ID + ']';
     }
 
-    public TaskOffering<T> getTaskOffering() {
-        return this.taskOffering;
+    public TaskRequest<T> getTaskOffering() {
+        return this.taskRequest;
     }
 }

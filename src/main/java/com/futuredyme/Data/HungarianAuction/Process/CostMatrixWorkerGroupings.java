@@ -2,7 +2,7 @@ package com.futuredyme.Data.HungarianAuction.Process;
 
 import com.futuredyme.Data.HungarianAuction.Elements.DoNothingTask;
 import com.futuredyme.Data.HungarianAuction.Elements.Assignment;
-import com.futuredyme.Data.HungarianAuction.Elements.TaskOffering;
+import com.futuredyme.Data.HungarianAuction.Elements.TaskRequest;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 
 import java.util.*;
@@ -29,7 +29,7 @@ public class CostMatrixWorkerGroupings<T> {
     private final int id;
     private final double[][] costsWorkerTask;
     private final List<WorkerGrouping<T>> workers;
-    private final List<TaskOffering<T>> tasks;
+    private final List<TaskRequest<T>> tasks;
     private final boolean[] rowsCrossed;
     private final boolean[] columnsCrossed;
 
@@ -67,7 +67,7 @@ public class CostMatrixWorkerGroupings<T> {
 
     private final Set<Assignment<T>> assignedTasks = new HashSet<>();
 
-    public CostMatrixWorkerGroupings(List<WorkerGrouping<T>> workerGroupings, List<TaskOffering<T>> tasks) {
+    public CostMatrixWorkerGroupings(List<WorkerGrouping<T>> workerGroupings, List<TaskRequest<T>> tasks) {
         if (workerGroupings.size() != tasks.size())
             throw new IllegalArgumentException(workerGroupings + " size must equal " + tasks + " size.");
 
@@ -107,7 +107,7 @@ public class CostMatrixWorkerGroupings<T> {
     }
 
     private void addCostsToMatrix(WorkerGrouping<T> workerGrouping) {
-        for (TaskOffering<T> task :
+        for (TaskRequest<T> task :
                 tasks) {
             int workerIndex = workers.indexOf(workerGrouping);
             int taskIndex = tasks.indexOf(task);
@@ -237,7 +237,7 @@ public class CostMatrixWorkerGroupings<T> {
         for (int row = 0; row < size; row++) {
             for (int column = 0; column < size; column++) {
                 if (starredValues[row][column]) {
-                    TaskOffering<T> task = tasks.get(column);
+                    TaskRequest<T> task = tasks.get(column);
                     if (task instanceof DoNothingTask<T>) continue;
                     WorkerGrouping<T> worker = workers.get(row);
                     assignedTasks.add(new Assignment<>(task, worker));

@@ -5,7 +5,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
-public class TaskOffering<T> {
+public class TaskRequest<T> {
     private final TaskSource<T> taskSource;
 
     private static final AtomicInteger taskOfferingCounter = new AtomicInteger();
@@ -17,7 +17,7 @@ public class TaskOffering<T> {
     private final ConcurrentMap<Worker<T>, TaskCost> mapWorkerTaskCost = new ConcurrentHashMap<>();
     private final ConcurrentMap<WorkerGrouping<T>, TaskCost> mapWorkerGroupingTaskCost = new ConcurrentHashMap<>();
 
-    public TaskOffering(TaskSource<T> taskSource, EntryToken<T> token) {
+    public TaskRequest(TaskSource<T> taskSource, EntryToken<T> token) {
         this.taskSource = taskSource;
         this.entryToken = token;
         taskID = taskOfferingCounter.incrementAndGet();
@@ -73,7 +73,7 @@ public class TaskOffering<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        TaskOffering<?> that = (TaskOffering<?>) o;
+        TaskRequest<?> that = (TaskRequest<?>) o;
         return this.taskID == that.taskID;
     }
 

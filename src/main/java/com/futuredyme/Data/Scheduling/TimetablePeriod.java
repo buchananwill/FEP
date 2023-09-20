@@ -2,7 +2,7 @@ package com.futuredyme.Data.Scheduling;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskCost;
-import com.futuredyme.Data.HungarianAuction.Elements.TaskOffering;
+import com.futuredyme.Data.HungarianAuction.Elements.TaskRequest;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import org.jetbrains.annotations.NotNull;
 
@@ -87,8 +87,8 @@ public class TimetablePeriod implements Worker<CycleFactory> {
     }
 
     @Override
-    public TaskCost calculateBaseCost(TaskOffering<CycleFactory> taskOffering) {
-        CycleFactory cycleFactory = (CycleFactory) taskOffering.getTaskSource();
+    public TaskCost calculateBaseCost(TaskRequest<CycleFactory> taskRequest) {
+        CycleFactory cycleFactory = (CycleFactory) taskRequest.getTaskSource();
         double cost = cycleFactory.offerFee(new LessonTime(this));
         return new TaskCost(cost);
     }

@@ -13,10 +13,10 @@ import java.util.stream.Stream;
 
 public class Utils {
     @NotNull
-    public static List<Set<Course>> randomiseElectives(List<Student> studentList, RandomElectiveSubjects randomElectiveSubjects, YearGroup year9Group, int howMany) {
+    public static List<Set<Course>> randomiseElectives(List<Student> studentList, RandomElectiveSubjects randomElectiveSubjects, YearGroup yearGroup, int howMany) {
         Map<Student, Set<Course>> studentElectives = studentList.stream().collect(Collectors.toMap(
                         student -> student,
-                        student -> new HashSet<>(randomElectiveSubjects.getRandomElectives(howMany, year9Group))
+                        student -> new HashSet<>(randomElectiveSubjects.getRandomElectives(howMany, yearGroup))
                 )
         );
         studentElectives.forEach((Student::setElectives));

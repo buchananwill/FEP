@@ -1,7 +1,7 @@
 package com.futuredyme.Development.ReAssignmentManipulations;
 
 import com.futuredyme.Data.HungarianAuction.Elements.TaskCost;
-import com.futuredyme.Data.HungarianAuction.Elements.TaskOffering;
+import com.futuredyme.Data.HungarianAuction.Elements.TaskRequest;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 
@@ -44,18 +44,18 @@ public class TestWorker implements WorkerGrouping<Integer> {
     }
 
     @Override
-    public TaskCost calculateMaxWorkerCost(TaskOffering<Integer> taskOffering) {
+    public TaskCost calculateMaxWorkerCost(TaskRequest<Integer> taskRequest) {
         return null;
     }
 
     @Override
-    public TaskCost calculateMinWorkerCost(TaskOffering<Integer> taskOffering) {
+    public TaskCost calculateMinWorkerCost(TaskRequest<Integer> taskRequest) {
         return null;
     }
 
     @Override
-    public TaskCost calculateTotalCost(TaskOffering<Integer> taskOffering) {
-        int taskBandwidth = taskOffering.getTaskSource().getTaskBandwidth();
+    public TaskCost calculateTotalCost(TaskRequest<Integer> taskRequest) {
+        int taskBandwidth = taskRequest.getTaskSource().getTaskBandwidth();
         double v = AssignmentCostLists.COST_LIST_ARRAY[this.id][taskBandwidth];
         return new TaskCost(v);
     }

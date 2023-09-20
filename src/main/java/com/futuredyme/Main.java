@@ -1,21 +1,21 @@
 package com.futuredyme;
 
 import com.futuredyme.Data.Education.Course;
-import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxBuilder;
-import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
-import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryBuilder;
 import com.futuredyme.Data.EducationScheduling.School.Builders.SchoolBuilderDynamic;
 import com.futuredyme.Data.EducationScheduling.School.SchoolBuilderInterface;
 import com.futuredyme.Data.People.Student;
+import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.Timetable;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
-import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 import com.futuredyme.GUI.Frames.GUITest;
 import com.futuredyme.GUI.UISetup;
 import com.futuredyme.Sandbox.*;
 
+import java.time.Duration;
+import java.time.LocalTime;
 import java.util.*;
 
 public class Main {
@@ -28,6 +28,8 @@ public class Main {
      * */
 
     public static void main(String[] args) {
+        LocalTime start = LocalTime.now();
+
         UISetup.initLAF();
 
         RandomNameGenerator randomNameGenerator = new RandomNameGenerator();
@@ -39,6 +41,8 @@ public class Main {
         YearGroup year9Group = YearGroup.YEAR_9;
         YearGroup year10Group = YearGroup.YEAR_10;
         YearGroup year11Group = YearGroup.YEAR_11;
+        YearGroup year12Group = YearGroup.YEAR_12;
+        YearGroup year13Group = YearGroup.YEAR_13;
 
         // Loop length control.
         int numberOfStudentsPerYear = 180;
@@ -47,6 +51,8 @@ public class Main {
         List<Student> year9Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year9Group);
         List<Student> year10Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year10Group);
         List<Student> year11Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year11Group);
+        List<Student> year12Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year12Group);
+        List<Student> year13Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year13Group);
 
 
 
@@ -69,6 +75,8 @@ public class Main {
         List<Set<Course>> year9Electives = Utils.randomiseElectives(year9Students, randomElectiveSubjects, year9Group, 5);
         List<Set<Course>> year10Electives = Utils.randomiseElectives(year10Students, randomElectiveSubjects, year10Group, 4);
         List<Set<Course>> year11Electives = Utils.randomiseElectives(year11Students, randomElectiveSubjects, year11Group, 4);
+        List<Set<Course>> year12Electives = Utils.randomiseElectives(year12Students, randomElectiveSubjects, year12Group, 4);
+        List<Set<Course>> year13Electives = Utils.randomiseElectives(year13Students, randomElectiveSubjects, year13Group, 4);
 
 
         // Generalised Workflow instantiation.
@@ -78,6 +86,9 @@ public class Main {
         SchoolBuilderInterface builder = new SchoolBuilderDynamic(juddBoxBuilder, juddCycleBuilder);
 
         // Injected test arguments.
+
+        builder.buildYearGroup(year13Students, year13Group, year13Electives, 20);
+        builder.buildYearGroup(year12Students, year12Group, year12Electives, 20);
         builder.buildYearGroup(year11Students, year11Group, year11Electives, 30);
         builder.buildYearGroup(year10Students, year10Group, year10Electives, 30);
         builder.buildYearGroup(year9Students, year9Group, year9Electives, 30);
@@ -86,14 +97,20 @@ public class Main {
 
 //        List<TessellationBox<TimetablePeriod>> allBoxes = factory.getAllBoxes();
 
-        List<TessellationBox<CycleFactory>> allBoxes = builder.getPersonBoxesMap()
+        //noinspection unchecked CURRENTLY ONLY PROCESSING STUDENTS.
+        List<SingleLayerCycleBox<Student>> allBoxes = builder.getPersonBoxesMap()
                 .values()
                 .stream()
-                .map(box -> (TessellationBox<CycleFactory>) box)
+                .map(box -> (SingleLayerCycleBox<Student>) box)
                 .toList();
 
-        GUITest GUITestFrame = new GUITest(juddTimetableConstants, allBoxes);
+        GUITest GUITestFrame = new GUITest(juddTimetableConstants, allBoxes, cycleRegistry);
 
+        LocalTime end = LocalTime.now();
+
+        Duration between = Duration.between(start, end);
+
+        System.out.println("Total time taken: " + between.toMillis() + "ms to allocate 1260 students.");
 
 //        Benchmark.bencharkAllocatedCycleEfficiency(new TimetableQuery(juddTimetableConstants), cycleRegistry, cycleBoxRegistry);
 

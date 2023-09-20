@@ -1,11 +1,13 @@
 package com.futuredyme.GUI.Frames;
 
+import com.futuredyme.Data.EducationScheduling.Boxes.SingleLayerCycleBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
+import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
+import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.Timetable;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
-import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 import com.futuredyme.GUI.Actions.ConsolePrintPeriodAndSubjects;
 import com.futuredyme.GUI.Components.CycleBoxChooser;
@@ -26,6 +28,7 @@ import java.util.stream.Collectors;
 
 public class GUITest extends JFrame implements ItemListener {
     private Timetable timetable;
+    private final LessonCycleRegistry cycleRegistry;
 
     private CycleBoxChooser boxChooser;
 
@@ -34,8 +37,9 @@ public class GUITest extends JFrame implements ItemListener {
 
     private SchedulingAction action = new ConsolePrintPeriodAndSubjects();
 
-    public GUITest(Timetable timetable, List<TessellationBox<CycleFactory>> injectedBoxList) {
-        List<TessellationBox<CycleFactory>> boxList = new ArrayList<>(injectedBoxList);
+    public GUITest(Timetable timetable, List<SingleLayerCycleBox<Student>> injectedBoxList, LessonCycleRegistry cycleRegistry) {
+        this.cycleRegistry = cycleRegistry;
+        List<SingleLayerCycleBox<Student>> boxList = new ArrayList<>(injectedBoxList);
         Collections.sort(boxList);
         this.timetable = timetable;
         Container contentPane = this.getContentPane();
@@ -76,29 +80,31 @@ public class GUITest extends JFrame implements ItemListener {
     public void itemStateChanged(ItemEvent e) {
         if (e.getStateChange() == ItemEvent.SELECTED &&
         e.getSource() == this.boxChooser.getBoxChooser()) {
-            TessellationBox<CycleFactory> selection = this.boxChooser.getSelection();
+            SingleLayerCycleBox<Student> selection = this.boxChooser.getSelection();
             sendBoxToPanels(selection);
 
             this.repaint();
         }
     }
 
-    private void sendBoxToPanels(TessellationBox<CycleFactory> selection) {
+    private void sendBoxToPanels(SingleLayerCycleBox<Student> selection) {
         action.setBoxInFocus(selection);
         Set<Worker<CycleFactory>> allPeriods = new HashSet<>(timetable.getPeriods());
-        Set<CanTessellate<CycleFactory>> contentsIncludingParents = selection.getContentsIncludingParents();
-                contentsIncludingParents.stream().map(canTessellate -> (LessonCycle) canTessellate)
+        Student owner = selection.getOwner();
+        List<LessonCycle> cyclesForStudent = cycleRegistry.getCyclesForStudent(owner);
+//        Set<CanTessellate<CycleFactory>> contentsIncludingParents = selection.getContents();
+                cyclesForStudent.stream().map(canTessellate -> (LessonCycle) canTessellate)
                 .forEach(this::sendCycleToPanels);
 //        selection.getContents().stream().map(canTessellate -> (LessonCycle) canTessellate).forEach(this::sendCycleToPanels);
-        int numberOfCycles =     contentsIncludingParents.size();
+        int numberOfCycles =     cyclesForStudent.size();
         System.out.println("Cycles sent: " + numberOfCycles);
-        Set<Worker<CycleFactory>> timetablePeriods = contentsIncludingParents.stream()
+        Set<Worker<CycleFactory>> timetablePeriods = cyclesForStudent.stream()
                 .map(CanTessellate::getShape)
                 .flatMap(Set::stream)
                 .collect(Collectors.toSet());
         allPeriods.removeAll(timetablePeriods);
         if (!allPeriods.isEmpty()) {
-            allPeriods.forEach(tPeriod -> this.sendInfoToPanel("", (TimetablePeriod) tPeriod));
+            allPeriods.forEach(tPeriod -> this.sendInfoToPanel(" ", (TimetablePeriod) tPeriod));
         }
     }
 
@@ -107,7 +113,10 @@ public class GUITest extends JFrame implements ItemListener {
         String formattedSubject;
         if (subject.equals("PE") || subject.equals("RS")) {
             formattedSubject = subject;
-        } else {
+        } else if (subject.equals("Carousel")){
+            return;
+        }
+        else {
             formattedSubject = StringUtils.toTitleCase(subject);
         }
         lessonCycle.stream().forEach(timetablePeriod -> this.sendInfoToPanel(formattedSubject, timetablePeriod));

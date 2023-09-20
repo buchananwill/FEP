@@ -35,12 +35,12 @@ public class HungarianGroupingAllocator<T> {
     private CostMatrixWorkerGroupings<T> activeCostMatrix;
 
     private final List<WorkerGrouping<T>> workers;
-    private final List<TaskOffering<T>> taskOfferings;
+    private final List<TaskRequest<T>> taskRequests;
     private final int taskSize;
     private long maxTheoreticalAssignments = -1;
 
     private final Set<WorkerGrouping<T>> unassignedWorkerGroupings = new HashSet<>();
-    private final Set<TaskOffering<T>> unassignedTasks = new HashSet<>();
+    private final Set<TaskRequest<T>> unassignedTasks = new HashSet<>();
 
     private final Set<Assignment<T>> confirmedAssignmentSet = new HashSet<>();
 
@@ -57,12 +57,12 @@ public class HungarianGroupingAllocator<T> {
     private Set<Assignment<T>> currentUnviableSeedSet;
 
 
-    public HungarianGroupingAllocator(List<WorkerGrouping<T>> workers, List<TaskOffering<T>> taskOfferings, int taskSize) {
+    public HungarianGroupingAllocator(List<WorkerGrouping<T>> workers, List<TaskRequest<T>> taskRequests, int taskSize) {
         this.workers = Collections.unmodifiableList(workers);
-        this.taskOfferings = Collections.unmodifiableList(taskOfferings);
+        this.taskRequests = Collections.unmodifiableList(taskRequests);
         this.taskSize = taskSize;
         unassignedWorkerGroupings.addAll(workers);
-        unassignedTasks.addAll(taskOfferings);
+        unassignedTasks.addAll(taskRequests);
 
 //        * 1. Iterate through each task, asking the list of workerGrouping for their price. DONE
         boolean allocationViability = computeBaseCosts();
@@ -106,7 +106,7 @@ public class HungarianGroupingAllocator<T> {
         Set<Assignment<T>> assignments = bestCostMatrix.getAssignments();
         for (Assignment<T> assignment :
                 assignments) {
-            TaskOffering<T> task = assignment.task();
+            TaskRequest<T> task = assignment.task();
             WorkerGrouping<T> workerGrouping = assignment.workerGrouping();
             if (confirmedAssignmentSet.stream().noneMatch(
                     assignmentAlreadyConfirmed ->
@@ -238,7 +238,7 @@ public class HungarianGroupingAllocator<T> {
                 } else return tryWithoutTheseWorkers.containsAll(workerGrouping.getWorkerUnits());
             });
             int workersOmitted = protectedWorkersList.stream().map(ProtectedWorkers::claimants).collect(Collectors.toSet()).size();
-            Set<TaskOffering<T>> doNothingTasks = unassignedTasks.stream()
+            Set<TaskRequest<T>> doNothingTasks = unassignedTasks.stream()
                     .filter(taskOffering -> taskOffering.getClass() == DoNothingTask.class)
                     .limit(workersOmitted)
                     .collect(Collectors.toSet());
@@ -270,7 +270,7 @@ public class HungarianGroupingAllocator<T> {
 
     private long computeTheoreticalMaxAssignmentsPermuations() {
         int workerChoiceCount = workers.size();
-        int realTaskCount = taskOfferings.size();
+        int realTaskCount = taskRequests.size();
         if (realTaskCount==0) return 0L;
         long product = 1;
         for (int choice = 0; choice < realTaskCount; choice++) {
@@ -318,14 +318,14 @@ public class HungarianGroupingAllocator<T> {
 
     private boolean generateCombinatorialFromUntestedAssignments() {
         Set<Assignment<T>> assignmentSet = new HashSet<>();
-        Deque<TaskOffering<T>> taskList = new ArrayDeque<>(taskOfferings);
+        Deque<TaskRequest<T>> taskList = new ArrayDeque<>(taskRequests);
         Deque<WorkerGrouping<T>> workerGroupingList = new ArrayDeque<>(workers);
         while (!taskList.isEmpty()) {
-            TaskOffering<T> taskOffering = taskList.poll();
+            TaskRequest<T> taskRequest = taskList.poll();
             int safetyCounter = 0;
             while (!workerGroupingList.isEmpty()) {
                 WorkerGrouping<T> workerGrouping = workerGroupingList.poll();
-                Assignment<T> tAssignment = new Assignment<>(taskOffering, workerGrouping);
+                Assignment<T> tAssignment = new Assignment<>(taskRequest, workerGrouping);
                 if (exhaustedAssignments.contains(tAssignment)) {
                     workerGroupingList.add(workerGrouping);
                     safetyCounter++;
@@ -476,7 +476,7 @@ public class HungarianGroupingAllocator<T> {
         Set<Assignment<T>> proposedAssignments = new HashSet<>(activeCostMatrix.getAssignments());
         Set<Assignment<T>> assignmentsWithProxiesMappedBack = proposedAssignments.stream().map(proposedAssignment ->
         {
-            TaskOffering<T> task = proposedAssignment.task();
+            TaskRequest<T> task = proposedAssignment.task();
             WorkerGrouping<T> tWorkerGrouping = proposedAssignment.workerGrouping();
             if (tWorkerGrouping instanceof DomainProxy<T> domainProxy)
                 tWorkerGrouping = domainProxy.getOptimalWorkerGrouping(task);
@@ -569,8 +569,8 @@ public class HungarianGroupingAllocator<T> {
         boolean checkForSingleWorkerGroupings = true;
         while (checkForSingleWorkerGroupings) {
             checkForSingleWorkerGroupings = false;
-            ArrayList<TaskOffering<T>> taskCache = new ArrayList<>(unassignedTasks);
-            for (TaskOffering<T> task : taskCache
+            ArrayList<TaskRequest<T>> taskCache = new ArrayList<>(unassignedTasks);
+            for (TaskRequest<T> task : taskCache
             ) {
                 if (task.countAvailableWorkerGroupings() == 1) {
                     assignUniqueWorkerGroupingBid(task);
@@ -580,30 +580,30 @@ public class HungarianGroupingAllocator<T> {
         }
     }
 
-    private void assignUniqueWorkerGroupingBid(TaskOffering<T> task) {
+    private void assignUniqueWorkerGroupingBid(TaskRequest<T> task) {
         Map<WorkerGrouping<T>, TaskCost> workerMap = task.getWorkerGroupingMap();
         WorkerGrouping<T> singleWorkerGrouping = workerMap.keySet().stream().findFirst().orElseThrow();
         assignTask(task, singleWorkerGrouping);
     }
 
-    private void assignTask(TaskOffering<T> task, WorkerGrouping<T> tWorkerGrouping) {
+    private void assignTask(TaskRequest<T> task, WorkerGrouping<T> tWorkerGrouping) {
         confirmedAssignmentSet.add(new Assignment<>(task, tWorkerGrouping));
         unassignedTasks.remove(task);
         unassignedWorkerGroupings.remove(tWorkerGrouping);
 
-        for (TaskOffering<T> taskOffering : unassignedTasks
+        for (TaskRequest<T> taskRequest : unassignedTasks
         ) {
-            taskOffering.removeWorkerGroupingOffer(tWorkerGrouping);
+            taskRequest.removeWorkerGroupingOffer(tWorkerGrouping);
         }
     }
 
     private boolean computeBaseCosts() {
-        for (TaskOffering<T> offering : unassignedTasks
+        for (TaskRequest<T> offering : unassignedTasks
         ) {
             offering.tenderGroupingCosts(unassignedWorkerGroupings);
         }
 
-        for (TaskOffering<T> unassignedTask : unassignedTasks) {
+        for (TaskRequest<T> unassignedTask : unassignedTasks) {
             if (unassignedTask.noFiniteCostOffered()) {
                 unassignedTask.tenderGroupingCosts(unassignedWorkerGroupings);
                 this.viability = AllocationViability.BASE_COSTS_CONTAINED_INFINITY_COLUMN;
@@ -619,11 +619,11 @@ public class HungarianGroupingAllocator<T> {
         unassignedWorkerGroupings.clear();
         unassignedWorkerGroupings.addAll(workers);
         unassignedTasks.clear();
-        unassignedTasks.addAll(taskOfferings);
+        unassignedTasks.addAll(taskRequests);
         removeSingleWorkerGroupingTasks();
         addDoNothingTasks();
         List<WorkerGrouping<T>> workerGroupings = new ArrayList<>(this.unassignedWorkerGroupings);
-        List<TaskOffering<T>> taskOfferings1 = new ArrayList<>(this.unassignedTasks);
+        List<TaskRequest<T>> taskOfferings1 = new ArrayList<>(this.unassignedTasks);
 
         return new CostMatrixWorkerGroupings<>(workerGroupings, taskOfferings1);
     }
@@ -639,14 +639,14 @@ public class HungarianGroupingAllocator<T> {
 
     public double sumRowAndColumnForAssignment(Assignment<T> assignment) {
         double sum = 0D;
-        TaskOffering<T> task = assignment.task();
+        TaskRequest<T> task = assignment.task();
         WorkerGrouping<T> tWorkerGrouping = assignment.workerGrouping();
         for (WorkerGrouping<T> worker : this.workers) {
             sum += task.getCost(worker);
         }
-        for (TaskOffering<T> taskOffering : this.taskOfferings) {
-            if (taskOffering == task) continue;
-            sum += taskOffering.getCost(tWorkerGrouping);
+        for (TaskRequest<T> taskRequest : this.taskRequests) {
+            if (taskRequest == task) continue;
+            sum += taskRequest.getCost(tWorkerGrouping);
         }
         return sum;
     }

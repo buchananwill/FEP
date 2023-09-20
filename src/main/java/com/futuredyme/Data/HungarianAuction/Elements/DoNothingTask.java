@@ -4,7 +4,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
-public class DoNothingTask<T> extends TaskOffering<T> {
+public class DoNothingTask<T> extends TaskRequest<T> {
 
     private static final AtomicInteger doNothingTaskCounter = new AtomicInteger();
 

@@ -2,7 +2,6 @@ package com.futuredyme.Data.HungarianAuction.Elements;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 
-import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
@@ -24,8 +23,9 @@ public interface TaskSource<T> {
 
     boolean hasEnoughWorkersOfSize(int tokenSize);
 
-    TaskOffering<T> getLargestUnallocatedTask();
+    TaskRequest<T> getLargestUnallocatedTask();
 
+    TaskRequest<T> getTaskOfSize(int size);
     int getTaskBandwidth();
 
     int getMaxUnallocatedTokenSize();
@@ -34,7 +34,6 @@ public interface TaskSource<T> {
 
     Set<WorkerDomain<T>> getUnusedDomains();
 
-    TaskOffering<T> getTaskOfSize(int size);
 
     void rebateToken(EntryToken<T> entryToken);
 }

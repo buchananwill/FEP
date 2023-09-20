@@ -110,7 +110,8 @@ public class SchoolBuilderDynamic implements RaisePriorityAllocation<CycleFactor
         timerLogger.log("Commence allocation");
         while (!allocationBoxQueue.isEmpty()) {
             TessellationBox<CycleFactory> tessellationBox = allocationBoxQueue.poll();
-            boolean boxTreeResult = allocateSmallLessonsThisBox(tessellationBox);
+            boolean boxTreeResult = allocateLargeLessonsThisBox(tessellationBox);
+            boxTreeResult = allocateSmallLessonsThisBox(tessellationBox) && boxTreeResult;
             if (!boxTreeResult)
                 throw new IllegalStateException("And you need error handling for when you reach a box with no viable allocations.");
             auctionHouse.ringFenceCompletedAuctions();
@@ -136,18 +137,23 @@ public class SchoolBuilderDynamic implements RaisePriorityAllocation<CycleFactor
 
         buildCompletedCycles(yearGroup);
 
-//        studentsToAllocate.forEach(this::enrollStudent);
+        studentsToAllocate.forEach(this::enrollStudent);
     }
 
-    private void allocateLargeLessonsThisBox(TessellationBox<CycleFactory> tessellationBox) {
+    private boolean allocateLargeLessonsThisBox(TessellationBox<CycleFactory> tessellationBox) {
         List<? extends CycleFactory> factoriesForBox = cycleFactoryRegistryReadOnly.getFactoriesForBox(tessellationBox);
 
         while (true) {
             int currentTokenSize = factoriesForBox.stream().map(CycleFactory::getMaxUnallocatedTokenSize).max(Comparator.naturalOrder()).orElse(0);
-            if (currentTokenSize <= SMALL_TOKEN_SIZE) return;
+            if (currentTokenSize <= SMALL_TOKEN_SIZE) return true;
 
-            List<? extends CycleFactory> cycleFactories = factoriesForBox.stream().filter(cycleFactory -> cycleFactory.hasTokensOfSize(currentTokenSize)).toList();
-            Set<TaskSource<CycleFactory>> taskSources = cycleFactories.stream().map(cycleFactory -> (TaskSource<CycleFactory>) cycleFactory).collect(Collectors.toSet());
+            List<CycleFactory> list = new ArrayList<>();
+            for (CycleFactory factory : factoriesForBox) {
+                if (factory.hasTokensOfSize(currentTokenSize)) {
+                    list.add(factory);
+                }
+            }
+            Set<TaskSource<CycleFactory>> taskSources = ((List<? extends CycleFactory>) list).stream().map(cycleFactory -> (TaskSource<CycleFactory>) cycleFactory).collect(Collectors.toSet());
 
             Set<Worker<CycleFactory>> unMappedWorkersFullHierarchy = tessellationBox.getUnMappedWorkersFullHierarchy();
             Set<WorkerDomain<CycleFactory>> tessellationBoxDomains = tessellationBox.getDomains();
@@ -181,7 +187,10 @@ public class SchoolBuilderDynamic implements RaisePriorityAllocation<CycleFactor
         boolean extendBranch = true;
         boolean findAlternativeBranch = false;
         boolean resultOfTree = false;
-        AbstractAuctionHouse.AuctionOrientation auctionOrientation = AbstractAuctionHouse.AuctionOrientation.TOP_HEAVY;
+//        AbstractAuctionHouse.AuctionOrientation auctionOrientation = AbstractAuctionHouse.AuctionOrientation.TOP_HEAVY;
+
+        // Is bottom heavy the best default setting, indeed the only reliable way to allocate?
+        AbstractAuctionHouse.AuctionOrientation auctionOrientation = AbstractAuctionHouse.AuctionOrientation.BOTTOM_HEAVY;
 
 
         while (growTree) {
@@ -688,11 +697,11 @@ public class SchoolBuilderDynamic implements RaisePriorityAllocation<CycleFactor
     @Override
     public void priorityAllocation(Set<CycleFactory> priorityFactories, Set<WorkerGrouping<CycleFactory>> specifiedWorkerGroupings, ResourceMonitor<CycleFactory> requestSource) {
         WorkerGrouping<CycleFactory> cycleFactoryWorkerGrouping = specifiedWorkerGroupings.stream().toList().get(0);
-        List<TaskOffering<CycleFactory>> taskOfferingList = priorityFactories.stream()
+        List<TaskRequest<CycleFactory>> taskRequestList = priorityFactories.stream()
                 .map(cycleFactory -> cycleFactory.getTaskOfSize(cycleFactoryWorkerGrouping.getSize()))
                 .toList();
 
-        TaskBatch<CycleFactory> priorityTaskBatch = new TaskBatch<>(taskOfferingList);
+        TaskBatch<CycleFactory> priorityTaskBatch = new TaskBatch<>(taskRequestList);
 
         // Create the Year Group task pool.
         WorkerPool<CycleFactory> cycleFactoryWorkerPool = new WorkerPool<>(specifiedWorkerGroupings.stream().map(WorkerGrouping::getWorkerUnits).flatMap(Set::stream).collect(Collectors.toSet()));
@@ -705,23 +714,26 @@ public class SchoolBuilderDynamic implements RaisePriorityAllocation<CycleFactor
         SingleLayerCycleBox<Student> studentSingleLayerCycleBox = cycleBoxRegistryReadOnly.getStudentBox(student);
         if (studentSingleLayerCycleBox == null)
             throw new IllegalStateException("Could not find SingleLayerCycleBox for " + student + " in " + cycleBoxRegistryReadOnly);
-        studentSingleLayerCycleBox.getContentsIncludingParents().stream().map(tessellates -> (LessonCycle) tessellates).forEach(lessonCycle -> enrollStudentInCycle(lessonCycle, student));
+        Map<Boolean, List<LessonCycle>> isCarouselCycleMap = studentSingleLayerCycleBox.getContentsIncludingParents().stream().map(tessellates -> (LessonCycle) tessellates).collect(Collectors.groupingBy(lessonCycle -> lessonCycle.getCourse().getCurriculum().academicSubject().equals(CarouselFactory.CAROUSEL)));
+        isCarouselCycleMap.get(false).forEach(lessonCycle -> cycleFactoryBuilder.enrollStudent(lessonCycle, student));
+        enrollStudentInCarouselCycles(isCarouselCycleMap.get(true), student);
     }
 
-    private void enrollStudentInCycle(LessonCycle lessonCycle, Student student) {
-        if (!lessonCycle.getCourse().getCurriculum().academicSubject().equals(CarouselFactory.CAROUSEL)) {
-            lessonCycle.enrollStudent(student);
-        } else {
-            Set<Course> electives = student.getElectives();
-            List<LessonCycle> cyclesFromCarousel = cycleFactoryBuilder.getCyclesFromCarousel(student.getCurrentYearGroup(), electives);
-            cyclesFromCarousel.forEach(lessonCycleFromCarousel -> {
-                if (!lessonCycleFromCarousel.hasStudent(student)) lessonCycleFromCarousel.enrollStudent(student);
-            });
-            SingleLayerCycleBox<Student> studentSingleLayerCycleBox = cycleBoxRegistryReadOnly.getStudentBox(student);
-            if (studentSingleLayerCycleBox == null)
-                throw new IllegalStateException("Could not find SingleLayerCycleBox for " + student + " in " + cycleBoxRegistryReadOnly);
-            cyclesFromCarousel.forEach(studentSingleLayerCycleBox::add);
-        }
+    private void enrollStudentInCarouselCycles(List<LessonCycle> lessonCycleList, Student student) {
+        if (lessonCycleList == null || lessonCycleList.isEmpty())
+            return;
+        Set<Course> electives = student.getElectives();
+        List<LessonCycle> cyclesFromCarousel = cycleFactoryBuilder.getCyclesFromCarousel(student.getCurrentYearGroup(), electives);
+        cyclesFromCarousel.forEach(lessonCycleFromCarousel -> {
+            if (!lessonCycleFromCarousel.hasStudent(student))
+                cycleFactoryBuilder.enrollStudent(lessonCycleFromCarousel, student);
+
+        });
+        SingleLayerCycleBox<Student> studentSingleLayerCycleBox = cycleBoxRegistryReadOnly.getStudentBox(student);
+        if (studentSingleLayerCycleBox == null)
+            throw new IllegalStateException("Could not find SingleLayerCycleBox for " + student + " in " + cycleBoxRegistryReadOnly);
+
+        cyclesFromCarousel.forEach(studentSingleLayerCycleBox::add);
     }
 
     @Override

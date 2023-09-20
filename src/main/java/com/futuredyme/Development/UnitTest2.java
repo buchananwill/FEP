@@ -1,7 +1,7 @@
 package com.futuredyme.Development;
 
 import com.futuredyme.Data.HungarianAuction.Elements.Assignment;
-import com.futuredyme.Data.HungarianAuction.Elements.TaskOffering;
+import com.futuredyme.Data.HungarianAuction.Elements.TaskRequest;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 import com.futuredyme.Data.HungarianAuction.Process.HungarianGroupingAllocator;
 import com.futuredyme.Development.ReAssignmentManipulations.TestTask;
@@ -21,7 +21,7 @@ public class UnitTest2 {
         List<WorkerGrouping<Integer>> workerGroupings = new ArrayList<>();
         list1.sort(Comparator.comparingInt(TestWorker::hashCode));
         list1.forEach(workerGroupings::add);
-        List<TaskOffering<Integer>> taskList = new ArrayList<>(list2.stream().map(TestTask::getLargestUnallocatedTask).toList());
+        List<TaskRequest<Integer>> taskList = new ArrayList<>(list2.stream().map(TestTask::getLargestUnallocatedTask).toList());
 
         for (TestWorker testWorker : list1) {
             System.out.println(testWorker);

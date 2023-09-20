@@ -94,7 +94,7 @@ public class AllocationAuction<T> implements Comparable<AllocationAuction<T>>{
     }
 
     public Set<TaskSource<T>> getTaskSources() {
-        return taskBatch.getTasks().stream().map(TaskOffering::getTaskSource).collect(Collectors.toSet());
+        return taskBatch.getTasks().stream().map(TaskRequest::getTaskSource).collect(Collectors.toSet());
     }
 
     public void validateState() {
@@ -149,9 +149,9 @@ public class AllocationAuction<T> implements Comparable<AllocationAuction<T>>{
         List<WorkerGrouping<T>> workerList = new ArrayList<>(this.workerPool.getAvailableWorkerGroupings(taskSize));
 
         //  Use Hungarian Algorithm to Allocate tasks.
-        List<TaskOffering<T>> taskOfferingList = new ArrayList<>(taskBatch.getTasks());
+        List<TaskRequest<T>> taskRequestList = new ArrayList<>(taskBatch.getTasks());
 
-        this.hungarianGroupingAllocator = new HungarianGroupingAllocator<>(workerList, taskOfferingList, taskSize);
+        this.hungarianGroupingAllocator = new HungarianGroupingAllocator<>(workerList, taskRequestList, taskSize);
 
 
         // Here is where protected workers and unviable assignment sets need to be added.

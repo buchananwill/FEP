@@ -10,8 +10,8 @@ public class DomainProxy<T> implements WorkerGrouping<T>{
 
     private final int proxySize;
     private final Set<WorkerGrouping<T>> proxySet;
-    Map<TaskOffering<T>, WorkerGrouping<T>> optimalWorkerMap = new HashMap<>();
-    Map<TaskOffering<T>, TaskCost> bestCostMap = new HashMap<>();
+    Map<TaskRequest<T>, WorkerGrouping<T>> optimalWorkerMap = new HashMap<>();
+    Map<TaskRequest<T>, TaskCost> bestCostMap = new HashMap<>();
 
 
     public DomainProxy(Set<WorkerGrouping<T>> proxySet, int proxySize) {
@@ -42,32 +42,32 @@ public class DomainProxy<T> implements WorkerGrouping<T>{
     }
 
     @Override
-    public TaskCost calculateMaxWorkerCost(TaskOffering<T> taskOffering) {
+    public TaskCost calculateMaxWorkerCost(TaskRequest<T> taskRequest) {
         return null;
     }
 
     @Override
-    public TaskCost calculateMinWorkerCost(TaskOffering<T> taskOffering) {
+    public TaskCost calculateMinWorkerCost(TaskRequest<T> taskRequest) {
         return null;
     }
 
     @Override
-    public TaskCost calculateTotalCost(TaskOffering<T> taskOffering) {
-        if (bestCostMap.containsKey(taskOffering)) return bestCostMap.get(taskOffering);
+    public TaskCost calculateTotalCost(TaskRequest<T> taskRequest) {
+        if (bestCostMap.containsKey(taskRequest)) return bestCostMap.get(taskRequest);
         for (WorkerGrouping<T> workerG : proxySet) {
-            TaskCost taskCost = workerG.calculateTotalCost(taskOffering);
-            if (!optimalWorkerMap.containsKey(taskOffering)) {
-                bestCostMap.put(taskOffering, taskCost);
-                optimalWorkerMap.put(taskOffering, workerG);
-            } else if (taskCost.getFinalValue() < bestCostMap.get(taskOffering).getFinalValue()) {
-                bestCostMap.put(taskOffering, taskCost);
-                optimalWorkerMap.put(taskOffering, workerG);
+            TaskCost taskCost = workerG.calculateTotalCost(taskRequest);
+            if (!optimalWorkerMap.containsKey(taskRequest)) {
+                bestCostMap.put(taskRequest, taskCost);
+                optimalWorkerMap.put(taskRequest, workerG);
+            } else if (taskCost.getFinalValue() < bestCostMap.get(taskRequest).getFinalValue()) {
+                bestCostMap.put(taskRequest, taskCost);
+                optimalWorkerMap.put(taskRequest, workerG);
             }
         }
-        return bestCostMap.get(taskOffering);
+        return bestCostMap.get(taskRequest);
     }
 
-    public WorkerGrouping<T> getOptimalWorkerGrouping(TaskOffering<T> task) {
+    public WorkerGrouping<T> getOptimalWorkerGrouping(TaskRequest<T> task) {
         return optimalWorkerMap.get(task);
     }
 }

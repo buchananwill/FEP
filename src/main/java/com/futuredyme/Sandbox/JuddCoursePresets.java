@@ -87,9 +87,14 @@ public class JuddCoursePresets implements CoursePresets {
     @Override
     public Set<Course> getOptionalCourses(YearGroup yearGroup) {
         HashSet<Course> optionalCourses = new HashSet<>(yearSubjectCourseMap.get(yearGroup).values());
-        optionalCourses.removeAll(getObligatoryCourses(yearGroup));
-        optionalCourses.removeIf(course -> course.getCurriculum().academicSubject().equals(subjectNameMap.get(SubjectName.GAMES)));
-        optionalCourses.removeIf(course -> course.getCurriculum().academicSubject().equals(subjectNameMap.get(SubjectName.REGISTRATION)));
+        Set<Course> obligatoryCourses = getObligatoryCourses(yearGroup);
+        if (obligatoryCourses!=null) optionalCourses.removeAll(obligatoryCourses);
+        Set<AcademicSubject> neverOptional = Set.of(
+                subjectNameMap.get(SubjectName.GAMES),
+                subjectNameMap.get(SubjectName.REGISTRATION),
+                subjectNameMap.get(SubjectName.LEARNING_DEVELOPMENT),
+                        subjectNameMap.get(SubjectName.FORM_PERIOD));
+        optionalCourses.removeIf(course -> neverOptional.contains(course.getCurriculum().academicSubject()));
         return optionalCourses;
     }
 
@@ -111,8 +116,8 @@ public class JuddCoursePresets implements CoursePresets {
         STANDARD_OPTION,
         DT_AND_ART,
         FURTHER_MATHS,
+        FLEXIBLE_CAROUSEL,
         REGISTRATION
-
     }
 
 
@@ -187,11 +192,10 @@ public class JuddCoursePresets implements CoursePresets {
 
     private void inputALevelAllocations() {
         ALevelLessonAllocations.put(ALevelSubjectCategories.FORM_PERIOD, List.of(1));
-        ALevelLessonAllocations.put(ALevelSubjectCategories.FURTHER_MATHS, List.of(2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1));
         ALevelLessonAllocations.put(ALevelSubjectCategories.GAMES, List.of(2));
         ALevelLessonAllocations.put(ALevelSubjectCategories.STANDARD_OPTION, List.of(2, 2, 2, 1, 1, 1, 1, 1));
         ALevelLessonAllocations.put(ALevelSubjectCategories.DT_AND_ART, List.of(2, 2, 2, 2, 1, 1));
-
+        ALevelLessonAllocations.put(ALevelSubjectCategories.FLEXIBLE_CAROUSEL, List.of(2, 2, 2, 2, 1, 1, 1, 1, 1));
     }
 
     private void inputRegistrationAllocation() {
@@ -337,7 +341,7 @@ public class JuddCoursePresets implements CoursePresets {
             case PE -> year9LessonAllocations.get(GcseSubjectCategories.PE);
             case RS -> year9LessonAllocations.get(GcseSubjectCategories.RS);
             case PHYSICS, CHEMISTRY, BIOLOGY -> year9LessonAllocations.get(GcseSubjectCategories.SCIENCE);
-            case FURTHER_MATHS, LEARNING_DEVELOPMENT, PHILOSOPHY, ECONOMICS, FORM_PERIOD, GP -> null;
+            case FURTHER_MATHS_1, FURTHER_MATHS_2, LEARNING_DEVELOPMENT, PHILOSOPHY, ECONOMICS, FORM_PERIOD, GP -> null;
             default -> year9LessonAllocations.get(GcseSubjectCategories.OPTION);
         };
     }
@@ -351,7 +355,7 @@ public class JuddCoursePresets implements CoursePresets {
             case PE -> GCSELessonAllocations.get(GcseSubjectCategories.PE);
             case RS -> GCSELessonAllocations.get(GcseSubjectCategories.RS);
             case PHYSICS, CHEMISTRY, BIOLOGY -> GCSELessonAllocations.get(GcseSubjectCategories.SCIENCE);
-            case FURTHER_MATHS, LEARNING_DEVELOPMENT, PHILOSOPHY, ECONOMICS, FORM_PERIOD, GP -> null;
+            case FURTHER_MATHS_1, FURTHER_MATHS_2, LEARNING_DEVELOPMENT, PHILOSOPHY, ECONOMICS, FORM_PERIOD, GP -> null;
             default -> GCSELessonAllocations.get(GcseSubjectCategories.OPTION);
         };
     }
@@ -359,9 +363,8 @@ public class JuddCoursePresets implements CoursePresets {
     private List<Integer> getALevelAllocation(SubjectName name) {
         return switch (name) {
             case REGISTRATION -> ALevelLessonAllocations.get(ALevelSubjectCategories.REGISTRATION);
-            case PE -> ALevelLessonAllocations.get(ALevelSubjectCategories.DT_AND_ART);
+            case DESIGN_AND_T, ART -> ALevelLessonAllocations.get(ALevelSubjectCategories.DT_AND_ART);
             case FORM_PERIOD -> ALevelLessonAllocations.get(ALevelSubjectCategories.FORM_PERIOD);
-            case FURTHER_MATHS -> ALevelLessonAllocations.get(ALevelSubjectCategories.FURTHER_MATHS);
             case GAMES -> ALevelLessonAllocations.get(ALevelSubjectCategories.GAMES);
             default -> ALevelLessonAllocations.get(ALevelSubjectCategories.STANDARD_OPTION);
         };
@@ -395,6 +398,7 @@ public class JuddCoursePresets implements CoursePresets {
         return switch (yearGroup) {
             case YEAR_9 -> year9LessonAllocations.get(GcseSubjectCategories.OPTION);
             case YEAR_10, YEAR_11 -> GCSELessonAllocations.get(GcseSubjectCategories.OPTION);
+            case YEAR_12, YEAR_13 -> ALevelLessonAllocations.get(ALevelSubjectCategories.FLEXIBLE_CAROUSEL);
             default -> List.of();
         };
     }

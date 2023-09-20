@@ -9,7 +9,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
 import com.futuredyme.Data.HungarianAuction.Elements.EntryToken;
-import com.futuredyme.Data.HungarianAuction.Elements.TaskOffering;
+import com.futuredyme.Data.HungarianAuction.Elements.TaskRequest;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.Scheduling.LessonTime;
@@ -35,6 +35,7 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor<Cyc
     private final Set<Observer> observers = new HashSet<>();
 
     private final Set<LessonCycle> finishedCycles = new HashSet<>();
+
     public CarouselFactory(Course carouselCourse, Set<CycleFactory> cycleFactories, LessonCycleRegistry cyclesRegistry, TimetableQuery queryEngine) {
         super(carouselCourse, cyclesRegistry, queryEngine);
         this.cycleFactories = cycleFactories;
@@ -70,6 +71,13 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor<Cyc
     @Override
     public double offerFee(LessonTime lessonTime) {
         List<Double> list = new ArrayList<>();
+
+        if (pendingAllocationTokens.size() != 1) throw new IllegalStateException(
+                "Cannot deduce correct factories to poll while multiple allocations are running.");
+        EntryToken<CycleFactory> cycleFactoryEntryToken = pendingAllocationTokens.get(0);
+
+        Set<CycleFactory> cycleFactories = carouselTokenFactoryTokenMapMap.get(cycleFactoryEntryToken).keySet();
+
         for (CycleFactory cycleFactory : cycleFactories) {
             Double offerFee = cycleFactory.offerFee(lessonTime);
             list.add(offerFee);
@@ -81,17 +89,44 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor<Cyc
     }
 
     @Override
-    public void receiveWorkerGrouping(WorkerGrouping<CycleFactory> workerGrouping, EntryToken<CycleFactory> cycleFactoryEntryToken) {
-        super.receiveWorkerGrouping(workerGrouping, cycleFactoryEntryToken);
+    public void receiveWorkerGrouping(WorkerGrouping<CycleFactory> workerGrouping, EntryToken<CycleFactory> carouselEntryToken) {
+        super.receiveWorkerGrouping(workerGrouping, carouselEntryToken);
+
+        Set<CycleFactory> cycleFactories = carouselTokenFactoryTokenMapMap.get(carouselEntryToken).keySet();
+
         cycleFactories.forEach(cycleFactory -> {
-                    EntryToken<CycleFactory> cycleFactoryEntryToken1 = retrieveEntryToken(cycleFactoryEntryToken, cycleFactory);
-                    cycleFactory.receiveWorkerGrouping(workerGrouping, cycleFactoryEntryToken1);
-    }
+                    EntryToken<CycleFactory> cycleFactoryEntryToken = retrieveEntryToken(carouselEntryToken, cycleFactory);
+                    cycleFactory.receiveWorkerGrouping(workerGrouping, cycleFactoryEntryToken);
+                }
         );
     }
 
     private EntryToken<CycleFactory> retrieveEntryToken(EntryToken<CycleFactory> carouselEntryToken, CycleFactory cycleFactory) {
         return carouselTokenFactoryTokenMapMap.get(carouselEntryToken).get(cycleFactory);
+    }
+
+    @Override
+    public void recallWorkerGrouping(WorkerGrouping<CycleFactory> workerGrouping, EntryToken<CycleFactory> entryToken) {
+        super.recallWorkerGrouping(workerGrouping, entryToken);
+
+        Set<CycleFactory> cycleFactories = carouselTokenFactoryTokenMapMap.get(entryToken).keySet();
+
+        cycleFactories.forEach(cycleFactory -> {
+            EntryToken<CycleFactory> cycleFactoryEntryToken = retrieveEntryToken(entryToken, cycleFactory);
+            cycleFactory.recallWorkerGrouping(workerGrouping, cycleFactoryEntryToken);
+        });
+    }
+
+    @Override
+    public void rebateToken(EntryToken<CycleFactory> carouselEntryToken) {
+        Set<CycleFactory> cycleFactories = carouselTokenFactoryTokenMapMap.get(carouselEntryToken).keySet();
+
+        cycleFactories.forEach(cycleFactory -> {
+            EntryToken<CycleFactory> cycleFactoryEntryToken = retrieveEntryToken(carouselEntryToken, cycleFactory);
+            cycleFactory.rebateToken(cycleFactoryEntryToken);
+        });
+        carouselTokenFactoryTokenMapMap.remove(carouselEntryToken);
+        super.rebateToken(carouselEntryToken);
     }
 
     @Override
@@ -149,17 +184,67 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor<Cyc
     }
 
     @Override
-    public TaskOffering<CycleFactory> getLargestUnallocatedTask() {
-        TaskOffering<CycleFactory> task = super.getLargestUnallocatedTask();
+    public TaskRequest<CycleFactory> getLargestUnallocatedTask() {
+        TaskRequest<CycleFactory> task = super.getLargestUnallocatedTask();
         EntryToken<CycleFactory> entryToken = task.getEntryToken();
-        Map<CycleFactory, EntryToken<CycleFactory>> entryTokenCycleFactoryMap = cycleFactories.stream().collect(Collectors.toMap(
-                cycleFactory -> cycleFactory,
-                CycleFactory::getLargestUnallocatedTask
-        )).entrySet().stream().collect(Collectors.toMap(
-                Map.Entry::getKey,
-                entry -> entry.getValue().getEntryToken()
-        ));
-        carouselTokenFactoryTokenMapMap.put(entryToken, entryTokenCycleFactoryMap);
+        recordMatchingCycleFactoryTokens(entryToken);
         return task;
+    }
+
+    private void recordMatchingCycleFactoryTokens(EntryToken<CycleFactory> entryToken) {
+        int sizeOfThisToken = entryToken.size();
+        int tokensHeldOfThisSize = this.countTokensOfSize(sizeOfThisToken);
+
+        Map<CycleFactory, EntryToken<CycleFactory>> entryTokenCycleFactoryMap =
+                cycleFactories.stream().filter(
+                                cycleFactory -> cycleFactory.hasTokensOfSize(sizeOfThisToken)
+                        )
+                        .filter(cycleFactory -> cycleFactory.countTokensOfSize(sizeOfThisToken)==tokensHeldOfThisSize)
+                        .collect(Collectors.toMap(
+                                cycleFactory -> cycleFactory,
+                                CycleFactory::getLargestUnallocatedTask
+                        ))
+                        .entrySet().stream().collect(Collectors.toMap(
+                                Map.Entry::getKey,
+                                entry -> entry.getValue().getEntryToken()
+                        ));
+        carouselTokenFactoryTokenMapMap.put(entryToken, entryTokenCycleFactoryMap);
+    }
+
+    @Override
+    public boolean hasTokensOfSize(int tokenSize) {
+        return cycleFactories.stream().anyMatch(cycleFactory -> cycleFactory.hasTokensOfSize(tokenSize));
+    }
+
+    @Override
+    public int getMaxUnallocatedTokenSize() {
+        boolean seen = false;
+        Integer best = null;
+        for (CycleFactory cycleFactory : cycleFactories) {
+            Integer maxUnallocatedTokenSize = cycleFactory.getMaxUnallocatedTokenSize();
+            if (!seen || maxUnallocatedTokenSize.compareTo(best) > 0) {
+                seen = true;
+                best = maxUnallocatedTokenSize;
+            }
+        }
+        return seen ? best : 0;
+    }
+
+    @Override
+    public int countTokensOfSize(int tokenSize) {
+        return cycleFactories.stream()
+                .map(cycleFactory -> cycleFactory.countTokensOfSize(tokenSize))
+                .max(Comparator.naturalOrder())
+                .orElse(0);
+    }
+
+    @Override
+    public TaskRequest<CycleFactory> getTaskOfSize(int size) {
+        if (!this.hasTokensOfSize(size))
+            throw new IllegalArgumentException("No tokens of this size: " + size);
+        TaskRequest<CycleFactory> taskOfSize = super.getTaskOfSize(size);
+        EntryToken<CycleFactory> entryToken = taskOfSize.getEntryToken();
+        recordMatchingCycleFactoryTokens(entryToken);
+        return taskOfSize;
     }
 }

@@ -10,12 +10,10 @@ import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
-import com.futuredyme.Data.Tessellation.AlertLevel;
 import com.futuredyme.Data.Tessellation.Observer;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 import org.jetbrains.annotations.Nullable;
 
-import java.awt.*;
 import java.util.*;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -26,9 +24,10 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     private final LessonCycleRegistry cyclesRegistry;
     private final StringBuilder buildLog = new StringBuilder();
     private final Course course;
-    private final List<EntryToken<CycleFactory>> lessonAllocationTokens = new LinkedList<>();
-    private final List<EntryToken<CycleFactory>> pendingAllocationTokens = new LinkedList<>();
-    private final List<EntryToken<CycleFactory>> completedAllocationTokens = new LinkedList<>();
+//    protected final List<EntryToken<CycleFactory>> lessonAllocationTokens = new LinkedList<>();
+    protected final PriorityQueue<EntryToken<CycleFactory>> lessonAllocationTokens = new PriorityQueue<>((token1, token2) -> token2.size() - token1.size());
+    protected final List<EntryToken<CycleFactory>> pendingAllocationTokens = new LinkedList<>();
+    protected final List<EntryToken<CycleFactory>> completedAllocationTokens = new LinkedList<>();
     private final Deque<TimetablePeriod> idealPeriods = new ArrayDeque<>();
     private Deque<TimetablePeriod> assignedIdealPeriods = new ArrayDeque<>();
     private final Set<WorkerDomain<CycleFactory>> unusedWorkerDomains = new HashSet<>();
@@ -250,7 +249,6 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     public void recallWorkerGrouping(WorkerGrouping<CycleFactory> workerGrouping, EntryToken<CycleFactory> entryToken) {
         LessonTime lessonTime = this.castToLessonTime(workerGrouping);
         cyclesRegistry.removeLessonFromCycle(lessonTime, this.lessonCycle);
-        int size = workerGrouping.getSize();
 
         completedAllocationTokens.remove(entryToken);
         pendingAllocationTokens.add(entryToken);
@@ -266,11 +264,11 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     @Override
-    public TaskOffering<CycleFactory> getLargestUnallocatedTask() {
+    public TaskRequest<CycleFactory> getLargestUnallocatedTask() {
         CycleFactory cycleFactoryTask = this;
         EntryToken<CycleFactory> nextAllocationToken = getLargestUnallocatedLessonToken();
 
-        return new TaskOffering<>(cycleFactoryTask, nextAllocationToken);
+        return new TaskRequest<>(cycleFactoryTask, nextAllocationToken);
     }
 
     @Override
@@ -290,11 +288,8 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     private EntryToken<CycleFactory> getLargestUnallocatedLessonToken() {
-        // TODO replace this verbose code with a PriorityQueue of AllocationTokens.
-        Optional<EntryToken<CycleFactory>> optionalEntryToken = lessonAllocationTokens.stream().max(Comparator.comparingInt(EntryToken::size));
-        if (optionalEntryToken.isEmpty()) throw new IllegalArgumentException("No more lesson allocation tasks needed!");
-        EntryToken<CycleFactory> nextLessonToken = optionalEntryToken.get();
-        lessonAllocationTokens.remove(nextLessonToken);
+        if (lessonAllocationTokens.isEmpty()) throw new IllegalArgumentException("No more tokens available..." + this);
+        EntryToken<CycleFactory> nextLessonToken = lessonAllocationTokens.poll();
         pendingAllocationTokens.add(nextLessonToken);
         return nextLessonToken;
     }
@@ -349,18 +344,6 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     private void observe(ResourceMonitor<CycleFactory> resourceMonitor) {
-//        List<ResourceMonitor<CycleFactory>> subjectList = new ArrayList<>();
-//        ResourceMonitor<CycleFactory> nextBox = resourceMonitor;
-//        do {
-//            subjectList.add(nextBox);
-//            nextBox = nextBox.getParent();
-//        } while (nextBox!=null);
-//        subjectList.forEach(tBox -> {
-//                    if (tBox instanceof AbstractCycleBox<Person> cycleBox) {
-//                        cycleBox.addObserver(this);
-//                    }
-//                }
-//            );
         resourceMonitor.addObserver(this);
     }
 
@@ -387,11 +370,11 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     @Override
-    public TaskOffering<CycleFactory> getTaskOfSize(int size) {
+    public TaskRequest<CycleFactory> getTaskOfSize(int size) {
         EntryToken<CycleFactory> factoryEntryToken = lessonAllocationTokens.stream().filter(token -> token.size() == size).findFirst().orElseThrow();
         lessonAllocationTokens.remove(factoryEntryToken);
         pendingAllocationTokens.add(factoryEntryToken);
-        return new TaskOffering<>(this, factoryEntryToken);
+        return new TaskRequest<>(this, factoryEntryToken);
     }
 
     public String getSubjectName() {

@@ -60,7 +60,11 @@ public class CycleFactoryBuilder {
 
     @NotNull
     private Set<Course> getObligatoryCourses(YearGroup yearGroup, AllocationType allocationType) {
-        return coursePresets.getObligatoryCourses(yearGroup).stream().filter(course -> course.getAllocationType().equals(allocationType)).collect(Collectors.toSet());
+        Set<Course> obligatoryCourses = coursePresets.getObligatoryCourses(yearGroup);
+        if (obligatoryCourses!=null)
+                        return obligatoryCourses.stream().filter(course -> course.getAllocationType().equals(allocationType)).collect(Collectors.toSet());
+        else
+            return new HashSet<>();
     }
 
     @NotNull
@@ -165,7 +169,8 @@ public class CycleFactoryBuilder {
         return factories;
     }
     public List<LessonCycle> getCyclesFromCarousel(YearGroup currentYearGroup, Set<Course> electives) {
-        return yearGroupElectiveFactoryMap.get(currentYearGroup).get(electives).stream().map(CycleFactory::build).toList();
+        List<LessonCycle> lessonCycleList = yearGroupElectiveFactoryMap.get(currentYearGroup).get(electives).stream().map(CycleFactory::build).toList();
+        return lessonCycleList;
 
     }
 
@@ -200,6 +205,9 @@ public class CycleFactoryBuilder {
     }
 
 
+    public void enrollStudent(LessonCycle lessonCycle, Student student) {
+        cycleRegistry.enrollStudentInCycle(student, lessonCycle);
+    }
 }
 
 

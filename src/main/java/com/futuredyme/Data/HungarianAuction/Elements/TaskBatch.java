@@ -5,26 +5,26 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public class TaskBatch<T> implements Comparable<TaskBatch<T>>{
 
-    private final Set<TaskOffering<T>> tasks = new HashSet<>();
+    private final Set<TaskRequest<T>> tasks = new HashSet<>();
 
     private static final AtomicInteger taskBatchCounter = new AtomicInteger();
 
     private final int taskBatchID;
 
-    public TaskBatch(Collection<TaskOffering<T>> taskOfferings) {
-        if (taskOfferings.isEmpty()) throw new IllegalArgumentException(
+    public TaskBatch(Collection<TaskRequest<T>> taskRequests) {
+        if (taskRequests.isEmpty()) throw new IllegalArgumentException(
                 "No tasks provided: " +
                         this +
                         " : " +
-                        taskOfferings);
-        tasks.addAll(taskOfferings);
+                        taskRequests);
+        tasks.addAll(taskRequests);
         taskBatchID = taskBatchCounter.getAndIncrement();
     }
 
     // TODO Make taskSize an explicit property, and check that all offerings match?
     public int getMaxTaskSize(){
         OptionalInt max = tasks.stream()
-                .mapToInt(TaskOffering::getEntryTokenSize)
+                .mapToInt(TaskRequest::getEntryTokenSize)
                 .max();
 
         return max.isPresent() ? max.getAsInt() : 0;
@@ -32,7 +32,7 @@ public class TaskBatch<T> implements Comparable<TaskBatch<T>>{
 
     public int getMaxTaskBandwidth() {
         OptionalInt max = tasks.stream()
-                .map(TaskOffering::getTaskSource)
+                .map(TaskRequest::getTaskSource)
                 .mapToInt(TaskSource::getTaskBandwidth)
                 .max();
         if (max.isPresent()) return max.getAsInt();
@@ -86,7 +86,7 @@ public class TaskBatch<T> implements Comparable<TaskBatch<T>>{
                 '}';
     }
 
-    public Set<TaskOffering<T>> getTasks() {
+    public Set<TaskRequest<T>> getTasks() {
         return new HashSet<>(tasks);
     }
 

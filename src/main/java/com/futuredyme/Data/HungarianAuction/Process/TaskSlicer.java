@@ -1,6 +1,6 @@
 package com.futuredyme.Data.HungarianAuction.Process;
 
-import com.futuredyme.Data.HungarianAuction.Elements.TaskOffering;
+import com.futuredyme.Data.HungarianAuction.Elements.TaskRequest;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskSource;
 
 import java.util.ArrayList;
@@ -9,15 +9,15 @@ import java.util.List;
 import java.util.function.Function;
 
 public class TaskSlicer<T> {
-    public List<TaskOffering<T>> getAllTasksFromSource(TaskSource<T> source) {
-        ArrayList<TaskOffering<T>> tasks = new ArrayList<>();
+    public List<TaskRequest<T>> getAllTasksFromSource(TaskSource<T> source) {
+        ArrayList<TaskRequest<T>> tasks = new ArrayList<>();
         while (!source.getUnfulfilledTokens().isEmpty()) {
             tasks.add(source.getLargestUnallocatedTask());
         }
         return tasks;
     }
 
-    public List<TaskOffering<T>> sliceNextSetOfTasks(List<TaskSource<T>> taskSourceList) {
+    public List<TaskRequest<T>> sliceNextSetOfTasks(List<TaskSource<T>> taskSourceList) {
         List<TaskSource<T>> taskSourcesToSlice = new ArrayList<>(taskSourceList);
         int taskSourceSize = filterSizePriority(taskSourcesToSlice);
 

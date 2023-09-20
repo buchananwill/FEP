@@ -40,8 +40,21 @@ public class RandomElectiveSubjects {
         LinkedList<Course> courseLinkedList = new LinkedList<>(optionalCourses);
         Collections.shuffle(courseLinkedList);
         if (howMany > optionalCourses.size()) throw new IllegalArgumentException("Not enough electives");
-        return Stream.generate(() -> courseLinkedList.remove(0)).limit(howMany).toList();
-
+        List<Course> list = new ArrayList<>(Stream.generate(() -> courseLinkedList.remove(0)).limit(howMany).toList());
+        boolean fMaths1 = list.stream().anyMatch(course -> course.getCurriculum().academicSubject().subjectName().equals(SubjectName.FURTHER_MATHS_1.toString()));
+        boolean fMaths2 = list.stream().anyMatch(course -> course.getCurriculum().academicSubject().subjectName().equals(SubjectName.FURTHER_MATHS_2.toString()));
+        if ((fMaths1 && !fMaths2)) {
+            Course course1 = list.stream().filter(course -> !(course.getCurriculum().academicSubject().subjectName().equals(SubjectName.FURTHER_MATHS_1.toString())))
+                    .findFirst().orElseThrow();
+            list.remove(course1);
+            list.add(optionalCourses.stream().filter(course -> course.getCurriculum().academicSubject().subjectName().equals(SubjectName.FURTHER_MATHS_2.toString())).findFirst().orElseThrow());
+        } else if ((fMaths2 && !fMaths1)) {
+            Course course1 = list.stream().filter(course -> !(course.getCurriculum().academicSubject().subjectName().equals(SubjectName.FURTHER_MATHS_2.toString())))
+                    .findFirst().orElseThrow();
+            list.remove(course1);
+            list.add(optionalCourses.stream().filter(course -> course.getCurriculum().academicSubject().subjectName().equals(SubjectName.FURTHER_MATHS_1.toString())).findFirst().orElseThrow());
+        }
+        return list;
     }
 
     private void initialiseControlledRandomElectives() {
