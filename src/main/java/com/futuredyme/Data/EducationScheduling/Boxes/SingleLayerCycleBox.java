@@ -2,7 +2,6 @@ package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
-import com.futuredyme.Data.EducationScheduling.School.RaisePriorityAllocation;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerDomain;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
@@ -10,7 +9,6 @@ import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Tessellation.*;
-import com.futuredyme.Sandbox.YearGroup;
 import com.futuredyme.Utils.StringUtils;
 import org.jetbrains.annotations.NotNull;
 
@@ -28,8 +26,8 @@ public class SingleLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
 
     private P owner;
 
-    public SingleLayerCycleBox(Set<WorkerDomain<CycleFactory>> workerDomains, RaisePriorityAllocation<CycleFactory> raisePriorityAllocation) {
-        super(workerDomains, raisePriorityAllocation);
+    public SingleLayerCycleBox(Set<WorkerDomain<CycleFactory>> workerDomains) {
+        super(workerDomains);
         setDescription("Box " + id);
     }
 
@@ -90,15 +88,6 @@ public class SingleLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
             return true;
         } else
             return super.add(canTessellate);
-    }
-
-    public int getMinimumStudentVacancy() {
-        int i = cyclesAtThisLevel.stream().map(tessellate -> (LessonCycle) tessellate).mapToInt(LessonCycle::getVacancies).min().orElse(0);
-        return i;
-    }
-
-    public int countCyclesThisLevel() {
-        return cyclesAtThisLevel.size();
     }
 
     public int countPeriods() {

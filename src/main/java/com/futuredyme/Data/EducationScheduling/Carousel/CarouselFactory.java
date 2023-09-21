@@ -14,14 +14,13 @@ import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
-import com.futuredyme.Data.Tessellation.AlertLevel;
 import com.futuredyme.Data.Tessellation.Observer;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
 // TODO Handle the case where no students have selected a certain elective.
-public class CarouselFactory extends CycleFactory implements ResourceMonitor<CycleFactory> {
+public class CarouselFactory extends CycleFactory implements ResourceMonitor {
 
     public static final AcademicSubject CAROUSEL = new AcademicSubject("Carousel");
 
@@ -40,11 +39,6 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor<Cyc
         super(carouselCourse, cyclesRegistry, queryEngine);
         this.cycleFactories = cycleFactories;
 
-    }
-
-    @Override
-    public int getRemainingFeasibleWorkers(List<WorkerGrouping<CycleFactory>> availableGroupings, int tokenSize) {
-        return super.getRemainingFeasibleWorkers(availableGroupings, tokenSize);
     }
 
     @Override
@@ -145,21 +139,6 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor<Cyc
 
     public CycleFactory getFactory(Course course) {
         return cycleFactories.stream().filter(cycleFactory -> cycleFactory.getCourse().equals(course)).findFirst().orElseThrow();
-    }
-
-    @Override
-    public void yellowAlertResourceLimit(AlertLevel<CycleFactory> alertLevel) {
-        System.out.println("I know mate." + this + alertLevel.getAlertOwner());
-    }
-
-    @Override
-    public void redAlertResourceLimit(CycleFactory consumer, WorkerGrouping<CycleFactory> resource) {
-        System.out.println("I know mate." + this + consumer);
-    }
-
-    @Override
-    public Map<CycleFactory, AlertLevel<CycleFactory>> getAlertLevels() {
-        return null;
     }
 
     @Override

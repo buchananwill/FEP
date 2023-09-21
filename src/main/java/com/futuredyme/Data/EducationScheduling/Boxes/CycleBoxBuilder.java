@@ -1,7 +1,5 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
-import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.School.RaisePriorityAllocation;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.CycleDomainFactory;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
@@ -15,7 +13,6 @@ public class CycleBoxBuilder {
 
     private final CycleDomainFactory domainFactory;
     public static final Duration STANDARD_DOMAIN_SIZE = Duration.of(12, ChronoUnit.HOURS);
-    private RaisePriorityAllocation<CycleFactory> raisePriorityAllocation;
     private final CycleBoxRegistry cycleBoxRegistry;
 
     public CycleBoxBuilder(TimetableQuery timetableQuery, CycleBoxRegistry cycleBoxRegistry) {
@@ -33,7 +30,7 @@ public class CycleBoxBuilder {
 
         List<MultiLayerCycleBox<Student>> formGroupBoxes = new ArrayList<>();
         for (long count = numberOfIndependentBoxes; count > 0; count--) {
-            MultiLayerCycleBox<Student> formGroupBox = new MultiLayerCycleBox<>(domainFactory.createDomains(STANDARD_DOMAIN_SIZE), raisePriorityAllocation);
+            MultiLayerCycleBox<Student> formGroupBox = new MultiLayerCycleBox<>(domainFactory.createDomains(STANDARD_DOMAIN_SIZE));
             formGroupBoxes.add(formGroupBox);
             for (int studentCounter = 0; studentCounter < formGroupSize; studentCounter++) {
                 if (studentBoxDeque.isEmpty()) break;
@@ -68,7 +65,7 @@ public class CycleBoxBuilder {
 
         // Divide the form group boxes amongst the intersecting ones.
         for (int i = 0; i < numberOfIntersectingBoxes; i++) {
-            MultiLayerCycleBox<Student> intersectingCycleBox = new MultiLayerCycleBox<>(domainFactory.createDomains(STANDARD_DOMAIN_SIZE), raisePriorityAllocation);
+            MultiLayerCycleBox<Student> intersectingCycleBox = new MultiLayerCycleBox<>(domainFactory.createDomains(STANDARD_DOMAIN_SIZE));
             yearGroupBox.alignBox(intersectingCycleBox);
             for (int j = 0; j < formGroupsPerSection; j++) {
                 if (formGroupBoxesLinkedList.isEmpty()) break;
@@ -82,11 +79,11 @@ public class CycleBoxBuilder {
     }
 
     private SingleLayerCycleBox<Student> initSingleLayerCycleBox(){
-        return new SingleLayerCycleBox<>(domainFactory.createDomains(STANDARD_DOMAIN_SIZE), raisePriorityAllocation);
+        return new SingleLayerCycleBox<>(domainFactory.createDomains(STANDARD_DOMAIN_SIZE));
     }
 
     public MultiLayerCycleBox<Student> createYearGroupBox(YearGroup yearGroup) {
-        MultiLayerCycleBox<Student> yearGroupBox = new MultiLayerCycleBox<>(domainFactory.createDomains(STANDARD_DOMAIN_SIZE), raisePriorityAllocation);
+        MultiLayerCycleBox<Student> yearGroupBox = new MultiLayerCycleBox<>(domainFactory.createDomains(STANDARD_DOMAIN_SIZE));
         cycleBoxRegistry.putYearGroupBox(yearGroup, yearGroupBox);
         return yearGroupBox;
     }
@@ -100,7 +97,4 @@ public class CycleBoxBuilder {
 
     }
 
-    public void setRaisePriorityAllocation(RaisePriorityAllocation<CycleFactory> raisePriorityAllocation) {
-        this.raisePriorityAllocation = raisePriorityAllocation;
-    }
 }

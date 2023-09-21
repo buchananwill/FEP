@@ -2,12 +2,10 @@ package com.futuredyme.Data.EducationScheduling.Cycle;
 
 import com.futuredyme.Data.EducationScheduling.AllocationData;
 import com.futuredyme.Data.EducationScheduling.Cycle.AllocationCostFunctions.AllocationCostFunction;
-import com.futuredyme.Data.EducationScheduling.Cycle.AllocationCostFunctions.DomainDeficitCost;
 import com.futuredyme.Data.EducationScheduling.Cycle.AllocationCostFunctions.ExclusionCostFunction;
 import com.futuredyme.Data.EducationScheduling.Cycle.AllocationCostFunctions.PhaseCostFunction;
 
 import java.util.List;
-import java.util.Map;
 
 /*
  * CycleAllocationCalculator Class Review:
@@ -46,15 +44,13 @@ public class CycleAllocationCalculator implements AllocationCostCalculator{
      * */
     @Override
     public List<AllocationCostFunction> apply(CycleFactory cycleFactory) {
-        Map<LessonCycle, CycleFactory> cycleToFactoryMap = allocationData.getFactoryRegistry().getCycleToFactoryMap();
+
 
         PhaseCostFunction phaseCostFunction = new PhaseCostFunction(cycleFactory, this.allocationData.getTimetableQuery());
         ExclusionCostFunction exclusionPenaltyCalculator = new ExclusionCostFunction(cycleFactory.lessonCycle, allocationData.getLessonCycles().getRegistrySnapshot());
-        DomainDeficitCost domainDeficitCost = new DomainDeficitCost(cycleToFactoryMap, cycleFactory);
 
         return List.of(phaseCostFunction
                 ,exclusionPenaltyCalculator
-                ,domainDeficitCost
         );
     }
 }

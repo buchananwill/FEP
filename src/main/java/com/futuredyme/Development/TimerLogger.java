@@ -25,8 +25,7 @@ public class TimerLogger {
         for (int nextTime = 0; nextTime < times.size(); nextTime++) {
             LocalTime nextTimeMarker = times.get(nextTime);
             double micros = (double) Duration.between(previousTimeMarker, nextTimeMarker).toNanos() / 1000;
-            String formattedDuration = String.format("%.2e", micros);
-            System.out.println("micro seconds: " + micros);
+            System.out.println("\nTime to complete next action in micro seconds: " + micros);
             System.out.println(strings.get(nextTime));
             previousTimeMarker = nextTimeMarker;
         }

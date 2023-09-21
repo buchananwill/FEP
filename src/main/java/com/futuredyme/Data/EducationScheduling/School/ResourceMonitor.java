@@ -6,12 +6,7 @@ import com.futuredyme.Data.Tessellation.Observer;
 
 import java.util.Map;
 
-public interface ResourceMonitor<C> {
-
-    void yellowAlertResourceLimit(AlertLevel<C> alertLevel);
-    void redAlertResourceLimit(C consumer, WorkerGrouping<C> redAlertResource);
-
-    Map<C, AlertLevel<C>> getAlertLevels();
+public interface ResourceMonitor {
 
     void addObserver(Observer o);
 

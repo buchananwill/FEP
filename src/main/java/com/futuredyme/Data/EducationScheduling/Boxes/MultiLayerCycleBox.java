@@ -1,7 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.School.RaisePriorityAllocation;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerDomain;
 import com.futuredyme.Data.People.Person;
@@ -24,8 +23,8 @@ public class MultiLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
     protected final Set<AbstractCycleBox<P>> childBoxes = new HashSet<>();
 
 
-    public MultiLayerCycleBox(Set<WorkerDomain<CycleFactory>> workerDomains, RaisePriorityAllocation<CycleFactory> raisePriorityAllocation) {
-        super(workerDomains, raisePriorityAllocation);
+    public MultiLayerCycleBox(Set<WorkerDomain<CycleFactory>> workerDomains) {
+        super(workerDomains);
     }
 
     @Override

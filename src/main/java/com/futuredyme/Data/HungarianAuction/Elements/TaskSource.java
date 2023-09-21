@@ -7,25 +7,19 @@ import java.util.Set;
 
 public interface TaskSource<T> {
 
+    TaskRequest<T> getLargestUnallocatedTask();
+    TaskRequest<T> getTaskOfSize(int size);
     void receiveWorkerGrouping(WorkerGrouping<T> workerGrouping, EntryToken<T> entryToken);
+    void recallWorkerGrouping(WorkerGrouping<T> workerGrouping, EntryToken<T> entryToken);
 
     List<EntryToken<T>> getUnfulfilledTokens();
 
-    void resetTokens(int tokenSize);
-
     boolean hasTokensOfSize(int tokenSize);
-
-    int getRemainingFeasibleWorkers(List<WorkerGrouping<T>> availableGroupings, int tokenSize);
 
     boolean workerGroupingIsFeasible(WorkerGrouping<CycleFactory> cycleFactoryWorkerGrouping);
 
-    void recallWorkerGrouping(WorkerGrouping<T> workerGrouping, EntryToken<T> entryToken);
 
-    boolean hasEnoughWorkersOfSize(int tokenSize);
 
-    TaskRequest<T> getLargestUnallocatedTask();
-
-    TaskRequest<T> getTaskOfSize(int size);
     int getTaskBandwidth();
 
     int getMaxUnallocatedTokenSize();

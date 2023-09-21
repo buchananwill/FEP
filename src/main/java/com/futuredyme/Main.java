@@ -105,7 +105,7 @@ public class Main {
                 .map(box -> (SingleLayerCycleBox<Student>) box)
                 .toList();
 
-//        GUITest GUITestFrame = new GUITest(juddTimetableConstants, allBoxes, cycleRegistry);
+        GUITest GUITestFrame = new GUITest(juddTimetableConstants, allBoxes, cycleRegistry);
 
         LocalTime end = LocalTime.now();
 

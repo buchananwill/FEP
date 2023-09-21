@@ -2,14 +2,11 @@ package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
-import com.futuredyme.Data.EducationScheduling.School.RaisePriorityAllocation;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerDomain;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.People.Person;
-import com.futuredyme.Data.Scheduling.LessonTime;
-import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Tessellation.Observer;
 import com.futuredyme.Data.Tessellation.*;
 import org.jetbrains.annotations.NotNull;
@@ -23,7 +20,7 @@ import java.util.stream.Collectors;
  * Examples: FormGroupBox (unless students are exactly aligned in their attendance), YearGroupCycleBox <br/>
  * <b>Needs an observer pattern method to ring fence allocations that aren't urgent but are constrained.</b>
  */
-public abstract class AbstractCycleBox<P extends Person> implements TessellationBox<CycleFactory>, ResourceMonitor<CycleFactory> {
+public abstract class AbstractCycleBox<P extends Person> implements TessellationBox<CycleFactory>, ResourceMonitor {
 
     protected static final AtomicInteger containerCount = new AtomicInteger();
     protected final int id;
@@ -34,44 +31,15 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
     protected List<Observer> observers = new ArrayList<>();
     protected MultiLayerCycleBox<? extends Person> parentBox;
     protected String description;
-//    protected Map<Integer, Set<CycleFactory>> yellowAlerts = new HashMap<>();
-    protected Map<CycleFactory, AlertLevel<CycleFactory>> alertLevels = new HashMap<>();
-    protected RaisePriorityAllocation<CycleFactory> raisePriorityAllocation;
 
-    public AbstractCycleBox(@NotNull Set<WorkerDomain<CycleFactory>> workerDomains, RaisePriorityAllocation<CycleFactory> raisePriorityAllocation) {
+
+    public AbstractCycleBox(@NotNull Set<WorkerDomain<CycleFactory>> workerDomains) {
         id = containerCount.incrementAndGet();
         this.workerDomains = workerDomains;
         performUnitToDomainMapping();
-        this.raisePriorityAllocation = raisePriorityAllocation;
+
     }
 
-    @Override
-    public void yellowAlertResourceLimit(AlertLevel<CycleFactory> factoryAlertLevel) {
-//        yellowAlerts.computeIfAbsent(resourceSize, k -> new HashSet<>()).add(consumer);
-//        yellowAlerts.forEach(this::checkYellowAlertLevel);
-        alertLevels.put(factoryAlertLevel.getAlertOwner(), factoryAlertLevel);
-    }
-
-    private void checkYellowAlertLevel(Integer integer, Set<CycleFactory> cycleFactories) {
-        int maxBandwidth = integer * cycleFactories.size();
-        Set<Worker<CycleFactory>> unMappedWorkersFullHierarchy = getUnMappedWorkersFullHierarchy();
-        Set<WorkerDomain<CycleFactory>> unusedDomainsOnYellowAlert = cycleFactories.stream().map(CycleFactory::getUnusedDomains).flatMap(Set::stream).collect(Collectors.toSet());
-        unusedDomainsOnYellowAlert.forEach(domain -> {
-            HashSet<Worker<CycleFactory>> timetablePeriods = new HashSet<>(domain.workersInThisDomain());
-            timetablePeriods.retainAll(unMappedWorkersFullHierarchy);
-            if (timetablePeriods.size() == maxBandwidth && cycleFactories.stream().allMatch(cycleFactory -> cycleFactory.getUnusedDomains().contains(domain))) {
-                Set<WorkerGrouping<CycleFactory>> lessonTimeSet = timetablePeriods.stream().map(cycleFactoryWorker -> (TimetablePeriod) cycleFactoryWorker).map(LessonTime::new).collect(Collectors.toSet());
-                System.out.println("Yellow Alert");
-                raisePriorityAllocation.priorityAllocation(cycleFactories, lessonTimeSet, this);
-            }
-        });
-    }
-
-    @Override
-    public void redAlertResourceLimit(CycleFactory consumer, WorkerGrouping<CycleFactory> resource) {
-        System.out.println("Red Alert");
-        raisePriorityAllocation.priorityAllocation(Set.of(consumer), Set.of(resource), this);
-    }
 
     private void performUnitToDomainMapping() {
         workerDomains.forEach(domain ->
@@ -106,64 +74,6 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
     public boolean contains(CanTessellate<CycleFactory> iCanTessellate) {
         return cyclesAtThisLevel.contains(iCanTessellate);
     }
-
-    @Override
-    public Map<CycleFactory, AlertLevel<CycleFactory>> getAlertLevels() {
-        /* I need to know:
-           1. Which cycle factories have raised yellow alerts.
-           2. Which domains they still need allocations in.
-           3. Make a map of domains to factories needing a protected resource in this domain.
-           4. For each domain in the map:
-                a) designate the unmapped units as protected workerGrouping
-                b) with an allocation limit equal to the number of factories in the set mapped to that domain.
-           5. Return this set of Protected Workers
-        * */
-
-//        return AbstractCycleBox.getProtectedWorkers(yellowAlerts, getUnMappedUnitsFullHierarchy());
-        return alertLevels;
-
-    }
-
-
-    /*
-    @NotNull
-    private static Set<ProtectedWorkers<CycleFactory>> getProtectedWorkers(Map<Integer, Set<CycleFactory>> yellowAlerts1, Set<Worker<CycleFactory>> unmappedUnits) {
-        Set<ProtectedWorkers<CycleFactory>> masterSetProtectedResources = new HashSet<>();
-        for (Map.Entry<Integer, Set<CycleFactory>> tokenSizeToFactorySetEntry : yellowAlerts1.entrySet()) {
-            Map<Domain<Worker<CycleFactory>>, Set<CycleFactory>> mapOfYellowAlertDomains = new HashMap<>();
-            Map<CycleFactory, Set<Domain<Worker<CycleFactory>>>> mapOfFactoriesWithAlerts = new HashMap<>();
-            for (CycleFactory factory : tokenSizeToFactorySetEntry.getValue()) {
-                if (factory.getUnfulfilledTokens().isEmpty()) continue;
-                mapOfFactoriesWithAlerts.put(factory, factory.getUnusedDomains());
-            }
-            for (Map.Entry<CycleFactory, Set<Domain<Worker<CycleFactory>>>> factoryToUnusedDomainsSet : mapOfFactoriesWithAlerts.entrySet()) {
-                CycleFactory cycleFactoryKey = factoryToUnusedDomainsSet.getKey();
-                Set<Domain<Worker<CycleFactory>>> domainsForThisFactory = factoryToUnusedDomainsSet.getValue();
-                for (Domain<Worker<CycleFactory>> yellowAlertDomain : domainsForThisFactory) {
-                    mapOfYellowAlertDomains.computeIfAbsent(yellowAlertDomain, k -> new HashSet<>()).add(cycleFactoryKey);
-                }
-            }
-            Set<ProtectedWorkers<CycleFactory>> protectedWorkersHashSet = new HashSet<>();
-            for (Map.Entry<Domain<Worker<CycleFactory>>, Set<CycleFactory>> domainOnYellowAlertEntry : mapOfYellowAlertDomains.entrySet()) {
-                Set<TaskSource<CycleFactory>> taskSources = domainOnYellowAlertEntry.getValue()
-                        .stream()
-                        .map((cycleFactory -> (TaskSource<CycleFactory>) cycleFactory))
-                        .collect(Collectors.toSet());
-                Set<WorkerGrouping<CycleFactory>> remainingWorkerGroupings =
-                        Domain.getRemainingWorkerGroupings(tokenSizeToFactorySetEntry.getKey(), domainOnYellowAlertEntry.getKey(), unmappedUnits);
-                ProtectedWorkers<CycleFactory> cycleFactoryProtectedWorkers = new ProtectedWorkers<>(
-                        remainingWorkerGroupings,
-                        taskSources
-                );
-                protectedWorkersHashSet.add(cycleFactoryProtectedWorkers);
-            }
-            masterSetProtectedResources.addAll(protectedWorkersHashSet);
-        }
-        return masterSetProtectedResources;
-    }
-
-
-     */
 
     @Override
     public boolean excludes(CanTessellate<CycleFactory> iCanTessellate) {

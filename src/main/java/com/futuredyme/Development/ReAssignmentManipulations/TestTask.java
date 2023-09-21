@@ -38,19 +38,10 @@ public class TestTask implements TaskSource<Integer> {
         return null;
     }
 
-    @Override
-    public void resetTokens(int tokenSize) {
-
-    }
 
     @Override
     public boolean hasTokensOfSize(int tokenSize) {
         return false;
-    }
-
-    @Override
-    public int getRemainingFeasibleWorkers(List<WorkerGrouping<Integer>> availableGroupings, int tokenSize) {
-        return 0;
     }
 
     @Override
@@ -61,11 +52,6 @@ public class TestTask implements TaskSource<Integer> {
     @Override
     public void recallWorkerGrouping(WorkerGrouping<Integer> workerGrouping, EntryToken<Integer> entryToken) {
 
-    }
-
-    @Override
-    public boolean hasEnoughWorkersOfSize(int tokenSize) {
-        return false;
     }
 
     @Override

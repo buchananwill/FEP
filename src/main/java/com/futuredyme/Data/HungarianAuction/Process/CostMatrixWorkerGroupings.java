@@ -69,7 +69,7 @@ public class CostMatrixWorkerGroupings<T> {
 
     public CostMatrixWorkerGroupings(List<WorkerGrouping<T>> workerGroupings, List<TaskRequest<T>> tasks) {
         if (workerGroupings.size() != tasks.size())
-            throw new IllegalArgumentException(workerGroupings + " size must equal " + tasks + " size.");
+            throw new IllegalArgumentException(workerGroupings.size() + " worker groupings must equal " + tasks.size() + " tasks.");
 
         this.size = workerGroupings.size();
 

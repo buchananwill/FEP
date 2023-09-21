@@ -27,23 +27,6 @@ public class LessonCyclesSnapshot implements SubjectConcurrency{
         return lessonCyclesSnapshot.contains(lessonCycle);
     }
 
-    private Stream<LessonCycle> stream(){
-        return lessonCyclesSnapshot.stream();
-    }
-
-
-
-
-    public List<LessonCycle> getCyclesForStudent(Student student) {
-        return stream().filter(cycle -> Filters.cycleContainsStudent(cycle, student)).toList();
-    }
-
-    public Set<TimetablePeriod> getPeriodsForStudent(Student student) {
-        return getCyclesForStudent(student).stream()
-                .flatMap(LessonCycle::stream)
-                .collect(Collectors.toSet());
-    }
-
 
     @Override
     public int getMaxConcurrency(AcademicSubject subject, LessonTime lessonTime) {
