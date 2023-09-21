@@ -83,16 +83,6 @@ public class Utils {
         return boxTaskPoolMap;
     }
 
-    // TODO Remove this method and replace it with better code to determine the number of teachers required for a cycle.
-    public static void incrementCourseTeacherRequirements(List<LessonCycle> lessonCycleList) {
-        lessonCycleList.stream()
-                .map(LessonCycle::getCourse)
-                .forEach(course -> {
-                    float teachersNowRequired = course.getStudentToTeacherRatio() + 1;
-                    course.setStudentToTeacherRatio(teachersNowRequired);
-                });
-    }
-
     private static Set<Set<String>> generateNextCombinationSubset(Deque<String> recursedQueue, Set<String> partialCombination, int numberOfChoicesNeeded) {
 
         Set<Set<String>> setToReturn = new HashSet<>();

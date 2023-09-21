@@ -10,6 +10,7 @@ import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.Timetable;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
+import com.futuredyme.Development.Benchmark;
 import com.futuredyme.GUI.Frames.GUITest;
 import com.futuredyme.GUI.UISetup;
 import com.futuredyme.Sandbox.*;
@@ -104,7 +105,7 @@ public class Main {
                 .map(box -> (SingleLayerCycleBox<Student>) box)
                 .toList();
 
-        GUITest GUITestFrame = new GUITest(juddTimetableConstants, allBoxes, cycleRegistry);
+//        GUITest GUITestFrame = new GUITest(juddTimetableConstants, allBoxes, cycleRegistry);
 
         LocalTime end = LocalTime.now();
 
@@ -112,7 +113,7 @@ public class Main {
 
         System.out.println("Total time taken: " + between.toMillis() + "ms to allocate 1260 students.");
 
-//        Benchmark.bencharkAllocatedCycleEfficiency(new TimetableQuery(juddTimetableConstants), cycleRegistry, cycleBoxRegistry);
+        Benchmark.bencharkAllocatedCycleEfficiency(new TimetableQuery(juddTimetableConstants), cycleRegistry, cycleBoxRegistry);
 
 
 

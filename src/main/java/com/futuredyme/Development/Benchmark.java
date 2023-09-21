@@ -4,6 +4,7 @@ import com.futuredyme.Data.Education.AcademicSubject;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxTessellator;
 import com.futuredyme.Data.EducationScheduling.Boxes.SingleLayerCycleBox;
+import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
@@ -14,9 +15,11 @@ import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 import com.futuredyme.Data.Tessellation.CanTessellate;
+import com.futuredyme.Sandbox.SubjectName;
 import com.futuredyme.Utils.CartesianProduct;
 import com.futuredyme.Utils.HashUtils;
 
+import java.io.Serializable;
 import java.time.Duration;
 import java.time.LocalTime;
 import java.util.*;
@@ -25,7 +28,8 @@ import java.util.stream.Collectors;
 
 public class Benchmark {
     private static final Random rand = new Random();
-    public static void testCachedPhaseRetrieval(TimetableQuery timetableQuery){
+
+    public static void testCachedPhaseRetrieval(TimetableQuery timetableQuery) {
         var allPeriods = timetableQuery.getAvailablePeriods(new HashSet<>()).toList();
 
         LocalTime now;
@@ -56,19 +60,18 @@ public class Benchmark {
         now = LocalTime.now();
         for (int i = 0; i < 1000000; i++) {
 
-            timetableQuery.getPhaseDifference(randomPeriods.get(i%70),randomPeriods.get(i%70+1));
+            timetableQuery.getPhaseDifference(randomPeriods.get(i % 70), randomPeriods.get(i % 70 + 1));
 
         }
         then = LocalTime.now();
         System.out.println("Retrieval test complete! Phase: ");
         Duration cacheRetrievalTime = Duration.between(now, then);
-        System.out.println("Phase retrieval time: " + cacheRetrievalTime.toNanos()/1000000 + "ns per value");
+        System.out.println("Phase retrieval time: " + cacheRetrievalTime.toNanos() / 1000000 + "ns per value");
     }
 
-    public static void testRandomPhasePeriodDistribution(TimetableQuery timetableQuery){
+    public static void testRandomPhasePeriodDistribution(TimetableQuery timetableQuery) {
 
         Map<Integer, TimetablePeriod> seedsToPeriodsMap = randomSeedMap(timetableQuery);
-
 
 
 //
@@ -80,7 +83,7 @@ public class Benchmark {
 
     }
 
-    private static Map<Integer, TimetablePeriod> randomSeedMap(TimetableQuery timetableQuery){
+    private static Map<Integer, TimetablePeriod> randomSeedMap(TimetableQuery timetableQuery) {
         ArrayList<TimetablePeriod> randomPeriods = new ArrayList<>();
         ArrayList<Integer> randomSeeds = new ArrayList<>();
 
@@ -108,27 +111,38 @@ public class Benchmark {
 //    }
 
 
-
     public static void bencharkAllocatedCycleEfficiency(TimetableQuery queryEngine, LessonCycleRegistry cycleRegistry, CycleBoxRegistry boxRegistry) {
+
+        Set<String> nonBenchmarkedSubjects = Set.of(SubjectName.GAMES.toString(),
+                SubjectName.FORM_PERIOD.toString(),
+                SubjectName.LEARNING_DEVELOPMENT.toString(),
+                SubjectName.REGISTRATION.toString()
+        );
 
         System.out.println("Cycles generated. Beginning tessellation.");
 
+        ArrayList<TessellationBox<CycleFactory>> masterTeacherBoxList = new ArrayList<>();
 
         Map<AcademicSubject, Set<LessonCycle>> groupedCycles = cycleRegistry.stream()
                 .collect(Collectors.groupingBy(LessonCycle::getSubject, Collectors.toSet()
                         )
                 );
 
-        for (AcademicSubject key:groupedCycles.keySet()
-             ) {
+        for (AcademicSubject key : groupedCycles.keySet()
+        ) {
+
+            if (key.equals(CarouselFactory.CAROUSEL)) continue;
+
+            if (nonBenchmarkedSubjects.contains(key.subjectName())) continue;
 
             var nextSubjectSet = groupedCycles.get(key);
+
             List<LessonCycle> cyclesList = new ArrayList<>(nextSubjectSet);
             List<LessonCycle> lessonCycles = nextSubjectSet.stream()
                     .filter(lessonCycle -> lessonCycle.getRequiredTeachersNumber() > 0)
                     .toList();
-            for (LessonCycle lessonCycle:lessonCycles
-                 ) {
+            for (LessonCycle lessonCycle : lessonCycles
+            ) {
                 float requiredTeachersNumber = lessonCycle.getRequiredTeachersNumber();
                 for (int teacher = 1; teacher < requiredTeachersNumber; teacher++) {
                     cyclesList.add(lessonCycle);
@@ -148,11 +162,14 @@ public class Benchmark {
                         .collect(Collectors.toSet());
                 int numOfPeriods = subjectCycleBoxSet.stream().mapToInt(SingleLayerCycleBox::countPeriods).sum();
                 System.out.println("Number of periods in the box set: " + numOfPeriods);
-                System.out.println("Ratio periods per box: " + (numOfPeriods/numBoxes));
+                System.out.println("Ratio periods per box: " + (numOfPeriods / numBoxes));
                 System.out.println(" ");
-        }
+                masterTeacherBoxList.addAll(boxTessellatorSet);
+            }
+
 
         }
+            System.out.println("Total faculty size: " + masterTeacherBoxList.size());
     }
 
     public static void phaseBenchMarks(Timetable juddTimetableConstants) {
@@ -171,7 +188,8 @@ public class Benchmark {
             List<TimetablePeriod> nextList = timetablePeriodCartesianProduct.getNextList();
             TimetablePeriod period1 = nextList.get(0);
             TimetablePeriod period2 = nextList.get(1);
-            if (timetableQuery.getPhaseDifference(period1, period2) > 0.5) System.out.println("Phase difference greater than 0.5: " + period1 + period2);
+            if (timetableQuery.getPhaseDifference(period1, period2) > 0.5)
+                System.out.println("Phase difference greater than 0.5: " + period1 + period2);
         }
     }
 
@@ -187,7 +205,7 @@ public class Benchmark {
             TimetablePeriod timetablePeriod1 = nextList.get(0);
             TimetablePeriod timetablePeriod2 = nextList.get(1);
             boolean violation = timetableQuery.proximityViolation(timetablePeriod1, timetablePeriod2, Duration.ofHours(12));
-            if (timetablePeriod1.getZeroIndexedCycleDay()==(timetablePeriod2.getZeroIndexedCycleDay()) &&
+            if (timetablePeriod1.getZeroIndexedCycleDay() == (timetablePeriod2.getZeroIndexedCycleDay()) &&
                     !violation) {
                 System.out.println("Violation? " + timetablePeriod1 + timetablePeriod2 + violation);
                 timetableQuery.proximityViolation(timetablePeriod1, timetablePeriod2, Duration.ofHours(12));

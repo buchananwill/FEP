@@ -183,6 +183,7 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
     public boolean add(CanTessellate<CycleFactory> canTessellate) {
         if (excludes(canTessellate)) return false;
         cyclesAtThisLevel.add(canTessellate);
+        canTessellate.getShape().forEach(worker -> workerToOccupierMap.putIfAbsent(worker, canTessellate));
         return true;
     }
 
