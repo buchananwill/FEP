@@ -15,21 +15,18 @@ import com.futuredyme.Data.HungarianAuction.Process.AuctionHouse;
 import com.futuredyme.Data.HungarianAuction.Process.BreadthFirstAuctionHouse;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.People.Student;
-import com.futuredyme.Data.Scheduling.LessonTime;
-import com.futuredyme.Data.Scheduling.TimetablePeriod;
-import com.futuredyme.Data.Tessellation.AlertLevel;
-import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 import com.futuredyme.Development.TimerLogger;
 import com.futuredyme.Sandbox.YearGroup;
 import org.jetbrains.annotations.NotNull;
 
+import java.time.Duration;
+import java.time.LocalTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
 public class SchoolBuilderDynamic implements SchoolBuilderInterface {
-    public static final int SO_DOKU_CONDITION = 1;
-    private static final int SMALL_TOKEN_SIZE = 1;
     private static final int ZERO_TOKEN_SIZE = 0;
+    private static final int LONG_ALLOCATION_LIMIT = 8;
     private final CycleFactoryBuilder cycleFactoryBuilder;
     private final CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly;
     private final CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly;
@@ -56,6 +53,7 @@ public class SchoolBuilderDynamic implements SchoolBuilderInterface {
      */
     @Override
     public void buildYearGroup(List<Student> studentsToAllocate, YearGroup yearGroup, List<Set<Course>> electiveChoices, int formGroupSize) {
+
         TimerLogger timerLogger = new TimerLogger();
         timerLogger.log("Beginning year group allocation: " + yearGroup.toString());
 
@@ -93,8 +91,8 @@ public class SchoolBuilderDynamic implements SchoolBuilderInterface {
 
         while (!allocationBoxQueue.isEmpty()) {
             TessellationBox<CycleFactory> tessellationBox = allocationBoxQueue.poll();
-            boolean boxTreeResult = allocateLargeLessonsThisBox(tessellationBox);
-            boxTreeResult = allocateSmallLessonsThisBox(tessellationBox) && boxTreeResult;
+//            boolean boxTreeResult = allocateLargeLessonsThisBox(tessellationBox);
+            boolean boxTreeResult = allocateLessonsThisBox(tessellationBox);
             if (!boxTreeResult)
                 throw new IllegalStateException("And you need error handling for when you reach a box with no viable allocations.");
             auctionHouse.ringFenceCompletedAuctions();
@@ -107,47 +105,22 @@ public class SchoolBuilderDynamic implements SchoolBuilderInterface {
 
         while (!allocationBoxQueue.isEmpty()) {
             TessellationBox<CycleFactory> tessellationBox = allocationBoxQueue.poll();
-            allocateLargeLessonsThisBox(tessellationBox);
-            if (!allocateSmallLessonsThisBox(tessellationBox)) throw new IllegalStateException("Stuck!");
+//            allocateLargeLessonsThisBox(tessellationBox);
+            if (!allocateLessonsThisBox(tessellationBox)) throw new IllegalStateException("Stuck!");
             auctionHouse.ringFenceCompletedAuctions();
         }
         timerLogger.log("Allocation of form group cycles.");
 
 
-        timerLogger.printLog();
+//        timerLogger.printLog();
 
         buildCompletedCycles(yearGroup);
 
         studentsToAllocate.forEach(this::enrollStudent);
     }
 
-    // TODO Merge this with the successful tree-based method below.
-    private boolean allocateLargeLessonsThisBox(TessellationBox<CycleFactory> tessellationBox) {
-        List<? extends CycleFactory> factoriesForBox = cycleFactoryRegistryReadOnly.getFactoriesForBox(tessellationBox);
-
-        while (true) {
-            int currentTokenSize = factoriesForBox.stream().map(CycleFactory::getMaxUnallocatedTokenSize).max(Comparator.naturalOrder()).orElse(0);
-            if (currentTokenSize <= SMALL_TOKEN_SIZE) return true;
-
-            List<CycleFactory> list = new ArrayList<>();
-            for (CycleFactory factory : factoriesForBox) {
-                if (factory.hasTokensOfSize(currentTokenSize)) {
-                    list.add(factory);
-                }
-            }
-            Set<TaskSource<CycleFactory>> taskSources = ((List<? extends CycleFactory>) list).stream().map(cycleFactory -> (TaskSource<CycleFactory>) cycleFactory).collect(Collectors.toSet());
-
-            WorkerPool<CycleFactory> cycleFactoryWorkerPool = getPoolOfAvailableWorkers(tessellationBox);
-
-
-            auctionHouse.openAuction(cycleFactoryWorkerPool, taskSources, currentTokenSize);
-
-            ((AbstractCycleBox<Person>) tessellationBox).notifyFullStack();
-
-        }
-    }
-
-    private boolean allocateSmallLessonsThisBox(TessellationBox<CycleFactory> tessellationBox) {
+    private boolean allocateLessonsThisBox(TessellationBox<CycleFactory> tessellationBox) {
+        LocalTime start = LocalTime.now();
 
         List<? extends CycleFactory> factoriesForBox = cycleFactoryRegistryReadOnly.getFactoriesForBox(tessellationBox);
 
@@ -161,7 +134,10 @@ public class SchoolBuilderDynamic implements SchoolBuilderInterface {
 
 
         while (growTree) {
-
+            LocalTime current = LocalTime.now();
+            // TODO Start a new thread if a search is taking a long time?
+            if (Duration.between(start, current).getSeconds() > LONG_ALLOCATION_LIMIT)
+                throw new IllegalStateException("Long allocation.");
 
             AuctionHouse<CycleFactory> auctionHouseThisLoop = this.auctionHouse;
 
@@ -176,6 +152,7 @@ public class SchoolBuilderDynamic implements SchoolBuilderInterface {
 
                 // Acquiring data to set up a new auction.
                 int maxTokensHeld = factoriesForBox.stream()
+                        .filter(cycleFactory -> cycleFactory.hasTokensOfSize(currentTokenSize))
                         .map(CycleFactory::getUnfulfilledTokens)
                         .map(List::size)
                         .max(Comparator.naturalOrder())
@@ -254,48 +231,6 @@ public class SchoolBuilderDynamic implements SchoolBuilderInterface {
         return factoryList;
     }
 
-    private Set<ProtectedWorkers<CycleFactory>> computeProtectedWorkers(int numberOfAllocationEntrants, Map<CycleFactory, AlertLevel<CycleFactory>> alertLevels, int taskSize) {
-        Map<WorkerDomain<CycleFactory>, Set<TaskSource<CycleFactory>>> domainCycleFactorySetMap = new HashMap<>();
-        Map<WorkerDomain<CycleFactory>, Set<WorkerGrouping<CycleFactory>>> domainWorkerMap = new HashMap<>();
-
-
-        int taskBandwidthThisAllocation = numberOfAllocationEntrants * taskSize;
-        alertLevels.values().forEach(factoryAlertLevel -> {
-            int threshold = factoryAlertLevel.checkThreshold(taskBandwidthThisAllocation);
-            if (threshold > 0) {
-                Map<WorkerDomain<CycleFactory>, Set<Worker<CycleFactory>>> protectedWorkers = factoryAlertLevel.getProtectedDomainsMap(threshold);
-                for (WorkerDomain<CycleFactory> key : protectedWorkers.keySet()
-                ) {
-                    domainCycleFactorySetMap.computeIfAbsent(key, k -> new HashSet<>()).add(factoryAlertLevel.getAlertOwner());
-                    domainWorkerMap.computeIfAbsent(key, k -> new HashSet<>()).addAll(protectedWorkers.get(key).stream().map(cycleFactoryWorker -> (WorkerGrouping<CycleFactory>) new LessonTime((TimetablePeriod) cycleFactoryWorker)).collect(Collectors.toSet()));
-                }
-            }
-        });
-        return domainCycleFactorySetMap.keySet().stream().map(key -> new ProtectedWorkers<>(domainWorkerMap.get(key), domainCycleFactorySetMap.get(key))).collect(Collectors.toSet());
-    }
-
-    private void calculateAlertThresholdsForSingletonGroupings(Map<CycleFactory, AlertLevel<CycleFactory>> alertLevels, Set<Worker<CycleFactory>> availableWorkers) {
-        for (Map.Entry<CycleFactory, AlertLevel<CycleFactory>> alertLevelEntry : alertLevels.entrySet()
-        ) {
-            AlertLevel<CycleFactory> alertLevel = alertLevelEntry.getValue();
-            Comparator<WorkerDomain<CycleFactory>> domainResourceComparator = alertLevel.getDomainResourceComparator(availableWorkers);
-            ArrayList<WorkerDomain<CycleFactory>> workerDomainArrayList = new ArrayList<>(alertLevel.getUnusedDomains());
-            workerDomainArrayList.sort(domainResourceComparator);
-
-            Set<Worker<CycleFactory>> cumulativeWorkers = new HashSet<>();
-            for (int domainNumber = 0; domainNumber < workerDomainArrayList.size(); domainNumber++) {
-                Set<Worker<CycleFactory>> workersAtThisThreshold = new HashSet<>(cumulativeWorkers);
-                Set<Worker<CycleFactory>> workers = new HashSet<>(workerDomainArrayList.get(domainNumber).workersInThisDomain());
-                workers.retainAll(availableWorkers);
-                workersAtThisThreshold.addAll(workers);
-                cumulativeWorkers.addAll(workers);
-                int thresholdLevel = alertLevel.getDomainSurplus() - domainNumber;
-                if (thresholdLevel < 0)
-                    alertLevel.setThreshold(workersAtThisThreshold, thresholdLevel);
-            }
-        }
-    }
-
 
     private void buildCompletedCycles(YearGroup yearGroup) {
 
@@ -324,11 +259,6 @@ public class SchoolBuilderDynamic implements SchoolBuilderInterface {
                 intersectingFactories.stream().map(CycleFactory::build).forEach(intersectingBox::add);
             }
         }
-    }
-
-    private List<CycleFactory> retrieveYearGroupFactories(YearGroup yearGroup) {
-        MultiLayerCycleBox<Student> yearGroupCycleBox = cycleBoxRegistryReadOnly.getYearGroupBox(yearGroup);
-        return cycleFactoryRegistryReadOnly.getFactoriesForBox(yearGroupCycleBox).stream().map(singleCycleFactory -> (CycleFactory) singleCycleFactory).toList();
     }
 
     private void initIntersectingFactories(YearGroup yearGroup) {
@@ -373,53 +303,9 @@ public class SchoolBuilderDynamic implements SchoolBuilderInterface {
 
     }
 
-    private List<List<CycleFactory>> buildAllocationHierarchy(List<CycleFactory> cycleFactoryList) {
-        List<List<CycleFactory>> allocationQueue = new ArrayList<>();
-        Map<Integer, Set<CycleFactory>> taskSizeGroupingMap = new HashMap<>();
-
-        Set<Integer> setOfTaskSizes = cycleFactoryList.stream()
-                .map(CycleFactory::getUnfulfilledTokens)
-                .flatMap(List::stream).map(EntryToken::size)
-                .collect(Collectors.toSet());
-
-        setOfTaskSizes.forEach(taskSize -> {
-            Set<CycleFactory> cycleFactorySet = cycleFactoryList.stream()
-                    .filter(cycleFactory -> cycleFactory.hasTokensOfSize(taskSize))
-                    .collect(Collectors.toSet());
-            taskSizeGroupingMap.put(taskSize, cycleFactorySet);
-        });
-
-
-        setOfTaskSizes.stream().sorted((size1, size2) -> size2 - size1).forEach(taskSize -> {
-            Map<Integer, List<CycleFactory>> taskNumberHierarchyMap = taskSizeGroupingMap.get(taskSize).stream().collect(Collectors.groupingBy(cycleFactory -> cycleFactory.countTokensOfSize(taskSize)));
-            taskNumberHierarchyMap.keySet().stream().sorted((integer1, integer2) -> integer2 - integer1).forEach(taskNumberCount ->
-                    allocationQueue.add(taskNumberHierarchyMap.get(taskNumberCount))
-            );
-        });
-
-        return allocationQueue;
-    }
-
     private void generateIntersectingBoxes(List<MultiLayerCycleBox<Student>> formGroupBoxes, YearGroup yearGroup) {
         int numberOfIntersectingBoxes = cycleFactoryBuilder.computeNumberOfIntersectingBoxes(yearGroup, formGroupBoxes);
         List<MultiLayerCycleBox<Student>> intersectingCycleBoxList = cycleBoxBuilder.createIntersectingCyclesBoxes(yearGroup, numberOfIntersectingBoxes);
-    }
-
-    private List<List<CycleFactory>> retrieveIntersectingFactories(YearGroup yearGroup) {
-        List<MultiLayerCycleBox<Student>> intersectingBoxes = cycleBoxRegistryReadOnly.getIntersectingBoxes(yearGroup);
-        if (intersectingBoxes.isEmpty()) return new ArrayList<>();
-
-        List<List<CycleFactory>> intersectingQueue = new ArrayList<>();
-
-        for (MultiLayerCycleBox<Student> intersectingBox : intersectingBoxes
-        ) {
-            List<CycleFactory> intersectingFactories = cycleFactoryRegistryReadOnly.getFactoriesForBox(intersectingBox).stream()
-                    .map(singleCycleFactory -> (CycleFactory) singleCycleFactory)
-                    .toList();
-            if (intersectingFactories.isEmpty()) continue;
-            intersectingQueue.addAll(buildAllocationHierarchy(intersectingFactories));
-        }
-        return intersectingQueue;
     }
 
     private void initFormGroupCycleFactories(YearGroup yearGroup, List<MultiLayerCycleBox<Student>> formGroupBoxes) {
@@ -428,20 +314,6 @@ public class SchoolBuilderDynamic implements SchoolBuilderInterface {
             cycleFactoryBuilder.initObligatoryFactories(yearGroup, formGroupBox, AllocationType.INDEPENDENT);
 
         }
-
-    }
-
-    private List<List<CycleFactory>> retrieveFormGroupFactories(YearGroup yearGroup) {
-        List<List<CycleFactory>> formFactoryQueue = new ArrayList<>();
-        List<MultiLayerCycleBox<Student>> formGroupBoxes = cycleBoxRegistryReadOnly.getFormGroupBoxes(yearGroup);
-
-        // Create the Form Group Factory Lists.
-        for (MultiLayerCycleBox<Student> formGroupBox : formGroupBoxes) {
-            List<CycleFactory> formGroupCycleList = cycleFactoryRegistryReadOnly.getFactoriesForBox(formGroupBox).stream().map(cycleFactory -> (CycleFactory) cycleFactory).toList();
-            formFactoryQueue.add(formGroupCycleList);
-        }
-
-        return formFactoryQueue;
 
     }
 
@@ -474,10 +346,6 @@ public class SchoolBuilderDynamic implements SchoolBuilderInterface {
     @Override
     public Map<? extends Person, SingleLayerCycleBox<? extends Person>> getPersonBoxesMap() {
         return cycleBoxRegistryReadOnly.getPersonBoxesMap();
-    }
-
-    private Map<Integer, List<CycleFactory>> getTaskSizeHierarchy(List<CycleFactory> cycleFactoryList) {
-        return cycleFactoryList.stream().collect(Collectors.groupingBy(CycleFactory::getMaxUnallocatedTokenSize));
     }
 }
 

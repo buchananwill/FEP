@@ -5,15 +5,11 @@ import com.futuredyme.Data.EducationScheduling.AllocationData;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistryReadOnly;
 import com.futuredyme.Data.EducationScheduling.Boxes.MultiLayerCycleBox;
-import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCourseBuilder;
-import com.futuredyme.Data.EducationScheduling.Carousel.CarouselElement;
-import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
-import com.futuredyme.Data.EducationScheduling.Carousel.ElectiveCarouselMatrix;
+import com.futuredyme.Data.EducationScheduling.Carousel.*;
 import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Data.EducationScheduling.School.FixedCycles;
-import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.*;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
@@ -99,8 +95,8 @@ public class CycleFactoryBuilder {
         List<Set<CarouselElement<Course>>> list =
                 electiveChoices.stream().map(courses -> courses.stream().map(courseCarouselElementMap::get).collect(Collectors.toSet())).toList();
 
-        ElectiveCarouselMatrix<Course> courseElectiveCarouselMatrix =
-                new ElectiveCarouselMatrix<>(new HashSet<>(courseCarouselElementMap.values()), electivesPerStudent, list);
+        LeanElectiveCarouselMatrix<Course> courseElectiveCarouselMatrix =
+                new LeanElectiveCarouselMatrix<>(new HashSet<>(courseCarouselElementMap.values()), electivesPerStudent, list);
 
         List<Set<CarouselElement<Course>>> carouselGroupings =
                 courseElectiveCarouselMatrix.getCarouselGroupings();

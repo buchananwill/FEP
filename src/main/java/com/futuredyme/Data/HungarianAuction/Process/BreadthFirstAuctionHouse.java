@@ -15,7 +15,7 @@ public class BreadthFirstAuctionHouse<T> extends AbstractAuctionHouse<T> {
 
     @Override
     public AllocationAuction.AuctionState openAuction(WorkerPool<T> workerPool, Set<TaskSource<T>> taskSourceSet, int currentTokenSize) {
-        System.out.println("Current successful auction count: " + this.successfulAuctions.size());
+//        System.out.println("Current successful auction count: " + this.successfulAuctions.size());
         Set<WorkerDomain<T>> unusedDomainsInThisFactoryBatch = taskSourceSet.stream().map(TaskSource::getUnusedDomains).flatMap(Set::stream).collect(Collectors.toSet());
         WorkerPool<T> poolForThisAuction = null;
 

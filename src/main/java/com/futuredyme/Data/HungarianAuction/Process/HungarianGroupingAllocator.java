@@ -615,6 +615,7 @@ public class HungarianGroupingAllocator<T> {
 
     private CostMatrixWorkerGroupings<T> computeCostMatrix() {
         //        * 6. If there are more workerGroupings than tasks, add additional tasks which will have a cost of zero. DONE.
+//        TODO needs to safely return a failure if there are more tasks than available workers.
         confirmedAssignmentSet.clear();
         unassignedWorkerGroupings.clear();
         unassignedWorkerGroupings.addAll(workers);

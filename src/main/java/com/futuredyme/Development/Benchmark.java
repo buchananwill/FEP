@@ -1,9 +1,7 @@
 package com.futuredyme.Development;
 
 import com.futuredyme.Data.Education.AcademicSubject;
-import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
-import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxTessellator;
-import com.futuredyme.Data.EducationScheduling.Boxes.SingleLayerCycleBox;
+import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
@@ -13,7 +11,6 @@ import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.Scheduling.Timetable;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
-import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 import com.futuredyme.Sandbox.SubjectName;
 import com.futuredyme.Utils.CartesianProduct;
@@ -135,7 +132,7 @@ public class Benchmark {
 
             if (nonBenchmarkedSubjects.contains(key.subjectName())) continue;
 
-            var nextSubjectSet = groupedCycles.get(key);
+            Set<LessonCycle> nextSubjectSet = groupedCycles.get(key);
 
             List<LessonCycle> cyclesList = new ArrayList<>(nextSubjectSet);
             List<LessonCycle> lessonCycles = nextSubjectSet.stream()
@@ -148,7 +145,7 @@ public class Benchmark {
                     cyclesList.add(lessonCycle);
                 }
             }
-            System.out.println("Number of periods in " + key + " cycles: " + cyclesList.stream().mapToInt(LessonCycle::getNumPeriods).sum());
+            System.out.println("Number of periods in " + cyclesList.size() + " " + key + " cycles: " + cyclesList.stream().mapToInt(LessonCycle::getNumPeriods).sum());
             List<CanTessellate<CycleFactory>> nextUntessellatedList = new ArrayList<>(cyclesList);
             CycleBoxTessellator myFirstTessellator = new CycleBoxTessellator(key, queryEngine);
             System.out.println("Beginning Tessellation");
@@ -156,11 +153,11 @@ public class Benchmark {
                 Set<TessellationBox<CycleFactory>> boxTessellatorSet = myFirstTessellator.getTessellatedItems();
                 int numBoxes = boxTessellatorSet.size();
                 System.out.println("Number of boxes created: " + numBoxes);
-                Set<SingleLayerCycleBox<Person>> subjectCycleBoxSet = boxTessellatorSet
+                Set<MultiLayerCycleBox<Person>> subjectCycleBoxSet = boxTessellatorSet
                         .stream()
-                        .map(timetablePeriodTessellationBox -> (SingleLayerCycleBox<Person>) timetablePeriodTessellationBox)
+                        .map(timetablePeriodTessellationBox -> (MultiLayerCycleBox<Person>) timetablePeriodTessellationBox)
                         .collect(Collectors.toSet());
-                int numOfPeriods = subjectCycleBoxSet.stream().mapToInt(SingleLayerCycleBox::countPeriods).sum();
+                int numOfPeriods = subjectCycleBoxSet.stream().map(MultiLayerCycleBox::getContents).mapToInt(set -> set.stream().mapToInt(CanTessellate::getSize).sum()).sum();
                 System.out.println("Number of periods in the box set: " + numOfPeriods);
                 System.out.println("Ratio periods per box: " + (numOfPeriods / numBoxes));
                 System.out.println(" ");

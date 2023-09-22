@@ -21,19 +21,22 @@ import java.util.*;
 
 public class Main {
 
-    /** General Notes On Current Allocation Workflow:
+    private static final int DIFFICULT_ALLOCATION_COUNT_LIMIT = 10;
+
+    /**
+     * General Notes On Current Allocation Workflow:
      * 1. Creation of timetable framework.
      * 2. Manual designation of fixed cycles (e.g. Games)
      * 3. Allocation of AcademicSubjects or Courses designated as part of an intersecting box.
      * 4. Allocation of remaining courses.
-     * */
+     */
 
     public static void main(String[] args) {
-        LocalTime start = LocalTime.now();
 
         UISetup.initLAF();
 
         RandomNameGenerator randomNameGenerator = new RandomNameGenerator();
+
 
 
         // Test Year groups.
@@ -47,16 +50,14 @@ public class Main {
 
         // Loop length control.
         int numberOfStudentsPerYear = 180;
-        List<Student> year7Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year7Group);
-        List<Student> year8Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year8Group);
-        List<Student> year9Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year9Group);
-        List<Student> year10Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year10Group);
-        List<Student> year11Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year11Group);
-        List<Student> year12Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year12Group);
-        List<Student> year13Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year13Group);
 
+        int difficultAllocationCounter = 0;
+        int easyAllocationCounter = 0;
 
+        LocalTime startOverallResilienceBenchMark = LocalTime.now();
 
+        while (difficultAllocationCounter < DIFFICULT_ALLOCATION_COUNT_LIMIT && easyAllocationCounter < 100) {
+        LocalTime start = LocalTime.now();
         // Generalised LessonCycle Registry.
         LessonCycleRegistry cycleRegistry = new LessonCycleRegistry();
         CycleBoxRegistry cycleBoxRegistry = new CycleBoxRegistry();
@@ -68,56 +69,84 @@ public class Main {
         TimetableQuery timetableQuery = new TimetableQuery(juddTimetableConstants);
 
 
-
-
         // Random Year 9 Subject choices.
         RandomElectiveSubjects randomElectiveSubjects = new RandomElectiveSubjects(juddCourses);
 
-        List<Set<Course>> year9Electives = Utils.randomiseElectives(year9Students, randomElectiveSubjects, year9Group, 5);
-        List<Set<Course>> year10Electives = Utils.randomiseElectives(year10Students, randomElectiveSubjects, year10Group, 4);
-        List<Set<Course>> year11Electives = Utils.randomiseElectives(year11Students, randomElectiveSubjects, year11Group, 4);
-        List<Set<Course>> year12Electives = Utils.randomiseElectives(year12Students, randomElectiveSubjects, year12Group, 4);
-        List<Set<Course>> year13Electives = Utils.randomiseElectives(year13Students, randomElectiveSubjects, year13Group, 4);
+
+            // Randomise students
+            List<Student> year7Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year7Group);
+            List<Student> year8Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year8Group);
+            List<Student> year9Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year9Group);
+            List<Student> year10Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year10Group);
+            List<Student> year11Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year11Group);
+            List<Student> year12Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year12Group);
+            List<Student> year13Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year13Group);
 
 
-        // Generalised Workflow instantiation.
-        CycleBoxBuilder juddBoxBuilder = new CycleBoxBuilder(timetableQuery, cycleBoxRegistry);
-        CycleFactoryBuilder juddCycleBuilder = new CycleFactoryBuilder(juddTimetableConstants, cycleRegistry, juddCourses, juddFixedCycles, cycleBoxRegistry);
+            List<Set<Course>> year9Electives = Utils.randomiseElectives(year9Students, randomElectiveSubjects, year9Group, 5);
+            List<Set<Course>> year10Electives = Utils.randomiseElectives(year10Students, randomElectiveSubjects, year10Group, 4);
+            List<Set<Course>> year11Electives = Utils.randomiseElectives(year11Students, randomElectiveSubjects, year11Group, 4);
+            List<Set<Course>> year12Electives = Utils.randomiseElectives(year12Students, randomElectiveSubjects, year12Group, 4);
+            List<Set<Course>> year13Electives = Utils.randomiseElectives(year13Students, randomElectiveSubjects, year13Group, 4);
 
-        SchoolBuilderInterface builder = new SchoolBuilderDynamic(juddBoxBuilder, juddCycleBuilder);
 
-        // Injected test arguments.
+            // Generalised Workflow instantiation.
+            CycleBoxBuilder juddBoxBuilder = new CycleBoxBuilder(timetableQuery, cycleBoxRegistry);
+            CycleFactoryBuilder juddCycleBuilder = new CycleFactoryBuilder(juddTimetableConstants, cycleRegistry, juddCourses, juddFixedCycles, cycleBoxRegistry);
 
-        builder.buildYearGroup(year13Students, year13Group, year13Electives, 20);
-        builder.buildYearGroup(year12Students, year12Group, year12Electives, 20);
-        builder.buildYearGroup(year11Students, year11Group, year11Electives, 30);
-        builder.buildYearGroup(year10Students, year10Group, year10Electives, 30);
-        builder.buildYearGroup(year9Students, year9Group, year9Electives, 30);
-        builder.buildYearGroup(year8Students, year8Group, new ArrayList<>(), 30);
-        builder.buildYearGroup(year7Students, year7Group, new ArrayList<>(), 30);
-
-//        List<TessellationBox<TimetablePeriod>> allBoxes = factory.getAllBoxes();
-
-        //noinspection unchecked CURRENTLY ONLY PROCESSING STUDENTS.
-        List<SingleLayerCycleBox<Student>> allBoxes = builder.getPersonBoxesMap()
-                .values()
-                .stream()
-                .map(box -> (SingleLayerCycleBox<Student>) box)
-                .toList();
-
-        GUITest GUITestFrame = new GUITest(juddTimetableConstants, allBoxes, cycleRegistry);
-
-        LocalTime end = LocalTime.now();
-
-        Duration between = Duration.between(start, end);
-
-        System.out.println("Total time taken: " + between.toMillis() + "ms to allocate 1260 students.");
-
-        Benchmark.bencharkAllocatedCycleEfficiency(new TimetableQuery(juddTimetableConstants), cycleRegistry, cycleBoxRegistry);
+            SchoolBuilderInterface builder = new SchoolBuilderDynamic(juddBoxBuilder, juddCycleBuilder);
 
 
 
+            // Test allocations.
+            try {
+                builder.buildYearGroup(year13Students, year13Group, year13Electives, 20);
+                builder.buildYearGroup(year12Students, year12Group, year12Electives, 20);
+                builder.buildYearGroup(year11Students, year11Group, year11Electives, 30);
+                builder.buildYearGroup(year10Students, year10Group, year10Electives, 30);
+                builder.buildYearGroup(year9Students, year9Group, year9Electives, 30);
+                builder.buildYearGroup(year8Students, year8Group, new ArrayList<>(), 30);
+                builder.buildYearGroup(year7Students, year7Group, new ArrayList<>(), 30);
+            } catch (Exception e) {
+                if (e.getMessage().equals("Long allocation.")) {
+                    difficultAllocationCounter++;
+                    continue;
+                } else {
+                    e.printStackTrace();
+                    throw new RuntimeException();
+                }
+            }
 
+
+            //noinspection unchecked CURRENTLY ONLY PROCESSING STUDENTS.
+            List<SingleLayerCycleBox<Student>> allBoxes = builder.getPersonBoxesMap()
+                    .values()
+                    .stream()
+                    .map(box -> (SingleLayerCycleBox<Student>) box)
+                    .toList();
+
+//        GUITest GUITestFrame = new GUITest(juddTimetableConstants, allBoxes, cycleRegistry);
+
+            LocalTime end = LocalTime.now();
+
+            Duration between = Duration.between(start, end);
+
+            System.out.println("Total time taken: " + between.toMillis() + "ms to allocate 1260 students.");
+
+//            Benchmark.bencharkAllocatedCycleEfficiency(new TimetableQuery(juddTimetableConstants), cycleRegistry, cycleBoxRegistry);
+            easyAllocationCounter++;
+        }
+
+        LocalTime endOverallResilienceBenchmark = LocalTime.now();
+
+        String result = difficultAllocationCounter >= DIFFICULT_ALLOCATION_COUNT_LIMIT ? "Time to generate " + difficultAllocationCounter +  "long allocations: " : "Total running time for 100 easy allocations: ";
+
+
+            System.out.println(result + Duration.between(startOverallResilienceBenchMark, endOverallResilienceBenchmark).getSeconds() + "s");
+
+
+        double percentageHardAllocations = (double) difficultAllocationCounter / (easyAllocationCounter + difficultAllocationCounter) * 100;
+        System.out.println("Long allocation rate: " + percentageHardAllocations + "%");
 
     }
 

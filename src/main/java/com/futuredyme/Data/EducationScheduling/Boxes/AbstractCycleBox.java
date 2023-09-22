@@ -67,7 +67,7 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
                 }
             }
         }
-            return modification;
+        return modification;
     }
 
     @Override
@@ -77,15 +77,18 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
 
     @Override
     public boolean excludes(CanTessellate<CycleFactory> iCanTessellate) {
-        if (!(iCanTessellate instanceof LessonCycle)) return true;
+//        if (!(iCanTessellate instanceof LessonCycle)) return true;
         Set<Worker<CycleFactory>> occupied = new HashSet<>(getMappedWorkersIncludingChildren());
         occupied.addAll(getMappedWorkersIncludingParents());
-        return !iCanTessellate.getShape().stream()
+        List<Worker<CycleFactory>> overlappingWorkers = iCanTessellate.getShape().stream()
                 .filter(occupied::contains)
-                .allMatch(timetablePeriod -> {
-                    if (!workerToOccupierMap.containsKey(timetablePeriod)) return true;
-                    else return workerToOccupierMap.get(timetablePeriod).equals(iCanTessellate);
-                });
+                .toList();
+        if (overlappingWorkers.isEmpty()) return false;
+
+//        return !overlappingWorkers.stream()
+//                .filter(workerToOccupierMap::containsKey)
+//                .allMatch(timetablePeriod -> workerToOccupierMap.get(timetablePeriod).equals(iCanTessellate));
+        return true;
 
     }
 
@@ -110,7 +113,7 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
     @Override
     public @NotNull Set<CanTessellate<CycleFactory>> getContentsIncludingParents() {
         Set<CanTessellate<CycleFactory>> contents = new HashSet<>(this.getContents());
-        if (this.parentBox!=null) contents.addAll(parentBox.getContentsIncludingParents());
+        if (this.parentBox != null) contents.addAll(parentBox.getContentsIncludingParents());
         return contents;
     }
 
@@ -118,7 +121,7 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
     public CanTessellate<CycleFactory> getEmployerOf(Worker<CycleFactory> cycleFactoryWorker) {
         if (workerToOccupierMap.containsKey(cycleFactoryWorker)) {
             return workerToOccupierMap.get(cycleFactoryWorker);
-        } else if (parentBox!=null) {
+        } else if (parentBox != null) {
             return parentBox.getEmployerOf(cycleFactoryWorker);
         }
         return null;
@@ -132,7 +135,7 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
 
     @Override
     public @NotNull Set<WorkerGrouping<CycleFactory>> getWorkerGroupings(int workerGroupingSize) {
-        return getWorkerGroupings().stream().filter(subD -> subD.getSize()== workerGroupingSize).collect(Collectors.toSet());
+        return getWorkerGroupings().stream().filter(subD -> subD.getSize() == workerGroupingSize).collect(Collectors.toSet());
     }
 
     @Override
@@ -147,9 +150,9 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
         Deque<Worker<CycleFactory>> unmappedWorkerDeque = new ArrayDeque<>(getUnMappedWorkersFullHierarchy());
         while (!domainsHashSetUnchecked.isEmpty() && !unmappedWorkerDeque.isEmpty()) {
             Worker<CycleFactory> nextAvailableWorker = unmappedWorkerDeque.poll();
-                Set<WorkerDomain<CycleFactory>> workerDomainSet = workerToDomainSetMap.get(nextAvailableWorker);
-                domainsAvailableHashSet.addAll(workerDomainSet);
-                domainsHashSetUnchecked.removeAll(workerDomainSet);
+            Set<WorkerDomain<CycleFactory>> workerDomainSet = workerToDomainSetMap.get(nextAvailableWorker);
+            domainsAvailableHashSet.addAll(workerDomainSet);
+            domainsHashSetUnchecked.removeAll(workerDomainSet);
         }
         return domainsAvailableHashSet;
     }
@@ -214,7 +217,7 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
     }
 
     protected void propagateNotifyUpwards() {
-        if (parentBox!=null) {
+        if (parentBox != null) {
             parentBox.notifyThisLevel();
             parentBox.propagateNotifyUpwards();
         }

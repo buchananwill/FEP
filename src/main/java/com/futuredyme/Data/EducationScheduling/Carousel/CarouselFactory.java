@@ -126,11 +126,16 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor {
     @Override
     public LessonCycle build() {
 
+
+
         if (this.lessonCycle.isIncomplete()) {
             finishedCycles.addAll(buildCarouselCycles());
         }
 
-        return super.build();
+        // TODO better than overriding, would be to start with be right number of tokens dynamically, based on the factories on the carousel.
+        this.lessonCycle.setBuildStatus(true);
+
+        return this.lessonCycle;
     }
 
     public List<LessonCycle> buildCarouselCycles() {
@@ -164,7 +169,8 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor {
 
     @Override
     public TaskRequest<CycleFactory> getLargestUnallocatedTask() {
-        TaskRequest<CycleFactory> task = super.getLargestUnallocatedTask();
+        int maxUnallocatedTokenSize = this.getMaxUnallocatedTokenSize();
+        TaskRequest<CycleFactory> task = super.getTaskOfSize(maxUnallocatedTokenSize);
         EntryToken<CycleFactory> entryToken = task.getEntryToken();
         recordMatchingCycleFactoryTokens(entryToken);
         return task;
