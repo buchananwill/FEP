@@ -13,11 +13,6 @@ public abstract class AbstractAuctionHouse<T> implements AuctionHouse<T> {
 
 
     @Override
-    public AllocationAuction.AuctionState suDokuAuction(WorkerPool<T> workerPool, TaskBatch<T> taskBatch) {
-        throw new IllegalArgumentException("This house does not support this auction");
-    }
-
-    @Override
     public abstract AllocationAuction.AuctionState openAuction(WorkerPool<T> workerPool, Set<TaskSource<T>> taskSourceSet, int currentTokenSize);
 
     protected void processSuccessfulAuction(AllocationAuction<T> auction) {
@@ -42,14 +37,6 @@ public abstract class AbstractAuctionHouse<T> implements AuctionHouse<T> {
         }
         taskSource.receiveWorkerGrouping(workerGrouping, assignment.task().getEntryToken());
         workerPool.assignAll(List.of(workerGrouping));
-    }
-
-    public Set<TaskSource<T>> getTaskSourcesFromLastAuction() {
-        if (!successfulAuctions.isEmpty()) {
-            AllocationAuction<T> peek = successfulAuctions.peek();
-            return peek.getTaskSources();
-
-        } else return new HashSet<>();
     }
 
     @Override

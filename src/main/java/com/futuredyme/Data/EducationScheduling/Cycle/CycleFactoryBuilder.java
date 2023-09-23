@@ -28,7 +28,6 @@ public class CycleFactoryBuilder {
     private final LessonCycleRegistry cycleRegistry;
     private final CoursePresets coursePresets;
     private final FixedCycles fixedCycles;
-    private final Map<YearGroup, Map<Set<Course>, List<CycleFactory>>> yearGroupElectiveFactoryMap = new HashMap<>();
     private final CycleFactoryRegistry cycleFactoryRegistry = new CycleFactoryRegistry();
     private final CycleAllocationCalculator allocationCalculator;
     private final CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly;
@@ -136,12 +135,12 @@ public class CycleFactoryBuilder {
     }
 
     private void coordinateCarouselFactoriesAndCourseSets(Map<Set<CarouselElement<Course>>, List<CarouselElement<Course>>> carouselSequenceMap, List<CarouselFactory> cycleFactoryList, YearGroup yearGroup) {
-        Map<Set<Course>, List<Course>> collect = carouselSequenceMap.entrySet().stream().collect(Collectors.toMap(CycleFactoryBuilder::unpackCarouselSet, CycleFactoryBuilder::unPackCarouselList));
+        Map<Set<Course>, List<Course>> courseSetToCanonicalOrderListMap = carouselSequenceMap.entrySet().stream().collect(Collectors.toMap(CycleFactoryBuilder::unpackCarouselSet, CycleFactoryBuilder::unPackCarouselList));
 
-        Map<Set<Course>, List<CycleFactory>> courseSetToFactoryMap = collect.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, setListEntry -> this.replaceCoursesWithCycleFactories(setListEntry.getValue(), cycleFactoryList)
+        Map<Set<Course>, List<CycleFactory>> courseSetToFactoryMap = courseSetToCanonicalOrderListMap.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, setListEntry -> this.replaceCoursesWithCycleFactories(setListEntry.getValue(), cycleFactoryList)
 
         ));
-        yearGroupElectiveFactoryMap.put(yearGroup, courseSetToFactoryMap);
+        cycleFactoryRegistry.putYearGroupWithElectiveFactoryMap(yearGroup, courseSetToFactoryMap);
     }
 
     @NotNull
@@ -163,11 +162,6 @@ public class CycleFactoryBuilder {
             factories.add(factory);
         }
         return factories;
-    }
-    public List<LessonCycle> getCyclesFromCarousel(YearGroup currentYearGroup, Set<Course> electives) {
-        List<LessonCycle> lessonCycleList = yearGroupElectiveFactoryMap.get(currentYearGroup).get(electives).stream().map(CycleFactory::build).toList();
-        return lessonCycleList;
-
     }
 
     public int computeNumberOfIntersectingBoxes(YearGroup yearGroup, List<MultiLayerCycleBox<Student>> formGroupBoxes) {
@@ -201,9 +195,6 @@ public class CycleFactoryBuilder {
     }
 
 
-    public void enrollStudent(LessonCycle lessonCycle, Student student) {
-        cycleRegistry.enrollStudentInCycle(student, lessonCycle);
-    }
 }
 
 

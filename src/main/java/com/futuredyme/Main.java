@@ -4,14 +4,13 @@ import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryBuilder;
-import com.futuredyme.Data.EducationScheduling.School.Builders.SchoolBuilderDynamic;
+import com.futuredyme.Data.EducationScheduling.School.Builders.GroundworksByYearGroupOnly;
+import com.futuredyme.Data.EducationScheduling.School.Builders.SchoolBuilderTree;
+import com.futuredyme.Data.EducationScheduling.School.Groundworks;
 import com.futuredyme.Data.EducationScheduling.School.SchoolBuilderInterface;
 import com.futuredyme.Data.People.Student;
-import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.Timetable;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
-import com.futuredyme.Development.Benchmark;
-import com.futuredyme.GUI.Frames.GUITest;
 import com.futuredyme.GUI.UISetup;
 import com.futuredyme.Sandbox.*;
 
@@ -22,6 +21,7 @@ import java.util.*;
 public class Main {
 
     private static final int DIFFICULT_ALLOCATION_COUNT_LIMIT = 10;
+    private static final int EASY_ALLOCATION_THRESHOLD = 50;
 
     /**
      * General Notes On Current Allocation Workflow:
@@ -56,7 +56,8 @@ public class Main {
 
         LocalTime startOverallResilienceBenchMark = LocalTime.now();
 
-        while (difficultAllocationCounter < DIFFICULT_ALLOCATION_COUNT_LIMIT && easyAllocationCounter < 100) {
+        while (difficultAllocationCounter < DIFFICULT_ALLOCATION_COUNT_LIMIT && easyAllocationCounter < EASY_ALLOCATION_THRESHOLD) {
+//        while (Duration.between(startOverallResilienceBenchMark, LocalTime.now()).getSeconds() < 2) {
         LocalTime start = LocalTime.now();
         // Generalised LessonCycle Registry.
         LessonCycleRegistry cycleRegistry = new LessonCycleRegistry();
@@ -92,21 +93,30 @@ public class Main {
 
             // Generalised Workflow instantiation.
             CycleBoxBuilder juddBoxBuilder = new CycleBoxBuilder(timetableQuery, cycleBoxRegistry);
-            CycleFactoryBuilder juddCycleBuilder = new CycleFactoryBuilder(juddTimetableConstants, cycleRegistry, juddCourses, juddFixedCycles, cycleBoxRegistry);
+            CycleFactoryBuilder juddCycleFactoryBuilder = new CycleFactoryBuilder(juddTimetableConstants, cycleRegistry, juddCourses, juddFixedCycles, cycleBoxRegistry);
 
-            SchoolBuilderInterface builder = new SchoolBuilderDynamic(juddBoxBuilder, juddCycleBuilder);
+            Groundworks groundworks = new GroundworksByYearGroupOnly(juddBoxBuilder, juddCycleFactoryBuilder);
+            SchoolBuilderInterface builder = new SchoolBuilderTree(cycleBoxRegistry, juddCycleFactoryBuilder.getCycleFactoryRegistry(), cycleRegistry);
 
+
+            groundworks.initializeYearGroup(year13Students, year13Group, year13Electives, 20);
+            groundworks.initializeYearGroup(year12Students, year12Group, year12Electives, 20);
+            groundworks.initializeYearGroup(year11Students, year11Group, year11Electives, 30);
+            groundworks.initializeYearGroup(year10Students, year10Group, year10Electives, 30);
+            groundworks.initializeYearGroup(year9Students, year9Group, year9Electives, 30);
+            groundworks.initializeYearGroup(year8Students, year8Group, new ArrayList<>(), 30);
+            groundworks.initializeYearGroup(year7Students, year7Group, new ArrayList<>(), 30);
 
 
             // Test allocations.
             try {
-                builder.buildYearGroup(year13Students, year13Group, year13Electives, 20);
-                builder.buildYearGroup(year12Students, year12Group, year12Electives, 20);
-                builder.buildYearGroup(year11Students, year11Group, year11Electives, 30);
-                builder.buildYearGroup(year10Students, year10Group, year10Electives, 30);
-                builder.buildYearGroup(year9Students, year9Group, year9Electives, 30);
-                builder.buildYearGroup(year8Students, year8Group, new ArrayList<>(), 30);
-                builder.buildYearGroup(year7Students, year7Group, new ArrayList<>(), 30);
+                builder.allocateYearGroup(year13Students, year13Group);
+                builder.allocateYearGroup(year12Students, year12Group);
+                builder.allocateYearGroup(year11Students, year11Group);
+                builder.allocateYearGroup(year10Students, year10Group);
+                builder.allocateYearGroup(year9Students, year9Group);
+                builder.allocateYearGroup(year8Students, year8Group);
+                builder.allocateYearGroup(year7Students, year7Group);
             } catch (Exception e) {
                 if (e.getMessage().equals("Long allocation.")) {
                     difficultAllocationCounter++;
@@ -119,11 +129,11 @@ public class Main {
 
 
             //noinspection unchecked CURRENTLY ONLY PROCESSING STUDENTS.
-            List<SingleLayerCycleBox<Student>> allBoxes = builder.getPersonBoxesMap()
-                    .values()
-                    .stream()
-                    .map(box -> (SingleLayerCycleBox<Student>) box)
-                    .toList();
+//            List<SingleLayerCycleBox<Student>> allBoxes = builder.getPersonBoxesMap()
+//                    .values()
+//                    .stream()
+//                    .map(box -> (SingleLayerCycleBox<Student>) box)
+//                    .toList();
 
 //        GUITest GUITestFrame = new GUITest(juddTimetableConstants, allBoxes, cycleRegistry);
 
@@ -139,7 +149,7 @@ public class Main {
 
         LocalTime endOverallResilienceBenchmark = LocalTime.now();
 
-        String result = difficultAllocationCounter >= DIFFICULT_ALLOCATION_COUNT_LIMIT ? "Time to generate " + difficultAllocationCounter +  "long allocations: " : "Total running time for 100 easy allocations: ";
+        String result = difficultAllocationCounter >= DIFFICULT_ALLOCATION_COUNT_LIMIT ? "Time to generate " + difficultAllocationCounter +  "long allocations: " : "Total running time for " + EASY_ALLOCATION_THRESHOLD + " easy allocations: ";
 
 
             System.out.println(result + Duration.between(startOverallResilienceBenchMark, endOverallResilienceBenchmark).getSeconds() + "s");

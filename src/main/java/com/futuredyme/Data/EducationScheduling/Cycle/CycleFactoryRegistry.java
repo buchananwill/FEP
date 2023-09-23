@@ -1,9 +1,11 @@
 package com.futuredyme.Data.EducationScheduling.Cycle;
 
+import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.Registry.RegistryReadQueries;
+import com.futuredyme.Sandbox.YearGroup;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -13,6 +15,7 @@ public class CycleFactoryRegistry implements RegistryReadQueries<CycleFactory>, 
     private final Set<CycleFactory> completedFactories = new HashSet<>();
     private final Map<LessonCycle, CycleFactory> lessonCycleCycleFactoryMap= new ConcurrentHashMap<>();
     private final Map<AbstractCycleBox<? extends Person>, Set<CycleFactory>> cycleBoxFactoryMap = new ConcurrentHashMap<>();
+    private final Map<YearGroup, Map<Set<Course>, List<CycleFactory>>> yearGroupElectiveFactoryMap = new ConcurrentHashMap<>();
 
     @Override
     public Set<CycleFactory> getAllEntries() {
@@ -37,5 +40,14 @@ public class CycleFactoryRegistry implements RegistryReadQueries<CycleFactory>, 
     @Override
     public List<? extends CycleFactory> getFactoriesForBox(TessellationBox<CycleFactory> box) {
         return cycleBoxFactoryMap.get(box).stream().toList();
+    }
+
+    @Override
+    public List<LessonCycle> getCyclesFromCarousel(YearGroup currentYearGroup, Set<Course> electives) {
+        return yearGroupElectiveFactoryMap.get(currentYearGroup).get(electives).stream().map(CycleFactory::build).toList();
+    }
+
+    public void putYearGroupWithElectiveFactoryMap(YearGroup yearGroup, Map<Set<Course>, List<CycleFactory>> courseSetToFactoryMap) {
+        yearGroupElectiveFactoryMap.put(yearGroup, courseSetToFactoryMap);
     }
 }
