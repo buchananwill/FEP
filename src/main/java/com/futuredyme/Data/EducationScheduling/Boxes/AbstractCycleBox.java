@@ -1,7 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerDomain;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
@@ -267,5 +266,15 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
     @Override
     public Set<WorkerDomain<CycleFactory>> getDomains() {
         return Collections.unmodifiableSet(workerDomains);
+    }
+
+    @Override
+    public int getDegreeOfNesting() {
+        if (parentBox==null) return 0;
+        else return this.parentBox.getDegreeOfNesting() + 1;
+    }
+
+    public int getID() {
+        return this.id;
     }
 }

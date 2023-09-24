@@ -3,9 +3,15 @@ package com.futuredyme.Data.EducationScheduling.School.Builders;
 import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.*;
-import com.futuredyme.Data.EducationScheduling.School.*;
-import com.futuredyme.Data.HungarianAuction.Elements.*;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryRegistryReadOnly;
+import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
+import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
+import com.futuredyme.Data.EducationScheduling.School.SchoolBuilderInterface;
+import com.futuredyme.Data.HungarianAuction.Elements.TaskSource;
+import com.futuredyme.Data.HungarianAuction.Elements.Worker;
+import com.futuredyme.Data.HungarianAuction.Elements.WorkerDomain;
+import com.futuredyme.Data.HungarianAuction.Elements.WorkerPool;
 import com.futuredyme.Data.HungarianAuction.Process.AbstractAuctionHouse;
 import com.futuredyme.Data.HungarianAuction.Process.AllocationAuction;
 import com.futuredyme.Data.HungarianAuction.Process.AuctionHouse;
@@ -28,7 +34,8 @@ public class SchoolBuilderTree implements SchoolBuilderInterface {
     private final CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly;
     private final CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly;
     private final AuctionHouse<CycleFactory> auctionHouse = new BreadthFirstAuctionHouse<>();
-    private Queue<TessellationBox<CycleFactory>> allocationBoxQueue;
+    private Queue<AbstractCycleBox<? extends Person>> allocationBoxQueue;
+    private int totalAuctionCounter = 0;
 
     public SchoolBuilderTree(CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly, CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly, LessonCycleRegistry lessonCycleRegistry) {
         this.cycleBoxRegistryReadOnly = cycleBoxRegistryReadOnly;
@@ -59,7 +66,7 @@ public class SchoolBuilderTree implements SchoolBuilderInterface {
         timerLogger.log("Build the factory hierarchy queue");
 
         while (!allocationBoxQueue.isEmpty()) {
-            TessellationBox<CycleFactory> tessellationBox = allocationBoxQueue.poll();
+            AbstractCycleBox<? extends Person> tessellationBox = allocationBoxQueue.poll();
 //            boolean boxTreeResult = allocateLargeLessonsThisBox(tessellationBox);
             boolean boxTreeResult = allocateLessonsThisBox(tessellationBox);
             if (!boxTreeResult)
@@ -73,7 +80,7 @@ public class SchoolBuilderTree implements SchoolBuilderInterface {
         allocationBoxQueue.addAll(formGroupBoxesToAllocate);
 
         while (!allocationBoxQueue.isEmpty()) {
-            TessellationBox<CycleFactory> tessellationBox = allocationBoxQueue.poll();
+            AbstractCycleBox<? extends Person> tessellationBox = allocationBoxQueue.poll();
 //            allocateLargeLessonsThisBox(tessellationBox);
             if (!allocateLessonsThisBox(tessellationBox)) throw new IllegalStateException("Stuck!");
             auctionHouse.ringFenceCompletedAuctions();
@@ -88,7 +95,7 @@ public class SchoolBuilderTree implements SchoolBuilderInterface {
         studentsToAllocate.forEach(this::enrollStudent);
     }
 
-    private boolean allocateLessonsThisBox(TessellationBox<CycleFactory> tessellationBox) {
+    private boolean allocateLessonsThisBox(AbstractCycleBox<? extends Person> tessellationBox) {
         LocalTime start = LocalTime.now();
 
         List<? extends CycleFactory> factoriesForBox = cycleFactoryRegistryReadOnly.getFactoriesForBox(tessellationBox);
@@ -182,11 +189,7 @@ public class SchoolBuilderTree implements SchoolBuilderInterface {
     }
 
     private WorkerPool<CycleFactory> getPoolOfAvailableWorkers(TessellationBox<CycleFactory> tessellationBox) {
-        Set<Worker<CycleFactory>> unMappedWorkersFullHierarchy = tessellationBox.getUnMappedWorkersFullHierarchy();
-        Set<WorkerDomain<CycleFactory>> tessellationBoxDomains = tessellationBox.getDomains();
-        WorkerPool<CycleFactory> cycleFactoryWorkerPool = new WorkerPool<>(unMappedWorkersFullHierarchy);
-        cycleFactoryWorkerPool.setDomains(tessellationBoxDomains);
-        return cycleFactoryWorkerPool;
+        return getCycleFactoryWorkerPool(tessellationBox);
     }
 
     @NotNull
@@ -198,6 +201,17 @@ public class SchoolBuilderTree implements SchoolBuilderInterface {
             );
         }
         return factoryList;
+    }
+
+    @NotNull
+    WorkerPool<CycleFactory> getCycleFactoryWorkerPool(TessellationBox<CycleFactory> tessellationBox) {
+        Set<Worker<CycleFactory>> unMappedWorkersFullHierarchy = tessellationBox.getUnMappedWorkersFullHierarchy();
+        Set<WorkerDomain<CycleFactory>> tessellationBoxDomains = tessellationBox.getDomains();
+        WorkerPool<CycleFactory> cycleFactoryWorkerPool = new WorkerPool<>(unMappedWorkersFullHierarchy);
+        cycleFactoryWorkerPool.setDomains(tessellationBoxDomains);
+        if (this.totalAuctionCounter==1 && cycleFactoryWorkerPool.countAvailableWorkers()==0)
+            throw new IllegalStateException("Why no workers?");
+        return cycleFactoryWorkerPool;
     }
 
 

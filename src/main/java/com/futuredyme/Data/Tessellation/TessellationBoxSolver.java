@@ -27,7 +27,7 @@ public abstract class TessellationBoxSolver<T> {
 
         checkForMissingPeriods();
 
-        System.out.println("Tessellating " + tessellationQueue.size() + " items.");
+//        System.out.println("Tessellating " + tessellationQueue.size() + " items.");
         tessellationQueue.sort(this.getTessellatorComparator());
 
         tessellatedItemCounter = 0;
@@ -57,8 +57,8 @@ public abstract class TessellationBoxSolver<T> {
                 checkForMissingPeriods();
         }
 
-        System.out.println("Starting items count: " + itemsToBeTessellated.size());
-        System.out.println("Tessellated items count: " + tessellatedItemCounter);
+//        System.out.println("Starting items count: " + itemsToBeTessellated.size());
+//        System.out.println("Tessellated items count: " + tessellatedItemCounter);
 
         return true;
     }

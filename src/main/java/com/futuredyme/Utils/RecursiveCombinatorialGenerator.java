@@ -28,12 +28,12 @@ public class RecursiveCombinatorialGenerator<T> {
         return setToReturn;
     }
 
-    public Set<Set<T>> generateCombinatorialViaRecursion(Deque<T> electiveQueue, int combinatorialSize) {
+    public Set<Set<T>> generateCombinatorialViaRecursion(Deque<T> queue, int combinatorialSize) {
         Set<Set<T>> setOfCombinations = new HashSet<>();
 
-        while (!electiveQueue.isEmpty()) {
-            T principleElective = electiveQueue.poll();
-            Deque<T> queueToRecurse = new ArrayDeque<>(electiveQueue);
+        while (!queue.isEmpty()) {
+            T principleElective = queue.poll();
+            Deque<T> queueToRecurse = new ArrayDeque<>(queue);
             Set<T> partialCombination = new HashSet<>();
             partialCombination.add(principleElective);
             if (combinatorialSize==1) setOfCombinations.add(partialCombination);

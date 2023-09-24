@@ -16,9 +16,6 @@ public interface TaskSource<T> {
 
     boolean hasTokensOfSize(int tokenSize);
 
-    boolean workerGroupingIsFeasible(WorkerGrouping<CycleFactory> cycleFactoryWorkerGrouping);
-
-
 
     int getTaskBandwidth();
 

@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
  * The actual allocation decision is deferred to the Hungarian Algorithm.
  */
 
-public class AllocationAuction<T> implements Comparable<AllocationAuction<T>>{
+public class AllocationAuction<T> {
 
     private static final AtomicInteger auctionCounter = new AtomicInteger(0);
     private final int auctionId;
@@ -43,10 +43,11 @@ public class AllocationAuction<T> implements Comparable<AllocationAuction<T>>{
 
     public AllocationAuction(WorkerPool<T> workerPool, @NotNull TaskBatch<T> taskBatch) {
         this.taskBatch = taskBatch;
+        taskBatch.getTasks().forEach(TaskRequest::resetAllCosts);
         this.workerPool = workerPool;
         this.currentState = AuctionState.INITIALISED;
         this.auctionId = auctionCounter.incrementAndGet();
-        this.taskSize = taskBatch.getMaxTaskSize();
+        this.taskSize = taskBatch.getTaskLength();
     }
 
     public int getAuctionId() {
@@ -83,11 +84,6 @@ public class AllocationAuction<T> implements Comparable<AllocationAuction<T>>{
         return taskBatch.size();
     }
 
-    @Override
-    public int compareTo(AllocationAuction<T> otherAuction) {
-        if (otherAuction.equals(this)) return 0;
-        return (taskBatch.compareTo(otherAuction.taskBatch));
-    }
 
     public void setProtectedResources(Set<ProtectedWorkers<T>> protectedWorkersSet) {
         this.protectedWorkersSet = protectedWorkersSet;
@@ -116,6 +112,8 @@ public class AllocationAuction<T> implements Comparable<AllocationAuction<T>>{
     }
 
     public AuctionState callAuction() {
+        setEntryTokensLive(true);
+
         switch (currentState) {
             case AWAITING_BIDS -> {
                 break;
@@ -142,7 +140,15 @@ public class AllocationAuction<T> implements Comparable<AllocationAuction<T>>{
         } else
             this.currentState = AuctionState.FAILURE;
 
+        setEntryTokensLive(false);
+
         return this.currentState;
+    }
+
+    private void setEntryTokensLive(boolean state) {
+        taskBatch.getTasks().stream()
+                .map(TaskRequest::getEntryToken)
+                .forEach(entryToken -> entryToken.setAuctionIsLive(state));
     }
 
     private void initializeHungarianGroupingAllocator() {
@@ -155,7 +161,7 @@ public class AllocationAuction<T> implements Comparable<AllocationAuction<T>>{
 
 
         // Here is where protected workers and unviable assignment sets need to be added.
-        this.hungarianGroupingAllocator.addProtectedWorkers(this.protectedWorkersSet);
+
         unviableAssignmentSets.forEach(this.hungarianGroupingAllocator::addUnviableAssignmentSet);
     }
 
@@ -177,7 +183,7 @@ public class AllocationAuction<T> implements Comparable<AllocationAuction<T>>{
             } else if (!this.hungarianGroupingAllocator.getViability().equals(HungarianGroupingAllocator.AllocationViability.LIVE)) {
                 lookForAlternative = false;
             } else {
-                System.out.println("Continuing the search...");
+                System.out.println("Searching for an alternative allocation...");
             }
         }
 
@@ -194,9 +200,9 @@ public class AllocationAuction<T> implements Comparable<AllocationAuction<T>>{
     }
 
     public void rebateTaskSources() {
-        taskBatch.getTasks().forEach(taskOffering -> {
-            TaskSource<T> taskSource = taskOffering.getTaskSource();
-            EntryToken<T> entryToken = taskOffering.getEntryToken();
+        taskBatch.getTasks().forEach(taskRequest -> {
+            TaskSource<T> taskSource = taskRequest.getTaskSource();
+            EntryToken<T> entryToken = taskRequest.getEntryToken();
             taskSource.rebateToken(entryToken);
         });
     }

@@ -14,7 +14,7 @@ import java.util.Set;
 
 import static com.futuredyme.Sandbox.Utils.generateStudents;
 
-public class UnitTest {
+public class TestingRandomElectiveGenerator {
     public static void main(String[] args) {
         UISetup.initLAF();
 
@@ -57,7 +57,7 @@ public class UnitTest {
 
         System.out.println("Number available: " + numberOfElectivesAvailable);
 
-        System.out.println("Avergae Number of different combinations chosen: " + average);
+        System.out.println("Average Number of different combinations chosen: " + average);
 
     }
 }

@@ -1,6 +1,5 @@
 package com.futuredyme.Development.ReAssignmentManipulations;
 
-import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
 
 import java.util.List;
@@ -41,11 +40,6 @@ public class TestTask implements TaskSource<Integer> {
 
     @Override
     public boolean hasTokensOfSize(int tokenSize) {
-        return false;
-    }
-
-    @Override
-    public boolean workerGroupingIsFeasible(WorkerGrouping<CycleFactory> cycleFactoryWorkerGrouping) {
         return false;
     }
 

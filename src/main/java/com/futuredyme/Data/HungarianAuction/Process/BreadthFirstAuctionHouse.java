@@ -21,11 +21,7 @@ public class BreadthFirstAuctionHouse<T> extends AbstractAuctionHouse<T> {
 
         Map<WorkerDomain<T>, Set<WorkerGrouping<T>>> availableWorkerGroupings = workerPool.getAvailableWorkerGroupings(currentTokenSize, taskSourceSet.size(), unusedDomainsInThisFactoryBatch);
         if (availableWorkerGroupings != null && taskSourceSet.size() != 1) {
-            Set<DomainProxy<T>> domainProxies = availableWorkerGroupings.values().stream().map(workerGroupings -> new DomainProxy<>(workerGroupings, currentTokenSize)).collect(Collectors.toSet());
-            Set<WorkerGrouping<T>> workerGroupingSet = domainProxies.stream().map(domainProxy -> (WorkerGrouping<T>) domainProxy).collect(Collectors.toSet());
-            WorkerPool<T> proxyPool = new WorkerPool<>(domainProxies.stream().map(DomainProxy::getWorkerUnits).flatMap(Set::stream).collect(Collectors.toSet()));
-            proxyPool.addValidWorkerGroupings(workerGroupingSet);
-            poolForThisAuction = proxyPool;
+            poolForThisAuction = createProxyPool(currentTokenSize, availableWorkerGroupings);
         } else {
             poolForThisAuction = workerPool;
         }
@@ -34,5 +30,10 @@ public class BreadthFirstAuctionHouse<T> extends AbstractAuctionHouse<T> {
         TaskBatch<T> tTaskBatch = new TaskBatch<>(taskSourceSet.stream().map(TaskSource::getLargestUnallocatedTask).collect(Collectors.toSet()));
 
         return processAuction(poolForThisAuction, tTaskBatch);
+    }
+
+    @Override
+    public AllocationAuction.AuctionState taskBatchAuction(WorkerPool<T> workerPool, TaskBatch<T> preMadeTaskBatch, boolean useDomainProxies) {
+        return processAuction(workerPool, preMadeTaskBatch);
     }
 }

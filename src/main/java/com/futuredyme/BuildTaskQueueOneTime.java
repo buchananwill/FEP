@@ -1,24 +1,29 @@
 package com.futuredyme;
 
 import com.futuredyme.Data.Education.Course;
-import com.futuredyme.Data.EducationScheduling.Boxes.*;
-import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
+import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxBuilder;
+import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryBuilder;
+import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
+import com.futuredyme.Data.EducationScheduling.School.Builders.FixedQueuedSchoolBuilder;
 import com.futuredyme.Data.EducationScheduling.School.Builders.GroundworksByYearGroupOnly;
-import com.futuredyme.Data.EducationScheduling.School.Builders.SchoolBuilderTree;
 import com.futuredyme.Data.EducationScheduling.School.Groundworks;
-import com.futuredyme.Data.EducationScheduling.School.SchoolBuilderInterface;
+import com.futuredyme.Data.EducationScheduling.School.TaskQueueBuilder;
+import com.futuredyme.Data.HungarianAuction.Process.AllocationAuction;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.Timetable;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
+import com.futuredyme.Development.Benchmark;
 import com.futuredyme.GUI.UISetup;
 import com.futuredyme.Sandbox.*;
 
 import java.time.Duration;
 import java.time.LocalTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 
-public class Main {
+public class BuildTaskQueueOneTime {
 
     private static final int DIFFICULT_ALLOCATION_COUNT_LIMIT = 10;
     private static final int EASY_ALLOCATION_THRESHOLD = 50;
@@ -48,6 +53,14 @@ public class Main {
         YearGroup year12Group = YearGroup.YEAR_12;
         YearGroup year13Group = YearGroup.YEAR_13;
 
+        List<YearGroup> allYearGroups = List.of(year7Group,
+                year8Group,
+                year9Group,
+                year10Group,
+                year11Group,
+                year12Group,
+                year13Group);
+
         // Loop length control.
         int numberOfStudentsPerYear = 180;
 
@@ -56,10 +69,12 @@ public class Main {
 
         LocalTime startOverallResilienceBenchMark = LocalTime.now();
 
-        while (difficultAllocationCounter < DIFFICULT_ALLOCATION_COUNT_LIMIT && easyAllocationCounter < EASY_ALLOCATION_THRESHOLD) {
+//        while (difficultAllocationCounter < DIFFICULT_ALLOCATION_COUNT_LIMIT && easyAllocationCounter < EASY_ALLOCATION_THRESHOLD) {
 //        while (Duration.between(startOverallResilienceBenchMark, LocalTime.now()).getSeconds() < 2) {
-        LocalTime start = LocalTime.now();
         // Generalised LessonCycle Registry.
+        while (Duration.between(startOverallResilienceBenchMark, LocalTime.now()).getSeconds() < 120) {
+        LocalTime start = LocalTime.now();
+
         LessonCycleRegistry cycleRegistry = new LessonCycleRegistry();
         CycleBoxRegistry cycleBoxRegistry = new CycleBoxRegistry();
 
@@ -70,7 +85,7 @@ public class Main {
         TimetableQuery timetableQuery = new TimetableQuery(juddTimetableConstants);
 
 
-        // Random Year 9 Subject choices.
+        // Random Year Subject choices.
         RandomElectiveSubjects randomElectiveSubjects = new RandomElectiveSubjects(juddCourses);
 
 
@@ -96,8 +111,6 @@ public class Main {
             CycleFactoryBuilder juddCycleFactoryBuilder = new CycleFactoryBuilder(juddTimetableConstants, cycleRegistry, juddCourses, juddFixedCycles, cycleBoxRegistry);
 
             Groundworks groundworks = new GroundworksByYearGroupOnly(juddBoxBuilder, juddCycleFactoryBuilder);
-            SchoolBuilderInterface builder = new SchoolBuilderTree(cycleBoxRegistry, juddCycleFactoryBuilder.getCycleFactoryRegistry(), cycleRegistry);
-
 
             groundworks.initializeYearGroup(year13Students, year13Group, year13Electives, 20);
             groundworks.initializeYearGroup(year12Students, year12Group, year12Electives, 20);
@@ -107,26 +120,17 @@ public class Main {
             groundworks.initializeYearGroup(year8Students, year8Group, new ArrayList<>(), 30);
             groundworks.initializeYearGroup(year7Students, year7Group, new ArrayList<>(), 30);
 
+            TaskQueueBuilder taskQueueBuilder = new TaskQueueBuilder(cycleBoxRegistry, juddCycleFactoryBuilder.getCycleFactoryRegistry());
 
-            // Test allocations.
-            try {
-                builder.allocateYearGroup(year13Students, year13Group);
-                builder.allocateYearGroup(year12Students, year12Group);
-                builder.allocateYearGroup(year11Students, year11Group);
-                builder.allocateYearGroup(year10Students, year10Group);
-                builder.allocateYearGroup(year9Students, year9Group);
-                builder.allocateYearGroup(year8Students, year8Group);
-                builder.allocateYearGroup(year7Students, year7Group);
-            } catch (Exception e) {
-                if (e.getMessage().equals("Long allocation.")) {
-                    difficultAllocationCounter++;
-                    continue;
-                } else {
-                    e.printStackTrace();
-                    throw new RuntimeException();
-                }
+            allYearGroups.forEach(taskQueueBuilder::addYearGroup);
+
+            FixedQueuedSchoolBuilder fixedQueuedSchoolBuilder = new FixedQueuedSchoolBuilder(cycleBoxRegistry, juddCycleFactoryBuilder.getCycleFactoryRegistry(), cycleRegistry, taskQueueBuilder);
+
+            AllocationAuction.AuctionState auctionState = fixedQueuedSchoolBuilder.processTaskBatchQueue();
+
+            if (auctionState == AllocationAuction.AuctionState.SUCCESS) {
+                allYearGroups.forEach(fixedQueuedSchoolBuilder::buildCompletedCycles);
             }
-
 
             //noinspection unchecked CURRENTLY ONLY PROCESSING STUDENTS.
 //            List<SingleLayerCycleBox<Student>> allBoxes = builder.getPersonBoxesMap()
@@ -141,22 +145,25 @@ public class Main {
 
             Duration between = Duration.between(start, end);
 
-            System.out.println("Total time taken: " + between.toMillis() + "ms to allocate 1260 students.");
+            System.out.println("Total time taken: " + between.toMillis() + "ms to achieve: " + auctionState);
 
-//            Benchmark.bencharkAllocatedCycleEfficiency(new TimetableQuery(juddTimetableConstants), cycleRegistry, cycleBoxRegistry);
-            easyAllocationCounter++;
+            if (auctionState == AllocationAuction.AuctionState.SUCCESS) {
+                Benchmark.bencharkAllocatedCycleEfficiency(new TimetableQuery(juddTimetableConstants), cycleRegistry, cycleBoxRegistry);
+            }
+        easyAllocationCounter++;
         }
+//        }
 
-        LocalTime endOverallResilienceBenchmark = LocalTime.now();
+//        LocalTime endOverallResilienceBenchmark = LocalTime.now();
 
-        String result = difficultAllocationCounter >= DIFFICULT_ALLOCATION_COUNT_LIMIT ? "Time to generate " + difficultAllocationCounter +  "long allocations: " : "Total running time for " + EASY_ALLOCATION_THRESHOLD + " easy allocations: ";
-
-
-            System.out.println(result + Duration.between(startOverallResilienceBenchMark, endOverallResilienceBenchmark).getSeconds() + "s");
+//        String result = difficultAllocationCounter >= DIFFICULT_ALLOCATION_COUNT_LIMIT ? "Time to generate " + difficultAllocationCounter +  "long allocations: " : "Total running time for " + EASY_ALLOCATION_THRESHOLD + " easy allocations: ";
 
 
-        double percentageHardAllocations = (double) difficultAllocationCounter / (easyAllocationCounter + difficultAllocationCounter) * 100;
-        System.out.println("Long allocation rate: " + percentageHardAllocations + "%");
+//            System.out.println(result + Duration.between(startOverallResilienceBenchMark, endOverallResilienceBenchmark).getSeconds() + "s");
+
+
+//        double percentageHardAllocations = (double) difficultAllocationCounter / (easyAllocationCounter + difficultAllocationCounter) * 100;
+//        System.out.println("Long allocation rate: " + percentageHardAllocations + "%");
 
     }
 

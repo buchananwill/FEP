@@ -119,7 +119,8 @@ public class TimetableQuery {
 
 
     public double getPhaseDifference(TimetablePeriod period1, TimetablePeriod period2) {
-
+        if (period1 == null || period2 == null)
+            throw new IllegalArgumentException("Cannot check null periods.");
         return absPhaseDifferenceCache.get(period1).get(period2);
     }
 

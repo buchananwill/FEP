@@ -15,6 +15,8 @@ public class LessonCycleRegistry implements RegistryReadQueries<LessonCycle> {
 
     private final Set<LessonCycle> allLessonCycles = new HashSet<>();
 
+    private final HashMap<AcademicSubject, Map<TimetablePeriod, Set<LessonCycle>>> exclusionCache = new HashMap<>();
+
     private LessonCyclesSnapshot currentSnapshot;
 
     public Set<LessonCycle> getAllEntries() {
@@ -51,13 +53,21 @@ public class LessonCycleRegistry implements RegistryReadQueries<LessonCycle> {
     }
     public synchronized boolean removeLessonFromCycle(LessonTime lessonTime, LessonCycle lessonCycle) {
         boolean stateChange = lessonCycle.removeLesson(lessonTime);
-        if (stateChange) currentSnapshot = null;
+        if (stateChange) {
+            currentSnapshot = null;
+            AcademicSubject academicSubject = lessonCycle.getCourse().getCurriculum().academicSubject();
+            exclusionCache.remove(academicSubject);
+        }
         return stateChange;
     }
 
     public synchronized boolean addLessonToCycle(LessonTime lessonTime, LessonCycle lessonCycle) {
         boolean stateChange = lessonCycle.addLesson(lessonTime);
-        if (stateChange) currentSnapshot = null;
+        if (stateChange) {
+            currentSnapshot = null;
+            AcademicSubject academicSubject = lessonCycle.getCourse().getCurriculum().academicSubject();
+            exclusionCache.remove(academicSubject);
+        }
         return stateChange;
     }
 
@@ -87,28 +97,37 @@ public class LessonCycleRegistry implements RegistryReadQueries<LessonCycle> {
 
     public synchronized SubjectConcurrency getRegistrySnapshot() {
         if (currentSnapshot==null) {
-            HashMap<AcademicSubject, Map<TimetablePeriod, Set<LessonCycle>>> exclusionCache = new HashMap<>();
-            for (LessonCycle lessonCycle : allLessonCycles
-            ) {
-                lessonCycle.stream().forEach(tPeriod -> this.addTimetablePeriodToCache(tPeriod, lessonCycle, exclusionCache));
-                ;
-            }
-            currentSnapshot = new LessonCyclesSnapshot(
-                    new HashSet<>(allLessonCycles),
-                    new HashMap<>(exclusionCache)
-            );
+            buildSnapshot();
         }
 
         return currentSnapshot;
     }
 
+    private void buildSnapshot() {
+        HashMap<AcademicSubject, Map<TimetablePeriod, Set<LessonCycle>>> updatedExclusionCache = new HashMap<>();
+        Set<AcademicSubject> existingSubjectCaches = exclusionCache.keySet();
+        for (AcademicSubject academicSubject : existingSubjectCaches) {
+            updatedExclusionCache.put(academicSubject, this.exclusionCache.get(academicSubject));
+        }
+        Set<LessonCycle> cyclesNeedingUpdating = allLessonCycles.stream()
+                .filter(lessonCycle -> !existingSubjectCaches.contains(lessonCycle.getCourse().getCurriculum().academicSubject()))
+                .collect(Collectors.toSet());
 
+        for (LessonCycle lessonCycle : cyclesNeedingUpdating
+        ) {
+            lessonCycle.stream().forEach(tPeriod -> this.addTimetablePeriodToCache(tPeriod, lessonCycle, updatedExclusionCache));
+        }
+        Set<AcademicSubject> updatedSubjects = new HashSet<>(updatedExclusionCache.keySet());
+        updatedSubjects.removeAll(existingSubjectCaches);
+        for (AcademicSubject updatedSubject : updatedSubjects) {
+            this.exclusionCache.put(updatedSubject, updatedExclusionCache.get(updatedSubject));
+        }
 
-
-
-
-
-
+        currentSnapshot = new LessonCyclesSnapshot(
+                new HashSet<>(allLessonCycles),
+                new HashMap<>(updatedExclusionCache)
+        );
+    }
 
 
 }

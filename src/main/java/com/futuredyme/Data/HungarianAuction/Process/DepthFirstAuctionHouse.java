@@ -15,4 +15,9 @@ public class DepthFirstAuctionHouse<T> extends AbstractAuctionHouse<T> {
         return processAuction(workerPool, tTaskBatch);
     }
 
+    @Override
+    public AllocationAuction.AuctionState taskBatchAuction(WorkerPool<T> workerPool, TaskBatch<T> preMadeTaskBatch, boolean useDomainProxies) {
+        return processAuction(workerPool ,preMadeTaskBatch);
+    }
+
 }

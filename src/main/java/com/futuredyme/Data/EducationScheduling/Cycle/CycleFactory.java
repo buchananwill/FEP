@@ -37,6 +37,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     private CycleAllocationCalculator allocationCostCalculator;
     private List<AllocationCostFunction> allocationCostFunctionList;
     private ResourceMonitor resourceMonitor;
+    private int lessonBandwidth = 1;
 
     public CycleFactory(Course course, LessonCycleRegistry cyclesRegistry, TimetableQuery queryEngine) {
         this.course = course;
@@ -107,6 +108,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
             completedAllocationTokens.add(entryToken);
         }
         addToLog("Lesson acquired: " + lessonTime);
+        addToLog("Number of domains available: " + unusedWorkerDomains.size());
 
         decrementIdealPeriods();
     }
@@ -145,12 +147,6 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         return lessonAllocationTokens.stream().anyMatch(token -> token.size() == tokenSize);
     }
 
-    @Override
-    public boolean workerGroupingIsFeasible(WorkerGrouping<CycleFactory> cycleFactoryWorkerGrouping) {
-        LessonTime candidateTime = this.castToLessonTime(cycleFactoryWorkerGrouping);
-        return lessonTimeIsFeasible(candidateTime);
-    }
-
     private boolean lessonTimeIsFeasible(LessonTime candidateTime) {
         return candidateTime.streamPeriods().allMatch(tP ->
                 unusedWorkerDomains.stream().anyMatch(domain -> domain.workersInThisDomain().contains(tP)));
@@ -165,6 +161,8 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         pendingAllocationTokens.add(entryToken);
         boxToConstrainCycle.assignWorkerGrouping(lessonTime, null);
         restoreDomainAvailability(lessonTime);
+        addToLog("Lesson time recalled: " + workerGrouping);
+        addToLog("Number of domains available: " + unusedWorkerDomains.size());
         incrementIdealPeriod();
     }
 
@@ -172,7 +170,6 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         if (boxToConstrainCycle == null) {
             return;
         }
-        addToLog("Lesson time recalled: " + recalledLessonTime);
         usedDomainMap.remove(recalledLessonTime);
         this.update();
     }
@@ -186,7 +183,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
 
     @Override
     public void update() {
-        if (boxToConstrainCycle == null || lessonAllocationTokens.isEmpty()) {
+        if (boxToConstrainCycle == null || (lessonAllocationTokens.isEmpty() && pendingAllocationTokens.isEmpty())) {
             return;
         }
         Set<WorkerDomain<CycleFactory>> domainsWithAvailability = boxToConstrainCycle.getDomainsWithAvailability();
@@ -221,7 +218,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     @Override
     public int getTaskBandwidth() {
         if (boxToConstrainCycle == null) return 1;
-        return boxToConstrainCycle.countBoxIntersections();
+        return lessonBandwidth;
     }
 
     @Override
@@ -330,4 +327,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         this.allocationCostCalculator = allocationCalculator;
     }
 
+    public void setLessonBandwidth(int lessonBandwidth) {
+        this.lessonBandwidth = lessonBandwidth;
+    }
 }

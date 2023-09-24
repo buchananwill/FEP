@@ -70,4 +70,11 @@ public class DomainProxy<T> implements WorkerGrouping<T>{
     public WorkerGrouping<T> getOptimalWorkerGrouping(TaskRequest<T> task) {
         return optimalWorkerMap.get(task);
     }
+
+    @Override
+    public String toString() {
+        return "DomainProxy{" +
+                "proxySet=" + proxySet +
+                '}';
+    }
 }

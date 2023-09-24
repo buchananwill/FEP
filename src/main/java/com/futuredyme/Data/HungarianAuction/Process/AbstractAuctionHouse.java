@@ -1,8 +1,10 @@
 package com.futuredyme.Data.HungarianAuction.Process;
 
 import com.futuredyme.Data.HungarianAuction.Elements.*;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 public abstract class AbstractAuctionHouse<T> implements AuctionHouse<T> {
     // Initialise auction queue and finished auction list.
@@ -10,6 +12,17 @@ public abstract class AbstractAuctionHouse<T> implements AuctionHouse<T> {
     protected final Deque<AllocationAuction<T>> failedAuctions = new ArrayDeque<>();
     protected final List<AllocationAuction<T>> voidedAuctions = new ArrayList<>();
     protected final List<List<AllocationAuction<T>>> auctionSeries = new ArrayList<>();
+
+    @NotNull
+    protected static <T> WorkerPool<T> createProxyPool(int currentTokenSize, Map<WorkerDomain<T>, Set<WorkerGrouping<T>>> availableWorkerGroupings) {
+        WorkerPool<T> poolForThisAuction;
+        Set<DomainProxy<T>> domainProxies = availableWorkerGroupings.values().stream().map(workerGroupings -> new DomainProxy<>(workerGroupings, currentTokenSize)).collect(Collectors.toSet());
+        Set<WorkerGrouping<T>> workerGroupingSet = domainProxies.stream().map(domainProxy -> (WorkerGrouping<T>) domainProxy).collect(Collectors.toSet());
+        WorkerPool<T> proxyPool = new WorkerPool<>(domainProxies.stream().map(DomainProxy::getWorkerUnits).flatMap(Set::stream).collect(Collectors.toSet()));
+        proxyPool.addValidWorkerGroupings(workerGroupingSet);
+        poolForThisAuction = proxyPool;
+        return poolForThisAuction;
+    }
 
 
     @Override
@@ -47,6 +60,7 @@ public abstract class AbstractAuctionHouse<T> implements AuctionHouse<T> {
             lastFailedAuction.rebateTaskSources();
             lastFailedAuction.getWorkerPool().resetWorkerAvailability();
             voidedAuctions.add(lastFailedAuction);
+
         }
         return true;
     }
@@ -70,18 +84,17 @@ public abstract class AbstractAuctionHouse<T> implements AuctionHouse<T> {
     protected static <T> void undoAuction(AllocationAuction<T> successfulAuction) {
         Set<Assignment<T>> assignmentSet = successfulAuction.getResult().getAssignmentSet();
         WorkerPool<T> workerPool = successfulAuction.getWorkerPool();
-        assignmentSet.forEach(assignment -> AbstractAuctionHouse.revokeAssignment(workerPool, assignment));
-
+        assignmentSet.forEach(AbstractAuctionHouse::revokeAssignment);
+        workerPool.resetWorkerAvailability();
     }
 
-    protected static <T> void revokeAssignment(WorkerPool<T> workerPool, Assignment<T> assignment) {
+    protected static <T> void revokeAssignment(Assignment<T> assignment) {
         WorkerGrouping<T> workerGrouping = assignment.workerGrouping();
         TaskSource<T> taskSource = assignment.task().getTaskSource();
         if (workerGrouping instanceof DomainProxy<T> domainProxy) {
             workerGrouping = domainProxy.getOptimalWorkerGrouping(assignment.task());
         }
         taskSource.recallWorkerGrouping(workerGrouping, assignment.task().getEntryToken());
-        workerPool.resetWorkerAvailability();
     }
 
     @Override

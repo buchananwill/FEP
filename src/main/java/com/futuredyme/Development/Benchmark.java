@@ -116,7 +116,7 @@ public class Benchmark {
                 SubjectName.REGISTRATION.toString()
         );
 
-        System.out.println("Cycles generated. Beginning tessellation.");
+//        System.out.println("Cycles generated. Beginning tessellation.");
 
         ArrayList<TessellationBox<CycleFactory>> masterTeacherBoxList = new ArrayList<>();
 
@@ -145,22 +145,22 @@ public class Benchmark {
                     cyclesList.add(lessonCycle);
                 }
             }
-            System.out.println("Number of periods in " + cyclesList.size() + " " + key + " cycles: " + cyclesList.stream().mapToInt(LessonCycle::getNumPeriods).sum());
+//            System.out.println("Number of periods in " + cyclesList.size() + " " + key + " cycles: " + cyclesList.stream().mapToInt(LessonCycle::getNumPeriods).sum());
             List<CanTessellate<CycleFactory>> nextUntessellatedList = new ArrayList<>(cyclesList);
             CycleBoxTessellator myFirstTessellator = new CycleBoxTessellator(key, queryEngine);
-            System.out.println("Beginning Tessellation");
+//            System.out.println("Beginning Tessellation");
             if (myFirstTessellator.solve(nextUntessellatedList)) {
                 Set<TessellationBox<CycleFactory>> boxTessellatorSet = myFirstTessellator.getTessellatedItems();
                 int numBoxes = boxTessellatorSet.size();
-                System.out.println("Number of boxes created: " + numBoxes);
+//                System.out.println("Number of boxes created: " + numBoxes);
                 Set<MultiLayerCycleBox<Person>> subjectCycleBoxSet = boxTessellatorSet
                         .stream()
                         .map(timetablePeriodTessellationBox -> (MultiLayerCycleBox<Person>) timetablePeriodTessellationBox)
                         .collect(Collectors.toSet());
                 int numOfPeriods = subjectCycleBoxSet.stream().map(MultiLayerCycleBox::getContents).mapToInt(set -> set.stream().mapToInt(CanTessellate::getSize).sum()).sum();
-                System.out.println("Number of periods in the box set: " + numOfPeriods);
-                System.out.println("Ratio periods per box: " + (numOfPeriods / numBoxes));
-                System.out.println(" ");
+//                System.out.println("Number of periods in the box set: " + numOfPeriods);
+//                System.out.println("Ratio periods per box: " + (numOfPeriods / numBoxes));
+//                System.out.println(" ");
                 masterTeacherBoxList.addAll(boxTessellatorSet);
             }
 

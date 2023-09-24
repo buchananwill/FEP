@@ -38,8 +38,11 @@ public class CycleFactoryRegistry implements RegistryReadQueries<CycleFactory>, 
     }
 
     @Override
-    public List<? extends CycleFactory> getFactoriesForBox(TessellationBox<CycleFactory> box) {
-        return cycleBoxFactoryMap.get(box).stream().toList();
+    public List<? extends CycleFactory> getFactoriesForBox(AbstractCycleBox<? extends Person> box) {
+        if (box==null) return new ArrayList<>();
+        Set<CycleFactory> cycleFactoryList = cycleBoxFactoryMap.get(box);
+        if (cycleFactoryList==null) return new ArrayList<>();
+        return cycleFactoryList.stream().toList();
     }
 
     @Override

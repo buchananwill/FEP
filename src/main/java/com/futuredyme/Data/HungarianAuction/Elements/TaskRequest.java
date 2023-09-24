@@ -112,7 +112,8 @@ public class TaskRequest<T> {
         modifyValueSum(worker, cost.getFinalValue());
     }
     private void tenderWorkerGroupingOffer(WorkerGrouping<T> workerGrouping) {
-        if (mapWorkerGroupingTaskCost.containsKey(workerGrouping)) return;
+        if (mapWorkerGroupingTaskCost.containsKey(workerGrouping))
+            return;
         TaskCost cost = workerGrouping.calculateTotalCost(this);
         if (cost.getFinalValue()==Double.POSITIVE_INFINITY)
             return;
@@ -140,5 +141,10 @@ public class TaskRequest<T> {
 
     public EntryToken<T> getEntryToken() {
         return entryToken;
+    }
+
+    public void resetAllCosts() {
+        mapWorkerGroupingTaskCost.clear();
+        mapWorkerTaskCost.clear();
     }
 }

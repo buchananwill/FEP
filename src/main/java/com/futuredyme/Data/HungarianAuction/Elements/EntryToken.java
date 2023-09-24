@@ -13,6 +13,8 @@ public final class EntryToken<T> {
 
     private final int ID;
 
+    private boolean auctionIsLive = false;
+
     /** With serial numbers - a traceable audit trail for the allocation process.
      *
      */
@@ -43,5 +45,13 @@ public final class EntryToken<T> {
         return "EntryToken[" +
                 "size=" + size +
                 ", ID="+ ID + ']';
+    }
+
+    public boolean isAuctionIsLive() {
+        return auctionIsLive;
+    }
+
+    public void setAuctionIsLive(boolean auctionIsLive) {
+        this.auctionIsLive = auctionIsLive;
     }
 }

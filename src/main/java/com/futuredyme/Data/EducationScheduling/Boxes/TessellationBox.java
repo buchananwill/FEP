@@ -54,5 +54,7 @@ public interface TessellationBox<T> extends Comparable<TessellationBox<T>>, Sche
     Set<Worker<T>> getUnMappedWorkersIncludingParents();
 
     Set<Worker<T>> getUnMappedWorkersFullHierarchy();
+
+    int getDegreeOfNesting();
 }
 

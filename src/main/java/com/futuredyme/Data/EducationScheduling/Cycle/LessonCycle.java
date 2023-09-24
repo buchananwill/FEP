@@ -19,6 +19,11 @@ import static com.futuredyme.Data.Scheduling.Timetable.SECONDS_IN_A_DAY;
 public class LessonCycle implements CanTessellate<CycleFactory>{
     private static final SubjectSpecificCounters subjectIdentifier = SubjectSpecificCounters.getInstance();
     final Course course;
+
+    public int getId() {
+        return id;
+    }
+
     final int id;
     private final List<Teacher> teachersList = new ArrayList<>();
     private final Set<LessonTime> lessonTimes = new HashSet<>();

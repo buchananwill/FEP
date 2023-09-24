@@ -1,21 +1,16 @@
 package com.futuredyme.Development;
 
-import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
-import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.People.Student;
-import com.futuredyme.Data.Scheduling.Timetable;
-import com.futuredyme.GUI.UISetup;
 import com.futuredyme.Sandbox.*;
 import com.futuredyme.Utils.ExhuastiveIterativeCombinatorial;
 
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import static com.futuredyme.Sandbox.Utils.generateStudents;
 
-public class UnitTest3 {
+public class TestingCombinatorialDesign {
     public static void main(String[] args) {
         RandomNameGenerator randomNameGenerator = new RandomNameGenerator();
 

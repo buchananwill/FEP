@@ -13,4 +13,8 @@ public interface AuctionHouse<T> {
     AllocationAuction.AuctionState branchFromLastSuccessfulAuction();
 
     void ringFenceCompletedAuctions();
+
+    AllocationAuction.AuctionState taskBatchAuction(WorkerPool<T> workerPool, TaskBatch<T> preMadeTaskBatch, boolean useDomainProxies);
+
+
 }

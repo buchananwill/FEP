@@ -1,0 +1,107 @@
+package com.futuredyme.Data.EducationScheduling.School;
+
+import com.futuredyme.Data.EducationScheduling.Boxes.*;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryRegistryReadOnly;
+import com.futuredyme.Data.HungarianAuction.Elements.TaskBatch;
+import com.futuredyme.Data.HungarianAuction.Elements.TaskRequest;
+import com.futuredyme.Data.People.Student;
+import com.futuredyme.Sandbox.YearGroup;
+
+import java.util.*;
+
+public class TaskQueueBuilder {
+    private static final int ZERO_TOKEN_SIZE = 0;
+    private static final int LONG_ALLOCATION_LIMIT = 8;
+    private final CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly;
+    private final CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly;
+    private final Set<TaskBatch<CycleFactory>> taskBatchSortedSet;
+    private final Map<TaskBatch<CycleFactory>, MultiLayerCycleBox<Student>> taskBatchMultiLayerCycleBoxMap = new HashMap<>();
+    private final Map<TaskBatch<CycleFactory>, YearGroup> taskBatchYearGroupMap = new HashMap<>();
+
+    public TaskQueueBuilder(CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly, CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly) {
+        this.cycleBoxRegistryReadOnly = cycleBoxRegistryReadOnly;
+        this.cycleFactoryRegistryReadOnly = cycleFactoryRegistryReadOnly;
+
+        Comparator<TaskBatch<CycleFactory>> nesting = Comparator.comparing(TaskBatch::getDegreeOfNesting);
+        Comparator<TaskBatch<CycleFactory>> yearGroup = (batch1, batch2) -> {
+            YearGroup yearGroup1 = taskBatchYearGroupMap.get(batch1);
+            YearGroup yearGroup2 = taskBatchYearGroupMap.get(batch2);
+            return yearGroup1.ordinal() - yearGroup2.ordinal();
+        };
+        Comparator<TaskBatch<CycleFactory>> boxID = (batch1, batch2) -> {
+            MultiLayerCycleBox<Student> box1 = taskBatchMultiLayerCycleBoxMap.get(batch1);
+            MultiLayerCycleBox<Student> box2 = taskBatchMultiLayerCycleBoxMap.get(batch2);
+            if (box1!=null && box2 != null)
+                return box1.getID() - box2.getID();
+            else return 0;
+        };
+        Comparator<TaskBatch<CycleFactory>> taskLength = Comparator.comparing(TaskBatch::getTaskLength);
+        Comparator<TaskBatch<CycleFactory>> size = Comparator.comparing(TaskBatch::size);
+        Comparator<TaskBatch<CycleFactory>> bandwidth = Comparator.comparing(TaskBatch::getMaxTaskBandwidth);
+        Comparator<TaskBatch<CycleFactory>> taskID = Comparator.comparing(TaskBatch::hashCode);
+
+        taskBatchSortedSet = new TreeSet<>(nesting // Least nesting first - i.e. the root of the allocation tree.
+                .thenComparing(yearGroup.reversed())
+                .thenComparing(boxID)
+                .thenComparing(taskLength.reversed())  // Largest task lengths first.
+                .thenComparing(size) // Batches with fewest tasks first, to keep the combinations suppressed.
+                .thenComparing(bandwidth.reversed()) // Bigger bandwidth first.
+                .thenComparing(taskID));
+    }
+
+    public Deque<TaskBatch<CycleFactory>> getTaskBatchForwardsDeque() {
+        return new ArrayDeque<>(taskBatchSortedSet);
+    }
+
+    public void addYearGroup(YearGroup yearGroup) {
+        List<MultiLayerCycleBox<Student>> allBoxes = new ArrayList<>();
+        allBoxes.add(cycleBoxRegistryReadOnly.getYearGroupBox(yearGroup));
+        allBoxes.addAll(cycleBoxRegistryReadOnly.getIntersectingBoxes(yearGroup));
+        allBoxes.addAll(cycleBoxRegistryReadOnly.getFormGroupBoxes(yearGroup));
+
+        allBoxes.forEach(box -> this.retrieveCyclesAndQueueBatches(box, yearGroup));
+    }
+
+    private void retrieveCyclesAndQueueBatches(MultiLayerCycleBox<Student> studentMultiLayerCycleBox, YearGroup yearGroup) {
+        List<? extends CycleFactory> factoriesForBox = this.cycleFactoryRegistryReadOnly.getFactoriesForBox(studentMultiLayerCycleBox);
+        if (factoriesForBox==null || factoriesForBox.isEmpty()) {
+            return;
+        }
+
+        int degreeOfNesting = studentMultiLayerCycleBox.getDegreeOfNesting();
+
+        while (true) {
+            int currentTokenSize = factoriesForBox.stream().map(CycleFactory::getMaxUnallocatedTokenSize).max(Comparator.naturalOrder()).orElse(ZERO_TOKEN_SIZE);
+            if (currentTokenSize == ZERO_TOKEN_SIZE) {
+                return;
+            }
+            ;
+
+            // Acquiring data to set up a new auction.
+            List<? extends CycleFactory> factoriesMatchingThisTokenSize = factoriesForBox.stream()
+                    .filter(cycleFactory -> cycleFactory.hasTokensOfSize(currentTokenSize))
+                    .toList();
+
+            List<TaskRequest<CycleFactory>> taskRequestList = new ArrayList<>();
+
+            factoriesMatchingThisTokenSize.forEach(cycleFactory -> taskRequestList.add(cycleFactory.getTaskOfSize(currentTokenSize)));
+
+            TaskBatch<CycleFactory> cycleFactoryTaskBatch = new TaskBatch<>(taskRequestList, degreeOfNesting, currentTokenSize);
+
+            taskBatchYearGroupMap.put(cycleFactoryTaskBatch, yearGroup);
+            taskBatchMultiLayerCycleBoxMap.put(cycleFactoryTaskBatch, studentMultiLayerCycleBox);
+            taskBatchSortedSet.add(cycleFactoryTaskBatch);
+        }
+
+    }
+
+    public MultiLayerCycleBox<Student> getBoxForBatch(TaskBatch<CycleFactory> taskBatch) {
+        return taskBatchMultiLayerCycleBoxMap.get(taskBatch);
+    }
+
+    public Map<TaskBatch<CycleFactory>, MultiLayerCycleBox<Student>> getBatchToBoxMap() {
+        return  taskBatchMultiLayerCycleBoxMap;
+    }
+}
+

@@ -139,5 +139,7 @@ public class WorkerPool<T> {
     }
 
 
-
+    public int countAvailableWorkers() {
+        return availableWorkers.size();
+    }
 }

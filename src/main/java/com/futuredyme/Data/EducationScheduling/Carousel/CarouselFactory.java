@@ -9,6 +9,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
 import com.futuredyme.Data.HungarianAuction.Elements.EntryToken;
+import com.futuredyme.Data.HungarianAuction.Elements.TaskBatch;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskRequest;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 import com.futuredyme.Data.People.Person;
@@ -35,15 +36,21 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor {
 
     private final Set<LessonCycle> finishedCycles = new HashSet<>();
 
+    // Forwards and backwards queue to track the presumed order of consuming entry tokens. DANGER ASSUMPTION.
+    private final TreeSet<TaskBatch<CycleFactory>> taskBatchTreeSet;
+    private Deque<TaskBatch<CycleFactory>> taskBatchForwardsQueue = null;
+    private final Deque<TaskBatch<CycleFactory>> taskBatchBackwardsQueue = new ArrayDeque<>();
+    private final Map<TaskBatch<CycleFactory>, EntryToken<CycleFactory>> batchToTokenMap = new HashMap<>();
+
     public CarouselFactory(Course carouselCourse, Set<CycleFactory> cycleFactories, LessonCycleRegistry cyclesRegistry, TimetableQuery queryEngine) {
         super(carouselCourse, cyclesRegistry, queryEngine);
         this.cycleFactories = cycleFactories;
-
+        taskBatchTreeSet = new TreeSet<>(TaskBatch.getComparator());
     }
 
     @Override
     public int getTaskBandwidth() {
-        return super.getTaskBandwidth();
+        return cycleFactories.stream().mapToInt(CycleFactory::getTaskBandwidth).sum();
     }
 
     @Override
@@ -64,11 +71,17 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor {
 
     @Override
     public double offerFee(LessonTime lessonTime) {
+        if (taskBatchForwardsQueue==null) initTaskBatchForwardsQueue();
         List<Double> list = new ArrayList<>();
 
-        if (pendingAllocationTokens.size() != 1) throw new IllegalStateException(
-                "Cannot deduce correct factories to poll while multiple allocations are running.");
-        EntryToken<CycleFactory> cycleFactoryEntryToken = pendingAllocationTokens.get(0);
+//        if (pendingAllocationTokens.size() != 1) throw new IllegalStateException(
+//                "Cannot deduce correct factories to poll while multiple allocations are running.");
+        int entryTokenSize = lessonTime.getSize();
+
+        // Entry token is set to live when in use by an auction.
+        EntryToken<CycleFactory> cycleFactoryEntryToken = findLiveEntryToken();
+
+        if (entryTokenSize!=cycleFactoryEntryToken.size()) throw new IllegalArgumentException("Wrong entry token retrieved");
 
         Set<CycleFactory> cycleFactories = carouselTokenFactoryTokenMapMap.get(cycleFactoryEntryToken).keySet();
 
@@ -82,9 +95,23 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor {
         return list.stream().reduce(Double::sum).map(aDouble -> aDouble / list.size()).orElse(0D);
     }
 
+    private EntryToken<CycleFactory> findLiveEntryToken() {
+        List<EntryToken<CycleFactory>> list = pendingAllocationTokens.stream().filter(EntryToken::isAuctionIsLive).toList();
+        if (list.size() != 1)
+            throw new IllegalStateException("Exactly one entry token must be active to call this method: " + list.size());
+        else return list.get(0);
+    }
+
+    private void initTaskBatchForwardsQueue() {
+        taskBatchForwardsQueue= new ArrayDeque<>(taskBatchTreeSet);
+    }
+
     @Override
     public void receiveWorkerGrouping(WorkerGrouping<CycleFactory> workerGrouping, EntryToken<CycleFactory> carouselEntryToken) {
         super.receiveWorkerGrouping(workerGrouping, carouselEntryToken);
+
+        TaskBatch<CycleFactory> taskBatch = taskBatchForwardsQueue.poll();
+        taskBatchBackwardsQueue.push(taskBatch);
 
         Set<CycleFactory> cycleFactories = carouselTokenFactoryTokenMapMap.get(carouselEntryToken).keySet();
 
@@ -101,7 +128,8 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor {
 
     @Override
     public void recallWorkerGrouping(WorkerGrouping<CycleFactory> workerGrouping, EntryToken<CycleFactory> entryToken) {
-        super.recallWorkerGrouping(workerGrouping, entryToken);
+        TaskBatch<CycleFactory> taskBatch = taskBatchBackwardsQueue.poll();
+        taskBatchForwardsQueue.push(taskBatch);
 
         Set<CycleFactory> cycleFactories = carouselTokenFactoryTokenMapMap.get(entryToken).keySet();
 
@@ -109,6 +137,7 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor {
             EntryToken<CycleFactory> cycleFactoryEntryToken = retrieveEntryToken(entryToken, cycleFactory);
             cycleFactory.recallWorkerGrouping(workerGrouping, cycleFactoryEntryToken);
         });
+        super.recallWorkerGrouping(workerGrouping, entryToken);
     }
 
     @Override
@@ -179,21 +208,27 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor {
     private void recordMatchingCycleFactoryTokens(EntryToken<CycleFactory> entryToken) {
         int sizeOfThisToken = entryToken.size();
         int tokensHeldOfThisSize = this.countTokensOfSize(sizeOfThisToken);
+        if (this.boxToConstrainCycle==null) throw new IllegalStateException("Cannot process this method without a box - need to know nesting.");
 
-        Map<CycleFactory, EntryToken<CycleFactory>> entryTokenCycleFactoryMap =
-                cycleFactories.stream().filter(
-                                cycleFactory -> cycleFactory.hasTokensOfSize(sizeOfThisToken)
-                        )
-                        .filter(cycleFactory -> cycleFactory.countTokensOfSize(sizeOfThisToken)==tokensHeldOfThisSize)
-                        .collect(Collectors.toMap(
-                                cycleFactory -> cycleFactory,
-                                CycleFactory::getLargestUnallocatedTask
-                        ))
-                        .entrySet().stream().collect(Collectors.toMap(
-                                Map.Entry::getKey,
-                                entry -> entry.getValue().getEntryToken()
-                        ));
+        Map<CycleFactory, TaskRequest<CycleFactory>> taskRequestMap = cycleFactories.stream().filter(
+                        cycleFactory -> cycleFactory.hasTokensOfSize(sizeOfThisToken)
+                )
+                .filter(cycleFactory -> cycleFactory.countTokensOfSize(sizeOfThisToken) == tokensHeldOfThisSize)
+                .collect(Collectors.toMap(
+                        cycleFactory -> cycleFactory,
+                        cycleFactory -> cycleFactory.getTaskOfSize(sizeOfThisToken)
+                ));
+
+        TaskBatch<CycleFactory> cycleFactoryTaskBatch = new TaskBatch<>(taskRequestMap.values(), this.boxToConstrainCycle.getDegreeOfNesting(), sizeOfThisToken);
+        taskBatchTreeSet.add(cycleFactoryTaskBatch);
+        batchToTokenMap.put(cycleFactoryTaskBatch, entryToken);
+
+        Map<CycleFactory, EntryToken<CycleFactory>> entryTokenCycleFactoryMap = taskRequestMap.entrySet().stream().collect(Collectors.toMap(
+                Map.Entry::getKey,
+                entry -> entry.getValue().getEntryToken()
+        ));
         carouselTokenFactoryTokenMapMap.put(entryToken, entryTokenCycleFactoryMap);
+
     }
 
     @Override
@@ -231,5 +266,13 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor {
         EntryToken<CycleFactory> entryToken = taskOfSize.getEntryToken();
         recordMatchingCycleFactoryTokens(entryToken);
         return taskOfSize;
+    }
+
+    @Override
+    public String toString() {
+        return "CarouselFactory{" +
+                lessonCycle.getId() +
+                "; " + this.lessonCycle.getCourse().getCurriculum().academicLevel().toString() +
+                "}";
     }
 }
