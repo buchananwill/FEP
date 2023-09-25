@@ -19,12 +19,8 @@ public class LessonCycleRegistry implements RegistryReadQueries<LessonCycle> {
 
     private LessonCyclesSnapshot currentSnapshot;
 
-    public Set<LessonCycle> getAllEntries() {
+    public Set<LessonCycle> getFactories() {
         return new HashSet<>(allLessonCycles);
-    }
-
-    public boolean contains(LessonCycle lessonCycle) {
-        return allLessonCycles.contains(lessonCycle);
     }
 
     public Stream<LessonCycle> stream(){

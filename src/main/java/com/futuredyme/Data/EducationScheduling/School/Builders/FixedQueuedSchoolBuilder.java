@@ -138,7 +138,7 @@ public class FixedQueuedSchoolBuilder {
     public void buildCompletedCycles(YearGroup yearGroup) {
 
         MultiLayerCycleBox<Student> yearGroupBox = cycleBoxRegistryReadOnly.getYearGroupBox(yearGroup);
-        List<? extends CycleFactory> yearGroupFactories = cycleFactoryRegistryReadOnly.getFactoriesForBox(yearGroupBox);
+        List<? extends CycleFactory> yearGroupFactories = cycleFactoryRegistryReadOnly.getFactories(yearGroupBox);
 
         if (yearGroupBox != null && !yearGroupFactories.isEmpty()) {
             yearGroupFactories.stream().map(CycleFactory::build).forEach(yearGroupBox::add);
@@ -156,7 +156,7 @@ public class FixedQueuedSchoolBuilder {
         if (!multiLayerBoxList.isEmpty()) {
             for (MultiLayerCycleBox<Student> intersectingBox : multiLayerBoxList
             ) {
-                List<? extends CycleFactory> intersectingFactories = cycleFactoryRegistryReadOnly.getFactoriesForBox(intersectingBox);
+                List<? extends CycleFactory> intersectingFactories = cycleFactoryRegistryReadOnly.getFactories(intersectingBox);
 
                 if (intersectingFactories.isEmpty()) continue;
                 intersectingFactories.stream().map(CycleFactory::build).forEach(intersectingBox::add);

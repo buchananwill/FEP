@@ -1,8 +1,8 @@
 package com.futuredyme.Data.EducationScheduling.Cycle;
 
+import com.futuredyme.Data.Education.AcademicSubject;
 import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
-import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Sandbox.YearGroup;
 
@@ -11,13 +11,11 @@ import java.util.Map;
 import java.util.Set;
 
 public interface CycleFactoryRegistryReadOnly {
-    Set<CycleFactory> getAllEntries();
+    Set<CycleFactory> getFactories();
 
-    boolean contains(CycleFactory entry);
+    List<? extends CycleFactory> getFactories(AbstractCycleBox<? extends Person> box);
 
-    Map<LessonCycle, CycleFactory> getCycleToFactoryMap();
-
-    List<? extends CycleFactory> getFactoriesForBox(AbstractCycleBox<? extends Person> box);
+    Set<CycleFactory> getFactories(AcademicSubject academicSubject);
 
     List<LessonCycle> getCyclesFromCarousel(YearGroup currentYearGroup, Set<Course> electives);
 }

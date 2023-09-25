@@ -4,7 +4,6 @@ import java.util.Set;
 
 // Stores a registry of entries type T. Responsible for basic content queries.
 public interface RegistryReadQueries<T> {
-    Set<T> getAllEntries();
+    Set<T> getFactories();
 
-    boolean contains(T entry);
 }

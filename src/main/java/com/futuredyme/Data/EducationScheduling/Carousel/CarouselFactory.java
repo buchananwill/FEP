@@ -275,4 +275,8 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor {
                 "; " + this.lessonCycle.getCourse().getCurriculum().academicLevel().toString() +
                 "}";
     }
+
+    public Set<CycleFactory> getFactories() {
+        return Set.copyOf(cycleFactories);
+    }
 }

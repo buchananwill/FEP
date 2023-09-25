@@ -4,6 +4,7 @@ public enum SubjectName {
     ART,
     BIOLOGY,
     CHEMISTRY,
+    CLASSICAL_CIV,
     COMPUTING,
     DESIGN_AND_T,
     ECONOMICS,

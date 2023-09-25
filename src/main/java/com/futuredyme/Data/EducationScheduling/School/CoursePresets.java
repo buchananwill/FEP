@@ -23,4 +23,6 @@ public interface CoursePresets {
     List<Integer> getElectiveLessonAllocation(YearGroup yearGroup);
 
     int getBandwdithLimit(AcademicSubject subject);
+
+    Set<AcademicSubject> getAllSubjects();
 }

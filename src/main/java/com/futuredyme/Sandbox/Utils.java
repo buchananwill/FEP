@@ -16,7 +16,7 @@ public class Utils {
     public static List<Set<Course>> randomiseElectives(List<Student> studentList, RandomElectiveSubjects randomElectiveSubjects, YearGroup yearGroup, int howMany) {
         Map<Student, Set<Course>> studentElectives = studentList.stream().collect(Collectors.toMap(
                         student -> student,
-                        student -> new HashSet<>(randomElectiveSubjects.getRandomElectives(howMany, yearGroup))
+                        student -> new HashSet<>(randomElectiveSubjects.getControlledRandomElectives(howMany, yearGroup))
                 )
         );
         studentElectives.forEach((Student::setElectives));

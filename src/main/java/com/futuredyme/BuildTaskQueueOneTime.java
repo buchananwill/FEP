@@ -1,5 +1,6 @@
 package com.futuredyme;
 
+import com.futuredyme.Data.Education.AcademicSubject;
 import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxBuilder;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
@@ -8,6 +9,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.School.Builders.FixedQueuedSchoolBuilder;
 import com.futuredyme.Data.EducationScheduling.School.Builders.GroundworksByYearGroupOnly;
 import com.futuredyme.Data.EducationScheduling.School.Groundworks;
+import com.futuredyme.Data.EducationScheduling.School.ResourceMetrics;
 import com.futuredyme.Data.EducationScheduling.School.TaskQueueBuilder;
 import com.futuredyme.Data.HungarianAuction.Process.AllocationAuction;
 import com.futuredyme.Data.People.Student;
@@ -21,7 +23,10 @@ import java.time.Duration;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public class BuildTaskQueueOneTime {
 
@@ -72,7 +77,7 @@ public class BuildTaskQueueOneTime {
 //        while (difficultAllocationCounter < DIFFICULT_ALLOCATION_COUNT_LIMIT && easyAllocationCounter < EASY_ALLOCATION_THRESHOLD) {
 //        while (Duration.between(startOverallResilienceBenchMark, LocalTime.now()).getSeconds() < 2) {
         // Generalised LessonCycle Registry.
-        while (easyAllocationCounter < 10) {
+        while (easyAllocationCounter < 1) {
         LocalTime start = LocalTime.now();
 
         LessonCycleRegistry cycleRegistry = new LessonCycleRegistry();
@@ -124,6 +129,22 @@ public class BuildTaskQueueOneTime {
 
             allYearGroups.forEach(taskQueueBuilder::addYearGroup);
 
+            Set<AcademicSubject> allSubjects = juddCourses.getAllSubjects();
+
+            int grandTotal = 0;
+
+            for (Map.Entry<AcademicSubject, Integer> entry : allSubjects.stream().collect(Collectors.toMap(
+                    Function.identity(),
+                    subject -> ResourceMetrics.countVenuePeriodRequirements(juddCycleFactoryBuilder.getCycleFactoryRegistry(), subject)
+            )).entrySet()) {
+                AcademicSubject key = entry.getKey();
+                Integer value = entry.getValue();
+                grandTotal += value;
+                System.out.println(key.toString() + " -- " + value + " -- requirements for venue period consumption.");
+            }
+
+            System.out.println("\n\nGrand total of period requirements over the two-week cycle: " + grandTotal +"\n\n");
+
             FixedQueuedSchoolBuilder fixedQueuedSchoolBuilder = new FixedQueuedSchoolBuilder(cycleBoxRegistry, juddCycleFactoryBuilder.getCycleFactoryRegistry(), cycleRegistry, taskQueueBuilder);
 
             AllocationAuction.AuctionState auctionState = fixedQueuedSchoolBuilder.processTaskBatchQueue();
@@ -148,7 +169,7 @@ public class BuildTaskQueueOneTime {
             System.out.println("Total time taken: " + between.toMillis() + "ms to achieve: " + auctionState);
 
             if (auctionState == AllocationAuction.AuctionState.SUCCESS) {
-//                Benchmark.benchmarkFacultySizeEfficiency(new TimetableQuery(juddTimetableConstants), cycleRegistry);
+                Benchmark.benchmarkFacultySizeEfficiency(new TimetableQuery(juddTimetableConstants), cycleRegistry);
                 Benchmark.peakConcurrencyPerDepartment(cycleRegistry.getRegistrySnapshot(), timetableQuery);
             }
         easyAllocationCounter++;

@@ -120,6 +120,8 @@ public class CycleFactoryBuilder {
 
         coordinateCarouselFactoriesAndCourseSets(carouselSequenceMap, carouselFactoryList, yearGroup);
 
+        carouselFactoryList.forEach(cycleFactoryRegistry::putCyclesOnCarousel);
+
         return carouselFactoryList;
     }
 

@@ -64,7 +64,7 @@ public class TaskQueueBuilder {
     }
 
     private void retrieveCyclesAndQueueBatches(MultiLayerCycleBox<Student> studentMultiLayerCycleBox, YearGroup yearGroup) {
-        List<? extends CycleFactory> factoriesForBox = this.cycleFactoryRegistryReadOnly.getFactoriesForBox(studentMultiLayerCycleBox);
+        List<? extends CycleFactory> factoriesForBox = this.cycleFactoryRegistryReadOnly.getFactories(studentMultiLayerCycleBox);
         if (factoriesForBox==null || factoriesForBox.isEmpty()) {
             return;
         }
