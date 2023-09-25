@@ -43,9 +43,10 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
         this.buildStatus = buildStatus;
     }
 
-    public float getRequiredTeachersNumber() {
-        if (enrolledStudents.isEmpty()) return 0;
-        return (float) Math.ceil(enrolledStudents.size() / course.getStudentToTeacherRatio());
+    public int getRequiredTeachersNumber() {
+        float lessonBandwidth = (float) course.getLessonBandwidth();
+
+        return (int) Math.max(lessonBandwidth, Math.ceil(enrolledStudents.size() / course.getStudentToTeacherRatio()));
     }
 
     public Set<Student> getEnrolledStudents() {

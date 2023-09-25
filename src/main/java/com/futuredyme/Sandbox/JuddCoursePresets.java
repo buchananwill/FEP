@@ -14,6 +14,12 @@ public class JuddCoursePresets implements CoursePresets {
 
     private HashMap<AcademicLevel, Set<LessonCycle>> fixedCycles;
 
+    private Set<String> sciences = Set.of(
+            SubjectName.BIOLOGY.toString(),
+            SubjectName.CHEMISTRY.toString(),
+            SubjectName.PHYSICS.toString()
+    );
+
     private final List<AcademicLevel> juddLevels = List.of(
             new AcademicLevel("KS3 (Year 7)", 7),
             new AcademicLevel("KS3 (Year 8)", 8),
@@ -270,10 +276,23 @@ public class JuddCoursePresets implements CoursePresets {
                     Curriculum curriculum = subjectNameCurriculumMap.get(subjectName);
                     Course.Builder builder = new Course.Builder(curriculum);
                     if (specificLessonAllocation(builder)) {
+                        this.setLessonBandwidth(builder);
                         Course createdCourse = builder.build();
                         subjectNameCourseMap.put(subjectName, createdCourse);
                     }
                 });
+    }
+
+    private void setLessonBandwidth(Course.Builder builder) {
+        Curriculum curriculum = builder.getCurriculum();;
+        int rank = curriculum.academicLevel().rank();
+        String academicSubject = curriculum.academicSubject().subjectName();
+        if (academicSubject.equals(SubjectName.MATHS.toString()) && (rank >= 7 && rank <= 11)) {
+            builder.setLessonBandwidth(6);
+        } else if (academicSubject.equals(SubjectName.DESIGN_AND_T.toString()) && (rank == 7 || rank == 8) ) {
+            builder.setLessonBandwidth(2);
+        } else
+            builder.setLessonBandwidth(1);
     }
 
 
@@ -401,5 +420,12 @@ public class JuddCoursePresets implements CoursePresets {
             case YEAR_12, YEAR_13 -> ALevelLessonAllocations.get(ALevelSubjectCategories.FLEXIBLE_CAROUSEL);
             default -> List.of();
         };
+    }
+
+    @Override
+    public int getBandwdithLimit(AcademicSubject subject) {
+        if (sciences.contains(subject.subjectName()))
+            return 5;
+        else return 10;
     }
 }

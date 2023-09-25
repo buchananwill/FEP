@@ -72,7 +72,7 @@ public class BuildTaskQueueOneTime {
 //        while (difficultAllocationCounter < DIFFICULT_ALLOCATION_COUNT_LIMIT && easyAllocationCounter < EASY_ALLOCATION_THRESHOLD) {
 //        while (Duration.between(startOverallResilienceBenchMark, LocalTime.now()).getSeconds() < 2) {
         // Generalised LessonCycle Registry.
-        while (Duration.between(startOverallResilienceBenchMark, LocalTime.now()).getSeconds() < 120) {
+        while (easyAllocationCounter < 10) {
         LocalTime start = LocalTime.now();
 
         LessonCycleRegistry cycleRegistry = new LessonCycleRegistry();
@@ -148,7 +148,8 @@ public class BuildTaskQueueOneTime {
             System.out.println("Total time taken: " + between.toMillis() + "ms to achieve: " + auctionState);
 
             if (auctionState == AllocationAuction.AuctionState.SUCCESS) {
-                Benchmark.bencharkAllocatedCycleEfficiency(new TimetableQuery(juddTimetableConstants), cycleRegistry, cycleBoxRegistry);
+//                Benchmark.benchmarkFacultySizeEfficiency(new TimetableQuery(juddTimetableConstants), cycleRegistry);
+                Benchmark.peakConcurrencyPerDepartment(cycleRegistry.getRegistrySnapshot(), timetableQuery);
             }
         easyAllocationCounter++;
         }

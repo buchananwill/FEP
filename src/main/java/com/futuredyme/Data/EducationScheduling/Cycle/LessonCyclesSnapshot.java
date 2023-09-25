@@ -1,6 +1,8 @@
 package com.futuredyme.Data.EducationScheduling.Cycle;
 
 import com.futuredyme.Data.Education.AcademicSubject;
+import com.futuredyme.Data.Education.Course;
+import com.futuredyme.Data.Education.Curriculum;
 import com.futuredyme.Data.EducationScheduling.Filters;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.LessonTime;
@@ -50,12 +52,24 @@ public class LessonCyclesSnapshot implements SubjectConcurrency{
     }
 
     @Override
+    public List<AcademicSubject> getAllSubjects() {
+        return lessonCyclesSnapshot.stream()
+                .map(LessonCycle::getCourse)
+                .map(Course::getCurriculum)
+                .map(Curriculum::academicSubject)
+                .collect(Collectors.toSet())
+                .stream().toList();
+    }
+
+    @Override
     public int getConcurrency(AcademicSubject subject, TimetablePeriod timetablePeriod) {
-        return (int) lessonCyclesSnapshot.stream()
+        return lessonCyclesSnapshot.stream()
                 .filter(lessonCycle -> lessonCycle.getSubject().equals(subject))
-                .flatMap(LessonCycle::stream)
-                .filter(period -> period.equals(timetablePeriod))
-                .count();
+                .filter(lessonCycle ->
+                    lessonCycle.stream().anyMatch(timetablePeriod2 -> timetablePeriod2.equals(timetablePeriod))
+                )
+                .mapToInt(LessonCycle::getRequiredTeachersNumber)
+                .sum();
     }
 
 }

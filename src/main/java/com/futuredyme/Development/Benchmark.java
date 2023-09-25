@@ -3,11 +3,8 @@ package com.futuredyme.Development;
 import com.futuredyme.Data.Education.AcademicSubject;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
-import com.futuredyme.Data.HungarianAuction.Elements.Worker;
+import com.futuredyme.Data.EducationScheduling.Cycle.*;
 import com.futuredyme.Data.People.Person;
-import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.Scheduling.Timetable;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
@@ -16,7 +13,6 @@ import com.futuredyme.Sandbox.SubjectName;
 import com.futuredyme.Utils.CartesianProduct;
 import com.futuredyme.Utils.HashUtils;
 
-import java.io.Serializable;
 import java.time.Duration;
 import java.time.LocalTime;
 import java.util.*;
@@ -108,7 +104,7 @@ public class Benchmark {
 //    }
 
 
-    public static void bencharkAllocatedCycleEfficiency(TimetableQuery queryEngine, LessonCycleRegistry cycleRegistry, CycleBoxRegistry boxRegistry) {
+    public static void benchmarkFacultySizeEfficiency(TimetableQuery queryEngine, LessonCycleRegistry cycleRegistry) {
 
         Set<String> nonBenchmarkedSubjects = Set.of(SubjectName.GAMES.toString(),
                 SubjectName.FORM_PERIOD.toString(),
@@ -145,28 +141,47 @@ public class Benchmark {
                     cyclesList.add(lessonCycle);
                 }
             }
-//            System.out.println("Number of periods in " + cyclesList.size() + " " + key + " cycles: " + cyclesList.stream().mapToInt(LessonCycle::getNumPeriods).sum());
+            System.out.println("Number of periods in " + cyclesList.size() + " " + key + " cycles: " + cyclesList.stream().mapToInt(LessonCycle::getNumPeriods).sum());
             List<CanTessellate<CycleFactory>> nextUntessellatedList = new ArrayList<>(cyclesList);
             CycleBoxTessellator myFirstTessellator = new CycleBoxTessellator(key, queryEngine);
-//            System.out.println("Beginning Tessellation");
+            System.out.println("Beginning Tessellation");
             if (myFirstTessellator.solve(nextUntessellatedList)) {
                 Set<TessellationBox<CycleFactory>> boxTessellatorSet = myFirstTessellator.getTessellatedItems();
                 int numBoxes = boxTessellatorSet.size();
-//                System.out.println("Number of boxes created: " + numBoxes);
+                System.out.println("Number of boxes created: " + numBoxes);
                 Set<MultiLayerCycleBox<Person>> subjectCycleBoxSet = boxTessellatorSet
                         .stream()
                         .map(timetablePeriodTessellationBox -> (MultiLayerCycleBox<Person>) timetablePeriodTessellationBox)
                         .collect(Collectors.toSet());
                 int numOfPeriods = subjectCycleBoxSet.stream().map(MultiLayerCycleBox::getContents).mapToInt(set -> set.stream().mapToInt(CanTessellate::getSize).sum()).sum();
-//                System.out.println("Number of periods in the box set: " + numOfPeriods);
-//                System.out.println("Ratio periods per box: " + (numOfPeriods / numBoxes));
-//                System.out.println(" ");
+                System.out.println("Number of periods in the box set: " + numOfPeriods);
+                System.out.println("Ratio periods per box: " + (numOfPeriods / numBoxes));
+                System.out.println(" ");
                 masterTeacherBoxList.addAll(boxTessellatorSet);
             }
 
 
         }
             System.out.println("Total faculty size: " + masterTeacherBoxList.size());
+    }
+
+    public static void peakConcurrencyPerDepartment(SubjectConcurrency lessonCyclesSnapshot, TimetableQuery timetableQuery) {
+        List<AcademicSubject> allSubjects = lessonCyclesSnapshot.getAllSubjects();
+        Set<TimetablePeriod> allPeriods = timetableQuery.getAllPeriods();
+        System.out.println("Max concurrency per subject:");
+        for (AcademicSubject academicSubject : allSubjects) {
+            boolean seen = false;
+            Integer best = null;
+            for (TimetablePeriod timetablePeriod : allPeriods) {
+                Integer concurrency = lessonCyclesSnapshot.getConcurrency(academicSubject, timetablePeriod);
+                if (!seen || concurrency.compareTo(best) > 0) {
+                    seen = true;
+                    best = concurrency;
+                }
+            }
+            Integer maxConcurrency = seen ? best : 0;
+            System.out.println(academicSubject + " - " + maxConcurrency);
+        }
     }
 
     public static void phaseBenchMarks(Timetable juddTimetableConstants) {

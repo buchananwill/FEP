@@ -1,6 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.School;
 
 import com.futuredyme.Data.Education.AcademicLevel;
+import com.futuredyme.Data.Education.AcademicSubject;
 import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Sandbox.YearGroup;
 
@@ -20,4 +21,6 @@ public interface CoursePresets {
     int getElectivesPerStudent(YearGroup yearGroup);
 
     List<Integer> getElectiveLessonAllocation(YearGroup yearGroup);
+
+    int getBandwdithLimit(AcademicSubject subject);
 }

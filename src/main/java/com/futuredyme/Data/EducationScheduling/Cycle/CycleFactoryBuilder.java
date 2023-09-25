@@ -40,14 +40,17 @@ public class CycleFactoryBuilder {
         this.fixedCycles = fixedCycles;
         AllocationData allocationData = new AllocationData(cycleRegistry, queryEngine);
         this.cycleBoxRegistryReadOnly = cycleBoxRegistryReadOnly;
-        allocationData.setFactoryRegistry(cycleFactoryRegistry);
+        allocationData.setFactoryRegistry(cycleFactoryRegistry)
+                .setCoursePresets(coursePresets);
         allocationCalculator = new CycleAllocationCalculator(allocationData);
     }
 
     public List<CycleFactory> initObligatoryFactories(YearGroup yearGroup, AbstractCycleBox<Student> box, AllocationType aType) {
         Set<Course> courses = getObligatoryCourses(yearGroup, aType);
         List<CycleFactory> factoryList = convertCoursesToCycleFactories(courses);
-        factoryList.forEach(factory -> factory.setBoxToConstrainCycle(box)
+        factoryList.forEach(factory -> {
+                    factory.setBoxToConstrainCycle(box);
+                }
         );
         cycleFactoryRegistry.putBoxWithCycleFactories(box, factoryList);
         return factoryList;

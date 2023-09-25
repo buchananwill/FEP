@@ -1,9 +1,9 @@
 package com.futuredyme.Data.EducationScheduling;
 
-import com.futuredyme.Data.Education.CourseRegistry;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryRegistry;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
+import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Data.People.StudentRegistry;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
 
@@ -45,7 +45,7 @@ import com.futuredyme.Data.Scheduling.TimetableQuery;
 
 public class AllocationData {
 
-    private CourseRegistry courseRegistry;
+    private CoursePresets coursePresets;
     private LessonCycleRegistry lessonCycles;
     private StudentRegistry studentRegistry;
     private CycleBoxRegistry cycleBoxRegistry;
@@ -62,12 +62,13 @@ public class AllocationData {
         this.studentRegistry = studentRegistry;
     }
 
-    public CourseRegistry getCourseRegistry() {
-        return courseRegistry;
+    public CoursePresets getCoursePresets() {
+        return coursePresets;
     }
 
-    public void setCourseRegistry(CourseRegistry courseRegistry) {
-        this.courseRegistry = courseRegistry;
+    public AllocationData setCoursePresets(CoursePresets coursePresets) {
+        this.coursePresets = coursePresets;
+        return this;
     }
 
     public LessonCycleRegistry getLessonCycles() {
@@ -108,7 +109,8 @@ public class AllocationData {
         return cycleFactoryRegistry;
     }
 
-    public void setFactoryRegistry(CycleFactoryRegistry cycleFactoryRegistry) {
+    public AllocationData setFactoryRegistry(CycleFactoryRegistry cycleFactoryRegistry) {
         this.cycleFactoryRegistry = cycleFactoryRegistry;
+        return this;
     }
 }

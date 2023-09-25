@@ -25,4 +25,8 @@ public class CourseRegistry {
     public boolean contains(Course entry) {
         return false;
     }
+
+    public int getBandwdithLimit(AcademicSubject subject) {
+        return 10;
+    }
 }

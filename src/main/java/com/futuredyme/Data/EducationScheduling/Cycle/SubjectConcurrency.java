@@ -1,10 +1,10 @@
 package com.futuredyme.Data.EducationScheduling.Cycle;
 
 import com.futuredyme.Data.Education.AcademicSubject;
-import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.Scheduling.LessonTime;
 import com.futuredyme.Data.Scheduling.TimetablePeriod;
 
+import java.util.List;
 import java.util.Set;
 
 public interface SubjectConcurrency {
@@ -13,4 +13,6 @@ public interface SubjectConcurrency {
     int getConcurrency(AcademicSubject subject, TimetablePeriod timetablePeriod);
 
     Set<LessonCycle> getExclusions(AcademicSubject subject, LessonTime lessonTime);
+
+    List<AcademicSubject> getAllSubjects();
 }

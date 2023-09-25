@@ -77,6 +77,8 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         addToLog("Entry Tokens: " + lessonAllocationTokens);
         addToLog("Total periods needed: " + lessonAllocationTokens.stream().mapToInt(EntryToken::size).sum());
 
+        setLessonBandwidth(course.getLessonBandwidth());
+
     }
 
     private void setIdealPeriods(List<Integer> lessonAllocationTokens) {

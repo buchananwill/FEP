@@ -11,6 +11,19 @@ import java.util.Objects;
 
 public class Course {
 
+    private final Curriculum curriculum;
+    private final List<Integer> lessonsTokens = new ArrayList<>();
+    private int lessonBandwidth = 1;
+    private AllocationType allocationType = AllocationType.INDEPENDENT;
+    private float studentToTeacherRatio;
+    private int maximumStudentsPerCycle;
+    public Course(Curriculum curriculum) {
+        if (curriculum == null) {
+            throw new IllegalArgumentException("Curriculum must be provided.");
+        }
+        this.curriculum = curriculum;
+    }
+
     public AllocationType getAllocationType() {
         return allocationType;
     }
@@ -19,27 +32,9 @@ public class Course {
         this.allocationType = allocationType;
     }
 
-    private AllocationType allocationType = AllocationType.INDEPENDENT;
-    private float studentToTeacherRatio;
-    private int maximumStudentsPerCycle;
-    private final Curriculum curriculum;
-    private final List<Integer> lessonsTokens = new ArrayList<>();
-
-    public Course(Curriculum curriculum) {
-        if (curriculum == null) {
-            throw new IllegalArgumentException("Curriculum must be provided.");
-        }
-        this.curriculum = curriculum;
-    }
-
     public Curriculum getCurriculum() {
         return curriculum;
     }
-
-    public int getPeriodsPerCycle() {
-        return lessonsTokens.stream().reduce(0, Integer::sum);
-    }
-
 
     public List<EntryToken<CycleFactory>> getLessonsTokens() {
         // Return a new list to prevent external modification
@@ -55,16 +50,20 @@ public class Course {
         return curriculum + " delivered across " + getPeriodsPerCycle() + " periods per cycle with these spreads: " + lessonsTokens;
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Course course)) return false;
-        return Objects.equals(lessonsTokens, course.lessonsTokens) && Objects.equals(curriculum, course.curriculum);
+    public int getPeriodsPerCycle() {
+        return lessonsTokens.stream().reduce(0, Integer::sum);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(curriculum, lessonsTokens);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Course course)) return false;
+        return Objects.equals(lessonsTokens, course.lessonsTokens) && Objects.equals(curriculum, course.curriculum);
     }
 
     @Override
@@ -91,6 +90,12 @@ public class Course {
         this.maximumStudentsPerCycle = maximumStudentsPerCycle;
     }
 
+    public int getLessonBandwidth() {
+        return this.lessonBandwidth;
+    }
+
+
+
     public static class Builder {
         private static final int DEFAULT_STUDENTS_PER_TEACHER = 30;
         private final Course course;
@@ -108,6 +113,10 @@ public class Course {
         public Builder setTeachersPerStudentBox(float studentsPerTeacher) {
             course.setStudentToTeacherRatio(studentsPerTeacher);
             return this;
+        }
+
+        public void setLessonBandwidth(int lessonBandwidth) {
+            course.lessonBandwidth = lessonBandwidth;
         }
 
         public Course build() {
