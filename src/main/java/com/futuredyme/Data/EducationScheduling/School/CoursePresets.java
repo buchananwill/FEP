@@ -20,7 +20,7 @@ public interface CoursePresets {
 
     int getElectivesPerStudent(YearGroup yearGroup);
 
-    List<Integer> getElectiveLessonAllocation(YearGroup yearGroup);
+    List<Integer> getCarouselLessonAllocation(YearGroup yearGroup);
 
     int getBandwdithLimit(AcademicSubject subject);
 

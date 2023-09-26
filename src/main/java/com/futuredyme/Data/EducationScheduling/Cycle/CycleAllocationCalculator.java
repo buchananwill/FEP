@@ -2,7 +2,7 @@ package com.futuredyme.Data.EducationScheduling.Cycle;
 
 import com.futuredyme.Data.EducationScheduling.AllocationData;
 import com.futuredyme.Data.EducationScheduling.Cycle.AllocationCostFunctions.AllocationCostFunction;
-import com.futuredyme.Data.EducationScheduling.Cycle.AllocationCostFunctions.ConcurrencyLimitFunction;
+import com.futuredyme.Data.EducationScheduling.Cycle.AllocationCostFunctions.SubjectConcurrencyLimitFunction;
 import com.futuredyme.Data.EducationScheduling.Cycle.AllocationCostFunctions.ExclusionCostFunction;
 import com.futuredyme.Data.EducationScheduling.Cycle.AllocationCostFunctions.PhaseCostFunction;
 
@@ -49,7 +49,7 @@ public class CycleAllocationCalculator implements AllocationCostCalculator{
 
         PhaseCostFunction phaseCostFunction = new PhaseCostFunction(cycleFactory, this.allocationData.getTimetableQuery());
         ExclusionCostFunction exclusionPenaltyCalculator = new ExclusionCostFunction(cycleFactory.lessonCycle, allocationData.getLessonCycles().getRegistrySnapshot());
-        ConcurrencyLimitFunction concurrencyLimitFunction = new ConcurrencyLimitFunction(
+        SubjectConcurrencyLimitFunction subjectConcurrencyLimitFunction = new SubjectConcurrencyLimitFunction(
                 allocationData.getLessonCycles().getRegistrySnapshot(),
                 cycleFactory.lessonCycle.getSubject(),
                 allocationData.getCoursePresets().getBandwdithLimit(cycleFactory.lessonCycle.getSubject()),
@@ -58,7 +58,7 @@ public class CycleAllocationCalculator implements AllocationCostCalculator{
 
         return List.of(phaseCostFunction
                 ,exclusionPenaltyCalculator
-                ,concurrencyLimitFunction
+                , subjectConcurrencyLimitFunction
         );
     }
 }

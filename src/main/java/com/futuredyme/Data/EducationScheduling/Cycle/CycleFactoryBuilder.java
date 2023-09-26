@@ -129,7 +129,7 @@ public class CycleFactoryBuilder {
         AcademicLevel academicLevel = coursePresets.getAcademicLevel(yearGroup);
         Course carouselCourse = new CarouselCourseBuilder(academicLevel)
                 .setStudentTeacherRatio(coursePresets.getIndependentTutorGroupSize(yearGroup))
-                .setLessonTokens(coursePresets.getElectiveLessonAllocation(yearGroup))
+                .setLessonTokens(coursePresets.getCarouselLessonAllocation(yearGroup))
                 .getCourse();
         Set<CycleFactory> cycleFactorySet = courses.stream()
                 .map(course -> new CycleFactory(course, cycleRegistry, queryEngine))

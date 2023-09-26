@@ -59,6 +59,13 @@ public class CostMatrixWorkerGroupings<T> {
         return id;
     }
 
+    public double getAssignmentCost(Assignment<T> assignment) {
+        int workerIndex = workers.indexOf(assignment.workerGrouping());
+        int taskIndex = tasks.indexOf(assignment.task());
+        if (workerIndex < 0 || taskIndex < 0) return -1D;
+        return costsWorkerTask[workerIndex][taskIndex];
+    }
+
     enum Dimension {
         WORKER,
         TASK
@@ -73,8 +80,8 @@ public class CostMatrixWorkerGroupings<T> {
 
         this.size = workerGroupings.size();
 
-        this.workers = workerGroupings;
-        this.tasks = tasks;
+        this.workers = List.copyOf(workerGroupings);
+        this.tasks = List.copyOf(tasks);
 
         costsWorkerTask = new double[size][size];
         rowsCrossed = new boolean[size];
@@ -88,11 +95,46 @@ public class CostMatrixWorkerGroupings<T> {
             double[] row = costsWorkerTask[array];
             Arrays.fill(row, Double.POSITIVE_INFINITY);
         }
-
         workers.forEach(this::addCostsToMatrix);
-
-
         id = matrixCounter.getAndIncrement();
+    }
+
+    private CostMatrixWorkerGroupings(double[][] costsWorkerTask, List<WorkerGrouping<T>> workers, List<TaskRequest<T>> tasks, boolean[] rowsCrossed, boolean[] columnsCrossed, boolean[][] starredValues, boolean[][] primedValues, int size) {
+        this.id = matrixCounter.getAndIncrement();
+        this.costsWorkerTask = costsWorkerTask;
+        this.workers = workers;
+        this.tasks = tasks;
+        this.rowsCrossed = rowsCrossed;
+        this.columnsCrossed = columnsCrossed;
+        this.starredValues = starredValues;
+        this.primedValues = primedValues;
+        this.size = size;
+    }
+
+    public CostMatrixWorkerGroupings<T> cloneMatrix() {
+        double[][] clonedCostsWorkerTasks = new double[this.size][this.size];
+        for (int i = 0; i < this.costsWorkerTask.length; i++) {
+            clonedCostsWorkerTasks[i] = costsWorkerTask[i].clone();
+        }
+        boolean[][] clonedStarredValues = new boolean[this.size][this.size];
+        for (int i = 0; i < this.starredValues.length; i++) {
+            clonedStarredValues[i] = this.starredValues[i].clone();
+        }
+        boolean[][] clonedPrimedValues = new boolean[this.size][this.size];
+        for (int i = 0; i < this.primedValues.length; i++) {
+            clonedPrimedValues[i] = this.primedValues[i].clone();
+        }
+
+        return new CostMatrixWorkerGroupings<>(
+                clonedCostsWorkerTasks,
+                this.workers,
+                this.tasks,
+                this.rowsCrossed.clone(),
+                this.columnsCrossed.clone(),
+                clonedStarredValues,
+                clonedPrimedValues,
+                this.size
+        );
     }
 
     private void uncrossAllRowsAndColumns() {

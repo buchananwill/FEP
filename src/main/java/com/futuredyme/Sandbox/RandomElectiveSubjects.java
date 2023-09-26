@@ -45,12 +45,12 @@ public class RandomElectiveSubjects {
             SubjectName.GERMAN.toString(), 13,
             SubjectName.FRENCH.toString(), 11,
             SubjectName.PE.toString(), 11,
-            SubjectName.RS.toString(), 8
+            SubjectName.RS.toString(), 10
             );
 
     private final static Map<String, Integer> ALevelPools3 = Map.of(
-            SubjectName.LATIN.toString(), 5,
-            SubjectName.ART.toString(), 3
+            SubjectName.LATIN.toString(), 10,
+            SubjectName.ART.toString(), 10
     );
 
     public RandomElectiveSubjects(CoursePresets coursePresets) {
@@ -66,7 +66,7 @@ public class RandomElectiveSubjects {
                 optionalCourses.forEach(course -> {
                     String subjectName = course.getCurriculum().academicSubject().subjectName();
                     if (!GCSEpools.containsKey(subjectName))
-                        throw new IllegalArgumentException("Subject weighting not found.");
+                        throw new IllegalArgumentException("Subject weighting not found: " + subjectName);
                     for (int i = 0; i < GCSEpools.get(subjectName); i++) {
                         courseList.add(course);
                             }

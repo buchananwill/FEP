@@ -76,9 +76,14 @@ public abstract class AbstractAuctionHouse<T> implements AuctionHouse<T> {
         if (stateAfterAlternativeSearch == AllocationAuction.AuctionState.SUCCESS) {
             processSuccessfulAuction(lastSuccessfulAuction);
         } else {
-            failedAuctions.push(lastSuccessfulAuction);
+            pushOntoFailedStack(lastSuccessfulAuction);
         }
         return stateAfterAlternativeSearch;
+    }
+
+    private void pushOntoFailedStack(AllocationAuction<T> failedAuction) {
+        failedAuctions.push(failedAuction);
+        if (failedAuctions.size() > 100) failedAuctions.pollLast();
     }
 
     protected static <T> void undoAuction(AllocationAuction<T> successfulAuction) {
@@ -109,7 +114,7 @@ public abstract class AbstractAuctionHouse<T> implements AuctionHouse<T> {
 
         AllocationAuction.AuctionState auctionState = auction.callAuction();
         if (auctionState != AllocationAuction.AuctionState.SUCCESS) {
-            failedAuctions.push(auction);
+            pushOntoFailedStack(auction);
             return auctionState;
         }
 

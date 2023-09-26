@@ -35,7 +35,7 @@ public class FixedQueueAuctionHouse<T> extends AbstractAuctionHouse<T> {
 
     @Override
     public AllocationAuction.AuctionState taskBatchAuction(WorkerPool<T> workerPool, TaskBatch<T> preMadeTaskBatch, boolean useDomainProxies) {
-//        System.out.println("Current successful auction count: " + this.successfulAuctions.size());
+        System.out.println("Current successful auction count: " + this.successfulAuctions.size());
         int currentTokenSize = preMadeTaskBatch.getTaskLength();
         Set<WorkerDomain<T>> unusedDomainsInThisFactoryBatch = new HashSet<>();
         for (TaskRequest<T> tTaskRequest : preMadeTaskBatch.getTasks()) {

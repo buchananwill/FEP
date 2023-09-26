@@ -129,6 +129,10 @@ public class AllocationAuction<T> {
 
         if (hungarianGroupingAllocator == null) {
             initializeHungarianGroupingAllocator();
+            if (this.currentState == AuctionState.FAILURE) {
+                setEntryTokensLive(false);
+                return this.currentState;
+            }
         }
 
         boolean attempt = this.hungarianGroupingAllocator.applyAlgorithm();
@@ -159,7 +163,10 @@ public class AllocationAuction<T> {
 
         this.hungarianGroupingAllocator = new HungarianGroupingAllocator<>(workerList, taskRequestList, taskSize);
 
-
+        if (this.hungarianGroupingAllocator.getViability() == HungarianGroupingAllocator.AllocationViability.BASE_COSTS_CONTAINED_INFINITY_COLUMN) {
+            this.currentState = AuctionState.FAILURE;
+            return;
+        }
         // Here is where protected workers and unviable assignment sets need to be added.
 
         unviableAssignmentSets.forEach(this.hungarianGroupingAllocator::addUnviableAssignmentSet);

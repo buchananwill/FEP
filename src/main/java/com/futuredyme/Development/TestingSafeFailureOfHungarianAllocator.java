@@ -63,11 +63,14 @@ public class TestingSafeFailureOfHungarianAllocator {
                 assignmentCosts.add(sumOfAssignmentCosts);
                 alternativeAssignment.addUnviableAssignmentSet(reassignedTasks);
 
-                System.out.println("Leading to alternative cost: ");
-                System.out.println(sumOfAssignmentCosts);
+//                System.out.println("Leading to alternative cost: ");
+//                System.out.println(sumOfAssignmentCosts);
 
-                System.out.println("Invalid assignment on the next round: ");
-                System.out.println(reassignedTasks);
+//                System.out.println("Invalid assignment on the next round: ");
+//                System.out.println(reassignedTasks);
+            } else {
+                HungarianGroupingAllocator.AllocationViability viability = alternativeAssignment.getViability();
+                System.out.println(viability);
             }
         }
 

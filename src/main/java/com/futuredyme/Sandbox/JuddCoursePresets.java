@@ -4,6 +4,7 @@ import com.futuredyme.Data.Education.AcademicSubject;
 import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.Education.Curriculum;
 import com.futuredyme.Data.Education.AcademicLevel;
+import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
@@ -397,7 +398,7 @@ public class JuddCoursePresets implements CoursePresets {
     }
 
     @Override
-    public List<Integer> getElectiveLessonAllocation(YearGroup yearGroup) {
+    public List<Integer> getCarouselLessonAllocation(YearGroup yearGroup) {
         return switch (yearGroup) {
             case YEAR_9 -> year9LessonAllocations.get(GcseSubjectCategories.OPTION);
             case YEAR_10, YEAR_11 -> GCSELessonAllocations.get(GcseSubjectCategories.OPTION);
@@ -406,13 +407,31 @@ public class JuddCoursePresets implements CoursePresets {
         };
     }
 
+    // TODO find better heuristics to arrived within these constraints.
     @Override
     public int getBandwdithLimit(AcademicSubject subject) {
-        if (sciences.contains(subject.subjectName()))
-            return 5;
-        if (subject.subjectName().equals(SubjectName.ART.toString()))
-            return 3;
-        else return 10;
+        if (subject== CarouselFactory.CAROUSEL) return 30;
+        SubjectName subjectName = SubjectName.valueOf(subject.subjectName());
+        switch (subjectName) {
+            case LATIN, CLASSICAL_CIV, MUSIC -> {
+                return 2;
+            }
+            case ART, COMPUTING, DESIGN_AND_T, ECONOMICS, GP, PHILOSOPHY, RS, FRENCH, GERMAN -> {
+                return 3;
+            }
+            case GEOGRAPHY, HISTORY -> {
+                return 4;
+            }
+            case BIOLOGY, CHEMISTRY, PHYSICS, ENGLISH -> {
+                return 5;
+            }
+            case MATHS -> {
+                return 7;
+            }
+            default -> {
+                return 8;
+            }
+        }
     }
 
     @Override
