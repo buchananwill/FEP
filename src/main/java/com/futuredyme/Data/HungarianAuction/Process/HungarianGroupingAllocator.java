@@ -38,14 +38,11 @@ public class HungarianGroupingAllocator<T> {
     private final Set<TaskRequest<T>> unassignedTasks = new HashSet<>();
     private final Map<TaskRequest<T>, WorkerGrouping<T>> uniqueViableAssignments = new HashMap<>();
     private final Set<Assignment<T>> confirmedAssignmentSet = new HashSet<>();
-    private final Set<Set<Assignment<T>>> unviableAssignmentCombinations = new HashSet<>();
+    private final Set<Set<Assignment<T>>> failedAssignmentBranches = new HashSet<>();
     private final Set<CostMatrixWorkerGroupings<T>> invalidMatrices = new TreeSet<>(Comparator.comparing(CostMatrixWorkerGroupings::getId));
-    int failedMatrices = 0;
-    private CostMatrixWorkerGroupings<T> bestCostMatrix = null;
+    int solvedMatrices = 0;
     private CostMatrixWorkerGroupings<T> activeCostMatrix = null;
     private ExhuastiveIterativeCombinatorial<Assignment<T>> activeCombinatorial = null;
-    private boolean useUnviableAssignmentModification = false;
-    private boolean iterateSearch = false;
     private AllocationViability viability;
 
     private int doNothingTaskCount;
@@ -63,10 +60,7 @@ public class HungarianGroupingAllocator<T> {
         this.initialCostMatrix = computeCostMatrix();
 
         if (this.viability == AllocationViability.LIVE) {
-
             this.activeCostMatrix = initialCostMatrix.cloneMatrix();
-            this.bestCostMatrix = activeCostMatrix;
-
         }
     }
 
@@ -174,29 +168,32 @@ public class HungarianGroupingAllocator<T> {
     }
 
     public boolean applyAlgorithm() {
+        boolean outcome = false;
 
-        boolean outcome = solveCostMatrix();
-
-        if (outcome) confirmAssignments();
-        if (confirmedAssignmentSet.isEmpty()) outcome = false;
-//        * 9. Get assignments from the relative cost matrix, add them to the assignedTasks map.
-        while (iterateSearch) {
+        if (solvedMatrices == 0 && failedAssignmentBranches.isEmpty()) {
+            outcome = solveCostMatrix();
+        } else {
             outcome = iterateSolution();
-            if (outcome) {
-                if (!uniqueViableAssignments.isEmpty()) {
-                    uniqueViableAssignments.entrySet().stream()
-                            .map(entry -> new Assignment<>(entry.getKey(), entry.getValue()))
-                            .forEach(confirmedAssignmentSet::add);
-                }
-                confirmAssignments();
-            }
         }
+        if (outcome) {
+            if (!uniqueViableAssignments.isEmpty()) {
+                uniqueViableAssignments.entrySet().stream()
+                        .map(entry -> new Assignment<>(entry.getKey(), entry.getValue()))
+                        .forEach(confirmedAssignmentSet::add);
+            }
+            if (activeCostMatrix!=null)
+                confirmAssignments();
+        }
+//        Just in case there was something amiss with the proposed solution...
+        if (confirmedAssignmentSet.isEmpty()) outcome = false;
+        else solvedMatrices++;
+//        while (iterateSearch) { // I don't think this loop is needed because the iterateSolution() method doesn't return until it solves a matrix or runs out of matrices.
         return outcome;
     }
 
     private void confirmAssignments() {
 
-        Set<Assignment<T>> assignments = bestCostMatrix.getAssignments();
+        Set<Assignment<T>> assignments = activeCostMatrix.getAssignments();
         for (Assignment<T> assignment : assignments) {
             TaskRequest<T> task = assignment.task();
             WorkerGrouping<T> workerGrouping = assignment.workerGrouping();
@@ -212,13 +209,23 @@ public class HungarianGroupingAllocator<T> {
     private boolean iterateSolution() {
         boolean outcome = false;
 
+        // What is the condition I'm looking for??
+        // 1. The last matrix provided a viable solution. ALWAYS TRUE HERE.
+        // 2. That solution was later rejected. ALWAYS TRUE HERE.
+        // 3. The combinatorial has additional values to generate.
+        if (this.activeCombinatorial != null && activeCombinatorial.hasNextCombination()) {
+            // What do we do?? add the combination to the failed branches.
+            Set<Assignment<T>> failedAssignmentBranch = this.activeCostMatrix.getAssignments();
+            failedAssignmentBranches.add(failedAssignmentBranch);
+        }
+
         boolean iterativeLoop = true;
 
         while (iterativeLoop) {
 
-                // WASTING MEMORY!
+            // WASTING MEMORY!
 //            this.invalidMatrices.add(this.activeCostMatrix);
-            failedMatrices++;
+
 
             // There might be a mathematically rigorous way to optimise this search, but for now:
             // voiding the lowest column/row sum assignment only. Could be a shortcut to 2nd most optimal.
@@ -229,13 +236,13 @@ public class HungarianGroupingAllocator<T> {
             // 8. If there are undiscovered assignment sets, create a second tier search. This disallows every member of the previously catalogued sets, and iterates through the combinatorial for the second tier set.
 
             boolean getNextUnviableAssignmentCombination = true;
-            // 3. Fetch a combinatorial from the generator, which has to pass several tests.
+
+            // 3. Fetch a combinatorial from the generator, which has to pass several tests. TODO make this search parallel.
             while (getNextUnviableAssignmentCombination) {
                 // 1. Start each time from the baseline matrix.
                 // Check the Combinatorial generator can update.
                 if (!checkCombinatorialState()) {
                     this.viability = AllocationViability.COMBINATORIAL_SEARCH_EXHAUSTED;
-                    iterateSearch = false;
                     return false;
                 }
                 resetActiveCostMatrix();
@@ -243,47 +250,67 @@ public class HungarianGroupingAllocator<T> {
 //                Set<Assignment<T>> nextAssignmentsToOverride = new HashSet<>(exhaustedAssignments); Trying without the exhausted assignments.
                 Set<Assignment<T>> nextCombination = this.activeCombinatorial.getNextCombination();
                 if (nextCombination == null) {
-                    iterateSearch = false;
+//                    iterateSearch = false;
                     return false;
                 }
                 Set<Assignment<T>> nextAssignmentsToOverride = new HashSet<>(nextCombination);
-                    nextAssignmentsToOverride.removeIf(confirmedAssignmentSet::contains); // TODO Separate the singletons so this line isn't needed.
-                    if (nextAssignmentsToOverride.isEmpty()) continue;
-                    nextAssignmentsToOverride.forEach(assignment -> activeCostMatrix.overrideAssignmentCost(assignment, Double.POSITIVE_INFINITY));
-                    activeCostMatrix.computeMarginalTaskCosts();
-                    // It also has to still be a viable matrix.
-                    if (activeCostMatrix.checkRowsAndColumnsAreViable()) {
-                        // Then we can solve this matrix.
-                        getNextUnviableAssignmentCombination = false;
-                    }
-//                } COMMMENT 2112
+                nextAssignmentsToOverride.forEach(assignment -> activeCostMatrix.overrideAssignmentCost(assignment, Double.POSITIVE_INFINITY));
+                activeCostMatrix.computeMarginalTaskCosts();
+                // It also has to still be a viable matrix.
+                if (activeCostMatrix.checkRowsAndColumnsAreViable()) {
+                    // Then we can solve this matrix.
+                    getNextUnviableAssignmentCombination = false;
+                }
+
             }
 
 
             outcome = solveCostMatrix();
             if (outcome) {
                 iterativeLoop = false;
-                iterateSearch = false;
+//                iterateSearch = false; // I don't think we need to do this as the iteration was already switched off in solveCostMatrix()
             }
-
         }
 
         return outcome;
     }
 
     private boolean checkCombinatorialState() {
-        if (this.activeCombinatorial == null) {
+        if (this.activeCombinatorial == null || !activeCombinatorial.hasNextCombination()) {
             return createCombinatorial();
         } else if (activeCombinatorial.hasNextCombination()) {
             return true;
-        } else if (!activeCombinatorial.hasNextCombination()) {
-            this.viability = AllocationViability.COMBINATORIAL_SEARCH_EXHAUSTED;
-            return false;
         } else throw new IllegalStateException("What else could have happened? Combinatorial error.");
     }
 
+    /** Returns false if it was unable to create a new combinatorial - this means we have exhausted this search space.
+     * */
     private boolean createCombinatorial() {
-        // NEW CODE
+        // ASSUMPTION: we have solved at least one matrix, and this is still the "active matrix".
+        if (activeCostMatrix==null) {
+            return false;
+        }
+
+        // Only true if we're here after exhausting the active combinatorial.
+        if (activeCombinatorial != null) {
+            Set<Assignment<T>> elementSet = activeCombinatorial.getElementSet();
+
+            // We weren't able to make a viable branch using any of these,
+            // so eliminate them permanently as they are otherwise the global optimum;
+            elementSet.forEach(assignment -> initialCostMatrix.overrideAssignmentCost(assignment, Double.POSITIVE_INFINITY));
+
+            // Remove them from here as we don't need to check them anymore.
+            failedAssignmentBranches.remove(elementSet);
+
+            // Check we haven't now made the base matrix unviable. Doing so means we need to backtrack further.
+            if (!initialCostMatrix.checkRowsAndColumnsAreViable()) return false;
+        }
+
+        // Get the assignments, then set the matrix to null as we know it didn't lead to a viable branch.
+        Set<Assignment<T>> mostRecentlySucceededAssignments = activeCostMatrix.getAssignments();
+        if (mostRecentlySucceededAssignments.isEmpty()) return false;
+        activeCostMatrix = null;
+        this.failedAssignmentBranches.add(mostRecentlySucceededAssignments);
 
         Map<TaskRequest<T>, List<Assignment<T>>> viableAssignmentListMap = new HashMap<>();
         List<Assignment<T>> assignmentListVoidOrder = new ArrayList<>();
@@ -294,47 +321,37 @@ public class HungarianGroupingAllocator<T> {
         });
 
 
-        // For each linked list, if the size is greater than 1, take the first item.
-        // When all sets have only a single item remaining, that is the maximum number of viable combinations to void.
         int numberOfTasks = viableAssignmentListMap.keySet().size();
-        Set<TaskRequest<T>> tasksWithOnlyOneRemainingAssignment = new HashSet<>();
-        while (tasksWithOnlyOneRemainingAssignment.size() < numberOfTasks) {
+        Set<TaskRequest<T>> tasksWithNoMoreAssignments = new HashSet<>();
+        while (tasksWithNoMoreAssignments.size() < numberOfTasks) {
             for (Map.Entry<TaskRequest<T>, List<Assignment<T>>> entry : viableAssignmentListMap.entrySet()) {
                 TaskRequest<T> task = entry.getKey();
                 List<Assignment<T>> assignmentList = entry.getValue();
-                if (assignmentList.size() > 1) {
+                if (!assignmentList.isEmpty()) {
                     Assignment<T> nextAssignment = assignmentList.remove(0);
                     assignmentListVoidOrder.add(nextAssignment);
                 } else {
-                    tasksWithOnlyOneRemainingAssignment.add(task);
+                    tasksWithNoMoreAssignments.add(task);
                 }
             }
         }
 
         if (assignmentListVoidOrder.isEmpty()) return false;
 
-        Map<Assignment<T>, Integer> highRiskAssignmentMap = new HashMap<>();
-
-        unviableAssignmentCombinations.forEach(set -> set.forEach(assignment ->
-                        highRiskAssignmentMap.compute(assignment, (key, value) -> (value == null) ? 1 : value + 1)
-                )
-        );
-
+        Comparator<Assignment<T>> marginalCostLevel = getMarginalCostLevelComparator(initialCostMatrix);
         Comparator<Assignment<T>> indexComparator = Comparator.comparingInt(assignmentListVoidOrder::indexOf);
 
-        Comparator<Assignment<T>> assignmentRiskLevel = getRiskLevelComparator(highRiskAssignmentMap);
 
-        Comparator<Assignment<T>> marginalCostLevel = getMarginalCostLevelComparator(initialCostMatrix);
-
-        TreeSet<Assignment<T>> assignmentTreeSetInVoidOrder = new TreeSet<>(
+        TreeSet<Assignment<T>> assignmentTreeSet = new TreeSet<>(
                 marginalCostLevel
-                        .thenComparing(assignmentRiskLevel)
                         .thenComparing(indexComparator)
         );
 
-        assignmentTreeSetInVoidOrder.addAll(assignmentListVoidOrder);
+        // Add each assignment from the most recently successful assignment set, using the comparator below to determine the order.
+        assignmentTreeSet.addAll(mostRecentlySucceededAssignments);
 
-        this.activeCombinatorial = new ExhuastiveIterativeCombinatorial<>(assignmentTreeSetInVoidOrder);
+        this.activeCombinatorial = new ExhuastiveIterativeCombinatorial<>(assignmentTreeSet);
+
 
         return true;
     }
@@ -423,38 +440,37 @@ public class HungarianGroupingAllocator<T> {
         return sum;
     }
 
-    private void checkForUnviableAssignments() {
+    private boolean checkForUnviableAssignments() {
         Set<Assignment<T>> assignments = new HashSet<>(activeCostMatrix.getAssignments());
-        assignments.addAll(confirmedAssignmentSet);
 
-        List<Set<Assignment<T>>> list = unviableAssignmentCombinations.stream().filter(assignments::containsAll).toList();
 
-        if (!list.isEmpty()) {
-            useUnviableAssignmentModification = true;
-            bestCostMatrix = null;
-        } else useUnviableAssignmentModification = false;
+        return failedAssignmentBranches.contains(assignments);
+
     }
 
     public Set<Assignment<T>> getAssignedTasks() {
         return confirmedAssignmentSet.stream().filter(assignment -> !assignment.task().getClass().equals(DoNothingTask.class)).collect(Collectors.toUnmodifiableSet());
     }
 
-    public void addUnviableAssignmentSet(Set<Assignment<T>> unviableSet) {
+    protected void addUnviableAssignmentSet(Set<Assignment<T>> unviableSet) {
         if (unviableSet.isEmpty())
             return;
-        unviableAssignmentCombinations.add(unviableSet);
+        failedAssignmentBranches.add(unviableSet);
     }
 
     private boolean solveCostMatrix() {
 
 
         if (activeCostMatrix == null) {
-            resetActiveCostMatrix();
+            if (this.viability == AllocationViability.REAL_TASKS_ALLOCATED)
+                return true;
+            else
+                throw new IllegalStateException("No Cost Matrix to solve!" + this);
         }
 
         boolean checkForSolution = true;
         while (checkForSolution) {
-            boolean beginIterating = false;
+            boolean tryIterating = false;
 //        1. Find minimum crossings needed to cross all zeros and compare with size.
 //            Do we already have a solved matrix?
             checkForSolution = activeCostMatrix.applyMinimumCrossings();
@@ -462,25 +478,20 @@ public class HungarianGroupingAllocator<T> {
 //            If we seem to have a solved matrix...
             if (checkForSolution) {
                 // 4. Check all the assignments are valid as a set. TODO There may be a back door here where it can flip between these states...
-                checkForUnviableAssignments();
+                boolean foundUnviableAssignments = checkForUnviableAssignments();
 
-                if (useUnviableAssignmentModification) {
+                if (foundUnviableAssignments) {
                     // If there are some, we will need to break this loop and try the iteration of matrix generation.
-                    iterateSearch = true;
-                    beginIterating = true;
+                    tryIterating = true;
                     checkForSolution = false;
                 } else {
                     // When none of the viability conditions are breached, return true, so we can confirm these assignments.
-                    double sumOfAssignmentsActive = activeCostMatrix.getSumOfAssignments();
-                    double sumOfAssignmentsBest = bestCostMatrix == null ? Double.POSITIVE_INFINITY : bestCostMatrix.getSumOfAssignments();
-                    if (sumOfAssignmentsActive < sumOfAssignmentsBest) bestCostMatrix = activeCostMatrix;
-                    iterateSearch = false;
                     return true;
                 }
             }
 
 //        2. Assuming solution not reached, attempt to modify the matrix. If no modification was made, no progress can be made with this matrix.
-            if (!beginIterating) {
+            if (!tryIterating) {
                 checkForSolution = activeCostMatrix.modifyCostsByLowestUncrossedValue();
             }
         }
@@ -489,7 +500,7 @@ public class HungarianGroupingAllocator<T> {
     }
 
     public double getSumOfAssignmentCosts() {
-        return bestCostMatrix.getSumOfAssignments();
+        return activeCostMatrix.getSumOfAssignments();
     }
 
     public AllocationViability getViability() {
@@ -505,7 +516,11 @@ public class HungarianGroupingAllocator<T> {
     }
 
     public enum AllocationViability {
-        BASE_COSTS_CONTAINED_INFINITY_COLUMN, COMBINATORIAL_SEARCH_EXHAUSTED, BOTH_RECURSIVE_SEARCHES_TRIGGERED, REAL_TASKS_ALLOCATED, LIVE
+        BASE_COSTS_CONTAINED_INFINITY_COLUMN,
+        COMBINATORIAL_SEARCH_EXHAUSTED,
+        BOTH_RECURSIVE_SEARCHES_TRIGGERED,
+        REAL_TASKS_ALLOCATED,
+        LIVE
     }
 
 }

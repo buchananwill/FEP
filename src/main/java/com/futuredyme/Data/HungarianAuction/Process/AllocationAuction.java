@@ -5,7 +5,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.stream.Collectors;
 
 /**
  * Within the allocation framework, AllocationAuction acts as:
@@ -28,13 +27,10 @@ public class AllocationAuction<T> {
     private final int taskSize;
     private final TaskBatch<T> taskBatch;
     private final WorkerPool<T> workerPool;
-    private Set<ProtectedWorkers<T>> protectedWorkersSet;
     private final List<Set<Assignment<T>>> unviableAssignmentSets = new ArrayList<>();
     private HungarianGroupingAllocator<T> hungarianGroupingAllocator = null;
     private AuctionResult<T> currentResult;
     private AuctionState currentState;
-    private Set<AuctionResult<T>> unviableResults = new TreeSet<>(Comparator.comparing(AuctionResult::getTimestamp));
-
     public String getFailureMessage() {
         return failureMessage;
     }
@@ -74,33 +70,15 @@ public class AllocationAuction<T> {
 
     @Override
     public String toString() {
-        return "AllocationAuction{" +
-                "auctionId=" + auctionId +
-                ", taskBatch=" + taskBatch +
-                '}';
+        return "AllocationAuction{" + "auctionId=" + auctionId + ", taskBatch=" + taskBatch + '}';
     }
 
-    public int countBuyers() {
-        return taskBatch.size();
-    }
-
-
-    public void setProtectedResources(Set<ProtectedWorkers<T>> protectedWorkersSet) {
-        this.protectedWorkersSet = protectedWorkersSet;
-    }
-
-    public Set<TaskSource<T>> getTaskSources() {
-        return taskBatch.getTasks().stream().map(TaskRequest::getTaskSource).collect(Collectors.toSet());
-    }
 
     public void validateState() {
         currentState = AuctionState.VALIDATING_TASKS;
 
         if (taskBatch.size() > workerPool.countAvailableWorkerGroupings(taskSize)) {
-            failureMessage = "%s: Number of buyers (%d) cannot exceed number of lots (%d).".formatted(
-                    this,
-                    taskBatch.size(),
-                    workerPool.countAvailableWorkerGroupings(taskSize));
+            failureMessage = "%s: Number of buyers (%d) cannot exceed number of lots (%d).".formatted(this, taskBatch.size(), workerPool.countAvailableWorkerGroupings(taskSize));
             currentState = AuctionState.FAILURE;
             return;
         }
@@ -108,17 +86,17 @@ public class AllocationAuction<T> {
 //        If no buyers, end the auction.
         if (taskBatch.size() == 0) {
             currentState = AuctionState.COMPLETE_NULL;
-        } else currentState = AuctionState.AWAITING_BIDS;
+        } else currentState = AuctionState.READY_TO_CALL;
     }
 
     public AuctionState callAuction() {
         setEntryTokensLive(true);
 
         switch (currentState) {
-            case AWAITING_BIDS -> {
+            case READY_TO_CALL -> {
                 break;
             }
-            case FAILURE, COMPLETE_NULL, CANCELLED -> {
+            case FAILURE, COMPLETE_NULL -> {
                 return getCurrentState();
             }
             default -> {
@@ -141,8 +119,7 @@ public class AllocationAuction<T> {
             if (this.currentResult.getAssignmentSet().size() == taskBatch.size())
                 this.currentState = AuctionState.SUCCESS;
             else this.currentState = AuctionState.FAILURE;
-        } else
-            this.currentState = AuctionState.FAILURE;
+        } else this.currentState = AuctionState.FAILURE;
 
         setEntryTokensLive(false);
 
@@ -150,9 +127,7 @@ public class AllocationAuction<T> {
     }
 
     private void setEntryTokensLive(boolean state) {
-        taskBatch.getTasks().stream()
-                .map(TaskRequest::getEntryToken)
-                .forEach(entryToken -> entryToken.setAuctionIsLive(state));
+        taskBatch.getTasks().stream().map(TaskRequest::getEntryToken).forEach(entryToken -> entryToken.setAuctionIsLive(state));
     }
 
     private void initializeHungarianGroupingAllocator() {
@@ -167,33 +142,12 @@ public class AllocationAuction<T> {
             this.currentState = AuctionState.FAILURE;
             return;
         }
-        // Here is where protected workers and unviable assignment sets need to be added.
-
-        unviableAssignmentSets.forEach(this.hungarianGroupingAllocator::addUnviableAssignmentSet);
     }
 
     public AuctionState findAlternativeAllocation() {
-
-        boolean lookForAlternative = true;
-        while (lookForAlternative) {
-            if (this.currentState==AuctionState.SUCCESS) {
-                Set<Assignment<T>> assignmentSet = currentResult.getAssignmentSet();
-                this.hungarianGroupingAllocator.addUnviableAssignmentSet(assignmentSet);
-                this.unviableResults.add(currentResult);
-                this.addUnviableAssignmentSet(assignmentSet);
-                currentResult = null;
-            }
-            currentState = AuctionState.AWAITING_BIDS;
-            AuctionState nextResult = this.callAuction();
-            if (this.currentState == AuctionState.SUCCESS) {
-                lookForAlternative = false;
-            } else if (!this.hungarianGroupingAllocator.getViability().equals(HungarianGroupingAllocator.AllocationViability.LIVE)) {
-                lookForAlternative = false;
-            } else {
-                System.out.println("Searching for an alternative allocation...");
-            }
-        }
-
+        currentResult = null;
+        currentState = AuctionState.READY_TO_CALL;
+        AuctionState nextResult = this.callAuction();
 
         return this.currentState;
     }
@@ -219,10 +173,9 @@ public class AllocationAuction<T> {
     }
 
     public enum AuctionState {
-        INITIALISED, VALIDATING_TASKS, AWAITING_BIDS, ALLOCATING_WINS, SUCCESS, // Normal state sequence.
+        INITIALISED, VALIDATING_TASKS, READY_TO_CALL, SUCCESS, // Normal state sequence.
         FAILURE, // E.g. not enough workerGroupings, one or more tasks have no valid workerGroupings.
         TREE_FAILURE, // When we reach the root of an Allocation Tree without finding a viable path to completion.
         COMPLETE_NULL, // No tasks in the batch provided.
-        CANCELLED // Cancelled due to the failure of an auction higher up in the stack.
     }
 }

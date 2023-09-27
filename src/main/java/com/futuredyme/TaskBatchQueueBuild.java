@@ -28,7 +28,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-public class BuildTaskQueueOneTime {
+public class TaskBatchQueueBuild {
 
     private static final int DIFFICULT_ALLOCATION_COUNT_LIMIT = 10;
     private static final int EASY_ALLOCATION_THRESHOLD = 50;

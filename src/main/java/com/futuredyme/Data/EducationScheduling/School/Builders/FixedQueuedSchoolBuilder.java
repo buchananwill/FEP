@@ -96,7 +96,6 @@ public class FixedQueuedSchoolBuilder {
 
 
     private boolean allocateNextBatch(TaskBatch<CycleFactory> nextBatch) {
-        LocalTime start = LocalTime.now();
 
         MultiLayerCycleBox<Student> studentMultiLayerCycleBox = batchToBoxMap.get(nextBatch);
 

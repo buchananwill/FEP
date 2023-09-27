@@ -11,7 +11,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public class LessonCycleRegistry implements RegistryReadQueries<LessonCycle> {
+public class LessonCycleRegistry {
 
     private final Set<LessonCycle> allLessonCycles = new HashSet<>();
 
@@ -19,7 +19,7 @@ public class LessonCycleRegistry implements RegistryReadQueries<LessonCycle> {
 
     private LessonCyclesSnapshot currentSnapshot;
 
-    public Set<LessonCycle> getFactories() {
+    public Set<LessonCycle> getAllLessonCycles() {
         return new HashSet<>(allLessonCycles);
     }
 

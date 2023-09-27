@@ -112,7 +112,6 @@ public class TaskAuctionHouse<T> {
             TaskBatch<T> nextBatch = taskPool.getNextTaskBatch();
             AllocationAuction<T> allocationAuction = new AllocationAuction<>(workerPool, nextBatch);
             // Start the auction running.
-            allocationAuction.setProtectedResources(auctionSeries.getProtectedWorkersSet());
             allocationAuction.validateState();
             if (allocationAuction.getCurrentState() == AllocationAuction.AuctionState.COMPLETE_NULL) {
 //                System.out.println("Run out of buyers.");

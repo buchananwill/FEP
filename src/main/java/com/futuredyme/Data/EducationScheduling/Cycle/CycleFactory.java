@@ -109,8 +109,8 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
             pendingAllocationTokens.remove(entryToken);
             completedAllocationTokens.add(entryToken);
         }
-        addToLog("Lesson acquired: " + lessonTime);
-        addToLog("Number of domains available: " + unusedWorkerDomains.size());
+//        addToLog("Lesson acquired: " + lessonTime);
+//        addToLog("Number of domains available: " + unusedWorkerDomains.size());
 
         decrementIdealPeriods();
     }
@@ -163,8 +163,8 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         pendingAllocationTokens.add(entryToken);
         boxToConstrainCycle.assignWorkerGrouping(lessonTime, null);
         restoreDomainAvailability(lessonTime);
-        addToLog("Lesson time recalled: " + workerGrouping);
-        addToLog("Number of domains available: " + unusedWorkerDomains.size());
+//        addToLog("Lesson time recalled: " + workerGrouping); // REMOVED FOR SPEED
+//        addToLog("Number of domains available: " + unusedWorkerDomains.size()); // REMOVED FOR SPEED.
         incrementIdealPeriod();
     }
 

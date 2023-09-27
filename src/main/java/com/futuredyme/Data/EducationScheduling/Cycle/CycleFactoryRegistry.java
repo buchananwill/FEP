@@ -12,7 +12,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
-public class CycleFactoryRegistry implements RegistryReadQueries<CycleFactory>, CycleFactoryRegistryReadOnly {
+public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
     private final Map<AbstractCycleBox<? extends Person>, Set<CycleFactory>> cycleBoxFactoryMap = new ConcurrentHashMap<>();
     private final Map<YearGroup, Map<Set<Course>, List<CycleFactory>>> yearGroupElectiveFactoryMap = new ConcurrentHashMap<>();
     private final Map<CarouselFactory, Set<CycleFactory>> carouselFactorySetMap = new ConcurrentHashMap<>();

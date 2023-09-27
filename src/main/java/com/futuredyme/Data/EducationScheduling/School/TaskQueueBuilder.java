@@ -39,15 +39,15 @@ public class TaskQueueBuilder {
         Comparator<TaskBatch<CycleFactory>> taskLength = Comparator.comparing(TaskBatch::getTaskLength);
         Comparator<TaskBatch<CycleFactory>> size = Comparator.comparing(TaskBatch::size);
         Comparator<TaskBatch<CycleFactory>> bandwidth = Comparator.comparing(TaskBatch::getMaxTaskBandwidth);
-        Comparator<TaskBatch<CycleFactory>> taskID = Comparator.comparing(TaskBatch::hashCode);
+        Comparator<TaskBatch<CycleFactory>> batchID = Comparator.comparing(TaskBatch::hashCode);
 
-        taskBatchSortedSet = new TreeSet<>(nesting // Least nesting first - i.e. the root of the allocation tree.
-                .thenComparing(yearGroup.reversed())
-                .thenComparing(boxID)
-                .thenComparing(taskLength.reversed())  // Largest task lengths first.
-                .thenComparing(size) // Batches with fewest tasks first, to keep the combinations suppressed.
-                .thenComparing(bandwidth.reversed()) // Bigger bandwidth first.
-                .thenComparing(taskID));
+        taskBatchSortedSet = new TreeSet<>(nesting // Least nesting first - i.e. the root of the allocation tree. #1
+                .thenComparing(yearGroup.reversed()) // #2
+                .thenComparing(boxID) // #3
+                .thenComparing(taskLength.reversed())  // Largest task lengths first. #4
+                .thenComparing(size) // Batches with fewest tasks first, to keep the combinations suppressed. #5
+                .thenComparing(bandwidth.reversed()) // Bigger bandwidth first. #6
+                .thenComparing(batchID)); // Tie breaker #7
     }
 
     public Deque<TaskBatch<CycleFactory>> getTaskBatchForwardsDeque() {

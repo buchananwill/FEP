@@ -1,4 +1,4 @@
-package com.futuredyme.Development;
+package com.futuredyme.Data.HungarianAuction.Process;
 
 import com.futuredyme.Data.HungarianAuction.Elements.Assignment;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskBatch;
