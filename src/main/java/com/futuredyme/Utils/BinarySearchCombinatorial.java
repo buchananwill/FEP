@@ -79,4 +79,38 @@ public class BinarySearchCombinatorial<T> {
             System.out.println(testCombinatorial.getNextBinaryCombination());
         }
     }
+
+   public static void generateCombinations(int n, int r) {
+        int[] combination = new int[r];
+        
+        // Initialize first combination
+        for (int i = 0; i < r; i++) {
+            combination[i] = i;
+        }
+        
+        while (true) {
+            // Print the current combination
+            for (int i = 0; i < r; i++) {
+                System.out.print((combination[i] + 1) + " ");
+            }
+            System.out.println();
+            
+            // Find the rightmost element that can be incremented
+            int i = r - 1;
+            while (i >= 0 && combination[i] == n - r + i) {
+                i--;
+            }
+            
+            // All combinations have been generated
+            if (i < 0) {
+                return;
+            }
+            
+            // Increment the rightmost element and reset subsequent elements
+            combination[i]++;
+            for (int j = i + 1; j < r; j++) {
+                combination[j] = combination[j - 1] + 1;
+            }
+        }
+    }
 }
