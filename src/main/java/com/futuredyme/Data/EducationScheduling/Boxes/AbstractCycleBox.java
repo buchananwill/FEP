@@ -25,11 +25,13 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
     protected final int id;
     protected final Map<Worker<CycleFactory>, Set<WorkerDomain<CycleFactory>>> workerToDomainSetMap = new HashMap<>();
     protected final Map<Worker<CycleFactory>, CanTessellate<CycleFactory>> workerToOccupierMap = new HashMap<>();
+    protected Set<Worker<CycleFactory>> unMappedWorkersCache =null;
     protected final Set<CanTessellate<CycleFactory>> cyclesAtThisLevel = new HashSet<>();
     protected Set<WorkerDomain<CycleFactory>> workerDomains;
     protected List<Observer> observers = new ArrayList<>();
     protected MultiLayerCycleBox<? extends Person> parentBox;
     protected String description;
+    protected Set<WorkerDomain<CycleFactory>> domainsWithAvailabilityCache;
 
 
     public AbstractCycleBox(@NotNull Set<WorkerDomain<CycleFactory>> workerDomains) {
@@ -144,16 +146,19 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
 
     @Override
     public Set<WorkerDomain<CycleFactory>> getDomainsWithAvailability() {
-        HashSet<WorkerDomain<CycleFactory>> domainsAvailableHashSet = new HashSet<>();
-        HashSet<WorkerDomain<CycleFactory>> domainsHashSetUnchecked = new HashSet<>(this.workerDomains);
-        Deque<Worker<CycleFactory>> unmappedWorkerDeque = new ArrayDeque<>(getUnMappedWorkersFullHierarchy());
-        while (!domainsHashSetUnchecked.isEmpty() && !unmappedWorkerDeque.isEmpty()) {
-            Worker<CycleFactory> nextAvailableWorker = unmappedWorkerDeque.poll();
-            Set<WorkerDomain<CycleFactory>> workerDomainSet = workerToDomainSetMap.get(nextAvailableWorker);
-            domainsAvailableHashSet.addAll(workerDomainSet);
-            domainsHashSetUnchecked.removeAll(workerDomainSet);
+        if (domainsWithAvailabilityCache == null) {
+            HashSet<WorkerDomain<CycleFactory>> domainsAvailableHashSet = new HashSet<>();
+            HashSet<WorkerDomain<CycleFactory>> domainsHashSetUnchecked = new HashSet<>(this.workerDomains);
+            Deque<Worker<CycleFactory>> unmappedWorkerDeque = new ArrayDeque<>(getUnMappedWorkersFullHierarchy());
+            while (!domainsHashSetUnchecked.isEmpty() && !unmappedWorkerDeque.isEmpty()) {
+                Worker<CycleFactory> nextAvailableWorker = unmappedWorkerDeque.poll();
+                Set<WorkerDomain<CycleFactory>> workerDomainSet = workerToDomainSetMap.get(nextAvailableWorker);
+                domainsAvailableHashSet.addAll(workerDomainSet);
+                domainsHashSetUnchecked.removeAll(workerDomainSet);
+            }
+            domainsWithAvailabilityCache = domainsAvailableHashSet;
         }
-        return domainsAvailableHashSet;
+        return domainsWithAvailabilityCache;
     }
 
     @Override
@@ -186,10 +191,13 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
 
     @Override
     public Set<Worker<CycleFactory>> getUnMappedWorkersFullHierarchy() {
-        Set<Worker<CycleFactory>> unMappedUnitsThisLevel = new HashSet<>(getUnMappedWorkersThisLevel());
-        unMappedUnitsThisLevel.removeAll(getMappedWorkersIncludingParents());
-        unMappedUnitsThisLevel.removeAll(getMappedWorkersIncludingChildren());
-        return unMappedUnitsThisLevel;
+        if (unMappedWorkersCache == null) {
+            Set<Worker<CycleFactory>> unMappedUnitsFullHierarchy = new HashSet<>(getUnMappedWorkersThisLevel());
+            unMappedUnitsFullHierarchy.removeAll(getMappedWorkersIncludingParents());
+            unMappedUnitsFullHierarchy.removeAll(getMappedWorkersIncludingChildren());
+            unMappedWorkersCache = unMappedUnitsFullHierarchy;
+        }
+        return unMappedWorkersCache;
     }
 
     @Override
@@ -209,6 +217,8 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
     }
 
     protected void notifyThisLevel() {
+        this.unMappedWorkersCache = null;
+        this.domainsWithAvailabilityCache = null;
         for (Observer o :
                 observers) {
             o.update();

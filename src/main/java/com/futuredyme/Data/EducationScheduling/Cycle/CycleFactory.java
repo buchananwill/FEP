@@ -189,6 +189,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
             return;
         }
         Set<WorkerDomain<CycleFactory>> domainsWithAvailability = boxToConstrainCycle.getDomainsWithAvailability();
+        unusedWorkerDomains.clear();
         unusedWorkerDomains.addAll(domainsWithAvailability);
         unusedWorkerDomains.removeAll(usedDomainMap.values().stream().flatMap(Set::stream).collect(Collectors.toSet()));
         allocationCostFunctionList = allocationCostCalculator.apply(this);
