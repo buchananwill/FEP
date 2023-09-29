@@ -55,7 +55,7 @@ public class FixedQueuedSchoolBuilder {
     public AllocationAuction.AuctionState processTaskBatchQueue() {
         boolean processForwards = true;
         int startingQueueSize = forwardsQueue.size();
-
+        int currentRootNode = 0;
         while (!forwardsQueue.isEmpty()) {
             if (forwardsQueue.size() + backwardsQueue.size() != startingQueueSize)
                 throw new IllegalStateException("Batch disappeared!");
@@ -84,6 +84,11 @@ public class FixedQueuedSchoolBuilder {
                     backwardsQueue.push(previousBatch);
                     batchToBoxMap.get(previousBatch).notifyFullStack();
                     processForwards = true;
+                    if (currentRootNode != backwardsQueue.size()) {
+                        String progress = currentRootNode < backwardsQueue.size() ? "Forwards... :-) " : "Backwards... :-(";
+                        currentRootNode = backwardsQueue.size();
+                        System.out.println("Current root node of search: " + currentRootNode + " " + progress);
+                    }
                 }
                 else
                     forwardsQueue.push(previousBatch);

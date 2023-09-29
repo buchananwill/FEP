@@ -17,10 +17,7 @@ public class TestWorker implements WorkerGrouping<Integer> {
 
     @Override
     public String toString() {
-        return "TestWorker{" +
-                "id=" + id +
-                ", workerName='" + workerName + '\'' +
-                '}';
+        return "workerName='" + workerName + '\'';
     }
 
     public TestWorker() {

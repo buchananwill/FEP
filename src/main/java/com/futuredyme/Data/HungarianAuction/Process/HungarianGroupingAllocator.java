@@ -1,6 +1,8 @@
 package com.futuredyme.Data.HungarianAuction.Process;
 
 import com.futuredyme.Data.HungarianAuction.Elements.*;
+import com.futuredyme.Utils.BinSearchCombAdvanced;
+import com.futuredyme.Utils.BinarySearchCombinatorial;
 import com.futuredyme.Utils.ExhuastiveIterativeCombinatorial;
 import org.jetbrains.annotations.NotNull;
 
@@ -42,7 +44,7 @@ public class HungarianGroupingAllocator<T> {
     private final Set<CostMatrixWorkerGroupings<T>> invalidMatrices = new TreeSet<>(Comparator.comparing(CostMatrixWorkerGroupings::getId));
     int solvedMatrices = 0;
     private CostMatrixWorkerGroupings<T> activeCostMatrix = null;
-    private ExhuastiveIterativeCombinatorial<Assignment<T>> activeCombinatorial = null;
+    private BinSearchCombAdvanced<Assignment<T>> activeCombinatorial = null;
     private AllocationViability viability;
 
     private int doNothingTaskCount;
@@ -75,13 +77,7 @@ public class HungarianGroupingAllocator<T> {
         } else {
             this.viability = AllocationViability.LIVE;
         }
-//        for (TaskRequest<T> taskRequest : unassignedTasks) {
-//            if (taskRequest.noFiniteCostOffered()) {
-//                taskRequest.tenderGroupingCosts(unassignedWorkerGroupings);
-//                this.viability = AllocationViability.BASE_COSTS_CONTAINED_INFINITY_COLUMN;
-//                return;
-//            }
-//        }
+
     }
 
     private CostMatrixWorkerGroupings<T> computeCostMatrix() {
@@ -213,7 +209,7 @@ public class HungarianGroupingAllocator<T> {
         // 1. The last matrix provided a viable solution. ALWAYS TRUE HERE.
         // 2. That solution was later rejected. ALWAYS TRUE HERE.
         // 3. The combinatorial has additional values to generate.
-        if (this.activeCombinatorial != null && activeCombinatorial.hasNextCombination()) {
+        if (this.activeCombinatorial != null && activeCombinatorial.hasNext()) {
             // What do we do?? add the combination to the failed branches.
             Set<Assignment<T>> failedAssignmentBranch = this.activeCostMatrix.getAssignments();
             failedAssignmentBranches.add(failedAssignmentBranch);
@@ -248,10 +244,12 @@ public class HungarianGroupingAllocator<T> {
                 resetActiveCostMatrix();
                 // 2. Add the assignments that have been exhausted.
 //                Set<Assignment<T>> nextAssignmentsToOverride = new HashSet<>(exhaustedAssignments); Trying without the exhausted assignments.
-                Set<Assignment<T>> nextCombination = this.activeCombinatorial.getNextCombination();
+                Set<Assignment<T>> nextCombination = this.activeCombinatorial.getNext();
                 if (nextCombination == null) {
 //                    iterateSearch = false;
                     return false;
+                } else if (nextCombination.isEmpty()) {
+                    continue;
                 }
                 Set<Assignment<T>> nextAssignmentsToOverride = new HashSet<>(nextCombination);
                 nextAssignmentsToOverride.forEach(assignment -> activeCostMatrix.overrideAssignmentCost(assignment, Double.POSITIVE_INFINITY));
@@ -260,6 +258,9 @@ public class HungarianGroupingAllocator<T> {
                 if (activeCostMatrix.checkRowsAndColumnsAreViable()) {
                     // Then we can solve this matrix.
                     getNextUnviableAssignmentCombination = false;
+                } else {
+                    // In theory, since the current override combination on its own made the matrix invalid, we can add it to the avoid list.
+                    this.activeCombinatorial.addAvoidSet(nextCombination);
                 }
 
             }
@@ -276,9 +277,9 @@ public class HungarianGroupingAllocator<T> {
     }
 
     private boolean checkCombinatorialState() {
-        if (this.activeCombinatorial == null || !activeCombinatorial.hasNextCombination()) {
+        if (this.activeCombinatorial == null || !activeCombinatorial.hasNext()) {
             return createCombinatorial();
-        } else if (activeCombinatorial.hasNextCombination()) {
+        } else if (activeCombinatorial.hasNext()) {
             return true;
         } else throw new IllegalStateException("What else could have happened? Combinatorial error.");
     }
@@ -287,6 +288,7 @@ public class HungarianGroupingAllocator<T> {
      * */
     private boolean createCombinatorial() {
         // ASSUMPTION: we have solved at least one matrix, and this is still the "active matrix".
+        // TODO replace this combinatorial framework with the BinarySearchCombinatorial, and the progressive elimination of assignments that are necessary for the matrix to remain viable.
         if (activeCostMatrix==null) {
             return false;
         }
@@ -312,7 +314,14 @@ public class HungarianGroupingAllocator<T> {
         activeCostMatrix = null;
         this.failedAssignmentBranches.add(mostRecentlySucceededAssignments);
 
-        Map<TaskRequest<T>, List<Assignment<T>>> viableAssignmentListMap = new HashMap<>();
+        Comparator<TaskRequest<T>> viableAssignmentCountComparator = (task1, task2) -> {
+            int count1 = viableAssignmentMap.get(task1).size();
+            int count2 = viableAssignmentMap.get(task2).size();
+            if (count1!=count2) return count1 - count2;
+            else return task1.hashCode() - task2.hashCode();
+        };
+
+        Map<TaskRequest<T>, List<Assignment<T>>> viableAssignmentListMap = new TreeMap<>(viableAssignmentCountComparator);
         List<Assignment<T>> assignmentListVoidOrder = new ArrayList<>();
         viableAssignmentMap.forEach((task, set) -> {
             Set<Assignment<T>> assignmentSet = this.convertToHypotheticalAssignments(task, set);
@@ -343,14 +352,13 @@ public class HungarianGroupingAllocator<T> {
 
 
         TreeSet<Assignment<T>> assignmentTreeSet = new TreeSet<>(
-                marginalCostLevel
-                        .thenComparing(indexComparator)
+                marginalCostLevel.thenComparing(indexComparator)
         );
 
         // Add each assignment from the most recently successful assignment set, using the comparator below to determine the order.
         assignmentTreeSet.addAll(mostRecentlySucceededAssignments);
 
-        this.activeCombinatorial = new ExhuastiveIterativeCombinatorial<>(assignmentTreeSet);
+        this.activeCombinatorial = new BinSearchCombAdvanced<>(assignmentTreeSet);
 
 
         return true;

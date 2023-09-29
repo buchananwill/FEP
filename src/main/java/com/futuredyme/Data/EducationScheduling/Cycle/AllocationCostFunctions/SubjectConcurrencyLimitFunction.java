@@ -19,6 +19,7 @@ public class SubjectConcurrencyLimitFunction extends AllocationCostFunction{
 
     @Override
     public Double apply(LessonTime lessonTime) {
-        return concurrencySnapshot.getMaxConcurrency(academicSubject, lessonTime) + bandwidth > limit ? Double.POSITIVE_INFINITY : 0;
+        int existingConcurrency = concurrencySnapshot.getMaxConcurrency(academicSubject, lessonTime);
+        return existingConcurrency + bandwidth > limit ? Double.POSITIVE_INFINITY : existingConcurrency;
     }
 }

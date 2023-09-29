@@ -16,10 +16,7 @@ public class TestTask implements TaskSource<Integer> {
 
     @Override
     public String toString() {
-        return "TestTask{" +
-                "id=" + id +
-                ", taskName='" + taskName + '\'' +
-                '}';
+        return "taskName='" + taskName + '\'';
     }
 
     public TestTask() {
