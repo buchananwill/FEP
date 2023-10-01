@@ -21,8 +21,17 @@ public class Person {
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE, CascadeType.REFRESH})
     private PersonName familyName;
 
-    @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.REMOVE, CascadeType.REFRESH})
-    List<PersonName> middleNames = new ArrayList<>();
+    /** Compiler doesn't like these annotations - but they've been tested and work fine.
+     * */
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinTable(
+            name = "person_personName", // This should match your join table name in the database
+            joinColumns = @JoinColumn(name = "person_id"), // This should match your join table's column
+
+            inverseJoinColumns = @JoinColumn(name = "personName_value") // Match your join table's inverse column
+    )
+    @OrderColumn(name = "middle_name_position")
+    private List<PersonName> middleNames = new ArrayList<>();
 
     public Person(String personalName, String familyName) {
         setFamilyName(familyName);
@@ -100,5 +109,10 @@ public class Person {
 
     public int getDevId() {
         return devId;
+    }
+
+    public void setMiddleNames(List<PersonName> list) {
+        middleNames.clear();
+        middleNames.addAll(list);
     }
 }

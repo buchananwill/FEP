@@ -10,6 +10,7 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class TestPersistence {
@@ -23,6 +24,11 @@ public class TestPersistence {
         for (int i = 0; i < 50; i++) {
             String[] names = Utils.splitNames(randomNameGenerator.getNextName());
             people.add(new Person(names[0], names[1]));
+        }
+        for (int i = 0; i < 50; i++) {
+            String[] middleNames = Utils.splitNames(randomNameGenerator.getNextName());
+            List<PersonName> list = Arrays.stream(middleNames).map(PersonName.Factory::computeIfAbsent).toList();
+            people.get(i).setMiddleNames(list);
         }
 
         SessionFactory sessionFactory = HibernateConfiguration.getSessionFactory();
