@@ -18,24 +18,24 @@ import java.util.*;
 public class DomainDivisionViaHourDurations {
     public static Set<WorkerDomain<CycleFactory>> calculateDomains(
             TimetableQuery timetableQuery,
-            Set<TimetablePeriod> timetablePeriods,
+            Set<CycleDivision> cycleDivisions,
             Duration minimumInterEventDuration) {
         // 1. Make a PriorityQueue.
-        PriorityQueue<TimetablePeriod> periodPriorityQueue = new PriorityQueue<>(timetablePeriods);
+        PriorityQueue<CycleDivision> periodPriorityQueue = new PriorityQueue<>(cycleDivisions);
         // 2. Make a set containing the first TimetablePeriod.
-        Deque<TimetablePeriod> domainedPeriodDeque = new ArrayDeque<>();
+        Deque<CycleDivision> domainedPeriodDeque = new ArrayDeque<>();
 
         Set<WorkerDomain<CycleFactory>> workerDomainSet = new HashSet<>();
         Set<Worker<CycleFactory>> currentSet = new HashSet<>();
 
         while (!periodPriorityQueue.isEmpty()) {
-            TimetablePeriod centralMemberOfSet = periodPriorityQueue.poll();
+            CycleDivision centralMemberOfSet = periodPriorityQueue.poll();
             domainedPeriodDeque.push(centralMemberOfSet);
             currentSet.add(centralMemberOfSet);
             boolean checkBackwards = true;
             // 5. Check back through the most recently added elements, until we find one that doesn't belong in the new set.
             while (checkBackwards && !domainedPeriodDeque.isEmpty()) {
-                TimetablePeriod previousPeriod = domainedPeriodDeque.poll();
+                CycleDivision previousPeriod = domainedPeriodDeque.poll();
                 if (timetableQuery.proximityViolation(centralMemberOfSet, previousPeriod, minimumInterEventDuration)) {
                     currentSet.add(previousPeriod);
                 } else {
@@ -46,7 +46,7 @@ public class DomainDivisionViaHourDurations {
             boolean checkForwards = true;
             while (checkForwards && !periodPriorityQueue.isEmpty()) {
                 // 3. Add elements from the deque, but store the added elements in a deque.
-                TimetablePeriod nextPeriod = periodPriorityQueue.poll();
+                CycleDivision nextPeriod = periodPriorityQueue.poll();
                 if (timetableQuery.proximityViolation(centralMemberOfSet, nextPeriod, minimumInterEventDuration)) {
                     currentSet.add(nextPeriod);
                     domainedPeriodDeque.push(nextPeriod);

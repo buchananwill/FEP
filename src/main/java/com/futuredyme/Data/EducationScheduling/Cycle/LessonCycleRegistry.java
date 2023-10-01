@@ -3,9 +3,8 @@ package com.futuredyme.Data.EducationScheduling.Cycle;
 import com.futuredyme.Data.Education.AcademicSubject;
 import com.futuredyme.Data.EducationScheduling.Filters;
 import com.futuredyme.Data.People.Student;
-import com.futuredyme.Data.Registry.RegistryReadQueries;
 import com.futuredyme.Data.Scheduling.LessonTime;
-import com.futuredyme.Data.Scheduling.TimetablePeriod;
+import com.futuredyme.Data.Scheduling.CycleDivision;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -15,7 +14,7 @@ public class LessonCycleRegistry {
 
     private final Set<LessonCycle> allLessonCycles = new HashSet<>();
 
-    private final HashMap<AcademicSubject, Map<TimetablePeriod, Set<LessonCycle>>> exclusionCache = new HashMap<>();
+    private final HashMap<AcademicSubject, Map<CycleDivision, Set<LessonCycle>>> exclusionCache = new HashMap<>();
 
     private LessonCyclesSnapshot currentSnapshot;
 
@@ -69,10 +68,10 @@ public class LessonCycleRegistry {
 
 
 
-    private void addTimetablePeriodToCache(TimetablePeriod period, LessonCycle lessonCycle, HashMap<AcademicSubject, Map<TimetablePeriod, Set<LessonCycle>>> exclusionCache) {
+    private void addTimetablePeriodToCache(CycleDivision period, LessonCycle lessonCycle, HashMap<AcademicSubject, Map<CycleDivision, Set<LessonCycle>>> exclusionCache) {
         AcademicSubject subject = lessonCycle.getSubject();
         if (!exclusionCache.containsKey(subject)) exclusionCache.put(subject, new HashMap<>());
-        Map<TimetablePeriod, Set<LessonCycle>> subjectExclusionCache = exclusionCache.get(subject);
+        Map<CycleDivision, Set<LessonCycle>> subjectExclusionCache = exclusionCache.get(subject);
 
         if (!subjectExclusionCache.containsKey(period)) subjectExclusionCache.put(period, new HashSet<>());
 
@@ -85,13 +84,13 @@ public class LessonCycleRegistry {
         return stream().filter(cycle -> Filters.cycleContainsStudent(cycle, student)).toList();
     }
 
-    public Set<TimetablePeriod> getPeriodsForStudent(Student student) {
+    public Set<CycleDivision> getPeriodsForStudent(Student student) {
         return getCyclesForStudent(student).stream()
                 .flatMap(LessonCycle::stream)
                 .collect(Collectors.toSet());
     }
 
-    public synchronized SubjectConcurrency getRegistrySnapshot() {
+    public synchronized SubjectConcurrencySnapshot getRegistrySnapshot() {
         if (currentSnapshot==null) {
             buildSnapshot();
         }
@@ -100,7 +99,7 @@ public class LessonCycleRegistry {
     }
 
     private void buildSnapshot() {
-        HashMap<AcademicSubject, Map<TimetablePeriod, Set<LessonCycle>>> updatedExclusionCache = new HashMap<>();
+        HashMap<AcademicSubject, Map<CycleDivision, Set<LessonCycle>>> updatedExclusionCache = new HashMap<>();
         Set<AcademicSubject> existingSubjectCaches = exclusionCache.keySet();
         for (AcademicSubject academicSubject : existingSubjectCaches) {
             updatedExclusionCache.put(academicSubject, this.exclusionCache.get(academicSubject));

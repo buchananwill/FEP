@@ -7,14 +7,14 @@ import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.People.Teacher;
 import com.futuredyme.Data.Scheduling.LessonTime;
-import com.futuredyme.Data.Scheduling.TimetablePeriod;
+import com.futuredyme.Data.Scheduling.CycleDivision;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 
 import java.time.Duration;
 import java.util.*;
 import java.util.stream.Stream;
 
-import static com.futuredyme.Data.Scheduling.Timetable.SECONDS_IN_A_DAY;
+import static com.futuredyme.Data.Scheduling.Constants.SECONDS_IN_A_DAY;
 
 public class LessonCycle implements CanTessellate<CycleFactory>{
     private static final SubjectSpecificCounters subjectIdentifier = SubjectSpecificCounters.getInstance();
@@ -28,7 +28,7 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
     private final List<Teacher> teachersList = new ArrayList<>();
     private final Set<LessonTime> lessonTimes = new HashSet<>();
     private final Set<Student> enrolledStudents = new HashSet<>();
-    Set<TimetablePeriod> allPeriods = new HashSet<>();
+    Set<CycleDivision> allPeriods = new HashSet<>();
     private boolean buildStatus = false;
 
     public LessonCycle(Course course) {
@@ -61,7 +61,7 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
         return enrolledStudents.size();
     }
 
-    public Stream<TimetablePeriod> stream() {
+    public Stream<CycleDivision> stream() {
         return allPeriods.stream();
     }
 
@@ -88,17 +88,17 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
         if (this.lessonTimes.isEmpty()) {
             throw new IllegalArgumentException("Cannot get start time of empty lesson cycle.");
         }
-        TimetablePeriod firstPeriod = getPeriodsList().get(0);
+        CycleDivision firstPeriod = getPeriodsList().get(0);
         int startTimeSeconds = firstPeriod.getStartTime().toSecondOfDay();
         int daysToSeconds = (firstPeriod.getZeroIndexedCycleDay()) * SECONDS_IN_A_DAY;
         return (long) startTimeSeconds + daysToSeconds;
 
     }
 
-    public List<TimetablePeriod> getPeriodsList() {
-    List<TimetablePeriod> timetablePeriodList = new ArrayList<>(allPeriods);
-    timetablePeriodList.sort(Comparator.naturalOrder());
-        return timetablePeriodList;
+    public List<CycleDivision> getPeriodsList() {
+    List<CycleDivision> cycleDivisionList = new ArrayList<>(allPeriods);
+    cycleDivisionList.sort(Comparator.naturalOrder());
+        return cycleDivisionList;
 
     }
 
@@ -107,7 +107,7 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
             throw new IllegalArgumentException("Cannot get start time of empty lesson cycle.");
         }
 
-        TimetablePeriod lastPeriod = getPeriodsList().get(getPeriodsList().size()-1);
+        CycleDivision lastPeriod = getPeriodsList().get(getPeriodsList().size()-1);
         int endTimeSeconds = lastPeriod.getEndTime().toSecondOfDay();
         int daysToSeconds = (lastPeriod.getZeroIndexedCycleDay()) * SECONDS_IN_A_DAY;
         return (long) endTimeSeconds + daysToSeconds;
@@ -147,7 +147,7 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
     public boolean removeLesson(LessonTime lessonTime) {
         boolean stateChange = this.lessonTimes.remove(lessonTime);
         if (stateChange) {
-            Set<TimetablePeriod> updatedPeriods = new HashSet<>(allPeriods);
+            Set<CycleDivision> updatedPeriods = new HashSet<>(allPeriods);
             lessonTime.getTimetablePeriods().forEach(updatedPeriods::remove);
             this.allPeriods = updatedPeriods;
         }

@@ -7,7 +7,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.Timetable;
-import com.futuredyme.Data.Scheduling.TimetablePeriod;
+import com.futuredyme.Data.Scheduling.CycleDivision;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 import com.futuredyme.GUI.Actions.ConsolePrintPeriodAndSubjects;
 import com.futuredyme.GUI.Components.CycleBoxChooser;
@@ -43,7 +43,7 @@ public class GUITest extends JFrame implements ItemListener {
         Collections.sort(boxList);
         this.timetable = timetable;
         Container contentPane = this.getContentPane();
-        List<TimetablePeriod> periodsList = timetable.getPeriods();
+        List<CycleDivision> periodsList = timetable.getPeriods();
         this.setLayout(new BoxLayout(contentPane, BoxLayout.Y_AXIS));
 
         boxChooser = new CycleBoxChooser();
@@ -104,7 +104,7 @@ public class GUITest extends JFrame implements ItemListener {
                 .collect(Collectors.toSet());
         allPeriods.removeAll(timetablePeriods);
         if (!allPeriods.isEmpty()) {
-            allPeriods.forEach(tPeriod -> this.sendInfoToPanel(" ", (TimetablePeriod) tPeriod));
+            allPeriods.forEach(tPeriod -> this.sendInfoToPanel(" ", (CycleDivision) tPeriod));
         }
     }
 
@@ -122,8 +122,8 @@ public class GUITest extends JFrame implements ItemListener {
         lessonCycle.stream().forEach(timetablePeriod -> this.sendInfoToPanel(formattedSubject, timetablePeriod));
     }
 
-    private void sendInfoToPanel(String info, TimetablePeriod timetablePeriod) {
-        PeriodJP periodJP = periodToPanelMap.get(timetablePeriod);
+    private void sendInfoToPanel(String info, CycleDivision cycleDivision) {
+        PeriodJP periodJP = periodToPanelMap.get(cycleDivision);
         SwingUtilities.invokeLater(() -> periodJP.setInfoText(info));
     }
 }

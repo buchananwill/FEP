@@ -1,10 +1,13 @@
 package com.futuredyme.Sandbox;
 
+import com.futuredyme.Data.Scheduling.TimeDivision;
 import com.futuredyme.Data.Scheduling.Timetable;
-import com.futuredyme.Data.Scheduling.TimetablePeriod;
+import com.futuredyme.Data.Scheduling.CycleDivision;
 
 import java.time.DayOfWeek;
 import java.time.LocalTime;
+import java.util.HashMap;
+import java.util.Map;
 
 public class JuddTimetableConstants {
     private static final int NUMBER_OF_PERIODS = 6;
@@ -112,14 +115,19 @@ public class JuddTimetableConstants {
     }
 
     public static Timetable buildTimetable() {
+        Map<LocalTime, TimeDivision> timeDivisionMap = new HashMap<>();
+
         Timetable juddTimetable = new Timetable(2);
         for (int week = 0; week < juddTimetable.getCycleLengthInWeeks(); week++) {
             for (int dayValue = 0; dayValue < getSchoolDays().length; dayValue++) {
                 DayOfWeek day = getSchoolDays()[dayValue];
                 for (int period = 0; period < NUMBER_OF_PERIODS; period++) {
-                    juddTimetable.addPeriod(new TimetablePeriod(
-                            getPeriodStartTime(week, day, period),
-                            getPeriodEndTime(week, day, period),
+                    LocalTime periodStartTime = getPeriodStartTime(week, day, period);
+                    LocalTime periodEndTime = getPeriodEndTime(week, day, period);
+                    TimeDivision timeDivision = timeDivisionMap.computeIfAbsent(periodStartTime, k -> new TimeDivision(periodStartTime, periodEndTime));
+
+                    juddTimetable.addPeriod(new CycleDivision(
+                            timeDivision,
                             day,
                             week
                     ));

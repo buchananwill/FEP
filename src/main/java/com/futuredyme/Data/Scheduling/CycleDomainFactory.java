@@ -1,7 +1,6 @@
 package com.futuredyme.Data.Scheduling;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
-import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerDomain;
 
 
@@ -38,7 +37,7 @@ public class CycleDomainFactory {
 
     private Set<WorkerDomain<CycleFactory>> createTemplates(Duration domainSize) {
         Set<LessonTime> lessonsAllSizes = timetableQuery.getLessonsAllSizes();
-        Set<TimetablePeriod> allPeriods = timetableQuery.getAllPeriods();
+        Set<CycleDivision> allPeriods = timetableQuery.getAllPeriods();
         Set<WorkerDomain<CycleFactory>> workerDomains = DomainDivisionViaHourDurations.calculateDomains(timetableQuery, allPeriods, domainSize);
 
         workerDomains.forEach(timetablePeriodDomain ->

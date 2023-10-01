@@ -1,12 +1,9 @@
 package com.futuredyme.GUI.Panels;
 
-import com.futuredyme.Data.Scheduling.TimetablePeriod;
 import com.futuredyme.GUI.Config.Colors;
-import com.futuredyme.GUI.Interfaces.SchedulingAction;
 
 import javax.swing.*;
 import javax.swing.border.LineBorder;
-import javax.swing.border.StrokeBorder;
 import java.awt.*;
 import java.util.List;
 /**

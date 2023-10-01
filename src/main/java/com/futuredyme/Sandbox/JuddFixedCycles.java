@@ -5,10 +5,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.School.FixedCycles;
-import com.futuredyme.Data.Scheduling.LessonTime;
-import com.futuredyme.Data.Scheduling.Timetable;
-import com.futuredyme.Data.Scheduling.TimetablePeriod;
-import com.futuredyme.Data.Scheduling.TimetableQuery;
+import com.futuredyme.Data.Scheduling.*;
 
 import java.time.DayOfWeek;
 import java.time.LocalTime;
@@ -79,8 +76,8 @@ public class JuddFixedCycles implements FixedCycles {
 
     private LessonCycle formPeriodCycle(YearGroup yearGroup, DayOfWeek dayOfWeek, int weekNumber) {
         Course formPeriod = juddCourses.getCourse(yearGroup, SubjectName.FORM_PERIOD);
-        Optional<TimetablePeriod> firstPeriodFriday0 = juddTimetable.stream()
-                .filter(tP -> tP.getDayOfWeek().equals(dayOfWeek))
+        Optional<CycleDivision> firstPeriodFriday0 = juddTimetable.stream()
+                .filter(tP -> matchDayOfWeek(dayOfWeek, tP))
                 .filter(tp -> tp.getZeroIndexedWeekNumber()==weekNumber)
                 .sorted()
                 .findFirst();
@@ -98,8 +95,8 @@ public class JuddFixedCycles implements FixedCycles {
         CycleFactory gamesFactory = new CycleFactory(games, cycleRegistry, timetableQuery);
 
         weekNumbers.stream().map(weekNumber -> {
-                            List<TimetablePeriod> afternoonPeriods = juddTimetable.stream()
-                                    .filter(tP -> tP.getDayOfWeek().equals(dayOfWeek))
+                            List<CycleDivision> afternoonPeriods = juddTimetable.stream()
+                                    .filter(tP -> matchDayOfWeek(dayOfWeek, tP))
                                     .filter(tp -> tp.getStartTime().isAfter(LocalTime.of(13, 0)))
                                     .filter(tp -> tp.getZeroIndexedWeekNumber() == weekNumber)
                                     .toList();
@@ -109,6 +106,10 @@ public class JuddFixedCycles implements FixedCycles {
                 .forEach(lessonTime -> gamesFactory.receiveWorkerGrouping(lessonTime, null));
 
         return gamesFactory.build();
+    }
+
+    private static boolean matchDayOfWeek(DayOfWeek dayOfWeek, CycleDivision tP) {
+        return tP.getZeroIndexedCycleDay() - tP.getZeroIndexedWeekNumber() * 7 == (dayOfWeek.getValue() - Constants.ZERO_INDEX_OFFSET);
     }
 
     private LessonCycle registrationFixedCycle(YearGroup yearGroup, List<Integer> weekNumbers) {

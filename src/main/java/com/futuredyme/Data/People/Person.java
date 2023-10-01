@@ -1,53 +1,76 @@
 package com.futuredyme.Data.People;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.stream.Collectors;
+import jakarta.persistence.*;
 
-public abstract class Person {
+import javax.lang.model.element.Name;
+import java.util.*;
 
-    private static final AtomicInteger personIDCounter = new AtomicInteger();
+@Entity
+public class Person {
+    static int counter = 1;
 
-    private final int id;
-    private final String firstName;
+    @Transient
+    private int devId = -1;
 
-    private final List<String> middleNames = new ArrayList<>();
+    @Id @GeneratedValue
+    private int id;
 
-    private final String lastName;
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE, CascadeType.REFRESH})
+    private PersonName personalName;
 
-    public Person(String firstName, String lastName) {
-        this.firstName = firstName;
-        this.lastName = lastName;
-        id = personIDCounter.incrementAndGet();
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE, CascadeType.REFRESH})
+    private PersonName familyName;
+
+    @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.REMOVE, CascadeType.REFRESH})
+    List<PersonName> middleNames = new ArrayList<>();
+
+    public Person(String personalName, String familyName) {
+        setFamilyName(familyName);
+        setPersonalName(personalName);
+        devId = counter++;
     }
 
-    public String getFirstName() {
-        return firstName;
+    public Person() {
+    }
+
+    public String getPersonalName() {
+        return personalName.toString();
     }
 
 
-    public String getLastName() {
-        return lastName;
+    public String getFamilyName() {
+        return familyName.toString();
     }
 
-    public String getFirstAndLastNames() {
-        return firstName + " " + lastName;
+    public String getPersonalAndFamilyNames() {
+        return getPersonalName() + " " + getFamilyName();
     }
 
     public String getMiddleNames() {
-        return String.join(" ", middleNames);
+        if (middleNames.isEmpty()) return "";
+        return String.join(" ", middleNames.stream().map(PersonName::toString).toList());
     }
 
     public String getFullName() {
-        return firstName + " " + getMiddleNames() + " " + lastName;
+        return getPersonalName() + " " + getMiddleNames() + " " + getFamilyName();
+    }
+
+    public void setPersonalName(String personalName) {
+        this.personalName = PersonName.Factory.computeIfAbsent(personalName);
+    }
+
+    public void setFamilyName(String familyName) {
+        this.familyName = PersonName.Factory.computeIfAbsent(familyName);
+    }
+
+    public void addMiddleName(String middleName) {
+        middleNames.add(PersonName.Factory.computeIfAbsent(middleName));
     }
 
 
     @Override
     public String toString() {
-        return "{name='" + getFirstAndLastNames() + "'" +
+        return "{name='" + getPersonalAndFamilyNames() + "'" +
                 " id=" + id +
                 '}';
     }
@@ -60,11 +83,22 @@ public abstract class Person {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof Person person)) return false;
+
+        // TODO remove this transient identity option before production.
+        if (devId >= 0 && person.devId >= 0) return devId == person.devId;
+
         return id == person.id;
     }
 
     @Override
     public int hashCode() {
+        // TODO remove this transient identity option before production.
+        if (devId >= 0 ) return Objects.hash(devId);
+
         return Objects.hash(id);
+    }
+
+    public int getDevId() {
+        return devId;
     }
 }

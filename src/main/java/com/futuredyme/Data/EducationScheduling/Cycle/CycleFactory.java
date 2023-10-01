@@ -8,7 +8,7 @@ import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.Scheduling.LessonTime;
-import com.futuredyme.Data.Scheduling.TimetablePeriod;
+import com.futuredyme.Data.Scheduling.CycleDivision;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
 import com.futuredyme.Data.Tessellation.Observer;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
@@ -27,11 +27,11 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     private final LessonCycleRegistry cyclesRegistry;
     private final StringBuilder buildLog = new StringBuilder();
     private final Course course;
-    private final Deque<TimetablePeriod> idealPeriods = new ArrayDeque<>();
+    private final Deque<CycleDivision> idealPeriods = new ArrayDeque<>();
     private final Set<WorkerDomain<CycleFactory>> unusedWorkerDomains = new HashSet<>();
     private final Map<LessonTime, Set<WorkerDomain<CycleFactory>>> usedDomainMap = new HashMap<>();
     protected AbstractCycleBox<? extends Person> boxToConstrainCycle;
-    private final Deque<TimetablePeriod> assignedIdealPeriods = new ArrayDeque<>();
+    private final Deque<CycleDivision> assignedIdealPeriods = new ArrayDeque<>();
     private final TimetableQuery timetableQuery;
     private int logCounter = 0;
     private CycleAllocationCalculator allocationCostCalculator;
@@ -87,7 +87,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         }
     }
 
-    public TimetablePeriod peekIdealPeriod() {
+    public CycleDivision peekIdealPeriod() {
         return idealPeriods.peek();
     }
 
@@ -133,8 +133,8 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     private void decrementIdealPeriods() {
         if (idealPeriods.isEmpty())
             throw new IllegalStateException("Cannot decrement - no more ideal periods." + this);
-        TimetablePeriod timetablePeriod = idealPeriods.poll();
-        assignedIdealPeriods.push(timetablePeriod);
+        CycleDivision cycleDivision = idealPeriods.poll();
+        assignedIdealPeriods.push(cycleDivision);
     }
 
     @Override
@@ -172,15 +172,15 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         if (boxToConstrainCycle == null) {
             return;
         }
-        usedDomainMap.remove(recalledLessonTime);
-        this.update();
+        Set<WorkerDomain<CycleFactory>> removedDomains = usedDomainMap.remove(recalledLessonTime);
+        unusedWorkerDomains.addAll(removedDomains);
     }
 
     private void incrementIdealPeriod() {
         if (assignedIdealPeriods.isEmpty())
             throw new IllegalStateException("Cannot increment - no more ideal periods." + this);
-        TimetablePeriod timetablePeriod = assignedIdealPeriods.poll();
-        idealPeriods.push(timetablePeriod);
+        CycleDivision cycleDivision = assignedIdealPeriods.poll();
+        idealPeriods.push(cycleDivision);
     }
 
     @Override

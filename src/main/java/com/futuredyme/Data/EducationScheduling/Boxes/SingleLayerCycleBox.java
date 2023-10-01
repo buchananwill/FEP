@@ -7,7 +7,7 @@ import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.People.Student;
-import com.futuredyme.Data.Scheduling.TimetablePeriod;
+import com.futuredyme.Data.Scheduling.CycleDivision;
 import com.futuredyme.Data.Tessellation.*;
 import com.futuredyme.Utils.StringUtils;
 import org.jetbrains.annotations.NotNull;
@@ -61,7 +61,7 @@ public class SingleLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
 
     public SingleLayerCycleBox<P> setOwner(P owner) {
         this.owner = owner;
-        setDescription("Single Layer Box: " + owner.getFirstAndLastNames());
+        setDescription("Single Layer Box: " + owner.getPersonalAndFamilyNames());
         if (owner instanceof Student studentOwner) {
             String currentDescription = getDescription();
             String yearGroupDescription = StringUtils.toTitleCase(studentOwner.getCurrentYearGroup().toString());
@@ -94,8 +94,8 @@ public class SingleLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
         return getAllPeriods().size();
     }
 
-private Set<TimetablePeriod> getAllPeriods() {
-        return cyclesAtThisLevel.stream().map(CanTessellate::getShape).flatMap(Set::stream).map(worker -> (TimetablePeriod) worker).collect(Collectors.toSet());
+private Set<CycleDivision> getAllPeriods() {
+        return cyclesAtThisLevel.stream().map(CanTessellate::getShape).flatMap(Set::stream).map(worker -> (CycleDivision) worker).collect(Collectors.toSet());
     }
 
         @Override

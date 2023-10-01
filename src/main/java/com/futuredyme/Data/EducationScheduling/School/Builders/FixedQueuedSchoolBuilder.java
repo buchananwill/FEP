@@ -68,6 +68,7 @@ public class FixedQueuedSchoolBuilder {
                 } else {
                     forwardsQueue.push(nextBatch);
                 }
+                batchToBoxMap.get(nextBatch).notifyFullStack();
             } else {
                 if (backwardsQueue.isEmpty()) {
                     if (!useDomainProxies) {
@@ -82,7 +83,6 @@ public class FixedQueuedSchoolBuilder {
                 AllocationAuction.AuctionState auctionState = auctionHouse.branchFromLastSuccessfulAuction();
                 if (auctionState== AllocationAuction.AuctionState.SUCCESS) {
                     backwardsQueue.push(previousBatch);
-                    batchToBoxMap.get(previousBatch).notifyFullStack();
                     processForwards = true;
                     if (currentRootNode != backwardsQueue.size()) {
                         String progress = currentRootNode < backwardsQueue.size() ? "Forwards... :-) " : "Backwards... :-(";
@@ -90,8 +90,10 @@ public class FixedQueuedSchoolBuilder {
                         System.out.println("Current root node of search: " + currentRootNode + " " + progress);
                     }
                 }
-                else
+                else {
                     forwardsQueue.push(previousBatch);
+                }
+                batchToBoxMap.get(previousBatch).notifyFullStack();
             }
         }
 

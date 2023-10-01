@@ -28,8 +28,8 @@ public class RandomElectiveSubjects {
             SubjectName.PHYSICS.toString(), 128,
             SubjectName.BIOLOGY.toString(), 127,
             SubjectName.ECONOMICS.toString(), 101,
-            SubjectName.FURTHER_MATHS_1.toString(), 79,
-            SubjectName.FURTHER_MATHS_2.toString(), 79,
+            SubjectName.FURTHER_MATHS_1.toString(), 60,
+            SubjectName.FURTHER_MATHS_2.toString(), 60,
             SubjectName.COMPUTING.toString(), 46,
             SubjectName.GEOGRAPHY.toString(), 40,
             SubjectName.GP.toString(), 38

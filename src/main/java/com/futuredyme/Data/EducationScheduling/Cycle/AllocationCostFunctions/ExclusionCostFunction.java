@@ -1,7 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.AllocationCostFunctions;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
-import com.futuredyme.Data.EducationScheduling.Cycle.SubjectConcurrency;
+import com.futuredyme.Data.EducationScheduling.Cycle.SubjectConcurrencySnapshot;
 import com.futuredyme.Data.Scheduling.LessonTime;
 
 import java.util.Collection;
@@ -15,29 +15,31 @@ import java.util.Set;
 public class ExclusionCostFunction extends AllocationCostFunction {
 
     private final LessonCycle lessonCycle;
-    private final SubjectConcurrency subjectConcurrency;
+    private final SubjectConcurrencySnapshot subjectConcurrencySnapshot;
+    private final Set<LessonCycle> existingExclusionCache;
 
-    public ExclusionCostFunction(LessonCycle lessonCycle, SubjectConcurrency subjectConcurrency) {
+    public ExclusionCostFunction(LessonCycle lessonCycle, SubjectConcurrencySnapshot subjectConcurrencySnapshot) {
         this.lessonCycle = lessonCycle;
-        this.subjectConcurrency = subjectConcurrency;
+        this.subjectConcurrencySnapshot = subjectConcurrencySnapshot;
+        existingExclusionCache = Set.copyOf(getExistingExclusions(lessonCycle, subjectConcurrencySnapshot));
     }
 
     private double calculateExclusionIncrease(LessonTime prospectiveLessonTime) {
 
-        Set<LessonCycle> prospectiveExclusions = subjectConcurrency.getExclusions(
+        Set<LessonCycle> prospectiveExclusions = subjectConcurrencySnapshot.getCycleOverlaps(
                 lessonCycle.getSubject(),
                 prospectiveLessonTime
         );
 
-        prospectiveExclusions.removeAll(getExistingExclusions(lessonCycle, subjectConcurrency));
+        prospectiveExclusions.removeAll(existingExclusionCache);
         return prospectiveExclusions.size();
     }
 
-    private Collection<LessonCycle> getExistingExclusions(LessonCycle lessonCycle, SubjectConcurrency registrySnapshot) {
+    private Collection<LessonCycle> getExistingExclusions(LessonCycle lessonCycle, SubjectConcurrencySnapshot registrySnapshot) {
 
         Collection<LessonCycle> existingExclusions = new HashSet<>();
         lessonCycle.getAllLessons().forEach(lessonTime -> {
-            Set<LessonCycle> exclusions = registrySnapshot.getExclusions(lessonCycle.getSubject(), lessonTime);
+            Set<LessonCycle> exclusions = registrySnapshot.getCycleOverlaps(lessonCycle.getSubject(), lessonTime);
             existingExclusions.addAll(exclusions);
         });
         return existingExclusions;

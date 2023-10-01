@@ -1,33 +1,32 @@
 package com.futuredyme.GUI.Panels;
 
-import com.futuredyme.Data.Scheduling.TimetablePeriod;
+import com.futuredyme.Data.Scheduling.CycleDivision;
 import com.futuredyme.GUI.Components.StandardLabel;
 import com.futuredyme.GUI.Interfaces.SchedulingAction;
-import com.futuredyme.Utils.StringUtils;
 
 import javax.swing.*;
 import java.awt.*;
 
 public class PeriodJP extends JPanel {
     private static final int PADDING_VALUE = 10;
-    private TimetablePeriod timetablePeriod;
+    private CycleDivision cycleDivision;
     private StandardLabel startTime = new StandardLabel();
 
     private InfoText infoPane;
 
     private JButton actionButton = new JButton();
 
-    public PeriodJP(TimetablePeriod timetablePeriod, SchedulingAction action) {
+    public PeriodJP(CycleDivision cycleDivision, SchedulingAction action) {
 //        this.setLayout(new BoxLayout(this, BoxLayout.PAGE_AXIS));
         this.setLayout(new BorderLayout());
 
-        this.timetablePeriod = timetablePeriod;
+        this.cycleDivision = cycleDivision;
 
         infoPane = new InfoText();
 
-        startTime.setText(timetablePeriod.getStartTime().toString());
+        startTime.setText(cycleDivision.getStartTime().toString());
 
-        actionButton.addActionListener(actionEvent -> action.updateSchedule(timetablePeriod));
+        actionButton.addActionListener(actionEvent -> action.updateSchedule(cycleDivision));
 
 
         this.add(startTime, BorderLayout.NORTH);

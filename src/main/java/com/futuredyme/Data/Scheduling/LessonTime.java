@@ -20,18 +20,18 @@ import java.util.stream.Stream;
 * */
 
 public class LessonTime implements Comparable<LessonTime>, WorkerGrouping<CycleFactory>{
-    private final Set<TimetablePeriod> timetablePeriods = new HashSet<>();
+    private final Set<CycleDivision> cycleDivisions = new HashSet<>();
     private final int size;
 
-    public LessonTime(List<TimetablePeriod> periods) {
-        timetablePeriods.addAll(periods);
+    public LessonTime(List<CycleDivision> periods) {
+        cycleDivisions.addAll(periods);
 
-        size = timetablePeriods.size();
+        size = cycleDivisions.size();
     }
 
-    public LessonTime(TimetablePeriod period) {
-        timetablePeriods.add(period);
-        size = timetablePeriods.size();
+    public LessonTime(CycleDivision period) {
+        cycleDivisions.add(period);
+        size = cycleDivisions.size();
     }
 
 
@@ -39,60 +39,60 @@ public class LessonTime implements Comparable<LessonTime>, WorkerGrouping<CycleF
         this.size = length;
     }
 
-    public List<TimetablePeriod> getTimetablePeriods() {
-        return this.timetablePeriods.stream().sorted().toList();
+    public List<CycleDivision> getTimetablePeriods() {
+        return this.cycleDivisions.stream().sorted().toList();
     }
 
-    public LessonTime addTimetablePeriod(TimetablePeriod timetablePeriod) {
-        this.timetablePeriods.add(timetablePeriod);
+    public LessonTime addTimetablePeriod(CycleDivision cycleDivision) {
+        this.cycleDivisions.add(cycleDivision);
 
         return this;
     }
 
-    public LessonTime removeTimetablePeriod(TimetablePeriod timetablePeriod) {
-        this.timetablePeriods.remove(timetablePeriod);
+    public LessonTime removeTimetablePeriod(CycleDivision cycleDivision) {
+        this.cycleDivisions.remove(cycleDivision);
         return this;
     }
 
     public Duration getTotalDuration() {
         Duration totalDuration = Duration.ofSeconds(0);
-        for (TimetablePeriod timetablePeriod : this.timetablePeriods) {
-            totalDuration = totalDuration.plus(timetablePeriod.getDuration());
+        for (CycleDivision cycleDivision : this.cycleDivisions) {
+            totalDuration = totalDuration.plus(cycleDivision.getDuration());
         }
         return totalDuration;
     }
 
     public LocalTime getStartTime() {
-        return timetablePeriods.stream().sorted(Comparator.naturalOrder()).toList().get(0).getStartTime();
+        return cycleDivisions.stream().sorted(Comparator.naturalOrder()).toList().get(0).getStartTime();
     }
 
     public LocalTime getEndTime() {
-        List<TimetablePeriod> periodList = timetablePeriods.stream().sorted(Comparator.naturalOrder()).toList();
+        List<CycleDivision> periodList = cycleDivisions.stream().sorted(Comparator.naturalOrder()).toList();
         return periodList.get(periodList.size() - 1).getEndTime();
     }
 
     @Override
     public int compareTo(LessonTime otherLessonTime) {
-        List<TimetablePeriod> timetablePeriods1 = getTimetablePeriods();
-        List<TimetablePeriod> timetablePeriods2 = otherLessonTime.getTimetablePeriods();
+        List<CycleDivision> timetablePeriods1 = getTimetablePeriods();
+        List<CycleDivision> timetablePeriods2 = otherLessonTime.getTimetablePeriods();
         return timetablePeriods1.get(0).compareTo(timetablePeriods2.get(0));
     }
 
-    public Stream<TimetablePeriod> streamPeriods() {
-        return timetablePeriods.stream().sorted(Comparator.naturalOrder());
+    public Stream<CycleDivision> streamPeriods() {
+        return cycleDivisions.stream().sorted(Comparator.naturalOrder());
     }
 
     @Override
     public String toString() {
         return "Lesson{" +
-                "timetablePeriods=" + timetablePeriods +
+                "timetablePeriods=" + cycleDivisions +
                 ", length=" + size +
                 '}';
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(timetablePeriods);
+        return Objects.hashCode(cycleDivisions);
     }
 
     @Override
@@ -104,20 +104,20 @@ public class LessonTime implements Comparable<LessonTime>, WorkerGrouping<CycleF
             return false;
         }
         LessonTime otherLessonTime = (LessonTime) obj;
-        return Objects.equals(timetablePeriods, otherLessonTime.timetablePeriods);
+        return Objects.equals(cycleDivisions, otherLessonTime.cycleDivisions);
     }
 
     public int getCycleDay() {
         return getTimetablePeriods().get(0).getZeroIndexedCycleDay();
     }
 
-    public Set<TimetablePeriod> getPeriodSet() {
-        return new HashSet<>(timetablePeriods);
+    public Set<CycleDivision> getPeriodSet() {
+        return new HashSet<>(cycleDivisions);
     }
 
     @Override
     public Set<Worker<CycleFactory>> getWorkerUnits() {
-        return Set.copyOf(timetablePeriods);
+        return Set.copyOf(cycleDivisions);
     }
 
     @Override

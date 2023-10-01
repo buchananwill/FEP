@@ -6,8 +6,7 @@ import java.util.stream.Stream;
 
 public class Timetable implements ITimetable {
 
-    public static final int SECONDS_IN_A_DAY = 86400;
-    private final List<TimetablePeriod> periods;
+    private final List<CycleDivision> periods;
     private final int cycleLengthInWeeks;
 
     public Set<Integer> getValidLessonTimeSizes() {
@@ -21,7 +20,7 @@ public class Timetable implements ITimetable {
         this.cycleLengthInWeeks = cycleLengthInWeeks;
     }
 
-    public void addPeriod(TimetablePeriod period) {
+    public void addPeriod(CycleDivision period) {
         periods.add(period);
         periods.sort(Comparator.naturalOrder());
     }
@@ -33,12 +32,12 @@ public class Timetable implements ITimetable {
 
 
     @Override
-    public List<TimetablePeriod> getPeriods() {
+    public List<CycleDivision> getPeriods() {
         return (new ArrayList<>(periods));
     }
 
     @Override
-    public Stream<TimetablePeriod> stream() {
+    public Stream<CycleDivision> stream() {
         return periods.stream();
     }
 

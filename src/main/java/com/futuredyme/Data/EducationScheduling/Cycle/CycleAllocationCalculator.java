@@ -56,7 +56,8 @@ public class CycleAllocationCalculator implements AllocationCostCalculator{
                 cycleFactory.getTaskBandwidth()
                 );
 
-        return List.of(phaseCostFunction
+        return List.of(
+                phaseCostFunction
                 ,exclusionPenaltyCalculator
                 , subjectConcurrencyLimitFunction
         );

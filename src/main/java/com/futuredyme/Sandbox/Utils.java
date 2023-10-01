@@ -29,9 +29,14 @@ public class Utils {
     public static List<Student> generateStudents(int numberOfStudentsPerYear, RandomNameGenerator randomNameGenerator, YearGroup yearGroup) {
         return Stream.generate(randomNameGenerator::getNextName)
                 .limit(numberOfStudentsPerYear)
-                .map(fullName -> fullName.split(" "))
+                .map(Utils::splitNames)
                 .map(array -> new Student(array[0], array[1]))
                 .map(student -> student.setCurrentYearGroup(yearGroup))
                 .toList();
+    }
+
+    public static String[] splitNames(String fullName) {
+        return fullName.split(" ");
+
     }
 }

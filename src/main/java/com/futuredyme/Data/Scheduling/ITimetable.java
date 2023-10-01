@@ -5,8 +5,8 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 public interface ITimetable {
-    public List<TimetablePeriod> getPeriods();
-    public Stream<TimetablePeriod> stream();
+    public List<CycleDivision> getPeriods();
+    public Stream<CycleDivision> stream();
     public int getCycleLengthInWeeks();
 
     int getCycleLengthInDays();

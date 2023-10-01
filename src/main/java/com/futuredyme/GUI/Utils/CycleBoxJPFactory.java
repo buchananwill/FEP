@@ -3,7 +3,7 @@ package com.futuredyme.GUI.Utils;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.Scheduling.Timetable;
-import com.futuredyme.Data.Scheduling.TimetablePeriod;
+import com.futuredyme.Data.Scheduling.CycleDivision;
 import com.futuredyme.GUI.Interfaces.SchedulingAction;
 import com.futuredyme.GUI.Panels.CycleBoxJP;
 import com.futuredyme.GUI.Panels.PeriodJP;
@@ -27,10 +27,6 @@ public class CycleBoxJPFactory {
     public CycleBoxJPFactory(Timetable timetable, SchedulingAction schedulingAction) {
         this.timetable = timetable;
         this.schedulingAction = schedulingAction;
-    }
-
-    private Set<DayOfWeek> getDaysOnTimetable(){
-        return timetable.stream().map(TimetablePeriod::getDayOfWeek).collect(Collectors.toSet());
     }
 
     private int getCycleLengthInWeeks() {
@@ -59,7 +55,7 @@ public class CycleBoxJPFactory {
         periodsInSetsPerDay.stream().forEach(periodList -> {
             if (!periodList.isEmpty()){
                 Worker<CycleFactory> firstPeriod = periodList.get(0);
-                int weekNumber = ((TimetablePeriod) firstPeriod).getZeroIndexedWeekNumber();
+                int weekNumber = ((CycleDivision) firstPeriod).getZeroIndexedWeekNumber();
                 if (!periodsSeparatedToWeeks.get(weekNumber).contains(periodList)) {
                     periodsSeparatedToWeeks.get(weekNumber).add(periodList);
 
@@ -88,7 +84,7 @@ public class CycleBoxJPFactory {
     }
 
     private PeriodJP makePeriodJP(Worker<CycleFactory> timetablePeriod) {
-        PeriodJP periodJP = new PeriodJP((TimetablePeriod) timetablePeriod, this.schedulingAction);
+        PeriodJP periodJP = new PeriodJP((CycleDivision) timetablePeriod, this.schedulingAction);
         periodToPanelMap.put(timetablePeriod, periodJP);
         panelToPeriodMap.put(periodJP, timetablePeriod);
         return periodJP;

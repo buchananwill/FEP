@@ -1,0 +1,47 @@
+package com.futuredyme.Data.Scheduling;
+
+import com.futuredyme.Data.People.Person;
+import com.futuredyme.Data.People.PersonName;
+import com.futuredyme.Sandbox.JuddTimetableConstants;
+import com.futuredyme.Sandbox.RandomNameGenerator;
+import com.futuredyme.Sandbox.Utils;
+import com.futuredyme.Utils.HibernateConfiguration;
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class TestPersistence {
+    public static void main(String[] args) {
+        Timetable juddTimetableConstants = JuddTimetableConstants.buildTimetable();
+
+        RandomNameGenerator randomNameGenerator = new RandomNameGenerator();
+
+        List<Person> people = new ArrayList<>();
+
+        for (int i = 0; i < 50; i++) {
+            String[] names = Utils.splitNames(randomNameGenerator.getNextName());
+            people.add(new Person(names[0], names[1]));
+        }
+
+        SessionFactory sessionFactory = HibernateConfiguration.getSessionFactory();
+
+//        Session session = sessionFactory.openSession();
+
+        sessionFactory.inTransaction(session -> {
+//            persistEntitySource(session, juddTimetableConstants.getPeriods());
+            persistEntitySource(session, people);
+            session.flush();
+
+        });
+
+
+    }
+
+    private static void persistEntitySource(Session session, List<?> listOfEntities) {
+        for (Object element : listOfEntities) {
+            session.persist(element);
+        }
+    }
+}

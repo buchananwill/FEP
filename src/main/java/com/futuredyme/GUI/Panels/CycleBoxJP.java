@@ -1,7 +1,5 @@
 package com.futuredyme.GUI.Panels;
 
-import com.futuredyme.Data.Scheduling.TimetablePeriod;
-
 import javax.swing.*;
 import java.util.List;
 
