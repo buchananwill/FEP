@@ -1,7 +1,9 @@
-package com.futuredyme.Data.Scheduling;
+package com.futuredyme.Data.EducationScheduling.Cycle;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerDomain;
+import com.futuredyme.Data.Scheduling.Functions.DomainDivisionViaHourDurations;
+import com.futuredyme.Data.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Scheduling.Models.CombinedCycleTimeSpan;
 import com.futuredyme.Data.Scheduling.Models.CycleTimeSpan;
 

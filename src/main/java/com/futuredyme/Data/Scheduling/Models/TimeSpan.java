@@ -1,6 +1,5 @@
 package com.futuredyme.Data.Scheduling.Models;
 
-import com.futuredyme.Data.Scheduling.TimeSpanKey;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
 

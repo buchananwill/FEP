@@ -9,8 +9,8 @@ import com.futuredyme.Data.EducationScheduling.School.Builders.SchoolBuilderTree
 import com.futuredyme.Data.EducationScheduling.School.Groundworks;
 import com.futuredyme.Data.EducationScheduling.School.SchoolBuilderInterface;
 import com.futuredyme.Data.Party.Individual.Student;
-import com.futuredyme.Data.Scheduling.Cycle;
-import com.futuredyme.Data.Scheduling.TimetableQuery;
+import com.futuredyme.Data.Scheduling.Models.Cycle;
+import com.futuredyme.Data.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.GUI.UISetup;
 import com.futuredyme.Sandbox.*;
 

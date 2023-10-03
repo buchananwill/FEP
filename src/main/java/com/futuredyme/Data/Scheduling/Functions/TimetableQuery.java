@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Scheduling;
+package com.futuredyme.Data.Scheduling.Functions;
 
 import com.futuredyme.Data.Scheduling.Models.CombinedCycleTimeSpan;
 import com.futuredyme.Data.Scheduling.Models.CycleTimeSpan;
@@ -6,23 +6,20 @@ import com.futuredyme.Utils.CartesianProduct;
 import com.futuredyme.Utils.Collatz;
 
 import java.time.Duration;
-import java.time.LocalTime;
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
-
-import static com.futuredyme.Data.Scheduling.Constants.SECONDS_IN_A_DAY;
 
 public class TimetableQuery {
 
+    public static final int SECONDS_IN_A_DAY = 86400;
     private static final int DAYS_IN_A_WEEK = 7;
-    private final ITimetable timetable;
+    private final CycleModel timetable;
 
     private final Map<CycleTimeSpan, Map<CycleTimeSpan, Double>> absPhaseDifferenceCache = new HashMap<>();
     private final List<CycleTimeSpan> periodSeedList = new ArrayList<>();
 
-    public TimetableQuery(ITimetable timetable) {
+    public TimetableQuery(CycleModel timetable) {
         this.timetable = timetable;
         cachePhaseDifferenceValues();
         cacheSeedSequence();
@@ -81,29 +78,7 @@ public class TimetableQuery {
     }
 
 
-    public Duration shortestDurationBetween(CycleTimeSpan period1, CycleTimeSpan period2) {
-        /**
-         * This method returns nearly a full cycle when the arguments are the same period.
-         * */
 
-        if (period1.equals(period2)) return Duration.ofSeconds(timetable.getCycleLengthInSeconds()-period1.getDuration().toSeconds());
-
-        CycleTimeSpan firstPeriod = period1.compareTo(period2) < 0 ? period1 : period2;
-        CycleTimeSpan secondPeriod = firstPeriod == period1 ? period2 : period1;
-
-        Duration durationForwards = Duration.between(firstPeriod.getEndTime(), secondPeriod.getStartTime());
-        Duration durationBackwards = Duration.between(secondPeriod.getEndTime(), firstPeriod.getStartTime());
-
-        int daysDifference = secondPeriod.getZeroIndexedCycleDay() - firstPeriod.getZeroIndexedCycleDay();
-        int weekDifference = secondPeriod.getZeroIndexedWeekNumber() - firstPeriod.getZeroIndexedWeekNumber();
-        int totalDaysForwards = daysDifference + weekDifference * 7;
-        int totalDaysWrapped = timetable.getCycleLengthInDays() - totalDaysForwards;
-
-        Duration totalTimeForwards = Duration.ofSeconds(durationForwards.toSeconds()).plusDays(totalDaysForwards);
-        Duration totalTimeBackwards = Duration.ofSeconds(durationBackwards.toSeconds()).plusDays(totalDaysWrapped);
-
-        return totalTimeForwards.compareTo(totalTimeBackwards) < 0 ? totalTimeForwards : totalTimeBackwards;
-    }
 
     private double calculatePhaseDifference(CycleTimeSpan period1, CycleTimeSpan period2) {
         /**
@@ -133,28 +108,52 @@ public class TimetableQuery {
             return Stream.empty();
         }
 
-        return IntStream.range(0, timetable.getCycleTimeSpans().size() - size + 1)
-                .mapToObj(i -> timetable.getCycleTimeSpans().subList(i, i + size))
-                .filter(this::isContinuousLesson)
-                .map(CombinedCycleTimeSpan::new);
+        else return timetable.getValidCombinedCycleTimeSpans().stream().filter(combinedCycleTimeSpan -> combinedCycleTimeSpan.getSize()==size);
+
+//        return IntStream.range(0, timetable.getCycleTimeSpans().size() - size + 1)
+//                .mapToObj(i -> timetable.getCycleTimeSpans().subList(i, i + size))
+//                .filter(this::isContinuousLesson)
+//                .map(CombinedCycleTimeSpan::new);
     }
 
-    // TODO replace this logic with cached and/or user defined values for valid LessonTime subdomains.
-    private boolean isContinuousLesson(List<CycleTimeSpan> potentialSpread) {
-        Duration epsilon = Duration.ofSeconds(1);
-        Collections.sort(potentialSpread);
-        for (int period = 0; period < potentialSpread.size() - 1; period++) {
-            CycleTimeSpan period1 = potentialSpread.get(period);
-            CycleTimeSpan period2 = potentialSpread.get(period + 1);
-            if ((period1.getZeroIndexedCycleDay() != period2.getZeroIndexedCycleDay()) ||
-                    (epsilon.minus(shortestDurationBetween(period1, period2)).isNegative()
-                    )
-            ) return false;
-            if (period1.getStartTime().equals(LocalTime.of(9,40))) return false;
-            if (period1.getStartTime().equals(LocalTime.of(10,25))) return false;
-        }
-        return true;
-    }
+//    private boolean isContinuousLesson(List<CycleTimeSpan> potentialSpread) {
+//        Duration epsilon = Duration.ofSeconds(1);
+//        Collections.sort(potentialSpread);
+//        for (int period = 0; period < potentialSpread.size() - 1; period++) {
+//            CycleTimeSpan period1 = potentialSpread.get(period);
+//            CycleTimeSpan period2 = potentialSpread.get(period + 1);
+//            if ((period1.getZeroIndexedCycleDay() != period2.getZeroIndexedCycleDay()) ||
+//                    (epsilon.minus(shortestDurationBetween(period1, period2)).isNegative()
+//                    )
+//            ) return false;
+//            if (period1.getStartTime().equals(LocalTime.of(9,40))) return false;
+//            if (period1.getStartTime().equals(LocalTime.of(10,25))) return false;
+//        }
+//        return true;
+//    }
+    /**
+     * This method returns nearly a full cycle when the arguments are the same period.
+     * */
+//    public Duration shortestDurationBetween(CycleTimeSpan period1, CycleTimeSpan period2) {
+//
+//        if (period1.equals(period2)) return Duration.ofSeconds(timetable.getCycleLengthInSeconds()-period1.getDuration().toSeconds());
+//
+//        CycleTimeSpan firstPeriod = period1.compareTo(period2) < 0 ? period1 : period2;
+//        CycleTimeSpan secondPeriod = firstPeriod == period1 ? period2 : period1;
+//
+//        Duration durationForwards = Duration.between(firstPeriod.getEndTime(), secondPeriod.getStartTime());
+//        Duration durationBackwards = Duration.between(secondPeriod.getEndTime(), firstPeriod.getStartTime());
+//
+//        int daysDifference = secondPeriod.getZeroIndexedCycleDay() - firstPeriod.getZeroIndexedCycleDay();
+//        int weekDifference = secondPeriod.getZeroIndexedWeekNumber() - firstPeriod.getZeroIndexedWeekNumber();
+//        int totalDaysForwards = daysDifference + weekDifference * 7;
+//        int totalDaysWrapped = timetable.getCycleLengthInDays() - totalDaysForwards;
+//
+//        Duration totalTimeForwards = Duration.ofSeconds(durationForwards.toSeconds()).plusDays(totalDaysForwards);
+//        Duration totalTimeBackwards = Duration.ofSeconds(durationBackwards.toSeconds()).plusDays(totalDaysWrapped);
+//
+//        return totalTimeForwards.compareTo(totalTimeBackwards) < 0 ? totalTimeForwards : totalTimeBackwards;
+//    }
 
     public CycleTimeSpan getIdealPeriod(int seed) {
 
@@ -237,7 +236,7 @@ public class TimetableQuery {
 
     public Stream<CombinedCycleTimeSpan> streamAvailableLessons(Set<CycleTimeSpan> enrolledPeriods, int size) {
         return getLessons(size).filter(lesson -> {
-            for (CycleTimeSpan tp: lesson.getTimetablePeriods()
+            for (CycleTimeSpan tp: lesson.getCycleTimeSpansList()
                  ) {
                 if (enrolledPeriods.contains(tp)) return false;
             }
@@ -254,7 +253,7 @@ public class TimetableQuery {
     }
 
     public Set<CombinedCycleTimeSpan> getLessonsAllSizes() {
-        Set<Integer> validLessonTimeSizes = timetable.getValidLessonTimeSizes();
+        Set<Integer> validLessonTimeSizes = timetable.getValidCombinedCycleTimeSpanSizes();
         return validLessonTimeSizes.stream().flatMap(this::getLessons)
                 .collect(Collectors.toSet());
     }

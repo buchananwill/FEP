@@ -1,12 +1,13 @@
-package com.futuredyme.Data.Scheduling;
+package com.futuredyme.Data.Scheduling.Functions;
 
+import com.futuredyme.Data.Scheduling.Models.CombinedCycleTimeSpan;
 import com.futuredyme.Data.Scheduling.Models.CycleTimeSpan;
 
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 
-public interface ITimetable {
+public interface CycleModel {
     List<CycleTimeSpan> getCycleTimeSpans();
     Stream<CycleTimeSpan> stream();
     int getCycleLengthInWeeks();
@@ -15,5 +16,7 @@ public interface ITimetable {
 
     long getCycleLengthInSeconds();
 
-    Set<Integer> getValidLessonTimeSizes();
+    Set<Integer> getValidCombinedCycleTimeSpanSizes();
+
+    Set<CombinedCycleTimeSpan> getValidCombinedCycleTimeSpans();
 }

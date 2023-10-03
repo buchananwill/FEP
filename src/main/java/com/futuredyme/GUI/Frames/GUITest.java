@@ -6,7 +6,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.Party.Individual.Student;
-import com.futuredyme.Data.Scheduling.Cycle;
+import com.futuredyme.Data.Scheduling.Models.Cycle;
 import com.futuredyme.Data.Scheduling.Models.CycleTimeSpan;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 import com.futuredyme.GUI.Actions.ConsolePrintPeriodAndSubjects;

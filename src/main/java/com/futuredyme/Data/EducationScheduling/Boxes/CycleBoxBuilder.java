@@ -1,8 +1,8 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.Party.Individual.Student;
-import com.futuredyme.Data.Scheduling.CycleDomainFactory;
-import com.futuredyme.Data.Scheduling.TimetableQuery;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleDomainFactory;
+import com.futuredyme.Data.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Sandbox.YearGroup;
 
 import java.time.Duration;

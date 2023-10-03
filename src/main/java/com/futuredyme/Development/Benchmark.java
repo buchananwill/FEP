@@ -4,9 +4,9 @@ import com.futuredyme.Data.Education.AcademicSubject;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.*;
-import com.futuredyme.Data.Scheduling.Cycle;
+import com.futuredyme.Data.Scheduling.Models.Cycle;
 import com.futuredyme.Data.Scheduling.Models.CycleTimeSpan;
-import com.futuredyme.Data.Scheduling.TimetableQuery;
+import com.futuredyme.Data.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 import com.futuredyme.Sandbox.SubjectName;
 import com.futuredyme.Utils.CartesianProduct;
@@ -140,7 +140,7 @@ public class Benchmark {
                     cyclesList.add(lessonCycle);
                 }
             }
-            System.out.println("Number of periods in " + cyclesList.size() + " " + key + " cycles: " + cyclesList.stream().mapToInt(LessonCycle::getNumPeriods).sum());
+            System.out.println("Number of periods in " + cyclesList.size() + " " + key + " cycles: " + cyclesList.stream().mapToInt(LessonCycle::getSize).sum());
             List<CanTessellate<CycleFactory>> nextUntessellatedList = new ArrayList<>(cyclesList);
             CycleBoxTessellator myFirstTessellator = new CycleBoxTessellator(key, queryEngine);
             System.out.println("Beginning Tessellation");

@@ -8,7 +8,7 @@ import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
 import com.futuredyme.Data.Scheduling.Models.CombinedCycleTimeSpan;
 import com.futuredyme.Data.Scheduling.Models.CycleTimeSpan;
-import com.futuredyme.Data.Scheduling.TimetableQuery;
+import com.futuredyme.Data.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Tessellation.Observer;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 import org.jetbrains.annotations.Nullable;
@@ -248,7 +248,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     public LessonCycle build() {
         if (this.lessonCycle.isIncomplete()) {
             addToLog("Number of periods in this cycle: " + lessonCycle.stream().count());
-            if (course.getPeriodsPerCycle() != lessonCycle.allPeriods.size())
+            if (course.getPeriodsPerCycle() != lessonCycle.getAllPeriods().size())
                 throw new IllegalStateException(
                         "Cannot build " +
                                 this.lessonCycle +

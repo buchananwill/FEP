@@ -17,6 +17,14 @@ import java.util.stream.Stream;
 public class CombinedCycleTimeSpan implements Comparable<CombinedCycleTimeSpan>, WorkerGrouping<CycleFactory>{
 
 
+    public Set<CycleTimeSpan> getCycleTimeSpans() {
+        return Set.copyOf(cycleTimeSpans);
+    }
+
+    public void setCycleTimeSpans(Set<CycleTimeSpan> cycleTimeSpans) {
+        this.cycleTimeSpans = new TreeSet<>(cycleTimeSpans);
+    }
+
     @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinTable(
             name = "cycle_timespan_combinations",
@@ -24,9 +32,9 @@ public class CombinedCycleTimeSpan implements Comparable<CombinedCycleTimeSpan>,
             inverseJoinColumns = @JoinColumn(name = "cycle_timespan_id")
     )
     private Set<CycleTimeSpan> cycleTimeSpans = new HashSet<>();
-
+    @ManyToOne
+    private Cycle parentCycle;
     private int size;
-
     @Id
     @GeneratedValue
     private Long combinedCycleTimeSpanId;
@@ -49,15 +57,12 @@ public class CombinedCycleTimeSpan implements Comparable<CombinedCycleTimeSpan>,
         this.size = length;
     }
 
-    public CombinedCycleTimeSpan addTimetablePeriod(CycleTimeSpan cycleTimeSpan) {
-        this.cycleTimeSpans.add(cycleTimeSpan);
-
-        return this;
+    public Cycle getParentCycle() {
+        return parentCycle;
     }
 
-    public CombinedCycleTimeSpan removeTimetablePeriod(CycleTimeSpan cycleTimeSpan) {
-        this.cycleTimeSpans.remove(cycleTimeSpan);
-        return this;
+    public void setParentCycle(Cycle parentCycle) {
+        this.parentCycle = parentCycle;
     }
 
     public Duration getTotalDuration() {
@@ -69,27 +74,37 @@ public class CombinedCycleTimeSpan implements Comparable<CombinedCycleTimeSpan>,
     }
 
     public LocalTime getStartTime() {
-        return cycleTimeSpans.stream().sorted(Comparator.naturalOrder()).toList().get(0).getStartTime();
+        return cycleTimeSpans.stream().toList().get(0).getStartTime();
     }
 
     public LocalTime getEndTime() {
-        List<CycleTimeSpan> periodList = cycleTimeSpans.stream().sorted(Comparator.naturalOrder()).toList();
+        List<CycleTimeSpan> periodList = cycleTimeSpans.stream().toList();
         return periodList.get(periodList.size() - 1).getEndTime();
     }
 
     @Override
     public int compareTo(CombinedCycleTimeSpan otherCombinedCycleTimeSpan) {
-        List<CycleTimeSpan> timetablePeriods1 = getTimetablePeriods();
-        List<CycleTimeSpan> timetablePeriods2 = otherCombinedCycleTimeSpan.getTimetablePeriods();
-        return timetablePeriods1.get(0).compareTo(timetablePeriods2.get(0));
+        List<CycleTimeSpan> timetablePeriods1 = getCycleTimeSpansList();
+        List<CycleTimeSpan> timetablePeriods2 = otherCombinedCycleTimeSpan.getCycleTimeSpansList();
+
+        CycleTimeSpan period_1_from_combi_1 = timetablePeriods1.get(0);
+        CycleTimeSpan period_1_from_combi_2 = timetablePeriods2.get(0);
+        CycleTimeSpan period_n_from_combi_1 = timetablePeriods1.get(timetablePeriods1.size()-1);
+        CycleTimeSpan period_n_from_combi_2 = timetablePeriods2.get(timetablePeriods2.size()-1);
+
+        int compareFirstPeriods = period_1_from_combi_1.compareTo(period_1_from_combi_2);
+        int compareLastPeriods = period_n_from_combi_1.compareTo(period_n_from_combi_2);
+        if (compareFirstPeriods == 0 && compareLastPeriods == 0) return 0;
+        if (compareFirstPeriods != 0) return compareFirstPeriods;
+        return compareLastPeriods;
     }
 
-    public List<CycleTimeSpan> getTimetablePeriods() {
-        return this.cycleTimeSpans.stream().sorted().toList();
+    public List<CycleTimeSpan> getCycleTimeSpansList() {
+        return this.cycleTimeSpans.stream().toList();
     }
 
     public Stream<CycleTimeSpan> streamPeriods() {
-        return cycleTimeSpans.stream().sorted(Comparator.naturalOrder());
+        return cycleTimeSpans.stream();
     }
 
     @Override
@@ -118,11 +133,7 @@ public class CombinedCycleTimeSpan implements Comparable<CombinedCycleTimeSpan>,
     }
 
     public int getCycleDay() {
-        return getTimetablePeriods().get(0).getZeroIndexedCycleDay();
-    }
-
-    public Set<CycleTimeSpan> getPeriodSet() {
-        return new HashSet<>(cycleTimeSpans);
+        return getCycleTimeSpansList().get(0).getZeroIndexedCycleDay();
     }
 
     @Override

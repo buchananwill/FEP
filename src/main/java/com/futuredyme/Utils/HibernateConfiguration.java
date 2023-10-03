@@ -3,11 +3,7 @@ package com.futuredyme.Utils;
 
 import com.futuredyme.Data.Party.Individual.Person;
 import com.futuredyme.Data.Party.Individual.PersonName;
-import com.futuredyme.Data.Scheduling.*;
-import com.futuredyme.Data.Scheduling.Models.CombinedCycleTimeSpan;
-import com.futuredyme.Data.Scheduling.Models.CycleTimeSpan;
-import com.futuredyme.Data.Scheduling.Models.TimeDivision;
-import com.futuredyme.Data.Scheduling.Models.TimeSpan;
+import com.futuredyme.Data.Scheduling.Models.*;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.cfg.Configuration;
@@ -24,6 +20,7 @@ public class HibernateConfiguration {
                 .addAnnotatedClass(TimeSpan.class)
                 .addAnnotatedClass(CycleTimeSpan.class)
                 .addAnnotatedClass(CombinedCycleTimeSpan.class)
+                .addAnnotatedClass(Cycle.class)
                 .addAnnotatedClass(PersonName.class)
                 .addAnnotatedClass(Person.class)
                         // PostgreSQL

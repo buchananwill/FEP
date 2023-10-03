@@ -10,8 +10,9 @@ import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Data.EducationScheduling.School.FixedCycles;
-import com.futuredyme.Data.Scheduling.*;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
+import com.futuredyme.Data.Scheduling.Functions.CycleModel;
+import com.futuredyme.Data.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Sandbox.YearGroup;
 import org.jetbrains.annotations.NotNull;
 
@@ -32,7 +33,7 @@ public class CycleFactoryBuilder {
     private final CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly;
 
 
-    public CycleFactoryBuilder(ITimetable schoolTimetableModel, LessonCycleRegistry cycleRegistry, CoursePresets coursePresets, FixedCycles fixedCycles, CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly) {
+    public CycleFactoryBuilder(CycleModel schoolTimetableModel, LessonCycleRegistry cycleRegistry, CoursePresets coursePresets, FixedCycles fixedCycles, CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly) {
         this.queryEngine = new TimetableQuery(schoolTimetableModel);
         this.cycleRegistry = cycleRegistry;
         this.coursePresets = coursePresets;

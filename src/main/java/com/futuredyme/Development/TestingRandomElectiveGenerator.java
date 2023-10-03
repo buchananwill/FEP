@@ -4,7 +4,7 @@ import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.Party.Individual.Student;
-import com.futuredyme.Data.Scheduling.Cycle;
+import com.futuredyme.Data.Scheduling.Models.Cycle;
 import com.futuredyme.GUI.UISetup;
 import com.futuredyme.Sandbox.*;
 

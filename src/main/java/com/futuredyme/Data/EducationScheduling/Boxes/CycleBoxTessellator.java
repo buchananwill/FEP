@@ -3,8 +3,8 @@ package com.futuredyme.Data.EducationScheduling.Boxes;
 import com.futuredyme.Data.Education.AcademicSubject;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerDomain;
-import com.futuredyme.Data.Scheduling.CycleDomainFactory;
-import com.futuredyme.Data.Scheduling.TimetableQuery;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleDomainFactory;
+import com.futuredyme.Data.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 import com.futuredyme.Data.Tessellation.TessellationBoxSolver;
 

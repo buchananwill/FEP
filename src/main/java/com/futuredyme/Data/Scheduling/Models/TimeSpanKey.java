@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Scheduling;
+package com.futuredyme.Data.Scheduling.Models;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;

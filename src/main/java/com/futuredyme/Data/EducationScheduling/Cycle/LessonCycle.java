@@ -1,8 +1,8 @@
 package com.futuredyme.Data.EducationScheduling.Cycle;
 
 
-import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.Education.AcademicSubject;
+import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.Party.Individual.Student;
 import com.futuredyme.Data.Party.Individual.Teacher;
@@ -12,9 +12,8 @@ import com.futuredyme.Data.Tessellation.CanTessellate;
 
 import java.time.Duration;
 import java.util.*;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
-import static com.futuredyme.Data.Scheduling.Constants.SECONDS_IN_A_DAY;
 
 public class LessonCycle implements CanTessellate<CycleFactory>{
     private static final SubjectSpecificCounters subjectIdentifier = SubjectSpecificCounters.getInstance();
@@ -26,9 +25,8 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
 
     final int id;
     private final List<Teacher> teachersList = new ArrayList<>();
-    private final Set<CombinedCycleTimeSpan> combinedCycleTimeSpans = new HashSet<>();
+    private final Set<CombinedCycleTimeSpan> combinedCycleTimeSpans = new TreeSet<>();
     private final Set<Student> enrolledStudents = new HashSet<>();
-    Set<CycleTimeSpan> allPeriods = new HashSet<>();
     private boolean buildStatus = false;
 
     public LessonCycle(Course course) {
@@ -62,7 +60,7 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
     }
 
     public Stream<CycleTimeSpan> stream() {
-        return allPeriods.stream();
+        return combinedCycleTimeSpans.stream().flatMap(CombinedCycleTimeSpan::streamPeriods);
     }
 
     public void enrollStudent(Student student) {
@@ -84,36 +82,6 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
         enrolledStudents.remove(student);
     }
 
-    public long getStartTime() {
-        if (this.combinedCycleTimeSpans.isEmpty()) {
-            throw new IllegalArgumentException("Cannot get start time of empty lesson cycle.");
-        }
-        CycleTimeSpan firstPeriod = getPeriodsList().get(0);
-        int startTimeSeconds = firstPeriod.getStartTime().toSecondOfDay();
-        int daysToSeconds = (firstPeriod.getZeroIndexedCycleDay()) * SECONDS_IN_A_DAY;
-        return (long) startTimeSeconds + daysToSeconds;
-
-    }
-
-    public List<CycleTimeSpan> getPeriodsList() {
-    List<CycleTimeSpan> cycleTimeSpanList = new ArrayList<>(allPeriods);
-    cycleTimeSpanList.sort(Comparator.naturalOrder());
-        return cycleTimeSpanList;
-
-    }
-
-    public long getEndTime() {
-        if (this.combinedCycleTimeSpans.isEmpty()) {
-            throw new IllegalArgumentException("Cannot get start time of empty lesson cycle.");
-        }
-
-        CycleTimeSpan lastPeriod = getPeriodsList().get(getPeriodsList().size()-1);
-        int endTimeSeconds = lastPeriod.getEndTime().toSecondOfDay();
-        int daysToSeconds = (lastPeriod.getZeroIndexedCycleDay()) * SECONDS_IN_A_DAY;
-        return (long) endTimeSeconds + daysToSeconds;
-
-    }
-
     public Duration getTotalDuration() {
         Duration totalDuration = Duration.ZERO;
         for (CombinedCycleTimeSpan eachCombinedCycleTimeSpan : this.combinedCycleTimeSpans) {
@@ -130,42 +98,33 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
         return new HashSet<>(combinedCycleTimeSpans);
     }
 
+    public Set<CycleTimeSpan> getAllPeriods() {
+        return combinedCycleTimeSpans.stream().flatMap(CombinedCycleTimeSpan::streamPeriods).collect(Collectors.toCollection(TreeSet::new));
+    }
+
     public int getNumLessons() {
         return this.combinedCycleTimeSpans.size();
     }
 
     public boolean addLesson(CombinedCycleTimeSpan combinedCycleTimeSpan) {
-        if (combinedCycleTimeSpan.streamPeriods().anyMatch(allPeriods::contains)) return false;
+        Set<CycleTimeSpan> allPeriodsCurrent = getAllPeriods();
+        if (combinedCycleTimeSpan.streamPeriods().anyMatch(allPeriodsCurrent::contains)) return false;
         this.combinedCycleTimeSpans.add(combinedCycleTimeSpan);
-        this.allPeriods = new HashSet<>(
-                combinedCycleTimeSpans.stream()
-                        .flatMap(CombinedCycleTimeSpan::streamPeriods)
-                        .toList());
         return true;
     }
 
     public boolean removeLesson(CombinedCycleTimeSpan combinedCycleTimeSpan) {
-        boolean stateChange = this.combinedCycleTimeSpans.remove(combinedCycleTimeSpan);
-        if (stateChange) {
-            Set<CycleTimeSpan> updatedPeriods = new HashSet<>(allPeriods);
-            combinedCycleTimeSpan.getTimetablePeriods().forEach(updatedPeriods::remove);
-            this.allPeriods = updatedPeriods;
-        }
-        return stateChange;
+        return this.combinedCycleTimeSpans.remove(combinedCycleTimeSpan);
     }
 
     @Override
     public Set<Worker<CycleFactory>> getShape() {
-        return new HashSet<>(allPeriods);
+        return new TreeSet<>(getAllPeriods());
     }
 
     @Override
     public int getSize() {
-        return getNumPeriods();
-    }
-
-    public int getNumPeriods() {
-        return allPeriods.size();
+        return getAllPeriods().size();
     }
 
     @Override

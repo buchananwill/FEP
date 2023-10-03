@@ -1,8 +1,9 @@
-package com.futuredyme.Data.Scheduling;
+package com.futuredyme.Data.Scheduling.Functions;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerDomain;
+import com.futuredyme.Data.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Scheduling.Models.CycleTimeSpan;
 
 import java.time.Duration;

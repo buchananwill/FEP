@@ -1,6 +1,6 @@
 package com.futuredyme.Utils;
 
-import com.futuredyme.Data.Scheduling.Constants;
+import com.futuredyme.Data.Scheduling.Functions.TimetableQuery;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -61,7 +61,7 @@ public class Collatz {
 
     public static long nextCoordinateInSeconds(int number){
         double daysAngle = mantissaBase2(number);
-        return (long) daysAngle * Constants.SECONDS_IN_A_DAY;
+        return (long) daysAngle * TimetableQuery.SECONDS_IN_A_DAY;
     }
 
 }

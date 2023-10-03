@@ -2,7 +2,9 @@ package com.futuredyme.Data.Scheduling;
 
 import com.futuredyme.Data.Party.Individual.Person;
 import com.futuredyme.Data.Party.Individual.PersonName;
+import com.futuredyme.Data.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Scheduling.Models.CombinedCycleTimeSpan;
+import com.futuredyme.Data.Scheduling.Models.Cycle;
 import com.futuredyme.Sandbox.JuddTimetableConstants;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
@@ -39,8 +41,7 @@ public class TestPersistence {
 //        Session session = sessionFactory.openSession();
 
         sessionFactory.inTransaction(session -> {
-            persistEntitySource(session, juddCycleConstants.getCycleTimeSpans());
-            persistEntitySource(session, lessonsAllSizes);
+            session.persist("Judd Timetable", juddCycleConstants);
 //            persistEntitySource(session, people);
             session.flush();
 

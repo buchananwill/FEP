@@ -1,14 +1,18 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.Scheduling.Constants;
+import com.futuredyme.Data.Scheduling.Models.CombinedCycleTimeSpan;
 import com.futuredyme.Data.Scheduling.Models.TimeSpan;
-import com.futuredyme.Data.Scheduling.Cycle;
+import com.futuredyme.Data.Scheduling.Models.Cycle;
 import com.futuredyme.Data.Scheduling.Models.CycleTimeSpan;
 
 import java.time.DayOfWeek;
+import java.time.Duration;
 import java.time.LocalTime;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class JuddTimetableConstants {
     private static final int NUMBER_OF_PERIODS = 6;
@@ -127,7 +131,7 @@ public class JuddTimetableConstants {
                     LocalTime periodEndTime = getPeriodEndTime(week, day, period);
                     TimeSpan timeSpan = timeDivisionMap.computeIfAbsent(periodStartTime, k -> new TimeSpan(periodStartTime, periodEndTime));
 
-                    juddCycle.addPeriod(new CycleTimeSpan(
+                    juddCycle.addCycleTimeSpan(new CycleTimeSpan(
                             timeSpan,
                             (week * DayOfWeek.values().length + dayValue)
                     ));
@@ -138,6 +142,65 @@ public class JuddTimetableConstants {
         juddCycle.addValidLessonTimeSize(1);
         juddCycle.addValidLessonTimeSize(2);
 
+        Function<List<CycleTimeSpan>, Boolean> continuousLessonCalculator = getContinuousLessonCalculator(juddCycle);
+
+
+        Set<CombinedCycleTimeSpan> validCombinedCycleTimeSpans = juddCycle.getValidCombinedCycleTimeSpanSizes().stream()
+                .flatMap(size -> IntStream.range(0, juddCycle.getCycleTimeSpans().size() - size + 1)
+                        .mapToObj(i -> juddCycle.getCycleTimeSpans().subList(i, i + size))
+                        .filter(continuousLessonCalculator::apply)
+                        .map(CombinedCycleTimeSpan::new))
+                .collect(Collectors.toSet());
+
+        juddCycle.setValidCombinedCycleTimeSpans(validCombinedCycleTimeSpans);
+
+        juddCycle.setCycleStartDay(DayOfWeek.MONDAY);
+
         return juddCycle;
     }
+
+    private static Function<List<CycleTimeSpan>, Boolean> getContinuousLessonCalculator(Cycle cycle){
+        BiFunction<CycleTimeSpan, CycleTimeSpan, Duration> shortestDurationCalculator = getShortestDurationCalculator(cycle);
+        return (cycleTimeSpanList -> {
+            Duration epsilon = Duration.ofSeconds(1);
+            Collections.sort(cycleTimeSpanList);
+            for (int period = 0; period < cycleTimeSpanList.size() - 1; period++) {
+                CycleTimeSpan period1 = cycleTimeSpanList.get(period);
+                CycleTimeSpan period2 = cycleTimeSpanList.get(period + 1);
+                if ((period1.getZeroIndexedCycleDay() != period2.getZeroIndexedCycleDay()) ||
+                        (epsilon.minus(shortestDurationCalculator.apply(period1, period2)).isNegative()
+                        )
+                ) return false;
+                if (cycleTimeSpanList.size()>1) {
+                    if (period1.getStartTime().equals(LocalTime.of(9, 40))) return false;
+                    if (period1.getStartTime().equals(LocalTime.of(10, 25))) return false;
+                }
+            }
+            return true;
+        });
+    }
+
+
+    private static BiFunction<CycleTimeSpan, CycleTimeSpan, Duration> getShortestDurationCalculator(Cycle cycle){
+        return ((cycleTimeSpan1, cycleTimeSpan2) -> {
+            if (cycleTimeSpan1.equals(cycleTimeSpan2)) return Duration.ofSeconds(cycle.getCycleLengthInSeconds()-cycleTimeSpan1.getDuration().toSeconds());
+
+            CycleTimeSpan firstPeriod = cycleTimeSpan1.compareTo(cycleTimeSpan2) < 0 ? cycleTimeSpan1 : cycleTimeSpan2;
+            CycleTimeSpan secondPeriod = firstPeriod == cycleTimeSpan1 ? cycleTimeSpan2 : cycleTimeSpan1;
+
+            Duration durationForwards = Duration.between(firstPeriod.getEndTime(), secondPeriod.getStartTime());
+            Duration durationBackwards = Duration.between(secondPeriod.getEndTime(), firstPeriod.getStartTime());
+
+            int daysDifference = secondPeriod.getZeroIndexedCycleDay() - firstPeriod.getZeroIndexedCycleDay();
+            int weekDifference = secondPeriod.getZeroIndexedWeekNumber() - firstPeriod.getZeroIndexedWeekNumber();
+            int totalDaysForwards = daysDifference + weekDifference * 7;
+            int totalDaysWrapped = cycle.getCycleLengthInDays() - totalDaysForwards;
+
+            Duration totalTimeForwards = Duration.ofSeconds(durationForwards.toSeconds()).plusDays(totalDaysForwards);
+            Duration totalTimeBackwards = Duration.ofSeconds(durationBackwards.toSeconds()).plusDays(totalDaysWrapped);
+
+            return totalTimeForwards.compareTo(totalTimeBackwards) < 0 ? totalTimeForwards : totalTimeBackwards;
+        });
+    }
+
 }

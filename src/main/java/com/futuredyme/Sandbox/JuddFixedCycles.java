@@ -5,8 +5,9 @@ import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.School.FixedCycles;
-import com.futuredyme.Data.Scheduling.*;
+import com.futuredyme.Data.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Scheduling.Models.CombinedCycleTimeSpan;
+import com.futuredyme.Data.Scheduling.Models.Cycle;
 import com.futuredyme.Data.Scheduling.Models.CycleTimeSpan;
 
 import java.time.DayOfWeek;
@@ -112,7 +113,7 @@ public class JuddFixedCycles implements FixedCycles {
     }
 
     private static boolean matchDayOfWeek(DayOfWeek dayOfWeek, CycleTimeSpan tP) {
-        return tP.getZeroIndexedCycleDay() - tP.getZeroIndexedWeekNumber() * 7 == (dayOfWeek.getValue() - Constants.ZERO_INDEX_OFFSET);
+        return tP.getDayOfWeek().equals(dayOfWeek);
     }
 
     private LessonCycle registrationFixedCycle(YearGroup yearGroup, List<Integer> weekNumbers) {

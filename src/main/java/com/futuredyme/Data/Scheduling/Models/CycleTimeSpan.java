@@ -4,7 +4,6 @@ import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskCost;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskRequest;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
-import com.futuredyme.Data.Scheduling.Constants;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 
@@ -22,26 +21,16 @@ public class CycleTimeSpan implements Worker<CycleFactory> {
     @ManyToOne (cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @NotNull
     private TimeSpan timeSpan;
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "cycle_id")
+    private Cycle parentCycle;
     private String description;
-
-    // TODO replace this with a reference back to the cycle for the starting day of the cycle.
-    private int zeroIndexedWeekNumber;
     @Basic
     @NotNull
     private int zeroIndexedCycleDay;
 
     public CycleTimeSpan(TimeSpan timeSpan, int zeroIndexedDayNumber) {
         this.timeSpan = timeSpan;
-        this.zeroIndexedWeekNumber = zeroIndexedDayNumber;
         zeroIndexedCycleDay = zeroIndexedDayNumber;
         this.setDescription("Period");
     }
@@ -49,8 +38,20 @@ public class CycleTimeSpan implements Worker<CycleFactory> {
     public CycleTimeSpan() {
     }
 
-    public int getZeroIndexedWeekNumber() {
-        return zeroIndexedCycleDay / DayOfWeek.values().length;
+    public Cycle getParentCycle() {
+        return parentCycle;
+    }
+
+    public void setParentCycle(Cycle parentCycle) {
+        this.parentCycle = parentCycle;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 
     @Override
@@ -94,8 +95,13 @@ public class CycleTimeSpan implements Worker<CycleFactory> {
         return "Week " + getZeroIndexedWeekNumber() + " " + getDayOfWeek() + ": " + getStartTime() + "-" + getEndTime();
     }
 
+    public int getZeroIndexedWeekNumber() {
+        return zeroIndexedCycleDay / DayOfWeek.values().length;
+    }
+
     public DayOfWeek getDayOfWeek() {
-        return DayOfWeek.of((zeroIndexedCycleDay + Constants.ZERO_INDEX_OFFSET) % 7);
+        int valueOfCycleStartDay = parentCycle.getCycleDayZero().getValue();
+        return DayOfWeek.of((zeroIndexedCycleDay + valueOfCycleStartDay) % 7);
     }
 
     public LocalTime getStartTime() {
