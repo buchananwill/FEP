@@ -2,8 +2,8 @@ package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
-import com.futuredyme.Data.People.Person;
-import com.futuredyme.Data.People.Student;
+import com.futuredyme.Data.Party.Individual.Person;
+import com.futuredyme.Data.Party.Individual.Student;
 import com.futuredyme.Sandbox.YearGroup;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -15,15 +15,15 @@ public class CycleBoxRegistry implements CycleBoxRegistryReadOnly {
     private final Set<TessellationBox<Worker<CycleFactory>>> allBoxes = new HashSet<>();
 
 
-    private final Map<YearGroup, MultiLayerCycleBox<Student>> yearGroupCycleBoxMap = new ConcurrentHashMap<>();
+    private final Map<YearGroup, MultiLayerCycleBox> yearGroupCycleBoxMap = new ConcurrentHashMap<>();
 
-    private final Map<YearGroup, Set<MultiLayerCycleBox<Student>>> intersectingCycleBoxMap = new ConcurrentHashMap<>();
+    private final Map<YearGroup, Set<MultiLayerCycleBox>> intersectingCycleBoxMap = new ConcurrentHashMap<>();
 
-    private final Map<YearGroup, Set<MultiLayerCycleBox<Student>>> formGroupCycleBoxMap = new ConcurrentHashMap<>();
+    private final Map<YearGroup, Set<MultiLayerCycleBox>> formGroupCycleBoxMap = new ConcurrentHashMap<>();
 
-    private final Map<Student, SingleLayerCycleBox<Student>> studentCycleBoxMap = new ConcurrentHashMap<>();
+    private final Map<Person, SingleLayerCycleBox> studentCycleBoxMap = new ConcurrentHashMap<Person, SingleLayerCycleBox>();
     @Override
-    public Map<? extends Person, SingleLayerCycleBox<? extends Person>> getPersonBoxesMap() {
+    public Map<? extends Person, SingleLayerCycleBox> getPersonBoxesMap() {
         return Collections.unmodifiableMap(studentCycleBoxMap);
     }
 
@@ -56,20 +56,20 @@ public class CycleBoxRegistry implements CycleBoxRegistryReadOnly {
 
 
     @Nullable
-    public SingleLayerCycleBox<Student> getStudentBox(Student student) {
+    public SingleLayerCycleBox getStudentBox(Student student) {
         return studentCycleBoxMap.get(student);
     }
 
-    public void putStudentBox(SingleLayerCycleBox<Student> studentCycleBox) {
+    public void putStudentBox(SingleLayerCycleBox studentCycleBox) {
         studentCycleBoxMap.put(studentCycleBox.getOwner(), studentCycleBox);
     }
 
     @Override
-    public List<MultiLayerCycleBox<Student>> getFormGroupBoxes(YearGroup yearGroup) {
+    public List<MultiLayerCycleBox> getFormGroupBoxes(YearGroup yearGroup) {
         return formGroupCycleBoxMap.get(yearGroup).stream().toList();
     }
 
-    public void putFormGroupBoxes(YearGroup yearGroup, List<MultiLayerCycleBox<Student>> formGroupBoxes) {
+    public void putFormGroupBoxes(YearGroup yearGroup, List<MultiLayerCycleBox> formGroupBoxes) {
         formGroupCycleBoxMap.computeIfAbsent(yearGroup, k -> new HashSet<>()).addAll(formGroupBoxes);
     }
 
@@ -77,20 +77,20 @@ public class CycleBoxRegistry implements CycleBoxRegistryReadOnly {
 
     @Override
     @Nullable
-    public MultiLayerCycleBox<Student> getYearGroupBox(YearGroup yearGroup) {
+    public MultiLayerCycleBox getYearGroupBox(YearGroup yearGroup) {
         return yearGroupCycleBoxMap.get(yearGroup);
     }
 
-    public void putYearGroupBox(YearGroup yearGroup, MultiLayerCycleBox<Student> yearGroupBox) {
+    public void putYearGroupBox(YearGroup yearGroup, MultiLayerCycleBox yearGroupBox) {
         yearGroupCycleBoxMap.put(yearGroup, yearGroupBox);
     }
 
-    public void putIntersectingBoxes(YearGroup yearGroup, List<MultiLayerCycleBox<Student>> intersectedCycleBoxList) {
+    public void putIntersectingBoxes(YearGroup yearGroup, List<MultiLayerCycleBox> intersectedCycleBoxList) {
         intersectingCycleBoxMap.computeIfAbsent(yearGroup, k -> new HashSet<>()).addAll(intersectedCycleBoxList);
     }
 
     @Override
-    public List<MultiLayerCycleBox<Student>> getIntersectingBoxes(YearGroup yearGroup) {
+    public List<MultiLayerCycleBox> getIntersectingBoxes(YearGroup yearGroup) {
         if (intersectingCycleBoxMap.get(yearGroup)==null) return new ArrayList<>();
         return List.copyOf(intersectingCycleBoxMap.get(yearGroup));
     }

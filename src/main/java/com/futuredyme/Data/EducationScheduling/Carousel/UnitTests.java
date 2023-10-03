@@ -1,7 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Carousel;
 
 import com.futuredyme.Data.Education.Course;
-import com.futuredyme.Data.People.Student;
+import com.futuredyme.Data.Party.Individual.Student;
 import com.futuredyme.Sandbox.*;
 
 import java.util.*;

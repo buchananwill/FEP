@@ -1,10 +1,6 @@
 package com.futuredyme.GUI.Components;
 
 import com.futuredyme.Data.EducationScheduling.Boxes.SingleLayerCycleBox;
-import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
-import com.futuredyme.Data.HungarianAuction.Elements.Worker;
-import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
-import com.futuredyme.Data.People.Student;
 
 import javax.swing.*;
 import java.awt.*;
@@ -13,9 +9,9 @@ import java.util.Map;
 
 public class CycleBoxChooser {
     private JComboBox<String> boxChooser = new JComboBox<>();
-    private Map<String, SingleLayerCycleBox<Student>> stringLessonCycleBoxMap = new HashMap<>();
+    private Map<String, SingleLayerCycleBox> stringLessonCycleBoxMap = new HashMap<>();
 
-    public void addBoxToChooser(SingleLayerCycleBox<Student> box){
+    public void addBoxToChooser(SingleLayerCycleBox box){
         stringLessonCycleBoxMap.put(box.toString(), box);
         boxChooser.addItem(box.toString());
 
@@ -29,7 +25,7 @@ public class CycleBoxChooser {
         return boxChooser;
     }
 
-    public SingleLayerCycleBox<Student> getSelection() {
+    public SingleLayerCycleBox getSelection() {
         String selection = (String) boxChooser.getSelectedItem();
         return stringLessonCycleBoxMap.get(selection);
     }

@@ -4,8 +4,6 @@ import com.futuredyme.Data.Education.AcademicSubject;
 import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
-import com.futuredyme.Data.People.Person;
-import com.futuredyme.Data.Registry.RegistryReadQueries;
 import com.futuredyme.Sandbox.YearGroup;
 
 import java.util.*;
@@ -13,7 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
-    private final Map<AbstractCycleBox<? extends Person>, Set<CycleFactory>> cycleBoxFactoryMap = new ConcurrentHashMap<>();
+    private final Map<AbstractCycleBox, Set<CycleFactory>> cycleBoxFactoryMap = new ConcurrentHashMap<>();
     private final Map<YearGroup, Map<Set<Course>, List<CycleFactory>>> yearGroupElectiveFactoryMap = new ConcurrentHashMap<>();
     private final Map<CarouselFactory, Set<CycleFactory>> carouselFactorySetMap = new ConcurrentHashMap<>();
 
@@ -26,12 +24,12 @@ public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
         return Set.copyOf(cycleFactories);
     }
 
-    public void putBoxWithCycleFactories(AbstractCycleBox<? extends Person> cycleBox, List<CycleFactory> cycleFactories) {
+    public void putBoxWithCycleFactories(AbstractCycleBox cycleBox, List<CycleFactory> cycleFactories) {
         cycleBoxFactoryMap.computeIfAbsent(cycleBox, k -> new HashSet<>()).addAll(cycleFactories);
     }
 
     @Override
-    public List<? extends CycleFactory> getFactories(AbstractCycleBox<? extends Person> box) {
+    public List<? extends CycleFactory> getFactories(AbstractCycleBox box) {
         if (box==null) return new ArrayList<>();
         Set<CycleFactory> cycleFactoryList = cycleBoxFactoryMap.get(box);
         if (cycleFactoryList==null) return new ArrayList<>();

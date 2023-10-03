@@ -8,8 +8,8 @@ import com.futuredyme.Data.EducationScheduling.School.Builders.GroundworksByYear
 import com.futuredyme.Data.EducationScheduling.School.Builders.SchoolBuilderTree;
 import com.futuredyme.Data.EducationScheduling.School.Groundworks;
 import com.futuredyme.Data.EducationScheduling.School.SchoolBuilderInterface;
-import com.futuredyme.Data.People.Student;
-import com.futuredyme.Data.Scheduling.Timetable;
+import com.futuredyme.Data.Party.Individual.Student;
+import com.futuredyme.Data.Scheduling.Cycle;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
 import com.futuredyme.GUI.UISetup;
 import com.futuredyme.Sandbox.*;
@@ -64,10 +64,10 @@ public class StaticAllocationSequence {
         CycleBoxRegistry cycleBoxRegistry = new CycleBoxRegistry();
 
         // Judd Sandbox Data.
-        Timetable juddTimetableConstants = JuddTimetableConstants.buildTimetable();
+        Cycle juddCycleConstants = JuddTimetableConstants.buildTimetable();
         JuddCoursePresets juddCourses = new JuddCoursePresets();
-        JuddFixedCycles juddFixedCycles = new JuddFixedCycles(juddCourses, juddTimetableConstants, cycleRegistry);
-        TimetableQuery timetableQuery = new TimetableQuery(juddTimetableConstants);
+        JuddFixedCycles juddFixedCycles = new JuddFixedCycles(juddCourses, juddCycleConstants, cycleRegistry);
+        TimetableQuery timetableQuery = new TimetableQuery(juddCycleConstants);
 
 
         // Random Year 9 Subject choices.
@@ -93,7 +93,7 @@ public class StaticAllocationSequence {
 
             // Generalised Workflow instantiation.
             CycleBoxBuilder juddBoxBuilder = new CycleBoxBuilder(timetableQuery, cycleBoxRegistry);
-            CycleFactoryBuilder juddCycleFactoryBuilder = new CycleFactoryBuilder(juddTimetableConstants, cycleRegistry, juddCourses, juddFixedCycles, cycleBoxRegistry);
+            CycleFactoryBuilder juddCycleFactoryBuilder = new CycleFactoryBuilder(juddCycleConstants, cycleRegistry, juddCourses, juddFixedCycles, cycleBoxRegistry);
 
             Groundworks groundworks = new GroundworksByYearGroupOnly(juddBoxBuilder, juddCycleFactoryBuilder);
             SchoolBuilderInterface builder = new SchoolBuilderTree(cycleBoxRegistry, juddCycleFactoryBuilder.getCycleFactoryRegistry(), cycleRegistry);

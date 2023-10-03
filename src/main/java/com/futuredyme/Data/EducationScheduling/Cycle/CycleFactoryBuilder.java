@@ -10,7 +10,6 @@ import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Data.EducationScheduling.School.FixedCycles;
-import com.futuredyme.Data.People.Student;
 import com.futuredyme.Data.Scheduling.*;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 import com.futuredyme.Sandbox.YearGroup;
@@ -45,7 +44,7 @@ public class CycleFactoryBuilder {
         allocationCalculator = new CycleAllocationCalculator(allocationData);
     }
 
-    public List<CycleFactory> initObligatoryFactories(YearGroup yearGroup, AbstractCycleBox<Student> box, AllocationType aType) {
+    public List<CycleFactory> initObligatoryFactories(YearGroup yearGroup, AbstractCycleBox box, AllocationType aType) {
         Set<Course> courses = getObligatoryCourses(yearGroup, aType);
         List<CycleFactory> factoryList = convertCoursesToCycleFactories(courses);
         factoryList.forEach(factory -> {
@@ -112,7 +111,7 @@ public class CycleFactoryBuilder {
         List<CarouselFactory> carouselFactoryList =
                 courseGroupingList.stream().map(courses -> createCarouselFactory(courses, yearGroup)).toList();
 
-        MultiLayerCycleBox<Student> yearGroupBox = cycleBoxRegistryReadOnly.getYearGroupBox(yearGroup);
+        MultiLayerCycleBox yearGroupBox = cycleBoxRegistryReadOnly.getYearGroupBox(yearGroup);
 
         carouselFactoryList.forEach(carouselFactory -> carouselFactory.setBoxToConstrainCycle(yearGroupBox));
 
@@ -169,9 +168,9 @@ public class CycleFactoryBuilder {
         return factories;
     }
 
-    public int computeNumberOfIntersectingBoxes(YearGroup yearGroup, List<MultiLayerCycleBox<Student>> formGroupBoxes) {
+    public int computeNumberOfIntersectingBoxes(YearGroup yearGroup, List<MultiLayerCycleBox> formGroupBoxes) {
         // Check if there are any intersecting courses.
-        HashMap<MultiLayerCycleBox<Student>, List<CycleFactory>> boxToFactoriesMap = new HashMap<>();
+        HashMap<MultiLayerCycleBox, List<CycleFactory>> boxToFactoriesMap = new HashMap<>();
         Set<Course> intersectingCourses = getObligatoryCourses(yearGroup, AllocationType.INTERSECTING_COURSES);
         if (intersectingCourses.isEmpty()) return 0;
 
@@ -186,7 +185,7 @@ public class CycleFactoryBuilder {
     }
 
 
-    public void createIntersectingFactories(YearGroup yearGroup, List<MultiLayerCycleBox<Student>> intersectedCycleBoxList) {
+    public void createIntersectingFactories(YearGroup yearGroup, List<MultiLayerCycleBox> intersectedCycleBoxList) {
         Set<Course> intersectingCourses = getObligatoryCourses(yearGroup, AllocationType.INTERSECTING_COURSES);
         intersectedCycleBoxList.forEach(intersectingCycleBox -> {
         List<CycleFactory> cycleFactories = convertCoursesToCycleFactories(intersectingCourses);

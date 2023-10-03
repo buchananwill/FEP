@@ -1,6 +1,4 @@
-package com.futuredyme.Data.People;
-
-import com.futuredyme.Data.Registry.RegistryReadQueries;
+package com.futuredyme.Data.Party.Individual;
 
 import java.util.HashSet;
 import java.util.Set;

@@ -1,6 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
-import com.futuredyme.Data.People.Student;
+import com.futuredyme.Data.Party.Individual.Student;
 import com.futuredyme.Data.Scheduling.CycleDomainFactory;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
 import com.futuredyme.Sandbox.YearGroup;
@@ -20,17 +20,17 @@ public class CycleBoxBuilder {
         this.cycleBoxRegistry = cycleBoxRegistry;
     }
 
-    public List<MultiLayerCycleBox<Student>> createFormGroupCycleBoxes(YearGroup yearGroup, List<Student> students, int formGroupSize) {
+    public List<MultiLayerCycleBox> createFormGroupCycleBoxes(YearGroup yearGroup, List<Student> students, int formGroupSize) {
         int numberOfIndependentBoxes = computeNumberOfBoxesNeeded(formGroupSize, students);
-        List<SingleLayerCycleBox<Student>> list = students.stream()
+        List<SingleLayerCycleBox> list = students.stream()
                 .map(this::createStudentBox)
                 .toList();
-        Deque<SingleLayerCycleBox<Student>> studentBoxDeque = new ArrayDeque<>(list);
+        Deque<SingleLayerCycleBox> studentBoxDeque = new ArrayDeque<>(list);
         list.forEach(cycleBoxRegistry::putStudentBox);
 
-        List<MultiLayerCycleBox<Student>> formGroupBoxes = new ArrayList<>();
+        List<MultiLayerCycleBox> formGroupBoxes = new ArrayList<>();
         for (long count = numberOfIndependentBoxes; count > 0; count--) {
-            MultiLayerCycleBox<Student> formGroupBox = new MultiLayerCycleBox<>(domainFactory.createDomains(STANDARD_DOMAIN_SIZE));
+            MultiLayerCycleBox formGroupBox = new MultiLayerCycleBox(domainFactory.createDomains(STANDARD_DOMAIN_SIZE));
             formGroupBoxes.add(formGroupBox);
             for (int studentCounter = 0; studentCounter < formGroupSize; studentCounter++) {
                 if (studentBoxDeque.isEmpty()) break;
@@ -51,21 +51,21 @@ public class CycleBoxBuilder {
                 integerDivision : integerDivision +1;
     }
 
-    public List<MultiLayerCycleBox<Student>> createIntersectingCyclesBoxes(YearGroup yearGroup, int numberOfIntersectingBoxes) {
+    public List<MultiLayerCycleBox> createIntersectingCyclesBoxes(YearGroup yearGroup, int numberOfIntersectingBoxes) {
         if (numberOfIntersectingBoxes==0) return new ArrayList<>();
-        MultiLayerCycleBox<Student> yearGroupBox = cycleBoxRegistry.getYearGroupBox(yearGroup);
-        List<MultiLayerCycleBox<Student>> formGroupBoxes = cycleBoxRegistry.getFormGroupBoxes(yearGroup);
+        MultiLayerCycleBox yearGroupBox = cycleBoxRegistry.getYearGroupBox(yearGroup);
+        List<MultiLayerCycleBox> formGroupBoxes = cycleBoxRegistry.getFormGroupBoxes(yearGroup);
 
 
         if (formGroupBoxes.isEmpty() || yearGroupBox==null) throw new IllegalArgumentException("Cannot make intersecting boxes without formGroupBoxes: " + yearGroup);
 
-        LinkedList<MultiLayerCycleBox<Student>> formGroupBoxesLinkedList = new LinkedList<>(formGroupBoxes);
+        LinkedList<MultiLayerCycleBox> formGroupBoxesLinkedList = new LinkedList<>(formGroupBoxes);
         int formGroupsPerSection = formGroupBoxes.size() / numberOfIntersectingBoxes;
-        List<MultiLayerCycleBox<Student>> intersectedCycleBoxList = new ArrayList<>();
+        List<MultiLayerCycleBox> intersectedCycleBoxList = new ArrayList<>();
 
         // Divide the form group boxes amongst the intersecting ones.
         for (int i = 0; i < numberOfIntersectingBoxes; i++) {
-            MultiLayerCycleBox<Student> intersectingCycleBox = new MultiLayerCycleBox<>(domainFactory.createDomains(STANDARD_DOMAIN_SIZE));
+            MultiLayerCycleBox intersectingCycleBox = new MultiLayerCycleBox(domainFactory.createDomains(STANDARD_DOMAIN_SIZE));
             yearGroupBox.alignBox(intersectingCycleBox);
             for (int j = 0; j < formGroupsPerSection; j++) {
                 if (formGroupBoxesLinkedList.isEmpty()) break;
@@ -78,12 +78,12 @@ public class CycleBoxBuilder {
 
     }
 
-    private SingleLayerCycleBox<Student> initSingleLayerCycleBox(){
-        return new SingleLayerCycleBox<>(domainFactory.createDomains(STANDARD_DOMAIN_SIZE));
+    private SingleLayerCycleBox initSingleLayerCycleBox(){
+        return new SingleLayerCycleBox(domainFactory.createDomains(STANDARD_DOMAIN_SIZE));
     }
 
-    public MultiLayerCycleBox<Student> createYearGroupBox(YearGroup yearGroup) {
-        MultiLayerCycleBox<Student> yearGroupBox = new MultiLayerCycleBox<>(domainFactory.createDomains(STANDARD_DOMAIN_SIZE));
+    public MultiLayerCycleBox createYearGroupBox(YearGroup yearGroup) {
+        MultiLayerCycleBox yearGroupBox = new MultiLayerCycleBox(domainFactory.createDomains(STANDARD_DOMAIN_SIZE));
         cycleBoxRegistry.putYearGroupBox(yearGroup, yearGroupBox);
         return yearGroupBox;
     }
@@ -92,7 +92,7 @@ public class CycleBoxBuilder {
         return this.cycleBoxRegistry;
     }
 
-    private SingleLayerCycleBox<Student> createStudentBox(Student student) {
+    private SingleLayerCycleBox createStudentBox(Student student) {
         return initSingleLayerCycleBox().setOwner(student);
 
     }

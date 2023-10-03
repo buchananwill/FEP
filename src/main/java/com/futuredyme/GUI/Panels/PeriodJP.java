@@ -1,6 +1,6 @@
 package com.futuredyme.GUI.Panels;
 
-import com.futuredyme.Data.Scheduling.CycleDivision;
+import com.futuredyme.Data.Scheduling.Models.CycleTimeSpan;
 import com.futuredyme.GUI.Components.StandardLabel;
 import com.futuredyme.GUI.Interfaces.SchedulingAction;
 
@@ -9,24 +9,24 @@ import java.awt.*;
 
 public class PeriodJP extends JPanel {
     private static final int PADDING_VALUE = 10;
-    private CycleDivision cycleDivision;
+    private CycleTimeSpan cycleTimeSpan;
     private StandardLabel startTime = new StandardLabel();
 
     private InfoText infoPane;
 
     private JButton actionButton = new JButton();
 
-    public PeriodJP(CycleDivision cycleDivision, SchedulingAction action) {
+    public PeriodJP(CycleTimeSpan cycleTimeSpan, SchedulingAction action) {
 //        this.setLayout(new BoxLayout(this, BoxLayout.PAGE_AXIS));
         this.setLayout(new BorderLayout());
 
-        this.cycleDivision = cycleDivision;
+        this.cycleTimeSpan = cycleTimeSpan;
 
         infoPane = new InfoText();
 
-        startTime.setText(cycleDivision.getStartTime().toString());
+        startTime.setText(cycleTimeSpan.getStartTime().toString());
 
-        actionButton.addActionListener(actionEvent -> action.updateSchedule(cycleDivision));
+        actionButton.addActionListener(actionEvent -> action.updateSchedule(cycleTimeSpan));
 
 
         this.add(startTime, BorderLayout.NORTH);

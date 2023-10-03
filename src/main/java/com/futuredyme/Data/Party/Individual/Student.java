@@ -1,7 +1,6 @@
-package com.futuredyme.Data.People;
+package com.futuredyme.Data.Party.Individual;
 
 import com.futuredyme.Data.Education.Course;
-import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCourseBuilder;
 import com.futuredyme.Sandbox.YearGroup;
 
 import java.util.Set;

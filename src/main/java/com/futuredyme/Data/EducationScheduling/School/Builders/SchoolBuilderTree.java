@@ -16,8 +16,8 @@ import com.futuredyme.Data.HungarianAuction.Process.AbstractAuctionHouse;
 import com.futuredyme.Data.HungarianAuction.Process.AllocationAuction;
 import com.futuredyme.Data.HungarianAuction.Process.AuctionHouse;
 import com.futuredyme.Data.HungarianAuction.Process.BreadthFirstAuctionHouse;
-import com.futuredyme.Data.People.Person;
-import com.futuredyme.Data.People.Student;
+import com.futuredyme.Data.Party.Individual.Person;
+import com.futuredyme.Data.Party.Individual.Student;
 import com.futuredyme.Development.TimerLogger;
 import com.futuredyme.Sandbox.YearGroup;
 import org.jetbrains.annotations.NotNull;
@@ -34,7 +34,7 @@ public class SchoolBuilderTree implements SchoolBuilderInterface {
     private final CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly;
     private final CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly;
     private final AuctionHouse<CycleFactory> auctionHouse = new BreadthFirstAuctionHouse<>();
-    private Queue<AbstractCycleBox<? extends Person>> allocationBoxQueue;
+    private Queue<AbstractCycleBox> allocationBoxQueue;
     private int totalAuctionCounter = 0;
 
     public SchoolBuilderTree(CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly, CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly, LessonCycleRegistry lessonCycleRegistry) {
@@ -66,7 +66,7 @@ public class SchoolBuilderTree implements SchoolBuilderInterface {
         timerLogger.log("Build the factory hierarchy queue");
 
         while (!allocationBoxQueue.isEmpty()) {
-            AbstractCycleBox<? extends Person> tessellationBox = allocationBoxQueue.poll();
+            AbstractCycleBox tessellationBox = allocationBoxQueue.poll();
 //            boolean boxTreeResult = allocateLargeLessonsThisBox(tessellationBox);
             boolean boxTreeResult = allocateLessonsThisBox(tessellationBox);
             if (!boxTreeResult)
@@ -75,12 +75,12 @@ public class SchoolBuilderTree implements SchoolBuilderInterface {
         }
         timerLogger.log("Allocation of Year Group and Intersecting Cycles");
 
-        List<MultiLayerCycleBox<Student>> formGroupBoxesToAllocate = cycleBoxRegistryReadOnly.getFormGroupBoxes(yearGroup);
+        List<MultiLayerCycleBox> formGroupBoxesToAllocate = cycleBoxRegistryReadOnly.getFormGroupBoxes(yearGroup);
 
         allocationBoxQueue.addAll(formGroupBoxesToAllocate);
 
         while (!allocationBoxQueue.isEmpty()) {
-            AbstractCycleBox<? extends Person> tessellationBox = allocationBoxQueue.poll();
+            AbstractCycleBox tessellationBox = allocationBoxQueue.poll();
 //            allocateLargeLessonsThisBox(tessellationBox);
             if (!allocateLessonsThisBox(tessellationBox)) throw new IllegalStateException("Stuck!");
             auctionHouse.ringFenceCompletedAuctions();
@@ -95,7 +95,7 @@ public class SchoolBuilderTree implements SchoolBuilderInterface {
         studentsToAllocate.forEach(this::enrollStudent);
     }
 
-    private boolean allocateLessonsThisBox(AbstractCycleBox<? extends Person> tessellationBox) {
+    private boolean allocateLessonsThisBox(AbstractCycleBox tessellationBox) {
         LocalTime start = LocalTime.now();
 
         List<? extends CycleFactory> factoriesForBox = cycleFactoryRegistryReadOnly.getFactories(tessellationBox);
@@ -157,7 +157,7 @@ public class SchoolBuilderTree implements SchoolBuilderInterface {
 
                 //
 
-                ((AbstractCycleBox<Person>) tessellationBox).notifyFullStack();
+                ((AbstractCycleBox) tessellationBox).notifyFullStack();
 
             }
 
@@ -180,7 +180,7 @@ public class SchoolBuilderTree implements SchoolBuilderInterface {
                         throw new IllegalArgumentException("Why returning incomplete state?");
                     }
                 }
-                ((AbstractCycleBox<Person>) tessellationBox).notifyFullStack();
+                ((AbstractCycleBox) tessellationBox).notifyFullStack();
             }
         }
 
@@ -217,24 +217,24 @@ public class SchoolBuilderTree implements SchoolBuilderInterface {
 
     private void buildCompletedCycles(YearGroup yearGroup) {
 
-        MultiLayerCycleBox<Student> yearGroupBox = cycleBoxRegistryReadOnly.getYearGroupBox(yearGroup);
+        MultiLayerCycleBox yearGroupBox = cycleBoxRegistryReadOnly.getYearGroupBox(yearGroup);
         List<? extends CycleFactory> yearGroupFactories = cycleFactoryRegistryReadOnly.getFactories(yearGroupBox);
 
         if (yearGroupBox != null && !yearGroupFactories.isEmpty()) {
             yearGroupFactories.stream().map(CycleFactory::build).forEach(yearGroupBox::add);
         }
 
-        List<MultiLayerCycleBox<Student>> intersectingBoxList = cycleBoxRegistryReadOnly.getIntersectingBoxes(yearGroup);
+        List<MultiLayerCycleBox> intersectingBoxList = cycleBoxRegistryReadOnly.getIntersectingBoxes(yearGroup);
         buildFactoryList(intersectingBoxList);
 
-        List<MultiLayerCycleBox<Student>> formGroupBoxes = cycleBoxRegistryReadOnly.getFormGroupBoxes(yearGroup);
+        List<MultiLayerCycleBox> formGroupBoxes = cycleBoxRegistryReadOnly.getFormGroupBoxes(yearGroup);
         buildFactoryList(formGroupBoxes);
 
     }
 
-    private void buildFactoryList(List<MultiLayerCycleBox<Student>> multiLayerBoxList) {
+    private void buildFactoryList(List<MultiLayerCycleBox> multiLayerBoxList) {
         if (!multiLayerBoxList.isEmpty()) {
-            for (MultiLayerCycleBox<Student> intersectingBox : multiLayerBoxList
+            for (MultiLayerCycleBox intersectingBox : multiLayerBoxList
             ) {
                 List<? extends CycleFactory> intersectingFactories = cycleFactoryRegistryReadOnly.getFactories(intersectingBox);
 
@@ -245,7 +245,7 @@ public class SchoolBuilderTree implements SchoolBuilderInterface {
     }
 
     private void enrollStudent(Student student) {
-        SingleLayerCycleBox<Student> studentSingleLayerCycleBox = cycleBoxRegistryReadOnly.getStudentBox(student);
+        SingleLayerCycleBox studentSingleLayerCycleBox = cycleBoxRegistryReadOnly.getStudentBox(student);
         if (studentSingleLayerCycleBox == null)
             throw new IllegalStateException("Could not find SingleLayerCycleBox for " + student + " in " + cycleBoxRegistryReadOnly);
         Map<Boolean, List<LessonCycle>> isCarouselCycleMap = studentSingleLayerCycleBox.getContentsIncludingParents().stream().map(tessellates -> (LessonCycle) tessellates).collect(Collectors.groupingBy(lessonCycle -> lessonCycle.getCourse().getCurriculum().academicSubject().equals(CarouselFactory.CAROUSEL)));
@@ -264,7 +264,7 @@ public class SchoolBuilderTree implements SchoolBuilderInterface {
                 lessonCycleRegistry.enrollStudentInCycle(student, lessonCycleFromCarousel);
 
         });
-        SingleLayerCycleBox<Student> studentSingleLayerCycleBox = cycleBoxRegistryReadOnly.getStudentBox(student);
+        SingleLayerCycleBox studentSingleLayerCycleBox = cycleBoxRegistryReadOnly.getStudentBox(student);
         if (studentSingleLayerCycleBox == null)
             throw new IllegalStateException("Could not find SingleLayerCycleBox for " + student + " in " + cycleBoxRegistryReadOnly);
 
@@ -272,7 +272,7 @@ public class SchoolBuilderTree implements SchoolBuilderInterface {
     }
 
     @Override
-    public Map<? extends Person, SingleLayerCycleBox<? extends Person>> getPersonBoxesMap() {
+    public Map<? extends Person, SingleLayerCycleBox> getPersonBoxesMap() {
         return cycleBoxRegistryReadOnly.getPersonBoxesMap();
     }
 }

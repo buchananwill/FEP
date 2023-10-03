@@ -23,11 +23,11 @@ public class RandomElectiveSubjects {
     );
 
     private final static Map<String, Integer> ALevelPools1 = Map.of(
-            SubjectName.MATHS.toString(), 150,
             SubjectName.CHEMISTRY.toString(), 134,
             SubjectName.PHYSICS.toString(), 128,
             SubjectName.BIOLOGY.toString(), 127,
             SubjectName.ECONOMICS.toString(), 101,
+            SubjectName.MATHS.toString(), 100,
             SubjectName.FURTHER_MATHS_1.toString(), 60,
             SubjectName.FURTHER_MATHS_2.toString(), 60,
             SubjectName.COMPUTING.toString(), 46,
@@ -42,8 +42,8 @@ public class RandomElectiveSubjects {
             SubjectName.MUSIC.toString(), 19,
             SubjectName.CLASSICAL_CIV.toString(), 18,
             SubjectName.DESIGN_AND_T.toString(), 18,
-            SubjectName.GERMAN.toString(), 13,
-            SubjectName.FRENCH.toString(), 11,
+            SubjectName.GERMAN.toString(), 18,
+            SubjectName.FRENCH.toString(), 18,
             SubjectName.PE.toString(), 11,
             SubjectName.RS.toString(), 10
             );

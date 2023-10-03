@@ -4,7 +4,7 @@ import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryRegistry;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
-import com.futuredyme.Data.People.StudentRegistry;
+import com.futuredyme.Data.Party.Individual.StudentRegistry;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
 
 /*

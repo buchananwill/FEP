@@ -1,9 +1,10 @@
-package com.futuredyme.Data.Scheduling;
+package com.futuredyme.Data.Scheduling.Models;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskCost;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskRequest;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
+import com.futuredyme.Data.Scheduling.Constants;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 
@@ -13,14 +14,24 @@ import java.time.LocalTime;
 import java.util.Objects;
 
 @Entity
-public class CycleDivision implements Worker<CycleFactory> {
+public class CycleTimeSpan implements Worker<CycleFactory> {
 
     @Id
     @GeneratedValue
     private long id; // persistence ID
-    @ManyToOne (cascade = {CascadeType.PERSIST, CascadeType.REMOVE, CascadeType.REFRESH})
+    @ManyToOne (cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @NotNull
-    private TimeDivision timeDivision;
+    private TimeSpan timeSpan;
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    private String description;
 
     // TODO replace this with a reference back to the cycle for the starting day of the cycle.
     private int zeroIndexedWeekNumber;
@@ -28,33 +39,29 @@ public class CycleDivision implements Worker<CycleFactory> {
     @NotNull
     private int zeroIndexedCycleDay;
 
-    public CycleDivision(TimeDivision timeDivision, DayOfWeek dayOfWeek, int zeroIndexedWeekNumber) {
-        this.timeDivision = timeDivision;
-        this.zeroIndexedWeekNumber = zeroIndexedWeekNumber;
-        zeroIndexedCycleDay = (dayOfWeek.getValue() - Constants.ZERO_INDEX_OFFSET) + zeroIndexedWeekNumber * 7;
+    public CycleTimeSpan(TimeSpan timeSpan, int zeroIndexedDayNumber) {
+        this.timeSpan = timeSpan;
+        this.zeroIndexedWeekNumber = zeroIndexedDayNumber;
+        zeroIndexedCycleDay = zeroIndexedDayNumber;
+        this.setDescription("Period");
     }
 
-    public CycleDivision() {
+    public CycleTimeSpan() {
     }
 
     public int getZeroIndexedWeekNumber() {
-        return zeroIndexedWeekNumber;
+        return zeroIndexedCycleDay / DayOfWeek.values().length;
     }
 
     @Override
     public int compareTo(@NotNull @org.jetbrains.annotations.NotNull Worker<CycleFactory> other) {
-        if (isBefore(other)) return -1;
         if (this.equals(other)) return 0;
-        return 1;
-    }
-
-    public boolean isBefore(Worker<CycleFactory> other) {
-        if (other instanceof CycleDivision otherCycleDivision) {
-            if (this.getZeroIndexedCycleDay() < otherCycleDivision.getZeroIndexedCycleDay()) return true;
-            else if (this.getZeroIndexedCycleDay() > otherCycleDivision.getZeroIndexedCycleDay()) return false;
-            else return this.timeDivision.compareTo(otherCycleDivision.timeDivision) < 0;
+        if (other instanceof CycleTimeSpan otherCycleTimeSpan) {
+            if (this.getZeroIndexedCycleDay() != otherCycleTimeSpan.getZeroIndexedCycleDay())
+                return this.getZeroIndexedCycleDay() - otherCycleTimeSpan.getZeroIndexedCycleDay();
+            else return this.timeSpan.compareTo(otherCycleTimeSpan.timeSpan);
         }
-        return false;
+        else throw new IllegalArgumentException("Comparisons to other Worker implementations not supported.");
     }
 
     public int getZeroIndexedCycleDay() {
@@ -62,12 +69,12 @@ public class CycleDivision implements Worker<CycleFactory> {
     }
 
     public Duration getDuration() {
-        return Duration.between(timeDivision.getStartTime(), timeDivision.getEndTime());
+        return Duration.between(timeSpan.getStartTime(), timeSpan.getEndTime());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(timeDivision, zeroIndexedCycleDay);
+        return Objects.hash(timeSpan, zeroIndexedCycleDay);
     }
 
     @Override
@@ -78,13 +85,13 @@ public class CycleDivision implements Worker<CycleFactory> {
         if (obj == null || getClass() != obj.getClass()) {
             return false;
         }
-        CycleDivision other = (CycleDivision) obj;
-        return Objects.equals(timeDivision, other.timeDivision) && getZeroIndexedCycleDay() == other.getZeroIndexedCycleDay();
+        CycleTimeSpan other = (CycleTimeSpan) obj;
+        return Objects.equals(timeSpan, other.timeSpan) && getZeroIndexedCycleDay() == other.getZeroIndexedCycleDay();
     }
 
     @Override
     public String toString() {
-        return "Week " + zeroIndexedWeekNumber + " " + getDayOfWeek() + ": " + getStartTime() + "-" + getEndTime();
+        return "Week " + getZeroIndexedWeekNumber() + " " + getDayOfWeek() + ": " + getStartTime() + "-" + getEndTime();
     }
 
     public DayOfWeek getDayOfWeek() {
@@ -92,17 +99,17 @@ public class CycleDivision implements Worker<CycleFactory> {
     }
 
     public LocalTime getStartTime() {
-        return timeDivision.getStartTime();
+        return timeSpan.getStartTime();
     }
 
     public LocalTime getEndTime() {
-        return timeDivision.getEndTime();
+        return timeSpan.getEndTime();
     }
 
     @Override
     public TaskCost calculateBaseCost(TaskRequest<CycleFactory> taskRequest) {
         CycleFactory cycleFactory = (CycleFactory) taskRequest.getTaskSource();
-        double cost = cycleFactory.offerFee(new LessonTime(this));
+        double cost = cycleFactory.offerFee(new CombinedCycleTimeSpan(this));
         return new TaskCost(cost);
     }
 }

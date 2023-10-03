@@ -1,4 +1,4 @@
-package com.futuredyme.Data.People;
+package com.futuredyme.Data.Party.Individual;
 
 public class Teacher extends Person {
 

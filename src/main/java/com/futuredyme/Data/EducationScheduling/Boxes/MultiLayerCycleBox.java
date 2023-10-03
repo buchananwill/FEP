@@ -3,7 +3,6 @@ package com.futuredyme.Data.EducationScheduling.Boxes;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerDomain;
-import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 
 import org.jetbrains.annotations.NotNull;
@@ -17,10 +16,10 @@ import java.util.Set;
  * (This is the majority of LessonCycles.)
  * Examples: FormGroupBox (unless students are exactly aligned in their attendance), YearGroupCycleBox
  */
-public class MultiLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
+public class MultiLayerCycleBox extends AbstractCycleBox {
 
 
-    protected final Set<AbstractCycleBox<P>> childBoxes = new HashSet<>();
+    protected final Set<AbstractCycleBox> childBoxes = new HashSet<>();
 
 
     public MultiLayerCycleBox(Set<WorkerDomain<CycleFactory>> workerDomains) {
@@ -81,7 +80,7 @@ public class MultiLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
     /** Returns: true to indicate any change in state.
      * False == boxes were already aligned.
      * */
-    public boolean alignBox(AbstractCycleBox<P> boxToAlign) {
+    public boolean alignBox(AbstractCycleBox boxToAlign) {
         if (boxToAlign.getParent()!= null && this.equals(boxToAlign.getParent())) return false;
         boolean boxAligned = childBoxes.add(boxToAlign);
         if (boxAligned) {

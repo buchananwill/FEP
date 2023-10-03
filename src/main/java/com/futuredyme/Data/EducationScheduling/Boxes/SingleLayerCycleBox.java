@@ -5,9 +5,8 @@ import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerDomain;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
-import com.futuredyme.Data.People.Person;
-import com.futuredyme.Data.People.Student;
-import com.futuredyme.Data.Scheduling.CycleDivision;
+import com.futuredyme.Data.Party.Individual.Student;
+import com.futuredyme.Data.Scheduling.Models.CycleTimeSpan;
 import com.futuredyme.Data.Tessellation.*;
 import com.futuredyme.Utils.StringUtils;
 import org.jetbrains.annotations.NotNull;
@@ -20,11 +19,11 @@ import java.util.stream.Collectors;
  * SingleLayerCycleBox comprises the full set of all LessonCycles attended by subscribers to the box, i.e.
  * this box is a single layer slice through the organisation's scheduling structure.
  * */
-public class SingleLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
+public class SingleLayerCycleBox extends AbstractCycleBox {
 
     Map<CanTessellate<CycleFactory>, CanTessellate<CycleFactory>> overrideMap = new HashMap<>();
 
-    private P owner;
+    private Student owner;
 
     public SingleLayerCycleBox(Set<WorkerDomain<CycleFactory>> workerDomains) {
         super(workerDomains);
@@ -55,18 +54,18 @@ public class SingleLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
         return cyclesAtThisLevel.isEmpty() ? Set.of() : Collections.unmodifiableSet(cyclesAtThisLevel);
     }
 
-    public P getOwner() {
+    public Student getOwner() {
         return owner;
     }
 
-    public SingleLayerCycleBox<P> setOwner(P owner) {
+    public SingleLayerCycleBox setOwner(Student owner) {
         this.owner = owner;
         setDescription("Single Layer Box: " + owner.getPersonalAndFamilyNames());
-        if (owner instanceof Student studentOwner) {
+
             String currentDescription = getDescription();
-            String yearGroupDescription = StringUtils.toTitleCase(studentOwner.getCurrentYearGroup().toString());
+            String yearGroupDescription = StringUtils.toTitleCase(owner.getCurrentYearGroup().toString());
             setDescription(currentDescription + " " + yearGroupDescription);
-        }
+
         return this;
     }
 
@@ -94,8 +93,8 @@ public class SingleLayerCycleBox<P extends Person> extends AbstractCycleBox<P> {
         return getAllPeriods().size();
     }
 
-private Set<CycleDivision> getAllPeriods() {
-        return cyclesAtThisLevel.stream().map(CanTessellate::getShape).flatMap(Set::stream).map(worker -> (CycleDivision) worker).collect(Collectors.toSet());
+private Set<CycleTimeSpan> getAllPeriods() {
+        return cyclesAtThisLevel.stream().map(CanTessellate::getShape).flatMap(Set::stream).map(worker -> (CycleTimeSpan) worker).collect(Collectors.toSet());
     }
 
         @Override
@@ -127,7 +126,7 @@ private Set<CycleDivision> getAllPeriods() {
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
-        if (!(obj instanceof SingleLayerCycleBox<?> otherCycleSet)) return false;
+        if (!(obj instanceof SingleLayerCycleBox otherCycleSet)) return false;
         return id == otherCycleSet.id;
     }
 

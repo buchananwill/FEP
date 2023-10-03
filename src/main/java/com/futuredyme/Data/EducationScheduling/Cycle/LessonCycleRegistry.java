@@ -2,9 +2,9 @@ package com.futuredyme.Data.EducationScheduling.Cycle;
 
 import com.futuredyme.Data.Education.AcademicSubject;
 import com.futuredyme.Data.EducationScheduling.Filters;
-import com.futuredyme.Data.People.Student;
-import com.futuredyme.Data.Scheduling.LessonTime;
-import com.futuredyme.Data.Scheduling.CycleDivision;
+import com.futuredyme.Data.Party.Individual.Student;
+import com.futuredyme.Data.Scheduling.Models.CombinedCycleTimeSpan;
+import com.futuredyme.Data.Scheduling.Models.CycleTimeSpan;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -14,7 +14,7 @@ public class LessonCycleRegistry {
 
     private final Set<LessonCycle> allLessonCycles = new HashSet<>();
 
-    private final HashMap<AcademicSubject, Map<CycleDivision, Set<LessonCycle>>> exclusionCache = new HashMap<>();
+    private final HashMap<AcademicSubject, Map<CycleTimeSpan, Set<LessonCycle>>> exclusionCache = new HashMap<>();
 
     private LessonCyclesSnapshot currentSnapshot;
 
@@ -46,8 +46,8 @@ public class LessonCycleRegistry {
         if (stateChange) currentSnapshot = null;
         return stateChange;
     }
-    public synchronized boolean removeLessonFromCycle(LessonTime lessonTime, LessonCycle lessonCycle) {
-        boolean stateChange = lessonCycle.removeLesson(lessonTime);
+    public synchronized boolean removeLessonFromCycle(CombinedCycleTimeSpan combinedCycleTimeSpan, LessonCycle lessonCycle) {
+        boolean stateChange = lessonCycle.removeLesson(combinedCycleTimeSpan);
         if (stateChange) {
             currentSnapshot = null;
             AcademicSubject academicSubject = lessonCycle.getCourse().getCurriculum().academicSubject();
@@ -56,8 +56,8 @@ public class LessonCycleRegistry {
         return stateChange;
     }
 
-    public synchronized boolean addLessonToCycle(LessonTime lessonTime, LessonCycle lessonCycle) {
-        boolean stateChange = lessonCycle.addLesson(lessonTime);
+    public synchronized boolean addLessonToCycle(CombinedCycleTimeSpan combinedCycleTimeSpan, LessonCycle lessonCycle) {
+        boolean stateChange = lessonCycle.addLesson(combinedCycleTimeSpan);
         if (stateChange) {
             currentSnapshot = null;
             AcademicSubject academicSubject = lessonCycle.getCourse().getCurriculum().academicSubject();
@@ -68,10 +68,10 @@ public class LessonCycleRegistry {
 
 
 
-    private void addTimetablePeriodToCache(CycleDivision period, LessonCycle lessonCycle, HashMap<AcademicSubject, Map<CycleDivision, Set<LessonCycle>>> exclusionCache) {
+    private void addTimetablePeriodToCache(CycleTimeSpan period, LessonCycle lessonCycle, HashMap<AcademicSubject, Map<CycleTimeSpan, Set<LessonCycle>>> exclusionCache) {
         AcademicSubject subject = lessonCycle.getSubject();
         if (!exclusionCache.containsKey(subject)) exclusionCache.put(subject, new HashMap<>());
-        Map<CycleDivision, Set<LessonCycle>> subjectExclusionCache = exclusionCache.get(subject);
+        Map<CycleTimeSpan, Set<LessonCycle>> subjectExclusionCache = exclusionCache.get(subject);
 
         if (!subjectExclusionCache.containsKey(period)) subjectExclusionCache.put(period, new HashSet<>());
 
@@ -84,7 +84,7 @@ public class LessonCycleRegistry {
         return stream().filter(cycle -> Filters.cycleContainsStudent(cycle, student)).toList();
     }
 
-    public Set<CycleDivision> getPeriodsForStudent(Student student) {
+    public Set<CycleTimeSpan> getPeriodsForStudent(Student student) {
         return getCyclesForStudent(student).stream()
                 .flatMap(LessonCycle::stream)
                 .collect(Collectors.toSet());
@@ -99,7 +99,7 @@ public class LessonCycleRegistry {
     }
 
     private void buildSnapshot() {
-        HashMap<AcademicSubject, Map<CycleDivision, Set<LessonCycle>>> updatedExclusionCache = new HashMap<>();
+        HashMap<AcademicSubject, Map<CycleTimeSpan, Set<LessonCycle>>> updatedExclusionCache = new HashMap<>();
         Set<AcademicSubject> existingSubjectCaches = exclusionCache.keySet();
         for (AcademicSubject academicSubject : existingSubjectCaches) {
             updatedExclusionCache.put(academicSubject, this.exclusionCache.get(academicSubject));

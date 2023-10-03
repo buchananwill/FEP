@@ -1,16 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.School;
 
-import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
-import com.futuredyme.Data.HungarianAuction.Elements.*;
-import com.futuredyme.Data.HungarianAuction.Elements.TaskPool;
-import com.futuredyme.Data.Scheduling.LessonTime;
-import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
-import com.futuredyme.Sandbox.SubjectName;
-import org.jetbrains.annotations.NotNull;
-
 import java.util.*;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 public class Utils {
 

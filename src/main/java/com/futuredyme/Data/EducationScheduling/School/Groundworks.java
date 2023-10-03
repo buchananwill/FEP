@@ -1,7 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.School;
 
 import com.futuredyme.Data.Education.Course;
-import com.futuredyme.Data.People.Student;
+import com.futuredyme.Data.Party.Individual.Student;
 import com.futuredyme.Sandbox.YearGroup;
 
 import java.util.List;

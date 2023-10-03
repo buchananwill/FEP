@@ -1,25 +1,32 @@
-package com.futuredyme.Data.People;
+package com.futuredyme.Data.Party.Individual;
 
 import jakarta.persistence.*;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
 @Entity
-public class PersonName {
+public class PersonName implements Comparable<PersonName>{
 
     @Id
-    private String name;
+    private String value;
 
     public PersonName() {
     }
 
-    public PersonName(String name) {
-        this.name = name;
+    public PersonName(String value) {
+        this.value = value;
     }
 
     @Override
     public String toString() {
-        return name;
+        return value;
+    }
+
+    @Override
+    public int compareTo(@NotNull PersonName o) {
+        if (this.equals(o)) return 0;
+        else return this.value.compareTo(o.value);
     }
 
     /**
@@ -38,11 +45,11 @@ public class PersonName {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof PersonName name1)) return false;
-        return Objects.equals(name, name1.name);
+        return Objects.equals(value, name1.value);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(name);
+        return Objects.hash(value);
     }
 }

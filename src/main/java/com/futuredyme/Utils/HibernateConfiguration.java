@@ -1,10 +1,13 @@
 package com.futuredyme.Utils;
 
 
-import com.futuredyme.Data.People.Person;
-import com.futuredyme.Data.People.PersonName;
-import com.futuredyme.Data.Scheduling.CycleDivision;
-import com.futuredyme.Data.Scheduling.TimeDivision;
+import com.futuredyme.Data.Party.Individual.Person;
+import com.futuredyme.Data.Party.Individual.PersonName;
+import com.futuredyme.Data.Scheduling.*;
+import com.futuredyme.Data.Scheduling.Models.CombinedCycleTimeSpan;
+import com.futuredyme.Data.Scheduling.Models.CycleTimeSpan;
+import com.futuredyme.Data.Scheduling.Models.TimeDivision;
+import com.futuredyme.Data.Scheduling.Models.TimeSpan;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.cfg.Configuration;
@@ -17,7 +20,10 @@ public class HibernateConfiguration {
         return new Configuration()
                         // Add the annotated classes here
                 .addAnnotatedClass(TimeDivision.class)
-                .addAnnotatedClass(CycleDivision.class)
+                .addAnnotatedClass(TimeSpanKey.class)
+                .addAnnotatedClass(TimeSpan.class)
+                .addAnnotatedClass(CycleTimeSpan.class)
+                .addAnnotatedClass(CombinedCycleTimeSpan.class)
                 .addAnnotatedClass(PersonName.class)
                 .addAnnotatedClass(Person.class)
                         // PostgreSQL

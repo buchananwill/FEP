@@ -6,9 +6,8 @@ import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.AllocationCostFunctions.AllocationCostFunction;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
-import com.futuredyme.Data.People.Person;
-import com.futuredyme.Data.Scheduling.LessonTime;
-import com.futuredyme.Data.Scheduling.CycleDivision;
+import com.futuredyme.Data.Scheduling.Models.CombinedCycleTimeSpan;
+import com.futuredyme.Data.Scheduling.Models.CycleTimeSpan;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
 import com.futuredyme.Data.Tessellation.Observer;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
@@ -27,11 +26,11 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     private final LessonCycleRegistry cyclesRegistry;
     private final StringBuilder buildLog = new StringBuilder();
     private final Course course;
-    private final Deque<CycleDivision> idealPeriods = new ArrayDeque<>();
+    private final Deque<CycleTimeSpan> idealPeriods = new ArrayDeque<>();
     private final Set<WorkerDomain<CycleFactory>> unusedWorkerDomains = new HashSet<>();
-    private final Map<LessonTime, Set<WorkerDomain<CycleFactory>>> usedDomainMap = new HashMap<>();
-    protected AbstractCycleBox<? extends Person> boxToConstrainCycle;
-    private final Deque<CycleDivision> assignedIdealPeriods = new ArrayDeque<>();
+    private final Map<CombinedCycleTimeSpan, Set<WorkerDomain<CycleFactory>>> usedDomainMap = new HashMap<>();
+    protected AbstractCycleBox boxToConstrainCycle;
+    private final Deque<CycleTimeSpan> assignedIdealPeriods = new ArrayDeque<>();
     private final TimetableQuery timetableQuery;
     private int logCounter = 0;
     private CycleAllocationCalculator allocationCostCalculator;
@@ -87,7 +86,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         }
     }
 
-    public CycleDivision peekIdealPeriod() {
+    public CycleTimeSpan peekIdealPeriod() {
         return idealPeriods.peek();
     }
 
@@ -100,9 +99,9 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
                 boxToConstrainCycle.assignWorkerGrouping(workerGrouping, this.lessonCycle);
             }
         }
-        LessonTime lessonTime = this.castToLessonTime(workerGrouping);
-        cyclesRegistry.addLessonToCycle(lessonTime, lessonCycle);
-        removeDomainAvailability(lessonTime);
+        CombinedCycleTimeSpan combinedCycleTimeSpan = this.castToLessonTime(workerGrouping);
+        cyclesRegistry.addLessonToCycle(combinedCycleTimeSpan, lessonCycle);
+        removeDomainAvailability(combinedCycleTimeSpan);
 
         // TODO SORT OUT FIXED CYCLE CREATION TO AVOID BACK DOOR BUGS.
         if (entryToken != null) {
@@ -115,26 +114,26 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         decrementIdealPeriods();
     }
 
-    private LessonTime castToLessonTime(WorkerGrouping<CycleFactory> workerGrouping) {
-        if (workerGrouping instanceof LessonTime)
-            return (LessonTime) workerGrouping;
+    private CombinedCycleTimeSpan castToLessonTime(WorkerGrouping<CycleFactory> workerGrouping) {
+        if (workerGrouping instanceof CombinedCycleTimeSpan)
+            return (CombinedCycleTimeSpan) workerGrouping;
         throw new IllegalArgumentException("Cannot handle workerGrouping not of type LessonTime");
     }
 
-    private void removeDomainAvailability(LessonTime acquiredLessonTime) {
+    private void removeDomainAvailability(CombinedCycleTimeSpan acquiredCombinedCycleTimeSpan) {
         if (boxToConstrainCycle == null) {
             return;
         }
-        Set<WorkerDomain<CycleFactory>> domainsUsed = boxToConstrainCycle.getDomains(acquiredLessonTime);
+        Set<WorkerDomain<CycleFactory>> domainsUsed = boxToConstrainCycle.getDomains(acquiredCombinedCycleTimeSpan);
         unusedWorkerDomains.removeAll(domainsUsed);
-        usedDomainMap.put(acquiredLessonTime, domainsUsed);
+        usedDomainMap.put(acquiredCombinedCycleTimeSpan, domainsUsed);
     }
 
     private void decrementIdealPeriods() {
         if (idealPeriods.isEmpty())
             throw new IllegalStateException("Cannot decrement - no more ideal periods." + this);
-        CycleDivision cycleDivision = idealPeriods.poll();
-        assignedIdealPeriods.push(cycleDivision);
+        CycleTimeSpan cycleTimeSpan = idealPeriods.poll();
+        assignedIdealPeriods.push(cycleTimeSpan);
     }
 
     @Override
@@ -149,38 +148,38 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         return lessonAllocationTokens.stream().anyMatch(token -> token.size() == tokenSize);
     }
 
-    private boolean lessonTimeIsFeasible(LessonTime candidateTime) {
+    private boolean lessonTimeIsFeasible(CombinedCycleTimeSpan candidateTime) {
         return candidateTime.streamPeriods().allMatch(tP ->
                 unusedWorkerDomains.stream().anyMatch(domain -> domain.workersInThisDomain().contains(tP)));
     }
 
     @Override
     public void recallWorkerGrouping(WorkerGrouping<CycleFactory> workerGrouping, EntryToken<CycleFactory> entryToken) {
-        LessonTime lessonTime = this.castToLessonTime(workerGrouping);
-        cyclesRegistry.removeLessonFromCycle(lessonTime, this.lessonCycle);
+        CombinedCycleTimeSpan combinedCycleTimeSpan = this.castToLessonTime(workerGrouping);
+        cyclesRegistry.removeLessonFromCycle(combinedCycleTimeSpan, this.lessonCycle);
 
         completedAllocationTokens.remove(entryToken);
         pendingAllocationTokens.add(entryToken);
-        boxToConstrainCycle.assignWorkerGrouping(lessonTime, null);
-        restoreDomainAvailability(lessonTime);
+        boxToConstrainCycle.assignWorkerGrouping(combinedCycleTimeSpan, null);
+        restoreDomainAvailability(combinedCycleTimeSpan);
 //        addToLog("Lesson time recalled: " + workerGrouping); // REMOVED FOR SPEED
 //        addToLog("Number of domains available: " + unusedWorkerDomains.size()); // REMOVED FOR SPEED.
         incrementIdealPeriod();
     }
 
-    private void restoreDomainAvailability(LessonTime recalledLessonTime) {
+    private void restoreDomainAvailability(CombinedCycleTimeSpan recalledCombinedCycleTimeSpan) {
         if (boxToConstrainCycle == null) {
             return;
         }
-        Set<WorkerDomain<CycleFactory>> removedDomains = usedDomainMap.remove(recalledLessonTime);
+        Set<WorkerDomain<CycleFactory>> removedDomains = usedDomainMap.remove(recalledCombinedCycleTimeSpan);
         unusedWorkerDomains.addAll(removedDomains);
     }
 
     private void incrementIdealPeriod() {
         if (assignedIdealPeriods.isEmpty())
             throw new IllegalStateException("Cannot increment - no more ideal periods." + this);
-        CycleDivision cycleDivision = assignedIdealPeriods.poll();
-        idealPeriods.push(cycleDivision);
+        CycleTimeSpan cycleTimeSpan = assignedIdealPeriods.poll();
+        idealPeriods.push(cycleTimeSpan);
     }
 
     @Override
@@ -284,7 +283,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         return boxToConstrainCycle;
     }
 
-    public CycleFactory setBoxToConstrainCycle(AbstractCycleBox<? extends Person> boxToConstrainCycle) {
+    public CycleFactory setBoxToConstrainCycle(AbstractCycleBox boxToConstrainCycle) {
         this.boxToConstrainCycle = boxToConstrainCycle;
         if (resourceMonitor != null) this.resourceMonitor.removeObserver(this);
         setResourceMonitor(boxToConstrainCycle);
@@ -307,13 +306,13 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         resourceMonitor.addObserver(this);
     }
 
-    public double offerFee(LessonTime lessonTime) {
+    public double offerFee(CombinedCycleTimeSpan combinedCycleTimeSpan) {
         if (allocationCostCalculator == null) throw new IllegalStateException("Need calculator to return cost!" + this);
         if (allocationCostFunctionList == null) allocationCostFunctionList = allocationCostCalculator.apply(this);
-        if (!lessonTimeIsFeasible(lessonTime)) return Double.POSITIVE_INFINITY;
+        if (!lessonTimeIsFeasible(combinedCycleTimeSpan)) return Double.POSITIVE_INFINITY;
         double fee = 0;
         for (AllocationCostFunction function : allocationCostFunctionList) {
-            fee += function.apply(lessonTime);
+            fee += function.apply(combinedCycleTimeSpan);
         }
         return fee;
     }

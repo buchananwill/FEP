@@ -2,7 +2,7 @@ package com.futuredyme.Data.EducationScheduling.Cycle.AllocationCostFunctions;
 
 import com.futuredyme.Data.Education.AcademicSubject;
 import com.futuredyme.Data.EducationScheduling.Cycle.SubjectConcurrencySnapshot;
-import com.futuredyme.Data.Scheduling.LessonTime;
+import com.futuredyme.Data.Scheduling.Models.CombinedCycleTimeSpan;
 
 public class SubjectConcurrencyLimitFunction extends AllocationCostFunction{
     private final SubjectConcurrencySnapshot concurrencySnapshot;
@@ -18,8 +18,8 @@ public class SubjectConcurrencyLimitFunction extends AllocationCostFunction{
     }
 
     @Override
-    public Double apply(LessonTime lessonTime) {
-        int existingConcurrency = concurrencySnapshot.getMaxConcurrency(academicSubject, lessonTime);
+    public Double apply(CombinedCycleTimeSpan combinedCycleTimeSpan) {
+        int existingConcurrency = concurrencySnapshot.getMaxConcurrency(academicSubject, combinedCycleTimeSpan);
         return existingConcurrency + bandwidth > limit ? Double.POSITIVE_INFINITY : existingConcurrency;
     }
 }

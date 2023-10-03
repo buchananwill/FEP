@@ -5,7 +5,6 @@ import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerDomain;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
-import com.futuredyme.Data.People.Person;
 import com.futuredyme.Data.Tessellation.Observer;
 import com.futuredyme.Data.Tessellation.*;
 import org.jetbrains.annotations.NotNull;
@@ -19,7 +18,7 @@ import java.util.stream.Collectors;
  * Examples: FormGroupBox (unless students are exactly aligned in their attendance), YearGroupCycleBox <br/>
  * <b>Needs an observer pattern method to ring fence allocations that aren't urgent but are constrained.</b>
  */
-public abstract class AbstractCycleBox<P extends Person> implements TessellationBox<CycleFactory>, ResourceMonitor {
+public abstract class AbstractCycleBox implements TessellationBox<CycleFactory>, ResourceMonitor {
 
     protected static final AtomicInteger containerCount = new AtomicInteger();
     protected final int id;
@@ -29,7 +28,7 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
     protected final Set<CanTessellate<CycleFactory>> cyclesAtThisLevel = new HashSet<>();
     protected Set<WorkerDomain<CycleFactory>> workerDomains;
     protected List<Observer> observers = new ArrayList<>();
-    protected MultiLayerCycleBox<? extends Person> parentBox;
+    protected MultiLayerCycleBox parentBox;
     protected String description;
     protected Set<WorkerDomain<CycleFactory>> domainsWithAvailabilityCache;
 
@@ -233,7 +232,7 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
     }
 
     @Override
-    public boolean setParent(MultiLayerCycleBox<? extends Person> pMultiLayerCycleBox) {
+    public boolean setParent(MultiLayerCycleBox pMultiLayerCycleBox) {
         if (pMultiLayerCycleBox == null)
             throw new IllegalArgumentException("To set as null, use .clearParent() - " + this);
         if (this.parentBox != null) {
@@ -250,7 +249,7 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
     }
 
     @Override
-    public MultiLayerCycleBox<? extends Person> getParent() {
+    public MultiLayerCycleBox getParent() {
         return this.parentBox;
     }
 
@@ -259,7 +258,7 @@ public abstract class AbstractCycleBox<P extends Person> implements Tessellation
     }
 
 
-    public AbstractCycleBox<P> setDescription(String description) {
+    public AbstractCycleBox setDescription(String description) {
         this.description = description;
         return this;
     }

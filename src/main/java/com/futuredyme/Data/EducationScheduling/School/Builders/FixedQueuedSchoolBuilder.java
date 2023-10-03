@@ -10,12 +10,11 @@ import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.School.TaskQueueBuilder;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
 import com.futuredyme.Data.HungarianAuction.Process.*;
-import com.futuredyme.Data.People.Person;
-import com.futuredyme.Data.People.Student;
+import com.futuredyme.Data.Party.Individual.Person;
+import com.futuredyme.Data.Party.Individual.Student;
 import com.futuredyme.Sandbox.YearGroup;
 import org.jetbrains.annotations.NotNull;
 
-import java.time.LocalTime;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
@@ -29,7 +28,7 @@ public class FixedQueuedSchoolBuilder {
     private final AuctionHouse<CycleFactory> auctionHouse = new FixedQueueAuctionHouse<>();
     private final Deque<TaskBatch<CycleFactory>> forwardsQueue;
     private final Deque<TaskBatch<CycleFactory>> backwardsQueue = new ArrayDeque<>();
-    private final Map<TaskBatch<CycleFactory>, MultiLayerCycleBox<Student>> batchToBoxMap;
+    private final Map<TaskBatch<CycleFactory>, MultiLayerCycleBox> batchToBoxMap;
     private final AtomicInteger totalAuctionCounter = new AtomicInteger();
     private boolean useDomainProxies = true;
 
@@ -104,7 +103,7 @@ public class FixedQueuedSchoolBuilder {
 
     private boolean allocateNextBatch(TaskBatch<CycleFactory> nextBatch) {
 
-        MultiLayerCycleBox<Student> studentMultiLayerCycleBox = batchToBoxMap.get(nextBatch);
+        MultiLayerCycleBox studentMultiLayerCycleBox = batchToBoxMap.get(nextBatch);
 
         // 2. Workers
         WorkerPool<CycleFactory> cycleFactoryWorkerPool = getPoolOfAvailableWorkers(studentMultiLayerCycleBox);
@@ -143,24 +142,24 @@ public class FixedQueuedSchoolBuilder {
 
     public void buildCompletedCycles(YearGroup yearGroup) {
 
-        MultiLayerCycleBox<Student> yearGroupBox = cycleBoxRegistryReadOnly.getYearGroupBox(yearGroup);
+        MultiLayerCycleBox yearGroupBox = cycleBoxRegistryReadOnly.getYearGroupBox(yearGroup);
         List<? extends CycleFactory> yearGroupFactories = cycleFactoryRegistryReadOnly.getFactories(yearGroupBox);
 
         if (yearGroupBox != null && !yearGroupFactories.isEmpty()) {
             yearGroupFactories.stream().map(CycleFactory::build).forEach(yearGroupBox::add);
         }
 
-        List<MultiLayerCycleBox<Student>> intersectingBoxList = cycleBoxRegistryReadOnly.getIntersectingBoxes(yearGroup);
+        List<MultiLayerCycleBox> intersectingBoxList = cycleBoxRegistryReadOnly.getIntersectingBoxes(yearGroup);
         buildFactoryList(intersectingBoxList);
 
-        List<MultiLayerCycleBox<Student>> formGroupBoxes = cycleBoxRegistryReadOnly.getFormGroupBoxes(yearGroup);
+        List<MultiLayerCycleBox> formGroupBoxes = cycleBoxRegistryReadOnly.getFormGroupBoxes(yearGroup);
         buildFactoryList(formGroupBoxes);
 
     }
 
-    private void buildFactoryList(List<MultiLayerCycleBox<Student>> multiLayerBoxList) {
+    private void buildFactoryList(List<MultiLayerCycleBox> multiLayerBoxList) {
         if (!multiLayerBoxList.isEmpty()) {
-            for (MultiLayerCycleBox<Student> intersectingBox : multiLayerBoxList
+            for (MultiLayerCycleBox intersectingBox : multiLayerBoxList
             ) {
                 List<? extends CycleFactory> intersectingFactories = cycleFactoryRegistryReadOnly.getFactories(intersectingBox);
 
@@ -171,7 +170,7 @@ public class FixedQueuedSchoolBuilder {
     }
 
     private void enrollStudent(Student student) {
-        SingleLayerCycleBox<Student> studentSingleLayerCycleBox = cycleBoxRegistryReadOnly.getStudentBox(student);
+        SingleLayerCycleBox studentSingleLayerCycleBox = cycleBoxRegistryReadOnly.getStudentBox(student);
         if (studentSingleLayerCycleBox == null)
             throw new IllegalStateException("Could not find SingleLayerCycleBox for " + student + " in " + cycleBoxRegistryReadOnly);
         Map<Boolean, List<LessonCycle>> isCarouselCycleMap = studentSingleLayerCycleBox.getContentsIncludingParents().stream().map(tessellates -> (LessonCycle) tessellates).collect(Collectors.groupingBy(lessonCycle -> lessonCycle.getCourse().getCurriculum().academicSubject().equals(CarouselFactory.CAROUSEL)));
@@ -190,7 +189,7 @@ public class FixedQueuedSchoolBuilder {
                 lessonCycleRegistry.enrollStudentInCycle(student, lessonCycleFromCarousel);
 
         });
-        SingleLayerCycleBox<Student> studentSingleLayerCycleBox = cycleBoxRegistryReadOnly.getStudentBox(student);
+        SingleLayerCycleBox studentSingleLayerCycleBox = cycleBoxRegistryReadOnly.getStudentBox(student);
         if (studentSingleLayerCycleBox == null)
             throw new IllegalStateException("Could not find SingleLayerCycleBox for " + student + " in " + cycleBoxRegistryReadOnly);
 
@@ -198,7 +197,7 @@ public class FixedQueuedSchoolBuilder {
     }
 
     
-    public Map<? extends Person, SingleLayerCycleBox<? extends Person>> getPersonBoxesMap() {
+    public Map<? extends Person, SingleLayerCycleBox> getPersonBoxesMap() {
         return cycleBoxRegistryReadOnly.getPersonBoxesMap();
     }
 }

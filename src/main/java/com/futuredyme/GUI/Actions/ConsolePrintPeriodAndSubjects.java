@@ -2,7 +2,7 @@ package com.futuredyme.GUI.Actions;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
-import com.futuredyme.Data.Scheduling.CycleDivision;
+import com.futuredyme.Data.Scheduling.Models.CycleTimeSpan;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 import com.futuredyme.GUI.Interfaces.SchedulingAction;
 
@@ -16,7 +16,7 @@ public class ConsolePrintPeriodAndSubjects implements SchedulingAction {
     }
 
     @Override
-    public void updateSchedule(CycleDivision period) {
+    public void updateSchedule(CycleTimeSpan period) {
         System.out.println("Subjects in " + boxInFocus +
                 " at " +
                 period +

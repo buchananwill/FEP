@@ -1,8 +1,9 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.Scheduling.TimeDivision;
-import com.futuredyme.Data.Scheduling.Timetable;
-import com.futuredyme.Data.Scheduling.CycleDivision;
+import com.futuredyme.Data.Scheduling.Constants;
+import com.futuredyme.Data.Scheduling.Models.TimeSpan;
+import com.futuredyme.Data.Scheduling.Cycle;
+import com.futuredyme.Data.Scheduling.Models.CycleTimeSpan;
 
 import java.time.DayOfWeek;
 import java.time.LocalTime;
@@ -114,30 +115,29 @@ public class JuddTimetableConstants {
         return endTime;
     }
 
-    public static Timetable buildTimetable() {
-        Map<LocalTime, TimeDivision> timeDivisionMap = new HashMap<>();
+    public static Cycle buildTimetable() {
+        Map<LocalTime, TimeSpan> timeDivisionMap = new HashMap<>();
 
-        Timetable juddTimetable = new Timetable(2);
-        for (int week = 0; week < juddTimetable.getCycleLengthInWeeks(); week++) {
+        Cycle juddCycle = new Cycle(14);
+        for (int week = 0; week < juddCycle.getCycleLengthInWeeks(); week++) {
             for (int dayValue = 0; dayValue < getSchoolDays().length; dayValue++) {
                 DayOfWeek day = getSchoolDays()[dayValue];
                 for (int period = 0; period < NUMBER_OF_PERIODS; period++) {
                     LocalTime periodStartTime = getPeriodStartTime(week, day, period);
                     LocalTime periodEndTime = getPeriodEndTime(week, day, period);
-                    TimeDivision timeDivision = timeDivisionMap.computeIfAbsent(periodStartTime, k -> new TimeDivision(periodStartTime, periodEndTime));
+                    TimeSpan timeSpan = timeDivisionMap.computeIfAbsent(periodStartTime, k -> new TimeSpan(periodStartTime, periodEndTime));
 
-                    juddTimetable.addPeriod(new CycleDivision(
-                            timeDivision,
-                            day,
-                            week
+                    juddCycle.addPeriod(new CycleTimeSpan(
+                            timeSpan,
+                            (week * DayOfWeek.values().length + dayValue)
                     ));
                 }
             }
         }
 
-        juddTimetable.addValidLessonTimeSize(1);
-        juddTimetable.addValidLessonTimeSize(2);
+        juddCycle.addValidLessonTimeSize(1);
+        juddCycle.addValidLessonTimeSize(2);
 
-        return juddTimetable;
+        return juddCycle;
     }
 }

@@ -12,8 +12,8 @@ import com.futuredyme.Data.EducationScheduling.School.Groundworks;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMetrics;
 import com.futuredyme.Data.EducationScheduling.School.TaskQueueBuilder;
 import com.futuredyme.Data.HungarianAuction.Process.AllocationAuction;
-import com.futuredyme.Data.People.Student;
-import com.futuredyme.Data.Scheduling.Timetable;
+import com.futuredyme.Data.Party.Individual.Student;
+import com.futuredyme.Data.Scheduling.Cycle;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
 import com.futuredyme.Development.Benchmark;
 import com.futuredyme.GUI.UISetup;
@@ -84,10 +84,10 @@ public class TaskBatchQueueBuild {
         CycleBoxRegistry cycleBoxRegistry = new CycleBoxRegistry();
 
         // Judd Sandbox Data.
-        Timetable juddTimetableConstants = JuddTimetableConstants.buildTimetable();
+        Cycle juddCycleConstants = JuddTimetableConstants.buildTimetable();
         JuddCoursePresets juddCourses = new JuddCoursePresets();
-        JuddFixedCycles juddFixedCycles = new JuddFixedCycles(juddCourses, juddTimetableConstants, cycleRegistry);
-        TimetableQuery timetableQuery = new TimetableQuery(juddTimetableConstants);
+        JuddFixedCycles juddFixedCycles = new JuddFixedCycles(juddCourses, juddCycleConstants, cycleRegistry);
+        TimetableQuery timetableQuery = new TimetableQuery(juddCycleConstants);
 
 
         // Random Year Subject choices.
@@ -113,7 +113,7 @@ public class TaskBatchQueueBuild {
 
             // Generalised Workflow instantiation.
             CycleBoxBuilder juddBoxBuilder = new CycleBoxBuilder(timetableQuery, cycleBoxRegistry);
-            CycleFactoryBuilder juddCycleFactoryBuilder = new CycleFactoryBuilder(juddTimetableConstants, cycleRegistry, juddCourses, juddFixedCycles, cycleBoxRegistry);
+            CycleFactoryBuilder juddCycleFactoryBuilder = new CycleFactoryBuilder(juddCycleConstants, cycleRegistry, juddCourses, juddFixedCycles, cycleBoxRegistry);
 
             Groundworks groundworks = new GroundworksByYearGroupOnly(juddBoxBuilder, juddCycleFactoryBuilder);
 
@@ -169,7 +169,7 @@ public class TaskBatchQueueBuild {
             System.out.println("Total time taken: " + between.toMillis() + "ms to achieve: " + auctionState);
 
             if (auctionState == AllocationAuction.AuctionState.SUCCESS) {
-                Benchmark.benchmarkFacultySizeEfficiency(new TimetableQuery(juddTimetableConstants), cycleRegistry);
+                Benchmark.benchmarkFacultySizeEfficiency(new TimetableQuery(juddCycleConstants), cycleRegistry);
                 Benchmark.peakConcurrencyPerDepartment(cycleRegistry.getRegistrySnapshot(), timetableQuery);
             }
         easyAllocationCounter++;

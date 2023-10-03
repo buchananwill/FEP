@@ -1,11 +1,9 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
-import com.futuredyme.Data.People.Person;
-
 public interface SchedulingNode {
-    boolean setParent(MultiLayerCycleBox<? extends Person> pMultiLayerCycleBox);
+    boolean setParent(MultiLayerCycleBox pMultiLayerCycleBox);
 
     void clearParent();
 
-    MultiLayerCycleBox<? extends Person> getParent();
+    MultiLayerCycleBox getParent();
 }

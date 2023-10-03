@@ -12,8 +12,7 @@ import com.futuredyme.Data.HungarianAuction.Elements.EntryToken;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskBatch;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskRequest;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
-import com.futuredyme.Data.People.Person;
-import com.futuredyme.Data.Scheduling.LessonTime;
+import com.futuredyme.Data.Scheduling.Models.CombinedCycleTimeSpan;
 import com.futuredyme.Data.Scheduling.TimetableQuery;
 import com.futuredyme.Data.Tessellation.Observer;
 
@@ -54,7 +53,7 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor {
     }
 
     @Override
-    public CycleFactory setBoxToConstrainCycle(AbstractCycleBox<? extends Person> boxToConstrainCycle) {
+    public CycleFactory setBoxToConstrainCycle(AbstractCycleBox boxToConstrainCycle) {
         super.setBoxToConstrainCycle(boxToConstrainCycle);
         for (CycleFactory factory : cycleFactories) {
             factory.setBoxToConstrainCycle(boxToConstrainCycle);
@@ -70,13 +69,13 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor {
     }
 
     @Override
-    public double offerFee(LessonTime lessonTime) {
+    public double offerFee(CombinedCycleTimeSpan combinedCycleTimeSpan) {
         if (taskBatchForwardsQueue==null) initTaskBatchForwardsQueue();
         List<Double> list = new ArrayList<>();
 
 //        if (pendingAllocationTokens.size() != 1) throw new IllegalStateException(
 //                "Cannot deduce correct factories to poll while multiple allocations are running.");
-        int entryTokenSize = lessonTime.getSize();
+        int entryTokenSize = combinedCycleTimeSpan.getSize();
 
         // Entry token is set to live when in use by an auction.
         EntryToken<CycleFactory> cycleFactoryEntryToken = findLiveEntryToken();
@@ -86,7 +85,7 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor {
         Set<CycleFactory> cycleFactories = carouselTokenFactoryTokenMapMap.get(cycleFactoryEntryToken).keySet();
 
         for (CycleFactory cycleFactory : cycleFactories) {
-            Double offerFee = cycleFactory.offerFee(lessonTime);
+            Double offerFee = cycleFactory.offerFee(combinedCycleTimeSpan);
             list.add(offerFee);
         }
         if (list.stream().anyMatch(aDouble -> aDouble.isInfinite())) {

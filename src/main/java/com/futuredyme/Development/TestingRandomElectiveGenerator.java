@@ -3,8 +3,8 @@ package com.futuredyme.Development;
 import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
-import com.futuredyme.Data.People.Student;
-import com.futuredyme.Data.Scheduling.Timetable;
+import com.futuredyme.Data.Party.Individual.Student;
+import com.futuredyme.Data.Scheduling.Cycle;
 import com.futuredyme.GUI.UISetup;
 import com.futuredyme.Sandbox.*;
 
@@ -28,9 +28,9 @@ public class TestingRandomElectiveGenerator {
         // Loop length control.
         int numberOfStudentsPerYear = 240;
         // Judd Sandbox Data.
-        Timetable juddTimetableConstants = JuddTimetableConstants.buildTimetable();
+        Cycle juddCycleConstants = JuddTimetableConstants.buildTimetable();
         JuddCoursePresets juddCourses = new JuddCoursePresets();
-        JuddFixedCycles juddFixedCycles = new JuddFixedCycles(juddCourses, juddTimetableConstants, cycleRegistry);
+        JuddFixedCycles juddFixedCycles = new JuddFixedCycles(juddCourses, juddCycleConstants, cycleRegistry);
         // Random Year 12 Subject choices.
         RandomElectiveSubjects randomElectiveSubjects = new RandomElectiveSubjects(juddCourses);
         int sum = 0;

@@ -40,18 +40,18 @@ public class CostMatrixWorkerGroupings<T> {
 
     public boolean checkRowsAndColumnsAreViable() {
         int arraysToCheck = this.size * 2;
-        int[] infinityCount = new int[arraysToCheck];
+        int[] viableDimensions = new int[arraysToCheck];
         for (int row = 0; row < size; row++) {
             for (int column = 0; column < size; column++) {
                 if (costsWorkerTask[row][column] == Double.POSITIVE_INFINITY) {
-                    infinityCount[row]++;
-                    infinityCount[size + column]++;
+                    if (++viableDimensions[row] == size) return false;
+                    if (++viableDimensions[size + column] == size) return false;
                 }
             }
         }
-        for (int anyCount : infinityCount) {
-            if (anyCount == size) return false;
-        }
+//        for (int anyCount : viableDimensions) {
+//            if (anyCount == size) return false;
+//        }
         return true;
     }
 

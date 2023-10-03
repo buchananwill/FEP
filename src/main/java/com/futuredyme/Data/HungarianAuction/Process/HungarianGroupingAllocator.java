@@ -31,6 +31,7 @@ import java.util.stream.Collectors;
  * </ul>
  */
 public class HungarianGroupingAllocator<T> {
+
     private final CostMatrixWorkerGroupings<T> initialCostMatrix;
     private final List<WorkerGrouping<T>> workers;
     private final List<TaskRequest<T>> taskRequests;
@@ -40,7 +41,7 @@ public class HungarianGroupingAllocator<T> {
     private final Set<TaskRequest<T>> unassignedTasks = new HashSet<>();
     private final Map<TaskRequest<T>, WorkerGrouping<T>> uniqueViableAssignments = new HashMap<>();
     private final Set<Assignment<T>> confirmedAssignmentSet = new HashSet<>();
-    private final Set<Set<Assignment<T>>> failedAssignmentBranches = new HashSet<>();
+    private final Set<Set<Assignment<T>>> failedAssignmentBranches;
     private final Set<CostMatrixWorkerGroupings<T>> invalidMatrices = new TreeSet<>(Comparator.comparing(CostMatrixWorkerGroupings::getId));
     int solvedMatrices = 0;
     private CostMatrixWorkerGroupings<T> activeCostMatrix = null;
@@ -54,6 +55,7 @@ public class HungarianGroupingAllocator<T> {
         this.workers = Collections.unmodifiableList(workers);
         this.taskRequests = Collections.unmodifiableList(taskRequests);
         this.taskSize = taskSize;
+        this.failedAssignmentBranches = new TreeSet<>(getAssignmentSetComparator());
         unassignedWorkerGroupings.addAll(workers);
         unassignedTasks.addAll(taskRequests);
 
@@ -295,6 +297,8 @@ public class HungarianGroupingAllocator<T> {
 
         // Only true if we're here after exhausting the active combinatorial.
         if (activeCombinatorial != null) {
+            assert !activeCombinatorial.hasNext();
+
             Set<Assignment<T>> elementSet = activeCombinatorial.getElementSet();
 
             // We weren't able to make a viable branch using any of these,
@@ -303,6 +307,14 @@ public class HungarianGroupingAllocator<T> {
 
             // Remove them from here as we don't need to check them anymore.
             failedAssignmentBranches.remove(elementSet);
+            List<Set<Assignment<T>>> branchSets = new ArrayList<>(failedAssignmentBranches);
+            for (Set<Assignment<T>> failedAssignmentBranch : branchSets) {
+                failedAssignmentBranches.remove(failedAssignmentBranch);
+                Set<Assignment<T>> livePartsOfFailedBranch = new HashSet<>(failedAssignmentBranch);
+                livePartsOfFailedBranch.removeAll(elementSet);
+                if (!livePartsOfFailedBranch.isEmpty()) failedAssignmentBranches.add(livePartsOfFailedBranch);
+            }
+
 
             // Check we haven't now made the base matrix unviable. Doing so means we need to backtrack further.
             if (!initialCostMatrix.checkRowsAndColumnsAreViable()) return false;
@@ -530,5 +542,13 @@ public class HungarianGroupingAllocator<T> {
         REAL_TASKS_ALLOCATED,
         LIVE
     }
+
+    private Comparator<Set<Assignment<T>>> getAssignmentSetComparator() {
+        return (set1, set2) -> {
+            int sizeComparison = set1.size() - set2.size();
+            return sizeComparison != 0 ? sizeComparison : set1.hashCode() - set2.hashCode();
+        };
+    }
+
 
 }

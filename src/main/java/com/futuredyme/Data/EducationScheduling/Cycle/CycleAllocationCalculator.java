@@ -59,7 +59,7 @@ public class CycleAllocationCalculator implements AllocationCostCalculator{
         return List.of(
                 phaseCostFunction
                 ,exclusionPenaltyCalculator
-                , subjectConcurrencyLimitFunction
+                ,subjectConcurrencyLimitFunction
         );
     }
 }

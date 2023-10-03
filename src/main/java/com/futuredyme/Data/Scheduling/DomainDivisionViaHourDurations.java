@@ -3,6 +3,7 @@ package com.futuredyme.Data.Scheduling;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerDomain;
+import com.futuredyme.Data.Scheduling.Models.CycleTimeSpan;
 
 import java.time.Duration;
 import java.util.*;
@@ -18,24 +19,24 @@ import java.util.*;
 public class DomainDivisionViaHourDurations {
     public static Set<WorkerDomain<CycleFactory>> calculateDomains(
             TimetableQuery timetableQuery,
-            Set<CycleDivision> cycleDivisions,
+            Set<CycleTimeSpan> cycleTimeSpans,
             Duration minimumInterEventDuration) {
         // 1. Make a PriorityQueue.
-        PriorityQueue<CycleDivision> periodPriorityQueue = new PriorityQueue<>(cycleDivisions);
+        PriorityQueue<CycleTimeSpan> periodPriorityQueue = new PriorityQueue<>(cycleTimeSpans);
         // 2. Make a set containing the first TimetablePeriod.
-        Deque<CycleDivision> domainedPeriodDeque = new ArrayDeque<>();
+        Deque<CycleTimeSpan> domainedPeriodDeque = new ArrayDeque<>();
 
         Set<WorkerDomain<CycleFactory>> workerDomainSet = new HashSet<>();
         Set<Worker<CycleFactory>> currentSet = new HashSet<>();
 
         while (!periodPriorityQueue.isEmpty()) {
-            CycleDivision centralMemberOfSet = periodPriorityQueue.poll();
+            CycleTimeSpan centralMemberOfSet = periodPriorityQueue.poll();
             domainedPeriodDeque.push(centralMemberOfSet);
             currentSet.add(centralMemberOfSet);
             boolean checkBackwards = true;
             // 5. Check back through the most recently added elements, until we find one that doesn't belong in the new set.
             while (checkBackwards && !domainedPeriodDeque.isEmpty()) {
-                CycleDivision previousPeriod = domainedPeriodDeque.poll();
+                CycleTimeSpan previousPeriod = domainedPeriodDeque.poll();
                 if (timetableQuery.proximityViolation(centralMemberOfSet, previousPeriod, minimumInterEventDuration)) {
                     currentSet.add(previousPeriod);
                 } else {
@@ -46,7 +47,7 @@ public class DomainDivisionViaHourDurations {
             boolean checkForwards = true;
             while (checkForwards && !periodPriorityQueue.isEmpty()) {
                 // 3. Add elements from the deque, but store the added elements in a deque.
-                CycleDivision nextPeriod = periodPriorityQueue.poll();
+                CycleTimeSpan nextPeriod = periodPriorityQueue.poll();
                 if (timetableQuery.proximityViolation(centralMemberOfSet, nextPeriod, minimumInterEventDuration)) {
                     currentSet.add(nextPeriod);
                     domainedPeriodDeque.push(nextPeriod);

@@ -3,8 +3,8 @@ package com.futuredyme.Data.EducationScheduling.Cycle;
 import com.futuredyme.Data.Education.AcademicSubject;
 import com.futuredyme.Data.Education.Course;
 import com.futuredyme.Data.Education.Curriculum;
-import com.futuredyme.Data.Scheduling.LessonTime;
-import com.futuredyme.Data.Scheduling.CycleDivision;
+import com.futuredyme.Data.Scheduling.Models.CombinedCycleTimeSpan;
+import com.futuredyme.Data.Scheduling.Models.CycleTimeSpan;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -12,12 +12,12 @@ import java.util.stream.Collectors;
 public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
 
     private final Set<LessonCycle> lessonCyclesSnapshot;
-    private final Map<AcademicSubject, Map<CycleDivision, Set<LessonCycle>>> exclusionCacheSnapshot;
-    private final Map<AcademicSubject, Map<LessonTime, Set<LessonCycle>>> lessonTimeCycleOverlapCache = new HashMap<>();
+    private final Map<AcademicSubject, Map<CycleTimeSpan, Set<LessonCycle>>> exclusionCacheSnapshot;
+    private final Map<AcademicSubject, Map<CombinedCycleTimeSpan, Set<LessonCycle>>> lessonTimeCycleOverlapCache = new HashMap<>();
 
     public LessonCyclesSnapshot(
             Set<LessonCycle> lessonCyclesSnapshot,
-            HashMap<AcademicSubject, Map<CycleDivision, Set<LessonCycle>>> exclusionCacheSnapshot
+            HashMap<AcademicSubject, Map<CycleTimeSpan, Set<LessonCycle>>> exclusionCacheSnapshot
     ) {
         this.lessonCyclesSnapshot = lessonCyclesSnapshot;
         this.exclusionCacheSnapshot = exclusionCacheSnapshot;
@@ -29,23 +29,23 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
 
 
     @Override
-    public int getMaxConcurrency(AcademicSubject subject, LessonTime lessonTime) {
-        Optional<Integer> maxConcurrency = lessonTime.streamPeriods()
+    public int getMaxConcurrency(AcademicSubject subject, CombinedCycleTimeSpan combinedCycleTimeSpan) {
+        Optional<Integer> maxConcurrency = combinedCycleTimeSpan.streamPeriods()
                 .map(timetablePeriod -> this.getConcurrency(subject, timetablePeriod))
                 .max(Comparator.naturalOrder());
         return maxConcurrency.orElse(0);
     }
 
 @Override
-    public Set<LessonCycle> getCycleOverlaps(AcademicSubject subject, LessonTime lessonTime) {
-    Map<LessonTime, Set<LessonCycle>> subjectSpecificLessonTimeOverlaps = lessonTimeCycleOverlapCache.computeIfAbsent(subject, k -> new HashMap<>());
-    return subjectSpecificLessonTimeOverlaps.computeIfAbsent(lessonTime, k -> this.buildNewOverlapCache(subject, lessonTime));
+    public Set<LessonCycle> getCycleOverlaps(AcademicSubject subject, CombinedCycleTimeSpan combinedCycleTimeSpan) {
+    Map<CombinedCycleTimeSpan, Set<LessonCycle>> subjectSpecificLessonTimeOverlaps = lessonTimeCycleOverlapCache.computeIfAbsent(subject, k -> new HashMap<>());
+    return subjectSpecificLessonTimeOverlaps.computeIfAbsent(combinedCycleTimeSpan, k -> this.buildNewOverlapCache(subject, combinedCycleTimeSpan));
     }
 
-    private Set<LessonCycle> buildNewOverlapCache(AcademicSubject subject, LessonTime lessonTime) {
-        Map<CycleDivision, Set<LessonCycle>> subjectExclusionCache = exclusionCacheSnapshot.computeIfAbsent(subject, k -> new HashMap<>());
+    private Set<LessonCycle> buildNewOverlapCache(AcademicSubject subject, CombinedCycleTimeSpan combinedCycleTimeSpan) {
+        Map<CycleTimeSpan, Set<LessonCycle>> subjectExclusionCache = exclusionCacheSnapshot.computeIfAbsent(subject, k -> new HashMap<>());
 
-        return lessonTime.streamPeriods()
+        return combinedCycleTimeSpan.streamPeriods()
                 .map(timetablePeriod -> subjectExclusionCache.computeIfAbsent(timetablePeriod, k-> new HashSet<>()))
                 .flatMap(Set::stream)
                 .collect(Collectors.toSet());
@@ -63,11 +63,11 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
     }
 
     @Override
-    public int getConcurrency(AcademicSubject subject, CycleDivision cycleDivision) {
+    public int getConcurrency(AcademicSubject subject, CycleTimeSpan cycleTimeSpan) {
         return lessonCyclesSnapshot.stream()
                 .filter(lessonCycle -> lessonCycle.getSubject().equals(subject))
                 .filter(lessonCycle ->
-                    lessonCycle.stream().anyMatch(timetablePeriod2 -> timetablePeriod2.equals(cycleDivision))
+                    lessonCycle.stream().anyMatch(timetablePeriod2 -> timetablePeriod2.equals(cycleTimeSpan))
                 )
                 .mapToInt(LessonCycle::getRequiredTeachersNumber)
                 .sum();

@@ -5,7 +5,7 @@ import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryBuilder;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.EducationScheduling.School.Groundworks;
-import com.futuredyme.Data.People.Student;
+import com.futuredyme.Data.Party.Individual.Student;
 import com.futuredyme.Development.TimerLogger;
 import com.futuredyme.Sandbox.YearGroup;
 import org.jetbrains.annotations.NotNull;
@@ -40,10 +40,10 @@ public class GroundworksByYearGroupOnly implements Groundworks {
         TimerLogger timerLogger = new TimerLogger();
         timerLogger.log("Beginning year group allocation: " + yearGroup.toString());
 
-        List<MultiLayerCycleBox<Student>> formGroupBoxes = cycleBoxBuilder.createFormGroupCycleBoxes(yearGroup, studentsToAllocate, formGroupSize);
+        List<MultiLayerCycleBox> formGroupBoxes = cycleBoxBuilder.createFormGroupCycleBoxes(yearGroup, studentsToAllocate, formGroupSize);
         timerLogger.log("Make the form boxes first.");
 
-        MultiLayerCycleBox<Student> yearGroupCycleBox = generateYearGroupBox(yearGroup);
+        MultiLayerCycleBox yearGroupCycleBox = generateYearGroupBox(yearGroup);
         formGroupBoxes.forEach(yearGroupCycleBox::alignBox);
         timerLogger.log("Make the Highest Level Box Next.");
 
@@ -67,14 +67,14 @@ public class GroundworksByYearGroupOnly implements Groundworks {
 
      }
     private void initIntersectingFactories(YearGroup yearGroup) {
-        List<MultiLayerCycleBox<Student>> intersectingCycleBoxList = cycleBoxRegistryReadOnly.getIntersectingBoxes(yearGroup);
+        List<MultiLayerCycleBox> intersectingCycleBoxList = cycleBoxRegistryReadOnly.getIntersectingBoxes(yearGroup);
         if (intersectingCycleBoxList.isEmpty()) return;
         cycleFactoryBuilder.createIntersectingFactories(yearGroup, intersectingCycleBoxList);
     }
 
     @NotNull
-    private MultiLayerCycleBox<Student> generateYearGroupBox(YearGroup yearGroup) {
-        MultiLayerCycleBox<Student> yearGroupBox = cycleBoxRegistryReadOnly.getYearGroupBox(yearGroup);
+    private MultiLayerCycleBox generateYearGroupBox(YearGroup yearGroup) {
+        MultiLayerCycleBox yearGroupBox = cycleBoxRegistryReadOnly.getYearGroupBox(yearGroup);
         if (yearGroupBox == null) {
             yearGroupBox = cycleBoxBuilder.createYearGroupBox(yearGroup);
         }
@@ -82,7 +82,7 @@ public class GroundworksByYearGroupOnly implements Groundworks {
     }
 
     private void initYearGroupFactories(YearGroup yearGroup, List<Set<Course>> electiveChoices) {
-        MultiLayerCycleBox<Student> yearGroupCycleBox = cycleBoxRegistryReadOnly.getYearGroupBox(yearGroup);
+        MultiLayerCycleBox yearGroupCycleBox = cycleBoxRegistryReadOnly.getYearGroupBox(yearGroup);
         cycleFactoryBuilder.inputFixedCycles(yearGroup, yearGroupCycleBox);
         cycleFactoryBuilder.initObligatoryFactories(yearGroup, yearGroupCycleBox, AllocationType.YEAR_GROUP);
         if (!electiveChoices.isEmpty()) {
@@ -92,13 +92,13 @@ public class GroundworksByYearGroupOnly implements Groundworks {
 
     }
 
-    private void generateIntersectingBoxes(List<MultiLayerCycleBox<Student>> formGroupBoxes, YearGroup yearGroup) {
+    private void generateIntersectingBoxes(List<MultiLayerCycleBox> formGroupBoxes, YearGroup yearGroup) {
         int numberOfIntersectingBoxes = cycleFactoryBuilder.computeNumberOfIntersectingBoxes(yearGroup, formGroupBoxes);
         cycleBoxBuilder.createIntersectingCyclesBoxes(yearGroup, numberOfIntersectingBoxes);
     }
 
-    private void initFormGroupCycleFactories(YearGroup yearGroup, List<MultiLayerCycleBox<Student>> formGroupBoxes) {
-        for (MultiLayerCycleBox<Student> formGroupBox : formGroupBoxes) {
+    private void initFormGroupCycleFactories(YearGroup yearGroup, List<MultiLayerCycleBox> formGroupBoxes) {
+        for (MultiLayerCycleBox formGroupBox : formGroupBoxes) {
             // Init the independent factories.
             cycleFactoryBuilder.initObligatoryFactories(yearGroup, formGroupBox, AllocationType.INDEPENDENT);
         }
