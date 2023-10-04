@@ -1,6 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Cycle;
 
-import com.futuredyme.Data.Education.Course;
+import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.AllocationCostFunctions.AllocationCostFunction;
@@ -63,14 +63,14 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     private void setRequiredLessons() {
-        List<EntryToken<CycleFactory>> lessonsTokens = course.getLessonsTokens();
+        List<EntryToken<CycleFactory>> lessonsTokens = course.getAllocationEntryTokens();
         lessonAllocationTokens.addAll(lessonsTokens);
         if (lessonAllocationTokens.isEmpty()) {
             throw new IllegalArgumentException("Required lessons must be at least 1");
         }
         setIdealPeriods(lessonAllocationTokens.stream().map(EntryToken::size).toList());
         int totalAuctionTokenValue = lessonAllocationTokens.stream().mapToInt(EntryToken::size).sum();
-        if (totalAuctionTokenValue != course.getPeriodsPerCycle())
+        if (totalAuctionTokenValue != course.getSpanAllocationsPerCycle())
             throw new IllegalStateException("Not enough tokens were generated to begin with!");
 
         addToLog("Entry Tokens: " + lessonAllocationTokens);
@@ -248,7 +248,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     public LessonCycle build() {
         if (this.lessonCycle.isIncomplete()) {
             addToLog("Number of periods in this cycle: " + lessonCycle.stream().count());
-            if (course.getPeriodsPerCycle() != lessonCycle.getAllPeriods().size())
+            if (course.getSpanAllocationsPerCycle() != lessonCycle.getAllPeriods().size())
                 throw new IllegalStateException(
                         "Cannot build " +
                                 this.lessonCycle +

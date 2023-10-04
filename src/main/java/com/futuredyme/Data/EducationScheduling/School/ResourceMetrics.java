@@ -11,6 +11,6 @@ public class ResourceMetrics {
     }
 
     private static int calculateVenuePeriodsNeeded(CycleFactory cycleFactory) {
-        return cycleFactory.getTaskBandwidth() * cycleFactory.getCourse().getPeriodsPerCycle();
+        return cycleFactory.getTaskBandwidth() * cycleFactory.getCourse().getSpanAllocationsPerCycle();
     }
 }

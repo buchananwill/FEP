@@ -1,20 +1,21 @@
 package com.futuredyme;
 
+import com.futuredyme.Data.Education.AcademicLevel;
 import com.futuredyme.Data.Education.AcademicSubject;
-import com.futuredyme.Data.Education.Course;
+import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxBuilder;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryBuilder;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
-import com.futuredyme.Data.EducationScheduling.School.Builders.FixedQueuedSchoolBuilder;
-import com.futuredyme.Data.EducationScheduling.School.Builders.GroundworksByYearGroupOnly;
+import com.futuredyme.Data.EducationScheduling.School.Builders.PreComputedQueueSchoolBuilder;
+import com.futuredyme.Data.EducationScheduling.School.Builders.GroundworksByAcademicLevelOnly;
 import com.futuredyme.Data.EducationScheduling.School.Groundworks;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMetrics;
 import com.futuredyme.Data.EducationScheduling.School.TaskQueueBuilder;
 import com.futuredyme.Data.HungarianAuction.Process.AllocationAuction;
 import com.futuredyme.Data.Party.Individual.Student;
-import com.futuredyme.Data.Scheduling.Models.Cycle;
 import com.futuredyme.Data.Scheduling.Functions.TimetableQuery;
+import com.futuredyme.Data.Scheduling.Models.Cycle;
 import com.futuredyme.Development.Benchmark;
 import com.futuredyme.GUI.UISetup;
 import com.futuredyme.Sandbox.*;
@@ -28,7 +29,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-public class TaskBatchQueueBuild {
+public class Main {
 
     private static final int DIFFICULT_ALLOCATION_COUNT_LIMIT = 10;
     private static final int EASY_ALLOCATION_THRESHOLD = 50;
@@ -89,19 +90,21 @@ public class TaskBatchQueueBuild {
         JuddFixedCycles juddFixedCycles = new JuddFixedCycles(juddCourses, juddCycleConstants, cycleRegistry);
         TimetableQuery timetableQuery = new TimetableQuery(juddCycleConstants);
 
+            List<AcademicLevel> academicLevelList = allYearGroups.stream().map(juddCourses::getAcademicLevel).toList();
 
-        // Random Year Subject choices.
+
+            // Random Year Subject choices.
         RandomElectiveSubjects randomElectiveSubjects = new RandomElectiveSubjects(juddCourses);
 
 
             // Randomise students
-            List<Student> year7Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year7Group);
-            List<Student> year8Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year8Group);
-            List<Student> year9Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year9Group);
-            List<Student> year10Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year10Group);
-            List<Student> year11Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year11Group);
-            List<Student> year12Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year12Group);
-            List<Student> year13Students = Utils.generateStudents(numberOfStudentsPerYear, randomNameGenerator, year13Group);
+            List<Student> year7Students = Utils.generateStudentsWithAcademicLevel(numberOfStudentsPerYear, randomNameGenerator, year7Group, juddCourses);
+            List<Student> year8Students = Utils.generateStudentsWithAcademicLevel(numberOfStudentsPerYear, randomNameGenerator, year8Group, juddCourses);
+            List<Student> year9Students = Utils.generateStudentsWithAcademicLevel(numberOfStudentsPerYear, randomNameGenerator, year9Group, juddCourses);
+            List<Student> year10Students = Utils.generateStudentsWithAcademicLevel(numberOfStudentsPerYear, randomNameGenerator, year10Group, juddCourses);
+            List<Student> year11Students = Utils.generateStudentsWithAcademicLevel(numberOfStudentsPerYear, randomNameGenerator, year11Group, juddCourses);
+            List<Student> year12Students = Utils.generateStudentsWithAcademicLevel(numberOfStudentsPerYear, randomNameGenerator, year12Group, juddCourses);
+            List<Student> year13Students = Utils.generateStudentsWithAcademicLevel(numberOfStudentsPerYear, randomNameGenerator, year13Group, juddCourses);
 
 
             List<Set<Course>> year9Electives = Utils.randomiseElectives(year9Students, randomElectiveSubjects, year9Group, 5);
@@ -115,19 +118,19 @@ public class TaskBatchQueueBuild {
             CycleBoxBuilder juddBoxBuilder = new CycleBoxBuilder(timetableQuery, cycleBoxRegistry);
             CycleFactoryBuilder juddCycleFactoryBuilder = new CycleFactoryBuilder(juddCycleConstants, cycleRegistry, juddCourses, juddFixedCycles, cycleBoxRegistry);
 
-            Groundworks groundworks = new GroundworksByYearGroupOnly(juddBoxBuilder, juddCycleFactoryBuilder);
+            Groundworks groundworks = new GroundworksByAcademicLevelOnly(juddBoxBuilder, juddCycleFactoryBuilder);
 
-            groundworks.initializeYearGroup(year13Students, year13Group, year13Electives, 20);
-            groundworks.initializeYearGroup(year12Students, year12Group, year12Electives, 20);
-            groundworks.initializeYearGroup(year11Students, year11Group, year11Electives, 30);
-            groundworks.initializeYearGroup(year10Students, year10Group, year10Electives, 30);
-            groundworks.initializeYearGroup(year9Students, year9Group, year9Electives, 30);
-            groundworks.initializeYearGroup(year8Students, year8Group, new ArrayList<>(), 30);
-            groundworks.initializeYearGroup(year7Students, year7Group, new ArrayList<>(), 30);
+            groundworks.initializeAcademicLevel(year13Students, juddCourses.getAcademicLevel(year13Group), year13Electives, 20);
+            groundworks.initializeAcademicLevel(year12Students, juddCourses.getAcademicLevel(year12Group), year12Electives, 20);
+            groundworks.initializeAcademicLevel(year11Students, juddCourses.getAcademicLevel(year11Group), year11Electives, 30);
+            groundworks.initializeAcademicLevel(year10Students, juddCourses.getAcademicLevel(year10Group), year10Electives, 30);
+            groundworks.initializeAcademicLevel(year9Students, juddCourses.getAcademicLevel(year9Group), year9Electives, 30);
+            groundworks.initializeAcademicLevel(year8Students, juddCourses.getAcademicLevel(year8Group), new ArrayList<>(), 30);
+            groundworks.initializeAcademicLevel(year7Students, juddCourses.getAcademicLevel(year7Group), new ArrayList<>(), 30);
 
             TaskQueueBuilder taskQueueBuilder = new TaskQueueBuilder(cycleBoxRegistry, juddCycleFactoryBuilder.getCycleFactoryRegistry());
 
-            allYearGroups.forEach(taskQueueBuilder::addYearGroup);
+            academicLevelList.forEach(taskQueueBuilder::addAcademicLevel);
 
             Set<AcademicSubject> allSubjects = juddCourses.getAllSubjects();
 
@@ -145,12 +148,12 @@ public class TaskBatchQueueBuild {
 
             System.out.println("\n\nGrand total of period requirements over the two-week cycle: " + grandTotal +"\n\n");
 
-            FixedQueuedSchoolBuilder fixedQueuedSchoolBuilder = new FixedQueuedSchoolBuilder(cycleBoxRegistry, juddCycleFactoryBuilder.getCycleFactoryRegistry(), cycleRegistry, taskQueueBuilder);
+            PreComputedQueueSchoolBuilder preComputedQueueSchoolBuilder = new PreComputedQueueSchoolBuilder(cycleBoxRegistry, juddCycleFactoryBuilder.getCycleFactoryRegistry(), cycleRegistry, taskQueueBuilder);
 
-            AllocationAuction.AuctionState auctionState = fixedQueuedSchoolBuilder.processTaskBatchQueue();
+            AllocationAuction.AuctionState auctionState = preComputedQueueSchoolBuilder.processTaskBatchQueue();
 
             if (auctionState == AllocationAuction.AuctionState.SUCCESS) {
-                allYearGroups.forEach(fixedQueuedSchoolBuilder::buildCompletedCycles);
+                academicLevelList.forEach(preComputedQueueSchoolBuilder::buildCompletedCycles);
             }
 
             //noinspection unchecked CURRENTLY ONLY PROCESSING STUDENTS.

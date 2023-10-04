@@ -19,7 +19,7 @@ public class TestingCombinatorialDesign {
 
         // Loop length control.
         int numberOfStudentsPerYear = 180;
-        List<Student> year7Students = generateStudents(numberOfStudentsPerYear, randomNameGenerator, year7Group);
+        List<Student> year7Students = generateStudents(numberOfStudentsPerYear, randomNameGenerator);
 
         Set<Student> studentSet = year7Students.stream().limit(5).collect(Collectors.toSet());
 

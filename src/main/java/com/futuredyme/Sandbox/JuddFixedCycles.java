@@ -1,6 +1,7 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.Education.Course;
+import com.futuredyme.Data.Education.AcademicLevel;
+import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
@@ -32,7 +33,9 @@ public class JuddFixedCycles implements FixedCycles {
         compileFixedPeriods();
     }
 
-    public Set<LessonCycle> getFixedCycles(YearGroup yearGroup) {
+    public Set<LessonCycle> getFixedCycles(AcademicLevel academicLevel) {
+        YearGroup yearGroup = juddCourses.getYearGroup(academicLevel);
+
         return new HashSet<>(fixedCycleMap.get(yearGroup));
     }
 

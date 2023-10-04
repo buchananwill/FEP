@@ -1,13 +1,12 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.Education.Course;
-import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
+import com.futuredyme.Data.Education.AcademicLevel;
+import com.futuredyme.Data.EducationScheduling.Course.Course;
 
 import java.util.*;
-import java.util.stream.Stream;
 
 public class RandomElectiveSubjects {
-    private final CoursePresets coursePresets;
+    private final JuddCoursePresets coursePresets;
 
     private final static Map<String, Integer> GCSEpools = Map.of(
             SubjectName.RS.toString(), 174,
@@ -53,13 +52,15 @@ public class RandomElectiveSubjects {
             SubjectName.ART.toString(), 10
     );
 
-    public RandomElectiveSubjects(CoursePresets coursePresets) {
+    public RandomElectiveSubjects(JuddCoursePresets coursePresets) {
         this.coursePresets = coursePresets;
 
     }
 
     public List<Course> getControlledRandomElectives(int howMany, YearGroup yearGroup) {
-        Set<Course> optionalCourses = coursePresets.getOptionalCourses(yearGroup);
+        AcademicLevel academicLevel = coursePresets.getAcademicLevel(yearGroup);
+
+        Set<Course> optionalCourses = coursePresets.getOptionalCourses(academicLevel);
         switch (yearGroup) {
             case YEAR_9, YEAR_10, YEAR_11 -> {
                 List<Course> courseList = new ArrayList<>();
@@ -154,48 +155,6 @@ public class RandomElectiveSubjects {
             }
             default -> throw new IllegalArgumentException("Year group not supported for electives.");
         }
-    }
-
-    public List<Course> getRandomElectives(int howMany, YearGroup yearGroup) {
-        Set<Course> optionalCourses = coursePresets.getOptionalCourses(yearGroup);
-        LinkedList<Course> courseLinkedList = new LinkedList<>(optionalCourses);
-        Collections.shuffle(courseLinkedList);
-        if (howMany > optionalCourses.size()) throw new IllegalArgumentException("Not enough electives");
-        List<Course> list = new ArrayList<>(Stream.generate(() -> courseLinkedList.remove(0)).limit(howMany).toList());
-        checkForMaths(list, courseLinkedList);
-        return list;
-    }
-
-    private static void checkForMaths(List<Course> coursesChosenList, List<Course> coursesUnchosenList) {
-        int startingSize = coursesChosenList.size();
-        boolean fMaths1 = coursesChosenList.stream().anyMatch(course -> course.getCurriculum().academicSubject().subjectName().equals(SubjectName.FURTHER_MATHS_1.toString()));
-        boolean fMaths2 = coursesChosenList.stream().anyMatch(course -> course.getCurriculum().academicSubject().subjectName().equals(SubjectName.FURTHER_MATHS_2.toString()));
-        if ((fMaths1 && !fMaths2)) {
-            Course course1 = coursesChosenList.stream().filter(course -> !(course.getCurriculum().academicSubject().subjectName().equals(SubjectName.FURTHER_MATHS_1.toString())))
-                    .findFirst().orElseThrow();
-            coursesChosenList.remove(course1);
-            coursesChosenList.add(coursesUnchosenList.stream().filter(course -> course.getCurriculum().academicSubject().subjectName().equals(SubjectName.FURTHER_MATHS_2.toString())).findFirst().orElseThrow());
-        } else if ((fMaths2 && !fMaths1)) {
-            Course course1 = coursesChosenList.stream().filter(course -> !(course.getCurriculum().academicSubject().subjectName().equals(SubjectName.FURTHER_MATHS_2.toString())))
-                    .findFirst().orElseThrow();
-            coursesChosenList.remove(course1);
-            coursesChosenList.add(coursesUnchosenList.stream().filter(course -> course.getCurriculum().academicSubject().subjectName().equals(SubjectName.FURTHER_MATHS_1.toString())).findFirst().orElseThrow());
-        }
-        if (fMaths1 || fMaths2) {
-            boolean removedMaths = coursesChosenList.removeIf(course -> course.getCurriculum().academicSubject().subjectName().equals(SubjectName.MATHS.toString()));
-            if (removedMaths) {
-                coursesUnchosenList.removeIf(course -> {
-                            String subjectName = course.getCurriculum().academicSubject().subjectName();
-                            return subjectName.equals(SubjectName.FURTHER_MATHS_1.toString()) || subjectName.equals(SubjectName.FURTHER_MATHS_2.toString());
-                        }
-                );
-                Course otherCourse = coursesUnchosenList.remove(0);
-                coursesChosenList.add(otherCourse);
-            }
-        }
-        int endingSize = coursesChosenList.size();
-        if (startingSize!=endingSize)
-            throw new IllegalStateException("List size reduced!");
     }
 
 

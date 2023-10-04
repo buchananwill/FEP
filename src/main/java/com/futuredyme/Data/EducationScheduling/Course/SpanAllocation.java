@@ -1,0 +1,70 @@
+package com.futuredyme.Data.EducationScheduling.Course;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@Entity
+public class SpanAllocation {
+
+    private static Map<Integer, SpanAllocationSize> spanAllocationSizeMap = new HashMap<>();
+
+    @Id
+    @GeneratedValue
+    private Long spanAllocationId;
+
+    @ManyToOne
+    private Course course;
+
+    public static List<SpanAllocation> convertIntegerListToSpanAllocations(List<Integer> lessonsTokens) {
+        lessonsTokens.stream().distinct().forEach(integer -> spanAllocationSizeMap.computeIfAbsent(integer, k -> new SpanAllocationSize()).setSize(integer));
+        return spanAllocationSizeMap.keySet().stream().map(integer -> {
+            int sizeCount = (int) lessonsTokens.stream().filter(integer1 -> integer1.equals(integer)).count();
+            SpanAllocation spanAllocation = new SpanAllocation();
+            spanAllocation.setCount(sizeCount);
+            spanAllocation.setSpanAllocationSize(spanAllocationSizeMap.get(integer));
+            return spanAllocation;
+        }).filter(spanAllocation -> spanAllocation.getCount() > 0)
+                .toList();
+    }
+
+    public SpanAllocationSize getSpanAllocationSize() {
+        return spanAllocationSize;
+    }
+
+    public void setSpanAllocationSize(SpanAllocationSize size) {
+        this.spanAllocationSize = size;
+    }
+
+    private SpanAllocationSize spanAllocationSize;
+
+    public Integer getCount() {
+        return count;
+    }
+
+    public void setCount(Integer count) {
+        this.count = count;
+    }
+
+    private Integer count;
+
+    public SpanAllocation() {
+    }
+
+    public Integer getSize() {
+        return spanAllocationSize.getSize();
+    }
+
+    @Override
+    public String toString() {
+        return "{" +
+                "size=" + getSize() +
+                ", count=" + getCount() +
+                '}';
+    }
+}

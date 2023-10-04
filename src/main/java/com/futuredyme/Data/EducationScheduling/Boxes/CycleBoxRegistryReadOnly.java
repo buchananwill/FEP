@@ -1,10 +1,10 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
+import com.futuredyme.Data.Education.AcademicLevel;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.Party.Individual.Person;
 import com.futuredyme.Data.Party.Individual.Student;
-import com.futuredyme.Sandbox.YearGroup;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -19,9 +19,9 @@ public interface CycleBoxRegistryReadOnly {
 
     @Nullable SingleLayerCycleBox getStudentBox(Student student);
 
-    List<MultiLayerCycleBox> getFormGroupBoxes(YearGroup yearGroup);
+    List<MultiLayerCycleBox> getFormGroupBoxes(AcademicLevel academicLevel);
 
-    @Nullable MultiLayerCycleBox getYearGroupBox(YearGroup yearGroup);
+    @Nullable MultiLayerCycleBox getYearGroupBox(AcademicLevel academicLevel);
 
-    List<MultiLayerCycleBox> getIntersectingBoxes(YearGroup yearGroup);
+    List<MultiLayerCycleBox> getIntersectingBoxes(AcademicLevel academicLevel);
 }

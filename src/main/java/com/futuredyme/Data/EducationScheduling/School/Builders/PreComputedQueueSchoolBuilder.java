@@ -1,6 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.School.Builders;
 
-import com.futuredyme.Data.Education.Course;
+import com.futuredyme.Data.Education.AcademicLevel;
+import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
@@ -12,14 +13,13 @@ import com.futuredyme.Data.HungarianAuction.Elements.*;
 import com.futuredyme.Data.HungarianAuction.Process.*;
 import com.futuredyme.Data.Party.Individual.Person;
 import com.futuredyme.Data.Party.Individual.Student;
-import com.futuredyme.Sandbox.YearGroup;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
-public class FixedQueuedSchoolBuilder {
+public class PreComputedQueueSchoolBuilder {
     private static final int ZERO_TOKEN_SIZE = 0;
     private static final int LONG_ALLOCATION_LIMIT = 8;
     private final LessonCycleRegistry lessonCycleRegistry;
@@ -33,7 +33,7 @@ public class FixedQueuedSchoolBuilder {
     private boolean useDomainProxies = true;
 
 
-    public FixedQueuedSchoolBuilder(CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly, CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly, LessonCycleRegistry lessonCycleRegistry, TaskQueueBuilder taskQueueBuilder) {
+    public PreComputedQueueSchoolBuilder(CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly, CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly, LessonCycleRegistry lessonCycleRegistry, TaskQueueBuilder taskQueueBuilder) {
         this.cycleBoxRegistryReadOnly = cycleBoxRegistryReadOnly;
         this.cycleFactoryRegistryReadOnly = cycleFactoryRegistryReadOnly;
         this.lessonCycleRegistry = lessonCycleRegistry;
@@ -140,19 +140,19 @@ public class FixedQueuedSchoolBuilder {
 
 
 
-    public void buildCompletedCycles(YearGroup yearGroup) {
+    public void buildCompletedCycles(AcademicLevel academicLevel) {
 
-        MultiLayerCycleBox yearGroupBox = cycleBoxRegistryReadOnly.getYearGroupBox(yearGroup);
-        List<? extends CycleFactory> yearGroupFactories = cycleFactoryRegistryReadOnly.getFactories(yearGroupBox);
+        MultiLayerCycleBox academicLevelBox = cycleBoxRegistryReadOnly.getYearGroupBox(academicLevel);
+        List<? extends CycleFactory> academicLevelFactories = cycleFactoryRegistryReadOnly.getFactories(academicLevelBox);
 
-        if (yearGroupBox != null && !yearGroupFactories.isEmpty()) {
-            yearGroupFactories.stream().map(CycleFactory::build).forEach(yearGroupBox::add);
+        if (academicLevelBox != null && !academicLevelFactories.isEmpty()) {
+            academicLevelFactories.stream().map(CycleFactory::build).forEach(academicLevelBox::add);
         }
 
-        List<MultiLayerCycleBox> intersectingBoxList = cycleBoxRegistryReadOnly.getIntersectingBoxes(yearGroup);
+        List<MultiLayerCycleBox> intersectingBoxList = cycleBoxRegistryReadOnly.getIntersectingBoxes(academicLevel);
         buildFactoryList(intersectingBoxList);
 
-        List<MultiLayerCycleBox> formGroupBoxes = cycleBoxRegistryReadOnly.getFormGroupBoxes(yearGroup);
+        List<MultiLayerCycleBox> formGroupBoxes = cycleBoxRegistryReadOnly.getFormGroupBoxes(academicLevel);
         buildFactoryList(formGroupBoxes);
 
     }
@@ -183,7 +183,7 @@ public class FixedQueuedSchoolBuilder {
         if (lessonCycleList == null || lessonCycleList.isEmpty())
             return;
         Set<Course> electives = student.getElectives();
-        List<LessonCycle> cyclesFromCarousel = cycleFactoryRegistryReadOnly.getCyclesFromCarousel(student.getCurrentYearGroup(), electives);
+        List<LessonCycle> cyclesFromCarousel = cycleFactoryRegistryReadOnly.getCyclesFromCarousel(student.getAcademicLevel(), electives);
         cyclesFromCarousel.forEach(lessonCycleFromCarousel -> {
             if (!lessonCycleFromCarousel.hasStudent(student))
                 lessonCycleRegistry.enrollStudentInCycle(student, lessonCycleFromCarousel);

@@ -63,7 +63,7 @@ public class SingleLayerCycleBox extends AbstractCycleBox {
         setDescription("Single Layer Box: " + owner.getPersonalAndFamilyNames());
 
             String currentDescription = getDescription();
-            String yearGroupDescription = StringUtils.toTitleCase(owner.getCurrentYearGroup().toString());
+            String yearGroupDescription = StringUtils.toTitleCase(owner.getAcademicLevel().toString());
             setDescription(currentDescription + " " + yearGroupDescription);
 
         return this;

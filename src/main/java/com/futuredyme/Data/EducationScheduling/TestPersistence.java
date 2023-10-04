@@ -1,10 +1,12 @@
-package com.futuredyme.Data.Scheduling;
+package com.futuredyme.Data.EducationScheduling;
 
+import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.Party.Individual.Person;
 import com.futuredyme.Data.Party.Individual.PersonName;
 import com.futuredyme.Data.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Scheduling.Models.CombinedCycleTimeSpan;
 import com.futuredyme.Data.Scheduling.Models.Cycle;
+import com.futuredyme.Sandbox.JuddCoursePresets;
 import com.futuredyme.Sandbox.JuddTimetableConstants;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
@@ -12,15 +14,15 @@ import com.futuredyme.Utils.HibernateConfiguration;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 
 public class TestPersistence {
     public static void main(String[] args) {
         Cycle juddCycleConstants = JuddTimetableConstants.buildTimetable();
         TimetableQuery timetableQuery = new TimetableQuery(juddCycleConstants);
         List<CombinedCycleTimeSpan> lessonsAllSizes = timetableQuery.getLessonsAllSizes().stream().toList();
+        JuddCoursePresets juddCoursePresets = new JuddCoursePresets();
+        List<Course> courseList = new ArrayList<>(juddCoursePresets.getAllCourses());
 
         RandomNameGenerator randomNameGenerator = new RandomNameGenerator();
 
@@ -42,7 +44,7 @@ public class TestPersistence {
 
         sessionFactory.inTransaction(session -> {
             session.persist("Judd Timetable", juddCycleConstants);
-//            persistEntitySource(session, people);
+            persistEntitySource(session, courseList);
             session.flush();
 
         });

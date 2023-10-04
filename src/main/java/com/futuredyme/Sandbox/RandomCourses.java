@@ -1,6 +1,7 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.Education.Course;
+import com.futuredyme.Data.EducationScheduling.Course.Builder;
+import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.Education.Curriculum;
 import com.futuredyme.Data.Education.AcademicLevel;
 import com.futuredyme.Data.Education.AcademicSubject;
@@ -33,8 +34,8 @@ public class RandomCourses {
                     .map(AcademicSubject::new)
                     .map(subject -> new Curriculum(subject, courseAcademicLevel))
                     .map(curriculum -> {
-                        allCurriculums.get(curriculum.academicLevel().rank()).add(curriculum);
-                        return new Course.Builder(curriculum);
+                        allCurriculums.get(curriculum.academicLevel().getRank()).add(curriculum);
+                        return new Builder(curriculum);
                     })
                     .forEach(builder -> {
                         randomLessonAllocation(builder);
@@ -49,16 +50,16 @@ public class RandomCourses {
         List<Course> randomCourses = new ArrayList<>();
         List<Curriculum> curriculumList = new LinkedList<>(allCurriculums.get(level));
         while (curriculumList.size() > 0) {
-            int periodsRemaining = periodLimit - randomCourses.stream().map(Course::getPeriodsPerCycle).mapToInt(Integer::intValue).sum();
+            int periodsRemaining = periodLimit - randomCourses.stream().map(Course::getSpanAllocationsPerCycle).mapToInt(Integer::intValue).sum();
             Curriculum randomCurriculum = curriculumList.remove(random.nextInt(curriculumList.size()));
             Course randomCourse = allCourses.get(randomCurriculum);
-            if (randomCourse.getPeriodsPerCycle() < periodsRemaining) randomCourses.add(randomCourse);
+            if (randomCourse.getSpanAllocationsPerCycle() < periodsRemaining) randomCourses.add(randomCourse);
         }
 
         return randomCourses;
     }
 
-    private void randomLessonAllocation(Course.Builder builder) {
+    private void randomLessonAllocation(Builder builder) {
         int singleLessonCount = random.nextInt(0,7);
         List<Integer> totalAllocation = randomSpreadAllocation();
         for (int i = 0; i < singleLessonCount; i++) {

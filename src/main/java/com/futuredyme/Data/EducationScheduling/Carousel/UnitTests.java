@@ -1,6 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Carousel;
 
-import com.futuredyme.Data.Education.Course;
+import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.Party.Individual.Student;
 import com.futuredyme.Sandbox.*;
 
@@ -24,11 +24,11 @@ public class UnitTests {
 
 
         for (int i = 0; i < 1; i++) {
-            List<Student> randomStudents = generateStudents(numberOfStudentsPerYear, randomNameGenerator, yearGroup);
+            List<Student> randomStudents = generateStudents(numberOfStudentsPerYear, randomNameGenerator);
             List<Set<Course>> electiveChoices = Utils.randomiseElectives(randomStudents, randomElectiveSubjects, yearGroup, electivesPerStudent);
 
             Map<Course, CarouselElement<Course>> courseCarouselElementMap =
-                    juddCourses.getOptionalCourses(yearGroup).stream().collect(Collectors.toMap(course -> course, CarouselElement::new));
+                    juddCourses.getOptionalCourses(juddCourses.getAcademicLevel(yearGroup)).stream().collect(Collectors.toMap(course -> course, CarouselElement::new));
 
             List<Set<CarouselElement<Course>>> electivesAsCarouselElements =
                     electiveChoices.stream().map(courses -> courses.stream().map(courseCarouselElementMap::get).collect(Collectors.toSet())).toList();

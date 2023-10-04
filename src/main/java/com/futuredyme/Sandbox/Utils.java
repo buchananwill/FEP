@@ -1,6 +1,6 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.Education.Course;
+import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.Party.Individual.Student;
 import org.jetbrains.annotations.NotNull;
 
@@ -26,12 +26,20 @@ public class Utils {
                 .toList();
     }
 
-    public static List<Student> generateStudents(int numberOfStudentsPerYear, RandomNameGenerator randomNameGenerator, YearGroup yearGroup) {
+    public static List<Student> generateStudents(int numberOfStudentsPerYear, RandomNameGenerator randomNameGenerator) {
         return Stream.generate(randomNameGenerator::getNextName)
                 .limit(numberOfStudentsPerYear)
                 .map(Utils::splitNames)
                 .map(array -> new Student(array[0], array[1]))
-                .map(student -> student.setCurrentYearGroup(yearGroup))
+                .toList();
+    }
+
+    public static List<Student> generateStudentsWithAcademicLevel(int numberOfStudentsPerYear, RandomNameGenerator randomNameGenerator, YearGroup yearGroup, JuddCoursePresets coursePresets) {
+        return Stream.generate(randomNameGenerator::getNextName)
+                .limit(numberOfStudentsPerYear)
+                .map(Utils::splitNames)
+                .map(array -> new Student(array[0], array[1]))
+                .map(student -> student.setAcademicLevel(coursePresets.getAcademicLevel(yearGroup)))
                 .toList();
     }
 

@@ -1,7 +1,7 @@
 package com.futuredyme.Data.Party.Individual;
 
-import com.futuredyme.Data.Education.Course;
-import com.futuredyme.Sandbox.YearGroup;
+import com.futuredyme.Data.Education.AcademicLevel;
+import com.futuredyme.Data.EducationScheduling.Course.Course;
 
 import java.util.Set;
 
@@ -13,22 +13,23 @@ public class Student extends Person {
         super(firstName, lastName);
     }
 
-    private YearGroup currentYearGroup;
-
-    public YearGroup getCurrentYearGroup() {
-        return currentYearGroup;
+    public AcademicLevel getAcademicLevel() {
+        return academicLevel;
     }
 
-    public Student setCurrentYearGroup(YearGroup currentYearGroup) {
-        this.currentYearGroup = currentYearGroup;
+    public Student setAcademicLevel(AcademicLevel academicLevel) {
+        this.academicLevel = academicLevel;
         return this;
     }
+
+    private AcademicLevel academicLevel;
 
     public Set<Course> getElectives() {
         return electives;
     }
 
-    public void setElectives(Set<Course> electives) {
+    public Student setElectives(Set<Course> electives) {
         this.electives = electives;
+        return this;
     }
 }

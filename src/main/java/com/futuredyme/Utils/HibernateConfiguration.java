@@ -1,6 +1,13 @@
 package com.futuredyme.Utils;
 
 
+import com.futuredyme.Data.Education.AcademicLevel;
+import com.futuredyme.Data.Education.AcademicSubject;
+import com.futuredyme.Data.Education.Curriculum;
+import com.futuredyme.Data.Education.CurriculumKey;
+import com.futuredyme.Data.EducationScheduling.Course.Course;
+import com.futuredyme.Data.EducationScheduling.Course.SpanAllocation;
+import com.futuredyme.Data.EducationScheduling.Course.SpanAllocationSize;
 import com.futuredyme.Data.Party.Individual.Person;
 import com.futuredyme.Data.Party.Individual.PersonName;
 import com.futuredyme.Data.Scheduling.Models.*;
@@ -15,6 +22,13 @@ public class HibernateConfiguration {
     public static SessionFactory getSessionFactory() {
         return new Configuration()
                         // Add the annotated classes here
+                .addAnnotatedClass(AcademicLevel.class)
+                .addAnnotatedClass(AcademicSubject.class)
+                .addAnnotatedClass(Curriculum.class)
+                .addAnnotatedClass(CurriculumKey.class)
+                .addAnnotatedClass(Course.class)
+                .addAnnotatedClass(SpanAllocation.class)
+                .addAnnotatedClass(SpanAllocationSize.class)
                 .addAnnotatedClass(TimeDivision.class)
                 .addAnnotatedClass(TimeSpanKey.class)
                 .addAnnotatedClass(TimeSpan.class)

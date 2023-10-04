@@ -1,17 +1,18 @@
 package com.futuredyme.Data.EducationScheduling.Carousel;
 
 import com.futuredyme.Data.Education.AcademicLevel;
-import com.futuredyme.Data.Education.Course;
+import com.futuredyme.Data.EducationScheduling.Course.Builder;
+import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.Education.Curriculum;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 
 import java.util.List;
 
 public class CarouselCourseBuilder {
-    private final Course.Builder builder;
+    private final Builder builder;
     public CarouselCourseBuilder(AcademicLevel academicLevel) {
         Curriculum curriculum = new Curriculum(CarouselFactory.CAROUSEL, academicLevel);
-        this.builder = new Course.Builder(curriculum);
+        this.builder = new Builder(curriculum);
         
         builder.setAllocationType(AllocationType.YEAR_GROUP);
 
