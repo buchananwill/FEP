@@ -1,8 +1,7 @@
 package com.futuredyme.Sandbox;
 
 import com.futuredyme.Data.EducationScheduling.Course.Course;
-import com.futuredyme.Data.Party.Individual.Student;
-import org.jetbrains.annotations.NotNull;
+import com.futuredyme.Data.Party.Type.Person;
 
 import java.util.HashSet;
 import java.util.List;
@@ -12,34 +11,28 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class Utils {
-    @NotNull
-    public static List<Set<Course>> randomiseElectives(List<Student> studentList, RandomElectiveSubjects randomElectiveSubjects, YearGroup yearGroup, int howMany) {
-        Map<Student, Set<Course>> studentElectives = studentList.stream().collect(Collectors.toMap(
-                        student -> student,
-                        student -> new HashSet<>(randomElectiveSubjects.getControlledRandomElectives(howMany, yearGroup))
+    public static Map<Person, Set<Course>> randomiseElectives(List<Person> personList, RandomElectiveSubjects randomElectiveSubjects, YearGroup yearGroup, int howMany) {
+
+        return personList.stream().collect(Collectors.toMap(
+                        person -> person,
+                        person -> new HashSet<>(randomElectiveSubjects.getControlledRandomElectives(howMany, yearGroup))
                 )
         );
-        studentElectives.forEach((Student::setElectives));
+    }
 
-        return studentElectives.values()
-                .stream()
+    public static List<Person> generatePersons(int numberOfPersonsPerYear, RandomNameGenerator randomNameGenerator) {
+        return Stream.generate(randomNameGenerator::getNextName)
+                .limit(numberOfPersonsPerYear)
+                .map(Utils::splitNames)
+                .map(array -> new Person(array[0], array[1]))
                 .toList();
     }
 
-    public static List<Student> generateStudents(int numberOfStudentsPerYear, RandomNameGenerator randomNameGenerator) {
+    public static List<Person> generatePersonsWithAcademicLevel(int numberOfPersonsPerYear, RandomNameGenerator randomNameGenerator, YearGroup yearGroup, JuddCoursePresets coursePresets) {
         return Stream.generate(randomNameGenerator::getNextName)
-                .limit(numberOfStudentsPerYear)
+                .limit(numberOfPersonsPerYear)
                 .map(Utils::splitNames)
-                .map(array -> new Student(array[0], array[1]))
-                .toList();
-    }
-
-    public static List<Student> generateStudentsWithAcademicLevel(int numberOfStudentsPerYear, RandomNameGenerator randomNameGenerator, YearGroup yearGroup, JuddCoursePresets coursePresets) {
-        return Stream.generate(randomNameGenerator::getNextName)
-                .limit(numberOfStudentsPerYear)
-                .map(Utils::splitNames)
-                .map(array -> new Student(array[0], array[1]))
-                .map(student -> student.setAcademicLevel(coursePresets.getAcademicLevel(yearGroup)))
+                .map(array -> new Person(array[0], array[1]))
                 .toList();
     }
 

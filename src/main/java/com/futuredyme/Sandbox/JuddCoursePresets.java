@@ -173,10 +173,23 @@ public class JuddCoursePresets implements CoursePresets {
                 this.setLessonBandwidth(builder);
                 Course createdCourse = builder.build();
                 // TODO insert a line here that checks for A-Level maths, and sets the Further Maths Courses to be in the subject maths, while leaving the description intact.
+                this.swapFurtherMathsToBeAMathsSubject(createdCourse);
                 subjectNameCourseMap.put(subjectName, createdCourse);
             }
         });
         allCourses.addAll(subjectNameCourseMap.values());
+    }
+
+    private void swapFurtherMathsToBeAMathsSubject(Course createdCourse) {
+        String subjectName = createdCourse.getCurriculum().academicSubject().subjectName();
+        if (subjectName.equals(SubjectName.FURTHER_MATHS_1.toString()) || subjectName.equals(SubjectName.FURTHER_MATHS_2.toString())) {
+            AcademicLevel academicLevel = createdCourse.getCurriculum().getAcademicLevel();
+            YearGroup yearGroup = getYearGroup(academicLevel);
+            Map<SubjectName, Curriculum> subjectNameCurriculumMap = this.yearSubjectCurriculumMap.get(yearGroup);
+            Curriculum curriculum = subjectNameCurriculumMap.get(SubjectName.MATHS);
+            createdCourse.setCurriculum(curriculum);
+        }
+
     }
 
     private boolean specificLessonAllocation(Builder builder) {
@@ -386,7 +399,7 @@ public class JuddCoursePresets implements CoursePresets {
                 return 5;
             }
             case MATHS -> {
-                return 7;
+                return 10;
             }
             default -> {
                 return 8;

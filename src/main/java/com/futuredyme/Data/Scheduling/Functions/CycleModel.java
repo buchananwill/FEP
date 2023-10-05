@@ -1,15 +1,15 @@
 package com.futuredyme.Data.Scheduling.Functions;
 
-import com.futuredyme.Data.Scheduling.Models.CombinedCycleTimeSpan;
-import com.futuredyme.Data.Scheduling.Models.CycleTimeSpan;
+import com.futuredyme.Data.Scheduling.Models.CombinedCycleSubSpan;
+import com.futuredyme.Data.Scheduling.Models.CycleSubSpan;
 
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 
 public interface CycleModel {
-    List<CycleTimeSpan> getCycleTimeSpans();
-    Stream<CycleTimeSpan> stream();
+    List<CycleSubSpan> getCycleTimeSpans();
+    Stream<CycleSubSpan> stream();
     int getCycleLengthInWeeks();
 
     int getCycleLengthInDays();
@@ -18,5 +18,5 @@ public interface CycleModel {
 
     Set<Integer> getValidCombinedCycleTimeSpanSizes();
 
-    Set<CombinedCycleTimeSpan> getValidCombinedCycleTimeSpans();
+    Set<CombinedCycleSubSpan> getValidCombinedCycleTimeSpans();
 }

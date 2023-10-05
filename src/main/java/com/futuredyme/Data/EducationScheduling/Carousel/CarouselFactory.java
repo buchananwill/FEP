@@ -3,16 +3,16 @@ package com.futuredyme.Data.EducationScheduling.Carousel;
 import com.futuredyme.Data.Education.AcademicSubject;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
-import com.futuredyme.Data.EducationScheduling.Cycle.CycleAllocationCalculator;
-import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
-import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleAllocationCalculator;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
 import com.futuredyme.Data.HungarianAuction.Elements.EntryToken;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskBatch;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskRequest;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
-import com.futuredyme.Data.Scheduling.Models.CombinedCycleTimeSpan;
+import com.futuredyme.Data.Scheduling.Models.CombinedCycleSubSpan;
 import com.futuredyme.Data.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Tessellation.Observer;
 
@@ -69,13 +69,13 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor {
     }
 
     @Override
-    public double offerFee(CombinedCycleTimeSpan combinedCycleTimeSpan) {
+    public double offerFee(CombinedCycleSubSpan combinedCycleSubSpan) {
         if (taskBatchForwardsQueue==null) initTaskBatchForwardsQueue();
         List<Double> list = new ArrayList<>();
 
 //        if (pendingAllocationTokens.size() != 1) throw new IllegalStateException(
 //                "Cannot deduce correct factories to poll while multiple allocations are running.");
-        int entryTokenSize = combinedCycleTimeSpan.getSize();
+        int entryTokenSize = combinedCycleSubSpan.getSize();
 
         // Entry token is set to live when in use by an auction.
         EntryToken<CycleFactory> cycleFactoryEntryToken = findLiveEntryToken();
@@ -85,7 +85,7 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor {
         Set<CycleFactory> cycleFactories = carouselTokenFactoryTokenMapMap.get(cycleFactoryEntryToken).keySet();
 
         for (CycleFactory cycleFactory : cycleFactories) {
-            Double offerFee = cycleFactory.offerFee(combinedCycleTimeSpan);
+            Double offerFee = cycleFactory.offerFee(combinedCycleSubSpan);
             list.add(offerFee);
         }
         if (list.stream().anyMatch(aDouble -> aDouble.isInfinite())) {
@@ -156,7 +156,7 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor {
 
 
 
-        if (this.lessonCycle.isIncomplete()) {
+        if (!this.lessonCycle.getBuildStatus()) {
             finishedCycles.addAll(buildCarouselCycles());
         }
 
@@ -270,7 +270,7 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor {
     @Override
     public String toString() {
         return "CarouselFactory{" +
-                lessonCycle.getId() +
+                lessonCycle.getSessionId() +
                 "; " + this.lessonCycle.getCourse().getCurriculum().academicLevel().toString() +
                 "}";
     }

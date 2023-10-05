@@ -18,5 +18,5 @@ public interface CanTessellate<T> {
      */
     int getSize();
 
-    boolean isIncomplete();
+    boolean getBuildStatus();
 }

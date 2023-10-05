@@ -1,10 +1,10 @@
 package com.futuredyme.Data.EducationScheduling;
 
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
-import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryRegistry;
-import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryRegistry;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
-import com.futuredyme.Data.Party.Individual.StudentRegistry;
+import com.futuredyme.Data.Party.Type.PersonRegistry;
 import com.futuredyme.Data.Scheduling.Functions.TimetableQuery;
 
 /*
@@ -47,7 +47,7 @@ public class AllocationData {
 
     private CoursePresets coursePresets;
     private LessonCycleRegistry lessonCycles;
-    private StudentRegistry studentRegistry;
+    private PersonRegistry personRegistry;
     private CycleBoxRegistry cycleBoxRegistry;
     private TimetableQuery timetableQuery;
     private CycleFactoryRegistry cycleFactoryRegistry;
@@ -58,8 +58,8 @@ public class AllocationData {
     }
 
 
-    public void setStudents(StudentRegistry studentRegistry) {
-        this.studentRegistry = studentRegistry;
+    public void setStudents(PersonRegistry personRegistry) {
+        this.personRegistry = personRegistry;
     }
 
     public CoursePresets getCoursePresets() {
@@ -77,12 +77,12 @@ public class AllocationData {
 
 
 
-    public StudentRegistry getStudentRegistry() {
-        return studentRegistry;
+    public PersonRegistry getStudentRegistry() {
+        return personRegistry;
     }
 
-    public void setStudentRegistry(StudentRegistry studentRegistry) {
-        this.studentRegistry = studentRegistry;
+    public void setStudentRegistry(PersonRegistry personRegistry) {
+        this.personRegistry = personRegistry;
     }
 
     public CycleBoxRegistry getCycleBoxRegistry() {

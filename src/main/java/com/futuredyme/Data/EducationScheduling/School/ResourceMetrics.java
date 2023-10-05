@@ -1,8 +1,8 @@
 package com.futuredyme.Data.EducationScheduling.School;
 
 import com.futuredyme.Data.Education.AcademicSubject;
-import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryRegistryReadOnly;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryRegistryReadOnly;
 
 public class ResourceMetrics {
 

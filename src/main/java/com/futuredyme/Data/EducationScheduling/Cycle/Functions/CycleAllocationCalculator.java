@@ -1,10 +1,10 @@
-package com.futuredyme.Data.EducationScheduling.Cycle;
+package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
 import com.futuredyme.Data.EducationScheduling.AllocationData;
-import com.futuredyme.Data.EducationScheduling.Cycle.AllocationCostFunctions.AllocationCostFunction;
-import com.futuredyme.Data.EducationScheduling.Cycle.AllocationCostFunctions.SubjectConcurrencyLimitFunction;
-import com.futuredyme.Data.EducationScheduling.Cycle.AllocationCostFunctions.ExclusionCostFunction;
-import com.futuredyme.Data.EducationScheduling.Cycle.AllocationCostFunctions.PhaseCostFunction;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFunctions.AllocationCostFunction;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFunctions.SubjectConcurrencyLimitFunction;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFunctions.ExclusionCostFunction;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFunctions.PhaseCostFunction;
 
 import java.util.List;
 
@@ -59,7 +59,7 @@ public class CycleAllocationCalculator implements AllocationCostCalculator{
         return List.of(
                 phaseCostFunction
                 ,exclusionPenaltyCalculator
-                ,subjectConcurrencyLimitFunction
+//                ,subjectConcurrencyLimitFunction
         );
     }
 }

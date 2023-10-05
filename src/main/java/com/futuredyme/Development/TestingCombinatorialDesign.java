@@ -1,6 +1,6 @@
 package com.futuredyme.Development;
 
-import com.futuredyme.Data.Party.Individual.Student;
+import com.futuredyme.Data.Party.Type.Person;
 import com.futuredyme.Sandbox.*;
 import com.futuredyme.Utils.ExhuastiveIterativeCombinatorial;
 
@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.Sandbox.Utils.generateStudents;
+import static com.futuredyme.Sandbox.Utils.generatePersons;
 
 public class TestingCombinatorialDesign {
     public static void main(String[] args) {
@@ -18,16 +18,16 @@ public class TestingCombinatorialDesign {
         YearGroup year7Group = YearGroup.YEAR_7;
 
         // Loop length control.
-        int numberOfStudentsPerYear = 180;
-        List<Student> year7Students = generateStudents(numberOfStudentsPerYear, randomNameGenerator);
+        int numberOfPersonsPerYear = 180;
+        List<Person> year7Persons = generatePersons(numberOfPersonsPerYear, randomNameGenerator);
 
-        Set<Student> studentSet = year7Students.stream().limit(5).collect(Collectors.toSet());
+        Set<Person> personSet = year7Persons.stream().limit(5).collect(Collectors.toSet());
 
-        ExhuastiveIterativeCombinatorial<Student> studentCombinatorial = new ExhuastiveIterativeCombinatorial<>(studentSet);
+        ExhuastiveIterativeCombinatorial<Person> personCombinatorial = new ExhuastiveIterativeCombinatorial<>(personSet);
 
-        while(studentCombinatorial.hasNextCombination()) {
+        while(personCombinatorial.hasNextCombination()) {
             System.out.println("Next set: \n |-|-|-|-| \n" );
-            System.out.println(studentCombinatorial.getNextCombination());
+            System.out.println(personCombinatorial.getNextCombination());
             System.out.println("\n |-|-|-|-| \n" );
         }
 

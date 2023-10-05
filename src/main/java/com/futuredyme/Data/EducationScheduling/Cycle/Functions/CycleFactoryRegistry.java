@@ -1,10 +1,11 @@
-package com.futuredyme.Data.EducationScheduling.Cycle;
+package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
 import com.futuredyme.Data.Education.AcademicLevel;
 import com.futuredyme.Data.Education.AcademicSubject;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
 
 
 import java.util.*;

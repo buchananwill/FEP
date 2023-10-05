@@ -1,9 +1,9 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.Scheduling.Models.CombinedCycleTimeSpan;
+import com.futuredyme.Data.Scheduling.Models.CombinedCycleSubSpan;
 import com.futuredyme.Data.Scheduling.Models.TimeSpan;
 import com.futuredyme.Data.Scheduling.Models.Cycle;
-import com.futuredyme.Data.Scheduling.Models.CycleTimeSpan;
+import com.futuredyme.Data.Scheduling.Models.CycleSubSpan;
 
 import java.time.DayOfWeek;
 import java.time.Duration;
@@ -131,7 +131,7 @@ public class JuddTimetableConstants {
                     LocalTime periodEndTime = getPeriodEndTime(week, day, period);
                     TimeSpan timeSpan = timeDivisionMap.computeIfAbsent(periodStartTime, k -> new TimeSpan(periodStartTime, periodEndTime));
 
-                    juddCycle.addCycleTimeSpan(new CycleTimeSpan(
+                    juddCycle.addCycleTimeSpan(new CycleSubSpan(
                             timeSpan,
                             (week * DayOfWeek.values().length + dayValue)
                     ));
@@ -142,31 +142,31 @@ public class JuddTimetableConstants {
         juddCycle.addValidLessonTimeSize(1);
         juddCycle.addValidLessonTimeSize(2);
 
-        Function<List<CycleTimeSpan>, Boolean> continuousLessonCalculator = getContinuousLessonCalculator(juddCycle);
+        Function<List<CycleSubSpan>, Boolean> continuousLessonCalculator = getContinuousLessonCalculator(juddCycle);
 
 
-        Set<CombinedCycleTimeSpan> validCombinedCycleTimeSpans = juddCycle.getValidCombinedCycleTimeSpanSizes().stream()
+        Set<CombinedCycleSubSpan> validCombinedCycleSubSpans = juddCycle.getValidCombinedCycleTimeSpanSizes().stream()
                 .flatMap(size -> IntStream.range(0, juddCycle.getCycleTimeSpans().size() - size + 1)
                         .mapToObj(i -> juddCycle.getCycleTimeSpans().subList(i, i + size))
                         .filter(continuousLessonCalculator::apply)
-                        .map(CombinedCycleTimeSpan::new))
+                        .map(CombinedCycleSubSpan::new))
                 .collect(Collectors.toSet());
 
-        juddCycle.setValidCombinedCycleTimeSpans(validCombinedCycleTimeSpans);
+        juddCycle.setValidCombinedCycleTimeSpans(validCombinedCycleSubSpans);
 
         juddCycle.setCycleStartDay(DayOfWeek.MONDAY);
 
         return juddCycle;
     }
 
-    private static Function<List<CycleTimeSpan>, Boolean> getContinuousLessonCalculator(Cycle cycle){
-        BiFunction<CycleTimeSpan, CycleTimeSpan, Duration> shortestDurationCalculator = getShortestDurationCalculator(cycle);
+    private static Function<List<CycleSubSpan>, Boolean> getContinuousLessonCalculator(Cycle cycle){
+        BiFunction<CycleSubSpan, CycleSubSpan, Duration> shortestDurationCalculator = getShortestDurationCalculator(cycle);
         return (cycleTimeSpanList -> {
             Duration epsilon = Duration.ofSeconds(1);
             Collections.sort(cycleTimeSpanList);
             for (int period = 0; period < cycleTimeSpanList.size() - 1; period++) {
-                CycleTimeSpan period1 = cycleTimeSpanList.get(period);
-                CycleTimeSpan period2 = cycleTimeSpanList.get(period + 1);
+                CycleSubSpan period1 = cycleTimeSpanList.get(period);
+                CycleSubSpan period2 = cycleTimeSpanList.get(period + 1);
                 if ((period1.getZeroIndexedCycleDay() != period2.getZeroIndexedCycleDay()) ||
                         (epsilon.minus(shortestDurationCalculator.apply(period1, period2)).isNegative()
                         )
@@ -181,12 +181,12 @@ public class JuddTimetableConstants {
     }
 
 
-    private static BiFunction<CycleTimeSpan, CycleTimeSpan, Duration> getShortestDurationCalculator(Cycle cycle){
+    private static BiFunction<CycleSubSpan, CycleSubSpan, Duration> getShortestDurationCalculator(Cycle cycle){
         return ((cycleTimeSpan1, cycleTimeSpan2) -> {
             if (cycleTimeSpan1.equals(cycleTimeSpan2)) return Duration.ofSeconds(cycle.getCycleLengthInSeconds()-cycleTimeSpan1.getDuration().toSeconds());
 
-            CycleTimeSpan firstPeriod = cycleTimeSpan1.compareTo(cycleTimeSpan2) < 0 ? cycleTimeSpan1 : cycleTimeSpan2;
-            CycleTimeSpan secondPeriod = firstPeriod == cycleTimeSpan1 ? cycleTimeSpan2 : cycleTimeSpan1;
+            CycleSubSpan firstPeriod = cycleTimeSpan1.compareTo(cycleTimeSpan2) < 0 ? cycleTimeSpan1 : cycleTimeSpan2;
+            CycleSubSpan secondPeriod = firstPeriod == cycleTimeSpan1 ? cycleTimeSpan2 : cycleTimeSpan1;
 
             Duration durationForwards = Duration.between(firstPeriod.getEndTime(), secondPeriod.getStartTime());
             Duration durationBackwards = Duration.between(secondPeriod.getEndTime(), firstPeriod.getStartTime());

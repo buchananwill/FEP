@@ -1,6 +1,6 @@
 package com.futuredyme.Data.Scheduling.Models;
 
-import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskCost;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskRequest;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
@@ -13,7 +13,7 @@ import java.time.LocalTime;
 import java.util.Objects;
 
 @Entity
-public class CycleTimeSpan implements Worker<CycleFactory> {
+public class CycleSubSpan implements Worker<CycleFactory> {
 
     @Id
     @GeneratedValue
@@ -29,13 +29,13 @@ public class CycleTimeSpan implements Worker<CycleFactory> {
     @NotNull
     private int zeroIndexedCycleDay;
 
-    public CycleTimeSpan(TimeSpan timeSpan, int zeroIndexedDayNumber) {
+    public CycleSubSpan(TimeSpan timeSpan, int zeroIndexedDayNumber) {
         this.timeSpan = timeSpan;
         zeroIndexedCycleDay = zeroIndexedDayNumber;
         this.setDescription("Period");
     }
 
-    public CycleTimeSpan() {
+    public CycleSubSpan() {
     }
 
     public Cycle getParentCycle() {
@@ -57,10 +57,10 @@ public class CycleTimeSpan implements Worker<CycleFactory> {
     @Override
     public int compareTo(@NotNull @org.jetbrains.annotations.NotNull Worker<CycleFactory> other) {
         if (this.equals(other)) return 0;
-        if (other instanceof CycleTimeSpan otherCycleTimeSpan) {
-            if (this.getZeroIndexedCycleDay() != otherCycleTimeSpan.getZeroIndexedCycleDay())
-                return this.getZeroIndexedCycleDay() - otherCycleTimeSpan.getZeroIndexedCycleDay();
-            else return this.timeSpan.compareTo(otherCycleTimeSpan.timeSpan);
+        if (other instanceof CycleSubSpan otherCycleSubSpan) {
+            if (this.getZeroIndexedCycleDay() != otherCycleSubSpan.getZeroIndexedCycleDay())
+                return this.getZeroIndexedCycleDay() - otherCycleSubSpan.getZeroIndexedCycleDay();
+            else return this.timeSpan.compareTo(otherCycleSubSpan.timeSpan);
         }
         else throw new IllegalArgumentException("Comparisons to other Worker implementations not supported.");
     }
@@ -86,7 +86,7 @@ public class CycleTimeSpan implements Worker<CycleFactory> {
         if (obj == null || getClass() != obj.getClass()) {
             return false;
         }
-        CycleTimeSpan other = (CycleTimeSpan) obj;
+        CycleSubSpan other = (CycleSubSpan) obj;
         return Objects.equals(timeSpan, other.timeSpan) && getZeroIndexedCycleDay() == other.getZeroIndexedCycleDay();
     }
 
@@ -115,7 +115,7 @@ public class CycleTimeSpan implements Worker<CycleFactory> {
     @Override
     public TaskCost calculateBaseCost(TaskRequest<CycleFactory> taskRequest) {
         CycleFactory cycleFactory = (CycleFactory) taskRequest.getTaskSource();
-        double cost = cycleFactory.offerFee(new CombinedCycleTimeSpan(this));
+        double cost = cycleFactory.offerFee(new CombinedCycleSubSpan(this));
         return new TaskCost(cost);
     }
 }

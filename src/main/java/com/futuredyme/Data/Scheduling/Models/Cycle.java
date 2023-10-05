@@ -11,16 +11,16 @@ import java.util.stream.Stream;
 @Entity
 public class Cycle implements CycleModel {
 
-    private static Comparator<CombinedCycleTimeSpan> treeOrderComparator = Comparator
-            .comparing(CombinedCycleTimeSpan::getSize)
-            .thenComparing(CombinedCycleTimeSpan::compareTo);
+    private static Comparator<CombinedCycleSubSpan> treeOrderComparator = Comparator
+            .comparing(CombinedCycleSubSpan::getSize)
+            .thenComparing(CombinedCycleSubSpan::compareTo);
     @Id
     @GeneratedValue
     private long cycle_id;
     @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, mappedBy = "parentCycle")
-    private Set<CycleTimeSpan> cycleTimeSpans = new TreeSet<>();
+    private Set<CycleSubSpan> cycleSubSpans = new TreeSet<>();
     @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, mappedBy = "parentCycle")
-    private Set<CombinedCycleTimeSpan> validCombinedCycleTimeSpans = new TreeSet<>(treeOrderComparator);
+    private Set<CombinedCycleSubSpan> validCombinedCycleSubSpans = new TreeSet<>(treeOrderComparator);
     private int cycleLengthInDays;
     private DayOfWeek cycleDayZero;
     @Transient
@@ -33,9 +33,9 @@ public class Cycle implements CycleModel {
     public Cycle() {
     }
 
-    public void addCycleTimeSpan(CycleTimeSpan period) {
+    public void addCycleTimeSpan(CycleSubSpan period) {
         period.setParentCycle(this);
-        cycleTimeSpans.add(period);
+        cycleSubSpans.add(period);
     }
 
     public void addValidLessonTimeSize(int validLessonTimeSize) {
@@ -43,18 +43,18 @@ public class Cycle implements CycleModel {
     }
 
     @Override
-    public List<CycleTimeSpan> getCycleTimeSpans() {
-        return (new ArrayList<>(cycleTimeSpans));
+    public List<CycleSubSpan> getCycleTimeSpans() {
+        return (new ArrayList<>(cycleSubSpans));
     }
 
-    public void setCycleTimeSpans(Set<CycleTimeSpan> cycleTimeSpans) {
-        this.cycleTimeSpans = new TreeSet<>();
-        cycleTimeSpans.forEach(cycleTimeSpan -> cycleTimeSpan.setParentCycle(this));
+    public void setCycleTimeSpans(Set<CycleSubSpan> cycleSubSpans) {
+        this.cycleSubSpans = new TreeSet<>();
+        cycleSubSpans.forEach(cycleTimeSpan -> cycleTimeSpan.setParentCycle(this));
     }
 
     @Override
-    public Stream<CycleTimeSpan> stream() {
-        return cycleTimeSpans.stream();
+    public Stream<CycleSubSpan> stream() {
+        return cycleSubSpans.stream();
     }
 
     @Override
@@ -81,14 +81,14 @@ public class Cycle implements CycleModel {
     }
 
     @Override
-    public Set<CombinedCycleTimeSpan> getValidCombinedCycleTimeSpans() {
-        return Set.copyOf(validCombinedCycleTimeSpans);
+    public Set<CombinedCycleSubSpan> getValidCombinedCycleTimeSpans() {
+        return Set.copyOf(validCombinedCycleSubSpans);
     }
 
-    public void setValidCombinedCycleTimeSpans(Set<CombinedCycleTimeSpan> validCombinedCycleTimeSpans) {
-        this.validCombinedCycleTimeSpans = new TreeSet<>(treeOrderComparator);
-        this.validCombinedCycleTimeSpans.addAll(validCombinedCycleTimeSpans);
-        validCombinedCycleTimeSpans.forEach(combinedCycleTimeSpan -> combinedCycleTimeSpan.setParentCycle(this));
+    public void setValidCombinedCycleTimeSpans(Set<CombinedCycleSubSpan> validCombinedCycleSubSpans) {
+        this.validCombinedCycleSubSpans = new TreeSet<>(treeOrderComparator);
+        this.validCombinedCycleSubSpans.addAll(validCombinedCycleSubSpans);
+        validCombinedCycleSubSpans.forEach(combinedCycleTimeSpan -> combinedCycleTimeSpan.setParentCycle(this));
     }
 
     public long getCycle_id() {

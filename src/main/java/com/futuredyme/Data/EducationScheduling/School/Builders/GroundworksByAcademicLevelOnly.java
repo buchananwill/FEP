@@ -3,10 +3,10 @@ package com.futuredyme.Data.EducationScheduling.School.Builders;
 import com.futuredyme.Data.Education.AcademicLevel;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
-import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryBuilder;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryBuilder;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.EducationScheduling.School.Groundworks;
-import com.futuredyme.Data.Party.Individual.Student;
+import com.futuredyme.Data.Party.Type.Person;
 import com.futuredyme.Development.TimerLogger;
 import org.jetbrains.annotations.NotNull;
 
@@ -24,7 +24,7 @@ public class GroundworksByAcademicLevelOnly implements Groundworks {
     }
 
     /**
-     * 1. Build boxes for all the students, forms, intersecting subjects and year group subjects.
+     * 1. Build boxes for all the persons, forms, intersecting subjects and year group subjects.
      * 2. Initialise all the cycle factories. <br/>
      * RULES FOR ALLOCATION: <br/>
      * 1. It's faster to fail and backtrack than to try to forecast failure.<br/>
@@ -35,12 +35,12 @@ public class GroundworksByAcademicLevelOnly implements Groundworks {
      */
     
     @Override
-    public void initializeAcademicLevel(List<Student> studentsToAllocate, AcademicLevel academicLevel, List<Set<Course>> electiveChoices, int formGroupSize) {
+    public void initializeAcademicLevel(List<Person> personsToAllocate, AcademicLevel academicLevel, List<Set<Course>> electiveChoices, int formGroupSize) {
 
         TimerLogger timerLogger = new TimerLogger();
         timerLogger.log("Beginning year group allocation: " + academicLevel.toString());
 
-        List<MultiLayerCycleBox> formGroupBoxes = cycleBoxBuilder.createFormGroupCycleBoxes(academicLevel, studentsToAllocate, formGroupSize);
+        List<MultiLayerCycleBox> formGroupBoxes = cycleBoxBuilder.createFormGroupCycleBoxes(academicLevel, personsToAllocate, formGroupSize);
         timerLogger.log("Make the form boxes first.");
 
         MultiLayerCycleBox academicLevelCycleBox = generateYearGroupBox(academicLevel);

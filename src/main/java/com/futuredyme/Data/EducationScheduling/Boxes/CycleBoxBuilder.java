@@ -1,8 +1,9 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.Education.AcademicLevel;
-import com.futuredyme.Data.EducationScheduling.Cycle.CycleDomainFactory;
-import com.futuredyme.Data.Party.Individual.Student;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleDomainFactory;
+import com.futuredyme.Data.Party.Type.Person;
+import com.futuredyme.Data.Party.Type.PersonRegistryReadOnly;
 import com.futuredyme.Data.Scheduling.Functions.TimetableQuery;
 
 import java.time.Duration;
@@ -11,30 +12,39 @@ import java.util.*;
 
 public class CycleBoxBuilder {
 
-    private final CycleDomainFactory domainFactory;
     public static final Duration STANDARD_DOMAIN_SIZE = Duration.of(12, ChronoUnit.HOURS);
+    private final CycleDomainFactory domainFactory;
     private final CycleBoxRegistry cycleBoxRegistry;
+    private PersonRegistryReadOnly personRegistryReadOnly;
 
     public CycleBoxBuilder(TimetableQuery timetableQuery, CycleBoxRegistry cycleBoxRegistry) {
         domainFactory = new CycleDomainFactory(timetableQuery);
         this.cycleBoxRegistry = cycleBoxRegistry;
     }
 
-    public List<MultiLayerCycleBox> createFormGroupCycleBoxes(AcademicLevel academicLevel, List<Student> students, int formGroupSize) {
-        int numberOfIndependentBoxes = computeNumberOfBoxesNeeded(formGroupSize, students);
-        List<SingleLayerCycleBox> list = students.stream()
-                .map(this::createStudentBox)
+    public PersonRegistryReadOnly getPersonRegistryReadOnly() {
+        return personRegistryReadOnly;
+    }
+
+    public void setPersonRegistryReadOnly(PersonRegistryReadOnly personRegistryReadOnly) {
+        this.personRegistryReadOnly = personRegistryReadOnly;
+    }
+
+    public List<MultiLayerCycleBox> createFormGroupCycleBoxes(AcademicLevel academicLevel, List<Person> persons, int formGroupSize) {
+        int numberOfIndependentBoxes = computeNumberOfBoxesNeeded(formGroupSize, persons);
+        List<SingleLayerCycleBox> list = persons.stream()
+                .map(this::createPersonBox)
                 .toList();
-        Deque<SingleLayerCycleBox> studentBoxDeque = new ArrayDeque<>(list);
-        list.forEach(cycleBoxRegistry::putStudentBox);
+        Deque<SingleLayerCycleBox> personBoxDeque = new ArrayDeque<>(list);
+        list.forEach(cycleBoxRegistry::putPersonBox);
 
         List<MultiLayerCycleBox> formGroupBoxes = new ArrayList<>();
         for (long count = numberOfIndependentBoxes; count > 0; count--) {
             MultiLayerCycleBox formGroupBox = new MultiLayerCycleBox(domainFactory.createDomains(STANDARD_DOMAIN_SIZE));
             formGroupBoxes.add(formGroupBox);
-            for (int studentCounter = 0; studentCounter < formGroupSize; studentCounter++) {
-                if (studentBoxDeque.isEmpty()) break;
-                formGroupBox.alignBox(studentBoxDeque.poll());
+            for (int personCounter = 0; personCounter < formGroupSize; personCounter++) {
+                if (personBoxDeque.isEmpty()) break;
+                formGroupBox.alignBox(personBoxDeque.poll());
             }
         }
 
@@ -44,11 +54,19 @@ public class CycleBoxBuilder {
         return formGroupBoxes;
     }
 
-    private int computeNumberOfBoxesNeeded(int boxCapacity, Collection<Student> students) {
-        int numberOfStudents = students.size();
-        int integerDivision = numberOfStudents / boxCapacity;
-        return numberOfStudents % boxCapacity == 0 ?
+    private int computeNumberOfBoxesNeeded(int boxCapacity, Collection<Person> persons) {
+        int numberOfPersons = persons.size();
+        int integerDivision = numberOfPersons / boxCapacity;
+        return numberOfPersons % boxCapacity == 0 ?
                 integerDivision : integerDivision +1;
+    }
+
+    private SingleLayerCycleBox createPersonBox(Person person) {
+        return (SingleLayerCycleBox) initSingleLayerCycleBox().setOwner(person).setDescription(person.getPersonalAndFamilyNames() + " " + personRegistryReadOnly.getCurrentAcademicLevel(person).toString());
+    }
+
+    private SingleLayerCycleBox initSingleLayerCycleBox(){
+        return new SingleLayerCycleBox(domainFactory.createDomains(STANDARD_DOMAIN_SIZE));
     }
 
     public List<MultiLayerCycleBox> createIntersectingCyclesBoxes(AcademicLevel academicLevel, int numberOfIntersectingBoxes) {
@@ -78,10 +96,6 @@ public class CycleBoxBuilder {
 
     }
 
-    private SingleLayerCycleBox initSingleLayerCycleBox(){
-        return new SingleLayerCycleBox(domainFactory.createDomains(STANDARD_DOMAIN_SIZE));
-    }
-
     public MultiLayerCycleBox createYearGroupBox(AcademicLevel academicLevel) {
         MultiLayerCycleBox yearGroupBox = new MultiLayerCycleBox(domainFactory.createDomains(STANDARD_DOMAIN_SIZE));
         cycleBoxRegistry.putYearGroupBox(academicLevel, yearGroupBox);
@@ -90,11 +104,6 @@ public class CycleBoxBuilder {
 
     public CycleBoxRegistryReadOnly getCycleBoxReadQueries() {
         return this.cycleBoxRegistry;
-    }
-
-    private SingleLayerCycleBox createStudentBox(Student student) {
-        return initSingleLayerCycleBox().setOwner(student);
-
     }
 
 }

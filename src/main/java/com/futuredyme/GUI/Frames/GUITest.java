@@ -1,13 +1,13 @@
 package com.futuredyme.GUI.Frames;
 
 import com.futuredyme.Data.EducationScheduling.Boxes.SingleLayerCycleBox;
-import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
-import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.LessonCycleRegistry;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
-import com.futuredyme.Data.Party.Individual.Student;
+import com.futuredyme.Data.Party.Type.Person;
 import com.futuredyme.Data.Scheduling.Models.Cycle;
-import com.futuredyme.Data.Scheduling.Models.CycleTimeSpan;
+import com.futuredyme.Data.Scheduling.Models.CycleSubSpan;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 import com.futuredyme.GUI.Actions.ConsolePrintPeriodAndSubjects;
 import com.futuredyme.GUI.Components.CycleBoxChooser;
@@ -43,7 +43,7 @@ public class GUITest extends JFrame implements ItemListener {
         Collections.sort(boxList);
         this.cycle = cycle;
         Container contentPane = this.getContentPane();
-        List<CycleTimeSpan> periodsList = cycle.getCycleTimeSpans();
+        List<CycleSubSpan> periodsList = cycle.getCycleTimeSpans();
         this.setLayout(new BoxLayout(contentPane, BoxLayout.Y_AXIS));
 
         boxChooser = new CycleBoxChooser();
@@ -90,21 +90,21 @@ public class GUITest extends JFrame implements ItemListener {
     private void sendBoxToPanels(SingleLayerCycleBox selection) {
         action.setBoxInFocus(selection);
         Set<Worker<CycleFactory>> allPeriods = new HashSet<>(cycle.getCycleTimeSpans());
-        Student owner = selection.getOwner();
-        List<LessonCycle> cyclesForStudent = cycleRegistry.getCyclesForStudent(owner);
+        Person owner = selection.getOwner();
+        List<LessonCycle> cyclesForPerson = cycleRegistry.getCyclesForPerson(owner);
 //        Set<CanTessellate<CycleFactory>> contentsIncludingParents = selection.getContents();
-                cyclesForStudent.stream().map(canTessellate -> (LessonCycle) canTessellate)
+                cyclesForPerson.stream().map(canTessellate -> (LessonCycle) canTessellate)
                 .forEach(this::sendCycleToPanels);
 //        selection.getContents().stream().map(canTessellate -> (LessonCycle) canTessellate).forEach(this::sendCycleToPanels);
-        int numberOfCycles =     cyclesForStudent.size();
+        int numberOfCycles =     cyclesForPerson.size();
         System.out.println("Cycles sent: " + numberOfCycles);
-        Set<Worker<CycleFactory>> timetablePeriods = cyclesForStudent.stream()
+        Set<Worker<CycleFactory>> timetablePeriods = cyclesForPerson.stream()
                 .map(CanTessellate::getShape)
                 .flatMap(Set::stream)
                 .collect(Collectors.toSet());
         allPeriods.removeAll(timetablePeriods);
         if (!allPeriods.isEmpty()) {
-            allPeriods.forEach(tPeriod -> this.sendInfoToPanel(" ", (CycleTimeSpan) tPeriod));
+            allPeriods.forEach(tPeriod -> this.sendInfoToPanel(" ", (CycleSubSpan) tPeriod));
         }
     }
 
@@ -122,8 +122,8 @@ public class GUITest extends JFrame implements ItemListener {
         lessonCycle.stream().forEach(timetablePeriod -> this.sendInfoToPanel(formattedSubject, timetablePeriod));
     }
 
-    private void sendInfoToPanel(String info, CycleTimeSpan cycleTimeSpan) {
-        PeriodJP periodJP = periodToPanelMap.get(cycleTimeSpan);
+    private void sendInfoToPanel(String info, CycleSubSpan cycleSubSpan) {
+        PeriodJP periodJP = periodToPanelMap.get(cycleSubSpan);
         SwingUtilities.invokeLater(() -> periodJP.setInfoText(info));
     }
 }

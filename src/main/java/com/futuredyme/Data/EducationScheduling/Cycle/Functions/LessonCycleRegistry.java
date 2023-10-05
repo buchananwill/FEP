@@ -1,10 +1,12 @@
-package com.futuredyme.Data.EducationScheduling.Cycle;
+package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
 import com.futuredyme.Data.Education.AcademicSubject;
+import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.Filters;
-import com.futuredyme.Data.Party.Individual.Student;
-import com.futuredyme.Data.Scheduling.Models.CombinedCycleTimeSpan;
-import com.futuredyme.Data.Scheduling.Models.CycleTimeSpan;
+
+import com.futuredyme.Data.Party.Type.Person;
+import com.futuredyme.Data.Scheduling.Models.CombinedCycleSubSpan;
+import com.futuredyme.Data.Scheduling.Models.CycleSubSpan;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -14,7 +16,7 @@ public class LessonCycleRegistry {
 
     private final Set<LessonCycle> allLessonCycles = new HashSet<>();
 
-    private final HashMap<AcademicSubject, Map<CycleTimeSpan, Set<LessonCycle>>> exclusionCache = new HashMap<>();
+    private final HashMap<AcademicSubject, Map<CycleSubSpan, Set<LessonCycle>>> exclusionCache = new HashMap<>();
 
     private LessonCyclesSnapshot currentSnapshot;
 
@@ -26,12 +28,12 @@ public class LessonCycleRegistry {
         return allLessonCycles.stream();
     }
 
-    public synchronized void enrollStudentInCycle(Student student, LessonCycle lessonCycle) {
-        lessonCycle.enrollStudent(student);
+    public synchronized void enrollPersonInCycle(Person person, LessonCycle lessonCycle) {
+        lessonCycle.enrollPerson(person);
     }
 
-    public synchronized void unEnrollStudentFromCycle(Student student, LessonCycle lessonCycle) {
-        lessonCycle.enrollStudent(student);
+    public synchronized void unEnrollPersonFromCycle(Person person, LessonCycle lessonCycle) {
+        lessonCycle.enrollPerson(person);
     }
 
 
@@ -46,8 +48,8 @@ public class LessonCycleRegistry {
         if (stateChange) currentSnapshot = null;
         return stateChange;
     }
-    public synchronized boolean removeLessonFromCycle(CombinedCycleTimeSpan combinedCycleTimeSpan, LessonCycle lessonCycle) {
-        boolean stateChange = lessonCycle.removeLesson(combinedCycleTimeSpan);
+    public synchronized boolean removeLessonFromCycle(CombinedCycleSubSpan combinedCycleSubSpan, LessonCycle lessonCycle) {
+        boolean stateChange = lessonCycle.removeLesson(combinedCycleSubSpan);
         if (stateChange) {
             currentSnapshot = null;
             AcademicSubject academicSubject = lessonCycle.getCourse().getCurriculum().academicSubject();
@@ -56,8 +58,8 @@ public class LessonCycleRegistry {
         return stateChange;
     }
 
-    public synchronized boolean addLessonToCycle(CombinedCycleTimeSpan combinedCycleTimeSpan, LessonCycle lessonCycle) {
-        boolean stateChange = lessonCycle.addLesson(combinedCycleTimeSpan);
+    public synchronized boolean addLessonToCycle(CombinedCycleSubSpan combinedCycleSubSpan, LessonCycle lessonCycle) {
+        boolean stateChange = lessonCycle.addLesson(combinedCycleSubSpan);
         if (stateChange) {
             currentSnapshot = null;
             AcademicSubject academicSubject = lessonCycle.getCourse().getCurriculum().academicSubject();
@@ -68,10 +70,10 @@ public class LessonCycleRegistry {
 
 
 
-    private void addTimetablePeriodToCache(CycleTimeSpan period, LessonCycle lessonCycle, HashMap<AcademicSubject, Map<CycleTimeSpan, Set<LessonCycle>>> exclusionCache) {
+    private void addTimetablePeriodToCache(CycleSubSpan period, LessonCycle lessonCycle, HashMap<AcademicSubject, Map<CycleSubSpan, Set<LessonCycle>>> exclusionCache) {
         AcademicSubject subject = lessonCycle.getSubject();
         if (!exclusionCache.containsKey(subject)) exclusionCache.put(subject, new HashMap<>());
-        Map<CycleTimeSpan, Set<LessonCycle>> subjectExclusionCache = exclusionCache.get(subject);
+        Map<CycleSubSpan, Set<LessonCycle>> subjectExclusionCache = exclusionCache.get(subject);
 
         if (!subjectExclusionCache.containsKey(period)) subjectExclusionCache.put(period, new HashSet<>());
 
@@ -80,12 +82,12 @@ public class LessonCycleRegistry {
     }
 
 
-    public List<LessonCycle> getCyclesForStudent(Student student) {
-        return stream().filter(cycle -> Filters.cycleContainsStudent(cycle, student)).toList();
+    public List<LessonCycle> getCyclesForPerson(Person person) {
+        return stream().filter(cycle -> Filters.cycleContainsPerson(cycle, person)).toList();
     }
 
-    public Set<CycleTimeSpan> getPeriodsForStudent(Student student) {
-        return getCyclesForStudent(student).stream()
+    public Set<CycleSubSpan> getPeriodsForPerson(Person person) {
+        return getCyclesForPerson(person).stream()
                 .flatMap(LessonCycle::stream)
                 .collect(Collectors.toSet());
     }
@@ -99,7 +101,7 @@ public class LessonCycleRegistry {
     }
 
     private void buildSnapshot() {
-        HashMap<AcademicSubject, Map<CycleTimeSpan, Set<LessonCycle>>> updatedExclusionCache = new HashMap<>();
+        HashMap<AcademicSubject, Map<CycleSubSpan, Set<LessonCycle>>> updatedExclusionCache = new HashMap<>();
         Set<AcademicSubject> existingSubjectCaches = exclusionCache.keySet();
         for (AcademicSubject academicSubject : existingSubjectCaches) {
             updatedExclusionCache.put(academicSubject, this.exclusionCache.get(academicSubject));

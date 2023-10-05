@@ -1,4 +1,4 @@
-package com.futuredyme.Data.EducationScheduling.Cycle;
+package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 import com.futuredyme.Data.Education.AcademicSubject;
 
 import java.util.ArrayList;

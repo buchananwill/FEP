@@ -8,8 +8,8 @@ import com.futuredyme.Data.Education.CurriculumKey;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Course.SpanAllocation;
 import com.futuredyme.Data.EducationScheduling.Course.SpanAllocationSize;
-import com.futuredyme.Data.Party.Individual.Person;
-import com.futuredyme.Data.Party.Individual.PersonName;
+import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
+import com.futuredyme.Data.Party.Type.*;
 import com.futuredyme.Data.Scheduling.Models.*;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.AvailableSettings;
@@ -32,11 +32,15 @@ public class HibernateConfiguration {
                 .addAnnotatedClass(TimeDivision.class)
                 .addAnnotatedClass(TimeSpanKey.class)
                 .addAnnotatedClass(TimeSpan.class)
-                .addAnnotatedClass(CycleTimeSpan.class)
-                .addAnnotatedClass(CombinedCycleTimeSpan.class)
+                .addAnnotatedClass(CycleSubSpan.class)
+                .addAnnotatedClass(CombinedCycleSubSpan.class)
                 .addAnnotatedClass(Cycle.class)
-                .addAnnotatedClass(PersonName.class)
+                .addAnnotatedClass(LessonCycle.class)
+                .addAnnotatedClass(GroupName.class)
+                .addAnnotatedClass(GroupOfParties.class)
+                .addAnnotatedClass(Party.class)
                 .addAnnotatedClass(Person.class)
+                .addAnnotatedClass(PersonName.class)
                         // PostgreSQL
                 .setProperty("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect")
                 .setProperty("hibernate.connection.url", "jdbc:postgresql://localhost:5432/future_education_paradigm")

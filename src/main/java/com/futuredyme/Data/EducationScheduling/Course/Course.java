@@ -1,12 +1,11 @@
 package com.futuredyme.Data.EducationScheduling.Course;
 
 import com.futuredyme.Data.Education.Curriculum;
-import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.HungarianAuction.Elements.EntryToken;
 import jakarta.persistence.*;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -24,7 +23,7 @@ public class Course {
     private int lessonBandwidth = 1;
     private AllocationType allocationType = AllocationType.INDEPENDENT;
     private float studentToTeacherRatio;
-    private int maximumStudentsPerCycle;
+    private int maximumPersonsPerCycle;
     @Id
     private UUID courseId;
 
@@ -115,16 +114,16 @@ public class Course {
         return studentToTeacherRatio;
     }
 
-    public void setStudentToTeacherRatio(float studentToTeacherRatio) {
-        this.studentToTeacherRatio = studentToTeacherRatio;
+    public void setStudentToTeacherRatio(float personToTeacherRatio) {
+        this.studentToTeacherRatio = personToTeacherRatio;
     }
 
-    public int getMaximumStudentsPerCycle() {
-        return maximumStudentsPerCycle;
+    public int getMaximumPersonsPerCycle() {
+        return maximumPersonsPerCycle;
     }
 
-    public void setMaximumStudentsPerCycle(int maximumStudentsPerCycle) {
-        this.maximumStudentsPerCycle = maximumStudentsPerCycle;
+    public void setMaximumPersonsPerCycle(int maximumPersonsPerCycle) {
+        this.maximumPersonsPerCycle = maximumPersonsPerCycle;
     }
 
     public int getLessonBandwidth() {

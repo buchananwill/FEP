@@ -1,11 +1,11 @@
 package com.futuredyme.Data.EducationScheduling;
 
-import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycle;
-import com.futuredyme.Data.Party.Individual.Student;
+import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
+import com.futuredyme.Data.Party.Type.Person;
 
 public class Filters {
-    public static boolean cycleContainsStudent(LessonCycle cycle, Student student) {
-        return cycle.getEnrolledStudents().contains(student);
+    public static boolean cycleContainsPerson(LessonCycle cycle, Person person) {
+        return cycle.getEnrolledPersons().contains(person);
     }
 
 }

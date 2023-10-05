@@ -1,11 +1,10 @@
-package com.futuredyme.Data.EducationScheduling.Cycle;
+package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
-import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerDomain;
 import com.futuredyme.Data.Scheduling.Functions.DomainDivisionViaHourDurations;
 import com.futuredyme.Data.Scheduling.Functions.TimetableQuery;
-import com.futuredyme.Data.Scheduling.Models.CombinedCycleTimeSpan;
-import com.futuredyme.Data.Scheduling.Models.CycleTimeSpan;
+import com.futuredyme.Data.Scheduling.Models.CombinedCycleSubSpan;
+import com.futuredyme.Data.Scheduling.Models.CycleSubSpan;
 
 
 import java.time.Duration;
@@ -34,8 +33,8 @@ public class CycleDomainFactory {
     }
 
     private Set<WorkerDomain<CycleFactory>> createTemplates(Duration domainSize) {
-        Set<CombinedCycleTimeSpan> lessonsAllSizes = timetableQuery.getLessonsAllSizes();
-        Set<CycleTimeSpan> allPeriods = timetableQuery.getAllPeriods();
+        Set<CombinedCycleSubSpan> lessonsAllSizes = timetableQuery.getLessonsAllSizes();
+        Set<CycleSubSpan> allPeriods = timetableQuery.getAllPeriods();
         Set<WorkerDomain<CycleFactory>> workerDomains = DomainDivisionViaHourDurations.calculateDomains(timetableQuery, allPeriods, domainSize);
 
         workerDomains.forEach(timetablePeriodDomain ->

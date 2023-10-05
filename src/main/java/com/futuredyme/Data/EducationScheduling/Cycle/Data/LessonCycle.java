@@ -1,0 +1,190 @@
+package com.futuredyme.Data.EducationScheduling.Cycle.Data;
+
+
+import com.futuredyme.Data.Education.AcademicSubject;
+import com.futuredyme.Data.EducationScheduling.Course.Course;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectSpecificCounters;
+import com.futuredyme.Data.HungarianAuction.Elements.Worker;
+import com.futuredyme.Data.Party.Type.Person;
+import com.futuredyme.Data.Scheduling.Models.CombinedCycleSubSpan;
+import com.futuredyme.Data.Scheduling.Models.CycleSubSpan;
+import com.futuredyme.Data.Tessellation.CanTessellate;
+import jakarta.persistence.*;
+
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+@Entity
+public class LessonCycle implements CanTessellate<CycleFactory>{
+    private static final SubjectSpecificCounters subjectIdentifier = SubjectSpecificCounters.getInstance();
+
+    @Id
+    @GeneratedValue
+    Integer LessonCycleId;
+
+    @Transient
+    Integer sessionId;
+
+    @ManyToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @JoinTable(
+            name = "lessons",
+            joinColumns = @JoinColumn(name = "lesson_cycle_id"),
+            inverseJoinColumns = @JoinColumn(name = "combined_cycle_timespan_id")
+    )
+    private Set<CombinedCycleSubSpan> lessons = new TreeSet<>();
+    @Transient
+    private Set<Person> enrolledPersons = new HashSet<>();
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    private Course course;
+    private boolean buildStatus = false;
+    public LessonCycle(Course course) {
+        if (course == null) {
+            throw new IllegalArgumentException("Course must be provided.");
+        }
+        this.course = course;
+        this.sessionId = subjectIdentifier.getNextID(course.getCurriculum().academicSubject());
+    }
+
+    public LessonCycle() {
+    }
+
+    public Set<CombinedCycleSubSpan> getLessons() {
+        return lessons;
+    }
+
+    public void setLessons(Set<CombinedCycleSubSpan> combinedCycleSubSpans) {
+        this.lessons = combinedCycleSubSpans;
+    }
+
+    public int getRequiredTeachersNumber() {
+        float lessonBandwidth = (float) course.getLessonBandwidth();
+
+        return (int) Math.max(lessonBandwidth, Math.ceil(enrolledPersons.size() / course.getStudentToTeacherRatio()));
+    }
+
+    public Set<Person> getEnrolledPersons() {
+        return new HashSet<>(enrolledPersons);
+    }
+
+    public void setEnrolledPersons(Set<Person> enrolledPersons) {
+        this.enrolledPersons = enrolledPersons;
+    }
+
+    public Course getCourse() {
+        return this.course;
+    }
+
+    public void setCourse(Course course) {
+        this.course = course;
+    }
+
+    public int getEnrollmentCount() {
+        return enrolledPersons.size();
+    }
+
+    public Stream<CycleSubSpan> stream() {
+        return lessons.stream().flatMap(CombinedCycleSubSpan::streamPeriods);
+    }
+
+    public void enrollPerson(Person person) {
+        if (getVacancies()==0) {
+            throw new IllegalArgumentException("Enrollment not possible - lesson cycle is at capacity.");
+        }
+        enrolledPersons.add(person);
+    }
+
+    public int getVacancies() {
+        return getPersonCapacity() - enrolledPersons.size();
+    }
+
+    public int getPersonCapacity() {
+        return course.getMaximumPersonsPerCycle();
+    }
+
+    public void removePerson(Person person) {
+        enrolledPersons.remove(person);
+    }
+
+    public Set<CombinedCycleSubSpan> getAllLessons() {
+        return new HashSet<>(lessons);
+    }
+
+    public int getNumLessons() {
+        return this.lessons.size();
+    }
+
+    public boolean addLesson(CombinedCycleSubSpan combinedCycleSubSpan) {
+        Set<CycleSubSpan> allPeriodsCurrent = getAllPeriods();
+        if (combinedCycleSubSpan.streamPeriods().anyMatch(allPeriodsCurrent::contains)) return false;
+        this.lessons.add(combinedCycleSubSpan);
+        return true;
+    }
+
+    public Set<CycleSubSpan> getAllPeriods() {
+        return lessons.stream().flatMap(CombinedCycleSubSpan::streamPeriods).collect(Collectors.toCollection(TreeSet::new));
+    }
+
+    public boolean removeLesson(CombinedCycleSubSpan combinedCycleSubSpan) {
+        return this.lessons.remove(combinedCycleSubSpan);
+    }
+
+    @Override
+    public Set<Worker<CycleFactory>> getShape() {
+        return new TreeSet<>(getAllPeriods());
+    }
+
+    @Override
+    public int getSize() {
+        return getAllPeriods().size();
+    }
+
+    @Override
+    public boolean getBuildStatus() {
+        return this.buildStatus;
+    }
+
+    public void setBuildStatus(boolean buildStatus) {
+        this.buildStatus = buildStatus;
+    }
+
+    /**
+     *  ID-number based identity
+     *  TODO refactor to use CycleFactories as proxy for Cycle until the Cycle is complete.
+     */
+    @Override
+    public int hashCode() {
+        return Objects.hash(getSubject(), sessionId);
+    }
+
+    public AcademicSubject getSubject() {
+        return course.getCurriculum().academicSubject();
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass())
+            return false;
+        LessonCycle otherLessonCycle = (LessonCycle) obj;
+        return getSubject().equals(otherLessonCycle.getSubject()) &&
+                sessionId.equals(otherLessonCycle.sessionId);
+    }
+
+    @Override
+    public String toString() {
+        return "LessonCycle{" + course + getSessionId();
+    }
+
+    public int getSessionId() {
+        return sessionId;
+    }
+
+    public boolean hasPerson(Person person) {
+        return enrolledPersons.contains(person);
+    }
+}

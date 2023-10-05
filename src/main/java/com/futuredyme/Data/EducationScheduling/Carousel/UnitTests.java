@@ -1,13 +1,13 @@
 package com.futuredyme.Data.EducationScheduling.Carousel;
 
 import com.futuredyme.Data.EducationScheduling.Course.Course;
-import com.futuredyme.Data.Party.Individual.Student;
+import com.futuredyme.Data.Party.Type.Person;
 import com.futuredyme.Sandbox.*;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.Sandbox.Utils.generateStudents;
+import static com.futuredyme.Sandbox.Utils.generatePersons;
 
 public class UnitTests {
     public static void main(String[] args) {
@@ -17,24 +17,24 @@ public class UnitTests {
         YearGroup yearGroup = YearGroup.YEAR_12;
         JuddCoursePresets juddCourses = new JuddCoursePresets();
         RandomElectiveSubjects randomElectiveSubjects = new RandomElectiveSubjects(juddCourses);
-        int electivesPerStudent = 4;
+        int electivesPerPerson = 4;
 
         // Loop length control.
-        int numberOfStudentsPerYear = 180;
+        int numberOfPersonsPerYear = 180;
 
 
         for (int i = 0; i < 1; i++) {
-            List<Student> randomStudents = generateStudents(numberOfStudentsPerYear, randomNameGenerator);
-            List<Set<Course>> electiveChoices = Utils.randomiseElectives(randomStudents, randomElectiveSubjects, yearGroup, electivesPerStudent);
+            List<Person> randomPersons = generatePersons(numberOfPersonsPerYear, randomNameGenerator);
+            Map<Person, Set<Course>> electiveChoices = Utils.randomiseElectives(randomPersons, randomElectiveSubjects, yearGroup, electivesPerPerson);
 
             Map<Course, CarouselElement<Course>> courseCarouselElementMap =
                     juddCourses.getOptionalCourses(juddCourses.getAcademicLevel(yearGroup)).stream().collect(Collectors.toMap(course -> course, CarouselElement::new));
 
             List<Set<CarouselElement<Course>>> electivesAsCarouselElements =
-                    electiveChoices.stream().map(courses -> courses.stream().map(courseCarouselElementMap::get).collect(Collectors.toSet())).toList();
+                    electiveChoices.values().stream().map(courses -> courses.stream().map(courseCarouselElementMap::get).collect(Collectors.toSet())).toList();
 
             LeanElectiveCarouselMatrix<Course> courseElectiveCarouselMatrix =
-                    new LeanElectiveCarouselMatrix<>(new HashSet<>(courseCarouselElementMap.values()), electivesPerStudent, electivesAsCarouselElements);
+                    new LeanElectiveCarouselMatrix<>(new HashSet<>(courseCarouselElementMap.values()), electivesPerPerson, electivesAsCarouselElements);
 
             Map<Set<CarouselElement<Course>>, List<CarouselElement<Course>>> carouselSequenceMap =
                     courseElectiveCarouselMatrix.getCarouselSequenceMap();
@@ -44,7 +44,7 @@ public class UnitTests {
             // Try removing one element from the 2nd or 3rd columns:
 
 
-            // Check all the students get their choices:
+            // Check all the persons get their choices:
             boolean allMatch = electivesAsCarouselElements.stream().allMatch(carouselSequenceMap::containsKey);
 
             int[][] counts = courseElectiveCarouselMatrix.countUsageEachElement(electivesAsCarouselElements);

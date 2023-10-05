@@ -1,18 +1,15 @@
-package com.futuredyme.Data.Party.Individual;
+package com.futuredyme.Data.Party.Type;
 
 import jakarta.persistence.*;
 
 import java.util.*;
 
 @Entity
-public class Person {
+public class Person extends Party{
     static int counter = 1;
 
     @Transient
     private int devId = -1;
-
-    @Id @GeneratedValue
-    private int person_id;
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.REFRESH})
     private PersonName personalName;
@@ -79,12 +76,12 @@ public class Person {
     @Override
     public String toString() {
         return "{name='" + getPersonalAndFamilyNames() + "'" +
-                " id=" + person_id +
+                " id=" + party_id +
                 '}';
     }
 
-    public int getPerson_id() {
-        return person_id;
+    public int getParty_id() {
+        return party_id;
     }
 
     @Override
@@ -95,7 +92,7 @@ public class Person {
         // TODO remove this transient identity option before production.
         if (devId >= 0 && person.devId >= 0) return devId == person.devId;
 
-        return person_id == person.person_id;
+        return party_id == person.party_id;
     }
 
     @Override
@@ -103,7 +100,7 @@ public class Person {
         // TODO remove this transient identity option before production.
         if (devId >= 0 ) return Objects.hash(devId);
 
-        return Objects.hash(person_id);
+        return Objects.hash(party_id);
     }
 
     public int getDevId() {

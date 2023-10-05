@@ -2,17 +2,18 @@ package com.futuredyme.Development;
 
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
-import com.futuredyme.Data.EducationScheduling.Cycle.LessonCycleRegistry;
-import com.futuredyme.Data.Party.Individual.Student;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.LessonCycleRegistry;
+import com.futuredyme.Data.Party.Type.Person;
 import com.futuredyme.Data.Scheduling.Models.Cycle;
 import com.futuredyme.GUI.UISetup;
 import com.futuredyme.Sandbox.*;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
-import static com.futuredyme.Sandbox.Utils.generateStudents;
+import static com.futuredyme.Sandbox.Utils.generatePersons;
 
 public class TestingRandomElectiveGenerator {
     public static void main(String[] args) {
@@ -26,7 +27,7 @@ public class TestingRandomElectiveGenerator {
         LessonCycleRegistry cycleRegistry = new LessonCycleRegistry();
         CycleBoxRegistry cycleBoxRegistry = new CycleBoxRegistry();
         // Loop length control.
-        int numberOfStudentsPerYear = 240;
+        int numberOfPersonsPerYear = 240;
         // Judd Sandbox Data.
         Cycle juddCycleConstants = JuddTimetableConstants.buildTimetable();
         JuddCoursePresets juddCourses = new JuddCoursePresets();
@@ -38,16 +39,16 @@ public class TestingRandomElectiveGenerator {
         int numberOfElectivesAvailable = juddCourses.getOptionalCourses(juddCourses.getAcademicLevel(yearGroup)).size();
 
         for (int i = 0; i < sampleSize; i++) {
-        List<Student> studentsList = generateStudents(numberOfStudentsPerYear, randomNameGenerator);
+        List<Person> personsList = generatePersons(numberOfPersonsPerYear, randomNameGenerator);
 
-        List<Set<Course>> yearGroupElectives = Utils.randomiseElectives(studentsList, randomElectiveSubjects, yearGroup, 4);
+        Map<Person, Set<Course>> yearGroupElectives = Utils.randomiseElectives(personsList, randomElectiveSubjects, yearGroup, 4);
 
 
 //        System.out.println("Electives available: " + numberOfElectivesAvailable);
 
-//        studentsList.forEach(student -> System.out.println(student.getElectives()));
+//        personsList.forEach(person -> System.out.println(person.getElectives()));
 
-        Set<Set<Course>> sets = new HashSet<>(yearGroupElectives);
+        Set<Set<Course>> sets = new HashSet<>(yearGroupElectives.values());
 
         sum += sets.size();
 

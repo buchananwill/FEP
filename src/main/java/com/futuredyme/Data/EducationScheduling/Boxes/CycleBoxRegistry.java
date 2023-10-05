@@ -1,10 +1,9 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.Education.AcademicLevel;
-import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
-import com.futuredyme.Data.Party.Individual.Person;
-import com.futuredyme.Data.Party.Individual.Student;
+import com.futuredyme.Data.Party.Type.Person;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -12,7 +11,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class CycleBoxRegistry implements CycleBoxRegistryReadOnly {
-    private final Set<TessellationBox<Worker<CycleFactory>>> allBoxes = new HashSet<>();
+    private final Set<AbstractCycleBox> allBoxes = new HashSet<>();
 
 
     private final Map<AcademicLevel, MultiLayerCycleBox> yearGroupCycleBoxMap = new ConcurrentHashMap<>();
@@ -36,7 +35,7 @@ public class CycleBoxRegistry implements CycleBoxRegistryReadOnly {
         return allBoxes.isEmpty();
     }
 
-    public Set<TessellationBox<Worker<CycleFactory>>> getAllEntries() {
+    public Set<AbstractCycleBox> getAllEntries() {
         return Collections.unmodifiableSet(allBoxes);
     }
 
@@ -44,24 +43,24 @@ public class CycleBoxRegistry implements CycleBoxRegistryReadOnly {
         return allBoxes.contains(o);
     }
 
-    public boolean addAll(@NotNull Collection<TessellationBox<Worker<CycleFactory>>> tessellationBoxCollection) {
+    public boolean addAll(@NotNull Collection<AbstractCycleBox> tessellationBoxCollection) {
         return allBoxes.addAll(tessellationBoxCollection);
     }
 
     @Override
-    public boolean containsAll(@NotNull Collection<TessellationBox<Worker<CycleFactory>>> tessellationBoxCollection) {
+    public boolean containsAll(@NotNull Collection<AbstractCycleBox> tessellationBoxCollection) {
         return allBoxes.containsAll(tessellationBoxCollection);
     }
 
 
 
     @Nullable
-    public SingleLayerCycleBox getStudentBox(Student student) {
-        return personCycleBoxMap.get(student);
+    public SingleLayerCycleBox getPersonBox(Person person) {
+        return personCycleBoxMap.get(person);
     }
 
-    public void putStudentBox(SingleLayerCycleBox studentCycleBox) {
-        personCycleBoxMap.put(studentCycleBox.getOwner(), studentCycleBox);
+    public void putPersonBox(SingleLayerCycleBox personCycleBox) {
+        personCycleBoxMap.put(personCycleBox.getOwner(), personCycleBox);
     }
 
     @Override

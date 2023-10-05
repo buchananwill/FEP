@@ -1,7 +1,7 @@
-package com.futuredyme.Data.EducationScheduling.Cycle.AllocationCostFunctions;
+package com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFunctions;
 
-import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
-import com.futuredyme.Data.Scheduling.Models.CombinedCycleTimeSpan;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
+import com.futuredyme.Data.Scheduling.Models.CombinedCycleSubSpan;
 import com.futuredyme.Data.Scheduling.Functions.TimetableQuery;
 
 /** Calculates how far a candidate lesson time diverges from the ideal next allocation for this CycleFactory.
@@ -17,14 +17,14 @@ public class PhaseCostFunction extends AllocationCostFunction{
         this.dataSource = dataSource;
     }
 
-    private Double phaseFromIdealPeriod(CombinedCycleTimeSpan combinedCycleTimeSpan) {
+    private Double phaseFromIdealPeriod(CombinedCycleSubSpan combinedCycleSubSpan) {
 
         return dataSource.getPhaseDifference(
-                combinedCycleTimeSpan.getCycleTimeSpansList().get(0),
+                combinedCycleSubSpan.getCycleTimeSpansList().get(0),
                 functionOwner.peekIdealPeriod());
     }
     @Override
-    public Double apply(CombinedCycleTimeSpan combinedCycleTimeSpan) {
-        return phaseFromIdealPeriod(combinedCycleTimeSpan);
+    public Double apply(CombinedCycleSubSpan combinedCycleSubSpan) {
+        return phaseFromIdealPeriod(combinedCycleSubSpan);
     }
 }

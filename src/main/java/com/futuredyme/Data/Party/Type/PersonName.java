@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Party.Individual;
+package com.futuredyme.Data.Party.Type;
 
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;

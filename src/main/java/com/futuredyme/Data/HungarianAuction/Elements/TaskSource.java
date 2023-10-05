@@ -1,7 +1,5 @@
 package com.futuredyme.Data.HungarianAuction.Elements;
 
-import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
-
 import java.util.List;
 import java.util.Set;
 

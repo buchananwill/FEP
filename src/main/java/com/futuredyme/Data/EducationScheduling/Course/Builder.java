@@ -43,7 +43,7 @@ public class Builder {
         } else {
             maxStudentsPerCycle = 200;
         }
-        course.setMaximumStudentsPerCycle(maxStudentsPerCycle);
+        course.setMaximumPersonsPerCycle(maxStudentsPerCycle);
 
         course.setCourseDescription(course.getCurriculum() + " " + course.getSpanAllocationsPerCycle() + " periods per cycle as: " + course.getSpanAllocations());
 
