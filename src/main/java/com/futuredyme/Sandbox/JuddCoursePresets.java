@@ -25,6 +25,7 @@ public class JuddCoursePresets implements CoursePresets {
     private final HashMap<ALevelSubjectCategories, List<Integer>> ALevelLessonAllocations = new HashMap<>();
     private final Map<YearGroup, List<Curriculum>> curriculumMap = new HashMap<>();
     private final Set<Course> allCourses = new HashSet<>();
+    private final Map<SubjectName, Integer> teachersPerSubjectMap = new HashMap<>();
 
     private final Set<String> sciences = Set.of(SubjectName.BIOLOGY.toString(), SubjectName.CHEMISTRY.toString(), SubjectName.PHYSICS.toString());
     private Map<YearGroup, Map<SubjectName, Course>> yearSubjectCourseMap = new HashMap<>();
@@ -40,6 +41,7 @@ public class JuddCoursePresets implements CoursePresets {
         inputRegistrationAllocation();
         compileSubjectMap();
         compileLevelMap();
+        compileTeachersPerSubjectMap();
 
         Arrays.stream(YearGroup.values()).forEach(yearGroup -> {
             compileCurriculumMap(yearGroup);
@@ -47,7 +49,36 @@ public class JuddCoursePresets implements CoursePresets {
         });
 
 
-    }    @Override
+    }
+
+    private void compileTeachersPerSubjectMap() {
+        teachersPerSubjectMap.put(SubjectName.MUSIC, 3);
+        teachersPerSubjectMap.put(SubjectName.GP, 2);
+        teachersPerSubjectMap.put(SubjectName.COMPUTING, 3);
+        teachersPerSubjectMap.put(SubjectName.LATIN, 2);
+        teachersPerSubjectMap.put(SubjectName.PE, 3);
+        teachersPerSubjectMap.put(SubjectName.BIOLOGY, 5);
+        teachersPerSubjectMap.put(SubjectName.PHILOSOPHY, 2);
+        teachersPerSubjectMap.put(SubjectName.HISTORY, 4);
+        teachersPerSubjectMap.put(SubjectName.ECONOMICS, 2);
+        teachersPerSubjectMap.put(SubjectName.PHYSICS, 5);
+        teachersPerSubjectMap.put(SubjectName.ENGLISH, 6);
+        teachersPerSubjectMap.put(SubjectName.RS, 3);
+        teachersPerSubjectMap.put(SubjectName.ART, 2);
+        teachersPerSubjectMap.put(SubjectName.LEARNING_DEVELOPMENT, 3);
+        teachersPerSubjectMap.put(SubjectName.FRENCH, 4);
+        teachersPerSubjectMap.put(SubjectName.MATHS, 10);
+        teachersPerSubjectMap.put(SubjectName.GEOGRAPHY, 4);
+        teachersPerSubjectMap.put(SubjectName.CLASSICAL_CIV, 2);
+        teachersPerSubjectMap.put(SubjectName.CHEMISTRY, 5);
+        teachersPerSubjectMap.put(SubjectName.GERMAN, 3);
+        teachersPerSubjectMap.put(SubjectName.DESIGN_AND_T, 3);
+
+
+
+    }
+
+    @Override
     public Set<Course> getObligatoryCourses(AcademicLevel academicLevel) {
         YearGroup yearGroup = getYearGroup(academicLevel);
 
@@ -154,7 +185,7 @@ public class JuddCoursePresets implements CoursePresets {
         AcademicLevel level = levelMap.get(yearGroup);
         if (level == null) return;
         Arrays.stream(SubjectName.values()).forEach(subjectName -> {
-            AcademicSubject subject = subjectNameMap.get(subjectName);
+            AcademicSubject subject = getAcademicSubject(subjectName);
             Curriculum curriculum = new Curriculum(subject, level);
             subjectNameCurriculumMap.put(subjectName, curriculum);
         });
@@ -310,6 +341,15 @@ public class JuddCoursePresets implements CoursePresets {
 
     public AcademicLevel getAcademicLevel(YearGroup yearGroup) {
         return levelMap.get(yearGroup);
+    }
+
+    public AcademicSubject getAcademicSubject(SubjectName subjectName) {
+        return subjectNameMap.get(subjectName);
+    }
+
+    public int getTeachersPerSubject(AcademicSubject subject) {
+        Optional<Integer> number = Optional.ofNullable(teachersPerSubjectMap.get(SubjectName.valueOf(subject.subjectName())));
+        return number.orElse(0);
     }
 
     private enum GcseSubjectCategories {

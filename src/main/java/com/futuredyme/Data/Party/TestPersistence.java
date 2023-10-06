@@ -1,15 +1,14 @@
 package com.futuredyme.Data.Party;
 
 import com.futuredyme.Data.EducationScheduling.Course.Course;
+import com.futuredyme.Data.Faculty.Department;
+import com.futuredyme.Data.Faculty.Faculty;
 import com.futuredyme.Data.Party.Type.Person;
 import com.futuredyme.Data.Party.Type.PersonName;
 import com.futuredyme.Data.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Scheduling.Models.CombinedCycleSubSpan;
 import com.futuredyme.Data.Scheduling.Models.Cycle;
-import com.futuredyme.Sandbox.JuddCoursePresets;
-import com.futuredyme.Sandbox.JuddTimetableConstants;
-import com.futuredyme.Sandbox.RandomNameGenerator;
-import com.futuredyme.Sandbox.Utils;
+import com.futuredyme.Sandbox.*;
 import com.futuredyme.Utils.HibernateConfiguration;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -23,6 +22,12 @@ public class TestPersistence {
         List<CombinedCycleSubSpan> lessonsAllSizes = timetableQuery.getLessonsAllSizes().stream().toList();
         JuddCoursePresets juddCoursePresets = new JuddCoursePresets();
         List<Course> courseList = new ArrayList<>(juddCoursePresets.getAllCourses());
+
+        List<Department> juddPresetDepartments = RandomTeachers.getJuddPresetDepartments(juddCoursePresets);
+        Faculty juddFaculty = new Faculty();
+            Set<Department> departmentSet = juddFaculty.getDepartments();
+                    departmentSet.addAll(juddPresetDepartments);
+        juddFaculty.setDepartments(departmentSet);
 
         RandomNameGenerator randomNameGenerator = new RandomNameGenerator();
 
@@ -43,9 +48,11 @@ public class TestPersistence {
 //        Session session = sessionFactory.openSession();
 
         sessionFactory.inTransaction(session -> {
-            session.persist("Judd Timetable", juddCycleConstants);
-            persistEntitySource(session, courseList);
-            persistEntitySource(session, people);
+//            session.persist("Judd Timetable", juddCycleConstants);
+//            persistEntitySource(session, courseList);
+//            persistEntitySource(session, people);
+//            persistEntitySource(session, juddPresetDepartments);
+            session.persist(juddFaculty);
             session.flush();
 
         });

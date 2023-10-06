@@ -6,23 +6,14 @@ import java.util.HashSet;
 import java.util.Set;
 
 @Entity
+@Inheritance(strategy = InheritanceType.JOINED)
 public class GroupOfParties extends Party {
 
     @ManyToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     Set<Party> membersOfGroup = new HashSet<>();
     GroupName groupName;
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    private Party groupLeader;
 
     public GroupOfParties() {
-    }
-    
-    public Party getGroupLeader() {
-        return groupLeader;
-    }
-    
-    public void setGroupLeader(Party groupLeader) {
-        this.groupLeader = groupLeader;
     }
 
     public Set<Party> getMembersOfGroup() {

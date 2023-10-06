@@ -20,9 +20,9 @@ public class Utils {
         );
     }
 
-    public static List<Person> generatePersons(int numberOfPersonsPerYear, RandomNameGenerator randomNameGenerator) {
+    public static List<Person> generatePersons(int numberOfPersons, RandomNameGenerator randomNameGenerator) {
         return Stream.generate(randomNameGenerator::getNextName)
-                .limit(numberOfPersonsPerYear)
+                .limit(numberOfPersons)
                 .map(Utils::splitNames)
                 .map(array -> new Person(array[0], array[1]))
                 .toList();

@@ -75,8 +75,11 @@ public class Person extends Party{
 
     @Override
     public String toString() {
+        // TODO remove this when devId is deprecated.
+        int sessionId = devId < 0 ? party_id : devId;
+
         return "{name='" + getPersonalAndFamilyNames() + "'" +
-                " id=" + party_id +
+                " id=" + sessionId +
                 '}';
     }
 

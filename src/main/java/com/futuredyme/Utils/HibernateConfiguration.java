@@ -9,7 +9,12 @@ import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Course.SpanAllocation;
 import com.futuredyme.Data.EducationScheduling.Course.SpanAllocationSize;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
+import com.futuredyme.Data.Faculty.Department;
+import com.futuredyme.Data.Faculty.Faculty;
+import com.futuredyme.Data.Party.Role.GroupLeader;
 import com.futuredyme.Data.Party.Type.*;
+import com.futuredyme.Data.PhysicalAssets.ImmoveableAsset;
+import com.futuredyme.Data.PhysicalAssets.Room;
 import com.futuredyme.Data.Scheduling.Models.*;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.AvailableSettings;
@@ -27,6 +32,17 @@ public class HibernateConfiguration {
                 .addAnnotatedClass(Curriculum.class)
                 .addAnnotatedClass(CurriculumKey.class)
                 .addAnnotatedClass(Course.class)
+                .addAnnotatedClass(LessonCycle.class)
+                .addAnnotatedClass(Department.class)
+                .addAnnotatedClass(Faculty.class)
+                .addAnnotatedClass(GroupLeader.class)
+                .addAnnotatedClass(GroupName.class)
+                .addAnnotatedClass(GroupOfParties.class)
+                .addAnnotatedClass(Party.class)
+                .addAnnotatedClass(Person.class)
+                .addAnnotatedClass(PersonName.class)
+                .addAnnotatedClass(ImmoveableAsset.class)
+                .addAnnotatedClass(Room.class)
                 .addAnnotatedClass(SpanAllocation.class)
                 .addAnnotatedClass(SpanAllocationSize.class)
                 .addAnnotatedClass(TimeDivision.class)
@@ -35,12 +51,6 @@ public class HibernateConfiguration {
                 .addAnnotatedClass(CycleSubSpan.class)
                 .addAnnotatedClass(CombinedCycleSubSpan.class)
                 .addAnnotatedClass(Cycle.class)
-                .addAnnotatedClass(LessonCycle.class)
-                .addAnnotatedClass(GroupName.class)
-                .addAnnotatedClass(GroupOfParties.class)
-                .addAnnotatedClass(Party.class)
-                .addAnnotatedClass(Person.class)
-                .addAnnotatedClass(PersonName.class)
                         // PostgreSQL
                 .setProperty("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect")
                 .setProperty("hibernate.connection.url", "jdbc:postgresql://localhost:5432/future_education_paradigm")
