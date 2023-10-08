@@ -10,6 +10,10 @@ public class GroupName {
     public GroupName() {
     }
 
+    public GroupName(String groupName) {
+        this.groupName = groupName;
+    }
+
     public void setGroupName(String groupName) {
         this.groupName = groupName;
     }

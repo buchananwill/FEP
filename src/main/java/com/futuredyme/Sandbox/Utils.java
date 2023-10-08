@@ -11,11 +11,11 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class Utils {
-    public static Map<Person, Set<Course>> randomiseElectives(List<Person> personList, RandomElectiveSubjects randomElectiveSubjects, YearGroup yearGroup, int howMany) {
+    public static Map<Person, Set<Course>> randomiseElectives(List<Person> personList, RandomElectiveSubjects randomElectiveSubjects, JuddYearGroup juddYearGroup, int howMany) {
 
         return personList.stream().collect(Collectors.toMap(
                         person -> person,
-                        person -> new HashSet<>(randomElectiveSubjects.getControlledRandomElectives(howMany, yearGroup))
+                        person -> new HashSet<>(randomElectiveSubjects.getControlledRandomElectives(howMany, juddYearGroup))
                 )
         );
     }
@@ -28,7 +28,7 @@ public class Utils {
                 .toList();
     }
 
-    public static List<Person> generatePersonsWithAcademicLevel(int numberOfPersonsPerYear, RandomNameGenerator randomNameGenerator, YearGroup yearGroup, JuddCoursePresets coursePresets) {
+    public static List<Person> generatePersonsWithAcademicLevel(int numberOfPersonsPerYear, RandomNameGenerator randomNameGenerator, JuddYearGroup juddYearGroup, JuddCoursePresets coursePresets) {
         return Stream.generate(randomNameGenerator::getNextName)
                 .limit(numberOfPersonsPerYear)
                 .map(Utils::splitNames)

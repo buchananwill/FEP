@@ -18,6 +18,7 @@ dependencies {
     implementation("org.postgresql:postgresql:42.6.0")
     implementation("org.apache.logging.log4j:log4j-core:3.0.0-alpha1")
     implementation("org.hibernate.validator:hibernate-validator:8.0.1.Final")
+    implementation("org.springframework.boot:spring-boot-starter-web:3.1.2")
     testImplementation(platform("org.junit:junit-bom:5.9.2"))
     testImplementation("org.junit.jupiter:junit-jupiter:5.9.2")
 }

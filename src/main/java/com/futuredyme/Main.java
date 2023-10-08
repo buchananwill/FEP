@@ -22,7 +22,7 @@ import com.futuredyme.Development.Benchmark;
 import com.futuredyme.GUI.Frames.GUITest;
 import com.futuredyme.GUI.UISetup;
 import com.futuredyme.Sandbox.*;
-import com.futuredyme.Utils.HibernateInitDatabase;
+import com.futuredyme.Utils.HibernateDatabaseAccess;
 import org.hibernate.SessionFactory;
 
 import java.time.Duration;
@@ -54,15 +54,15 @@ public class Main {
 
 
         // Test Year groups.
-        YearGroup year7Group = YearGroup.YEAR_7;
-        YearGroup year8Group = YearGroup.YEAR_8;
-        YearGroup year9Group = YearGroup.YEAR_9;
-        YearGroup year10Group = YearGroup.YEAR_10;
-        YearGroup year11Group = YearGroup.YEAR_11;
-        YearGroup year12Group = YearGroup.YEAR_12;
-        YearGroup year13Group = YearGroup.YEAR_13;
+        JuddYearGroup year7Group = JuddYearGroup.YEAR_7;
+        JuddYearGroup year8Group = JuddYearGroup.YEAR_8;
+        JuddYearGroup year9Group = JuddYearGroup.YEAR_9;
+        JuddYearGroup year10Group = JuddYearGroup.YEAR_10;
+        JuddYearGroup year11Group = JuddYearGroup.YEAR_11;
+        JuddYearGroup year12Group = JuddYearGroup.YEAR_12;
+        JuddYearGroup year13Group = JuddYearGroup.YEAR_13;
 
-        List<YearGroup> allYearGroups = List.of(year7Group,
+        List<JuddYearGroup> allJuddYearGroups = List.of(year7Group,
                 year8Group,
                 year9Group,
                 year10Group,
@@ -94,7 +94,7 @@ public class Main {
         JuddFixedCycles juddFixedCycles = new JuddFixedCycles(juddCourses, juddCycleConstants, cycleRegistry);
         TimetableQuery timetableQuery = new TimetableQuery(juddCycleConstants);
 
-        List<AcademicLevel> academicLevelList = allYearGroups.stream().map(juddCourses::getAcademicLevel).toList();
+        List<AcademicLevel> academicLevelList = allJuddYearGroups.stream().map(juddCourses::getAcademicLevel).toList();
 
 
         // Random Year Subject choices.
@@ -103,19 +103,19 @@ public class Main {
 
         // Random persons
         List<Person> year7Persons = Utils.generatePersonsWithAcademicLevel(numberOfPersonsPerYear, randomNameGenerator, year7Group, juddCourses);
-        year7Persons.forEach(person -> personRegistry.addPerson(person, juddCourses.getAcademicLevel(YearGroup.YEAR_7)));
+        year7Persons.forEach(person -> personRegistry.addPerson(person, juddCourses.getAcademicLevel(JuddYearGroup.YEAR_7)));
         List<Person> year8Persons = Utils.generatePersonsWithAcademicLevel(numberOfPersonsPerYear, randomNameGenerator, year8Group, juddCourses);
-        year8Persons.forEach(person -> personRegistry.addPerson(person, juddCourses.getAcademicLevel(YearGroup.YEAR_8)));
+        year8Persons.forEach(person -> personRegistry.addPerson(person, juddCourses.getAcademicLevel(JuddYearGroup.YEAR_8)));
         List<Person> year9Persons = Utils.generatePersonsWithAcademicLevel(numberOfPersonsPerYear, randomNameGenerator, year9Group, juddCourses);
-        year9Persons.forEach(person -> personRegistry.addPerson(person, juddCourses.getAcademicLevel(YearGroup.YEAR_9)));
+        year9Persons.forEach(person -> personRegistry.addPerson(person, juddCourses.getAcademicLevel(JuddYearGroup.YEAR_9)));
         List<Person> year10Persons = Utils.generatePersonsWithAcademicLevel(numberOfPersonsPerYear, randomNameGenerator, year10Group, juddCourses);
-        year10Persons.forEach(person -> personRegistry.addPerson(person, juddCourses.getAcademicLevel(YearGroup.YEAR_10)));
+        year10Persons.forEach(person -> personRegistry.addPerson(person, juddCourses.getAcademicLevel(JuddYearGroup.YEAR_10)));
         List<Person> year11Persons = Utils.generatePersonsWithAcademicLevel(numberOfPersonsPerYear, randomNameGenerator, year11Group, juddCourses);
-        year11Persons.forEach(person -> personRegistry.addPerson(person, juddCourses.getAcademicLevel(YearGroup.YEAR_11)));
+        year11Persons.forEach(person -> personRegistry.addPerson(person, juddCourses.getAcademicLevel(JuddYearGroup.YEAR_11)));
         List<Person> year12Persons = Utils.generatePersonsWithAcademicLevel(numberOfPersonsPerYear, randomNameGenerator, year12Group, juddCourses);
-        year12Persons.forEach(person -> personRegistry.addPerson(person, juddCourses.getAcademicLevel(YearGroup.YEAR_12)));
+        year12Persons.forEach(person -> personRegistry.addPerson(person, juddCourses.getAcademicLevel(JuddYearGroup.YEAR_12)));
         List<Person> year13Persons = Utils.generatePersonsWithAcademicLevel(numberOfPersonsPerYear, randomNameGenerator, year13Group, juddCourses);
-        year13Persons.forEach(person -> personRegistry.addPerson(person, juddCourses.getAcademicLevel(YearGroup.YEAR_13)));
+        year13Persons.forEach(person -> personRegistry.addPerson(person, juddCourses.getAcademicLevel(JuddYearGroup.YEAR_13)));
 
 
         Map<Person, Set<Course>> year9Electives = Utils.randomiseElectives(year9Persons, randomElectiveSubjects, year9Group, 5);
@@ -190,10 +190,13 @@ public class Main {
             Benchmark.peakConcurrencyPerDepartment(cycleRegistry.getRegistrySnapshot(), timetableQuery);
         }
 
-        SessionFactory sessionFactory = HibernateInitDatabase.getSessionFactory();
+        SessionFactory sessionFactory = HibernateDatabaseAccess.getDropAndCreateSession();
+
+        ArrayList<com.futuredyme.Data.ServiceUsers.YearGroup> yearGroups = new ArrayList<>(personRegistry.getAcademicLevelYearGroupMap().values());
 
         sessionFactory.inTransaction(session -> {
             persistEntitySource(session, new ArrayList<>(cycleRegistry.getAllLessonCycles()));
+            persistEntitySource(session, yearGroups);
             session.flush();
 
         });

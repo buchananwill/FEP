@@ -22,7 +22,7 @@ public class JuddFixedCycles implements FixedCycles {
 
     private final TimetableQuery timetableQuery;
 
-    private final HashMap<YearGroup, Set<LessonCycle>> fixedCycleMap = new HashMap<>();
+    private final HashMap<JuddYearGroup, Set<LessonCycle>> fixedCycleMap = new HashMap<>();
 
     public JuddFixedCycles(JuddCoursePresets juddCourses, Cycle juddCycle, LessonCycleRegistry cycleRegistry) {
         this.juddCourses = juddCourses;
@@ -34,54 +34,54 @@ public class JuddFixedCycles implements FixedCycles {
     }
 
     public Set<LessonCycle> getFixedCycles(AcademicLevel academicLevel) {
-        YearGroup yearGroup = juddCourses.getYearGroup(academicLevel);
+        JuddYearGroup juddYearGroup = juddCourses.getYearGroup(academicLevel);
 
-        return new HashSet<>(fixedCycleMap.get(yearGroup));
+        return new HashSet<>(fixedCycleMap.get(juddYearGroup));
     }
 
     public void compileFixedPeriods() {
         fixedCycleMap.put(
-                YearGroup.YEAR_7,
-                Set.of(gamesFixedCycle(YearGroup.YEAR_7, DayOfWeek.FRIDAY, List.of(0, 1)),
-                        registrationFixedCycle(YearGroup.YEAR_7, List.of(0, 1))
+                JuddYearGroup.YEAR_7,
+                Set.of(gamesFixedCycle(JuddYearGroup.YEAR_7, DayOfWeek.FRIDAY, List.of(0, 1)),
+                        registrationFixedCycle(JuddYearGroup.YEAR_7, List.of(0, 1))
                 )
         );
-        fixedCycleMap.put(YearGroup.YEAR_8,
-                Set.of(gamesFixedCycle(YearGroup.YEAR_8, DayOfWeek.MONDAY, List.of(0, 1)),
-                        registrationFixedCycle(YearGroup.YEAR_8, List.of(0, 1))
+        fixedCycleMap.put(JuddYearGroup.YEAR_8,
+                Set.of(gamesFixedCycle(JuddYearGroup.YEAR_8, DayOfWeek.MONDAY, List.of(0, 1)),
+                        registrationFixedCycle(JuddYearGroup.YEAR_8, List.of(0, 1))
                 )
         );
-        fixedCycleMap.put(YearGroup.YEAR_9,
-                Set.of(gamesFixedCycle(YearGroup.YEAR_9, DayOfWeek.TUESDAY, List.of(0, 1)),
-                        registrationFixedCycle(YearGroup.YEAR_9, List.of(0, 1))
+        fixedCycleMap.put(JuddYearGroup.YEAR_9,
+                Set.of(gamesFixedCycle(JuddYearGroup.YEAR_9, DayOfWeek.TUESDAY, List.of(0, 1)),
+                        registrationFixedCycle(JuddYearGroup.YEAR_9, List.of(0, 1))
                 )
         );
-        fixedCycleMap.put(YearGroup.YEAR_10,
-                Set.of(gamesFixedCycle(YearGroup.YEAR_10, DayOfWeek.THURSDAY, List.of(0)),
-                        registrationFixedCycle(YearGroup.YEAR_10, List.of(0, 1))
+        fixedCycleMap.put(JuddYearGroup.YEAR_10,
+                Set.of(gamesFixedCycle(JuddYearGroup.YEAR_10, DayOfWeek.THURSDAY, List.of(0)),
+                        registrationFixedCycle(JuddYearGroup.YEAR_10, List.of(0, 1))
                 )
         );
-        fixedCycleMap.put(YearGroup.YEAR_11,
-                Set.of(gamesFixedCycle(YearGroup.YEAR_11, DayOfWeek.WEDNESDAY, List.of(0)),
+        fixedCycleMap.put(JuddYearGroup.YEAR_11,
+                Set.of(gamesFixedCycle(JuddYearGroup.YEAR_11, DayOfWeek.WEDNESDAY, List.of(0)),
 //                        gamesFixedCycle(YearGroup.YEAR_11, DayOfWeek.WEDNESDAY, List.of(1)),
-                        registrationFixedCycle(YearGroup.YEAR_11, List.of(0, 1))
+                        registrationFixedCycle(JuddYearGroup.YEAR_11, List.of(0, 1))
                 )
         );
-        fixedCycleMap.put(YearGroup.YEAR_12,
-                Set.of(gamesFixedCycle(YearGroup.YEAR_12, DayOfWeek.WEDNESDAY, List.of(0)),
-                        gamesFixedCycle(YearGroup.YEAR_12, DayOfWeek.WEDNESDAY, List.of(1)),
-                        formPeriodCycle(YearGroup.YEAR_12, DayOfWeek.FRIDAY, 0),
-                        registrationFixedCycle(YearGroup.YEAR_12, List.of(0, 1))
+        fixedCycleMap.put(JuddYearGroup.YEAR_12,
+                Set.of(gamesFixedCycle(JuddYearGroup.YEAR_12, DayOfWeek.WEDNESDAY, List.of(0)),
+                        gamesFixedCycle(JuddYearGroup.YEAR_12, DayOfWeek.WEDNESDAY, List.of(1)),
+                        formPeriodCycle(JuddYearGroup.YEAR_12, DayOfWeek.FRIDAY, 0),
+                        registrationFixedCycle(JuddYearGroup.YEAR_12, List.of(0, 1))
                         )
                 );
-        fixedCycleMap.put(YearGroup.YEAR_13,
-                Set.of(formPeriodCycle(YearGroup.YEAR_13, DayOfWeek.FRIDAY, 1),
-                        registrationFixedCycle(YearGroup.YEAR_13, List.of(0, 1)))
+        fixedCycleMap.put(JuddYearGroup.YEAR_13,
+                Set.of(formPeriodCycle(JuddYearGroup.YEAR_13, DayOfWeek.FRIDAY, 1),
+                        registrationFixedCycle(JuddYearGroup.YEAR_13, List.of(0, 1)))
                 );
         }
 
-    private LessonCycle formPeriodCycle(YearGroup yearGroup, DayOfWeek dayOfWeek, int weekNumber) {
-        Course formPeriod = juddCourses.getCourse(yearGroup, SubjectName.FORM_PERIOD);
+    private LessonCycle formPeriodCycle(JuddYearGroup juddYearGroup, DayOfWeek dayOfWeek, int weekNumber) {
+        Course formPeriod = juddCourses.getCourse(juddYearGroup, SubjectName.FORM_PERIOD);
         Optional<CycleSubSpan> firstPeriodFriday0 = juddCycle.stream()
                 .filter(tP -> matchDayOfWeek(dayOfWeek, tP))
                 .filter(tp -> tp.getZeroIndexedWeekNumber()==weekNumber)
@@ -97,8 +97,8 @@ public class JuddFixedCycles implements FixedCycles {
     }
 
 
-    private LessonCycle gamesFixedCycle(YearGroup yearGroup, DayOfWeek dayOfWeek, List<Integer> weekNumbers) {
-        Course games = juddCourses.getCourse(yearGroup, SubjectName.GAMES);
+    private LessonCycle gamesFixedCycle(JuddYearGroup juddYearGroup, DayOfWeek dayOfWeek, List<Integer> weekNumbers) {
+        Course games = juddCourses.getCourse(juddYearGroup, SubjectName.GAMES);
         CycleFactory gamesFactory = new CycleFactory(games, cycleRegistry, timetableQuery);
 
         weekNumbers.stream().map(weekNumber -> {
@@ -119,8 +119,8 @@ public class JuddFixedCycles implements FixedCycles {
         return tP.getDayOfWeek().equals(dayOfWeek);
     }
 
-    private LessonCycle registrationFixedCycle(YearGroup yearGroup, List<Integer> weekNumbers) {
-        Course registration = juddCourses.getCourse(yearGroup, SubjectName.REGISTRATION);
+    private LessonCycle registrationFixedCycle(JuddYearGroup juddYearGroup, List<Integer> weekNumbers) {
+        Course registration = juddCourses.getCourse(juddYearGroup, SubjectName.REGISTRATION);
         CycleFactory registrationFactory = new CycleFactory(registration, cycleRegistry, timetableQuery);
 
         weekNumbers.forEach(integer -> {

@@ -15,7 +15,7 @@ public class TestingCombinatorialDesign {
         RandomNameGenerator randomNameGenerator = new RandomNameGenerator();
 
         // Test Year groups.
-        YearGroup year7Group = YearGroup.YEAR_7;
+        JuddYearGroup year7Group = JuddYearGroup.YEAR_7;
 
         // Loop length control.
         int numberOfPersonsPerYear = 180;

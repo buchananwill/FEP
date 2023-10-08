@@ -14,8 +14,8 @@ import java.util.*;
 public class JuddCoursePresets implements CoursePresets {
 
     private final List<AcademicLevel> juddLevels = List.of(new AcademicLevel("KS3 (Year 7)", 7), new AcademicLevel("KS3 (Year 8)", 8), new AcademicLevel("KS3 (Year 9)", 9), new AcademicLevel("GCSE (Year 10)", 10), new AcademicLevel("GCSE (Year 11)", 11), new AcademicLevel("A-Level (Year 12)", 12), new AcademicLevel("A-Level (Year 13)", 13));
-    private final Map<YearGroup, AcademicLevel> levelMap = new HashMap<>();
-    private final Map<AcademicLevel, YearGroup> yearGroupMap = new HashMap<>();
+    private final Map<JuddYearGroup, AcademicLevel> levelMap = new HashMap<>();
+    private final Map<AcademicLevel, JuddYearGroup> yearGroupMap = new HashMap<>();
     private final HashMap<SubjectName, AcademicSubject> subjectNameMap = new HashMap<>();
     private final HashMap<SubjectName, List<Integer>> year7And8CommonLessonAllocations = new HashMap<>();
     private final HashMap<SubjectName, List<Integer>> year7LessonAllocations = new HashMap<>();
@@ -23,13 +23,13 @@ public class JuddCoursePresets implements CoursePresets {
     private final HashMap<GcseSubjectCategories, List<Integer>> year9LessonAllocations = new HashMap<>();
     private final HashMap<GcseSubjectCategories, List<Integer>> GCSELessonAllocations = new HashMap<>();
     private final HashMap<ALevelSubjectCategories, List<Integer>> ALevelLessonAllocations = new HashMap<>();
-    private final Map<YearGroup, List<Curriculum>> curriculumMap = new HashMap<>();
+    private final Map<JuddYearGroup, List<Curriculum>> curriculumMap = new HashMap<>();
     private final Set<Course> allCourses = new HashSet<>();
     private final Map<SubjectName, Integer> teachersPerSubjectMap = new HashMap<>();
 
     private final Set<String> sciences = Set.of(SubjectName.BIOLOGY.toString(), SubjectName.CHEMISTRY.toString(), SubjectName.PHYSICS.toString());
-    private Map<YearGroup, Map<SubjectName, Course>> yearSubjectCourseMap = new HashMap<>();
-    private Map<YearGroup, Map<SubjectName, Curriculum>> yearSubjectCurriculumMap = new HashMap<>();
+    private Map<JuddYearGroup, Map<SubjectName, Course>> yearSubjectCourseMap = new HashMap<>();
+    private Map<JuddYearGroup, Map<SubjectName, Curriculum>> yearSubjectCurriculumMap = new HashMap<>();
 
     public JuddCoursePresets() {
         inputYear7and8CommonAllocations();
@@ -43,7 +43,7 @@ public class JuddCoursePresets implements CoursePresets {
         compileLevelMap();
         compileTeachersPerSubjectMap();
 
-        Arrays.stream(YearGroup.values()).forEach(yearGroup -> {
+        Arrays.stream(JuddYearGroup.values()).forEach(yearGroup -> {
             compileCurriculumMap(yearGroup);
             compileCourseMap(yearGroup);
         });
@@ -80,14 +80,14 @@ public class JuddCoursePresets implements CoursePresets {
 
     @Override
     public Set<Course> getObligatoryCourses(AcademicLevel academicLevel) {
-        YearGroup yearGroup = getYearGroup(academicLevel);
+        JuddYearGroup juddYearGroup = getYearGroup(academicLevel);
 
-        return switch (yearGroup) {
-            case YEAR_7, YEAR_8 -> obligatoryLowerSchoolCourses(yearGroup);
-            case YEAR_9, YEAR_10, YEAR_11 -> obligatoryGCSECourses(yearGroup);
+        return switch (juddYearGroup) {
+            case YEAR_7, YEAR_8 -> obligatoryLowerSchoolCourses(juddYearGroup);
+            case YEAR_9, YEAR_10, YEAR_11 -> obligatoryGCSECourses(juddYearGroup);
             case YEAR_12 -> obligatoryYear12Courses();
             case YEAR_13 -> obligatoryYear13Courses();
-            default -> throw new IllegalArgumentException("No courses for year group " + yearGroup);
+            default -> throw new IllegalArgumentException("No courses for year group " + juddYearGroup);
         };
     }
 
@@ -120,8 +120,8 @@ public class JuddCoursePresets implements CoursePresets {
         year8LessonAllocations.put(SubjectName.CHEMISTRY, List.of(1, 1, 1));
         year8LessonAllocations.put(SubjectName.PE, List.of(1, 1));
         year8LessonAllocations.put(SubjectName.PHYSICS, List.of(1, 1, 1));
-    }    private Set<Course> obligatoryLowerSchoolCourses(YearGroup yearGroup) {
-        Set<Course> obligatoryCourses = new HashSet<>(yearSubjectCourseMap.get(yearGroup).values());
+    }    private Set<Course> obligatoryLowerSchoolCourses(JuddYearGroup juddYearGroup) {
+        Set<Course> obligatoryCourses = new HashSet<>(yearSubjectCourseMap.get(juddYearGroup).values());
         obligatoryCourses.removeIf(course -> course.getCurriculum().getAcademicSubject().equals(subjectNameMap.get(SubjectName.GAMES)));
         obligatoryCourses.removeIf(course -> course.getCurriculum().getAcademicSubject().equals(subjectNameMap.get(SubjectName.REGISTRATION)));
         return obligatoryCourses;
@@ -163,7 +163,7 @@ public class JuddCoursePresets implements CoursePresets {
         ALevelLessonAllocations.put(ALevelSubjectCategories.REGISTRATION, List.of(1, 1));
     }    private Set<Course> obligatoryYear13Courses() {
 
-        return Set.of(yearSubjectCourseMap.get(YearGroup.YEAR_13).get(SubjectName.FORM_PERIOD));
+        return Set.of(yearSubjectCourseMap.get(JuddYearGroup.YEAR_13).get(SubjectName.FORM_PERIOD));
     }
 
     private void compileSubjectMap() {
@@ -174,15 +174,15 @@ public class JuddCoursePresets implements CoursePresets {
 
     private void compileLevelMap() {
         juddLevels.forEach(level -> {
-            levelMap.put(YearGroup.values()[level.getRank() - 1], level);
-            yearGroupMap.put(level, YearGroup.values()[level.getRank() - 1]);
+            levelMap.put(JuddYearGroup.values()[level.getRank() - 1], level);
+            yearGroupMap.put(level, JuddYearGroup.values()[level.getRank() - 1]);
         });
     }
 
-    private void compileCurriculumMap(YearGroup yearGroup) {
-        yearSubjectCurriculumMap.put(yearGroup, new HashMap<>());
-        Map<SubjectName, Curriculum> subjectNameCurriculumMap = yearSubjectCurriculumMap.get(yearGroup);
-        AcademicLevel level = levelMap.get(yearGroup);
+    private void compileCurriculumMap(JuddYearGroup juddYearGroup) {
+        yearSubjectCurriculumMap.put(juddYearGroup, new HashMap<>());
+        Map<SubjectName, Curriculum> subjectNameCurriculumMap = yearSubjectCurriculumMap.get(juddYearGroup);
+        AcademicLevel level = levelMap.get(juddYearGroup);
         if (level == null) return;
         Arrays.stream(SubjectName.values()).forEach(subjectName -> {
             AcademicSubject subject = getAcademicSubject(subjectName);
@@ -192,10 +192,10 @@ public class JuddCoursePresets implements CoursePresets {
 
     }
 
-    private void compileCourseMap(YearGroup yearGroup) {
-        Map<SubjectName, Curriculum> subjectNameCurriculumMap = yearSubjectCurriculumMap.get(yearGroup);
+    private void compileCourseMap(JuddYearGroup juddYearGroup) {
+        Map<SubjectName, Curriculum> subjectNameCurriculumMap = yearSubjectCurriculumMap.get(juddYearGroup);
         Map<SubjectName, Course> subjectNameCourseMap = new HashMap<>();
-        yearSubjectCourseMap.put(yearGroup, subjectNameCourseMap);
+        yearSubjectCourseMap.put(juddYearGroup, subjectNameCourseMap);
 
         subjectNameCurriculumMap.keySet().forEach(subjectName -> {
             Curriculum curriculum = subjectNameCurriculumMap.get(subjectName);
@@ -215,8 +215,8 @@ public class JuddCoursePresets implements CoursePresets {
         String subjectName = createdCourse.getCurriculum().getAcademicSubject().subjectName();
         if (subjectName.equals(SubjectName.FURTHER_MATHS_1.toString()) || subjectName.equals(SubjectName.FURTHER_MATHS_2.toString())) {
             AcademicLevel academicLevel = createdCourse.getCurriculum().getAcademicLevel();
-            YearGroup yearGroup = getYearGroup(academicLevel);
-            Map<SubjectName, Curriculum> subjectNameCurriculumMap = this.yearSubjectCurriculumMap.get(yearGroup);
+            JuddYearGroup juddYearGroup = getYearGroup(academicLevel);
+            Map<SubjectName, Curriculum> subjectNameCurriculumMap = this.yearSubjectCurriculumMap.get(juddYearGroup);
             Curriculum curriculum = subjectNameCurriculumMap.get(SubjectName.MATHS);
             createdCourse.setCurriculum(curriculum);
         }
@@ -322,25 +322,25 @@ public class JuddCoursePresets implements CoursePresets {
             }
             default -> builder.setAllocationType(AllocationType.INDEPENDENT);
         }
-    }    private Set<Course> obligatoryGCSECourses(YearGroup yearGroup) {
+    }    private Set<Course> obligatoryGCSECourses(JuddYearGroup juddYearGroup) {
         Set<Course> obligatoryCourses = new HashSet<>();
         List<SubjectName> subjectNames = List.of(SubjectName.ENGLISH, SubjectName.MATHS, SubjectName.PE, SubjectName.RS, SubjectName.BIOLOGY, SubjectName.CHEMISTRY, SubjectName.PHYSICS);
-        subjectNames.forEach(subjectName -> obligatoryCourses.add(yearSubjectCourseMap.get(yearGroup).get(subjectName)));
+        subjectNames.forEach(subjectName -> obligatoryCourses.add(yearSubjectCourseMap.get(juddYearGroup).get(subjectName)));
         obligatoryCourses.removeIf(course -> course.getCurriculum().getAcademicSubject().equals(subjectNameMap.get(SubjectName.GAMES)));
         obligatoryCourses.removeIf(course -> course.getCurriculum().getAcademicSubject().equals(subjectNameMap.get(SubjectName.REGISTRATION)));
         return obligatoryCourses;
     }
 
-    public Course getCourse(YearGroup yearGroup, SubjectName subjectName) {
-        return yearSubjectCourseMap.get(yearGroup).get(subjectName);
+    public Course getCourse(JuddYearGroup juddYearGroup, SubjectName subjectName) {
+        return yearSubjectCourseMap.get(juddYearGroup).get(subjectName);
     }
 
     public Set<Course> getAllCourses() {
         return Set.copyOf(allCourses);
     }
 
-    public AcademicLevel getAcademicLevel(YearGroup yearGroup) {
-        return levelMap.get(yearGroup);
+    public AcademicLevel getAcademicLevel(JuddYearGroup juddYearGroup) {
+        return levelMap.get(juddYearGroup);
     }
 
     public AcademicSubject getAcademicSubject(SubjectName subjectName) {
@@ -361,9 +361,9 @@ public class JuddCoursePresets implements CoursePresets {
         FORM_PERIOD, GAMES, STANDARD_OPTION, DT_AND_ART, FURTHER_MATHS, FLEXIBLE_CAROUSEL, REGISTRATION
     }    @Override
     public Set<Course> getOptionalCourses(AcademicLevel academicLevel) {
-        YearGroup yearGroup = getYearGroup(academicLevel);
+        JuddYearGroup juddYearGroup = getYearGroup(academicLevel);
 
-        HashSet<Course> optionalCourses = new HashSet<>(yearSubjectCourseMap.get(yearGroup).values());
+        HashSet<Course> optionalCourses = new HashSet<>(yearSubjectCourseMap.get(juddYearGroup).values());
         Set<Course> obligatoryCourses = getObligatoryCourses(academicLevel);
         if (obligatoryCourses != null) optionalCourses.removeAll(obligatoryCourses);
         Set<AcademicSubject> neverOptional = Set.of(subjectNameMap.get(SubjectName.GAMES), subjectNameMap.get(SubjectName.REGISTRATION), subjectNameMap.get(SubjectName.LEARNING_DEVELOPMENT), subjectNameMap.get(SubjectName.FORM_PERIOD));
@@ -377,7 +377,7 @@ public class JuddCoursePresets implements CoursePresets {
 
 
 
-    YearGroup getYearGroup(AcademicLevel academicLevel) {
+    JuddYearGroup getYearGroup(AcademicLevel academicLevel) {
         return yearGroupMap.get(academicLevel);
     }
 
@@ -400,19 +400,19 @@ public class JuddCoursePresets implements CoursePresets {
 
     @Override
     public int getElectivesPerStudent(AcademicLevel academicLevel) {
-        YearGroup yearGroup = getYearGroup(academicLevel);
+        JuddYearGroup juddYearGroup = getYearGroup(academicLevel);
 
         int ELECTIVES_YEAR_9 = 5;
         int ELECTIVES_YEAR_10_OR_11 = 4;
 
-        return yearGroup == YearGroup.YEAR_9 ? ELECTIVES_YEAR_9 : ELECTIVES_YEAR_10_OR_11;
+        return juddYearGroup == JuddYearGroup.YEAR_9 ? ELECTIVES_YEAR_9 : ELECTIVES_YEAR_10_OR_11;
     }
 
     @Override
     public List<Integer> getCarouselLessonAllocation(AcademicLevel academicLevel) {
-        YearGroup yearGroup = getYearGroup(academicLevel);
+        JuddYearGroup juddYearGroup = getYearGroup(academicLevel);
 
-        return switch (yearGroup) {
+        return switch (juddYearGroup) {
             case YEAR_9 -> year9LessonAllocations.get(GcseSubjectCategories.OPTION);
             case YEAR_10, YEAR_11 -> GCSELessonAllocations.get(GcseSubjectCategories.OPTION);
             case YEAR_12, YEAR_13 -> ALevelLessonAllocations.get(ALevelSubjectCategories.FLEXIBLE_CAROUSEL);

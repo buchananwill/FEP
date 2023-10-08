@@ -11,10 +11,10 @@ public class Person extends Party{
     @Transient
     private int devId = -1;
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.REFRESH})
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.REFRESH}, fetch = FetchType.EAGER)
     private PersonName personalName;
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.REFRESH})
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.REFRESH}, fetch = FetchType.EAGER)
     private PersonName familyName;
 
     /** Compiler doesn't like these annotations - but they've been tested and work fine.
@@ -38,17 +38,12 @@ public class Person extends Party{
     public Person() {
     }
 
+    public String getFullName() {
+        return getPersonalName() + " " + getMiddleNames() + " " + getFamilyName();
+    }
+
     public String getPersonalName() {
         return personalName.toString();
-    }
-
-
-    public String getFamilyName() {
-        return familyName.toString();
-    }
-
-    public String getPersonalAndFamilyNames() {
-        return getPersonalName() + " " + getFamilyName();
     }
 
     public String getMiddleNames() {
@@ -56,35 +51,37 @@ public class Person extends Party{
         return String.join(" ", middleNames.stream().map(PersonName::toString).toList());
     }
 
-    public String getFullName() {
-        return getPersonalName() + " " + getMiddleNames() + " " + getFamilyName();
-    }
-
-    public void setPersonalName(String personalName) {
-        this.personalName = PersonName.Factory.computeIfAbsent(personalName);
+    public String getFamilyName() {
+        return familyName.toString();
     }
 
     public void setFamilyName(String familyName) {
         this.familyName = PersonName.Factory.computeIfAbsent(familyName);
     }
 
+    public void setMiddleNames(List<PersonName> list) {
+        middleNames.clear();
+        middleNames.addAll(list);
+    }
+
+    public void setPersonalName(String personalName) {
+        this.personalName = PersonName.Factory.computeIfAbsent(personalName);
+    }
+
     public void addMiddleName(String middleName) {
         middleNames.add(PersonName.Factory.computeIfAbsent(middleName));
     }
 
-
-    @Override
-    public String toString() {
-        // TODO remove this when devId is deprecated.
-        int sessionId = devId < 0 ? party_id : devId;
-
-        return "{name='" + getPersonalAndFamilyNames() + "'" +
-                " id=" + sessionId +
-                '}';
-    }
-
     public int getParty_id() {
         return party_id;
+    }
+
+    @Override
+    public int hashCode() {
+        // TODO remove this transient identity option before production.
+        if (devId >= 0 ) return Objects.hash(devId);
+
+        return Objects.hash(party_id);
     }
 
     @Override
@@ -99,19 +96,20 @@ public class Person extends Party{
     }
 
     @Override
-    public int hashCode() {
-        // TODO remove this transient identity option before production.
-        if (devId >= 0 ) return Objects.hash(devId);
+    public String toString() {
+        // TODO remove this when devId is deprecated.
+        int sessionId = devId < 0 ? party_id : devId;
 
-        return Objects.hash(party_id);
+        return "{name='" + getPersonalAndFamilyNames() + "'" +
+                " id=" + sessionId +
+                '}';
+    }
+
+    public String getPersonalAndFamilyNames() {
+        return getPersonalName() + " " + getFamilyName();
     }
 
     public int getDevId() {
         return devId;
-    }
-
-    public void setMiddleNames(List<PersonName> list) {
-        middleNames.clear();
-        middleNames.addAll(list);
     }
 }

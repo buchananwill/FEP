@@ -1,6 +1,6 @@
 package com.futuredyme.Sandbox;
 
-public enum YearGroup {
+public enum JuddYearGroup {
 
     YEAR_1,
     YEAR_2,

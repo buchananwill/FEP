@@ -14,7 +14,7 @@ public class UnitTests {
         RandomNameGenerator randomNameGenerator = new RandomNameGenerator();
 
         // Test Year Data.
-        YearGroup yearGroup = YearGroup.YEAR_12;
+        JuddYearGroup juddYearGroup = JuddYearGroup.YEAR_12;
         JuddCoursePresets juddCourses = new JuddCoursePresets();
         RandomElectiveSubjects randomElectiveSubjects = new RandomElectiveSubjects(juddCourses);
         int electivesPerPerson = 4;
@@ -25,10 +25,10 @@ public class UnitTests {
 
         for (int i = 0; i < 1; i++) {
             List<Person> randomPersons = generatePersons(numberOfPersonsPerYear, randomNameGenerator);
-            Map<Person, Set<Course>> electiveChoices = Utils.randomiseElectives(randomPersons, randomElectiveSubjects, yearGroup, electivesPerPerson);
+            Map<Person, Set<Course>> electiveChoices = Utils.randomiseElectives(randomPersons, randomElectiveSubjects, juddYearGroup, electivesPerPerson);
 
             Map<Course, CarouselElement<Course>> courseCarouselElementMap =
-                    juddCourses.getOptionalCourses(juddCourses.getAcademicLevel(yearGroup)).stream().collect(Collectors.toMap(course -> course, CarouselElement::new));
+                    juddCourses.getOptionalCourses(juddCourses.getAcademicLevel(juddYearGroup)).stream().collect(Collectors.toMap(course -> course, CarouselElement::new));
 
             List<Set<CarouselElement<Course>>> electivesAsCarouselElements =
                     electiveChoices.values().stream().map(courses -> courses.stream().map(courseCarouselElementMap::get).collect(Collectors.toSet())).toList();

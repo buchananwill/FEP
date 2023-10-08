@@ -57,11 +57,11 @@ public class RandomElectiveSubjects {
 
     }
 
-    public List<Course> getControlledRandomElectives(int howMany, YearGroup yearGroup) {
-        AcademicLevel academicLevel = coursePresets.getAcademicLevel(yearGroup);
+    public List<Course> getControlledRandomElectives(int howMany, JuddYearGroup juddYearGroup) {
+        AcademicLevel academicLevel = coursePresets.getAcademicLevel(juddYearGroup);
 
         Set<Course> optionalCourses = coursePresets.getOptionalCourses(academicLevel);
-        switch (yearGroup) {
+        switch (juddYearGroup) {
             case YEAR_9, YEAR_10, YEAR_11 -> {
                 List<Course> courseList = new ArrayList<>();
                 optionalCourses.forEach(course -> {

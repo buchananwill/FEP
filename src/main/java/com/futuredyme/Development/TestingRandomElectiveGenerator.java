@@ -22,7 +22,7 @@ public class TestingRandomElectiveGenerator {
         RandomNameGenerator randomNameGenerator = new RandomNameGenerator();
 
         // Test Year groups.
-        YearGroup yearGroup = YearGroup.YEAR_12;
+        JuddYearGroup juddYearGroup = JuddYearGroup.YEAR_12;
         // Generalised LessonCycle Registry.
         LessonCycleRegistry cycleRegistry = new LessonCycleRegistry();
         CycleBoxRegistry cycleBoxRegistry = new CycleBoxRegistry();
@@ -36,12 +36,12 @@ public class TestingRandomElectiveGenerator {
         RandomElectiveSubjects randomElectiveSubjects = new RandomElectiveSubjects(juddCourses);
         int sum = 0;
         int sampleSize = 1;
-        int numberOfElectivesAvailable = juddCourses.getOptionalCourses(juddCourses.getAcademicLevel(yearGroup)).size();
+        int numberOfElectivesAvailable = juddCourses.getOptionalCourses(juddCourses.getAcademicLevel(juddYearGroup)).size();
 
         for (int i = 0; i < sampleSize; i++) {
         List<Person> personsList = generatePersons(numberOfPersonsPerYear, randomNameGenerator);
 
-        Map<Person, Set<Course>> yearGroupElectives = Utils.randomiseElectives(personsList, randomElectiveSubjects, yearGroup, 4);
+        Map<Person, Set<Course>> yearGroupElectives = Utils.randomiseElectives(personsList, randomElectiveSubjects, juddYearGroup, 4);
 
 
 //        System.out.println("Electives available: " + numberOfElectivesAvailable);

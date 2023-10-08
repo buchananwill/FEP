@@ -183,8 +183,11 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
     }
 
     public int getSessionId() {
-        int id = sessionId != null ? sessionId : -1;
-        id = id < 0 ? lessonCycleId : -1;
+        int id = sessionId != null ?
+                sessionId
+                : -1;
+        id = id < 0 && lessonCycleId != null ? lessonCycleId : id;
+
         return id;
     }
 
