@@ -7,7 +7,7 @@ import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxBuilder;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryBuilder;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.LessonCycleRegistry;
+import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.School.Builders.PreComputedQueueSchoolBuilder;
 import com.futuredyme.Data.EducationScheduling.School.Builders.GroundworksByAcademicLevelOnly;
 import com.futuredyme.Data.EducationScheduling.School.Groundworks;
@@ -22,7 +22,7 @@ import com.futuredyme.Development.Benchmark;
 import com.futuredyme.GUI.Frames.GUITest;
 import com.futuredyme.GUI.UISetup;
 import com.futuredyme.Sandbox.*;
-import com.futuredyme.Utils.HibernateConfiguration;
+import com.futuredyme.Utils.HibernateInitDatabase;
 import org.hibernate.SessionFactory;
 
 import java.time.Duration;
@@ -190,12 +190,10 @@ public class Main {
             Benchmark.peakConcurrencyPerDepartment(cycleRegistry.getRegistrySnapshot(), timetableQuery);
         }
 
-        SessionFactory sessionFactory = HibernateConfiguration.getSessionFactory();
+        SessionFactory sessionFactory = HibernateInitDatabase.getSessionFactory();
 
         sessionFactory.inTransaction(session -> {
-            session.persist("Judd Timetable", juddCycleConstants);
-            persistEntitySource(session, cycleRegistry.stream().toList());
-            persistEntitySource(session, personRegistry.getAllEntries().stream().toList());
+            persistEntitySource(session, new ArrayList<>(cycleRegistry.getAllLessonCycles()));
             session.flush();
 
         });

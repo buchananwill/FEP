@@ -57,9 +57,7 @@ public final class Curriculum {
         this.academicLevel = academicLevel;
     }
 
-    public AcademicSubject academicSubject() {
-        return academicSubject;
-    }
+
 
     public AcademicLevel academicLevel() {
         return academicLevel;

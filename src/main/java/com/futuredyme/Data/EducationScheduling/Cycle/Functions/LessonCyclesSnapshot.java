@@ -58,7 +58,7 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
         return lessonCyclesSnapshot.stream()
                 .map(LessonCycle::getCourse)
                 .map(Course::getCurriculum)
-                .map(Curriculum::academicSubject)
+                .map(Curriculum::getAcademicSubject)
                 .collect(Collectors.toSet())
                 .stream().toList();
     }

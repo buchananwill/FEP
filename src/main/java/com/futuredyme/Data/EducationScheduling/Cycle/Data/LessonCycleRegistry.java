@@ -1,12 +1,14 @@
-package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
+package com.futuredyme.Data.EducationScheduling.Cycle.Data;
 
 import com.futuredyme.Data.Education.AcademicSubject;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.LessonCyclesSnapshot;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectConcurrencySnapshot;
 import com.futuredyme.Data.EducationScheduling.Filters;
 
 import com.futuredyme.Data.Party.Type.Person;
 import com.futuredyme.Data.Scheduling.Models.CombinedCycleSubSpan;
 import com.futuredyme.Data.Scheduling.Models.CycleSubSpan;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -14,37 +16,40 @@ import java.util.stream.Stream;
 
 public class LessonCycleRegistry {
 
-    private final Set<LessonCycle> allLessonCycles = new HashSet<>();
+    private final Map<AcademicSubject, Set<LessonCycle>> allLessonCycles = new HashMap<>();
 
     private final HashMap<AcademicSubject, Map<CycleSubSpan, Set<LessonCycle>>> exclusionCache = new HashMap<>();
 
     private LessonCyclesSnapshot currentSnapshot;
 
     public Set<LessonCycle> getAllLessonCycles() {
-        return new HashSet<>(allLessonCycles);
+        return new HashSet<>(allLessonCycles.values().stream().flatMap(Set::stream).toList());
     }
 
     public Stream<LessonCycle> stream(){
-        return allLessonCycles.stream();
+        return getAllLessonCycles().stream();
     }
 
     public synchronized void enrollPersonInCycle(Person person, LessonCycle lessonCycle) {
-        lessonCycle.enrollPerson(person);
+        lessonCycle.getEnrolledPersons().add(person);
     }
 
     public synchronized void unEnrollPersonFromCycle(Person person, LessonCycle lessonCycle) {
-        lessonCycle.enrollPerson(person);
+        lessonCycle.getEnrolledPersons().remove(person);
     }
 
 
-    public synchronized boolean removeEntry(LessonCycle lessonCycle) {
-        boolean stateChange = allLessonCycles.remove(lessonCycle);
+    public synchronized boolean removeEntry(@NotNull LessonCycle lessonCycle) {
+        Set<LessonCycle> lessonCycles = this.allLessonCycles.get(lessonCycle.getSubject());
+        boolean stateChange = lessonCycles!=null && lessonCycles.remove(lessonCycle);
         if (stateChange) currentSnapshot = null;
         return stateChange;
     }
 
-    public synchronized boolean addEntry(LessonCycle lessonCycle) {
-        boolean stateChange = allLessonCycles.add(lessonCycle);
+    public synchronized boolean addEntry(@NotNull LessonCycle lessonCycle) {
+        AcademicSubject subject = lessonCycle.getSubject();
+        Set<LessonCycle> lessonCycles = subject !=null ? allLessonCycles.computeIfAbsent(subject, k-> new HashSet<>()) : null;
+        boolean stateChange = lessonCycles != null && lessonCycles.add(lessonCycle);
         if (stateChange) currentSnapshot = null;
         return stateChange;
     }
@@ -52,7 +57,7 @@ public class LessonCycleRegistry {
         boolean stateChange = lessonCycle.removeLesson(combinedCycleSubSpan);
         if (stateChange) {
             currentSnapshot = null;
-            AcademicSubject academicSubject = lessonCycle.getCourse().getCurriculum().academicSubject();
+            AcademicSubject academicSubject = lessonCycle.getCourse().getCurriculum().getAcademicSubject();
             exclusionCache.remove(academicSubject);
         }
         return stateChange;
@@ -62,7 +67,7 @@ public class LessonCycleRegistry {
         boolean stateChange = lessonCycle.addLesson(combinedCycleSubSpan);
         if (stateChange) {
             currentSnapshot = null;
-            AcademicSubject academicSubject = lessonCycle.getCourse().getCurriculum().academicSubject();
+            AcademicSubject academicSubject = lessonCycle.getCourse().getCurriculum().getAcademicSubject();
             exclusionCache.remove(academicSubject);
         }
         return stateChange;
@@ -106,8 +111,8 @@ public class LessonCycleRegistry {
         for (AcademicSubject academicSubject : existingSubjectCaches) {
             updatedExclusionCache.put(academicSubject, this.exclusionCache.get(academicSubject));
         }
-        Set<LessonCycle> cyclesNeedingUpdating = allLessonCycles.stream()
-                .filter(lessonCycle -> !existingSubjectCaches.contains(lessonCycle.getCourse().getCurriculum().academicSubject()))
+        Set<LessonCycle> cyclesNeedingUpdating = getAllLessonCycles().stream()
+                .filter(lessonCycle -> !existingSubjectCaches.contains(lessonCycle.getSubject()))
                 .collect(Collectors.toSet());
 
         for (LessonCycle lessonCycle : cyclesNeedingUpdating
@@ -121,7 +126,7 @@ public class LessonCycleRegistry {
         }
 
         currentSnapshot = new LessonCyclesSnapshot(
-                new HashSet<>(allLessonCycles),
+                new HashSet<>(getAllLessonCycles()),
                 new HashMap<>(updatedExclusionCache)
         );
     }

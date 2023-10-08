@@ -32,7 +32,7 @@ public class CombinedCycleSubSpan implements Comparable<CombinedCycleSubSpan>, W
             inverseJoinColumns = @JoinColumn(name = "cycle_timespan_id")
     )
     private Set<CycleSubSpan> cycleSubSpans = new HashSet<>();
-    @ManyToOne
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private Cycle parentCycle;
     private int size;
     @Id

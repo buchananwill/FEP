@@ -65,7 +65,7 @@ public class RandomElectiveSubjects {
             case YEAR_9, YEAR_10, YEAR_11 -> {
                 List<Course> courseList = new ArrayList<>();
                 optionalCourses.forEach(course -> {
-                    String subjectName = course.getCurriculum().academicSubject().subjectName();
+                    String subjectName = course.getCurriculum().getAcademicSubject().subjectName();
                     if (!GCSEpools.containsKey(subjectName))
                         throw new IllegalArgumentException("Subject weighting not found: " + subjectName);
                     for (int i = 0; i < GCSEpools.get(subjectName); i++) {
@@ -88,7 +88,7 @@ public class RandomElectiveSubjects {
                 List<Course> courseList = new ArrayList<>();
                 optionalCourses.forEach(course -> {
                     Map<String, Integer> mapContainingCourse = null;
-                    String subjectName = course.getCurriculum().academicSubject().subjectName();
+                    String subjectName = course.getCurriculum().getAcademicSubject().subjectName();
                     if (ALevelPools1.containsKey(subjectName)) mapContainingCourse = ALevelPools1;
                     else if (ALevelPools2.containsKey(subjectName)) mapContainingCourse = ALevelPools2;
                     else if (ALevelPools3.containsKey(subjectName)) mapContainingCourse = ALevelPools3;
@@ -105,24 +105,24 @@ public class RandomElectiveSubjects {
                     Collections.shuffle(courseList);
                     Course nextCourse = courseList.remove(0);
                     coursesToReturn.add(nextCourse);
-                    String subjectAlreadyChosen = nextCourse.getCurriculum().academicSubject().subjectName();
+                    String subjectAlreadyChosen = nextCourse.getCurriculum().getAcademicSubject().subjectName();
                     if (subjectAlreadyChosen.equals(SubjectName.MATHS.toString())) {
                         courseList.removeIf(course -> {
-                            String subjectName = course.getCurriculum().academicSubject().subjectName();
+                            String subjectName = course.getCurriculum().getAcademicSubject().subjectName();
                             return subjectName.equals(SubjectName.FURTHER_MATHS_2.toString()) ||
                                     subjectName.equals(SubjectName.FURTHER_MATHS_1.toString());
                         });
                     } else if (subjectAlreadyChosen.equals(SubjectName.FURTHER_MATHS_1.toString())) {
                         courseList.removeIf(course -> {
-                            String subjectName = course.getCurriculum().academicSubject().subjectName();
+                            String subjectName = course.getCurriculum().getAcademicSubject().subjectName();
                             return subjectName.equals(SubjectName.MATHS.toString());
                         });
                         Course fMaths2 = courseList.stream().filter(course ->
-                                        course.getCurriculum().academicSubject().subjectName().equals(SubjectName.FURTHER_MATHS_2.toString()))
+                                        course.getCurriculum().getAcademicSubject().subjectName().equals(SubjectName.FURTHER_MATHS_2.toString()))
                                 .findFirst().orElseThrow();
                         if (coursesToReturn.size() == howMany) {
                             Course courseNotMaths = coursesToReturn.stream().filter(course -> {
-                                String subjectName = course.getCurriculum().academicSubject().subjectName();
+                                String subjectName = course.getCurriculum().getAcademicSubject().subjectName();
                                 return !subjectName.equals(SubjectName.FURTHER_MATHS_1.toString()) && !subjectName.equals(SubjectName.FURTHER_MATHS_2.toString());
                             }).findFirst().orElseThrow();
                             coursesToReturn.remove(courseNotMaths);
@@ -130,15 +130,15 @@ public class RandomElectiveSubjects {
                         coursesToReturn.add(fMaths2);
                     } else if (subjectAlreadyChosen.equals(SubjectName.FURTHER_MATHS_2.toString())) {
                         courseList.removeIf(course -> {
-                            String subjectName = course.getCurriculum().academicSubject().subjectName();
+                            String subjectName = course.getCurriculum().getAcademicSubject().subjectName();
                             return subjectName.equals(SubjectName.MATHS.toString());
                         });
                         Course fMaths1 = courseList.stream().filter(course ->
-                                        course.getCurriculum().academicSubject().subjectName().equals(SubjectName.FURTHER_MATHS_1.toString()))
+                                        course.getCurriculum().getAcademicSubject().subjectName().equals(SubjectName.FURTHER_MATHS_1.toString()))
                                 .findFirst().orElseThrow();
                         if (coursesToReturn.size() == howMany) {
                             Course courseNotMaths = coursesToReturn.stream().filter(course -> {
-                                String subjectName = course.getCurriculum().academicSubject().subjectName();
+                                String subjectName = course.getCurriculum().getAcademicSubject().subjectName();
                                 return !subjectName.equals(SubjectName.FURTHER_MATHS_1.toString()) && !subjectName.equals(SubjectName.FURTHER_MATHS_2.toString());
                             }).findFirst().orElseThrow();
                             coursesToReturn.remove(courseNotMaths);

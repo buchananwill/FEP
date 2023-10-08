@@ -23,7 +23,7 @@ import org.hibernate.tool.schema.Action;
 
 import static java.lang.Boolean.TRUE;
 
-public class HibernateConfiguration {
+public class HibernateUpdateDatabase {
     public static SessionFactory getSessionFactory() {
         return new Configuration()
                         // Add the annotated classes here
@@ -55,11 +55,10 @@ public class HibernateConfiguration {
                 .setProperty("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect")
                 .setProperty("hibernate.connection.url", "jdbc:postgresql://localhost:5432/future_education_paradigm")
                         // Credentials
-                        .setProperty("hibernate.connection.username", "postgres")
-                        .setProperty("hibernate.connection.password", "pbl1mbl3S")
+                        .setProperty("hibernate.connection.username", System.getenv("DB_USERNAME"))
+                        .setProperty("hibernate.connection.password", System.getenv("DB_PASSWORD"))
                         // Automatic schema export
-                        .setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION,
-                                Action.SPEC_ACTION_DROP_AND_CREATE)
+                        .setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.ACTION_UPDATE)
                         // SQL statement logging
                         .setProperty(AvailableSettings.SHOW_SQL, TRUE.toString())
                         .setProperty(AvailableSettings.FORMAT_SQL, TRUE.toString())

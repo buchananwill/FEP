@@ -122,8 +122,8 @@ public class JuddCoursePresets implements CoursePresets {
         year8LessonAllocations.put(SubjectName.PHYSICS, List.of(1, 1, 1));
     }    private Set<Course> obligatoryLowerSchoolCourses(YearGroup yearGroup) {
         Set<Course> obligatoryCourses = new HashSet<>(yearSubjectCourseMap.get(yearGroup).values());
-        obligatoryCourses.removeIf(course -> course.getCurriculum().academicSubject().equals(subjectNameMap.get(SubjectName.GAMES)));
-        obligatoryCourses.removeIf(course -> course.getCurriculum().academicSubject().equals(subjectNameMap.get(SubjectName.REGISTRATION)));
+        obligatoryCourses.removeIf(course -> course.getCurriculum().getAcademicSubject().equals(subjectNameMap.get(SubjectName.GAMES)));
+        obligatoryCourses.removeIf(course -> course.getCurriculum().getAcademicSubject().equals(subjectNameMap.get(SubjectName.REGISTRATION)));
         return obligatoryCourses;
     }
 
@@ -212,7 +212,7 @@ public class JuddCoursePresets implements CoursePresets {
     }
 
     private void swapFurtherMathsToBeAMathsSubject(Course createdCourse) {
-        String subjectName = createdCourse.getCurriculum().academicSubject().subjectName();
+        String subjectName = createdCourse.getCurriculum().getAcademicSubject().subjectName();
         if (subjectName.equals(SubjectName.FURTHER_MATHS_1.toString()) || subjectName.equals(SubjectName.FURTHER_MATHS_2.toString())) {
             AcademicLevel academicLevel = createdCourse.getCurriculum().getAcademicLevel();
             YearGroup yearGroup = getYearGroup(academicLevel);
@@ -226,7 +226,7 @@ public class JuddCoursePresets implements CoursePresets {
     private boolean specificLessonAllocation(Builder builder) {
         Curriculum curriculum = builder.getCurriculum();
         int level = curriculum.academicLevel().getRank();
-        SubjectName name = SubjectName.valueOf(curriculum.academicSubject().toString());
+        SubjectName name = SubjectName.valueOf(curriculum.getAcademicSubject().toString());
         List<Integer> totalAllocation;
 
 
@@ -257,7 +257,7 @@ public class JuddCoursePresets implements CoursePresets {
         Curriculum curriculum = builder.getCurriculum();
         ;
         int rank = curriculum.academicLevel().getRank();
-        String academicSubject = curriculum.academicSubject().subjectName();
+        String academicSubject = curriculum.getAcademicSubject().subjectName();
         if (academicSubject.equals(SubjectName.MATHS.toString()) && (rank >= 7 && rank <= 11)) {
             builder.setLessonBandwidth(6);
         } else if (academicSubject.equals(SubjectName.DESIGN_AND_T.toString()) && (rank == 7 || rank == 8)) {
@@ -326,8 +326,8 @@ public class JuddCoursePresets implements CoursePresets {
         Set<Course> obligatoryCourses = new HashSet<>();
         List<SubjectName> subjectNames = List.of(SubjectName.ENGLISH, SubjectName.MATHS, SubjectName.PE, SubjectName.RS, SubjectName.BIOLOGY, SubjectName.CHEMISTRY, SubjectName.PHYSICS);
         subjectNames.forEach(subjectName -> obligatoryCourses.add(yearSubjectCourseMap.get(yearGroup).get(subjectName)));
-        obligatoryCourses.removeIf(course -> course.getCurriculum().academicSubject().equals(subjectNameMap.get(SubjectName.GAMES)));
-        obligatoryCourses.removeIf(course -> course.getCurriculum().academicSubject().equals(subjectNameMap.get(SubjectName.REGISTRATION)));
+        obligatoryCourses.removeIf(course -> course.getCurriculum().getAcademicSubject().equals(subjectNameMap.get(SubjectName.GAMES)));
+        obligatoryCourses.removeIf(course -> course.getCurriculum().getAcademicSubject().equals(subjectNameMap.get(SubjectName.REGISTRATION)));
         return obligatoryCourses;
     }
 
@@ -367,7 +367,7 @@ public class JuddCoursePresets implements CoursePresets {
         Set<Course> obligatoryCourses = getObligatoryCourses(academicLevel);
         if (obligatoryCourses != null) optionalCourses.removeAll(obligatoryCourses);
         Set<AcademicSubject> neverOptional = Set.of(subjectNameMap.get(SubjectName.GAMES), subjectNameMap.get(SubjectName.REGISTRATION), subjectNameMap.get(SubjectName.LEARNING_DEVELOPMENT), subjectNameMap.get(SubjectName.FORM_PERIOD));
-        optionalCourses.removeIf(course -> neverOptional.contains(course.getCurriculum().academicSubject()));
+        optionalCourses.removeIf(course -> neverOptional.contains(course.getCurriculum().getAcademicSubject()));
         return optionalCourses;
     }
 

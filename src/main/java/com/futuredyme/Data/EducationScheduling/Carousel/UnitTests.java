@@ -72,7 +72,7 @@ public class UnitTests {
             carouselGroupings.forEach(list -> {
 
                 System.out.println("\nNext grouping: ");
-                list.forEach(element -> System.out.println(element.getMappedElement().getCurriculum().academicSubject().subjectName()));
+                list.forEach(element -> System.out.println(element.getMappedElement().getCurriculum().getAcademicSubject().subjectName()));
                 System.out.println("Total: " + list.size() + "\n");
             });
 
@@ -80,7 +80,7 @@ public class UnitTests {
 
             carouselGroupings1.forEach(set -> {
                 System.out.println("\nNext grouping: ");
-                set.forEach(element -> System.out.println(element.getMappedElement().getCurriculum().academicSubject().subjectName()));
+                set.forEach(element -> System.out.println(element.getMappedElement().getCurriculum().getAcademicSubject().subjectName()));
                 System.out.println("Total: " + set.size() + "\n");
             });
 

@@ -7,7 +7,7 @@ import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryRegistryReadOnly;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.LessonCycleRegistry;
+import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.School.TaskQueueBuilder;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
 import com.futuredyme.Data.HungarianAuction.Process.*;
@@ -187,7 +187,7 @@ public class PreComputedQueueSchoolBuilder {
         }
         Set<? extends CycleFactory> collect = new HashSet<>(cycleBoxHierarchy.stream().map(cycleFactoryRegistryReadOnly::getFactories).flatMap(List::stream).toList());
         personSingleLayerCycleBox.getContentsIncludingParents().stream().map(cycleFactoryCanTessellate -> (LessonCycle) cycleFactoryCanTessellate).forEach(lessonCycle -> lessonCycleRegistry.enrollPersonInCycle(person, lessonCycle));
-        Map<Boolean, List<LessonCycle>> isCarouselCycleMap = collect.stream().map(CycleFactory::build).collect(Collectors.groupingBy(lessonCycle -> lessonCycle.getCourse().getCurriculum().academicSubject().equals(CarouselFactory.CAROUSEL)));
+        Map<Boolean, List<LessonCycle>> isCarouselCycleMap = collect.stream().map(CycleFactory::build).collect(Collectors.groupingBy(lessonCycle -> lessonCycle.getCourse().getCurriculum().getAcademicSubject().equals(CarouselFactory.CAROUSEL)));
         if (isCarouselCycleMap!=null) {
             List<LessonCycle> lessonCycles = isCarouselCycleMap.get(false);
             List<LessonCycle> carouselCycles = isCarouselCycleMap.get(true);

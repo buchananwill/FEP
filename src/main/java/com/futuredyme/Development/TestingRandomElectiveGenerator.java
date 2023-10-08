@@ -2,7 +2,7 @@ package com.futuredyme.Development;
 
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.LessonCycleRegistry;
+import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleRegistry;
 import com.futuredyme.Data.Party.Type.Person;
 import com.futuredyme.Data.Scheduling.Models.Cycle;
 import com.futuredyme.GUI.UISetup;

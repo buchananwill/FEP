@@ -3,6 +3,7 @@ package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
+import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFunctions.AllocationCostFunction;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
@@ -319,7 +320,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     public String getSubjectName() {
-        return getCourse().getCurriculum().academicSubject().subjectName();
+        return getCourse().getCurriculum().getAcademicSubject().subjectName();
     }
 
     public Course getCourse() {

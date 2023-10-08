@@ -41,7 +41,7 @@ public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
     @Override
     public Set<CycleFactory> getFactories(AcademicSubject academicSubject) {
         return getFactories().stream()
-                .filter(cycleFactory -> cycleFactory.getCourse().getCurriculum().academicSubject().equals(academicSubject))
+                .filter(cycleFactory -> cycleFactory.getCourse().getCurriculum().getAcademicSubject().equals(academicSubject))
                 .collect(Collectors.toSet());
     }
 

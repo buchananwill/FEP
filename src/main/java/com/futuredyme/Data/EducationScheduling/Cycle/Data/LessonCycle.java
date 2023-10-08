@@ -25,7 +25,7 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
 
     @Id
     @GeneratedValue
-    Integer LessonCycleId;
+    Integer lessonCycleId;
 
     @Transient
     Integer sessionId;
@@ -37,17 +37,25 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
             inverseJoinColumns = @JoinColumn(name = "combined_cycle_timespan_id")
     )
     private Set<CombinedCycleSubSpan> lessons = new TreeSet<>();
-    @Transient
+
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinTable(
+            name = "lesson_cycle_enrollments",
+            joinColumns = @JoinColumn(name = "lesson_cycle_id"),
+            inverseJoinColumns = @JoinColumn(name = "person_id")
+    )
     private Set<Person> enrolledPersons = new HashSet<>();
+
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private Course course;
+
     private boolean buildStatus = false;
     public LessonCycle(Course course) {
         if (course == null) {
             throw new IllegalArgumentException("Course must be provided.");
         }
         this.course = course;
-        this.sessionId = subjectIdentifier.getNextID(course.getCurriculum().academicSubject());
+        this.sessionId = subjectIdentifier.getNextID(course.getCurriculum().getAcademicSubject());
     }
 
     public LessonCycle() {
@@ -68,7 +76,7 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
     }
 
     public Set<Person> getEnrolledPersons() {
-        return new HashSet<>(enrolledPersons);
+        return enrolledPersons;
     }
 
     public void setEnrolledPersons(Set<Person> enrolledPersons) {
@@ -89,13 +97,6 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
 
     public Stream<CycleSubSpan> stream() {
         return lessons.stream().flatMap(CombinedCycleSubSpan::streamPeriods);
-    }
-
-    public void enrollPerson(Person person) {
-        if (getVacancies()==0) {
-            throw new IllegalArgumentException("Enrollment not possible - lesson cycle is at capacity.");
-        }
-        enrolledPersons.add(person);
     }
 
     public int getVacancies() {
@@ -162,7 +163,7 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
     }
 
     public AcademicSubject getSubject() {
-        return course.getCurriculum().academicSubject();
+        return course.getCurriculum().getAcademicSubject();
     }
 
     @Override
@@ -177,11 +178,14 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
 
     @Override
     public String toString() {
+
         return "LessonCycle{" + course + getSessionId();
     }
 
     public int getSessionId() {
-        return sessionId;
+        int id = sessionId != null ? sessionId : -1;
+        id = id < 0 ? lessonCycleId : -1;
+        return id;
     }
 
     public boolean hasPerson(Person person) {
