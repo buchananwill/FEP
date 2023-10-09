@@ -17,7 +17,7 @@ import java.util.List;
 public class StudentService {
     public static List<Student> getStudents() {
         List<YearGroup> yearGroups = getYearGroups();
-        return yearGroups.stream().flatMap(yearGroup -> yearGroup.getStudentList().stream()).sorted(getYearThenNameComparator()).toList();
+        return yearGroups.stream().flatMap(yearGroup -> yearGroup.getStudentList().stream()).sorted(getYearThenNameComparator()).limit(100).toList();
     }
 
     private static Student convertPersonToStudent(Person person) {
@@ -57,6 +57,7 @@ public class StudentService {
     }
 
     public static List<Student> getStudentsByName(String q) {
-        return StudentService.getStudents().stream().filter(student -> student.getName().toLowerCase().contains(q.toLowerCase())).toList();
+        return getYearGroups().stream().flatMap(yearGroup -> yearGroup.getStudentList().stream()).sorted(getYearThenNameComparator()).filter(student -> student.getName().toLowerCase().contains(q.toLowerCase())).limit(100).toList();
+
     }
 }
