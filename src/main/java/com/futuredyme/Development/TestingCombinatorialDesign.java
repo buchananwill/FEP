@@ -1,6 +1,6 @@
 package com.futuredyme.Development;
 
-import com.futuredyme.Data.Party.Type.Person;
+import com.futuredyme.Data.Generic.Party.Type.Person;
 import com.futuredyme.Sandbox.*;
 import com.futuredyme.Utils.ExhuastiveIterativeCombinatorial;
 

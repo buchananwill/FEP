@@ -1,12 +1,12 @@
 package com.futuredyme.Data.EducationScheduling.School.Builders;
 
-import com.futuredyme.Data.Education.AcademicLevel;
+import com.futuredyme.Data.Specific.Education.AcademicLevel;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryBuilder;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.EducationScheduling.School.Groundworks;
-import com.futuredyme.Data.Party.Type.Person;
+import com.futuredyme.Data.Generic.Party.Type.Person;
 import com.futuredyme.Development.TimerLogger;
 import org.jetbrains.annotations.NotNull;
 

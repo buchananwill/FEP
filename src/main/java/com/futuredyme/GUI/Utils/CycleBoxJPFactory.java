@@ -2,8 +2,8 @@ package com.futuredyme.GUI.Utils;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
-import com.futuredyme.Data.Scheduling.Models.Cycle;
-import com.futuredyme.Data.Scheduling.Models.CycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
 import com.futuredyme.GUI.Interfaces.SchedulingAction;
 import com.futuredyme.GUI.Panels.CycleBoxJP;
 import com.futuredyme.GUI.Panels.PeriodJP;

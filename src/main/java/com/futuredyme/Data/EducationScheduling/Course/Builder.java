@@ -1,6 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Course;
 
-import com.futuredyme.Data.Education.Curriculum;
+import com.futuredyme.Data.Specific.Education.Curriculum;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 
 import java.util.List;

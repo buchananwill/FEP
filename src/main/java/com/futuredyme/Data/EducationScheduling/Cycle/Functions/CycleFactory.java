@@ -8,9 +8,9 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFun
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
-import com.futuredyme.Data.Scheduling.Models.CombinedCycleSubSpan;
-import com.futuredyme.Data.Scheduling.Models.CycleSubSpan;
-import com.futuredyme.Data.Scheduling.Functions.TimetableQuery;
+import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Tessellation.Observer;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 import org.jetbrains.annotations.Nullable;

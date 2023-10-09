@@ -1,7 +1,8 @@
 package com.futuredyme.Sandbox;
 
 import com.futuredyme.Data.EducationScheduling.Course.Course;
-import com.futuredyme.Data.Party.Type.Person;
+import com.futuredyme.Data.Generic.Party.Type.Person;
+import com.futuredyme.Data.Specific.Education.ElectiveRanking;
 
 import java.util.HashSet;
 import java.util.List;
@@ -11,11 +12,18 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class Utils {
-    public static Map<Person, Set<Course>> randomiseElectives(List<Person> personList, RandomElectiveSubjects randomElectiveSubjects, JuddYearGroup juddYearGroup, int howMany) {
+    public static Map<Person, Set<Course>> randomiseElectives(List<Person> personList, RandomElectiveSubjects randomElectiveSubjects, JuddYearGroup juddYearGroup, int howMany, Map<Person, ElectiveRanking> personElectiveRankingMap) {
 
         return personList.stream().collect(Collectors.toMap(
                         person -> person,
-                        person -> new HashSet<>(randomElectiveSubjects.getControlledRandomElectives(howMany, juddYearGroup))
+                        person -> {
+                            // Some extremely hack-y code to avoid changing the sandbox generator.
+                            ElectiveRanking electiveRanking = new ElectiveRanking();
+                            electiveRanking.setConsumer(person);
+                            List<Course> controlledRandomElectives = randomElectiveSubjects.getControlledRandomElectives(howMany, juddYearGroup);
+                            controlledRandomElectives.forEach(electiveRanking::addCourse);
+                            personElectiveRankingMap.put(person, electiveRanking);
+                            return new HashSet<>(controlledRandomElectives);}
                 )
         );
     }

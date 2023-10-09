@@ -1,9 +1,9 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.Scheduling.Models.CombinedCycleSubSpan;
-import com.futuredyme.Data.Scheduling.Models.TimeSpan;
-import com.futuredyme.Data.Scheduling.Models.Cycle;
-import com.futuredyme.Data.Scheduling.Models.CycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Models.TimeSpan;
+import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
 
 import java.time.DayOfWeek;
 import java.time.Duration;
@@ -145,7 +145,7 @@ public class JuddTimetableConstants {
         Function<List<CycleSubSpan>, Boolean> continuousLessonCalculator = getContinuousLessonCalculator(juddCycle);
 
 
-        Set<CombinedCycleSubSpan> validCombinedCycleSubSpans = juddCycle.getValidCombinedCycleTimeSpanSizes().stream()
+        Set<CombinedCycleSubSpan> validCombinedCycleSubSpans = juddCycle.getValidCombinedCycleSubSpanSizes().stream()
                 .flatMap(size -> IntStream.range(0, juddCycle.getCycleTimeSpans().size() - size + 1)
                         .mapToObj(i -> juddCycle.getCycleTimeSpans().subList(i, i + size))
                         .filter(continuousLessonCalculator::apply)

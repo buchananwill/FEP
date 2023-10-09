@@ -3,15 +3,12 @@ package com.futuredyme.Development;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleRegistry;
-import com.futuredyme.Data.Party.Type.Person;
-import com.futuredyme.Data.Scheduling.Models.Cycle;
+import com.futuredyme.Data.Generic.Party.Type.Person;
+import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
 import com.futuredyme.GUI.UISetup;
 import com.futuredyme.Sandbox.*;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 import static com.futuredyme.Sandbox.Utils.generatePersons;
 
@@ -41,7 +38,7 @@ public class TestingRandomElectiveGenerator {
         for (int i = 0; i < sampleSize; i++) {
         List<Person> personsList = generatePersons(numberOfPersonsPerYear, randomNameGenerator);
 
-        Map<Person, Set<Course>> yearGroupElectives = Utils.randomiseElectives(personsList, randomElectiveSubjects, juddYearGroup, 4);
+        Map<Person, Set<Course>> yearGroupElectives = Utils.randomiseElectives(personsList, randomElectiveSubjects, juddYearGroup, 4, new HashMap<>());
 
 
 //        System.out.println("Electives available: " + numberOfElectivesAvailable);

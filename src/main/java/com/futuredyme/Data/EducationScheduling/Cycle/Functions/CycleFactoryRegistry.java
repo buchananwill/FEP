@@ -1,7 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
-import com.futuredyme.Data.Education.AcademicLevel;
-import com.futuredyme.Data.Education.AcademicSubject;
+import com.futuredyme.Data.Specific.Education.AcademicLevel;
+import com.futuredyme.Data.Specific.Education.AcademicSubject;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;

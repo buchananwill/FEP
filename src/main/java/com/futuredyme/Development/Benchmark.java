@@ -1,15 +1,15 @@
 package com.futuredyme.Development;
 
-import com.futuredyme.Data.Education.AcademicSubject;
+import com.futuredyme.Data.Specific.Education.AcademicSubject;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectConcurrencySnapshot;
-import com.futuredyme.Data.Scheduling.Models.Cycle;
-import com.futuredyme.Data.Scheduling.Models.CycleSubSpan;
-import com.futuredyme.Data.Scheduling.Functions.TimetableQuery;
+import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 import com.futuredyme.Sandbox.SubjectName;
 import com.futuredyme.Utils.CartesianProduct;

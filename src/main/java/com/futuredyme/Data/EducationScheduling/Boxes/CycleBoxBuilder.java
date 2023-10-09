@@ -1,10 +1,10 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
-import com.futuredyme.Data.Education.AcademicLevel;
+import com.futuredyme.Data.Specific.Education.AcademicLevel;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleDomainFactory;
-import com.futuredyme.Data.Party.Type.Person;
-import com.futuredyme.Data.Party.Type.PersonRegistryReadOnly;
-import com.futuredyme.Data.Scheduling.Functions.TimetableQuery;
+import com.futuredyme.Data.Generic.Party.Type.Person;
+import com.futuredyme.Data.Generic.Party.Type.PersonRegistryReadOnly;
+import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;

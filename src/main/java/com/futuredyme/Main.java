@@ -1,7 +1,7 @@
 package com.futuredyme;
 
-import com.futuredyme.Data.Education.AcademicLevel;
-import com.futuredyme.Data.Education.AcademicSubject;
+import com.futuredyme.Data.Specific.Education.AcademicLevel;
+import com.futuredyme.Data.Specific.Education.AcademicSubject;
 import com.futuredyme.Data.EducationScheduling.Boxes.SingleLayerCycleBox;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxBuilder;
@@ -13,11 +13,13 @@ import com.futuredyme.Data.EducationScheduling.School.Builders.GroundworksByAcad
 import com.futuredyme.Data.EducationScheduling.School.Groundworks;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMetrics;
 import com.futuredyme.Data.EducationScheduling.School.TaskQueueBuilder;
+import com.futuredyme.Data.Specific.Education.ElectiveRanking;
+import com.futuredyme.Data.Specific.Groups.YearGroup;
 import com.futuredyme.Data.HungarianAuction.Process.AllocationAuction;
-import com.futuredyme.Data.Party.Type.Person;
-import com.futuredyme.Data.Party.Type.PersonRegistry;
-import com.futuredyme.Data.Scheduling.Functions.TimetableQuery;
-import com.futuredyme.Data.Scheduling.Models.Cycle;
+import com.futuredyme.Data.Generic.Party.Type.Person;
+import com.futuredyme.Data.Generic.Party.Type.PersonRegistry;
+import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
+import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
 import com.futuredyme.Development.Benchmark;
 import com.futuredyme.GUI.Frames.GUITest;
 import com.futuredyme.GUI.UISetup;
@@ -31,7 +33,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.Data.Party.TestPersistence.persistEntitySource;
+import static com.futuredyme.Data.Generic.Party.TestPersistence.persistEntitySource;
 
 public class Main {
 
@@ -117,12 +119,13 @@ public class Main {
         List<Person> year13Persons = Utils.generatePersonsWithAcademicLevel(numberOfPersonsPerYear, randomNameGenerator, year13Group, juddCourses);
         year13Persons.forEach(person -> personRegistry.addPerson(person, juddCourses.getAcademicLevel(JuddYearGroup.YEAR_13)));
 
-
-        Map<Person, Set<Course>> year9Electives = Utils.randomiseElectives(year9Persons, randomElectiveSubjects, year9Group, 5);
-        Map<Person, Set<Course>> year10Electives = Utils.randomiseElectives(year10Persons, randomElectiveSubjects, year10Group, 4);
-        Map<Person, Set<Course>> year11Electives = Utils.randomiseElectives(year11Persons, randomElectiveSubjects, year11Group, 4);
-        Map<Person, Set<Course>> year12Electives = Utils.randomiseElectives(year12Persons, randomElectiveSubjects, year12Group, 4);
-        Map<Person, Set<Course>> year13Electives = Utils.randomiseElectives(year13Persons, randomElectiveSubjects, year13Group, 4);
+        Map<Person, ElectiveRanking> personElectiveRankingMap = new HashMap<>();
+        Map<Person, Set<Course>> year9Electives = Utils.randomiseElectives(year9Persons, randomElectiveSubjects, year9Group, 5, personElectiveRankingMap);
+        Map<Person, Set<Course>> year10Electives = Utils.randomiseElectives(year10Persons, randomElectiveSubjects, year10Group, 4, personElectiveRankingMap);
+        Map<Person, Set<Course>> year11Electives = Utils.randomiseElectives(year11Persons, randomElectiveSubjects, year11Group, 4, personElectiveRankingMap);
+        Map<Person, Set<Course>> year12Electives = Utils.randomiseElectives(year12Persons, randomElectiveSubjects, year12Group, 4, personElectiveRankingMap);
+        Map<Person, Set<Course>> year13Electives = Utils.randomiseElectives(year13Persons, randomElectiveSubjects, year13Group, 4, personElectiveRankingMap);
+        personRegistry.setPersonElectiveRankingMap(personElectiveRankingMap);
         Map<Person, Set<Course>> allElectives = new HashMap<>();
         allElectives.putAll(year9Electives);
         allElectives.putAll(year10Electives);
@@ -192,14 +195,19 @@ public class Main {
 
         SessionFactory sessionFactory = HibernateDatabaseAccess.getDropAndCreateSession();
 
-        ArrayList<com.futuredyme.Data.ServiceUsers.YearGroup> yearGroups = new ArrayList<>(personRegistry.getAcademicLevelYearGroupMap().values());
+        ArrayList<YearGroup> yearGroups = new ArrayList<>(personRegistry.getAcademicLevelYearGroupMap().values());
+
+        ArrayList<ElectiveRanking> electiveRankings = new ArrayList<>(personElectiveRankingMap.values());
 
         sessionFactory.inTransaction(session -> {
             persistEntitySource(session, new ArrayList<>(cycleRegistry.getAllLessonCycles()));
             persistEntitySource(session, yearGroups);
+            persistEntitySource(session, electiveRankings);
             session.flush();
 
         });
+
+
 
     }
 

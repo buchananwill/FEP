@@ -1,6 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
-import com.futuredyme.Data.Education.AcademicLevel;
+import com.futuredyme.Data.Specific.Education.AcademicLevel;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.AllocationData;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
@@ -16,8 +16,8 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Data.EducationScheduling.School.FixedCycles;
-import com.futuredyme.Data.Scheduling.Functions.CycleModel;
-import com.futuredyme.Data.Scheduling.Functions.TimetableQuery;
+import com.futuredyme.Data.Generic.Scheduling.Functions.CycleModel;
+import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;

@@ -4,8 +4,8 @@ import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryRegistry;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
-import com.futuredyme.Data.Party.Type.PersonRegistry;
-import com.futuredyme.Data.Scheduling.Functions.TimetableQuery;
+import com.futuredyme.Data.Generic.Party.Type.PersonRegistry;
+import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 
 /*
  * AllocationData Class Review:

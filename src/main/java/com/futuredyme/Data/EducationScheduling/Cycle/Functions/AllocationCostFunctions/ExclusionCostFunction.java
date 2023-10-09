@@ -2,7 +2,7 @@ package com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFu
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectConcurrencySnapshot;
-import com.futuredyme.Data.Scheduling.Models.CombinedCycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
 
 import java.util.Collection;
 import java.util.HashSet;

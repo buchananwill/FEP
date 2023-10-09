@@ -1,8 +1,8 @@
 package com.futuredyme.Data.EducationScheduling.School;
 
-import com.futuredyme.Data.Education.AcademicLevel;
+import com.futuredyme.Data.Specific.Education.AcademicLevel;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
-import com.futuredyme.Data.Party.Type.Person;
+import com.futuredyme.Data.Generic.Party.Type.Person;
 
 import java.util.List;
 import java.util.Set;

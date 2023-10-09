@@ -1,6 +1,6 @@
 package com.futuredyme.REST.AcademicScheduling.Services;
 
-import com.futuredyme.Data.Party.Type.Person;
+import com.futuredyme.Data.Generic.Party.Type.Person;
 import com.futuredyme.REST.AcademicScheduling.DTO.Student;
 import com.futuredyme.REST.AcademicScheduling.DTO.YearGroup;
 import com.futuredyme.Utils.HibernateDatabaseAccess;
@@ -36,7 +36,7 @@ public class StudentService {
         SessionFactory updateSession = HibernateDatabaseAccess.getUpdateSession();
         Session session = updateSession.openSession();
 
-        List<com.futuredyme.Data.ServiceUsers.YearGroup> fromYearGroup = session.createSelectionQuery("from YearGroup", com.futuredyme.Data.ServiceUsers.YearGroup.class).setHibernateFlushMode(FlushMode.AUTO).getResultList();
+        List<com.futuredyme.Data.Specific.Groups.YearGroup> fromYearGroup = session.createSelectionQuery("from YearGroup", com.futuredyme.Data.Specific.Groups.YearGroup.class).setHibernateFlushMode(FlushMode.AUTO).getResultList();
 
         List<YearGroup> list = fromYearGroup.stream().map(StudentService::convertYearGroupToDTO).toList();
         session.close();
@@ -44,7 +44,7 @@ public class StudentService {
         return list;
     }
 
-    private static YearGroup convertYearGroupToDTO(com.futuredyme.Data.ServiceUsers.YearGroup yearGroup) {
+    private static YearGroup convertYearGroupToDTO(com.futuredyme.Data.Specific.Groups.YearGroup yearGroup) {
         YearGroup yearGroupDTO = new YearGroup();
         List<Student> studentList = new ArrayList<>();
         yearGroupDTO.setAcademicLevel("Year " + yearGroup.getAcademicLevel().getRank());

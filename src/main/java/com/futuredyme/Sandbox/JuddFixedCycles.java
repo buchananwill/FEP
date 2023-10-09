@@ -1,15 +1,15 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.Education.AcademicLevel;
+import com.futuredyme.Data.Specific.Education.AcademicLevel;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.School.FixedCycles;
-import com.futuredyme.Data.Scheduling.Functions.TimetableQuery;
-import com.futuredyme.Data.Scheduling.Models.CombinedCycleSubSpan;
-import com.futuredyme.Data.Scheduling.Models.Cycle;
-import com.futuredyme.Data.Scheduling.Models.CycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
+import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
 
 import java.time.DayOfWeek;
 import java.time.LocalTime;

@@ -1,7 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.School;
 
-import com.futuredyme.Data.Education.AcademicLevel;
-import com.futuredyme.Data.Education.AcademicSubject;
+import com.futuredyme.Data.Specific.Education.AcademicLevel;
+import com.futuredyme.Data.Specific.Education.AcademicSubject;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 
 import java.util.List;

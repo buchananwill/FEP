@@ -1,23 +1,20 @@
 package com.futuredyme.Utils;
 
 
-import com.futuredyme.Data.Education.AcademicLevel;
-import com.futuredyme.Data.Education.AcademicSubject;
-import com.futuredyme.Data.Education.Curriculum;
-import com.futuredyme.Data.Education.CurriculumKey;
+import com.futuredyme.Data.Specific.Education.*;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Course.SpanAllocation;
 import com.futuredyme.Data.EducationScheduling.Course.SpanAllocationSize;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
-import com.futuredyme.Data.Faculty.Department;
-import com.futuredyme.Data.Faculty.Faculty;
-import com.futuredyme.Data.Party.Role.GroupLeader;
-import com.futuredyme.Data.Party.Type.*;
-import com.futuredyme.Data.PhysicalAssets.ImmoveableAsset;
-import com.futuredyme.Data.PhysicalAssets.Room;
-import com.futuredyme.Data.Scheduling.Models.*;
-import com.futuredyme.Data.ServiceUsers.FormGroup;
-import com.futuredyme.Data.ServiceUsers.YearGroup;
+import com.futuredyme.Data.Specific.Groups.Department;
+import com.futuredyme.Data.Specific.Groups.Faculty;
+import com.futuredyme.Data.Generic.Party.Role.GroupLeader;
+import com.futuredyme.Data.Generic.Party.Type.*;
+import com.futuredyme.Data.Generic.Scheduling.Models.*;
+import com.futuredyme.Data.Generic.PhysicalAssets.ImmoveableAsset;
+import com.futuredyme.Data.Generic.PhysicalAssets.Room;
+import com.futuredyme.Data.Specific.Groups.FormGroup;
+import com.futuredyme.Data.Specific.Groups.YearGroup;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.cfg.Configuration;
@@ -34,6 +31,8 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(Curriculum.class)
                 .addAnnotatedClass(CurriculumKey.class)
                 .addAnnotatedClass(Course.class)
+                .addAnnotatedClass(Elective.class)
+                .addAnnotatedClass(ElectiveRanking.class)
                 .addAnnotatedClass(LessonCycle.class)
                 .addAnnotatedClass(Department.class)
                 .addAnnotatedClass(Faculty.class)

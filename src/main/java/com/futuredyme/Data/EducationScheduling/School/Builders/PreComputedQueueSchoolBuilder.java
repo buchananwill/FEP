@@ -1,6 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.School.Builders;
 
-import com.futuredyme.Data.Education.AcademicLevel;
+import com.futuredyme.Data.Specific.Education.AcademicLevel;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
@@ -11,8 +11,8 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.School.TaskQueueBuilder;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
 import com.futuredyme.Data.HungarianAuction.Process.*;
-import com.futuredyme.Data.Party.Type.Person;
-import com.futuredyme.Data.Party.Type.PersonRegistryReadOnly;
+import com.futuredyme.Data.Generic.Party.Type.Person;
+import com.futuredyme.Data.Generic.Party.Type.PersonRegistryReadOnly;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;

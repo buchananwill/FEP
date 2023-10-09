@@ -1,5 +1,5 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
-import com.futuredyme.Data.Education.AcademicSubject;
+import com.futuredyme.Data.Specific.Education.AcademicSubject;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,0 +1,81 @@
+package com.futuredyme.Data.Specific.Education;
+
+import com.futuredyme.Data.EducationScheduling.Course.Course;
+import com.futuredyme.Data.Generic.Party.Type.Person;
+import jakarta.persistence.*;
+
+import java.util.*;
+
+@Entity
+public class ElectiveRanking {
+    @Id
+    private UUID electiveRankingId;
+    // Generically speaking, an order for a service product.
+
+    @OneToMany(mappedBy = "electiveRanking", cascade = CascadeType.ALL)
+    private List<Elective> electives = new ArrayList<>();
+
+    @OneToOne
+    private Person consumer;
+
+    public ElectiveRanking() {
+        setElectiveRankingId(UUID.randomUUID());
+    }
+
+    public UUID getElectiveRankingId() {
+        return electiveRankingId;
+    }
+
+    public void setElectiveRankingId(UUID electiveRankingId) {
+        this.electiveRankingId = electiveRankingId;
+    }
+
+    public Person getConsumer() {
+        return consumer;
+    }
+
+    public void setConsumer(Person consumer) {
+        this.consumer = consumer;
+    }
+
+    public List<Elective> getElectives() {
+        return electives;
+    }
+
+    public void setElectives(List<Elective> electives) {
+        this.electives = electives;
+        electives.sort(Comparator.comparing(Elective::getSequencePosition));
+    }
+
+    public boolean addCourse(Course electiveCourse) {
+
+
+        boolean noneMatch = electives.stream().noneMatch(elective -> elective.getCourse().equals(electiveCourse));
+
+        if (noneMatch)  {
+            Elective elective = new Elective();
+            elective.setCourse(electiveCourse);
+            elective.setElectiveRanking(this);
+            electives.add(elective);
+            return true;
+        } else return false;
+    }
+
+    @PrePersist
+    private void confirmSequencePositions() {
+        electives.forEach(elective -> {
+            int indexOf = electives.indexOf(elective);
+            elective.setSequencePosition(indexOf);
+        });
+    }
+
+    public boolean removeCourse(Course electiveSubject) {
+        Optional<Elective> any = electives.stream().filter(elective -> elective.getCourse().equals(electiveSubject)).findAny();
+        if (any.isEmpty()) {
+            return false;
+        } else {
+            Elective elective = any.get();
+            return electives.remove(elective);
+        }
+    }
+}

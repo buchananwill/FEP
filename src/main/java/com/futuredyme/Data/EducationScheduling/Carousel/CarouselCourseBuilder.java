@@ -1,9 +1,9 @@
 package com.futuredyme.Data.EducationScheduling.Carousel;
 
-import com.futuredyme.Data.Education.AcademicLevel;
+import com.futuredyme.Data.Specific.Education.AcademicLevel;
 import com.futuredyme.Data.EducationScheduling.Course.Builder;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
-import com.futuredyme.Data.Education.Curriculum;
+import com.futuredyme.Data.Specific.Education.Curriculum;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 
 import java.util.HashMap;
