@@ -34,7 +34,7 @@ public class RandomCourses {
                     .map(AcademicSubject::new)
                     .map(subject -> new Curriculum(subject, courseAcademicLevel))
                     .map(curriculum -> {
-                        allCurriculums.get(curriculum.academicLevel().getRank()).add(curriculum);
+                        allCurriculums.get(curriculum.academicLevel().getAcademicLevelId()).add(curriculum);
                         return new Builder(curriculum);
                     })
                     .forEach(builder -> {

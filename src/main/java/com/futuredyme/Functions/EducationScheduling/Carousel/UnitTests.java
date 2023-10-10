@@ -1,4 +1,4 @@
-package com.futuredyme.Data.EducationScheduling.Carousel;
+package com.futuredyme.Functions.EducationScheduling.Carousel;
 
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.Generic.Party.Type.Person;
@@ -47,7 +47,7 @@ public class UnitTests {
             // Check all the persons get their choices:
             boolean allMatch = electivesAsCarouselElements.stream().allMatch(carouselSequenceMap::containsKey);
 
-            int[][] counts = courseElectiveCarouselMatrix.countUsageEachElement(electivesAsCarouselElements);
+            int[][] counts = courseElectiveCarouselMatrix.countUsageEachElement();
 
             for (int[] countsThisSubArray : counts) {
                 StringBuilder arrayRepresentation = new StringBuilder();

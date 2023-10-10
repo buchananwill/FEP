@@ -12,7 +12,7 @@ public class ElectiveRanking {
     private UUID electiveRankingId;
     // Generically speaking, an order for a service product.
 
-    @OneToMany(mappedBy = "electiveRanking", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "electiveRanking", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<Elective> electives = new ArrayList<>();
 
     @OneToOne

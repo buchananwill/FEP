@@ -2,11 +2,11 @@ package com.futuredyme.REST.AcademicScheduling.DTO;
 
 import java.util.List;
 
-public class YearGroup {
+public class YearGroupDTO {
     private String academicLevel;
     private List<Student> studentList;
 
-    public YearGroup() {
+    public YearGroupDTO() {
     }
 
     public String getAcademicLevel() {

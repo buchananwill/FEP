@@ -1,12 +1,11 @@
 package com.futuredyme.REST.AcademicScheduling.Services;
 
 import com.futuredyme.Data.Generic.Party.Type.Person;
+import com.futuredyme.Data.Specific.Groups.YearGroup;
 import com.futuredyme.REST.AcademicScheduling.DTO.Student;
-import com.futuredyme.REST.AcademicScheduling.DTO.YearGroup;
+import com.futuredyme.REST.AcademicScheduling.DTO.YearGroupDTO;
 import com.futuredyme.Utils.HibernateDatabaseAccess;
-import org.hibernate.FlushMode;
 import org.hibernate.Session;
-import org.hibernate.SessionFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -16,8 +15,8 @@ import java.util.List;
 @Service
 public class StudentService {
     public static List<Student> getStudents() {
-        List<YearGroup> yearGroups = getYearGroups();
-        return yearGroups.stream().flatMap(yearGroup -> yearGroup.getStudentList().stream()).sorted(getYearThenNameComparator()).limit(100).toList();
+        List<YearGroupDTO> yearGroupDTOS = getYearGroupDTOs(new ArrayList<>());
+        return yearGroupDTOS.stream().flatMap(yearGroupDTO -> yearGroupDTO.getStudentList().stream()).sorted(getYearThenNameComparator()).limit(100).toList();
     }
 
     private static Student convertPersonToStudent(Person person) {
@@ -32,24 +31,35 @@ public class StudentService {
     }
 
 
-    public static List<YearGroup> getYearGroups() {
-        SessionFactory updateSession = HibernateDatabaseAccess.getUpdateSession();
-        Session session = updateSession.openSession();
+    public static List<YearGroupDTO> getYearGroupDTOs(List<Integer> yearGroupRankList) {
+        List<YearGroup> fromYearGroup;
+        fromYearGroup = getYearGroups(yearGroupRankList);
 
-        List<com.futuredyme.Data.Specific.Groups.YearGroup> fromYearGroup = session.createSelectionQuery("from YearGroup", com.futuredyme.Data.Specific.Groups.YearGroup.class).setHibernateFlushMode(FlushMode.AUTO).getResultList();
-
-        List<YearGroup> list = fromYearGroup.stream().map(StudentService::convertYearGroupToDTO).toList();
-        session.close();
-
-        return list;
+        return fromYearGroup.stream().map(StudentService::convertYearGroupToDTO).toList();
     }
 
-    private static YearGroup convertYearGroupToDTO(com.futuredyme.Data.Specific.Groups.YearGroup yearGroup) {
-        YearGroup yearGroupDTO = new YearGroup();
+    public static List<YearGroup> getYearGroups(List<Integer> yearGroups) {
+
+        try (Session session = HibernateDatabaseAccess.getUpdateSession().openSession()) {
+            if (yearGroups == null || yearGroups.isEmpty()) {
+                return session.createSelectionQuery("from YearGroup", YearGroup.class).getResultList();
+            } else {
+                return session.createSelectionQuery("select yg from YearGroup yg " +
+                                "join yg.academicLevel al " +
+                                "where al.academicLevelId in :yearGroupRanks", YearGroup.class)
+                        .setParameter("yearGroupRanks", yearGroups)
+                        .getResultList();
+            }
+        }
+
+    }
+
+    private static YearGroupDTO convertYearGroupToDTO(YearGroup yearGroup) {
+        YearGroupDTO yearGroupDTO = new YearGroupDTO();
         List<Student> studentList = new ArrayList<>();
-        yearGroupDTO.setAcademicLevel("Year " + yearGroup.getAcademicLevel().getRank());
+        yearGroupDTO.setAcademicLevel("Year " + yearGroup.getAcademicLevel().getAcademicLevelId());
         yearGroup.getMembersOfGroup().stream().filter(party -> party.getClass().equals(Person.class)).map(party -> (Person) party).map(StudentService::convertPersonToStudent).forEach(student -> {
-            student.setYearGroup(yearGroup.getAcademicLevel().getRank());
+            student.setYearGroup(yearGroup.getAcademicLevel().getAcademicLevelId());
             studentList.add(student);
         });
         yearGroupDTO.setStudentList(studentList);
@@ -57,7 +67,8 @@ public class StudentService {
     }
 
     public static List<Student> getStudentsByName(String q) {
-        return getYearGroups().stream().flatMap(yearGroup -> yearGroup.getStudentList().stream()).sorted(getYearThenNameComparator()).filter(student -> student.getName().toLowerCase().contains(q.toLowerCase())).limit(100).toList();
+        return getYearGroupDTOs(new ArrayList<>()).stream().flatMap(yearGroupDTO -> yearGroupDTO.getStudentList().stream()).sorted(getYearThenNameComparator()).filter(student -> student.getName().toLowerCase().contains(q.toLowerCase())).limit(100).toList();
 
     }
+
 }

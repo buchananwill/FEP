@@ -9,12 +9,14 @@ import java.util.Objects;
 public final class AcademicLevel implements Comparable<AcademicLevel> {
     private String description;
 
+    /** This corresponds directly to a school year, e.g. Year 13 = 13
+     * */
     @Id
-    private int rank;
+    private int academicLevelId;
 
-    public AcademicLevel(String description, int rank) {
+    public AcademicLevel(String description, int academicLevelId) {
         setDescription(description);
-        setRank(rank);
+        setAcademicLevelId(academicLevelId);
     }
 
     public AcademicLevel() {
@@ -28,17 +30,17 @@ public final class AcademicLevel implements Comparable<AcademicLevel> {
         this.description = description;
     }
 
-    public int getRank() {
-        return rank;
+    public int getAcademicLevelId() {
+        return academicLevelId;
     }
 
-    public void setRank(int rank) {
-        this.rank = rank;
+    public void setAcademicLevelId(int rank) {
+        this.academicLevelId = rank;
     }
 
     @Override
     public int compareTo(AcademicLevel other) {
-        return Integer.compare(this.rank, other.rank);
+        return Integer.compare(this.academicLevelId, other.academicLevelId);
     }
 
     public String description() {
@@ -47,7 +49,7 @@ public final class AcademicLevel implements Comparable<AcademicLevel> {
 
     @Override
     public int hashCode() {
-        return Objects.hash(description, rank);
+        return Objects.hash(description, academicLevelId);
     }
 
     @Override
@@ -56,7 +58,7 @@ public final class AcademicLevel implements Comparable<AcademicLevel> {
         if (obj == null || obj.getClass() != this.getClass()) return false;
         var that = (AcademicLevel) obj;
         return Objects.equals(this.description, that.description) &&
-                this.rank == that.rank;
+                this.academicLevelId == that.academicLevelId;
     }
 
     @Override

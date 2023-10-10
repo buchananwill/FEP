@@ -1,8 +1,10 @@
 package com.futuredyme.REST.AcademicScheduling;
 
+import com.futuredyme.REST.AcademicScheduling.DTO.ElectiveDTO;
 import com.futuredyme.REST.AcademicScheduling.DTO.ScheduleInstance;
 import com.futuredyme.REST.AcademicScheduling.DTO.Student;
-import com.futuredyme.REST.AcademicScheduling.DTO.YearGroup;
+import com.futuredyme.REST.AcademicScheduling.DTO.YearGroupDTO;
+import com.futuredyme.REST.AcademicScheduling.Services.ElectiveService;
 import com.futuredyme.REST.AcademicScheduling.Services.ScheduleService;
 import com.futuredyme.REST.AcademicScheduling.Services.StudentService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +21,8 @@ public class AcademicController {
     private StudentService studentService;
     @Autowired
     private ScheduleService scheduleService;
+    @Autowired
+    private ElectiveService electiveService;
 
     @GetMapping("/students")
     public List<Student> getStudents(@RequestParam(value = "q", required = false) String q) {
@@ -30,14 +34,19 @@ public class AcademicController {
     }
 
     @GetMapping("/yeargroups")
-    public List<YearGroup> getYearGroups() {
-        return studentService.getYearGroups();
+    public List<YearGroupDTO> getYearGroups(@RequestParam(value = "yearGroups", required = false) List<Integer> yearGroups) {
+        return studentService.getYearGroupDTOs(yearGroups);
     }
 
     @GetMapping("/schedules")
     public ScheduleInstance getSchedule(@RequestParam(value = "id", required = false) Integer id) {
         Integer instanceId = (id == null || id <=0 ) ? 1 : id;
         return scheduleService.getScheduleInstance(instanceId);
+    }
+
+    @GetMapping("/electives")
+    public List<List<ElectiveDTO>> getElectives(@RequestParam(value = "yearGroup") Integer yearGroup) {
+        return electiveService.getElectiveCarousel(yearGroup);
     }
 
 }

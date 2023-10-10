@@ -26,7 +26,7 @@ public class TaskQueueBuilder {
         Comparator<TaskBatch<CycleFactory>> yearGroup = (batch1, batch2) -> {
             AcademicLevel academicLevel = taskBatchYearGroupMap.get(batch1);
             AcademicLevel academicLevel2 = taskBatchYearGroupMap.get(batch2);
-            return academicLevel.getRank() - academicLevel2.getRank();
+            return academicLevel.getAcademicLevelId() - academicLevel2.getAcademicLevelId();
         };
         Comparator<TaskBatch<CycleFactory>> boxID = (batch1, batch2) -> {
             MultiLayerCycleBox box1 = taskBatchMultiLayerCycleBoxMap.get(batch1);

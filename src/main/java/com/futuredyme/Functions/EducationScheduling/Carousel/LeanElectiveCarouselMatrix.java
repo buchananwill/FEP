@@ -1,4 +1,4 @@
-package com.futuredyme.Data.EducationScheduling.Carousel;
+package com.futuredyme.Functions.EducationScheduling.Carousel;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -226,7 +226,7 @@ public class LeanElectiveCarouselMatrix<T> {
     }
 
     public List<Set<CarouselElement<T>>> getCarouselGroupings() {
-        int[][] counts = countUsageEachElement(electivePreferences);
+        int[][] counts = countUsageEachElement();
         List<List<CarouselElement<T>>> carouselGroupings = getFullGroupingsList();
 
         for (List<CarouselElement<T>> carouselGrouping : carouselGroupings) {
@@ -253,10 +253,10 @@ public class LeanElectiveCarouselMatrix<T> {
         return listOfGroupings;
     }
 
-    public int[][] countUsageEachElement(List<Set<CarouselElement<T>>> listOfUses){
+    public int[][] countUsageEachElement(){
         int[][] counts = new int[matrix.length][matrix[0].length];
 
-        for (Set<CarouselElement<T>> carouselElementSet : listOfUses) {
+        for (Set<CarouselElement<T>> carouselElementSet : electivePreferences) {
             List<Integer> integers = matrixPlacementMap.get(carouselElementSet);
             for (int column = 0; column < counts[0].length; column++) {
                 counts[integers.get(column)][column]++;
@@ -265,18 +265,4 @@ public class LeanElectiveCarouselMatrix<T> {
 
         return counts;
     }
-
-
-/*
-4. Assign matrix codes and count occurrences
-    i. For each group g in S
-    Assign the matrix code that corresponds to g
-    Count occurrences of each matrix value
-
-5. Release unused resources
-    i. Identify matrix values that have not been used
-    ii. Mark these values, indicating that the corresponding resources can be released
-
-
-     */
 }

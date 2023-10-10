@@ -5,7 +5,7 @@ import com.futuredyme.Data.EducationScheduling.Course.Builder;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.Specific.Education.Curriculum;
 import com.futuredyme.Data.Specific.Education.AcademicLevel;
-import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
+import com.futuredyme.Functions.EducationScheduling.Carousel.CarouselFactory;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 
@@ -174,8 +174,8 @@ public class JuddCoursePresets implements CoursePresets {
 
     private void compileLevelMap() {
         juddLevels.forEach(level -> {
-            levelMap.put(JuddYearGroup.values()[level.getRank() - 1], level);
-            yearGroupMap.put(level, JuddYearGroup.values()[level.getRank() - 1]);
+            levelMap.put(JuddYearGroup.values()[level.getAcademicLevelId() - 1], level);
+            yearGroupMap.put(level, JuddYearGroup.values()[level.getAcademicLevelId() - 1]);
         });
     }
 
@@ -225,7 +225,7 @@ public class JuddCoursePresets implements CoursePresets {
 
     private boolean specificLessonAllocation(Builder builder) {
         Curriculum curriculum = builder.getCurriculum();
-        int level = curriculum.academicLevel().getRank();
+        int level = curriculum.academicLevel().getAcademicLevelId();
         SubjectName name = SubjectName.valueOf(curriculum.getAcademicSubject().toString());
         List<Integer> totalAllocation;
 
@@ -256,7 +256,7 @@ public class JuddCoursePresets implements CoursePresets {
     private void setLessonBandwidth(Builder builder) {
         Curriculum curriculum = builder.getCurriculum();
         ;
-        int rank = curriculum.academicLevel().getRank();
+        int rank = curriculum.academicLevel().getAcademicLevelId();
         String academicSubject = curriculum.getAcademicSubject().subjectName();
         if (academicSubject.equals(SubjectName.MATHS.toString()) && (rank >= 7 && rank <= 11)) {
             builder.setLessonBandwidth(6);
