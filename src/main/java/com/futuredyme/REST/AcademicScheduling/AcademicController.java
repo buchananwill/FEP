@@ -1,9 +1,7 @@
 package com.futuredyme.REST.AcademicScheduling;
 
-import com.futuredyme.REST.AcademicScheduling.DTO.ElectiveDTO;
-import com.futuredyme.REST.AcademicScheduling.DTO.ScheduleInstance;
-import com.futuredyme.REST.AcademicScheduling.DTO.Student;
-import com.futuredyme.REST.AcademicScheduling.DTO.YearGroupDTO;
+import com.futuredyme.REST.AcademicScheduling.DTO.*;
+import com.futuredyme.REST.AcademicScheduling.Services.AuthenticationService;
 import com.futuredyme.REST.AcademicScheduling.Services.ElectiveService;
 import com.futuredyme.REST.AcademicScheduling.Services.ScheduleService;
 import com.futuredyme.REST.AcademicScheduling.Services.StudentService;
@@ -23,6 +21,8 @@ public class AcademicController {
     private ScheduleService scheduleService;
     @Autowired
     private ElectiveService electiveService;
+    @Autowired
+    private AuthenticationService authenticationService;
 
     @GetMapping("/students")
     public List<Student> getStudents(@RequestParam(value = "q", required = false) String q) {
@@ -47,6 +47,14 @@ public class AcademicController {
     @GetMapping("/electives")
     public List<List<ElectiveDTO>> getElectives(@RequestParam(value = "yearGroup") Integer yearGroup) {
         return electiveService.getElectiveCarousel(yearGroup);
+    }
+
+    @GetMapping("authenticate")
+    public UserDTO getAuthenticationResponse()  {
+        UserDTO userDTO = new UserDTO();
+        userDTO.setEmail("person@domain.com");
+        userDTO.setName("A Name");
+        return userDTO;
     }
 
 }

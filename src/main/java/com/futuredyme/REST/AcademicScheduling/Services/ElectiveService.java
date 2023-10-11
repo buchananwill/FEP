@@ -49,7 +49,7 @@ public class ElectiveService {
                     electiveUsageCountGrid.add(new ArrayList<>());
                 }
                 int subscribers = usageEachElement[j][i];
-                if (subscribers == 0) continue;
+//                if (subscribers == 0) continue;
                 List<ElectiveDTO> electiveDTOList = electiveUsageCountGrid.get(j);
                 ElectiveDTO electiveDTO = new ElectiveDTO();
                 Course mappedElement = carouselElements.get(j).getMappedElement();
