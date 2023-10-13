@@ -5,12 +5,11 @@ import com.futuredyme.Data.Specific.Education.AcademicLevel;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleRegistry;
+import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleCache;
 import com.futuredyme.Data.EducationScheduling.School.FixedCycles;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
-import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
 
 import java.time.DayOfWeek;
 import java.time.LocalTime;
@@ -19,13 +18,13 @@ import java.util.*;
 public class JuddFixedCycles implements FixedCycles {
     private final CoursePresets courseDatabase;
     private final Cycle juddCycle;
-    private final LessonCycleRegistry cycleRegistry;
+    private final LessonCycleCache cycleRegistry;
 
     private final TimetableQuery timetableQuery;
 
     private final HashMap<AcademicLevel, Set<LessonCycle>> fixedCycleMap = new HashMap<>();
 
-    public JuddFixedCycles(CoursePresets courseDatabase, Cycle juddCycle, LessonCycleRegistry cycleRegistry) {
+    public JuddFixedCycles(CoursePresets courseDatabase, Cycle juddCycle, LessonCycleCache cycleRegistry) {
         this.courseDatabase = courseDatabase;
         this.juddCycle = juddCycle;
         this.cycleRegistry = cycleRegistry;
@@ -75,27 +74,27 @@ public class JuddFixedCycles implements FixedCycles {
                         gamesFixedCycle(courseDatabase.getAcademicLevel(12), DayOfWeek.WEDNESDAY, List.of(1)),
                         formPeriodCycle(courseDatabase.getAcademicLevel(12), DayOfWeek.FRIDAY, 0),
                         registrationFixedCycle(courseDatabase.getAcademicLevel(12), List.of(0, 1))
-                        )
-                );
+                )
+        );
         fixedCycleMap.put(courseDatabase.getAcademicLevel(13),
                 Set.of(formPeriodCycle(courseDatabase.getAcademicLevel(13), DayOfWeek.FRIDAY, 1),
                         registrationFixedCycle(courseDatabase.getAcademicLevel(13), List.of(0, 1)))
-                );
-        }
+        );
+    }
 
     private LessonCycle formPeriodCycle(AcademicLevel academicLevel, DayOfWeek dayOfWeek, int weekNumber) {
         Course formPeriod = courseDatabase.getCourse(academicLevel, SubjectName.FORM_PERIOD);
-        Optional<CycleSubSpan> firstPeriodFriday0 = juddCycle.stream()
+        Optional<CombinedCycleSubSpan> firstPeriodFriday0 = juddCycle.getValidCombinedCycleTimeSpans().stream()
                 .filter(tP -> matchDayOfWeek(dayOfWeek, tP))
-                .filter(tp -> tp.getZeroIndexedWeekNumber()==weekNumber)
+                .filter(tp -> (tp.getCycleDay() / 7) == weekNumber)
                 .sorted()
                 .findFirst();
         CombinedCycleSubSpan formPeriodCombinedCycleSubSpan;
         if (firstPeriodFriday0.isPresent()) {
-            formPeriodCombinedCycleSubSpan = new CombinedCycleSubSpan(firstPeriodFriday0.get());
-        CycleFactory formPeriodFactory = new CycleFactory(formPeriod, cycleRegistry, timetableQuery);
-        formPeriodFactory.receiveWorkerGrouping(formPeriodCombinedCycleSubSpan, null);
-        return formPeriodFactory.build();
+            formPeriodCombinedCycleSubSpan = firstPeriodFriday0.get();
+            CycleFactory formPeriodFactory = new CycleFactory(formPeriod, cycleRegistry, timetableQuery);
+            formPeriodFactory.receiveWorkerGrouping(formPeriodCombinedCycleSubSpan, null);
+            return formPeriodFactory.build();
         } else throw new IllegalStateException("Optional " + firstPeriodFriday0 + " empty - couldn't create cycle.");
     }
 
@@ -104,21 +103,19 @@ public class JuddFixedCycles implements FixedCycles {
         Course games = courseDatabase.getCourse(academicLevel, SubjectName.GAMES);
         CycleFactory gamesFactory = new CycleFactory(games, cycleRegistry, timetableQuery);
 
-        weekNumbers.stream().map(weekNumber -> {
-                            List<CycleSubSpan> afternoonPeriods = juddCycle.stream()
-                                    .filter(tP -> matchDayOfWeek(dayOfWeek, tP))
-                                    .filter(tp -> tp.getStartTime().isAfter(LocalTime.of(13, 0)))
-                                    .filter(tp -> tp.getZeroIndexedWeekNumber() == weekNumber)
-                                    .toList();
-                            return new CombinedCycleSubSpan(afternoonPeriods);
-                        }
-                )
-                .forEach(lessonTime -> gamesFactory.receiveWorkerGrouping(lessonTime, null));
+        Set<CombinedCycleSubSpan> validCombinedCycleTimeSpans = new HashSet<>(juddCycle.getValidCombinedCycleTimeSpans());
+        validCombinedCycleTimeSpans.removeIf(combinedCycleSubSpan -> !weekNumbers.contains(combinedCycleSubSpan.getCycleDay() / 7));
+        validCombinedCycleTimeSpans.removeIf(combinedCycleSubSpan -> !matchDayOfWeek(dayOfWeek, combinedCycleSubSpan));
+        validCombinedCycleTimeSpans.removeIf(combinedCycleSubSpan -> combinedCycleSubSpan.getStartTime().isBefore(LocalTime.of(13, 0)));
+        validCombinedCycleTimeSpans.removeIf(combinedCycleSubSpan -> combinedCycleSubSpan.getSize()!=2);
+
+        validCombinedCycleTimeSpans.forEach(combinedCycleSubSpan -> gamesFactory.receiveWorkerGrouping(combinedCycleSubSpan, null));
+
 
         return gamesFactory.build();
     }
 
-    private static boolean matchDayOfWeek(DayOfWeek dayOfWeek, CycleSubSpan tP) {
+    private static boolean matchDayOfWeek(DayOfWeek dayOfWeek, CombinedCycleSubSpan tP) {
         return tP.getDayOfWeek().equals(dayOfWeek);
     }
 

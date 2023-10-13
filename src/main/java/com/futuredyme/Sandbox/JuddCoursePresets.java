@@ -92,6 +92,14 @@ public class JuddCoursePresets implements CoursePresets {
     }
 
     @Override
+    public Course getCourse(AcademicLevel academicLevel, SubjectName subjectName) {
+        JuddYearGroup yearGroup = getYearGroup(academicLevel);
+
+        return yearSubjectCourseMap.get(yearGroup).get(subjectName);
+
+    }
+
+    @Override
     public Set<Course> getObligatoryCourses(AcademicLevel academicLevel) {
         JuddYearGroup juddYearGroup = getYearGroup(academicLevel);
 

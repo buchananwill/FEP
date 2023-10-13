@@ -1,10 +1,10 @@
 package com.futuredyme.Data.EducationScheduling;
 
-import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
+import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxCache;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryRegistry;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleRegistry;
+import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleCache;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
-import com.futuredyme.Data.Generic.Party.Type.PersonRegistry;
+import com.futuredyme.Data.Generic.Party.Type.PersonCache;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 
 /*
@@ -46,20 +46,20 @@ import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 public class AllocationData {
 
     private CoursePresets coursePresets;
-    private LessonCycleRegistry lessonCycles;
-    private PersonRegistry personRegistry;
-    private CycleBoxRegistry cycleBoxRegistry;
+    private LessonCycleCache lessonCycles;
+    private PersonCache personCache;
+    private CycleBoxCache cycleBoxCache;
     private TimetableQuery timetableQuery;
     private CycleFactoryRegistry cycleFactoryRegistry;
 
-    public AllocationData(LessonCycleRegistry lessonCycles, TimetableQuery timetableQuery) {
+    public AllocationData(LessonCycleCache lessonCycles, TimetableQuery timetableQuery) {
         setLessonCycles(lessonCycles);
         setTimetableQuery(timetableQuery);
     }
 
 
-    public void setStudents(PersonRegistry personRegistry) {
-        this.personRegistry = personRegistry;
+    public void setStudents(PersonCache personCache) {
+        this.personCache = personCache;
     }
 
     public CoursePresets getCoursePresets() {
@@ -71,29 +71,29 @@ public class AllocationData {
         return this;
     }
 
-    public LessonCycleRegistry getLessonCycles() {
+    public LessonCycleCache getLessonCycles() {
         return lessonCycles;
     }
 
 
 
-    public PersonRegistry getStudentRegistry() {
-        return personRegistry;
+    public PersonCache getStudentRegistry() {
+        return personCache;
     }
 
-    public void setStudentRegistry(PersonRegistry personRegistry) {
-        this.personRegistry = personRegistry;
+    public void setStudentRegistry(PersonCache personCache) {
+        this.personCache = personCache;
     }
 
-    public CycleBoxRegistry getCycleBoxRegistry() {
-        return cycleBoxRegistry;
+    public CycleBoxCache getCycleBoxRegistry() {
+        return cycleBoxCache;
     }
 
-    public void setCycleBoxRegistry(CycleBoxRegistry cycleBoxRegistry) {
-        this.cycleBoxRegistry = cycleBoxRegistry;
+    public void setCycleBoxRegistry(CycleBoxCache cycleBoxCache) {
+        this.cycleBoxCache = cycleBoxCache;
     }
 
-    public void setLessonCycles(LessonCycleRegistry lessonCycles) {
+    public void setLessonCycles(LessonCycleCache lessonCycles) {
         this.lessonCycles = lessonCycles;
     }
 

@@ -6,7 +6,7 @@ import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleAllocationCalculator;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleRegistry;
+import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleCache;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
 import com.futuredyme.Data.HungarianAuction.Elements.EntryToken;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskBatch;
@@ -41,7 +41,7 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor {
     private final Deque<TaskBatch<CycleFactory>> taskBatchBackwardsQueue = new ArrayDeque<>();
     private final Map<TaskBatch<CycleFactory>, EntryToken<CycleFactory>> batchToTokenMap = new HashMap<>();
 
-    public CarouselFactory(Course carouselCourse, Set<CycleFactory> cycleFactories, LessonCycleRegistry cyclesRegistry, TimetableQuery queryEngine) {
+    public CarouselFactory(Course carouselCourse, Set<CycleFactory> cycleFactories, LessonCycleCache cyclesRegistry, TimetableQuery queryEngine) {
         super(carouselCourse, cyclesRegistry, queryEngine);
         this.cycleFactories = cycleFactories;
         taskBatchTreeSet = new TreeSet<>(TaskBatch.getComparator());

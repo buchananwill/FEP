@@ -17,9 +17,13 @@ public class SpanAllocation {
     @Id
     @GeneratedValue
     private Long spanAllocationId;
-
     @ManyToOne
     private Course course;
+    private SpanAllocationSize spanAllocationSize;
+    private Integer count;
+
+    public SpanAllocation() {
+    }
 
     public static List<SpanAllocation> convertIntegerListToSpanAllocations(List<Integer> lessonsTokens) {
         lessonsTokens.stream().distinct().forEach(integer -> spanAllocationSizeMap.computeIfAbsent(integer, k -> new SpanAllocationSize()).setSize(integer));
@@ -33,16 +37,6 @@ public class SpanAllocation {
                 .toList();
     }
 
-    public SpanAllocationSize getSpanAllocationSize() {
-        return spanAllocationSize;
-    }
-
-    public void setSpanAllocationSize(SpanAllocationSize size) {
-        this.spanAllocationSize = size;
-    }
-
-    private SpanAllocationSize spanAllocationSize;
-
     public Integer getCount() {
         return count;
     }
@@ -51,13 +45,20 @@ public class SpanAllocation {
         this.count = count;
     }
 
-    private Integer count;
-
-    public SpanAllocation() {
+    public Course getCourse() {
+        return course;
     }
 
-    public Integer getSize() {
-        return spanAllocationSize.getSize();
+    public void setCourse(Course course) {
+        this.course = course;
+    }
+
+    public SpanAllocationSize getSpanAllocationSize() {
+        return spanAllocationSize;
+    }
+
+    public void setSpanAllocationSize(SpanAllocationSize size) {
+        this.spanAllocationSize = size;
     }
 
     @Override
@@ -66,5 +67,9 @@ public class SpanAllocation {
                 "size=" + getSize() +
                 ", count=" + getCount() +
                 '}';
+    }
+
+    public Integer getSize() {
+        return spanAllocationSize.getSize();
     }
 }

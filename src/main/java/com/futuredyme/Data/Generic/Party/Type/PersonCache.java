@@ -11,16 +11,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-public class PersonRegistry implements PersonRegistryReadOnly{
+public class PersonCache implements PersonRegistryReadOnly{
     private final Map<Person, AcademicLevel> personAcademicLevelMap = new HashMap<>();
     private final Map<String, DeclarativeRole> declarativeRoles = new HashMap<>();
     private final Map<AcademicLevel, YearGroup> academicLevelYearGroupMap = new HashMap<>();
     private Map<Person, ElectiveRanking> personElectiveRankingMap = new HashMap<>();
 
-    public PersonRegistry() {
+    public PersonCache() {
     }
 
-    public PersonRegistry(Session openSession) {
+    public PersonCache(Session openSession) {
 
         List<YearGroup> fromYearGroup = openSession.createSelectionQuery("from YearGroup", YearGroup.class).getResultList();
         fromYearGroup.forEach(yearGroup -> academicLevelYearGroupMap.put(yearGroup.getAcademicLevel(), yearGroup));

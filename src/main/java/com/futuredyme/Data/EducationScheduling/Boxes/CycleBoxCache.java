@@ -10,7 +10,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class CycleBoxRegistry implements CycleBoxRegistryReadOnly {
+public class CycleBoxCache implements CycleBoxRegistryReadOnly {
     private final Set<AbstractCycleBox> allBoxes = new HashSet<>();
 
 

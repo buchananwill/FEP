@@ -3,7 +3,7 @@ package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleRegistry;
+import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleCache;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFunctions.AllocationCostFunction;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
@@ -25,7 +25,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     protected final PriorityQueue<EntryToken<CycleFactory>> lessonAllocationTokens = new PriorityQueue<>((token1, token2) -> token2.size() - token1.size());
     protected final List<EntryToken<CycleFactory>> pendingAllocationTokens = new LinkedList<>();
     protected final List<EntryToken<CycleFactory>> completedAllocationTokens = new LinkedList<>();
-    private final LessonCycleRegistry cyclesRegistry;
+    private final LessonCycleCache cyclesRegistry;
     private final StringBuilder buildLog = new StringBuilder();
     private final Course course;
     private final Deque<CycleSubSpan> idealPeriods = new ArrayDeque<>();
@@ -40,7 +40,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     private ResourceMonitor resourceMonitor;
     private int lessonBandwidth = 1;
 
-    public CycleFactory(Course course, LessonCycleRegistry cyclesRegistry, TimetableQuery queryEngine) {
+    public CycleFactory(Course course, LessonCycleCache cyclesRegistry, TimetableQuery queryEngine) {
         this.course = course;
         this.cyclesRegistry = cyclesRegistry;
         addToLog(course.toString());
@@ -95,6 +95,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     @Override
     public void receiveWorkerGrouping(WorkerGrouping<CycleFactory> workerGrouping, EntryToken<CycleFactory> entryToken) {
         Set<Worker<CycleFactory>> availableWorkers;
+        if (workerGrouping==null) return;
         if (boxToConstrainCycle != null) {
             availableWorkers = boxToConstrainCycle.getUnMappedWorkersThisLevel();
             if (availableWorkers.containsAll(workerGrouping.getWorkerUnits())) {

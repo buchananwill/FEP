@@ -43,18 +43,18 @@ public class Cycle implements CycleModel {
     }
 
     @Override
-    public List<CycleSubSpan> getCycleTimeSpans() {
+    public List<CycleSubSpan> getCycleSubSpans() {
         return (new ArrayList<>(cycleSubSpans));
     }
 
-    public void setCycleTimeSpans(Set<CycleSubSpan> cycleSubSpans) {
-        this.cycleSubSpans = new TreeSet<>();
+    public void setCycleSubSpans(Set<CycleSubSpan> cycleSubSpans) {
+        this.cycleSubSpans = new TreeSet<>(cycleSubSpans);
         cycleSubSpans.forEach(cycleTimeSpan -> cycleTimeSpan.setParentCycle(this));
     }
 
     @Override
     public Stream<CycleSubSpan> stream() {
-        return cycleSubSpans.stream();
+        return cycleSubSpans.stream().sorted();
     }
 
     @Override

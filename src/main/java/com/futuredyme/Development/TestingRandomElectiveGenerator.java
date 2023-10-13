@@ -1,8 +1,8 @@
 package com.futuredyme.Development;
 
 import com.futuredyme.Data.EducationScheduling.Course.Course;
-import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistry;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleRegistry;
+import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxCache;
+import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleCache;
 import com.futuredyme.Data.Generic.Party.Type.Person;
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
 import com.futuredyme.GUI.UISetup;
@@ -21,8 +21,8 @@ public class TestingRandomElectiveGenerator {
         // Test Year groups.
         JuddYearGroup juddYearGroup = JuddYearGroup.YEAR_12;
         // Generalised LessonCycle Registry.
-        LessonCycleRegistry cycleRegistry = new LessonCycleRegistry();
-        CycleBoxRegistry cycleBoxRegistry = new CycleBoxRegistry();
+        LessonCycleCache cycleRegistry = new LessonCycleCache();
+        CycleBoxCache cycleBoxCache = new CycleBoxCache();
         // Loop length control.
         int numberOfPersonsPerYear = 240;
         // Judd Sandbox Data.

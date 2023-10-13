@@ -5,7 +5,7 @@ import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleRegistry;
+import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleCache;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectConcurrencySnapshot;
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
@@ -106,7 +106,7 @@ public class Benchmark {
 //    }
 
 
-    public static void benchmarkFacultySizeEfficiency(TimetableQuery queryEngine, LessonCycleRegistry cycleRegistry) {
+    public static void benchmarkFacultySizeEfficiency(TimetableQuery queryEngine, LessonCycleCache cycleRegistry) {
 
         Set<String> nonBenchmarkedSubjects = Set.of(SubjectName.GAMES.toString(),
                 SubjectName.FORM_PERIOD.toString(),

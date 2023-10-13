@@ -12,7 +12,7 @@ import com.futuredyme.Data.EducationScheduling.Carousel.CarouselElement;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
 import com.futuredyme.Data.EducationScheduling.Carousel.LeanElectiveCarouselMatrix;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleRegistry;
+import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleCache;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Data.EducationScheduling.School.FixedCycles;
@@ -30,7 +30,7 @@ import java.util.stream.Collectors;
 
 public class CycleFactoryBuilder {
     private final TimetableQuery queryEngine;
-    private final LessonCycleRegistry cycleRegistry;
+    private final LessonCycleCache cycleRegistry;
     private final CoursePresets coursePresets;
     private final FixedCycles fixedCycles;
     private final CycleFactoryRegistry cycleFactoryRegistry = new CycleFactoryRegistry();
@@ -38,7 +38,7 @@ public class CycleFactoryBuilder {
     private final CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly;
 
 
-    public CycleFactoryBuilder(CycleModel schoolTimetableModel, LessonCycleRegistry cycleRegistry, CoursePresets coursePresets, FixedCycles fixedCycles, CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly) {
+    public CycleFactoryBuilder(CycleModel schoolTimetableModel, LessonCycleCache cycleRegistry, CoursePresets coursePresets, FixedCycles fixedCycles, CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly) {
         this.queryEngine = new TimetableQuery(schoolTimetableModel);
         this.cycleRegistry = cycleRegistry;
         this.coursePresets = coursePresets;
@@ -99,11 +99,11 @@ public class CycleFactoryBuilder {
         Map<Course, CarouselElement<Course>> courseCarouselElementMap =
                 optionalCourses.stream().collect(Collectors.toMap(course -> course, CarouselElement::new));
 
-        List<Set<CarouselElement<Course>>> list =
+        List<Set<CarouselElement<Course>>> listOfStudentChoices =
                 electiveChoices.stream().map(courses -> courses.stream().map(courseCarouselElementMap::get).collect(Collectors.toSet())).toList();
 
         LeanElectiveCarouselMatrix<Course> courseElectiveCarouselMatrix =
-                new LeanElectiveCarouselMatrix<>(new HashSet<>(courseCarouselElementMap.values()), electivesPerStudent, list);
+                new LeanElectiveCarouselMatrix<>(new HashSet<>(courseCarouselElementMap.values()), electivesPerStudent, listOfStudentChoices);
 
         List<Set<CarouselElement<Course>>> carouselGroupings =
                 courseElectiveCarouselMatrix.getCarouselGroupings();

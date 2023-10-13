@@ -4,6 +4,7 @@ import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
 import com.futuredyme.Data.Generic.Scheduling.Models.TimeSpan;
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
+import com.futuredyme.Utils.HibernateDatabaseAccess;
 
 import java.time.DayOfWeek;
 import java.time.Duration;
@@ -15,6 +16,15 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 public class JuddTimetableConstants {
+
+    public static void main(String[] args) {
+        HibernateDatabaseAccess.getUpdateSession().inTransaction(session -> {
+            session.persist(JuddTimetableConstants.buildTimetable());
+            session.flush();
+                }
+        );
+    }
+
     private static final int NUMBER_OF_PERIODS = 6;
     private static final int[][] PERIOD_START_TIMES = {
             {9, 10},
@@ -146,8 +156,8 @@ public class JuddTimetableConstants {
 
 
         Set<CombinedCycleSubSpan> validCombinedCycleSubSpans = juddCycle.getValidCombinedCycleSubSpanSizes().stream()
-                .flatMap(size -> IntStream.range(0, juddCycle.getCycleTimeSpans().size() - size + 1)
-                        .mapToObj(i -> juddCycle.getCycleTimeSpans().subList(i, i + size))
+                .flatMap(size -> IntStream.range(0, juddCycle.getCycleSubSpans().size() - size + 1)
+                        .mapToObj(i -> juddCycle.getCycleSubSpans().subList(i, i + size))
                         .filter(continuousLessonCalculator::apply)
                         .map(CombinedCycleSubSpan::new))
                 .collect(Collectors.toSet());

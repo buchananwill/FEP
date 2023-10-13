@@ -86,6 +86,7 @@ public class Course {
 
     public void addSpanAllocations(List<Integer> lessonsTokens) {
         List<SpanAllocation> spanAllocationList = SpanAllocation.convertIntegerListToSpanAllocations(lessonsTokens);
+        spanAllocationList.forEach(spanAllocation -> spanAllocation.setCourse(this));
         this.setSpanAllocations(spanAllocationList);
     }
 

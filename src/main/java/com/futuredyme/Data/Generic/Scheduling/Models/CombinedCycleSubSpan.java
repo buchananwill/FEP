@@ -7,6 +7,7 @@ import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 import jakarta.persistence.*;
 
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalTime;
 import java.util.*;
@@ -171,5 +172,9 @@ public class CombinedCycleSubSpan implements Comparable<CombinedCycleSubSpan>, W
 
     public void setCombinedCycleTimeSpanId(Long combinedCycleTimeSpanId) {
         this.combinedCycleTimeSpanId = combinedCycleTimeSpanId;
+    }
+
+    public DayOfWeek getDayOfWeek() {
+        return DayOfWeek.of(getCycleDay()%7+parentCycle.getCycleDayZero().getValue());
     }
 }

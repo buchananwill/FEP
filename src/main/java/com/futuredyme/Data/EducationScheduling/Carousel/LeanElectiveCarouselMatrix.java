@@ -75,9 +75,9 @@ public class LeanElectiveCarouselMatrix<T> {
         Set<Set<CarouselElement<T>>> allCombinations = generateCombinatorialViaRecursion(electiveQueue);
 //    Check if every combination exists in the matrix using Cartesian products
 
-        Set<Set<CarouselElement<T>>> requiredElectives = new HashSet<>(electivePreferences);
+        Set<Set<CarouselElement<T>>> uniqueElectiveCombinationChoices = new HashSet<>(electivePreferences);
 
-        mapUsedCombinationsMatrix(requiredElectives);
+        mapUsedCombinationsMatrix(uniqueElectiveCombinationChoices);
 
 
     }
@@ -144,9 +144,9 @@ public class LeanElectiveCarouselMatrix<T> {
 
     private Queue<Map.Entry<CarouselElement<T>, AtomicInteger>> createElectiveQueue(Map<CarouselElement<T>, AtomicInteger> elementAtomicIntegerMap) {
 
-        // Create a priority queue with a custom comparator
-        PriorityQueue<Map.Entry<CarouselElement<T>, AtomicInteger>> priorityQueue =
-                new PriorityQueue<>((e1, e2) -> {
+        // Create a treeset with a custom comparator
+        Set<Map.Entry<CarouselElement<T>, AtomicInteger>> queueTreeSet =
+                new TreeSet<>((e1, e2) -> {
                     int cmp = Integer.compare(e1.getValue().get(), e2.getValue().get());
                     if (cmp == 0) {
                         return Integer.compare(e1.getKey().hashCode(), e2.getKey().hashCode());
@@ -154,9 +154,9 @@ public class LeanElectiveCarouselMatrix<T> {
                     return cmp;
                 });
 
-        elementAtomicIntegerMap.entrySet().forEach(priorityQueue::add);
+        elementAtomicIntegerMap.entrySet().forEach(queueTreeSet::add);
 
-        return priorityQueue;
+        return new ArrayDeque<>(queueTreeSet);
     }
 
     private void mapUsedCombinationsMatrix(Set<Set<CarouselElement<T>>> allCombinations) {

@@ -83,4 +83,20 @@ public class ElectiveRanking {
     public List<Elective> getListOfActiveElectives() {
         return electives.stream().filter(Elective::isActive).toList();
     }
+
+    public boolean swapActiveElectives(int activeElectiveIndex, int inactiveElectiveIndex) {
+        int size = electives.size();
+        if (activeElectiveIndex >= size || inactiveElectiveIndex >= size) {
+            throw new IllegalArgumentException("Elective index out of range: " + size);
+        }
+        Elective activeElective = electives.get(activeElectiveIndex);
+        Elective inactiveElective = electives.get(inactiveElectiveIndex);
+        if (activeElective.isActive() && !inactiveElective.isActive()) {
+            activeElective.setActive(false);
+            inactiveElective.setActive(true);
+            return true;
+        }
+        return false;
+
+    }
 }

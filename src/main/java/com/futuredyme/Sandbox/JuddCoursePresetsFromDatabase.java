@@ -5,6 +5,7 @@ import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Data.Specific.Education.AcademicLevel;
 import com.futuredyme.Data.Specific.Education.AcademicSubject;
+import com.futuredyme.Data.Specific.Education.Curriculum;
 import org.hibernate.Session;
 
 import java.util.*;
@@ -20,7 +21,7 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
 
 
         Map<AcademicLevel, List<Course>> collect = courseList.stream().collect(Collectors.groupingBy(course -> course.getCurriculum().academicLevel()));
-        yearSubjectCourseMap = collect.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, academicLevelListEntry -> academicLevelListEntry.getValue().stream().collect(Collectors.toMap(course -> {
+        yearSubjectCourseMap = collect.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, academicLevelListEntry -> academicLevelListEntry.getValue().stream().filter(course -> !course.getCourseDescription().toLowerCase().contains("carousel")).collect(Collectors.toMap(course -> {
             String subjectName = course.getCurriculum().getAcademicSubject().getSubjectName();
             if (!subjectName.equals(SubjectName.MATHS.toString())) return subjectName;
             else if (course.getCourseDescription().contains(SubjectName.FURTHER_MATHS_1.toString()))
@@ -142,7 +143,12 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
 
     @Override
     public Set<AcademicSubject> getAllSubjects() {
-        throw new IllegalArgumentException("Unsupported operation.");
+        return yearSubjectCourseMap.values()
+                .stream()
+                .flatMap(stringCourseMap -> stringCourseMap.values().stream())
+                .map(Course::getCurriculum)
+                .map(Curriculum::getAcademicSubject)
+                .collect(Collectors.toSet());
     }
 
     @Override

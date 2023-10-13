@@ -3,7 +3,7 @@ package com.futuredyme.GUI.Frames;
 import com.futuredyme.Data.EducationScheduling.Boxes.SingleLayerCycleBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleRegistry;
+import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleCache;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.Generic.Party.Type.Person;
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
 
 public class GUITest extends JFrame implements ItemListener {
     private Cycle cycle;
-    private final LessonCycleRegistry cycleRegistry;
+    private final LessonCycleCache cycleRegistry;
 
     private CycleBoxChooser boxChooser;
 
@@ -37,13 +37,13 @@ public class GUITest extends JFrame implements ItemListener {
 
     private SchedulingAction action = new ConsolePrintPeriodAndSubjects();
 
-    public GUITest(Cycle cycle, List<SingleLayerCycleBox> injectedBoxList, LessonCycleRegistry cycleRegistry) {
+    public GUITest(Cycle cycle, List<SingleLayerCycleBox> injectedBoxList, LessonCycleCache cycleRegistry) {
         this.cycleRegistry = cycleRegistry;
         List<SingleLayerCycleBox> boxList = new ArrayList<>(injectedBoxList);
         Collections.sort(boxList);
         this.cycle = cycle;
         Container contentPane = this.getContentPane();
-        List<CycleSubSpan> periodsList = cycle.getCycleTimeSpans();
+        List<CycleSubSpan> periodsList = cycle.getCycleSubSpans();
         this.setLayout(new BoxLayout(contentPane, BoxLayout.Y_AXIS));
 
         boxChooser = new CycleBoxChooser();
@@ -89,11 +89,11 @@ public class GUITest extends JFrame implements ItemListener {
 
     private void sendBoxToPanels(SingleLayerCycleBox selection) {
         action.setBoxInFocus(selection);
-        Set<Worker<CycleFactory>> allPeriods = new HashSet<>(cycle.getCycleTimeSpans());
+        Set<Worker<CycleFactory>> allPeriods = new TreeSet<>(cycle.getCycleSubSpans());
         Person owner = selection.getOwner();
         List<LessonCycle> cyclesForPerson = cycleRegistry.getCyclesForPerson(owner);
 //        Set<CanTessellate<CycleFactory>> contentsIncludingParents = selection.getContents();
-                cyclesForPerson.stream().map(canTessellate -> (LessonCycle) canTessellate)
+                cyclesForPerson
                 .forEach(this::sendCycleToPanels);
 //        selection.getContents().stream().map(canTessellate -> (LessonCycle) canTessellate).forEach(this::sendCycleToPanels);
         int numberOfCycles =     cyclesForPerson.size();

@@ -7,7 +7,7 @@ import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryRegistryReadOnly;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleRegistry;
+import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleCache;
 import com.futuredyme.Data.EducationScheduling.School.TaskQueueBuilder;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
 import com.futuredyme.Data.HungarianAuction.Process.*;
@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
 public class PreComputedQueueSchoolBuilder {
     private static final int ZERO_TOKEN_SIZE = 0;
     private static final int LONG_ALLOCATION_LIMIT = 8;
-    private final LessonCycleRegistry lessonCycleRegistry;
+    private final LessonCycleCache lessonCycleCache;
     private final CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly;
     private final CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly;
     private final PersonRegistryReadOnly personRegistry;
@@ -35,10 +35,10 @@ public class PreComputedQueueSchoolBuilder {
     private Map<Person, List<Course>> personToElectivesMap;
 
 
-    public PreComputedQueueSchoolBuilder(CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly, CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly, LessonCycleRegistry lessonCycleRegistry, PersonRegistryReadOnly personRegistry, TaskQueueBuilder taskQueueBuilder) {
+    public PreComputedQueueSchoolBuilder(CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly, CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly, LessonCycleCache lessonCycleCache, PersonRegistryReadOnly personRegistry, TaskQueueBuilder taskQueueBuilder) {
         this.cycleBoxRegistryReadOnly = cycleBoxRegistryReadOnly;
         this.cycleFactoryRegistryReadOnly = cycleFactoryRegistryReadOnly;
-        this.lessonCycleRegistry = lessonCycleRegistry;
+        this.lessonCycleCache = lessonCycleCache;
         this.personRegistry = personRegistry;
         this.forwardsQueue = taskQueueBuilder.getTaskBatchForwardsDeque();
         this.batchToBoxMap = taskQueueBuilder.getBatchToBoxMap();
@@ -111,7 +111,7 @@ public class PreComputedQueueSchoolBuilder {
         MultiLayerCycleBox personMultiLayerCycleBox = batchToBoxMap.get(nextBatch);
 
         // 2. Workers
-        WorkerPool<CycleFactory> cycleFactoryWorkerPool = getPoolOfAvailableWorkers(personMultiLayerCycleBox);
+        WorkerPool<CycleFactory> cycleFactoryWorkerPool = getCycleFactoryWorkerPool(personMultiLayerCycleBox);
 
         // Holding the auction.
         AllocationAuction.AuctionState auctionState = this.auctionHouse.taskBatchAuction(cycleFactoryWorkerPool, nextBatch, useDomainProxies);
@@ -127,12 +127,8 @@ public class PreComputedQueueSchoolBuilder {
         return true;
     }
 
-    private WorkerPool<CycleFactory> getPoolOfAvailableWorkers(TessellationBox<CycleFactory> tessellationBox) {
-        return getCycleFactoryWorkerPool(tessellationBox);
-    }
-
     @NotNull
-    WorkerPool<CycleFactory> getCycleFactoryWorkerPool(TessellationBox<CycleFactory> tessellationBox) {
+    private WorkerPool<CycleFactory> getCycleFactoryWorkerPool(TessellationBox<CycleFactory> tessellationBox) {
         Set<Worker<CycleFactory>> unMappedWorkersFullHierarchy = tessellationBox.getUnMappedWorkersFullHierarchy();
         Set<WorkerDomain<CycleFactory>> tessellationBoxDomains = tessellationBox.getDomains();
         WorkerPool<CycleFactory> cycleFactoryWorkerPool = new WorkerPool<>(unMappedWorkersFullHierarchy);
@@ -186,7 +182,7 @@ public class PreComputedQueueSchoolBuilder {
             nextParent = nextParent.getParent();
         }
         Set<? extends CycleFactory> collect = new HashSet<>(cycleBoxHierarchy.stream().map(cycleFactoryRegistryReadOnly::getFactories).flatMap(List::stream).toList());
-        personSingleLayerCycleBox.getContentsIncludingParents().stream().map(cycleFactoryCanTessellate -> (LessonCycle) cycleFactoryCanTessellate).forEach(lessonCycle -> lessonCycleRegistry.enrollPersonInCycle(person, lessonCycle));
+        personSingleLayerCycleBox.getContentsIncludingParents().stream().map(cycleFactoryCanTessellate -> (LessonCycle) cycleFactoryCanTessellate).forEach(lessonCycle -> lessonCycleCache.enrollPersonInCycle(person, lessonCycle));
         Map<Boolean, List<LessonCycle>> isCarouselCycleMap = collect.stream().map(CycleFactory::build).collect(Collectors.groupingBy(lessonCycle -> lessonCycle.getCourse().getCurriculum().getAcademicSubject().equals(CarouselFactory.CAROUSEL)));
         if (isCarouselCycleMap!=null) {
             List<LessonCycle> lessonCycles = isCarouselCycleMap.get(false);
@@ -194,7 +190,7 @@ public class PreComputedQueueSchoolBuilder {
 
             if (lessonCycles != null) {
                 for (LessonCycle lessonCycle : lessonCycles) {
-                    lessonCycleRegistry.enrollPersonInCycle(person, lessonCycle);
+                    lessonCycleCache.enrollPersonInCycle(person, lessonCycle);
                 }
             }
             if (carouselCycles!=null) {
@@ -213,7 +209,7 @@ public class PreComputedQueueSchoolBuilder {
         List<LessonCycle> cyclesFromCarousel = cycleFactoryRegistryReadOnly.getCyclesFromCarousel(currentAcademicLevel, electiveCourseSet);
         cyclesFromCarousel.forEach(lessonCycleFromCarousel -> {
             if (!lessonCycleFromCarousel.hasPerson(person))
-                lessonCycleRegistry.enrollPersonInCycle(person, lessonCycleFromCarousel);
+                lessonCycleCache.enrollPersonInCycle(person, lessonCycleFromCarousel);
 
         });
         SingleLayerCycleBox personSingleLayerCycleBox = cycleBoxRegistryReadOnly.getPersonBox(person);

@@ -14,12 +14,12 @@ public class CycleBoxBuilder {
 
     public static final Duration STANDARD_DOMAIN_SIZE = Duration.of(12, ChronoUnit.HOURS);
     private final CycleDomainFactory domainFactory;
-    private final CycleBoxRegistry cycleBoxRegistry;
+    private final CycleBoxCache cycleBoxCache;
     private PersonRegistryReadOnly personRegistryReadOnly;
 
-    public CycleBoxBuilder(TimetableQuery timetableQuery, CycleBoxRegistry cycleBoxRegistry) {
+    public CycleBoxBuilder(TimetableQuery timetableQuery, CycleBoxCache cycleBoxCache) {
         domainFactory = new CycleDomainFactory(timetableQuery);
-        this.cycleBoxRegistry = cycleBoxRegistry;
+        this.cycleBoxCache = cycleBoxCache;
     }
 
     public PersonRegistryReadOnly getPersonRegistryReadOnly() {
@@ -36,7 +36,7 @@ public class CycleBoxBuilder {
                 .map(this::createPersonBox)
                 .toList();
         Deque<SingleLayerCycleBox> personBoxDeque = new ArrayDeque<>(list);
-        list.forEach(cycleBoxRegistry::putPersonBox);
+        list.forEach(cycleBoxCache::putPersonBox);
 
         List<MultiLayerCycleBox> formGroupBoxes = new ArrayList<>();
         for (long count = numberOfIndependentBoxes; count > 0; count--) {
@@ -49,7 +49,7 @@ public class CycleBoxBuilder {
         }
 
         // Log them with the registry.
-        cycleBoxRegistry.putFormGroupBoxes(academicLevel, formGroupBoxes);
+        cycleBoxCache.putFormGroupBoxes(academicLevel, formGroupBoxes);
 
         return formGroupBoxes;
     }
@@ -71,8 +71,8 @@ public class CycleBoxBuilder {
 
     public List<MultiLayerCycleBox> createIntersectingCyclesBoxes(AcademicLevel academicLevel, int numberOfIntersectingBoxes) {
         if (numberOfIntersectingBoxes==0) return new ArrayList<>();
-        MultiLayerCycleBox yearGroupBox = cycleBoxRegistry.getYearGroupBox(academicLevel);
-        List<MultiLayerCycleBox> formGroupBoxes = cycleBoxRegistry.getFormGroupBoxes(academicLevel);
+        MultiLayerCycleBox yearGroupBox = cycleBoxCache.getYearGroupBox(academicLevel);
+        List<MultiLayerCycleBox> formGroupBoxes = cycleBoxCache.getFormGroupBoxes(academicLevel);
 
 
         if (formGroupBoxes.isEmpty() || yearGroupBox==null) throw new IllegalArgumentException("Cannot make intersecting boxes without formGroupBoxes: " + academicLevel);
@@ -91,19 +91,19 @@ public class CycleBoxBuilder {
             }
             intersectedCycleBoxList.add(intersectingCycleBox);
         }
-        cycleBoxRegistry.putIntersectingBoxes(academicLevel, intersectedCycleBoxList);
+        cycleBoxCache.putIntersectingBoxes(academicLevel, intersectedCycleBoxList);
         return intersectedCycleBoxList;
 
     }
 
     public MultiLayerCycleBox createYearGroupBox(AcademicLevel academicLevel) {
         MultiLayerCycleBox yearGroupBox = new MultiLayerCycleBox(domainFactory.createDomains(STANDARD_DOMAIN_SIZE));
-        cycleBoxRegistry.putYearGroupBox(academicLevel, yearGroupBox);
+        cycleBoxCache.putYearGroupBox(academicLevel, yearGroupBox);
         return yearGroupBox;
     }
 
     public CycleBoxRegistryReadOnly getCycleBoxReadQueries() {
-        return this.cycleBoxRegistry;
+        return this.cycleBoxCache;
     }
 
 }
