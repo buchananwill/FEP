@@ -49,7 +49,7 @@ public class RandomElectiveSubjects {
             SubjectName.FRENCH.toString(), 18,
             SubjectName.PE.toString(), 11,
             SubjectName.RS.toString(), 10
-            );
+    );
 
     private final static Map<String, Integer> ALevelPools3 = Map.of(
             SubjectName.LATIN.toString(), 10,
@@ -71,46 +71,46 @@ public class RandomElectiveSubjects {
             case 9, 10, 11 -> {
                 List<Course> courseList = new ArrayList<>();
                 optionalCourses.forEach(course -> {
-                    String subjectName = course.getCurriculum().getAcademicSubject().subjectName();
-                    if (!GCSEpools.containsKey(subjectName))
-                        throw new IllegalArgumentException("Subject weighting not found: " + subjectName);
-                    for (int i = 0; i < GCSEpools.get(subjectName); i++) {
-                        courseList.add(course);
+                            String subjectName = course.getCurriculum().getAcademicSubject().subjectName();
+                            if (!GCSEpools.containsKey(subjectName))
+                                throw new IllegalArgumentException("Subject weighting not found: " + subjectName);
+                            for (int i = 0; i < GCSEpools.get(subjectName); i++) {
+                                courseList.add(course);
                             }
                         }
                 );
                 Set<Course> coursesToReturn = new HashSet<>();
+                Collections.shuffle(courseList);
                 while (coursesToReturn.size() < optionalCourses.size() && !courseList.isEmpty()) {
-                    Collections.shuffle(courseList);
                     Course nextCourse = courseList.remove(0);
                     if (!coursesToReturn.contains(nextCourse)) {
                         coursesToReturn.add(nextCourse);
                         addToElectivesList(howMany, electives, nextCourse);
                     }
                 }
-                
+
                 return electiveRanking;
             }
             case 12, 13 -> {
                 // Build a weighted list of every course;
                 List<Course> courseList = new ArrayList<>();
                 optionalCourses.forEach(course -> {
-                    Map<String, Integer> mapContainingCourse = null;
-                    String subjectName = course.getCurriculum().getAcademicSubject().subjectName();
-                    if (ALevelPools1.containsKey(subjectName)) mapContainingCourse = ALevelPools1;
-                    else if (ALevelPools2.containsKey(subjectName)) mapContainingCourse = ALevelPools2;
-                    else if (ALevelPools3.containsKey(subjectName)) mapContainingCourse = ALevelPools3;
-                    if (mapContainingCourse!=null)
-                            for (int i = 0; i < mapContainingCourse.get(subjectName); i++) {
-                                courseList.add(course);
-                            }
+                            Map<String, Integer> mapContainingCourse = null;
+                            String subjectName = course.getCurriculum().getAcademicSubject().subjectName();
+                            if (ALevelPools1.containsKey(subjectName)) mapContainingCourse = ALevelPools1;
+                            else if (ALevelPools2.containsKey(subjectName)) mapContainingCourse = ALevelPools2;
+                            else if (ALevelPools3.containsKey(subjectName)) mapContainingCourse = ALevelPools3;
+                            if (mapContainingCourse != null)
+                                for (int i = 0; i < mapContainingCourse.get(subjectName); i++) {
+                                    courseList.add(course);
+                                }
                         }
                 );
 
                 // Churn through the list until we get enough courses in our set.
                 Set<Course> coursesToReturn = new HashSet<>();
+                Collections.shuffle(courseList);
                 while (coursesToReturn.size() < optionalCourses.size() && !courseList.isEmpty()) {
-                    Collections.shuffle(courseList);
                     Course nextCourse = courseList.remove(0);
                     if (coursesToReturn.contains(nextCourse)) continue;
                     coursesToReturn.add(nextCourse);
@@ -173,7 +173,7 @@ public class RandomElectiveSubjects {
     private static void addToElectivesList(int howMany, List<Elective> electives, Course nextCourse) {
         electives.add(new Elective(nextCourse));
         if (electives.size() > howMany) {
-            electives.get(electives.size()-1).setActive(false);
+            electives.get(electives.size() - 1).setActive(false);
         }
     }
 

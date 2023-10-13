@@ -6,6 +6,7 @@ import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Data.Specific.Education.AcademicLevel;
 import com.futuredyme.Data.Specific.Education.AcademicSubject;
 import com.futuredyme.REST.AcademicScheduling.Services.AcademicDataService;
+import org.hibernate.Session;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -15,8 +16,9 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
 
     private final Map<AcademicLevel, Map<String, Course>> yearSubjectCourseMap;
 
-    public JuddCoursePresetsFromDatabase() {
-        List<Course> courseList = AcademicDataService.getCourses();
+    public JuddCoursePresetsFromDatabase(Session openSession) {
+        List<Course> courseList = openSession.createSelectionQuery("from Course ", Course.class).getResultList();
+
 
         Map<AcademicLevel, List<Course>> collect = courseList.stream().collect(Collectors.groupingBy(course -> course.getCurriculum().academicLevel()));
         yearSubjectCourseMap = collect.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, academicLevelListEntry -> academicLevelListEntry.getValue().stream().collect(Collectors.toMap(course -> {
@@ -145,6 +147,15 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
 
     @Override
     public AcademicLevel getAcademicLevel(int academicLevelValue) {
-        return AcademicDataService.getLevel(academicLevelValue);
+        return yearSubjectCourseMap.keySet().stream().filter(academicLevel -> academicLevel.getAcademicLevelId()==academicLevelValue).findFirst().orElseGet(() -> {
+            AcademicLevel academicLevel = new AcademicLevel("Year " + academicLevelValue, academicLevelValue);
+            yearSubjectCourseMap.put(academicLevel, new HashMap<>());
+            return academicLevel;
+        });
+    }
+
+    @Override
+    public Set<Course> getAllCourses() {
+        return yearSubjectCourseMap.values().stream().map(Map::values).flatMap(Collection::stream).collect(Collectors.toSet());
     }
 }

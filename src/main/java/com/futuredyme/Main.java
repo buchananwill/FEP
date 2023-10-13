@@ -146,7 +146,7 @@ public class Main {
         allElectives.putAll(year12Electives);
         allElectives.putAll(year13Electives);
 
-         */
+
 
         List<YearGroup> yearGroupList = StudentService.getYearGroups(List.of(7, 8, 9, 10, 11, 12, 13));
         yearGroupList.sort(Comparator.comparing(YearGroup::getAcademicLevel));
@@ -174,10 +174,12 @@ public class Main {
                         )
                 )
         );
+*/
+        PersonRegistry personRegistry = new PersonRegistry();
 
         // Judd Sandbox Data.
         Cycle juddCycleConstants = JuddTimetableConstants.buildTimetable();
-        CoursePresets juddCourses = new JuddCoursePresetsFromDatabase();
+        CoursePresets juddCourses = new JuddCoursePresetsFromDatabase(null);
         LessonCycleRegistry cycleRegistry = new LessonCycleRegistry();
         CycleBoxRegistry cycleBoxRegistry = new CycleBoxRegistry();
         JuddFixedCycles juddFixedCycles = new JuddFixedCycles(new JuddCoursePresets(), juddCycleConstants, cycleRegistry);

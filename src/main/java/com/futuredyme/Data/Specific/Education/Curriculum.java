@@ -77,6 +77,11 @@ public final class Curriculum {
                 Objects.equals(this.academicLevel, that.academicLevel);
     }
 
+    @PrePersist
+    private void generateCurriculumDescription() {
+        setCurriculumDescription(this.toString());
+    }
+
     @Override
     public String toString() {
         return academicLevel.toString() + " " + academicSubject.toString();

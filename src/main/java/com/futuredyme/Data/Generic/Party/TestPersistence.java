@@ -68,4 +68,9 @@ public class TestPersistence {
             session.persist(element);
         }
     }
+    public static void mergeEntitySource(Session session, List<?> listOfEntities) {
+        for (Object element : listOfEntities) {
+            session.merge(element);
+        }
+    }
 }

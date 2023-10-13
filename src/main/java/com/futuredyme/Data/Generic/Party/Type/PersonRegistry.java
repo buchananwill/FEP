@@ -18,6 +18,8 @@ public class PersonRegistry implements PersonRegistryReadOnly{
     public PersonRegistry() {
     }
 
+
+
     public Map<AcademicLevel, YearGroup> getAcademicLevelYearGroupMap() {
         return academicLevelYearGroupMap;
     }

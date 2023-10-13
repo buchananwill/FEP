@@ -24,4 +24,6 @@ public interface CoursePresets {
     Set<AcademicSubject> getAllSubjects();
 
     AcademicLevel getAcademicLevel(int academicLevelValue);
+
+    Set<Course> getAllCourses();
 }
