@@ -1,9 +1,8 @@
-package com.futuredyme.Functions.EducationScheduling.Carousel;
+package com.futuredyme.Data.EducationScheduling.Carousel;
 
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.Specific.Education.Elective;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
-import jakarta.persistence.Inheritance;
 
 import java.util.HashSet;
 import java.util.List;

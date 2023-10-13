@@ -4,7 +4,7 @@ import com.futuredyme.Data.Specific.Education.AcademicLevel;
 import com.futuredyme.Data.Specific.Education.AcademicSubject;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
-import com.futuredyme.Functions.EducationScheduling.Carousel.CarouselFactory;
+import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
 
 

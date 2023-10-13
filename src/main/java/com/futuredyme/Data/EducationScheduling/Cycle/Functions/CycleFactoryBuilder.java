@@ -7,10 +7,10 @@ import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistryReadOnly;
 import com.futuredyme.Data.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
-import com.futuredyme.Functions.EducationScheduling.Carousel.CarouselCourseBuilder;
-import com.futuredyme.Functions.EducationScheduling.Carousel.CarouselElement;
-import com.futuredyme.Functions.EducationScheduling.Carousel.CarouselFactory;
-import com.futuredyme.Functions.EducationScheduling.Carousel.LeanElectiveCarouselMatrix;
+import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCourseBuilder;
+import com.futuredyme.Data.EducationScheduling.Carousel.CarouselElement;
+import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
+import com.futuredyme.Data.EducationScheduling.Carousel.LeanElectiveCarouselMatrix;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleRegistry;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
@@ -18,6 +18,7 @@ import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Data.EducationScheduling.School.FixedCycles;
 import com.futuredyme.Data.Generic.Scheduling.Functions.CycleModel;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
+import com.futuredyme.Sandbox.JuddCoursePresets;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -91,7 +92,7 @@ public class CycleFactoryBuilder {
     }
 
 
-    public List<CarouselFactory> initCarouselFactories(AcademicLevel academicLevel, List<Set<Course>> electiveChoices) {
+    public List<CarouselFactory> initCarouselFactories(AcademicLevel academicLevel, List<List<Course>> electiveChoices) {
         Set<Course> optionalCourses = coursePresets.getOptionalCourses(academicLevel);
         int electivesPerStudent = coursePresets.getElectivesPerStudent(academicLevel);
 
@@ -130,10 +131,12 @@ public class CycleFactoryBuilder {
     }
 
     private CarouselFactory createCarouselFactory(Set<Course> courses, AcademicLevel academicLevel) {
-        
+        // TODO MAKE THIS PROPERLY DATABASE-LED
+        JuddCoursePresets juddCoursePresets = new JuddCoursePresets();
+
         Course carouselCourse = new CarouselCourseBuilder(academicLevel)
-                .setStudentTeacherRatio(coursePresets.getIndependentTutorGroupSize(academicLevel))
-                .setLessonTokens(coursePresets.getCarouselLessonAllocation(academicLevel))
+                .setStudentTeacherRatio(juddCoursePresets.getIndependentTutorGroupSize(academicLevel))
+                .setLessonTokens(juddCoursePresets.getCarouselLessonAllocation(academicLevel))
                 .getCourse();
         Set<CycleFactory> cycleFactorySet = courses.stream()
                 .map(course -> new CycleFactory(course, cycleRegistry, queryEngine))

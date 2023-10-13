@@ -8,12 +8,12 @@ import jakarta.persistence.*;
 @IdClass(ElectiveKey.class)
 public class Elective {
     @Id
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "elective_ranking_id")
     private ElectiveRanking electiveRanking;
 
     @Id
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "course_id")
     private Course course;
 
@@ -21,6 +21,11 @@ public class Elective {
     private boolean isActive;
 
     public Elective() {
+    }
+
+    public Elective(Course course) {
+        setCourse(course);
+        setActive(true);
     }
 
     public boolean isActive() {
@@ -45,7 +50,6 @@ public class Elective {
 
     public void setCourse(Course course) {
         this.course = course;
-        setActive(true);
     }
 
     public int getSequencePosition() {

@@ -49,7 +49,7 @@ public final class AcademicLevel implements Comparable<AcademicLevel> {
 
     @Override
     public int hashCode() {
-        return Objects.hash(description, academicLevelId);
+        return Objects.hash(academicLevelId);
     }
 
     @Override
@@ -57,8 +57,7 @@ public final class AcademicLevel implements Comparable<AcademicLevel> {
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
         var that = (AcademicLevel) obj;
-        return Objects.equals(this.description, that.description) &&
-                this.academicLevelId == that.academicLevelId;
+        return this.academicLevelId == that.academicLevelId;
     }
 
     @Override

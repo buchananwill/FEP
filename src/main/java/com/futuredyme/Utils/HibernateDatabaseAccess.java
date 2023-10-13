@@ -1,6 +1,8 @@
 package com.futuredyme.Utils;
 
 
+import com.futuredyme.Data.Generic.Party.Role.Transactional.ServiceProvider;
+import com.futuredyme.Data.Generic.Party.Role.Transactional.ServiceUser;
 import com.futuredyme.Data.Specific.Education.*;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Course.SpanAllocation;
@@ -8,7 +10,7 @@ import com.futuredyme.Data.EducationScheduling.Course.SpanAllocationSize;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
 import com.futuredyme.Data.Specific.Groups.Department;
 import com.futuredyme.Data.Specific.Groups.Faculty;
-import com.futuredyme.Data.Generic.Party.Role.GroupLeader;
+import com.futuredyme.Data.Generic.Party.Role.Transactional.GroupLeader;
 import com.futuredyme.Data.Generic.Party.Type.*;
 import com.futuredyme.Data.Generic.Scheduling.Models.*;
 import com.futuredyme.Data.Generic.PhysicalAssets.ImmoveableAsset;
@@ -42,6 +44,8 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(Party.class)
                 .addAnnotatedClass(Person.class)
                 .addAnnotatedClass(PersonName.class)
+                .addAnnotatedClass(ServiceUser.class)
+                .addAnnotatedClass(ServiceProvider.class)
                 .addAnnotatedClass(FormGroup.class)
                 .addAnnotatedClass(YearGroup.class)
                 .addAnnotatedClass(ImmoveableAsset.class)

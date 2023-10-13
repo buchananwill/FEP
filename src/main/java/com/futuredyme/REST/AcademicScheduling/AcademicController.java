@@ -1,10 +1,8 @@
 package com.futuredyme.REST.AcademicScheduling;
 
+import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.REST.AcademicScheduling.DTO.*;
-import com.futuredyme.REST.AcademicScheduling.Services.AuthenticationService;
-import com.futuredyme.REST.AcademicScheduling.Services.ElectiveService;
-import com.futuredyme.REST.AcademicScheduling.Services.ScheduleService;
-import com.futuredyme.REST.AcademicScheduling.Services.StudentService;
+import com.futuredyme.REST.AcademicScheduling.Services.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -49,7 +47,12 @@ public class AcademicController {
         return electiveService.getElectiveCarousel(yearGroup);
     }
 
-    @GetMapping("authenticate")
+    @GetMapping("/courses")
+    public List<Course> getCourses() {
+        return AcademicDataService.getCourses();
+    }
+
+    @PostMapping("authenticate")
     public UserDTO getAuthenticationResponse()  {
         UserDTO userDTO = new UserDTO();
         userDTO.setEmail("person@domain.com");

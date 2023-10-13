@@ -1,4 +1,4 @@
-package com.futuredyme.Functions.EducationScheduling.Carousel;
+package com.futuredyme.Data.EducationScheduling.Carousel;
 
 import org.jetbrains.annotations.NotNull;
 

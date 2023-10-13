@@ -12,7 +12,7 @@ public class ElectiveRanking {
     private UUID electiveRankingId;
     // Generically speaking, an order for a service product.
 
-    @OneToMany(mappedBy = "electiveRanking", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "electiveRanking", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.EAGER)
     private List<Elective> electives = new ArrayList<>();
 
     @OneToOne
@@ -64,6 +64,7 @@ public class ElectiveRanking {
     @PrePersist
     private void confirmSequencePositions() {
         electives.forEach(elective -> {
+            elective.setElectiveRanking(this);
             int indexOf = electives.indexOf(elective);
             elective.setSequencePosition(indexOf);
         });
@@ -77,5 +78,9 @@ public class ElectiveRanking {
             Elective elective = any.get();
             return electives.remove(elective);
         }
+    }
+
+    public List<Elective> getListOfActiveElectives() {
+        return electives.stream().filter(Elective::isActive).toList();
     }
 }

@@ -5,6 +5,7 @@ import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.Specific.Education.Curriculum;
 import com.futuredyme.Data.Specific.Education.AcademicLevel;
 import com.futuredyme.Data.Specific.Education.AcademicSubject;
+import com.futuredyme.REST.AcademicScheduling.Services.AcademicDataService;
 
 import java.util.*;
 
@@ -29,7 +30,7 @@ public class RandomCourses {
 
             allCurriculums.put(level, new ArrayList<>());
 
-            AcademicLevel courseAcademicLevel = new AcademicLevel(levels.get(level), level);
+            AcademicLevel courseAcademicLevel = AcademicDataService.getLevel(level);
             subjects.stream()
                     .map(AcademicSubject::new)
                     .map(subject -> new Curriculum(subject, courseAcademicLevel))

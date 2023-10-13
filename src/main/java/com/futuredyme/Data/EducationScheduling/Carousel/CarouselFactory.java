@@ -1,4 +1,4 @@
-package com.futuredyme.Functions.EducationScheduling.Carousel;
+package com.futuredyme.Data.EducationScheduling.Carousel;
 
 import com.futuredyme.Data.Specific.Education.AcademicSubject;
 import com.futuredyme.Data.EducationScheduling.Course.Course;

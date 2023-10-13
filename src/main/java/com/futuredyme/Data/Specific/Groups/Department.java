@@ -1,7 +1,7 @@
 package com.futuredyme.Data.Specific.Groups;
 
 import com.futuredyme.Data.Specific.Education.AcademicSubject;
-import com.futuredyme.Data.Generic.Party.Role.GroupLeader;
+import com.futuredyme.Data.Generic.Party.Role.Transactional.GroupLeader;
 import com.futuredyme.Data.Generic.Party.Type.GroupOfParties;
 import com.futuredyme.Data.Generic.Party.Type.Party;
 import com.futuredyme.Data.Generic.PhysicalAssets.Room;

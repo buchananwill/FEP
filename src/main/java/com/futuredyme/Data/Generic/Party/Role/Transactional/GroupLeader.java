@@ -1,5 +1,6 @@
-package com.futuredyme.Data.Generic.Party.Role;
+package com.futuredyme.Data.Generic.Party.Role.Transactional;
 
+import com.futuredyme.Data.Generic.Party.Role.ContextualRole;
 import com.futuredyme.Data.Generic.Party.Type.GroupOfParties;
 import com.futuredyme.Data.Generic.Party.Type.Party;
 import jakarta.persistence.*;
@@ -7,22 +8,19 @@ import jakarta.persistence.*;
 import java.util.Set;
 
 @Entity
-public class GroupLeader extends DeclarativeRole {
+public class GroupLeader extends ContextualRole {
 
-    @Id
-    @GeneratedValue
-    private Integer groupLeaderId;
     @OneToOne
     private Party leader;
     @OneToMany
     private Set<GroupOfParties> group;
 
     public Integer getGroupLeaderId() {
-        return groupLeaderId;
+        return contextualRoleId;
     }
 
     public void setGroupLeaderId(Integer groupLeaderId) {
-        this.groupLeaderId = groupLeaderId;
+        this.contextualRoleId = groupLeaderId;
     }
 
     public Party getLeader() {

@@ -38,14 +38,14 @@ public class TestingRandomElectiveGenerator {
         for (int i = 0; i < sampleSize; i++) {
         List<Person> personsList = generatePersons(numberOfPersonsPerYear, randomNameGenerator);
 
-        Map<Person, Set<Course>> yearGroupElectives = Utils.randomiseElectives(personsList, randomElectiveSubjects, juddYearGroup, 4, new HashMap<>());
+        Map<Person, List<Course>> yearGroupElectives = Utils.randomiseElectives(personsList, randomElectiveSubjects, juddCourses.getAcademicLevel(juddYearGroup), 4, new HashMap<>());
 
 
 //        System.out.println("Electives available: " + numberOfElectivesAvailable);
 
 //        personsList.forEach(person -> System.out.println(person.getElectives()));
 
-        Set<Set<Course>> sets = new HashSet<>(yearGroupElectives.values());
+        Set<Set<Course>> sets = new HashSet<>(yearGroupElectives.values().stream().map(HashSet::new).toList());
 
         sum += sets.size();
 

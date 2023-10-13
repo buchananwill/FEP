@@ -10,7 +10,7 @@ public class YearGroup extends GroupOfParties {
     public YearGroup() {
     }
 
-    @OneToOne
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "academic_level_id")
     private AcademicLevel academicLevel;
 

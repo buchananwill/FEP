@@ -16,9 +16,9 @@ public class Course {
 
 
     private String courseDescription;
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
     private Curriculum curriculum;
-    @OneToMany(mappedBy = "course", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @OneToMany(mappedBy = "course", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
     private List<SpanAllocation> spanAllocations;
     private int lessonBandwidth = 1;
     private AllocationType allocationType = AllocationType.INDEPENDENT;

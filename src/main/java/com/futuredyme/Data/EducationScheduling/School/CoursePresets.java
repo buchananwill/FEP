@@ -22,4 +22,6 @@ public interface CoursePresets {
     int getBandwdithLimit(AcademicSubject subject);
 
     Set<AcademicSubject> getAllSubjects();
+
+    AcademicLevel getAcademicLevel(int academicLevelValue);
 }

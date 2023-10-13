@@ -1,17 +1,30 @@
 package com.futuredyme.Sandbox;
 
+import com.futuredyme.Data.Generic.Party.TestPersistence;
 import com.futuredyme.Data.Specific.Education.AcademicSubject;
 import com.futuredyme.Data.EducationScheduling.Course.Builder;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.Specific.Education.Curriculum;
 import com.futuredyme.Data.Specific.Education.AcademicLevel;
-import com.futuredyme.Functions.EducationScheduling.Carousel.CarouselFactory;
+import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
+import com.futuredyme.Utils.HibernateDatabaseAccess;
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
 
 import java.util.*;
 
 public class JuddCoursePresets implements CoursePresets {
+
+    public static void main(String[] args) {
+        JuddCoursePresets juddCoursePresets = new JuddCoursePresets();
+        SessionFactory dropAndCreateSession = HibernateDatabaseAccess.getDropAndCreateSession();
+        dropAndCreateSession.inTransaction(session -> {
+        TestPersistence.persistEntitySource(session, juddCoursePresets.allCourses.stream().toList());
+        session.flush();
+        });
+    }
 
     private final List<AcademicLevel> juddLevels = List.of(new AcademicLevel("KS3 (Year 7)", 7), new AcademicLevel("KS3 (Year 8)", 8), new AcademicLevel("KS3 (Year 9)", 9), new AcademicLevel("GCSE (Year 10)", 10), new AcademicLevel("GCSE (Year 11)", 11), new AcademicLevel("A-Level (Year 12)", 12), new AcademicLevel("A-Level (Year 13)", 13));
     private final Map<JuddYearGroup, AcademicLevel> levelMap = new HashMap<>();
@@ -450,5 +463,10 @@ public class JuddCoursePresets implements CoursePresets {
     @Override
     public Set<AcademicSubject> getAllSubjects() {
         return new HashSet<>(subjectNameMap.values());
+    }
+
+    @Override
+    public AcademicLevel getAcademicLevel(int academicLevelValue) {
+        return yearGroupMap.keySet().stream().filter(academicLevel -> academicLevel.getAcademicLevelId()==academicLevelValue).findFirst().orElse(new AcademicLevel("Year " + academicLevelValue, academicLevelValue));
     }
 }

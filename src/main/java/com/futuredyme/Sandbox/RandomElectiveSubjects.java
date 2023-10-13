@@ -1,12 +1,16 @@
 package com.futuredyme.Sandbox;
 
+import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Data.Specific.Education.AcademicLevel;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
+import com.futuredyme.Data.Specific.Education.Elective;
+import com.futuredyme.Data.Specific.Education.ElectiveRanking;
+import com.futuredyme.REST.AcademicScheduling.Services.AcademicDataService;
 
 import java.util.*;
 
 public class RandomElectiveSubjects {
-    private final JuddCoursePresets coursePresets;
+    private final CoursePresets coursePresets;
 
     private final static Map<String, Integer> GCSEpools = Map.of(
             SubjectName.RS.toString(), 174,
@@ -52,17 +56,19 @@ public class RandomElectiveSubjects {
             SubjectName.ART.toString(), 10
     );
 
-    public RandomElectiveSubjects(JuddCoursePresets coursePresets) {
+    public RandomElectiveSubjects(CoursePresets coursePresets) {
         this.coursePresets = coursePresets;
 
     }
 
-    public List<Course> getControlledRandomElectives(int howMany, JuddYearGroup juddYearGroup) {
-        AcademicLevel academicLevel = coursePresets.getAcademicLevel(juddYearGroup);
+    public ElectiveRanking getControlledRandomElectives(int howMany, AcademicLevel academicLevel) {
+
+        ElectiveRanking electiveRanking = new ElectiveRanking();
+        List<Elective> electives = electiveRanking.getElectives();
 
         Set<Course> optionalCourses = coursePresets.getOptionalCourses(academicLevel);
-        switch (juddYearGroup) {
-            case YEAR_9, YEAR_10, YEAR_11 -> {
+        switch (academicLevel.getAcademicLevelId()) {
+            case 9, 10, 11 -> {
                 List<Course> courseList = new ArrayList<>();
                 optionalCourses.forEach(course -> {
                     String subjectName = course.getCurriculum().getAcademicSubject().subjectName();
@@ -74,16 +80,18 @@ public class RandomElectiveSubjects {
                         }
                 );
                 Set<Course> coursesToReturn = new HashSet<>();
-                while (coursesToReturn.size() < howMany) {
+                while (coursesToReturn.size() < optionalCourses.size() && !courseList.isEmpty()) {
                     Collections.shuffle(courseList);
                     Course nextCourse = courseList.remove(0);
-                    coursesToReturn.add(nextCourse);
+                    if (!coursesToReturn.contains(nextCourse)) {
+                        coursesToReturn.add(nextCourse);
+                        addToElectivesList(howMany, electives, nextCourse);
+                    }
                 }
-                if (coursesToReturn.size()!= howMany)
-                    throw new IllegalStateException("Not enough courses!");
-                return new ArrayList<>(coursesToReturn);
+                
+                return electiveRanking;
             }
-            case YEAR_12, YEAR_13 -> {
+            case 12, 13 -> {
                 // Build a weighted list of every course;
                 List<Course> courseList = new ArrayList<>();
                 optionalCourses.forEach(course -> {
@@ -101,59 +109,71 @@ public class RandomElectiveSubjects {
 
                 // Churn through the list until we get enough courses in our set.
                 Set<Course> coursesToReturn = new HashSet<>();
-                while (coursesToReturn.size() < howMany) {
+                while (coursesToReturn.size() < optionalCourses.size() && !courseList.isEmpty()) {
                     Collections.shuffle(courseList);
                     Course nextCourse = courseList.remove(0);
+                    if (coursesToReturn.contains(nextCourse)) continue;
                     coursesToReturn.add(nextCourse);
-                    String subjectAlreadyChosen = nextCourse.getCurriculum().getAcademicSubject().subjectName();
-                    if (subjectAlreadyChosen.equals(SubjectName.MATHS.toString())) {
+                    addToElectivesList(howMany, electives, nextCourse);
+                    String courseAlreadyChosen = nextCourse.getCourseDescription();
+                    if (courseAlreadyChosen.contains(" " + SubjectName.MATHS)) {
                         courseList.removeIf(course -> {
-                            String subjectName = course.getCurriculum().getAcademicSubject().subjectName();
-                            return subjectName.equals(SubjectName.FURTHER_MATHS_2.toString()) ||
-                                    subjectName.equals(SubjectName.FURTHER_MATHS_1.toString());
+                            String courseDescription = course.getCourseDescription();
+                            return courseDescription.contains(SubjectName.FURTHER_MATHS_2.toString()) ||
+                                    courseDescription.contains(SubjectName.FURTHER_MATHS_1.toString());
                         });
-                    } else if (subjectAlreadyChosen.equals(SubjectName.FURTHER_MATHS_1.toString())) {
+                    } else if (courseAlreadyChosen.contains(SubjectName.FURTHER_MATHS_1.toString())) {
                         courseList.removeIf(course -> {
-                            String subjectName = course.getCurriculum().getAcademicSubject().subjectName();
-                            return subjectName.equals(SubjectName.MATHS.toString());
+                            String courseDescription = course.getCourseDescription();
+                            return courseDescription.contains(" " + SubjectName.MATHS);
                         });
                         Course fMaths2 = courseList.stream().filter(course ->
-                                        course.getCurriculum().getAcademicSubject().subjectName().equals(SubjectName.FURTHER_MATHS_2.toString()))
+                                        course.getCourseDescription().contains(SubjectName.FURTHER_MATHS_2.toString()))
                                 .findFirst().orElseThrow();
-                        if (coursesToReturn.size() == howMany) {
-                            Course courseNotMaths = coursesToReturn.stream().filter(course -> {
-                                String subjectName = course.getCurriculum().getAcademicSubject().subjectName();
-                                return !subjectName.equals(SubjectName.FURTHER_MATHS_1.toString()) && !subjectName.equals(SubjectName.FURTHER_MATHS_2.toString());
-                            }).findFirst().orElseThrow();
-                            coursesToReturn.remove(courseNotMaths);
-                        }
-                        coursesToReturn.add(fMaths2);
-                    } else if (subjectAlreadyChosen.equals(SubjectName.FURTHER_MATHS_2.toString())) {
+                        replaceNonFMathsSubject(howMany, electives, coursesToReturn, fMaths2);
+                    } else if (courseAlreadyChosen.contains(SubjectName.FURTHER_MATHS_2.toString())) {
                         courseList.removeIf(course -> {
-                            String subjectName = course.getCurriculum().getAcademicSubject().subjectName();
-                            return subjectName.equals(SubjectName.MATHS.toString());
+                            String courseName = course.getCourseDescription();
+                            return courseName.contains(" " + SubjectName.MATHS);
                         });
                         Course fMaths1 = courseList.stream().filter(course ->
-                                        course.getCurriculum().getAcademicSubject().subjectName().equals(SubjectName.FURTHER_MATHS_1.toString()))
+                                        course.getCourseDescription().contains(SubjectName.FURTHER_MATHS_1.toString()))
                                 .findFirst().orElseThrow();
-                        if (coursesToReturn.size() == howMany) {
-                            Course courseNotMaths = coursesToReturn.stream().filter(course -> {
-                                String subjectName = course.getCurriculum().getAcademicSubject().subjectName();
-                                return !subjectName.equals(SubjectName.FURTHER_MATHS_1.toString()) && !subjectName.equals(SubjectName.FURTHER_MATHS_2.toString());
-                            }).findFirst().orElseThrow();
-                            coursesToReturn.remove(courseNotMaths);
-                        }
-                        coursesToReturn.add(fMaths1);
+                        replaceNonFMathsSubject(howMany, electives, coursesToReturn, fMaths1);
                     }
                 }
-                List<Course> courseListToReturn = new ArrayList<>(coursesToReturn);
                 // Make sure we have only one of: Maths, both Further Maths options, or neither.
 
-                if (coursesToReturn.size()!= howMany)
-                    throw new IllegalStateException("Not enough courses!");
-                return courseListToReturn;
+                return electiveRanking;
             }
             default -> throw new IllegalArgumentException("Year group not supported for electives.");
+        }
+    }
+
+    private void replaceNonFMathsSubject(int howMany, List<Elective> electives, Set<Course> coursesToReturn, Course fMaths2) {
+        if (coursesToReturn.size() <= howMany) {
+            Optional<Course> courseNotMaths = coursesToReturn.stream().filter(course -> {
+                String courseDescription = course.getCourseDescription();
+                return !courseDescription.contains(SubjectName.FURTHER_MATHS_1.toString()) && !courseDescription.contains(SubjectName.FURTHER_MATHS_2.toString());
+            }).findFirst();
+            if (courseNotMaths.isPresent()) {
+                coursesToReturn.remove(courseNotMaths.get());
+                removeFromElectivesList(courseNotMaths.get(), electives);
+            }
+        }
+        coursesToReturn.add(fMaths2);
+        addToElectivesList(howMany, electives, fMaths2);
+    }
+
+    private void removeFromElectivesList(Course courseNotMaths, List<Elective> electives) {
+        Elective elective1 = electives.stream().filter(elective -> elective.getCourse().equals(courseNotMaths)).findFirst().orElseThrow();
+        electives.remove(elective1);
+    }
+
+    private static void addToElectivesList(int howMany, List<Elective> electives, Course nextCourse) {
+        electives.add(new Elective(nextCourse));
+        if (electives.size() > howMany) {
+            electives.get(electives.size()-1).setActive(false);
         }
     }
 

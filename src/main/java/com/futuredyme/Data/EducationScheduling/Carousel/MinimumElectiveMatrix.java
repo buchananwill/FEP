@@ -1,4 +1,4 @@
-package com.futuredyme.Functions.EducationScheduling.Carousel;
+package com.futuredyme.Data.EducationScheduling.Carousel;
 
 import com.futuredyme.Data.EducationScheduling.School.Utils;
 import com.futuredyme.Utils.CartesianProduct;

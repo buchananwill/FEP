@@ -1,4 +1,4 @@
-package com.futuredyme.Functions.EducationScheduling.Carousel;
+package com.futuredyme.Data.EducationScheduling.Carousel;
 
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.Generic.Party.Type.Person;
@@ -25,7 +25,7 @@ public class UnitTests {
 
         for (int i = 0; i < 1; i++) {
             List<Person> randomPersons = generatePersons(numberOfPersonsPerYear, randomNameGenerator);
-            Map<Person, Set<Course>> electiveChoices = Utils.randomiseElectives(randomPersons, randomElectiveSubjects, juddYearGroup, electivesPerPerson, new HashMap<>());
+            Map<Person, List<Course>> electiveChoices = Utils.randomiseElectives(randomPersons, randomElectiveSubjects, juddCourses.getAcademicLevel(juddYearGroup), electivesPerPerson, new HashMap<>());
 
             Map<Course, CarouselElement<Course>> courseCarouselElementMap =
                     juddCourses.getOptionalCourses(juddCourses.getAcademicLevel(juddYearGroup)).stream().collect(Collectors.toMap(course -> course, CarouselElement::new));

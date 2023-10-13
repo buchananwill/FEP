@@ -35,7 +35,7 @@ public class GroundworksByAcademicLevelOnly implements Groundworks {
      */
     
     @Override
-    public void initializeAcademicLevel(List<Person> personsToAllocate, AcademicLevel academicLevel, List<Set<Course>> electiveChoices, int formGroupSize) {
+    public void initializeAcademicLevel(List<Person> personsToAllocate, AcademicLevel academicLevel, List<List<Course>> electiveChoices, int formGroupSize) {
 
         TimerLogger timerLogger = new TimerLogger();
         timerLogger.log("Beginning year group allocation: " + academicLevel.toString());
@@ -81,7 +81,7 @@ public class GroundworksByAcademicLevelOnly implements Groundworks {
         return academicLevelBox;
     }
 
-    private void initYearGroupFactories(AcademicLevel academicLevel, List<Set<Course>> electiveChoices) {
+    private void initYearGroupFactories(AcademicLevel academicLevel, List<List<Course>> electiveChoices) {
         MultiLayerCycleBox academicLevelCycleBox = cycleBoxRegistryReadOnly.getYearGroupBox(academicLevel);
         cycleFactoryBuilder.inputFixedCycles(academicLevel, academicLevelCycleBox);
         cycleFactoryBuilder.initObligatoryFactories(academicLevel, academicLevelCycleBox, AllocationType.YEAR_GROUP);
