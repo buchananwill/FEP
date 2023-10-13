@@ -28,6 +28,7 @@ import com.futuredyme.REST.AcademicScheduling.Services.ElectiveService;
 import com.futuredyme.REST.AcademicScheduling.Services.StudentService;
 import com.futuredyme.Sandbox.*;
 import com.futuredyme.Utils.HibernateDatabaseAccess;
+import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.jetbrains.annotations.NotNull;
 
@@ -175,16 +176,19 @@ public class Main {
                 )
         );
 */
-        PersonRegistry personRegistry = new PersonRegistry();
+        Session openSession = HibernateDatabaseAccess.getUpdateSession().openSession();
+
+        PersonRegistry personRegistry = new PersonRegistry(openSession);
 
         // Judd Sandbox Data.
-        Cycle juddCycleConstants = JuddTimetableConstants.buildTimetable();
-        CoursePresets juddCourses = new JuddCoursePresetsFromDatabase(null);
+        Cycle juddCycleConstants = openSession.createSelectionQuery("from Cycle", Cycle.class).getSingleResult();
+        CoursePresets juddCourses = new JuddCoursePresetsFromDatabase(openSession);
         LessonCycleRegistry cycleRegistry = new LessonCycleRegistry();
         CycleBoxRegistry cycleBoxRegistry = new CycleBoxRegistry();
-        JuddFixedCycles juddFixedCycles = new JuddFixedCycles(new JuddCoursePresets(), juddCycleConstants, cycleRegistry);
+
+        JuddFixedCycles juddFixedCycles = new JuddFixedCycles(juddCourses, juddCycleConstants, cycleRegistry);
         TimetableQuery timetableQuery = new TimetableQuery(juddCycleConstants);
-        
+
         // Generalised Workflow instantiation.
         CycleBoxBuilder juddBoxBuilder = new CycleBoxBuilder(timetableQuery, cycleBoxRegistry);
         juddBoxBuilder.setPersonRegistryReadOnly(personRegistry);
@@ -205,17 +209,17 @@ public class Main {
         allElectives.putAll(electiveChoices10);
         allElectives.putAll(electiveChoices9);
 
-        groundworks.initializeAcademicLevel(year13Persons, yearGroup13.getAcademicLevel(), electiveChoices13.values().stream().toList(), 20);
-        groundworks.initializeAcademicLevel(year12Persons, yearGroup12.getAcademicLevel(), electiveChoices12.values().stream().toList(), 20);
-        groundworks.initializeAcademicLevel(year11Persons, yearGroup11.getAcademicLevel(), electiveChoices11.values().stream().toList(), 30);
-        groundworks.initializeAcademicLevel(year10Persons, yearGroup10.getAcademicLevel(), electiveChoices10.values().stream().toList(), 30);
-        groundworks.initializeAcademicLevel(year9Persons, yearGroup9.getAcademicLevel(), electiveChoices9.values().stream().toList(), 30);
-        groundworks.initializeAcademicLevel(year8Persons, yearGroup8.getAcademicLevel(), new ArrayList<>(), 30);
-        groundworks.initializeAcademicLevel(year7Persons, yearGroup7.getAcademicLevel(), new ArrayList<>(), 30);
+        groundworks.initializeAcademicLevel(personRegistry.getPersonsInYear(13), juddCourses.getAcademicLevel(13), electiveChoices13.values().stream().toList(), 20);
+        groundworks.initializeAcademicLevel(personRegistry.getPersonsInYear(12), juddCourses.getAcademicLevel(12), electiveChoices12.values().stream().toList(), 20);
+        groundworks.initializeAcademicLevel(personRegistry.getPersonsInYear(11), juddCourses.getAcademicLevel(11), electiveChoices11.values().stream().toList(), 30);
+        groundworks.initializeAcademicLevel(personRegistry.getPersonsInYear(10), juddCourses.getAcademicLevel(10), electiveChoices10.values().stream().toList(), 30);
+        groundworks.initializeAcademicLevel(personRegistry.getPersonsInYear(9), juddCourses.getAcademicLevel(9), electiveChoices9.values().stream().toList(), 30);
+        groundworks.initializeAcademicLevel(personRegistry.getPersonsInYear(8), juddCourses.getAcademicLevel(8), new ArrayList<>(), 30);
+        groundworks.initializeAcademicLevel(personRegistry.getPersonsInYear(7), juddCourses.getAcademicLevel(7), new ArrayList<>(), 30);
 
         TaskQueueBuilder taskQueueBuilder = new TaskQueueBuilder(cycleBoxRegistry, juddCycleFactoryBuilder.getCycleFactoryRegistry());
 
-        yearGroupList.stream().map(YearGroup::getAcademicLevel).forEach(taskQueueBuilder::addAcademicLevel);
+        personRegistry.getAcademicLevelYearGroupMap().values().stream().map(YearGroup::getAcademicLevel).forEach(taskQueueBuilder::addAcademicLevel);
 
         Set<AcademicSubject> allSubjects = juddCourses.getAllSubjects();
 
@@ -239,7 +243,7 @@ public class Main {
         AllocationAuction.AuctionState auctionState = preComputedQueueSchoolBuilder.processTaskBatchQueue();
 
         if (auctionState == AllocationAuction.AuctionState.SUCCESS) {
-            yearGroupList.stream().map(YearGroup::getAcademicLevel).forEach(preComputedQueueSchoolBuilder::buildCompletedCycles);
+            personRegistry.getAcademicLevelYearGroupMap().values().stream().map(YearGroup::getAcademicLevel).forEach(preComputedQueueSchoolBuilder::buildCompletedCycles);
             personRegistry.getAllEntries().forEach(preComputedQueueSchoolBuilder::enrollPerson);
         }
 
@@ -256,15 +260,15 @@ public class Main {
             Benchmark.peakConcurrencyPerDepartment(cycleRegistry.getRegistrySnapshot(), timetableQuery);
         }
 
-        SessionFactory sessionFactory = HibernateDatabaseAccess.getDropAndCreateSession();
+//        SessionFactory sessionFactory = HibernateDatabaseAccess.getDropAndCreateSession();
+//
+//        sessionFactory.inTransaction(session -> {
+//            persistEntitySource(session, new ArrayList<>(cycleRegistry.getAllLessonCycles()));
+//            session.flush();
+//
+//        });
 
-        sessionFactory.inTransaction(session -> {
-            persistEntitySource(session, new ArrayList<>(cycleRegistry.getAllLessonCycles()));
-            session.flush();
-
-        });
-
-
+        openSession.close();
 
     }
 

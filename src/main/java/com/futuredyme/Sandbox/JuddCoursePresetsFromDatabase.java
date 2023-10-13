@@ -5,7 +5,6 @@ import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Data.Specific.Education.AcademicLevel;
 import com.futuredyme.Data.Specific.Education.AcademicSubject;
-import com.futuredyme.REST.AcademicScheduling.Services.AcademicDataService;
 import org.hibernate.Session;
 
 import java.util.*;
@@ -34,6 +33,7 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
 
     }
 
+    @Override
     public Course getCourse(AcademicLevel academicLevel, SubjectName subjectName) {
         return yearSubjectCourseMap.get(academicLevel).get(subjectName.toString());
     }    @Override

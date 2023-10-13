@@ -1,5 +1,6 @@
 package com.futuredyme.Sandbox;
 
+import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Data.Specific.Education.AcademicLevel;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
@@ -16,16 +17,16 @@ import java.time.LocalTime;
 import java.util.*;
 
 public class JuddFixedCycles implements FixedCycles {
-    private final JuddCoursePresets juddCourses;
+    private final CoursePresets courseDatabase;
     private final Cycle juddCycle;
     private final LessonCycleRegistry cycleRegistry;
 
     private final TimetableQuery timetableQuery;
 
-    private final HashMap<JuddYearGroup, Set<LessonCycle>> fixedCycleMap = new HashMap<>();
+    private final HashMap<AcademicLevel, Set<LessonCycle>> fixedCycleMap = new HashMap<>();
 
-    public JuddFixedCycles(JuddCoursePresets juddCourses, Cycle juddCycle, LessonCycleRegistry cycleRegistry) {
-        this.juddCourses = juddCourses;
+    public JuddFixedCycles(CoursePresets courseDatabase, Cycle juddCycle, LessonCycleRegistry cycleRegistry) {
+        this.courseDatabase = courseDatabase;
         this.juddCycle = juddCycle;
         this.cycleRegistry = cycleRegistry;
         timetableQuery = new TimetableQuery(juddCycle);
@@ -34,54 +35,56 @@ public class JuddFixedCycles implements FixedCycles {
     }
 
     public Set<LessonCycle> getFixedCycles(AcademicLevel academicLevel) {
-        JuddYearGroup juddYearGroup = juddCourses.getYearGroup(academicLevel);
 
-        return new HashSet<>(fixedCycleMap.get(juddYearGroup));
+
+        return new HashSet<>(fixedCycleMap.get(academicLevel));
     }
 
     public void compileFixedPeriods() {
+
+
         fixedCycleMap.put(
-                JuddYearGroup.YEAR_7,
-                Set.of(gamesFixedCycle(JuddYearGroup.YEAR_7, DayOfWeek.FRIDAY, List.of(0, 1)),
-                        registrationFixedCycle(JuddYearGroup.YEAR_7, List.of(0, 1))
+                courseDatabase.getAcademicLevel(7),
+                Set.of(gamesFixedCycle(courseDatabase.getAcademicLevel(7), DayOfWeek.FRIDAY, List.of(0, 1)),
+                        registrationFixedCycle(courseDatabase.getAcademicLevel(7), List.of(0, 1))
                 )
         );
-        fixedCycleMap.put(JuddYearGroup.YEAR_8,
-                Set.of(gamesFixedCycle(JuddYearGroup.YEAR_8, DayOfWeek.MONDAY, List.of(0, 1)),
-                        registrationFixedCycle(JuddYearGroup.YEAR_8, List.of(0, 1))
+        fixedCycleMap.put(courseDatabase.getAcademicLevel(8),
+                Set.of(gamesFixedCycle(courseDatabase.getAcademicLevel(8), DayOfWeek.MONDAY, List.of(0, 1)),
+                        registrationFixedCycle(courseDatabase.getAcademicLevel(8), List.of(0, 1))
                 )
         );
-        fixedCycleMap.put(JuddYearGroup.YEAR_9,
-                Set.of(gamesFixedCycle(JuddYearGroup.YEAR_9, DayOfWeek.TUESDAY, List.of(0, 1)),
-                        registrationFixedCycle(JuddYearGroup.YEAR_9, List.of(0, 1))
+        fixedCycleMap.put(courseDatabase.getAcademicLevel(9),
+                Set.of(gamesFixedCycle(courseDatabase.getAcademicLevel(9), DayOfWeek.TUESDAY, List.of(0, 1)),
+                        registrationFixedCycle(courseDatabase.getAcademicLevel(9), List.of(0, 1))
                 )
         );
-        fixedCycleMap.put(JuddYearGroup.YEAR_10,
-                Set.of(gamesFixedCycle(JuddYearGroup.YEAR_10, DayOfWeek.THURSDAY, List.of(0)),
-                        registrationFixedCycle(JuddYearGroup.YEAR_10, List.of(0, 1))
+        fixedCycleMap.put(courseDatabase.getAcademicLevel(10),
+                Set.of(gamesFixedCycle(courseDatabase.getAcademicLevel(10), DayOfWeek.THURSDAY, List.of(0)),
+                        registrationFixedCycle(courseDatabase.getAcademicLevel(10), List.of(0, 1))
                 )
         );
-        fixedCycleMap.put(JuddYearGroup.YEAR_11,
-                Set.of(gamesFixedCycle(JuddYearGroup.YEAR_11, DayOfWeek.WEDNESDAY, List.of(0)),
+        fixedCycleMap.put(courseDatabase.getAcademicLevel(11),
+                Set.of(gamesFixedCycle(courseDatabase.getAcademicLevel(11), DayOfWeek.WEDNESDAY, List.of(0)),
 //                        gamesFixedCycle(YearGroup.YEAR_11, DayOfWeek.WEDNESDAY, List.of(1)),
-                        registrationFixedCycle(JuddYearGroup.YEAR_11, List.of(0, 1))
+                        registrationFixedCycle(courseDatabase.getAcademicLevel(11), List.of(0, 1))
                 )
         );
-        fixedCycleMap.put(JuddYearGroup.YEAR_12,
-                Set.of(gamesFixedCycle(JuddYearGroup.YEAR_12, DayOfWeek.WEDNESDAY, List.of(0)),
-                        gamesFixedCycle(JuddYearGroup.YEAR_12, DayOfWeek.WEDNESDAY, List.of(1)),
-                        formPeriodCycle(JuddYearGroup.YEAR_12, DayOfWeek.FRIDAY, 0),
-                        registrationFixedCycle(JuddYearGroup.YEAR_12, List.of(0, 1))
+        fixedCycleMap.put(courseDatabase.getAcademicLevel(12),
+                Set.of(gamesFixedCycle(courseDatabase.getAcademicLevel(12), DayOfWeek.WEDNESDAY, List.of(0)),
+                        gamesFixedCycle(courseDatabase.getAcademicLevel(12), DayOfWeek.WEDNESDAY, List.of(1)),
+                        formPeriodCycle(courseDatabase.getAcademicLevel(12), DayOfWeek.FRIDAY, 0),
+                        registrationFixedCycle(courseDatabase.getAcademicLevel(12), List.of(0, 1))
                         )
                 );
-        fixedCycleMap.put(JuddYearGroup.YEAR_13,
-                Set.of(formPeriodCycle(JuddYearGroup.YEAR_13, DayOfWeek.FRIDAY, 1),
-                        registrationFixedCycle(JuddYearGroup.YEAR_13, List.of(0, 1)))
+        fixedCycleMap.put(courseDatabase.getAcademicLevel(13),
+                Set.of(formPeriodCycle(courseDatabase.getAcademicLevel(13), DayOfWeek.FRIDAY, 1),
+                        registrationFixedCycle(courseDatabase.getAcademicLevel(13), List.of(0, 1)))
                 );
         }
 
-    private LessonCycle formPeriodCycle(JuddYearGroup juddYearGroup, DayOfWeek dayOfWeek, int weekNumber) {
-        Course formPeriod = juddCourses.getCourse(juddYearGroup, SubjectName.FORM_PERIOD);
+    private LessonCycle formPeriodCycle(AcademicLevel academicLevel, DayOfWeek dayOfWeek, int weekNumber) {
+        Course formPeriod = courseDatabase.getCourse(academicLevel, SubjectName.FORM_PERIOD);
         Optional<CycleSubSpan> firstPeriodFriday0 = juddCycle.stream()
                 .filter(tP -> matchDayOfWeek(dayOfWeek, tP))
                 .filter(tp -> tp.getZeroIndexedWeekNumber()==weekNumber)
@@ -97,8 +100,8 @@ public class JuddFixedCycles implements FixedCycles {
     }
 
 
-    private LessonCycle gamesFixedCycle(JuddYearGroup juddYearGroup, DayOfWeek dayOfWeek, List<Integer> weekNumbers) {
-        Course games = juddCourses.getCourse(juddYearGroup, SubjectName.GAMES);
+    private LessonCycle gamesFixedCycle(AcademicLevel academicLevel, DayOfWeek dayOfWeek, List<Integer> weekNumbers) {
+        Course games = courseDatabase.getCourse(academicLevel, SubjectName.GAMES);
         CycleFactory gamesFactory = new CycleFactory(games, cycleRegistry, timetableQuery);
 
         weekNumbers.stream().map(weekNumber -> {
@@ -119,8 +122,8 @@ public class JuddFixedCycles implements FixedCycles {
         return tP.getDayOfWeek().equals(dayOfWeek);
     }
 
-    private LessonCycle registrationFixedCycle(JuddYearGroup juddYearGroup, List<Integer> weekNumbers) {
-        Course registration = juddCourses.getCourse(juddYearGroup, SubjectName.REGISTRATION);
+    private LessonCycle registrationFixedCycle(AcademicLevel academicLevel, List<Integer> weekNumbers) {
+        Course registration = courseDatabase.getCourse(academicLevel, SubjectName.REGISTRATION);
         CycleFactory registrationFactory = new CycleFactory(registration, cycleRegistry, timetableQuery);
 
         weekNumbers.forEach(integer -> {

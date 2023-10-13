@@ -4,8 +4,10 @@ import com.futuredyme.Data.Generic.Party.Role.DeclarativeRole;
 import com.futuredyme.Data.Specific.Education.AcademicLevel;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
 import com.futuredyme.Data.Specific.Groups.YearGroup;
+import org.hibernate.Session;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -17,6 +19,23 @@ public class PersonRegistry implements PersonRegistryReadOnly{
 
     public PersonRegistry() {
     }
+
+    public PersonRegistry(Session openSession) {
+
+        List<YearGroup> fromYearGroup = openSession.createSelectionQuery("from YearGroup", YearGroup.class).getResultList();
+        fromYearGroup.forEach(yearGroup -> academicLevelYearGroupMap.put(yearGroup.getAcademicLevel(), yearGroup));
+        academicLevelYearGroupMap.entrySet().forEach(academicLevelYearGroupEntry -> {
+            academicLevelYearGroupEntry.getValue().getMembersOfGroup().stream().filter(party -> party instanceof Person)
+                    .map(party -> (Person) party)
+                    .forEach(person -> personAcademicLevelMap.put(person, academicLevelYearGroupEntry.getKey()));
+        });
+
+        openSession.createSelectionQuery("from DeclarativeRole", DeclarativeRole.class).getResultList().forEach(role -> declarativeRoles.put(role.getRoleName(), role));
+
+        openSession.createSelectionQuery("from ElectiveRanking", ElectiveRanking.class).getResultList().forEach(er -> personElectiveRankingMap.put(er.getConsumer(), er));
+    }
+
+
 
 
 
@@ -70,5 +89,9 @@ public class PersonRegistry implements PersonRegistryReadOnly{
 
     public void putDeclarativeRoleByName(DeclarativeRole declarativeRole) {
         declarativeRoles.put(declarativeRole.getRoleName(), declarativeRole);
+    }
+
+    public List<Person> getPersonsInYear(int academicLevelId) {
+        return personAcademicLevelMap.entrySet().stream().filter(entry -> entry.getValue().getAcademicLevelId()==academicLevelId).map(Map.Entry::getKey).toList();
     }
 }
