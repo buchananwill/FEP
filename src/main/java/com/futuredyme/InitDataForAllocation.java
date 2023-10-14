@@ -14,7 +14,7 @@ public class InitDataForAllocation {
         JuddTimetableConstants.main(new String[1]);
         Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession();
         session.beginTransaction();
-        for (int i = 9; i < 13 ; i++) {
+        for (int i = 9; i < 14 ; i++) {
             ElectiveCarouselOptimisation.initialiseAndPersistCarousels(session, i);
         }
         session.flush();
