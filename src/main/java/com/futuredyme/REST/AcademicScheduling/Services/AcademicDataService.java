@@ -12,7 +12,7 @@ import java.util.List;
 public class AcademicDataService {
     public static List<Course> getCourses() {
         List<Course> courses;
-        try (Session session = HibernateDatabaseAccess.getUpdateSession().openSession()) {
+        try (Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession()) {
             courses = session.createSelectionQuery("from Course ", Course.class).getResultList();
         }
         return courses;
@@ -20,7 +20,7 @@ public class AcademicDataService {
 
     public static AcademicLevel getLevel(int levelId) {
         AcademicLevel academicLevel;
-        try (Session session = HibernateDatabaseAccess.getUpdateSession().openSession()) {
+        try (Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession()) {
             academicLevel = session.createSelectionQuery("from AcademicLevel as al " +
                     "where al.academicLevelId = :levelId", AcademicLevel.class)
                     .setParameter("levelId", levelId)

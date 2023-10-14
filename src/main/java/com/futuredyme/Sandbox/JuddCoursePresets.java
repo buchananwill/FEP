@@ -6,11 +6,10 @@ import com.futuredyme.Data.EducationScheduling.Course.Builder;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.Specific.Education.Curriculum;
 import com.futuredyme.Data.Specific.Education.AcademicLevel;
-import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
+import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCycleFactory;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Utils.HibernateDatabaseAccess;
-import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 
 import java.util.*;
@@ -444,7 +443,7 @@ public class JuddCoursePresets implements CoursePresets {
     // TODO find better heuristics to arrived within these constraints.
     @Override
     public int getBandwdithLimit(AcademicSubject subject) {
-        if (subject == CarouselFactory.CAROUSEL) return 30;
+        if (subject == CarouselCycleFactory.CAROUSEL) return 30;
         SubjectName subjectName = SubjectName.valueOf(subject.subjectName());
         switch (subjectName) {
             case LATIN, CLASSICAL_CIV, MUSIC -> {

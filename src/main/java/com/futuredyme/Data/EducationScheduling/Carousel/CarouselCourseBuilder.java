@@ -14,7 +14,7 @@ public class CarouselCourseBuilder {
     private final Builder builder;
     private static final Map<AcademicLevel, Curriculum> academicLevelToCurriculumMap = new HashMap<>();
     public CarouselCourseBuilder(AcademicLevel academicLevel) {
-        Curriculum curriculum = academicLevelToCurriculumMap.computeIfAbsent(academicLevel, k -> new Curriculum(CarouselFactory.CAROUSEL, academicLevel));
+        Curriculum curriculum = academicLevelToCurriculumMap.computeIfAbsent(academicLevel, k -> new Curriculum(CarouselCycleFactory.CAROUSEL, academicLevel));
         this.builder = new Builder(curriculum);
         
         builder.setAllocationType(AllocationType.YEAR_GROUP);

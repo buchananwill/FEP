@@ -9,7 +9,7 @@ import com.futuredyme.Data.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCourseBuilder;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselElement;
-import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
+import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCycleFactory;
 import com.futuredyme.Data.EducationScheduling.Carousel.LeanElectiveCarouselMatrix;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleCache;
@@ -36,6 +36,8 @@ public class CycleFactoryBuilder {
     private final CycleFactoryRegistry cycleFactoryRegistry = new CycleFactoryRegistry();
     private final CycleAllocationCalculator allocationCalculator;
     private final CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly;
+    private boolean defaultConstraintSetting;
+    private Map<String, Boolean> specificConstraintSettings = new HashMap<>();
 
 
     public CycleFactoryBuilder(CycleModel schoolTimetableModel, LessonCycleCache cycleRegistry, CoursePresets coursePresets, FixedCycles fixedCycles, CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly) {
@@ -75,8 +77,20 @@ public class CycleFactoryBuilder {
         List<CycleFactory> cycleFactoryList = courses.stream().map(course -> new CycleFactory(course, cycleRegistry, queryEngine)).toList();
         cycleFactoryList.forEach(cycleFactory -> {
             cycleFactory.setAllocationCostCalculator(allocationCalculator);
+            setConstraintsActive(cycleFactory);
         });
         return cycleFactoryList;
+    }
+
+    private void setConstraintsActive(CycleFactory cycleFactory) {
+        if (specificConstraintSettings.containsKey(cycleFactory.getSubjectName().toLowerCase())) {
+            Boolean specificConstraintSetting = specificConstraintSettings.get(cycleFactory.getSubjectName().toLowerCase());
+            cycleFactory.setCostConstraintsActive(specificConstraintSetting);
+            cycleFactory.setDomainConstraintActive(specificConstraintSetting);
+        } else {
+            cycleFactory.setDomainConstraintActive(defaultConstraintSetting);
+            cycleFactory.setCostConstraintsActive(defaultConstraintSetting);
+        }
     }
 
 
@@ -92,15 +106,18 @@ public class CycleFactoryBuilder {
     }
 
 
-    public List<CarouselFactory> initCarouselFactories(AcademicLevel academicLevel, List<List<Course>> electiveChoices) {
+    public List<CarouselCycleFactory> initCarouselFactories(AcademicLevel academicLevel, List<List<Course>> electiveChoices) {
         Set<Course> optionalCourses = coursePresets.getOptionalCourses(academicLevel);
         int electivesPerStudent = coursePresets.getElectivesPerStudent(academicLevel);
+        electivesPerStudent = Math.min(electivesPerStudent, optionalCourses.size());
 
         Map<Course, CarouselElement<Course>> courseCarouselElementMap =
                 optionalCourses.stream().collect(Collectors.toMap(course -> course, CarouselElement::new));
 
         List<Set<CarouselElement<Course>>> listOfStudentChoices =
                 electiveChoices.stream().map(courses -> courses.stream().map(courseCarouselElementMap::get).collect(Collectors.toSet())).toList();
+
+
 
         LeanElectiveCarouselMatrix<Course> courseElectiveCarouselMatrix =
                 new LeanElectiveCarouselMatrix<>(new HashSet<>(courseCarouselElementMap.values()), electivesPerStudent, listOfStudentChoices);
@@ -114,23 +131,23 @@ public class CycleFactoryBuilder {
         Map<Set<CarouselElement<Course>>, List<CarouselElement<Course>>> carouselSequenceMap =
                 courseElectiveCarouselMatrix.getCarouselSequenceMap();
 
-        List<CarouselFactory> carouselFactoryList =
+        List<CarouselCycleFactory> carouselCycleFactoryList =
                 courseGroupingList.stream().map(courses -> createCarouselFactory(courses, academicLevel)).toList();
 
         MultiLayerCycleBox academicLevelBox = cycleBoxRegistryReadOnly.getYearGroupBox(academicLevel);
 
-        carouselFactoryList.forEach(carouselFactory -> carouselFactory.setBoxToConstrainCycle(academicLevelBox));
+        carouselCycleFactoryList.forEach(carouselFactory -> carouselFactory.setBoxToConstrainCycle(academicLevelBox));
 
-        cycleFactoryRegistry.putBoxWithCycleFactories(academicLevelBox,  carouselFactoryList.stream().map(carouselFactory -> (CycleFactory) carouselFactory).toList());
+        cycleFactoryRegistry.putBoxWithCycleFactories(academicLevelBox,  carouselCycleFactoryList.stream().map(carouselFactory -> (CycleFactory) carouselFactory).toList());
 
-        coordinateCarouselFactoriesAndCourseSets(carouselSequenceMap, carouselFactoryList, academicLevel);
+        coordinateCarouselFactoriesAndCourseSets(carouselSequenceMap, carouselCycleFactoryList, academicLevel);
 
-        carouselFactoryList.forEach(cycleFactoryRegistry::putCyclesOnCarousel);
+        carouselCycleFactoryList.forEach(cycleFactoryRegistry::putCyclesOnCarousel);
 
-        return carouselFactoryList;
+        return carouselCycleFactoryList;
     }
 
-    private CarouselFactory createCarouselFactory(Set<Course> courses, AcademicLevel academicLevel) {
+    private CarouselCycleFactory createCarouselFactory(Set<Course> courses, AcademicLevel academicLevel) {
         // TODO MAKE THIS PROPERLY DATABASE-LED
         JuddCoursePresets juddCoursePresets = new JuddCoursePresets();
 
@@ -141,12 +158,13 @@ public class CycleFactoryBuilder {
         Set<CycleFactory> cycleFactorySet = courses.stream()
                 .map(course -> new CycleFactory(course, cycleRegistry, queryEngine))
                 .collect(Collectors.toSet());
-        CarouselFactory carouselFactory = new CarouselFactory(carouselCourse, cycleFactorySet, cycleRegistry, queryEngine);
-        carouselFactory.setAllocationCostCalculator(this.allocationCalculator);
-        return carouselFactory;
+        cycleFactorySet.forEach(this::setConstraintsActive);
+        CarouselCycleFactory carouselCycleFactory = new CarouselCycleFactory(carouselCourse, cycleFactorySet, cycleRegistry, queryEngine);
+        carouselCycleFactory.setAllocationCostCalculator(this.allocationCalculator);
+        return carouselCycleFactory;
     }
 
-    private void coordinateCarouselFactoriesAndCourseSets(Map<Set<CarouselElement<Course>>, List<CarouselElement<Course>>> carouselSequenceMap, List<CarouselFactory> cycleFactoryList, AcademicLevel academicLevel) {
+    private void coordinateCarouselFactoriesAndCourseSets(Map<Set<CarouselElement<Course>>, List<CarouselElement<Course>>> carouselSequenceMap, List<CarouselCycleFactory> cycleFactoryList, AcademicLevel academicLevel) {
         Map<Set<Course>, List<Course>> courseSetToCanonicalOrderListMap = carouselSequenceMap.entrySet().stream().collect(Collectors.toMap(CycleFactoryBuilder::unpackCarouselSet, CycleFactoryBuilder::unPackCarouselList));
 
         Map<Set<Course>, List<CycleFactory>> courseSetToFactoryMap = courseSetToCanonicalOrderListMap.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, setListEntry -> this.replaceCoursesWithCycleFactories(setListEntry.getValue(), cycleFactoryList)
@@ -165,12 +183,12 @@ public class CycleFactoryBuilder {
         return setListEntry.getValue().stream().map(CarouselElement::getMappedElement).toList();
     }
 
-    private List<CycleFactory> replaceCoursesWithCycleFactories(List<Course> courses, List<CarouselFactory> carouselFactoryList) {
+    private List<CycleFactory> replaceCoursesWithCycleFactories(List<Course> courses, List<CarouselCycleFactory> carouselCycleFactoryList) {
         List<CycleFactory> factories = new ArrayList<>();
         for (int i = 0; i < courses.size(); i++) {
             Course course = courses.get(i);
-            CarouselFactory carouselFactory = carouselFactoryList.get(i);
-            CycleFactory factory = carouselFactory.getFactory(course);
+            CarouselCycleFactory carouselCycleFactory = carouselCycleFactoryList.get(i);
+            CycleFactory factory = carouselCycleFactory.getFactory(course);
             factories.add(factory);
         }
         return factories;
@@ -207,6 +225,17 @@ public class CycleFactoryBuilder {
     }
 
 
+    public void setSubjectConstraintsActive(String subjectName, boolean constraintsActive) {
+        this.specificConstraintSettings.put(subjectName, constraintsActive);
+    }
+
+    public boolean isDefaultConstraintSetting() {
+        return defaultConstraintSetting;
+    }
+
+    public void setDefaultConstraintSetting(boolean defaultConstraintSetting) {
+        this.defaultConstraintSetting = defaultConstraintSetting;
+    }
 }
 
 

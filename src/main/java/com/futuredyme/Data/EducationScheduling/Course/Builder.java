@@ -39,9 +39,9 @@ public class Builder {
         }
         int maxStudentsPerCycle;
         if (course.getAllocationType() == AllocationType.INDEPENDENT) {
-            maxStudentsPerCycle = 200;
+            maxStudentsPerCycle = 300;
         } else {
-            maxStudentsPerCycle = 200;
+            maxStudentsPerCycle = 300;
         }
         course.setMaximumPersonsPerCycle(maxStudentsPerCycle);
 

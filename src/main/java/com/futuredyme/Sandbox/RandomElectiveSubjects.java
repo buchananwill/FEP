@@ -5,7 +5,6 @@ import com.futuredyme.Data.Specific.Education.AcademicLevel;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.Specific.Education.Elective;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
-import com.futuredyme.REST.AcademicScheduling.Services.AcademicDataService;
 
 import java.util.*;
 
@@ -30,9 +29,9 @@ public class RandomElectiveSubjects {
             SubjectName.PHYSICS.toString(), 128,
             SubjectName.BIOLOGY.toString(), 127,
             SubjectName.ECONOMICS.toString(), 101,
-            SubjectName.MATHS.toString(), 100,
-            SubjectName.FURTHER_MATHS_1.toString(), 60,
-            SubjectName.FURTHER_MATHS_2.toString(), 60,
+            SubjectName.MATHS.toString(), 400,
+            SubjectName.FURTHER_MATHS_1.toString(), 80,
+            SubjectName.FURTHER_MATHS_2.toString(), 80,
             SubjectName.COMPUTING.toString(), 46,
             SubjectName.GEOGRAPHY.toString(), 40,
             SubjectName.GP.toString(), 38
@@ -100,10 +99,12 @@ public class RandomElectiveSubjects {
                             if (ALevelPools1.containsKey(subjectName)) mapContainingCourse = ALevelPools1;
                             else if (ALevelPools2.containsKey(subjectName)) mapContainingCourse = ALevelPools2;
                             else if (ALevelPools3.containsKey(subjectName)) mapContainingCourse = ALevelPools3;
-                            if (mapContainingCourse != null)
+                            if (mapContainingCourse != null) {
+                                if (subjectName.equalsIgnoreCase("maths")) subjectName = checkWhichKindOfMaths(course);
                                 for (int i = 0; i < mapContainingCourse.get(subjectName); i++) {
                                     courseList.add(course);
                                 }
+                            }
                         }
                 );
 
@@ -148,6 +149,14 @@ public class RandomElectiveSubjects {
             }
             default -> throw new IllegalArgumentException("Year group not supported for electives.");
         }
+    }
+
+    private String checkWhichKindOfMaths(Course course) {
+        if (course.getCourseDescription().toLowerCase().contains("further_maths_1"))
+            return SubjectName.FURTHER_MATHS_1.toString();
+        if (course.getCourseDescription().toLowerCase().contains("further_maths_2"))
+            return SubjectName.FURTHER_MATHS_2.toString();
+        else return SubjectName.MATHS.toString();
     }
 
     private void replaceNonFMathsSubject(int howMany, List<Elective> electives, Set<Course> coursesToReturn, Course fMaths2) {

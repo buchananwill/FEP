@@ -18,7 +18,7 @@ import java.util.stream.IntStream;
 public class JuddTimetableConstants {
 
     public static void main(String[] args) {
-        HibernateDatabaseAccess.getUpdateSession().inTransaction(session -> {
+        HibernateDatabaseAccess.getUpdateSessionFactory().inTransaction(session -> {
             session.persist(JuddTimetableConstants.buildTimetable());
             session.flush();
                 }

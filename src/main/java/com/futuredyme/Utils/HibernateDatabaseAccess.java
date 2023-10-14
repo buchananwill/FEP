@@ -1,6 +1,7 @@
 package com.futuredyme.Utils;
 
 
+import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
 import com.futuredyme.Data.Generic.Party.Role.Transactional.ServiceProvider;
 import com.futuredyme.Data.Generic.Party.Role.Transactional.ServiceUser;
 import com.futuredyme.Data.Specific.Education.*;
@@ -25,39 +26,47 @@ import org.hibernate.tool.schema.Action;
 import static java.lang.Boolean.TRUE;
 
 public class HibernateDatabaseAccess {
+    public static SessionFactory getUpdateSessionFactory() {
+        return HibernateDatabaseAccess.getSessionFactory()
+                .setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.ACTION_UPDATE)
+                .buildSessionFactory();
+
+    }
+
     public static Configuration getSessionFactory() {
         return new Configuration()
                         // Add the annotated classes here
                 .addAnnotatedClass(AcademicLevel.class)
                 .addAnnotatedClass(AcademicSubject.class)
+                .addAnnotatedClass(Carousel.class)
                 .addAnnotatedClass(Curriculum.class)
                 .addAnnotatedClass(CurriculumKey.class)
                 .addAnnotatedClass(Course.class)
+                .addAnnotatedClass(CycleSubSpan.class)
+                .addAnnotatedClass(CombinedCycleSubSpan.class)
+                .addAnnotatedClass(Cycle.class)
+                .addAnnotatedClass(Department.class)
                 .addAnnotatedClass(Elective.class)
                 .addAnnotatedClass(ElectiveRanking.class)
-                .addAnnotatedClass(LessonCycle.class)
-                .addAnnotatedClass(Department.class)
                 .addAnnotatedClass(Faculty.class)
+                .addAnnotatedClass(FormGroup.class)
                 .addAnnotatedClass(GroupLeader.class)
                 .addAnnotatedClass(GroupName.class)
                 .addAnnotatedClass(GroupOfParties.class)
+                .addAnnotatedClass(ImmoveableAsset.class)
+                .addAnnotatedClass(LessonCycle.class)
                 .addAnnotatedClass(Party.class)
                 .addAnnotatedClass(Person.class)
                 .addAnnotatedClass(PersonName.class)
+                .addAnnotatedClass(Room.class)
                 .addAnnotatedClass(ServiceUser.class)
                 .addAnnotatedClass(ServiceProvider.class)
-                .addAnnotatedClass(FormGroup.class)
-                .addAnnotatedClass(YearGroup.class)
-                .addAnnotatedClass(ImmoveableAsset.class)
-                .addAnnotatedClass(Room.class)
                 .addAnnotatedClass(SpanAllocation.class)
                 .addAnnotatedClass(SpanAllocationSize.class)
                 .addAnnotatedClass(TimeDivision.class)
                 .addAnnotatedClass(TimeSpanKey.class)
                 .addAnnotatedClass(TimeSpan.class)
-                .addAnnotatedClass(CycleSubSpan.class)
-                .addAnnotatedClass(CombinedCycleSubSpan.class)
-                .addAnnotatedClass(Cycle.class)
+                .addAnnotatedClass(YearGroup.class)
                         // PostgreSQL
                 .setProperty("hibernate.connection.url", "jdbc:postgresql://localhost:5432/future_education_paradigm")
                         // Credentials
@@ -69,13 +78,6 @@ public class HibernateDatabaseAccess {
                         .setProperty(AvailableSettings.HIGHLIGHT_SQL, TRUE.toString());
                         // Automatic schema export
 
-
-    }
-
-    public static SessionFactory getUpdateSession() {
-        return HibernateDatabaseAccess.getSessionFactory()
-                .setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.ACTION_UPDATE)
-                .buildSessionFactory();
 
     }
 

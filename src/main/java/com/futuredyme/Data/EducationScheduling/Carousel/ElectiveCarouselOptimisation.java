@@ -1,12 +1,15 @@
 package com.futuredyme.Data.EducationScheduling.Carousel;
 
 import com.futuredyme.Data.EducationScheduling.Course.Course;
-import com.futuredyme.Data.Generic.Party.Type.Person;
 import com.futuredyme.Data.Specific.Education.Elective;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
+import com.futuredyme.REST.AcademicScheduling.Services.ElectiveService;
+import org.hibernate.Session;
 
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static com.futuredyme.Data.Generic.Party.TestPersistence.persistEntitySource;
 
 public class ElectiveCarouselOptimisation {
     public static LeanElectiveCarouselMatrix<Course> convertElectiveRankingsToMatrix(List<ElectiveRanking> electiveRankingList, Integer electiveCarouselLength) {
@@ -28,26 +31,48 @@ public class ElectiveCarouselOptimisation {
     }
 
     private static List<Course> convertElectiveRankingToCourseList(ElectiveRanking electiveRanking) {
-        return
-                electiveRanking.getElectives().stream()
+        return electiveRanking.getElectives().stream()
                 .filter(Elective::isActive)
                         .map(Elective::getCourse).toList();
 
     }
 
-    public static Map<CarouselElement<Course>, Set<Person>> mapCarouselElementsToPersons(LeanElectiveCarouselMatrix<Course> matrix, List<ElectiveRanking> electiveRankingList) {
-        Map<Set<CarouselElement<Course>>, List<CarouselElement<Course>>> carouselSequenceMap = matrix.getCarouselSequenceMap();
-        Map<CarouselElement<Course>, Set<Person>> subscriberMap = new HashMap<>();
+    public static List<Carousel> assignElectivesToCarousel(LeanElectiveCarouselMatrix<Course> matrix, List<ElectiveRanking> electiveRankingList) {
+        List<Carousel> carouselList = matrix.getFullGroupingsList().stream().map(list -> list.stream()
+                        .map(CarouselElement::getMappedElement).toList())
+                .map(list -> {
+                    Carousel carousel = new Carousel();
+                    carousel.getCarouselCourses().addAll(list);
+                    return carousel;
+                })
+                .toList();
+        Map<Set<Course>, List<Course>> carouselElementSequenceMap = matrix.getElementSequenceMap();
+
         electiveRankingList.forEach(electiveRanking -> {
             Set<Course> courseSet = new HashSet<>(convertElectiveRankingToCourseList(electiveRanking));
-            Person consumer = electiveRanking.getConsumer();
-            carouselSequenceMap.get(courseSet)
-                    .forEach(courseCarouselElement ->
-                            subscriberMap.computeIfAbsent(courseCarouselElement, k -> new HashSet<>())
-                            .add(consumer)
-                    );
+            List<Elective> listOfActiveElectives = electiveRanking.getListOfActiveElectives();
+            Map<Course, Elective> courseElectiveMap = new HashMap<>();
+            listOfActiveElectives.forEach(elective -> courseElectiveMap.put(elective.getCourse(), elective));
+            List<Course> courses = carouselElementSequenceMap.get(courseSet);
+            for (int i = 0; i < carouselList.size(); i++) {
+                Carousel carousel = carouselList.get(i);
+                carousel.setCarouselOrdinal(i);
+                Elective elective = courseElectiveMap.get(courses.get(i));
+                elective.setAssignedCarousel(carousel);
+                carousel.getSubscribers().add(elective);
+            }
         });
-        return subscriberMap;
+        return carouselList;
+    }
+
+    public static void initialiseAndPersistCarousels(Session session, Integer yearGroup) {
+        List<ElectiveRanking> electiveRankings = ElectiveService.getElectiveRankings(session, yearGroup);
+        int activeElectiveCount = electiveRankings.get(0).getListOfActiveElectives().size();
+        LeanElectiveCarouselMatrix<Course> courseLeanElectiveCarouselMatrix = convertElectiveRankingsToMatrix(electiveRankings, activeElectiveCount);
+        List<Carousel> carousels = assignElectivesToCarousel(courseLeanElectiveCarouselMatrix, electiveRankings);
+
+        persistEntitySource(session, carousels);
+
     }
 
 

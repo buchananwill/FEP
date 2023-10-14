@@ -5,6 +5,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFun
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFunctions.SubjectConcurrencyLimitFunction;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFunctions.ExclusionCostFunction;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFunctions.PhaseCostFunction;
+import com.futuredyme.Development.Annotations.SchedulingLogic;
 
 import java.util.List;
 
@@ -44,6 +45,7 @@ public class CycleAllocationCalculator implements AllocationCostCalculator{
     /** Adds the CycleFactory to the CostFunctions and instantiates them so that they can calculate instance cost data.
      * */
     @Override
+    @SchedulingLogic.SchedulingConstraint("Combines active constraints.")
     public List<AllocationCostFunction> apply(CycleFactory cycleFactory) {
 
 
@@ -59,7 +61,7 @@ public class CycleAllocationCalculator implements AllocationCostCalculator{
         return List.of(
                 phaseCostFunction
                 ,exclusionPenaltyCalculator
-//                ,subjectConcurrencyLimitFunction
+                ,subjectConcurrencyLimitFunction
         );
     }
 }

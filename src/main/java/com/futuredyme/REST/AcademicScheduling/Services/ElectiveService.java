@@ -47,7 +47,6 @@ public class ElectiveService {
                     electiveUsageCountGrid.add(new ArrayList<>());
                 }
                 int subscribers = usageEachElement[j][i];
-//                if (subscribers == 0) continue;
                 List<ElectiveDTO> electiveDTOList = electiveUsageCountGrid.get(j);
                 ElectiveDTO electiveDTO = new ElectiveDTO();
                 Course mappedElement = carouselElements.get(j).getMappedElement();
@@ -77,16 +76,30 @@ public class ElectiveService {
         Set<Integer> personIdSet = yearGroup.getMembersOfGroup().stream().filter(party -> party instanceof Person).map(Party::getParty_id).collect(Collectors.toSet());
 
 
-        try (Session session = HibernateDatabaseAccess.getUpdateSession().openSession()) {
-            return session.createSelectionQuery("from ElectiveRanking as er " +
-                            "where er.consumer.party_id in :personsInYearGroup", ElectiveRanking.class)
-                    .setParameter("personsInYearGroup", personIdSet)
-                    .getResultList();
+        try (Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession()) {
+            return getPersonsInYearGroup(session, personIdSet);
         }
+    }
+    public static List<ElectiveRanking> getElectiveRankings(Session session, Integer yearGroupRank) {
+        List<YearGroup> yearGroups = StudentService.getYearGroupsOfRanks(session, List.of(yearGroupRank));
+        YearGroup yearGroup = yearGroups.get(0);
+
+        Set<Integer> personIdSet = yearGroup.getMembersOfGroup().stream().filter(party -> party instanceof Person).map(Party::getParty_id).collect(Collectors.toSet());
+        return getPersonsInYearGroup(session, personIdSet);
+
+    }
+
+
+
+    public static List<ElectiveRanking> getPersonsInYearGroup(Session session, Set<Integer> personIdSet) {
+        return session.createSelectionQuery("from ElectiveRanking as er " +
+                        "where er.consumer.party_id in :personsInYearGroup", ElectiveRanking.class)
+                .setParameter("personsInYearGroup", personIdSet)
+                .getResultList();
     }
 
     public static Integer getElectiveCarouselLength(Integer yearGroupRank) {
-        SessionFactory updateSession = HibernateDatabaseAccess.getUpdateSession();
+        SessionFactory updateSession = HibernateDatabaseAccess.getUpdateSessionFactory();
         Session session = updateSession.openSession();
         int electiveCarouselLength = session.createSelectionQuery("select YearGroup.electiveCarouselLength " +
                         "from YearGroup as yg " +

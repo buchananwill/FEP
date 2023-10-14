@@ -49,7 +49,7 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private Course course;
 
-    private boolean buildStatus = false;
+    private boolean completedStatus = false;
     public LessonCycle(Course course) {
         if (course == null) {
             throw new IllegalArgumentException("Course must be provided.");
@@ -145,12 +145,12 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
     }
 
     @Override
-    public boolean getBuildStatus() {
-        return this.buildStatus;
+    public boolean getCompletedStatus() {
+        return this.completedStatus;
     }
 
-    public void setBuildStatus(boolean buildStatus) {
-        this.buildStatus = buildStatus;
+    public void setCompletedStatus(boolean buildStatus) {
+        this.completedStatus = buildStatus;
     }
 
     /**

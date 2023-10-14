@@ -28,14 +28,11 @@ import com.futuredyme.REST.AcademicScheduling.Services.ElectiveService;
 import com.futuredyme.Sandbox.*;
 import com.futuredyme.Utils.HibernateDatabaseAccess;
 import org.hibernate.Session;
-import org.hibernate.SessionFactory;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-
-import static com.futuredyme.Data.Generic.Party.TestPersistence.persistEntitySource;
 
 public class Main {
 
@@ -51,7 +48,7 @@ public class Main {
 
         UISetup.initLAF();
 
-        Session openSession = HibernateDatabaseAccess.getUpdateSession().openSession();
+        Session openSession = HibernateDatabaseAccess.getUpdateSessionFactory().openSession();
         openSession.beginTransaction();
 
         PersonCache personCache = new PersonCache(openSession);
@@ -59,16 +56,19 @@ public class Main {
         // Judd Sandbox Data.
         Cycle juddCycleSchema = openSession.createSelectionQuery("from Cycle", Cycle.class).getSingleResult();
         TimetableQuery timetableQuery = new TimetableQuery(juddCycleSchema);
-        CoursePresets coursePresets = new JuddCoursePresetsFromDatabase(openSession);
+        CoursePresets coursePresets = new JuddCoursePresetsFromDatabase(openSession); // constructor overloading allows specifying a single subject.
         LessonCycleCache cycleRegistry = new LessonCycleCache();
         CycleBoxCache cycleBoxCache = new CycleBoxCache();
+        AcademicSubject singleSubject = coursePresets.getAllSubjects().stream().filter(academicSubject -> academicSubject.getSubjectName().equalsIgnoreCase("maths")).distinct().findFirst().orElseThrow(() -> new IllegalArgumentException("Subject not found"));
 
-        JuddFixedCycles juddFixedCycles = new JuddFixedCycles(coursePresets, juddCycleSchema, cycleRegistry);
+        JuddFixedCycles juddFixedCycles = new JuddFixedCycles(coursePresets, juddCycleSchema, cycleRegistry); // TODO handle fixed courses differently to avoid null exceptions when building only a single subject.
 
         // Generalised Workflow instantiation.
         CycleBoxBuilder juddBoxBuilder = new CycleBoxBuilder(timetableQuery, cycleBoxCache);
         juddBoxBuilder.setPersonRegistryReadOnly(personCache);
         CycleFactoryBuilder juddCycleFactoryBuilder = new CycleFactoryBuilder(juddCycleSchema, cycleRegistry, coursePresets, juddFixedCycles, cycleBoxCache);
+        juddCycleFactoryBuilder.setDefaultConstraintSetting(false);
+        juddCycleFactoryBuilder.setSubjectConstraintsActive("maths", true);
 
         Groundworks groundworks = new GroundworksByAcademicLevelOnly(juddBoxBuilder, juddCycleFactoryBuilder);
 
@@ -89,16 +89,17 @@ public class Main {
          * Here we can switch on and off different year groups from the allocation process.
          **/
         groundworks.initializeAcademicLevel(personCache.getPersonsInYear(13), coursePresets.getAcademicLevel(13), electiveChoices13.values().stream().toList(), 20);
-//        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(12), coursePresets.getAcademicLevel(12), electiveChoices12.values().stream().toList(), 20);
-//        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(11), coursePresets.getAcademicLevel(11), electiveChoices11.values().stream().toList(), 30);
-//        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(10), coursePresets.getAcademicLevel(10), electiveChoices10.values().stream().toList(), 30);
-//        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(9), coursePresets.getAcademicLevel(9), electiveChoices9.values().stream().toList(), 30);
-//        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(8), coursePresets.getAcademicLevel(8), new ArrayList<>(), 30);
-//        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(7), coursePresets.getAcademicLevel(7), new ArrayList<>(), 30);
+        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(12), coursePresets.getAcademicLevel(12), electiveChoices12.values().stream().toList(), 20);
+        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(11), coursePresets.getAcademicLevel(11), electiveChoices11.values().stream().toList(), 30);
+        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(10), coursePresets.getAcademicLevel(10), electiveChoices10.values().stream().toList(), 30);
+        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(9), coursePresets.getAcademicLevel(9), electiveChoices9.values().stream().toList(), 30);
+        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(8), coursePresets.getAcademicLevel(8), new ArrayList<>(), 30);
+        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(7), coursePresets.getAcademicLevel(7), new ArrayList<>(), 30);
 
         TaskQueueBuilder taskQueueBuilder = new TaskQueueBuilder(cycleBoxCache, juddCycleFactoryBuilder.getCycleFactoryRegistry());
+        taskQueueBuilder.addFocusSubject(singleSubject);
 
-        Set<Integer> integers = Set.of(13);
+        Set<Integer> integers = Set.of(7, 8, 9, 10, 11, 12, 13);
 
         personCache.getAcademicLevelYearGroupMap().values().stream().map(YearGroup::getAcademicLevel).filter(academicLevel -> integers.contains(academicLevel.getAcademicLevelId())).forEach(taskQueueBuilder::addAcademicLevel);
 

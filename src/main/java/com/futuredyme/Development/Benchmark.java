@@ -2,7 +2,7 @@ package com.futuredyme.Development;
 
 import com.futuredyme.Data.Specific.Education.AcademicSubject;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
-import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
+import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleCache;
@@ -126,7 +126,7 @@ public class Benchmark {
         for (AcademicSubject key : groupedCycles.keySet()
         ) {
 
-            if (key.equals(CarouselFactory.CAROUSEL)) continue;
+            if (key.equals(CarouselCycleFactory.CAROUSEL)) continue;
 
             if (nonBenchmarkedSubjects.contains(key.subjectName())) continue;
 

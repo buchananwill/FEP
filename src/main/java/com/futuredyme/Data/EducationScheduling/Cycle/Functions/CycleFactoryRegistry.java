@@ -4,7 +4,7 @@ import com.futuredyme.Data.Specific.Education.AcademicLevel;
 import com.futuredyme.Data.Specific.Education.AcademicSubject;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
-import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
+import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
 
 
@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
     private final Map<AbstractCycleBox, Set<CycleFactory>> cycleBoxFactoryMap = new ConcurrentHashMap<>();
     private final Map<AcademicLevel, Map<Set<Course>, List<CycleFactory>>> yearGroupElectiveFactoryMap = new ConcurrentHashMap<>();
-    private final Map<CarouselFactory, Set<CycleFactory>> carouselFactorySetMap = new ConcurrentHashMap<>();
+    private final Map<CarouselCycleFactory, Set<CycleFactory>> carouselFactorySetMap = new ConcurrentHashMap<>();
 
     @Override
     public Set<CycleFactory> getFactories() {
@@ -54,7 +54,7 @@ public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
         yearGroupElectiveFactoryMap.put(yearGroup, courseSetToFactoryMap);
     }
 
-    public void putCyclesOnCarousel(CarouselFactory carouselFactory) {
-        this.carouselFactorySetMap.put(carouselFactory, carouselFactory.getFactories());
+    public void putCyclesOnCarousel(CarouselCycleFactory carouselCycleFactory) {
+        this.carouselFactorySetMap.put(carouselCycleFactory, carouselCycleFactory.getFactories());
     }
 }

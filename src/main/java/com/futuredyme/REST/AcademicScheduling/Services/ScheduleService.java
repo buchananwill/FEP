@@ -29,7 +29,7 @@ public class ScheduleService {
 
 
     public ScheduleInstance getScheduleInstance(Integer id) {
-        SessionFactory updateSession = HibernateDatabaseAccess.getUpdateSession();
+        SessionFactory updateSession = HibernateDatabaseAccess.getUpdateSessionFactory();
         Session session = updateSession.openSession();
 
         List<String> cellContentList = session.createSelectionQuery(

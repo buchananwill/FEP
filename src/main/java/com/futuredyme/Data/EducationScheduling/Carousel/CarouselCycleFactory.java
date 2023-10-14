@@ -20,7 +20,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 // TODO Handle the case where no students have selected a certain elective.
-public class CarouselFactory extends CycleFactory implements ResourceMonitor {
+public class CarouselCycleFactory extends CycleFactory implements ResourceMonitor {
 
     public static final AcademicSubject CAROUSEL = new AcademicSubject("Carousel");
 
@@ -41,7 +41,7 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor {
     private final Deque<TaskBatch<CycleFactory>> taskBatchBackwardsQueue = new ArrayDeque<>();
     private final Map<TaskBatch<CycleFactory>, EntryToken<CycleFactory>> batchToTokenMap = new HashMap<>();
 
-    public CarouselFactory(Course carouselCourse, Set<CycleFactory> cycleFactories, LessonCycleCache cyclesRegistry, TimetableQuery queryEngine) {
+    public CarouselCycleFactory(Course carouselCourse, Set<CycleFactory> cycleFactories, LessonCycleCache cyclesRegistry, TimetableQuery queryEngine) {
         super(carouselCourse, cyclesRegistry, queryEngine);
         this.cycleFactories = cycleFactories;
         taskBatchTreeSet = new TreeSet<>(TaskBatch.getComparator());
@@ -156,12 +156,12 @@ public class CarouselFactory extends CycleFactory implements ResourceMonitor {
 
 
 
-        if (!this.lessonCycle.getBuildStatus()) {
+        if (!this.lessonCycle.getCompletedStatus()) {
             finishedCycles.addAll(buildCarouselCycles());
         }
 
         // TODO better than overriding, would be to start with be right number of tokens dynamically, based on the factories on the carousel.
-        this.lessonCycle.setBuildStatus(true);
+        this.lessonCycle.setCompletedStatus(true);
 
         return this.lessonCycle;
     }

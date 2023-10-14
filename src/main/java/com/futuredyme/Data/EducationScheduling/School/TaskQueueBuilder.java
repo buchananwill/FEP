@@ -6,8 +6,10 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryRegistryReadOnly;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskBatch;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskRequest;
+import com.futuredyme.Data.Specific.Education.AcademicSubject;
 
 import java.util.*;
+import java.util.stream.Stream;
 
 public class TaskQueueBuilder {
     private static final int ZERO_TOKEN_SIZE = 0;
@@ -17,6 +19,7 @@ public class TaskQueueBuilder {
     private final Set<TaskBatch<CycleFactory>> taskBatchSortedSet;
     private final Map<TaskBatch<CycleFactory>, MultiLayerCycleBox> taskBatchMultiLayerCycleBoxMap = new HashMap<>();
     private final Map<TaskBatch<CycleFactory>, AcademicLevel> taskBatchYearGroupMap = new HashMap<>();
+    private final List<AcademicSubject> focusSubjects =new ArrayList<>();
 
     public TaskQueueBuilder(CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly, CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly) {
         this.cycleBoxRegistryReadOnly = cycleBoxRegistryReadOnly;
@@ -64,6 +67,7 @@ public class TaskQueueBuilder {
 
     private void retrieveCyclesAndQueueBatches(MultiLayerCycleBox studentMultiLayerCycleBox, AcademicLevel academicLevel) {
         List<? extends CycleFactory> factoriesForBox = this.cycleFactoryRegistryReadOnly.getFactories(studentMultiLayerCycleBox);
+
         if (factoriesForBox==null || factoriesForBox.isEmpty()) {
             return;
         }
@@ -101,6 +105,10 @@ public class TaskQueueBuilder {
 
     public Map<TaskBatch<CycleFactory>, MultiLayerCycleBox> getBatchToBoxMap() {
         return  taskBatchMultiLayerCycleBoxMap;
+    }
+
+    public void addFocusSubject(AcademicSubject singleSubject) {
+        this.focusSubjects.add(singleSubject);
     }
 }
 

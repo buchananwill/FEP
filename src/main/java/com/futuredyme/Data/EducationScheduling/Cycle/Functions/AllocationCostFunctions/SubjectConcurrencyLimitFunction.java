@@ -3,6 +3,7 @@ package com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFu
 import com.futuredyme.Data.Specific.Education.AcademicSubject;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectConcurrencySnapshot;
 import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
+import com.futuredyme.Development.Annotations.SchedulingLogic;
 
 public class SubjectConcurrencyLimitFunction extends AllocationCostFunction{
     private final SubjectConcurrencySnapshot concurrencySnapshot;
@@ -17,6 +18,7 @@ public class SubjectConcurrencyLimitFunction extends AllocationCostFunction{
         this.bandwidth = bandwidth;
     }
 
+    @SchedulingLogic.SchedulingConstraint("Hard: limits total concurrency per AcademicSubject per CycleSubSpan.")
     @Override
     public Double apply(CombinedCycleSubSpan combinedCycleSubSpan) {
         int existingConcurrency = concurrencySnapshot.getMaxConcurrency(academicSubject, combinedCycleSubSpan);

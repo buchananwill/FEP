@@ -19,7 +19,7 @@ import static com.futuredyme.Data.Generic.Party.TestPersistence.persistEntitySou
 public class GenerateStudentBodyWithElectives {
 
     public static void main(String[] args) {
-        try (Session openSession = HibernateDatabaseAccess.getUpdateSession().openSession()) {
+        try (Session openSession = HibernateDatabaseAccess.getUpdateSessionFactory().openSession()) {
             openSession.beginTransaction();
 
             RandomNameGenerator randomNameGenerator = new RandomNameGenerator();
@@ -46,7 +46,8 @@ public class GenerateStudentBodyWithElectives {
             academicLevel13 = juddCourses.getAcademicLevel(13);
 
 
-            int numberOfPersonsPerYear = 180;
+            int numberOfPersonsPerYearLowerSchool = 180;
+            int numberOfSixthFormPerYear = 280;
 //
 
             // Random Year Subject choices.
@@ -54,25 +55,25 @@ public class GenerateStudentBodyWithElectives {
 
 
             // Random persons
-            List<Person> year7Persons = Utils.generatePersons(numberOfPersonsPerYear, randomNameGenerator);
+            List<Person> year7Persons = Utils.generatePersons(numberOfPersonsPerYearLowerSchool, randomNameGenerator);
             year7Persons.forEach(person -> registerStudents(person, personCache, academicLevel7));
 
-            List<Person> year8Persons = Utils.generatePersons(numberOfPersonsPerYear, randomNameGenerator);
+            List<Person> year8Persons = Utils.generatePersons(numberOfPersonsPerYearLowerSchool, randomNameGenerator);
             year8Persons.forEach(person -> registerStudents(person, personCache, academicLevel8));
 
-            List<Person> year9Persons = Utils.generatePersons(numberOfPersonsPerYear, randomNameGenerator);
+            List<Person> year9Persons = Utils.generatePersons(numberOfPersonsPerYearLowerSchool, randomNameGenerator);
             year9Persons.forEach(person -> registerStudents(person, personCache, academicLevel9));
 
-            List<Person> year10Persons = Utils.generatePersons(numberOfPersonsPerYear, randomNameGenerator);
+            List<Person> year10Persons = Utils.generatePersons(numberOfPersonsPerYearLowerSchool, randomNameGenerator);
             year10Persons.forEach(person -> registerStudents(person, personCache, academicLevel10));
 
-            List<Person> year11Persons = Utils.generatePersons(numberOfPersonsPerYear, randomNameGenerator);
+            List<Person> year11Persons = Utils.generatePersons(numberOfPersonsPerYearLowerSchool, randomNameGenerator);
             year11Persons.forEach(person -> registerStudents(person, personCache, academicLevel11));
 
-            List<Person> year12Persons = Utils.generatePersons(numberOfPersonsPerYear, randomNameGenerator);
+            List<Person> year12Persons = Utils.generatePersons(numberOfSixthFormPerYear, randomNameGenerator);
             year12Persons.forEach(person -> registerStudents(person, personCache, academicLevel12));
 
-            List<Person> year13Persons = Utils.generatePersons(numberOfPersonsPerYear, randomNameGenerator);
+            List<Person> year13Persons = Utils.generatePersons(numberOfSixthFormPerYear, randomNameGenerator);
             year13Persons.forEach(person -> registerStudents(person, personCache, academicLevel13));
 
 

@@ -3,6 +3,7 @@ package com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFu
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectConcurrencySnapshot;
 import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
+import com.futuredyme.Development.Annotations.SchedulingLogic;
 
 import java.util.Collection;
 import java.util.HashSet;
@@ -24,6 +25,7 @@ public class ExclusionCostFunction extends AllocationCostFunction {
         existingExclusionCache = Set.copyOf(getExistingExclusions(lessonCycle, subjectConcurrencySnapshot));
     }
 
+    @SchedulingLogic.SchedulingConstraint("Delta for {overlaps with other cycles in this subject}.")
     private double calculateExclusionIncrease(CombinedCycleSubSpan prospectiveCombinedCycleSubSpan) {
 
         Set<LessonCycle> prospectiveExclusions = subjectConcurrencySnapshot.getCycleOverlaps(

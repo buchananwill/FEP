@@ -1,0 +1,23 @@
+package com.futuredyme;
+
+import com.futuredyme.Data.EducationScheduling.Carousel.ElectiveCarouselOptimisation;
+import com.futuredyme.Sandbox.GenerateStudentBodyWithElectives;
+import com.futuredyme.Sandbox.JuddCoursePresets;
+import com.futuredyme.Sandbox.JuddTimetableConstants;
+import com.futuredyme.Utils.HibernateDatabaseAccess;
+import org.hibernate.Session;
+
+public class InitDataForAllocation {
+    public static void main(String[] args) {
+        JuddCoursePresets.main(new String[1]);
+        GenerateStudentBodyWithElectives.main(new String[1]);
+        JuddTimetableConstants.main(new String[1]);
+        Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession();
+        session.beginTransaction();
+        for (int i = 9; i < 13 ; i++) {
+            ElectiveCarouselOptimisation.initialiseAndPersistCarousels(session, i);
+        }
+        session.flush();
+        session.close();
+    }
+}

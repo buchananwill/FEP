@@ -40,18 +40,26 @@ public class StudentService {
 
     public static List<YearGroup> getYearGroups(List<Integer> yearGroups) {
 
-        try (Session session = HibernateDatabaseAccess.getUpdateSession().openSession()) {
+        try (Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession()) {
             if (yearGroups == null || yearGroups.isEmpty()) {
-                return session.createSelectionQuery("from YearGroup", YearGroup.class).getResultList();
+                return getAllYearGroups(session);
             } else {
-                return session.createSelectionQuery("select yg from YearGroup yg " +
-                                "join yg.academicLevel al " +
-                                "where al.academicLevelId in :yearGroupRanks", YearGroup.class)
-                        .setParameter("yearGroupRanks", yearGroups)
-                        .getResultList();
+                return getYearGroupsOfRanks(session, yearGroups);
             }
         }
 
+    }
+
+    public static List<YearGroup> getAllYearGroups(Session session) {
+        return session.createSelectionQuery("from YearGroup", YearGroup.class).getResultList();
+    }
+
+    public static List<YearGroup> getYearGroupsOfRanks(Session session, List<Integer> yearGroups) {
+        return session.createSelectionQuery("select yg from YearGroup yg " +
+                        "join yg.academicLevel al " +
+                        "where al.academicLevelId in :yearGroupRanks", YearGroup.class)
+                .setParameter("yearGroupRanks", yearGroups)
+                .getResultList();
     }
 
     private static YearGroupDTO convertYearGroupToDTO(YearGroup yearGroup) {

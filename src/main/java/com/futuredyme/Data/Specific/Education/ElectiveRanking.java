@@ -44,7 +44,7 @@ public class ElectiveRanking {
 
     public void setElectives(List<Elective> electives) {
         this.electives = electives;
-        electives.sort(Comparator.comparing(Elective::getSequencePosition));
+        electives.sort(Comparator.comparing(Elective::getPreferencePosition));
     }
 
     public boolean addCourse(Course electiveCourse) {
@@ -66,7 +66,7 @@ public class ElectiveRanking {
         electives.forEach(elective -> {
             elective.setElectiveRanking(this);
             int indexOf = electives.indexOf(elective);
-            elective.setSequencePosition(indexOf);
+            elective.setPreferencePosition(indexOf);
         });
     }
 

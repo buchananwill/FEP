@@ -27,6 +27,13 @@ public class LeanElectiveCarouselMatrix<T> {
         return Collections.unmodifiableMap(carouselSequenceMap);
     }
 
+    public Map<Set<T>, List<T>> getElementSequenceMap() {
+        return carouselSequenceMap.entrySet().stream().collect(Collectors.toMap(
+                entry -> (entry.getKey().stream().map(CarouselElement::getMappedElement).collect(Collectors.toSet())),
+                entry -> (entry.getValue().stream().map(CarouselElement::getMappedElement).toList())
+        ));
+    }
+
     private final Map<Set<CarouselElement<T>>, List<CarouselElement<T>>> carouselSequenceMap = new HashMap<>();
 
     private Map<CarouselElement<T>, List<int[]>> matrixLocationMap = new HashMap<>();

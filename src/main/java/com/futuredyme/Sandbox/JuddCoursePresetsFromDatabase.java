@@ -1,12 +1,13 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.EducationScheduling.Carousel.CarouselFactory;
+import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCycleFactory;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Data.Specific.Education.AcademicLevel;
 import com.futuredyme.Data.Specific.Education.AcademicSubject;
 import com.futuredyme.Data.Specific.Education.Curriculum;
 import org.hibernate.Session;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -20,6 +21,14 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
         List<Course> courseList = openSession.createSelectionQuery("from Course ", Course.class).getResultList();
 
 
+        yearSubjectCourseMap = getAcademicLevelMapMap(courseList);
+
+
+    }
+
+    @NotNull
+    private Map<AcademicLevel, Map<String, Course>> getAcademicLevelMapMap(List<Course> courseList) {
+        final Map<AcademicLevel, Map<String, Course>> yearSubjectCourseMap;
         Map<AcademicLevel, List<Course>> collect = courseList.stream().collect(Collectors.groupingBy(course -> course.getCurriculum().academicLevel()));
         yearSubjectCourseMap = collect.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, academicLevelListEntry -> academicLevelListEntry.getValue().stream().filter(course -> !course.getCourseDescription().toLowerCase().contains("carousel")).collect(Collectors.toMap(course -> {
             String subjectName = course.getCurriculum().getAcademicSubject().getSubjectName();
@@ -30,7 +39,16 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
                 return SubjectName.FURTHER_MATHS_2.toString();
             else return SubjectName.MATHS.toString();
         }, course -> course))));
+        return yearSubjectCourseMap;
+    }
 
+    public JuddCoursePresetsFromDatabase(Session openSession, String subject) {
+        List<Course> courseList = openSession.createSelectionQuery("from Course " +
+                "where curriculum.academicSubject.subjectName = :subjectName", Course.class)
+                .setParameter("subjectName", subject.toUpperCase())
+                .getResultList();
+
+        yearSubjectCourseMap = getAcademicLevelMapMap(courseList);
 
     }
 
@@ -57,8 +75,9 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
     }
 
     private Set<Course> obligatoryYear13Courses(AcademicLevel academicLevel) {
-
-        return Set.of(yearSubjectCourseMap.get(academicLevel).get(SubjectName.FORM_PERIOD.toString()));
+        Course course = yearSubjectCourseMap.get(academicLevel).get(SubjectName.FORM_PERIOD.toString());
+        if (course == null) return new HashSet<>();
+        return Set.of(course);
     }
 
     private Set<Course> obligatoryYear12Courses(AcademicLevel academicLevel) {
@@ -117,7 +136,7 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
     // TODO find better heuristics to arrived within these constraints.
     @Override
     public int getBandwdithLimit(AcademicSubject subject) {
-        if (subject == CarouselFactory.CAROUSEL) return 30;
+        if (subject == CarouselCycleFactory.CAROUSEL) return 30;
         SubjectName subjectName = SubjectName.valueOf(subject.subjectName());
         switch (subjectName) {
             case LATIN, CLASSICAL_CIV, MUSIC -> {
@@ -133,7 +152,7 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
                 return 5;
             }
             case MATHS -> {
-                return 10;
+                return 7;
             }
             default -> {
                 return 8;
