@@ -33,7 +33,7 @@ public class AcademicController {
 
     @GetMapping("/yeargroups")
     public List<YearGroupDTO> getYearGroups(@RequestParam(value = "yearGroups", required = false) List<Integer> yearGroups) {
-        return studentService.getYearGroupDTOs(yearGroups);
+        return StudentService.getYearGroupDTOs(yearGroups);
     }
 
     @GetMapping("/schedules")
@@ -42,9 +42,14 @@ public class AcademicController {
         return scheduleService.getScheduleInstance(instanceId);
     }
 
-    @GetMapping("/electives")
-    public List<List<ElectiveDTO>> getElectives(@RequestParam(value = "yearGroup") Integer yearGroup) {
-        return electiveService.getElectiveCarousel(yearGroup);
+    @GetMapping("/electives-stored")
+    public List<List<ElectiveDTO>> getElectivesStored(@RequestParam(value = "yearGroup") Integer yearGroup) {
+        return ElectiveService.getElectiveCarouselStoredMappings(yearGroup);
+    }
+
+    @GetMapping("/electives-default")
+    public List<List<ElectiveDTO>> getElectivesDefault(@RequestParam(value = "yearGroup") Integer yearGroup) {
+        return ElectiveService.getElectiveCarouselDefaultMappings(yearGroup);
     }
 
     @GetMapping("/courses")

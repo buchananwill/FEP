@@ -6,10 +6,11 @@ import jakarta.persistence.*;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Entity
 public class Carousel {
-    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
     @JoinTable(
             name = "carousel_course_combinations",
             joinColumns = @JoinColumn(name = "carousel_id"),
@@ -24,6 +25,10 @@ public class Carousel {
     private Integer carouselOrdinal;
 
     public Carousel() {
+    }
+
+    public Set<Elective> getSubscribersPerCourse(Course course) {
+        return subscribers.stream().filter(elective -> elective.getCourse().equals(course)).collect(Collectors.toSet());
     }
 
     public Long getCarouselId() {

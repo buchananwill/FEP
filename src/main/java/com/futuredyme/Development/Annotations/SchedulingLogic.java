@@ -6,4 +6,8 @@ public class SchedulingLogic {
         String value() default "";
     }
 
+    public @interface Assumption {
+        String value() default "";
+    }
+
 }

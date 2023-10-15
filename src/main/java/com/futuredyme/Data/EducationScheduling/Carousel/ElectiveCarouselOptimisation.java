@@ -3,6 +3,7 @@ package com.futuredyme.Data.EducationScheduling.Carousel;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.Specific.Education.Elective;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
+import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.REST.AcademicScheduling.Services.ElectiveService;
 import org.hibernate.Session;
 
@@ -21,9 +22,9 @@ public class ElectiveCarouselOptimisation {
                 .flatMap(List::stream)
                 .distinct()
                 .collect(Collectors.toMap(
-                course -> course,
-                CarouselElement::new
-        ));
+                        course -> course,
+                        CarouselElement::new
+                ));
 
         List<Set<CarouselElement<Course>>> carouselElementSetList = courseElectiveList.stream().map(courses -> courses.stream().map(courseCarouselElementMap::get).collect(Collectors.toSet())).toList();
 
@@ -33,7 +34,7 @@ public class ElectiveCarouselOptimisation {
     private static List<Course> convertElectiveRankingToCourseList(ElectiveRanking electiveRanking) {
         return electiveRanking.getElectives().stream()
                 .filter(Elective::isActive)
-                        .map(Elective::getCourse).toList();
+                .map(Elective::getCourse).toList();
 
     }
 
@@ -59,23 +60,125 @@ public class ElectiveCarouselOptimisation {
                 carousel.setCarouselOrdinal(i);
                 Elective elective = courseElectiveMap.get(courses.get(i));
                 elective.setAssignedCarousel(carousel);
-                carousel.getSubscribers().add(elective);
             }
         });
         return carouselList;
     }
 
+    @SchedulingLogic.Assumption("Vertical stacking preferred over horizontal spreading. I.e. if a subject isn't already needed in a Carousel, don't activate it, because that introduces a new subject resource constrainment for the entire carousel.")
+    public static List<Carousel> assignElectivesToCarouselOptimised(LeanElectiveCarouselMatrix<Course> matrix, List<ElectiveRanking> electiveRankingList) {
+        List<Carousel> carouselList = matrix.getFullGroupingsList().stream().map(list -> list.stream()
+                        .map(CarouselElement::getMappedElement).toList())
+                .map(list -> {
+                    Carousel carousel = new Carousel();
+                    carousel.getCarouselCourses().addAll(list);
+                    return carousel;
+                })
+                .toList();
+        Map<Course, Set<Carousel>> courseCarouselMap = new HashMap<>();
+        for (int i = 0; i < carouselList.size(); i++) {
+            Carousel carousel1 = carouselList.get(i);
+            carousel1.setCarouselOrdinal(i);
+            carousel1.getCarouselCourses().forEach(course ->
+                    courseCarouselMap.computeIfAbsent(course, k -> new HashSet<>()).add(carousel1));
+        }
+
+        Map<ElectiveRanking, List<Elective>> electiveRankingElectiveListMap = new HashMap<>();
+
+        electiveRankingList.forEach(electiveRanking -> {
+                    List<Elective> listOfUnassignedActiveElectives = new ArrayList<>(electiveRanking.getListOfActiveElectives());
+                    electiveRankingElectiveListMap.put(electiveRanking, listOfUnassignedActiveElectives);
+                }
+        );
+
+        boolean uniquenessAssignment = true;
+        while (!electiveRankingElectiveListMap.isEmpty()) {
+
+            // Tie-breaker check on the basis of avoiding the busiest carousel.
+            if (!uniquenessAssignment) {
+                List<ElectiveRanking> electiveRankings = new ArrayList<>(electiveRankingElectiveListMap.keySet());
+                for (ElectiveRanking electiveRanking : electiveRankings) {
+                    List<Elective> electiveListToModify = electiveRankingElectiveListMap.get(electiveRanking);
+                    List<Elective> electiveListToIterate = new ArrayList<>(electiveListToModify);
+                    // Variable to hold tie-breaking elective
+                    Elective tieBreakerElective = null;
+                    int optionCountForTiebreaker = 0;
+                    // NUmber of subscribers to the busiest carousel for the tie-breaking elective.
+                    int maxSubscriberCount = 0;
+                    for (Elective elective : electiveListToIterate) {
+                        Course course = elective.getCourse();
+                        // Fetch a safe-to-modify copy of the carousels featuring this course.
+                        List<Carousel> carousels = new ArrayList<>(courseCarouselMap.get(course));
+                        // Filter the list down to carousels that this elective ranking isn't already subscribed to.
+                        carousels.removeIf(carousel -> electiveRanking.getSubscribedCarousels().contains(carousel));
+                        int optionCount = carousels.size();
+                        for (Carousel carousel : carousels) {
+                            int subscribersCountPerCarouselCourse = carousel.getSubscribersPerCourse(course).size();
+                            // We're looking for the busiest carousel, so swap if it's the first pass or if the option count is <= and we find a new max.
+                            if (tieBreakerElective == null ||
+                                    optionCount < optionCountForTiebreaker ||
+                                    (subscribersCountPerCarouselCourse > maxSubscriberCount && optionCount == optionCountForTiebreaker)) {
+                                tieBreakerElective = elective;
+                                maxSubscriberCount = subscribersCountPerCarouselCourse;
+                                optionCountForTiebreaker = optionCount;
+                            }
+                        }
+                    }
+                    if (tieBreakerElective == null)
+                        throw new AssertionError(); // How could this be null? There would have to be no unsubscribed carousels, or no unassigned electives.
+                    Course tieBreakingCourse = tieBreakerElective.getCourse();
+                    Set<Carousel> carousels = new HashSet<>(courseCarouselMap.get(tieBreakingCourse));
+                    carousels.removeIf(carousel -> electiveRanking.getSubscribedCarousels().contains(carousel));
+                    Carousel carouselWithFewestSubscribers = null;
+                    int lowestSize = 0;
+                    for (Carousel carousel : carousels) {
+                        int size = carousel.getSubscribersPerCourse(tieBreakingCourse).size();
+                        if (carouselWithFewestSubscribers == null || lowestSize == 0 || (size < lowestSize && size > 0)) {
+                            carouselWithFewestSubscribers = carousel;
+                            lowestSize = size;
+                        }
+                    }
+                    tieBreakerElective.setAssignedCarousel(carouselWithFewestSubscribers);
+                    uniquenessAssignment = true;
+                    electiveListToModify.remove(tieBreakerElective);
+                }
+            }
+
+            while (uniquenessAssignment) {
+                uniquenessAssignment = false;
+                List<ElectiveRanking> electiveRankings = new ArrayList<>(electiveRankingElectiveListMap.keySet());
+                for (ElectiveRanking electiveRanking : electiveRankings) {
+                    List<Elective> electiveListToModify = electiveRankingElectiveListMap.get(electiveRanking);
+                    List<Elective> electiveListToIterate = new ArrayList<>(electiveListToModify);
+                    for (Elective elective : electiveListToIterate) {
+                        Course course = elective.getCourse();
+                        List<Carousel> carousels = new ArrayList<>(courseCarouselMap.get(course));
+                        carousels.removeIf(carousel -> electiveRanking.getSubscribedCarousels().contains(carousel));
+                        if (carousels.size() == 1) {
+                            elective.setAssignedCarousel(carousels.get(0));
+                            uniquenessAssignment = true;
+                            electiveListToModify.remove(elective);
+                            if (electiveListToModify.isEmpty())
+                                electiveRankingElectiveListMap.remove(electiveRanking);
+                        }
+                    }
+                }
+            }
+
+
+        }
+        return carouselList;
+}
+
     public static void initialiseAndPersistCarousels(Session session, Integer yearGroup) {
         List<ElectiveRanking> electiveRankings = ElectiveService.getElectiveRankings(session, yearGroup);
         int activeElectiveCount = electiveRankings.get(0).getListOfActiveElectives().size();
         LeanElectiveCarouselMatrix<Course> courseLeanElectiveCarouselMatrix = convertElectiveRankingsToMatrix(electiveRankings, activeElectiveCount);
-        List<Carousel> carousels = assignElectivesToCarousel(courseLeanElectiveCarouselMatrix, electiveRankings);
+        List<Carousel> carousels = assignElectivesToCarouselOptimised(courseLeanElectiveCarouselMatrix, electiveRankings);
 
         persistEntitySource(session, carousels);
 
     }
-
-
 
 
 }

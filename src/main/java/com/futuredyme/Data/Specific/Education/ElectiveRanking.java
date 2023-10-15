@@ -1,10 +1,12 @@
 package com.futuredyme.Data.Specific.Education;
 
+import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.Generic.Party.Type.Person;
 import jakarta.persistence.*;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Entity
 public class ElectiveRanking {
@@ -98,5 +100,9 @@ public class ElectiveRanking {
         }
         return false;
 
+    }
+
+    public Set<Carousel> getSubscribedCarousels() {
+        return electives.stream().map(Elective::getAssignedCarousel).collect(Collectors.toSet());
     }
 }

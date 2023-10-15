@@ -1,8 +1,10 @@
 package com.futuredyme.REST.AcademicScheduling.Services;
 
+import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.Generic.Party.Type.Party;
 import com.futuredyme.Data.Generic.Party.Type.Person;
+import com.futuredyme.Data.Specific.Education.Elective;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
 import com.futuredyme.Data.Specific.Groups.YearGroup;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselElement;
@@ -16,14 +18,12 @@ import org.hibernate.SessionFactory;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
 public class ElectiveService {
-    public static List<List<ElectiveDTO>> getElectiveCarousel(Integer yearGroupRank) {
+    public static List<List<ElectiveDTO>> getElectiveCarouselStoredMappings(Integer yearGroupRank) {
         List<ElectiveRanking> electiveRankings = getElectiveRankings(yearGroupRank);
 
 //        Integer electiveCarouselLength = getElectiveCarouselLength(yearGroupRank);
@@ -31,8 +31,19 @@ public class ElectiveService {
         int electiveCarouselLength = 4;
 
         LeanElectiveCarouselMatrix<Course> courseLeanElectiveCarouselMatrix = ElectiveCarouselOptimisation.convertElectiveRankingsToMatrix(electiveRankings, electiveCarouselLength);
+//        return ElectiveService.extractElectiveDTOs(courseLeanElectiveCarouselMatrix);
+        return ElectiveService.extractElectiveDTOs(electiveRankings);
+    }
+    public static List<List<ElectiveDTO>> getElectiveCarouselDefaultMappings(Integer yearGroupRank) {
+        List<ElectiveRanking> electiveRankings = getElectiveRankings(yearGroupRank);
 
+//        Integer electiveCarouselLength = getElectiveCarouselLength(yearGroupRank);
+
+        int electiveCarouselLength = 4;
+
+        LeanElectiveCarouselMatrix<Course> courseLeanElectiveCarouselMatrix = ElectiveCarouselOptimisation.convertElectiveRankingsToMatrix(electiveRankings, electiveCarouselLength);
         return ElectiveService.extractElectiveDTOs(courseLeanElectiveCarouselMatrix);
+//        return ElectiveService.extractElectiveDTOs(electiveRankings);
     }
 
     private static List<List<ElectiveDTO>> extractElectiveDTOs(LeanElectiveCarouselMatrix<Course> courseLeanElectiveCarouselMatrix) {
@@ -48,15 +59,51 @@ public class ElectiveService {
                 }
                 int subscribers = usageEachElement[j][i];
                 List<ElectiveDTO> electiveDTOList = electiveUsageCountGrid.get(j);
-                ElectiveDTO electiveDTO = new ElectiveDTO();
                 Course mappedElement = carouselElements.get(j).getMappedElement();
-                String substring = getElectiveDescription(mappedElement);
-                electiveDTO.setCourseDescription(substring);
+                ElectiveDTO electiveDTO = getElectiveDTO(mappedElement);
                 electiveDTO.setSubscribers(subscribers);
                 electiveDTOList.add(electiveDTO);
             }
         }
         return electiveUsageCountGrid;
+    }
+
+    @NotNull
+    private static ElectiveDTO getElectiveDTO(Course mappedElement) {
+        ElectiveDTO electiveDTO = new ElectiveDTO();
+        String substring = getElectiveDescription(mappedElement);
+        electiveDTO.setCourseDescription(substring);
+        return electiveDTO;
+    }
+
+    private static List<List<ElectiveDTO>> extractElectiveDTOs(List<ElectiveRanking> electiveRankingsList) {
+        Map<Carousel, Map<Course, ElectiveDTO>> carouselListMap = new HashMap<>();
+        for (ElectiveRanking electiveRanking : electiveRankingsList) {
+            List<Elective> listOfActiveElectives = electiveRanking.getListOfActiveElectives();
+            for (Elective elective : listOfActiveElectives) {
+                Carousel assignedCarousel = elective.getAssignedCarousel();
+                Map<Course, ElectiveDTO> courseElectiveDTOMap = carouselListMap.computeIfAbsent(assignedCarousel, k -> {
+                     Map<Course, ElectiveDTO> mappedMap = new HashMap<>();
+                    assignedCarousel.getCarouselCourses().forEach(course -> mappedMap.put(course, getElectiveDTO(course)));
+                    return mappedMap;
+                });
+                ElectiveDTO electiveDTO = courseElectiveDTOMap.get(elective.getCourse());
+                electiveDTO.addSubscriber(electiveRanking.getConsumer().getParty_id());
+            }
+        }
+
+        List<List<ElectiveDTO>> pivotedList = new ArrayList<>();
+        for (Map<Course, ElectiveDTO> value : carouselListMap.values()) {
+            int counter = 0;
+            List<ElectiveDTO> electiveDTOsortedList = value.values().stream().sorted((dto1, dto2) -> dto2.getSubscribers() - dto1.getSubscribers()).toList();
+            for (ElectiveDTO electiveDTO : electiveDTOsortedList) {
+                if (pivotedList.size() <= counter) pivotedList.add(new ArrayList<>());
+                List<ElectiveDTO> electiveDTOList = pivotedList.get(counter);
+                electiveDTOList.add(electiveDTO);
+                counter++;
+            }
+        }
+        return pivotedList;
     }
 
     @NotNull

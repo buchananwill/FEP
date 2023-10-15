@@ -39,6 +39,7 @@ public class Elective {
 
     public void setAssignedCarousel(Carousel assignedCarousel) {
         this.assignedCarousel = assignedCarousel;
+        assignedCarousel.getSubscribers().add(this);
     }
 
     public boolean isActive() {
