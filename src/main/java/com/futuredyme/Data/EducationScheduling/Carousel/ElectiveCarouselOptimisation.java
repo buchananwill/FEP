@@ -103,8 +103,8 @@ public class ElectiveCarouselOptimisation {
                     // Variable to hold tie-breaking elective
                     Elective tieBreakerElective = null;
                     int optionCountForTiebreaker = 0;
-                    // Number of subscribers to the busiest carousel for the tie-breaking elective.
-                    int maxSubscriberCount = 0;
+                    // Number of subscribers to the least busy carousel for the tie-breaking elective.
+                    int minSubscriberCount = 0;
                     for (Elective elective : electiveListToIterate) {
                         Course course = elective.getCourse();
                         // Fetch a safe-to-modify copy of the carousels featuring this course.
@@ -114,16 +114,17 @@ public class ElectiveCarouselOptimisation {
                         int optionCount = carousels.size();
                         for (Carousel carousel : carousels) {
                             int subscribersCountPerCarouselCourse = carousel.getSubscribersPerCourse(course).size();
-                            // We're looking for the busiest carousel, so swap if it's the first pass or if the option count is <= and we find a new max.
+                            // We're looking for the least busy carousel, so swap if it's the first pass or if the option count is <= and we find a new min.
                             if (tieBreakerElective == null ||
                                     optionCount < optionCountForTiebreaker ||
-                                    (subscribersCountPerCarouselCourse > maxSubscriberCount && optionCount == optionCountForTiebreaker)) {
+                                    (subscribersCountPerCarouselCourse < minSubscriberCount && optionCount == optionCountForTiebreaker)) {
                                 tieBreakerElective = elective;
-                                maxSubscriberCount = subscribersCountPerCarouselCourse;
+                                minSubscriberCount = subscribersCountPerCarouselCourse;
                                 optionCountForTiebreaker = optionCount;
                             }
                         }
                     }
+                    // TODO fix this bug!!! Why does it sometimes throw this error?
                     if (tieBreakerElective == null)
                         throw new AssertionError(); // How could this be null? There would have to be no unsubscribed carousels, or no unassigned electives.
                     Course tieBreakingCourse = tieBreakerElective.getCourse();
