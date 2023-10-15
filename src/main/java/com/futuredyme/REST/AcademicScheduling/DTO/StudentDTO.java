@@ -1,11 +1,17 @@
 package com.futuredyme.REST.AcademicScheduling.DTO;
 
-public class Student {
+public class StudentDTO {
     private int id;
     private String name;
     private int yearGroup;
 
-    public Student() {
+    public StudentDTO() {
+    }
+
+    public StudentDTO(int id, String name, int yearGroup) {
+        this.id = id;
+        this.name = name;
+        this.yearGroup = yearGroup;
     }
 
     public int getId() {

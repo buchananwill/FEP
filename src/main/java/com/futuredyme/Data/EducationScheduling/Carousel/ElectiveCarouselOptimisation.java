@@ -103,7 +103,7 @@ public class ElectiveCarouselOptimisation {
                     // Variable to hold tie-breaking elective
                     Elective tieBreakerElective = null;
                     int optionCountForTiebreaker = 0;
-                    // NUmber of subscribers to the busiest carousel for the tie-breaking elective.
+                    // Number of subscribers to the busiest carousel for the tie-breaking elective.
                     int maxSubscriberCount = 0;
                     for (Elective elective : electiveListToIterate) {
                         Course course = elective.getCourse();

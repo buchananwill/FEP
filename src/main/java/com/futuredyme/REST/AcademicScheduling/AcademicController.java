@@ -1,17 +1,22 @@
 package com.futuredyme.REST.AcademicScheduling;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.REST.AcademicScheduling.DTO.*;
 import com.futuredyme.REST.AcademicScheduling.Services.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
 import java.util.List;
 
 @CrossOrigin(origins = "http://localhost:3000")
 @RestController
 @RequestMapping("/api/academic")
 public class AcademicController {
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Autowired
     private StudentService studentService;
@@ -23,12 +28,18 @@ public class AcademicController {
     private AuthenticationService authenticationService;
 
     @GetMapping("/students")
-    public List<Student> getStudents(@RequestParam(value = "q", required = false) String q) {
+    public List<StudentDTO> getStudents(@RequestParam(value = "q", required = false) String q) {
         if (q != null && !q.isEmpty()) {
             return studentService.getStudentsByName(q);
         } else {
             return studentService.getStudents();
         }
+    }
+
+    @RequestMapping("/students-by-party-ids")
+    public List<StudentDTO> getStudentsByPartyIDs(@RequestBody List<Integer> studentIDlist) throws IOException {
+
+        return StudentService.getStudentsByPartyID(studentIDlist);
     }
 
     @GetMapping("/yeargroups")

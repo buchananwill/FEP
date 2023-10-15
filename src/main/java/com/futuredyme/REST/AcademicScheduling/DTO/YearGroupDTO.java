@@ -4,7 +4,7 @@ import java.util.List;
 
 public class YearGroupDTO {
     private String academicLevel;
-    private List<Student> studentList;
+    private List<StudentDTO> studentDTOList;
 
     public YearGroupDTO() {
     }
@@ -17,11 +17,11 @@ public class YearGroupDTO {
         this.academicLevel = academicLevel;
     }
 
-    public List<Student> getStudentList() {
-        return studentList;
+    public List<StudentDTO> getStudentList() {
+        return studentDTOList;
     }
 
-    public void setStudentList(List<Student> studentList) {
-        this.studentList = studentList;
+    public void setStudentList(List<StudentDTO> studentDTOList) {
+        this.studentDTOList = studentDTOList;
     }
 }

@@ -2,7 +2,7 @@ package com.futuredyme.REST.AcademicScheduling.Services;
 
 import com.futuredyme.Data.Generic.Party.Type.Person;
 import com.futuredyme.Data.Specific.Groups.YearGroup;
-import com.futuredyme.REST.AcademicScheduling.DTO.Student;
+import com.futuredyme.REST.AcademicScheduling.DTO.StudentDTO;
 import com.futuredyme.REST.AcademicScheduling.DTO.YearGroupDTO;
 import com.futuredyme.Utils.HibernateDatabaseAccess;
 import org.hibernate.Session;
@@ -14,20 +14,20 @@ import java.util.List;
 
 @Service
 public class StudentService {
-    public static List<Student> getStudents() {
+    public static List<StudentDTO> getStudents() {
         List<YearGroupDTO> yearGroupDTOS = getYearGroupDTOs(new ArrayList<>());
         return yearGroupDTOS.stream().flatMap(yearGroupDTO -> yearGroupDTO.getStudentList().stream()).sorted(getYearThenNameComparator()).limit(100).toList();
     }
 
-    private static Student convertPersonToStudent(Person person) {
-        Student student = new Student();
-        student.setName(person.getPersonalName() + " " + person.getFamilyName());
-        student.setId(person.getParty_id());
-        return student;
+    private static StudentDTO convertPersonToStudent(Person person) {
+        StudentDTO studentDTO = new StudentDTO();
+        studentDTO.setName(person.getPersonalName() + " " + person.getFamilyName());
+        studentDTO.setId(person.getParty_id());
+        return studentDTO;
     }
 
-    private static Comparator<Student> getYearThenNameComparator() {
-        return Comparator.comparing(Student::getYearGroup).thenComparing(Student::getName);
+    private static Comparator<StudentDTO> getYearThenNameComparator() {
+        return Comparator.comparing(StudentDTO::getYearGroup).thenComparing(StudentDTO::getName);
     }
 
 
@@ -64,19 +64,45 @@ public class StudentService {
 
     private static YearGroupDTO convertYearGroupToDTO(YearGroup yearGroup) {
         YearGroupDTO yearGroupDTO = new YearGroupDTO();
-        List<Student> studentList = new ArrayList<>();
+        List<StudentDTO> studentDTOList = new ArrayList<>();
         yearGroupDTO.setAcademicLevel("Year " + yearGroup.getAcademicLevel().getAcademicLevelId());
-        yearGroup.getMembersOfGroup().stream().filter(party -> party.getClass().equals(Person.class)).map(party -> (Person) party).map(StudentService::convertPersonToStudent).forEach(student -> {
-            student.setYearGroup(yearGroup.getAcademicLevel().getAcademicLevelId());
-            studentList.add(student);
+        yearGroup.getMembersOfGroup().stream().filter(party -> party.getClass().equals(Person.class)).map(party -> (Person) party).map(StudentService::convertPersonToStudent).forEach(studentDTO -> {
+            studentDTO.setYearGroup(yearGroup.getAcademicLevel().getAcademicLevelId());
+            studentDTOList.add(studentDTO);
         });
-        yearGroupDTO.setStudentList(studentList);
+        yearGroupDTO.setStudentList(studentDTOList);
         return yearGroupDTO;
     }
 
-    public static List<Student> getStudentsByName(String q) {
-        return getYearGroupDTOs(new ArrayList<>()).stream().flatMap(yearGroupDTO -> yearGroupDTO.getStudentList().stream()).sorted(getYearThenNameComparator()).filter(student -> student.getName().toLowerCase().contains(q.toLowerCase())).limit(100).toList();
+    public static List<StudentDTO> getStudentsByName(String q) {
+        return getYearGroupDTOs(new ArrayList<>()).stream().flatMap(yearGroupDTO -> yearGroupDTO.getStudentList().stream()).sorted(getYearThenNameComparator()).filter(studentDTO -> studentDTO.getName().toLowerCase().contains(q.toLowerCase())).limit(100).toList();
+    }
 
+    public static List<StudentDTO> getStudentsByPartyID(List<Integer> partyIDlist) {
+        List<StudentDTO> studentDTOList = new ArrayList<>();
+        HibernateDatabaseAccess.getUpdateSessionFactory()
+                .inTransaction(session -> {
+                    List<StudentDTO> responseStudentDTOListDTO = session.createSelectionQuery("select p " +
+                                    "from Person p " +
+                                    "where p.party_id IN :partyIDlist", Person.class)
+                            .setParameter("partyIDlist", partyIDlist)
+                            .getResultList()
+                                    .stream().map(StudentService::convertPersonToStudent).toList();
+                    studentDTOList.addAll(responseStudentDTOListDTO);
+                });
+        HibernateDatabaseAccess.getUpdateSessionFactory()
+                .inTransaction(session -> {
+                    studentDTOList.forEach(studentDTO -> {
+                        int academicLevel = session.createSelectionQuery("select yg.academicLevel.academicLevelId " +
+                                        "from YearGroup yg " +
+                                        "join yg.membersOfGroup p " +
+                                        "where p.party_id = :partyId", Integer.class)
+                                .setParameter("partyId", studentDTO.getId())
+                                .uniqueResult();
+                        studentDTO.setYearGroup(academicLevel);
+                    });
+                });
+        return studentDTOList;
     }
 
 }

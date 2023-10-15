@@ -8,6 +8,10 @@ import java.util.List;
 public class ElectiveDTO {
     String courseDescription;
     Integer subscribers = 0;
+    List<Integer> subscriberPartyIDs = new ArrayList<>();
+
+    public ElectiveDTO() {
+    }
 
     public List<Integer> getSubscriberPartyIDs() {
         return List.copyOf(subscriberPartyIDs);
@@ -27,11 +31,6 @@ public class ElectiveDTO {
     public void removeSubscriber(Integer partyId) {
         subscriberPartyIDs.remove(partyId);
         subscribers = subscriberPartyIDs.size();
-    }
-
-    List<Integer> subscriberPartyIDs = new ArrayList<>();
-
-    public ElectiveDTO() {
     }
 
     public String getCourseDescription() {
