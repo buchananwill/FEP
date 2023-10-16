@@ -120,7 +120,7 @@ public class ElectiveService {
         YearGroup yearGroup = yearGroups.get(0);
 
 
-        Set<Integer> personIdSet = yearGroup.getMembersOfGroup().stream().filter(party -> party instanceof Person).map(Party::getParty_id).collect(Collectors.toSet());
+        Set<Long> personIdSet = yearGroup.getMembersOfGroup().stream().filter(party -> party instanceof Person).map(Party::getParty_id).collect(Collectors.toSet());
 
 
         try (Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession()) {
@@ -131,14 +131,14 @@ public class ElectiveService {
         List<YearGroup> yearGroups = StudentService.getYearGroupsOfRanks(session, List.of(yearGroupRank));
         YearGroup yearGroup = yearGroups.get(0);
 
-        Set<Integer> personIdSet = yearGroup.getMembersOfGroup().stream().filter(party -> party instanceof Person).map(Party::getParty_id).collect(Collectors.toSet());
+        Set<Long> personIdSet = yearGroup.getMembersOfGroup().stream().filter(party -> party instanceof Person).map(Party::getParty_id).collect(Collectors.toSet());
         return getPersonsInYearGroup(session, personIdSet);
 
     }
 
 
 
-    public static List<ElectiveRanking> getPersonsInYearGroup(Session session, Set<Integer> personIdSet) {
+    public static List<ElectiveRanking> getPersonsInYearGroup(Session session, Set<Long> personIdSet) {
         return session.createSelectionQuery("from ElectiveRanking as er " +
                         "where er.consumer.party_id in :personsInYearGroup", ElectiveRanking.class)
                 .setParameter("personsInYearGroup", personIdSet)

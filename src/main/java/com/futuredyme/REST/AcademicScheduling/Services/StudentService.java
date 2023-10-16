@@ -78,7 +78,7 @@ public class StudentService {
         return getYearGroupDTOs(new ArrayList<>()).stream().flatMap(yearGroupDTO -> yearGroupDTO.getStudentList().stream()).sorted(getYearThenNameComparator()).filter(studentDTO -> studentDTO.getName().toLowerCase().contains(q.toLowerCase())).limit(100).toList();
     }
 
-    public static List<StudentDTO> getStudentsByPartyID(List<Integer> partyIDlist) {
+    public static List<StudentDTO> getStudentsByPartyID(List<Long> partyIDlist) {
         List<StudentDTO> studentDTOList = new ArrayList<>();
         HibernateDatabaseAccess.getUpdateSessionFactory()
                 .inTransaction(session -> {

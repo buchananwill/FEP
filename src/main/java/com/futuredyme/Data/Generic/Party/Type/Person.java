@@ -6,10 +6,10 @@ import java.util.*;
 
 @Entity
 public class Person extends Party{
-    static int counter = 1;
+    static Long counter = 1L;
 
     @Transient
-    private int devId = -1;
+    private Long devId = -1L;
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.REFRESH}, fetch = FetchType.EAGER)
     private PersonName personalName;
@@ -72,7 +72,7 @@ public class Person extends Party{
         middleNames.add(PersonName.Factory.computeIfAbsent(middleName));
     }
 
-    public int getParty_id() {
+    public Long getParty_id() {
         return party_id;
     }
 
@@ -98,7 +98,7 @@ public class Person extends Party{
     @Override
     public String toString() {
         // TODO remove this when devId is deprecated.
-        int sessionId = devId < 0 ? party_id : devId;
+        Long sessionId = devId < 0 ? party_id : devId;
 
         return "{name='" + getPersonalAndFamilyNames() + "'" +
                 " id=" + sessionId +
@@ -109,7 +109,7 @@ public class Person extends Party{
         return getPersonalName() + " " + getFamilyName();
     }
 
-    public int getDevId() {
+    public Long getDevId() {
         return devId;
     }
 }

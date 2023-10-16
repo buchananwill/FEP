@@ -1,6 +1,5 @@
 package com.futuredyme.REST.AcademicScheduling;
 
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.REST.AcademicScheduling.DTO.*;
@@ -26,6 +25,8 @@ public class AcademicController {
     private ElectiveService electiveService;
     @Autowired
     private AuthenticationService authenticationService;
+    @Autowired
+    private PremisesService premisesService;
 
     @GetMapping("/students")
     public List<StudentDTO> getStudents(@RequestParam(value = "q", required = false) String q) {
@@ -37,7 +38,7 @@ public class AcademicController {
     }
 
     @RequestMapping("/students-by-party-ids")
-    public List<StudentDTO> getStudentsByPartyIDs(@RequestBody List<Integer> studentIDlist) throws IOException {
+    public List<StudentDTO> getStudentsByPartyIDs(@RequestBody List<Long> studentIDlist) throws IOException {
 
         return StudentService.getStudentsByPartyID(studentIDlist);
     }
@@ -62,6 +63,10 @@ public class AcademicController {
     public List<List<ElectiveDTO>> getElectivesDefault(@RequestParam(value = "yearGroup") Integer yearGroup) {
         return ElectiveService.getElectiveCarouselDefaultMappings(yearGroup);
     }
+    @PostMapping("/class-rooms")
+    public List<ClassRoomDTO> getClassRooms() {
+        return PremisesService.getClassRooms();
+    }
 
     @GetMapping("/courses")
     public List<Course> getCourses() {
@@ -75,5 +80,6 @@ public class AcademicController {
         userDTO.setName("A Name");
         return userDTO;
     }
+
 
 }

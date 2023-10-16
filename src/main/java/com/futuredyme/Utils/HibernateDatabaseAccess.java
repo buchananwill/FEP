@@ -2,20 +2,19 @@ package com.futuredyme.Utils;
 
 
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
-import com.futuredyme.Data.Generic.Party.Role.Transactional.ServiceProvider;
-import com.futuredyme.Data.Generic.Party.Role.Transactional.ServiceUser;
-import com.futuredyme.Data.Specific.Education.*;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Course.SpanAllocation;
 import com.futuredyme.Data.EducationScheduling.Course.SpanAllocationSize;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
+import com.futuredyme.Data.Generic.Party.Role.Transactional.GroupLeader;
+import com.futuredyme.Data.Generic.Party.Role.Transactional.ServiceProvider;
+import com.futuredyme.Data.Generic.Party.Role.Transactional.ServiceUser;
+import com.futuredyme.Data.Generic.Party.Type.*;
+import com.futuredyme.Data.Generic.PhysicalAssets.*;
+import com.futuredyme.Data.Generic.Scheduling.Models.*;
+import com.futuredyme.Data.Specific.Education.*;
 import com.futuredyme.Data.Specific.Groups.Department;
 import com.futuredyme.Data.Specific.Groups.Faculty;
-import com.futuredyme.Data.Generic.Party.Role.Transactional.GroupLeader;
-import com.futuredyme.Data.Generic.Party.Type.*;
-import com.futuredyme.Data.Generic.Scheduling.Models.*;
-import com.futuredyme.Data.Generic.PhysicalAssets.ImmoveableAsset;
-import com.futuredyme.Data.Generic.PhysicalAssets.Room;
 import com.futuredyme.Data.Specific.Groups.FormGroup;
 import com.futuredyme.Data.Specific.Groups.YearGroup;
 import org.hibernate.SessionFactory;
@@ -38,6 +37,12 @@ public class HibernateDatabaseAccess {
                         // Add the annotated classes here
                 .addAnnotatedClass(AcademicLevel.class)
                 .addAnnotatedClass(AcademicSubject.class)
+                .addAnnotatedClass(Asset.class)
+                .addAnnotatedClass(AssetConsumptionRecord.class)
+                .addAnnotatedClass(AssetGroup.class)
+                .addAnnotatedClass(AssetGroupType.class)
+                .addAnnotatedClass(AssetType.class)
+                .addAnnotatedClass(ConsumptionUnit.class)
                 .addAnnotatedClass(Carousel.class)
                 .addAnnotatedClass(Curriculum.class)
                 .addAnnotatedClass(CurriculumKey.class)
@@ -53,12 +58,10 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(GroupLeader.class)
                 .addAnnotatedClass(GroupName.class)
                 .addAnnotatedClass(GroupOfParties.class)
-                .addAnnotatedClass(ImmoveableAsset.class)
                 .addAnnotatedClass(LessonCycle.class)
                 .addAnnotatedClass(Party.class)
                 .addAnnotatedClass(Person.class)
                 .addAnnotatedClass(PersonName.class)
-                .addAnnotatedClass(Room.class)
                 .addAnnotatedClass(ServiceUser.class)
                 .addAnnotatedClass(ServiceProvider.class)
                 .addAnnotatedClass(SpanAllocation.class)

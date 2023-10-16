@@ -1,10 +1,10 @@
 package com.futuredyme.Data.Specific.Groups;
 
-import com.futuredyme.Data.Specific.Education.AcademicSubject;
 import com.futuredyme.Data.Generic.Party.Role.Transactional.GroupLeader;
 import com.futuredyme.Data.Generic.Party.Type.GroupOfParties;
 import com.futuredyme.Data.Generic.Party.Type.Party;
-import com.futuredyme.Data.Generic.PhysicalAssets.Room;
+import com.futuredyme.Data.Generic.PhysicalAssets.Asset;
+import com.futuredyme.Data.Specific.Education.AcademicSubject;
 import jakarta.persistence.*;
 
 import java.util.HashSet;
@@ -19,9 +19,9 @@ public class Department extends GroupOfParties {
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private GroupLeader departmentLeader = new GroupLeader();
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    private Room departmentHQ = new Room();
+    private Asset departmentHQ;
     @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    private Set<Room> teachingSpaces = new HashSet<>();
+    private Set<Asset> teachingSpaces = new HashSet<>();
 
     public Department() {
     }
@@ -44,19 +44,19 @@ public class Department extends GroupOfParties {
         this.subjectDomains = subjectDomains;
     }
 
-    public Room getDepartmentHQ() {
+    public Asset getDepartmentHQ() {
         return departmentHQ;
     }
 
-    public void setDepartmentHQ(Room departmentHQ) {
+    public void setDepartmentHQ(Asset departmentHQ) {
         this.departmentHQ = departmentHQ;
     }
 
-    public Set<Room> getTeachingSpaces() {
+    public Set<Asset> getTeachingSpaces() {
         return teachingSpaces;
     }
 
-    public void setTeachingSpaces(Set<Room> teachingSpaces) {
+    public void setTeachingSpaces(Set<Asset> teachingSpaces) {
         this.teachingSpaces = teachingSpaces;
     }
 

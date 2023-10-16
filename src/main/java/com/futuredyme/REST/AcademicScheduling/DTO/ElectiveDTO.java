@@ -1,28 +1,26 @@
 package com.futuredyme.REST.AcademicScheduling.DTO;
 
-import jakarta.persistence.criteria.CriteriaBuilder;
-
 import java.util.ArrayList;
 import java.util.List;
 
 public class ElectiveDTO {
     String courseDescription;
     Integer subscribers = 0;
-    List<Integer> subscriberPartyIDs = new ArrayList<>();
+    List<Long> subscriberPartyIDs = new ArrayList<Long>();
 
     public ElectiveDTO() {
     }
 
-    public List<Integer> getSubscriberPartyIDs() {
+    public List<Long> getSubscriberPartyIDs() {
         return List.copyOf(subscriberPartyIDs);
     }
 
-    public void setSubscriberPartyIDs(List<Integer> subscriberPartyIDs) {
+    public void setSubscriberPartyIDs(List<Long> subscriberPartyIDs) {
         this.subscriberPartyIDs = subscriberPartyIDs;
         subscribers = subscriberPartyIDs.size();
     }
 
-    public void addSubscriber(Integer partyId) {
+    public void addSubscriber(Long partyId) {
         if (!subscriberPartyIDs.contains(partyId))
             subscriberPartyIDs.add(partyId);
         subscribers = subscriberPartyIDs.size();

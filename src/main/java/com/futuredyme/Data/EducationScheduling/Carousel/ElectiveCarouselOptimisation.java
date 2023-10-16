@@ -175,7 +175,13 @@ public class ElectiveCarouselOptimisation {
         List<ElectiveRanking> electiveRankings = ElectiveService.getElectiveRankings(session, yearGroup);
         int activeElectiveCount = electiveRankings.get(0).getListOfActiveElectives().size();
         LeanElectiveCarouselMatrix<Course> courseLeanElectiveCarouselMatrix = convertElectiveRankingsToMatrix(electiveRankings, activeElectiveCount);
-        List<Carousel> carousels = assignElectivesToCarouselOptimised(courseLeanElectiveCarouselMatrix, electiveRankings);
+        List<Carousel> carousels;
+        try {
+        carousels= assignElectivesToCarouselOptimised(courseLeanElectiveCarouselMatrix, electiveRankings);
+        } catch (AssertionError error) {
+            System.out.println(Arrays.toString(error.getStackTrace()));
+            carousels = assignElectivesToCarousel(courseLeanElectiveCarouselMatrix, electiveRankings);
+        }
 
         persistEntitySource(session, carousels);
 

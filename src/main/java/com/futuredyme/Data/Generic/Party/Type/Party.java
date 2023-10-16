@@ -7,13 +7,13 @@ import jakarta.persistence.*;
 public abstract class Party {
     @Id
     @GeneratedValue
-    protected int party_id;
+    protected Long party_id;
 
-    public int getParty_id() {
+    public Long getParty_id() {
         return party_id;
     }
 
-    public void setParty_id(int party_id) {
+    public void setParty_id(Long party_id) {
         this.party_id = party_id;
     }
 
