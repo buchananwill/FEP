@@ -11,8 +11,8 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleCache;
 import com.futuredyme.Data.EducationScheduling.School.TaskQueueBuilder;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
 import com.futuredyme.Data.HungarianAuction.Process.*;
-import com.futuredyme.Data.Generic.Party.Type.Person;
-import com.futuredyme.Data.Generic.Party.Type.PersonRegistryReadOnly;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.PersonRegistryReadOnly;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;

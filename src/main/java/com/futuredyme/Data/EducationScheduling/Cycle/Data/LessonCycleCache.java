@@ -5,7 +5,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Functions.LessonCyclesSnaps
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectConcurrencySnapshot;
 import com.futuredyme.Data.EducationScheduling.Filters;
 
-import com.futuredyme.Data.Generic.Party.Type.Person;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
 import org.jetbrains.annotations.NotNull;

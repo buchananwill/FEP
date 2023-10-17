@@ -2,7 +2,7 @@ package com.futuredyme.Data.Specific.Education;
 
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
-import com.futuredyme.Data.Generic.Party.Type.Person;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import jakarta.persistence.*;
 
 import java.util.*;

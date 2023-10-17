@@ -1,7 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.Specific.Education.AcademicLevel;
-import com.futuredyme.Data.Generic.Party.Type.Person;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

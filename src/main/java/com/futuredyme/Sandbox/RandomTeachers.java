@@ -4,7 +4,7 @@ import com.futuredyme.Data.Specific.Education.AcademicSubject;
 import com.futuredyme.Data.Specific.Education.Curriculum;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.Specific.Groups.Department;
-import com.futuredyme.Data.Generic.Party.Type.Person;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 
 import java.util.Collections;
 import java.util.HashSet;

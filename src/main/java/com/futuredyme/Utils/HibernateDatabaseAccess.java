@@ -6,17 +6,15 @@ import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Course.SpanAllocation;
 import com.futuredyme.Data.EducationScheduling.Course.SpanAllocationSize;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
-import com.futuredyme.Data.Generic.Party.Role.Transactional.GroupLeader;
-import com.futuredyme.Data.Generic.Party.Role.Transactional.ServiceProvider;
-import com.futuredyme.Data.Generic.Party.Role.Transactional.ServiceUser;
-import com.futuredyme.Data.Generic.Party.Type.*;
-import com.futuredyme.Data.Generic.PhysicalAssets.*;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.*;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.Role.Transactional.GroupLeader;
+import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.*;
 import com.futuredyme.Data.Generic.Scheduling.Models.*;
 import com.futuredyme.Data.Specific.Education.*;
 import com.futuredyme.Data.Specific.Groups.Department;
 import com.futuredyme.Data.Specific.Groups.Faculty;
-import com.futuredyme.Data.Specific.Groups.FormGroup;
-import com.futuredyme.Data.Specific.Groups.YearGroup;
+import com.futuredyme.Data.Specific.Groups.FormPartyGroup;
+import com.futuredyme.Data.Specific.Groups.YearPartyGroup;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.cfg.Configuration;
@@ -42,6 +40,10 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(AssetGroup.class)
                 .addAnnotatedClass(AssetGroupType.class)
                 .addAnnotatedClass(AssetType.class)
+                .addAnnotatedClass(AssetRole.class)
+                .addAnnotatedClass(AssetRoleType.class)
+                .addAnnotatedClass(Utilization.class)
+                .addAnnotatedClass(UtilizationType.class)
                 .addAnnotatedClass(ConsumptionUnit.class)
                 .addAnnotatedClass(Carousel.class)
                 .addAnnotatedClass(Curriculum.class)
@@ -54,22 +56,22 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(Elective.class)
                 .addAnnotatedClass(ElectiveRanking.class)
                 .addAnnotatedClass(Faculty.class)
-                .addAnnotatedClass(FormGroup.class)
+                .addAnnotatedClass(FormPartyGroup.class)
                 .addAnnotatedClass(GroupLeader.class)
                 .addAnnotatedClass(GroupName.class)
-                .addAnnotatedClass(GroupOfParties.class)
-                .addAnnotatedClass(LessonCycle.class)
                 .addAnnotatedClass(Party.class)
+                .addAnnotatedClass(PartyGroup.class)
+                .addAnnotatedClass(PartyGroupType.class)
+                .addAnnotatedClass(PartyRoleType.class)
+                .addAnnotatedClass(LessonCycle.class)
                 .addAnnotatedClass(Person.class)
                 .addAnnotatedClass(PersonName.class)
-                .addAnnotatedClass(ServiceUser.class)
-                .addAnnotatedClass(ServiceProvider.class)
                 .addAnnotatedClass(SpanAllocation.class)
                 .addAnnotatedClass(SpanAllocationSize.class)
                 .addAnnotatedClass(TimeDivision.class)
                 .addAnnotatedClass(TimeSpanKey.class)
                 .addAnnotatedClass(TimeSpan.class)
-                .addAnnotatedClass(YearGroup.class)
+                .addAnnotatedClass(YearPartyGroup.class)
                         // PostgreSQL
                 .setProperty("hibernate.connection.url", "jdbc:postgresql://localhost:5432/future_education_paradigm")
                         // Credentials

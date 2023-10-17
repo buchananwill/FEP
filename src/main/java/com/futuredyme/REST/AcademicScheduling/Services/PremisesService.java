@@ -1,8 +1,8 @@
 package com.futuredyme.REST.AcademicScheduling.Services;
 
-import com.futuredyme.Data.Generic.PhysicalAssets.AssetGroup;
-import com.futuredyme.Data.Generic.PhysicalAssets.AssetGroupType;
-import com.futuredyme.Data.Generic.PhysicalAssets.AssetType;
+import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetGroup;
+import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetGroupType;
+import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetType;
 import com.futuredyme.REST.AcademicScheduling.DTO.ClassRoomDTO;
 import com.futuredyme.Sandbox.JuddVenueAssetCreation;
 import com.futuredyme.Utils.HibernateDatabaseAccess;
@@ -26,7 +26,7 @@ public class PremisesService {
 
         HibernateDatabaseAccess.getUpdateSessionFactory().inTransaction(session -> {
             AssetGroup schoolPremises = session.createSelectionQuery("from AssetGroup ag " +
-                            "where ag.groupType.name = :name", AssetGroup.class)
+                            "where ag.assetGroupType.name = :name", AssetGroup.class)
                     .setParameter("name", JuddVenueAssetCreation.campus.getName())
                     .uniqueResult();
             Map<String, ClassRoomDTO> idToDTOMap = schoolPremises.getFlattenedAssetSet().stream()
@@ -40,7 +40,7 @@ public class PremisesService {
                     .filter(asset -> asset.getAssetType().equals(premises))
                     .forEach(asset -> {
                         if (asset instanceof AssetGroup assetGroup) {
-                            AssetGroupType groupType = assetGroup.getGroupType();
+                            AssetGroupType groupType = assetGroup.getAssetGroupType();
                             if (groupType.equals(building)) {
                                 assetGroup.getFlattenedAssetSet().stream().filter(asset1 -> asset1.getAssetType().equals(classroom))
                                         .forEach(asset1 -> idToDTOMap.get(asset1.getAssetId().toString()).setBuilding(assetGroup.getName()));

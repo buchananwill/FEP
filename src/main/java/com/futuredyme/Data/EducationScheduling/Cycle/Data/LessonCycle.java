@@ -6,7 +6,7 @@ import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectSpecificCounters;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
-import com.futuredyme.Data.Generic.Party.Type.Person;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
 import com.futuredyme.Data.Tessellation.CanTessellate;

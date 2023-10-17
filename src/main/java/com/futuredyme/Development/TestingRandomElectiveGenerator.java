@@ -3,7 +3,7 @@ package com.futuredyme.Development;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxCache;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleCache;
-import com.futuredyme.Data.Generic.Party.Type.Person;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
 import com.futuredyme.GUI.UISetup;
 import com.futuredyme.Sandbox.*;

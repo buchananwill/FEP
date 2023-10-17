@@ -1,9 +1,9 @@
 package com.futuredyme.Data.Specific.Groups;
 
-import com.futuredyme.Data.Generic.Party.Role.Transactional.GroupLeader;
-import com.futuredyme.Data.Generic.Party.Type.GroupOfParties;
-import com.futuredyme.Data.Generic.Party.Type.Party;
-import com.futuredyme.Data.Generic.PhysicalAssets.Asset;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.Role.Transactional.GroupLeader;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
+import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.Asset;
 import com.futuredyme.Data.Specific.Education.AcademicSubject;
 import jakarta.persistence.*;
 
@@ -11,7 +11,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 @Entity
-public class Department extends GroupOfParties {
+public class Department extends PartyGroup {
 
     private String departmentName;
     @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})

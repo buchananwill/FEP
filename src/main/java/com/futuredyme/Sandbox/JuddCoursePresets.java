@@ -1,6 +1,6 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.Generic.Party.TestPersistence;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.TestPersistence;
 import com.futuredyme.Data.Specific.Education.AcademicSubject;
 import com.futuredyme.Data.EducationScheduling.Course.Builder;
 import com.futuredyme.Data.EducationScheduling.Course.Course;

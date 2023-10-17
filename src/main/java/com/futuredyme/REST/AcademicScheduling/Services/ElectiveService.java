@@ -2,11 +2,11 @@ package com.futuredyme.REST.AcademicScheduling.Services;
 
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
 import com.futuredyme.Data.EducationScheduling.Course.Course;
-import com.futuredyme.Data.Generic.Party.Type.Party;
-import com.futuredyme.Data.Generic.Party.Type.Person;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Specific.Education.Elective;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
-import com.futuredyme.Data.Specific.Groups.YearGroup;
+import com.futuredyme.Data.Specific.Groups.YearPartyGroup;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselElement;
 import com.futuredyme.Data.EducationScheduling.Carousel.ElectiveCarouselOptimisation;
 import com.futuredyme.Data.EducationScheduling.Carousel.LeanElectiveCarouselMatrix;
@@ -116,8 +116,8 @@ public class ElectiveService {
     }
 
     public static List<ElectiveRanking> getElectiveRankings(Integer yearGroupRank) {
-        List<YearGroup> yearGroups = StudentService.getYearGroups(List.of(yearGroupRank));
-        YearGroup yearGroup = yearGroups.get(0);
+        List<YearPartyGroup> yearGroups = StudentService.getYearGroups(List.of(yearGroupRank));
+        YearPartyGroup yearGroup = yearGroups.get(0);
 
 
         Set<Long> personIdSet = yearGroup.getMembersOfGroup().stream().filter(party -> party instanceof Person).map(Party::getParty_id).collect(Collectors.toSet());
@@ -128,8 +128,8 @@ public class ElectiveService {
         }
     }
     public static List<ElectiveRanking> getElectiveRankings(Session session, Integer yearGroupRank) {
-        List<YearGroup> yearGroups = StudentService.getYearGroupsOfRanks(session, List.of(yearGroupRank));
-        YearGroup yearGroup = yearGroups.get(0);
+        List<YearPartyGroup> yearGroups = StudentService.getYearGroupsOfRanks(session, List.of(yearGroupRank));
+        YearPartyGroup yearGroup = yearGroups.get(0);
 
         Set<Long> personIdSet = yearGroup.getMembersOfGroup().stream().filter(party -> party instanceof Person).map(Party::getParty_id).collect(Collectors.toSet());
         return getPersonsInYearGroup(session, personIdSet);
@@ -148,8 +148,8 @@ public class ElectiveService {
     public static Integer getElectiveCarouselLength(Integer yearGroupRank) {
         SessionFactory updateSession = HibernateDatabaseAccess.getUpdateSessionFactory();
         Session session = updateSession.openSession();
-        int electiveCarouselLength = session.createSelectionQuery("select YearGroup.electiveCarouselLength " +
-                        "from YearGroup as yg " +
+        int electiveCarouselLength = session.createSelectionQuery("select YearPartyGroup.electiveCarouselLength " +
+                        "from YearPartyGroup as yg " +
                         "join yg.academicLevel al " +
                         "where al.academicLevelId = :requestedYearGroupRank", Integer.class)
                 .setParameter("requestedYearGroupRank", yearGroupRank)

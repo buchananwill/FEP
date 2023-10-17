@@ -10,7 +10,7 @@ import org.hibernate.Session;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.Data.Generic.Party.TestPersistence.persistEntitySource;
+import static com.futuredyme.Data.Generic.PhysicalEntities.Party.TestPersistence.persistEntitySource;
 
 public class ElectiveCarouselOptimisation {
     public static LeanElectiveCarouselMatrix<Course> convertElectiveRankingsToMatrix(List<ElectiveRanking> electiveRankingList, Integer electiveCarouselLength) {
@@ -177,7 +177,7 @@ public class ElectiveCarouselOptimisation {
         LeanElectiveCarouselMatrix<Course> courseLeanElectiveCarouselMatrix = convertElectiveRankingsToMatrix(electiveRankings, activeElectiveCount);
         List<Carousel> carousels;
         try {
-        carousels= assignElectivesToCarouselOptimised(courseLeanElectiveCarouselMatrix, electiveRankings);
+        carousels = assignElectivesToCarouselOptimised(courseLeanElectiveCarouselMatrix, electiveRankings);
         } catch (AssertionError error) {
             System.out.println(Arrays.toString(error.getStackTrace()));
             carousels = assignElectivesToCarousel(courseLeanElectiveCarouselMatrix, electiveRankings);

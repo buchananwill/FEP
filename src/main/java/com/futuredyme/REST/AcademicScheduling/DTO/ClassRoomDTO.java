@@ -1,7 +1,5 @@
 package com.futuredyme.REST.AcademicScheduling.DTO;
 
-import java.util.UUID;
-
 public class ClassRoomDTO {
 
     String assetUUID;
@@ -9,7 +7,7 @@ public class ClassRoomDTO {
     private String floor;
     private String building;
 
-    public ClassRoomDTO(UUID assetUUID, String name) {
+    public ClassRoomDTO(Long assetUUID, String name) {
         this.name = name;
         this.assetUUID = assetUUID.toString();
     }

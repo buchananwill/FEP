@@ -1,6 +1,6 @@
 package com.futuredyme.Data.Generic;
 
-import com.futuredyme.Data.Generic.PhysicalAssets.Asset;
+import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.Asset;
 
 import java.util.HashSet;
 import java.util.Set;

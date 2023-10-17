@@ -1,15 +1,20 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.Generic.PhysicalAssets.Asset;
-import com.futuredyme.Data.Generic.PhysicalAssets.AssetGroup;
-import com.futuredyme.Data.Generic.PhysicalAssets.AssetGroupType;
-import com.futuredyme.Data.Generic.PhysicalAssets.AssetType;
+import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.Asset;
+import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetGroup;
+import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetGroupType;
+import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetType;
 import com.futuredyme.Utils.HibernateDatabaseAccess;
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+
+import static com.futuredyme.Data.Generic.PhysicalEntities.Party.TestPersistence.persistEntitySource;
 
 public class JuddVenueAssetCreation {
     public static final AssetType CLASS_ROOM = new AssetType("Class Room", false, false);
@@ -19,6 +24,8 @@ public class JuddVenueAssetCreation {
     public static final AssetGroupType campus = new AssetGroupType("Campus");
 
     public static void main(String[] args) {
+
+
 
         Stream<List<String>> libRooms = createRoomStream("L01, L02, L03", "L11, L12, L13, L14, L15, PL5", "L21");
 
@@ -46,49 +53,74 @@ public class JuddVenueAssetCreation {
         List<String> burtonFloors = createFloorList("First Floor, Entrance Level");
         List<String> ashtonFloors = createFloorList("First Floor");
 
+        SessionFactory updateSessionFactory = HibernateDatabaseAccess.getUpdateSessionFactory();
+        AssetGroup theJuddSchool = null;
 
-        AssetGroup libraryBuilding = buildingBuilder("Guy Hands Library Building", libFloors, libRooms);
-        AssetGroup cohenBuilding = buildingBuilder("Cohen Building", cohenFloors, cohenRooms);
-        AssetGroup andrewJuddeBuilding = buildingBuilder("Andrew Judde Building", juddeFloors, juddeBuildingRooms);
-        AssetGroup atwellBuilding = buildingBuilder("Laurence Atwell Building", atwellFloors, atwellRooms);
-        AssetGroup lawtonsHouse = buildingBuilder("Lawtons House", lawtonsFloors, lawtonsRooms);
-        AssetGroup dukeBuilding = buildingBuilder("Neville Duke Building", dukeFloors, dukeRooms);
-        AssetGroup burtonMusicCentre = buildingBuilder("Sir Humphrey Burton Music Centre", burtonFloors, burtonMusicRooms);
-        AssetGroup ashtonBuilding = buildingBuilder("Ashton Building", ashtonFloors, ashtonRooms);
+        Session session = updateSessionFactory.openSession();
+        Transaction tx = null;
 
-        AssetGroup theJuddSchool = new AssetGroup("The Judd School", PREMISES, campus, List.of(libraryBuilding, cohenBuilding, andrewJuddeBuilding, atwellBuilding, lawtonsHouse, dukeBuilding, burtonMusicCentre, ashtonBuilding));
+        try {
+            tx = session.beginTransaction();
 
-        Comparator<Asset> assetComparator = Comparator.comparing(Asset::toString).thenComparing(Asset::hashCode);
+            AssetGroup libraryBuilding = buildingBuilder("Guy Hands Library Building", libFloors, libRooms, session);
+            AssetGroup cohenBuilding = buildingBuilder("Cohen Building", cohenFloors, cohenRooms, session);
+            AssetGroup andrewJuddeBuilding = buildingBuilder("Andrew Judde Building", juddeFloors, juddeBuildingRooms, session);
+            AssetGroup atwellBuilding = buildingBuilder("Laurence Atwell Building", atwellFloors, atwellRooms, session);
+            AssetGroup lawtonsHouse = buildingBuilder("Lawtons House", lawtonsFloors, lawtonsRooms, session);
+            AssetGroup dukeBuilding = buildingBuilder("Neville Duke Building", dukeFloors, dukeRooms, session);
+            AssetGroup burtonMusicCentre = buildingBuilder("Sir Humphrey Burton Music Centre", burtonFloors, burtonMusicRooms, session);
+            AssetGroup ashtonBuilding = buildingBuilder("Ashton Building", ashtonFloors, ashtonRooms, session);
 
-        TreeSet<Asset> assets = new TreeSet<>(assetComparator);
-
-        assets.addAll(theJuddSchool.getFlattenedAssetSet());
-
-        assets.forEach(System.out::println);
-
-        List<Asset> classrooms = assets.stream().filter(asset -> asset.getAssetType().equals(CLASS_ROOM)).toList();
-
-        classrooms.forEach(System.out::println);
-
-        System.out.println("Total number of classrooms: " + classrooms.size());
-
-        HibernateDatabaseAccess.getUpdateSessionFactory().inTransaction(session -> {
+            theJuddSchool = new AssetGroup("The Judd School", PREMISES, campus, List.of(libraryBuilding, cohenBuilding, andrewJuddeBuilding, atwellBuilding, lawtonsHouse, dukeBuilding, burtonMusicCentre, ashtonBuilding));
             session.persist(theJuddSchool);
-            session.flush();
-        });
+
+            tx.commit();
+
+        } catch (Exception e) {
+            if (tx != null) {
+                tx.rollback();
+            }
+        } finally {
+            session.close();
+        }
+
+        if (theJuddSchool != null) {
+            Comparator<Asset> assetComparator = Comparator.comparing(Asset::toString).thenComparing(Asset::hashCode);
+
+            TreeSet<Asset> assets = new TreeSet<>(assetComparator);
+
+            assets.addAll(theJuddSchool.getFlattenedAssetSet());
+
+            assets.forEach(System.out::println);
+
+            List<Asset> classrooms = assets.stream().filter(asset -> asset.getAssetType().equals(CLASS_ROOM)).toList();
+
+            classrooms.forEach(System.out::println);
+
+            System.out.println("Total number of classrooms: " + classrooms.size());
+        }
+
 
     }
 
     @NotNull
-    private static AssetGroup buildingBuilder(String name, List<String> libFloors, Stream<List<String>> streamOfFloorRoomLists) {
+    private static AssetGroup buildingBuilder(String name, List<String> libFloors, Stream<List<String>> streamOfFloorRoomLists, Session session) {
         List<List<Asset>> listFloorsRooms = streamOfFloorRoomLists.map(strings -> strings.stream().map(JuddVenueAssetCreation::roomBuilder).toList()).toList();
+
+        listFloorsRooms.forEach(list -> persistEntitySource(session, list));
+
         List<AssetGroup> listFloors = new ArrayList<>();
 
         for (int i = 0; i < libFloors.size(); i++) {
             listFloors.add(floorBuilder(libFloors.get(i), listFloorsRooms.get(i)));
         }
-        return buildingShellBuilder(name, listFloors);
 
+        persistEntitySource(session, listFloors);
+
+        AssetGroup completedBuilding = buildingShellBuilder(name, listFloors);
+        session.persist(completedBuilding);
+
+        return completedBuilding;
     }
 
     private static Asset roomBuilder(String name) {

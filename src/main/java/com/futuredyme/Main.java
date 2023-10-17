@@ -15,10 +15,10 @@ import com.futuredyme.Data.EducationScheduling.School.ResourceMetrics;
 import com.futuredyme.Data.EducationScheduling.School.TaskQueueBuilder;
 import com.futuredyme.Data.Specific.Education.Elective;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
-import com.futuredyme.Data.Specific.Groups.YearGroup;
+import com.futuredyme.Data.Specific.Groups.YearPartyGroup;
 import com.futuredyme.Data.HungarianAuction.Process.AllocationAuction;
-import com.futuredyme.Data.Generic.Party.Type.Person;
-import com.futuredyme.Data.Generic.Party.Type.PersonCache;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.PersonCache;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
 import com.futuredyme.Development.Benchmark;
@@ -101,7 +101,7 @@ public class Main {
 
         Set<Integer> integers = Set.of(7, 8, 9, 10, 11, 12, 13);
 
-        personCache.getAcademicLevelYearGroupMap().values().stream().map(YearGroup::getAcademicLevel).filter(academicLevel -> integers.contains(academicLevel.getAcademicLevelId())).forEach(taskQueueBuilder::addAcademicLevel);
+        personCache.getAcademicLevelYearGroupMap().values().stream().map(YearPartyGroup::getAcademicLevel).filter(academicLevel -> integers.contains(academicLevel.getAcademicLevelId())).forEach(taskQueueBuilder::addAcademicLevel);
 
          Set<AcademicSubject> allSubjects = coursePresets.getAllSubjects();
 
@@ -125,7 +125,7 @@ public class Main {
         AllocationAuction.AuctionState auctionState = preComputedQueueSchoolBuilder.processTaskBatchQueue();
 
         if (auctionState == AllocationAuction.AuctionState.SUCCESS) {
-            personCache.getAcademicLevelYearGroupMap().values().stream().map(YearGroup::getAcademicLevel).filter(academicLevel -> integers.contains(academicLevel.getAcademicLevelId())).forEach(preComputedQueueSchoolBuilder::buildCompletedCycles);
+            personCache.getAcademicLevelYearGroupMap().values().stream().map(YearPartyGroup::getAcademicLevel).filter(academicLevel -> integers.contains(academicLevel.getAcademicLevelId())).forEach(preComputedQueueSchoolBuilder::buildCompletedCycles);
             personCache.getAllEntries().stream().filter(person -> integers.contains(personCache.getCurrentAcademicLevel(person).getAcademicLevelId())).forEach(preComputedQueueSchoolBuilder::enrollPerson);
         }
 
