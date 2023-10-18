@@ -6,6 +6,7 @@ import com.futuredyme.Data.EducationScheduling.Course.Course;
 import com.futuredyme.Data.EducationScheduling.Course.SpanAllocation;
 import com.futuredyme.Data.EducationScheduling.Course.SpanAllocationSize;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
+import com.futuredyme.Data.Generic.ConceptualEntities.*;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.*;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Role.Transactional.GroupLeader;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.*;
@@ -66,6 +67,11 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(LessonCycle.class)
                 .addAnnotatedClass(Person.class)
                 .addAnnotatedClass(PersonName.class)
+                .addAnnotatedClass(ServiceProduct.class)
+                .addAnnotatedClass(ServiceProductDelivery.class)
+                .addAnnotatedClass(ServiceProductGroup.class)
+                .addAnnotatedClass(ServiceProductGroupType.class)
+                .addAnnotatedClass(ServiceProductType.class)
                 .addAnnotatedClass(SpanAllocation.class)
                 .addAnnotatedClass(SpanAllocationSize.class)
                 .addAnnotatedClass(TimeDivision.class)
