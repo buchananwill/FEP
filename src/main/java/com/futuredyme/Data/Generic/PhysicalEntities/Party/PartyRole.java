@@ -17,6 +17,11 @@ public class PartyRole {
 
     @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private Set<Party> declaredParties = new HashSet<>();
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
+    private PartyRoleType partyRoleType;
+
+    public PartyRole() {
+    }
 
     public PartyRoleType getPartyRoleType() {
         return partyRoleType;
@@ -24,12 +29,6 @@ public class PartyRole {
 
     public void setPartyRoleType(PartyRoleType partyRoleType) {
         this.partyRoleType = partyRoleType;
-    }
-
-    @ManyToOne
-    private PartyRoleType partyRoleType;
-
-    public PartyRole() {
     }
 
     public Integer getPartyRoleId() {
@@ -57,14 +56,14 @@ public class PartyRole {
     }
 
     @Override
+    public int hashCode() {
+        return Objects.hash(partyRoleId);
+    }
+
+    @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof PartyRole that)) return false;
         return Objects.equals(partyRoleId, that.partyRoleId);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(partyRoleId);
     }
 }

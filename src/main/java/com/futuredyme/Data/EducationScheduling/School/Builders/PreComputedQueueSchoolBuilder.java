@@ -15,6 +15,8 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PersonRegistryReadOnly;
 import org.jetbrains.annotations.NotNull;
 
+import java.time.Duration;
+import java.time.LocalTime;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
@@ -55,9 +57,11 @@ public class PreComputedQueueSchoolBuilder {
      */
 
     public AllocationAuction.AuctionState processTaskBatchQueue() {
+        LocalTime start = LocalTime.now();
         boolean processForwards = true;
         int startingQueueSize = forwardsQueue.size();
         int currentRootNode = 0;
+        int multiUndo = 5;
         while (!forwardsQueue.isEmpty()) {
             if (forwardsQueue.size() + backwardsQueue.size() != startingQueueSize)
                 throw new IllegalStateException("Batch disappeared!");
@@ -83,7 +87,7 @@ public class PreComputedQueueSchoolBuilder {
                 }
                 TaskBatch<CycleFactory> previousBatch = backwardsQueue.poll();
                 AllocationAuction.AuctionState auctionState = auctionHouse.branchFromLastSuccessfulAuction();
-                if (auctionState== AllocationAuction.AuctionState.SUCCESS) {
+                if (auctionState == AllocationAuction.AuctionState.SUCCESS) {
                     backwardsQueue.push(previousBatch);
                     processForwards = true;
                     if (currentRootNode != backwardsQueue.size()) {
@@ -91,19 +95,32 @@ public class PreComputedQueueSchoolBuilder {
                         currentRootNode = backwardsQueue.size();
                         System.out.println("Current root node of search: " + currentRootNode + " " + progress);
                     }
-                }
-                else {
+                } else {
                     forwardsQueue.push(previousBatch);
                 }
                 batchToBoxMap.get(previousBatch).notifyFullStack();
             }
+            if (Duration.between(start, LocalTime.now()).toMillis() > 60_000) {
+                System.out.println("Time out!");
+                int undoTarget = multiUndo;
+                multiUndo += 5;
+                auctionHouse.undoSomeAuctions(undoTarget);
+                int undoCounter = 0;
+                while (!backwardsQueue.isEmpty() && undoCounter < undoTarget) {
+                    TaskBatch<CycleFactory> poll = backwardsQueue.poll();
+                    batchToBoxMap.get(poll).notifyFullStack();
+                    forwardsQueue.push(poll);
+                    undoCounter++;
+                }
+//                if (backwardsQueue.isEmpty())
+//                    processForwards = true;
+                start = LocalTime.now();
+            }
         }
-
 
 
         return AllocationAuction.AuctionState.SUCCESS;
     }
-
 
 
     private boolean allocateNextBatch(TaskBatch<CycleFactory> nextBatch) {
@@ -133,12 +150,10 @@ public class PreComputedQueueSchoolBuilder {
         Set<WorkerDomain<CycleFactory>> tessellationBoxDomains = tessellationBox.getDomains();
         WorkerPool<CycleFactory> cycleFactoryWorkerPool = new WorkerPool<>(unMappedWorkersFullHierarchy);
         cycleFactoryWorkerPool.setDomains(tessellationBoxDomains);
-        if (this.totalAuctionCounter.get()==1 && cycleFactoryWorkerPool.countAvailableWorkers()==0)
+        if (this.totalAuctionCounter.get() == 1 && cycleFactoryWorkerPool.countAvailableWorkers() == 0)
             throw new IllegalStateException("Why no workers?");
         return cycleFactoryWorkerPool;
     }
-
-
 
 
     public void buildCompletedCycles(AcademicLevel academicLevel) {
@@ -177,14 +192,14 @@ public class PreComputedQueueSchoolBuilder {
         List<AbstractCycleBox> cycleBoxHierarchy = new ArrayList<>();
         cycleBoxHierarchy.add(personSingleLayerCycleBox);
         AbstractCycleBox nextParent = personSingleLayerCycleBox.getParent();
-        while (nextParent!=null) {
+        while (nextParent != null) {
             cycleBoxHierarchy.add(nextParent);
             nextParent = nextParent.getParent();
         }
         Set<? extends CycleFactory> collect = new HashSet<>(cycleBoxHierarchy.stream().map(cycleFactoryRegistryReadOnly::getFactories).flatMap(List::stream).toList());
         personSingleLayerCycleBox.getContentsIncludingParents().stream().map(cycleFactoryCanTessellate -> (LessonCycle) cycleFactoryCanTessellate).forEach(lessonCycle -> lessonCycleCache.enrollPersonInCycle(person, lessonCycle));
         Map<Boolean, List<LessonCycle>> isCarouselCycleMap = collect.stream().map(CycleFactory::build).collect(Collectors.groupingBy(lessonCycle -> lessonCycle.getCourse().getCurriculum().getAcademicSubject().equals(CarouselCycleFactory.CAROUSEL)));
-        if (isCarouselCycleMap!=null) {
+        if (isCarouselCycleMap != null) {
             List<LessonCycle> lessonCycles = isCarouselCycleMap.get(false);
             List<LessonCycle> carouselCycles = isCarouselCycleMap.get(true);
 
@@ -193,7 +208,7 @@ public class PreComputedQueueSchoolBuilder {
                     lessonCycleCache.enrollPersonInCycle(person, lessonCycle);
                 }
             }
-            if (carouselCycles!=null) {
+            if (carouselCycles != null) {
                 enrollPersonInCarouselCycles(isCarouselCycleMap.get(true), person);
             }
         }
@@ -219,7 +234,7 @@ public class PreComputedQueueSchoolBuilder {
         cyclesFromCarousel.forEach(personSingleLayerCycleBox::add);
     }
 
-    
+
     public Map<? extends Person, SingleLayerCycleBox> getPersonBoxesMap() {
         return cycleBoxRegistryReadOnly.getPersonBoxesMap();
     }

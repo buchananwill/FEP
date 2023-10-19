@@ -19,4 +19,6 @@ public interface CanTessellate<T> {
     int getSize();
 
     boolean getCompletedStatus();
+
+    boolean overlaps(CanTessellate<T> otherTessellatable);
 }

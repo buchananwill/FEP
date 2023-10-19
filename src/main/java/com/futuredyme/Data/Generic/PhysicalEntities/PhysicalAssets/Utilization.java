@@ -11,7 +11,7 @@ public class Utilization {
     @GeneratedValue
     private Long utilizationId;
 
-    @ManyToOne
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private UtilizationType utilizationType;
 
     @OneToOne

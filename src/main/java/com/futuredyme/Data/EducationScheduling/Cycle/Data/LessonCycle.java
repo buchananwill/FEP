@@ -21,6 +21,17 @@ import java.util.stream.Stream;
 
 @Entity
 public class LessonCycle implements CanTessellate<CycleFactory>{
+
+    public LessonCycle shallowCopyThisCycle() {
+        LessonCycle lessonCycle = new LessonCycle();
+        lessonCycle.sessionId = subjectIdentifier.getNextID(course.getCurriculum().getAcademicSubject());
+        lessonCycle.lessons = this.lessons;
+        lessonCycle.enrolledPersons = this.enrolledPersons;
+        lessonCycle.course = this.course;
+        lessonCycle.completedStatus = this.completedStatus;
+        return lessonCycle;
+    };
+
     private static final SubjectSpecificCounters subjectIdentifier = SubjectSpecificCounters.getInstance();
 
     @Id
@@ -147,6 +158,11 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
     @Override
     public boolean getCompletedStatus() {
         return this.completedStatus;
+    }
+
+    @Override
+    public boolean overlaps(CanTessellate<CycleFactory> otherTessellatable) {
+        return otherTessellatable.getShape().stream().anyMatch(this.getShape()::contains);
     }
 
     public void setCompletedStatus(boolean buildStatus) {

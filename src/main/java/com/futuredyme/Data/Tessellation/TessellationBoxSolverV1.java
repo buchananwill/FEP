@@ -4,7 +4,7 @@ import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 
 import java.util.*;
 
-public abstract class TessellationBoxSolver<T> {
+public abstract class TessellationBoxSolverV1<T> implements TessellationSolver<T>{
 
     protected final LinkedList<CanTessellate<T>> tessellationQueue = new LinkedList<>();
 
@@ -13,14 +13,15 @@ public abstract class TessellationBoxSolver<T> {
 
     private int startingNumberOfPeriods;
 
-    public TessellationBoxSolver() {
+    public TessellationBoxSolverV1() {
 
     }
+    @Override
     public Set<TessellationBox<T>> getTessellatedItems() {
         return new HashSet<>(tessellationBoxTreeSet);
     };
 
-    public boolean solve(List<CanTessellate<T>> itemsToBeTessellated) {
+    public boolean solve(List<CanTessellate<T>> itemsToBeTessellated, int maxSizePerBox) {
         startingNumberOfPeriods = itemsToBeTessellated.stream().mapToInt(CanTessellate::getSize).sum();
         // Begin logic for solving Tessellation.
         tessellationQueue.addAll(itemsToBeTessellated);

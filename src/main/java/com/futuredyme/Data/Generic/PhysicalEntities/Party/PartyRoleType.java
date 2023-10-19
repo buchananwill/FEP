@@ -5,16 +5,23 @@ import jakarta.persistence.*;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
-import java.util.UUID;
 @Entity
 public class PartyRoleType {
 
+    @Column(unique = true)
+    String name = "";
+    @OneToMany(mappedBy = "partyRoleType")
+    Set<PartyRole> partyRolesOfType = new HashSet<>();
     @Id
     @GeneratedValue
     private Integer partyRoleTypeId;
 
-    @Column(unique = true)
-    String name = "";
+    public PartyRoleType() {
+    }
+
+    public PartyRoleType(String name) {
+        this.name = name;
+    }
 
     public Set<PartyRole> getPartyRolesOfType() {
         return partyRolesOfType;
@@ -22,18 +29,6 @@ public class PartyRoleType {
 
     public void setPartyRolesOfType(Set<PartyRole> partyRolesOfType) {
         this.partyRolesOfType = partyRolesOfType;
-    }
-
-    @OneToMany(mappedBy = "partyRoleType")
-    Set<PartyRole> partyRolesOfType = new HashSet<>();
-
-    public PartyRoleType() {
-    }
-
-
-
-    public PartyRoleType(String name) {
-        this.name = name;
     }
 
     public Integer getPartyRoleTypeId() {
@@ -55,7 +50,14 @@ public class PartyRoleType {
 
     @PrePersist
     public void setGenericName() {
-        if (name.isEmpty()) name = UUID.randomUUID().toString();
+        if (name.isEmpty()) name = "unnamed party role type";
+    }
+
+    @Override
+    public int hashCode() {
+        if (partyRoleTypeId != null)
+            return Objects.hash(partyRoleTypeId);
+        else return Objects.hash(name);
     }
 
     @Override
@@ -65,13 +67,6 @@ public class PartyRoleType {
         if (partyRoleTypeId != null && that.partyRoleTypeId != null)
             return Objects.equals(partyRoleTypeId, that.partyRoleTypeId);
         else return Objects.equals(name, that.name);
-    }
-
-    @Override
-    public int hashCode() {
-        if (partyRoleTypeId != null)
-            return Objects.hash(partyRoleTypeId);
-        else return Objects.hash(name);
     }
 
     @Override

@@ -13,7 +13,7 @@ public class PartyGroup extends Party {
     private Set<Party> membersOfGroup = new HashSet<>();
     private GroupName groupName;
 
-    @ManyToOne
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private PartyGroupType partyGroupType;
 
     public PartyGroup() {

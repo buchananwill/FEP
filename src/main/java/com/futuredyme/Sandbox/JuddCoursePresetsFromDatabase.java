@@ -152,7 +152,7 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
                 return 5;
             }
             case MATHS -> {
-                return 7;
+                return 12;
             }
             default -> {
                 return 8;

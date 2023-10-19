@@ -126,4 +126,24 @@ public abstract class AbstractAuctionHouse<T> implements AuctionHouse<T> {
         TOP_HEAVY,
         BOTTOM_HEAVY
     }
+
+    @Override
+    public void undoAllAuctions() {
+        while (!successfulAuctions.isEmpty()) {
+            AllocationAuction<T> allocationAuction = successfulAuctions.poll();
+            undoAuction(allocationAuction);
+            failedAuctions.push(allocationAuction);
+        }
+    }
+
+    @Override
+    public void undoSomeAuctions(int howManyToUndo) {
+        for (int i = 0; i < howManyToUndo; i++) {
+            AllocationAuction<T> allocationAuction = successfulAuctions.poll();
+            if (allocationAuction != null) {
+                undoAuction(allocationAuction);
+                failedAuctions.push(allocationAuction);
+            } else return;
+        }
+    }
 }

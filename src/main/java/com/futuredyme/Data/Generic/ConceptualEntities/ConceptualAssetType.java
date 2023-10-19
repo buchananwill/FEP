@@ -53,7 +53,7 @@ public class ConceptualAssetType {
 
     @PrePersist
     public void setGenericName() {
-        if (name.isEmpty()) name = UUID.randomUUID().toString();
+        if (name.isEmpty()) name = "unnamed conceptual asset type";
     }
 
     @Override

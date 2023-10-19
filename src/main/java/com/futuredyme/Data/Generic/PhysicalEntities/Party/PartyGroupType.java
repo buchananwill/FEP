@@ -55,7 +55,7 @@ public class PartyGroupType {
 
     @PrePersist
     public void setGenericName() {
-        if (name.isEmpty()) name = UUID.randomUUID().toString();
+        if (name.isEmpty()) name = "unnamed party group type";
     }
 
     @Override

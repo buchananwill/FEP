@@ -53,7 +53,7 @@ public class ServiceProductGroupType {
 
     @PrePersist
     public void setGenericName() {
-        if (name.isEmpty()) name = UUID.randomUUID().toString();
+        if (name.isEmpty()) name = "unnamed service product group type";
     }
 
     @Override

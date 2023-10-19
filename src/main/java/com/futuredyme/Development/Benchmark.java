@@ -11,6 +11,7 @@ import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Tessellation.CanTessellate;
+import com.futuredyme.Data.Tessellation.TessellationSolver;
 import com.futuredyme.Sandbox.SubjectName;
 import com.futuredyme.Utils.CartesianProduct;
 import com.futuredyme.Utils.HashUtils;
@@ -23,6 +24,7 @@ import java.util.stream.Collectors;
 
 public class Benchmark {
     private static final Random rand = new Random();
+    private static final int ARBITRARY_JUDD_CONTACT_TIME_LIMIT = 55;
 
     public static void testCachedPhaseRetrieval(TimetableQuery timetableQuery) {
         var allPeriods = timetableQuery.getAvailablePeriods(new HashSet<>()).toList();
@@ -140,14 +142,14 @@ public class Benchmark {
             ) {
                 float requiredTeachersNumber = lessonCycle.getRequiredTeachersNumber();
                 for (int teacher = 1; teacher < requiredTeachersNumber; teacher++) {
-                    cyclesList.add(lessonCycle);
+                    cyclesList.add(lessonCycle.shallowCopyThisCycle());
                 }
             }
             System.out.println("Number of periods in " + cyclesList.size() + " " + key + " cycles: " + cyclesList.stream().mapToInt(LessonCycle::getSize).sum());
             List<CanTessellate<CycleFactory>> nextUntessellatedList = new ArrayList<>(cyclesList);
-            CycleBoxTessellator myFirstTessellator = new CycleBoxTessellator(key, queryEngine);
+            TessellationSolver<CycleFactory> myFirstTessellator = new CycleBoxTessellatorV2(key, queryEngine);
             System.out.println("Beginning Tessellation");
-            if (myFirstTessellator.solve(nextUntessellatedList)) {
+            if (myFirstTessellator.solve(nextUntessellatedList, ARBITRARY_JUDD_CONTACT_TIME_LIMIT)) {
                 Set<TessellationBox<CycleFactory>> boxTessellatorSet = myFirstTessellator.getTessellatedItems();
                 int numBoxes = boxTessellatorSet.size();
                 System.out.println("Number of boxes created: " + numBoxes);

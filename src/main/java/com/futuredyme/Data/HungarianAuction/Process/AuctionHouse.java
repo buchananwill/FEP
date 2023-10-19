@@ -17,4 +17,7 @@ public interface AuctionHouse<T> {
     AllocationAuction.AuctionState taskBatchAuction(WorkerPool<T> workerPool, TaskBatch<T> preMadeTaskBatch, boolean useDomainProxies);
 
 
+    void undoAllAuctions();
+
+    void undoSomeAuctions(int howManyToUndo);
 }

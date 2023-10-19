@@ -54,7 +54,7 @@ public class AssetGroupType {
 
     @PrePersist
     public void setGenericName() {
-        if (name.isEmpty()) name = UUID.randomUUID().toString();
+        if (name.isEmpty()) name = "unnamed asset group type";
     }
 
     @Override

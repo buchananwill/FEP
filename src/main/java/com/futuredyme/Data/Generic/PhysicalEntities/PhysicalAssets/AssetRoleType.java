@@ -11,29 +11,27 @@ import java.util.UUID;
 public class AssetRoleType {
 
 
+    @Column(unique = true)
+    String name = "";
+    @OneToMany(mappedBy = "assetRoleType")
+    Set<AssetRole> assetRolesOfType = new HashSet<>();
     @Id
     @GeneratedValue
     private Integer assetRoleTypeId;
-
-    @Column(unique = true)
-    String name = "";
-
-    public Set<AssetGroup> getAssetGroupsOfType() {
-        return assetGroupsOfType;
-    }
-
-    public void setAssetGroupsOfType(Set<AssetGroup> assetGroupsOfType) {
-        this.assetGroupsOfType = assetGroupsOfType;
-    }
-
-    @OneToMany(mappedBy = "assetRoleType")
-    Set<AssetGroup> assetGroupsOfType = new HashSet<>();
 
     public AssetRoleType() {
     }
 
     public AssetRoleType(String name) {
         this.name = name;
+    }
+
+    public Set<AssetRole> getAssetRolesOfType() {
+        return assetRolesOfType;
+    }
+
+    public void setAssetRolesOfType(Set<AssetRole> assetRolesOfType) {
+        this.assetRolesOfType = assetRolesOfType;
     }
 
     public Integer getAssetRoleTypeId() {
@@ -55,7 +53,14 @@ public class AssetRoleType {
 
     @PrePersist
     public void setGenericName() {
-        if (name.isEmpty()) name = UUID.randomUUID().toString();
+        if (name.isEmpty()) name = "unnamed role type";
+    }
+
+    @Override
+    public int hashCode() {
+        if (assetRoleTypeId != null)
+            return Objects.hash(assetRoleTypeId);
+        else return Objects.hash(name);
     }
 
     @Override
@@ -65,13 +70,6 @@ public class AssetRoleType {
         if (assetRoleTypeId != null && that.assetRoleTypeId != null)
             return Objects.equals(assetRoleTypeId, that.assetRoleTypeId);
         else return Objects.equals(name, that.name);
-    }
-
-    @Override
-    public int hashCode() {
-        if (assetRoleTypeId != null)
-            return Objects.hash(assetRoleTypeId);
-        else return Objects.hash(name);
     }
 
     @Override
