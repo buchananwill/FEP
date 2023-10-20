@@ -5,11 +5,6 @@ import jakarta.persistence.*;
 import java.util.Objects;
 
 @Entity
-@Table(name = "service_product_type",
-        uniqueConstraints = {
-                @UniqueConstraint(columnNames = {"name", "conceptual_asset_id"})
-        }
-    )
 public final class ServiceProductType {
 
 
@@ -21,18 +16,18 @@ public final class ServiceProductType {
     private Long serviceProductTypeId;
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    @JoinColumn(name = "conceptual_asset_id")
-    private ConceptualAsset productBasis;
+    @JoinColumn(name = "product_basis_id")
+    private ServiceProductBasis productBasis;
 
-    public ServiceProductType(ConceptualAsset productBasis) {
+    public ServiceProductType(ServiceProductBasis productBasis) {
         setProductBasis(productBasis);
     }
 
     public ServiceProductType() {
     }
 
-    public ServiceProductType(String lesson, ConceptualAsset productBasis) {
-        setName(lesson);
+    public ServiceProductType(String name, ServiceProductBasis productBasis) {
+        setName(name);
         setProductBasis(productBasis);
     }
 
@@ -45,12 +40,12 @@ public final class ServiceProductType {
         this.name = curriculumDescription;
     }
 
-    public ConceptualAsset getProductBasis() {
+    public ServiceProductBasis getProductBasis() {
         return productBasis;
     }
 
-    public void setProductBasis(ConceptualAsset conceptualAsset) {
-        this.productBasis = conceptualAsset;
+    public void setProductBasis(ServiceProductBasis serviceProductBasis) {
+        this.productBasis = serviceProductBasis;
     }
 
 
@@ -70,12 +65,7 @@ public final class ServiceProductType {
 
     @Override
     public String toString() {
-        return productBasis.toString();
-    }
-
-    @PrePersist
-    private void generateDescription() {
-        setName(this.toString());
+        return productBasis.toString() + " " +  getName();
     }
 
     public Long getServiceProductTypeId() {

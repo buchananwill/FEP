@@ -4,13 +4,14 @@ import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.*;
 import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
-import com.futuredyme.Data.Specific.Groups.YearPartyGroup;
 import com.futuredyme.Data.HibernateDatabaseAccess;
 import org.hibernate.Session;
 
 import java.util.*;
 
+import static com.futuredyme.Data.EducationScheduling.School.AllocationType.YEAR_GROUP;
 import static com.futuredyme.Data.Generic.PhysicalEntities.Party.TestPersistence.persistEntitySource;
+import static com.futuredyme.Sandbox.JuddCoursePresets.YEAR_GROUP_NAME;
 
 public class GenerateStudentBodyWithElectives {
 
@@ -28,18 +29,23 @@ public class GenerateStudentBodyWithElectives {
             ServiceProductGroup serviceProductGroup12;
             ServiceProductGroup serviceProductGroup13;
 
+            PartyGroupType yearGroupPartyGroupType = openSession.createSelectionQuery("from PartyGroupType pgt " +
+                            "where pgt.name = :pgtName", PartyGroupType.class)
+                    .setParameter("pgtName", YEAR_GROUP_NAME)
+                    .uniqueResult();
 
-            personCache = new PersonCache();
+            personCache = new PersonCache(yearGroupPartyGroupType);
+
 
 
             JuddCoursePresetsFromDatabase juddCourses = new JuddCoursePresetsFromDatabase(openSession);
-            serviceProductGroup7 = juddCourses.getAcademicLevel(7);
-            serviceProductGroup8 = juddCourses.getAcademicLevel(8);
-            serviceProductGroup9 = juddCourses.getAcademicLevel(9);
-            serviceProductGroup10 = juddCourses.getAcademicLevel(10);
-            serviceProductGroup11 = juddCourses.getAcademicLevel(11);
-            serviceProductGroup12 = juddCourses.getAcademicLevel(12);
-            serviceProductGroup13 = juddCourses.getAcademicLevel(13);
+            serviceProductGroup7 = juddCourses.getServiceProductGroup(7);
+            serviceProductGroup8 = juddCourses.getServiceProductGroup(8);
+            serviceProductGroup9 = juddCourses.getServiceProductGroup(9);
+            serviceProductGroup10 = juddCourses.getServiceProductGroup(10);
+            serviceProductGroup11 = juddCourses.getServiceProductGroup(11);
+            serviceProductGroup12 = juddCourses.getServiceProductGroup(12);
+            serviceProductGroup13 = juddCourses.getServiceProductGroup(13);
 
 
             int numberOfPersonsPerYearLowerSchool = 180;

@@ -1,8 +1,7 @@
 package com.futuredyme.Development;
 
-import com.futuredyme.Data.Generic.ConceptualEntities.ConceptualAsset;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductBasis;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
-import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleCache;
@@ -21,6 +20,8 @@ import java.time.LocalTime;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+
+import static com.futuredyme.Sandbox.JuddCoursePresets.CAROUSEL_ASSET_NAME;
 
 public class Benchmark {
     private static final Random rand = new Random();
@@ -120,15 +121,15 @@ public class Benchmark {
 
         ArrayList<TessellationBox<CycleFactory>> masterTeacherBoxList = new ArrayList<>();
 
-        Map<ConceptualAsset, Set<LessonCycle>> groupedCycles = cycleRegistry.stream()
+        Map<ServiceProductBasis, Set<LessonCycle>> groupedCycles = cycleRegistry.stream()
                 .collect(Collectors.groupingBy(LessonCycle::getSubject, Collectors.toSet()
                         )
                 );
 
-        for (ConceptualAsset key : groupedCycles.keySet()
+        for (ServiceProductBasis key : groupedCycles.keySet()
         ) {
 
-            if (key.equals(CarouselCycleFactory.CAROUSEL)) continue;
+            if (key.getName().equals(CAROUSEL_ASSET_NAME)) continue;
 
             if (nonBenchmarkedSubjects.contains(key.getName())) continue;
 
@@ -170,21 +171,21 @@ public class Benchmark {
     }
 
     public static void peakConcurrencyPerDepartment(SubjectConcurrencySnapshot lessonCyclesSnapshot, TimetableQuery timetableQuery) {
-        List<ConceptualAsset> allSubjects = lessonCyclesSnapshot.getAllSubjects();
+        List<ServiceProductBasis> allSubjects = lessonCyclesSnapshot.getAllSubjects();
         Set<CycleSubSpan> allPeriods = timetableQuery.getAllPeriods();
         System.out.println("Max concurrency per subject:");
-        for (ConceptualAsset conceptualAsset : allSubjects) {
+        for (ServiceProductBasis serviceProductBasis : allSubjects) {
             boolean seen = false;
             Integer best = null;
             for (CycleSubSpan cycleSubSpan : allPeriods) {
-                Integer concurrency = lessonCyclesSnapshot.getConcurrency(conceptualAsset, cycleSubSpan);
+                Integer concurrency = lessonCyclesSnapshot.getConcurrency(serviceProductBasis, cycleSubSpan);
                 if (!seen || concurrency.compareTo(best) > 0) {
                     seen = true;
                     best = concurrency;
                 }
             }
             Integer maxConcurrency = seen ? best : 0;
-            System.out.println(conceptualAsset + " - " + maxConcurrency);
+            System.out.println(serviceProductBasis + " - " + maxConcurrency);
         }
     }
 

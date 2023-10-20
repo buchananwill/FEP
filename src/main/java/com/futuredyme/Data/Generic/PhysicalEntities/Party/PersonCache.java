@@ -1,6 +1,7 @@
 package com.futuredyme.Data.Generic.PhysicalEntities.Party;
 
 import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroupType;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
 import com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase;
 import org.hibernate.Session;
@@ -12,8 +13,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.Sandbox.JuddCoursePresets.ACADEMIC_LEVEL;
-import static com.futuredyme.Sandbox.JuddCoursePresets.YEAR_GROUP;
+import static com.futuredyme.Sandbox.JuddCoursePresets.*;
 import static com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase.getYearGroupInt;
 
 public class PersonCache implements PersonRegistryReadOnly{
@@ -21,19 +21,30 @@ public class PersonCache implements PersonRegistryReadOnly{
     private final Map<String, PartyRole> declarativeRoles = new HashMap<>();
     private final Map<ServiceProductGroup, PartyGroup> academicLevelYearGroupMap = new HashMap<>();
     private Map<Person, ElectiveRanking> personElectiveRankingMap = new HashMap<>();
+    private final PartyGroupType yearGroup;
 
-    public PersonCache() {
+    public PersonCache(PartyGroupType yearGroup) {
+        this.yearGroup = yearGroup;
     }
 
     public PersonCache(Session openSession) {
+        ServiceProductGroupType academicLevel = openSession.createSelectionQuery("from ServiceProductGroupType spgt " +
+                        "where spgt.name = :spgtName", ServiceProductGroupType.class)
+                .setParameter("spgtName", ACADEMIC_LEVEL_NAME)
+                .uniqueResult();
+        this.yearGroup = openSession.createSelectionQuery("from PartyGroupType pgt " +
+                        "where pgt.name = :partyGroupTypeName", PartyGroupType.class)
+                .setParameter("partyGroupTypeName", YEAR_GROUP_NAME)
+                .uniqueResult();
+
         List<ServiceProductGroup> serviceProductGroups = openSession.createSelectionQuery("from ServiceProductGroup spg " +
                         "where spg.serviceProductGroupType = :spgType", ServiceProductGroup.class)
-                .setParameter("spgType", ACADEMIC_LEVEL)
+                .setParameter("spgType", academicLevel)
                 .getResultList();
 
-        List<PartyGroup> fromYearGroup = openSession.createSelectionQuery("from PartyGroup " +
-                "where PartyGroupType = :partyGroupType", PartyGroup.class)
-                .setParameter("partyGroupType", YEAR_GROUP)
+        List<PartyGroup> fromYearGroup = openSession.createSelectionQuery("from PartyGroup pg " +
+                "where pg.partyGroupType = :partyGroupType", PartyGroup.class)
+                .setParameter("partyGroupType", this.yearGroup)
                 .getResultList();
 
         Map<Integer, PartyGroup> integerPartyGroupMap = fromYearGroup.stream().collect(Collectors.toMap(
@@ -93,7 +104,7 @@ public class PersonCache implements PersonRegistryReadOnly{
     public void addPerson(Person entry, ServiceProductGroup serviceProductGroup) {
         this.personAcademicLevelMap.put(entry, serviceProductGroup);
         PartyGroup yearGroup = academicLevelYearGroupMap.computeIfAbsent(serviceProductGroup, k -> new PartyGroup());
-        yearGroup.setPartyGroupType(YEAR_GROUP);
+        yearGroup.setPartyGroupType(this.yearGroup);
         yearGroup.addParty(entry);
         yearGroup.setGroupName(new GroupName(serviceProductGroup.getGroupName()));
     }

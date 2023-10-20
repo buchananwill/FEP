@@ -1,6 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Data;
 
-import com.futuredyme.Data.Generic.ConceptualEntities.ConceptualAsset;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductBasis;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.LessonCyclesSnapshot;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectConcurrencySnapshot;
 import com.futuredyme.Data.EducationScheduling.Filters;
@@ -16,9 +16,9 @@ import java.util.stream.Stream;
 
 public class LessonCycleCache {
 
-    private final Map<ConceptualAsset, Set<LessonCycle>> allLessonCycles = new HashMap<>();
+    private final Map<ServiceProductBasis, Set<LessonCycle>> allLessonCycles = new HashMap<>();
 
-    private final HashMap<ConceptualAsset, Map<CycleSubSpan, Set<LessonCycle>>> exclusionCache = new HashMap<>();
+    private final HashMap<ServiceProductBasis, Map<CycleSubSpan, Set<LessonCycle>>> exclusionCache = new HashMap<>();
 
     private LessonCyclesSnapshot currentSnapshot;
 
@@ -47,7 +47,7 @@ public class LessonCycleCache {
     }
 
     public synchronized boolean addEntry(@NotNull LessonCycle lessonCycle) {
-        ConceptualAsset subject = lessonCycle.getSubject();
+        ServiceProductBasis subject = lessonCycle.getSubject();
         Set<LessonCycle> lessonCycles = subject !=null ? allLessonCycles.computeIfAbsent(subject, k-> new HashSet<>()) : null;
         boolean stateChange = lessonCycles != null && lessonCycles.add(lessonCycle);
         if (stateChange) currentSnapshot = null;
@@ -57,8 +57,8 @@ public class LessonCycleCache {
         boolean stateChange = lessonCycle.removeLesson(combinedCycleSubSpan);
         if (stateChange) {
             currentSnapshot = null;
-            ConceptualAsset conceptualAsset = lessonCycle.getCourse().getServiceProductType().getProductBasis();
-            exclusionCache.remove(conceptualAsset);
+            ServiceProductBasis serviceProductBasis = lessonCycle.getCourse().getServiceProductType().getProductBasis();
+            exclusionCache.remove(serviceProductBasis);
         }
         return stateChange;
     }
@@ -67,16 +67,16 @@ public class LessonCycleCache {
         boolean stateChange = lessonCycle.addLesson(combinedCycleSubSpan);
         if (stateChange) {
             currentSnapshot = null;
-            ConceptualAsset conceptualAsset = lessonCycle.getCourse().getServiceProductType().getProductBasis();
-            exclusionCache.remove(conceptualAsset);
+            ServiceProductBasis serviceProductBasis = lessonCycle.getCourse().getServiceProductType().getProductBasis();
+            exclusionCache.remove(serviceProductBasis);
         }
         return stateChange;
     }
 
 
 
-    private void addTimetablePeriodToCache(CycleSubSpan period, LessonCycle lessonCycle, HashMap<ConceptualAsset, Map<CycleSubSpan, Set<LessonCycle>>> exclusionCache) {
-        ConceptualAsset subject = lessonCycle.getSubject();
+    private void addTimetablePeriodToCache(CycleSubSpan period, LessonCycle lessonCycle, HashMap<ServiceProductBasis, Map<CycleSubSpan, Set<LessonCycle>>> exclusionCache) {
+        ServiceProductBasis subject = lessonCycle.getSubject();
         if (!exclusionCache.containsKey(subject)) exclusionCache.put(subject, new HashMap<>());
         Map<CycleSubSpan, Set<LessonCycle>> subjectExclusionCache = exclusionCache.get(subject);
 
@@ -106,10 +106,10 @@ public class LessonCycleCache {
     }
 
     private void buildSnapshot() {
-        HashMap<ConceptualAsset, Map<CycleSubSpan, Set<LessonCycle>>> updatedExclusionCache = new HashMap<>();
-        Set<ConceptualAsset> existingSubjectCaches = exclusionCache.keySet();
-        for (ConceptualAsset conceptualAsset : existingSubjectCaches) {
-            updatedExclusionCache.put(conceptualAsset, this.exclusionCache.get(conceptualAsset));
+        HashMap<ServiceProductBasis, Map<CycleSubSpan, Set<LessonCycle>>> updatedExclusionCache = new HashMap<>();
+        Set<ServiceProductBasis> existingSubjectCaches = exclusionCache.keySet();
+        for (ServiceProductBasis serviceProductBasis : existingSubjectCaches) {
+            updatedExclusionCache.put(serviceProductBasis, this.exclusionCache.get(serviceProductBasis));
         }
         Set<LessonCycle> cyclesNeedingUpdating = getAllLessonCycles().stream()
                 .filter(lessonCycle -> !existingSubjectCaches.contains(lessonCycle.getSubject()))
@@ -119,9 +119,9 @@ public class LessonCycleCache {
         ) {
             lessonCycle.stream().forEach(tPeriod -> this.addTimetablePeriodToCache(tPeriod, lessonCycle, updatedExclusionCache));
         }
-        Set<ConceptualAsset> updatedSubjects = new HashSet<>(updatedExclusionCache.keySet());
+        Set<ServiceProductBasis> updatedSubjects = new HashSet<>(updatedExclusionCache.keySet());
         updatedSubjects.removeAll(existingSubjectCaches);
-        for (ConceptualAsset updatedSubject : updatedSubjects) {
+        for (ServiceProductBasis updatedSubject : updatedSubjects) {
             this.exclusionCache.put(updatedSubject, updatedExclusionCache.get(updatedSubject));
         }
 

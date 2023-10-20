@@ -46,7 +46,8 @@ public class Builder {
         }
         serviceProductCycleSchema.setMaximumPersonsPerCycle(maxStudentsPerCycle);
 
-        serviceProductCycleSchema.setName(serviceProductCycleSchema.getServiceProductType() + " " + serviceProductCycleSchema.getSpanAllocationsPerCycle() + " periods per cycle as: " + serviceProductCycleSchema.getSpanAllocations());
+        serviceProductCycleSchema.setName(
+                serviceProductCycleSchema.getServiceProductType().getName() + " " + serviceProductCycleSchema.getSpanAllocationsPerCycle() + " periods per cycle as: " + serviceProductCycleSchema.getSpanAllocations());
 
         return this.serviceProductCycleSchema;
     }

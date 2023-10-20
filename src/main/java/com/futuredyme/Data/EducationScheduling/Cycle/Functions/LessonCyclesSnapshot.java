@@ -1,6 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
-import com.futuredyme.Data.Generic.ConceptualEntities.ConceptualAsset;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductBasis;
 import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductType;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
@@ -13,12 +13,12 @@ import java.util.stream.Collectors;
 public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
 
     private final Set<LessonCycle> lessonCyclesSnapshot;
-    private final Map<ConceptualAsset, Map<CycleSubSpan, Set<LessonCycle>>> exclusionCacheSnapshot;
-    private final Map<ConceptualAsset, Map<CombinedCycleSubSpan, Set<LessonCycle>>> lessonTimeCycleOverlapCache = new HashMap<>();
+    private final Map<ServiceProductBasis, Map<CycleSubSpan, Set<LessonCycle>>> exclusionCacheSnapshot;
+    private final Map<ServiceProductBasis, Map<CombinedCycleSubSpan, Set<LessonCycle>>> lessonTimeCycleOverlapCache = new HashMap<>();
 
     public LessonCyclesSnapshot(
             Set<LessonCycle> lessonCyclesSnapshot,
-            HashMap<ConceptualAsset, Map<CycleSubSpan, Set<LessonCycle>>> exclusionCacheSnapshot
+            HashMap<ServiceProductBasis, Map<CycleSubSpan, Set<LessonCycle>>> exclusionCacheSnapshot
     ) {
         this.lessonCyclesSnapshot = lessonCyclesSnapshot;
         this.exclusionCacheSnapshot = exclusionCacheSnapshot;
@@ -30,7 +30,7 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
 
 
     @Override
-    public int getMaxConcurrency(ConceptualAsset subject, CombinedCycleSubSpan combinedCycleSubSpan) {
+    public int getMaxConcurrency(ServiceProductBasis subject, CombinedCycleSubSpan combinedCycleSubSpan) {
         Optional<Integer> maxConcurrency = combinedCycleSubSpan.streamPeriods()
                 .map(timetablePeriod -> this.getConcurrency(subject, timetablePeriod))
                 .max(Comparator.naturalOrder());
@@ -38,12 +38,12 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
     }
 
 @Override
-    public Set<LessonCycle> getCycleOverlaps(ConceptualAsset subject, CombinedCycleSubSpan combinedCycleSubSpan) {
+    public Set<LessonCycle> getCycleOverlaps(ServiceProductBasis subject, CombinedCycleSubSpan combinedCycleSubSpan) {
     Map<CombinedCycleSubSpan, Set<LessonCycle>> subjectSpecificLessonTimeOverlaps = lessonTimeCycleOverlapCache.computeIfAbsent(subject, k -> new HashMap<>());
     return subjectSpecificLessonTimeOverlaps.computeIfAbsent(combinedCycleSubSpan, k -> this.buildNewOverlapCache(subject, combinedCycleSubSpan));
     }
 
-    private Set<LessonCycle> buildNewOverlapCache(ConceptualAsset subject, CombinedCycleSubSpan combinedCycleSubSpan) {
+    private Set<LessonCycle> buildNewOverlapCache(ServiceProductBasis subject, CombinedCycleSubSpan combinedCycleSubSpan) {
         Map<CycleSubSpan, Set<LessonCycle>> subjectExclusionCache = exclusionCacheSnapshot.computeIfAbsent(subject, k -> new HashMap<>());
 
         return combinedCycleSubSpan.streamPeriods()
@@ -54,7 +54,7 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
     }
 
     @Override
-    public List<ConceptualAsset> getAllSubjects() {
+    public List<ServiceProductBasis> getAllSubjects() {
         return lessonCyclesSnapshot.stream()
                 .map(LessonCycle::getCourse)
                 .map(ServiceProductCycleSchema::getServiceProductType)
@@ -64,7 +64,7 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
     }
 
     @Override
-    public int getConcurrency(ConceptualAsset subject, CycleSubSpan cycleSubSpan) {
+    public int getConcurrency(ServiceProductBasis subject, CycleSubSpan cycleSubSpan) {
         return lessonCyclesSnapshot.stream()
                 .filter(lessonCycle -> lessonCycle.getSubject().equals(subject))
                 .filter(lessonCycle ->

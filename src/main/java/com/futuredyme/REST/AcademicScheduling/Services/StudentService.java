@@ -2,10 +2,9 @@ package com.futuredyme.REST.AcademicScheduling.Services;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
-import com.futuredyme.Data.Specific.Groups.YearPartyGroup;
+import com.futuredyme.Data.HibernateDatabaseAccess;
 import com.futuredyme.REST.AcademicScheduling.DTO.StudentDTO;
 import com.futuredyme.REST.AcademicScheduling.DTO.YearGroupDTO;
-import com.futuredyme.Data.HibernateDatabaseAccess;
 import com.futuredyme.Sandbox.JuddCoursePresets;
 import org.hibernate.Session;
 import org.springframework.stereotype.Service;
@@ -56,15 +55,17 @@ public class StudentService {
 
     public static List<PartyGroup> getAllYearGroups(Session session) {
         return session.createSelectionQuery("from PartyGroup pg " +
-                        "where pg.partyGroupType = :pgType", PartyGroup.class)
-                .setParameter("pgType", JuddCoursePresets.YEAR_GROUP)
+                        "join PartyGroupType pgt on pg.partyGroupType = pgt " +
+                        "where pgt.name = :pgtName", PartyGroup.class)
+                .setParameter("pgtName", JuddCoursePresets.YEAR_GROUP_NAME)
                 .getResultList();
     }
 
     public static List<PartyGroup> getYearGroupsOfRanks(Session session, List<Integer> yearGroups) {
-        return session.createSelectionQuery(" from PartyGroup yg ", PartyGroup.class)
-                .getResultList()
-                .stream().filter(partyGroup -> yearGroups.contains(getYearGroupInt(partyGroup)))
+        List<PartyGroup> resultList = session.createSelectionQuery(" from PartyGroup yg ", PartyGroup.class)
+                .getResultList();
+
+            return     resultList.stream().filter(partyGroup -> yearGroups.contains(getYearGroupInt(partyGroup)))
                 .toList();
     }
 
@@ -102,9 +103,9 @@ public class StudentService {
                         PartyGroup yearName = session.createSelectionQuery("from PartyGroup pg " +
                                         "join pg.membersOfGroup p " +
                                         "where p.party_id = :partyId " +
-                                        "and pg.partyGroupType = :pgType", PartyGroup.class)
+                                        "and pg.partyGroupType.name = :pgType", PartyGroup.class)
                                 .setParameter("partyId", studentDTO.getId())
-                                .setParameter("pgType", JuddCoursePresets.YEAR_GROUP)
+                                .setParameter("pgType", JuddCoursePresets.YEAR_GROUP_NAME)
                                 .uniqueResult();
 
                         int yearGroupInt = getYearGroupInt(yearName);

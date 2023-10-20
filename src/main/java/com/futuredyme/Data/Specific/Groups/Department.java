@@ -4,7 +4,7 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Party.Role.Transactional.Gro
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.Asset;
-import com.futuredyme.Data.Generic.ConceptualEntities.ConceptualAsset;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductBasis;
 import jakarta.persistence.*;
 
 import java.util.HashSet;
@@ -15,7 +15,7 @@ public class Department extends PartyGroup {
 
     private String departmentName;
     @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    private Set<ConceptualAsset> subjectDomains = new HashSet<>();
+    private Set<ServiceProductBasis> subjectDomains = new HashSet<>();
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private GroupLeader departmentLeader = new GroupLeader();
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
@@ -26,7 +26,7 @@ public class Department extends PartyGroup {
     public Department() {
     }
 
-    public Set<ConceptualAsset> getSubjectDomains() {
+    public Set<ServiceProductBasis> getSubjectDomains() {
         return subjectDomains;
     }
 
@@ -34,13 +34,13 @@ public class Department extends PartyGroup {
     public void generateDepartmentName() {
         if (departmentName==null) {
             if (subjectDomains!=null && !subjectDomains.isEmpty()) {
-                String concatAllSubjects = subjectDomains.stream().map(ConceptualAsset::getName).reduce("", String::concat);
+                String concatAllSubjects = subjectDomains.stream().map(ServiceProductBasis::getName).reduce("", String::concat);
                 setDepartmentName(concatAllSubjects);
             }
         }
     }
 
-    public void setSubjectDomains(Set<ConceptualAsset> subjectDomains) {
+    public void setSubjectDomains(Set<ServiceProductBasis> subjectDomains) {
         this.subjectDomains = subjectDomains;
     }
 

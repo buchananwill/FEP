@@ -19,19 +19,9 @@ public class ServiceProductCycleSchema {
     private String name;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
     private ServiceProductType serviceProductType;
-
-    public ServiceProductGroup getServiceProductGroup() {
-        return serviceProductGroup;
-    }
-
-    public void setServiceProductGroup(ServiceProductGroup serviceProductGroup) {
-        this.serviceProductGroup = serviceProductGroup;
-    }
-
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "service_product_group_id")
     private ServiceProductGroup serviceProductGroup;
-
     @OneToMany(mappedBy = "serviceProductCycleSchema", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
     private List<SpanAllocation> spanAllocations;
     private int lessonBandwidth = 1;
@@ -40,7 +30,6 @@ public class ServiceProductCycleSchema {
     private int maximumPersonsPerCycle;
     @Id
     private UUID serviceProductCycleSchemaId;
-
     /**
      * Constructor for use by application logic, via Builder.
      */
@@ -50,8 +39,15 @@ public class ServiceProductCycleSchema {
         }
         this.serviceProductType = serviceProductType;
     }
-
     public ServiceProductCycleSchema() {
+    }
+
+    public ServiceProductGroup getServiceProductGroup() {
+        return serviceProductGroup;
+    }
+
+    public void setServiceProductGroup(ServiceProductGroup serviceProductGroup) {
+        this.serviceProductGroup = serviceProductGroup;
     }
 
     public UUID getServiceProductCycleSchemaId() {
@@ -66,8 +62,8 @@ public class ServiceProductCycleSchema {
         return name;
     }
 
-    public void setName(String courseDescription) {
-        this.name = courseDescription;
+    public void setName(String name) {
+        this.name = name;
     }
 
     public List<SpanAllocation> getSpanAllocations() {

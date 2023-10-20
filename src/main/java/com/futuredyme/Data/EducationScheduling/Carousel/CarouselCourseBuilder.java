@@ -6,15 +6,12 @@ import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductType;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 public class CarouselCourseBuilder {
     private final Builder builder;
-    private static final Map<ServiceProductGroup, ServiceProductType> academicLevelToCurriculumMap = new HashMap<>();
-    public CarouselCourseBuilder(ServiceProductGroup serviceProductGroup) {
-        ServiceProductType serviceProductType = academicLevelToCurriculumMap.computeIfAbsent(serviceProductGroup, k -> new ServiceProductType(CarouselCycleFactory.CAROUSEL));
+    public CarouselCourseBuilder(ServiceProductGroup serviceProductGroup, ServiceProductType serviceProductType) {
+
         this.builder = new Builder(serviceProductType);
         this.builder.setServiceProductGroup(serviceProductGroup);
         

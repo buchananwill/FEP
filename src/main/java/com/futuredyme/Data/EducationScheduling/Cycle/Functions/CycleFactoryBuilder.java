@@ -24,6 +24,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static com.futuredyme.Sandbox.JuddCoursePresets.CAROUSEL_ASSET_NAME;
+
 /**
  * Currently responsible for the order in which auctions are added to the stack, on the basis on the token size.
  */
@@ -147,16 +149,12 @@ public class CycleFactoryBuilder {
         return carouselCycleFactoryList;
     }
 
-    private CarouselCycleFactory createCarouselFactory(Set<ServiceProductCycleSchema> cours, ServiceProductGroup serviceProductGroup) {
-        // TODO MAKE THIS PROPERLY DATABASE-LED
-        JuddCoursePresets juddCoursePresets = new JuddCoursePresets();
+    private CarouselCycleFactory createCarouselFactory(Set<ServiceProductCycleSchema> course, ServiceProductGroup serviceProductGroup) {
 
-        ServiceProductCycleSchema carouselServiceProductCycleSchema = new CarouselCourseBuilder(serviceProductGroup)
-                .setStudentTeacherRatio(juddCoursePresets.getIndependentTutorGroupSize(serviceProductGroup))
-                .setLessonTokens(juddCoursePresets.getCarouselLessonAllocation(serviceProductGroup))
-                .getCourse();
-        Set<CycleFactory> cycleFactorySet = cours.stream()
-                .map(course -> new CycleFactory(course, cycleRegistry, queryEngine))
+        ServiceProductCycleSchema carouselServiceProductCycleSchema = coursePresets.getCourse(serviceProductGroup, CAROUSEL_ASSET_NAME);
+
+        Set<CycleFactory> cycleFactorySet = course.stream()
+                .map(thatCourse -> new CycleFactory(thatCourse, cycleRegistry, queryEngine))
                 .collect(Collectors.toSet());
         cycleFactorySet.forEach(this::setConstraintsActive);
         CarouselCycleFactory carouselCycleFactory = new CarouselCycleFactory(carouselServiceProductCycleSchema, cycleFactorySet, cycleRegistry, queryEngine);

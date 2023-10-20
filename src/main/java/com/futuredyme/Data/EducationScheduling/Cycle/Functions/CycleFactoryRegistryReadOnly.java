@@ -1,7 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
 import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
-import com.futuredyme.Data.Generic.ConceptualEntities.ConceptualAsset;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductBasis;
 import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
@@ -14,7 +14,7 @@ public interface CycleFactoryRegistryReadOnly {
 
     List<? extends CycleFactory> getFactories(AbstractCycleBox box);
 
-    Set<CycleFactory> getFactories(ConceptualAsset conceptualAsset);
+    Set<CycleFactory> getFactories(ServiceProductBasis serviceProductBasis);
 
     List<LessonCycle> getCyclesFromCarousel(ServiceProductGroup currentServiceProductGroup, Set<ServiceProductCycleSchema> electives);
 }

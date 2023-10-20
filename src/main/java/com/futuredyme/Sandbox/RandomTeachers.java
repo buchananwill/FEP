@@ -1,6 +1,6 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.Generic.ConceptualEntities.ConceptualAsset;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductBasis;
 import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductType;
 import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.Specific.Groups.Department;
@@ -71,11 +71,11 @@ public class RandomTeachers {
         this.coursePresets = coursePresets;
     }
 
-    public Department getRandomTeachers(int howMany, ConceptualAsset conceptualAsset) {
+    public Department getRandomTeachers(int howMany, ServiceProductBasis serviceProductBasis) {
         Department department = new Department();
         List<Person> people = Utils.generatePersons(howMany, randomNameGenerator);
 
-        department.setSubjectDomains(new HashSet<>(Collections.singleton(conceptualAsset)));
+        department.setSubjectDomains(new HashSet<>(Collections.singleton(serviceProductBasis)));
         department.setMembersOfGroup(new HashSet<>(people));
 
         return department;

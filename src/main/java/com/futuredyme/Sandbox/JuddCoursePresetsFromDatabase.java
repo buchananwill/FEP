@@ -1,10 +1,9 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCycleFactory;
 import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
-import com.futuredyme.Data.Generic.ConceptualEntities.ConceptualAsset;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductBasis;
 import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
 import org.hibernate.Session;
@@ -13,8 +12,9 @@ import org.jetbrains.annotations.NotNull;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class JuddCoursePresetsFromDatabase implements CoursePresets {
+import static com.futuredyme.Sandbox.JuddCoursePresets.CAROUSEL_ASSET_NAME;
 
+public class JuddCoursePresetsFromDatabase implements CoursePresets {
 
     private final Map<ServiceProductGroup, Map<String, ServiceProductCycleSchema>> yearSubjectCourseMap;
 
@@ -27,25 +27,36 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
 
     }
 
+    @Override
+    public ServiceProductCycleSchema getCourse(ServiceProductGroup serviceProductGroup, String subjectName) {
+        return yearSubjectCourseMap.get(serviceProductGroup).get(subjectName);
+    }
+
     @NotNull
     private Map<ServiceProductGroup, Map<String, ServiceProductCycleSchema>> getAcademicLevelMapMap(List<ServiceProductCycleSchema> serviceProductCycleSchemaList) {
-        final Map<ServiceProductGroup, Map<String, ServiceProductCycleSchema>> yearSubjectCourseMap;
-        Map<ServiceProductGroup, List<ServiceProductCycleSchema>> collect = serviceProductCycleSchemaList.stream().collect(Collectors.groupingBy(ServiceProductCycleSchema::getServiceProductGroup));
-        yearSubjectCourseMap = collect.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, academicLevelListEntry -> academicLevelListEntry.getValue().stream().filter(course -> !course.getName().toLowerCase().contains("carousel")).collect(Collectors.toMap(course -> {
-            String subjectName = course.getServiceProductType().getProductBasis().getName();
-            if (!subjectName.equals(SubjectName.MATHS.toString())) return subjectName;
-            else if (course.getName().contains(SubjectName.FURTHER_MATHS_1.toString()))
-                return SubjectName.FURTHER_MATHS_1.toString();
-            else if (course.getName().contains(SubjectName.FURTHER_MATHS_2.toString()))
-                return SubjectName.FURTHER_MATHS_2.toString();
-            else return SubjectName.MATHS.toString();
-        }, course -> course))));
+        Map<ServiceProductGroup, Map<String, ServiceProductCycleSchema>> yearSubjectCourseMap;
+        Map<ServiceProductGroup, List<ServiceProductCycleSchema>> intermediaryMap = serviceProductCycleSchemaList.stream().collect(Collectors.groupingBy(ServiceProductCycleSchema::getServiceProductGroup));
+        yearSubjectCourseMap = intermediaryMap.entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        serviceProductGroupListEntry -> serviceProductGroupListEntry.getValue().stream()
+                                .collect(Collectors.toMap(
+                                        course -> {
+                                            String subjectName = course.getServiceProductType().getProductBasis().getName();
+                                            if (!subjectName.equals(SubjectName.MATHS.toString())) return subjectName;
+                                            else if (course.getName().contains(SubjectName.FURTHER_MATHS_1.toString()))
+                                                return SubjectName.FURTHER_MATHS_1.toString();
+                                            else if (course.getName().contains(SubjectName.FURTHER_MATHS_2.toString()))
+                                                return SubjectName.FURTHER_MATHS_2.toString();
+                                            else return SubjectName.MATHS.toString();
+                                        },
+                                        course -> course))));
         return yearSubjectCourseMap;
     }
 
     public JuddCoursePresetsFromDatabase(Session openSession, String subject) {
         List<ServiceProductCycleSchema> serviceProductCycleSchemaList = openSession.createSelectionQuery("from ServiceProductCycleSchema " +
-                "where serviceProductType.productBasis = :subjectName", ServiceProductCycleSchema.class)
+                        "where serviceProductType.productBasis = :subjectName", ServiceProductCycleSchema.class)
                 .setParameter("subjectName", subject.toUpperCase())
                 .getResultList();
 
@@ -56,7 +67,9 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
     @Override
     public ServiceProductCycleSchema getCourse(ServiceProductGroup serviceProductGroup, SubjectName subjectName) {
         return yearSubjectCourseMap.get(serviceProductGroup).get(subjectName.toString());
-    }    @Override
+    }
+
+    @Override
     public Set<ServiceProductCycleSchema> getObligatoryCourses(ServiceProductGroup serviceProductGroup) {
         int yearGroupInt = getYearGroupInt(serviceProductGroup);
 
@@ -65,20 +78,19 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
             case 9, 10, 11 -> obligatoryGCSECourses(serviceProductGroup);
             case 12 -> obligatoryYear12Courses(serviceProductGroup);
             case 13 -> obligatoryYear13Courses(serviceProductGroup);
-            default ->
-                    throw new IllegalArgumentException("No courses for year group " + serviceProductGroup.getName());
+            default -> throw new IllegalArgumentException("No courses for year group " + serviceProductGroup.getName());
         };
     }
 
     public static int getYearGroupInt(ServiceProductGroup serviceProductGroup) {
-        for (int i = 7 ; i < 14; i++) {
+        for (int i = 7; i < 14; i++) {
             if (serviceProductGroup.getName().contains(String.valueOf(i))) return i;
         }
         return -1;
     }
 
     public static int getYearGroupInt(PartyGroup partyGroup) {
-        for (int i = 7 ; i < 13; i++) {
+        for (int i = 7; i < 14; i++) {
             if (partyGroup.getGroupName().getGroupName().contains(String.valueOf(i))) return i;
         }
         return -1;
@@ -110,8 +122,6 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
         obligatoryCourses.removeIf(course -> course.getServiceProductType().getProductBasis().getName().equals(SubjectName.REGISTRATION.toString()));
         return obligatoryCourses;
     }
-
-
 
 
     @Override
@@ -153,8 +163,8 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
 
     // TODO find better heuristics to arrived within these constraints.
     @Override
-    public int getBandwdithLimit(ConceptualAsset subject) {
-        if (subject == CarouselCycleFactory.CAROUSEL) return 30;
+    public int getBandwdithLimit(ServiceProductBasis subject) {
+        if (subject.getName().equals(CAROUSEL_ASSET_NAME)) return 30;
         SubjectName subjectName = SubjectName.valueOf(subject.getName());
         switch (subjectName) {
             case LATIN, CLASSICAL_CIV, MUSIC -> {
@@ -179,7 +189,7 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
     }
 
     @Override
-    public Set<ConceptualAsset> getAllSubjects() {
+    public Set<ServiceProductBasis> getAllSubjects() {
         return yearSubjectCourseMap.values()
                 .stream()
                 .flatMap(stringCourseMap -> stringCourseMap.values().stream())
@@ -189,7 +199,7 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
     }
 
     @Override
-    public ServiceProductGroup getAcademicLevel(int academicLevelValue) {
+    public ServiceProductGroup getServiceProductGroup(int academicLevelValue) {
         return yearSubjectCourseMap.keySet().stream().filter(serviceProductGroup -> serviceProductGroup.getName().contains(String.valueOf(academicLevelValue))).findFirst().orElseGet(() -> {
             ServiceProductGroup serviceProductGroup = new ServiceProductGroup("Year " + academicLevelValue);
             yearSubjectCourseMap.put(serviceProductGroup, new HashMap<>());

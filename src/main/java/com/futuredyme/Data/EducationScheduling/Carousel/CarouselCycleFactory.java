@@ -1,6 +1,5 @@
 package com.futuredyme.Data.EducationScheduling.Carousel;
 
-import com.futuredyme.Data.Generic.ConceptualEntities.ConceptualAsset;
 import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleAllocationCalculator;
@@ -15,15 +14,12 @@ import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Tessellation.Observer;
-import com.futuredyme.Sandbox.JuddCoursePresets;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
 // TODO Handle the case where no students have selected a certain elective.
 public class CarouselCycleFactory extends CycleFactory implements ResourceMonitor {
-
-    public static final ConceptualAsset CAROUSEL = new ConceptualAsset("Carousel", JuddCoursePresets.TEACHING);
 
     private final Set<CycleFactory> cycleFactories;
     private final Map<EntryToken<CycleFactory>, Map<CycleFactory, EntryToken<CycleFactory>>> carouselTokenFactoryTokenMapMap = new HashMap<>();

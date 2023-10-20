@@ -1,21 +1,19 @@
 package com.futuredyme.REST.AcademicScheduling.Services;
 
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
+import com.futuredyme.Data.EducationScheduling.Carousel.CarouselElement;
+import com.futuredyme.Data.EducationScheduling.Carousel.ElectiveCarouselOptimisation;
+import com.futuredyme.Data.EducationScheduling.Carousel.LeanElectiveCarouselMatrix;
 import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
+import com.futuredyme.Data.HibernateDatabaseAccess;
 import com.futuredyme.Data.Specific.Education.Elective;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
-import com.futuredyme.Data.Specific.Groups.YearPartyGroup;
-import com.futuredyme.Data.EducationScheduling.Carousel.CarouselElement;
-import com.futuredyme.Data.EducationScheduling.Carousel.ElectiveCarouselOptimisation;
-import com.futuredyme.Data.EducationScheduling.Carousel.LeanElectiveCarouselMatrix;
 import com.futuredyme.REST.AcademicScheduling.DTO.ElectiveDTO;
-import com.futuredyme.Data.HibernateDatabaseAccess;
 import com.futuredyme.Utils.StringUtils;
 import org.hibernate.Session;
-import org.hibernate.SessionFactory;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 
@@ -109,9 +107,9 @@ public class ElectiveService {
 
     @NotNull
     private static String getElectiveDescription(ServiceProductCycleSchema mappedElement) {
-        String substring = mappedElement.getName().substring(18);
-        int indexOf = substring.indexOf(" ");
-        String substring2 = substring.substring(0, indexOf).replace("_", " ");
+        String string = mappedElement.getServiceProductType().getName();
+        int indexOf = string.indexOf(" ");
+        String substring2 = string.substring(indexOf).replace("_", " ");
         if(substring2.equals("RS") || substring2.equals("GP")) return substring2;
         return StringUtils.toTitleCase(substring2);
     }
@@ -130,6 +128,8 @@ public class ElectiveService {
     }
     public static List<ElectiveRanking> getElectiveRankings(Session session, Integer yearGroupRank) {
         List<PartyGroup> yearGroups = StudentService.getYearGroupsOfRanks(session, List.of(yearGroupRank));
+        assert
+                yearGroups.size() == 1;
         PartyGroup yearGroup = yearGroups.get(0);
 
         Set<Long> personIdSet = yearGroup.getMembersOfGroup().stream().filter(party -> party instanceof Person).map(Party::getParty_id).collect(Collectors.toSet());

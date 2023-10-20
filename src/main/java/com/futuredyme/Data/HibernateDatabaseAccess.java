@@ -12,13 +12,11 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Party.Role.ContextualRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Role.Transactional.GroupLeader;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.*;
 import com.futuredyme.Data.Generic.Scheduling.Models.*;
-import com.futuredyme.Data.Specific.Education.*;
-import com.futuredyme.Data.Generic.ConceptualEntities.ConceptualAsset;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductType;
+import com.futuredyme.Data.Specific.Education.Elective;
+import com.futuredyme.Data.Specific.Education.ElectiveKey;
+import com.futuredyme.Data.Specific.Education.ElectiveRanking;
 import com.futuredyme.Data.Specific.Groups.Department;
 import com.futuredyme.Data.Specific.Groups.Faculty;
-import com.futuredyme.Data.Specific.Groups.YearPartyGroup;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.cfg.Configuration;
@@ -44,8 +42,8 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(AssetType.class)
                 .addAnnotatedClass(AssetRole.class)
                 .addAnnotatedClass(AssetRoleType.class)
-                .addAnnotatedClass(ConceptualAsset.class)
-                .addAnnotatedClass(ConceptualAssetType.class)
+                .addAnnotatedClass(ServiceProductBasis.class)
+                .addAnnotatedClass(ServiceProductBasisType.class)
                 .addAnnotatedClass(ConsumptionUnit.class)
                 .addAnnotatedClass(ContextualRole.class)
                 .addAnnotatedClass(Carousel.class)
@@ -80,7 +78,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(TimeSpan.class)
                 .addAnnotatedClass(Utilization.class)
                 .addAnnotatedClass(UtilizationType.class)
-                .addAnnotatedClass(YearPartyGroup.class)
                         // PostgreSQL
                 .setProperty("hibernate.connection.url", "jdbc:postgresql://localhost:5432/future_education_paradigm")
                         // Credentials

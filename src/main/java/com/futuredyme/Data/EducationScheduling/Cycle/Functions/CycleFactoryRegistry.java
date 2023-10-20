@@ -1,7 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
 import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
-import com.futuredyme.Data.Generic.ConceptualEntities.ConceptualAsset;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductBasis;
 import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCycleFactory;
@@ -39,9 +39,9 @@ public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
     }
 
     @Override
-    public Set<CycleFactory> getFactories(ConceptualAsset conceptualAsset) {
+    public Set<CycleFactory> getFactories(ServiceProductBasis serviceProductBasis) {
         return getFactories().stream()
-                .filter(cycleFactory -> cycleFactory.getCourse().getServiceProductType().getProductBasis().equals(conceptualAsset))
+                .filter(cycleFactory -> cycleFactory.getCourse().getServiceProductType().getProductBasis().equals(serviceProductBasis))
                 .collect(Collectors.toSet());
     }
 

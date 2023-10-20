@@ -1,7 +1,7 @@
 package com.futuredyme;
 
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
-import com.futuredyme.Data.Generic.ConceptualEntities.ConceptualAsset;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductBasis;
 import com.futuredyme.Data.EducationScheduling.Boxes.SingleLayerCycleBox;
 import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxBuilder;
@@ -15,7 +15,6 @@ import com.futuredyme.Data.EducationScheduling.School.ResourceMetrics;
 import com.futuredyme.Data.EducationScheduling.School.TaskQueueBuilder;
 import com.futuredyme.Data.Specific.Education.Elective;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
-import com.futuredyme.Data.Specific.Groups.YearPartyGroup;
 import com.futuredyme.Data.HungarianAuction.Process.AllocationAuction;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PersonCache;
@@ -34,6 +33,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import static com.futuredyme.Sandbox.JuddCoursePresets.CAROUSEL_ASSET_NAME;
 import static com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase.getYearGroupInt;
 
 public class Main {
@@ -63,7 +63,7 @@ public class Main {
             CoursePresets coursePresets = new JuddCoursePresetsFromDatabase(openSession); // constructor overloading allows specifying a single subject.
             LessonCycleCache cycleRegistry = new LessonCycleCache();
             CycleBoxCache cycleBoxCache = new CycleBoxCache();
-            ConceptualAsset singleSubject = coursePresets.getAllSubjects().stream().filter(academicSubject -> academicSubject.getName().equalsIgnoreCase("maths")).distinct().findFirst().orElseThrow(() -> new IllegalArgumentException("Subject not found"));
+            ServiceProductBasis singleSubject = coursePresets.getAllSubjects().stream().filter(academicSubject -> academicSubject.getName().equalsIgnoreCase("maths")).distinct().findFirst().orElseThrow(() -> new IllegalArgumentException("Subject not found"));
 
             JuddFixedCycles juddFixedCycles = new JuddFixedCycles(coursePresets, juddCycleSchema, cycleRegistry); // TODO handle fixed courses differently to avoid null exceptions when building only a single subject.
 
@@ -92,13 +92,13 @@ public class Main {
             /*
              * Here we can switch on and off different year groups from the allocation process.
              **/
-            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(13), coursePresets.getAcademicLevel(13), electiveChoices13.values().stream().toList(), 20);
-            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(12), coursePresets.getAcademicLevel(12), electiveChoices12.values().stream().toList(), 20);
-            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(11), coursePresets.getAcademicLevel(11), electiveChoices11.values().stream().toList(), 30);
-            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(10), coursePresets.getAcademicLevel(10), electiveChoices10.values().stream().toList(), 30);
-            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(9), coursePresets.getAcademicLevel(9), electiveChoices9.values().stream().toList(), 30);
-            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(8), coursePresets.getAcademicLevel(8), new ArrayList<>(), 30);
-            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(7), coursePresets.getAcademicLevel(7), new ArrayList<>(), 30);
+            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(13), coursePresets.getServiceProductGroup(13), electiveChoices13.values().stream().toList(), 20);
+            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(12), coursePresets.getServiceProductGroup(12), electiveChoices12.values().stream().toList(), 20);
+            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(11), coursePresets.getServiceProductGroup(11), electiveChoices11.values().stream().toList(), 30);
+            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(10), coursePresets.getServiceProductGroup(10), electiveChoices10.values().stream().toList(), 30);
+            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(9), coursePresets.getServiceProductGroup(9), electiveChoices9.values().stream().toList(), 30);
+            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(8), coursePresets.getServiceProductGroup(8), new ArrayList<>(), 30);
+            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(7), coursePresets.getServiceProductGroup(7), new ArrayList<>(), 30);
 
             TaskQueueBuilder taskQueueBuilder = new TaskQueueBuilder(cycleBoxCache, juddCycleFactoryBuilder.getCycleFactoryRegistry());
             taskQueueBuilder.addFocusSubject(singleSubject);
@@ -107,18 +107,20 @@ public class Main {
 
             personCache.getAcademicLevelYearGroupMap().keySet().stream().filter(serviceProductGroup -> integers.contains(getYearGroupInt(serviceProductGroup))).forEach(taskQueueBuilder::addAcademicLevel);
 
-            Set<ConceptualAsset> allSubjects = coursePresets.getAllSubjects();
+            Set<ServiceProductBasis> allSubjects = coursePresets.getAllSubjects();
 
             int grandTotal = 0;
 
-            for (Map.Entry<ConceptualAsset, Integer> entry : allSubjects.stream().collect(Collectors.toMap(
+            for (Map.Entry<ServiceProductBasis, Integer> entry : allSubjects.stream().collect(Collectors.toMap(
                     Function.identity(),
                     subject -> ResourceMetrics.countVenuePeriodRequirements(juddCycleFactoryBuilder.getCycleFactoryRegistry(), subject)
             )).entrySet()) {
-                ConceptualAsset key = entry.getKey();
-                Integer value = entry.getValue();
-                grandTotal += value;
-                System.out.println(key.toString() + " -- " + value + " -- requirements for venue period consumption.");
+                ServiceProductBasis key = entry.getKey();
+                if (!key.getName().equals(CAROUSEL_ASSET_NAME)) {
+                    Integer value = entry.getValue();
+                    grandTotal += value;
+                    System.out.println(key.getName() + " -- " + value + " -- requirements for venue period consumption.");
+                }
             }
 
             System.out.println("\n\nGrand total of period requirements over the two-week cycle: " + grandTotal + "\n\n");
@@ -154,6 +156,7 @@ public class Main {
             openSession.close();
         } catch (Exception e) {
             if (tx != null && tx.isActive()) tx.rollback();
+            e.printStackTrace();
         } finally {
             openSession.close();
         }

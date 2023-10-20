@@ -21,6 +21,8 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
+import static com.futuredyme.Sandbox.JuddCoursePresets.CAROUSEL_ASSET_NAME;
+
 public class PreComputedQueueSchoolBuilder {
     private static final int ZERO_TOKEN_SIZE = 0;
     private static final int LONG_ALLOCATION_LIMIT = 8;
@@ -198,19 +200,17 @@ public class PreComputedQueueSchoolBuilder {
         }
         Set<? extends CycleFactory> collect = new HashSet<>(cycleBoxHierarchy.stream().map(cycleFactoryRegistryReadOnly::getFactories).flatMap(List::stream).toList());
         personSingleLayerCycleBox.getContentsIncludingParents().stream().map(cycleFactoryCanTessellate -> (LessonCycle) cycleFactoryCanTessellate).forEach(lessonCycle -> lessonCycleCache.enrollPersonInCycle(person, lessonCycle));
-        Map<Boolean, List<LessonCycle>> isCarouselCycleMap = collect.stream().map(CycleFactory::build).collect(Collectors.groupingBy(lessonCycle -> lessonCycle.getCourse().getServiceProductType().getProductBasis().equals(CarouselCycleFactory.CAROUSEL)));
-        if (isCarouselCycleMap != null) {
-            List<LessonCycle> lessonCycles = isCarouselCycleMap.get(false);
-            List<LessonCycle> carouselCycles = isCarouselCycleMap.get(true);
+        Map<Boolean, List<LessonCycle>> isCarouselCycleMap = collect.stream().map(CycleFactory::build).collect(Collectors.groupingBy(lessonCycle -> lessonCycle.getCourse().getServiceProductType().getProductBasis().getName().equals(CAROUSEL_ASSET_NAME)));
+        List<LessonCycle> lessonCycles = isCarouselCycleMap.get(false);
+        List<LessonCycle> carouselCycles = isCarouselCycleMap.get(true);
 
-            if (lessonCycles != null) {
-                for (LessonCycle lessonCycle : lessonCycles) {
-                    lessonCycleCache.enrollPersonInCycle(person, lessonCycle);
-                }
+        if (lessonCycles != null) {
+            for (LessonCycle lessonCycle : lessonCycles) {
+                lessonCycleCache.enrollPersonInCycle(person, lessonCycle);
             }
-            if (carouselCycles != null) {
-                enrollPersonInCarouselCycles(isCarouselCycleMap.get(true), person);
-            }
+        }
+        if (carouselCycles != null) {
+            enrollPersonInCarouselCycles(isCarouselCycleMap.get(true), person);
         }
     }
 

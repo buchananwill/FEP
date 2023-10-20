@@ -67,25 +67,24 @@ public class RandomElectiveSubjects {
         ElectiveRanking electiveRanking = new ElectiveRanking();
         List<Elective> electives = electiveRanking.getElectives();
 
-        Set<ServiceProductCycleSchema> optionalCours = coursePresets.getOptionalCourses(serviceProductGroup);
+        Set<ServiceProductCycleSchema> optionalCourse = coursePresets.getOptionalCourses(serviceProductGroup);
 
         int yearGroupInt = getYearGroupInt(serviceProductGroup);
 
         switch (yearGroupInt) {
             case 9, 10, 11 -> {
                 List<ServiceProductCycleSchema> serviceProductCycleSchemaList = new ArrayList<>();
-                optionalCours.forEach(course -> {
-                            String subjectName = course.getServiceProductType().getProductBasis().getName();
-                            if (!GCSEpools.containsKey(subjectName))
-                                throw new IllegalArgumentException("Subject weighting not found: " + subjectName);
-                            for (int i = 0; i < GCSEpools.get(subjectName); i++) {
-                                serviceProductCycleSchemaList.add(course);
-                            }
-                        }
-                );
+                for (ServiceProductCycleSchema course : optionalCourse) {
+                    String subjectName = course.getServiceProductType().getProductBasis().getName();
+                    if (!GCSEpools.containsKey(subjectName))
+                        continue;
+                    for (int i = 0; i < GCSEpools.get(subjectName); i++) {
+                        serviceProductCycleSchemaList.add(course);
+                    }
+                }
                 Set<ServiceProductCycleSchema> coursesToReturn = new HashSet<>();
                 Collections.shuffle(serviceProductCycleSchemaList);
-                while (coursesToReturn.size() < optionalCours.size() && !serviceProductCycleSchemaList.isEmpty()) {
+                while (coursesToReturn.size() < optionalCourse.size() && !serviceProductCycleSchemaList.isEmpty()) {
                     ServiceProductCycleSchema nextServiceProductCycleSchema = serviceProductCycleSchemaList.remove(0);
                     if (!coursesToReturn.contains(nextServiceProductCycleSchema)) {
                         coursesToReturn.add(nextServiceProductCycleSchema);
@@ -98,7 +97,7 @@ public class RandomElectiveSubjects {
             case 12, 13 -> {
                 // Build a weighted list of every course;
                 List<ServiceProductCycleSchema> serviceProductCycleSchemaList = new ArrayList<>();
-                optionalCours.forEach(course -> {
+                optionalCourse.forEach(course -> {
                             Map<String, Integer> mapContainingCourse = null;
                             String subjectName = course.getServiceProductType().getProductBasis().getName();
                             if (ALevelPools1.containsKey(subjectName)) mapContainingCourse = ALevelPools1;
@@ -116,7 +115,7 @@ public class RandomElectiveSubjects {
                 // Churn through the list until we get enough courses in our set.
                 Set<ServiceProductCycleSchema> coursesToReturn = new HashSet<>();
                 Collections.shuffle(serviceProductCycleSchemaList);
-                while (coursesToReturn.size() < optionalCours.size() && !serviceProductCycleSchemaList.isEmpty()) {
+                while (coursesToReturn.size() < optionalCourse.size() && !serviceProductCycleSchemaList.isEmpty()) {
                     ServiceProductCycleSchema nextServiceProductCycleSchema = serviceProductCycleSchemaList.remove(0);
                     if (coursesToReturn.contains(nextServiceProductCycleSchema)) continue;
                     coursesToReturn.add(nextServiceProductCycleSchema);

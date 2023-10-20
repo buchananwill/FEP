@@ -8,6 +8,9 @@ import jakarta.persistence.*;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * RENAME TO: ServiceProductCycleSchemaOrder
+ * */
 @Entity
 public class ElectiveRanking {
     @Id

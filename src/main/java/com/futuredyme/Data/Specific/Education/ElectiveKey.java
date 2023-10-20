@@ -4,6 +4,9 @@ import java.io.Serializable;
 import java.util.Objects;
 import java.util.UUID;
 
+/**
+ * REMOVE CLASS: Replace with unique constraint over ServiceProductCycleSchemaOrder and ServiceProductCycleSchema
+ * */
 public class ElectiveKey implements Serializable {
 
     private UUID electiveRanking;

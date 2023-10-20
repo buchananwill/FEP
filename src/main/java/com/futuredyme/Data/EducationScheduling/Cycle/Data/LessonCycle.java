@@ -1,7 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Data;
 
 
-import com.futuredyme.Data.Generic.ConceptualEntities.ConceptualAsset;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductBasis;
 import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectSpecificCounters;
@@ -178,7 +178,7 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
         return Objects.hash(getSubject(), sessionId);
     }
 
-    public ConceptualAsset getSubject() {
+    public ServiceProductBasis getSubject() {
         return serviceProductCycleSchema.getServiceProductType().getProductBasis();
     }
 

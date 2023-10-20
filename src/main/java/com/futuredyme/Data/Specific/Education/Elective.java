@@ -4,6 +4,9 @@ import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
 import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import jakarta.persistence.*;
 
+/**
+ * RENAME TO: ServiceProductCycleSchemaOrderItem
+ * */
 @Entity
 @Table(name = "electives")
 @IdClass(ElectiveKey.class)
