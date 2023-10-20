@@ -7,6 +7,41 @@ import java.time.LocalDateTime;
 @Entity
 public class ServiceProductDelivery {
 
+    public ServiceProductDelivery() {
+    }
+
+    public Long getDeliveryId() {
+        return deliveryId;
+    }
+
+    public void setDeliveryId(Long deliveryId) {
+        this.deliveryId = deliveryId;
+    }
+
+    public ServiceProduct getServiceProduct() {
+        return serviceProduct;
+    }
+
+    public void setServiceProduct(ServiceProduct serviceProduct) {
+        this.serviceProduct = serviceProduct;
+    }
+
+    public LocalDateTime getFromTime() {
+        return fromTime;
+    }
+
+    public void setFromTime(LocalDateTime fromTime) {
+        this.fromTime = fromTime;
+    }
+
+    public LocalDateTime getThruTime() {
+        return thruTime;
+    }
+
+    public void setThruTime(LocalDateTime thruTime) {
+        this.thruTime = thruTime;
+    }
+
     @Id
     @GeneratedValue
     private Long deliveryId;

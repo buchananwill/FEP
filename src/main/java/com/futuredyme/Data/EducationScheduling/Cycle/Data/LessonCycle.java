@@ -1,8 +1,8 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Data;
 
 
-import com.futuredyme.Data.Specific.Education.AcademicSubject;
-import com.futuredyme.Data.EducationScheduling.Course.Course;
+import com.futuredyme.Data.Generic.ConceptualEntities.ConceptualAsset;
+import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectSpecificCounters;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
@@ -24,10 +24,10 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
 
     public LessonCycle shallowCopyThisCycle() {
         LessonCycle lessonCycle = new LessonCycle();
-        lessonCycle.sessionId = subjectIdentifier.getNextID(course.getCurriculum().getAcademicSubject());
+        lessonCycle.sessionId = subjectIdentifier.getNextID(serviceProductCycleSchema.getServiceProductType().getProductBasis());
         lessonCycle.lessons = this.lessons;
         lessonCycle.enrolledPersons = this.enrolledPersons;
-        lessonCycle.course = this.course;
+        lessonCycle.serviceProductCycleSchema = this.serviceProductCycleSchema;
         lessonCycle.completedStatus = this.completedStatus;
         return lessonCycle;
     };
@@ -58,15 +58,15 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
     private Set<Person> enrolledPersons = new HashSet<>();
 
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    private Course course;
+    private ServiceProductCycleSchema serviceProductCycleSchema;
 
     private boolean completedStatus = false;
-    public LessonCycle(Course course) {
-        if (course == null) {
+    public LessonCycle(ServiceProductCycleSchema serviceProductCycleSchema) {
+        if (serviceProductCycleSchema == null) {
             throw new IllegalArgumentException("Course must be provided.");
         }
-        this.course = course;
-        this.sessionId = subjectIdentifier.getNextID(course.getCurriculum().getAcademicSubject());
+        this.serviceProductCycleSchema = serviceProductCycleSchema;
+        this.sessionId = subjectIdentifier.getNextID(serviceProductCycleSchema.getServiceProductType().getProductBasis());
     }
 
     public LessonCycle() {
@@ -81,9 +81,9 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
     }
 
     public int getRequiredTeachersNumber() {
-        float lessonBandwidth = (float) course.getLessonBandwidth();
+        float lessonBandwidth = (float) serviceProductCycleSchema.getLessonBandwidth();
 
-        return (int) Math.max(lessonBandwidth, Math.ceil(enrolledPersons.size() / course.getStudentToTeacherRatio()));
+        return (int) Math.max(lessonBandwidth, Math.ceil(enrolledPersons.size() / serviceProductCycleSchema.getStudentToTeacherRatio()));
     }
 
     public Set<Person> getEnrolledPersons() {
@@ -94,12 +94,12 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
         this.enrolledPersons = enrolledPersons;
     }
 
-    public Course getCourse() {
-        return this.course;
+    public ServiceProductCycleSchema getCourse() {
+        return this.serviceProductCycleSchema;
     }
 
-    public void setCourse(Course course) {
-        this.course = course;
+    public void setCourse(ServiceProductCycleSchema serviceProductCycleSchema) {
+        this.serviceProductCycleSchema = serviceProductCycleSchema;
     }
 
     public int getEnrollmentCount() {
@@ -115,7 +115,7 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
     }
 
     public int getPersonCapacity() {
-        return course.getMaximumPersonsPerCycle();
+        return serviceProductCycleSchema.getMaximumPersonsPerCycle();
     }
 
     public void removePerson(Person person) {
@@ -178,8 +178,8 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
         return Objects.hash(getSubject(), sessionId);
     }
 
-    public AcademicSubject getSubject() {
-        return course.getCurriculum().getAcademicSubject();
+    public ConceptualAsset getSubject() {
+        return serviceProductCycleSchema.getServiceProductType().getProductBasis();
     }
 
     @Override
@@ -195,7 +195,7 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
     @Override
     public String toString() {
 
-        return "LessonCycle{" + course + getSessionId();
+        return "LessonCycle{" + serviceProductCycleSchema + getSessionId();
     }
 
     public int getSessionId() {

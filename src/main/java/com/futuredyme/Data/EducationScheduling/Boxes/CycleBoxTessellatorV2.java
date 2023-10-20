@@ -4,7 +4,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleDomainFactor
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerDomain;
-import com.futuredyme.Data.Specific.Education.AcademicSubject;
+import com.futuredyme.Data.Generic.ConceptualEntities.ConceptualAsset;
 import com.futuredyme.Data.Tessellation.TessellationBoxSolverV2;
 
 import java.time.Duration;
@@ -14,7 +14,7 @@ import java.util.Set;
 
 public class CycleBoxTessellatorV2 extends TessellationBoxSolverV2<CycleFactory> {
 
-    private final AcademicSubject academicSubject;
+    private final ConceptualAsset conceptualAsset;
 
     private final TimetableQuery queryEngine;
 
@@ -22,8 +22,8 @@ public class CycleBoxTessellatorV2 extends TessellationBoxSolverV2<CycleFactory>
 
     private final Set<WorkerDomain<CycleFactory>> workerDomainSet;
 
-    public CycleBoxTessellatorV2(AcademicSubject academicSubject, TimetableQuery queryEngine) {
-        this.academicSubject = academicSubject;
+    public CycleBoxTessellatorV2(ConceptualAsset conceptualAsset, TimetableQuery queryEngine) {
+        this.conceptualAsset = conceptualAsset;
         this.queryEngine = queryEngine;
         domainFactory = new CycleDomainFactory(queryEngine);
         workerDomainSet = domainFactory.createDomains(Duration.of(12, ChronoUnit.HOURS));

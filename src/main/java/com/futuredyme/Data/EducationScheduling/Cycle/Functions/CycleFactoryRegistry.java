@@ -1,8 +1,8 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
-import com.futuredyme.Data.Specific.Education.AcademicLevel;
-import com.futuredyme.Data.Specific.Education.AcademicSubject;
-import com.futuredyme.Data.EducationScheduling.Course.Course;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
+import com.futuredyme.Data.Generic.ConceptualEntities.ConceptualAsset;
+import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
 
 public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
     private final Map<AbstractCycleBox, Set<CycleFactory>> cycleBoxFactoryMap = new ConcurrentHashMap<>();
-    private final Map<AcademicLevel, Map<Set<Course>, List<CycleFactory>>> yearGroupElectiveFactoryMap = new ConcurrentHashMap<>();
+    private final Map<ServiceProductGroup, Map<Set<ServiceProductCycleSchema>, List<CycleFactory>>> yearGroupElectiveFactoryMap = new ConcurrentHashMap<>();
     private final Map<CarouselCycleFactory, Set<CycleFactory>> carouselFactorySetMap = new ConcurrentHashMap<>();
 
     @Override
@@ -39,18 +39,18 @@ public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
     }
 
     @Override
-    public Set<CycleFactory> getFactories(AcademicSubject academicSubject) {
+    public Set<CycleFactory> getFactories(ConceptualAsset conceptualAsset) {
         return getFactories().stream()
-                .filter(cycleFactory -> cycleFactory.getCourse().getCurriculum().getAcademicSubject().equals(academicSubject))
+                .filter(cycleFactory -> cycleFactory.getCourse().getServiceProductType().getProductBasis().equals(conceptualAsset))
                 .collect(Collectors.toSet());
     }
 
     @Override
-    public List<LessonCycle> getCyclesFromCarousel(AcademicLevel currentAcademicLevel, Set<Course> electives) {
-        return yearGroupElectiveFactoryMap.get(currentAcademicLevel).get(electives).stream().map(CycleFactory::build).toList();
+    public List<LessonCycle> getCyclesFromCarousel(ServiceProductGroup currentServiceProductGroup, Set<ServiceProductCycleSchema> electives) {
+        return yearGroupElectiveFactoryMap.get(currentServiceProductGroup).get(electives).stream().map(CycleFactory::build).toList();
     }
 
-    public void putAcademicLevelWithElectiveFactoryMap(AcademicLevel yearGroup, Map<Set<Course>, List<CycleFactory>> courseSetToFactoryMap) {
+    public void putAcademicLevelWithElectiveFactoryMap(ServiceProductGroup yearGroup, Map<Set<ServiceProductCycleSchema>, List<CycleFactory>> courseSetToFactoryMap) {
         yearGroupElectiveFactoryMap.put(yearGroup, courseSetToFactoryMap);
     }
 

@@ -3,22 +3,20 @@ package com.futuredyme.Data.Generic.ConceptualEntities;
 import jakarta.persistence.*;
 
 import java.util.Objects;
-import java.util.UUID;
 
 @Entity
-@Inheritance(strategy = InheritanceType.JOINED)
 public class ConceptualAsset {
-
     @Id
     @GeneratedValue
+    @Column(name = "conceptual_asset_id")
     private Long conceptualAssetId;
-
     private String name;
-
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private ConceptualAssetType conceptualAssetType;
 
-    public ConceptualAsset() {
+    public ConceptualAsset(String name) {
+        this.name = name;
+
     }
 
     public ConceptualAsset(String name, ConceptualAssetType conceptualAssetType) {
@@ -26,24 +24,7 @@ public class ConceptualAsset {
         this.conceptualAssetType = conceptualAssetType;
     }
 
-    public ConceptualAsset(String name) {
-        this.name = name;
-    }
-
-    public Long getConceptualAssetId() {
-        return conceptualAssetId;
-    }
-
-    public void setConceptualAssetId(Long conceptualAssetId) {
-        this.conceptualAssetId = conceptualAssetId;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
+    public ConceptualAsset() {
     }
 
     public ConceptualAssetType getConceptualAssetType() {
@@ -54,16 +35,36 @@ public class ConceptualAsset {
         this.conceptualAssetType = conceptualAssetType;
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(conceptualAssetId);
+    public Long getConceptualAssetId() {
+        return conceptualAssetId;
+    }
+
+    public void setConceptualAssetId(Long subjectId) {
+        this.conceptualAssetId = subjectId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String subjectName) {
+        this.name = subjectName;
     }
 
     @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof ConceptualAsset conceptualAsset)) return false;
-        return Objects.equals(conceptualAssetId, conceptualAsset.conceptualAssetId);
+    public int hashCode() {
+        if (conceptualAssetId != null) return Objects.hash(conceptualAssetId);
+        else return Objects.hash(name);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == this) return true;
+        if (obj == null || obj.getClass() != this.getClass()) return false;
+        var that = (ConceptualAsset) obj;
+        if (conceptualAssetId != null && that.conceptualAssetId != null)
+            return conceptualAssetId.equals(that.conceptualAssetId);
+        else return Objects.equals(this.name, that.name);
     }
 
     @Override
@@ -73,4 +74,5 @@ public class ConceptualAsset {
                 ": '" + name + "'" +
                 '}';
     }
+
 }

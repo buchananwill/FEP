@@ -67,9 +67,6 @@ public class Person extends Party{
         middleNames.add(PersonName.Factory.computeIfAbsent(middleName));
     }
 
-    public Long getParty_id() {
-        return party_id;
-    }
 
     @Override
     public String toString() {

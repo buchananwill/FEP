@@ -1,6 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Carousel;
 
-import com.futuredyme.Data.EducationScheduling.Course.Course;
+import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.Specific.Education.Elective;
 import jakarta.persistence.*;
 
@@ -16,7 +16,7 @@ public class Carousel {
             joinColumns = @JoinColumn(name = "carousel_id"),
             inverseJoinColumns = @JoinColumn(name = "course_id")
     )
-    Set<Course> carouselCourses = new HashSet<>();
+    Set<ServiceProductCycleSchema> carouselCours = new HashSet<>();
     @OneToMany(mappedBy = "assignedCarousel", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     Set<Elective> subscribers = new HashSet<>();
     @Id
@@ -27,8 +27,8 @@ public class Carousel {
     public Carousel() {
     }
 
-    public Set<Elective> getSubscribersPerCourse(Course course) {
-        return subscribers.stream().filter(elective -> elective.getCourse().equals(course)).collect(Collectors.toSet());
+    public Set<Elective> getSubscribersPerCourse(ServiceProductCycleSchema serviceProductCycleSchema) {
+        return subscribers.stream().filter(elective -> elective.getCourse().equals(serviceProductCycleSchema)).collect(Collectors.toSet());
     }
 
     public Long getCarouselId() {
@@ -39,12 +39,12 @@ public class Carousel {
         this.carouselId = carouselId;
     }
 
-    public Set<Course> getCarouselCourses() {
-        return carouselCourses;
+    public Set<ServiceProductCycleSchema> getCarouselCourses() {
+        return carouselCours;
     }
 
-    public void setCarouselCourses(Set<Course> carouselCourses) {
-        this.carouselCourses = carouselCourses;
+    public void setCarouselCourses(Set<ServiceProductCycleSchema> carouselCours) {
+        this.carouselCours = carouselCours;
     }
 
     public Set<Elective> getSubscribers() {

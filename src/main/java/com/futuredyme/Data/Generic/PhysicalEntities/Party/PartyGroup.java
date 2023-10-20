@@ -12,11 +12,18 @@ public class PartyGroup extends Party {
     @ManyToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.EAGER)
     private Set<Party> membersOfGroup = new HashSet<>();
     private GroupName groupName;
-
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private PartyGroupType partyGroupType;
 
     public PartyGroup() {
+    }
+
+    public PartyGroupType getPartyGroupType() {
+        return partyGroupType;
+    }
+
+    public void setPartyGroupType(PartyGroupType partyGroupType) {
+        this.partyGroupType = partyGroupType;
     }
 
     public Set<Party> getMembersOfGroup() {

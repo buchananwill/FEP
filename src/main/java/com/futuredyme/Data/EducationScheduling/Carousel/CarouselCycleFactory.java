@@ -1,7 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Carousel;
 
-import com.futuredyme.Data.Specific.Education.AcademicSubject;
-import com.futuredyme.Data.EducationScheduling.Course.Course;
+import com.futuredyme.Data.Generic.ConceptualEntities.ConceptualAsset;
+import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleAllocationCalculator;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
@@ -15,6 +15,7 @@ import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Tessellation.Observer;
+import com.futuredyme.Sandbox.JuddCoursePresets;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -22,7 +23,7 @@ import java.util.stream.Collectors;
 // TODO Handle the case where no students have selected a certain elective.
 public class CarouselCycleFactory extends CycleFactory implements ResourceMonitor {
 
-    public static final AcademicSubject CAROUSEL = new AcademicSubject("Carousel");
+    public static final ConceptualAsset CAROUSEL = new ConceptualAsset("Carousel", JuddCoursePresets.TEACHING);
 
     private final Set<CycleFactory> cycleFactories;
     private final Map<EntryToken<CycleFactory>, Map<CycleFactory, EntryToken<CycleFactory>>> carouselTokenFactoryTokenMapMap = new HashMap<>();
@@ -41,8 +42,8 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
     private final Deque<TaskBatch<CycleFactory>> taskBatchBackwardsQueue = new ArrayDeque<>();
     private final Map<TaskBatch<CycleFactory>, EntryToken<CycleFactory>> batchToTokenMap = new HashMap<>();
 
-    public CarouselCycleFactory(Course carouselCourse, Set<CycleFactory> cycleFactories, LessonCycleCache cyclesRegistry, TimetableQuery queryEngine) {
-        super(carouselCourse, cyclesRegistry, queryEngine);
+    public CarouselCycleFactory(ServiceProductCycleSchema carouselServiceProductCycleSchema, Set<CycleFactory> cycleFactories, LessonCycleCache cyclesRegistry, TimetableQuery queryEngine) {
+        super(carouselServiceProductCycleSchema, cyclesRegistry, queryEngine);
         this.cycleFactories = cycleFactories;
         taskBatchTreeSet = new TreeSet<>(TaskBatch.getComparator());
     }
@@ -170,8 +171,8 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
         return cycleFactories.stream().map(CycleFactory::build).toList();
     }
 
-    public CycleFactory getFactory(Course course) {
-        return cycleFactories.stream().filter(cycleFactory -> cycleFactory.getCourse().equals(course)).findFirst().orElseThrow();
+    public CycleFactory getFactory(ServiceProductCycleSchema serviceProductCycleSchema) {
+        return cycleFactories.stream().filter(cycleFactory -> cycleFactory.getCourse().equals(serviceProductCycleSchema)).findFirst().orElseThrow();
     }
 
     @Override
@@ -271,7 +272,7 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
     public String toString() {
         return "CarouselFactory{" +
                 lessonCycle.getSessionId() +
-                "; " + this.lessonCycle.getCourse().getCurriculum().academicLevel().toString() +
+                "; " + this.lessonCycle.getCourse().getServiceProductGroup().toString() +
                 "}";
     }
 

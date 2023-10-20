@@ -1,6 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
-import com.futuredyme.Data.EducationScheduling.Course.Course;
+import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleCache;
@@ -28,7 +28,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     protected final List<EntryToken<CycleFactory>> completedAllocationTokens = new LinkedList<>();
     private final LessonCycleCache cyclesRegistry;
     private final StringBuilder buildLog = new StringBuilder();
-    private final Course course;
+    private final ServiceProductCycleSchema serviceProductCycleSchema;
     private final Deque<CycleSubSpan> idealPeriods = new ArrayDeque<>();
     private final Set<WorkerDomain<CycleFactory>> unusedWorkerDomains = new HashSet<>();
     private final Map<CombinedCycleSubSpan, Set<WorkerDomain<CycleFactory>>> usedDomainMap = new HashMap<>();
@@ -43,12 +43,12 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     private boolean costConstraints = true;
     private boolean domainConstraint = true;
 
-    public CycleFactory(Course course, LessonCycleCache cyclesRegistry, TimetableQuery queryEngine) {
-        this.course = course;
+    public CycleFactory(ServiceProductCycleSchema serviceProductCycleSchema, LessonCycleCache cyclesRegistry, TimetableQuery queryEngine) {
+        this.serviceProductCycleSchema = serviceProductCycleSchema;
         this.cyclesRegistry = cyclesRegistry;
-        addToLog(course.toString());
+        addToLog(serviceProductCycleSchema.toString());
         this.timetableQuery = queryEngine;
-        this.lessonCycle = new LessonCycle(course);
+        this.lessonCycle = new LessonCycle(serviceProductCycleSchema);
         cyclesRegistry.addEntry(this.lessonCycle);
 
 
@@ -68,20 +68,20 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     private void setRequiredLessons() {
-        List<EntryToken<CycleFactory>> lessonsTokens = course.getAllocationEntryTokens();
+        List<EntryToken<CycleFactory>> lessonsTokens = serviceProductCycleSchema.getAllocationEntryTokens();
         lessonAllocationTokens.addAll(lessonsTokens);
         if (lessonAllocationTokens.isEmpty()) {
             throw new IllegalArgumentException("Required lessons must be at least 1");
         }
         setIdealPeriods(lessonAllocationTokens.stream().map(EntryToken::size).toList());
         int totalAuctionTokenValue = lessonAllocationTokens.stream().mapToInt(EntryToken::size).sum();
-        if (totalAuctionTokenValue != course.getSpanAllocationsPerCycle())
+        if (totalAuctionTokenValue != serviceProductCycleSchema.getSpanAllocationsPerCycle())
             throw new IllegalStateException("Not enough tokens were generated to begin with!");
 
         addToLog("Entry Tokens: " + lessonAllocationTokens);
         addToLog("Total periods needed: " + lessonAllocationTokens.stream().mapToInt(EntryToken::size).sum());
 
-        setLessonBandwidth(course.getLessonBandwidth());
+        setLessonBandwidth(serviceProductCycleSchema.getLessonBandwidth());
 
     }
 
@@ -274,7 +274,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     public LessonCycle build() {
         if (!this.lessonCycle.getCompletedStatus()) {
             addToLog("Number of periods in this cycle: " + lessonCycle.stream().count());
-            if (course.getSpanAllocationsPerCycle() != lessonCycle.getAllPeriods().size())
+            if (serviceProductCycleSchema.getSpanAllocationsPerCycle() != lessonCycle.getAllPeriods().size())
                 throw new IllegalStateException(
                         "Cannot build " +
                                 this.lessonCycle +
@@ -300,7 +300,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     @Override
     public String toString() {
         return "CycleFactory{" +
-                "lessonCycle=" + lessonCycle.getCourse().getCurriculum() +
+                "lessonCycle=" + lessonCycle.getCourse().getServiceProductType() +
                 '}';
     }
 
@@ -352,11 +352,11 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     public String getSubjectName() {
-        return getCourse().getCurriculum().getAcademicSubject().subjectName();
+        return getCourse().getServiceProductType().getProductBasis().getName();
     }
 
-    public Course getCourse() {
-        return course;
+    public ServiceProductCycleSchema getCourse() {
+        return serviceProductCycleSchema;
     }
 
     public void setCostConstraintsActive(boolean constraintsActive) {

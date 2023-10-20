@@ -1,8 +1,8 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.EducationScheduling.Course.Course;
+import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
-import com.futuredyme.Data.Specific.Education.AcademicLevel;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
 import com.futuredyme.Data.Specific.Education.Elective;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
 
@@ -11,14 +11,14 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class Utils {
-    public static Map<Person, List<Course>> randomiseElectives(List<Person> personList, RandomElectiveSubjects randomElectiveSubjects, AcademicLevel academicLevel, int howMany, Map<Person, ElectiveRanking> personElectiveRankingMap) {
+    public static Map<Person, List<ServiceProductCycleSchema>> randomiseElectives(List<Person> personList, RandomElectiveSubjects randomElectiveSubjects, ServiceProductGroup serviceProductGroup, int howMany, Map<Person, ElectiveRanking> personElectiveRankingMap) {
 
 
         return personList.stream().collect(Collectors.toMap(
                         person -> person,
                         person -> {
                             // Some extremely hack-y code to avoid changing the sandbox generator.
-                            ElectiveRanking electiveRanking = randomElectiveSubjects.getControlledRandomElectives(howMany, academicLevel);
+                            ElectiveRanking electiveRanking = randomElectiveSubjects.getControlledRandomElectives(howMany, serviceProductGroup);
                             electiveRanking.setConsumer(person);
                             personElectiveRankingMap.put(person, electiveRanking);
                             return electiveRanking.getListOfActiveElectives().stream().map(Elective::getCourse).toList();

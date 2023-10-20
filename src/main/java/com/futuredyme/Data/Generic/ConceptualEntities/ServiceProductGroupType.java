@@ -22,8 +22,8 @@ public class ServiceProductGroupType {
     public ServiceProductGroupType() {
     }
 
-    public ServiceProductGroupType(String name) {
-        this.name = name;
+    public ServiceProductGroupType(String groupTypeName) {
+        setName(groupTypeName);
     }
 
     public Set<ServiceProductGroup> getServiceProductGroupsOfType() {

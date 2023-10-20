@@ -7,7 +7,7 @@ import java.util.UUID;
 public class ElectiveKey implements Serializable {
 
     private UUID electiveRanking;
-    private UUID course;
+    private UUID serviceProductCycleSchema;
 
     public ElectiveKey() {
     }
@@ -20,23 +20,23 @@ public class ElectiveKey implements Serializable {
         this.electiveRanking = electiveRankingId;
     }
 
-    public UUID getCourse() {
-        return course;
+    public UUID getServiceProductCycleSchema() {
+        return serviceProductCycleSchema;
     }
 
-    public void setCourse(UUID courseId) {
-        this.course = courseId;
+    public void setServiceProductCycleSchema(UUID courseId) {
+        this.serviceProductCycleSchema = courseId;
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ElectiveKey that)) return false;
-        return Objects.equals(electiveRanking, that.electiveRanking) && Objects.equals(course, that.course);
+        return Objects.equals(electiveRanking, that.electiveRanking) && Objects.equals(serviceProductCycleSchema, that.serviceProductCycleSchema);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(electiveRanking, course);
+        return Objects.hash(electiveRanking, serviceProductCycleSchema);
     }
 }

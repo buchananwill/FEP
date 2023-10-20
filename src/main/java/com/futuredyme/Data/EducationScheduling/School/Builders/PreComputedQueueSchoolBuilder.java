@@ -1,7 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.School.Builders;
 
-import com.futuredyme.Data.Specific.Education.AcademicLevel;
-import com.futuredyme.Data.EducationScheduling.Course.Course;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
+import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
@@ -34,7 +34,7 @@ public class PreComputedQueueSchoolBuilder {
     private final Map<TaskBatch<CycleFactory>, MultiLayerCycleBox> batchToBoxMap;
     private final AtomicInteger totalAuctionCounter = new AtomicInteger();
     private boolean useDomainProxies = true;
-    private Map<Person, List<Course>> personToElectivesMap;
+    private Map<Person, List<ServiceProductCycleSchema>> personToElectivesMap;
 
 
     public PreComputedQueueSchoolBuilder(CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly, CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly, LessonCycleCache lessonCycleCache, PersonRegistryReadOnly personRegistry, TaskQueueBuilder taskQueueBuilder) {
@@ -156,19 +156,19 @@ public class PreComputedQueueSchoolBuilder {
     }
 
 
-    public void buildCompletedCycles(AcademicLevel academicLevel) {
+    public void buildCompletedCycles(ServiceProductGroup serviceProductGroup) {
 
-        MultiLayerCycleBox academicLevelBox = cycleBoxRegistryReadOnly.getYearGroupBox(academicLevel);
+        MultiLayerCycleBox academicLevelBox = cycleBoxRegistryReadOnly.getYearGroupBox(serviceProductGroup);
         List<? extends CycleFactory> academicLevelFactories = cycleFactoryRegistryReadOnly.getFactories(academicLevelBox);
 
         if (academicLevelBox != null && !academicLevelFactories.isEmpty()) {
             academicLevelFactories.stream().map(CycleFactory::build).forEach(academicLevelBox::add);
         }
 
-        List<MultiLayerCycleBox> intersectingBoxList = cycleBoxRegistryReadOnly.getIntersectingBoxes(academicLevel);
+        List<MultiLayerCycleBox> intersectingBoxList = cycleBoxRegistryReadOnly.getIntersectingBoxes(serviceProductGroup);
         buildFactoryList(intersectingBoxList);
 
-        List<MultiLayerCycleBox> formGroupBoxes = cycleBoxRegistryReadOnly.getFormGroupBoxes(academicLevel);
+        List<MultiLayerCycleBox> formGroupBoxes = cycleBoxRegistryReadOnly.getFormGroupBoxes(serviceProductGroup);
         buildFactoryList(formGroupBoxes);
 
     }
@@ -198,7 +198,7 @@ public class PreComputedQueueSchoolBuilder {
         }
         Set<? extends CycleFactory> collect = new HashSet<>(cycleBoxHierarchy.stream().map(cycleFactoryRegistryReadOnly::getFactories).flatMap(List::stream).toList());
         personSingleLayerCycleBox.getContentsIncludingParents().stream().map(cycleFactoryCanTessellate -> (LessonCycle) cycleFactoryCanTessellate).forEach(lessonCycle -> lessonCycleCache.enrollPersonInCycle(person, lessonCycle));
-        Map<Boolean, List<LessonCycle>> isCarouselCycleMap = collect.stream().map(CycleFactory::build).collect(Collectors.groupingBy(lessonCycle -> lessonCycle.getCourse().getCurriculum().getAcademicSubject().equals(CarouselCycleFactory.CAROUSEL)));
+        Map<Boolean, List<LessonCycle>> isCarouselCycleMap = collect.stream().map(CycleFactory::build).collect(Collectors.groupingBy(lessonCycle -> lessonCycle.getCourse().getServiceProductType().getProductBasis().equals(CarouselCycleFactory.CAROUSEL)));
         if (isCarouselCycleMap != null) {
             List<LessonCycle> lessonCycles = isCarouselCycleMap.get(false);
             List<LessonCycle> carouselCycles = isCarouselCycleMap.get(true);
@@ -218,10 +218,10 @@ public class PreComputedQueueSchoolBuilder {
     private void enrollPersonInCarouselCycles(List<LessonCycle> lessonCycleList, Person person) {
         if (lessonCycleList == null || lessonCycleList.isEmpty())
             return;
-        Set<Course> electiveCourseSet = new HashSet<>(personToElectivesMap.get(person));
-        if (electiveCourseSet.isEmpty()) return;
-        AcademicLevel currentAcademicLevel = personRegistry.getCurrentAcademicLevel(person);
-        List<LessonCycle> cyclesFromCarousel = cycleFactoryRegistryReadOnly.getCyclesFromCarousel(currentAcademicLevel, electiveCourseSet);
+        Set<ServiceProductCycleSchema> electiveServiceProductCycleSchemaSet = new HashSet<>(personToElectivesMap.get(person));
+        if (electiveServiceProductCycleSchemaSet.isEmpty()) return;
+        ServiceProductGroup currentServiceProductGroup = personRegistry.getCurrentAcademicLevel(person);
+        List<LessonCycle> cyclesFromCarousel = cycleFactoryRegistryReadOnly.getCyclesFromCarousel(currentServiceProductGroup, electiveServiceProductCycleSchemaSet);
         cyclesFromCarousel.forEach(lessonCycleFromCarousel -> {
             if (!lessonCycleFromCarousel.hasPerson(person))
                 lessonCycleCache.enrollPersonInCycle(person, lessonCycleFromCarousel);
@@ -239,11 +239,11 @@ public class PreComputedQueueSchoolBuilder {
         return cycleBoxRegistryReadOnly.getPersonBoxesMap();
     }
 
-    public Map<Person, List<Course>> getPersonToElectivesMap() {
+    public Map<Person, List<ServiceProductCycleSchema>> getPersonToElectivesMap() {
         return personToElectivesMap;
     }
 
-    public void setPersonToElectivesMap(Map<Person, List<Course>> personToElectivesMap) {
+    public void setPersonToElectivesMap(Map<Person, List<ServiceProductCycleSchema>> personToElectivesMap) {
         this.personToElectivesMap = personToElectivesMap;
     }
 }

@@ -1,8 +1,8 @@
 package com.futuredyme.REST.AcademicScheduling.Services;
 
-import com.futuredyme.Data.EducationScheduling.Course.Course;
-import com.futuredyme.Data.Specific.Education.AcademicLevel;
-import com.futuredyme.Utils.HibernateDatabaseAccess;
+import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
+import com.futuredyme.Data.HibernateDatabaseAccess;
 import org.hibernate.Session;
 import org.springframework.stereotype.Service;
 
@@ -10,27 +10,27 @@ import java.util.List;
 
 @Service
 public class AcademicDataService {
-    public static List<Course> getCourses() {
-        List<Course> courses;
+    public static List<ServiceProductCycleSchema> getCourses() {
+        List<ServiceProductCycleSchema> cours;
         try (Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession()) {
-            courses = session.createSelectionQuery("from Course ", Course.class).getResultList();
+            cours = session.createSelectionQuery("from ServiceProductCycleSchema ", ServiceProductCycleSchema.class).getResultList();
         }
-        return courses;
+        return cours;
     }
 
-    public static AcademicLevel getLevel(int levelId) {
-        AcademicLevel academicLevel;
+    public static ServiceProductGroup getServiceProductGroup(int serviceProductId) {
+        ServiceProductGroup serviceProductGroup;
         try (Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession()) {
-            academicLevel = session.createSelectionQuery("from AcademicLevel as al " +
-                    "where al.academicLevelId = :levelId", AcademicLevel.class)
-                    .setParameter("levelId", levelId)
+            serviceProductGroup = session.createSelectionQuery("from ServiceProductGroup as spg " +
+                    "where spg.serviceProductId = :levelId", ServiceProductGroup.class)
+                    .setParameter("levelId", serviceProductId)
                     .getSingleResult();
-        if (academicLevel==null) {
-            academicLevel = new AcademicLevel("Year " + levelId, levelId);
-            session.persist(academicLevel);
+        if (serviceProductGroup ==null) {
+            serviceProductGroup = new ServiceProductGroup("Year " + serviceProductId);
+            session.persist(serviceProductGroup);
             session.flush();
         }
         }
-        return academicLevel;
+        return serviceProductGroup;
     }
 }

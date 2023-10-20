@@ -1,7 +1,7 @@
 package com.futuredyme.REST.AcademicScheduling;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.futuredyme.Data.EducationScheduling.Course.Course;
+import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.REST.AcademicScheduling.DTO.*;
 import com.futuredyme.REST.AcademicScheduling.Services.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -69,7 +69,7 @@ public class AcademicController {
     }
 
     @GetMapping("/courses")
-    public List<Course> getCourses() {
+    public List<ServiceProductCycleSchema> getCourses() {
         return AcademicDataService.getCourses();
     }
 

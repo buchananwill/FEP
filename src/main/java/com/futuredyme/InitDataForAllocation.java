@@ -4,7 +4,7 @@ import com.futuredyme.Data.EducationScheduling.Carousel.ElectiveCarouselOptimisa
 import com.futuredyme.Sandbox.GenerateStudentBodyWithElectives;
 import com.futuredyme.Sandbox.JuddCoursePresets;
 import com.futuredyme.Sandbox.JuddTimetableConstants;
-import com.futuredyme.Utils.HibernateDatabaseAccess;
+import com.futuredyme.Data.HibernateDatabaseAccess;
 import org.hibernate.Session;
 
 public class InitDataForAllocation {

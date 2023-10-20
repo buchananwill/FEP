@@ -1,20 +1,23 @@
-package com.futuredyme.Utils;
+package com.futuredyme.Data;
 
 
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
-import com.futuredyme.Data.EducationScheduling.Course.Course;
+import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Course.SpanAllocation;
 import com.futuredyme.Data.EducationScheduling.Course.SpanAllocationSize;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
 import com.futuredyme.Data.Generic.ConceptualEntities.*;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.*;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.Role.ContextualRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Role.Transactional.GroupLeader;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.*;
 import com.futuredyme.Data.Generic.Scheduling.Models.*;
 import com.futuredyme.Data.Specific.Education.*;
+import com.futuredyme.Data.Generic.ConceptualEntities.ConceptualAsset;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductType;
 import com.futuredyme.Data.Specific.Groups.Department;
 import com.futuredyme.Data.Specific.Groups.Faculty;
-import com.futuredyme.Data.Specific.Groups.FormPartyGroup;
 import com.futuredyme.Data.Specific.Groups.YearPartyGroup;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.AvailableSettings;
@@ -34,8 +37,6 @@ public class HibernateDatabaseAccess {
     public static Configuration getSessionFactory() {
         return new Configuration()
                         // Add the annotated classes here
-                .addAnnotatedClass(AcademicLevel.class)
-                .addAnnotatedClass(AcademicSubject.class)
                 .addAnnotatedClass(Asset.class)
                 .addAnnotatedClass(AssetConsumptionRecord.class)
                 .addAnnotatedClass(AssetGroup.class)
@@ -43,43 +44,42 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(AssetType.class)
                 .addAnnotatedClass(AssetRole.class)
                 .addAnnotatedClass(AssetRoleType.class)
-                .addAnnotatedClass(Utilization.class)
-                .addAnnotatedClass(UtilizationType.class)
                 .addAnnotatedClass(ConceptualAsset.class)
                 .addAnnotatedClass(ConceptualAssetType.class)
                 .addAnnotatedClass(ConsumptionUnit.class)
+                .addAnnotatedClass(ContextualRole.class)
                 .addAnnotatedClass(Carousel.class)
-                .addAnnotatedClass(Curriculum.class)
-                .addAnnotatedClass(CurriculumKey.class)
-                .addAnnotatedClass(Course.class)
                 .addAnnotatedClass(CycleSubSpan.class)
                 .addAnnotatedClass(CombinedCycleSubSpan.class)
                 .addAnnotatedClass(Cycle.class)
                 .addAnnotatedClass(Department.class)
                 .addAnnotatedClass(Elective.class)
+                .addAnnotatedClass(ElectiveKey.class)
                 .addAnnotatedClass(ElectiveRanking.class)
                 .addAnnotatedClass(Faculty.class)
-                .addAnnotatedClass(FormPartyGroup.class)
                 .addAnnotatedClass(GroupLeader.class)
                 .addAnnotatedClass(GroupName.class)
+                .addAnnotatedClass(LessonCycle.class)
                 .addAnnotatedClass(Party.class)
                 .addAnnotatedClass(PartyGroup.class)
                 .addAnnotatedClass(PartyGroupType.class)
                 .addAnnotatedClass(PartyRole.class)
                 .addAnnotatedClass(PartyRoleType.class)
-                .addAnnotatedClass(LessonCycle.class)
                 .addAnnotatedClass(Person.class)
                 .addAnnotatedClass(PersonName.class)
                 .addAnnotatedClass(ServiceProduct.class)
-                .addAnnotatedClass(ServiceProductDelivery.class)
-                .addAnnotatedClass(ServiceProductGroup.class)
-                .addAnnotatedClass(ServiceProductGroupType.class)
                 .addAnnotatedClass(ServiceProductType.class)
+                .addAnnotatedClass(ServiceProductCycleSchema.class)
+                .addAnnotatedClass(ServiceProductDelivery.class)
+                .addAnnotatedClass(ServiceProductGroupType.class)
+                .addAnnotatedClass(ServiceProductGroup.class)
                 .addAnnotatedClass(SpanAllocation.class)
                 .addAnnotatedClass(SpanAllocationSize.class)
                 .addAnnotatedClass(TimeDivision.class)
                 .addAnnotatedClass(TimeSpanKey.class)
                 .addAnnotatedClass(TimeSpan.class)
+                .addAnnotatedClass(Utilization.class)
+                .addAnnotatedClass(UtilizationType.class)
                 .addAnnotatedClass(YearPartyGroup.class)
                         // PostgreSQL
                 .setProperty("hibernate.connection.url", "jdbc:postgresql://localhost:5432/future_education_paradigm")

@@ -1,32 +1,32 @@
 package com.futuredyme.Data.EducationScheduling.School;
 
-import com.futuredyme.Data.Specific.Education.AcademicLevel;
-import com.futuredyme.Data.Specific.Education.AcademicSubject;
-import com.futuredyme.Data.EducationScheduling.Course.Course;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
+import com.futuredyme.Data.Generic.ConceptualEntities.ConceptualAsset;
+import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Sandbox.SubjectName;
 
 import java.util.List;
 import java.util.Set;
 
 public interface CoursePresets {
-    Course getCourse(AcademicLevel academicLevel, SubjectName subjectName);
+    ServiceProductCycleSchema getCourse(ServiceProductGroup serviceProductGroup, SubjectName subjectName);
 
-    Set<Course> getObligatoryCourses(AcademicLevel academicLevel);
-    Set<Course> getOptionalCourses(AcademicLevel academicLevel);
+    Set<ServiceProductCycleSchema> getObligatoryCourses(ServiceProductGroup serviceProductGroup);
+    Set<ServiceProductCycleSchema> getOptionalCourses(ServiceProductGroup serviceProductGroup);
 
-    int getIndependentTutorGroupSize(AcademicLevel academicLevel);
+    int getIndependentTutorGroupSize(ServiceProductGroup serviceProductGroup);
 
-    List<Integer> getPermittedIntersectionFactors(AcademicLevel academicLevel);
+    List<Integer> getPermittedIntersectionFactors(ServiceProductGroup serviceProductGroup);
 
-    int getElectivesPerStudent(AcademicLevel academicLevel);
+    int getElectivesPerStudent(ServiceProductGroup serviceProductGroup);
 
-    List<Integer> getCarouselLessonAllocation(AcademicLevel academicLevel);
+    List<Integer> getCarouselLessonAllocation(ServiceProductGroup serviceProductGroup);
 
-    int getBandwdithLimit(AcademicSubject subject);
+    int getBandwdithLimit(ConceptualAsset subject);
 
-    Set<AcademicSubject> getAllSubjects();
+    Set<ConceptualAsset> getAllSubjects();
 
-    AcademicLevel getAcademicLevel(int academicLevelValue);
+    ServiceProductGroup getAcademicLevel(int academicLevelValue);
 
-    Set<Course> getAllCourses();
+    Set<ServiceProductCycleSchema> getAllCourses();
 }

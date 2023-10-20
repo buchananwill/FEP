@@ -1,9 +1,9 @@
 package com.futuredyme.Data.EducationScheduling.Carousel;
 
-import com.futuredyme.Data.Specific.Education.AcademicLevel;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
 import com.futuredyme.Data.EducationScheduling.Course.Builder;
-import com.futuredyme.Data.EducationScheduling.Course.Course;
-import com.futuredyme.Data.Specific.Education.Curriculum;
+import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductType;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 
 import java.util.HashMap;
@@ -12,10 +12,11 @@ import java.util.Map;
 
 public class CarouselCourseBuilder {
     private final Builder builder;
-    private static final Map<AcademicLevel, Curriculum> academicLevelToCurriculumMap = new HashMap<>();
-    public CarouselCourseBuilder(AcademicLevel academicLevel) {
-        Curriculum curriculum = academicLevelToCurriculumMap.computeIfAbsent(academicLevel, k -> new Curriculum(CarouselCycleFactory.CAROUSEL, academicLevel));
-        this.builder = new Builder(curriculum);
+    private static final Map<ServiceProductGroup, ServiceProductType> academicLevelToCurriculumMap = new HashMap<>();
+    public CarouselCourseBuilder(ServiceProductGroup serviceProductGroup) {
+        ServiceProductType serviceProductType = academicLevelToCurriculumMap.computeIfAbsent(serviceProductGroup, k -> new ServiceProductType(CarouselCycleFactory.CAROUSEL));
+        this.builder = new Builder(serviceProductType);
+        this.builder.setServiceProductGroup(serviceProductGroup);
         
         builder.setAllocationType(AllocationType.YEAR_GROUP);
 
@@ -31,7 +32,7 @@ public class CarouselCourseBuilder {
         return this;
     }
 
-    public Course getCourse(){
+    public ServiceProductCycleSchema getCourse(){
         return builder.build();
     }
 

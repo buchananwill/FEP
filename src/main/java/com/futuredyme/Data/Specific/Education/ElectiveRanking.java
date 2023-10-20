@@ -1,7 +1,7 @@
 package com.futuredyme.Data.Specific.Education;
 
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
-import com.futuredyme.Data.EducationScheduling.Course.Course;
+import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import jakarta.persistence.*;
 
@@ -49,14 +49,14 @@ public class ElectiveRanking {
         electives.sort(Comparator.comparing(Elective::getPreferencePosition));
     }
 
-    public boolean addCourse(Course electiveCourse) {
+    public boolean addCourse(ServiceProductCycleSchema electiveServiceProductCycleSchema) {
 
 
-        boolean noneMatch = electives.stream().noneMatch(elective -> elective.getCourse().equals(electiveCourse));
+        boolean noneMatch = electives.stream().noneMatch(elective -> elective.getCourse().equals(electiveServiceProductCycleSchema));
 
         if (noneMatch)  {
             Elective elective = new Elective();
-            elective.setCourse(electiveCourse);
+            elective.setCourse(electiveServiceProductCycleSchema);
             elective.setElectiveRanking(this);
             electives.add(elective);
             return true;
@@ -72,7 +72,7 @@ public class ElectiveRanking {
         });
     }
 
-    public boolean removeCourse(Course electiveSubject) {
+    public boolean removeCourse(ServiceProductCycleSchema electiveSubject) {
         Optional<Elective> any = electives.stream().filter(elective -> elective.getCourse().equals(electiveSubject)).findAny();
         if (any.isEmpty()) {
             return false;

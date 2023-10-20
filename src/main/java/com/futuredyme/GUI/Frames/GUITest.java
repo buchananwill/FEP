@@ -109,7 +109,7 @@ public class GUITest extends JFrame implements ItemListener {
     }
 
     private void sendCycleToPanels(LessonCycle lessonCycle) {
-        String subject = lessonCycle.getSubject().subjectName();
+        String subject = lessonCycle.getSubject().getName();
         String formattedSubject;
         if (subject.equals("PE") || subject.equals("RS")) {
             formattedSubject = subject;

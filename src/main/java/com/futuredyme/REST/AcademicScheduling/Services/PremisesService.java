@@ -5,7 +5,7 @@ import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetGroupTyp
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetType;
 import com.futuredyme.REST.AcademicScheduling.DTO.ClassRoomDTO;
 import com.futuredyme.Sandbox.JuddVenueAssetCreation;
-import com.futuredyme.Utils.HibernateDatabaseAccess;
+import com.futuredyme.Data.HibernateDatabaseAccess;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;

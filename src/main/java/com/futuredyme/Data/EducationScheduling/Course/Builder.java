@@ -1,6 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Course;
 
-import com.futuredyme.Data.Specific.Education.Curriculum;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductType;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 
 import java.util.List;
@@ -8,55 +9,63 @@ import java.util.UUID;
 
 public class Builder {
     private static final int DEFAULT_STUDENTS_PER_TEACHER = 30;
-    private final Course course;
+    private final ServiceProductCycleSchema serviceProductCycleSchema;
 
-    public Builder(Curriculum curriculum) {
-        this.course = new Course(curriculum);
-        this.course.setStudentToTeacherRatio(DEFAULT_STUDENTS_PER_TEACHER);
-        this.course.setCourseId(UUID.randomUUID());
+    public Builder(ServiceProductType serviceProductType) {
+        this.serviceProductCycleSchema = new ServiceProductCycleSchema(serviceProductType);
+        this.serviceProductCycleSchema.setStudentToTeacherRatio(DEFAULT_STUDENTS_PER_TEACHER);
+        this.serviceProductCycleSchema.setServiceProductCycleSchemaId(UUID.randomUUID());
     }
 
     public Builder setLessonTokens(List<Integer> tokens) {
-        this.course.addSpanAllocations(tokens);
+        this.serviceProductCycleSchema.addSpanAllocations(tokens);
         return this;
     }
 
     public Builder setTeachersPerStudentBox(float studentsPerTeacher) {
-        course.setStudentToTeacherRatio(studentsPerTeacher);
+        serviceProductCycleSchema.setStudentToTeacherRatio(studentsPerTeacher);
         return this;
     }
 
     public void setLessonBandwidth(int lessonBandwidth) {
-        course.setLessonBandwidth(lessonBandwidth);
+        serviceProductCycleSchema.setLessonBandwidth(lessonBandwidth);
     }
 
-    public Course build() {
-        if (this.course.getCurriculum() == null) {
+    public ServiceProductCycleSchema build() {
+        if (this.serviceProductCycleSchema.getServiceProductType() == null) {
             throw new IllegalArgumentException("Curriculum must be set before building a Course");
         }
-        if (this.course.getSpanAllocationsPerCycle() < 1) {
+        if (this.serviceProductCycleSchema.getSpanAllocationsPerCycle() < 1) {
             throw new IllegalArgumentException("Period allocation must be at least one before building a Course");
         }
         int maxStudentsPerCycle;
-        if (course.getAllocationType() == AllocationType.INDEPENDENT) {
+        if (serviceProductCycleSchema.getAllocationType() == AllocationType.INDEPENDENT) {
             maxStudentsPerCycle = 300;
         } else {
             maxStudentsPerCycle = 300;
         }
-        course.setMaximumPersonsPerCycle(maxStudentsPerCycle);
+        serviceProductCycleSchema.setMaximumPersonsPerCycle(maxStudentsPerCycle);
 
-        course.setCourseDescription(course.getCurriculum() + " " + course.getSpanAllocationsPerCycle() + " periods per cycle as: " + course.getSpanAllocations());
+        serviceProductCycleSchema.setName(serviceProductCycleSchema.getServiceProductType() + " " + serviceProductCycleSchema.getSpanAllocationsPerCycle() + " periods per cycle as: " + serviceProductCycleSchema.getSpanAllocations());
 
-        return this.course;
+        return this.serviceProductCycleSchema;
     }
 
 
-    public Curriculum getCurriculum() {
-        return course.getCurriculum();
+    public ServiceProductType getCurriculum() {
+        return serviceProductCycleSchema.getServiceProductType();
     }
 
     public Builder setAllocationType(AllocationType allocationType) {
-        course.setAllocationType(allocationType);
+        serviceProductCycleSchema.setAllocationType(allocationType);
         return this;
+    }
+
+    public ServiceProductGroup getServiceProductGroup() {
+        return this.serviceProductCycleSchema.getServiceProductGroup();
+    }
+
+    public void setServiceProductGroup(ServiceProductGroup serviceProductGroup) {
+        this.serviceProductCycleSchema.setServiceProductGroup(serviceProductGroup);
     }
 }

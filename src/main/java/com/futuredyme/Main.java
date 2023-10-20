@@ -1,9 +1,9 @@
 package com.futuredyme;
 
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
-import com.futuredyme.Data.Specific.Education.AcademicSubject;
+import com.futuredyme.Data.Generic.ConceptualEntities.ConceptualAsset;
 import com.futuredyme.Data.EducationScheduling.Boxes.SingleLayerCycleBox;
-import com.futuredyme.Data.EducationScheduling.Course.Course;
+import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxBuilder;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxCache;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryBuilder;
@@ -22,11 +22,10 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Party.PersonCache;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
 import com.futuredyme.Development.Benchmark;
-import com.futuredyme.GUI.Frames.GUITest;
 import com.futuredyme.GUI.UISetup;
 import com.futuredyme.REST.AcademicScheduling.Services.ElectiveService;
 import com.futuredyme.Sandbox.*;
-import com.futuredyme.Utils.HibernateDatabaseAccess;
+import com.futuredyme.Data.HibernateDatabaseAccess;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
 import org.jetbrains.annotations.NotNull;
@@ -34,6 +33,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+
+import static com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase.getYearGroupInt;
 
 public class Main {
 
@@ -62,7 +63,7 @@ public class Main {
             CoursePresets coursePresets = new JuddCoursePresetsFromDatabase(openSession); // constructor overloading allows specifying a single subject.
             LessonCycleCache cycleRegistry = new LessonCycleCache();
             CycleBoxCache cycleBoxCache = new CycleBoxCache();
-            AcademicSubject singleSubject = coursePresets.getAllSubjects().stream().filter(academicSubject -> academicSubject.getSubjectName().equalsIgnoreCase("maths")).distinct().findFirst().orElseThrow(() -> new IllegalArgumentException("Subject not found"));
+            ConceptualAsset singleSubject = coursePresets.getAllSubjects().stream().filter(academicSubject -> academicSubject.getName().equalsIgnoreCase("maths")).distinct().findFirst().orElseThrow(() -> new IllegalArgumentException("Subject not found"));
 
             JuddFixedCycles juddFixedCycles = new JuddFixedCycles(coursePresets, juddCycleSchema, cycleRegistry); // TODO handle fixed courses differently to avoid null exceptions when building only a single subject.
 
@@ -75,13 +76,13 @@ public class Main {
 
             Groundworks groundworks = new GroundworksByAcademicLevelOnly(juddBoxBuilder, juddCycleFactoryBuilder);
 
-            Map<Person, List<Course>> electiveChoices13 = getElectiveChoices(13);
-            Map<Person, List<Course>> electiveChoices12 = getElectiveChoices(12);
-            Map<Person, List<Course>> electiveChoices11 = getElectiveChoices(11);
-            Map<Person, List<Course>> electiveChoices10 = getElectiveChoices(10);
-            Map<Person, List<Course>> electiveChoices9 = getElectiveChoices(9);
+            Map<Person, List<ServiceProductCycleSchema>> electiveChoices13 = getElectiveChoices(13);
+            Map<Person, List<ServiceProductCycleSchema>> electiveChoices12 = getElectiveChoices(12);
+            Map<Person, List<ServiceProductCycleSchema>> electiveChoices11 = getElectiveChoices(11);
+            Map<Person, List<ServiceProductCycleSchema>> electiveChoices10 = getElectiveChoices(10);
+            Map<Person, List<ServiceProductCycleSchema>> electiveChoices9 = getElectiveChoices(9);
 
-            Map<Person, List<Course>> allElectives = new HashMap<>();
+            Map<Person, List<ServiceProductCycleSchema>> allElectives = new HashMap<>();
             allElectives.putAll(electiveChoices13);
             allElectives.putAll(electiveChoices12);
             allElectives.putAll(electiveChoices11);
@@ -104,17 +105,17 @@ public class Main {
 
             Set<Integer> integers = Set.of(7, 8, 9, 10, 11, 12, 13);
 
-            personCache.getAcademicLevelYearGroupMap().values().stream().map(YearPartyGroup::getAcademicLevel).filter(academicLevel -> integers.contains(academicLevel.getAcademicLevelId())).forEach(taskQueueBuilder::addAcademicLevel);
+            personCache.getAcademicLevelYearGroupMap().keySet().stream().filter(serviceProductGroup -> integers.contains(getYearGroupInt(serviceProductGroup))).forEach(taskQueueBuilder::addAcademicLevel);
 
-            Set<AcademicSubject> allSubjects = coursePresets.getAllSubjects();
+            Set<ConceptualAsset> allSubjects = coursePresets.getAllSubjects();
 
             int grandTotal = 0;
 
-            for (Map.Entry<AcademicSubject, Integer> entry : allSubjects.stream().collect(Collectors.toMap(
+            for (Map.Entry<ConceptualAsset, Integer> entry : allSubjects.stream().collect(Collectors.toMap(
                     Function.identity(),
                     subject -> ResourceMetrics.countVenuePeriodRequirements(juddCycleFactoryBuilder.getCycleFactoryRegistry(), subject)
             )).entrySet()) {
-                AcademicSubject key = entry.getKey();
+                ConceptualAsset key = entry.getKey();
                 Integer value = entry.getValue();
                 grandTotal += value;
                 System.out.println(key.toString() + " -- " + value + " -- requirements for venue period consumption.");
@@ -128,8 +129,11 @@ public class Main {
             AllocationAuction.AuctionState auctionState = preComputedQueueSchoolBuilder.processTaskBatchQueue();
 
             if (auctionState == AllocationAuction.AuctionState.SUCCESS) {
-                personCache.getAcademicLevelYearGroupMap().values().stream().map(YearPartyGroup::getAcademicLevel).filter(academicLevel -> integers.contains(academicLevel.getAcademicLevelId())).forEach(preComputedQueueSchoolBuilder::buildCompletedCycles);
-                personCache.getAllEntries().stream().filter(person -> integers.contains(personCache.getCurrentAcademicLevel(person).getAcademicLevelId())).forEach(preComputedQueueSchoolBuilder::enrollPerson);
+                personCache.getAcademicLevelYearGroupMap().keySet()
+                        .stream()
+                        .filter(serviceProductGroup -> integers.contains(getYearGroupInt(serviceProductGroup)))
+                        .forEach(preComputedQueueSchoolBuilder::buildCompletedCycles);
+                personCache.getAllEntries().stream().filter(person -> integers.contains(getYearGroupInt(personCache.getCurrentAcademicLevel(person)))).forEach(preComputedQueueSchoolBuilder::enrollPerson);
             }
 
             List<SingleLayerCycleBox> singleLayerCycleBoxList = cycleBoxCache.getPersonBoxesMap().values().stream().toList();
@@ -157,8 +161,8 @@ public class Main {
     }
 
     @NotNull
-    private static Map<Person, List<Course>> getElectiveChoices(int yearGroupAcademicLevel) {
-        HashMap<Person, List<Course>> personToElectiveCourses = new HashMap<>();
+    private static Map<Person, List<ServiceProductCycleSchema>> getElectiveChoices(int yearGroupAcademicLevel) {
+        HashMap<Person, List<ServiceProductCycleSchema>> personToElectiveCourses = new HashMap<>();
         List<ElectiveRanking> electiveRankings = ElectiveService.getElectiveRankings(yearGroupAcademicLevel);
         electiveRankings.forEach(electiveRanking -> personToElectiveCourses.put(
                 electiveRanking.getConsumer(),

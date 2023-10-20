@@ -4,7 +4,7 @@ import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
 import com.futuredyme.Data.Generic.Scheduling.Models.TimeSpan;
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
-import com.futuredyme.Utils.HibernateDatabaseAccess;
+import com.futuredyme.Data.HibernateDatabaseAccess;
 
 import java.time.DayOfWeek;
 import java.time.Duration;

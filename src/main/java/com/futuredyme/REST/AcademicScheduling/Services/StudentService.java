@@ -1,16 +1,20 @@
 package com.futuredyme.REST.AcademicScheduling.Services;
 
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Specific.Groups.YearPartyGroup;
 import com.futuredyme.REST.AcademicScheduling.DTO.StudentDTO;
 import com.futuredyme.REST.AcademicScheduling.DTO.YearGroupDTO;
-import com.futuredyme.Utils.HibernateDatabaseAccess;
+import com.futuredyme.Data.HibernateDatabaseAccess;
+import com.futuredyme.Sandbox.JuddCoursePresets;
 import org.hibernate.Session;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+
+import static com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase.getYearGroupInt;
 
 @Service
 public class StudentService {
@@ -32,13 +36,13 @@ public class StudentService {
 
 
     public static List<YearGroupDTO> getYearGroupDTOs(List<Integer> yearGroupRankList) {
-        List<YearPartyGroup> fromYearGroup;
+        List<PartyGroup> fromYearGroup;
         fromYearGroup = getYearGroups(yearGroupRankList);
 
         return fromYearGroup.stream().map(StudentService::convertYearGroupToDTO).toList();
     }
 
-    public static List<YearPartyGroup> getYearGroups(List<Integer> yearGroups) {
+    public static List<PartyGroup> getYearGroups(List<Integer> yearGroups) {
 
         try (Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession()) {
             if (yearGroups == null || yearGroups.isEmpty()) {
@@ -50,24 +54,26 @@ public class StudentService {
 
     }
 
-    public static List<YearPartyGroup> getAllYearGroups(Session session) {
-        return session.createSelectionQuery("from YearPartyGroup", YearPartyGroup.class).getResultList();
-    }
-
-    public static List<YearPartyGroup> getYearGroupsOfRanks(Session session, List<Integer> yearGroups) {
-        return session.createSelectionQuery("select yg from YearPartyGroup yg " +
-                        "join yg.academicLevel al " +
-                        "where al.academicLevelId in :yearGroupRanks", YearPartyGroup.class)
-                .setParameter("yearGroupRanks", yearGroups)
+    public static List<PartyGroup> getAllYearGroups(Session session) {
+        return session.createSelectionQuery("from PartyGroup pg " +
+                        "where pg.partyGroupType = :pgType", PartyGroup.class)
+                .setParameter("pgType", JuddCoursePresets.YEAR_GROUP)
                 .getResultList();
     }
 
-    private static YearGroupDTO convertYearGroupToDTO(YearPartyGroup yearGroup) {
+    public static List<PartyGroup> getYearGroupsOfRanks(Session session, List<Integer> yearGroups) {
+        return session.createSelectionQuery(" from PartyGroup yg ", PartyGroup.class)
+                .getResultList()
+                .stream().filter(partyGroup -> yearGroups.contains(getYearGroupInt(partyGroup)))
+                .toList();
+    }
+
+    private static YearGroupDTO convertYearGroupToDTO(PartyGroup yearGroup) {
         YearGroupDTO yearGroupDTO = new YearGroupDTO();
         List<StudentDTO> studentDTOList = new ArrayList<>();
-        yearGroupDTO.setAcademicLevel("Year " + yearGroup.getAcademicLevel().getAcademicLevelId());
+        yearGroupDTO.setAcademicLevel(yearGroup.getName());
         yearGroup.getMembersOfGroup().stream().filter(party -> party.getClass().equals(Person.class)).map(party -> (Person) party).map(StudentService::convertPersonToStudent).forEach(studentDTO -> {
-            studentDTO.setYearGroup(yearGroup.getAcademicLevel().getAcademicLevelId());
+            studentDTO.setYearGroup(getYearGroupInt(yearGroup));
             studentDTOList.add(studentDTO);
         });
         yearGroupDTO.setStudentList(studentDTOList);
@@ -93,13 +99,16 @@ public class StudentService {
         HibernateDatabaseAccess.getUpdateSessionFactory()
                 .inTransaction(session -> {
                     studentDTOList.forEach(studentDTO -> {
-                        int academicLevel = session.createSelectionQuery("select yg.academicLevel.academicLevelId " +
-                                        "from YearPartyGroup yg " +
-                                        "join yg.membersOfGroup p " +
-                                        "where p.party_id = :partyId", Integer.class)
+                        PartyGroup yearName = session.createSelectionQuery("from PartyGroup pg " +
+                                        "join pg.membersOfGroup p " +
+                                        "where p.party_id = :partyId " +
+                                        "and pg.partyGroupType = :pgType", PartyGroup.class)
                                 .setParameter("partyId", studentDTO.getId())
+                                .setParameter("pgType", JuddCoursePresets.YEAR_GROUP)
                                 .uniqueResult();
-                        studentDTO.setYearGroup(academicLevel);
+
+                        int yearGroupInt = getYearGroupInt(yearName);
+                        studentDTO.setYearGroup(yearGroupInt);
                     });
                 });
         return studentDTOList;

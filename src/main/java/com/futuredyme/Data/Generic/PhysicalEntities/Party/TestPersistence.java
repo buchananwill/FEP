@@ -1,13 +1,13 @@
 package com.futuredyme.Data.Generic.PhysicalEntities.Party;
 
-import com.futuredyme.Data.EducationScheduling.Course.Course;
+import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.Specific.Groups.Department;
 import com.futuredyme.Data.Specific.Groups.Faculty;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
 import com.futuredyme.Sandbox.*;
-import com.futuredyme.Utils.HibernateDatabaseAccess;
+import com.futuredyme.Data.HibernateDatabaseAccess;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 
@@ -22,7 +22,7 @@ public class TestPersistence {
         TimetableQuery timetableQuery = new TimetableQuery(juddCycleConstants);
         List<CombinedCycleSubSpan> lessonsAllSizes = timetableQuery.getLessonsAllSizes().stream().toList();
         JuddCoursePresets juddCoursePresets = new JuddCoursePresets();
-        List<Course> courseList = new ArrayList<>(juddCoursePresets.getAllCourses());
+        List<ServiceProductCycleSchema> serviceProductCycleSchemaList = new ArrayList<>(juddCoursePresets.getAllCourses());
 
         List<Department> juddPresetDepartments = RandomTeachers.getJuddPresetDepartments(juddCoursePresets);
         Faculty juddFaculty = new Faculty();

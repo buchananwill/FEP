@@ -3,63 +3,86 @@ package com.futuredyme.Data.Generic.ConceptualEntities;
 import jakarta.persistence.*;
 
 import java.util.Objects;
-@Entity
-public class ServiceProductType {
 
-    @ManyToOne
-    private ConceptualAsset productBasis;
+@Entity
+@Table(name = "service_product_type",
+        uniqueConstraints = {
+                @UniqueConstraint(columnNames = {"name", "conceptual_asset_id"})
+        }
+    )
+public final class ServiceProductType {
+
+
+    String name;
 
     @Id
     @GeneratedValue
-    @Column(name = "serviceProduct_type_id")
-    private Integer serviceProductTypeID;
+    @Column(name = "service_product_type_id")
+    private Long serviceProductTypeId;
 
-    @Column(name = "name")
-    private String name = "";
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinColumn(name = "conceptual_asset_id")
+    private ConceptualAsset productBasis;
 
+    public ServiceProductType(ConceptualAsset productBasis) {
+        setProductBasis(productBasis);
+    }
 
     public ServiceProductType() {
     }
 
-    public ServiceProductType(String name) {
-        this.name = name;
-
+    public ServiceProductType(String lesson, ConceptualAsset productBasis) {
+        setName(lesson);
+        setProductBasis(productBasis);
     }
+
 
     public String getName() {
         return name;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setName(String curriculumDescription) {
+        this.name = curriculumDescription;
     }
 
-    public Integer getServiceProductTypeID() {
-        return serviceProductTypeID;
+    public ConceptualAsset getProductBasis() {
+        return productBasis;
     }
 
-    public void setServiceProductTypeID(Integer serviceProductTypeID) {
-        this.serviceProductTypeID = serviceProductTypeID;
+    public void setProductBasis(ConceptualAsset conceptualAsset) {
+        this.productBasis = conceptualAsset;
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof ServiceProductType serviceProductType)) return false;
-        if (serviceProductTypeID != null && serviceProductType.serviceProductTypeID != null) return Objects.equals(serviceProductTypeID, serviceProductType.serviceProductTypeID);
-        else return name.equals(serviceProductType.name);
-    }
 
     @Override
     public int hashCode() {
-        if (serviceProductTypeID != null) return Objects.hash(serviceProductTypeID);
-        else return Objects.hash(name);
+        return Objects.hash(productBasis, name);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == this) return true;
+        if (obj == null || obj.getClass() != this.getClass()) return false;
+        var that = (ServiceProductType) obj;
+        return Objects.equals(this.productBasis, that.productBasis) &&
+                Objects.equals(this.name, that.name);
     }
 
     @Override
     public String toString() {
-        return "Type{" +
-                "'" + name + '\'' +
-                '}';
+        return productBasis.toString();
+    }
+
+    @PrePersist
+    private void generateDescription() {
+        setName(this.toString());
+    }
+
+    public Long getServiceProductTypeId() {
+        return serviceProductTypeId;
+    }
+
+    public void setServiceProductTypeId(Long serviceProductTypeId) {
+        this.serviceProductTypeId = serviceProductTypeId;
     }
 }

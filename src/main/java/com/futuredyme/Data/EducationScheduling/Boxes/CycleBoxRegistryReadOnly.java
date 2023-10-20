@@ -1,6 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
-import com.futuredyme.Data.Specific.Education.AcademicLevel;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -16,9 +16,9 @@ public interface CycleBoxRegistryReadOnly {
 
     @Nullable SingleLayerCycleBox getPersonBox(Person person);
 
-    List<MultiLayerCycleBox> getFormGroupBoxes(AcademicLevel academicLevel);
+    List<MultiLayerCycleBox> getFormGroupBoxes(ServiceProductGroup serviceProductGroup);
 
-    @Nullable MultiLayerCycleBox getYearGroupBox(AcademicLevel academicLevel);
+    @Nullable MultiLayerCycleBox getYearGroupBox(ServiceProductGroup serviceProductGroup);
 
-    List<MultiLayerCycleBox> getIntersectingBoxes(AcademicLevel academicLevel);
+    List<MultiLayerCycleBox> getIntersectingBoxes(ServiceProductGroup serviceProductGroup);
 }

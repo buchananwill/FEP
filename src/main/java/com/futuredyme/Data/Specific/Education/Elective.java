@@ -1,10 +1,8 @@
 package com.futuredyme.Data.Specific.Education;
 
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
-import com.futuredyme.Data.EducationScheduling.Course.Course;
+import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import jakarta.persistence.*;
-
-import java.util.List;
 
 @Entity
 @Table(name = "electives")
@@ -17,8 +15,8 @@ public class Elective {
 
     @Id
     @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    @JoinColumn(name = "course_id")
-    private Course course;
+    @JoinColumn(name = "service_product_cycle_schema_id")
+    private ServiceProductCycleSchema serviceProductCycleSchema;
 
     private int preferencePosition;
     private boolean isActive;
@@ -28,8 +26,8 @@ public class Elective {
     public Elective() {
     }
 
-    public Elective(Course course) {
-        setCourse(course);
+    public Elective(ServiceProductCycleSchema serviceProductCycleSchema) {
+        setCourse(serviceProductCycleSchema);
         setActive(true);
     }
 
@@ -58,12 +56,12 @@ public class Elective {
         this.electiveRanking = electiveRanking;
     }
 
-    public Course getCourse() {
-        return course;
+    public ServiceProductCycleSchema getCourse() {
+        return serviceProductCycleSchema;
     }
 
-    public void setCourse(Course course) {
-        this.course = course;
+    public void setCourse(ServiceProductCycleSchema serviceProductCycleSchema) {
+        this.serviceProductCycleSchema = serviceProductCycleSchema;
     }
 
     public int getPreferencePosition() {

@@ -1,6 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Course;
 
-import com.futuredyme.Data.Specific.Education.Curriculum;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductType;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.HungarianAuction.Elements.EntryToken;
@@ -12,48 +13,61 @@ import java.util.UUID;
 import java.util.stream.Stream;
 
 @Entity
-public class Course {
+public class ServiceProductCycleSchema {
 
 
-    private String courseDescription;
+    private String name;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
-    private Curriculum curriculum;
-    @OneToMany(mappedBy = "course", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
+    private ServiceProductType serviceProductType;
+
+    public ServiceProductGroup getServiceProductGroup() {
+        return serviceProductGroup;
+    }
+
+    public void setServiceProductGroup(ServiceProductGroup serviceProductGroup) {
+        this.serviceProductGroup = serviceProductGroup;
+    }
+
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinColumn(name = "service_product_group_id")
+    private ServiceProductGroup serviceProductGroup;
+
+    @OneToMany(mappedBy = "serviceProductCycleSchema", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
     private List<SpanAllocation> spanAllocations;
     private int lessonBandwidth = 1;
     private AllocationType allocationType = AllocationType.INDEPENDENT;
     private float studentToTeacherRatio;
     private int maximumPersonsPerCycle;
     @Id
-    private UUID courseId;
+    private UUID serviceProductCycleSchemaId;
 
     /**
      * Constructor for use by application logic, via Builder.
      */
-    public Course(Curriculum curriculum) {
-        if (curriculum == null) {
+    public ServiceProductCycleSchema(ServiceProductType serviceProductType) {
+        if (serviceProductType == null) {
             throw new IllegalArgumentException("Curriculum must be provided.");
         }
-        this.curriculum = curriculum;
+        this.serviceProductType = serviceProductType;
     }
 
-    public Course() {
+    public ServiceProductCycleSchema() {
     }
 
-    public UUID getCourseId() {
-        return courseId;
+    public UUID getServiceProductCycleSchemaId() {
+        return serviceProductCycleSchemaId;
     }
 
-    public void setCourseId(UUID uuid) {
-        this.courseId = uuid;
+    public void setServiceProductCycleSchemaId(UUID uuid) {
+        this.serviceProductCycleSchemaId = uuid;
     }
 
-    public String getCourseDescription() {
-        return courseDescription;
+    public String getName() {
+        return name;
     }
 
-    public void setCourseDescription(String courseDescription) {
-        this.courseDescription = courseDescription;
+    public void setName(String courseDescription) {
+        this.name = courseDescription;
     }
 
     public List<SpanAllocation> getSpanAllocations() {
@@ -72,12 +86,12 @@ public class Course {
         this.allocationType = allocationType;
     }
 
-    public Curriculum getCurriculum() {
-        return curriculum;
+    public ServiceProductType getServiceProductType() {
+        return serviceProductType;
     }
 
-    public void setCurriculum(Curriculum curriculum) {
-        this.curriculum = curriculum;
+    public void setServiceProductType(ServiceProductType serviceProductType) {
+        this.serviceProductType = serviceProductType;
     }
 
     public List<EntryToken<CycleFactory>> getAllocationEntryTokens() {
@@ -96,19 +110,19 @@ public class Course {
 
     @Override
     public int hashCode() {
-        return Objects.hash(courseId);
+        return Objects.hash(serviceProductCycleSchemaId);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof Course course)) return false;
-        return Objects.equals(courseId, course.courseId);
+        if (!(o instanceof ServiceProductCycleSchema serviceProductCycleSchema)) return false;
+        return Objects.equals(serviceProductCycleSchemaId, serviceProductCycleSchema.serviceProductCycleSchemaId);
     }
 
     @Override
     public String toString() {
-        return "Course{" + curriculum + ", allocationTokens=" + spanAllocations + '}';
+        return "Course{" + serviceProductType + ", allocationTokens=" + spanAllocations + '}';
     }
 
     public float getStudentToTeacherRatio() {

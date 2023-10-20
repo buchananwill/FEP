@@ -13,15 +13,13 @@ import java.util.Map;
 public class SpanAllocation {
 
     private static Map<Integer, SpanAllocationSize> spanAllocationSizeMap = new HashMap<>();
-
     @Id
     @GeneratedValue
     private Long spanAllocationId;
     @ManyToOne
-    private Course course;
+    private ServiceProductCycleSchema serviceProductCycleSchema;
     private SpanAllocationSize spanAllocationSize;
     private Integer count;
-
     public SpanAllocation() {
     }
 
@@ -45,12 +43,20 @@ public class SpanAllocation {
         this.count = count;
     }
 
-    public Course getCourse() {
-        return course;
+    public Long getSpanAllocationId() {
+        return spanAllocationId;
     }
 
-    public void setCourse(Course course) {
-        this.course = course;
+    public void setSpanAllocationId(Long spanAllocationId) {
+        this.spanAllocationId = spanAllocationId;
+    }
+
+    public ServiceProductCycleSchema getCourse() {
+        return serviceProductCycleSchema;
+    }
+
+    public void setCourse(ServiceProductCycleSchema serviceProductCycleSchema) {
+        this.serviceProductCycleSchema = serviceProductCycleSchema;
     }
 
     public SpanAllocationSize getSpanAllocationSize() {

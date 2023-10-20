@@ -1,6 +1,6 @@
 package com.futuredyme.Development;
 
-import com.futuredyme.Data.EducationScheduling.Course.Course;
+import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxCache;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleCache;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
@@ -38,14 +38,14 @@ public class TestingRandomElectiveGenerator {
         for (int i = 0; i < sampleSize; i++) {
         List<Person> personsList = generatePersons(numberOfPersonsPerYear, randomNameGenerator);
 
-        Map<Person, List<Course>> yearGroupElectives = Utils.randomiseElectives(personsList, randomElectiveSubjects, juddCourses.getAcademicLevel(juddYearGroup), 4, new HashMap<>());
+        Map<Person, List<ServiceProductCycleSchema>> yearGroupElectives = Utils.randomiseElectives(personsList, randomElectiveSubjects, juddCourses.getAcademicLevel(juddYearGroup), 4, new HashMap<>());
 
 
 //        System.out.println("Electives available: " + numberOfElectivesAvailable);
 
 //        personsList.forEach(person -> System.out.println(person.getElectives()));
 
-        Set<Set<Course>> sets = new HashSet<>(yearGroupElectives.values().stream().map(HashSet::new).toList());
+        Set<Set<ServiceProductCycleSchema>> sets = new HashSet<>(yearGroupElectives.values().stream().map(HashSet::new).toList());
 
         sum += sets.size();
 
