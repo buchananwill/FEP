@@ -4,46 +4,58 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ElectiveDTO {
+    Integer carouselId;
+    String courseID;
     String courseDescription;
-    Integer subscribers = 0;
     List<Long> subscriberPartyIDs = new ArrayList<Long>();
-
     public ElectiveDTO() {
+    }
+
+    public Integer getCarouselId() {
+        return carouselId;
+    }
+
+    public ElectiveDTO setCarouselId(Integer carouselId) {
+        this.carouselId = carouselId;
+        return this;
+    }
+
+    public String getCourseID() {
+        return courseID;
+    }
+
+    public ElectiveDTO setCourseID(String courseID) {
+        this.courseID = courseID;
+        return this;
     }
 
     public List<Long> getSubscriberPartyIDs() {
         return List.copyOf(subscriberPartyIDs);
     }
 
-    public void setSubscriberPartyIDs(List<Long> subscriberPartyIDs) {
+    public ElectiveDTO setSubscriberPartyIDs(List<Long> subscriberPartyIDs) {
         this.subscriberPartyIDs = subscriberPartyIDs;
-        subscribers = subscriberPartyIDs.size();
+        return this;
     }
 
     public void addSubscriber(Long partyId) {
         if (!subscriberPartyIDs.contains(partyId))
             subscriberPartyIDs.add(partyId);
-        subscribers = subscriberPartyIDs.size();
+
     }
 
-    public void removeSubscriber(Integer partyId) {
+    public void removeSubscriber(Long partyId) {
         subscriberPartyIDs.remove(partyId);
-        subscribers = subscriberPartyIDs.size();
+
     }
 
     public String getCourseDescription() {
         return courseDescription;
     }
 
-    public void setCourseDescription(String courseDescription) {
+    public ElectiveDTO setCourseDescription(String courseDescription) {
         this.courseDescription = courseDescription;
+        return this;
     }
 
-    public Integer getSubscribers() {
-        return subscribers;
-    }
-
-    public void setSubscribers(Integer subscribers) {
-        this.subscribers = subscribers;
-    }
 }

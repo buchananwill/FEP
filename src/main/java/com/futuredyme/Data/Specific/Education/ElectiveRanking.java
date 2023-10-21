@@ -18,7 +18,7 @@ public class ElectiveRanking {
     // Generically speaking, an order for a service product.
 
     @OneToMany(mappedBy = "electiveRanking", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.EAGER)
-    private List<Elective> electives = new ArrayList<>();
+    private List<ServiceProductCycleOrderItem> serviceProductCycleOrderItems = new ArrayList<>();
 
     @OneToOne
     private Person consumer;
@@ -43,62 +43,62 @@ public class ElectiveRanking {
         this.consumer = consumer;
     }
 
-    public List<Elective> getElectives() {
-        return electives;
+    public List<ServiceProductCycleOrderItem> getElectives() {
+        return serviceProductCycleOrderItems;
     }
 
-    public void setElectives(List<Elective> electives) {
-        this.electives = electives;
-        electives.sort(Comparator.comparing(Elective::getPreferencePosition));
+    public void setElectives(List<ServiceProductCycleOrderItem> serviceProductCycleOrderItems) {
+        this.serviceProductCycleOrderItems = serviceProductCycleOrderItems;
+        serviceProductCycleOrderItems.sort(Comparator.comparing(ServiceProductCycleOrderItem::getPreferencePosition));
     }
 
     public boolean addCourse(ServiceProductCycleSchema electiveServiceProductCycleSchema) {
 
 
-        boolean noneMatch = electives.stream().noneMatch(elective -> elective.getCourse().equals(electiveServiceProductCycleSchema));
+        boolean noneMatch = serviceProductCycleOrderItems.stream().noneMatch(elective -> elective.getCourse().equals(electiveServiceProductCycleSchema));
 
         if (noneMatch)  {
-            Elective elective = new Elective();
-            elective.setCourse(electiveServiceProductCycleSchema);
-            elective.setElectiveRanking(this);
-            electives.add(elective);
+            ServiceProductCycleOrderItem serviceProductCycleOrderItem = new ServiceProductCycleOrderItem();
+            serviceProductCycleOrderItem.setCourse(electiveServiceProductCycleSchema);
+            serviceProductCycleOrderItem.setElectiveRanking(this);
+            serviceProductCycleOrderItems.add(serviceProductCycleOrderItem);
             return true;
         } else return false;
     }
 
     @PrePersist
     private void confirmSequencePositions() {
-        electives.forEach(elective -> {
+        serviceProductCycleOrderItems.forEach(elective -> {
             elective.setElectiveRanking(this);
-            int indexOf = electives.indexOf(elective);
+            int indexOf = serviceProductCycleOrderItems.indexOf(elective);
             elective.setPreferencePosition(indexOf);
         });
     }
 
     public boolean removeCourse(ServiceProductCycleSchema electiveSubject) {
-        Optional<Elective> any = electives.stream().filter(elective -> elective.getCourse().equals(electiveSubject)).findAny();
+        Optional<ServiceProductCycleOrderItem> any = serviceProductCycleOrderItems.stream().filter(elective -> elective.getCourse().equals(electiveSubject)).findAny();
         if (any.isEmpty()) {
             return false;
         } else {
-            Elective elective = any.get();
-            return electives.remove(elective);
+            ServiceProductCycleOrderItem serviceProductCycleOrderItem = any.get();
+            return serviceProductCycleOrderItems.remove(serviceProductCycleOrderItem);
         }
     }
 
-    public List<Elective> getListOfActiveElectives() {
-        return electives.stream().filter(Elective::isActive).toList();
+    public List<ServiceProductCycleOrderItem> getListOfActiveElectives() {
+        return serviceProductCycleOrderItems.stream().filter(ServiceProductCycleOrderItem::isActive).toList();
     }
 
     public boolean swapActiveElectives(int activeElectiveIndex, int inactiveElectiveIndex) {
-        int size = electives.size();
+        int size = serviceProductCycleOrderItems.size();
         if (activeElectiveIndex >= size || inactiveElectiveIndex >= size) {
             throw new IllegalArgumentException("Elective index out of range: " + size);
         }
-        Elective activeElective = electives.get(activeElectiveIndex);
-        Elective inactiveElective = electives.get(inactiveElectiveIndex);
-        if (activeElective.isActive() && !inactiveElective.isActive()) {
-            activeElective.setActive(false);
-            inactiveElective.setActive(true);
+        ServiceProductCycleOrderItem activeServiceProductCycleOrderItem = serviceProductCycleOrderItems.get(activeElectiveIndex);
+        ServiceProductCycleOrderItem inactiveServiceProductCycleOrderItem = serviceProductCycleOrderItems.get(inactiveElectiveIndex);
+        if (activeServiceProductCycleOrderItem.isActive() && !inactiveServiceProductCycleOrderItem.isActive()) {
+            activeServiceProductCycleOrderItem.setActive(false);
+            inactiveServiceProductCycleOrderItem.setActive(true);
             return true;
         }
         return false;
@@ -106,6 +106,6 @@ public class ElectiveRanking {
     }
 
     public Set<Carousel> getSubscribedCarousels() {
-        return electives.stream().map(Elective::getAssignedCarousel).collect(Collectors.toSet());
+        return serviceProductCycleOrderItems.stream().map(ServiceProductCycleOrderItem::getAssignedCarousel).collect(Collectors.toSet());
     }
 }

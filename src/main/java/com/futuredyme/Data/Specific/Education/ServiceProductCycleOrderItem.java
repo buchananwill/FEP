@@ -5,12 +5,12 @@ import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import jakarta.persistence.*;
 
 /**
- * RENAME TO: ServiceProductCycleSchemaOrderItem
+ * ServiceProductCycleOrderItem
  * */
 @Entity
-@Table(name = "electives")
+@Table(name = "service_product_cycle_order_items")
 @IdClass(ElectiveKey.class)
-public class Elective {
+public class ServiceProductCycleOrderItem {
     @Id
     @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "elective_ranking_id")
@@ -26,10 +26,10 @@ public class Elective {
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
     private Carousel assignedCarousel;
 
-    public Elective() {
+    public ServiceProductCycleOrderItem() {
     }
 
-    public Elective(ServiceProductCycleSchema serviceProductCycleSchema) {
+    public ServiceProductCycleOrderItem(ServiceProductCycleSchema serviceProductCycleSchema) {
         setCourse(serviceProductCycleSchema);
         setActive(true);
     }

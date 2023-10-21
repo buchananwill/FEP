@@ -12,7 +12,7 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Party.Role.ContextualRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Role.Transactional.GroupLeader;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.*;
 import com.futuredyme.Data.Generic.Scheduling.Models.*;
-import com.futuredyme.Data.Specific.Education.Elective;
+import com.futuredyme.Data.Specific.Education.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Specific.Education.ElectiveKey;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
 import com.futuredyme.Data.Specific.Groups.Department;
@@ -51,7 +51,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(CombinedCycleSubSpan.class)
                 .addAnnotatedClass(Cycle.class)
                 .addAnnotatedClass(Department.class)
-                .addAnnotatedClass(Elective.class)
+                .addAnnotatedClass(ServiceProductCycleOrderItem.class)
                 .addAnnotatedClass(ElectiveKey.class)
                 .addAnnotatedClass(ElectiveRanking.class)
                 .addAnnotatedClass(Faculty.class)

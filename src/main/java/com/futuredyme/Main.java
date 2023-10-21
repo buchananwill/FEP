@@ -13,7 +13,7 @@ import com.futuredyme.Data.EducationScheduling.School.Builders.GroundworksByAcad
 import com.futuredyme.Data.EducationScheduling.School.Groundworks;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMetrics;
 import com.futuredyme.Data.EducationScheduling.School.TaskQueueBuilder;
-import com.futuredyme.Data.Specific.Education.Elective;
+import com.futuredyme.Data.Specific.Education.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
 import com.futuredyme.Data.HungarianAuction.Process.AllocationAuction;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
@@ -169,7 +169,7 @@ public class Main {
         List<ElectiveRanking> electiveRankings = ElectiveService.getElectiveRankings(yearGroupAcademicLevel);
         electiveRankings.forEach(electiveRanking -> personToElectiveCourses.put(
                 electiveRanking.getConsumer(),
-                electiveRanking.getListOfActiveElectives().stream().map(Elective::getCourse).toList()));
+                electiveRanking.getListOfActiveElectives().stream().map(ServiceProductCycleOrderItem::getCourse).toList()));
         return personToElectiveCourses;
 
     }

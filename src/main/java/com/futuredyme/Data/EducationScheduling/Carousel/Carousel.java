@@ -1,7 +1,8 @@
 package com.futuredyme.Data.EducationScheduling.Carousel;
 
 import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
-import com.futuredyme.Data.Specific.Education.Elective;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
+import com.futuredyme.Data.Specific.Education.ServiceProductCycleOrderItem;
 import jakarta.persistence.*;
 
 import java.util.HashSet;
@@ -14,20 +15,32 @@ public class Carousel {
     @JoinTable(
             name = "carousel_course_combinations",
             joinColumns = @JoinColumn(name = "carousel_id"),
-            inverseJoinColumns = @JoinColumn(name = "course_id")
+            inverseJoinColumns = @JoinColumn(name = "service_product_cycle_schema_id")
     )
-    Set<ServiceProductCycleSchema> carouselCours = new HashSet<>();
+    Set<ServiceProductCycleSchema> serviceProductCycleSchemas = new HashSet<>();
     @OneToMany(mappedBy = "assignedCarousel", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    Set<Elective> subscribers = new HashSet<>();
+    Set<ServiceProductCycleOrderItem> subscribers = new HashSet<>();
     @Id
     @GeneratedValue
     private Long carouselId;
     private Integer carouselOrdinal;
 
+
+    public ServiceProductGroup getServiceProductGroup() {
+        return serviceProductGroup;
+    }
+
+    public void setServiceProductGroup(ServiceProductGroup serviceProductGroup) {
+        this.serviceProductGroup = serviceProductGroup;
+    }
+
+    @ManyToOne
+    private ServiceProductGroup serviceProductGroup;
+
     public Carousel() {
     }
 
-    public Set<Elective> getSubscribersPerCourse(ServiceProductCycleSchema serviceProductCycleSchema) {
+    public Set<ServiceProductCycleOrderItem> getSubscribersPerCourse(ServiceProductCycleSchema serviceProductCycleSchema) {
         return subscribers.stream().filter(elective -> elective.getCourse().equals(serviceProductCycleSchema)).collect(Collectors.toSet());
     }
 
@@ -40,18 +53,18 @@ public class Carousel {
     }
 
     public Set<ServiceProductCycleSchema> getCarouselCourses() {
-        return carouselCours;
+        return serviceProductCycleSchemas;
     }
 
     public void setCarouselCourses(Set<ServiceProductCycleSchema> carouselCours) {
-        this.carouselCours = carouselCours;
+        this.serviceProductCycleSchemas = carouselCours;
     }
 
-    public Set<Elective> getSubscribers() {
+    public Set<ServiceProductCycleOrderItem> getSubscribers() {
         return subscribers;
     }
 
-    public void setSubscribers(Set<Elective> subscribers) {
+    public void setSubscribers(Set<ServiceProductCycleOrderItem> subscribers) {
         this.subscribers = subscribers;
     }
 

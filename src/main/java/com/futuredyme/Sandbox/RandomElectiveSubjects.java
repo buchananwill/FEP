@@ -3,7 +3,7 @@ package com.futuredyme.Sandbox;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
 import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
-import com.futuredyme.Data.Specific.Education.Elective;
+import com.futuredyme.Data.Specific.Education.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
 
 import java.util.*;
@@ -65,7 +65,7 @@ public class RandomElectiveSubjects {
     public ElectiveRanking getControlledRandomElectives(int howMany, ServiceProductGroup serviceProductGroup) {
 
         ElectiveRanking electiveRanking = new ElectiveRanking();
-        List<Elective> electives = electiveRanking.getElectives();
+        List<ServiceProductCycleOrderItem> serviceProductCycleOrderItems = electiveRanking.getElectives();
 
         Set<ServiceProductCycleSchema> optionalCourse = coursePresets.getOptionalCourses(serviceProductGroup);
 
@@ -88,7 +88,7 @@ public class RandomElectiveSubjects {
                     ServiceProductCycleSchema nextServiceProductCycleSchema = serviceProductCycleSchemaList.remove(0);
                     if (!coursesToReturn.contains(nextServiceProductCycleSchema)) {
                         coursesToReturn.add(nextServiceProductCycleSchema);
-                        addToElectivesList(howMany, electives, nextServiceProductCycleSchema);
+                        addToElectivesList(howMany, serviceProductCycleOrderItems, nextServiceProductCycleSchema);
                     }
                 }
 
@@ -119,7 +119,7 @@ public class RandomElectiveSubjects {
                     ServiceProductCycleSchema nextServiceProductCycleSchema = serviceProductCycleSchemaList.remove(0);
                     if (coursesToReturn.contains(nextServiceProductCycleSchema)) continue;
                     coursesToReturn.add(nextServiceProductCycleSchema);
-                    addToElectivesList(howMany, electives, nextServiceProductCycleSchema);
+                    addToElectivesList(howMany, serviceProductCycleOrderItems, nextServiceProductCycleSchema);
                     String courseAlreadyChosen = nextServiceProductCycleSchema.getName();
                     if (courseAlreadyChosen.contains(" " + SubjectName.MATHS)) {
                         serviceProductCycleSchemaList.removeIf(course -> {
@@ -135,7 +135,7 @@ public class RandomElectiveSubjects {
                         ServiceProductCycleSchema fMaths2 = serviceProductCycleSchemaList.stream().filter(course ->
                                         course.getName().contains(SubjectName.FURTHER_MATHS_2.toString()))
                                 .findFirst().orElseThrow();
-                        replaceNonFMathsSubject(howMany, electives, coursesToReturn, fMaths2);
+                        replaceNonFMathsSubject(howMany, serviceProductCycleOrderItems, coursesToReturn, fMaths2);
                     } else if (courseAlreadyChosen.contains(SubjectName.FURTHER_MATHS_2.toString())) {
                         serviceProductCycleSchemaList.removeIf(course -> {
                             String courseName = course.getName();
@@ -144,7 +144,7 @@ public class RandomElectiveSubjects {
                         ServiceProductCycleSchema fMaths1 = serviceProductCycleSchemaList.stream().filter(course ->
                                         course.getName().contains(SubjectName.FURTHER_MATHS_1.toString()))
                                 .findFirst().orElseThrow();
-                        replaceNonFMathsSubject(howMany, electives, coursesToReturn, fMaths1);
+                        replaceNonFMathsSubject(howMany, serviceProductCycleOrderItems, coursesToReturn, fMaths1);
                     }
                 }
                 // Make sure we have only one of: Maths, both Further Maths options, or neither.
@@ -163,7 +163,7 @@ public class RandomElectiveSubjects {
         else return SubjectName.MATHS.toString();
     }
 
-    private void replaceNonFMathsSubject(int howMany, List<Elective> electives, Set<ServiceProductCycleSchema> coursesToReturn, ServiceProductCycleSchema fMaths2) {
+    private void replaceNonFMathsSubject(int howMany, List<ServiceProductCycleOrderItem> serviceProductCycleOrderItems, Set<ServiceProductCycleSchema> coursesToReturn, ServiceProductCycleSchema fMaths2) {
         if (coursesToReturn.size() <= howMany) {
             Optional<ServiceProductCycleSchema> courseNotMaths = coursesToReturn.stream().filter(course -> {
                 String courseDescription = course.getName();
@@ -171,22 +171,22 @@ public class RandomElectiveSubjects {
             }).findFirst();
             if (courseNotMaths.isPresent()) {
                 coursesToReturn.remove(courseNotMaths.get());
-                removeFromElectivesList(courseNotMaths.get(), electives);
+                removeFromElectivesList(courseNotMaths.get(), serviceProductCycleOrderItems);
             }
         }
         coursesToReturn.add(fMaths2);
-        addToElectivesList(howMany, electives, fMaths2);
+        addToElectivesList(howMany, serviceProductCycleOrderItems, fMaths2);
     }
 
-    private void removeFromElectivesList(ServiceProductCycleSchema serviceProductCycleSchemaNotMaths, List<Elective> electives) {
-        Elective elective1 = electives.stream().filter(elective -> elective.getCourse().equals(serviceProductCycleSchemaNotMaths)).findFirst().orElseThrow();
-        electives.remove(elective1);
+    private void removeFromElectivesList(ServiceProductCycleSchema serviceProductCycleSchemaNotMaths, List<ServiceProductCycleOrderItem> serviceProductCycleOrderItems) {
+        ServiceProductCycleOrderItem serviceProductCycleOrderItem1 = serviceProductCycleOrderItems.stream().filter(elective -> elective.getCourse().equals(serviceProductCycleSchemaNotMaths)).findFirst().orElseThrow();
+        serviceProductCycleOrderItems.remove(serviceProductCycleOrderItem1);
     }
 
-    private static void addToElectivesList(int howMany, List<Elective> electives, ServiceProductCycleSchema nextServiceProductCycleSchema) {
-        electives.add(new Elective(nextServiceProductCycleSchema));
-        if (electives.size() > howMany) {
-            electives.get(electives.size() - 1).setActive(false);
+    private static void addToElectivesList(int howMany, List<ServiceProductCycleOrderItem> serviceProductCycleOrderItems, ServiceProductCycleSchema nextServiceProductCycleSchema) {
+        serviceProductCycleOrderItems.add(new ServiceProductCycleOrderItem(nextServiceProductCycleSchema));
+        if (serviceProductCycleOrderItems.size() > howMany) {
+            serviceProductCycleOrderItems.get(serviceProductCycleOrderItems.size() - 1).setActive(false);
         }
     }
 

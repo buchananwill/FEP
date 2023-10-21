@@ -18,18 +18,15 @@ public class AcademicDataService {
         return cours;
     }
 
-    public static ServiceProductGroup getServiceProductGroup(int serviceProductId) {
-        ServiceProductGroup serviceProductGroup;
-        try (Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession()) {
+    public static ServiceProductGroup getServiceProductGroup(Session session, int serviceProductId) {
+        ServiceProductGroup serviceProductGroup = null;
+        try  {
             serviceProductGroup = session.createSelectionQuery("from ServiceProductGroup as spg " +
-                    "where spg.serviceProductId = :levelId", ServiceProductGroup.class)
-                    .setParameter("levelId", serviceProductId)
+                    "where spg.groupName like :levelId", ServiceProductGroup.class)
+                    .setParameter("levelId", "%" + serviceProductId + "%")
                     .getSingleResult();
-        if (serviceProductGroup ==null) {
-            serviceProductGroup = new ServiceProductGroup("Year " + serviceProductId);
-            session.persist(serviceProductGroup);
-            session.flush();
-        }
+        } catch (Exception e) {
+            e.printStackTrace();
         }
         return serviceProductGroup;
     }
