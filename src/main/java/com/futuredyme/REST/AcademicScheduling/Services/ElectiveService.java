@@ -13,7 +13,7 @@ import com.futuredyme.Data.HibernateDatabaseAccess;
 import com.futuredyme.Data.Specific.Education.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
 import com.futuredyme.REST.AcademicScheduling.DTO.ElectiveDTO;
-import com.futuredyme.Utils.StringUtils;
+import com.futuredyme.REST.AcademicScheduling.DTO.ElectivePreferenceDTO;
 import org.hibernate.Session;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
@@ -57,8 +57,9 @@ public class ElectiveService {
                 }
                 List<ElectiveDTO> electiveDTOList = electiveUsageCountGrid.get(j);
                 ServiceProductCycleSchema mappedElement = carouselElements.get(j).getMappedElement();
-                ElectiveDTO electiveDTO = getElectiveDTO(mappedElement);
-                electiveDTO.setCarouselId(i);
+                ElectiveDTO electiveDTO = getElectiveDTO(mappedElement)
+                        .setCourseId(j)
+                        .setCarouselId(i);
                 electiveDTOList.add(electiveDTO);
             }
         }
@@ -68,9 +69,8 @@ public class ElectiveService {
     @NotNull
     private static ElectiveDTO getElectiveDTO(ServiceProductCycleSchema mappedElement) {
         ElectiveDTO electiveDTO = new ElectiveDTO();
-        String substring = getElectiveDescription(mappedElement).trim();
-        return electiveDTO.setCourseDescription(substring)
-                .setCourseID(mappedElement.getServiceProductCycleSchemaId().toString());
+        String substring = ElectiveDTO.getElectiveDescription(mappedElement).trim();
+        return electiveDTO.setCourseDescription(substring);
 
 
     }
@@ -106,20 +106,12 @@ public class ElectiveService {
                 if (pivotedList.size() <= counter) pivotedList.add(new ArrayList<>());
                 List<ElectiveDTO> electiveDTOList = pivotedList.get(counter);
                 electiveDTOList.add(electiveDTO);
+                electiveDTO.setCourseId(counter);
                 counter++;
             }
         }
 
         return pivotedList;
-    }
-
-    @NotNull
-    private static String getElectiveDescription(ServiceProductCycleSchema mappedElement) {
-        String string = mappedElement.getServiceProductType().getName();
-        int indexOf = string.indexOf(" ");
-        String substring2 = string.substring(indexOf).replace("_", " ");
-        if(substring2.equals("RS") || substring2.equals("GP")) return substring2;
-        return StringUtils.toTitleCase(substring2);
     }
 
     public static List<ElectiveRanking> getElectiveRankings(Integer yearGroupRank) {
@@ -131,7 +123,7 @@ public class ElectiveService {
 
 
         try (Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession()) {
-            return getPersonsInYearGroup(session, personIdSet);
+            return getElectiveRankingsFromPartyIds(session, personIdSet);
         }
     }
     public static List<ElectiveRanking> getElectiveRankings(Session session, ServiceProductGroup yearGroup) {
@@ -147,7 +139,7 @@ public class ElectiveService {
 
 
 
-    public static List<ElectiveRanking> getPersonsInYearGroup(Session session, Set<Long> personIdSet) {
+    public static List<ElectiveRanking> getElectiveRankingsFromPartyIds(Session session, Collection<Long> personIdSet) {
         return session.createSelectionQuery("from ElectiveRanking as er " +
                         "where er.consumer.party_id in :personsInYearGroup", ElectiveRanking.class)
                 .setParameter("personsInYearGroup", personIdSet)
@@ -155,4 +147,21 @@ public class ElectiveService {
     }
 
 
+    public static List<ElectivePreferenceDTO> getElectivePreferencesByPartyIds(List<Long> partyIds) {
+            List<ElectiveRanking> electiveRankingsFromPartyIds = null;
+        try (Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession()) {
+            electiveRankingsFromPartyIds = getElectiveRankingsFromPartyIds(session, partyIds);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        if (electiveRankingsFromPartyIds!=null){
+               return electiveRankingsFromPartyIds.stream()
+                       .flatMap(electiveRanking -> electiveRanking.getElectives().stream().map(ElectivePreferenceDTO::extract))
+                       .sorted(Comparator
+                               .comparing(ElectivePreferenceDTO::partyId)
+                               .thenComparing(ElectivePreferenceDTO::preferencePosition))
+                       .toList();
+        }
+        return null;
+    }
 }

@@ -1,14 +1,27 @@
 package com.futuredyme.REST.AcademicScheduling.DTO;
 
+import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
+import com.futuredyme.Utils.StringUtils;
+import org.jetbrains.annotations.NotNull;
+
 import java.util.ArrayList;
 import java.util.List;
 
 public class ElectiveDTO {
     Integer carouselId;
-    String courseID;
+    Integer courseId;
     String courseDescription;
     List<Long> subscriberPartyIDs = new ArrayList<Long>();
     public ElectiveDTO() {
+    }
+
+    @NotNull
+    public static String getElectiveDescription(ServiceProductCycleSchema mappedElement) {
+        String string = mappedElement.getServiceProductType().getName();
+        int indexOf = string.indexOf(" ");
+        String substring2 = string.substring(indexOf).replace("_", " ");
+        if(substring2.equals("RS") || substring2.equals("GP")) return substring2;
+        return StringUtils.toTitleCase(substring2);
     }
 
     public Integer getCarouselId() {
@@ -20,12 +33,12 @@ public class ElectiveDTO {
         return this;
     }
 
-    public String getCourseID() {
-        return courseID;
+    public Integer getCourseId() {
+        return courseId;
     }
 
-    public ElectiveDTO setCourseID(String courseID) {
-        this.courseID = courseID;
+    public ElectiveDTO setCourseId(Integer courseId) {
+        this.courseId = courseId;
         return this;
     }
 

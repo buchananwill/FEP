@@ -59,6 +59,11 @@ public class AcademicController {
         return ElectiveService.getElectiveCarouselStoredMappings(yearGroup);
     }
 
+    @PostMapping("/elective-preferences-by-party-ids")
+    public List<ElectivePreferenceDTO> getElectivePreferencesByPartyId(@RequestParam(value = "partyIds") List<Long> partyIds) {
+        return ElectiveService.getElectivePreferencesByPartyIds(partyIds);
+    }
+
     @GetMapping("/electives-default")
     public List<List<ElectiveDTO>> getElectivesDefault(@RequestParam(value = "yearGroup") Integer yearGroup) {
         return ElectiveService.getElectiveCarouselDefaultMappings(yearGroup);
