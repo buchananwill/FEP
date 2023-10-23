@@ -9,7 +9,7 @@ import java.util.Set;
 @Inheritance(strategy = InheritanceType.JOINED)
 public class PartyGroup extends Party {
 
-    @ManyToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.EAGER)
+    @ManyToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private Set<Party> membersOfGroup = new HashSet<>();
     private GroupName groupName;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})

@@ -9,9 +9,8 @@ import org.hibernate.Session;
 
 import java.util.*;
 
-import static com.futuredyme.Data.EducationScheduling.School.AllocationType.YEAR_GROUP;
 import static com.futuredyme.Data.Generic.PhysicalEntities.Party.TestPersistence.persistEntitySource;
-import static com.futuredyme.Sandbox.JuddCoursePresets.YEAR_GROUP_NAME;
+import static com.futuredyme.Sandbox.JuddCoursePresets.YEAR_GROUP_TYPE_NAME;
 
 public class GenerateStudentBodyWithElectives {
 
@@ -31,7 +30,7 @@ public class GenerateStudentBodyWithElectives {
 
             PartyGroupType yearGroupPartyGroupType = openSession.createSelectionQuery("from PartyGroupType pgt " +
                             "where pgt.name = :pgtName", PartyGroupType.class)
-                    .setParameter("pgtName", YEAR_GROUP_NAME)
+                    .setParameter("pgtName", YEAR_GROUP_TYPE_NAME)
                     .uniqueResult();
 
             personCache = new PersonCache(yearGroupPartyGroupType);

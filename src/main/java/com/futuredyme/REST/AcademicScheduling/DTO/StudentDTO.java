@@ -1,40 +1,14 @@
 package com.futuredyme.REST.AcademicScheduling.DTO;
 
-public class StudentDTO {
-    private Long id;
-    private String name;
-    private int yearGroup;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 
-    public StudentDTO() {
+public record StudentDTO(Long id, String name, int yearGroup) {
+
+    public static StudentDTO extractFromPerson(Person person, int yearGroup) {
+
+        String subjectName = person.getPersonalName() + " " + person.getFamilyName();
+        Long party_id = person.getParty_id();
+        return new StudentDTO(party_id, subjectName, yearGroup);
     }
 
-    public StudentDTO(Long id, String name, int yearGroup) {
-        this.id = id;
-        this.name = name;
-        this.yearGroup = yearGroup;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public int getYearGroup() {
-        return yearGroup;
-    }
-
-    public void setYearGroup(int yearGroup) {
-        this.yearGroup = yearGroup;
-    }
 }

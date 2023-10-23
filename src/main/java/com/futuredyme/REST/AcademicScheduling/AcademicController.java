@@ -59,9 +59,16 @@ public class AcademicController {
         return ElectiveService.getElectiveCarouselStoredMappings(yearGroup);
     }
 
-    @PostMapping("/elective-preferences-by-party-ids")
-    public List<ElectivePreferenceDTO> getElectivePreferencesByPartyId(@RequestParam(value = "partyIds") List<Long> partyIds) {
-        return ElectiveService.getElectivePreferencesByPartyIds(partyIds);
+//    @PostMapping("/elective-preferences-by-party-ids")
+//    public List<ElectivePreferenceDTO> getElectivePreferencesByPartyId(@RequestParam(value = "partyIds") List<Long> partyIds) {
+//
+//         ElectiveService.getElectivePreferencesByPartyIds(openSession, partyIds);
+//    }
+
+    @PostMapping("/electives-yeargroup-with-all-students")
+    public YearGroupWithElectivesDTO getElectivesYearGroupWithAllStudents(@RequestParam(value = "yearGroupIntRank") Integer yearGroupIntRank) {
+        System.out.println("Request logged" + yearGroupIntRank);
+        return ElectiveService.getYearGroupWithElectives(yearGroupIntRank);
     }
 
     @GetMapping("/electives-default")
@@ -78,13 +85,7 @@ public class AcademicController {
         return AcademicDataService.getCourses();
     }
 
-    @PostMapping("authenticate")
-    public UserDTO getAuthenticationResponse()  {
-        UserDTO userDTO = new UserDTO();
-        userDTO.setEmail("person@domain.com");
-        userDTO.setName("A Name");
-        return userDTO;
-    }
+
 
 
 }

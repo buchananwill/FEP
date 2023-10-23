@@ -34,7 +34,7 @@ public class PersonCache implements PersonRegistryReadOnly{
                 .uniqueResult();
         this.yearGroup = openSession.createSelectionQuery("from PartyGroupType pgt " +
                         "where pgt.name = :partyGroupTypeName", PartyGroupType.class)
-                .setParameter("partyGroupTypeName", YEAR_GROUP_NAME)
+                .setParameter("partyGroupTypeName", YEAR_GROUP_TYPE_NAME)
                 .uniqueResult();
 
         List<ServiceProductGroup> serviceProductGroups = openSession.createSelectionQuery("from ServiceProductGroup spg " +

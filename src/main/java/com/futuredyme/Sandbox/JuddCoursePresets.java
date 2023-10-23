@@ -15,13 +15,13 @@ import java.util.*;
 
 public class JuddCoursePresets implements CoursePresets {
     public static final String ACADEMIC_LEVEL_NAME = "Academic Level";
-    public static final String YEAR_GROUP_NAME = "Year Group";
+    public static final String YEAR_GROUP_TYPE_NAME = "Year Group";
     public static final String TEACHING_NAME = "Teaching";
     public static final String SECONDARY_SCHOOL_TEACHING_NAME = "Secondary School Teaching";
     public static final String LESSON_NAME = "Lesson";
     public static final String CAROUSEL_ASSET_NAME = "Carousel";
 
-    private static final PartyGroupType YEAR_GROUP = new PartyGroupType(YEAR_GROUP_NAME);
+    private static final PartyGroupType YEAR_GROUP = new PartyGroupType(YEAR_GROUP_TYPE_NAME);
     private static final ServiceProductBasisType TEACHING = new ServiceProductBasisType(TEACHING_NAME);
     private static final ServiceProductBasis SECONDARY_SCHOOL_TEACHING = new ServiceProductBasis(SECONDARY_SCHOOL_TEACHING_NAME, TEACHING);
     private static final ServiceProductType LESSON = new ServiceProductType(LESSON_NAME, SECONDARY_SCHOOL_TEACHING);

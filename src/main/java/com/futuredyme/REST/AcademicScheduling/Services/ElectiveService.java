@@ -14,12 +14,17 @@ import com.futuredyme.Data.Specific.Education.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
 import com.futuredyme.REST.AcademicScheduling.DTO.ElectiveDTO;
 import com.futuredyme.REST.AcademicScheduling.DTO.ElectivePreferenceDTO;
+import com.futuredyme.REST.AcademicScheduling.DTO.StudentDTO;
+import com.futuredyme.REST.AcademicScheduling.DTO.YearGroupWithElectivesDTO;
 import org.hibernate.Session;
+import org.hibernate.Transaction;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase.getYearGroupInt;
 
 @Service
 public class ElectiveService {
@@ -76,22 +81,7 @@ public class ElectiveService {
     }
 
     private static List<List<ElectiveDTO>> extractElectiveDTOs(List<ElectiveRanking> electiveRankingsList) {
-        Map<Carousel, Map<ServiceProductCycleSchema, ElectiveDTO>> carouselListMap = new HashMap<>();
-        for (ElectiveRanking electiveRanking : electiveRankingsList) {
-            List<ServiceProductCycleOrderItem> listOfActiveServiceProductCycleOrderItems = electiveRanking.getListOfActiveElectives();
-            for (ServiceProductCycleOrderItem serviceProductCycleOrderItem : listOfActiveServiceProductCycleOrderItems) {
-                Carousel assignedCarousel = serviceProductCycleOrderItem.getAssignedCarousel();
-                Map<ServiceProductCycleSchema, ElectiveDTO> courseElectiveDTOMap = carouselListMap.computeIfAbsent(assignedCarousel, k -> {
-                     Map<ServiceProductCycleSchema, ElectiveDTO> mappedMap = new HashMap<>();
-                    for (ServiceProductCycleSchema course : assignedCarousel.getCarouselCourses()) {
-                        mappedMap.put(course, getElectiveDTO(course).setCarouselId(assignedCarousel.getCarouselOrdinal()));
-                    }
-                    return mappedMap;
-                });
-                ElectiveDTO electiveDTO = courseElectiveDTOMap.get(serviceProductCycleOrderItem.getCourse());
-                electiveDTO.addSubscriber(electiveRanking.getConsumer().getParty_id());
-            }
-        }
+        Map<Carousel, Map<ServiceProductCycleSchema, ElectiveDTO>> carouselListMap = getCarouselMapMap(electiveRankingsList);
 
         List<List<ElectiveDTO>> pivotedList = new ArrayList<>();
         List<Carousel> toSort = new ArrayList<>(carouselListMap.keySet());
@@ -117,7 +107,6 @@ public class ElectiveService {
     public static List<ElectiveRanking> getElectiveRankings(Integer yearGroupRank) {
         List<PartyGroup> yearGroups = StudentService.getYearGroups(List.of(yearGroupRank));
         PartyGroup yearGroup = yearGroups.get(0);
-
 
         Set<Long> personIdSet = yearGroup.getMembersOfGroup().stream().filter(party -> party instanceof Person).map(Party::getParty_id).collect(Collectors.toSet());
 
@@ -147,21 +136,100 @@ public class ElectiveService {
     }
 
 
-    public static List<ElectivePreferenceDTO> getElectivePreferencesByPartyIds(List<Long> partyIds) {
+    public static List<ElectivePreferenceDTO> getElectivePreferencesByPartyIds(Session session, List<Long> partyIds) {
             List<ElectiveRanking> electiveRankingsFromPartyIds = null;
-        try (Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession()) {
+        try (session) {
             electiveRankingsFromPartyIds = getElectiveRankingsFromPartyIds(session, partyIds);
         } catch (Exception e) {
             e.printStackTrace();
         }
         if (electiveRankingsFromPartyIds!=null){
-               return electiveRankingsFromPartyIds.stream()
-                       .flatMap(electiveRanking -> electiveRanking.getElectives().stream().map(ElectivePreferenceDTO::extract))
-                       .sorted(Comparator
-                               .comparing(ElectivePreferenceDTO::partyId)
-                               .thenComparing(ElectivePreferenceDTO::preferencePosition))
-                       .toList();
+               return getElectivePreferenceDTOList(electiveRankingsFromPartyIds);
         }
         return null;
+    }
+
+    @NotNull
+    private static List<ElectivePreferenceDTO> getElectivePreferenceDTOList(List<ElectiveRanking> electiveRankingsFromPartyIds) {
+        return electiveRankingsFromPartyIds.stream()
+                .flatMap(electiveRanking -> electiveRanking.getElectives().stream().map(ElectivePreferenceDTO::extract))
+                .sorted(Comparator
+                        .comparing(ElectivePreferenceDTO::partyId)
+                        .thenComparing(ElectivePreferenceDTO::preferencePosition))
+                .toList();
+    }
+
+    public static YearGroupWithElectivesDTO getYearGroupWithElectives(Integer yearGroupIntRank) {
+        YearGroupWithElectivesDTO responseDTO = null;
+        Transaction tx = null;
+        Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession();
+        try {
+            tx = session.beginTransaction();
+            PartyGroup yearGroup = StudentService.getSingleYearGroup(session, yearGroupIntRank);
+            List<StudentDTO> studentDTOList = yearGroup.getMembersOfGroup().stream().filter(party -> party instanceof Person).map(party -> StudentDTO.extractFromPerson((Person) party, yearGroupIntRank.intValue())).toList();
+            List<Long> studentIdList = studentDTOList.stream().map(StudentDTO::id).toList();
+            List<ElectiveRanking> electiveRankingsFromPartyIds = getElectiveRankingsFromPartyIds(session, studentIdList);
+            List<ElectiveDTO> electiveDTOS = extractElectiveDTOFlatList(electiveRankingsFromPartyIds);
+            List<ElectivePreferenceDTO> electivePreferenceDTOList = getElectivePreferenceDTOList(electiveRankingsFromPartyIds);
+            List<Integer> rowsAndColumns = getCarouselRowsAndColumns(session, yearGroupIntRank);
+
+            responseDTO = new YearGroupWithElectivesDTO(getYearGroupInt(yearGroup), rowsAndColumns.get(0), rowsAndColumns.get(1), studentDTOList, electiveDTOS, electivePreferenceDTOList);
+        } catch (Exception e) {
+            e.printStackTrace();
+            if (tx != null) session.close();
+        }
+        return responseDTO;
+    }
+
+    private static List<Integer> getCarouselRowsAndColumns(Session session, Integer yearGroupIntRank) {
+        List<Carousel> carouselList = session.createSelectionQuery("from Carousel car " +
+                        "join ServiceProductGroup spg on spg = car.serviceProductGroup " +
+                        "where spg.groupName like :yearGroupIntRank", Carousel.class)
+                .setParameter("yearGroupIntRank", "%" + yearGroupIntRank + "%")
+                .getResultList();
+        Integer rows = carouselList.stream().map(Carousel::getCarouselCourses).max(Comparator.comparing(Set::size)).map(Set::size).orElse(0);
+        int columns = carouselList.isEmpty() ? 0 : carouselList.size();
+        return List.of(rows, columns);
+    }
+
+    private static List<ElectiveDTO> extractElectiveDTOFlatList(List<ElectiveRanking> electiveRankingsList) {
+        Map<Carousel, Map<ServiceProductCycleSchema, ElectiveDTO>> carouselListMap = getCarouselMapMap(electiveRankingsList);
+
+        List<ElectiveDTO> flatList = new ArrayList<>();
+        List<Carousel> toSort = new ArrayList<>(carouselListMap.keySet());
+        toSort.sort(Comparator.comparing(Carousel::getCarouselOrdinal));
+        for (Carousel carousel : toSort) {
+            Map<ServiceProductCycleSchema, ElectiveDTO> value = carouselListMap.get(carousel);
+            int counter = 0;
+            List<ElectiveDTO> electiveDTOsortedList = value.values().stream().sorted((dto1, dto2) -> dto2.getSubscriberPartyIDs().size() - dto1.getSubscriberPartyIDs().size()).toList();
+            for (ElectiveDTO electiveDTO : electiveDTOsortedList) {
+                flatList.add(electiveDTO);
+                electiveDTO.setCourseId(counter);
+                counter++;
+            }
+        }
+
+        return flatList;
+    }
+
+    @NotNull
+    private static Map<Carousel, Map<ServiceProductCycleSchema, ElectiveDTO>> getCarouselMapMap(List<ElectiveRanking> electiveRankingsList) {
+        Map<Carousel, Map<ServiceProductCycleSchema, ElectiveDTO>> carouselListMap = new HashMap<>();
+        for (ElectiveRanking electiveRanking : electiveRankingsList) {
+            List<ServiceProductCycleOrderItem> listOfActiveServiceProductCycleOrderItems = electiveRanking.getListOfActiveElectives();
+            for (ServiceProductCycleOrderItem serviceProductCycleOrderItem : listOfActiveServiceProductCycleOrderItems) {
+                Carousel assignedCarousel = serviceProductCycleOrderItem.getAssignedCarousel();
+                Map<ServiceProductCycleSchema, ElectiveDTO> courseElectiveDTOMap = carouselListMap.computeIfAbsent(assignedCarousel, k -> {
+                    Map<ServiceProductCycleSchema, ElectiveDTO> mappedMap = new HashMap<>();
+                    for (ServiceProductCycleSchema course : assignedCarousel.getCarouselCourses()) {
+                        mappedMap.put(course, getElectiveDTO(course).setCarouselId(assignedCarousel.getCarouselOrdinal()));
+                    }
+                    return mappedMap;
+                });
+                ElectiveDTO electiveDTO = courseElectiveDTOMap.get(serviceProductCycleOrderItem.getCourse());
+                electiveDTO.addSubscriber(electiveRanking.getConsumer().getParty_id());
+            }
+        }
+        return carouselListMap;
     }
 }
