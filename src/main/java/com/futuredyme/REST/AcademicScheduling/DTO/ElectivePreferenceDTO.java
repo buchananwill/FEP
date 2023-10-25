@@ -11,7 +11,7 @@ public record ElectivePreferenceDTO(Long partyId, String courseDescription, Inte
         Integer extractedPreferencePosition = serviceProductCycleOrderItem.getPreferencePosition();
         Carousel extractedCarouselAssignment = serviceProductCycleOrderItem.getAssignedCarousel();
         Integer assignedCarousel = null;
-        if (extractedCarouselAssignment==null) assignedCarousel = -404;
+        if (extractedCarouselAssignment==null) assignedCarousel = -1;
         else if (serviceProductCycleOrderItem.isActive()) assignedCarousel = extractedCarouselAssignment.getCarouselOrdinal();
         else assignedCarousel = -(extractedCarouselAssignment.getCarouselOrdinal());
         return new ElectivePreferenceDTO(extractedPartyId, electiveDescription, extractedPreferencePosition, assignedCarousel);

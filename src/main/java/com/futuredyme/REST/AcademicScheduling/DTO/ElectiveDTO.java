@@ -19,9 +19,11 @@ public class ElectiveDTO {
     public static String getElectiveDescription(ServiceProductCycleSchema mappedElement) {
         String string = mappedElement.getServiceProductType().getName();
         int indexOf = string.indexOf(" ");
-        String substring2 = string.substring(indexOf).replace("_", " ");
+        String substring2 = string.substring(indexOf).replace("_", " ").trim();
         if(substring2.equals("RS") || substring2.equals("GP")) return substring2;
-        return StringUtils.toTitleCase(substring2);
+        String trimmed = StringUtils.toTitleCase(substring2).trim();
+
+        return trimmed;
     }
 
     public Integer getCarouselId() {
