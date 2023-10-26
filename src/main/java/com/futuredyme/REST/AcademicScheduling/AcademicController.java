@@ -65,11 +65,12 @@ public class AcademicController {
 //         ElectiveService.getElectivePreferencesByPartyIds(openSession, partyIds);
 //    }
 
-    @PostMapping("/electives-yeargroup-with-all-students")
-    public YearGroupWithElectivesDTO getElectivesYearGroupWithAllStudents(@RequestParam(value = "yearGroupIntRank") Integer yearGroupIntRank) {
+    @GetMapping("/electives-yeargroup-with-all-students/{yearGroupIntRank}")
+    public YearGroupWithElectivesDTO getElectivesYearGroupWithAllStudents(@PathVariable Integer yearGroupIntRank) {
         System.out.println("Request logged" + yearGroupIntRank);
         return ElectiveService.getYearGroupWithElectives(yearGroupIntRank);
     }
+
 
     @GetMapping("/electives-default")
     public List<List<ElectiveDTO>> getElectivesDefault(@RequestParam(value = "yearGroup") Integer yearGroup) {
@@ -84,6 +85,8 @@ public class AcademicController {
     public List<ServiceProductCycleSchema> getCourses() {
         return AcademicDataService.getCourses();
     }
+
+
 
 
 

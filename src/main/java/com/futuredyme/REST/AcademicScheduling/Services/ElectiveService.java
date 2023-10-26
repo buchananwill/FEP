@@ -63,7 +63,7 @@ public class ElectiveService {
                 List<ElectiveDTO> electiveDTOList = electiveUsageCountGrid.get(j);
                 ServiceProductCycleSchema mappedElement = carouselElements.get(j).getMappedElement();
                 ElectiveDTO electiveDTO = getElectiveDTO(mappedElement)
-                        .setCourseId(j)
+                        .setCourseCarouselId(j)
                         .setCarouselId(i);
                 electiveDTOList.add(electiveDTO);
             }
@@ -96,7 +96,7 @@ public class ElectiveService {
                 if (pivotedList.size() <= counter) pivotedList.add(new ArrayList<>());
                 List<ElectiveDTO> electiveDTOList = pivotedList.get(counter);
                 electiveDTOList.add(electiveDTO);
-                electiveDTO.setCourseId(counter);
+                electiveDTO.setCourseCarouselId(counter);
                 counter++;
             }
         }
@@ -204,7 +204,7 @@ public class ElectiveService {
             List<ElectiveDTO> electiveDTOsortedList = value.values().stream().sorted((dto1, dto2) -> dto2.getSubscriberPartyIDs().size() - dto1.getSubscriberPartyIDs().size()).toList();
             for (ElectiveDTO electiveDTO : electiveDTOsortedList) {
                 flatList.add(electiveDTO);
-                electiveDTO.setCourseId(counter);
+                electiveDTO.setCourseCarouselId(counter);
                 counter++;
             }
         }

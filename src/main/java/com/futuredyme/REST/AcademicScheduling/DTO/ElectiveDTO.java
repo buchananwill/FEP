@@ -9,7 +9,8 @@ import java.util.List;
 
 public class ElectiveDTO {
     Integer carouselId;
-    Integer courseId;
+    Integer courseCarouselId;
+    String courseUUID;
     String courseDescription;
     List<Long> subscriberPartyIDs = new ArrayList<Long>();
     public ElectiveDTO() {
@@ -35,12 +36,12 @@ public class ElectiveDTO {
         return this;
     }
 
-    public Integer getCourseId() {
-        return courseId;
+    public Integer getCourseCarouselId() {
+        return courseCarouselId;
     }
 
-    public ElectiveDTO setCourseId(Integer courseId) {
-        this.courseId = courseId;
+    public ElectiveDTO setCourseCarouselId(Integer courseCarouselId) {
+        this.courseCarouselId = courseCarouselId;
         return this;
     }
 
