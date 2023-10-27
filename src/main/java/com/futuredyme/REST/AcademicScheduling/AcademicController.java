@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 @CrossOrigin(origins = "http://localhost:3000")
 @RestController
@@ -69,6 +70,12 @@ public class AcademicController {
     public YearGroupWithElectivesDTO getElectivesYearGroupWithAllStudents(@PathVariable Integer yearGroupIntRank) {
         System.out.println("Request logged" + yearGroupIntRank);
         return ElectiveService.getYearGroupWithElectives(yearGroupIntRank);
+    }
+
+    @PutMapping("/electives/option-block-assignments")
+    public Map<Long, List<ElectivePreferenceDTO>> putUpdatedCarouselAssignments(@RequestBody Map<Long, List<ElectivePreferenceDTO>> updatedCarouselAssignments) {
+        return ElectiveService.putCarouselAssignments(updatedCarouselAssignments);
+
     }
 
 

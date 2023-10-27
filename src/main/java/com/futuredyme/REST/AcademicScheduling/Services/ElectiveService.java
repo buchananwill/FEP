@@ -22,6 +22,7 @@ import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase.getYearGroupInt;
@@ -47,7 +48,7 @@ public class ElectiveService {
 
     private static List<List<ElectiveDTO>> extractElectiveDTOs(LeanElectiveCarouselMatrix<ServiceProductCycleSchema> courseLeanElectiveCarouselMatrix) {
         List<List<CarouselElement<ServiceProductCycleSchema>>> fullGroupingsList = courseLeanElectiveCarouselMatrix.getFullGroupingsList();
-        int[][] usageEachElement = courseLeanElectiveCarouselMatrix.countUsageEachElement();
+
         List<List<ElectiveDTO>> electiveUsageCountGrid = new ArrayList<>();
 
         int maxLength = fullGroupingsList.stream()
@@ -64,7 +65,7 @@ public class ElectiveService {
                 ServiceProductCycleSchema mappedElement = carouselElements.get(j).getMappedElement();
                 ElectiveDTO electiveDTO = getElectiveDTO(mappedElement)
                         .setCourseCarouselId(j)
-                        .setCarouselId(i);
+                        .setCarouselId((long) i);
                 electiveDTOList.add(electiveDTO);
             }
         }
@@ -75,7 +76,7 @@ public class ElectiveService {
     private static ElectiveDTO getElectiveDTO(ServiceProductCycleSchema mappedElement) {
         ElectiveDTO electiveDTO = new ElectiveDTO();
         String substring = ElectiveDTO.getElectiveDescription(mappedElement).trim();
-        return electiveDTO.setCourseDescription(substring);
+        return electiveDTO.setCourseDescription(substring).setCourseUUID(mappedElement.getServiceProductCycleSchemaId().toString());
 
 
     }
@@ -222,7 +223,7 @@ public class ElectiveService {
                 Map<ServiceProductCycleSchema, ElectiveDTO> courseElectiveDTOMap = carouselListMap.computeIfAbsent(assignedCarousel, k -> {
                     Map<ServiceProductCycleSchema, ElectiveDTO> mappedMap = new HashMap<>();
                     for (ServiceProductCycleSchema course : assignedCarousel.getCarouselCourses()) {
-                        mappedMap.put(course, getElectiveDTO(course).setCarouselId(assignedCarousel.getCarouselOrdinal()));
+                        mappedMap.put(course, getElectiveDTO(course).setCarouselId(assignedCarousel.getCarouselId()));
                     }
                     return mappedMap;
                 });
@@ -231,5 +232,58 @@ public class ElectiveService {
             }
         }
         return carouselListMap;
+    }
+
+    public static Map<Long, List<ElectivePreferenceDTO>> putCarouselAssignments(Map<Long, List<ElectivePreferenceDTO>> updatedCarouselAssignments) {
+        HibernateDatabaseAccess.getUpdateSessionFactory().inTransaction(session -> {
+            List<ElectiveRanking> updatedRankings = new ArrayList<>();
+
+            List<ElectiveRanking> electiveRankingsFromPartyIds = getElectiveRankingsFromPartyIds(session, updatedCarouselAssignments.keySet());
+
+
+            Map<ElectiveRanking, Map<String, ServiceProductCycleOrderItem>> uuidToCourseMap = electiveRankingsFromPartyIds.stream().collect(Collectors.toMap(
+                    Function.identity(),
+                    electiveRanking -> electiveRanking.getElectives().stream().collect(Collectors.toMap(
+                            spcoi -> spcoi.getCourse().getServiceProductCycleSchemaId().toString(),
+                            Function.identity()
+                    ))
+            ));
+
+            Set<Long> carouselIds = updatedCarouselAssignments.values().stream().flatMap(List::stream).map(ElectivePreferenceDTO::assignedCarouselId).collect(Collectors.toSet());
+
+            Map<Long, Carousel> carouselIdMap = session.createSelectionQuery("from Carousel c " +
+                            "where c.carouselId in :carouselIdSet", Carousel.class)
+                    .setParameter("carouselIdSet", carouselIds)
+                    .getResultList().stream().collect(Collectors.toMap(
+                            Carousel::getCarouselId,
+                            Function.identity()
+                    ));
+
+
+            carouselIdMap.keySet().forEach(System.out::println);
+
+            for (ElectiveRanking electiveRankingsFromPartyId : electiveRankingsFromPartyIds) {
+                List<ElectivePreferenceDTO> electivePreferenceDTOS = updatedCarouselAssignments.get(electiveRankingsFromPartyId.getConsumer().getParty_id());
+                Map<String, ServiceProductCycleOrderItem> stringServiceProductCycleOrderItemMap = uuidToCourseMap.get(electiveRankingsFromPartyId);
+                for (ElectivePreferenceDTO electivePreferenceDTO : electivePreferenceDTOS) {
+                    ServiceProductCycleOrderItem serviceProductCycleOrderItem = stringServiceProductCycleOrderItemMap.get(electivePreferenceDTO.courseUUID());
+                    Carousel carousel = carouselIdMap.get(electivePreferenceDTO.assignedCarouselId());
+                    if (carousel == null) {
+                        continue;
+//                        System.out.println("Null carousel: " + electivePreferenceDTO.assignedCarouselId());
+                    } else {
+                    serviceProductCycleOrderItem.setAssignedCarousel(carousel);
+//                        System.out.println("Assigned carousel: " + carousel.getCarouselId());
+                    }
+                    serviceProductCycleOrderItem.setActive(electivePreferenceDTO.isActive());
+                }
+            }
+
+
+
+            electiveRankingsFromPartyIds.forEach(session::persist);
+
+        });
+        return updatedCarouselAssignments;
     }
 }
