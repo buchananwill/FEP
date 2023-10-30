@@ -1,1 +1,1 @@
-web: java -jar build/libs/FutureEducationParadigm.main.jar
+web: java -jar build/libs/FutureEducationParadigm-1.0-SNAPSHOT.jar
