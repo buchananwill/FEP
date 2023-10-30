@@ -3,7 +3,9 @@
     <option name="ALTERNATIVE_JRE_PATH" value="17" />
     <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="true" />
     <envs>
+      <env name="cors.allowedOrigins" value="http://localhost:3000" />
       <env name="DB_PASSWORD" value="j7Q%zcufE3hHMnF" />
+      <env name="DB_URL" value="jdbc:postgresql://db.huuxdnfroxnqfpjqhemd.supabase.co:5432/postgres" />
       <env name="DB_USERNAME" value="postgres" />
       <env name="JWT_SECRET" value="andthemeekshallinherittheearth" />
     </envs>

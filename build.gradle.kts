@@ -32,6 +32,7 @@ dependencies {
     implementation("io.jsonwebtoken:jjwt-gson:0.11.5")
     implementation("io.jsonwebtoken:jjwt-jackson:0.11.5")
     implementation("io.jsonwebtoken:jjwt:0.9.1")
+    implementation("org.hibernate.orm:hibernate-core:6.3.0.CR1")
     testImplementation(platform("org.junit:junit-bom:5.9.2"))
     testImplementation("org.junit.jupiter:junit-jupiter:5.9.2")
 }

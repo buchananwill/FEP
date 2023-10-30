@@ -26,10 +26,13 @@ import static java.lang.Boolean.TRUE;
 
 public class HibernateSupabaseAccess {
 
-    private static String SUPABASE_URL = "jdbc:postgresql://db.huuxdnfroxnqfpjqhemd.supabase.co:5432/postgres";
+    private static final String DATABASE_URL = System.getenv("DB_URL");
+    private static final String DATABASE_USERNAME = System.getenv("DB_USERNAME");
+    private static final String DATABASE_PASSWORD = System.getenv("DB_PASSWORD");
+
     public static SessionFactory getUpdateSessionFactory() {
         return HibernateSupabaseAccess.getSessionFactory()
-                .setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.UPDATE.toString())
+                .setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.ACTION_UPDATE)
                 .buildSessionFactory();
 
     }
@@ -81,10 +84,10 @@ public class HibernateSupabaseAccess {
                 .addAnnotatedClass(Utilization.class)
                 .addAnnotatedClass(UtilizationType.class)
                         // PostgreSQL
-                .setProperty("hibernate.connection.url", SUPABASE_URL)
+                .setProperty("hibernate.connection.url", DATABASE_URL)
                         // Credentials
-                        .setProperty("hibernate.connection.username", System.getenv("DB_USERNAME"))
-                        .setProperty("hibernate.connection.password", System.getenv("DB_PASSWORD"))
+                        .setProperty("hibernate.connection.username", DATABASE_USERNAME)
+                        .setProperty("hibernate.connection.password", DATABASE_PASSWORD)
                         // SQL statement logging
                         .setProperty(AvailableSettings.SHOW_SQL, TRUE.toString())
                         .setProperty(AvailableSettings.FORMAT_SQL, TRUE.toString())
@@ -96,7 +99,7 @@ public class HibernateSupabaseAccess {
 
     public static SessionFactory getDropAndCreateSession() {
         return HibernateSupabaseAccess.getSessionFactory()
-                .setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.CREATE_DROP.toString())
+                .setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.SPEC_ACTION_DROP_AND_CREATE)
                 .buildSessionFactory();
     }
 }

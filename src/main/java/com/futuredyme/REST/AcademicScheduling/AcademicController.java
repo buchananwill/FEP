@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.REST.AcademicScheduling.DTO.*;
 import com.futuredyme.REST.AcademicScheduling.Services.*;
+import com.futuredyme.REST.WebConfig;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -11,7 +12,8 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
-@CrossOrigin(origins = "http://localhost:3000")
+// "http://localhost:3000"
+
 @RestController
 @RequestMapping("/api/academic")
 public class AcademicController {
@@ -28,6 +30,7 @@ public class AcademicController {
     private AuthenticationService authenticationService;
     @Autowired
     private PremisesService premisesService;
+
 
     @GetMapping("/students")
     public List<StudentDTO> getStudents(@RequestParam(value = "q", required = false) String q) {
