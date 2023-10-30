@@ -13,6 +13,7 @@ import com.futuredyme.Data.EducationScheduling.School.Builders.GroundworksByAcad
 import com.futuredyme.Data.EducationScheduling.School.Groundworks;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMetrics;
 import com.futuredyme.Data.EducationScheduling.School.TaskQueueBuilder;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
 import com.futuredyme.Data.Specific.Education.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
 import com.futuredyme.Data.HungarianAuction.Process.AllocationAuction;
@@ -24,7 +25,7 @@ import com.futuredyme.Development.Benchmark;
 import com.futuredyme.GUI.UISetup;
 import com.futuredyme.REST.AcademicScheduling.Services.ElectiveService;
 import com.futuredyme.Sandbox.*;
-import com.futuredyme.Data.HibernateDatabaseAccess;
+import com.futuredyme.Data.HibernateSupabaseAccess;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
 import org.jetbrains.annotations.NotNull;
@@ -50,7 +51,7 @@ public class Main {
 
         UISetup.initLAF();
 
-        Session openSession = HibernateDatabaseAccess.getUpdateSessionFactory().openSession();
+        Session openSession = HibernateSupabaseAccess.getUpdateSessionFactory().openSession();
         Transaction tx = null;
         try {
             tx = openSession.beginTransaction();
@@ -75,12 +76,18 @@ public class Main {
 //            juddCycleFactoryBuilder.setSubjectConstraintsActive("maths", true);
 
             Groundworks groundworks = new GroundworksByAcademicLevelOnly(juddBoxBuilder, juddCycleFactoryBuilder);
+            Set<Integer> integers = Set.of(7, 8, 9, 10, 11, 12, 13);
 
-            Map<Person, List<ServiceProductCycleSchema>> electiveChoices13 = getElectiveChoices(13);
-            Map<Person, List<ServiceProductCycleSchema>> electiveChoices12 = getElectiveChoices(12);
-            Map<Person, List<ServiceProductCycleSchema>> electiveChoices11 = getElectiveChoices(11);
-            Map<Person, List<ServiceProductCycleSchema>> electiveChoices10 = getElectiveChoices(10);
-            Map<Person, List<ServiceProductCycleSchema>> electiveChoices9 = getElectiveChoices(9);
+            Map<Integer, ServiceProductGroup> integerToAcademicLevelSpgMap = integers.stream().collect(Collectors.toMap(
+                    Function.identity(),
+                    integer -> personCache.getAcademicLevelYearGroupMap().keySet().stream().filter(spg -> spg.getGroupName().contains(integer.toString())).findFirst().orElseThrow(IllegalArgumentException::new))
+            );
+
+            Map<Person, List<ServiceProductCycleSchema>> electiveChoices13 = getElectiveChoices(integerToAcademicLevelSpgMap.get(13), openSession);
+            Map<Person, List<ServiceProductCycleSchema>> electiveChoices12 = getElectiveChoices(integerToAcademicLevelSpgMap.get(12), openSession);
+            Map<Person, List<ServiceProductCycleSchema>> electiveChoices11 = getElectiveChoices(integerToAcademicLevelSpgMap.get(11), openSession);
+            Map<Person, List<ServiceProductCycleSchema>> electiveChoices10 = getElectiveChoices(integerToAcademicLevelSpgMap.get(10), openSession);
+            Map<Person, List<ServiceProductCycleSchema>> electiveChoices9 = getElectiveChoices(integerToAcademicLevelSpgMap.get(9), openSession);
 
             Map<Person, List<ServiceProductCycleSchema>> allElectives = new HashMap<>();
             allElectives.putAll(electiveChoices13);
@@ -103,7 +110,6 @@ public class Main {
             TaskQueueBuilder taskQueueBuilder = new TaskQueueBuilder(cycleBoxCache, juddCycleFactoryBuilder.getCycleFactoryRegistry());
             taskQueueBuilder.addFocusSubject(singleSubject);
 
-            Set<Integer> integers = Set.of(7, 8, 9, 10, 11, 12, 13);
 
             personCache.getAcademicLevelYearGroupMap().keySet().stream().filter(serviceProductGroup -> integers.contains(getYearGroupInt(serviceProductGroup))).forEach(taskQueueBuilder::addAcademicLevel);
 
@@ -164,9 +170,9 @@ public class Main {
     }
 
     @NotNull
-    private static Map<Person, List<ServiceProductCycleSchema>> getElectiveChoices(int yearGroupAcademicLevel) {
+    private static Map<Person, List<ServiceProductCycleSchema>> getElectiveChoices(ServiceProductGroup academicLevelAsSpg, Session openSession) {
         HashMap<Person, List<ServiceProductCycleSchema>> personToElectiveCourses = new HashMap<>();
-        List<ElectiveRanking> electiveRankings = ElectiveService.getElectiveRankings(yearGroupAcademicLevel);
+        List<ElectiveRanking> electiveRankings = ElectiveService.getElectiveRankings(openSession, academicLevelAsSpg);
         electiveRankings.forEach(electiveRanking -> personToElectiveCourses.put(
                 electiveRanking.getConsumer(),
                 electiveRanking.getListOfActiveElectives().stream().map(ServiceProductCycleOrderItem::getCourse).toList()));

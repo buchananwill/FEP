@@ -4,7 +4,7 @@ import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
 import com.futuredyme.Data.Generic.Scheduling.Models.TimeSpan;
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
-import com.futuredyme.Data.HibernateDatabaseAccess;
+import com.futuredyme.Data.HibernateSupabaseAccess;
 
 import java.time.DayOfWeek;
 import java.time.Duration;
@@ -18,7 +18,7 @@ import java.util.stream.IntStream;
 public class JuddTimetableConstants {
 
     public static void main(String[] args) {
-        HibernateDatabaseAccess.getUpdateSessionFactory().inTransaction(session -> {
+        HibernateSupabaseAccess.getUpdateSessionFactory().inTransaction(session -> {
             session.persist(JuddTimetableConstants.buildTimetable());
             session.flush();
                 }

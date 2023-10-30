@@ -70,8 +70,7 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
         if (taskBatchForwardsQueue==null) initTaskBatchForwardsQueue();
         List<Double> list = new ArrayList<>();
 
-//        if (pendingAllocationTokens.size() != 1) throw new IllegalStateException(
-//                "Cannot deduce correct factories to poll while multiple allocations are running.");
+
         int entryTokenSize = combinedCycleSubSpan.getSize();
 
         // Entry token is set to live when in use by an auction.

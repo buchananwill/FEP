@@ -2,7 +2,7 @@ package com.futuredyme.REST.AcademicScheduling.Services;
 
 import com.futuredyme.REST.AcademicScheduling.DTO.ScheduleCell;
 import com.futuredyme.REST.AcademicScheduling.DTO.ScheduleInstance;
-import com.futuredyme.Data.HibernateDatabaseAccess;
+import com.futuredyme.Data.HibernateSupabaseAccess;
 import com.futuredyme.Utils.StringUtils;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -29,15 +29,15 @@ public class ScheduleService {
 
 
     public ScheduleInstance getScheduleInstance(Integer id) {
-        SessionFactory updateSession = HibernateDatabaseAccess.getUpdateSessionFactory();
+        SessionFactory updateSession = HibernateSupabaseAccess.getUpdateSessionFactory();
         Session session = updateSession.openSession();
 
         List<String> cellContentList = session.createSelectionQuery(
-                        "select asub.name " +
+                        "select pbas " +
                                 " from LessonCycle as lc " +
                                 "join lc.lessons as l " +
-                                "join lc.course as c " +
-                                "join c.curriculum.academicSubject as asub " +
+                                "join lc.serviceProductCycleSchema as spcs " +
+                                "join spcs.serviceProductType.name as pbas " +
                                 "join l.cycleSubSpans as css " +
                                 "join lc.enrolledPersons as ep " +
                                 "where ep.party_id = :requestedScheduleId " +

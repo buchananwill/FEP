@@ -4,7 +4,7 @@ import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.*;
 import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
-import com.futuredyme.Data.HibernateDatabaseAccess;
+import com.futuredyme.Data.HibernateSupabaseAccess;
 import org.hibernate.Session;
 
 import java.util.*;
@@ -15,7 +15,7 @@ import static com.futuredyme.Sandbox.JuddCoursePresets.YEAR_GROUP_TYPE_NAME;
 public class GenerateStudentBodyWithElectives {
 
     public static void main(String[] args) {
-        try (Session openSession = HibernateDatabaseAccess.getUpdateSessionFactory().openSession()) {
+        try (Session openSession = HibernateSupabaseAccess.getUpdateSessionFactory().openSession()) {
             openSession.beginTransaction();
 
             RandomNameGenerator randomNameGenerator = new RandomNameGenerator();

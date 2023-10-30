@@ -12,9 +12,9 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Party.Role.ContextualRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Role.Transactional.GroupLeader;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.*;
 import com.futuredyme.Data.Generic.Scheduling.Models.*;
-import com.futuredyme.Data.Specific.Education.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Specific.Education.ElectiveKey;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
+import com.futuredyme.Data.Specific.Education.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Specific.Groups.Department;
 import com.futuredyme.Data.Specific.Groups.Faculty;
 import org.hibernate.SessionFactory;
@@ -24,9 +24,12 @@ import org.hibernate.tool.schema.Action;
 
 import static java.lang.Boolean.TRUE;
 
-public class HibernateDatabaseAccess {
+public class HibernateLocalDatabaseAccess {
+
+
+
     public static SessionFactory getUpdateSessionFactory() {
-        return HibernateDatabaseAccess.getSessionFactory()
+        return HibernateLocalDatabaseAccess.getSessionFactory()
                 .setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.ACTION_UPDATE)
                 .buildSessionFactory();
 
@@ -93,7 +96,7 @@ public class HibernateDatabaseAccess {
     }
 
     public static SessionFactory getDropAndCreateSession() {
-        return HibernateDatabaseAccess.getSessionFactory()
+        return HibernateLocalDatabaseAccess.getSessionFactory()
                 .setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.SPEC_ACTION_DROP_AND_CREATE)
                 .buildSessionFactory();
     }

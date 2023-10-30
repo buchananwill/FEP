@@ -8,7 +8,7 @@ import com.futuredyme.Data.EducationScheduling.Course.Builder;
 import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
-import com.futuredyme.Data.HibernateDatabaseAccess;
+import com.futuredyme.Data.HibernateSupabaseAccess;
 import org.hibernate.SessionFactory;
 
 import java.util.*;
@@ -31,7 +31,7 @@ public class JuddCoursePresets implements CoursePresets {
 
     public static void main(String[] args) {
         JuddCoursePresets juddCoursePresets = new JuddCoursePresets();
-        SessionFactory dropAndCreateSession = HibernateDatabaseAccess.getDropAndCreateSession();
+        SessionFactory dropAndCreateSession = HibernateSupabaseAccess.getDropAndCreateSession();
         dropAndCreateSession.inTransaction(session -> {
         TestPersistence.persistEntitySource(session, juddCoursePresets.allCourses.stream().toList());
         TestPersistence.persistEntitySource(session, juddCoursePresets.carouselMap);

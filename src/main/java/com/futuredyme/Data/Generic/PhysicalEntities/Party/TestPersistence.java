@@ -7,7 +7,7 @@ import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
 import com.futuredyme.Sandbox.*;
-import com.futuredyme.Data.HibernateDatabaseAccess;
+import com.futuredyme.Data.HibernateSupabaseAccess;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 
@@ -44,7 +44,7 @@ public class TestPersistence {
             people.get(i).setMiddleNames(list);
         }
 
-        SessionFactory sessionFactory = HibernateDatabaseAccess.getDropAndCreateSession();
+        SessionFactory sessionFactory = HibernateSupabaseAccess.getDropAndCreateSession();
 
 //        Session session = sessionFactory.openSession();
 

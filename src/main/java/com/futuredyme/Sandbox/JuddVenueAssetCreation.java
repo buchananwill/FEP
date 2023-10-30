@@ -4,7 +4,7 @@ import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.Asset;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetGroupType;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetType;
-import com.futuredyme.Data.HibernateDatabaseAccess;
+import com.futuredyme.Data.HibernateSupabaseAccess;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
@@ -53,7 +53,7 @@ public class JuddVenueAssetCreation {
         List<String> burtonFloors = createFloorList("First Floor, Entrance Level");
         List<String> ashtonFloors = createFloorList("First Floor");
 
-        SessionFactory updateSessionFactory = HibernateDatabaseAccess.getUpdateSessionFactory();
+        SessionFactory updateSessionFactory = HibernateSupabaseAccess.getUpdateSessionFactory();
         AssetGroup theJuddSchool = null;
 
         Session session = updateSessionFactory.openSession();
