@@ -178,6 +178,8 @@ public class ElectiveService {
         } catch (Exception e) {
             e.printStackTrace();
             if (tx != null) session.close();
+        } finally {
+            session.close();
         }
         return responseDTO;
     }
@@ -282,7 +284,7 @@ public class ElectiveService {
 
 
             electiveRankingsFromPartyIds.forEach(session::persist);
-
+            session.close();
         });
         return updatedCarouselAssignments;
     }

@@ -112,6 +112,7 @@ public class StudentService {
                         StudentDTO studentDTO = StudentDTO.extractFromPerson(person, yearGroupInt);
                         studentDTOList.add(studentDTO);
                     });
+                    session.close();
                 });
         return studentDTOList;
     }

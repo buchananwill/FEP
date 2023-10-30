@@ -53,6 +53,7 @@ public class PremisesService {
                     });
             responseList.addAll(idToDTOMap.values());
             responseList.sort(Comparator.comparing(ClassRoomDTO::getBuilding).thenComparing(ClassRoomDTO::getName));
+            session.close();
         });
         return responseList;
     }

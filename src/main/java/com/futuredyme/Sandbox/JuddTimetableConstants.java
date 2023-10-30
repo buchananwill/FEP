@@ -21,6 +21,7 @@ public class JuddTimetableConstants {
         HibernateSupabaseAccess.getUpdateSessionFactory().inTransaction(session -> {
             session.persist(JuddTimetableConstants.buildTimetable());
             session.flush();
+            session.close();
                 }
         );
     }
