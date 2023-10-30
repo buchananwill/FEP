@@ -30,7 +30,7 @@ public class HibernateLocalDatabaseAccess {
 
     public static SessionFactory getUpdateSessionFactory() {
         return HibernateLocalDatabaseAccess.getSessionFactory()
-                .setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.ACTION_UPDATE)
+                .setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.UPDATE.name())
                 .buildSessionFactory();
 
     }
@@ -97,7 +97,7 @@ public class HibernateLocalDatabaseAccess {
 
     public static SessionFactory getDropAndCreateSession() {
         return HibernateLocalDatabaseAccess.getSessionFactory()
-                .setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.SPEC_ACTION_DROP_AND_CREATE)
+                .setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.CREATE_DROP.toString())
                 .buildSessionFactory();
     }
 }

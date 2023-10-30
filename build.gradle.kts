@@ -1,8 +1,13 @@
+import org.springframework.boot.gradle.tasks.bundling.BootJar
+
 plugins {
+    id("org.springframework.boot") version "3.1.5"
     id("java")
 }
 
-group = "com.futuredigm"
+apply(plugin = "io.spring.dependency-management")
+
+group = "com.futuredyme"
 version = "1.0-SNAPSHOT"
 
 repositories {
@@ -31,6 +36,16 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter:5.9.2")
 }
 
+springBoot {
+    buildInfo()
+    mainClass.set("com.futuredyme.REST.MyApplication")
+}
+
+
+
+
+
 tasks.test {
     useJUnitPlatform()
 }
+

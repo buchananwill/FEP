@@ -29,7 +29,7 @@ public class HibernateSupabaseAccess {
     private static String SUPABASE_URL = "jdbc:postgresql://db.huuxdnfroxnqfpjqhemd.supabase.co:5432/postgres";
     public static SessionFactory getUpdateSessionFactory() {
         return HibernateSupabaseAccess.getSessionFactory()
-                .setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.ACTION_UPDATE)
+                .setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.UPDATE.toString())
                 .buildSessionFactory();
 
     }
@@ -96,7 +96,7 @@ public class HibernateSupabaseAccess {
 
     public static SessionFactory getDropAndCreateSession() {
         return HibernateSupabaseAccess.getSessionFactory()
-                .setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.SPEC_ACTION_DROP_AND_CREATE)
+                .setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.CREATE_DROP.toString())
                 .buildSessionFactory();
     }
 }
