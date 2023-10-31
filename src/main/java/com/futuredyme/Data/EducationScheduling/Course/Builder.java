@@ -11,8 +11,8 @@ public class Builder {
     private static final int DEFAULT_STUDENTS_PER_TEACHER = 30;
     private final ServiceProductCycleSchema serviceProductCycleSchema;
 
-    public Builder(ServiceProductType serviceProductType) {
-        this.serviceProductCycleSchema = new ServiceProductCycleSchema(serviceProductType);
+    public Builder(ServiceProductType serviceType) {
+        this.serviceProductCycleSchema = new ServiceProductCycleSchema(serviceType);
         this.serviceProductCycleSchema.setStudentToTeacherRatio(DEFAULT_STUDENTS_PER_TEACHER);
         this.serviceProductCycleSchema.setServiceProductCycleSchemaId(UUID.randomUUID());
     }

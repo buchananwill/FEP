@@ -1,6 +1,6 @@
 package com.futuredyme.Development;
 
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductBasis;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductCategory;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
@@ -121,12 +121,12 @@ public class Benchmark {
 
         ArrayList<TessellationBox<CycleFactory>> masterTeacherBoxList = new ArrayList<>();
 
-        Map<ServiceProductBasis, Set<LessonCycle>> groupedCycles = cycleRegistry.stream()
+        Map<ServiceProductCategory, Set<LessonCycle>> groupedCycles = cycleRegistry.stream()
                 .collect(Collectors.groupingBy(LessonCycle::getSubject, Collectors.toSet()
                         )
                 );
 
-        for (ServiceProductBasis key : groupedCycles.keySet()
+        for (ServiceProductCategory key : groupedCycles.keySet()
         ) {
 
             if (key.getName().equals(CAROUSEL_ASSET_NAME)) continue;
@@ -171,21 +171,21 @@ public class Benchmark {
     }
 
     public static void peakConcurrencyPerDepartment(SubjectConcurrencySnapshot lessonCyclesSnapshot, TimetableQuery timetableQuery) {
-        List<ServiceProductBasis> allSubjects = lessonCyclesSnapshot.getAllSubjects();
+        List<ServiceProductCategory> allSubjects = lessonCyclesSnapshot.getAllSubjects();
         Set<CycleSubSpan> allPeriods = timetableQuery.getAllPeriods();
         System.out.println("Max concurrency per subject:");
-        for (ServiceProductBasis serviceProductBasis : allSubjects) {
+        for (ServiceProductCategory serviceProductCategory : allSubjects) {
             boolean seen = false;
             Integer best = null;
             for (CycleSubSpan cycleSubSpan : allPeriods) {
-                Integer concurrency = lessonCyclesSnapshot.getConcurrency(serviceProductBasis, cycleSubSpan);
+                Integer concurrency = lessonCyclesSnapshot.getConcurrency(serviceProductCategory, cycleSubSpan);
                 if (!seen || concurrency.compareTo(best) > 0) {
                     seen = true;
                     best = concurrency;
                 }
             }
             Integer maxConcurrency = seen ? best : 0;
-            System.out.println(serviceProductBasis + " - " + maxConcurrency);
+            System.out.println(serviceProductCategory + " - " + maxConcurrency);
         }
     }
 

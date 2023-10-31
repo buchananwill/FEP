@@ -9,7 +9,7 @@ import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
-import com.futuredyme.Data.HibernateSupabaseAccess;
+import com.futuredyme.Data.HibernateDatabaseAccess;
 import com.futuredyme.Data.Specific.Education.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
 import com.futuredyme.REST.AcademicScheduling.DTO.ElectiveDTO;
@@ -112,7 +112,7 @@ public class ElectiveService {
         Set<Long> personIdSet = yearGroup.getMembersOfGroup().stream().filter(party -> party instanceof Person).map(Party::getParty_id).collect(Collectors.toSet());
 
 
-        try (Session session = HibernateSupabaseAccess.getUpdateSessionFactory().openSession()) {
+        try (Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession()) {
             return getElectiveRankingsFromPartyIds(session, personIdSet);
         }
     }
@@ -163,7 +163,7 @@ public class ElectiveService {
     public static YearGroupWithElectivesDTO getYearGroupWithElectives(Integer yearGroupIntRank) {
         YearGroupWithElectivesDTO responseDTO = null;
         Transaction tx = null;
-        Session session = HibernateSupabaseAccess.getUpdateSessionFactory().openSession();
+        Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession();
         try {
             tx = session.beginTransaction();
             PartyGroup yearGroup = StudentService.getSingleYearGroup(session, yearGroupIntRank);
@@ -237,7 +237,7 @@ public class ElectiveService {
     }
 
     public static Map<Long, List<ElectivePreferenceDTO>> putCarouselAssignments(Map<Long, List<ElectivePreferenceDTO>> updatedCarouselAssignments) {
-        HibernateSupabaseAccess.getUpdateSessionFactory().inTransaction(session -> {
+        HibernateDatabaseAccess.getUpdateSessionFactory().inTransaction(session -> {
             List<ElectiveRanking> updatedRankings = new ArrayList<>();
 
             List<ElectiveRanking> electiveRankingsFromPartyIds = getElectiveRankingsFromPartyIds(session, updatedCarouselAssignments.keySet());

@@ -1,13 +1,18 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductBasis;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductType;
+
 import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
-import com.futuredyme.Data.Specific.Groups.Department;
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
+import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductCategory;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductType;
+
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.*;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderRoleType;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserRoleType;
 
 import java.util.*;
 import java.util.stream.Collectors;
+
 
 import static com.futuredyme.Sandbox.SubjectName.*;
 
@@ -31,7 +36,6 @@ public class RandomTeachers {
 
     }
 
-    private final JuddCoursePresets coursePresets;
     private static final RandomNameGenerator randomNameGenerator = new RandomNameGenerator();
 
     private static final Map<SubjectName, Integer> TEACHER_NUMBERS_1 = Map.of(
@@ -67,29 +71,71 @@ public class RandomTeachers {
             REGISTRATION, 0
             );
 
-    public RandomTeachers(JuddCoursePresets coursePresets) {
-        this.coursePresets = coursePresets;
+    private static final String ORGANISATION_DIVISION_GROUP_TYPE_NAME = "Division";
+    public static final PartyGroupType DIVISION = new PartyGroupType(ORGANISATION_DIVISION_GROUP_TYPE_NAME);
+    public static final String FACULTY_GROUP_NAME = "Faculty";
+    private static final String DEPARTMENT_TYPE_NAME = "Department";
+    private static final PartyGroupType DEPARTMENT = new PartyGroupType(DEPARTMENT_TYPE_NAME);
+    private static final ProviderRoleType SUBJECT_DEPARTMENT = new ProviderRoleType(DEPARTMENT_TYPE_NAME);
+    private static final UserRoleType DEPARTMENT_EMPLOYER = new UserRoleType(DEPARTMENT_TYPE_NAME);
+    private static final String TEACHER_ROLE_TYPE_NAME = "Teacher";
+    private static final ProviderRoleType TEACHER = new ProviderRoleType(TEACHER_ROLE_TYPE_NAME);
+
+    public RandomTeachers(CoursePresets coursePresets) {
     }
 
-    public Department getRandomTeachers(int howMany, ServiceProductBasis serviceProductBasis) {
-        Department department = new Department();
+    public List<PartyRoleInstance> getRandomTeachers(int howMany, ServiceProductCategory serviceProductCategory) {
+        PartyGroup department = new PartyGroup()
+                .setPartyGroupType(RandomTeachers.DEPARTMENT)
+                .setName(serviceProductCategory.getName() + " " + DEPARTMENT_TYPE_NAME);
+
+
+        // Set up the Service ProviderRoleType for this subject department.
+        ProviderRoleType providerRoleType = new ProviderRoleType();
+        providerRoleType.setParentType(TEACHER);
+        providerRoleType.setServiceProviderCategory(serviceProductCategory);
+        providerRoleType.setName(serviceProductCategory.getName() + " " + TEACHER_ROLE_TYPE_NAME);
+
+        // Set up the department itself, with user and provider roles.
+        PartyRoleInstance departmentEmployer = new PartyRoleInstance()
+                .setPartyRoleType(DEPARTMENT_EMPLOYER)
+                .setPartyAssignedToRole(department)
+                .setRoleName(serviceProductCategory.getName() + " " + DEPARTMENT_TYPE_NAME + " Employer");
+
+        PartyRoleInstance departmentProvider = new PartyRoleInstance()
+                .setRoleName(serviceProductCategory.getName() + " " + DEPARTMENT_TYPE_NAME)
+                .setPartyRoleType(SUBJECT_DEPARTMENT)
+                .setPartyAssignedToRole(department);
+
+
         List<Person> people = Utils.generatePersons(howMany, randomNameGenerator);
+        department.getMembersOfGroup().addAll(people);
 
-        department.setSubjectDomains(new HashSet<>(Collections.singleton(serviceProductBasis)));
-        department.setMembersOfGroup(new HashSet<>(people));
+        List<PartyRoleInstance> list = people.stream().map(person -> new PartyRoleInstance().setPartyRoleType(providerRoleType)).toList();
 
-        return department;
+
+        ArrayList<PartyRoleInstance> partyRoleInstances = new ArrayList<>(list);
+        partyRoleInstances.add(departmentEmployer);
+        partyRoleInstances.add(departmentProvider);
+
+        return partyRoleInstances;
     }
 
-    public static List<Department> getJuddPresetDepartments(JuddCoursePresets juddCoursePresets) {
-        RandomTeachers randomTeachers = new RandomTeachers(juddCoursePresets);
+    public static List<PartyRoleInstance> getJuddPresetDepartments(CoursePresets coursePresets) {
+        RandomTeachers randomTeachers = new RandomTeachers(coursePresets);
+        SUBJECT_DEPARTMENT.setPersonCanPerformRole(false);
+        ServiceProductCategory secondarySchoolTeaching = coursePresets.getSecondarySchoolTeaching();
+        TEACHER.setServiceProviderCategory(secondarySchoolTeaching);
 
-        return juddCoursePresets.getAllCourses()
+
+
+        return coursePresets.getAllCourses()
                 .stream()
                 .map(ServiceProductCycleSchema::getServiceProductType)
                 .map(ServiceProductType::getProductBasis)
                 .distinct()
-                .map(subject -> randomTeachers.getRandomTeachers(juddCoursePresets.getTeachersPerSubject(subject), subject))
+                .map(subject -> randomTeachers.getRandomTeachers(coursePresets.getTeachersPerSubject(subject), subject))
+                .flatMap(List::stream)
                 .toList();
 
     }

@@ -2,8 +2,8 @@ package com.futuredyme.Sandbox;
 
 import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductCategory;
 import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductBasis;
 import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
 import org.hibernate.Session;
@@ -15,6 +15,10 @@ import java.util.stream.Collectors;
 import static com.futuredyme.Sandbox.JuddCoursePresets.CAROUSEL_ASSET_NAME;
 
 public class JuddCoursePresetsFromDatabase implements CoursePresets {
+
+    private Map<ServiceProductCategory, Integer> teachersPerSubjectMap = new HashMap<>();
+
+
 
     private final Map<ServiceProductGroup, Map<String, ServiceProductCycleSchema>> yearSubjectCourseMap;
 
@@ -55,8 +59,8 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
     }
 
     public JuddCoursePresetsFromDatabase(Session openSession, String subject) {
-        List<ServiceProductCycleSchema> serviceProductCycleSchemaList = openSession.createSelectionQuery("from ServiceProductCycleSchema " +
-                        "where serviceProductType.productBasis = :subjectName", ServiceProductCycleSchema.class)
+        List<ServiceProductCycleSchema> serviceProductCycleSchemaList = openSession.createSelectionQuery("from ServiceProductCycleSchema spcs " +
+                        "where spcs.serviceProductType.productBasis = :subjectName", ServiceProductCycleSchema.class)
                 .setParameter("subjectName", subject.toUpperCase())
                 .getResultList();
 
@@ -82,6 +86,11 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
         };
     }
 
+    @Override
+    public int getTeachersPerSubject(ServiceProductCategory subject) {
+        return this.teachersPerSubjectMap.get(subject);
+    }
+
     public static int getYearGroupInt(ServiceProductGroup serviceProductGroup) {
         for (int i = 7; i < 14; i++) {
             if (serviceProductGroup.getName().contains(String.valueOf(i))) return i;
@@ -91,7 +100,7 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
 
     public static int getYearGroupInt(PartyGroup partyGroup) {
         for (int i = 7; i < 14; i++) {
-            if (partyGroup.getGroupName().getGroupName().contains(String.valueOf(i))) return i;
+            if (partyGroup.getName().contains(String.valueOf(i))) return i;
         }
         return -1;
     }
@@ -163,7 +172,7 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
 
     // TODO find better heuristics to arrived within these constraints.
     @Override
-    public int getBandwdithLimit(ServiceProductBasis subject) {
+    public int getBandwdithLimit(ServiceProductCategory subject) {
         if (subject.getName().equals(CAROUSEL_ASSET_NAME)) return 30;
         SubjectName subjectName = SubjectName.valueOf(subject.getName());
         switch (subjectName) {
@@ -189,7 +198,7 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
     }
 
     @Override
-    public Set<ServiceProductBasis> getAllSubjects() {
+    public Set<ServiceProductCategory> getAllSubjects() {
         return yearSubjectCourseMap.values()
                 .stream()
                 .flatMap(stringCourseMap -> stringCourseMap.values().stream())
@@ -210,5 +219,10 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
     @Override
     public Set<ServiceProductCycleSchema> getAllCourses() {
         return yearSubjectCourseMap.values().stream().map(Map::values).flatMap(Collection::stream).collect(Collectors.toSet());
+    }
+
+    @Override
+    public ServiceProductCategory getSecondarySchoolTeaching() {
+        return null;
     }
 }

@@ -17,16 +17,16 @@ public final class ServiceProductType {
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "product_basis_id")
-    private ServiceProductBasis productBasis;
+    private ServiceProductCategory productBasis;
 
-    public ServiceProductType(ServiceProductBasis productBasis) {
+    public ServiceProductType(ServiceProductCategory productBasis) {
         setProductBasis(productBasis);
     }
 
     public ServiceProductType() {
     }
 
-    public ServiceProductType(String name, ServiceProductBasis productBasis) {
+    public ServiceProductType(String name, ServiceProductCategory productBasis) {
         setName(name);
         setProductBasis(productBasis);
     }
@@ -40,12 +40,12 @@ public final class ServiceProductType {
         this.name = curriculumDescription;
     }
 
-    public ServiceProductBasis getProductBasis() {
+    public ServiceProductCategory getProductBasis() {
         return productBasis;
     }
 
-    public void setProductBasis(ServiceProductBasis serviceProductBasis) {
-        this.productBasis = serviceProductBasis;
+    public void setProductBasis(ServiceProductCategory serviceProductCategory) {
+        this.productBasis = serviceProductCategory;
     }
 
 

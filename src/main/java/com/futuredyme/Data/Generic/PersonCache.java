@@ -1,27 +1,27 @@
-package com.futuredyme.Data.Generic.PhysicalEntities.Party;
+package com.futuredyme.Data.Generic;
 
 import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
 import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroupType;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.*;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserRoleType;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
 import com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase;
 import org.hibernate.Session;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.futuredyme.Sandbox.JuddCoursePresets.*;
 import static com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase.getYearGroupInt;
 
-public class PersonCache implements PersonRegistryReadOnly{
+public class PersonCache implements PersonRegistryReadOnly {
     private final Map<Person, ServiceProductGroup> personAcademicLevelMap = new HashMap<>();
-    private final Map<String, PartyRole> declarativeRoles = new HashMap<>();
+    private final Map<String, Set<PartyRoleInstance>> roleTypeNameInstanceMap = new HashMap<>();
     private final Map<ServiceProductGroup, PartyGroup> academicLevelYearGroupMap = new HashMap<>();
     private Map<Person, ElectiveRanking> personElectiveRankingMap = new HashMap<>();
     private final PartyGroupType yearGroup;
+    private final Map<String, UserRoleType> userRoleMap = new HashMap<>();
 
     public PersonCache(PartyGroupType yearGroup) {
         this.yearGroup = yearGroup;
@@ -64,7 +64,7 @@ public class PersonCache implements PersonRegistryReadOnly{
                 .map(party -> (Person) party)
                 .forEach(person -> personAcademicLevelMap.put(person, key)));
 
-        openSession.createSelectionQuery("from PartyRole", PartyRole.class).getResultList().forEach(role -> declarativeRoles.put(role.getRoleName(), role));
+        openSession.createSelectionQuery("from UserRoleType", UserRoleType.class).getResultList().forEach(role -> userRoleMap.put(role.getName(), role));
 
         openSession.createSelectionQuery("from ElectiveRanking", ElectiveRanking.class).getResultList().forEach(er -> personElectiveRankingMap.put(er.getConsumer(), er));
     }
@@ -103,10 +103,12 @@ public class PersonCache implements PersonRegistryReadOnly{
 
     public void addPerson(Person entry, ServiceProductGroup serviceProductGroup) {
         this.personAcademicLevelMap.put(entry, serviceProductGroup);
-        PartyGroup yearGroup = academicLevelYearGroupMap.computeIfAbsent(serviceProductGroup, k -> new PartyGroup());
-        yearGroup.setPartyGroupType(this.yearGroup);
+        PartyGroup yearGroup = academicLevelYearGroupMap.computeIfAbsent(serviceProductGroup, k -> new PartyGroup()
+                .setPartyGroupType(this.yearGroup)
+                .setName(serviceProductGroup.getGroupName()));
+
         yearGroup.addParty(entry);
-        yearGroup.setGroupName(new GroupName(serviceProductGroup.getGroupName()));
+
     }
 
 
@@ -114,16 +116,16 @@ public class PersonCache implements PersonRegistryReadOnly{
         this.personAcademicLevelMap.remove(entry);
     }
 
-    public Map<String, PartyRole> getDeclarativeRoles() {
-        return declarativeRoles;
+    public Map<String, UserRoleType> getUserRoleTypesMap() {
+        return userRoleMap;
     }
 
-    public PartyRole getDeclarativeRoleByName(String name) {
-        return declarativeRoles.get(name);
+    public UserRoleType getUserRoleTypeByName(String name) {
+        return userRoleMap.get(name);
     }
 
-    public void putDeclarativeRoleByName(PartyRole partyRole) {
-        declarativeRoles.put(partyRole.getRoleName(), partyRole);
+    public void putRoleTypesByTypeName(UserRoleType userRoleType) {
+        userRoleMap.put(userRoleType.getName(), userRoleType);
     }
 
     public List<Person> getPersonsInYear(int academicLevelId) {

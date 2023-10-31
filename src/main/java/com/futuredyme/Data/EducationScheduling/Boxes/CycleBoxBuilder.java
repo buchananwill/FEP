@@ -2,8 +2,9 @@ package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleDomainFactory;
+import com.futuredyme.Data.Generic.PersonRegistryReadOnly;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.PersonRegistryReadOnly;
+
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 
 import java.time.Duration;

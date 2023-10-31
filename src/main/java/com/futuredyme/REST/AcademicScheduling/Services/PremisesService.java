@@ -5,7 +5,7 @@ import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetGroupTyp
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetType;
 import com.futuredyme.REST.AcademicScheduling.DTO.ClassRoomDTO;
 import com.futuredyme.Sandbox.JuddVenueAssetCreation;
-import com.futuredyme.Data.HibernateSupabaseAccess;
+import com.futuredyme.Data.HibernateDatabaseAccess;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -24,7 +24,7 @@ public class PremisesService {
         AssetGroupType building = JuddVenueAssetCreation.BUILDING;
         AssetGroupType floor = JuddVenueAssetCreation.FLOOR;
 
-        HibernateSupabaseAccess.getUpdateSessionFactory().inTransaction(session -> {
+        HibernateDatabaseAccess.getUpdateSessionFactory().inTransaction(session -> {
             AssetGroup schoolPremises = session.createSelectionQuery("from AssetGroup ag " +
                             "where ag.assetGroupType.name = :name", AssetGroup.class)
                     .setParameter("name", JuddVenueAssetCreation.campus.getName())

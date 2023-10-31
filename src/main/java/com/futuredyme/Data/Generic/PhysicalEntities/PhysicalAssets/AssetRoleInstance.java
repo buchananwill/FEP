@@ -5,10 +5,10 @@ import jakarta.persistence.*;
 import java.util.Objects;
 import java.util.Set;
 @Entity
-public class AssetRole {
+public class AssetRoleInstance {
 
-    @ManyToMany
-    private Set<Asset> asset; // The assets associated with this role.
+    @ManyToOne
+    private Asset asset; // The assets associated with this role.
     private String assetRoleName; // The role this asset is playing.
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private AssetRoleType assetRoleType;
@@ -16,20 +16,20 @@ public class AssetRole {
     @GeneratedValue
     private Long assetRoleId;
 
-    public AssetRole(Set<Asset> asset, String assetRoleName, AssetRoleType assetRoleType) {
+    public AssetRoleInstance(Asset asset, String assetRoleName, AssetRoleType assetRoleType) {
         this.asset = asset;
         this.assetRoleName = assetRoleName;
         this.assetRoleType = assetRoleType;
     }
 
-    public AssetRole() {
+    public AssetRoleInstance() {
     }
 
-    public Set<Asset> getAsset() {
+    public Asset getAsset() {
         return asset;
     }
 
-    public void setAsset(Set<Asset> asset) {
+    public void setAsset(Asset asset) {
         this.asset = asset;
     }
 
@@ -65,8 +65,8 @@ public class AssetRole {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof AssetRole assetRole)) return false;
-        return Objects.equals(assetRoleId, assetRole.assetRoleId);
+        if (!(o instanceof AssetRoleInstance assetRoleInstance)) return false;
+        return Objects.equals(assetRoleId, assetRoleInstance.assetRoleId);
     }
 
 }

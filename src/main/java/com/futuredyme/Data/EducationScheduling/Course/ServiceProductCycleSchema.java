@@ -1,9 +1,10 @@
 package com.futuredyme.Data.EducationScheduling.Course;
 
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductType;
+
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductType;
 import com.futuredyme.Data.HungarianAuction.Elements.EntryToken;
 import jakarta.persistence.*;
 
@@ -86,8 +87,8 @@ public class ServiceProductCycleSchema {
         return serviceProductType;
     }
 
-    public void setServiceProductType(ServiceProductType serviceProductType) {
-        this.serviceProductType = serviceProductType;
+    public void setServiceProductType(ServiceProductType serviceType) {
+        this.serviceProductType = serviceType;
     }
 
     public List<EntryToken<CycleFactory>> getAllocationEntryTokens() {

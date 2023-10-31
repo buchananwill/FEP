@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Generic.PhysicalEntities.Party;
 
+import com.futuredyme.Data.Generic.PhysicalEntities.CircularHierarchyException;
 import jakarta.persistence.*;
 
 import java.util.HashSet;
@@ -11,7 +12,7 @@ public class PartyGroup extends Party {
 
     @ManyToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private Set<Party> membersOfGroup = new HashSet<>();
-    private GroupName groupName;
+    private String groupName;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private PartyGroupType partyGroupType;
 
@@ -22,8 +23,9 @@ public class PartyGroup extends Party {
         return partyGroupType;
     }
 
-    public void setPartyGroupType(PartyGroupType partyGroupType) {
+    public PartyGroup setPartyGroupType(PartyGroupType partyGroupType) {
         this.partyGroupType = partyGroupType;
+        return this;
     }
 
     public Set<Party> getMembersOfGroup() {
@@ -31,7 +33,24 @@ public class PartyGroup extends Party {
     }
 
     public void setMembersOfGroup(Set<Party> membersOfGroup) {
+        membersOfGroup.forEach(party -> {
+            if (party instanceof PartyGroup childGroup) {
+                Set<Party> membersIncludingChildren = childGroup.getMembersIncludingChildren();
+                if (membersIncludingChildren.contains(this))
+                    throw new CircularHierarchyException("Circular hierarchy: " + this + " already child of " + childGroup);
+            }
+        });
         this.membersOfGroup = membersOfGroup;
+    }
+
+    public Set<Party> getMembersIncludingChildren() {
+        Set<Party> parties = new HashSet<>(getMembersOfGroup());
+        getMembersOfGroup().forEach(party -> {
+            if (party instanceof PartyGroup childGroup) {
+                parties.addAll(childGroup.getMembersIncludingChildren());
+            }
+        });
+        return parties;
     }
 
     public boolean addParty(Party party) {
@@ -42,19 +61,12 @@ public class PartyGroup extends Party {
         return membersOfGroup.remove(party);
     }
 
-    public GroupName getGroupName() {
+    public String getName() {
         return groupName;
     }
-
-    public void setGroupName(GroupName groupName) {
-        this.groupName = groupName;
-    }
     
-    public String getName() {
-        return groupName.getGroupName();
-    }
-    
-    public void setName(String name) {
-        groupName.setGroupName(name);
+    public PartyGroup setName(String name) {
+        this.groupName = name;
+        return this;
     }
 }

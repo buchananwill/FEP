@@ -6,7 +6,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryRegistryReadOnly;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskBatch;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskRequest;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductBasis;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductCategory;
 
 import java.util.*;
 
@@ -20,7 +20,7 @@ public class TaskQueueBuilder {
     private final Set<TaskBatch<CycleFactory>> taskBatchSortedSet;
     private final Map<TaskBatch<CycleFactory>, MultiLayerCycleBox> taskBatchMultiLayerCycleBoxMap = new HashMap<>();
     private final Map<TaskBatch<CycleFactory>, ServiceProductGroup> taskBatchYearGroupMap = new HashMap<>();
-    private final List<ServiceProductBasis> focusSubjects =new ArrayList<>();
+    private final List<ServiceProductCategory> focusSubjects =new ArrayList<>();
 
     public TaskQueueBuilder(CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly, CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly) {
         this.cycleBoxRegistryReadOnly = cycleBoxRegistryReadOnly;
@@ -108,7 +108,7 @@ public class TaskQueueBuilder {
         return  taskBatchMultiLayerCycleBoxMap;
     }
 
-    public void addFocusSubject(ServiceProductBasis singleSubject) {
+    public void addFocusSubject(ServiceProductCategory singleSubject) {
         this.focusSubjects.add(singleSubject);
     }
 }

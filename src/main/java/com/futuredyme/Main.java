@@ -1,7 +1,7 @@
 package com.futuredyme;
 
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductBasis;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductCategory;
 import com.futuredyme.Data.EducationScheduling.Boxes.SingleLayerCycleBox;
 import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxBuilder;
@@ -18,14 +18,14 @@ import com.futuredyme.Data.Specific.Education.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
 import com.futuredyme.Data.HungarianAuction.Process.AllocationAuction;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.PersonCache;
+import com.futuredyme.Data.Generic.PersonCache;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
 import com.futuredyme.Development.Benchmark;
 import com.futuredyme.GUI.UISetup;
 import com.futuredyme.REST.AcademicScheduling.Services.ElectiveService;
 import com.futuredyme.Sandbox.*;
-import com.futuredyme.Data.HibernateSupabaseAccess;
+import com.futuredyme.Data.HibernateDatabaseAccess;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
 import org.jetbrains.annotations.NotNull;
@@ -51,7 +51,7 @@ public class Main {
 
         UISetup.initLAF();
 
-        Session openSession = HibernateSupabaseAccess.getUpdateSessionFactory().openSession();
+        Session openSession = HibernateDatabaseAccess.getUpdateSessionFactory().openSession();
         Transaction tx = null;
         try {
             tx = openSession.beginTransaction();
@@ -64,7 +64,7 @@ public class Main {
             CoursePresets coursePresets = new JuddCoursePresetsFromDatabase(openSession); // constructor overloading allows specifying a single subject.
             LessonCycleCache cycleRegistry = new LessonCycleCache();
             CycleBoxCache cycleBoxCache = new CycleBoxCache();
-            ServiceProductBasis singleSubject = coursePresets.getAllSubjects().stream().filter(academicSubject -> academicSubject.getName().equalsIgnoreCase("maths")).distinct().findFirst().orElseThrow(() -> new IllegalArgumentException("Subject not found"));
+            ServiceProductCategory singleSubject = coursePresets.getAllSubjects().stream().filter(academicSubject -> academicSubject.getName().equalsIgnoreCase("maths")).distinct().findFirst().orElseThrow(() -> new IllegalArgumentException("Subject not found"));
 
             JuddFixedCycles juddFixedCycles = new JuddFixedCycles(coursePresets, juddCycleSchema, cycleRegistry); // TODO handle fixed courses differently to avoid null exceptions when building only a single subject.
 
@@ -113,15 +113,15 @@ public class Main {
 
             personCache.getAcademicLevelYearGroupMap().keySet().stream().filter(serviceProductGroup -> integers.contains(getYearGroupInt(serviceProductGroup))).forEach(taskQueueBuilder::addAcademicLevel);
 
-            Set<ServiceProductBasis> allSubjects = coursePresets.getAllSubjects();
+            Set<ServiceProductCategory> allSubjects = coursePresets.getAllSubjects();
 
             int grandTotal = 0;
 
-            for (Map.Entry<ServiceProductBasis, Integer> entry : allSubjects.stream().collect(Collectors.toMap(
+            for (Map.Entry<ServiceProductCategory, Integer> entry : allSubjects.stream().collect(Collectors.toMap(
                     Function.identity(),
                     subject -> ResourceMetrics.countVenuePeriodRequirements(juddCycleFactoryBuilder.getCycleFactoryRegistry(), subject)
             )).entrySet()) {
-                ServiceProductBasis key = entry.getKey();
+                ServiceProductCategory key = entry.getKey();
                 if (!key.getName().equals(CAROUSEL_ASSET_NAME)) {
                     Integer value = entry.getValue();
                     grandTotal += value;

@@ -2,19 +2,17 @@ package com.futuredyme.Data.EducationScheduling.Carousel;
 
 import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
 import com.futuredyme.Data.Specific.Education.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.REST.AcademicScheduling.Services.AcademicDataService;
 import com.futuredyme.REST.AcademicScheduling.Services.ElectiveService;
-import com.futuredyme.REST.AcademicScheduling.Services.StudentService;
 import org.hibernate.Session;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.Data.Generic.PhysicalEntities.Party.TestPersistence.persistEntitySource;
+import static com.futuredyme.Data.Generic.PhysicalEntities.TestPersistence.persistEntitySource;
 
 public class ElectiveCarouselOptimisation {
     public static LeanElectiveCarouselMatrix<ServiceProductCycleSchema> convertElectiveRankingsToMatrix(List<ElectiveRanking> electiveRankingList, Integer electiveCarouselLength) {

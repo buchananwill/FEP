@@ -7,29 +7,29 @@ import java.util.Objects;
 import java.util.Set;
 
 @Entity
-public class ServiceProductBasisType {
+public class ServiceProductCategoryType {
 
     @Column(unique = true)
     String name = "";
-    @OneToMany(mappedBy = "serviceProductBasisType")
-    Set<ServiceProductBasis> serviceProductBasesOfType = new HashSet<>();
+    @OneToMany(mappedBy = "serviceProductCategoryType")
+    Set<ServiceProductCategory> serviceProductCategoryInstances = new HashSet<>();
     @Id
     @GeneratedValue
     private Integer serviceProductBasisTypeId;
 
-    public ServiceProductBasisType() {
+    public ServiceProductCategoryType() {
     }
 
-    public ServiceProductBasisType(String name) {
+    public ServiceProductCategoryType(String name) {
         this.name = name;
     }
 
-    public Set<ServiceProductBasis> getServiceProductBasesOfType() {
-        return serviceProductBasesOfType;
+    public Set<ServiceProductCategory> getServiceProductCategoryInstances() {
+        return serviceProductCategoryInstances;
     }
 
-    public void setServiceProductBasesOfType(Set<ServiceProductBasis> conceptualAssetsOfType) {
-        this.serviceProductBasesOfType = conceptualAssetsOfType;
+    public void setServiceProductCategoryInstances(Set<ServiceProductCategory> conceptualAssetsOfType) {
+        this.serviceProductCategoryInstances = conceptualAssetsOfType;
     }
 
     public Integer getServiceProductBasisTypeId() {
@@ -64,7 +64,7 @@ public class ServiceProductBasisType {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof ServiceProductBasisType that)) return false;
+        if (!(o instanceof ServiceProductCategoryType that)) return false;
         if (serviceProductBasisTypeId != null && that.serviceProductBasisTypeId != null)
             return Objects.equals(serviceProductBasisTypeId, that.serviceProductBasisTypeId);
         else return Objects.equals(name, that.name);

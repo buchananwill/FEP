@@ -5,7 +5,6 @@ import jakarta.persistence.*;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
-import java.util.UUID;
 
 @Entity
 public class AssetRoleType {
@@ -13,8 +12,8 @@ public class AssetRoleType {
 
     @Column(unique = true)
     String name = "";
-    @OneToMany(mappedBy = "assetRoleType")
-    Set<AssetRole> assetRolesOfType = new HashSet<>();
+    @OneToMany(mappedBy = "assetRoleType", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    Set<AssetRoleInstance> assetRoleTypeInstances = new HashSet<>();
     @Id
     @GeneratedValue
     private Integer assetRoleTypeId;
@@ -26,12 +25,12 @@ public class AssetRoleType {
         this.name = name;
     }
 
-    public Set<AssetRole> getAssetRolesOfType() {
-        return assetRolesOfType;
+    public Set<AssetRoleInstance> getAssetRolesOfType() {
+        return assetRoleTypeInstances;
     }
 
-    public void setAssetRolesOfType(Set<AssetRole> assetRolesOfType) {
-        this.assetRolesOfType = assetRolesOfType;
+    public void setAssetRolesOfType(Set<AssetRoleInstance> assetRolesOfTypeInstance) {
+        this.assetRoleTypeInstances = assetRolesOfTypeInstance;
     }
 
     public Integer getAssetRoleTypeId() {

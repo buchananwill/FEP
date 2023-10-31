@@ -7,7 +7,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleCache;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFunctions.AllocationCostFunction;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductBasis;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductCategory;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
 import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
 
 public class CycleFactory implements TaskSource<CycleFactory>, Observer {
 
-    static private final Map<ServiceProductBasis, AtomicInteger> serviceProductBasisLessonCounterMap = new HashMap<>();
+    static private final Map<ServiceProductCategory, AtomicInteger> serviceProductBasisLessonCounterMap = new HashMap<>();
 
     protected final LessonCycle lessonCycle;
     protected final PriorityQueue<EntryToken<CycleFactory>> lessonAllocationTokens = new PriorityQueue<>((token1, token2) -> token2.size() - token1.size());
@@ -90,7 +90,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     private void setIdealPeriods(List<Integer> lessonAllocationTokens) {
-        ServiceProductBasis subject = lessonCycle.getSubject();
+        ServiceProductCategory subject = lessonCycle.getSubject();
         AtomicInteger atomicInteger = serviceProductBasisLessonCounterMap.computeIfAbsent(subject, k -> new AtomicInteger());
         for (int idealLessonIndex = 0; idealLessonIndex < lessonAllocationTokens.size(); idealLessonIndex++) {
             idealPeriods.add(timetableQuery.getIdealPeriod(atomicInteger.getAndIncrement()));

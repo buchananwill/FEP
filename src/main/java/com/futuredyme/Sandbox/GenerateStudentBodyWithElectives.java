@@ -1,21 +1,26 @@
 package com.futuredyme.Sandbox;
 
 import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.PersonCache;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.*;
 import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserRoleType;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
-import com.futuredyme.Data.HibernateSupabaseAccess;
+import com.futuredyme.Data.HibernateDatabaseAccess;
 import org.hibernate.Session;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
-import static com.futuredyme.Data.Generic.PhysicalEntities.Party.TestPersistence.persistEntitySource;
+import static com.futuredyme.Data.Generic.PhysicalEntities.TestPersistence.persistEntitySource;
 import static com.futuredyme.Sandbox.JuddCoursePresets.YEAR_GROUP_TYPE_NAME;
 
 public class GenerateStudentBodyWithElectives {
 
+    public static final String STUDENT_USER_TYPE_NAME = "Student";
+
     public static void main(String[] args) {
-        try (Session openSession = HibernateSupabaseAccess.getUpdateSessionFactory().openSession()) {
+        try (Session openSession = HibernateDatabaseAccess.getUpdateSessionFactory().openSession()) {
             openSession.beginTransaction();
 
             RandomNameGenerator randomNameGenerator = new RandomNameGenerator();
@@ -100,7 +105,7 @@ public class GenerateStudentBodyWithElectives {
 
             persistEntitySource(openSession, yearGroups);
             persistEntitySource(openSession, electiveRankings);
-            persistEntitySource(openSession, personCache.getDeclarativeRoles().values().stream().toList());
+            persistEntitySource(openSession, personCache.getUserRoleTypesMap().values().stream().toList());
             openSession.flush();
 
         }
@@ -112,14 +117,12 @@ public class GenerateStudentBodyWithElectives {
     }
 
     private static Set<Party> getStudents(PersonCache personCache) {
-        PartyRole partyRole = personCache.getDeclarativeRoleByName("student");
-        if (partyRole ==null) {
-            partyRole = new PartyRole();
-            partyRole.setPartyRoleType(new PartyRoleType("service user"));
-            partyRole.setRoleName("student");
-            personCache.putDeclarativeRoleByName(partyRole);
+        UserRoleType userRoleType = personCache.getUserRoleTypeByName(STUDENT_USER_TYPE_NAME);
+        if (userRoleType ==null) {
+            userRoleType = new UserRoleType(STUDENT_USER_TYPE_NAME);
+            personCache.putRoleTypesByTypeName(userRoleType);
         }
-        return partyRole.getDeclaredParties();
+        return userRoleType.getPartyRoleInstances().stream().map(PartyRoleInstance::getPartyAssignedToRole).collect(Collectors.toSet());
 
     }
 }

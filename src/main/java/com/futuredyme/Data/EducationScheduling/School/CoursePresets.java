@@ -1,7 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.School;
 
 import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductBasis;
+import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductCategory;
 import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Sandbox.SubjectName;
 
@@ -13,6 +13,9 @@ public interface CoursePresets {
     ServiceProductCycleSchema getCourse(ServiceProductGroup serviceProductGroup, String subjectName);
 
     Set<ServiceProductCycleSchema> getObligatoryCourses(ServiceProductGroup serviceProductGroup);
+
+    int getTeachersPerSubject(ServiceProductCategory subject);
+
     Set<ServiceProductCycleSchema> getOptionalCourses(ServiceProductGroup serviceProductGroup);
 
     int getIndependentTutorGroupSize(ServiceProductGroup serviceProductGroup);
@@ -23,12 +26,13 @@ public interface CoursePresets {
 
     List<Integer> getCarouselLessonAllocation(ServiceProductGroup serviceProductGroup);
 
-    int getBandwdithLimit(ServiceProductBasis subject);
+    int getBandwdithLimit(ServiceProductCategory subject);
 
-    Set<ServiceProductBasis> getAllSubjects();
+    Set<ServiceProductCategory> getAllSubjects();
 
     ServiceProductGroup getServiceProductGroup(int academicLevelValue);
 
     Set<ServiceProductCycleSchema> getAllCourses();
 
+    ServiceProductCategory getSecondarySchoolTeaching();
 }

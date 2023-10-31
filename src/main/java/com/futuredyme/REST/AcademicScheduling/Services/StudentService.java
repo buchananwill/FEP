@@ -2,7 +2,7 @@ package com.futuredyme.REST.AcademicScheduling.Services;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
-import com.futuredyme.Data.HibernateSupabaseAccess;
+import com.futuredyme.Data.HibernateDatabaseAccess;
 import com.futuredyme.REST.AcademicScheduling.DTO.StudentDTO;
 import com.futuredyme.REST.AcademicScheduling.DTO.YearGroupDTO;
 import com.futuredyme.Sandbox.JuddCoursePresets;
@@ -41,7 +41,7 @@ public class StudentService {
 
     public static List<PartyGroup> getYearGroups(List<Integer> yearGroups) {
 
-        try (Session session = HibernateSupabaseAccess.getUpdateSessionFactory().openSession()) {
+        try (Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession()) {
             if (yearGroups == null || yearGroups.isEmpty()) {
                 return getAllYearGroups(session);
             } else {
@@ -89,7 +89,7 @@ public class StudentService {
 
     public static List<StudentDTO> getStudentsByPartyID(List<Long> partyIDlist) {
         List<StudentDTO> studentDTOList = new ArrayList<>();
-        HibernateSupabaseAccess.getUpdateSessionFactory()
+        HibernateDatabaseAccess.getUpdateSessionFactory()
                 .inTransaction(session -> {
                     List<Person> responsePersonList = session.createSelectionQuery("select p " +
                                     "from Person p " +

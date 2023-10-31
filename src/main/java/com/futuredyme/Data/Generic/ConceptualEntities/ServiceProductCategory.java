@@ -5,34 +5,34 @@ import jakarta.persistence.*;
 import java.util.Objects;
 
 @Entity
-public class ServiceProductBasis {
+public class ServiceProductCategory {
     @Id
     @GeneratedValue
     @Column(name = "service_product_basis_id")
     private Long serviceProductBasisId;
     private String name;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    private ServiceProductBasisType serviceProductBasisType;
+    private ServiceProductCategoryType serviceProductCategoryType;
 
-    public ServiceProductBasis(String name) {
+    public ServiceProductCategory(String name) {
         this.name = name;
 
     }
 
-    public ServiceProductBasis(String name, ServiceProductBasisType serviceProductBasisType) {
+    public ServiceProductCategory(String name, ServiceProductCategoryType serviceProductCategoryType) {
         setName(name);
-        this.serviceProductBasisType = serviceProductBasisType;
+        this.serviceProductCategoryType = serviceProductCategoryType;
     }
 
-    public ServiceProductBasis() {
+    public ServiceProductCategory() {
     }
 
-    public ServiceProductBasisType getServiceProductBasisType() {
-        return serviceProductBasisType;
+    public ServiceProductCategoryType getServiceProductBasisType() {
+        return serviceProductCategoryType;
     }
 
-    public void setServiceProductBasisType(ServiceProductBasisType serviceProductBasisType) {
-        this.serviceProductBasisType = serviceProductBasisType;
+    public void setServiceProductBasisType(ServiceProductCategoryType serviceProductCategoryType) {
+        this.serviceProductCategoryType = serviceProductCategoryType;
     }
 
     public Long getServiceProductBasisId() {
@@ -61,7 +61,7 @@ public class ServiceProductBasis {
     public boolean equals(Object obj) {
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
-        var that = (ServiceProductBasis) obj;
+        var that = (ServiceProductCategory) obj;
         if (serviceProductBasisId != null && that.serviceProductBasisId != null)
             return serviceProductBasisId.equals(that.serviceProductBasisId);
         else return Objects.equals(this.name, that.name);
@@ -70,7 +70,7 @@ public class ServiceProductBasis {
     @Override
     public String toString() {
         return "ConceptualAsset{" +
-                serviceProductBasisType +
+                serviceProductCategoryType +
                 ": '" + name + "'" +
                 '}';
     }

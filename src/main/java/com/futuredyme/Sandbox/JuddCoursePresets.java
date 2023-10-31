@@ -3,12 +3,12 @@ package com.futuredyme.Sandbox;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCourseBuilder;
 import com.futuredyme.Data.Generic.ConceptualEntities.*;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroupType;
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.TestPersistence;
+import com.futuredyme.Data.Generic.PhysicalEntities.TestPersistence;
 import com.futuredyme.Data.EducationScheduling.Course.Builder;
 import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
-import com.futuredyme.Data.HibernateSupabaseAccess;
+import com.futuredyme.Data.HibernateDatabaseAccess;
 import org.hibernate.SessionFactory;
 
 import java.util.*;
@@ -22,16 +22,16 @@ public class JuddCoursePresets implements CoursePresets {
     public static final String CAROUSEL_ASSET_NAME = "Carousel";
 
     private static final PartyGroupType YEAR_GROUP = new PartyGroupType(YEAR_GROUP_TYPE_NAME);
-    private static final ServiceProductBasisType TEACHING = new ServiceProductBasisType(TEACHING_NAME);
-    private static final ServiceProductBasis SECONDARY_SCHOOL_TEACHING = new ServiceProductBasis(SECONDARY_SCHOOL_TEACHING_NAME, TEACHING);
+    private static final ServiceProductCategoryType TEACHING = new ServiceProductCategoryType(TEACHING_NAME);
+    private static final ServiceProductCategory SECONDARY_SCHOOL_TEACHING = new ServiceProductCategory(SECONDARY_SCHOOL_TEACHING_NAME, TEACHING);
     private static final ServiceProductType LESSON = new ServiceProductType(LESSON_NAME, SECONDARY_SCHOOL_TEACHING);
     private static final ServiceProductGroupType ACADEMIC_LEVEL = new ServiceProductGroupType(ACADEMIC_LEVEL_NAME);
-    private static final ServiceProductBasis CAROUSEL = new ServiceProductBasis(CAROUSEL_ASSET_NAME, JuddCoursePresets.TEACHING);
+    private static final ServiceProductCategory CAROUSEL = new ServiceProductCategory(CAROUSEL_ASSET_NAME, JuddCoursePresets.TEACHING);
     private static final ServiceProductType CAROUSEL_PRODUCT_TYPE = new ServiceProductType(CAROUSEL);
 
     public static void main(String[] args) {
         JuddCoursePresets juddCoursePresets = new JuddCoursePresets();
-        SessionFactory dropAndCreateSession = HibernateSupabaseAccess.getDropAndCreateSession();
+        SessionFactory dropAndCreateSession = HibernateDatabaseAccess.getDropAndCreateSession();
         dropAndCreateSession.inTransaction(session -> {
         TestPersistence.persistEntitySource(session, juddCoursePresets.allCourses.stream().toList());
         TestPersistence.persistEntitySource(session, juddCoursePresets.carouselMap);
@@ -49,7 +49,7 @@ public class JuddCoursePresets implements CoursePresets {
 
     private final List<ServiceProductGroup> juddLevels = List.of(new ServiceProductGroup("KS3 (Year 7)"), new ServiceProductGroup("KS3 (Year 8)"), new ServiceProductGroup("KS3 (Year 9)"), new ServiceProductGroup("GCSE (Year 10)"), new ServiceProductGroup("GCSE (Year 11)"), new ServiceProductGroup("A-Level (Year 12)"), new ServiceProductGroup("A-Level (Year 13)"));
     private final Map<JuddYearGroup, ServiceProductGroup> levelMap = new HashMap<>();
-    private final HashMap<SubjectName, ServiceProductBasis> subjectNameConceptualAssetMap = new HashMap<>();
+    private final HashMap<SubjectName, ServiceProductCategory> subjectNameConceptualAssetMap = new HashMap<>();
     private final HashMap<SubjectName, List<Integer>> year7And8CommonLessonAllocations = new HashMap<>();
     private final HashMap<SubjectName, List<Integer>> year7LessonAllocations = new HashMap<>();
     private final HashMap<SubjectName, List<Integer>> year8LessonAllocations = new HashMap<>();
@@ -73,7 +73,7 @@ public class JuddCoursePresets implements CoursePresets {
         inputRegistrationAllocation();
         compileConceptualAssetMap();
         compileLevelMap();
-        compileTeachersPerSubjectMap();
+        compileTeachersPerSubjectMap(this.teachersPerSubjectMap);
                 compileCurriculumMap();
 
         for (JuddYearGroup yearGroup : JuddYearGroup.values()) {
@@ -85,7 +85,7 @@ public class JuddCoursePresets implements CoursePresets {
 
     }
 
-    private void compileTeachersPerSubjectMap() {
+    private void compileTeachersPerSubjectMap(Map<SubjectName, Integer> teachersPerSubjectMap) {
         teachersPerSubjectMap.put(SubjectName.MUSIC, 3);
         teachersPerSubjectMap.put(SubjectName.GP, 2);
         teachersPerSubjectMap.put(SubjectName.COMPUTING, 3);
@@ -107,9 +107,6 @@ public class JuddCoursePresets implements CoursePresets {
         teachersPerSubjectMap.put(SubjectName.CHEMISTRY, 5);
         teachersPerSubjectMap.put(SubjectName.GERMAN, 3);
         teachersPerSubjectMap.put(SubjectName.DESIGN_AND_T, 3);
-
-
-
     }
 
     @Override
@@ -210,7 +207,7 @@ public class JuddCoursePresets implements CoursePresets {
 
     private void compileConceptualAssetMap() {
         Arrays.stream(SubjectName.values()).forEach(subjectName -> {
-            subjectNameConceptualAssetMap.put(subjectName, new ServiceProductBasis(subjectName.toString(), TEACHING));
+            subjectNameConceptualAssetMap.put(subjectName, new ServiceProductCategory(subjectName.toString(), TEACHING));
         });
     }
 
@@ -227,9 +224,9 @@ public class JuddCoursePresets implements CoursePresets {
     private void compileCurriculumMap() {
         // TODO For Further Maths 1 and 2, use Maths as the Conceptual Asset but Further Maths (1 or 2) as the ServiceProductName
         Arrays.stream(SubjectName.values()).forEach(subjectName -> {
-            ServiceProductBasis serviceProductBasis = getConceptualAsset(subjectName);
-            ServiceProductType serviceProductType = new ServiceProductType(serviceProductBasis);
-            serviceProductType.setName(serviceProductBasis.getServiceProductBasisType().getName() + " " + serviceProductBasis.getName());
+            ServiceProductCategory serviceProductCategory = getConceptualAsset(subjectName);
+            ServiceProductType serviceProductType = new ServiceProductType(serviceProductCategory);
+            serviceProductType.setName(serviceProductCategory.getServiceProductBasisType().getName() + " " + serviceProductCategory.getName());
             this.subjectNameServiceProductTypeHashMap.put(subjectName, serviceProductType);
         });
     }
@@ -269,8 +266,8 @@ public class JuddCoursePresets implements CoursePresets {
     private void swapFurtherMathsToBeAMathsSubject(ServiceProductCycleSchema createdServiceProductCycleSchema) {
         String serviceProductBasisName = createdServiceProductCycleSchema.getServiceProductType().getProductBasis().getName();
         if (serviceProductBasisName.equals(SubjectName.FURTHER_MATHS_1.toString()) || serviceProductBasisName.equals(SubjectName.FURTHER_MATHS_2.toString())) {
-            ServiceProductBasis serviceProductBasis = this.subjectNameServiceProductTypeHashMap.get(SubjectName.MATHS).getProductBasis();
-            createdServiceProductCycleSchema.getServiceProductType().setProductBasis(serviceProductBasis);
+            ServiceProductCategory serviceProductCategory = this.subjectNameServiceProductTypeHashMap.get(SubjectName.MATHS).getProductBasis();
+            createdServiceProductCycleSchema.getServiceProductType().setProductBasis(serviceProductCategory);
         }
 
     }
@@ -395,11 +392,12 @@ public class JuddCoursePresets implements CoursePresets {
         return levelMap.get(juddYearGroup);
     }
 
-    public ServiceProductBasis getConceptualAsset(SubjectName subjectName) {
+    public ServiceProductCategory getConceptualAsset(SubjectName subjectName) {
         return subjectNameConceptualAssetMap.get(subjectName);
     }
 
-    public int getTeachersPerSubject(ServiceProductBasis subject) {
+    @Override
+    public int getTeachersPerSubject(ServiceProductCategory subject) {
         Optional<Integer> number = Optional.ofNullable(teachersPerSubjectMap.get(SubjectName.valueOf(subject.getName())));
         return number.orElse(0);
     }
@@ -418,7 +416,7 @@ public class JuddCoursePresets implements CoursePresets {
         HashSet<ServiceProductCycleSchema> optionalCours = new HashSet<>(yearSubjectCourseMap.get(juddYearGroup).values());
         Set<ServiceProductCycleSchema> obligatoryCours = getObligatoryCourses(serviceProductGroup);
         if (obligatoryCours != null) optionalCours.removeAll(obligatoryCours);
-        Set<ServiceProductBasis> neverOptional = Set.of(subjectNameConceptualAssetMap.get(SubjectName.GAMES), subjectNameConceptualAssetMap.get(SubjectName.REGISTRATION), subjectNameConceptualAssetMap.get(SubjectName.LEARNING_DEVELOPMENT), subjectNameConceptualAssetMap.get(SubjectName.FORM_PERIOD));
+        Set<ServiceProductCategory> neverOptional = Set.of(subjectNameConceptualAssetMap.get(SubjectName.GAMES), subjectNameConceptualAssetMap.get(SubjectName.REGISTRATION), subjectNameConceptualAssetMap.get(SubjectName.LEARNING_DEVELOPMENT), subjectNameConceptualAssetMap.get(SubjectName.FORM_PERIOD));
         optionalCours.removeIf(course -> neverOptional.contains(course.getServiceProductType().getProductBasis()));
         return optionalCours;
     }
@@ -475,7 +473,7 @@ public class JuddCoursePresets implements CoursePresets {
 
     // TODO find better heuristics to arrive within these constraints.
     @Override
-    public int getBandwdithLimit(ServiceProductBasis subject) {
+    public int getBandwdithLimit(ServiceProductCategory subject) {
         if (subject == CAROUSEL) return 30;
         SubjectName subjectName = SubjectName.valueOf(subject.getName());
         switch (subjectName) {
@@ -501,12 +499,17 @@ public class JuddCoursePresets implements CoursePresets {
     }
 
     @Override
-    public Set<ServiceProductBasis> getAllSubjects() {
+    public Set<ServiceProductCategory> getAllSubjects() {
         return new HashSet<>(subjectNameConceptualAssetMap.values());
     }
 
     @Override
     public ServiceProductGroup getServiceProductGroup(int academicLevelValue) {
         return levelMap.get(JuddYearGroup.values()[academicLevelValue-1]);
+    }
+
+    @Override
+    public ServiceProductCategory getSecondarySchoolTeaching() {
+        return SECONDARY_SCHOOL_TEACHING;
     }
 }
