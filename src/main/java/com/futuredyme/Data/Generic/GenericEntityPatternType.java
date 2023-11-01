@@ -1,0 +1,104 @@
+package com.futuredyme.Data.Generic;
+
+import jakarta.persistence.*;
+
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
+
+@Entity
+public abstract class GenericEntityPatternType {
+
+    @Column(unique = true)
+    String name = "";
+    @OneToMany(mappedBy = "genericEntityPatternType")
+    Set<GenericEntityPatternInstance> genericEntityPatternInstances = new HashSet<>();
+    @Id
+    @GeneratedValue
+    private Long genericEntityPatternTypeId;
+    @ManyToOne
+    private GenericEntityPatternType parentType;
+    @OneToMany(mappedBy = "parentType")
+    private Set<GenericEntityPatternType> childTypeSet = new HashSet<>();
+
+    public GenericEntityPatternType() {
+    }
+
+    public GenericEntityPatternType(String name) {
+        this.name = name;
+    }
+
+    public Set<GenericEntityPatternInstance> getGenericEntityPatternInstances() {
+        return genericEntityPatternInstances;
+    }
+
+    public GenericEntityPatternType setGenericEntityPatternInstances(Set<GenericEntityPatternInstance> genericEntityPatternInstances) {
+        this.genericEntityPatternInstances = genericEntityPatternInstances;
+        return this;
+    }
+
+    public GenericEntityPatternType getParentType() {
+        return parentType;
+    }
+
+    public GenericEntityPatternType setParentType(GenericEntityPatternType parentType) {
+        this.parentType = parentType;
+        return this;
+    }
+
+    public Set<GenericEntityPatternType> getChildTypeSet() {
+        return childTypeSet;
+    }
+
+    public GenericEntityPatternType setChildTypeSet(Set<GenericEntityPatternType> childTypeSet) {
+        this.childTypeSet = childTypeSet;
+        return this;
+    }
+
+    public Long getGenericEntityPatternTypeId() {
+        return genericEntityPatternTypeId;
+    }
+
+    public GenericEntityPatternType setGenericEntityPatternTypeId(Long conceptualAssetTypeId) {
+        this.genericEntityPatternTypeId = conceptualAssetTypeId;
+        return this;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+
+    }
+
+    @PrePersist
+    public void setGenericName() {
+        if (name.isEmpty()) name = "unnamed entity type";
+    }
+
+    @Override
+    public int hashCode() {
+        if (genericEntityPatternTypeId != null)
+            return Objects.hash(genericEntityPatternTypeId);
+        else return Objects.hash(name);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof GenericEntityPatternType that)) return false;
+        if (genericEntityPatternTypeId != null && that.genericEntityPatternTypeId != null)
+            return Objects.equals(genericEntityPatternTypeId, that.genericEntityPatternTypeId);
+        else return Objects.equals(name, that.name);
+    }
+
+    @Override
+    public String toString() {
+        return "GenericEntityPatternType{" +
+                "'" + name + '\'' +
+                '}';
+    }
+
+}

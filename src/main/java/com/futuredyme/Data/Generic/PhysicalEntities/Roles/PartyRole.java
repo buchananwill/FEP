@@ -1,13 +1,13 @@
-package com.futuredyme.Data.Generic.PhysicalEntities.Party;
+package com.futuredyme.Data.Generic.PhysicalEntities.Roles;
 
-import com.futuredyme.Data.Generic.PhysicalEntities.Roles.AbstractPartyRoleType;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 import java.util.Objects;
 
 @Entity
-public class PartyRoleInstance {
+public class PartyRole {
 
     @Id
     @GeneratedValue
@@ -18,13 +18,13 @@ public class PartyRoleInstance {
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private Party partyAssignedToRole;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
-    private AbstractPartyRoleType<?> partyRoleType;
+    private AbstractPartyRoleType partyRoleType;
 
     private LocalDateTime startDate;
 
     private LocalDateTime thruDate;
 
-    public PartyRoleInstance() {
+    public PartyRole() {
     }
 
     public Integer getPartyRoleId() {
@@ -39,7 +39,7 @@ public class PartyRoleInstance {
         return roleName;
     }
 
-    public PartyRoleInstance setRoleName(String roleName) {
+    public PartyRole setRoleName(String roleName) {
         this.roleName = roleName;
         return this;
     }
@@ -48,7 +48,7 @@ public class PartyRoleInstance {
         return partyAssignedToRole;
     }
 
-    public PartyRoleInstance setPartyAssignedToRole(Party partyProposedForRole) {
+    public PartyRole setPartyAssignedToRole(Party partyProposedForRole) {
         if (getPartyRoleType().checkPartyCanPerformRole(partyProposedForRole)) {
             if (this.roleName == null)
                 setRoleName(this.partyRoleType.toString() + " " + partyProposedForRole.getParty_id().toString());
@@ -58,11 +58,11 @@ public class PartyRoleInstance {
         return this;
     }
 
-    public AbstractPartyRoleType<?> getPartyRoleType() {
+    public AbstractPartyRoleType getPartyRoleType() {
         return partyRoleType;
     }
 
-    public PartyRoleInstance setPartyRoleType(AbstractPartyRoleType<?> genericPartyRoleType) {
+    public PartyRole setPartyRoleType(AbstractPartyRoleType genericPartyRoleType) {
         this.partyRoleType = genericPartyRoleType;
         return this;
     }
@@ -75,7 +75,7 @@ public class PartyRoleInstance {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof PartyRoleInstance that)) return false;
+        if (!(o instanceof PartyRole that)) return false;
         return Objects.equals(partyRoleId, that.partyRoleId);
     }
 }

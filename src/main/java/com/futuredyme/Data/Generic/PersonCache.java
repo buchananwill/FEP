@@ -3,6 +3,7 @@ package com.futuredyme.Data.Generic;
 import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
 import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroupType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.*;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.PartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserRoleType;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
 import com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase;
@@ -17,7 +18,7 @@ import static com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase.getYearGroupI
 
 public class PersonCache implements PersonRegistryReadOnly {
     private final Map<Person, ServiceProductGroup> personAcademicLevelMap = new HashMap<>();
-    private final Map<String, Set<PartyRoleInstance>> roleTypeNameInstanceMap = new HashMap<>();
+    private final Map<String, Set<PartyRole>> roleTypeNameInstanceMap = new HashMap<>();
     private final Map<ServiceProductGroup, PartyGroup> academicLevelYearGroupMap = new HashMap<>();
     private Map<Person, ElectiveRanking> personElectiveRankingMap = new HashMap<>();
     private final PartyGroupType yearGroup;
@@ -101,8 +102,9 @@ public class PersonCache implements PersonRegistryReadOnly {
     }
 
 
-    public void addPerson(Person entry, ServiceProductGroup serviceProductGroup) {
-        this.personAcademicLevelMap.put(entry, serviceProductGroup);
+    public void addPartyRoleInstance(PartyRole entry, ServiceProductGroup serviceProductGroup) {
+//        this.personAcademicLevelMap.put(entry, serviceProductGroup);
+
         PartyGroup yearGroup = academicLevelYearGroupMap.computeIfAbsent(serviceProductGroup, k -> new PartyGroup()
                 .setPartyGroupType(this.yearGroup)
                 .setName(serviceProductGroup.getGroupName()));
@@ -121,7 +123,13 @@ public class PersonCache implements PersonRegistryReadOnly {
     }
 
     public UserRoleType getUserRoleTypeByName(String name) {
-        return userRoleMap.get(name);
+        UserRoleType userRoleType = userRoleMap.get(name);
+        if (userRoleType ==null) {
+            userRoleType = new UserRoleType(name);
+            this.putRoleTypesByTypeName(userRoleType);
+        }
+
+        return userRoleType;
     }
 
     public void putRoleTypesByTypeName(UserRoleType userRoleType) {

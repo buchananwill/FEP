@@ -2,8 +2,20 @@ package com.futuredyme.Data.Generic.PhysicalEntities.Roles;
 
 import jakarta.persistence.*;
 
+import java.util.HashSet;
+import java.util.Set;
+
 @Entity
-public class GenericPartyRoleType extends AbstractPartyRoleType<GenericPartyRoleType> {
+public class GenericPartyRoleType extends AbstractPartyRoleType {
+
+    @ManyToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    private Set<GenericPartyRoleType> preRequisiteRoles = new HashSet<>();
+    @ManyToMany(mappedBy = "preRequisiteRoles", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    private Set<GenericPartyRoleType> dependentRoles = new HashSet<>();
+    @ManyToOne
+    private GenericPartyRoleType parentType;
+    @OneToMany(mappedBy = "parentType", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    private Set<GenericPartyRoleType> childrenTypes = new HashSet<>();
 
     public GenericPartyRoleType() {
     }
@@ -12,5 +24,36 @@ public class GenericPartyRoleType extends AbstractPartyRoleType<GenericPartyRole
         this.name = name;
     }
 
+    public GenericPartyRoleType getParentType() {
+        return parentType;
+    }
+
+    public void setParentType(GenericPartyRoleType parentType) {
+        this.parentType = parentType;
+    }
+
+    public Set<GenericPartyRoleType> getChildrenTypes() {
+        return childrenTypes;
+    }
+
+    public void setChildrenTypes(Set<GenericPartyRoleType> childrenTypes) {
+        this.childrenTypes = childrenTypes;
+    }
+
+    public Set<GenericPartyRoleType> getDependentRoles() {
+        return dependentRoles;
+    }
+
+    public void setDependentRoles(Set<GenericPartyRoleType> dependentRoles) {
+        this.dependentRoles = dependentRoles;
+    }
+
+    public Set<GenericPartyRoleType> getPreRequisiteRoles() {
+        return preRequisiteRoles;
+    }
+
+    public void setPreRequisiteRoles(Set<GenericPartyRoleType> preRequisiteRoles) {
+        this.preRequisiteRoles = preRequisiteRoles;
+    }
 }
 

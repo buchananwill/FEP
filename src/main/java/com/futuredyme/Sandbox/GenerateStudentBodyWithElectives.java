@@ -4,6 +4,7 @@ import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.PersonCache;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.*;
 import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.PartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserRoleType;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
 import com.futuredyme.Data.HibernateDatabaseAccess;
@@ -112,17 +113,16 @@ public class GenerateStudentBodyWithElectives {
     }
 
     public static void registerStudents(Person person, PersonCache personCache, ServiceProductGroup serviceProductGroup) {
-        personCache.addPerson(person, serviceProductGroup);
-        getStudents(personCache).add(person);
+        UserRoleType studentRoleType = personCache.getUserRoleTypeByName(STUDENT_USER_TYPE_NAME);
+        PartyRole studentRole = new PartyRole().setPartyAssignedToRole(person).setPartyRoleType(studentRoleType);
+        personCache.addPartyRoleInstance(studentRole, serviceProductGroup);
+
     }
 
     private static Set<Party> getStudents(PersonCache personCache) {
         UserRoleType userRoleType = personCache.getUserRoleTypeByName(STUDENT_USER_TYPE_NAME);
-        if (userRoleType ==null) {
-            userRoleType = new UserRoleType(STUDENT_USER_TYPE_NAME);
-            personCache.putRoleTypesByTypeName(userRoleType);
-        }
-        return userRoleType.getPartyRoleInstances().stream().map(PartyRoleInstance::getPartyAssignedToRole).collect(Collectors.toSet());
+
+        return userRoleType.getPartyRoleInstances().stream().map(PartyRole::getPartyAssignedToRole).collect(Collectors.toSet());
 
     }
 }

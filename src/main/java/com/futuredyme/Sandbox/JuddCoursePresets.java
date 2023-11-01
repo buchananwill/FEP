@@ -226,7 +226,7 @@ public class JuddCoursePresets implements CoursePresets {
         Arrays.stream(SubjectName.values()).forEach(subjectName -> {
             ServiceProductCategory serviceProductCategory = getConceptualAsset(subjectName);
             ServiceProductType serviceProductType = new ServiceProductType(serviceProductCategory);
-            serviceProductType.setName(serviceProductCategory.getServiceProductBasisType().getName() + " " + serviceProductCategory.getName());
+            serviceProductType.setName(serviceProductCategory.getServiceProductCategoryType().getName() + " " + serviceProductCategory.getName());
             this.subjectNameServiceProductTypeHashMap.put(subjectName, serviceProductType);
         });
     }

@@ -2,7 +2,6 @@ package com.futuredyme.Data.Generic.PhysicalEntities.Roles;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyRoleInstance;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import jakarta.persistence.*;
 
@@ -12,45 +11,21 @@ import java.util.Set;
 
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
-public abstract class AbstractPartyRoleType<T extends AbstractPartyRoleType<T>> {
+public abstract class AbstractPartyRoleType {
     @Column(unique = true)
     String name = "";
     @OneToMany(mappedBy = "partyRoleType", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    Set<PartyRoleInstance> partyRoleInstances = new HashSet<>();
+    Set<PartyRole> partyRoles = new HashSet<>();
     @Id
     @GeneratedValue
     protected Integer partyRoleTypeId;
-    @ManyToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    private Set<T> preRequisiteRoles = new HashSet<>();
-    @ManyToMany(mappedBy = "preRequisiteRoles", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    private Set<T> dependentRoles = new HashSet<>();
     private boolean personCanPerformRole = true;
     private boolean partyGroupCanPerformRole = true;
-    @ManyToOne
-    private T parentType;
-    @OneToMany(mappedBy = "parentType", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    private Set<T> childrenTypes = new HashSet<>();
     private long roleInstanceLimit = Long.MAX_VALUE;
-
-    public T getParentType() {
-        return parentType;
-    }
 
     public boolean checkPartyCanPerformRole(Party proposedParty) {
          return (personCanPerformRole && proposedParty.getClass() == Person.class) ||
                  (partyGroupCanPerformRole && proposedParty.getClass() == PartyGroup.class);
-    }
-
-    public void setParentType(T parentType) {
-        this.parentType = parentType;
-    }
-
-    public Set<T> getChildrenTypes() {
-        return childrenTypes;
-    }
-
-    public void setChildrenTypes(Set<T> childrenTypes) {
-        this.childrenTypes = childrenTypes;
     }
 
     public long getRoleInstanceLimit() {
@@ -61,22 +36,6 @@ public abstract class AbstractPartyRoleType<T extends AbstractPartyRoleType<T>> 
         this.roleInstanceLimit = roleInstanceLimit;
     }
 
-    public Set<T> getDependentRoles() {
-        return dependentRoles;
-    }
-
-    public void setDependentRoles(Set<T> dependentRoles) {
-        this.dependentRoles = dependentRoles;
-    }
-
-    public Set<T> getPreRequisiteRoles() {
-        return preRequisiteRoles;
-    }
-
-    public void setPreRequisiteRoles(Set<T> preRequisiteRoles) {
-        this.preRequisiteRoles = preRequisiteRoles;
-    }
-
     public boolean isPartyGroupCanPerformRole() {
         return partyGroupCanPerformRole;
     }
@@ -85,12 +44,12 @@ public abstract class AbstractPartyRoleType<T extends AbstractPartyRoleType<T>> 
         this.partyGroupCanPerformRole = partyGroupCanPerformRole;
     }
 
-    public Set<PartyRoleInstance> getPartyRoleInstances() {
-        return partyRoleInstances;
+    public Set<PartyRole> getPartyRoleInstances() {
+        return partyRoles;
     }
 
-    public void setPartyRoleInstances(Set<PartyRoleInstance> partyRolesOfTypeInstance) {
-        this.partyRoleInstances = partyRolesOfTypeInstance;
+    public void setPartyRoleInstances(Set<PartyRole> partyRolesOfTypeInstance) {
+        this.partyRoles = partyRolesOfTypeInstance;
     }
 
     public Integer getPartyRoleTypeId() {
@@ -126,7 +85,7 @@ public abstract class AbstractPartyRoleType<T extends AbstractPartyRoleType<T>> 
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        AbstractPartyRoleType<?> that = (AbstractPartyRoleType<?>) o;
+        AbstractPartyRoleType that = (AbstractPartyRoleType) o;
         if (partyRoleTypeId != null && that.partyRoleTypeId != null)
             return Objects.equals(partyRoleTypeId, that.partyRoleTypeId);
         else return Objects.equals(name, that.name);

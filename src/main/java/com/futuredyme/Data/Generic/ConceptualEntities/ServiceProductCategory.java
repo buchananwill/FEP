@@ -8,8 +8,8 @@ import java.util.Objects;
 public class ServiceProductCategory {
     @Id
     @GeneratedValue
-    @Column(name = "service_product_basis_id")
-    private Long serviceProductBasisId;
+    @Column(name = "service_product_category_id")
+    private Long serviceProductCategoryId;
     private String name;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private ServiceProductCategoryType serviceProductCategoryType;
@@ -27,20 +27,20 @@ public class ServiceProductCategory {
     public ServiceProductCategory() {
     }
 
-    public ServiceProductCategoryType getServiceProductBasisType() {
+    public ServiceProductCategoryType getServiceProductCategoryType() {
         return serviceProductCategoryType;
     }
 
-    public void setServiceProductBasisType(ServiceProductCategoryType serviceProductCategoryType) {
+    public void setServiceProductCategoryType(ServiceProductCategoryType serviceProductCategoryType) {
         this.serviceProductCategoryType = serviceProductCategoryType;
     }
 
-    public Long getServiceProductBasisId() {
-        return serviceProductBasisId;
+    public Long getServiceProductCategoryId() {
+        return serviceProductCategoryId;
     }
 
-    public void setServiceProductBasisId(Long subjectId) {
-        this.serviceProductBasisId = subjectId;
+    public void setServiceProductCategoryId(Long subjectId) {
+        this.serviceProductCategoryId = subjectId;
     }
 
     public String getName() {
@@ -53,7 +53,7 @@ public class ServiceProductCategory {
 
     @Override
     public int hashCode() {
-        if (serviceProductBasisId != null) return Objects.hash(serviceProductBasisId);
+        if (serviceProductCategoryId != null) return Objects.hash(serviceProductCategoryId);
         else return Objects.hash(name);
     }
 
@@ -62,8 +62,8 @@ public class ServiceProductCategory {
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
         var that = (ServiceProductCategory) obj;
-        if (serviceProductBasisId != null && that.serviceProductBasisId != null)
-            return serviceProductBasisId.equals(that.serviceProductBasisId);
+        if (serviceProductCategoryId != null && that.serviceProductCategoryId != null)
+            return serviceProductCategoryId.equals(that.serviceProductCategoryId);
         else return Objects.equals(this.name, that.name);
     }
 

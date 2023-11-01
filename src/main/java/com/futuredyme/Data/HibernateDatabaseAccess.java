@@ -7,13 +7,15 @@ import com.futuredyme.Data.EducationScheduling.Course.SpanAllocation;
 import com.futuredyme.Data.EducationScheduling.Course.SpanAllocationSize;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
 import com.futuredyme.Data.Generic.ConceptualEntities.*;
+import com.futuredyme.Data.Generic.GenericEntityPatternInstance;
+import com.futuredyme.Data.Generic.GenericEntityPatternType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.*;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.*;
-import com.futuredyme.Data.Generic.PhysicalEntities.Relationships.*;
-import com.futuredyme.Data.Generic.PhysicalEntities.Roles.AbstractPartyRoleType;
-import com.futuredyme.Data.Generic.PhysicalEntities.Roles.GenericPartyRoleType;
-import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderRoleType;
-import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserRoleType;
+import com.futuredyme.Data.Generic.PhysicalEntities.Relationships.HierarchicalPartyRoleRelationship;
+import com.futuredyme.Data.Generic.PhysicalEntities.Relationships.HierarchicalPartyRoleRelationshipType;
+import com.futuredyme.Data.Generic.PhysicalEntities.Relationships.PartyRoleRelationship;
+import com.futuredyme.Data.Generic.PhysicalEntities.Relationships.PartyRoleRelationshipType;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.*;
 import com.futuredyme.Data.Generic.Scheduling.Models.*;
 import com.futuredyme.Data.Specific.Education.ElectiveKey;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
@@ -40,16 +42,14 @@ public class HibernateDatabaseAccess {
 
     public static Configuration getSessionFactory() {
         return new Configuration()
-                        // Add the annotated classes here
+                // Add the annotated classes here
                 .addAnnotatedClass(AbstractPartyRoleType.class)
                 .addAnnotatedClass(Asset.class)
                 .addAnnotatedClass(AssetConsumptionRecord.class)
                 .addAnnotatedClass(AssetGroup.class)
                 .addAnnotatedClass(AssetGroupType.class)
-                .addAnnotatedClass(AssetManagement.class)
                 .addAnnotatedClass(AssetType.class)
                 .addAnnotatedClass(AssetRoleInstance.class)
-                .addAnnotatedClass(AssetRoleManagement.class)
                 .addAnnotatedClass(AssetRoleType.class)
                 .addAnnotatedClass(ConsumptionUnit.class)
                 .addAnnotatedClass(Carousel.class)
@@ -59,13 +59,17 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(ElectiveKey.class)
                 .addAnnotatedClass(ElectiveRanking.class)
                 .addAnnotatedClass(GenericPartyRoleType.class)
-                .addAnnotatedClass(HierarchicalRelationship.class)
+                .addAnnotatedClass(GenericEntityPatternInstance.class)
+                .addAnnotatedClass(GenericEntityPatternType.class)
+                .addAnnotatedClass(HierarchicalPartyRoleRelationship.class)
+                .addAnnotatedClass(HierarchicalPartyRoleRelationshipType.class)
                 .addAnnotatedClass(LessonCycle.class)
                 .addAnnotatedClass(Party.class)
                 .addAnnotatedClass(PartyGroup.class)
                 .addAnnotatedClass(PartyGroupType.class)
-                .addAnnotatedClass(PartyRoleInstance.class)
-                .addAnnotatedClass(PartyRoleManagement.class)
+                .addAnnotatedClass(PartyRole.class)
+                .addAnnotatedClass(PartyRoleRelationship.class)
+                .addAnnotatedClass(PartyRoleRelationshipType.class)
                 .addAnnotatedClass(ProviderRoleType.class)
                 .addAnnotatedClass(Person.class)
                 .addAnnotatedClass(PersonName.class)
@@ -77,7 +81,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(ServiceProductDelivery.class)
                 .addAnnotatedClass(ServiceProductGroupType.class)
                 .addAnnotatedClass(ServiceProductGroup.class)
-                .addAnnotatedClass(ServiceProductManagement.class)
                 .addAnnotatedClass(ServiceProductType.class)
                 .addAnnotatedClass(SpanAllocation.class)
                 .addAnnotatedClass(SpanAllocationSize.class)
@@ -87,16 +90,16 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(UserRoleType.class)
                 .addAnnotatedClass(Utilization.class)
                 .addAnnotatedClass(UtilizationType.class)
-                        // PostgreSQL
+                // PostgreSQL
                 .setProperty("hibernate.connection.url", DATABASE_URL)
-                        // Credentials
-                        .setProperty("hibernate.connection.username", DATABASE_USERNAME)
-                        .setProperty("hibernate.connection.password", DATABASE_PASSWORD)
-                        // SQL statement logging
-                        .setProperty(AvailableSettings.SHOW_SQL, TRUE.toString())
-                        .setProperty(AvailableSettings.FORMAT_SQL, TRUE.toString())
-                        .setProperty(AvailableSettings.HIGHLIGHT_SQL, TRUE.toString());
-                        // Automatic schema export
+                // Credentials
+                .setProperty("hibernate.connection.username", DATABASE_USERNAME)
+                .setProperty("hibernate.connection.password", DATABASE_PASSWORD)
+                // SQL statement logging
+                .setProperty(AvailableSettings.SHOW_SQL, TRUE.toString())
+                .setProperty(AvailableSettings.FORMAT_SQL, TRUE.toString())
+                .setProperty(AvailableSettings.HIGHLIGHT_SQL, TRUE.toString());
+        // Automatic schema export
 
 
     }
