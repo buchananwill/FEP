@@ -109,6 +109,10 @@ public class PersonCache implements PersonRegistryReadOnly {
                 .setPartyGroupType(this.yearGroup)
                 .setName(serviceProductGroup.getGroupName()));
 
+        // Not all groups have "members". "Membership" doesn't give enough information about the basis of the relationship.
+        // Replace this naive nesting approach with Relationship-as-first-class-citizen, so capture data about:
+        // - Employment, Pastoral organisation groups, Academic organisation groups, and so on.
+        // Think about not just what kinds of groups a school has, but also kinds of relationships are formed with those groups.
         yearGroup.addParty(entry);
 
     }

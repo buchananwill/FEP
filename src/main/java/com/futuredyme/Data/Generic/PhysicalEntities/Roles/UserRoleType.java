@@ -5,6 +5,9 @@ import jakarta.persistence.*;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * TODO Create circular hierarchy check for the prerequisite and dependent roles.
+ * */
 @Entity
 public class UserRoleType extends AbstractPartyRoleType {
     @ManyToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST})

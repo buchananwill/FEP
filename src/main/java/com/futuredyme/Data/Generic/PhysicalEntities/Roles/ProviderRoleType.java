@@ -8,6 +8,11 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * TODO Create circular hierarchy check for the prerequisite and dependent roles.
+ * TODO Add a competency rating for provider role instances.
+ *
+ * */
 @Entity
 public class ProviderRoleType extends AbstractPartyRoleType {
 

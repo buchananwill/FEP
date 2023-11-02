@@ -10,6 +10,7 @@ import java.util.Set;
 @Inheritance(strategy = InheritanceType.JOINED)
 public class PartyGroup extends Party {
 
+    // TODO Remove this collection field, and create an external container/DTO class to collect the group with the membership relationships.
     @ManyToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private Set<Party> membersOfGroup = new HashSet<>();
     private String groupName;

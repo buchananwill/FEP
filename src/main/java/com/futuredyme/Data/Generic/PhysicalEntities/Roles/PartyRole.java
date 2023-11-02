@@ -19,12 +19,26 @@ public class PartyRole {
     private Party partyAssignedToRole;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
     private AbstractPartyRoleType partyRoleType;
-
     private LocalDateTime startDate;
-
     private LocalDateTime thruDate;
 
     public PartyRole() {
+    }
+
+    public LocalDateTime getStartDate() {
+        return startDate;
+    }
+
+    public void setStartDate(LocalDateTime startDate) {
+        this.startDate = startDate;
+    }
+
+    public LocalDateTime getThruDate() {
+        return thruDate;
+    }
+
+    public void setThruDate(LocalDateTime thruDate) {
+        this.thruDate = thruDate;
     }
 
     public Integer getPartyRoleId() {

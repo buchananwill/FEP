@@ -12,29 +12,38 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Relationships.PartyRoleRelat
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.PartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderRoleType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserRoleType;
+import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
+import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
+import com.futuredyme.Data.HibernateDatabaseAccess;
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
 
+import static com.futuredyme.Data.Generic.PhysicalEntities.TestPersistence.persistEntitySource;
 import static com.futuredyme.Sandbox.SubjectName.*;
 
 public class RandomTeachers {
 
-    public static void main(String[] args) {
-        Map<SubjectName, Integer> allTeachers = new HashMap<>(TEACHER_NUMBERS_1);
-        allTeachers.putAll(TEACHER_NUMBERS_2);
-        allTeachers.putAll(TEACHER_NUMBERS_3);
+    public static void init(Session session, CoursePresets coursePresets) {
 
-        Integer total = allTeachers.values().stream().reduce(Integer::sum).orElse(0);
-
-        allTeachers.entrySet().stream().collect(Collectors.toMap(
-                entry -> entry.getKey().toString(),
-                entry -> Utils.generatePersons(entry.getValue(), randomNameGenerator)
-        ));
+        List<DepartmentDTO> juddPresetDepartments = RandomTeachers.getJuddPresetDepartments(coursePresets);
+        PartyGroup juddFaculty = new PartyGroup().setPartyGroupType(DIVISION).setName(FACULTY_GROUP_NAME);
 
 
-        System.out.println("Number of teachers at Judd: " + total);
+
+
+            juddPresetDepartments.forEach(departmentDTO -> {
+                persistEntitySource(session, departmentDTO.getEmploymentRelationships());
+                persistEntitySource(session, departmentDTO.getTeachers());
+                persistEntitySource(session, departmentDTO.getPartyRoles());
+                session.persist(departmentDTO.getDepartment());
+            });
+            session.persist(juddFaculty);
+
 
 
     }
@@ -74,22 +83,22 @@ public class RandomTeachers {
             REGISTRATION, 0
             );
 
-    private static final String ORGANISATION_DIVISION_GROUP_TYPE_NAME = "Division";
-    public static final PartyGroupType DIVISION = new PartyGroupType(ORGANISATION_DIVISION_GROUP_TYPE_NAME);
+    public static final String ORGANISATION_DIVISION_GROUP_TYPE_NAME = "Division";
+    public static final String EMPLOYMENT = "Employment";
     public static final String FACULTY_GROUP_NAME = "Faculty";
-    private static final String DEPARTMENT_TYPE_NAME = "Department";
+    public static final String DEPARTMENT_TYPE_NAME = "Department";
+    public static final String TEACHER_ROLE_TYPE_NAME = "Teacher";
+    private static final PartyGroupType DIVISION = new PartyGroupType(ORGANISATION_DIVISION_GROUP_TYPE_NAME);
     private static final PartyGroupType DEPARTMENT = new PartyGroupType(DEPARTMENT_TYPE_NAME);
     private static final ProviderRoleType SUBJECT_DEPARTMENT = new ProviderRoleType("Service Provider " + DEPARTMENT_TYPE_NAME);
     private static final ProviderRoleType DEPARTMENT_EMPLOYER = new ProviderRoleType("Employment Provider " + DEPARTMENT_TYPE_NAME);
-    private static final String TEACHER_ROLE_TYPE_NAME = "Teacher";
     private static final ProviderRoleType TEACHER = new ProviderRoleType(TEACHER_ROLE_TYPE_NAME);
-    public static final String EMPLOYMENT = "Employment";
-    public static final PartyRoleRelationshipType EMPLOYMENT_RELATIONSHIP_TYPE = new PartyRoleRelationshipType(EMPLOYMENT);
+    private static final PartyRoleRelationshipType EMPLOYMENT_RELATIONSHIP_TYPE = new PartyRoleRelationshipType(EMPLOYMENT);
 
     public RandomTeachers() {
     }
 
-    public DepartmentDTO getRandomTeachers(int howMany, ServiceProductCategory serviceProductCategory) {
+    private DepartmentDTO getRandomTeachers(int howMany, ServiceProductCategory serviceProductCategory) {
         PartyGroup department = new PartyGroup()
                 .setPartyGroupType(RandomTeachers.DEPARTMENT)
                 .setName(serviceProductCategory.getName() + " " + DEPARTMENT_TYPE_NAME);
