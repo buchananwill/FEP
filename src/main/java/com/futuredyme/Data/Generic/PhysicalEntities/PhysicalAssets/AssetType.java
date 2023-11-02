@@ -2,7 +2,9 @@ package com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets;
 
 import jakarta.persistence.*;
 
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * All fields are intended to be immutable after the object is initially constructed (see equals and hashcode).
@@ -25,13 +27,22 @@ public class AssetType {
     @Column(name = "is_consumable")
     private boolean isConsumable = false;
 
+    @ManyToOne
+    private AssetType parentType = null;
+
+    @OneToMany(mappedBy = "parentType")
+    private Set<AssetType> childTypes = new HashSet<>();
+
+
+
     public AssetType() {
     }
 
-    public AssetType(String name, Boolean isMoveable, Boolean isConsumable) {
+    public AssetType(String name, Boolean isMoveable, Boolean isConsumable, AssetType parentType) {
         this.name = name;
         this.isMoveable = isMoveable;
         this.isConsumable = isConsumable;
+        this.parentType = parentType;
     }
 
     public String getName() {

@@ -14,8 +14,8 @@ public class UnitTests {
         RandomNameGenerator randomNameGenerator = new RandomNameGenerator();
 
         // Test Year Data.
-        JuddYearGroup juddYearGroup = JuddYearGroup.YEAR_12;
-        JuddCoursePresets juddCourses = new JuddCoursePresets();
+        EnglishSchoolSystemYearGroups englishSchoolSystemYearGroups = EnglishSchoolSystemYearGroups.YEAR_12;
+        JuddCoursePresets juddCourses = new JuddCoursePresets(session);
         RandomElectiveSubjects randomElectiveSubjects = new RandomElectiveSubjects(juddCourses);
         int electivesPerPerson = 4;
 
@@ -25,10 +25,10 @@ public class UnitTests {
 
         for (int i = 0; i < 1; i++) {
             List<Person> randomPersons = generatePersons(numberOfPersonsPerYear, randomNameGenerator);
-            Map<Person, List<ServiceProductCycleSchema>> electiveChoices = Utils.randomiseElectives(randomPersons, randomElectiveSubjects, juddCourses.getAcademicLevel(juddYearGroup), electivesPerPerson, new HashMap<>());
+            Map<Person, List<ServiceProductCycleSchema>> electiveChoices = Utils.randomiseElectives(randomPersons, randomElectiveSubjects, juddCourses.getAcademicLevel(englishSchoolSystemYearGroups), electivesPerPerson, new HashMap<>());
 
             Map<ServiceProductCycleSchema, CarouselElement<ServiceProductCycleSchema>> courseCarouselElementMap =
-                    juddCourses.getOptionalCourses(juddCourses.getAcademicLevel(juddYearGroup)).stream().collect(Collectors.toMap(course -> course, CarouselElement::new));
+                    juddCourses.getOptionalCourses(juddCourses.getAcademicLevel(englishSchoolSystemYearGroups)).stream().collect(Collectors.toMap(course -> course, CarouselElement::new));
 
             List<Set<CarouselElement<ServiceProductCycleSchema>>> electivesAsCarouselElements =
                     electiveChoices.values().stream().map(courses -> courses.stream().map(courseCarouselElementMap::get).collect(Collectors.toSet())).toList();

@@ -4,6 +4,7 @@ package com.futuredyme.Data.Generic;
 import com.futuredyme.Data.Generic.PhysicalEntities.CircularHierarchyException;
 import jakarta.persistence.*;
 import org.apache.logging.log4j.plugins.di.CircularDependencyException;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,7 +30,7 @@ public abstract class GenericEntityPatternInstance {
 
     }
 
-    public GenericEntityPatternInstance(String name, GenericEntityPatternType genericEntityPatternType) {
+    public GenericEntityPatternInstance(@NotNull String name, @NotNull GenericEntityPatternType genericEntityPatternType, @NotNull GenericEntityPatternInstance parentEntity) {
         setName(name);
         this.genericEntityPatternType = genericEntityPatternType;
     }

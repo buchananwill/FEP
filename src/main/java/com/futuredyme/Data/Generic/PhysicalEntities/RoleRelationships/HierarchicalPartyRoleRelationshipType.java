@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Generic.PhysicalEntities.Relationships;
+package com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships;
 
 import jakarta.persistence.*;
 

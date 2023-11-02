@@ -34,7 +34,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.Sandbox.JuddCoursePresets.CAROUSEL_ASSET_NAME;
+import static com.futuredyme.Sandbox.CoreTypes.CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME;
 import static com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase.getYearGroupInt;
 
 public class Main {
@@ -122,7 +122,7 @@ public class Main {
                     subject -> ResourceMetrics.countVenuePeriodRequirements(juddCycleFactoryBuilder.getCycleFactoryRegistry(), subject)
             )).entrySet()) {
                 ServiceProductCategory key = entry.getKey();
-                if (!key.getName().equals(CAROUSEL_ASSET_NAME)) {
+                if (!key.getName().equals(CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME)) {
                     Integer value = entry.getValue();
                     grandTotal += value;
                     System.out.println(key.getName() + " -- " + value + " -- requirements for venue period consumption.");

@@ -21,7 +21,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.Sandbox.JuddCoursePresets.CAROUSEL_ASSET_NAME;
+import static com.futuredyme.Sandbox.CoreTypes.CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME;
 
 public class Benchmark {
     private static final Random rand = new Random();
@@ -129,7 +129,7 @@ public class Benchmark {
         for (ServiceProductCategory key : groupedCycles.keySet()
         ) {
 
-            if (key.getName().equals(CAROUSEL_ASSET_NAME)) continue;
+            if (key.getName().equals(CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME)) continue;
 
             if (nonBenchmarkedSubjects.contains(key.getName())) continue;
 

@@ -12,7 +12,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.Sandbox.JuddCoursePresets.CAROUSEL_ASSET_NAME;
+import static com.futuredyme.Sandbox.CoreTypes.CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME;
 
 public class JuddCoursePresetsFromDatabase implements CoursePresets {
 
@@ -173,7 +173,7 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
     // TODO find better heuristics to arrived within these constraints.
     @Override
     public int getBandwdithLimit(ServiceProductCategory subject) {
-        if (subject.getName().equals(CAROUSEL_ASSET_NAME)) return 30;
+        if (subject.getName().equals(CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME)) return 30;
         SubjectName subjectName = SubjectName.valueOf(subject.getName());
         switch (subjectName) {
             case LATIN, CLASSICAL_CIV, MUSIC -> {

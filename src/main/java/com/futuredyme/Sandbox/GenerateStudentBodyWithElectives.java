@@ -5,7 +5,8 @@ import com.futuredyme.Data.Generic.PersonCache;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.*;
 import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.PartyRole;
-import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserRoleType;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRoleType;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
 import com.futuredyme.Data.HibernateDatabaseAccess;
 import org.hibernate.Session;
@@ -14,11 +15,10 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.futuredyme.Data.Generic.PhysicalEntities.TestPersistence.persistEntitySource;
-import static com.futuredyme.Sandbox.JuddCoursePresets.YEAR_GROUP_TYPE_NAME;
+import static com.futuredyme.Sandbox.CoreTypes.YEAR_GROUP_TYPE_NAME;
 
 public class GenerateStudentBodyWithElectives {
 
-    public static final String STUDENT_USER_TYPE_NAME = "Student";
 
     public static void main(String[] args) {
         try (Session openSession = HibernateDatabaseAccess.getUpdateSessionFactory().openSession()) {
@@ -113,14 +113,14 @@ public class GenerateStudentBodyWithElectives {
     }
 
     public static void registerStudents(Person person, PersonCache personCache, ServiceProductGroup serviceProductGroup) {
-        UserRoleType studentRoleType = personCache.getUserRoleTypeByName(STUDENT_USER_TYPE_NAME);
-        PartyRole studentRole = new PartyRole().setPartyAssignedToRole(person).setPartyRoleType(studentRoleType);
+        ServiceRoleType studentRoleType = personCache.getUserRoleTypeByName(CoreTypes.STUDENT_USER_TYPE_NAME);
+        UserPartyRole studentRole = new UserPartyRole().setPartyAssignedToRole(person).setPartyRoleType(studentRoleType);
         personCache.addPartyRoleInstance(studentRole, serviceProductGroup);
 
     }
 
     private static Set<Party> getStudents(PersonCache personCache) {
-        UserRoleType userRoleType = personCache.getUserRoleTypeByName(STUDENT_USER_TYPE_NAME);
+        ServiceRoleType userRoleType = personCache.getUserRoleTypeByName(CoreTypes.STUDENT_USER_TYPE_NAME);
 
         return userRoleType.getPartyRoleInstances().stream().map(PartyRole::getPartyAssignedToRole).collect(Collectors.toSet());
 

@@ -7,7 +7,6 @@ import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistryReadOnly;
 import com.futuredyme.Data.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
-import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCourseBuilder;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselElement;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCycleFactory;
 import com.futuredyme.Data.EducationScheduling.Carousel.LeanElectiveCarouselMatrix;
@@ -18,13 +17,12 @@ import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Data.EducationScheduling.School.FixedCycles;
 import com.futuredyme.Data.Generic.Scheduling.Functions.CycleModel;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
-import com.futuredyme.Sandbox.JuddCoursePresets;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.Sandbox.JuddCoursePresets.CAROUSEL_ASSET_NAME;
+import static com.futuredyme.Sandbox.CoreTypes.CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME;
 
 /**
  * Currently responsible for the order in which auctions are added to the stack, on the basis on the token size.
@@ -151,7 +149,7 @@ public class CycleFactoryBuilder {
 
     private CarouselCycleFactory createCarouselFactory(Set<ServiceProductCycleSchema> course, ServiceProductGroup serviceProductGroup) {
 
-        ServiceProductCycleSchema carouselServiceProductCycleSchema = coursePresets.getCourse(serviceProductGroup, CAROUSEL_ASSET_NAME);
+        ServiceProductCycleSchema carouselServiceProductCycleSchema = coursePresets.getCourse(serviceProductGroup, CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME);
 
         Set<CycleFactory> cycleFactorySet = course.stream()
                 .map(thatCourse -> new CycleFactory(thatCourse, cycleRegistry, queryEngine))

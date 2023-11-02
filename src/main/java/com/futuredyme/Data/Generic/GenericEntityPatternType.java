@@ -2,9 +2,7 @@ package com.futuredyme.Data.Generic;
 
 import jakarta.persistence.*;
 
-import java.util.HashSet;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 @Entity
 public abstract class GenericEntityPatternType {
@@ -35,6 +33,13 @@ public abstract class GenericEntityPatternType {
     public GenericEntityPatternType setGenericEntityPatternInstances(Set<GenericEntityPatternInstance> genericEntityPatternInstances) {
         this.genericEntityPatternInstances = genericEntityPatternInstances;
         return this;
+    }
+
+    public List<GenericEntityPatternType> getChildrenRecursively() {
+        List<GenericEntityPatternType> recursiveCallList = childTypeSet.stream().map(GenericEntityPatternType::getChildrenRecursively).flatMap(List::stream).toList();
+        List<GenericEntityPatternType> genericEntityPatternTypes = new ArrayList<>(recursiveCallList);
+        genericEntityPatternTypes.addAll(this.childTypeSet);
+        return genericEntityPatternTypes;
     }
 
     public GenericEntityPatternType getParentType() {

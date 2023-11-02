@@ -1,7 +1,8 @@
 package com.futuredyme.Sandbox;
 
-public enum JuddYearGroup {
+public enum EnglishSchoolSystemYearGroups {
 
+    RECEPTION,
     YEAR_1,
     YEAR_2,
     YEAR_3,

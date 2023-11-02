@@ -4,8 +4,10 @@ import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
 import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroupType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.*;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.PartyRole;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRoleType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserRoleType;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
+import com.futuredyme.Sandbox.CoreTypes;
 import com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase;
 import org.hibernate.Session;
 
@@ -13,7 +15,6 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.Sandbox.JuddCoursePresets.*;
 import static com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase.getYearGroupInt;
 
 public class PersonCache implements PersonRegistryReadOnly {
@@ -22,7 +23,7 @@ public class PersonCache implements PersonRegistryReadOnly {
     private final Map<ServiceProductGroup, PartyGroup> academicLevelYearGroupMap = new HashMap<>();
     private Map<Person, ElectiveRanking> personElectiveRankingMap = new HashMap<>();
     private final PartyGroupType yearGroup;
-    private final Map<String, UserRoleType> userRoleMap = new HashMap<>();
+    private final Map<String, ServiceRoleType> serviceRoleTypeMap = new HashMap<String, com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRoleType>();
 
     public PersonCache(PartyGroupType yearGroup) {
         this.yearGroup = yearGroup;
@@ -31,11 +32,11 @@ public class PersonCache implements PersonRegistryReadOnly {
     public PersonCache(Session openSession) {
         ServiceProductGroupType academicLevel = openSession.createSelectionQuery("from ServiceProductGroupType spgt " +
                         "where spgt.name = :spgtName", ServiceProductGroupType.class)
-                .setParameter("spgtName", ACADEMIC_LEVEL_NAME)
+                .setParameter("spgtName", CoreTypes.ACADEMIC_LEVEL_NAME)
                 .uniqueResult();
         this.yearGroup = openSession.createSelectionQuery("from PartyGroupType pgt " +
                         "where pgt.name = :partyGroupTypeName", PartyGroupType.class)
-                .setParameter("partyGroupTypeName", YEAR_GROUP_TYPE_NAME)
+                .setParameter("partyGroupTypeName", CoreTypes.YEAR_GROUP_TYPE_NAME)
                 .uniqueResult();
 
         List<ServiceProductGroup> serviceProductGroups = openSession.createSelectionQuery("from ServiceProductGroup spg " +
@@ -65,7 +66,7 @@ public class PersonCache implements PersonRegistryReadOnly {
                 .map(party -> (Person) party)
                 .forEach(person -> personAcademicLevelMap.put(person, key)));
 
-        openSession.createSelectionQuery("from UserRoleType", UserRoleType.class).getResultList().forEach(role -> userRoleMap.put(role.getName(), role));
+        openSession.createSelectionQuery("from UserRoleType", UserRoleType.class).getResultList().forEach(role -> serviceRoleTypeMap.put(role.getName(), role));
 
         openSession.createSelectionQuery("from ElectiveRanking", ElectiveRanking.class).getResultList().forEach(er -> personElectiveRankingMap.put(er.getConsumer(), er));
     }
@@ -113,7 +114,7 @@ public class PersonCache implements PersonRegistryReadOnly {
         // Replace this naive nesting approach with Relationship-as-first-class-citizen, so capture data about:
         // - Employment, Pastoral organisation groups, Academic organisation groups, and so on.
         // Think about not just what kinds of groups a school has, but also kinds of relationships are formed with those groups.
-        yearGroup.addParty(entry);
+        yearGroup.addParty(entry.getPartyAssignedToRole());
 
     }
 
@@ -122,22 +123,22 @@ public class PersonCache implements PersonRegistryReadOnly {
         this.personAcademicLevelMap.remove(entry);
     }
 
-    public Map<String, UserRoleType> getUserRoleTypesMap() {
-        return userRoleMap;
+    public Map<String, ServiceRoleType> getUserRoleTypesMap() {
+        return serviceRoleTypeMap;
     }
 
-    public UserRoleType getUserRoleTypeByName(String name) {
-        UserRoleType userRoleType = userRoleMap.get(name);
+    public ServiceRoleType getUserRoleTypeByName(String name) {
+        ServiceRoleType userRoleType = serviceRoleTypeMap.get(name);
         if (userRoleType ==null) {
-            userRoleType = new UserRoleType(name);
+            userRoleType = new ServiceRoleType(name);
             this.putRoleTypesByTypeName(userRoleType);
         }
 
         return userRoleType;
     }
 
-    public void putRoleTypesByTypeName(UserRoleType userRoleType) {
-        userRoleMap.put(userRoleType.getName(), userRoleType);
+    public void putRoleTypesByTypeName(ServiceRoleType serviceRoleType) {
+        serviceRoleTypeMap.put(serviceRoleType.getName(), serviceRoleType);
     }
 
     public List<Person> getPersonsInYear(int academicLevelId) {

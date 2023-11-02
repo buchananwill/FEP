@@ -4,12 +4,15 @@ import jakarta.persistence.*;
 
 import java.util.Objects;
 
+
 @Entity
 public class ServiceProductCategory {
     @Id
     @GeneratedValue
     @Column(name = "service_product_category_id")
     private Long serviceProductCategoryId;
+
+    @Column(unique = true)
     private String name;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private ServiceProductCategoryType serviceProductCategoryType;

@@ -4,9 +4,7 @@ import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductCategory;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 /**
  * TODO Create circular hierarchy check for the prerequisite and dependent roles.
@@ -14,25 +12,25 @@ import java.util.Set;
  *
  * */
 @Entity
-public class ProviderRoleType extends AbstractPartyRoleType {
+public class ServiceRoleType extends AbstractPartyRoleType {
 
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private ServiceProductCategory serviceProviderCategory;
     @ManyToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    private List<ProviderRoleType> preRequisiteRoles = new ArrayList<>();
+    private List<ServiceRoleType> preRequisiteRoles = new ArrayList<>();
     @ManyToMany(mappedBy = "preRequisiteRoles", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    private List<ProviderRoleType> dependentRoles = new ArrayList<>();
+    private List<ServiceRoleType> dependentRoles = new ArrayList<>();
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    private ProviderRoleType parentType;
+    private ServiceRoleType parentType;
     @OneToMany(mappedBy = "parentType", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    private List<ProviderRoleType> childTypes = new ArrayList<>();
+    private List<ServiceRoleType> childTypes = new ArrayList<>();
 
-    public ProviderRoleType(String teacherRoleTypeName) {
+    public ServiceRoleType(String teacherRoleTypeName) {
         super();
         this.setName(teacherRoleTypeName);
     }
 
-    public ProviderRoleType() {
+    public ServiceRoleType() {
     }
 
     public ServiceProductCategory getServiceProviderCategory() {
@@ -43,35 +41,35 @@ public class ProviderRoleType extends AbstractPartyRoleType {
         this.serviceProviderCategory = serviceProviderCategory;
     }
 
-    public ProviderRoleType getParentType() {
+    public ServiceRoleType getParentType() {
         return parentType;
     }
 
-    public void setParentType(ProviderRoleType parentType) {
+    public void setParentType(ServiceRoleType parentType) {
         this.parentType = parentType;
     }
 
-    public List<ProviderRoleType> getChildTypes() {
+    public List<ServiceRoleType> getChildTypes() {
         return childTypes;
     }
 
-    public void setChildTypes(List<ProviderRoleType> childrenTypes) {
+    public void setChildTypes(List<ServiceRoleType> childrenTypes) {
         this.childTypes = childrenTypes;
     }
 
-    public List<ProviderRoleType> getDependentRoles() {
+    public List<ServiceRoleType> getDependentRoles() {
         return dependentRoles;
     }
 
-    public void setDependentRoles(List<ProviderRoleType> dependentRoles) {
+    public void setDependentRoles(List<ServiceRoleType> dependentRoles) {
         this.dependentRoles = dependentRoles;
     }
 
-    public List<ProviderRoleType> getPreRequisiteRoles() {
+    public List<ServiceRoleType> getPreRequisiteRoles() {
         return preRequisiteRoles;
     }
 
-    public void setPreRequisiteRoles(List<ProviderRoleType> preRequisiteRoles) {
+    public void setPreRequisiteRoles(List<ServiceRoleType> preRequisiteRoles) {
         this.preRequisiteRoles = preRequisiteRoles;
     }
 }

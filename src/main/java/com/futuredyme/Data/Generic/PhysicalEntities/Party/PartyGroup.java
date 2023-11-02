@@ -1,23 +1,55 @@
 package com.futuredyme.Data.Generic.PhysicalEntities.Party;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.CircularHierarchyException;
+import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.PartyRelationship;
+import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.PartyRelationshipType;
 import jakarta.persistence.*;
+import org.jetbrains.annotations.NotNull;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
 public class PartyGroup extends Party {
 
+    private static final PartyRelationshipType MEMBERSHIP = new PartyRelationshipType("Membership");
+
+    @ManyToOne
+    private PartyRelationshipType membershipRelationshipType;
+
     // TODO Remove this collection field, and create an external container/DTO class to collect the group with the membership relationships.
     @ManyToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private Set<Party> membersOfGroup = new HashSet<>();
+
+    public List<PartyRelationship> getGroupMembers() {
+        return groupMembers;
+    }
+
+    @OneToMany
+    private List<PartyRelationship> groupMembers = new ArrayList<>();
+
     private String groupName;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private PartyGroupType partyGroupType;
 
     public PartyGroup() {
+    }
+
+    /**
+     * Use this constructor if the "membership" type already exists in the database.
+     * */
+    public PartyGroup(@NotNull PartyRelationshipType membershipRelationshipType, String groupName, PartyGroupType partyGroupType) {
+        this.membershipRelationshipType = membershipRelationshipType;
+        this.groupName = groupName;
+        this.partyGroupType = partyGroupType;
+    }
+
+    /**
+     * Use this constructor in a database initialisation scenario.
+     * */
+    public PartyGroup(String groupName) {
+        this.groupName = groupName;
+        this.membershipRelationshipType = MEMBERSHIP;
     }
 
     public PartyGroupType getPartyGroupType() {
@@ -55,11 +87,29 @@ public class PartyGroup extends Party {
     }
 
     public boolean addParty(Party party) {
-        return membersOfGroup.add(party);
+        if (addGroupMember(party))
+            return membersOfGroup.add(party);
+        else return false;
     }
 
     public boolean removeParty(Party party) {
-        return membersOfGroup.remove(party);
+        if (removeGroupMember(party))
+            return membersOfGroup.remove(party);
+        else return false;
+    }
+
+    public boolean addGroupMember(Party party) {
+        if (groupMembers.stream().anyMatch(partyRelationship -> partyRelationship.getToParty().equals(party))) return false;
+        PartyRelationship partyRelationship = new PartyRelationship().setPartyRelationshipType(this.membershipRelationshipType).setFromParty(this).setToParty(party);
+        return groupMembers.add(partyRelationship);
+    }
+
+    public boolean removeGroupMember(Party party) {
+        Optional<PartyRelationship> any = groupMembers.stream().filter(partyRelationship -> partyRelationship.getToParty().equals(party)).findAny();
+        if (any.isPresent()) {
+            groupMembers.remove(any.get());
+            return true;
+        } else return false;
     }
 
     public String getName() {

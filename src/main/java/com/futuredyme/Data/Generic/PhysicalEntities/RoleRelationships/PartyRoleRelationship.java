@@ -1,7 +1,8 @@
-package com.futuredyme.Data.Generic.PhysicalEntities.Relationships;
+package com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships;
 
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.PartyRole;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
 import jakarta.persistence.*;
 
 import java.util.Objects;
@@ -19,7 +20,7 @@ public class PartyRoleRelationship {
         return fromPartyRole;
     }
 
-    public PartyRoleRelationship setFromPartyRole(PartyRole fromPartyRole) {
+    public PartyRoleRelationship setFromPartyRole(ProviderPartyRole fromPartyRole) {
         this.fromPartyRole = fromPartyRole;
         return this;
     }
@@ -34,7 +35,7 @@ public class PartyRoleRelationship {
     }
 
     @ManyToOne
-    private PartyRole fromPartyRole;
+    private ProviderPartyRole fromPartyRole;
     @ManyToOne
     private PartyRole toPartyRole;
 

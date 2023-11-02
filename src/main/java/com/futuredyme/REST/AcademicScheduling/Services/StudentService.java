@@ -5,7 +5,7 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.HibernateDatabaseAccess;
 import com.futuredyme.REST.AcademicScheduling.DTO.StudentDTO;
 import com.futuredyme.REST.AcademicScheduling.DTO.YearGroupDTO;
-import com.futuredyme.Sandbox.JuddCoursePresets;
+import com.futuredyme.Sandbox.CoreTypes;
 import org.hibernate.Hibernate;
 import org.hibernate.Session;
 import org.jetbrains.annotations.NotNull;
@@ -20,7 +20,7 @@ import static com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase.getYearGroupI
 @Service
 public class StudentService {
 
-    private static final String YEAR_GROUP_TYPE_NAME = JuddCoursePresets.YEAR_GROUP_TYPE_NAME;
+    private static final String YEAR_GROUP_TYPE_NAME = CoreTypes.YEAR_GROUP_TYPE_NAME;
 
     public static List<StudentDTO> getStudents() {
         List<YearGroupDTO> yearGroupDTOS = getYearGroupDTOs(new ArrayList<>());

@@ -11,10 +11,10 @@ import com.futuredyme.Data.Generic.GenericEntityPatternInstance;
 import com.futuredyme.Data.Generic.GenericEntityPatternType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.*;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.*;
-import com.futuredyme.Data.Generic.PhysicalEntities.Relationships.HierarchicalPartyRoleRelationship;
-import com.futuredyme.Data.Generic.PhysicalEntities.Relationships.HierarchicalPartyRoleRelationshipType;
-import com.futuredyme.Data.Generic.PhysicalEntities.Relationships.PartyRoleRelationship;
-import com.futuredyme.Data.Generic.PhysicalEntities.Relationships.PartyRoleRelationshipType;
+import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.HierarchicalPartyRoleRelationship;
+import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.HierarchicalPartyRoleRelationshipType;
+import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
+import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationshipType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.*;
 import com.futuredyme.Data.Generic.Scheduling.Models.*;
 import com.futuredyme.Data.Specific.Education.ElectiveKey;
@@ -70,7 +70,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(PartyRole.class)
                 .addAnnotatedClass(PartyRoleRelationship.class)
                 .addAnnotatedClass(PartyRoleRelationshipType.class)
-                .addAnnotatedClass(ProviderRoleType.class)
+                .addAnnotatedClass(ServiceRoleType.class)
                 .addAnnotatedClass(Person.class)
                 .addAnnotatedClass(PersonName.class)
                 .addAnnotatedClass(ServiceProduct.class)
