@@ -41,7 +41,7 @@ public class Carousel {
     }
 
     public Set<ServiceProductCycleOrderItem> getSubscribersPerCourse(ServiceProductCycleSchema serviceProductCycleSchema) {
-        return subscribers.stream().filter(elective -> elective.getCourse().equals(serviceProductCycleSchema)).collect(Collectors.toSet());
+        return subscribers.stream().filter(elective -> elective.getserviceProductCycleSchema().equals(serviceProductCycleSchema)).collect(Collectors.toSet());
     }
 
     public Long getCarouselId() {

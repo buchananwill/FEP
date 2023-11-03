@@ -1,7 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.School.Builders;
 
+import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
 import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
-import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryBuilder;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
@@ -35,7 +35,7 @@ public class GroundworksByAcademicLevelOnly implements Groundworks {
      */
     
     @Override
-    public void initializeAcademicLevel(List<Person> personsToAllocate, ServiceProductGroup serviceProductGroup, List<List<ServiceProductCycleSchema>> electiveChoices, int formGroupSize) {
+    public void initializeAcademicLevel(List<Person> personsToAllocate, ServiceProductGroup serviceProductGroup, List<Carousel> carousels, int formGroupSize) {
 
         TimerLogger timerLogger = new TimerLogger();
         timerLogger.log("Beginning year group allocation: " + serviceProductGroup.toString());
@@ -60,7 +60,7 @@ public class GroundworksByAcademicLevelOnly implements Groundworks {
         timerLogger.log("Initialise the intersecting factories next.");
 
         // Initialise the academicLevel cycles.
-        initYearGroupFactories(serviceProductGroup, electiveChoices);
+        initYearGroupFactories(serviceProductGroup, carousels);
         timerLogger.log("Initialise the academicLevel cycle factories last.");
 
 //        timerLogger.printLog();
@@ -81,7 +81,7 @@ public class GroundworksByAcademicLevelOnly implements Groundworks {
         return academicLevelBox;
     }
 
-    private void initYearGroupFactories(ServiceProductGroup serviceProductGroup, List<List<ServiceProductCycleSchema>> electiveChoices) {
+    private void initYearGroupFactories(ServiceProductGroup serviceProductGroup, List<Carousel> electiveChoices) {
         MultiLayerCycleBox academicLevelCycleBox = cycleBoxRegistryReadOnly.getYearGroupBox(serviceProductGroup);
         cycleFactoryBuilder.inputFixedCycles(serviceProductGroup, academicLevelCycleBox);
         cycleFactoryBuilder.initObligatoryFactories(serviceProductGroup, academicLevelCycleBox, AllocationType.YEAR_GROUP);

@@ -119,7 +119,7 @@ public class ElectiveService {
     public static List<ServiceProductCycleOrder> getElectiveRankings(Session session, ServiceProductGroup academicLevel) {
 
         return session.createSelectionQuery("from ServiceProductCycleOrder er " +
-                "join ServiceProductCycleOrderItem spcoi on spcoi.electiveRanking = er " +
+                "join ServiceProductCycleOrderItem spcoi on spcoi.serviceProductCycleOrder = er " +
                 "join ServiceProductCycleSchema spcs on spcoi.serviceProductCycleSchema = spcs " +
                 "where spcs.serviceProductGroup = :yearGroup", ServiceProductCycleOrder.class)
                 .setParameter("yearGroup", academicLevel)
@@ -130,8 +130,8 @@ public class ElectiveService {
 
 
     public static List<ServiceProductCycleOrder> getElectiveRankingsFromPartyIds(Session session, Collection<Long> personIdSet) {
-        return session.createSelectionQuery("from ServiceProductCycleOrder as er " +
-                        "where er.consumer.party_id in :personsInYearGroup", ServiceProductCycleOrder.class)
+        return session.createSelectionQuery("from ServiceProductCycleOrder as spco " +
+                        "where spco.serviceUser.partyAssignedToRole.party_id in :personsInYearGroup", ServiceProductCycleOrder.class)
                 .setParameter("personsInYearGroup", personIdSet)
                 .getResultList();
     }
@@ -229,8 +229,8 @@ public class ElectiveService {
                     }
                     return mappedMap;
                 });
-                ElectiveDTO electiveDTO = courseElectiveDTOMap.get(serviceProductCycleOrderItem.getCourse());
-                electiveDTO.addSubscriber(serviceProductCycleOrder.getConsumer().getParty_id());
+                ElectiveDTO electiveDTO = courseElectiveDTOMap.get(serviceProductCycleOrderItem.getserviceProductCycleSchema());
+                electiveDTO.addSubscriber(serviceProductCycleOrder.getServiceUser().getPartyAssignedToRole().getParty_id());
             }
         }
         return carouselListMap;
@@ -246,7 +246,7 @@ public class ElectiveService {
             Map<ServiceProductCycleOrder, Map<String, ServiceProductCycleOrderItem>> uuidToCourseMap = electiveRankingsFromPartyIds.stream().collect(Collectors.toMap(
                     Function.identity(),
                     electiveRanking -> electiveRanking.getElectives().stream().collect(Collectors.toMap(
-                            spcoi -> spcoi.getCourse().getServiceProductCycleSchemaId().toString(),
+                            spcoi -> spcoi.getserviceProductCycleSchema().getServiceProductCycleSchemaId().toString(),
                             Function.identity()
                     ))
             ));
@@ -265,7 +265,7 @@ public class ElectiveService {
             carouselIdMap.keySet().forEach(System.out::println);
 
             for (ServiceProductCycleOrder electiveRankingsFromPartyId : electiveRankingsFromPartyIds) {
-                List<ElectivePreferenceDTO> electivePreferenceDTOS = updatedCarouselAssignments.get(electiveRankingsFromPartyId.getConsumer().getParty_id());
+                List<ElectivePreferenceDTO> electivePreferenceDTOS = updatedCarouselAssignments.get(electiveRankingsFromPartyId.getServiceUser().getPartyAssignedToRole().getParty_id());
                 Map<String, ServiceProductCycleOrderItem> stringServiceProductCycleOrderItemMap = uuidToCourseMap.get(electiveRankingsFromPartyId);
                 for (ElectivePreferenceDTO electivePreferenceDTO : electivePreferenceDTOS) {
                     ServiceProductCycleOrderItem serviceProductCycleOrderItem = stringServiceProductCycleOrderItemMap.get(electivePreferenceDTO.courseUUID());
@@ -287,5 +287,12 @@ public class ElectiveService {
 
         });
         return updatedCarouselAssignments;
+    }
+
+    public static List<Carousel> getCarouselsForScheduling(Session openSession, ServiceProductGroup academicLevelAsSpg) {
+        return openSession.createSelectionQuery("from Carousel c " +
+                "where c.serviceProductGroup = :serviceProductGroup", Carousel.class)
+                .setParameter("serviceProductGroup", academicLevelAsSpg)
+                .getResultList();
     }
 }

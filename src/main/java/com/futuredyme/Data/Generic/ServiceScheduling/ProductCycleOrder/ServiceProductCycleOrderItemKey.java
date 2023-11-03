@@ -9,18 +9,18 @@ import java.util.UUID;
  * */
 public class ServiceProductCycleOrderItemKey implements Serializable {
 
-    private UUID electiveRanking;
+    private UUID serviceProductCycleOrder;
     private UUID serviceProductCycleSchema;
 
     public ServiceProductCycleOrderItemKey() {
     }
 
-    public UUID getElectiveRanking() {
-        return electiveRanking;
+    public UUID getServiceProductCycleOrder() {
+        return serviceProductCycleOrder;
     }
 
-    public void setElectiveRanking(UUID electiveRankingId) {
-        this.electiveRanking = electiveRankingId;
+    public void setServiceProductCycleOrder(UUID electiveRankingId) {
+        this.serviceProductCycleOrder = electiveRankingId;
     }
 
     public UUID getServiceProductCycleSchema() {
@@ -35,11 +35,11 @@ public class ServiceProductCycleOrderItemKey implements Serializable {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ServiceProductCycleOrderItemKey that)) return false;
-        return Objects.equals(electiveRanking, that.electiveRanking) && Objects.equals(serviceProductCycleSchema, that.serviceProductCycleSchema);
+        return Objects.equals(serviceProductCycleOrder, that.serviceProductCycleOrder) && Objects.equals(serviceProductCycleSchema, that.serviceProductCycleSchema);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(electiveRanking, serviceProductCycleSchema);
+        return Objects.hash(serviceProductCycleOrder, serviceProductCycleSchema);
     }
 }

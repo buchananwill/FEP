@@ -13,7 +13,7 @@ import jakarta.persistence.*;
 public class ServiceProductCycleOrderItem {
     @Id
     @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    @JoinColumn(name = "elective_ranking_id")
+    @JoinColumn(name = "service_product_cycle_order_id")
     private ServiceProductCycleOrder serviceProductCycleOrder;
 
     @Id
@@ -59,7 +59,7 @@ public class ServiceProductCycleOrderItem {
         this.serviceProductCycleOrder = serviceProductCycleOrder;
     }
 
-    public ServiceProductCycleSchema getCourse() {
+    public ServiceProductCycleSchema getserviceProductCycleSchema() {
         return serviceProductCycleSchema;
     }
 

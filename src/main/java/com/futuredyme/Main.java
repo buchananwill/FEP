@@ -1,6 +1,8 @@
 package com.futuredyme;
 
+import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.EducationScheduling.Boxes.SingleLayerCycleBox;
 import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
@@ -17,7 +19,6 @@ import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
 import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder.ServiceProductCycleOrder;
 import com.futuredyme.Data.HungarianAuction.Process.AllocationAuction;
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.PersonCache;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
@@ -28,7 +29,6 @@ import com.futuredyme.Sandbox.*;
 import com.futuredyme.Data.HibernateDatabaseAccess;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.function.Function;
@@ -83,27 +83,31 @@ public class Main {
                     integer -> personCache.getAcademicLevelYearGroupMap().keySet().stream().filter(spg -> spg.getGroupName().contains(integer.toString())).findFirst().orElseThrow(IllegalArgumentException::new))
             );
 
-            Map<Person, List<ServiceProductCycleSchema>> electiveChoices13 = getElectiveChoices(integerToAcademicLevelSpgMap.get(13), openSession);
-            Map<Person, List<ServiceProductCycleSchema>> electiveChoices12 = getElectiveChoices(integerToAcademicLevelSpgMap.get(12), openSession);
-            Map<Person, List<ServiceProductCycleSchema>> electiveChoices11 = getElectiveChoices(integerToAcademicLevelSpgMap.get(11), openSession);
-            Map<Person, List<ServiceProductCycleSchema>> electiveChoices10 = getElectiveChoices(integerToAcademicLevelSpgMap.get(10), openSession);
-            Map<Person, List<ServiceProductCycleSchema>> electiveChoices9 = getElectiveChoices(integerToAcademicLevelSpgMap.get(9), openSession);
+            List<Carousel> electiveChoices13 = getCarousels(integerToAcademicLevelSpgMap.get(13), openSession);
+            List<Carousel> electiveChoices12 = getCarousels(integerToAcademicLevelSpgMap.get(12), openSession);
+            List<Carousel> electiveChoices11 = getCarousels(integerToAcademicLevelSpgMap.get(11), openSession);
+            List<Carousel> electiveChoices10 = getCarousels(integerToAcademicLevelSpgMap.get(10), openSession);
+            List<Carousel> electiveChoices9 = getCarousels(integerToAcademicLevelSpgMap.get(9), openSession);
 
-            Map<Person, List<ServiceProductCycleSchema>> allElectives = new HashMap<>();
-            allElectives.putAll(electiveChoices13);
-            allElectives.putAll(electiveChoices12);
-            allElectives.putAll(electiveChoices11);
-            allElectives.putAll(electiveChoices10);
-            allElectives.putAll(electiveChoices9);
+
+
+            Map<UserPartyRole, List<ServiceProductCycleSchema>> allElectives = new HashMap<>();
+//            allElectives.putAll(electiveChoices13);
+//            allElectives.putAll(electiveChoices12);
+//            allElectives.putAll(electiveChoices11);
+//            allElectives.putAll(electiveChoices10);
+//            allElectives.putAll(electiveChoices9);
 
             /*
              * Here we can switch on and off different year groups from the allocation process.
              **/
-            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(13), coursePresets.getServiceProductGroup(13), electiveChoices13.values().stream().toList(), 20);
-            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(12), coursePresets.getServiceProductGroup(12), electiveChoices12.values().stream().toList(), 20);
-            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(11), coursePresets.getServiceProductGroup(11), electiveChoices11.values().stream().toList(), 30);
-            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(10), coursePresets.getServiceProductGroup(10), electiveChoices10.values().stream().toList(), 30);
-            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(9), coursePresets.getServiceProductGroup(9), electiveChoices9.values().stream().toList(), 30);
+
+
+            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(13), coursePresets.getServiceProductGroup(13), electiveChoices13, 20);
+            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(12), coursePresets.getServiceProductGroup(12), electiveChoices12, 20);
+            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(11), coursePresets.getServiceProductGroup(11), electiveChoices11, 30);
+            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(10), coursePresets.getServiceProductGroup(10), electiveChoices10, 30);
+            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(9), coursePresets.getServiceProductGroup(9), electiveChoices9, 30);
             groundworks.initializeAcademicLevel(personCache.getPersonsInYear(8), coursePresets.getServiceProductGroup(8), new ArrayList<>(), 30);
             groundworks.initializeAcademicLevel(personCache.getPersonsInYear(7), coursePresets.getServiceProductGroup(7), new ArrayList<>(), 30);
 
@@ -141,7 +145,7 @@ public class Main {
                         .stream()
                         .filter(serviceProductGroup -> integers.contains(getYearGroupInt(serviceProductGroup)))
                         .forEach(preComputedQueueSchoolBuilder::buildCompletedCycles);
-                personCache.getAllEntries().stream().filter(person -> integers.contains(getYearGroupInt(personCache.getCurrentAcademicLevel(person)))).forEach(preComputedQueueSchoolBuilder::enrollPerson);
+//                personCache.getAllEntries().stream().filter(person -> integers.contains(getYearGroupInt(personCache.getCurrentAcademicLevel(person)))).forEach(preComputedQueueSchoolBuilder::enrollPerson);
             }
 
             List<SingleLayerCycleBox> singleLayerCycleBoxList = cycleBoxCache.getPersonBoxesMap().values().stream().toList();
@@ -169,16 +173,20 @@ public class Main {
 
     }
 
-    @NotNull
-    private static Map<Person, List<ServiceProductCycleSchema>> getElectiveChoices(ServiceProductGroup academicLevelAsSpg, Session openSession) {
-        HashMap<Person, List<ServiceProductCycleSchema>> personToElectiveCourses = new HashMap<>();
+    private static Map<UserPartyRole, List<ServiceProductCycleSchema>> getElectiveChoices(ServiceProductGroup academicLevelAsSpg, Session openSession) {
+        HashMap<UserPartyRole, List<ServiceProductCycleSchema>> personToElectiveCourses = new HashMap<>();
         List<ServiceProductCycleOrder> serviceProductCycleOrders = ElectiveService.getElectiveRankings(openSession, academicLevelAsSpg);
         serviceProductCycleOrders.forEach(electiveRanking -> personToElectiveCourses.put(
-                electiveRanking.getConsumer(),
-                electiveRanking.getListOfActiveElectives().stream().map(ServiceProductCycleOrderItem::getCourse).toList()));
+                electiveRanking.getServiceUser(),
+                electiveRanking.getListOfActiveElectives().stream().map(ServiceProductCycleOrderItem::getserviceProductCycleSchema).toList()));
         return personToElectiveCourses;
+    }
+    private static List<Carousel> getCarousels(ServiceProductGroup academicLevelAsSpg, Session openSession) {
+        return  ElectiveService.getCarouselsForScheduling(openSession, academicLevelAsSpg);
 
     }
+
+
 
 
 }

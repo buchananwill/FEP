@@ -1,5 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.School.Builders;
 
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
 import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
@@ -35,7 +36,7 @@ public class PreComputedQueueSchoolBuilder {
     private final Map<TaskBatch<CycleFactory>, MultiLayerCycleBox> batchToBoxMap;
     private final AtomicInteger totalAuctionCounter = new AtomicInteger();
     private boolean useDomainProxies = true;
-    private Map<Person, List<ServiceProductCycleSchema>> personToElectivesMap;
+    private Map<UserPartyRole, List<ServiceProductCycleSchema>> personToElectivesMap;
 
 
     public PreComputedQueueSchoolBuilder(CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly, CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly, ServiceProductCycleCache serviceProductCycleCache, PersonRegistryReadOnly personRegistry, TaskQueueBuilder taskQueueBuilder) {
@@ -238,11 +239,11 @@ public class PreComputedQueueSchoolBuilder {
         return cycleBoxRegistryReadOnly.getPersonBoxesMap();
     }
 
-    public Map<Person, List<ServiceProductCycleSchema>> getPersonToElectivesMap() {
+    public Map<UserPartyRole, List<ServiceProductCycleSchema>> getPersonToElectivesMap() {
         return personToElectivesMap;
     }
 
-    public void setPersonToElectivesMap(Map<Person, List<ServiceProductCycleSchema>> personToElectivesMap) {
+    public void setPersonToElectivesMap(Map<UserPartyRole, List<ServiceProductCycleSchema>> personToElectivesMap) {
         this.personToElectivesMap = personToElectivesMap;
     }
 }

@@ -179,7 +179,7 @@ public class RandomElectiveSubjects {
     }
 
     private void removeFromElectivesList(ServiceProductCycleSchema serviceProductCycleSchemaNotMaths, List<ServiceProductCycleOrderItem> serviceProductCycleOrderItems) {
-        ServiceProductCycleOrderItem serviceProductCycleOrderItem1 = serviceProductCycleOrderItems.stream().filter(elective -> elective.getCourse().equals(serviceProductCycleSchemaNotMaths)).findFirst().orElseThrow();
+        ServiceProductCycleOrderItem serviceProductCycleOrderItem1 = serviceProductCycleOrderItems.stream().filter(elective -> elective.getserviceProductCycleSchema().equals(serviceProductCycleSchemaNotMaths)).findFirst().orElseThrow();
         serviceProductCycleOrderItems.remove(serviceProductCycleOrderItem1);
     }
 

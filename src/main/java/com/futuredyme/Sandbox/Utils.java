@@ -1,5 +1,6 @@
 package com.futuredyme.Sandbox;
 
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
@@ -11,7 +12,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class Utils {
-    public static Map<Person, List<ServiceProductCycleSchema>> randomiseElectives(List<Person> personList, RandomElectiveSubjects randomElectiveSubjects, ServiceProductGroup serviceProductGroup, int howMany, Map<Person, ServiceProductCycleOrder> personElectiveRankingMap) {
+    public static Map<UserPartyRole, List<ServiceProductCycleSchema>> randomiseElectives(List<UserPartyRole> personList, RandomElectiveSubjects randomElectiveSubjects, ServiceProductGroup serviceProductGroup, int howMany, Map<UserPartyRole, ServiceProductCycleOrder> personElectiveRankingMap) {
 
 
         return personList.stream().collect(Collectors.toMap(
@@ -19,9 +20,9 @@ public class Utils {
                 person -> {
                     // Some extremely hack-y code to avoid changing the sandbox generator.
                     ServiceProductCycleOrder serviceProductCycleOrder = randomElectiveSubjects.getControlledRandomElectives(howMany, serviceProductGroup);
-                    serviceProductCycleOrder.setConsumer(person);
+                    serviceProductCycleOrder.setServiceUser(person);
                     personElectiveRankingMap.put(person, serviceProductCycleOrder);
-                    return serviceProductCycleOrder.getListOfActiveElectives().stream().map(ServiceProductCycleOrderItem::getCourse).toList();
+                    return serviceProductCycleOrder.getListOfActiveElectives().stream().map(ServiceProductCycleOrderItem::getserviceProductCycleSchema).toList();
                 }
         ));
 

@@ -1,5 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
+import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
 import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
 import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.AllocationData;
@@ -9,7 +10,6 @@ import com.futuredyme.Data.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselElement;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCycleFactory;
-import com.futuredyme.Data.EducationScheduling.Carousel.LeanElectiveCarouselMatrix;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCache;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
@@ -106,41 +106,26 @@ public class CycleFactoryBuilder {
     }
 
 
-    public List<CarouselCycleFactory> initCarouselFactories(ServiceProductGroup serviceProductGroup, List<List<ServiceProductCycleSchema>> electiveChoices) {
-        Set<ServiceProductCycleSchema> optionalCours = coursePresets.getOptionalCourses(serviceProductGroup);
-        int electivesPerStudent = coursePresets.getElectivesPerStudent(serviceProductGroup);
-        electivesPerStudent = Math.min(electivesPerStudent, optionalCours.size());
+    public List<CarouselCycleFactory> initCarouselFactories(ServiceProductGroup serviceProductGroup, List<Carousel> carousels) {
 
-        Map<ServiceProductCycleSchema, CarouselElement<ServiceProductCycleSchema>> courseCarouselElementMap =
-                optionalCours.stream().collect(Collectors.toMap(course -> course, CarouselElement::new));
+        List<Set<ServiceProductCycleSchema>> serviceProductCycleSchemasFromCarousel = carousels.stream()
+                .map(carousel -> carousel.getCarouselCourses().stream()
+                        .filter(serviceProductCycleSchema -> carousel.getSubscribers().stream()
+                                .anyMatch(serviceProductCycleOrderItem -> serviceProductCycleOrderItem
+                                        .getserviceProductCycleSchema().equals(serviceProductCycleSchema)))
+                        .collect(Collectors.toSet())
+                )
+                .toList();
 
-        List<Set<CarouselElement<ServiceProductCycleSchema>>> listOfStudentChoices =
-                electiveChoices.stream().map(courses -> courses.stream().map(courseCarouselElementMap::get).collect(Collectors.toSet())).toList();
-
-
-
-        LeanElectiveCarouselMatrix<ServiceProductCycleSchema> courseElectiveCarouselMatrix =
-                new LeanElectiveCarouselMatrix<>(new HashSet<>(courseCarouselElementMap.values()), electivesPerStudent, listOfStudentChoices);
-
-        List<Set<CarouselElement<ServiceProductCycleSchema>>> carouselGroupings =
-                courseElectiveCarouselMatrix.getCarouselGroupings();
-
-        List<Set<ServiceProductCycleSchema>> courseGroupingList =
-                carouselGroupings.stream().map(grouping -> grouping.stream().map(CarouselElement::getMappedElement).collect(Collectors.toSet())).toList();
-
-        Map<Set<CarouselElement<ServiceProductCycleSchema>>, List<CarouselElement<ServiceProductCycleSchema>>> carouselSequenceMap =
-                courseElectiveCarouselMatrix.getCarouselSequenceMap();
 
         List<CarouselCycleFactory> carouselCycleFactoryList =
-                courseGroupingList.stream().map(courses -> createCarouselFactory(courses, serviceProductGroup)).toList();
+                serviceProductCycleSchemasFromCarousel.stream().map(courses -> createCarouselFactory(courses, serviceProductGroup)).toList();
 
         MultiLayerCycleBox academicLevelBox = cycleBoxRegistryReadOnly.getYearGroupBox(serviceProductGroup);
 
         carouselCycleFactoryList.forEach(carouselFactory -> carouselFactory.setBoxToConstrainCycle(academicLevelBox));
 
         cycleFactoryRegistry.putBoxWithCycleFactories(academicLevelBox,  carouselCycleFactoryList.stream().map(carouselFactory -> (CycleFactory) carouselFactory).toList());
-
-        coordinateCarouselFactoriesAndCourseSets(carouselSequenceMap, carouselCycleFactoryList, serviceProductGroup);
 
         carouselCycleFactoryList.forEach(cycleFactoryRegistry::putCyclesOnCarousel);
 

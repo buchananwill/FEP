@@ -1,8 +1,8 @@
 package com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder;
 
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import jakarta.persistence.*;
 
 import java.util.*;
@@ -17,11 +17,11 @@ public class ServiceProductCycleOrder {
     private UUID serviceProductCycleOrder;
     // Generically speaking, an order for a service product.
 
-    @OneToMany(mappedBy = "electiveRanking", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "serviceProductCycleOrder", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.EAGER)
     private List<ServiceProductCycleOrderItem> serviceProductCycleOrderItems = new ArrayList<>();
 
     @OneToOne
-    private Person consumer;
+    private UserPartyRole serviceUser;
 
     public ServiceProductCycleOrder() {
         setServiceProductCycleOrder(UUID.randomUUID());
@@ -35,12 +35,12 @@ public class ServiceProductCycleOrder {
         this.serviceProductCycleOrder = electiveRankingId;
     }
 
-    public Person getConsumer() {
-        return consumer;
+    public UserPartyRole getServiceUser() {
+        return serviceUser;
     }
 
-    public void setConsumer(Person consumer) {
-        this.consumer = consumer;
+    public void setServiceUser(UserPartyRole serviceUser) {
+        this.serviceUser = serviceUser;
     }
 
     public List<ServiceProductCycleOrderItem> getElectives() {
@@ -55,7 +55,7 @@ public class ServiceProductCycleOrder {
     public boolean addCourse(ServiceProductCycleSchema electiveServiceProductCycleSchema) {
 
 
-        boolean noneMatch = serviceProductCycleOrderItems.stream().noneMatch(elective -> elective.getCourse().equals(electiveServiceProductCycleSchema));
+        boolean noneMatch = serviceProductCycleOrderItems.stream().noneMatch(elective -> elective.getserviceProductCycleSchema().equals(electiveServiceProductCycleSchema));
 
         if (noneMatch)  {
             ServiceProductCycleOrderItem serviceProductCycleOrderItem = new ServiceProductCycleOrderItem();
@@ -76,7 +76,7 @@ public class ServiceProductCycleOrder {
     }
 
     public boolean removeCourse(ServiceProductCycleSchema electiveSubject) {
-        Optional<ServiceProductCycleOrderItem> any = serviceProductCycleOrderItems.stream().filter(elective -> elective.getCourse().equals(electiveSubject)).findAny();
+        Optional<ServiceProductCycleOrderItem> any = serviceProductCycleOrderItems.stream().filter(elective -> elective.getserviceProductCycleSchema().equals(electiveSubject)).findAny();
         if (any.isEmpty()) {
             return false;
         } else {

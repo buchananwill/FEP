@@ -36,7 +36,7 @@ public class ElectiveCarouselOptimisation {
     private static List<ServiceProductCycleSchema> convertElectiveRankingToCourseList(ServiceProductCycleOrder serviceProductCycleOrder) {
         return serviceProductCycleOrder.getElectives().stream()
                 .filter(ServiceProductCycleOrderItem::isActive)
-                .map(ServiceProductCycleOrderItem::getCourse).toList();
+                .map(ServiceProductCycleOrderItem::getserviceProductCycleSchema).toList();
 
     }
 
@@ -56,7 +56,7 @@ public class ElectiveCarouselOptimisation {
             Set<ServiceProductCycleSchema> serviceProductCycleSchemaSet = new HashSet<>(convertElectiveRankingToCourseList(electiveRanking));
             List<ServiceProductCycleOrderItem> listOfActiveServiceProductCycleOrderItems = electiveRanking.getListOfActiveElectives();
             Map<ServiceProductCycleSchema, ServiceProductCycleOrderItem> courseElectiveMap = new HashMap<>();
-            listOfActiveServiceProductCycleOrderItems.forEach(elective -> courseElectiveMap.put(elective.getCourse(), elective));
+            listOfActiveServiceProductCycleOrderItems.forEach(elective -> courseElectiveMap.put(elective.getserviceProductCycleSchema(), elective));
             List<ServiceProductCycleSchema> cours = carouselElementSequenceMap.get(serviceProductCycleSchemaSet);
             for (int i = 0; i < carouselList.size(); i++) {
                 Carousel carousel = carouselList.get(i);
@@ -109,7 +109,7 @@ public class ElectiveCarouselOptimisation {
                     // Number of subscribers to the least busy carousel for the tie-breaking elective.
                     int minSubscriberCount = 0;
                     for (ServiceProductCycleOrderItem serviceProductCycleOrderItem : serviceProductCycleOrderItemListToIterate) {
-                        ServiceProductCycleSchema serviceProductCycleSchema = serviceProductCycleOrderItem.getCourse();
+                        ServiceProductCycleSchema serviceProductCycleSchema = serviceProductCycleOrderItem.getserviceProductCycleSchema();
                         // Fetch a safe-to-modify copy of the carousels featuring this course.
                         List<Carousel> carousels = new ArrayList<>(courseCarouselMap.get(serviceProductCycleSchema));
                         // Filter the list down to carousels that this elective ranking isn't already subscribed to.
@@ -130,7 +130,7 @@ public class ElectiveCarouselOptimisation {
                     // TODO fix this bug!!! Why does it sometimes throw this error?
                     if (tieBreakerServiceProductCycleOrderItem == null)
                         throw new AssertionError(); // How could this be null? There would have to be no unsubscribed carousels, or no unassigned electives.
-                    ServiceProductCycleSchema tieBreakingServiceProductCycleSchema = tieBreakerServiceProductCycleOrderItem.getCourse();
+                    ServiceProductCycleSchema tieBreakingServiceProductCycleSchema = tieBreakerServiceProductCycleOrderItem.getserviceProductCycleSchema();
                     Set<Carousel> carousels = new HashSet<>(courseCarouselMap.get(tieBreakingServiceProductCycleSchema));
                     carousels.removeIf(carousel -> serviceProductCycleOrder.getSubscribedCarousels().contains(carousel));
                     Carousel carouselWithFewestSubscribers = null;
@@ -155,7 +155,7 @@ public class ElectiveCarouselOptimisation {
                     List<ServiceProductCycleOrderItem> serviceProductCycleOrderItemListToModify = electiveRankingElectiveListMap.get(serviceProductCycleOrder);
                     List<ServiceProductCycleOrderItem> serviceProductCycleOrderItemListToIterate = new ArrayList<>(serviceProductCycleOrderItemListToModify);
                     for (ServiceProductCycleOrderItem serviceProductCycleOrderItem : serviceProductCycleOrderItemListToIterate) {
-                        ServiceProductCycleSchema serviceProductCycleSchema = serviceProductCycleOrderItem.getCourse();
+                        ServiceProductCycleSchema serviceProductCycleSchema = serviceProductCycleOrderItem.getserviceProductCycleSchema();
                         List<Carousel> carousels = new ArrayList<>(courseCarouselMap.get(serviceProductCycleSchema));
                         carousels.removeIf(carousel -> serviceProductCycleOrder.getSubscribedCarousels().contains(carousel));
                         if (carousels.size() == 1) {

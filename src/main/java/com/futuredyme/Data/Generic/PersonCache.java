@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Generic;
 
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
 import com.futuredyme.Data.Generic.Services.ServiceProductGroupType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
@@ -27,7 +28,7 @@ public class PersonCache implements PersonRegistryReadOnly {
     private final Map<Person, ServiceProductGroup> personAcademicLevelMap = new HashMap<>();
     private final Map<String, Set<ServicePartyRole>> roleTypeNameInstanceMap = new HashMap<>();
     private final Map<ServiceProductGroup, PartyGroup> academicLevelYearGroupMap = new HashMap<>();
-    private Map<Person, ServiceProductCycleOrder> personElectiveRankingMap = new HashMap<>();
+    private Map<UserPartyRole, ServiceProductCycleOrder> personElectiveRankingMap = new HashMap<UserPartyRole, ServiceProductCycleOrder>();
     private final PartyGroupType yearGroup;
     private PartyGroupType yearGroupCohort = null;
     private final Map<String, ServiceRoleType> serviceRoleTypeMap = new HashMap<String, com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRoleType>();
@@ -76,7 +77,7 @@ public class PersonCache implements PersonRegistryReadOnly {
 
         openSession.createSelectionQuery("from ServiceRoleType ", ServiceRoleType.class).getResultList().forEach(role -> serviceRoleTypeMap.put(role.getName(), role));
 
-        openSession.createSelectionQuery("from ServiceProductCycleOrder", ServiceProductCycleOrder.class).getResultList().forEach(er -> personElectiveRankingMap.put(er.getConsumer(), er));
+        openSession.createSelectionQuery("from ServiceProductCycleOrder", ServiceProductCycleOrder.class).getResultList().forEach(er -> personElectiveRankingMap.put(er.getServiceUser(), er));
     }
 
 
@@ -87,11 +88,11 @@ public class PersonCache implements PersonRegistryReadOnly {
         return academicLevelYearGroupMap;
     }
 
-    public Map<Person, ServiceProductCycleOrder> getPersonElectiveRankingMap() {
+    public Map<UserPartyRole, ServiceProductCycleOrder> getPersonElectiveRankingMap() {
         return personElectiveRankingMap;
     }
 
-    public void setPersonElectiveRankingMap(Map<Person, ServiceProductCycleOrder> personElectiveRankingMap) {
+    public void setPersonElectiveRankingMap(Map<UserPartyRole, ServiceProductCycleOrder> personElectiveRankingMap) {
         this.personElectiveRankingMap = personElectiveRankingMap;
     }
 

@@ -88,6 +88,7 @@ public class JuddStudentsGenerator {
                 allStudents.addAll(userPartyRoleList);
             }
 
+            persistEntityList(openSession, allStudents);
 
 
 
@@ -98,11 +99,11 @@ public class JuddStudentsGenerator {
 
 
 
-            Map<Person, ServiceProductCycleOrder> personElectiveRankingMap = new HashMap<>();
-            Map<Person, List<ServiceProductCycleSchema>> year9Electives = Utils.randomiseElectives(new ArrayList<>(studentsGenerator.getPersonsInCohort(9)), randomElectiveSubjects, serviceProductGroupMap.get(9), 5, personElectiveRankingMap);
+            Map<UserPartyRole, ServiceProductCycleOrder> personElectiveRankingMap = new HashMap<>();
+            Map<UserPartyRole, List<ServiceProductCycleSchema>> year9Electives = Utils.randomiseElectives(new ArrayList<>(studentsGenerator.getStudentsInCohort(9)), randomElectiveSubjects, serviceProductGroupMap.get(9), 5, personElectiveRankingMap);
             for (int i = 10; i < 14; i++) {
-                ArrayList<Person> personArrayList = new ArrayList<>(studentsGenerator.getPersonsInCohort(i));
-                Map<Person, List<ServiceProductCycleSchema>> nextElectives = Utils.randomiseElectives(personArrayList, randomElectiveSubjects, serviceProductGroupMap.get(i), 4, personElectiveRankingMap);
+                List<UserPartyRole> userPartyRoleList = new ArrayList<>(studentsGenerator.getStudentsInCohort(i));
+                Map<UserPartyRole, List<ServiceProductCycleSchema>> nextElectives = Utils.randomiseElectives(userPartyRoleList, randomElectiveSubjects, serviceProductGroupMap.get(i), 4, personElectiveRankingMap);
 
             }
 
@@ -158,6 +159,11 @@ public class JuddStudentsGenerator {
 
     private Set<Person> getPersonsInCohort(int cohortYearGroupInt) {
         return yearGroupCohortMap.get(cohortYearGroupInt).getMembersOfGroup().stream().map(StudentService.convertPartyToPersonOrNull()).collect(Collectors.toSet());
+    }
+
+    private List<UserPartyRole> getStudentsInCohort(int cohortInt) {
+        Set<Party> personsInCohort = new HashSet<>(getPersonsInCohort(cohortInt));
+        return allStudents.stream().filter(userPartyRole -> personsInCohort.contains(userPartyRole.getPartyAssignedToRole())).toList();
     }
 
 }
