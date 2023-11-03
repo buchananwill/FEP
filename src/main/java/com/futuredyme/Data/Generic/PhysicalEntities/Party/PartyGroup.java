@@ -13,10 +13,8 @@ import java.util.stream.Collectors;
 @Inheritance(strategy = InheritanceType.JOINED)
 public class PartyGroup extends Party {
 
-    private static final PartyRelationshipType MEMBERSHIP = new PartyRelationshipType("Membership");
-
     @ManyToOne
-    private PartyRelationshipType membershipRelationshipType;
+    private PartyRelationshipType membershipRelationshipType = null;
 
 //    // TODO Remove this collection field, and create an external container/DTO class to collect the group with the membership relationships.
 //    @ManyToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
@@ -26,7 +24,7 @@ public class PartyGroup extends Party {
         return groupMembers;
     }
 
-    @OneToMany
+    @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private List<PartyRelationship> groupMembers = new ArrayList<>();
 
     private String groupName;
@@ -50,7 +48,6 @@ public class PartyGroup extends Party {
      * */
     public PartyGroup(String groupName) {
         this.groupName = groupName;
-        this.membershipRelationshipType = MEMBERSHIP;
     }
 
     public PartyGroupType getPartyGroupType() {
@@ -100,12 +97,14 @@ public class PartyGroup extends Party {
 //    }
 
     public boolean addGroupMember(Party party) {
+        if (membershipRelationshipType == null) throw new IllegalArgumentException("Simple membership not supported by this group.");
         if (groupMembers.stream().anyMatch(partyRelationship -> partyRelationship.getToParty().equals(party))) return false;
-        PartyRelationship partyRelationship = new PartyRelationship().setPartyRelationshipType(this.membershipRelationshipType).setFromParty(this).setToParty(party);
+        PartyRelationship partyRelationship = new PartyRelationship(membershipRelationshipType.getName()).setPartyRelationshipType(this.membershipRelationshipType).setFromParty(this).setToParty(party);
         return groupMembers.add(partyRelationship);
     }
 
     public boolean removeGroupMember(Party party) {
+        if (membershipRelationshipType == null) throw new IllegalArgumentException("Simple membership not supported by this group.");
         Optional<PartyRelationship> any = groupMembers.stream().filter(partyRelationship -> partyRelationship.getToParty().equals(party)).findAny();
         if (any.isPresent()) {
             groupMembers.remove(any.get());

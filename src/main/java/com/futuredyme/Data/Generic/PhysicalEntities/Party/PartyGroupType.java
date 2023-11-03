@@ -3,10 +3,7 @@ package com.futuredyme.Data.Generic.PhysicalEntities.Party;
 
 import jakarta.persistence.*;
 
-import java.util.HashSet;
-import java.util.Objects;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 @Entity
 public class PartyGroupType {
@@ -19,11 +16,22 @@ public class PartyGroupType {
     @GeneratedValue
     private Integer partyGroupTypeId;
 
+    @ManyToOne
+    private PartyGroupType parentType;
+
+    @OneToMany
+    private List<PartyGroupType> childTypes = new ArrayList<>();
+
     public PartyGroupType() {
     }
 
     public PartyGroupType(String name) {
         this.name = name;
+    }
+
+    public PartyGroupType(String name, PartyGroupType parentType) {
+        this.name = name;
+        this.parentType = parentType;
     }
 
     public Set<PartyGroup> getPartyGroupsOfType() {
@@ -78,5 +86,12 @@ public class PartyGroupType {
                 "'" + name + '\'' +
                 '}';
     }
-    
+
+    public PartyGroupType getParentType() {
+        return parentType;
+    }
+
+    public List<PartyGroupType> getChildTypes() {
+        return childTypes;
+    }
 }

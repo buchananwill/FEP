@@ -15,15 +15,15 @@ public class InitDataForAllocation {
         JuddVenueAssetCreation.main(new String[1]);
         JuddTimetableConstants.main(new String[1]);
         JuddStudentsGenerator.main(new String[1]);
-//
-//        Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession();
-//        Transaction transaction = session.beginTransaction();
-//        for (int i = 9; i < 14 ; i++) {
-//            ElectiveCarouselOptimisation.initialiseAndPersistCarousels(session, i);
-//        }
-//        transaction.commit();
-//        session.flush();
-//        session.close();
+
+        Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession();
+        Transaction transaction = session.beginTransaction();
+        for (int i = 9; i < 14 ; i++) {
+            ElectiveCarouselOptimisation.initialiseAndPersistCarousels(session, i);
+        }
+        session.flush();
+        transaction.commit();
+        session.close();
 
 
     }

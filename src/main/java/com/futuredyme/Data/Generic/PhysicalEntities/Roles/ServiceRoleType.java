@@ -51,8 +51,9 @@ public class ServiceRoleType extends AbstractPartyRoleType {
         return parentType;
     }
 
-    public void setParentType(ServiceRoleType parentType) {
+    public ServiceRoleType setParentType(ServiceRoleType parentType) {
         this.parentType = parentType;
+        return this;
     }
 
     public List<ServiceRoleType> getChildTypes() {

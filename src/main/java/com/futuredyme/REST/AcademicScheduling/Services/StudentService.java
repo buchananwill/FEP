@@ -1,26 +1,30 @@
 package com.futuredyme.REST.AcademicScheduling.Services;
 
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
+import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.PartyRelationship;
 import com.futuredyme.Data.HibernateDatabaseAccess;
 import com.futuredyme.REST.AcademicScheduling.DTO.StudentDTO;
 import com.futuredyme.REST.AcademicScheduling.DTO.YearGroupDTO;
-import com.futuredyme.Sandbox.CoreTypes;
 import org.hibernate.Hibernate;
 import org.hibernate.Session;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
 
+import static com.futuredyme.Sandbox.CoreTypes.*;
 import static com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase.getYearGroupInt;
 
 @Service
 public class StudentService {
 
-    private static final String YEAR_GROUP_TYPE_NAME = CoreTypes.YEAR_GROUP_TYPE_NAME;
 
     public static List<StudentDTO> getStudents() {
         List<YearGroupDTO> yearGroupDTOS = getYearGroupDTOs(new ArrayList<>());
@@ -55,7 +59,7 @@ public class StudentService {
         List<PartyGroup> resultList = session.createSelectionQuery("from PartyGroup pg " +
                         "join PartyGroupType pgt on pg.partyGroupType = pgt " +
                         "where pgt.name = :pgtName", PartyGroup.class)
-                .setParameter("pgtName", YEAR_GROUP_TYPE_NAME)
+                .setParameter("pgtName", YEAR_GROUP_COHORT_TYPE_NAME)
                 .getResultList();
 
         resultList.forEach(partyGroup -> Hibernate.initialize(partyGroup.getMembersOfGroup()));
@@ -98,17 +102,37 @@ public class StudentService {
                             .getResultList()
                             .stream().toList();
 
+
+                    List<PartyRelationship> yearGroupMembership = session.createSelectionQuery("from PartyRelationship pr " +
+                                    "where pr.name = :yearGroupMembership", PartyRelationship.class)
+                            .setParameter("yearGroupMembership", YEAR_GROUP_MEMBERSHIP_TYPE_NAME)
+                            .getResultList();
+
+                    List<PartyGroup> yearGroupCohortList = session.createSelectionQuery("from PartyGroup pg " +
+                                    "where pg.partyGroupType.name like :entryYear", PartyGroup.class)
+                            .setParameter("entryYear", "%" + ENTRY_YEAR_COHORT_GROUP_NAME_PREFIX + "%")
+                            .getResultList();
+
                     responsePersonList.forEach(person ->
                     {
-                        PartyGroup yearGroup = session.createSelectionQuery("from PartyGroup pg " +
-                                        "join pg.membersOfGroup p " +
-                                        "where p.party_id = :partyId " +
-                                        "and pg.partyGroupType.name = :pgType", PartyGroup.class)
-                                .setParameter("partyId", person.getParty_id())
-                                .setParameter("pgType", YEAR_GROUP_TYPE_NAME)
-                                .uniqueResult();
+                        Long party_id = person.getParty_id();
+                        Optional<Party> partyOptional = yearGroupMembership.stream().filter(findYearGroupMembership -> findYearGroupMembership.getToParty().getParty_id().equals(party_id)).map(PartyRelationship::getFromParty).findFirst();
+                        int yearGroupInt = 0;
+//                                = getYearGroupInt(yearGroup);
+                        if (partyOptional.isPresent()) {
+                            try {
+                                Party party = partyOptional.get();
+                                if (party instanceof PartyGroup yearGroupCohort) {
+                                    String name = yearGroupCohort.getName();
+                                    String entryYear = name.substring(name.lastIndexOf(" "));
+                                    int entryYearInt = Integer.parseInt(entryYear);
+                                    yearGroupInt = convertEntryYearToYearGroupInt(entryYearInt);
+                                }
+                            } catch (Exception e) {
+                                System.out.println(e.getMessage() + " - using default Year Group Value: 0");
+                            }
+                        }
 
-                        int yearGroupInt = getYearGroupInt(yearGroup);
                         StudentDTO studentDTO = StudentDTO.extractFromPerson(person, yearGroupInt);
                         studentDTOList.add(studentDTO);
                     });
@@ -117,12 +141,33 @@ public class StudentService {
         return studentDTOList;
     }
 
+
     public static PartyGroup getSingleYearGroup(Session session, Integer yearGroupRankInt) {
+
+        int convertedYearGroupIntToEntryYear = convertYearGroupIntToEntryYear(yearGroupRankInt);
+
         return session.createSelectionQuery("from PartyGroup pg " +
                 "where pg.partyGroupType.name = :partyGroupTypeName " +
-                        "and pg.groupName.groupName like :yearGroupRankInt", PartyGroup.class)
-                .setParameter("partyGroupTypeName", YEAR_GROUP_TYPE_NAME)
-                .setParameter("yearGroupRankInt", "%" + yearGroupRankInt.toString() + "%")
+                        "and pg.groupName like :yearGroupCohortEntryYear", PartyGroup.class)
+                .setParameter("partyGroupTypeName", YEAR_GROUP_COHORT_TYPE_NAME)
+                .setParameter("yearGroupCohortEntryYear", "%" + convertedYearGroupIntToEntryYear + "%")
                 .uniqueResult();
+    }
+    private static int convertEntryYearToYearGroupInt(int entryYearInt) {
+        int yearGroupInt;
+        yearGroupInt = LocalDate.now().getYear() - entryYearInt + ENTRY_YEAR_AT_SECONDARY_UK;
+        return yearGroupInt;
+    }
+
+    private static int convertYearGroupIntToEntryYear(Integer yearGroupRankInt) {
+        return LocalDate.now().getYear() - yearGroupRankInt + ENTRY_YEAR_AT_SECONDARY_UK;
+    }
+
+    @NotNull
+    public static Function<Party, Person> convertPartyToPersonOrNull() {
+        return party -> {
+            if (party instanceof Person person) return person;
+            else return null;
+        };
     }
 }

@@ -167,7 +167,7 @@ public class ElectiveService {
         try {
             tx = session.beginTransaction();
             PartyGroup yearGroup = StudentService.getSingleYearGroup(session, yearGroupIntRank);
-            List<StudentDTO> studentDTOList = yearGroup.getMembersOfGroup().stream().filter(party -> party instanceof Person).map(party -> StudentDTO.extractFromPerson((Person) party, yearGroupIntRank.intValue())).toList();
+            List<StudentDTO> studentDTOList = yearGroup.getMembersOfGroup().stream().map(StudentService.convertPartyToPersonOrNull()).map(party -> StudentDTO.extractFromPerson(party, yearGroupIntRank)).toList();
             List<Long> studentIdList = studentDTOList.stream().map(StudentDTO::id).toList();
             List<ElectiveRanking> electiveRankingsFromPartyIds = getElectiveRankingsFromPartyIds(session, studentIdList);
             List<ElectiveDTO> electiveDTOS = extractElectiveDTOFlatList(electiveRankingsFromPartyIds);

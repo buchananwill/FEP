@@ -58,31 +58,30 @@ public class PremisesService {
                     });
             responseList.addAll(idToDTOMap.values());
             responseList.sort(Comparator.comparing(ClassRoomDTO::getBuilding).thenComparing(ClassRoomDTO::getName));
-            session.close();
         });
         return responseList;
     }
 
     public static AssetGroup getAssetGroup(Session session, String assetGroupName) {
-        AssetGroup schoolPremises = session.createSelectionQuery("from AssetGroup ag " +
-                        "where ag.assetGroupType.name = :name", AssetGroup.class)
-                .setParameter("name", CoreTypes.CAMPUS_ASSET_GROUP_TYPE_NAME)
+        AssetGroup assetGroup = session.createSelectionQuery("from AssetGroup ag " +
+                        "where ag.name = :name", AssetGroup.class)
+                .setParameter("name", assetGroupName)
                 .uniqueResult();
-        return schoolPremises;
+        return assetGroup;
     }
 
     public static AssetGroupType getAssetGroupType(Session session, String assetGroupTypeName) {
-        AssetGroupType building = session.createSelectionQuery("from AssetGroupType agt " +
-                "where agt.name = :building", AssetGroupType.class)
-                .setParameter("building", CoreTypes.BUILDING_ASSET_TYPE_NAME)
+        AssetGroupType assetGroupType = session.createSelectionQuery("from AssetGroupType agt " +
+                "where agt.name = :assetGroupType", AssetGroupType.class)
+                .setParameter("assetGroupType", assetGroupTypeName)
                 .uniqueResult();
-        return building;
+        return assetGroupType;
     }
 
     public static AssetType getAssetType(Session session, String assetTypeName) {
         return session.createSelectionQuery("from AssetType at " +
-                "where at.name = :classroom", AssetType.class)
-                .setParameter("classroom", assetTypeName)
+                "where at.name = :assetTypeName", AssetType.class)
+                .setParameter("assetTypeName", assetTypeName)
                 .uniqueResult();
     }
 }
