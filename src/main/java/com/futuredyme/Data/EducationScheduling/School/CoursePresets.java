@@ -1,8 +1,8 @@
 package com.futuredyme.Data.EducationScheduling.School;
 
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductCategory;
-import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
+import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
 import com.futuredyme.Sandbox.SubjectName;
 
 import java.util.List;

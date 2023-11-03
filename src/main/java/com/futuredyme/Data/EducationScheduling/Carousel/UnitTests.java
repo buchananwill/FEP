@@ -1,14 +1,5 @@
 package com.futuredyme.Data.EducationScheduling.Carousel;
 
-import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
-import com.futuredyme.Sandbox.*;
-
-import java.util.*;
-import java.util.stream.Collectors;
-
-import static com.futuredyme.Sandbox.Utils.generatePersons;
-
 public class UnitTests {
     public static void main(String[] args) {
 //        RandomNameGenerator randomNameGenerator = new RandomNameGenerator();

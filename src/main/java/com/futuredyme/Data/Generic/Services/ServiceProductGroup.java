@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Generic.ConceptualEntities;
+package com.futuredyme.Data.Generic.Services;
 
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;

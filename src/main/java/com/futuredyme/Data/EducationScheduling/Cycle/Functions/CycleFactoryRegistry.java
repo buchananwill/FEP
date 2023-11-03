@@ -1,11 +1,11 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductCategory;
-import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
+import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 
 
 import java.util.*;
@@ -46,7 +46,7 @@ public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
     }
 
     @Override
-    public List<LessonCycle> getCyclesFromCarousel(ServiceProductGroup currentServiceProductGroup, Set<ServiceProductCycleSchema> electives) {
+    public List<ServiceProductCycle> getCyclesFromCarousel(ServiceProductGroup currentServiceProductGroup, Set<ServiceProductCycleSchema> electives) {
         return yearGroupElectiveFactoryMap.get(currentServiceProductGroup).get(electives).stream().map(CycleFactory::build).toList();
     }
 

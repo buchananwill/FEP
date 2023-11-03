@@ -1,10 +1,10 @@
 package com.futuredyme.Sandbox;
 
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
-import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
-import com.futuredyme.Data.Specific.Education.ServiceProductCycleOrderItem;
-import com.futuredyme.Data.Specific.Education.ElectiveRanking;
+import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder.ServiceProductCycleOrderItem;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder.ServiceProductCycleOrder;
 
 import java.util.*;
 
@@ -62,10 +62,10 @@ public class RandomElectiveSubjects {
 
     }
 
-    public ElectiveRanking getControlledRandomElectives(int howMany, ServiceProductGroup serviceProductGroup) {
+    public ServiceProductCycleOrder getControlledRandomElectives(int howMany, ServiceProductGroup serviceProductGroup) {
 
-        ElectiveRanking electiveRanking = new ElectiveRanking();
-        List<ServiceProductCycleOrderItem> serviceProductCycleOrderItems = electiveRanking.getElectives();
+        ServiceProductCycleOrder serviceProductCycleOrder = new ServiceProductCycleOrder();
+        List<ServiceProductCycleOrderItem> serviceProductCycleOrderItems = serviceProductCycleOrder.getElectives();
 
         Set<ServiceProductCycleSchema> optionalCourse = coursePresets.getOptionalCourses(serviceProductGroup);
 
@@ -92,7 +92,7 @@ public class RandomElectiveSubjects {
                     }
                 }
 
-                return electiveRanking;
+                return serviceProductCycleOrder;
             }
             case 12, 13 -> {
                 // Build a weighted list of every course;
@@ -149,7 +149,7 @@ public class RandomElectiveSubjects {
                 }
                 // Make sure we have only one of: Maths, both Further Maths options, or neither.
 
-                return electiveRanking;
+                return serviceProductCycleOrder;
             }
             default -> throw new IllegalArgumentException("Year group not supported for electives.");
         }

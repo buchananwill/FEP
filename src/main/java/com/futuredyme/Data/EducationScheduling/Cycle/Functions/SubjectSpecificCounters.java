@@ -1,5 +1,5 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductCategory;
+import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,7 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerDomain;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
@@ -132,7 +132,7 @@ public class SingleLayerCycleBox extends AbstractCycleBox {
         return 1;
     }
 
-    public void addAll(Collection<LessonCycle> lessonCycles) {
-        lessonCycles.forEach(this::add);
+    public void addAll(Collection<ServiceProductCycle> serviceProductCycles) {
+        serviceProductCycles.forEach(this::add);
     }
 }

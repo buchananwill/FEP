@@ -1,8 +1,8 @@
 package com.futuredyme.Data.EducationScheduling.Carousel;
 
-import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
-import com.futuredyme.Data.Specific.Education.ServiceProductCycleOrderItem;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder.ServiceProductCycleOrderItem;
 import jakarta.persistence.*;
 
 import java.util.HashSet;

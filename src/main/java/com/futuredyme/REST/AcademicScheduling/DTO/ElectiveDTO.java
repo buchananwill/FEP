@@ -1,6 +1,6 @@
 package com.futuredyme.REST.AcademicScheduling.DTO;
 
-import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
 import com.futuredyme.Utils.StringUtils;
 import org.jetbrains.annotations.NotNull;
 

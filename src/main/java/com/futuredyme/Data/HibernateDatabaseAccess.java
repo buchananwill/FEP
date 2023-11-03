@@ -2,11 +2,12 @@ package com.futuredyme.Data;
 
 
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
-import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
-import com.futuredyme.Data.EducationScheduling.Course.SpanAllocation;
-import com.futuredyme.Data.EducationScheduling.Course.SpanAllocationSize;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
-import com.futuredyme.Data.Generic.ConceptualEntities.*;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.SpanAllocation;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.SpanAllocationSize;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductDelivery;
+import com.futuredyme.Data.Generic.Services.*;
 import com.futuredyme.Data.Generic.GenericEntityPatternInstance;
 import com.futuredyme.Data.Generic.GenericEntityPatternType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.*;
@@ -21,9 +22,9 @@ import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleR
 import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationshipType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.*;
 import com.futuredyme.Data.Generic.Scheduling.Models.*;
-import com.futuredyme.Data.Specific.Education.ElectiveKey;
-import com.futuredyme.Data.Specific.Education.ElectiveRanking;
-import com.futuredyme.Data.Specific.Education.ServiceProductCycleOrderItem;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder.ServiceProductCycleOrderItemKey;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder.ServiceProductCycleOrder;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder.ServiceProductCycleOrderItem;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.cfg.Configuration;
@@ -60,8 +61,8 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(CycleSubSpan.class)
                 .addAnnotatedClass(CombinedCycleSubSpan.class)
                 .addAnnotatedClass(Cycle.class)
-                .addAnnotatedClass(ElectiveKey.class)
-                .addAnnotatedClass(ElectiveRanking.class)
+                .addAnnotatedClass(ServiceProductCycleOrderItemKey.class)
+                .addAnnotatedClass(ServiceProductCycleOrder.class)
                 .addAnnotatedClass(GenericPartyRoleType.class)
                 .addAnnotatedClass(GenericEntityPatternInstance.class)
                 .addAnnotatedClass(GenericEntityPatternType.class)
@@ -69,7 +70,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(HierarchicalPartyRelationshipType.class)
                 .addAnnotatedClass(HierarchicalPartyRoleRelationship.class)
                 .addAnnotatedClass(HierarchicalPartyRoleRelationshipType.class)
-                .addAnnotatedClass(LessonCycle.class)
+                .addAnnotatedClass(ServiceProductCycle.class)
                 .addAnnotatedClass(Party.class)
                 .addAnnotatedClass(PartyGroup.class)
                 .addAnnotatedClass(PartyGroupType.class)

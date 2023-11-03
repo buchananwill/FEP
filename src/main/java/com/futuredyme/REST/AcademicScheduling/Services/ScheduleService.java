@@ -34,8 +34,8 @@ public class ScheduleService {
 
         List<String> cellContentList = session.createSelectionQuery(
                         "select pbas " +
-                                " from LessonCycle as lc " +
-                                "join lc.lessons as l " +
+                                " from ServiceProductCycle as lc " +
+                                "join lc.combinedCycleSubspans as l " +
                                 "join lc.serviceProductCycleSchema as spcs " +
                                 "join spcs.serviceProductType.name as pbas " +
                                 "join l.cycleSubSpans as css " +

@@ -1,6 +1,6 @@
 package com.futuredyme.Data.Generic.PhysicalEntities.Roles;
 
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductCategory;
+import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;

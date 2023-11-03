@@ -1,9 +1,9 @@
-package com.futuredyme.Data.EducationScheduling.Cycle.Data;
+package com.futuredyme.Data.Generic.ServiceScheduling;
 
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorker;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductCategory;
-import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectSpecificCounters;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
@@ -21,16 +21,16 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Entity
-public class LessonCycle implements CanTessellate<CycleFactory>{
+public class ServiceProductCycle implements CanTessellate<CycleFactory>{
 
-    public LessonCycle shallowCopyThisCycle() {
-        LessonCycle lessonCycle = new LessonCycle();
-        lessonCycle.sessionId = subjectIdentifier.getNextID(serviceProductCycleSchema.getServiceProductType().getProductBasis());
-        lessonCycle.lessons = this.lessons;
-        lessonCycle.enrolledPersons = this.enrolledPersons;
-        lessonCycle.serviceProductCycleSchema = this.serviceProductCycleSchema;
-        lessonCycle.completedStatus = this.completedStatus;
-        return lessonCycle;
+    public ServiceProductCycle shallowCopyThisCycle() {
+        ServiceProductCycle serviceProductCycle = new ServiceProductCycle();
+        serviceProductCycle.sessionId = subjectIdentifier.getNextID(serviceProductCycleSchema.getServiceProductType().getProductBasis());
+        serviceProductCycle.combinedCycleSubspans = this.combinedCycleSubspans;
+        serviceProductCycle.enrolledPersons = this.enrolledPersons;
+        serviceProductCycle.serviceProductCycleSchema = this.serviceProductCycleSchema;
+        serviceProductCycle.completedStatus = this.completedStatus;
+        return serviceProductCycle;
     };
 
     private static final SubjectSpecificCounters subjectIdentifier = SubjectSpecificCounters.getInstance();
@@ -48,7 +48,7 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
             joinColumns = @JoinColumn(name = "lesson_cycle_id"),
             inverseJoinColumns = @JoinColumn(name = "combined_cycle_timespan_id")
     )
-    private Set<CombinedCycleSubSpan> lessons = new TreeSet<>();
+    private Set<CombinedCycleSubSpan> combinedCycleSubspans = new TreeSet<>();
 
     @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinTable(
@@ -62,7 +62,7 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
     private ServiceProductCycleSchema serviceProductCycleSchema;
 
     private boolean completedStatus = false;
-    public LessonCycle(ServiceProductCycleSchema serviceProductCycleSchema) {
+    public ServiceProductCycle(ServiceProductCycleSchema serviceProductCycleSchema) {
         if (serviceProductCycleSchema == null) {
             throw new IllegalArgumentException("Course must be provided.");
         }
@@ -70,15 +70,15 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
         this.sessionId = subjectIdentifier.getNextID(serviceProductCycleSchema.getServiceProductType().getProductBasis());
     }
 
-    public LessonCycle() {
+    public ServiceProductCycle() {
     }
 
-    public Set<CombinedCycleSubSpan> getLessons() {
-        return lessons;
+    public Set<CombinedCycleSubSpan> getCombinedCycleSubspans() {
+        return combinedCycleSubspans;
     }
 
-    public void setLessons(Set<CombinedCycleSubSpan> combinedCycleSubSpans) {
-        this.lessons = combinedCycleSubSpans;
+    public void setCombinedCycleSubspans(Set<CombinedCycleSubSpan> combinedCycleSubSpans) {
+        this.combinedCycleSubspans = combinedCycleSubSpans;
     }
 
     public int getRequiredTeachersNumber() {
@@ -108,7 +108,7 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
     }
 
     public Stream<CycleSubSpan> stream() {
-        return lessons.stream().flatMap(CombinedCycleSubSpan::streamPeriods);
+        return combinedCycleSubspans.stream().flatMap(CombinedCycleSubSpan::streamPeriods);
     }
 
     public int getVacancies() {
@@ -124,26 +124,26 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
     }
 
     public Set<CombinedCycleSubSpan> getAllLessons() {
-        return new HashSet<>(lessons);
+        return new HashSet<>(combinedCycleSubspans);
     }
 
     public int getNumLessons() {
-        return this.lessons.size();
+        return this.combinedCycleSubspans.size();
     }
 
     public boolean addLesson(CombinedCycleSubSpan combinedCycleSubSpan) {
         Set<CycleSubSpan> allPeriodsCurrent = getAllPeriods();
         if (combinedCycleSubSpan.streamPeriods().anyMatch(allPeriodsCurrent::contains)) return false;
-        this.lessons.add(combinedCycleSubSpan);
+        this.combinedCycleSubspans.add(combinedCycleSubSpan);
         return true;
     }
 
     public Set<CycleSubSpan> getAllPeriods() {
-        return lessons.stream().flatMap(CombinedCycleSubSpan::streamPeriods).collect(Collectors.toCollection(TreeSet::new));
+        return combinedCycleSubspans.stream().flatMap(CombinedCycleSubSpan::streamPeriods).collect(Collectors.toCollection(TreeSet::new));
     }
 
     public boolean removeLesson(CombinedCycleSubSpan combinedCycleSubSpan) {
-        return this.lessons.remove(combinedCycleSubSpan);
+        return this.combinedCycleSubspans.remove(combinedCycleSubSpan);
     }
 
     @Override
@@ -188,9 +188,9 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
         if (this == obj) return true;
         if (obj == null || getClass() != obj.getClass())
             return false;
-        LessonCycle otherLessonCycle = (LessonCycle) obj;
-        return getSubject().equals(otherLessonCycle.getSubject()) &&
-                sessionId.equals(otherLessonCycle.sessionId);
+        ServiceProductCycle otherServiceProductCycle = (ServiceProductCycle) obj;
+        return getSubject().equals(otherServiceProductCycle.getSubject()) &&
+                sessionId.equals(otherServiceProductCycle.sessionId);
     }
 
     @Override

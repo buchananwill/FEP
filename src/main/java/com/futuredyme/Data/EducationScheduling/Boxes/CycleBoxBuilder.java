@@ -1,6 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
+import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleDomainFactory;
 import com.futuredyme.Data.Generic.PersonRegistryReadOnly;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;

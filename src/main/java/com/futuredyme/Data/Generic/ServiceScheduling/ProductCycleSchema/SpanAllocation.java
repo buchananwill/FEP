@@ -1,4 +1,4 @@
-package com.futuredyme.Data.EducationScheduling.Course;
+package com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

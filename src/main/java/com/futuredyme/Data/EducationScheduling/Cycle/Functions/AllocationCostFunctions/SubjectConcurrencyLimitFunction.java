@@ -1,6 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFunctions;
 
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductCategory;
+import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectConcurrencySnapshot;
 import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
 import com.futuredyme.Development.Annotations.SchedulingLogic;

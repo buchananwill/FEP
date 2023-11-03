@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Specific.Education;
+package com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder;
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -7,12 +7,12 @@ import java.util.UUID;
 /**
  * REMOVE CLASS: Replace with unique constraint over ServiceProductCycleSchemaOrder and ServiceProductCycleSchema
  * */
-public class ElectiveKey implements Serializable {
+public class ServiceProductCycleOrderItemKey implements Serializable {
 
     private UUID electiveRanking;
     private UUID serviceProductCycleSchema;
 
-    public ElectiveKey() {
+    public ServiceProductCycleOrderItemKey() {
     }
 
     public UUID getElectiveRanking() {
@@ -34,7 +34,7 @@ public class ElectiveKey implements Serializable {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof ElectiveKey that)) return false;
+        if (!(o instanceof ServiceProductCycleOrderItemKey that)) return false;
         return Objects.equals(electiveRanking, that.electiveRanking) && Objects.equals(serviceProductCycleSchema, that.serviceProductCycleSchema);
     }
 

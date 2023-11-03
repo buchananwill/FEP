@@ -1,10 +1,10 @@
 package com.futuredyme.Development;
 
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductCategory;
+import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleCache;
+import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCache;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectConcurrencySnapshot;
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
@@ -109,7 +109,7 @@ public class Benchmark {
 //    }
 
 
-    public static void benchmarkFacultySizeEfficiency(TimetableQuery queryEngine, LessonCycleCache cycleRegistry) {
+    public static void benchmarkFacultySizeEfficiency(TimetableQuery queryEngine, ServiceProductCycleCache cycleRegistry) {
 
         Set<String> nonBenchmarkedSubjects = Set.of(SubjectName.GAMES.toString(),
                 SubjectName.FORM_PERIOD.toString(),
@@ -121,8 +121,8 @@ public class Benchmark {
 
         ArrayList<TessellationBox<CycleFactory>> masterTeacherBoxList = new ArrayList<>();
 
-        Map<ServiceProductCategory, Set<LessonCycle>> groupedCycles = cycleRegistry.stream()
-                .collect(Collectors.groupingBy(LessonCycle::getSubject, Collectors.toSet()
+        Map<ServiceProductCategory, Set<ServiceProductCycle>> groupedCycles = cycleRegistry.stream()
+                .collect(Collectors.groupingBy(ServiceProductCycle::getSubject, Collectors.toSet()
                         )
                 );
 
@@ -133,20 +133,20 @@ public class Benchmark {
 
             if (nonBenchmarkedSubjects.contains(key.getName())) continue;
 
-            Set<LessonCycle> nextSubjectSet = groupedCycles.get(key);
+            Set<ServiceProductCycle> nextSubjectSet = groupedCycles.get(key);
 
-            List<LessonCycle> cyclesList = new ArrayList<>(nextSubjectSet);
-            List<LessonCycle> lessonCycles = nextSubjectSet.stream()
+            List<ServiceProductCycle> cyclesList = new ArrayList<>(nextSubjectSet);
+            List<ServiceProductCycle> serviceProductCycles = nextSubjectSet.stream()
                     .filter(lessonCycle -> lessonCycle.getRequiredTeachersNumber() > 0)
                     .toList();
-            for (LessonCycle lessonCycle : lessonCycles
+            for (ServiceProductCycle serviceProductCycle : serviceProductCycles
             ) {
-                float requiredTeachersNumber = lessonCycle.getRequiredTeachersNumber();
+                float requiredTeachersNumber = serviceProductCycle.getRequiredTeachersNumber();
                 for (int teacher = 1; teacher < requiredTeachersNumber; teacher++) {
-                    cyclesList.add(lessonCycle.shallowCopyThisCycle());
+                    cyclesList.add(serviceProductCycle.shallowCopyThisCycle());
                 }
             }
-            System.out.println("Number of periods in " + cyclesList.size() + " " + key + " cycles: " + cyclesList.stream().mapToInt(LessonCycle::getSize).sum());
+            System.out.println("Number of periods in " + cyclesList.size() + " " + key + " cycles: " + cyclesList.stream().mapToInt(ServiceProductCycle::getSize).sum());
             List<CanTessellate<CycleFactory>> nextUntessellatedList = new ArrayList<>(cyclesList);
             TessellationSolver<CycleFactory> myFirstTessellator = new CycleBoxTessellatorV2(key, queryEngine);
             System.out.println("Beginning Tessellation");

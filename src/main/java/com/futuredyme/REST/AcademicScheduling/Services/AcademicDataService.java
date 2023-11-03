@@ -1,9 +1,9 @@
 package com.futuredyme.REST.AcademicScheduling.Services;
 
-import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductCategory;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductType;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
+import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
+import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.HibernateDatabaseAccess;
 
 import org.hibernate.Session;

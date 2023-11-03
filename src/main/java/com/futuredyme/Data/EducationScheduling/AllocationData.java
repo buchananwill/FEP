@@ -2,7 +2,7 @@ package com.futuredyme.Data.EducationScheduling;
 
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxCache;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryRegistry;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleCache;
+import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCache;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Data.Generic.PersonCache;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
@@ -46,13 +46,13 @@ import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 public class AllocationData {
 
     private CoursePresets coursePresets;
-    private LessonCycleCache lessonCycles;
+    private ServiceProductCycleCache lessonCycles;
     private PersonCache personCache;
     private CycleBoxCache cycleBoxCache;
     private TimetableQuery timetableQuery;
     private CycleFactoryRegistry cycleFactoryRegistry;
 
-    public AllocationData(LessonCycleCache lessonCycles, TimetableQuery timetableQuery) {
+    public AllocationData(ServiceProductCycleCache lessonCycles, TimetableQuery timetableQuery) {
         setLessonCycles(lessonCycles);
         setTimetableQuery(timetableQuery);
     }
@@ -71,7 +71,7 @@ public class AllocationData {
         return this;
     }
 
-    public LessonCycleCache getLessonCycles() {
+    public ServiceProductCycleCache getLessonCycles() {
         return lessonCycles;
     }
 
@@ -93,7 +93,7 @@ public class AllocationData {
         this.cycleBoxCache = cycleBoxCache;
     }
 
-    public void setLessonCycles(LessonCycleCache lessonCycles) {
+    public void setLessonCycles(ServiceProductCycleCache lessonCycles) {
         this.lessonCycles = lessonCycles;
     }
 

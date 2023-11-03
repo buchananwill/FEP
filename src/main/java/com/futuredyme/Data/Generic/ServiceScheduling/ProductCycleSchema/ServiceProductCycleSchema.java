@@ -1,10 +1,10 @@
-package com.futuredyme.Data.EducationScheduling.Course;
+package com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema;
 
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductType;
+import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
+import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.HungarianAuction.Elements.EntryToken;
 import jakarta.persistence.*;
 

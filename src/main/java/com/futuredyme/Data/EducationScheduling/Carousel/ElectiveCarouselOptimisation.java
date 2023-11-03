@@ -1,9 +1,9 @@
 package com.futuredyme.Data.EducationScheduling.Carousel;
 
-import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
-import com.futuredyme.Data.Specific.Education.ServiceProductCycleOrderItem;
-import com.futuredyme.Data.Specific.Education.ElectiveRanking;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder.ServiceProductCycleOrderItem;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder.ServiceProductCycleOrder;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.REST.AcademicScheduling.Services.AcademicDataService;
 import com.futuredyme.REST.AcademicScheduling.Services.ElectiveService;
@@ -15,8 +15,8 @@ import java.util.stream.Collectors;
 import static com.futuredyme.Data.Generic.PhysicalEntities.TestPersistence.persistEntityList;
 
 public class ElectiveCarouselOptimisation {
-    public static LeanElectiveCarouselMatrix<ServiceProductCycleSchema> convertElectiveRankingsToMatrix(List<ElectiveRanking> electiveRankingList, Integer electiveCarouselLength) {
-        List<List<ServiceProductCycleSchema>> courseElectiveList = electiveRankingList.stream()
+    public static LeanElectiveCarouselMatrix<ServiceProductCycleSchema> convertElectiveRankingsToMatrix(List<ServiceProductCycleOrder> serviceProductCycleOrderList, Integer electiveCarouselLength) {
+        List<List<ServiceProductCycleSchema>> courseElectiveList = serviceProductCycleOrderList.stream()
                 .map(ElectiveCarouselOptimisation::convertElectiveRankingToCourseList)
                 .toList();
 
@@ -33,14 +33,14 @@ public class ElectiveCarouselOptimisation {
         return new LeanElectiveCarouselMatrix<>(new HashSet<>(courseCarouselElementMap.values()), electiveCarouselLength, carouselElementSetList);
     }
 
-    private static List<ServiceProductCycleSchema> convertElectiveRankingToCourseList(ElectiveRanking electiveRanking) {
-        return electiveRanking.getElectives().stream()
+    private static List<ServiceProductCycleSchema> convertElectiveRankingToCourseList(ServiceProductCycleOrder serviceProductCycleOrder) {
+        return serviceProductCycleOrder.getElectives().stream()
                 .filter(ServiceProductCycleOrderItem::isActive)
                 .map(ServiceProductCycleOrderItem::getCourse).toList();
 
     }
 
-    public static List<Carousel> assignElectivesToCarousel(LeanElectiveCarouselMatrix<ServiceProductCycleSchema> matrix, List<ElectiveRanking> electiveRankingList, ServiceProductGroup serviceProductGroup) {
+    public static List<Carousel> assignElectivesToCarousel(LeanElectiveCarouselMatrix<ServiceProductCycleSchema> matrix, List<ServiceProductCycleOrder> serviceProductCycleOrderList, ServiceProductGroup serviceProductGroup) {
         List<Carousel> carouselList = matrix.getFullGroupingsList().stream().map(list -> list.stream()
                         .map(CarouselElement::getMappedElement).toList())
                 .map(list -> {
@@ -52,7 +52,7 @@ public class ElectiveCarouselOptimisation {
                 .toList();
         Map<Set<ServiceProductCycleSchema>, List<ServiceProductCycleSchema>> carouselElementSequenceMap = matrix.getElementSequenceMap();
 
-        electiveRankingList.forEach(electiveRanking -> {
+        serviceProductCycleOrderList.forEach(electiveRanking -> {
             Set<ServiceProductCycleSchema> serviceProductCycleSchemaSet = new HashSet<>(convertElectiveRankingToCourseList(electiveRanking));
             List<ServiceProductCycleOrderItem> listOfActiveServiceProductCycleOrderItems = electiveRanking.getListOfActiveElectives();
             Map<ServiceProductCycleSchema, ServiceProductCycleOrderItem> courseElectiveMap = new HashMap<>();
@@ -69,7 +69,7 @@ public class ElectiveCarouselOptimisation {
     }
 
     @SchedulingLogic.Assumption("Vertical stacking preferred over horizontal spreading. I.e. if a subject isn't already needed in a Carousel, don't activate it, because that introduces a new subject resource constrainment for the entire carousel.")
-    public static List<Carousel> assignElectivesToCarouselOptimised(LeanElectiveCarouselMatrix<ServiceProductCycleSchema> matrix, List<ElectiveRanking> electiveRankingList) {
+    public static List<Carousel> assignElectivesToCarouselOptimised(LeanElectiveCarouselMatrix<ServiceProductCycleSchema> matrix, List<ServiceProductCycleOrder> serviceProductCycleOrderList) {
         List<Carousel> carouselList = matrix.getFullGroupingsList().stream().map(list -> list.stream()
                         .map(CarouselElement::getMappedElement).toList())
                 .map(list -> {
@@ -86,9 +86,9 @@ public class ElectiveCarouselOptimisation {
                     courseCarouselMap.computeIfAbsent(course, k -> new HashSet<>()).add(carousel1));
         }
 
-        Map<ElectiveRanking, List<ServiceProductCycleOrderItem>> electiveRankingElectiveListMap = new HashMap<>();
+        Map<ServiceProductCycleOrder, List<ServiceProductCycleOrderItem>> electiveRankingElectiveListMap = new HashMap<>();
 
-        electiveRankingList.forEach(electiveRanking -> {
+        serviceProductCycleOrderList.forEach(electiveRanking -> {
                     List<ServiceProductCycleOrderItem> listOfUnassignedActiveServiceProductCycleOrderItems = new ArrayList<>(electiveRanking.getListOfActiveElectives());
                     electiveRankingElectiveListMap.put(electiveRanking, listOfUnassignedActiveServiceProductCycleOrderItems);
                 }
@@ -99,9 +99,9 @@ public class ElectiveCarouselOptimisation {
 
             // Tie-breaker check on the basis of avoiding the busiest carousel.
             if (!uniquenessAssignment) {
-                List<ElectiveRanking> electiveRankings = new ArrayList<>(electiveRankingElectiveListMap.keySet());
-                for (ElectiveRanking electiveRanking : electiveRankings) {
-                    List<ServiceProductCycleOrderItem> serviceProductCycleOrderItemListToModify = electiveRankingElectiveListMap.get(electiveRanking);
+                List<ServiceProductCycleOrder> serviceProductCycleOrders = new ArrayList<>(electiveRankingElectiveListMap.keySet());
+                for (ServiceProductCycleOrder serviceProductCycleOrder : serviceProductCycleOrders) {
+                    List<ServiceProductCycleOrderItem> serviceProductCycleOrderItemListToModify = electiveRankingElectiveListMap.get(serviceProductCycleOrder);
                     List<ServiceProductCycleOrderItem> serviceProductCycleOrderItemListToIterate = new ArrayList<>(serviceProductCycleOrderItemListToModify);
                     // Variable to hold tie-breaking elective
                     ServiceProductCycleOrderItem tieBreakerServiceProductCycleOrderItem = null;
@@ -113,7 +113,7 @@ public class ElectiveCarouselOptimisation {
                         // Fetch a safe-to-modify copy of the carousels featuring this course.
                         List<Carousel> carousels = new ArrayList<>(courseCarouselMap.get(serviceProductCycleSchema));
                         // Filter the list down to carousels that this elective ranking isn't already subscribed to.
-                        carousels.removeIf(carousel -> electiveRanking.getSubscribedCarousels().contains(carousel));
+                        carousels.removeIf(carousel -> serviceProductCycleOrder.getSubscribedCarousels().contains(carousel));
                         int optionCount = carousels.size();
                         for (Carousel carousel : carousels) {
                             int subscribersCountPerCarouselCourse = carousel.getSubscribersPerCourse(serviceProductCycleSchema).size();
@@ -132,7 +132,7 @@ public class ElectiveCarouselOptimisation {
                         throw new AssertionError(); // How could this be null? There would have to be no unsubscribed carousels, or no unassigned electives.
                     ServiceProductCycleSchema tieBreakingServiceProductCycleSchema = tieBreakerServiceProductCycleOrderItem.getCourse();
                     Set<Carousel> carousels = new HashSet<>(courseCarouselMap.get(tieBreakingServiceProductCycleSchema));
-                    carousels.removeIf(carousel -> electiveRanking.getSubscribedCarousels().contains(carousel));
+                    carousels.removeIf(carousel -> serviceProductCycleOrder.getSubscribedCarousels().contains(carousel));
                     Carousel carouselWithFewestSubscribers = null;
                     int lowestSize = 0;
                     for (Carousel carousel : carousels) {
@@ -150,20 +150,20 @@ public class ElectiveCarouselOptimisation {
 
             while (uniquenessAssignment) {
                 uniquenessAssignment = false;
-                List<ElectiveRanking> electiveRankings = new ArrayList<>(electiveRankingElectiveListMap.keySet());
-                for (ElectiveRanking electiveRanking : electiveRankings) {
-                    List<ServiceProductCycleOrderItem> serviceProductCycleOrderItemListToModify = electiveRankingElectiveListMap.get(electiveRanking);
+                List<ServiceProductCycleOrder> serviceProductCycleOrders = new ArrayList<>(electiveRankingElectiveListMap.keySet());
+                for (ServiceProductCycleOrder serviceProductCycleOrder : serviceProductCycleOrders) {
+                    List<ServiceProductCycleOrderItem> serviceProductCycleOrderItemListToModify = electiveRankingElectiveListMap.get(serviceProductCycleOrder);
                     List<ServiceProductCycleOrderItem> serviceProductCycleOrderItemListToIterate = new ArrayList<>(serviceProductCycleOrderItemListToModify);
                     for (ServiceProductCycleOrderItem serviceProductCycleOrderItem : serviceProductCycleOrderItemListToIterate) {
                         ServiceProductCycleSchema serviceProductCycleSchema = serviceProductCycleOrderItem.getCourse();
                         List<Carousel> carousels = new ArrayList<>(courseCarouselMap.get(serviceProductCycleSchema));
-                        carousels.removeIf(carousel -> electiveRanking.getSubscribedCarousels().contains(carousel));
+                        carousels.removeIf(carousel -> serviceProductCycleOrder.getSubscribedCarousels().contains(carousel));
                         if (carousels.size() == 1) {
                             serviceProductCycleOrderItem.setAssignedCarousel(carousels.get(0));
                             uniquenessAssignment = true;
                             serviceProductCycleOrderItemListToModify.remove(serviceProductCycleOrderItem);
                             if (serviceProductCycleOrderItemListToModify.isEmpty())
-                                electiveRankingElectiveListMap.remove(electiveRanking);
+                                electiveRankingElectiveListMap.remove(serviceProductCycleOrder);
                         }
                     }
                 }
@@ -178,13 +178,13 @@ public class ElectiveCarouselOptimisation {
         ServiceProductGroup serviceProductGroup = AcademicDataService.getServiceProductGroup(session, yearGroupRank);
 
 
-        List<ElectiveRanking> electiveRankings = ElectiveService.getElectiveRankings(session, serviceProductGroup);
-        int activeElectiveCount = electiveRankings.get(0).getListOfActiveElectives().size();
-        LeanElectiveCarouselMatrix<ServiceProductCycleSchema> courseLeanElectiveCarouselMatrix = convertElectiveRankingsToMatrix(electiveRankings, activeElectiveCount);
+        List<ServiceProductCycleOrder> serviceProductCycleOrders = ElectiveService.getElectiveRankings(session, serviceProductGroup);
+        int activeElectiveCount = serviceProductCycleOrders.get(0).getListOfActiveElectives().size();
+        LeanElectiveCarouselMatrix<ServiceProductCycleSchema> courseLeanElectiveCarouselMatrix = convertElectiveRankingsToMatrix(serviceProductCycleOrders, activeElectiveCount);
         List<Carousel> carousels;
 
 
-        carousels = assignElectivesToCarousel(courseLeanElectiveCarouselMatrix, electiveRankings, serviceProductGroup);
+        carousels = assignElectivesToCarousel(courseLeanElectiveCarouselMatrix, serviceProductCycleOrders, serviceProductGroup);
 
         persistEntityList(session, carousels);
 

@@ -1,13 +1,13 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
-import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleCache;
+import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCache;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFunctions.AllocationCostFunction;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductCategory;
+import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
 import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
@@ -26,11 +26,11 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
 
     static private final Map<ServiceProductCategory, AtomicInteger> serviceProductBasisLessonCounterMap = new HashMap<>();
 
-    protected final LessonCycle lessonCycle;
+    protected final ServiceProductCycle serviceProductCycle;
     protected final PriorityQueue<EntryToken<CycleFactory>> lessonAllocationTokens = new PriorityQueue<>((token1, token2) -> token2.size() - token1.size());
     protected final List<EntryToken<CycleFactory>> pendingAllocationTokens = new LinkedList<>();
     protected final List<EntryToken<CycleFactory>> completedAllocationTokens = new LinkedList<>();
-    private final LessonCycleCache cyclesRegistry;
+    private final ServiceProductCycleCache cyclesRegistry;
     private final StringBuilder buildLog = new StringBuilder();
     private final ServiceProductCycleSchema serviceProductCycleSchema;
     private final Deque<CycleSubSpan> idealPeriods = new ArrayDeque<>();
@@ -47,18 +47,18 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     private boolean costConstraints = true;
     private boolean domainConstraint = true;
 
-    public CycleFactory(ServiceProductCycleSchema serviceProductCycleSchema, LessonCycleCache cyclesRegistry, TimetableQuery queryEngine) {
+    public CycleFactory(ServiceProductCycleSchema serviceProductCycleSchema, ServiceProductCycleCache cyclesRegistry, TimetableQuery queryEngine) {
         this.serviceProductCycleSchema = serviceProductCycleSchema;
         this.cyclesRegistry = cyclesRegistry;
         addToLog(serviceProductCycleSchema.toString());
         this.timetableQuery = queryEngine;
-        this.lessonCycle = new LessonCycle(serviceProductCycleSchema);
-        cyclesRegistry.addEntry(this.lessonCycle);
+        this.serviceProductCycle = new ServiceProductCycle(serviceProductCycleSchema);
+        cyclesRegistry.addEntry(this.serviceProductCycle);
 
 
         // Initialise seed and rotate to dis-align cycles in the same subject.
         setRequiredLessons();
-        addToLog("Lesson Cycle ID: " + lessonCycle.getSessionId());
+        addToLog("Lesson Cycle ID: " + serviceProductCycle.getSessionId());
 
     }
 
@@ -90,7 +90,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     private void setIdealPeriods(List<Integer> lessonAllocationTokens) {
-        ServiceProductCategory subject = lessonCycle.getSubject();
+        ServiceProductCategory subject = serviceProductCycle.getSubject();
         AtomicInteger atomicInteger = serviceProductBasisLessonCounterMap.computeIfAbsent(subject, k -> new AtomicInteger());
         for (int idealLessonIndex = 0; idealLessonIndex < lessonAllocationTokens.size(); idealLessonIndex++) {
             idealPeriods.add(timetableQuery.getIdealPeriod(atomicInteger.getAndIncrement()));
@@ -162,11 +162,11 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         if (boxToConstrainCycle != null) {
             availableWorkers = boxToConstrainCycle.getUnMappedWorkersThisLevel();
             if (availableWorkers.containsAll(workerGrouping.getWorkers())) {
-                boxToConstrainCycle.assignWorkerGrouping(workerGrouping, this.lessonCycle);
+                boxToConstrainCycle.assignWorkerGrouping(workerGrouping, this.serviceProductCycle);
             }
         }
         CombinedCycleSubSpan combinedCycleSubSpan = this.retrieveCombinedCycleSubSpan(workerGrouping);
-        cyclesRegistry.addLessonToCycle(combinedCycleSubSpan, lessonCycle);
+        cyclesRegistry.addLessonToCycle(combinedCycleSubSpan, serviceProductCycle);
         removeDomainAvailability(combinedCycleSubSpan);
 
         // TODO SORT OUT FIXED CYCLE CREATION TO AVOID BACK DOOR BUGS.
@@ -208,7 +208,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     @Override
     public void recallWorkerGrouping(WorkerGrouping<CycleFactory> workerGrouping, EntryToken<CycleFactory> entryToken) {
         CombinedCycleSubSpan combinedCycleSubSpan = this.retrieveCombinedCycleSubSpan(workerGrouping);
-        cyclesRegistry.removeLessonFromCycle(combinedCycleSubSpan, this.lessonCycle);
+        cyclesRegistry.removeLessonFromCycle(combinedCycleSubSpan, this.serviceProductCycle);
 
         completedAllocationTokens.remove(entryToken);
         pendingAllocationTokens.add(entryToken);
@@ -278,36 +278,36 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     @SchedulingLogic.SchedulingConstraint("Hard: Cannot build incomplete cycles.")
-    public LessonCycle build() {
-        if (!this.lessonCycle.getCompletedStatus()) {
-            addToLog("Number of periods in this cycle: " + lessonCycle.stream().count());
-            if (serviceProductCycleSchema.getSpanAllocationsPerCycle() != lessonCycle.getAllPeriods().size())
+    public ServiceProductCycle build() {
+        if (!this.serviceProductCycle.getCompletedStatus()) {
+            addToLog("Number of periods in this cycle: " + serviceProductCycle.stream().count());
+            if (serviceProductCycleSchema.getSpanAllocationsPerCycle() != serviceProductCycle.getAllPeriods().size())
                 throw new IllegalStateException(
                         "Cannot build " +
-                                this.lessonCycle +
+                                this.serviceProductCycle +
                                 " insufficient periods have been allocated."
                 );
-            this.lessonCycle.setCompletedStatus(true);
+            this.serviceProductCycle.setCompletedStatus(true);
         }
-        return this.lessonCycle;
+        return this.serviceProductCycle;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(lessonCycle);
+        return Objects.hash(serviceProductCycle);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof CycleFactory cycleFactory)) return false;
-        return Objects.equals(lessonCycle, cycleFactory.lessonCycle);
+        return Objects.equals(serviceProductCycle, cycleFactory.serviceProductCycle);
     }
 
     @Override
     public String toString() {
         return "CycleFactory{" +
-                "lessonCycle=" + lessonCycle.getCourse().getServiceProductType() +
+                "lessonCycle=" + serviceProductCycle.getCourse().getServiceProductType() +
                 '}';
     }
 

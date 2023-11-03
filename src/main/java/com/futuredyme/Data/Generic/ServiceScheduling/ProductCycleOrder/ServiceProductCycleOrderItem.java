@@ -1,7 +1,7 @@
-package com.futuredyme.Data.Specific.Education;
+package com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder;
 
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
-import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
 import jakarta.persistence.*;
 
 /**
@@ -9,12 +9,12 @@ import jakarta.persistence.*;
  * */
 @Entity
 @Table(name = "service_product_cycle_order_items")
-@IdClass(ElectiveKey.class)
+@IdClass(ServiceProductCycleOrderItemKey.class)
 public class ServiceProductCycleOrderItem {
     @Id
     @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "elective_ranking_id")
-    private ElectiveRanking electiveRanking;
+    private ServiceProductCycleOrder serviceProductCycleOrder;
 
     @Id
     @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
@@ -51,12 +51,12 @@ public class ServiceProductCycleOrderItem {
         isActive = active;
     }
 
-    public ElectiveRanking getElectiveRanking() {
-        return electiveRanking;
+    public ServiceProductCycleOrder getElectiveRanking() {
+        return serviceProductCycleOrder;
     }
 
-    public void setElectiveRanking(ElectiveRanking electiveRanking) {
-        this.electiveRanking = electiveRanking;
+    public void setElectiveRanking(ServiceProductCycleOrder serviceProductCycleOrder) {
+        this.serviceProductCycleOrder = serviceProductCycleOrder;
     }
 
     public ServiceProductCycleSchema getCourse() {

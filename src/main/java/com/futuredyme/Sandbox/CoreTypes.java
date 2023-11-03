@@ -1,9 +1,9 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductCategory;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductCategoryType;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroupType;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductType;
+import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
+import com.futuredyme.Data.Generic.Services.ServiceProductCategoryType;
+import com.futuredyme.Data.Generic.Services.ServiceProductGroupType;
+import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroupType;
 import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.PartyRelationshipType;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetGroupType;

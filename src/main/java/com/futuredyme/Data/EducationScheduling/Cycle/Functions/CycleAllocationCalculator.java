@@ -50,11 +50,11 @@ public class CycleAllocationCalculator implements AllocationCostCalculator{
 
 
         PhaseCostFunction phaseCostFunction = new PhaseCostFunction(cycleFactory, this.allocationData.getTimetableQuery());
-        ExclusionCostFunction exclusionPenaltyCalculator = new ExclusionCostFunction(cycleFactory.lessonCycle, allocationData.getLessonCycles().getRegistrySnapshot());
+        ExclusionCostFunction exclusionPenaltyCalculator = new ExclusionCostFunction(cycleFactory.serviceProductCycle, allocationData.getLessonCycles().getRegistrySnapshot());
         SubjectConcurrencyLimitFunction subjectConcurrencyLimitFunction = new SubjectConcurrencyLimitFunction(
                 allocationData.getLessonCycles().getRegistrySnapshot(),
-                cycleFactory.lessonCycle.getSubject(),
-                allocationData.getCoursePresets().getBandwdithLimit(cycleFactory.lessonCycle.getSubject()),
+                cycleFactory.serviceProductCycle.getSubject(),
+                allocationData.getCoursePresets().getBandwdithLimit(cycleFactory.serviceProductCycle.getSubject()),
                 cycleFactory.getTaskBandwidth()
                 );
 

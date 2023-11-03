@@ -1,15 +1,15 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.*;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
+import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.PartyRelationshipType;
 import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationshipType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRoleType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
-import com.futuredyme.Data.Specific.Education.ElectiveRanking;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder.ServiceProductCycleOrder;
 import com.futuredyme.Data.HibernateDatabaseAccess;
 import com.futuredyme.REST.AcademicScheduling.Services.AcademicDataService;
 import com.futuredyme.REST.AcademicScheduling.Services.StudentService;
@@ -98,7 +98,7 @@ public class JuddStudentsGenerator {
 
 
 
-            Map<Person, ElectiveRanking> personElectiveRankingMap = new HashMap<>();
+            Map<Person, ServiceProductCycleOrder> personElectiveRankingMap = new HashMap<>();
             Map<Person, List<ServiceProductCycleSchema>> year9Electives = Utils.randomiseElectives(new ArrayList<>(studentsGenerator.getPersonsInCohort(9)), randomElectiveSubjects, serviceProductGroupMap.get(9), 5, personElectiveRankingMap);
             for (int i = 10; i < 14; i++) {
                 ArrayList<Person> personArrayList = new ArrayList<>(studentsGenerator.getPersonsInCohort(i));
@@ -108,11 +108,11 @@ public class JuddStudentsGenerator {
 
 
 
-            ArrayList<ElectiveRanking> electiveRankings = new ArrayList<>(personElectiveRankingMap.values());
+            ArrayList<ServiceProductCycleOrder> serviceProductCycleOrders = new ArrayList<>(personElectiveRankingMap.values());
 
 
 //            persistEntitySource(openSession, yearGroups);
-            persistEntityList(openSession, electiveRankings);
+            persistEntityList(openSession, serviceProductCycleOrders);
             persistEntityList(openSession, allStudents);
             persistEntityList(openSession, studentsGenerator.relationshipList);
             persistEntityList(openSession, yearGroupCohortMap.values().stream().toList());

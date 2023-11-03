@@ -1,10 +1,10 @@
 package com.futuredyme.Sandbox;
 
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCourseBuilder;
-import com.futuredyme.Data.Generic.ConceptualEntities.*;
+import com.futuredyme.Data.Generic.Services.*;
 import com.futuredyme.Data.Generic.PhysicalEntities.TestPersistence;
-import com.futuredyme.Data.EducationScheduling.Course.Builder;
-import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.Builder;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Data.HibernateDatabaseAccess;

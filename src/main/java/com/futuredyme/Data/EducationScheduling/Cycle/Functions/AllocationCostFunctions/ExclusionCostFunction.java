@@ -1,6 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFunctions;
 
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectConcurrencySnapshot;
 import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
@@ -15,21 +15,21 @@ import java.util.Set;
  * */
 public class ExclusionCostFunction extends AllocationCostFunction {
 
-    private final LessonCycle lessonCycle;
+    private final ServiceProductCycle serviceProductCycle;
     private final SubjectConcurrencySnapshot subjectConcurrencySnapshot;
-    private final Set<LessonCycle> existingExclusionCache;
+    private final Set<ServiceProductCycle> existingExclusionCache;
 
-    public ExclusionCostFunction(LessonCycle lessonCycle, SubjectConcurrencySnapshot subjectConcurrencySnapshot) {
-        this.lessonCycle = lessonCycle;
+    public ExclusionCostFunction(ServiceProductCycle serviceProductCycle, SubjectConcurrencySnapshot subjectConcurrencySnapshot) {
+        this.serviceProductCycle = serviceProductCycle;
         this.subjectConcurrencySnapshot = subjectConcurrencySnapshot;
-        existingExclusionCache = Set.copyOf(getExistingExclusions(lessonCycle, subjectConcurrencySnapshot));
+        existingExclusionCache = Set.copyOf(getExistingExclusions(serviceProductCycle, subjectConcurrencySnapshot));
     }
 
     @SchedulingLogic.SchedulingConstraint("Delta for {overlaps with other cycles in this subject}.")
     private double calculateExclusionIncrease(CombinedCycleSubSpan prospectiveCombinedCycleSubSpan) {
 
-        Set<LessonCycle> prospectiveExclusions = subjectConcurrencySnapshot.getCycleOverlaps(
-                lessonCycle.getSubject(),
+        Set<ServiceProductCycle> prospectiveExclusions = subjectConcurrencySnapshot.getCycleOverlaps(
+                serviceProductCycle.getSubject(),
                 prospectiveCombinedCycleSubSpan
         );
 
@@ -37,11 +37,11 @@ public class ExclusionCostFunction extends AllocationCostFunction {
         return prospectiveExclusions.size();
     }
 
-    private Collection<LessonCycle> getExistingExclusions(LessonCycle lessonCycle, SubjectConcurrencySnapshot registrySnapshot) {
+    private Collection<ServiceProductCycle> getExistingExclusions(ServiceProductCycle serviceProductCycle, SubjectConcurrencySnapshot registrySnapshot) {
 
-        Collection<LessonCycle> existingExclusions = new HashSet<>();
-        lessonCycle.getAllLessons().forEach(lessonTime -> {
-            Set<LessonCycle> exclusions = registrySnapshot.getCycleOverlaps(lessonCycle.getSubject(), lessonTime);
+        Collection<ServiceProductCycle> existingExclusions = new HashSet<>();
+        serviceProductCycle.getAllLessons().forEach(lessonTime -> {
+            Set<ServiceProductCycle> exclusions = registrySnapshot.getCycleOverlaps(serviceProductCycle.getSubject(), lessonTime);
             existingExclusions.addAll(exclusions);
         });
         return existingExclusions;

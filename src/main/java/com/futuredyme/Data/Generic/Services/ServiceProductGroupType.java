@@ -1,11 +1,10 @@
-package com.futuredyme.Data.Generic.ConceptualEntities;
+package com.futuredyme.Data.Generic.Services;
 
 import jakarta.persistence.*;
 
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
-import java.util.UUID;
 
 @Entity
 public class ServiceProductGroupType {

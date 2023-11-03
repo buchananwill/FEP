@@ -1,7 +1,7 @@
 package com.futuredyme.GUI.Actions;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorker;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
@@ -23,7 +23,7 @@ public class ConsolePrintPeriodAndSubjects implements SchedulingAction {
                 period +
                 ": ");
 
-        LessonCycle ownerOf = (LessonCycle) boxInFocus.getEmployerOf(new CycleFactoryWorker(period));
+        ServiceProductCycle ownerOf = (ServiceProductCycle) boxInFocus.getEmployerOf(new CycleFactoryWorker(period));
         if (ownerOf!=null)
             System.out.println(ownerOf.getSubject());
         else System.out.println("Not assigned at this level or higher.");

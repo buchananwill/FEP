@@ -2,8 +2,8 @@ package com.futuredyme.GUI.Frames;
 
 import com.futuredyme.Data.EducationScheduling.Boxes.SingleLayerCycleBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleCache;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCache;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorker;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 
 public class GUITest extends JFrame implements ItemListener {
     private Cycle cycle;
-    private final LessonCycleCache cycleRegistry;
+    private final ServiceProductCycleCache cycleRegistry;
 
     private CycleBoxChooser boxChooser;
 
@@ -38,7 +38,7 @@ public class GUITest extends JFrame implements ItemListener {
 
     private SchedulingAction action = new ConsolePrintPeriodAndSubjects();
 
-    public GUITest(Cycle cycle, List<SingleLayerCycleBox> injectedBoxList, LessonCycleCache cycleRegistry) {
+    public GUITest(Cycle cycle, List<SingleLayerCycleBox> injectedBoxList, ServiceProductCycleCache cycleRegistry) {
         this.cycleRegistry = cycleRegistry;
         List<SingleLayerCycleBox> boxList = new ArrayList<>(injectedBoxList);
         Collections.sort(boxList);
@@ -92,7 +92,7 @@ public class GUITest extends JFrame implements ItemListener {
         action.setBoxInFocus(selection);
         Set<Worker<CycleFactory>> allPeriods = new TreeSet<>(cycle.getCycleSubSpans().stream().map(CycleFactoryWorker::new).toList());
         Person owner = selection.getOwner();
-        List<LessonCycle> cyclesForPerson = cycleRegistry.getCyclesForPerson(owner);
+        List<ServiceProductCycle> cyclesForPerson = cycleRegistry.getCyclesForPerson(owner);
 //        Set<CanTessellate<CycleFactory>> contentsIncludingParents = selection.getContents();
                 cyclesForPerson
                 .forEach(this::sendCycleToPanels);
@@ -109,8 +109,8 @@ public class GUITest extends JFrame implements ItemListener {
         }
     }
 
-    private void sendCycleToPanels(LessonCycle lessonCycle) {
-        String subject = lessonCycle.getSubject().getName();
+    private void sendCycleToPanels(ServiceProductCycle serviceProductCycle) {
+        String subject = serviceProductCycle.getSubject().getName();
         String formattedSubject;
         if (subject.equals("PE") || subject.equals("RS")) {
             formattedSubject = subject;
@@ -120,7 +120,7 @@ public class GUITest extends JFrame implements ItemListener {
         else {
             formattedSubject = StringUtils.toTitleCase(subject);
         }
-        lessonCycle.stream().forEach(timetablePeriod -> this.sendInfoToPanel(formattedSubject, timetablePeriod));
+        serviceProductCycle.stream().forEach(timetablePeriod -> this.sendInfoToPanel(formattedSubject, timetablePeriod));
     }
 
     private void sendInfoToPanel(String info, CycleSubSpan cycleSubSpan) {

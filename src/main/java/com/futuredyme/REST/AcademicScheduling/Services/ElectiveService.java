@@ -4,14 +4,14 @@ import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselElement;
 import com.futuredyme.Data.EducationScheduling.Carousel.ElectiveCarouselOptimisation;
 import com.futuredyme.Data.EducationScheduling.Carousel.LeanElectiveCarouselMatrix;
-import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.HibernateDatabaseAccess;
-import com.futuredyme.Data.Specific.Education.ServiceProductCycleOrderItem;
-import com.futuredyme.Data.Specific.Education.ElectiveRanking;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder.ServiceProductCycleOrderItem;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder.ServiceProductCycleOrder;
 import com.futuredyme.REST.AcademicScheduling.DTO.ElectiveDTO;
 import com.futuredyme.REST.AcademicScheduling.DTO.ElectivePreferenceDTO;
 import com.futuredyme.REST.AcademicScheduling.DTO.StudentDTO;
@@ -30,18 +30,18 @@ import static com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase.getYearGroupI
 @Service
 public class ElectiveService {
     public static List<List<ElectiveDTO>> getElectiveCarouselStoredMappings(Integer yearGroupInt) {
-        List<ElectiveRanking> electiveRankings = getElectiveRankings(yearGroupInt);
+        List<ServiceProductCycleOrder> serviceProductCycleOrders = getElectiveRankings(yearGroupInt);
 
-        return ElectiveService.extractElectiveDTOs(electiveRankings);
+        return ElectiveService.extractElectiveDTOs(serviceProductCycleOrders);
     }
     public static List<List<ElectiveDTO>> getElectiveCarouselDefaultMappings(Integer yearGroupRank) {
-        List<ElectiveRanking> electiveRankings = getElectiveRankings(yearGroupRank);
+        List<ServiceProductCycleOrder> serviceProductCycleOrders = getElectiveRankings(yearGroupRank);
 
 //        Integer electiveCarouselLength = getElectiveCarouselLength(yearGroupRank);
 
         int electiveCarouselLength = 4;
 
-        LeanElectiveCarouselMatrix<ServiceProductCycleSchema> courseLeanElectiveCarouselMatrix = ElectiveCarouselOptimisation.convertElectiveRankingsToMatrix(electiveRankings, electiveCarouselLength);
+        LeanElectiveCarouselMatrix<ServiceProductCycleSchema> courseLeanElectiveCarouselMatrix = ElectiveCarouselOptimisation.convertElectiveRankingsToMatrix(serviceProductCycleOrders, electiveCarouselLength);
         return ElectiveService.extractElectiveDTOs(courseLeanElectiveCarouselMatrix);
 //        return ElectiveService.extractElectiveDTOs(electiveRankings);
     }
@@ -81,7 +81,7 @@ public class ElectiveService {
 
     }
 
-    private static List<List<ElectiveDTO>> extractElectiveDTOs(List<ElectiveRanking> electiveRankingsList) {
+    private static List<List<ElectiveDTO>> extractElectiveDTOs(List<ServiceProductCycleOrder> electiveRankingsList) {
         Map<Carousel, Map<ServiceProductCycleSchema, ElectiveDTO>> carouselListMap = getCarouselMapMap(electiveRankingsList);
 
         List<List<ElectiveDTO>> pivotedList = new ArrayList<>();
@@ -105,7 +105,7 @@ public class ElectiveService {
         return pivotedList;
     }
 
-    public static List<ElectiveRanking> getElectiveRankings(Integer yearGroupRank) {
+    public static List<ServiceProductCycleOrder> getElectiveRankings(Integer yearGroupRank) {
         List<PartyGroup> yearGroups = StudentService.getYearGroups(List.of(yearGroupRank));
         PartyGroup yearGroup = yearGroups.get(0);
 
@@ -116,12 +116,12 @@ public class ElectiveService {
             return getElectiveRankingsFromPartyIds(session, personIdSet);
         }
     }
-    public static List<ElectiveRanking> getElectiveRankings(Session session, ServiceProductGroup academicLevel) {
+    public static List<ServiceProductCycleOrder> getElectiveRankings(Session session, ServiceProductGroup academicLevel) {
 
-        return session.createSelectionQuery("from ElectiveRanking er " +
+        return session.createSelectionQuery("from ServiceProductCycleOrder er " +
                 "join ServiceProductCycleOrderItem spcoi on spcoi.electiveRanking = er " +
                 "join ServiceProductCycleSchema spcs on spcoi.serviceProductCycleSchema = spcs " +
-                "where spcs.serviceProductGroup = :yearGroup", ElectiveRanking.class)
+                "where spcs.serviceProductGroup = :yearGroup", ServiceProductCycleOrder.class)
                 .setParameter("yearGroup", academicLevel)
                 .getResultList();
 
@@ -129,16 +129,16 @@ public class ElectiveService {
 
 
 
-    public static List<ElectiveRanking> getElectiveRankingsFromPartyIds(Session session, Collection<Long> personIdSet) {
-        return session.createSelectionQuery("from ElectiveRanking as er " +
-                        "where er.consumer.party_id in :personsInYearGroup", ElectiveRanking.class)
+    public static List<ServiceProductCycleOrder> getElectiveRankingsFromPartyIds(Session session, Collection<Long> personIdSet) {
+        return session.createSelectionQuery("from ServiceProductCycleOrder as er " +
+                        "where er.consumer.party_id in :personsInYearGroup", ServiceProductCycleOrder.class)
                 .setParameter("personsInYearGroup", personIdSet)
                 .getResultList();
     }
 
 
     public static List<ElectivePreferenceDTO> getElectivePreferencesByPartyIds(Session session, List<Long> partyIds) {
-            List<ElectiveRanking> electiveRankingsFromPartyIds = null;
+            List<ServiceProductCycleOrder> electiveRankingsFromPartyIds = null;
         try (session) {
             electiveRankingsFromPartyIds = getElectiveRankingsFromPartyIds(session, partyIds);
         } catch (Exception e) {
@@ -151,7 +151,7 @@ public class ElectiveService {
     }
 
     @NotNull
-    private static List<ElectivePreferenceDTO> getElectivePreferenceDTOList(List<ElectiveRanking> electiveRankingsFromPartyIds) {
+    private static List<ElectivePreferenceDTO> getElectivePreferenceDTOList(List<ServiceProductCycleOrder> electiveRankingsFromPartyIds) {
         return electiveRankingsFromPartyIds.stream()
                 .flatMap(electiveRanking -> electiveRanking.getElectives().stream().map(ElectivePreferenceDTO::extract))
                 .sorted(Comparator
@@ -169,7 +169,7 @@ public class ElectiveService {
             PartyGroup yearGroup = StudentService.getSingleYearGroup(session, yearGroupIntRank);
             List<StudentDTO> studentDTOList = yearGroup.getMembersOfGroup().stream().map(StudentService.convertPartyToPersonOrNull()).map(party -> StudentDTO.extractFromPerson(party, yearGroupIntRank)).toList();
             List<Long> studentIdList = studentDTOList.stream().map(StudentDTO::id).toList();
-            List<ElectiveRanking> electiveRankingsFromPartyIds = getElectiveRankingsFromPartyIds(session, studentIdList);
+            List<ServiceProductCycleOrder> electiveRankingsFromPartyIds = getElectiveRankingsFromPartyIds(session, studentIdList);
             List<ElectiveDTO> electiveDTOS = extractElectiveDTOFlatList(electiveRankingsFromPartyIds);
             List<ElectivePreferenceDTO> electivePreferenceDTOList = getElectivePreferenceDTOList(electiveRankingsFromPartyIds);
             List<Integer> rowsAndColumns = getCarouselRowsAndColumns(session, yearGroupIntRank);
@@ -195,7 +195,7 @@ public class ElectiveService {
         return List.of(rows, columns);
     }
 
-    private static List<ElectiveDTO> extractElectiveDTOFlatList(List<ElectiveRanking> electiveRankingsList) {
+    private static List<ElectiveDTO> extractElectiveDTOFlatList(List<ServiceProductCycleOrder> electiveRankingsList) {
         Map<Carousel, Map<ServiceProductCycleSchema, ElectiveDTO>> carouselListMap = getCarouselMapMap(electiveRankingsList);
 
         List<ElectiveDTO> flatList = new ArrayList<>();
@@ -216,10 +216,10 @@ public class ElectiveService {
     }
 
     @NotNull
-    private static Map<Carousel, Map<ServiceProductCycleSchema, ElectiveDTO>> getCarouselMapMap(List<ElectiveRanking> electiveRankingsList) {
+    private static Map<Carousel, Map<ServiceProductCycleSchema, ElectiveDTO>> getCarouselMapMap(List<ServiceProductCycleOrder> electiveRankingsList) {
         Map<Carousel, Map<ServiceProductCycleSchema, ElectiveDTO>> carouselListMap = new HashMap<>();
-        for (ElectiveRanking electiveRanking : electiveRankingsList) {
-            List<ServiceProductCycleOrderItem> listOfActiveServiceProductCycleOrderItems = electiveRanking.getListOfActiveElectives();
+        for (ServiceProductCycleOrder serviceProductCycleOrder : electiveRankingsList) {
+            List<ServiceProductCycleOrderItem> listOfActiveServiceProductCycleOrderItems = serviceProductCycleOrder.getListOfActiveElectives();
             for (ServiceProductCycleOrderItem serviceProductCycleOrderItem : listOfActiveServiceProductCycleOrderItems) {
                 Carousel assignedCarousel = serviceProductCycleOrderItem.getAssignedCarousel();
                 Map<ServiceProductCycleSchema, ElectiveDTO> courseElectiveDTOMap = carouselListMap.computeIfAbsent(assignedCarousel, k -> {
@@ -230,7 +230,7 @@ public class ElectiveService {
                     return mappedMap;
                 });
                 ElectiveDTO electiveDTO = courseElectiveDTOMap.get(serviceProductCycleOrderItem.getCourse());
-                electiveDTO.addSubscriber(electiveRanking.getConsumer().getParty_id());
+                electiveDTO.addSubscriber(serviceProductCycleOrder.getConsumer().getParty_id());
             }
         }
         return carouselListMap;
@@ -238,12 +238,12 @@ public class ElectiveService {
 
     public static Map<Long, List<ElectivePreferenceDTO>> putCarouselAssignments(Map<Long, List<ElectivePreferenceDTO>> updatedCarouselAssignments) {
         HibernateDatabaseAccess.getUpdateSessionFactory().inTransaction(session -> {
-            List<ElectiveRanking> updatedRankings = new ArrayList<>();
+            List<ServiceProductCycleOrder> updatedRankings = new ArrayList<>();
 
-            List<ElectiveRanking> electiveRankingsFromPartyIds = getElectiveRankingsFromPartyIds(session, updatedCarouselAssignments.keySet());
+            List<ServiceProductCycleOrder> electiveRankingsFromPartyIds = getElectiveRankingsFromPartyIds(session, updatedCarouselAssignments.keySet());
 
 
-            Map<ElectiveRanking, Map<String, ServiceProductCycleOrderItem>> uuidToCourseMap = electiveRankingsFromPartyIds.stream().collect(Collectors.toMap(
+            Map<ServiceProductCycleOrder, Map<String, ServiceProductCycleOrderItem>> uuidToCourseMap = electiveRankingsFromPartyIds.stream().collect(Collectors.toMap(
                     Function.identity(),
                     electiveRanking -> electiveRanking.getElectives().stream().collect(Collectors.toMap(
                             spcoi -> spcoi.getCourse().getServiceProductCycleSchemaId().toString(),
@@ -264,7 +264,7 @@ public class ElectiveService {
 
             carouselIdMap.keySet().forEach(System.out::println);
 
-            for (ElectiveRanking electiveRankingsFromPartyId : electiveRankingsFromPartyIds) {
+            for (ServiceProductCycleOrder electiveRankingsFromPartyId : electiveRankingsFromPartyIds) {
                 List<ElectivePreferenceDTO> electivePreferenceDTOS = updatedCarouselAssignments.get(electiveRankingsFromPartyId.getConsumer().getParty_id());
                 Map<String, ServiceProductCycleOrderItem> stringServiceProductCycleOrderItemMap = uuidToCourseMap.get(electiveRankingsFromPartyId);
                 for (ElectivePreferenceDTO electivePreferenceDTO : electivePreferenceDTOS) {

@@ -1,7 +1,6 @@
-package com.futuredyme.Data.EducationScheduling.Course;
+package com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema;
 
 import jakarta.persistence.Embeddable;
-import jakarta.persistence.criteria.CriteriaBuilder;
 
 @Embeddable
 public class SpanAllocationSize {

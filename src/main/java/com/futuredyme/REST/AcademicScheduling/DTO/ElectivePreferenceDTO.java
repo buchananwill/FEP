@@ -1,7 +1,7 @@
 package com.futuredyme.REST.AcademicScheduling.DTO;
 
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
-import com.futuredyme.Data.Specific.Education.ServiceProductCycleOrderItem;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder.ServiceProductCycleOrderItem;
 
 public record ElectivePreferenceDTO(
         Long partyId,

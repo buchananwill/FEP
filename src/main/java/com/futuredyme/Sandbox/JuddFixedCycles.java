@@ -2,11 +2,11 @@ package com.futuredyme.Sandbox;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorkerGrouping;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
-import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleCache;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCache;
 import com.futuredyme.Data.EducationScheduling.School.FixedCycles;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
@@ -19,13 +19,13 @@ import java.util.*;
 public class JuddFixedCycles implements FixedCycles {
     private final CoursePresets courseDatabase;
     private final Cycle juddCycle;
-    private final LessonCycleCache cycleRegistry;
+    private final ServiceProductCycleCache cycleRegistry;
 
     private final TimetableQuery timetableQuery;
 
-    private final HashMap<ServiceProductGroup, Set<LessonCycle>> fixedCycleMap = new HashMap<>();
+    private final HashMap<ServiceProductGroup, Set<ServiceProductCycle>> fixedCycleMap = new HashMap<>();
 
-    public JuddFixedCycles(CoursePresets courseDatabase, Cycle juddCycle, LessonCycleCache cycleRegistry) {
+    public JuddFixedCycles(CoursePresets courseDatabase, Cycle juddCycle, ServiceProductCycleCache cycleRegistry) {
         this.courseDatabase = courseDatabase;
         this.juddCycle = juddCycle;
         this.cycleRegistry = cycleRegistry;
@@ -34,7 +34,7 @@ public class JuddFixedCycles implements FixedCycles {
         compileFixedPeriods();
     }
 
-    public Set<LessonCycle> getFixedCycles(ServiceProductGroup serviceProductGroup) {
+    public Set<ServiceProductCycle> getFixedCycles(ServiceProductGroup serviceProductGroup) {
 
 
         return new HashSet<>(fixedCycleMap.get(serviceProductGroup));
@@ -83,7 +83,7 @@ public class JuddFixedCycles implements FixedCycles {
         );
     }
 
-    private LessonCycle formPeriodCycle(ServiceProductGroup serviceProductGroup, DayOfWeek dayOfWeek, int weekNumber) {
+    private ServiceProductCycle formPeriodCycle(ServiceProductGroup serviceProductGroup, DayOfWeek dayOfWeek, int weekNumber) {
         ServiceProductCycleSchema formPeriod = courseDatabase.getCourse(serviceProductGroup, SubjectName.FORM_PERIOD);
         Optional<CombinedCycleSubSpan> firstPeriodFriday0 = juddCycle.getValidCombinedCycleTimeSpans().stream()
                 .filter(tP -> matchDayOfWeek(dayOfWeek, tP))
@@ -100,7 +100,7 @@ public class JuddFixedCycles implements FixedCycles {
     }
 
 
-    private LessonCycle gamesFixedCycle(ServiceProductGroup serviceProductGroup, DayOfWeek dayOfWeek, List<Integer> weekNumbers) {
+    private ServiceProductCycle gamesFixedCycle(ServiceProductGroup serviceProductGroup, DayOfWeek dayOfWeek, List<Integer> weekNumbers) {
         ServiceProductCycleSchema games = courseDatabase.getCourse(serviceProductGroup, SubjectName.GAMES);
         CycleFactory gamesFactory = new CycleFactory(games, cycleRegistry, timetableQuery);
 
@@ -120,7 +120,7 @@ public class JuddFixedCycles implements FixedCycles {
         return tP.getDayOfWeek().equals(dayOfWeek);
     }
 
-    private LessonCycle registrationFixedCycle(ServiceProductGroup serviceProductGroup, List<Integer> weekNumbers) {
+    private ServiceProductCycle registrationFixedCycle(ServiceProductGroup serviceProductGroup, List<Integer> weekNumbers) {
         ServiceProductCycleSchema registration = courseDatabase.getCourse(serviceProductGroup, SubjectName.REGISTRATION);
         CycleFactory registrationFactory = new CycleFactory(registration, cycleRegistry, timetableQuery);
 

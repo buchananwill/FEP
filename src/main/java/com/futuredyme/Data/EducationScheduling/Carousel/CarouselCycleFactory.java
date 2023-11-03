@@ -1,11 +1,11 @@
 package com.futuredyme.Data.EducationScheduling.Carousel;
 
-import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleAllocationCalculator;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleCache;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCache;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
 import com.futuredyme.Data.HungarianAuction.Elements.EntryToken;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskBatch;
@@ -24,13 +24,13 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
     private final Set<CycleFactory> cycleFactories;
     private final Map<EntryToken<CycleFactory>, Map<CycleFactory, EntryToken<CycleFactory>>> carouselTokenFactoryTokenMapMap = new HashMap<>();
 
-    public Set<LessonCycle> getFinishedCycles() {
+    public Set<ServiceProductCycle> getFinishedCycles() {
         return new HashSet<>(finishedCycles);
     }
 
     private final Set<Observer> observers = new HashSet<>();
 
-    private final Set<LessonCycle> finishedCycles = new HashSet<>();
+    private final Set<ServiceProductCycle> finishedCycles = new HashSet<>();
 
     // Forwards and backwards queue to track the presumed order of consuming entry tokens. DANGER ASSUMPTION.
     private final TreeSet<TaskBatch<CycleFactory>> taskBatchTreeSet;
@@ -38,7 +38,7 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
     private final Deque<TaskBatch<CycleFactory>> taskBatchBackwardsQueue = new ArrayDeque<>();
     private final Map<TaskBatch<CycleFactory>, EntryToken<CycleFactory>> batchToTokenMap = new HashMap<>();
 
-    public CarouselCycleFactory(ServiceProductCycleSchema carouselServiceProductCycleSchema, Set<CycleFactory> cycleFactories, LessonCycleCache cyclesRegistry, TimetableQuery queryEngine) {
+    public CarouselCycleFactory(ServiceProductCycleSchema carouselServiceProductCycleSchema, Set<CycleFactory> cycleFactories, ServiceProductCycleCache cyclesRegistry, TimetableQuery queryEngine) {
         super(carouselServiceProductCycleSchema, cyclesRegistry, queryEngine);
         this.cycleFactories = cycleFactories;
         taskBatchTreeSet = new TreeSet<>(TaskBatch.getComparator());
@@ -148,21 +148,21 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
     }
 
     @Override
-    public LessonCycle build() {
+    public ServiceProductCycle build() {
 
 
 
-        if (!this.lessonCycle.getCompletedStatus()) {
+        if (!this.serviceProductCycle.getCompletedStatus()) {
             finishedCycles.addAll(buildCarouselCycles());
         }
 
         // TODO better than overriding, would be to start with be right number of tokens dynamically, based on the factories on the carousel.
-        this.lessonCycle.setCompletedStatus(true);
+        this.serviceProductCycle.setCompletedStatus(true);
 
-        return this.lessonCycle;
+        return this.serviceProductCycle;
     }
 
-    public List<LessonCycle> buildCarouselCycles() {
+    public List<ServiceProductCycle> buildCarouselCycles() {
         return cycleFactories.stream().map(CycleFactory::build).toList();
     }
 
@@ -266,8 +266,8 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
     @Override
     public String toString() {
         return "CarouselFactory{" +
-                lessonCycle.getSessionId() +
-                "; " + this.lessonCycle.getCourse().getServiceProductGroup().toString() +
+                serviceProductCycle.getSessionId() +
+                "; " + this.serviceProductCycle.getCourse().getServiceProductGroup().toString() +
                 "}";
     }
 

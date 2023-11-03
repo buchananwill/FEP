@@ -1,7 +1,7 @@
-package com.futuredyme.Data.Specific.Education;
+package com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder;
 
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
-import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import jakarta.persistence.*;
 
@@ -12,9 +12,9 @@ import java.util.stream.Collectors;
  * RENAME TO: ServiceProductCycleSchemaOrder
  * */
 @Entity
-public class ElectiveRanking {
+public class ServiceProductCycleOrder {
     @Id
-    private UUID electiveRankingId;
+    private UUID serviceProductCycleOrder;
     // Generically speaking, an order for a service product.
 
     @OneToMany(mappedBy = "electiveRanking", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.EAGER)
@@ -23,16 +23,16 @@ public class ElectiveRanking {
     @OneToOne
     private Person consumer;
 
-    public ElectiveRanking() {
-        setElectiveRankingId(UUID.randomUUID());
+    public ServiceProductCycleOrder() {
+        setServiceProductCycleOrder(UUID.randomUUID());
     }
 
-    public UUID getElectiveRankingId() {
-        return electiveRankingId;
+    public UUID getServiceProductCycleOrder() {
+        return serviceProductCycleOrder;
     }
 
-    public void setElectiveRankingId(UUID electiveRankingId) {
-        this.electiveRankingId = electiveRankingId;
+    public void setServiceProductCycleOrder(UUID electiveRankingId) {
+        this.serviceProductCycleOrder = electiveRankingId;
     }
 
     public Person getConsumer() {

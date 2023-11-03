@@ -1,7 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
-import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.AllocationData;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistryReadOnly;
@@ -10,8 +10,8 @@ import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselElement;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCycleFactory;
 import com.futuredyme.Data.EducationScheduling.Carousel.LeanElectiveCarouselMatrix;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleCache;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCache;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Data.EducationScheduling.School.FixedCycles;
@@ -30,7 +30,7 @@ import static com.futuredyme.Sandbox.CoreTypes.CAROUSEL_SERVICE_PRODUCT_CATEGORY
 
 public class CycleFactoryBuilder {
     private final TimetableQuery queryEngine;
-    private final LessonCycleCache cycleRegistry;
+    private final ServiceProductCycleCache cycleRegistry;
     private final CoursePresets coursePresets;
     private final FixedCycles fixedCycles;
     private final CycleFactoryRegistry cycleFactoryRegistry = new CycleFactoryRegistry();
@@ -40,7 +40,7 @@ public class CycleFactoryBuilder {
     private Map<String, Boolean> specificConstraintSettings = new HashMap<>();
 
 
-    public CycleFactoryBuilder(CycleModel schoolTimetableModel, LessonCycleCache cycleRegistry, CoursePresets coursePresets, FixedCycles fixedCycles, CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly) {
+    public CycleFactoryBuilder(CycleModel schoolTimetableModel, ServiceProductCycleCache cycleRegistry, CoursePresets coursePresets, FixedCycles fixedCycles, CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly) {
         this.queryEngine = new TimetableQuery(schoolTimetableModel);
         this.cycleRegistry = cycleRegistry;
         this.coursePresets = coursePresets;
@@ -95,8 +95,8 @@ public class CycleFactoryBuilder {
 
 
     public void inputFixedCycles(ServiceProductGroup serviceProductGroup, TessellationBox<CycleFactory> academicLevelBox) {
-        Set<LessonCycle> fixedLessonCycles = fixedCycles.getFixedCycles(serviceProductGroup);
-        fixedLessonCycles.forEach(lessonCycle -> {
+        Set<ServiceProductCycle> fixedServiceProductCycles = fixedCycles.getFixedCycles(serviceProductGroup);
+        fixedServiceProductCycles.forEach(lessonCycle -> {
             academicLevelBox.add(lessonCycle);
             lessonCycle.getAllLessons().forEach(lessonTime -> {
                 academicLevelBox.assignWorkerGrouping(new CycleFactoryWorkerGrouping(lessonTime), lessonCycle);

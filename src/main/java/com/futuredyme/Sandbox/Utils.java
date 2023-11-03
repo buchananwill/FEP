@@ -1,27 +1,27 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
-import com.futuredyme.Data.Specific.Education.ServiceProductCycleOrderItem;
-import com.futuredyme.Data.Specific.Education.ElectiveRanking;
+import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder.ServiceProductCycleOrderItem;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder.ServiceProductCycleOrder;
 
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class Utils {
-    public static Map<Person, List<ServiceProductCycleSchema>> randomiseElectives(List<Person> personList, RandomElectiveSubjects randomElectiveSubjects, ServiceProductGroup serviceProductGroup, int howMany, Map<Person, ElectiveRanking> personElectiveRankingMap) {
+    public static Map<Person, List<ServiceProductCycleSchema>> randomiseElectives(List<Person> personList, RandomElectiveSubjects randomElectiveSubjects, ServiceProductGroup serviceProductGroup, int howMany, Map<Person, ServiceProductCycleOrder> personElectiveRankingMap) {
 
 
         return personList.stream().collect(Collectors.toMap(
                 person -> person,
                 person -> {
                     // Some extremely hack-y code to avoid changing the sandbox generator.
-                    ElectiveRanking electiveRanking = randomElectiveSubjects.getControlledRandomElectives(howMany, serviceProductGroup);
-                    electiveRanking.setConsumer(person);
-                    personElectiveRankingMap.put(person, electiveRanking);
-                    return electiveRanking.getListOfActiveElectives().stream().map(ServiceProductCycleOrderItem::getCourse).toList();
+                    ServiceProductCycleOrder serviceProductCycleOrder = randomElectiveSubjects.getControlledRandomElectives(howMany, serviceProductGroup);
+                    serviceProductCycleOrder.setConsumer(person);
+                    personElectiveRankingMap.put(person, serviceProductCycleOrder);
+                    return serviceProductCycleOrder.getListOfActiveElectives().stream().map(ServiceProductCycleOrderItem::getCourse).toList();
                 }
         ));
 

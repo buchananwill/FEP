@@ -1,11 +1,20 @@
-package com.futuredyme.Data.Generic.ConceptualEntities;
+package com.futuredyme.Data.Generic.ServiceScheduling;
 
+import com.futuredyme.Data.Generic.Services.ServiceProduct;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
 @Entity
 public class ServiceProductDelivery {
+
+    @Id
+    @GeneratedValue
+    private Long deliveryId;
+    @ManyToOne
+    private ServiceProduct serviceProduct;
+    private LocalDateTime fromTime;
+    private LocalDateTime thruTime;
 
     public ServiceProductDelivery() {
     }
@@ -41,16 +50,5 @@ public class ServiceProductDelivery {
     public void setThruTime(LocalDateTime thruTime) {
         this.thruTime = thruTime;
     }
-
-    @Id
-    @GeneratedValue
-    private Long deliveryId;
-
-    @ManyToOne
-    private ServiceProduct serviceProduct;
-
-    private LocalDateTime fromTime;
-
-    private LocalDateTime thruTime;
 
 }

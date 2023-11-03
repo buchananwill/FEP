@@ -1,12 +1,12 @@
 package com.futuredyme.Data.EducationScheduling.School.Builders;
 
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
-import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
+import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryRegistryReadOnly;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleCache;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCache;
 import com.futuredyme.Data.EducationScheduling.School.TaskQueueBuilder;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
 import com.futuredyme.Data.HungarianAuction.Process.*;
@@ -25,7 +25,7 @@ import static com.futuredyme.Sandbox.CoreTypes.CAROUSEL_SERVICE_PRODUCT_CATEGORY
 public class PreComputedQueueSchoolBuilder {
     private static final int ZERO_TOKEN_SIZE = 0;
     private static final int LONG_ALLOCATION_LIMIT = 8;
-    private final LessonCycleCache lessonCycleCache;
+    private final ServiceProductCycleCache serviceProductCycleCache;
     private final CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly;
     private final CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly;
     private final PersonRegistryReadOnly personRegistry;
@@ -38,10 +38,10 @@ public class PreComputedQueueSchoolBuilder {
     private Map<Person, List<ServiceProductCycleSchema>> personToElectivesMap;
 
 
-    public PreComputedQueueSchoolBuilder(CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly, CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly, LessonCycleCache lessonCycleCache, PersonRegistryReadOnly personRegistry, TaskQueueBuilder taskQueueBuilder) {
+    public PreComputedQueueSchoolBuilder(CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly, CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly, ServiceProductCycleCache serviceProductCycleCache, PersonRegistryReadOnly personRegistry, TaskQueueBuilder taskQueueBuilder) {
         this.cycleBoxRegistryReadOnly = cycleBoxRegistryReadOnly;
         this.cycleFactoryRegistryReadOnly = cycleFactoryRegistryReadOnly;
-        this.lessonCycleCache = lessonCycleCache;
+        this.serviceProductCycleCache = serviceProductCycleCache;
         this.personRegistry = personRegistry;
         this.forwardsQueue = taskQueueBuilder.getTaskBatchForwardsDeque();
         this.batchToBoxMap = taskQueueBuilder.getBatchToBoxMap();
@@ -198,14 +198,14 @@ public class PreComputedQueueSchoolBuilder {
             nextParent = nextParent.getParent();
         }
         Set<? extends CycleFactory> collect = new HashSet<>(cycleBoxHierarchy.stream().map(cycleFactoryRegistryReadOnly::getFactories).flatMap(List::stream).toList());
-        personSingleLayerCycleBox.getContentsIncludingParents().stream().map(cycleFactoryCanTessellate -> (LessonCycle) cycleFactoryCanTessellate).forEach(lessonCycle -> lessonCycleCache.enrollPersonInCycle(person, lessonCycle));
-        Map<Boolean, List<LessonCycle>> isCarouselCycleMap = collect.stream().map(CycleFactory::build).collect(Collectors.groupingBy(lessonCycle -> lessonCycle.getCourse().getServiceProductType().getProductBasis().getName().equals(CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME)));
-        List<LessonCycle> lessonCycles = isCarouselCycleMap.get(false);
-        List<LessonCycle> carouselCycles = isCarouselCycleMap.get(true);
+        personSingleLayerCycleBox.getContentsIncludingParents().stream().map(cycleFactoryCanTessellate -> (ServiceProductCycle) cycleFactoryCanTessellate).forEach(lessonCycle -> serviceProductCycleCache.enrollPersonInCycle(person, lessonCycle));
+        Map<Boolean, List<ServiceProductCycle>> isCarouselCycleMap = collect.stream().map(CycleFactory::build).collect(Collectors.groupingBy(lessonCycle -> lessonCycle.getCourse().getServiceProductType().getProductBasis().getName().equals(CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME)));
+        List<ServiceProductCycle> serviceProductCycles = isCarouselCycleMap.get(false);
+        List<ServiceProductCycle> carouselCycles = isCarouselCycleMap.get(true);
 
-        if (lessonCycles != null) {
-            for (LessonCycle lessonCycle : lessonCycles) {
-                lessonCycleCache.enrollPersonInCycle(person, lessonCycle);
+        if (serviceProductCycles != null) {
+            for (ServiceProductCycle serviceProductCycle : serviceProductCycles) {
+                serviceProductCycleCache.enrollPersonInCycle(person, serviceProductCycle);
             }
         }
         if (carouselCycles != null) {
@@ -214,16 +214,16 @@ public class PreComputedQueueSchoolBuilder {
     }
 
     // TODO Move this data call to the registry, not the builder.
-    private void enrollPersonInCarouselCycles(List<LessonCycle> lessonCycleList, Person person) {
-        if (lessonCycleList == null || lessonCycleList.isEmpty())
+    private void enrollPersonInCarouselCycles(List<ServiceProductCycle> serviceProductCycleList, Person person) {
+        if (serviceProductCycleList == null || serviceProductCycleList.isEmpty())
             return;
         Set<ServiceProductCycleSchema> electiveServiceProductCycleSchemaSet = new HashSet<>(personToElectivesMap.get(person));
         if (electiveServiceProductCycleSchemaSet.isEmpty()) return;
         ServiceProductGroup currentServiceProductGroup = personRegistry.getCurrentAcademicLevel(person);
-        List<LessonCycle> cyclesFromCarousel = cycleFactoryRegistryReadOnly.getCyclesFromCarousel(currentServiceProductGroup, electiveServiceProductCycleSchemaSet);
+        List<ServiceProductCycle> cyclesFromCarousel = cycleFactoryRegistryReadOnly.getCyclesFromCarousel(currentServiceProductGroup, electiveServiceProductCycleSchemaSet);
         cyclesFromCarousel.forEach(lessonCycleFromCarousel -> {
             if (!lessonCycleFromCarousel.hasPerson(person))
-                lessonCycleCache.enrollPersonInCycle(person, lessonCycleFromCarousel);
+                serviceProductCycleCache.enrollPersonInCycle(person, lessonCycleFromCarousel);
 
         });
         SingleLayerCycleBox personSingleLayerCycleBox = cycleBoxRegistryReadOnly.getPersonBox(person);
