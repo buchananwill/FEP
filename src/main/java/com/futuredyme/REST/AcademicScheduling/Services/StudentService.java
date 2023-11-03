@@ -153,13 +153,13 @@ public class StudentService {
                 .setParameter("yearGroupCohortEntryYear", "%" + convertedYearGroupIntToEntryYear + "%")
                 .uniqueResult();
     }
-    private static int convertEntryYearToYearGroupInt(int entryYearInt) {
+    public static int convertEntryYearToYearGroupInt(int entryYearInt) {
         int yearGroupInt;
         yearGroupInt = LocalDate.now().getYear() - entryYearInt + ENTRY_YEAR_AT_SECONDARY_UK;
         return yearGroupInt;
     }
 
-    private static int convertYearGroupIntToEntryYear(Integer yearGroupRankInt) {
+    public static int convertYearGroupIntToEntryYear(Integer yearGroupRankInt) {
         return LocalDate.now().getYear() - yearGroupRankInt + ENTRY_YEAR_AT_SECONDARY_UK;
     }
 

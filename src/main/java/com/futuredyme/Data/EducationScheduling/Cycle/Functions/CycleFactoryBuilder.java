@@ -99,7 +99,7 @@ public class CycleFactoryBuilder {
         fixedLessonCycles.forEach(lessonCycle -> {
             academicLevelBox.add(lessonCycle);
             lessonCycle.getAllLessons().forEach(lessonTime -> {
-                academicLevelBox.assignWorkerGrouping(lessonTime, lessonCycle);
+                academicLevelBox.assignWorkerGrouping(new CycleFactoryWorkerGrouping(lessonTime), lessonCycle);
             });
         });
 

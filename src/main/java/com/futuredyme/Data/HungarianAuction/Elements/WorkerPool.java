@@ -47,7 +47,7 @@ public class WorkerPool<T> {
 
         for (WorkerGrouping<T> grouping: validWorkerGroupings) {
             boolean addThisGrouping = true;
-            for (Worker<T> worker:grouping.getWorkerUnits()
+            for (Worker<T> worker:grouping.getWorkers()
                  ) {
                 if (!availableWorkers.contains(worker)) {
                     addThisGrouping = false;
@@ -99,7 +99,7 @@ public class WorkerPool<T> {
 
     public void assignAll(List<WorkerGrouping<T>> assignedWorkers) {
         assignedWorkers.stream()
-                .flatMap(workerGrouping -> workerGrouping.getWorkerUnits().stream())
+                .flatMap(workerGrouping -> workerGrouping.getWorkers().stream())
                 .forEach(this::assignWorker);
     }
 

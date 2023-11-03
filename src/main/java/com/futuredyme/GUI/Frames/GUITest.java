@@ -4,6 +4,7 @@ import com.futuredyme.Data.EducationScheduling.Boxes.SingleLayerCycleBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.LessonCycleCache;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorker;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
@@ -89,7 +90,7 @@ public class GUITest extends JFrame implements ItemListener {
 
     private void sendBoxToPanels(SingleLayerCycleBox selection) {
         action.setBoxInFocus(selection);
-        Set<Worker<CycleFactory>> allPeriods = new TreeSet<>(cycle.getCycleSubSpans());
+        Set<Worker<CycleFactory>> allPeriods = new TreeSet<>(cycle.getCycleSubSpans().stream().map(CycleFactoryWorker::new).toList());
         Person owner = selection.getOwner();
         List<LessonCycle> cyclesForPerson = cycleRegistry.getCyclesForPerson(owner);
 //        Set<CanTessellate<CycleFactory>> contentsIncludingParents = selection.getContents();
@@ -104,7 +105,7 @@ public class GUITest extends JFrame implements ItemListener {
                 .collect(Collectors.toSet());
         allPeriods.removeAll(timetablePeriods);
         if (!allPeriods.isEmpty()) {
-            allPeriods.forEach(tPeriod -> this.sendInfoToPanel(" ", (CycleSubSpan) tPeriod));
+            allPeriods.forEach(tPeriod -> this.sendInfoToPanel(" ", ((CycleFactoryWorker) tPeriod).getCycleSubSpan()));
         }
     }
 

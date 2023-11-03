@@ -31,7 +31,7 @@ public class TestWorker implements WorkerGrouping<Integer> {
     }
 
     @Override
-    public Set<Worker<Integer>> getWorkerUnits() {
+    public Set<Worker<Integer>> getWorkers() {
         return null;
     }
 

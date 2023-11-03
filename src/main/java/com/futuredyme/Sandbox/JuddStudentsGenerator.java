@@ -79,7 +79,7 @@ public class JuddStudentsGenerator {
                 int studentCount = i <= 11 ? numberOfPersonsPerYearLowerSchool : numberOfSixthFormPerYear;
                 int entryYear = 2030 - i;
                 serviceProductGroupMap.put(i, juddCourses.getServiceProductGroup(i));
-                yearGroupCohortMap.put(i, new PartyGroup(yearGroupMembership, ENTRY_YEAR_COHORT_GROUP_NAME_PREFIX + entryYear, yearGroupCohort));
+                yearGroupCohortMap.put(i, new PartyGroup(yearGroupMembership, ENTRY_YEAR_COHORT_GROUP_NAME_PREFIX + " " + entryYear, yearGroupCohort));
                 List<Person> studentPersons = Utils.generatePersons(studentCount, randomNameGenerator);
                 persistEntityList(openSession, studentPersons);
                 studentPersons.forEach(studentsGenerator::addStudentToCohort);

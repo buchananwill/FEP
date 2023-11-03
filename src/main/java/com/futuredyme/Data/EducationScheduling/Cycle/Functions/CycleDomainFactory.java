@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /** Takes a duration, uses the division calculation already in place, and compiles the list of domains corresponding to this division.
  * Caches a template of this time domain size.
@@ -34,11 +35,13 @@ public class CycleDomainFactory {
 
     private Set<WorkerDomain<CycleFactory>> createTemplates(Duration domainSize) {
         Set<CombinedCycleSubSpan> lessonsAllSizes = timetableQuery.getLessonsAllSizes();
+        Set<CycleFactoryWorkerGrouping> cycleFactoryWorkerGroupings = lessonsAllSizes.stream().map(CycleFactoryWorkerGrouping::new).collect(Collectors.toSet());
         Set<CycleSubSpan> allPeriods = timetableQuery.getAllPeriods();
+        Set<CycleFactoryWorker> cycleFactoryWorkers = allPeriods.stream().map(CycleFactoryWorker::new).collect(Collectors.toSet());
         Set<WorkerDomain<CycleFactory>> workerDomains = DomainDivisionViaHourDurations.calculateDomains(timetableQuery, allPeriods, domainSize);
 
-        workerDomains.forEach(timetablePeriodDomain ->
-            lessonsAllSizes.forEach(timetablePeriodDomain::addSubDomain)
+        workerDomains.forEach(workerDomain ->
+            lessonsAllSizes.stream().map(CycleFactoryWorkerGrouping::new).forEach(workerDomain::addSubDomain)
         );
 
         return workerDomains;

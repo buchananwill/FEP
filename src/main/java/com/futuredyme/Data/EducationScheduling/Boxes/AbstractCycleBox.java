@@ -50,7 +50,7 @@ public abstract class AbstractCycleBox implements TessellationBox<CycleFactory>,
 
     @Override
     public boolean assignWorkerGrouping(@NotNull WorkerGrouping<CycleFactory> workerGrouping, CanTessellate<CycleFactory> occupier) {
-        Set<Worker<CycleFactory>> units = workerGrouping.getWorkerUnits();
+        Set<Worker<CycleFactory>> units = workerGrouping.getWorkers();
         boolean modification = false;
         if (occupier == null) {
             for (Worker<CycleFactory> unit : units) {
@@ -140,7 +140,7 @@ public abstract class AbstractCycleBox implements TessellationBox<CycleFactory>,
 
     @Override
     public Set<WorkerDomain<CycleFactory>> getDomains(WorkerGrouping<CycleFactory> workerGrouping) {
-        return workerGrouping.getWorkerUnits().stream().map(workerToDomainSetMap::get).flatMap(Set::stream).collect(Collectors.toSet());
+        return workerGrouping.getWorkers().stream().map(workerToDomainSetMap::get).flatMap(Set::stream).collect(Collectors.toSet());
     }
 
     @Override
@@ -231,7 +231,7 @@ public abstract class AbstractCycleBox implements TessellationBox<CycleFactory>,
         }
     }
 
-    @Override
+
     public boolean setParent(MultiLayerCycleBox pMultiLayerCycleBox) {
         if (pMultiLayerCycleBox == null)
             throw new IllegalArgumentException("To set as null, use .clearParent() - " + this);
@@ -243,12 +243,13 @@ public abstract class AbstractCycleBox implements TessellationBox<CycleFactory>,
         return true;
     }
 
+
     @Override
     public void clearParent() {
         this.parentBox = null;
     }
 
-    @Override
+
     public MultiLayerCycleBox getParent() {
         return this.parentBox;
     }

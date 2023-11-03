@@ -13,11 +13,16 @@ import java.time.LocalTime;
 import java.util.Objects;
 
 @Entity
-public class CycleSubSpan implements Worker<CycleFactory> {
+public class CycleSubSpan implements Comparable<CycleSubSpan> {
 
     @Id
     @GeneratedValue
     private long id; // persistence ID
+
+    public TimeSpan getTimeSpan() {
+        return timeSpan;
+    }
+
     @ManyToOne (cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @NotNull
     private TimeSpan timeSpan;
@@ -55,14 +60,13 @@ public class CycleSubSpan implements Worker<CycleFactory> {
     }
 
     @Override
-    public int compareTo(@NotNull @org.jetbrains.annotations.NotNull Worker<CycleFactory> other) {
+    public int compareTo(@NotNull @org.jetbrains.annotations.NotNull CycleSubSpan other) {
         if (this.equals(other)) return 0;
-        if (other instanceof CycleSubSpan otherCycleSubSpan) {
-            if (this.getZeroIndexedCycleDay() != otherCycleSubSpan.getZeroIndexedCycleDay())
-                return this.getZeroIndexedCycleDay() - otherCycleSubSpan.getZeroIndexedCycleDay();
-            else return this.timeSpan.compareTo(otherCycleSubSpan.timeSpan);
-        }
-        else throw new IllegalArgumentException("Comparisons to other Worker implementations not supported.");
+
+        if (this.getZeroIndexedCycleDay() != other.getZeroIndexedCycleDay())
+            return this.getZeroIndexedCycleDay() - other.getZeroIndexedCycleDay();
+        else return this.timeSpan.compareTo(other.timeSpan);
+
     }
 
     public int getZeroIndexedCycleDay() {
@@ -112,10 +116,4 @@ public class CycleSubSpan implements Worker<CycleFactory> {
         return timeSpan.getEndTime();
     }
 
-    @Override
-    public TaskCost calculateBaseCost(TaskRequest<CycleFactory> taskRequest) {
-        CycleFactory cycleFactory = (CycleFactory) taskRequest.getTaskSource();
-        double cost = cycleFactory.offerFee(new CombinedCycleSubSpan(this));
-        return new TaskCost(cost);
-    }
 }

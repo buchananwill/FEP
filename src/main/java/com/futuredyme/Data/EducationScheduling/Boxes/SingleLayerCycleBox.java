@@ -6,7 +6,6 @@ import com.futuredyme.Data.HungarianAuction.Elements.WorkerDomain;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
-import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
 import com.futuredyme.Data.Tessellation.*;
 import org.jetbrains.annotations.NotNull;
 
@@ -37,8 +36,8 @@ public class SingleLayerCycleBox extends AbstractCycleBox {
         Deque<WorkerGrouping<CycleFactory>> workerGroupings = new ArrayDeque<>(getWorkerGroupings());
         while (!workerDomainHashSetUnchecked.isEmpty() && !workerGroupings.isEmpty()) {
             WorkerGrouping<CycleFactory> nextSubdomain = workerGroupings.poll();
-            if (nextSubdomain.getWorkerUnits().stream().noneMatch(workerToOccupierMap::containsKey)) {
-                nextSubdomain.getWorkerUnits().forEach(timetablePeriod -> {
+            if (nextSubdomain.getWorkers().stream().noneMatch(workerToOccupierMap::containsKey)) {
+                nextSubdomain.getWorkers().forEach(timetablePeriod -> {
                     Set<WorkerDomain<CycleFactory>> workerDomainSet = workerToDomainSetMap.get(timetablePeriod);
                     workerDomainAvailableHashSet.addAll(workerDomainSet);
                     workerDomainHashSetUnchecked.removeAll(workerDomainSet);
@@ -83,15 +82,7 @@ public class SingleLayerCycleBox extends AbstractCycleBox {
             return super.add(canTessellate);
     }
 
-    public int countPeriods() {
-        return getAllPeriods().size();
-    }
-
-private Set<CycleSubSpan> getAllPeriods() {
-        return cyclesAtThisLevel.stream().map(CanTessellate::getShape).flatMap(Set::stream).map(worker -> (CycleSubSpan) worker).collect(Collectors.toSet());
-    }
-
-        @Override
+    @Override
     public int compareTo(@NotNull TessellationBox<CycleFactory> otherTessellationBox) {
         if (this.equals(otherTessellationBox)) return 0;
         /*

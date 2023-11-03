@@ -14,11 +14,12 @@ import java.util.*;
 import java.util.stream.Stream;
 
 
+
 @Entity
-public class CombinedCycleSubSpan implements Comparable<CombinedCycleSubSpan>, WorkerGrouping<CycleFactory>{
+public class CombinedCycleSubSpan implements Comparable<CombinedCycleSubSpan>{
 
 
-    public Set<CycleSubSpan> getCycleTimeSpans() {
+    public Set<CycleSubSpan> getCycleSubSpans() {
         return Set.copyOf(cycleSubSpans);
     }
 
@@ -137,34 +138,11 @@ public class CombinedCycleSubSpan implements Comparable<CombinedCycleSubSpan>, W
         return getCycleTimeSpansList().get(0).getZeroIndexedCycleDay();
     }
 
-    @Override
-    public Set<Worker<CycleFactory>> getWorkerUnits() {
-        return Set.copyOf(cycleSubSpans);
-    }
 
-    @Override
     public int getSize() {
         return size;
     }
 
-    @Override
-    public TaskCost calculateMaxWorkerCost(TaskRequest<CycleFactory> taskRequest) {
-        CycleFactory cycleFactory = (CycleFactory) taskRequest.getTaskSource();
-        double cost = cycleFactory.offerFee(this);
-        return new TaskCost(cost);
-    }
-
-    @Override
-    public TaskCost calculateMinWorkerCost(TaskRequest<CycleFactory> taskRequest) {
-        return null;
-    }
-
-    @Override
-    public TaskCost calculateTotalCost(TaskRequest<CycleFactory> taskRequest) {
-        CycleFactory taskSource = (CycleFactory) taskRequest.getTaskSource();
-        double fee = taskSource.offerFee(this);
-        return new TaskCost(fee);
-    }
 
     public Long getCombinedCycleTimeSpanId() {
         return combinedCycleTimeSpanId;

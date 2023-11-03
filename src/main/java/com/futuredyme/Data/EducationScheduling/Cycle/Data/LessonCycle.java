@@ -1,6 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Data;
 
 
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorker;
 import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductCategory;
 import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
@@ -147,7 +148,7 @@ public class LessonCycle implements CanTessellate<CycleFactory>{
 
     @Override
     public Set<Worker<CycleFactory>> getShape() {
-        return new TreeSet<>(getAllPeriods());
+        return getAllPeriods().stream().map(CycleFactoryWorker::new).collect(Collectors.toCollection(TreeSet::new));
     }
 
     @Override

@@ -284,7 +284,7 @@ public class ElectiveService {
 
 
             electiveRankingsFromPartyIds.forEach(session::persist);
-            session.close();
+
         });
         return updatedCarouselAssignments;
     }

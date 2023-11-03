@@ -1,5 +1,6 @@
 package com.futuredyme.Sandbox;
 
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorkerGrouping;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
 import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
@@ -93,7 +94,7 @@ public class JuddFixedCycles implements FixedCycles {
         if (firstPeriodFriday0.isPresent()) {
             formPeriodCombinedCycleSubSpan = firstPeriodFriday0.get();
             CycleFactory formPeriodFactory = new CycleFactory(formPeriod, cycleRegistry, timetableQuery);
-            formPeriodFactory.receiveWorkerGrouping(formPeriodCombinedCycleSubSpan, null);
+            formPeriodFactory.receiveWorkerGrouping(new CycleFactoryWorkerGrouping(formPeriodCombinedCycleSubSpan), null);
             return formPeriodFactory.build();
         } else throw new IllegalStateException("Optional " + firstPeriodFriday0 + " empty - couldn't create cycle.");
     }
@@ -109,7 +110,7 @@ public class JuddFixedCycles implements FixedCycles {
         validCombinedCycleTimeSpans.removeIf(combinedCycleSubSpan -> combinedCycleSubSpan.getStartTime().isBefore(LocalTime.of(13, 0)));
         validCombinedCycleTimeSpans.removeIf(combinedCycleSubSpan -> combinedCycleSubSpan.getSize()!=2);
 
-        validCombinedCycleTimeSpans.forEach(combinedCycleSubSpan -> gamesFactory.receiveWorkerGrouping(combinedCycleSubSpan, null));
+        validCombinedCycleTimeSpans.forEach(combinedCycleSubSpan -> gamesFactory.receiveWorkerGrouping(new CycleFactoryWorkerGrouping(combinedCycleSubSpan), null));
 
 
         return gamesFactory.build();
@@ -130,7 +131,7 @@ public class JuddFixedCycles implements FixedCycles {
                     .map(CombinedCycleSubSpan::new)
                     .findFirst()
                     .orElseThrow();
-            registrationFactory.receiveWorkerGrouping(combinedCycleSubSpan, null);
+            registrationFactory.receiveWorkerGrouping(new CycleFactoryWorkerGrouping(combinedCycleSubSpan), null);
         });
 
         return registrationFactory.build();

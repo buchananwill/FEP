@@ -1,6 +1,7 @@
 package com.futuredyme.GUI.Utils;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorker;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
@@ -42,7 +43,7 @@ public class CycleBoxJPFactory {
         }
         cycle.stream().forEach(timetablePeriod ->
                 periodsInSetsPerDay.get(timetablePeriod.getZeroIndexedCycleDay())
-                        .add(timetablePeriod));
+                        .add(new CycleFactoryWorker(timetablePeriod)));
         List<List<List<Worker<CycleFactory>>>> periodsSeparatedToWeeks = new ArrayList<>();
         for (int week = 0; week < numberOfWeeks; week++) {
             List<List<Worker<CycleFactory>>> daysInWeek = new ArrayList<>();
@@ -52,7 +53,7 @@ public class CycleBoxJPFactory {
         periodsInSetsPerDay.stream().forEach(periodList -> {
             if (!periodList.isEmpty()){
                 Worker<CycleFactory> firstPeriod = periodList.get(0);
-                int weekNumber = ((CycleSubSpan) firstPeriod).getZeroIndexedWeekNumber();
+                int weekNumber = ((CycleFactoryWorker) firstPeriod).getCycleSubSpan().getZeroIndexedWeekNumber();
                 if (!periodsSeparatedToWeeks.get(weekNumber).contains(periodList)) {
                     periodsSeparatedToWeeks.get(weekNumber).add(periodList);
 
@@ -81,7 +82,7 @@ public class CycleBoxJPFactory {
     }
 
     private PeriodJP makePeriodJP(Worker<CycleFactory> timetablePeriod) {
-        PeriodJP periodJP = new PeriodJP((CycleSubSpan) timetablePeriod, this.schedulingAction);
+        PeriodJP periodJP = new PeriodJP(((CycleFactoryWorker) timetablePeriod).getCycleSubSpan(), this.schedulingAction);
         periodToPanelMap.put(timetablePeriod, periodJP);
         panelToPeriodMap.put(periodJP, timetablePeriod);
         return periodJP;

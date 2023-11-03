@@ -5,6 +5,8 @@ import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Data.Generic.ConceptualEntities.*;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
 import com.futuredyme.REST.AcademicScheduling.Services.AcademicDataService;
+import com.futuredyme.REST.AcademicScheduling.Services.ScheduleService;
+import com.futuredyme.REST.AcademicScheduling.Services.StudentService;
 import org.hibernate.Session;
 import org.jetbrains.annotations.NotNull;
 
@@ -110,7 +112,10 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
 
     public static int getYearGroupInt(PartyGroup partyGroup) {
         for (int i = 7; i < 14; i++) {
-            if (partyGroup.getName().contains(String.valueOf(i))) return i;
+            int convertedYearGroupIntToEntryYear = StudentService.convertYearGroupIntToEntryYear(i);
+            boolean contains = partyGroup.getName().contains(String.valueOf(convertedYearGroupIntToEntryYear));
+            if (contains) return i;
+            if (partyGroup.getName().contains(String.valueOf(i)) && !partyGroup.getPartyGroupType().getName().equals(CoreTypes.YEAR_GROUP_COHORT_TYPE_NAME)) return i;
         }
         return -1;
     }

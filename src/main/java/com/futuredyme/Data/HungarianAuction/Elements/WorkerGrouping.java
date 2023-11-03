@@ -3,7 +3,7 @@ package com.futuredyme.Data.HungarianAuction.Elements;
 import java.util.Set;
 
 public interface WorkerGrouping<T> {
-    Set<Worker<T>> getWorkerUnits();
+    Set<Worker<T>> getWorkers();
     int getSize();
 
     TaskCost calculateMaxWorkerCost(TaskRequest<T> taskRequest);

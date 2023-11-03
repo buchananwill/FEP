@@ -32,8 +32,8 @@ public class DomainProxy<T> implements WorkerGrouping<T>{
     }
 
     @Override
-    public Set<Worker<T>> getWorkerUnits() {
-        return proxySet.stream().map(WorkerGrouping::getWorkerUnits).flatMap(Set::stream).collect(Collectors.toSet());
+    public Set<Worker<T>> getWorkers() {
+        return proxySet.stream().map(WorkerGrouping::getWorkers).flatMap(Set::stream).collect(Collectors.toSet());
     }
 
     @Override

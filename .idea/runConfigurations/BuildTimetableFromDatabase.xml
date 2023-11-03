@@ -1,7 +1,9 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="BuildTimetableFromDatabase" type="Application" factoryName="Application">
     <envs>
+      <env name="cors.allowedOrigins" value="http://localhost:3000" />
       <env name="DB_PASSWORD" value="pbl1mbl3S" />
+      <env name="DB_URL" value="jdbc:postgresql://localhost:5432/future_education_paradigm" />
       <env name="DB_USERNAME" value="postgres" />
     </envs>
     <option name="MAIN_CLASS_NAME" value="com.futuredyme.Main" />

@@ -1,12 +1,14 @@
 package com.futuredyme.Data.Generic.Scheduling.Functions;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorker;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerDomain;
 
 import java.time.Duration;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Takes the minimum inter event duration, and divides the timetable up into domains.
@@ -27,7 +29,7 @@ public class DomainDivisionViaHourDurations {
         Deque<CycleSubSpan> domainedPeriodDeque = new ArrayDeque<>();
 
         Set<WorkerDomain<CycleFactory>> workerDomainSet = new HashSet<>();
-        Set<Worker<CycleFactory>> currentSet = new HashSet<>();
+        Set<CycleSubSpan> currentSet = new HashSet<>();
 
         while (!periodPriorityQueue.isEmpty()) {
             CycleSubSpan centralMemberOfSet = periodPriorityQueue.poll();
@@ -59,7 +61,7 @@ public class DomainDivisionViaHourDurations {
                     checkForwards = false;
                 }
             }
-            workerDomainSet.add(new WorkerDomain<>(currentSet));
+            workerDomainSet.add(new WorkerDomain<>(currentSet.stream().map(CycleFactoryWorker::new).collect(Collectors.toSet())));
             currentSet = new HashSet<>();
         }
         // 7. Iterate 3-6.

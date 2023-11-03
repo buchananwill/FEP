@@ -161,11 +161,11 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         if (workerGrouping==null) return;
         if (boxToConstrainCycle != null) {
             availableWorkers = boxToConstrainCycle.getUnMappedWorkersThisLevel();
-            if (availableWorkers.containsAll(workerGrouping.getWorkerUnits())) {
+            if (availableWorkers.containsAll(workerGrouping.getWorkers())) {
                 boxToConstrainCycle.assignWorkerGrouping(workerGrouping, this.lessonCycle);
             }
         }
-        CombinedCycleSubSpan combinedCycleSubSpan = this.castToLessonTime(workerGrouping);
+        CombinedCycleSubSpan combinedCycleSubSpan = this.retrieveCombinedCycleSubSpan(workerGrouping);
         cyclesRegistry.addLessonToCycle(combinedCycleSubSpan, lessonCycle);
         removeDomainAvailability(combinedCycleSubSpan);
 
@@ -180,10 +180,10 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         decrementIdealPeriods();
     }
 
-    private CombinedCycleSubSpan castToLessonTime(WorkerGrouping<CycleFactory> workerGrouping) {
-        if (workerGrouping instanceof CombinedCycleSubSpan)
-            return (CombinedCycleSubSpan) workerGrouping;
-        throw new IllegalArgumentException("Cannot handle workerGrouping not of type LessonTime");
+    private CombinedCycleSubSpan retrieveCombinedCycleSubSpan(WorkerGrouping<CycleFactory> workerGrouping) {
+        if (workerGrouping instanceof CycleFactoryWorkerGrouping)
+            return ((CycleFactoryWorkerGrouping) workerGrouping).getCombinedCycleSubSpan();
+        throw new IllegalArgumentException("Cannot handle workerGrouping not of type CycleFactoryWorkerGrouping");
     }
 
     @SchedulingLogic.SchedulingConstraint("One lesson per domain.")
@@ -192,7 +192,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
             return;
         }
         if (domainConstraint) {
-        Set<WorkerDomain<CycleFactory>> domainsUsed = boxToConstrainCycle.getDomains(acquiredCombinedCycleSubSpan);
+        Set<WorkerDomain<CycleFactory>> domainsUsed = boxToConstrainCycle.getDomains(new CycleFactoryWorkerGrouping(acquiredCombinedCycleSubSpan));
             unusedWorkerDomains.removeAll(domainsUsed);
             usedDomainMap.put(acquiredCombinedCycleSubSpan, domainsUsed);
         }
@@ -207,12 +207,12 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
 
     @Override
     public void recallWorkerGrouping(WorkerGrouping<CycleFactory> workerGrouping, EntryToken<CycleFactory> entryToken) {
-        CombinedCycleSubSpan combinedCycleSubSpan = this.castToLessonTime(workerGrouping);
+        CombinedCycleSubSpan combinedCycleSubSpan = this.retrieveCombinedCycleSubSpan(workerGrouping);
         cyclesRegistry.removeLessonFromCycle(combinedCycleSubSpan, this.lessonCycle);
 
         completedAllocationTokens.remove(entryToken);
         pendingAllocationTokens.add(entryToken);
-        boxToConstrainCycle.assignWorkerGrouping(combinedCycleSubSpan, null);
+        boxToConstrainCycle.assignWorkerGrouping(new CycleFactoryWorkerGrouping(combinedCycleSubSpan), null);
         restoreDomainAvailability(combinedCycleSubSpan);
 //        addToLog("Lesson time recalled: " + workerGrouping); // REMOVED FOR SPEED
 //        addToLog("Number of domains available: " + unusedWorkerDomains.size()); // REMOVED FOR SPEED.
@@ -355,7 +355,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
 @SchedulingLogic.SchedulingConstraint("Domain usage")
     private boolean lessonTimeIsFeasible(CombinedCycleSubSpan candidateTime) {
         return candidateTime.streamPeriods().allMatch(tP ->
-                unusedWorkerDomains.stream().anyMatch(domain -> domain.workersInThisDomain().contains(tP)));
+                unusedWorkerDomains.stream().anyMatch(domain -> domain.workersInThisDomain().contains(new CycleFactoryWorker(tP))));
     }
 
     public String getSubjectName() {

@@ -430,7 +430,7 @@ public class JuddCoursePresets implements CoursePresets {
 
     EnglishSchoolSystemYearGroups getYearGroup(ServiceProductGroup serviceProductGroup) {
         int yearGroupInt = JuddCoursePresetsFromDatabase.getYearGroupInt(serviceProductGroup);
-        return EnglishSchoolSystemYearGroups.values()[yearGroupInt-1];
+        return EnglishSchoolSystemYearGroups.values()[yearGroupInt];
     }
 
 

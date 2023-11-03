@@ -32,7 +32,7 @@ public class WorkerDomain<T> {
 
 
     public boolean addSubDomain(WorkerGrouping<T> tWorkerGrouping) {
-        Set<Worker<T>> subDomainUnits = tWorkerGrouping.getWorkerUnits();
+        Set<Worker<T>> subDomainUnits = tWorkerGrouping.getWorkers();
         if (unitsInThisDomain.containsAll(subDomainUnits)) {
             setOfWorkerGroupings.add(tWorkerGrouping);
             subDomainUnits.forEach(
