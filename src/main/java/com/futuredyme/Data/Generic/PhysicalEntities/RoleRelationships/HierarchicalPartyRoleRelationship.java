@@ -2,7 +2,7 @@ package com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships;
 
 
 import com.futuredyme.Data.Generic.PhysicalEntities.CircularHierarchyException;
-import com.futuredyme.Data.Generic.PhysicalEntities.Roles.PartyRole;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServicePartyRole;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
 
@@ -13,7 +13,7 @@ import java.util.*;
  * Due to the use of Hashsets to check for circular hierarchies, entities MUST be persisted to establish their PK, before entering into a relationship.
  */
 @Table(uniqueConstraints={
-        @UniqueConstraint(columnNames = {"parentRole", "childRole", "hierarchicalPartyRoleRelationshipType", "name"})
+        @UniqueConstraint(columnNames = {"parent_role", "child_role", "hierarchical_party_role_relationship_type", "name"})
 })
 @Entity
 public class HierarchicalPartyRoleRelationship {
@@ -25,17 +25,20 @@ public class HierarchicalPartyRoleRelationship {
     private Long hierarchicalPartyRoleRelationshipId;
     private String name;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @JoinColumn(name = "hierarchical_party_role_relationship_type")
     private HierarchicalPartyRoleRelationshipType hierarchicalPartyRoleRelationshipType;
     @ManyToOne
-    private PartyRole parentRole;
+    @JoinColumn(name = "parent_role")
+    private ServicePartyRole parentRole;
     @OneToOne
-    private PartyRole childRole;
+    @JoinColumn(name = "child_role")
+    private ServicePartyRole childRole;
 
 
     /**
      * All non-basic type arguments must be persisted entities to avoid unpredictable hash behaviour.
      */
-    public HierarchicalPartyRoleRelationship(@NotNull String name, @NotNull HierarchicalPartyRoleRelationshipType hierarchicalPartyRoleRelationshipType, @NotNull PartyRole childRole, @NotNull PartyRole parentRole) {
+    public HierarchicalPartyRoleRelationship(@NotNull String name, @NotNull HierarchicalPartyRoleRelationshipType hierarchicalPartyRoleRelationshipType, @NotNull ServicePartyRole childRole, @NotNull ServicePartyRole parentRole) {
         setName(name);
         this.hierarchicalPartyRoleRelationshipType = hierarchicalPartyRoleRelationshipType;
         setParentRole(parentRole);
@@ -45,12 +48,12 @@ public class HierarchicalPartyRoleRelationship {
         hierarchicalPartyRoleRelationshipType.getRelationshipInstances().add(this);
     }
 
-    public Set<PartyRole> getAllParents() {
-        Set<PartyRole> allParents = new HashSet<>();
+    public Set<ServicePartyRole> getAllParents() {
+        Set<ServicePartyRole> allParents = new HashSet<>();
         if (this.hierarchicalPartyRoleRelationshipType == null) {
             throw new IllegalStateException("Cannot return parents due to missing RelationshipType: " + this);
         }
-        PartyRole currentHighestParent = this.parentRole;
+        ServicePartyRole currentHighestParent = this.parentRole;
         for (HierarchicalPartyRoleRelationship relationshipInstance : hierarchicalPartyRoleRelationshipType.getRelationshipInstances()) {
             if (relationshipInstance.childRole.equals(currentHighestParent)) {
                 currentHighestParent = relationshipInstance.parentRole;
@@ -80,9 +83,9 @@ public class HierarchicalPartyRoleRelationship {
         this.thruDate = thruDate;
     }
 
-    public PartyRole getHighestParent() {
+    public ServicePartyRole getHighestParent() {
 
-        PartyRole currentHighestParent = this.parentRole;
+        ServicePartyRole currentHighestParent = this.parentRole;
         for (HierarchicalPartyRoleRelationship relationshipInstance : hierarchicalPartyRoleRelationshipType.getRelationshipInstances()) {
             if (relationshipInstance.childRole.equals(currentHighestParent))
                 currentHighestParent = relationshipInstance.parentRole;
@@ -91,19 +94,19 @@ public class HierarchicalPartyRoleRelationship {
         return currentHighestParent;
     }
 
-    public PartyRole getParentRole() {
+    public ServicePartyRole getParentRole() {
         return parentRole;
     }
 
-    private void setParentRole(PartyRole parentRole) {
+    private void setParentRole(ServicePartyRole parentRole) {
         this.parentRole = parentRole;
     }
 
-    public PartyRole getChildRole() {
+    public ServicePartyRole getChildRole() {
         return this.childRole;
     }
 
-    private void setChildRole(PartyRole childRole) {
+    private void setChildRole(ServicePartyRole childRole) {
         if (parentRole == null) throw new IllegalStateException("Must set parent role first. " + this);
         this.childRole = childRole;
     }

@@ -2,10 +2,9 @@ package com.futuredyme.Sandbox;
 
 import com.futuredyme.Data.EducationScheduling.Course.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductCategory;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
-import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductType;
+import com.futuredyme.Data.Generic.ConceptualEntities.*;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
+import com.futuredyme.REST.AcademicScheduling.Services.AcademicDataService;
 import org.hibernate.Session;
 import org.jetbrains.annotations.NotNull;
 
@@ -17,13 +16,24 @@ import static com.futuredyme.Sandbox.CoreTypes.CAROUSEL_SERVICE_PRODUCT_CATEGORY
 public class JuddCoursePresetsFromDatabase implements CoursePresets {
 
     private Map<ServiceProductCategory, Integer> teachersPerSubjectMap = new HashMap<>();
-
+    private ServiceProductCategory secondarySchoolTeaching;
+    private ServiceProductCategory carousel;
+    private ServiceProductCategoryType teaching;
+    private ServiceProductType carouselProductType;
+    private ServiceProductGroupType academicLevel;
+    private ServiceProductType lesson;
 
 
     private final Map<ServiceProductGroup, Map<String, ServiceProductCycleSchema>> yearSubjectCourseMap;
 
     public JuddCoursePresetsFromDatabase(Session openSession) {
         List<ServiceProductCycleSchema> serviceProductCycleSchemaList = openSession.createSelectionQuery("from ServiceProductCycleSchema ", ServiceProductCycleSchema.class).getResultList();
+        this.carousel = AcademicDataService.getServiceProductCategory(openSession, CoreTypes.CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME);
+        this.lesson = AcademicDataService.getServiceProductType(openSession, CoreTypes.LESSON_SERVICE_PRODUCT_TYPE_NAME);
+        this.academicLevel = AcademicDataService.getUniquelyNamedEntityByName(openSession, CoreTypes.ACADEMIC_LEVEL_NAME, ServiceProductGroupType.class);
+        this.teaching = AcademicDataService.getUniquelyNamedEntityByName(openSession, CoreTypes.TEACHING_NAME, ServiceProductCategoryType.class);
+        this.carouselProductType = AcademicDataService.getUniquelyNamedEntityByName(openSession, CoreTypes.CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME, ServiceProductType.class);
+        this.secondarySchoolTeaching = AcademicDataService.getUniquelyNamedEntityByName(openSession, CoreTypes.SECONDARY_SCHOOL_SERVICE_PRODUCT_CATEGORY_NAME, ServiceProductCategory.class);
 
 
         yearSubjectCourseMap = getAcademicLevelMapMap(serviceProductCycleSchemaList);
@@ -223,6 +233,6 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
 
     @Override
     public ServiceProductCategory getSecondarySchoolTeaching() {
-        return null;
+        return this.secondarySchoolTeaching;
     }
 }

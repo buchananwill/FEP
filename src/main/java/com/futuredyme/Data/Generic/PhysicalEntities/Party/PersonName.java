@@ -9,6 +9,9 @@ import java.util.*;
 public class PersonName implements Comparable<PersonName>{
 
     @Id
+    @GeneratedValue
+    private Long personNameId;
+
     private String value;
 
     public PersonName() {

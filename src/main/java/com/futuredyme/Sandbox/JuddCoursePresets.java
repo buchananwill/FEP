@@ -26,11 +26,11 @@ public class JuddCoursePresets implements CoursePresets {
 
 
     public static void main(String[] args) {
-        SessionFactory dropAndCreateSession = HibernateDatabaseAccess.getDropAndCreateSession();
+        SessionFactory dropAndCreateSession = HibernateDatabaseAccess.getUpdateSessionFactory();
         dropAndCreateSession.inTransaction(session -> {
         JuddCoursePresets juddCoursePresets = new JuddCoursePresets(session);
-        TestPersistence.persistEntitySource(session, juddCoursePresets.allCourses.stream().toList());
-        TestPersistence.persistEntitySource(session, juddCoursePresets.carouselMap);
+        TestPersistence.persistEntityList(session, juddCoursePresets.allCourses.stream().toList());
+        TestPersistence.persistEntityList(session, juddCoursePresets.carouselMap);
         session.flush();
         });
     }
@@ -63,7 +63,7 @@ public class JuddCoursePresets implements CoursePresets {
         this.academicLevel = AcademicDataService.getUniquelyNamedEntityByName(session, CoreTypes.ACADEMIC_LEVEL_NAME, ServiceProductGroupType.class);
         this.teaching = AcademicDataService.getUniquelyNamedEntityByName(session, CoreTypes.TEACHING_NAME, ServiceProductCategoryType.class);
         this.carouselProductType = AcademicDataService.getUniquelyNamedEntityByName(session, CoreTypes.CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME, ServiceProductType.class);
-        this.secondarySchoolTeaching = AcademicDataService.getUniquelyNamedEntityByName(session, CoreTypes.SECONDARY_SCHOOL_TEACHING_NAME, ServiceProductCategory.class);
+        this.secondarySchoolTeaching = AcademicDataService.getUniquelyNamedEntityByName(session, CoreTypes.SECONDARY_SCHOOL_SERVICE_PRODUCT_CATEGORY_NAME, ServiceProductCategory.class);
 
         inputYear7and8CommonAllocations();
         inputYear7Allocations();

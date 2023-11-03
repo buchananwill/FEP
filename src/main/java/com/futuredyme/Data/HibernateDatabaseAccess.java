@@ -10,6 +10,10 @@ import com.futuredyme.Data.Generic.ConceptualEntities.*;
 import com.futuredyme.Data.Generic.GenericEntityPatternInstance;
 import com.futuredyme.Data.Generic.GenericEntityPatternType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.*;
+import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.HierarchicalPartyRelationship;
+import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.HierarchicalPartyRelationshipType;
+import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.PartyRelationship;
+import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.PartyRelationshipType;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.*;
 import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.HierarchicalPartyRoleRelationship;
 import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.HierarchicalPartyRoleRelationshipType;
@@ -61,15 +65,20 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(GenericPartyRoleType.class)
                 .addAnnotatedClass(GenericEntityPatternInstance.class)
                 .addAnnotatedClass(GenericEntityPatternType.class)
+                .addAnnotatedClass(HierarchicalPartyRelationship.class)
+                .addAnnotatedClass(HierarchicalPartyRelationshipType.class)
                 .addAnnotatedClass(HierarchicalPartyRoleRelationship.class)
                 .addAnnotatedClass(HierarchicalPartyRoleRelationshipType.class)
                 .addAnnotatedClass(LessonCycle.class)
                 .addAnnotatedClass(Party.class)
                 .addAnnotatedClass(PartyGroup.class)
                 .addAnnotatedClass(PartyGroupType.class)
-                .addAnnotatedClass(PartyRole.class)
+                .addAnnotatedClass(PartyRelationship.class)
+                .addAnnotatedClass(PartyRelationshipType.class)
+                .addAnnotatedClass(ServicePartyRole.class)
                 .addAnnotatedClass(PartyRoleRelationship.class)
                 .addAnnotatedClass(PartyRoleRelationshipType.class)
+                .addAnnotatedClass(ProviderPartyRole.class)
                 .addAnnotatedClass(ServiceRoleType.class)
                 .addAnnotatedClass(Person.class)
                 .addAnnotatedClass(PersonName.class)
@@ -87,7 +96,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(TimeDivision.class)
                 .addAnnotatedClass(TimeSpanKey.class)
                 .addAnnotatedClass(TimeSpan.class)
-                .addAnnotatedClass(UserRoleType.class)
+                .addAnnotatedClass(UserPartyRole.class)
                 .addAnnotatedClass(Utilization.class)
                 .addAnnotatedClass(UtilizationType.class)
                 // PostgreSQL

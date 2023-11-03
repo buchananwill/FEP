@@ -3,10 +3,8 @@ package com.futuredyme.Data.Generic.PhysicalEntities.Roles;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
 import jakarta.persistence.Entity;
 
-import java.time.LocalDateTime;
-
 @Entity
-public class UserPartyRole extends PartyRole{
+public class UserPartyRole extends ServicePartyRole {
 
 
     @Override
@@ -22,7 +20,7 @@ public class UserPartyRole extends PartyRole{
     }
 
     @Override
-    public UserPartyRole setPartyRoleType(AbstractPartyRoleType genericPartyRoleType) {
+    public UserPartyRole setPartyRoleType(ServiceRoleType genericPartyRoleType) {
                 super.setPartyRoleType(genericPartyRoleType);
         return this;
     }

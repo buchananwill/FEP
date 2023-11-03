@@ -15,23 +15,28 @@ public class Utils {
 
 
         return personList.stream().collect(Collectors.toMap(
-                        person -> person,
-                        person -> {
-                            // Some extremely hack-y code to avoid changing the sandbox generator.
-                            ElectiveRanking electiveRanking = randomElectiveSubjects.getControlledRandomElectives(howMany, serviceProductGroup);
-                            electiveRanking.setConsumer(person);
-                            personElectiveRankingMap.put(person, electiveRanking);
-                            return electiveRanking.getListOfActiveElectives().stream().map(ServiceProductCycleOrderItem::getCourse).toList();
-                        }
-                ));
+                person -> person,
+                person -> {
+                    // Some extremely hack-y code to avoid changing the sandbox generator.
+                    ElectiveRanking electiveRanking = randomElectiveSubjects.getControlledRandomElectives(howMany, serviceProductGroup);
+                    electiveRanking.setConsumer(person);
+                    personElectiveRankingMap.put(person, electiveRanking);
+                    return electiveRanking.getListOfActiveElectives().stream().map(ServiceProductCycleOrderItem::getCourse).toList();
+                }
+        ));
 
     }
 
     public static List<Person> generatePersons(int numberOfPersons, RandomNameGenerator randomNameGenerator) {
-        return Stream.generate(randomNameGenerator::getNextName)
+        if (!randomNameGenerator.isUseEntityMap()) {
+            return Stream.generate(randomNameGenerator::getNextName)
+                    .limit(numberOfPersons)
+                    .map(Utils::splitNames)
+                    .map(array -> new Person(array[0], array[1]))
+                    .toList();
+        } else return Stream.generate(randomNameGenerator::getNextPersonName)
                 .limit(numberOfPersons)
-                .map(Utils::splitNames)
-                .map(array -> new Person(array[0], array[1]))
+                .map(list -> new Person(list.get(0), list.get(1)))
                 .toList();
     }
 

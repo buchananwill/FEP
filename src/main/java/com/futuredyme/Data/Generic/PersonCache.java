@@ -2,16 +2,20 @@ package com.futuredyme.Data.Generic;
 
 import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroup;
 import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductGroupType;
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.*;
-import com.futuredyme.Data.Generic.PhysicalEntities.Roles.PartyRole;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroupType;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServicePartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRoleType;
-import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserRoleType;
 import com.futuredyme.Data.Specific.Education.ElectiveRanking;
 import com.futuredyme.Sandbox.CoreTypes;
 import com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase;
 import org.hibernate.Session;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -19,7 +23,7 @@ import static com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase.getYearGroupI
 
 public class PersonCache implements PersonRegistryReadOnly {
     private final Map<Person, ServiceProductGroup> personAcademicLevelMap = new HashMap<>();
-    private final Map<String, Set<PartyRole>> roleTypeNameInstanceMap = new HashMap<>();
+    private final Map<String, Set<ServicePartyRole>> roleTypeNameInstanceMap = new HashMap<>();
     private final Map<ServiceProductGroup, PartyGroup> academicLevelYearGroupMap = new HashMap<>();
     private Map<Person, ElectiveRanking> personElectiveRankingMap = new HashMap<>();
     private final PartyGroupType yearGroup;
@@ -66,7 +70,7 @@ public class PersonCache implements PersonRegistryReadOnly {
                 .map(party -> (Person) party)
                 .forEach(person -> personAcademicLevelMap.put(person, key)));
 
-        openSession.createSelectionQuery("from UserRoleType", UserRoleType.class).getResultList().forEach(role -> serviceRoleTypeMap.put(role.getName(), role));
+        openSession.createSelectionQuery("from ServiceRoleType ", ServiceRoleType.class).getResultList().forEach(role -> serviceRoleTypeMap.put(role.getName(), role));
 
         openSession.createSelectionQuery("from ElectiveRanking", ElectiveRanking.class).getResultList().forEach(er -> personElectiveRankingMap.put(er.getConsumer(), er));
     }
@@ -103,7 +107,7 @@ public class PersonCache implements PersonRegistryReadOnly {
     }
 
 
-    public void addPartyRoleInstance(PartyRole entry, ServiceProductGroup serviceProductGroup) {
+    public void addPartyRoleInstance(ServicePartyRole entry, ServiceProductGroup serviceProductGroup) {
 //        this.personAcademicLevelMap.put(entry, serviceProductGroup);
 
         PartyGroup yearGroup = academicLevelYearGroupMap.computeIfAbsent(serviceProductGroup, k -> new PartyGroup()
@@ -114,7 +118,7 @@ public class PersonCache implements PersonRegistryReadOnly {
         // Replace this naive nesting approach with Relationship-as-first-class-citizen, so capture data about:
         // - Employment, Pastoral organisation groups, Academic organisation groups, and so on.
         // Think about not just what kinds of groups a school has, but also kinds of relationships are formed with those groups.
-        yearGroup.addParty(entry.getPartyAssignedToRole());
+        yearGroup.addGroupMember(entry.getPartyAssignedToRole());
 
     }
 
@@ -128,13 +132,8 @@ public class PersonCache implements PersonRegistryReadOnly {
     }
 
     public ServiceRoleType getUserRoleTypeByName(String name) {
-        ServiceRoleType userRoleType = serviceRoleTypeMap.get(name);
-        if (userRoleType ==null) {
-            userRoleType = new ServiceRoleType(name);
-            this.putRoleTypesByTypeName(userRoleType);
-        }
 
-        return userRoleType;
+        return serviceRoleTypeMap.get(name);
     }
 
     public void putRoleTypesByTypeName(ServiceRoleType serviceRoleType) {

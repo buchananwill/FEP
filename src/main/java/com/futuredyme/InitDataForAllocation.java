@@ -9,27 +9,22 @@ import org.hibernate.Transaction;
 
 public class InitDataForAllocation {
     public static void main(String[] args) {
+        CoreTypes.main(new String[1]);
         JuddCoursePresets.main(new String[1]);
-        GenerateStudentBodyWithElectives.main(new String[1]);
-        JuddTimetableConstants.main(new String[1]);
+        JuddTeachersGenerator.main(new String[1]);
         JuddVenueAssetCreation.main(new String[1]);
+        JuddTimetableConstants.main(new String[1]);
+        JuddStudentsGenerator.main(new String[1]);
+//
+//        Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession();
+//        Transaction transaction = session.beginTransaction();
+//        for (int i = 9; i < 14 ; i++) {
+//            ElectiveCarouselOptimisation.initialiseAndPersistCarousels(session, i);
+//        }
+//        transaction.commit();
+//        session.flush();
+//        session.close();
 
-        Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession();
-        Transaction transaction = session.beginTransaction();
-        for (int i = 9; i < 14 ; i++) {
-            ElectiveCarouselOptimisation.initialiseAndPersistCarousels(session, i);
-        }
-        transaction.commit();
-        session.flush();
-        session.close();
-
-        try (Session nextSession = HibernateDatabaseAccess.getUpdateSessionFactory().openSession()) {
-            Transaction nextTransaction = nextSession.beginTransaction();
-            CoursePresets coursePresets = new JuddCoursePresetsFromDatabase(nextSession);
-            RandomTeachers.init(nextSession, coursePresets);
-            nextTransaction.commit();
-            session.flush();
-        }
 
     }
 }

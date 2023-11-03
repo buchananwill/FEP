@@ -8,6 +8,8 @@ import java.util.Set;
 @Entity
 public class GenericPartyRoleType extends AbstractPartyRoleType {
 
+    @OneToMany(mappedBy = "partyRoleType", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    Set<ServicePartyRole> servicePartyRoles = new HashSet<>();
     @ManyToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private Set<GenericPartyRoleType> preRequisiteRoles = new HashSet<>();
     @ManyToMany(mappedBy = "preRequisiteRoles", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
@@ -54,6 +56,14 @@ public class GenericPartyRoleType extends AbstractPartyRoleType {
 
     public void setPreRequisiteRoles(Set<GenericPartyRoleType> preRequisiteRoles) {
         this.preRequisiteRoles = preRequisiteRoles;
+    }
+
+    public Set<ServicePartyRole> getPartyRoleInstances() {
+        return servicePartyRoles;
+    }
+
+    public void setPartyRoleInstances(Set<ServicePartyRole> servicePartyRolesOfTypeInstance) {
+        this.servicePartyRoles = servicePartyRolesOfTypeInstance;
     }
 }
 

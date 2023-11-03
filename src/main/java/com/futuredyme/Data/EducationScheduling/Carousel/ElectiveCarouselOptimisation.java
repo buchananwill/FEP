@@ -12,7 +12,7 @@ import org.hibernate.Session;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.Data.Generic.PhysicalEntities.TestPersistence.persistEntitySource;
+import static com.futuredyme.Data.Generic.PhysicalEntities.TestPersistence.persistEntityList;
 
 public class ElectiveCarouselOptimisation {
     public static LeanElectiveCarouselMatrix<ServiceProductCycleSchema> convertElectiveRankingsToMatrix(List<ElectiveRanking> electiveRankingList, Integer electiveCarouselLength) {
@@ -186,7 +186,7 @@ public class ElectiveCarouselOptimisation {
 
         carousels = assignElectivesToCarousel(courseLeanElectiveCarouselMatrix, electiveRankings, serviceProductGroup);
 
-        persistEntitySource(session, carousels);
+        persistEntityList(session, carousels);
 
     }
 

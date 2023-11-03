@@ -11,7 +11,7 @@ public class TestPersistence {
 
     }
 
-    public static void persistEntitySource(Session session, List<?> listOfEntities) {
+    public static void persistEntityList(Session session, List<?> listOfEntities) {
         for (Object element : listOfEntities) {
             session.persist(element);
         }

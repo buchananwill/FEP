@@ -7,7 +7,7 @@ import jakarta.persistence.*;
 import java.util.Objects;
 
 @Table(uniqueConstraints={
-        @UniqueConstraint(columnNames = {"fromParty", "toParty", "partyRelationshipType", "name"})
+        @UniqueConstraint(columnNames = {"from_party", "to_party", "party_relationship_type", "name"})
 })
 @Entity
 public class PartyRelationship {
@@ -17,10 +17,13 @@ public class PartyRelationship {
     private Long partyRelationshipId;
     private String name;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @JoinColumn(name = "party_relationship_type")
     private PartyRelationshipType partyRelationshipType;
     @ManyToOne
+    @JoinColumn(name = "from_party")
     private Party fromParty;
     @ManyToOne
+    @JoinColumn(name = "to_party")
     private Party toParty;
 
     public PartyRelationship(String name) {

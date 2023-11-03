@@ -15,7 +15,7 @@ import java.util.Set;
  * Due to the use of Hashsets to check for circular hierarchies, entities MUST be persisted to establish their PK, before entering into a relationship.
  */
 @Table(uniqueConstraints={
-        @UniqueConstraint(columnNames = {"parentParty", "childParty", "hierarchicalPartyRelationshipType", "name"})
+        @UniqueConstraint(columnNames = {"parent_party", "child_party", "hierarchical_party_relationship_type", "name"})
 })
 @Entity
 public class HierarchicalPartyRelationship {
@@ -27,10 +27,13 @@ public class HierarchicalPartyRelationship {
     private Long hierarchicalPartyRelationshipId;
     private String name;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @JoinColumn(name = "hierarchical_party_relationship_type")
     private HierarchicalPartyRelationshipType hierarchicalPartyRelationshipType;
     @ManyToOne
+    @JoinColumn(name = "parent_party")
     private Party parentParty;
     @OneToOne
+    @JoinColumn(name = "child_party")
     private Party childParty;
 
 

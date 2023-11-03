@@ -7,7 +7,8 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 @Entity
-public class PartyRole {
+@Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
+public class ServicePartyRole {
 
     @Id
     @GeneratedValue
@@ -18,11 +19,11 @@ public class PartyRole {
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private Party partyAssignedToRole;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
-    private AbstractPartyRoleType partyRoleType;
+    protected ServiceRoleType partyRoleType;
     private LocalDateTime startDate;
     private LocalDateTime thruDate;
 
-    public PartyRole() {
+    public ServicePartyRole() {
     }
 
     public LocalDateTime getStartDate() {
@@ -53,7 +54,7 @@ public class PartyRole {
         return roleName;
     }
 
-    public PartyRole setRoleName(String roleName) {
+    public ServicePartyRole setRoleName(String roleName) {
         this.roleName = roleName;
         return this;
     }
@@ -62,7 +63,7 @@ public class PartyRole {
         return partyAssignedToRole;
     }
 
-    public PartyRole setPartyAssignedToRole(Party partyProposedForRole) {
+    public ServicePartyRole setPartyAssignedToRole(Party partyProposedForRole) {
         if (getPartyRoleType().checkPartyCanPerformRole(partyProposedForRole)) {
             if (this.roleName == null)
                 setRoleName(this.partyRoleType.toString() + " " + partyProposedForRole.getParty_id().toString());
@@ -72,11 +73,11 @@ public class PartyRole {
         return this;
     }
 
-    public AbstractPartyRoleType getPartyRoleType() {
+    public ServiceRoleType getPartyRoleType() {
         return partyRoleType;
     }
 
-    public PartyRole setPartyRoleType(AbstractPartyRoleType genericPartyRoleType) {
+    public ServicePartyRole setPartyRoleType(ServiceRoleType genericPartyRoleType) {
         this.partyRoleType = genericPartyRoleType;
         return this;
     }
@@ -89,7 +90,7 @@ public class PartyRole {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof PartyRole that)) return false;
+        if (!(o instanceof ServicePartyRole that)) return false;
         return Objects.equals(partyRoleId, that.partyRoleId);
     }
 }

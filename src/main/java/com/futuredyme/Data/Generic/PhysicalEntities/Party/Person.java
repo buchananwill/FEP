@@ -30,6 +30,11 @@ public class Person extends Party{
         setPersonalName(personalName);
     }
 
+    public Person(PersonName personalName, PersonName familyName) {
+        this.personalName = personalName;
+        this.familyName = familyName;
+    }
+
     public Person() {
     }
 

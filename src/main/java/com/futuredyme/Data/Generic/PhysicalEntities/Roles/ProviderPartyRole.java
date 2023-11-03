@@ -6,17 +6,15 @@ import jakarta.persistence.Entity;
 import java.time.LocalDateTime;
 
 @Entity
-public class ProviderPartyRole extends PartyRole{
+public class ProviderPartyRole extends ServicePartyRole {
 
-    @Override
-    public void setStartDate(LocalDateTime startDate) {
-        super.setStartDate(startDate);
+    public ProviderPartyRole(ServiceRoleType serviceRoleType) {
+        this.setPartyRoleType(serviceRoleType);
     }
 
-    @Override
-    public void setThruDate(LocalDateTime thruDate) {
-        super.setThruDate(thruDate);
+    public ProviderPartyRole() {
     }
+
 
     @Override
     public ProviderPartyRole setRoleName(String roleName) {
@@ -31,8 +29,10 @@ public class ProviderPartyRole extends PartyRole{
     }
 
     @Override
-    public ProviderPartyRole setPartyRoleType(AbstractPartyRoleType genericPartyRoleType) {
+    public ProviderPartyRole setPartyRoleType(ServiceRoleType genericPartyRoleType) {
                 super.setPartyRoleType(genericPartyRoleType);
         return this;
     }
+
+
 }

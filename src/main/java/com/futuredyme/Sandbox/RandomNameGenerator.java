@@ -1,7 +1,10 @@
 package com.futuredyme.Sandbox;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.PersonName;
 import com.futuredyme.Utils.CartesianProduct;
+import org.hibernate.Session;
 
 import java.util.*;
+import java.util.stream.Stream;
 
 public class RandomNameGenerator {
     private static final List<String> FIRST_NAMES = Arrays.asList(
@@ -25,12 +28,30 @@ public class RandomNameGenerator {
     private final List<NameEntry> firstNames;
     private final List<NameEntry> lastNames;
 
+    public boolean isUseEntityMap() {
+        return useEntityMap;
+    }
+
+    private final boolean useEntityMap;
+    private final Map<String, PersonName> personNameEntityMap = new HashMap<>();
+
     private final Set<String> usedNames = new HashSet<>();
     private final Random random = new Random();
 
     public RandomNameGenerator() {
         firstNames = initializeNames(FIRST_NAMES);
         lastNames = initializeNames(LAST_NAMES);
+        useEntityMap = false;
+    }
+
+    public RandomNameGenerator(Session openSession) {
+        List<PersonName> fromPersonName = openSession.createSelectionQuery("from PersonName ", PersonName.class)
+                .getResultList();
+        List<String> nameStringList = fromPersonName.stream().map(PersonName::toString).toList();
+        this.firstNames = initializeNames(nameStringList);
+        this.lastNames = initializeNames(nameStringList);
+        useEntityMap = true;
+        fromPersonName.forEach(personName -> personNameEntityMap.put(personName.toString(), personName));
     }
 
     public String getNextName() {
@@ -47,6 +68,16 @@ public class RandomNameGenerator {
         }
 
         return NO_MORE_NAMES;
+    }
+
+    public List<PersonName> getNextPersonName() {
+        if (!useEntityMap) throw new IllegalStateException("Entity map not available.");
+        String firstName = selectName(firstNames);
+        String lastName = selectName(lastNames);
+        if (firstName != null && lastName != null) {
+            return List.of(personNameEntityMap.get(firstName), personNameEntityMap.get(lastName));
+        }
+        else return new ArrayList<>();
     }
 
     private String reselectName(List<NameEntry> lastNames, String lastName) {

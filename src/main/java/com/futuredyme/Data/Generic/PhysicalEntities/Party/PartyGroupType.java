@@ -11,12 +11,20 @@ import java.util.UUID;
 @Entity
 public class PartyGroupType {
     
+    @Column(unique = true)
+    String name = "";
+    @OneToMany(mappedBy = "partyGroupType")
+    Set<PartyGroup> partyGroupsOfType = new HashSet<>();
     @Id
     @GeneratedValue
     private Integer partyGroupTypeId;
 
-    @Column(unique = true)
-    String name = "";
+    public PartyGroupType() {
+    }
+
+    public PartyGroupType(String name) {
+        this.name = name;
+    }
 
     public Set<PartyGroup> getPartyGroupsOfType() {
         return partyGroupsOfType;
@@ -24,16 +32,6 @@ public class PartyGroupType {
 
     public void setPartyGroupsOfType(Set<PartyGroup> partyGroupsOfType) {
         this.partyGroupsOfType = partyGroupsOfType;
-    }
-
-    @OneToMany(mappedBy = "partyGroupType")
-    Set<PartyGroup> partyGroupsOfType = new HashSet<>();
-
-    public PartyGroupType() {
-    }
-
-    public PartyGroupType(String name) {
-        this.name = name;
     }
 
     public Integer getPartyGroupTypeId() {
@@ -59,19 +57,19 @@ public class PartyGroupType {
     }
 
     @Override
+    public int hashCode() {
+        if (partyGroupTypeId != null)
+            return Objects.hash(partyGroupTypeId);
+        else return Objects.hash(name);
+    }
+
+    @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof PartyGroupType that)) return false;
         if (partyGroupTypeId != null && that.partyGroupTypeId != null)
             return Objects.equals(partyGroupTypeId, that.partyGroupTypeId);
         else return Objects.equals(name, that.name);
-    }
-
-    @Override
-    public int hashCode() {
-        if (partyGroupTypeId != null)
-            return Objects.hash(partyGroupTypeId);
-        else return Objects.hash(name);
     }
 
     @Override

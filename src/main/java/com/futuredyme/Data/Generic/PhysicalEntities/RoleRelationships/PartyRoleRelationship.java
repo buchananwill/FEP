@@ -1,11 +1,16 @@
 package com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships;
 
 
-import com.futuredyme.Data.Generic.PhysicalEntities.Roles.PartyRole;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServicePartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
 import jakarta.persistence.*;
 
+import java.time.LocalDateTime;
 import java.util.Objects;
+
+@Table(uniqueConstraints={
+        @UniqueConstraint(columnNames = {"from_party_role", "to_party_role", "party_role_relationship_type", "name"})
+})
 @Entity
 public class PartyRoleRelationship {
     @Id
@@ -14,30 +19,33 @@ public class PartyRoleRelationship {
     private Long partyRoleRelationshipId;
     private String name;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @JoinColumn(name = "party_role_relationship_type")
     private PartyRoleRelationshipType partyRoleRelationshipType;
-
-    public PartyRole getFromPartyRole() {
-        return fromPartyRole;
-    }
-
-    public PartyRoleRelationship setFromPartyRole(ProviderPartyRole fromPartyRole) {
-        this.fromPartyRole = fromPartyRole;
-        return this;
-    }
-
-    public PartyRole getToPartyRole() {
-        return toPartyRole;
-    }
-
-    public PartyRoleRelationship setToPartyRole(PartyRole toPartyRole) {
-        this.toPartyRole = toPartyRole;
-        return this;
-    }
-
     @ManyToOne
+    @JoinColumn(name = "from_party_role")
     private ProviderPartyRole fromPartyRole;
     @ManyToOne
-    private PartyRole toPartyRole;
+    @JoinColumn(name = "to_party_role")
+    private ServicePartyRole toServicePartyRole;
+
+    public LocalDateTime getFromDate() {
+        return fromDate;
+    }
+
+    public void setFromDate(LocalDateTime fromDate) {
+        this.fromDate = fromDate;
+    }
+
+    public LocalDateTime getThruDate() {
+        return thruDate;
+    }
+
+    public void setThruDate(LocalDateTime thruDate) {
+        this.thruDate = thruDate;
+    }
+
+    LocalDateTime fromDate;
+    LocalDateTime thruDate;
 
     public PartyRoleRelationship(String name) {
         this.name = name;
@@ -50,6 +58,24 @@ public class PartyRoleRelationship {
     }
 
     public PartyRoleRelationship() {
+    }
+
+    public ServicePartyRole getFromPartyRole() {
+        return fromPartyRole;
+    }
+
+    public PartyRoleRelationship setFromPartyRole(ProviderPartyRole fromPartyRole) {
+        this.fromPartyRole = fromPartyRole;
+        return this;
+    }
+
+    public ServicePartyRole getToPartyRole() {
+        return toServicePartyRole;
+    }
+
+    public PartyRoleRelationship setToPartyRole(ServicePartyRole toServicePartyRole) {
+        this.toServicePartyRole = toServicePartyRole;
+        return this;
     }
 
     public PartyRoleRelationshipType getPartyRoleRelationshipType() {

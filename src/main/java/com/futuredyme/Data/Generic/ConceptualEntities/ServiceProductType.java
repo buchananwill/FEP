@@ -31,15 +31,6 @@ public final class ServiceProductType {
         setProductBasis(productBasis);
     }
 
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String curriculumDescription) {
-        this.name = curriculumDescription;
-    }
-
     public ServiceProductCategory getProductBasis() {
         return productBasis;
     }
@@ -47,7 +38,6 @@ public final class ServiceProductType {
     public void setProductBasis(ServiceProductCategory serviceProductCategory) {
         this.productBasis = serviceProductCategory;
     }
-
 
     @Override
     public int hashCode() {
@@ -66,6 +56,14 @@ public final class ServiceProductType {
     @Override
     public String toString() {
         return productBasis.toString() + " " +  getName();
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String curriculumDescription) {
+        this.name = curriculumDescription;
     }
 
     public Long getServiceProductTypeId() {

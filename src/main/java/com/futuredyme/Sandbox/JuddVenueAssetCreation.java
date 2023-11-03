@@ -15,7 +15,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static com.futuredyme.Data.Generic.PhysicalEntities.TestPersistence.persistEntitySource;
+import static com.futuredyme.Data.Generic.PhysicalEntities.TestPersistence.persistEntityList;
 
 public class JuddVenueAssetCreation {
 
@@ -116,7 +116,7 @@ public class JuddVenueAssetCreation {
     private AssetGroup buildingBuilder(String name, List<String> libFloors, Stream<List<String>> streamOfFloorRoomLists, Session session) {
         List<List<Asset>> listFloorsRooms = streamOfFloorRoomLists.map(strings -> strings.stream().map(this::roomBuilder).toList()).toList();
 
-        listFloorsRooms.forEach(list -> persistEntitySource(session, list));
+        listFloorsRooms.forEach(list -> persistEntityList(session, list));
 
         List<AssetGroup> listFloors = new ArrayList<>();
 
@@ -124,7 +124,7 @@ public class JuddVenueAssetCreation {
             listFloors.add(floorBuilder(libFloors.get(i), listFloorsRooms.get(i)));
         }
 
-        persistEntitySource(session, listFloors);
+        persistEntityList(session, listFloors);
 
         AssetGroup completedBuilding = buildingShellBuilder(name, listFloors);
         session.persist(completedBuilding);

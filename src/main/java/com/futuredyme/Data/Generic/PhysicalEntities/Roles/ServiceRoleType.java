@@ -4,7 +4,9 @@ import com.futuredyme.Data.Generic.ConceptualEntities.ServiceProductCategory;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * TODO Create circular hierarchy check for the prerequisite and dependent roles.
@@ -14,8 +16,11 @@ import java.util.List;
 @Entity
 public class ServiceRoleType extends AbstractPartyRoleType {
 
+    @OneToMany(mappedBy = "partyRoleType", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    Set<ServicePartyRole> servicePartyRoles = new HashSet<>();
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    private ServiceProductCategory serviceProviderCategory;
+    @JoinColumn(name = "service_product_category_id")
+    private ServiceProductCategory serviceProductCategory;
     @ManyToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private List<ServiceRoleType> preRequisiteRoles = new ArrayList<>();
     @ManyToMany(mappedBy = "preRequisiteRoles", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
@@ -25,20 +30,21 @@ public class ServiceRoleType extends AbstractPartyRoleType {
     @OneToMany(mappedBy = "parentType", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private List<ServiceRoleType> childTypes = new ArrayList<>();
 
-    public ServiceRoleType(String teacherRoleTypeName) {
+    public ServiceRoleType(String serviceRoleTypeName, ServiceProductCategory serviceProductCategory) {
         super();
-        this.setName(teacherRoleTypeName);
+        this.setName(serviceRoleTypeName);
+        this.setServiceProductCategory(serviceProductCategory);
     }
 
     public ServiceRoleType() {
     }
 
-    public ServiceProductCategory getServiceProviderCategory() {
-        return serviceProviderCategory;
+    public ServiceProductCategory getServiceProductCategory() {
+        return serviceProductCategory;
     }
 
-    public void setServiceProviderCategory(ServiceProductCategory serviceProviderCategory) {
-        this.serviceProviderCategory = serviceProviderCategory;
+    public void setServiceProductCategory(ServiceProductCategory serviceProviderCategory) {
+        this.serviceProductCategory = serviceProviderCategory;
     }
 
     public ServiceRoleType getParentType() {
@@ -71,5 +77,13 @@ public class ServiceRoleType extends AbstractPartyRoleType {
 
     public void setPreRequisiteRoles(List<ServiceRoleType> preRequisiteRoles) {
         this.preRequisiteRoles = preRequisiteRoles;
+    }
+
+    public Set<ServicePartyRole> getPartyRoleInstances() {
+        return servicePartyRoles;
+    }
+
+    public void setPartyRoleInstances(Set<ServicePartyRole> servicePartyRolesOfTypeInstance) {
+        this.servicePartyRoles = servicePartyRolesOfTypeInstance;
     }
 }

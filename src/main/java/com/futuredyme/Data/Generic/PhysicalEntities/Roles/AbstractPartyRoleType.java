@@ -5,17 +5,13 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import jakarta.persistence.*;
 
-import java.util.HashSet;
 import java.util.Objects;
-import java.util.Set;
 
 @Entity
-@Inheritance(strategy = InheritanceType.JOINED)
+@Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
 public abstract class AbstractPartyRoleType {
     @Column(unique = true)
     String name = "";
-    @OneToMany(mappedBy = "partyRoleType", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    Set<PartyRole> partyRoles = new HashSet<>();
     @Id
     @GeneratedValue
     protected Integer partyRoleTypeId;
@@ -42,14 +38,6 @@ public abstract class AbstractPartyRoleType {
 
     public void setPartyGroupCanPerformRole(boolean partyGroupCanPerformRole) {
         this.partyGroupCanPerformRole = partyGroupCanPerformRole;
-    }
-
-    public Set<PartyRole> getPartyRoleInstances() {
-        return partyRoles;
-    }
-
-    public void setPartyRoleInstances(Set<PartyRole> partyRolesOfTypeInstance) {
-        this.partyRoles = partyRolesOfTypeInstance;
     }
 
     public Integer getPartyRoleTypeId() {
