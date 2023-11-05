@@ -5,7 +5,7 @@ import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.EducationScheduling.Boxes.SingleLayerCycleBox;
-import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxBuilder;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxCache;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryBuilder;
@@ -13,16 +13,16 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCac
 import com.futuredyme.Data.EducationScheduling.School.Builders.PreComputedQueueSchoolBuilder;
 import com.futuredyme.Data.EducationScheduling.School.Builders.GroundworksByAcademicLevelOnly;
 import com.futuredyme.Data.EducationScheduling.School.Groundworks;
-import com.futuredyme.Data.EducationScheduling.School.ResourceMetrics;
+import com.futuredyme.Data.EducationScheduling.DataAnalysis.ResourceMetrics;
 import com.futuredyme.Data.EducationScheduling.School.TaskQueueBuilder;
 import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
-import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder.ServiceProductCycleOrderItem;
-import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder.ServiceProductCycleOrder;
+import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
+import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
 import com.futuredyme.Data.HungarianAuction.Process.AllocationAuction;
 import com.futuredyme.Data.Generic.PersonCache;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
-import com.futuredyme.Development.Benchmark;
+import com.futuredyme.Data.EducationScheduling.DataAnalysis.Benchmark;
 import com.futuredyme.GUI.UISetup;
 import com.futuredyme.REST.AcademicScheduling.Services.ElectiveService;
 import com.futuredyme.Sandbox.*;
@@ -53,6 +53,11 @@ public class Main {
 
         Session openSession = HibernateDatabaseAccess.getUpdateSessionFactory().openSession();
         Transaction tx = null;
+        buildTimetableFromDatabase(tx, openSession);
+
+    }
+
+    private static void buildTimetableFromDatabase(Transaction tx, Session openSession) {
         try {
             tx = openSession.beginTransaction();
 
@@ -64,7 +69,6 @@ public class Main {
             CoursePresets coursePresets = new JuddCoursePresetsFromDatabase(openSession); // constructor overloading allows specifying a single subject.
             ServiceProductCycleCache cycleRegistry = new ServiceProductCycleCache();
             CycleBoxCache cycleBoxCache = new CycleBoxCache();
-            ServiceProductCategory singleSubject = coursePresets.getAllSubjects().stream().filter(academicSubject -> academicSubject.getName().equalsIgnoreCase("maths")).distinct().findFirst().orElseThrow(() -> new IllegalArgumentException("Subject not found"));
 
             JuddFixedCycles juddFixedCycles = new JuddFixedCycles(coursePresets, juddCycleSchema, cycleRegistry); // TODO handle fixed courses differently to avoid null exceptions when building only a single subject.
 
@@ -73,7 +77,7 @@ public class Main {
             juddBoxBuilder.setPersonRegistryReadOnly(personCache);
             CycleFactoryBuilder juddCycleFactoryBuilder = new CycleFactoryBuilder(juddCycleSchema, cycleRegistry, coursePresets, juddFixedCycles, cycleBoxCache);
             juddCycleFactoryBuilder.setDefaultConstraintSetting(true);
-//            juddCycleFactoryBuilder.setSubjectConstraintsActive("maths", true);
+
 
             Groundworks groundworks = new GroundworksByAcademicLevelOnly(juddBoxBuilder, juddCycleFactoryBuilder);
             Set<Integer> integers = Set.of(7, 8, 9, 10, 11, 12, 13);
@@ -89,20 +93,11 @@ public class Main {
             List<Carousel> electiveChoices10 = getCarousels(integerToAcademicLevelSpgMap.get(10), openSession);
             List<Carousel> electiveChoices9 = getCarousels(integerToAcademicLevelSpgMap.get(9), openSession);
 
-
-
             Map<UserPartyRole, List<ServiceProductCycleSchema>> allElectives = new HashMap<>();
-//            allElectives.putAll(electiveChoices13);
-//            allElectives.putAll(electiveChoices12);
-//            allElectives.putAll(electiveChoices11);
-//            allElectives.putAll(electiveChoices10);
-//            allElectives.putAll(electiveChoices9);
 
             /*
              * Here we can switch on and off different year groups from the allocation process.
              **/
-
-
             groundworks.initializeAcademicLevel(personCache.getPersonsInYear(13), coursePresets.getServiceProductGroup(13), electiveChoices13, 20);
             groundworks.initializeAcademicLevel(personCache.getPersonsInYear(12), coursePresets.getServiceProductGroup(12), electiveChoices12, 20);
             groundworks.initializeAcademicLevel(personCache.getPersonsInYear(11), coursePresets.getServiceProductGroup(11), electiveChoices11, 30);
@@ -112,7 +107,6 @@ public class Main {
             groundworks.initializeAcademicLevel(personCache.getPersonsInYear(7), coursePresets.getServiceProductGroup(7), new ArrayList<>(), 30);
 
             TaskQueueBuilder taskQueueBuilder = new TaskQueueBuilder(cycleBoxCache, juddCycleFactoryBuilder.getCycleFactoryRegistry());
-            taskQueueBuilder.addFocusSubject(singleSubject);
 
 
             personCache.getAcademicLevelYearGroupMap().keySet().stream().filter(serviceProductGroup -> integers.contains(getYearGroupInt(serviceProductGroup))).forEach(taskQueueBuilder::addAcademicLevel);
@@ -123,7 +117,7 @@ public class Main {
 
             for (Map.Entry<ServiceProductCategory, Integer> entry : allSubjects.stream().collect(Collectors.toMap(
                     Function.identity(),
-                    subject -> ResourceMetrics.countVenuePeriodRequirements(juddCycleFactoryBuilder.getCycleFactoryRegistry(), subject)
+                    subject -> ResourceMetrics.countSubjectPeriodRequirements(juddCycleFactoryBuilder.getCycleFactoryRegistry(), subject)
             )).entrySet()) {
                 ServiceProductCategory key = entry.getKey();
                 if (!key.getName().equals(CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME)) {
@@ -170,7 +164,6 @@ public class Main {
         } finally {
             openSession.close();
         }
-
     }
 
     private static Map<UserPartyRole, List<ServiceProductCycleSchema>> getElectiveChoices(ServiceProductGroup academicLevelAsSpg, Session openSession) {

@@ -16,7 +16,7 @@ import java.util.List;
 @Service
 public class ScheduleService {
 
-    String hql = "SELECT asub.subjectName " +
+    String hql = "SELECT asub.name " +
             "FROM LessonCycle as lc " +
             "JOIN lc.lessons as l " +
             "JOIN lc.course as c " +

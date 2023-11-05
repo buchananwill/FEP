@@ -3,7 +3,7 @@ package com.futuredyme.Data.Generic.ServiceScheduling;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorker;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
-import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectSpecificCounters;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
@@ -23,25 +23,12 @@ import java.util.stream.Stream;
 @Entity
 public class ServiceProductCycle implements CanTessellate<CycleFactory>{
 
-    public ServiceProductCycle shallowCopyThisCycle() {
-        ServiceProductCycle serviceProductCycle = new ServiceProductCycle();
-        serviceProductCycle.sessionId = subjectIdentifier.getNextID(serviceProductCycleSchema.getServiceProductType().getProductBasis());
-        serviceProductCycle.combinedCycleSubspans = this.combinedCycleSubspans;
-        serviceProductCycle.enrolledPersons = this.enrolledPersons;
-        serviceProductCycle.serviceProductCycleSchema = this.serviceProductCycleSchema;
-        serviceProductCycle.completedStatus = this.completedStatus;
-        return serviceProductCycle;
-    };
-
-    private static final SubjectSpecificCounters subjectIdentifier = SubjectSpecificCounters.getInstance();
-
+        private static final SubjectSpecificCounters subjectIdentifier = SubjectSpecificCounters.getInstance();;
     @Id
     @GeneratedValue
     Integer lessonCycleId;
-
     @Transient
     Integer sessionId;
-
     @ManyToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinTable(
             name = "lessons",
@@ -49,7 +36,6 @@ public class ServiceProductCycle implements CanTessellate<CycleFactory>{
             inverseJoinColumns = @JoinColumn(name = "combined_cycle_timespan_id")
     )
     private Set<CombinedCycleSubSpan> combinedCycleSubspans = new TreeSet<>();
-
     @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinTable(
             name = "lesson_cycle_enrollments",
@@ -57,20 +43,34 @@ public class ServiceProductCycle implements CanTessellate<CycleFactory>{
             inverseJoinColumns = @JoinColumn(name = "person_id")
     )
     private Set<Person> enrolledPersons = new HashSet<>();
-
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private ServiceProductCycleSchema serviceProductCycleSchema;
-
     private boolean completedStatus = false;
+
+    public void setProviderBandwidth(int requiredProvidersNumber) {
+        this.requiredProvidersNumber = requiredProvidersNumber;
+    }
+
+    private int requiredProvidersNumber = 0;
+
     public ServiceProductCycle(ServiceProductCycleSchema serviceProductCycleSchema) {
         if (serviceProductCycleSchema == null) {
             throw new IllegalArgumentException("Course must be provided.");
         }
         this.serviceProductCycleSchema = serviceProductCycleSchema;
-        this.sessionId = subjectIdentifier.getNextID(serviceProductCycleSchema.getServiceProductType().getProductBasis());
+        this.sessionId = subjectIdentifier.getNextID(serviceProductCycleSchema.getServiceProductType().getProductCategory());
+    }
+    public ServiceProductCycle() {
     }
 
-    public ServiceProductCycle() {
+public ServiceProductCycle shallowCopyThisCycle() {
+        ServiceProductCycle serviceProductCycle = new ServiceProductCycle();
+        serviceProductCycle.sessionId = subjectIdentifier.getNextID(serviceProductCycleSchema.getServiceProductType().getProductCategory());
+        serviceProductCycle.combinedCycleSubspans = this.combinedCycleSubspans;
+        serviceProductCycle.enrolledPersons = this.enrolledPersons;
+        serviceProductCycle.serviceProductCycleSchema = this.serviceProductCycleSchema;
+        serviceProductCycle.completedStatus = this.completedStatus;
+        return serviceProductCycle;
     }
 
     public Set<CombinedCycleSubSpan> getCombinedCycleSubspans() {
@@ -81,10 +81,8 @@ public class ServiceProductCycle implements CanTessellate<CycleFactory>{
         this.combinedCycleSubspans = combinedCycleSubSpans;
     }
 
-    public int getRequiredTeachersNumber() {
-        float lessonBandwidth = (float) serviceProductCycleSchema.getLessonBandwidth();
-
-        return (int) Math.max(lessonBandwidth, Math.ceil(enrolledPersons.size() / serviceProductCycleSchema.getStudentToTeacherRatio()));
+    public int getRequiredProvidersNumber() {
+        return this.requiredProvidersNumber;
     }
 
     public Set<Person> getEnrolledPersons() {
@@ -180,7 +178,7 @@ public class ServiceProductCycle implements CanTessellate<CycleFactory>{
     }
 
     public ServiceProductCategory getSubject() {
-        return serviceProductCycleSchema.getServiceProductType().getProductBasis();
+        return serviceProductCycleSchema.getServiceProductType().getProductCategory();
     }
 
     @Override

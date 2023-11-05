@@ -4,14 +4,14 @@ import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselElement;
 import com.futuredyme.Data.EducationScheduling.Carousel.ElectiveCarouselOptimisation;
 import com.futuredyme.Data.EducationScheduling.Carousel.LeanElectiveCarouselMatrix;
-import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.HibernateDatabaseAccess;
-import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder.ServiceProductCycleOrderItem;
-import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder.ServiceProductCycleOrder;
+import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
+import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
 import com.futuredyme.REST.AcademicScheduling.DTO.ElectiveDTO;
 import com.futuredyme.REST.AcademicScheduling.DTO.ElectivePreferenceDTO;
 import com.futuredyme.REST.AcademicScheduling.DTO.StudentDTO;
@@ -76,7 +76,7 @@ public class ElectiveService {
     private static ElectiveDTO getElectiveDTO(ServiceProductCycleSchema mappedElement) {
         ElectiveDTO electiveDTO = new ElectiveDTO();
         String substring = ElectiveDTO.getElectiveDescription(mappedElement).trim();
-        return electiveDTO.setCourseDescription(substring).setCourseUUID(mappedElement.getServiceProductCycleSchemaId().toString());
+        return electiveDTO.setName(substring).setUuid(mappedElement.getServiceProductCycleSchemaId().toString());
 
 
     }
@@ -200,7 +200,7 @@ public class ElectiveService {
 
         List<ElectiveDTO> flatList = new ArrayList<>();
         List<Carousel> toSort = new ArrayList<>(carouselListMap.keySet());
-        toSort.sort(Comparator.comparing(Carousel::getCarouselOrdinal));
+        toSort.sort(Comparator.comparing(Carousel::getCarouselId));
         for (Carousel carousel : toSort) {
             Map<ServiceProductCycleSchema, ElectiveDTO> value = carouselListMap.get(carousel);
             int counter = 0;
@@ -268,7 +268,7 @@ public class ElectiveService {
                 List<ElectivePreferenceDTO> electivePreferenceDTOS = updatedCarouselAssignments.get(electiveRankingsFromPartyId.getServiceUser().getPartyAssignedToRole().getParty_id());
                 Map<String, ServiceProductCycleOrderItem> stringServiceProductCycleOrderItemMap = uuidToCourseMap.get(electiveRankingsFromPartyId);
                 for (ElectivePreferenceDTO electivePreferenceDTO : electivePreferenceDTOS) {
-                    ServiceProductCycleOrderItem serviceProductCycleOrderItem = stringServiceProductCycleOrderItemMap.get(electivePreferenceDTO.courseUUID());
+                    ServiceProductCycleOrderItem serviceProductCycleOrderItem = stringServiceProductCycleOrderItemMap.get(electivePreferenceDTO.uuid());
                     Carousel carousel = carouselIdMap.get(electivePreferenceDTO.assignedCarouselId());
                     if (carousel == null) {
                         continue;

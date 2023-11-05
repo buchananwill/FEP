@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema;
+package com.futuredyme.Data.Generic.ServiceScheduling.Schema;
 
 import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;

@@ -8,7 +8,7 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroupType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServicePartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRoleType;
-import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder.ServiceProductCycleOrder;
+import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
 import com.futuredyme.REST.AcademicScheduling.Services.AcademicDataService;
 import com.futuredyme.REST.AcademicScheduling.Services.StudentService;
 import com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase;

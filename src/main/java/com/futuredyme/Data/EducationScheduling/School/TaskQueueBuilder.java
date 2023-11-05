@@ -20,7 +20,7 @@ public class TaskQueueBuilder {
     private final Set<TaskBatch<CycleFactory>> taskBatchSortedSet;
     private final Map<TaskBatch<CycleFactory>, MultiLayerCycleBox> taskBatchMultiLayerCycleBoxMap = new HashMap<>();
     private final Map<TaskBatch<CycleFactory>, ServiceProductGroup> taskBatchYearGroupMap = new HashMap<>();
-    private final List<ServiceProductCategory> focusSubjects =new ArrayList<>();
+
 
     public TaskQueueBuilder(CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly, CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly) {
         this.cycleBoxRegistryReadOnly = cycleBoxRegistryReadOnly;
@@ -41,15 +41,17 @@ public class TaskQueueBuilder {
         };
         Comparator<TaskBatch<CycleFactory>> taskLength = Comparator.comparing(TaskBatch::getTaskLength);
         Comparator<TaskBatch<CycleFactory>> size = Comparator.comparing(TaskBatch::size);
-        Comparator<TaskBatch<CycleFactory>> bandwidth = Comparator.comparing(TaskBatch::getMaxTaskBandwidth);
+        Comparator<TaskBatch<CycleFactory>> totalBandwidth = Comparator.comparing(TaskBatch::getTotalTaskBandwidth);
+        Comparator<TaskBatch<CycleFactory>> maxSingleTaskBandwidth = Comparator.comparing(TaskBatch::getMaxTaskBandwidth);
         Comparator<TaskBatch<CycleFactory>> batchID = Comparator.comparing(TaskBatch::hashCode);
 
         taskBatchSortedSet = new TreeSet<>(nesting // Least nesting first - i.e. the root of the allocation tree. #1
+                .thenComparing(maxSingleTaskBandwidth.reversed()) // Biggest single bandwidth task.
+                .thenComparing(totalBandwidth.reversed()) // Bigger bandwidth first. #6
                 .thenComparing(yearGroup.reversed()) // #2
                 .thenComparing(boxID) // #3
                 .thenComparing(taskLength.reversed())  // Largest task lengths first. #4
                 .thenComparing(size) // Batches with fewest tasks first, to keep the combinations suppressed. #5
-                .thenComparing(bandwidth.reversed()) // Bigger bandwidth first. #6
                 .thenComparing(batchID)); // Tie breaker #7
     }
 
@@ -108,8 +110,6 @@ public class TaskQueueBuilder {
         return  taskBatchMultiLayerCycleBoxMap;
     }
 
-    public void addFocusSubject(ServiceProductCategory singleSubject) {
-        this.focusSubjects.add(singleSubject);
-    }
+
 }
 

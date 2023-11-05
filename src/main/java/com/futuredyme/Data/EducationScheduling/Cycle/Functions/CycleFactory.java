@@ -1,6 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
-import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCache;
@@ -43,7 +43,6 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     private CycleAllocationCalculator allocationCostCalculator;
     private List<AllocationCostFunction> allocationCostFunctionList;
     private ResourceMonitor resourceMonitor;
-    private int lessonBandwidth = 1;
     private boolean costConstraints = true;
     private boolean domainConstraint = true;
 
@@ -54,6 +53,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         this.timetableQuery = queryEngine;
         this.serviceProductCycle = new ServiceProductCycle(serviceProductCycleSchema);
         cyclesRegistry.addEntry(this.serviceProductCycle);
+
 
 
         // Initialise seed and rotate to dis-align cycles in the same subject.
@@ -85,7 +85,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         addToLog("Entry Tokens: " + lessonAllocationTokens);
         addToLog("Total periods needed: " + lessonAllocationTokens.stream().mapToInt(EntryToken::size).sum());
 
-        setLessonBandwidth(serviceProductCycleSchema.getLessonBandwidth());
+        setProviderBandwidth(serviceProductCycleSchema.getLessonBandwidth());
 
     }
 
@@ -97,8 +97,8 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         }
     }
 
-    public void setLessonBandwidth(int lessonBandwidth) {
-        this.lessonBandwidth = lessonBandwidth;
+    public void setProviderBandwidth(int providerBandwidth) {
+        this.serviceProductCycle.setProviderBandwidth(providerBandwidth);
     }
 
     public boolean isDomainConstraint() {
@@ -232,9 +232,15 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     @Override
-    public int getTaskBandwidth() {
+    public int getTotalTaskBandwidth() {
         if (boxToConstrainCycle == null) return 1;
-        return lessonBandwidth;
+        return serviceProductCycle.getRequiredProvidersNumber();
+    }
+
+    @Override
+    public int getMaxTaskBandwidth() {
+        if (boxToConstrainCycle == null) return 1;
+        return serviceProductCycle.getRequiredProvidersNumber();
     }
 
     @Override
@@ -359,7 +365,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     public String getSubjectName() {
-        return getCourse().getServiceProductType().getProductBasis().getName();
+        return getCourse().getServiceProductType().getProductCategory().getName();
     }
 
     public ServiceProductCycleSchema getCourse() {

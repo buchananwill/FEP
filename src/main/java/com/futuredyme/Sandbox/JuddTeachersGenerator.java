@@ -1,7 +1,7 @@
 package com.futuredyme.Sandbox;
 
 
-import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
@@ -147,7 +147,7 @@ public class JuddTeachersGenerator {
         Set<ServiceProductCategory> uniqueValues = new HashSet<>();
         for (ServiceProductCycleSchema serviceProductCycleSchema : coursePresets.getAllCourses()) {
             ServiceProductType serviceProductType = serviceProductCycleSchema.getServiceProductType();
-            ServiceProductCategory subject = serviceProductType.getProductBasis();
+            ServiceProductCategory subject = serviceProductType.getProductCategory();
             if (subject.getName().equalsIgnoreCase(CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME)) continue;
             if (uniqueValues.add(subject)) {
                 Integer integer = allTeachers.get(valueOf(subject.getName()));

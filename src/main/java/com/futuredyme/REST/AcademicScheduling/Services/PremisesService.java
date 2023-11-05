@@ -38,7 +38,7 @@ public class PremisesService {
                     .filter(asset -> asset.getAssetType().equals(classroom))
                     .map(asset -> new ClassRoomDTO(asset.getAssetId(), asset.getName()))
                     .collect(Collectors.toMap(
-                            ClassRoomDTO::getAssetUUID,
+                            ClassRoomDTO::getUuid,
                             Function.identity()
                     ));
             schoolPremises.getFlattenedAssetSet().stream()

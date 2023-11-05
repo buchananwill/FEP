@@ -58,7 +58,7 @@ public class ServiceProductCycleCache {
         boolean stateChange = serviceProductCycle.removeLesson(combinedCycleSubSpan);
         if (stateChange) {
             currentSnapshot = null;
-            ServiceProductCategory serviceProductCategory = serviceProductCycle.getCourse().getServiceProductType().getProductBasis();
+            ServiceProductCategory serviceProductCategory = serviceProductCycle.getCourse().getServiceProductType().getProductCategory();
             exclusionCache.remove(serviceProductCategory);
         }
         return stateChange;
@@ -68,7 +68,7 @@ public class ServiceProductCycleCache {
         boolean stateChange = serviceProductCycle.addLesson(combinedCycleSubSpan);
         if (stateChange) {
             currentSnapshot = null;
-            ServiceProductCategory serviceProductCategory = serviceProductCycle.getCourse().getServiceProductType().getProductBasis();
+            ServiceProductCategory serviceProductCategory = serviceProductCycle.getCourse().getServiceProductType().getProductCategory();
             exclusionCache.remove(serviceProductCategory);
         }
         return stateChange;

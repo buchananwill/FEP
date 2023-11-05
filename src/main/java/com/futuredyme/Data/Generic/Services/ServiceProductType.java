@@ -17,31 +17,31 @@ public final class ServiceProductType {
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "product_basis_id")
-    private ServiceProductCategory productBasis;
+    private ServiceProductCategory productCategory;
 
-    public ServiceProductType(ServiceProductCategory productBasis) {
-        setProductBasis(productBasis);
+    public ServiceProductType(ServiceProductCategory productCategory) {
+        setProductCategory(productCategory);
     }
 
     public ServiceProductType() {
     }
 
-    public ServiceProductType(String name, ServiceProductCategory productBasis) {
+    public ServiceProductType(String name, ServiceProductCategory productCategory) {
         setName(name);
-        setProductBasis(productBasis);
+        setProductCategory(productCategory);
     }
 
-    public ServiceProductCategory getProductBasis() {
-        return productBasis;
+    public ServiceProductCategory getProductCategory() {
+        return productCategory;
     }
 
-    public void setProductBasis(ServiceProductCategory serviceProductCategory) {
-        this.productBasis = serviceProductCategory;
+    public void setProductCategory(ServiceProductCategory serviceProductCategory) {
+        this.productCategory = serviceProductCategory;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(productBasis, name);
+        return Objects.hash(productCategory, name);
     }
 
     @Override
@@ -49,13 +49,13 @@ public final class ServiceProductType {
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
         var that = (ServiceProductType) obj;
-        return Objects.equals(this.productBasis, that.productBasis) &&
+        return Objects.equals(this.productCategory, that.productCategory) &&
                 Objects.equals(this.name, that.name);
     }
 
     @Override
     public String toString() {
-        return productBasis.toString() + " " +  getName();
+        return productCategory.toString() + " " +  getName();
     }
 
     public String getName() {

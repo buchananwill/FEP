@@ -3,8 +3,8 @@ package com.futuredyme.Sandbox;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCourseBuilder;
 import com.futuredyme.Data.Generic.Services.*;
 import com.futuredyme.Data.Generic.PhysicalEntities.TestPersistence;
-import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.Builder;
-import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.Builder;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Data.HibernateDatabaseAccess;
@@ -162,8 +162,8 @@ public class JuddCoursePresets implements CoursePresets {
         year8LessonAllocations.put(SubjectName.PHYSICS, List.of(1, 1, 1));
     }    private Set<ServiceProductCycleSchema> obligatoryLowerSchoolCourses(EnglishSchoolSystemYearGroups englishSchoolSystemYearGroups) {
         Set<ServiceProductCycleSchema> obligatoryCours = new HashSet<>(yearSubjectCourseMap.get(englishSchoolSystemYearGroups).values());
-        obligatoryCours.removeIf(course -> course.getServiceProductType().getProductBasis().equals(subjectNameConceptualAssetMap.get(SubjectName.GAMES)));
-        obligatoryCours.removeIf(course -> course.getServiceProductType().getProductBasis().equals(subjectNameConceptualAssetMap.get(SubjectName.REGISTRATION)));
+        obligatoryCours.removeIf(course -> course.getServiceProductType().getProductCategory().equals(subjectNameConceptualAssetMap.get(SubjectName.GAMES)));
+        obligatoryCours.removeIf(course -> course.getServiceProductType().getProductCategory().equals(subjectNameConceptualAssetMap.get(SubjectName.REGISTRATION)));
         return obligatoryCours;
     }
 
@@ -265,10 +265,10 @@ public class JuddCoursePresets implements CoursePresets {
     }
 
     private void swapFurtherMathsToBeAMathsSubject(ServiceProductCycleSchema createdServiceProductCycleSchema) {
-        String serviceProductBasisName = createdServiceProductCycleSchema.getServiceProductType().getProductBasis().getName();
+        String serviceProductBasisName = createdServiceProductCycleSchema.getServiceProductType().getProductCategory().getName();
         if (serviceProductBasisName.equals(SubjectName.FURTHER_MATHS_1.toString()) || serviceProductBasisName.equals(SubjectName.FURTHER_MATHS_2.toString())) {
-            ServiceProductCategory serviceProductCategory = this.subjectNameServiceProductTypeHashMap.get(SubjectName.MATHS).getProductBasis();
-            createdServiceProductCycleSchema.getServiceProductType().setProductBasis(serviceProductCategory);
+            ServiceProductCategory serviceProductCategory = this.subjectNameServiceProductTypeHashMap.get(SubjectName.MATHS).getProductCategory();
+            createdServiceProductCycleSchema.getServiceProductType().setProductCategory(serviceProductCategory);
         }
 
     }
@@ -276,7 +276,7 @@ public class JuddCoursePresets implements CoursePresets {
     private boolean specificLessonAllocation(Builder builder) {
         ServiceProductType serviceProductType = builder.getCurriculum();
         int level = JuddCoursePresetsFromDatabase.getYearGroupInt(builder.getServiceProductGroup());
-        SubjectName name = SubjectName.valueOf(serviceProductType.getProductBasis().getName());
+        SubjectName name = SubjectName.valueOf(serviceProductType.getProductCategory().getName());
         List<Integer> totalAllocation;
 
 
@@ -307,7 +307,7 @@ public class JuddCoursePresets implements CoursePresets {
         ServiceProductType serviceProductType = builder.getCurriculum();
         ;
         int rank = JuddCoursePresetsFromDatabase.getYearGroupInt(builder.getServiceProductGroup());
-        String academicSubject = serviceProductType.getProductBasis().getName();
+        String academicSubject = serviceProductType.getProductCategory().getName();
         if (academicSubject.equals(SubjectName.MATHS.toString()) && (rank >= 7 && rank <= 11)) {
             builder.setLessonBandwidth(6);
         } else if (academicSubject.equals(SubjectName.DESIGN_AND_T.toString()) && (rank == 7 || rank == 8)) {
@@ -376,8 +376,8 @@ public class JuddCoursePresets implements CoursePresets {
         Set<ServiceProductCycleSchema> obligatoryCours = new HashSet<>();
         List<SubjectName> subjectNames = List.of(SubjectName.ENGLISH, SubjectName.MATHS, SubjectName.PE, SubjectName.RS, SubjectName.BIOLOGY, SubjectName.CHEMISTRY, SubjectName.PHYSICS);
         subjectNames.forEach(subjectName -> obligatoryCours.add(yearSubjectCourseMap.get(englishSchoolSystemYearGroups).get(subjectName)));
-        obligatoryCours.removeIf(course -> course.getServiceProductType().getProductBasis().equals(subjectNameConceptualAssetMap.get(SubjectName.GAMES)));
-        obligatoryCours.removeIf(course -> course.getServiceProductType().getProductBasis().equals(subjectNameConceptualAssetMap.get(SubjectName.REGISTRATION)));
+        obligatoryCours.removeIf(course -> course.getServiceProductType().getProductCategory().equals(subjectNameConceptualAssetMap.get(SubjectName.GAMES)));
+        obligatoryCours.removeIf(course -> course.getServiceProductType().getProductCategory().equals(subjectNameConceptualAssetMap.get(SubjectName.REGISTRATION)));
         return obligatoryCours;
     }
 
@@ -418,7 +418,7 @@ public class JuddCoursePresets implements CoursePresets {
         Set<ServiceProductCycleSchema> obligatoryCours = getObligatoryCourses(serviceProductGroup);
         if (obligatoryCours != null) optionalCours.removeAll(obligatoryCours);
         Set<ServiceProductCategory> neverOptional = Set.of(subjectNameConceptualAssetMap.get(SubjectName.GAMES), subjectNameConceptualAssetMap.get(SubjectName.REGISTRATION), subjectNameConceptualAssetMap.get(SubjectName.LEARNING_DEVELOPMENT), subjectNameConceptualAssetMap.get(SubjectName.FORM_PERIOD));
-        optionalCours.removeIf(course -> neverOptional.contains(course.getServiceProductType().getProductBasis()));
+        optionalCours.removeIf(course -> neverOptional.contains(course.getServiceProductType().getProductCategory()));
         return optionalCours;
     }
 
@@ -442,7 +442,7 @@ public class JuddCoursePresets implements CoursePresets {
 
     @Override
     public int getIndependentTutorGroupSize(ServiceProductGroup serviceProductGroup) {
-        return 30;
+        return CoreTypes.LOWER_SCHOOL_TUTOR_GROUP_SIZE;
     }
 
     @Override

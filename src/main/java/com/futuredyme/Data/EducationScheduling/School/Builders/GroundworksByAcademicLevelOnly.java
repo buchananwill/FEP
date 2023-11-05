@@ -86,7 +86,7 @@ public class GroundworksByAcademicLevelOnly implements Groundworks {
         cycleFactoryBuilder.inputFixedCycles(serviceProductGroup, academicLevelCycleBox);
         cycleFactoryBuilder.initObligatoryFactories(serviceProductGroup, academicLevelCycleBox, AllocationType.YEAR_GROUP);
         if (!electiveChoices.isEmpty()) {
-            cycleFactoryBuilder.initCarouselFactories(serviceProductGroup, electiveChoices);
+            cycleFactoryBuilder.initCarouselFactories(electiveChoices);
         }
 
 

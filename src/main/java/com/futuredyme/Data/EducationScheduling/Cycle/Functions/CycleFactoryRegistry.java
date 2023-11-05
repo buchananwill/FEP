@@ -2,7 +2,7 @@ package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
 import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
-import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCycleFactory;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
@@ -41,7 +41,7 @@ public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
     @Override
     public Set<CycleFactory> getFactories(ServiceProductCategory serviceProductCategory) {
         return getFactories().stream()
-                .filter(cycleFactory -> cycleFactory.getCourse().getServiceProductType().getProductBasis().equals(serviceProductCategory))
+                .filter(cycleFactory -> cycleFactory.getCourse().getServiceProductType().getProductCategory().equals(serviceProductCategory))
                 .collect(Collectors.toSet());
     }
 

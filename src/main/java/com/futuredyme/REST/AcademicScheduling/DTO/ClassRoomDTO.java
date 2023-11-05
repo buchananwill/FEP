@@ -2,22 +2,22 @@ package com.futuredyme.REST.AcademicScheduling.DTO;
 
 public class ClassRoomDTO {
 
-    String assetUUID;
+    String uuid;
     private String name;
     private String floor;
     private String building;
 
-    public ClassRoomDTO(Long assetUUID, String name) {
+    public ClassRoomDTO(Long uuid, String name) {
         this.name = name;
-        this.assetUUID = assetUUID.toString();
+        this.uuid = uuid.toString();
     }
 
-    public String getAssetUUID() {
-        return assetUUID;
+    public String getUuid() {
+        return uuid;
     }
 
-    public void setAssetUUID(String assetUUID) {
-        this.assetUUID = assetUUID;
+    public void setUuid(String uuid) {
+        this.uuid = uuid;
     }
 
     public String getName() {

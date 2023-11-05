@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema;
+package com.futuredyme.Data.Generic.ServiceScheduling.Schema;
 
 import jakarta.persistence.Embeddable;
 

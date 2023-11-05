@@ -1,7 +1,7 @@
 package com.futuredyme.REST.AcademicScheduling;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.REST.AcademicScheduling.DTO.*;
 import com.futuredyme.REST.AcademicScheduling.Services.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -94,9 +94,16 @@ public class AcademicController {
         return AcademicDataService.getCourses();
     }
 
+    @GetMapping("/all-subjects-contact-time")
+    public AllSubjectsContactTimeDTO getAllSubjectsContactTime() {
+        return CycleMetricsService.getAllSubjectsContactTimeDTO();
 
+    }
 
-
+    @GetMapping("/single-subject-per-year-group-contact-time")
+    public NamedNumberRecord getSingleSubjectPerYearGroupContactTime(@RequestParam(value = "subjectName") String subjectName) {
+        return CycleMetricsService.getContactTimePerYearGroupByServiceProductCategory(subjectName);
+    }
 
 
 }

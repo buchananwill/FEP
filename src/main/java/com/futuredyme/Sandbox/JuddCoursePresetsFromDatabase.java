@@ -1,6 +1,6 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Data.Generic.Services.*;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
@@ -57,7 +57,7 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
                         serviceProductGroupListEntry -> serviceProductGroupListEntry.getValue().stream()
                                 .collect(Collectors.toMap(
                                         course -> {
-                                            String subjectName = course.getServiceProductType().getProductBasis().getName();
+                                            String subjectName = course.getServiceProductType().getProductCategory().getName();
                                             if (!subjectName.equals(SubjectName.MATHS.toString())) return subjectName;
                                             else if (course.getName().contains(SubjectName.FURTHER_MATHS_1.toString()))
                                                 return SubjectName.FURTHER_MATHS_1.toString();
@@ -71,8 +71,8 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
 
     public JuddCoursePresetsFromDatabase(Session openSession, String subject) {
         List<ServiceProductCycleSchema> serviceProductCycleSchemaList = openSession.createSelectionQuery("from ServiceProductCycleSchema spcs " +
-                        "where spcs.serviceProductType.productBasis = :subjectName", ServiceProductCycleSchema.class)
-                .setParameter("subjectName", subject.toUpperCase())
+                        "where spcs.serviceProductType.productCategory = :subjectName", ServiceProductCycleSchema.class)
+                .setParameter("name", subject.toUpperCase())
                 .getResultList();
 
         yearSubjectCourseMap = getAcademicLevelMapMap(serviceProductCycleSchemaList);
@@ -121,8 +121,8 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
 
     private Set<ServiceProductCycleSchema> obligatoryLowerSchoolCourses(ServiceProductGroup serviceProductGroup) {
         Set<ServiceProductCycleSchema> obligatoryCours = new HashSet<>(yearSubjectCourseMap.get(serviceProductGroup).values());
-        obligatoryCours.removeIf(course -> course.getServiceProductType().getProductBasis().getName().equals(SubjectName.GAMES.toString()));
-        obligatoryCours.removeIf(course -> course.getServiceProductType().getProductBasis().getName().equals(SubjectName.REGISTRATION.toString()));
+        obligatoryCours.removeIf(course -> course.getServiceProductType().getProductCategory().getName().equals(SubjectName.GAMES.toString()));
+        obligatoryCours.removeIf(course -> course.getServiceProductType().getProductCategory().getName().equals(SubjectName.REGISTRATION.toString()));
         return obligatoryCours;
     }
 
@@ -141,8 +141,8 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
         List<SubjectName> subjectNames = List.of(SubjectName.ENGLISH, SubjectName.MATHS, SubjectName.PE, SubjectName.RS, SubjectName.BIOLOGY, SubjectName.CHEMISTRY, SubjectName.PHYSICS);
         subjectNames.forEach(subjectName -> obligatoryCourses.add(yearSubjectCourseMap.get(serviceProductGroup).get(subjectName.toString())));
         obligatoryCourses.removeIf(Objects::isNull);
-        obligatoryCourses.removeIf(course -> course.getServiceProductType().getProductBasis().getName().equals(SubjectName.GAMES.toString()));
-        obligatoryCourses.removeIf(course -> course.getServiceProductType().getProductBasis().getName().equals(SubjectName.REGISTRATION.toString()));
+        obligatoryCourses.removeIf(course -> course.getServiceProductType().getProductCategory().getName().equals(SubjectName.GAMES.toString()));
+        obligatoryCourses.removeIf(course -> course.getServiceProductType().getProductCategory().getName().equals(SubjectName.REGISTRATION.toString()));
         return obligatoryCourses;
     }
 
@@ -154,7 +154,7 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
         Set<ServiceProductCycleSchema> obligatoryCours = getObligatoryCourses(serviceProductGroup);
         if (obligatoryCours != null) optionalCours.removeAll(obligatoryCours);
         Set<String> neverOptional = Set.of(SubjectName.GAMES.toString(), SubjectName.REGISTRATION.toString(), SubjectName.LEARNING_DEVELOPMENT.toString(), SubjectName.FORM_PERIOD.toString());
-        optionalCours.removeIf(course -> neverOptional.contains(course.getServiceProductType().getProductBasis().getName()));
+        optionalCours.removeIf(course -> neverOptional.contains(course.getServiceProductType().getProductCategory().getName()));
         return optionalCours;
     }
 
@@ -190,23 +190,26 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
         if (subject.getName().equals(CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME)) return 30;
         SubjectName subjectName = SubjectName.valueOf(subject.getName());
         switch (subjectName) {
-            case LATIN, CLASSICAL_CIV, MUSIC -> {
-                return 2;
-            }
-            case ART, COMPUTING, DESIGN_AND_T, ECONOMICS, GP, PHILOSOPHY, RS, FRENCH, GERMAN -> {
-                return 3;
-            }
-            case GEOGRAPHY, HISTORY -> {
-                return 4;
-            }
-            case BIOLOGY, CHEMISTRY, PHYSICS, ENGLISH -> {
-                return 5;
-            }
+//            case LATIN, CLASSICAL_CIV, MUSIC -> {
+//                return 2;
+//            }
+//            case ART, COMPUTING, ECONOMICS, GP, PHILOSOPHY, FRENCH, GERMAN -> {
+//                return 3;
+//            }
+//            case DESIGN_AND_T, RS -> {
+//                return 4;
+//            }
+//            case GEOGRAPHY, HISTORY, BIOLOGY, CHEMISTRY, PHYSICS -> {
+//                return 5;
+//            }
+//            case ENGLISH -> {
+//                return 7;
+//            }
             case MATHS -> {
-                return 12;
+                return 15;
             }
             default -> {
-                return 8;
+                return 10;
             }
         }
     }
@@ -217,7 +220,7 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
                 .stream()
                 .flatMap(stringCourseMap -> stringCourseMap.values().stream())
                 .map(ServiceProductCycleSchema::getServiceProductType)
-                .map(ServiceProductType::getProductBasis)
+                .map(ServiceProductType::getProductCategory)
                 .collect(Collectors.toSet());
     }
 

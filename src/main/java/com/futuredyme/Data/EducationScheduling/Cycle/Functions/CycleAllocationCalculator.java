@@ -55,7 +55,7 @@ public class CycleAllocationCalculator implements AllocationCostCalculator{
                 allocationData.getLessonCycles().getRegistrySnapshot(),
                 cycleFactory.serviceProductCycle.getSubject(),
                 allocationData.getCoursePresets().getBandwdithLimit(cycleFactory.serviceProductCycle.getSubject()),
-                cycleFactory.getTaskBandwidth()
+                cycleFactory.getTotalTaskBandwidth()
                 );
 
         return List.of(

@@ -51,7 +51,12 @@ public class TestTask implements TaskSource<Integer> {
     }
 
     @Override
-    public int getTaskBandwidth() {
+    public int getTotalTaskBandwidth() {
+        return this.id;
+    }
+
+    @Override
+    public int getMaxTaskBandwidth() {
         return this.id;
     }
 

@@ -1,8 +1,8 @@
 package com.futuredyme.Data.EducationScheduling.Carousel;
 
 import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
-import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.Builder;
-import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.Builder;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 

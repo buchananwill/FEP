@@ -52,7 +52,7 @@ public class TestWorker implements WorkerGrouping<Integer> {
 
     @Override
     public TaskCost calculateTotalCost(TaskRequest<Integer> taskRequest) {
-        int taskBandwidth = taskRequest.getTaskSource().getTaskBandwidth();
+        int taskBandwidth = taskRequest.getTaskSource().getTotalTaskBandwidth();
         double v = AssignmentCostLists.COST_LIST_ARRAY[this.id][taskBandwidth];
         return new TaskCost(v);
     }

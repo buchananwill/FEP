@@ -1,7 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
-import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
@@ -58,7 +58,7 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
         return serviceProductCyclesSnapshot.stream()
                 .map(ServiceProductCycle::getCourse)
                 .map(ServiceProductCycleSchema::getServiceProductType)
-                .map(ServiceProductType::getProductBasis)
+                .map(ServiceProductType::getProductCategory)
                 .collect(Collectors.toSet())
                 .stream().toList();
     }
@@ -70,7 +70,7 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
                 .filter(lessonCycle ->
                     lessonCycle.stream().anyMatch(timetablePeriod2 -> timetablePeriod2.equals(cycleSubSpan))
                 )
-                .mapToInt(ServiceProductCycle::getRequiredTeachersNumber)
+                .mapToInt(ServiceProductCycle::getRequiredProvidersNumber)
                 .sum();
     }
 

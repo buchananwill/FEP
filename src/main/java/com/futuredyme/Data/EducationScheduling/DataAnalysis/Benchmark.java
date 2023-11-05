@@ -1,4 +1,4 @@
-package com.futuredyme.Development;
+package com.futuredyme.Data.EducationScheduling.DataAnalysis;
 
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
@@ -137,11 +137,11 @@ public class Benchmark {
 
             List<ServiceProductCycle> cyclesList = new ArrayList<>(nextSubjectSet);
             List<ServiceProductCycle> serviceProductCycles = nextSubjectSet.stream()
-                    .filter(lessonCycle -> lessonCycle.getRequiredTeachersNumber() > 0)
+                    .filter(lessonCycle -> lessonCycle.getRequiredProvidersNumber() > 0)
                     .toList();
             for (ServiceProductCycle serviceProductCycle : serviceProductCycles
             ) {
-                float requiredTeachersNumber = serviceProductCycle.getRequiredTeachersNumber();
+                float requiredTeachersNumber = serviceProductCycle.getRequiredProvidersNumber();
                 for (int teacher = 1; teacher < requiredTeachersNumber; teacher++) {
                     cyclesList.add(serviceProductCycle.shallowCopyThisCycle());
                 }

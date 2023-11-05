@@ -1,8 +1,8 @@
-package com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder;
+package com.futuredyme.Data.Generic.ServiceScheduling.Order;
 
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
-import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import jakarta.persistence.*;
 
 import java.util.*;

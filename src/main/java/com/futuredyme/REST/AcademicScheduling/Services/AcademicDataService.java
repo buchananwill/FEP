@@ -1,11 +1,14 @@
 package com.futuredyme.REST.AcademicScheduling.Services;
 
-import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.HibernateDatabaseAccess;
 
+import com.futuredyme.REST.AcademicScheduling.DTO.AllSubjectsContactTimeDTO;
 import org.hibernate.Session;
 import org.hibernate.query.Query;
 import org.springframework.stereotype.Service;
@@ -57,4 +60,11 @@ public class AcademicDataService {
     }
 
 
+    public static List<ProviderPartyRole> getPersonProvidersForCategory(Session openSession, ServiceProductCategory key) {
+        return openSession.createSelectionQuery("from ProviderPartyRole ppr " +
+                "where ppr.partyRoleType.serviceProductCategory = :categoryKey", ProviderPartyRole.class)
+                .setParameter("categoryKey", key)
+                .getResultList()
+                .stream().filter(ppr -> ppr.getPartyAssignedToRole() instanceof Person).toList();
+    }
 }

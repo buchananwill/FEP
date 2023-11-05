@@ -1,6 +1,7 @@
 package com.futuredyme.REST.AcademicScheduling.DTO;
 
-import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Utils.StringUtils;
 import org.jetbrains.annotations.NotNull;
 
@@ -10,9 +11,11 @@ import java.util.List;
 public class ElectiveDTO {
     Long carouselId;
     Integer courseCarouselId;
-    String courseUUID;
-    String courseDescription;
+
+    String uuid;
+    String name;
     List<Long> subscriberPartyIDs = new ArrayList<Long>();
+
     public ElectiveDTO() {
     }
 
@@ -21,18 +24,18 @@ public class ElectiveDTO {
         String string = mappedElement.getServiceProductType().getName();
         int indexOf = string.indexOf(" ");
         String substring2 = string.substring(indexOf).replace("_", " ").trim();
-        if(substring2.equals("RS") || substring2.equals("GP")) return substring2;
+        if (substring2.equals("RS") || substring2.equals("GP")) return substring2;
         String trimmed = StringUtils.toTitleCase(substring2).trim();
 
         return trimmed;
     }
 
-    public String getCourseUUID() {
-        return courseUUID;
+    public String getUuid() {
+        return uuid;
     }
 
-    public ElectiveDTO setCourseUUID(String courseUUID) {
-        this.courseUUID = courseUUID;
+    public ElectiveDTO setUuid(String uuid) {
+        this.uuid = uuid;
         return this;
     }
 
@@ -74,12 +77,12 @@ public class ElectiveDTO {
 
     }
 
-    public String getCourseDescription() {
-        return courseDescription;
+    public String getName() {
+        return name;
     }
 
-    public ElectiveDTO setCourseDescription(String courseDescription) {
-        this.courseDescription = courseDescription;
+    public ElectiveDTO setName(String name) {
+        this.name = name;
         return this;
     }
 

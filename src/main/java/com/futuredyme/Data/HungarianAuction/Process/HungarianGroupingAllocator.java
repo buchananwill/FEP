@@ -4,6 +4,7 @@ import com.futuredyme.Data.HungarianAuction.Elements.*;
 import com.futuredyme.Utils.BinSearchCombAdvanced;
 import com.futuredyme.Utils.BinarySearchCombinatorial;
 import com.futuredyme.Utils.ExhuastiveIterativeCombinatorial;
+import org.hibernate.query.NativeQuery;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -92,6 +93,10 @@ public class HungarianGroupingAllocator<T> {
         addDoNothingTasks();
         List<WorkerGrouping<T>> workerGroupings = new ArrayList<>(this.unassignedWorkerGroupings);
         List<TaskRequest<T>> taskOfferings1 = new ArrayList<>(this.unassignedTasks);
+        if (workerGroupings.size() != taskOfferings1.size()) {
+            this.viability = AllocationViability.UNKNOWN_ERROR;
+            return null;
+        }
         CostMatrixWorkerGroupings<T> tCostMatrixWorkerGroupings = new CostMatrixWorkerGroupings<>(workerGroupings, taskOfferings1);
         tCostMatrixWorkerGroupings.computeMarginalTaskCosts();
         return tCostMatrixWorkerGroupings;
@@ -540,7 +545,7 @@ public class HungarianGroupingAllocator<T> {
         COMBINATORIAL_SEARCH_EXHAUSTED,
         BOTH_RECURSIVE_SEARCHES_TRIGGERED,
         REAL_TASKS_ALLOCATED,
-        LIVE
+        UNKNOWN_ERROR, LIVE
     }
 
     private Comparator<Set<Assignment<T>>> getAssignmentSetComparator() {

@@ -2,7 +2,7 @@ package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
 import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
-import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.AllocationData;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistryReadOnly;
@@ -105,21 +105,17 @@ public class CycleFactoryBuilder {
 
     }
 
+/**
+ * Parameter 'carousels' must not be empty. All carousels must currently be of the same ServiceProductGroup.
+ * */
+    public void initCarouselFactories(@NotNull List<Carousel> carousels) {
 
-    public List<CarouselCycleFactory> initCarouselFactories(ServiceProductGroup serviceProductGroup, List<Carousel> carousels) {
+        if (carousels.isEmpty()) throw new IllegalArgumentException("No carousels in list.");
 
-        List<Set<ServiceProductCycleSchema>> serviceProductCycleSchemasFromCarousel = carousels.stream()
-                .map(carousel -> carousel.getCarouselCourses().stream()
-                        .filter(serviceProductCycleSchema -> carousel.getSubscribers().stream()
-                                .anyMatch(serviceProductCycleOrderItem -> serviceProductCycleOrderItem
-                                        .getserviceProductCycleSchema().equals(serviceProductCycleSchema)))
-                        .collect(Collectors.toSet())
-                )
-                .toList();
+        ServiceProductGroup serviceProductGroup = carousels.get(0).getServiceProductGroup();
 
+        List<CarouselCycleFactory> carouselCycleFactoryList = carousels.stream().map(this::createCarouselFactory).toList();
 
-        List<CarouselCycleFactory> carouselCycleFactoryList =
-                serviceProductCycleSchemasFromCarousel.stream().map(courses -> createCarouselFactory(courses, serviceProductGroup)).toList();
 
         MultiLayerCycleBox academicLevelBox = cycleBoxRegistryReadOnly.getYearGroupBox(serviceProductGroup);
 
@@ -129,7 +125,6 @@ public class CycleFactoryBuilder {
 
         carouselCycleFactoryList.forEach(cycleFactoryRegistry::putCyclesOnCarousel);
 
-        return carouselCycleFactoryList;
     }
 
     private CarouselCycleFactory createCarouselFactory(Set<ServiceProductCycleSchema> course, ServiceProductGroup serviceProductGroup) {
@@ -142,6 +137,17 @@ public class CycleFactoryBuilder {
         cycleFactorySet.forEach(this::setConstraintsActive);
         CarouselCycleFactory carouselCycleFactory = new CarouselCycleFactory(carouselServiceProductCycleSchema, cycleFactorySet, cycleRegistry, queryEngine);
         carouselCycleFactory.setAllocationCostCalculator(this.allocationCalculator);
+        return carouselCycleFactory;
+    }
+    private CarouselCycleFactory createCarouselFactory(Carousel carousel) {
+
+        ServiceProductGroup serviceProductGroup = carousel.getServiceProductGroup();
+
+        ServiceProductCycleSchema carouselServiceProductCycleSchema = coursePresets.getCourse(serviceProductGroup, CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME);
+
+        CarouselCycleFactory carouselCycleFactory = new CarouselCycleFactory(carouselServiceProductCycleSchema, carousel, cycleRegistry, queryEngine);
+        carouselCycleFactory.setAllocationCostCalculator(this.allocationCalculator);
+        this.setConstraintsActive(carouselCycleFactory);
         return carouselCycleFactory;
     }
 

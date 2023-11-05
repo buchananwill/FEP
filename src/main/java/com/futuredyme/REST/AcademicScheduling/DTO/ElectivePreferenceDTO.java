@@ -1,12 +1,12 @@
 package com.futuredyme.REST.AcademicScheduling.DTO;
 
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
-import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder.ServiceProductCycleOrderItem;
+import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
 
 public record ElectivePreferenceDTO(
         Long partyId,
-        String courseDescription,
-        String courseUUID,
+        String name,
+        String uuid,
         Integer preferencePosition,
         Long assignedCarouselId,
         boolean isActive) {

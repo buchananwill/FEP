@@ -138,7 +138,7 @@ public class AllocationAuction<T> {
 
         this.hungarianGroupingAllocator = new HungarianGroupingAllocator<>(workerList, taskRequestList, taskSize);
 
-        if (this.hungarianGroupingAllocator.getViability() == HungarianGroupingAllocator.AllocationViability.BASE_COSTS_CONTAINED_INFINITY_COLUMN) {
+        if (this.hungarianGroupingAllocator.getViability() == HungarianGroupingAllocator.AllocationViability.BASE_COSTS_CONTAINED_INFINITY_COLUMN || this.hungarianGroupingAllocator.getViability() == HungarianGroupingAllocator.AllocationViability.UNKNOWN_ERROR) {
             this.currentState = AuctionState.FAILURE;
             return;
         }

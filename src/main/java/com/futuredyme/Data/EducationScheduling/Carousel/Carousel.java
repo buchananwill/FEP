@@ -1,11 +1,14 @@
 package com.futuredyme.Data.EducationScheduling.Carousel;
 
-import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
-import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder.ServiceProductCycleOrderItem;
+import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
+import com.futuredyme.Sandbox.CoreTypes;
 import jakarta.persistence.*;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -24,7 +27,11 @@ public class Carousel {
     @GeneratedValue
     private Long carouselId;
     private Integer carouselOrdinal;
+    @ManyToOne
+    private ServiceProductGroup serviceProductGroup;
 
+    public Carousel() {
+    }
 
     public ServiceProductGroup getServiceProductGroup() {
         return serviceProductGroup;
@@ -34,14 +41,8 @@ public class Carousel {
         this.serviceProductGroup = serviceProductGroup;
     }
 
-    @ManyToOne
-    private ServiceProductGroup serviceProductGroup;
-
-    public Carousel() {
-    }
-
     public Set<ServiceProductCycleOrderItem> getSubscribersPerCourse(ServiceProductCycleSchema serviceProductCycleSchema) {
-        return subscribers.stream().filter(elective -> elective.getserviceProductCycleSchema().equals(serviceProductCycleSchema)).collect(Collectors.toSet());
+        return subscribers.stream().filter(elective -> elective.getserviceProductCycleSchema().equals(serviceProductCycleSchema)).filter(ServiceProductCycleOrderItem::isActive).collect(Collectors.toSet());
     }
 
     public Long getCarouselId() {
@@ -74,5 +75,17 @@ public class Carousel {
 
     public void setCarouselOrdinal(Integer carouselOrdinal) {
         this.carouselOrdinal = carouselOrdinal;
+    }
+
+    public int getBandwidthPerServiceProductCategory(ServiceProductCategory productCategory) {
+        int bandwidthBreakPoint = CoreTypes.ELECTIVES_TUTOR_GROUP_SIZE;
+        List<ServiceProductCycleSchema> cycleSchemas = serviceProductCycleSchemas.stream().filter(serviceProductCycleSchema -> serviceProductCycleSchema.getServiceProductType().getProductCategory().equals(productCategory)).toList();
+        int totalBandwidth = 0;
+        for (ServiceProductCycleSchema cycleSchema : cycleSchemas) {
+            int subscribersThisCycleSchema = getSubscribersPerCourse(cycleSchema).size();
+            int localBandwidth = (int) Math.ceil((double) subscribersThisCycleSchema / bandwidthBreakPoint);
+            totalBandwidth += localBandwidth;
+        }
+        return totalBandwidth;
     }
 }

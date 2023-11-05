@@ -2,9 +2,9 @@ package com.futuredyme.Sandbox;
 
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
-import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleSchema.ServiceProductCycleSchema;
-import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder.ServiceProductCycleOrderItem;
-import com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder.ServiceProductCycleOrder;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
+import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
 
 import java.util.*;
 
@@ -75,7 +75,7 @@ public class RandomElectiveSubjects {
             case 9, 10, 11 -> {
                 List<ServiceProductCycleSchema> serviceProductCycleSchemaList = new ArrayList<>();
                 for (ServiceProductCycleSchema course : optionalCourse) {
-                    String subjectName = course.getServiceProductType().getProductBasis().getName();
+                    String subjectName = course.getServiceProductType().getProductCategory().getName();
                     if (!GCSEpools.containsKey(subjectName))
                         continue;
                     for (int i = 0; i < GCSEpools.get(subjectName); i++) {
@@ -99,7 +99,7 @@ public class RandomElectiveSubjects {
                 List<ServiceProductCycleSchema> serviceProductCycleSchemaList = new ArrayList<>();
                 optionalCourse.forEach(course -> {
                             Map<String, Integer> mapContainingCourse = null;
-                            String subjectName = course.getServiceProductType().getProductBasis().getName();
+                            String subjectName = course.getServiceProductType().getProductCategory().getName();
                             if (ALevelPools1.containsKey(subjectName)) mapContainingCourse = ALevelPools1;
                             else if (ALevelPools2.containsKey(subjectName)) mapContainingCourse = ALevelPools2;
                             else if (ALevelPools3.containsKey(subjectName)) mapContainingCourse = ALevelPools3;

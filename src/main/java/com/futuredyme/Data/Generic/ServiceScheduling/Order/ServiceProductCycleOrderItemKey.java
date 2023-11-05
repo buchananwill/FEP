@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Generic.ServiceScheduling.ProductCycleOrder;
+package com.futuredyme.Data.Generic.ServiceScheduling.Order;
 
 import java.io.Serializable;
 import java.util.Objects;

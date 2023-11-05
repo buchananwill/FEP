@@ -37,7 +37,7 @@ public class TaskBatch<T> {
         Comparator<TaskBatch<T>> nesting = Comparator.comparing(TaskBatch::getDegreeOfNesting);
         Comparator<TaskBatch<T>> taskLength = Comparator.comparing(TaskBatch::getTaskLength);
         Comparator<TaskBatch<T>> size = Comparator.comparing(TaskBatch::size);
-        Comparator<TaskBatch<T>> bandwidth = Comparator.comparing(TaskBatch::getMaxTaskBandwidth);
+        Comparator<TaskBatch<T>> bandwidth = Comparator.comparing(TaskBatch::getTotalTaskBandwidth);
         Comparator<TaskBatch<T>> taskID = Comparator.comparing(TaskBatch::hashCode);
 
         return nesting // Least nesting first - i.e. the root of the allocation tree.
@@ -61,13 +61,19 @@ public class TaskBatch<T> {
         return this.taskSize;
     }
 
-    public int getMaxTaskBandwidth() {
-        OptionalInt max = tasks.stream()
+    public int getTotalTaskBandwidth() {
+        return tasks.stream()
                 .map(TaskRequest::getTaskSource)
-                .mapToInt(TaskSource::getTaskBandwidth)
-                .max();
-        if (max.isPresent()) return max.getAsInt();
-        else return 1;
+                .mapToInt(TaskSource::getTotalTaskBandwidth)
+                .sum();
+    }
+
+    public int getMaxTaskBandwidth() {
+        return tasks.stream()
+                .map(TaskRequest::getTaskSource)
+                .mapToInt(TaskSource::getMaxTaskBandwidth)
+                .max()
+                .orElse(0);
     }
 
     @Override

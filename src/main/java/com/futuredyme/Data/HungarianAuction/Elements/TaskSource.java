@@ -15,7 +15,9 @@ public interface TaskSource<T> {
     boolean hasTokensOfSize(int tokenSize);
 
 
-    int getTaskBandwidth();
+    int getTotalTaskBandwidth();
+
+    int getMaxTaskBandwidth();
 
     int getMaxUnallocatedTokenSize();
 
