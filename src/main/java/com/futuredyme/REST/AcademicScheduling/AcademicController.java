@@ -102,7 +102,11 @@ public class AcademicController {
 
     @GetMapping("/single-subject-per-year-group-contact-time")
     public NamedNumberRecord getSingleSubjectPerYearGroupContactTime(@RequestParam(value = "subjectName") String subjectName) {
-        return CycleMetricsService.getContactTimePerYearGroupByServiceProductCategory(subjectName);
+        return CycleMetricsService.getSingleServiceProductCategoryContactTimeBreakdown(subjectName);
+    }
+    @GetMapping("/all-subjects-per-year-group-contact-time")
+    public List<NamedNumberRecord> getAllSubjectPerYearGroupContactTime() {
+        return CycleMetricsService.getAllServiceProductCategoryContactTimeBreakdowns();
     }
 
 
