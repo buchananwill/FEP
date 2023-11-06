@@ -34,6 +34,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import static com.futuredyme.Data.Generic.PhysicalEntities.TestPersistence.persistEntityList;
 import static com.futuredyme.Sandbox.CoreTypes.CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME;
 import static com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase.getYearGroupInt;
 
@@ -153,7 +154,7 @@ public class Main {
             }
 
 
-//        persistEntitySource(openSession, new ArrayList<>(cycleRegistry.getAllLessonCycles()));
+//        persistEntityList(openSession, new ArrayList<>(cycleRegistry.getAllLessonCycles()));
 //        openSession.flush();
 
 
@@ -166,14 +167,6 @@ public class Main {
         }
     }
 
-    private static Map<UserPartyRole, List<ServiceProductCycleSchema>> getElectiveChoices(ServiceProductGroup academicLevelAsSpg, Session openSession) {
-        HashMap<UserPartyRole, List<ServiceProductCycleSchema>> personToElectiveCourses = new HashMap<>();
-        List<ServiceProductCycleOrder> serviceProductCycleOrders = ElectiveService.getElectiveRankings(openSession, academicLevelAsSpg);
-        serviceProductCycleOrders.forEach(electiveRanking -> personToElectiveCourses.put(
-                electiveRanking.getServiceUser(),
-                electiveRanking.getListOfActiveElectives().stream().map(ServiceProductCycleOrderItem::getserviceProductCycleSchema).toList()));
-        return personToElectiveCourses;
-    }
     private static List<Carousel> getCarousels(ServiceProductGroup academicLevelAsSpg, Session openSession) {
         return  ElectiveService.getCarouselsForScheduling(openSession, academicLevelAsSpg);
 

@@ -138,7 +138,7 @@ public class ServiceProductCycleSchema {
         this.maximumPersonsPerCycle = maximumPersonsPerCycle;
     }
 
-    public int getLessonBandwidth() {
+    public int getDefaultSchemaBandwidth() {
         return this.lessonBandwidth;
     }
 

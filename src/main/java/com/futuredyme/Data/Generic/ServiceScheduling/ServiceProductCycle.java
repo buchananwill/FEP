@@ -1,6 +1,7 @@
 package com.futuredyme.Data.Generic.ServiceScheduling;
 
 
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CategoryBandwidthToken;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorker;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
@@ -13,10 +14,7 @@ import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 import jakarta.persistence.*;
 
-import java.util.HashSet;
-import java.util.Objects;
-import java.util.Set;
-import java.util.TreeSet;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -47,11 +45,12 @@ public class ServiceProductCycle implements CanTessellate<CycleFactory>{
     private ServiceProductCycleSchema serviceProductCycleSchema;
     private boolean completedStatus = false;
 
-    public void setProviderBandwidth(int requiredProvidersNumber) {
-        this.requiredProvidersNumber = requiredProvidersNumber;
+    public void setProviderBandwidth(CategoryBandwidthToken categoryBandwidthToken) {
+        this.categoryBandwidthRecord = categoryBandwidthToken;
     }
 
-    private int requiredProvidersNumber = 0;
+    @ManyToOne
+    private CategoryBandwidthToken categoryBandwidthRecord = null;
 
     public ServiceProductCycle(ServiceProductCycleSchema serviceProductCycleSchema) {
         if (serviceProductCycleSchema == null) {
@@ -81,8 +80,8 @@ public ServiceProductCycle shallowCopyThisCycle() {
         this.combinedCycleSubspans = combinedCycleSubSpans;
     }
 
-    public int getRequiredProvidersNumber() {
-        return this.requiredProvidersNumber;
+    public CategoryBandwidthToken getCategoryBandwidthToken() {
+        return this.categoryBandwidthRecord;
     }
 
     public Set<Person> getEnrolledPersons() {

@@ -85,8 +85,11 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         addToLog("Entry Tokens: " + lessonAllocationTokens);
         addToLog("Total periods needed: " + lessonAllocationTokens.stream().mapToInt(EntryToken::size).sum());
 
-        setProviderBandwidth(serviceProductCycleSchema.getLessonBandwidth());
-
+        setProviderBandwidth(new CategoryBandwidthToken(
+                UUID.randomUUID(),
+                serviceProductCycleSchema.getServiceProductType().getProductCategory(),
+                serviceProductCycleSchema.getServiceProductGroup(),
+                serviceProductCycleSchema.getDefaultSchemaBandwidth()));
     }
 
     private void setIdealPeriods(List<Integer> lessonAllocationTokens) {
@@ -97,7 +100,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         }
     }
 
-    public void setProviderBandwidth(int providerBandwidth) {
+    public void setProviderBandwidth(CategoryBandwidthToken providerBandwidth) {
         this.serviceProductCycle.setProviderBandwidth(providerBandwidth);
     }
 
@@ -234,13 +237,13 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     @Override
     public int getTotalTaskBandwidth() {
         if (boxToConstrainCycle == null) return 1;
-        return serviceProductCycle.getRequiredProvidersNumber();
+        return serviceProductCycle.getCategoryBandwidthToken().getValue();
     }
 
     @Override
     public int getMaxTaskBandwidth() {
         if (boxToConstrainCycle == null) return 1;
-        return serviceProductCycle.getRequiredProvidersNumber();
+        return serviceProductCycle.getCategoryBandwidthToken().getValue();
     }
 
     @Override
@@ -378,5 +381,9 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
 
     public void setAllocationCostCalculator(CycleAllocationCalculator allocationCalculator) {
         this.allocationCostCalculator = allocationCalculator;
+    }
+
+    public CategoryBandwidthToken getCategoryBandwidthToken() {
+        return this.serviceProductCycle.getCategoryBandwidthToken();
     }
 }

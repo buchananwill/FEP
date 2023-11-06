@@ -191,7 +191,7 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
         SubjectName subjectName = SubjectName.valueOf(subject.getName());
         switch (subjectName) {
 //            case LATIN, CLASSICAL_CIV, MUSIC -> {
-//                return 2;
+//                return 3;
 //            }
 //            case ART, COMPUTING, ECONOMICS, GP, PHILOSOPHY, FRENCH, GERMAN -> {
 //                return 3;
@@ -199,14 +199,14 @@ public class JuddCoursePresetsFromDatabase implements CoursePresets {
 //            case DESIGN_AND_T, RS -> {
 //                return 4;
 //            }
-//            case GEOGRAPHY, HISTORY, BIOLOGY, CHEMISTRY, PHYSICS -> {
-//                return 5;
-//            }
+            case GEOGRAPHY, HISTORY, BIOLOGY, CHEMISTRY, PHYSICS -> {
+                return 5;
+            }
 //            case ENGLISH -> {
 //                return 7;
 //            }
             case MATHS -> {
-                return 15;
+                return 13;
             }
             default -> {
                 return 10;

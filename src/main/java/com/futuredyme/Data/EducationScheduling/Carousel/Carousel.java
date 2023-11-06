@@ -1,5 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Carousel;
 
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CategoryBandwidthToken;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
@@ -10,6 +11,7 @@ import jakarta.persistence.*;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Entity
@@ -77,7 +79,7 @@ public class Carousel {
         this.carouselOrdinal = carouselOrdinal;
     }
 
-    public int getBandwidthPerServiceProductCategory(ServiceProductCategory productCategory) {
+    public CategoryBandwidthToken getBandwidthPerServiceProductCategory(ServiceProductCategory productCategory) {
         int bandwidthBreakPoint = CoreTypes.ELECTIVES_TUTOR_GROUP_SIZE;
         List<ServiceProductCycleSchema> cycleSchemas = serviceProductCycleSchemas.stream().filter(serviceProductCycleSchema -> serviceProductCycleSchema.getServiceProductType().getProductCategory().equals(productCategory)).toList();
         int totalBandwidth = 0;
@@ -86,6 +88,6 @@ public class Carousel {
             int localBandwidth = (int) Math.ceil((double) subscribersThisCycleSchema / bandwidthBreakPoint);
             totalBandwidth += localBandwidth;
         }
-        return totalBandwidth;
+        return new CategoryBandwidthToken(UUID.randomUUID(), productCategory, this.serviceProductGroup, totalBandwidth);
     }
 }

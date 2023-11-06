@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Set;
 
 public interface SubjectConcurrencySnapshot {
-    int getMaxConcurrency(ServiceProductCategory subject, CombinedCycleSubSpan combinedCycleSubSpan);
+    int getPeakConcurrencyAcrossThisCombinedCycleSubSpan(ServiceProductCategory subject, CombinedCycleSubSpan combinedCycleSubSpan);
 
     int getConcurrency(ServiceProductCategory subject, CycleSubSpan cycleSubSpan);
 

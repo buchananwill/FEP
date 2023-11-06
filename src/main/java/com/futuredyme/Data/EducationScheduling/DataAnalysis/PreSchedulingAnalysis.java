@@ -4,6 +4,7 @@ import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxBuilder;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxCache;
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCache;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CategoryBandwidthToken;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryBuilder;
 import com.futuredyme.Data.EducationScheduling.School.Builders.GroundworksByAcademicLevelOnly;
@@ -30,6 +31,8 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import static com.futuredyme.Data.EducationScheduling.DataAnalysis.ResourceMetrics.compileIntermediateMap;
+import static com.futuredyme.Data.EducationScheduling.DataAnalysis.ResourceMetrics.getStringIntegerMap;
 import static com.futuredyme.Sandbox.CoreTypes.*;
 import static com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase.getYearGroupInt;
 
@@ -99,7 +102,12 @@ public class PreSchedulingAnalysis {
 
         Map<ServiceProductCategory, Integer> serviceProductCategoryIntegerMap = allSubjects.stream().collect(Collectors.toMap(
                 Function.identity(),
-                subject -> ResourceMetrics.countSubjectPeriodRequirements(juddCycleFactoryBuilder.getCycleFactoryRegistry(), subject)
+                subject -> {
+                    Set<CycleFactory> factories = juddCycleFactoryBuilder.getCycleFactoryRegistry().getFactories(subject);
+                    Map<CategoryBandwidthToken, Integer> tokenIntegerMap = new HashMap<>();
+                    ResourceMetrics.compileBandwithTokenIntegerMap(factories.stream().toList(), tokenIntegerMap);
+                    return ResourceMetrics.getSummedProducts(tokenIntegerMap.entrySet());
+                }
         ));
 
         for (Map.Entry<ServiceProductCategory, Integer> entry : serviceProductCategoryIntegerMap.entrySet()) {
@@ -123,12 +131,13 @@ public class PreSchedulingAnalysis {
         Map<ServiceProductGroup, List<CycleFactory>> serviceProductGroupListMap = juddCycleFactoryBuilder.getCycleFactoryRegistry().getFactories().stream()
                 .filter(cycleFactory -> cycleFactory.getCourse().getServiceProductType().getProductCategory().getName().equalsIgnoreCase(serviceProductCategoryName))
                 .collect(Collectors.groupingBy(cycleFactory -> cycleFactory.getCourse().getServiceProductGroup()));
-        Map<String, Integer> stringIntegerMap = serviceProductGroupListMap.entrySet().stream().collect(Collectors.toMap(
-                serviceProductGroupListEntry -> serviceProductGroupListEntry.getKey().getGroupName(),
-                serviceProductGroupListEntry -> serviceProductGroupListEntry.getValue().stream().mapToInt(ResourceMetrics::calculateContactBandwidthNeeded).sum()
-        ));
+
+        Map<String, Map<CategoryBandwidthToken, Integer>> serviceProducGroupNameBandwidthTokenIntegerMap = new HashMap<>();
+        compileIntermediateMap(serviceProductGroupListMap, serviceProducGroupNameBandwidthTokenIntegerMap);
+        Map<String, Integer> yearGroupNameToTotalContactTimeMap = getStringIntegerMap(serviceProducGroupNameBandwidthTokenIntegerMap);
 
         // Name = service product category name, record = year group to contact time total.
-        return new NamedNumberRecord(serviceProductCategoryName, stringIntegerMap);
+        return new NamedNumberRecord(serviceProductCategoryName, yearGroupNameToTotalContactTimeMap);
     }
+
 }

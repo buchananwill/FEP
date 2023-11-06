@@ -30,7 +30,7 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
 
 
     @Override
-    public int getMaxConcurrency(ServiceProductCategory subject, CombinedCycleSubSpan combinedCycleSubSpan) {
+    public int getPeakConcurrencyAcrossThisCombinedCycleSubSpan(ServiceProductCategory subject, CombinedCycleSubSpan combinedCycleSubSpan) {
         Optional<Integer> maxConcurrency = combinedCycleSubSpan.streamPeriods()
                 .map(timetablePeriod -> this.getConcurrency(subject, timetablePeriod))
                 .max(Comparator.naturalOrder());
@@ -65,13 +65,15 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
 
     @Override
     public int getConcurrency(ServiceProductCategory subject, CycleSubSpan cycleSubSpan) {
-        return serviceProductCyclesSnapshot.stream()
-                .filter(lessonCycle -> lessonCycle.getSubject().equals(subject))
-                .filter(lessonCycle ->
-                    lessonCycle.stream().anyMatch(timetablePeriod2 -> timetablePeriod2.equals(cycleSubSpan))
-                )
-                .mapToInt(ServiceProductCycle::getRequiredProvidersNumber)
-                .sum();
+        Set<CategoryBandwidthToken> tokenSet = new HashSet<>();
+        for (ServiceProductCycle lessonCycle : serviceProductCyclesSnapshot) {
+            if (lessonCycle.getSubject().equals(subject)) {
+                if (lessonCycle.stream().anyMatch(timetablePeriod2 -> timetablePeriod2.equals(cycleSubSpan))) {
+                    tokenSet.add(lessonCycle.getCategoryBandwidthToken());
+                }
+            }
+        }
+        return tokenSet.stream().mapToInt(CategoryBandwidthToken::getValue).sum();
     }
 
 }

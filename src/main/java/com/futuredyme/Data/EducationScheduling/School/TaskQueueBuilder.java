@@ -46,12 +46,12 @@ public class TaskQueueBuilder {
         Comparator<TaskBatch<CycleFactory>> batchID = Comparator.comparing(TaskBatch::hashCode);
 
         taskBatchSortedSet = new TreeSet<>(nesting // Least nesting first - i.e. the root of the allocation tree. #1
-                .thenComparing(maxSingleTaskBandwidth.reversed()) // Biggest single bandwidth task.
-                .thenComparing(totalBandwidth.reversed()) // Bigger bandwidth first. #6
-                .thenComparing(yearGroup.reversed()) // #2
+                .thenComparing(yearGroup) // #2
                 .thenComparing(boxID) // #3
                 .thenComparing(taskLength.reversed())  // Largest task lengths first. #4
                 .thenComparing(size) // Batches with fewest tasks first, to keep the combinations suppressed. #5
+                .thenComparing(maxSingleTaskBandwidth.reversed()) // Biggest single bandwidth task.
+                .thenComparing(totalBandwidth.reversed()) // Bigger bandwidth first. #6
                 .thenComparing(batchID)); // Tie breaker #7
     }
 

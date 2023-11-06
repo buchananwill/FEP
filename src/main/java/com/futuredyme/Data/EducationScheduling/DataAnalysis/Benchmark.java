@@ -1,5 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.DataAnalysis;
 
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CategoryBandwidthToken;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
@@ -135,15 +136,21 @@ public class Benchmark {
 
             Set<ServiceProductCycle> nextSubjectSet = groupedCycles.get(key);
 
+            Set<CategoryBandwidthToken> tokenSet = new HashSet<>();
+
             List<ServiceProductCycle> cyclesList = new ArrayList<>(nextSubjectSet);
             List<ServiceProductCycle> serviceProductCycles = nextSubjectSet.stream()
-                    .filter(lessonCycle -> lessonCycle.getRequiredProvidersNumber() > 0)
+                    .filter(lessonCycle -> lessonCycle.getCategoryBandwidthToken().getValue() > 0)
                     .toList();
             for (ServiceProductCycle serviceProductCycle : serviceProductCycles
             ) {
-                float requiredTeachersNumber = serviceProductCycle.getRequiredProvidersNumber();
+                CategoryBandwidthToken categoryBandwidthToken = serviceProductCycle.getCategoryBandwidthToken();
+                if (!tokenSet.contains(categoryBandwidthToken)) {
+                float requiredTeachersNumber = categoryBandwidthToken.getValue();
                 for (int teacher = 1; teacher < requiredTeachersNumber; teacher++) {
                     cyclesList.add(serviceProductCycle.shallowCopyThisCycle());
+                }
+                tokenSet.add(categoryBandwidthToken);
                 }
             }
             System.out.println("Number of periods in " + cyclesList.size() + " " + key + " cycles: " + cyclesList.stream().mapToInt(ServiceProductCycle::getSize).sum());

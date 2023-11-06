@@ -21,7 +21,7 @@ public class SubjectConcurrencyLimitFunction extends AllocationCostFunction{
     @SchedulingLogic.SchedulingConstraint("Hard: limits total concurrency per AcademicSubject per CycleSubSpan.")
     @Override
     public Double apply(CombinedCycleSubSpan combinedCycleSubSpan) {
-        int existingConcurrency = concurrencySnapshot.getMaxConcurrency(serviceProductCategory, combinedCycleSubSpan);
+        int existingConcurrency = concurrencySnapshot.getPeakConcurrencyAcrossThisCombinedCycleSubSpan(serviceProductCategory, combinedCycleSubSpan);
         return existingConcurrency + bandwidth > limit ? Double.POSITIVE_INFINITY : existingConcurrency;
     }
 }

@@ -127,18 +127,6 @@ public class CycleFactoryBuilder {
 
     }
 
-    private CarouselCycleFactory createCarouselFactory(Set<ServiceProductCycleSchema> course, ServiceProductGroup serviceProductGroup) {
-
-        ServiceProductCycleSchema carouselServiceProductCycleSchema = coursePresets.getCourse(serviceProductGroup, CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME);
-
-        Set<CycleFactory> cycleFactorySet = course.stream()
-                .map(thatCourse -> new CycleFactory(thatCourse, cycleRegistry, queryEngine))
-                .collect(Collectors.toSet());
-        cycleFactorySet.forEach(this::setConstraintsActive);
-        CarouselCycleFactory carouselCycleFactory = new CarouselCycleFactory(carouselServiceProductCycleSchema, cycleFactorySet, cycleRegistry, queryEngine);
-        carouselCycleFactory.setAllocationCostCalculator(this.allocationCalculator);
-        return carouselCycleFactory;
-    }
     private CarouselCycleFactory createCarouselFactory(Carousel carousel) {
 
         ServiceProductGroup serviceProductGroup = carousel.getServiceProductGroup();
@@ -170,10 +158,10 @@ public class CycleFactoryBuilder {
         return setListEntry.getValue().stream().map(CarouselElement::getMappedElement).toList();
     }
 
-    private List<CycleFactory> replaceCoursesWithCycleFactories(List<ServiceProductCycleSchema> cours, List<CarouselCycleFactory> carouselCycleFactoryList) {
+    private List<CycleFactory> replaceCoursesWithCycleFactories(List<ServiceProductCycleSchema> course, List<CarouselCycleFactory> carouselCycleFactoryList) {
         List<CycleFactory> factories = new ArrayList<>();
-        for (int i = 0; i < cours.size(); i++) {
-            ServiceProductCycleSchema serviceProductCycleSchema = cours.get(i);
+        for (int i = 0; i < course.size(); i++) {
+            ServiceProductCycleSchema serviceProductCycleSchema = course.get(i);
             CarouselCycleFactory carouselCycleFactory = carouselCycleFactoryList.get(i);
             CycleFactory factory = carouselCycleFactory.getFactory(serviceProductCycleSchema);
             factories.add(factory);

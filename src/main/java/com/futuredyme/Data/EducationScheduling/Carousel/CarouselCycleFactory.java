@@ -1,5 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Carousel;
 
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CategoryBandwidthToken;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleAllocationCalculator;
@@ -29,6 +30,7 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
     private final Set<CycleFactory> cycleFactories;
     private final Map<ServiceProductType, CycleFactory> serviceProductTypeCycleFactoryMap = new HashMap<>();
     private final Map<ServiceProductCategory, Set<CycleFactory>> serviceProductCategorySetMap = new HashMap<>();
+    private final Map<ServiceProductCategory, CategoryBandwidthToken> serviceProductCategoryBandwidthMap = new HashMap<>();
     private final Map<EntryToken<CycleFactory>, Map<CycleFactory, EntryToken<CycleFactory>>> carouselTokenFactoryTokenMapMap = new HashMap<>();
     private final Set<Observer> observers = new HashSet<>();
     private final Set<ServiceProductCycle> finishedCycles = new HashSet<>();
@@ -50,11 +52,9 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
     }
 
     private void updateFactoryBandwidthFromSubscribersPerCategory() {
-        Map<ServiceProductCategory, Integer> bandwidthCache = new HashMap<>();
-
         for (CycleFactory cycleFactory : cycleFactories) {
             ServiceProductCategory productCategory = cycleFactory.getCourse().getServiceProductType().getProductCategory();
-            int bandwidthPerServiceProductCategory = bandwidthCache.computeIfAbsent(
+            CategoryBandwidthToken bandwidthPerServiceProductCategory = this.serviceProductCategoryBandwidthMap.computeIfAbsent(
                     productCategory,
                     k-> carousel.getBandwidthPerServiceProductCategory(productCategory)
             );
@@ -73,16 +73,10 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
         this.cycleFactories.forEach(cycleFactory -> serviceProductTypeCycleFactoryMap.put(cycleFactory.getCourse().getServiceProductType(), cycleFactory));
     }
 
-    public CarouselCycleFactory(ServiceProductCycleSchema carouselServiceProductCycleSchema, Set<CycleFactory> cycleFactories, ServiceProductCycleCache cycleCache, TimetableQuery queryEngine) {
-        super(carouselServiceProductCycleSchema, cycleCache, queryEngine);
-        this.cycleFactories = cycleFactories;
-        taskBatchTreeSet = new TreeSet<>(TaskBatch.getComparator());
-    }
-
     private Stream<ServiceProductCycleSchema> extractSchemasOnCarousel(Carousel carousel) {
         return carousel.getCarouselCourses().stream()
                         .filter(serviceProductCycleSchema -> carousel.getSubscribers().stream()
-                                .anyMatch(serviceProductCycleOrderItem -> serviceProductCycleOrderItem
+                                .anyMatch(serviceProductCycleOrderItem -> serviceProductCycleOrderItem.isActive() && serviceProductCycleOrderItem
                                         .getserviceProductCycleSchema().equals(serviceProductCycleSchema)));
 
     }
@@ -202,7 +196,7 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
 
     @Override
     public int getTotalTaskBandwidth() {
-        return cycleFactories.stream().mapToInt(CycleFactory::getTotalTaskBandwidth).sum();
+        return serviceProductCategoryBandwidthMap.values().stream().mapToInt(CategoryBandwidthToken::getValue).sum();
     }
 
     @Override

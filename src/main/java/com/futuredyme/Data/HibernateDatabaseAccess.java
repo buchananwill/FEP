@@ -2,6 +2,7 @@ package com.futuredyme.Data;
 
 
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CategoryBandwidthToken;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.SpanAllocation;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.SpanAllocationSize;
@@ -58,6 +59,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(AssetRoleType.class)
                 .addAnnotatedClass(ConsumptionUnit.class)
                 .addAnnotatedClass(Carousel.class)
+                .addAnnotatedClass(CategoryBandwidthToken.class)
                 .addAnnotatedClass(CycleSubSpan.class)
                 .addAnnotatedClass(CombinedCycleSubSpan.class)
                 .addAnnotatedClass(Cycle.class)
