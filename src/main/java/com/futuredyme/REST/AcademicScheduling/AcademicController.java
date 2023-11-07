@@ -2,6 +2,7 @@ package com.futuredyme.REST.AcademicScheduling;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
+import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.REST.AcademicScheduling.DTO.*;
 import com.futuredyme.REST.AcademicScheduling.Services.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 
 @RestController
@@ -28,6 +30,7 @@ public class AcademicController {
     private AuthenticationService authenticationService;
     @Autowired
     private PremisesService premisesService;
+
 
 
     @GetMapping("/students")
@@ -61,11 +64,6 @@ public class AcademicController {
         return ElectiveService.getElectiveCarouselStoredMappings(yearGroup);
     }
 
-//    @PostMapping("/elective-preferences-by-party-ids")
-//    public List<ElectivePreferenceDTO> getElectivePreferencesByPartyId(@RequestParam(value = "partyIds") List<Long> partyIds) {
-//
-//         ElectiveService.getElectivePreferencesByPartyIds(openSession, partyIds);
-//    }
 
     @GetMapping("/electives-yeargroup-with-all-students/{yearGroupIntRank}")
     public YearGroupWithElectivesDTO getElectivesYearGroupWithAllStudents(@PathVariable Integer yearGroupIntRank) {
@@ -107,6 +105,12 @@ public class AcademicController {
     @GetMapping("/all-subjects-per-year-group-contact-time")
     public List<NamedNumberRecord> getAllSubjectPerYearGroupContactTime() {
         return CycleMetricsService.getAllServiceProductCategoryContactTimeBreakdowns();
+    }
+
+    // TODO Replace un-typed object and anonymous inner class with proper type definition.
+    @GetMapping("/get-all-periods-in-cycle")
+    public TabularDTO<String, PeriodDTO> getAllPeriodsInCycle() {
+        return ScheduleService.getAllPeriodsInCycle();
     }
 
 

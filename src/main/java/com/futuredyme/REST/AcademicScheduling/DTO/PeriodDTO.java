@@ -1,29 +1,28 @@
 package com.futuredyme.REST.AcademicScheduling.DTO;
 
-import java.time.DayOfWeek;
 import java.time.LocalTime;
 
-public class CycleSubSpanDTO {
-    private final Long cycleSubSpanId;
+public class PeriodDTO {
+    private final Long periodId;
     private LocalTime startTime;
     private LocalTime endTime;
     private String dayOfWeek;
-    private String dayOfCycle;
-    private String cycleLengthInDays;
+    private Integer dayOfCycle;
+    private Integer cycleLengthInDays;
     private String cycleId;
-    public CycleSubSpanDTO(Long cycleSubSpanId) {
-        this.cycleSubSpanId = cycleSubSpanId;
+    public PeriodDTO(Long periodId) {
+        this.periodId = periodId;
     }
 
-    public Long getCycleSubSpanId() {
-        return cycleSubSpanId;
+    public Long getPeriodId() {
+        return periodId;
     }
 
     public LocalTime getStartTime() {
         return startTime;
     }
 
-    public CycleSubSpanDTO setStartTime(LocalTime startTime) {
+    public PeriodDTO setStartTime(LocalTime startTime) {
         this.startTime = startTime;
         return this;
     }
@@ -32,7 +31,7 @@ public class CycleSubSpanDTO {
         return endTime;
     }
 
-    public CycleSubSpanDTO setEndTime(LocalTime endTime) {
+    public PeriodDTO setEndTime(LocalTime endTime) {
         this.endTime = endTime;
         return this;
     }
@@ -41,26 +40,26 @@ public class CycleSubSpanDTO {
         return dayOfWeek;
     }
 
-    public CycleSubSpanDTO setDayOfWeek(String dayOfWeek) {
+    public PeriodDTO setDayOfWeek(String dayOfWeek) {
         this.dayOfWeek = dayOfWeek;
         return this;
     }
 
-    public String getDayOfCycle() {
+    public Integer getDayOfCycle() {
         return dayOfCycle;
 
     }
 
-    public CycleSubSpanDTO setDayOfCycle(String dayOfCycle) {
+    public PeriodDTO setDayOfCycle(Integer dayOfCycle) {
         this.dayOfCycle = dayOfCycle;
         return this;
     }
 
-    public String getCycleLengthInDays() {
+    public Integer getCycleLengthInDays() {
         return cycleLengthInDays;
     }
 
-    public CycleSubSpanDTO setCycleLengthInDays(String cycleLengthInDays) {
+    public PeriodDTO setCycleLengthInDays(Integer cycleLengthInDays) {
         this.cycleLengthInDays = cycleLengthInDays;
         return this;
     }
@@ -70,7 +69,7 @@ public class CycleSubSpanDTO {
 
     }
 
-    public CycleSubSpanDTO setCycleId(String cycleId) {
+    public PeriodDTO setCycleId(String cycleId) {
         this.cycleId = cycleId;
         return this;
     }

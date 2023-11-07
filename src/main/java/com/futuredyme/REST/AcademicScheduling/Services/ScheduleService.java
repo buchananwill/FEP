@@ -1,23 +1,70 @@
 package com.futuredyme.REST.AcademicScheduling.Services;
 
-import com.futuredyme.REST.AcademicScheduling.DTO.ScheduleCell;
-import com.futuredyme.REST.AcademicScheduling.DTO.ScheduleInstance;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
+import com.futuredyme.REST.AcademicScheduling.DTO.*;
 import com.futuredyme.Data.HibernateDatabaseAccess;
 import com.futuredyme.Utils.StringUtils;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 
 import java.time.DayOfWeek;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
 public class ScheduleService {
 
 
+    public static TabularDTO<String, PeriodDTO> getAllPeriodsInCycle() {
+        List<CellDataAndMetaData<PeriodDTO>> responseList = new ArrayList<>();
+        TabularDTO<String, PeriodDTO> responseObject = new TabularDTO<>(0, 0, new ArrayList<>(), new ArrayList<>());
+        Transaction tx = null;
+        try (SessionFactory sessionFactory = HibernateDatabaseAccess.getUpdateSessionFactory(); Session session = sessionFactory.openSession();) {
+            tx = session.beginTransaction();
+            List<CycleSubSpan> fromCycleSubSpan = session.createSelectionQuery("from CycleSubSpan ", CycleSubSpan.class)
+                    .getResultList();
+            tx.commit();
 
+            if (fromCycleSubSpan.isEmpty()) return responseObject;
+            List<CycleSubSpan> toSort = new ArrayList<>(fromCycleSubSpan);
+            toSort.sort(Comparator.naturalOrder());
+            int row = 0;
+            int maxRow = 0;
+            int col = 0;
+            int currentDay = toSort.get(0).getZeroIndexedCycleDay();
+            List<String> headerData = new ArrayList<>();
+            headerData.add(toSort.get(0).getDayOfWeek().toString());
+            for (CycleSubSpan cycleSubSpan : toSort) {
+                if (cycleSubSpan.getZeroIndexedCycleDay() != currentDay) {
+                    maxRow = Math.max(maxRow, row);
+                    col++;
+                    row = 0;
+                    currentDay = cycleSubSpan.getZeroIndexedCycleDay();
+                    headerData.add(cycleSubSpan.getDayOfWeek().toString());
+                }
+                PeriodDTO periodDTO = new PeriodDTO(cycleSubSpan.getId())
+                        .setDayOfCycle(cycleSubSpan.getZeroIndexedCycleDay())
+                        .setCycleLengthInDays(cycleSubSpan.getParentCycle().getCycleLengthInDays())
+                        .setStartTime(cycleSubSpan.getStartTime())
+                        .setEndTime(cycleSubSpan.getEndTime())
+                        .setDayOfWeek(cycleSubSpan.getDayOfWeek().toString());
+                responseList.add(new CellDataAndMetaData<>(periodDTO, row, col));
+                    row++;
+            }
+
+            responseObject = new TabularDTO<>(maxRow, headerData.size(), headerData, responseList);
+
+
+        } catch (Exception e) {
+            if (tx != null) tx.rollback();
+            throw new RuntimeException(e);
+        }
+        return responseObject;
+    }
 
 
     public ScheduleInstance getScheduleInstance(Integer id) {

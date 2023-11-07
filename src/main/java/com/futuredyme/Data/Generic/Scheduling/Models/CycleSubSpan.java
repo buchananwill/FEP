@@ -11,6 +11,10 @@ import java.util.Objects;
 @Entity
 public class CycleSubSpan implements Comparable<CycleSubSpan> {
 
+    public Long getId() {
+        return id;
+    }
+
     @Id
     @GeneratedValue
     private Long id; // persistence ID
