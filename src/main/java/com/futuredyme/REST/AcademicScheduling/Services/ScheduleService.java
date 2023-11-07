@@ -16,58 +16,56 @@ import java.util.List;
 @Service
 public class ScheduleService {
 
-    String hql = "SELECT asub.name " +
-            "FROM LessonCycle as lc " +
-            "JOIN lc.lessons as l " +
-            "JOIN lc.course as c " +
-            "JOIN c.academicSubject as asub " +
-            "JOIN l.cycleTimespanCombinations as ctc " +
-            "JOIN ctc.cycleSubspan as css " +
-            "JOIN lc.lessonCycleEnrollments as lce " +
-            "WHERE lce.person.id = :id " +
-            "ORDER BY css.id";
+
+
 
 
     public ScheduleInstance getScheduleInstance(Integer id) {
         SessionFactory updateSession = HibernateDatabaseAccess.getUpdateSessionFactory();
         Session session = updateSession.openSession();
 
-        List<String> cellContentList = session.createSelectionQuery(
-                        "select pbas " +
-                                " from ServiceProductCycle as lc " +
-                                "join lc.combinedCycleSubspans as l " +
-                                "join lc.serviceProductCycleSchema as spcs " +
-                                "join spcs.serviceProductType.name as pbas " +
-                                "join l.cycleSubSpans as css " +
-                                "join lc.enrolledPersons as ep " +
-                                "where ep.party_id = :requestedScheduleId " +
-                                "order by css.id", String.class)
-                .setParameter("requestedScheduleId", id)
-                .getResultList();
+        ScheduleInstance scheduleInstance = null;
+        try {
+            List<String> cellContentList = session.createSelectionQuery(
+                            "select pbas " +
+                                    " from ServiceProductCycle as lc " +
+                                    "join lc.combinedCycleSubspans as l " +
+                                    "join lc.serviceProductCycleSchema as spcs " +
+                                    "join spcs.serviceProductType.name as pbas " +
+                                    "join l.cycleSubSpans as css " +
+                                    "join lc.enrolledPersons as ep " +
+                                    "where ep.party_id = :requestedScheduleId " +
+                                    "order by css.id", String.class)
+                    .setParameter("requestedScheduleId", id)
+                    .getResultList();
 
-        List<ScheduleCell> scheduleCellList = cellContentList.stream().map(subjectName -> {
-            ScheduleCell scheduleCell = new ScheduleCell();
-            scheduleCell.setPrincipalValue(StringUtils.toTitleCase(subjectName));
-            scheduleCell.setLeftBottom("Te.");
-            scheduleCell.setRightBottom("Rm.");
-            return scheduleCell;
-        }).toList();
+            List<ScheduleCell> scheduleCellList = cellContentList.stream().map(subjectName -> {
+                ScheduleCell scheduleCell = new ScheduleCell();
+                scheduleCell.setPrincipalValue(StringUtils.toTitleCase(subjectName));
+                scheduleCell.setLeftBottom("Te.");
+                scheduleCell.setRightBottom("Rm.");
+                return scheduleCell;
+            }).toList();
 
-        List<String> headerCells = new ArrayList<>();
-        headerCells.add("Period");
-        for (int i = 0; i < 10; i++) {
-            int dayValue = i % 5 + 1;
-            headerCells.add(DayOfWeek.of(dayValue).toString());
-        }
-        ScheduleInstance scheduleInstance = new ScheduleInstance();
-        scheduleInstance.setHeaderLabels(headerCells);
-        List<List<ScheduleCell>> tableRows = scheduleInstance.getTableRows();
-        for (int i = 0; i < 6; i++) {
-            List<ScheduleCell> scheduleCells = getRowOfCells(i, scheduleCellList);
-            tableRows.add(scheduleCells);
-        }
-
+            List<String> headerCells = new ArrayList<>();
+            headerCells.add("Period");
+            for (int i = 0; i < 10; i++) {
+                int dayValue = i % 5 + 1;
+                headerCells.add(DayOfWeek.of(dayValue).toString());
+            }
+            scheduleInstance = new ScheduleInstance();
+            scheduleInstance.setHeaderLabels(headerCells);
+            List<List<ScheduleCell>> tableRows = scheduleInstance.getTableRows();
+            for (int i = 0; i < 6; i++) {
+                List<ScheduleCell> scheduleCells = getRowOfCells(i, scheduleCellList);
+                tableRows.add(scheduleCells);
+            }
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } finally {
         session.close();
+        updateSession.close();
+        }
 
         return scheduleInstance;
 

@@ -1,33 +1,32 @@
 package com.futuredyme;
 
-import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
-import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
-import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
-import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
-import com.futuredyme.Data.EducationScheduling.Boxes.SingleLayerCycleBox;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxBuilder;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxCache;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryBuilder;
+import com.futuredyme.Data.EducationScheduling.Boxes.SingleLayerCycleBox;
+import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCache;
-import com.futuredyme.Data.EducationScheduling.School.Builders.PreComputedQueueSchoolBuilder;
-import com.futuredyme.Data.EducationScheduling.School.Builders.GroundworksByAcademicLevelOnly;
-import com.futuredyme.Data.EducationScheduling.School.Groundworks;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryBuilder;
+import com.futuredyme.Data.EducationScheduling.DataAnalysis.Benchmark;
 import com.futuredyme.Data.EducationScheduling.DataAnalysis.ResourceMetrics;
+import com.futuredyme.Data.EducationScheduling.School.Builders.GroundworksByAcademicLevelOnly;
+import com.futuredyme.Data.EducationScheduling.School.Builders.PreComputedQueueSchoolBuilder;
+import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
+import com.futuredyme.Data.EducationScheduling.School.Groundworks;
 import com.futuredyme.Data.EducationScheduling.School.TaskQueueBuilder;
-import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
-import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
-import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
-import com.futuredyme.Data.HungarianAuction.Process.AllocationAuction;
 import com.futuredyme.Data.Generic.PersonCache;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
-import com.futuredyme.Data.EducationScheduling.DataAnalysis.Benchmark;
-import com.futuredyme.GUI.UISetup;
-import com.futuredyme.REST.AcademicScheduling.Services.ElectiveService;
-import com.futuredyme.Sandbox.*;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
+import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
 import com.futuredyme.Data.HibernateDatabaseAccess;
+import com.futuredyme.Data.HungarianAuction.Process.AllocationAuction;
+import com.futuredyme.REST.AcademicScheduling.Services.ElectiveService;
+import com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase;
+import com.futuredyme.Sandbox.JuddFixedCycles;
 import org.hibernate.Session;
+import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 
 import java.util.*;
@@ -50,15 +49,17 @@ public class Main {
 
     public static void main(String[] args) {
 
-        UISetup.initLAF();
 
-        Session openSession = HibernateDatabaseAccess.getUpdateSessionFactory().openSession();
-        Transaction tx = null;
-        buildTimetableFromDatabase(tx, openSession);
+        try (SessionFactory updateSessionFactory = HibernateDatabaseAccess.getUpdateSessionFactory(); Session openSession = updateSessionFactory.openSession()) {
+            buildTimetableFromDatabase(openSession);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
 
     }
 
-    private static void buildTimetableFromDatabase(Transaction tx, Session openSession) {
+    private static void buildTimetableFromDatabase(Session openSession) {
+        Transaction tx = null;
         try {
             tx = openSession.beginTransaction();
 
@@ -143,10 +144,6 @@ public class Main {
 //                personCache.getAllEntries().stream().filter(person -> integers.contains(getYearGroupInt(personCache.getCurrentAcademicLevel(person)))).forEach(preComputedQueueSchoolBuilder::enrollPerson);
             }
 
-            List<SingleLayerCycleBox> singleLayerCycleBoxList = cycleBoxCache.getPersonBoxesMap().values().stream().toList();
-
-//            GUITest GUITestFrame = new GUITest(juddCycleSchema, singleLayerCycleBoxList, cycleRegistry);
-
 
             if (auctionState == AllocationAuction.AuctionState.SUCCESS) {
                 Benchmark.benchmarkFacultySizeEfficiency(new TimetableQuery(juddCycleSchema), cycleRegistry);
@@ -154,16 +151,15 @@ public class Main {
             }
 
 
-//        persistEntityList(openSession, new ArrayList<>(cycleRegistry.getAllLessonCycles()));
-//        openSession.flush();
+        persistEntityList(openSession, new ArrayList<>(cycleRegistry.getAllLessonCycles()));
+        openSession.flush();
 
 
-            openSession.close();
+            tx.commit();
+
         } catch (Exception e) {
             if (tx != null && tx.isActive()) tx.rollback();
             e.printStackTrace();
-        } finally {
-            openSession.close();
         }
     }
 

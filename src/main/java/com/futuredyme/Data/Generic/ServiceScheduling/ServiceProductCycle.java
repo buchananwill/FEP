@@ -44,12 +44,7 @@ public class ServiceProductCycle implements CanTessellate<CycleFactory>{
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private ServiceProductCycleSchema serviceProductCycleSchema;
     private boolean completedStatus = false;
-
-    public void setProviderBandwidth(CategoryBandwidthToken categoryBandwidthToken) {
-        this.categoryBandwidthRecord = categoryBandwidthToken;
-    }
-
-    @ManyToOne
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private CategoryBandwidthToken categoryBandwidthRecord = null;
 
     public ServiceProductCycle(ServiceProductCycleSchema serviceProductCycleSchema) {
@@ -59,7 +54,12 @@ public class ServiceProductCycle implements CanTessellate<CycleFactory>{
         this.serviceProductCycleSchema = serviceProductCycleSchema;
         this.sessionId = subjectIdentifier.getNextID(serviceProductCycleSchema.getServiceProductType().getProductCategory());
     }
+
     public ServiceProductCycle() {
+    }
+
+    public void setProviderBandwidth(CategoryBandwidthToken categoryBandwidthToken) {
+        this.categoryBandwidthRecord = categoryBandwidthToken;
     }
 
 public ServiceProductCycle shallowCopyThisCycle() {

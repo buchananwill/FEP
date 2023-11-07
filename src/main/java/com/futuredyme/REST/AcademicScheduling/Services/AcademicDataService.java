@@ -10,6 +10,7 @@ import com.futuredyme.Data.HibernateDatabaseAccess;
 
 import com.futuredyme.REST.AcademicScheduling.DTO.AllSubjectsContactTimeDTO;
 import org.hibernate.Session;
+import org.hibernate.SessionFactory;
 import org.hibernate.query.Query;
 import org.springframework.stereotype.Service;
 
@@ -18,11 +19,11 @@ import java.util.List;
 @Service
 public class AcademicDataService {
     public static List<ServiceProductCycleSchema> getCourses() {
-        List<ServiceProductCycleSchema> cours;
-        try (Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession()) {
-            cours = session.createSelectionQuery("from ServiceProductCycleSchema ", ServiceProductCycleSchema.class).getResultList();
+        List<ServiceProductCycleSchema> course;
+        try (SessionFactory updateSessionFactory = HibernateDatabaseAccess.getUpdateSessionFactory(); Session session = updateSessionFactory.openSession()) {
+            course = session.createSelectionQuery("from ServiceProductCycleSchema ", ServiceProductCycleSchema.class).getResultList();
         }
-        return cours;
+        return course;
     }
 
     public static ServiceProductGroup getServiceProductGroup(Session session, int serviceProductId) {

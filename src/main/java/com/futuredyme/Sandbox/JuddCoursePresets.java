@@ -33,6 +33,7 @@ public class JuddCoursePresets implements CoursePresets {
         TestPersistence.persistEntityList(session, juddCoursePresets.carouselMap);
         session.flush();
         });
+        dropAndCreateSession.close();
     }
 
     @Override

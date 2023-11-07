@@ -6,6 +6,7 @@ import com.futuredyme.Data.HibernateDatabaseAccess;
 import com.futuredyme.REST.AcademicScheduling.DTO.AllSubjectsContactTimeDTO;
 import com.futuredyme.REST.AcademicScheduling.DTO.NamedNumberRecord;
 import org.hibernate.Session;
+import org.hibernate.SessionFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.List;
 public class CycleMetricsService {
     public static AllSubjectsContactTimeDTO getAllSubjectsContactTimeDTO() {
         AllSubjectsContactTimeDTO responseObject = null;
-        try (Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession()) {
+        try (SessionFactory updateSessionFactory = HibernateDatabaseAccess.getUpdateSessionFactory(); Session session = updateSessionFactory.openSession()) {
             PreSchedulingAnalysis preSchedulingAnalysis = new PreSchedulingAnalysis(session);
             responseObject = preSchedulingAnalysis.getFullSchoolSummary(session);
         }
@@ -22,7 +23,7 @@ public class CycleMetricsService {
 
     public static NamedNumberRecord getSingleServiceProductCategoryContactTimeBreakdown(String serviceProductCategoryName) {
         NamedNumberRecord responseObject = null;
-        try (Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession()) {
+        try (SessionFactory updateSessionFactory = HibernateDatabaseAccess.getUpdateSessionFactory(); Session session = updateSessionFactory.openSession()){
             PreSchedulingAnalysis preSchedulingAnalysis = new PreSchedulingAnalysis(session);
             responseObject = preSchedulingAnalysis.getSingleSubjectByYearGroupBreakdown(serviceProductCategoryName);
         }
@@ -31,7 +32,7 @@ public class CycleMetricsService {
 
     public static List<NamedNumberRecord> getAllServiceProductCategoryContactTimeBreakdowns() {
         List<NamedNumberRecord> responseObject = new ArrayList<>();
-        try (Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession()) {
+        try (SessionFactory updateSessionFactory = HibernateDatabaseAccess.getUpdateSessionFactory(); Session session = updateSessionFactory.openSession()) {
             PreSchedulingAnalysis preSchedulingAnalysis = new PreSchedulingAnalysis(session);
             List<ServiceProductCategory> serviceProductCategories = session.createSelectionQuery("from ServiceProductCategory spc " +
                             "where spc.id > :fromIndex", ServiceProductCategory.class)

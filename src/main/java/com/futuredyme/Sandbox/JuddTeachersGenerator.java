@@ -15,6 +15,7 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRoleType;
 import com.futuredyme.Data.HibernateDatabaseAccess;
 import com.futuredyme.REST.AcademicScheduling.Services.AcademicDataService;
 import org.hibernate.Session;
+import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 
 import java.util.*;
@@ -31,7 +32,8 @@ public class JuddTeachersGenerator {
     private final PartyRoleRelationshipType employmentRelationshipType;
 
     public static void main(String[] args) {
-        try (Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession()) {
+        SessionFactory updateSessionFactory = HibernateDatabaseAccess.getUpdateSessionFactory();
+        try (Session session = updateSessionFactory.openSession()) {
             Transaction transaction = session.beginTransaction();
             CoursePresets coursePresets = new JuddCoursePresetsFromDatabase(session);
             JuddTeachersGenerator juddTeachersGenerator = new JuddTeachersGenerator(session);
@@ -49,6 +51,8 @@ public class JuddTeachersGenerator {
             session.persist(juddFaculty);
             session.flush();
             transaction.commit();
+        } finally {
+            updateSessionFactory.close();
         }
 
     }

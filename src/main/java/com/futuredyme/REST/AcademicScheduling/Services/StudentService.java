@@ -9,6 +9,7 @@ import com.futuredyme.REST.AcademicScheduling.DTO.StudentDTO;
 import com.futuredyme.REST.AcademicScheduling.DTO.YearGroupDTO;
 import org.hibernate.Hibernate;
 import org.hibernate.Session;
+import org.hibernate.SessionFactory;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 
@@ -93,51 +94,53 @@ public class StudentService {
 
     public static List<StudentDTO> getStudentsByPartyID(List<Long> partyIDlist) {
         List<StudentDTO> studentDTOList = new ArrayList<>();
-        HibernateDatabaseAccess.getUpdateSessionFactory()
-                .inTransaction(session -> {
-                    List<Person> responsePersonList = session.createSelectionQuery("select p " +
-                                    "from Person p " +
-                                    "where p.party_id IN :partyIDlist", Person.class)
-                            .setParameter("partyIDlist", partyIDlist)
-                            .getResultList()
-                            .stream().toList();
+
+        try (SessionFactory updateSessionFactory = HibernateDatabaseAccess.getUpdateSessionFactory()) {
+            updateSessionFactory.inTransaction(session -> {
+                List<Person> responsePersonList = session.createSelectionQuery("select p " +
+                                "from Person p " +
+                                "where p.party_id IN :partyIDlist", Person.class)
+                        .setParameter("partyIDlist", partyIDlist)
+                        .getResultList()
+                        .stream().toList();
 
 
-                    List<PartyRelationship> yearGroupMembership = session.createSelectionQuery("from PartyRelationship pr " +
-                                    "where pr.name = :yearGroupMembership", PartyRelationship.class)
-                            .setParameter("yearGroupMembership", YEAR_GROUP_MEMBERSHIP_TYPE_NAME)
-                            .getResultList();
+                List<PartyRelationship> yearGroupMembership = session.createSelectionQuery("from PartyRelationship pr " +
+                                "where pr.name = :yearGroupMembership", PartyRelationship.class)
+                        .setParameter("yearGroupMembership", YEAR_GROUP_MEMBERSHIP_TYPE_NAME)
+                        .getResultList();
 
-                    List<PartyGroup> yearGroupCohortList = session.createSelectionQuery("from PartyGroup pg " +
-                                    "where pg.partyGroupType.name like :entryYear", PartyGroup.class)
-                            .setParameter("entryYear", "%" + ENTRY_YEAR_COHORT_GROUP_NAME_PREFIX + "%")
-                            .getResultList();
+                List<PartyGroup> yearGroupCohortList = session.createSelectionQuery("from PartyGroup pg " +
+                                "where pg.partyGroupType.name like :entryYear", PartyGroup.class)
+                        .setParameter("entryYear", "%" + ENTRY_YEAR_COHORT_GROUP_NAME_PREFIX + "%")
+                        .getResultList();
 
-                    responsePersonList.forEach(person ->
-                    {
-                        Long party_id = person.getParty_id();
-                        Optional<Party> partyOptional = yearGroupMembership.stream().filter(findYearGroupMembership -> findYearGroupMembership.getToParty().getParty_id().equals(party_id)).map(PartyRelationship::getFromParty).findFirst();
-                        int yearGroupInt = 0;
+                responsePersonList.forEach(person ->
+                {
+                    Long party_id = person.getParty_id();
+                    Optional<Party> partyOptional = yearGroupMembership.stream().filter(findYearGroupMembership -> findYearGroupMembership.getToParty().getParty_id().equals(party_id)).map(PartyRelationship::getFromParty).findFirst();
+                    int yearGroupInt = 0;
 //                                = getYearGroupInt(yearGroup);
-                        if (partyOptional.isPresent()) {
-                            try {
-                                Party party = partyOptional.get();
-                                if (party instanceof PartyGroup yearGroupCohort) {
-                                    String name = yearGroupCohort.getName();
-                                    String entryYear = name.substring(name.lastIndexOf(" "));
-                                    int entryYearInt = Integer.parseInt(entryYear);
-                                    yearGroupInt = convertEntryYearToYearGroupInt(entryYearInt);
-                                }
-                            } catch (Exception e) {
-                                System.out.println(e.getMessage() + " - using default Year Group Value: 0");
+                    if (partyOptional.isPresent()) {
+                        try {
+                            Party party = partyOptional.get();
+                            if (party instanceof PartyGroup yearGroupCohort) {
+                                String name = yearGroupCohort.getName();
+                                String entryYear = name.substring(name.lastIndexOf(" "));
+                                int entryYearInt = Integer.parseInt(entryYear);
+                                yearGroupInt = convertEntryYearToYearGroupInt(entryYearInt);
                             }
+                        } catch (Exception e) {
+                            System.out.println(e.getMessage() + " - using default Year Group Value: 0");
                         }
+                    }
 
-                        StudentDTO studentDTO = StudentDTO.extractFromPerson(person, yearGroupInt);
-                        studentDTOList.add(studentDTO);
-                    });
-                    session.close();
+                    StudentDTO studentDTO = StudentDTO.extractFromPerson(person, yearGroupInt);
+                    studentDTOList.add(studentDTO);
                 });
+                session.close();
+            });
+        }
         return studentDTOList;
     }
 

@@ -1,9 +1,5 @@
 package com.futuredyme.Data.Generic.Scheduling.Models;
 
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
-import com.futuredyme.Data.HungarianAuction.Elements.TaskCost;
-import com.futuredyme.Data.HungarianAuction.Elements.TaskRequest;
-import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 
@@ -17,7 +13,7 @@ public class CycleSubSpan implements Comparable<CycleSubSpan> {
 
     @Id
     @GeneratedValue
-    private long id; // persistence ID
+    private Long id; // persistence ID
 
     public TimeSpan getTimeSpan() {
         return timeSpan;

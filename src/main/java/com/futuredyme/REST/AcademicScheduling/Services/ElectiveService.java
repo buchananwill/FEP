@@ -17,6 +17,7 @@ import com.futuredyme.REST.AcademicScheduling.DTO.ElectivePreferenceDTO;
 import com.futuredyme.REST.AcademicScheduling.DTO.StudentDTO;
 import com.futuredyme.REST.AcademicScheduling.DTO.YearGroupWithElectivesDTO;
 import org.hibernate.Session;
+import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
@@ -163,7 +164,8 @@ public class ElectiveService {
     public static YearGroupWithElectivesDTO getYearGroupWithElectives(Integer yearGroupIntRank) {
         YearGroupWithElectivesDTO responseDTO = null;
         Transaction tx = null;
-        Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession();
+        SessionFactory updateSessionFactory = HibernateDatabaseAccess.getUpdateSessionFactory();
+        Session session = updateSessionFactory.openSession();
         try {
             tx = session.beginTransaction();
             PartyGroup yearGroup = StudentService.getSingleYearGroup(session, yearGroupIntRank);
@@ -175,11 +177,13 @@ public class ElectiveService {
             List<Integer> rowsAndColumns = getCarouselRowsAndColumns(session, yearGroupIntRank);
 
             responseDTO = new YearGroupWithElectivesDTO(getYearGroupInt(yearGroup), rowsAndColumns.get(0), rowsAndColumns.get(1), studentDTOList, electiveDTOS, electivePreferenceDTOList);
+            tx.commit();
         } catch (Exception e) {
             e.printStackTrace();
             if (tx != null) session.close();
         } finally {
             session.close();
+            updateSessionFactory.close();
         }
         return responseDTO;
     }
@@ -237,7 +241,8 @@ public class ElectiveService {
     }
 
     public static Map<Long, List<ElectivePreferenceDTO>> putCarouselAssignments(Map<Long, List<ElectivePreferenceDTO>> updatedCarouselAssignments) {
-        HibernateDatabaseAccess.getUpdateSessionFactory().inTransaction(session -> {
+        SessionFactory updateSessionFactory = HibernateDatabaseAccess.getUpdateSessionFactory();
+                updateSessionFactory.inTransaction(session -> {
             List<ServiceProductCycleOrder> updatedRankings = new ArrayList<>();
 
             List<ServiceProductCycleOrder> electiveRankingsFromPartyIds = getElectiveRankingsFromPartyIds(session, updatedCarouselAssignments.keySet());
@@ -284,8 +289,9 @@ public class ElectiveService {
 
 
             electiveRankingsFromPartyIds.forEach(session::persist);
-
+            session.flush();
         });
+                updateSessionFactory.close();
         return updatedCarouselAssignments;
     }
 
