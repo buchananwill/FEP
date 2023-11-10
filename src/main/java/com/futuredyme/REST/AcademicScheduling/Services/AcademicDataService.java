@@ -8,7 +8,6 @@ import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.HibernateDatabaseAccess;
 
-import com.futuredyme.REST.AcademicScheduling.DTO.AllSubjectsContactTimeDTO;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.query.Query;
@@ -18,9 +17,16 @@ import java.util.List;
 
 @Service
 public class AcademicDataService {
-    public static List<ServiceProductCycleSchema> getCourses() {
+
+    private  final SessionFactory sessionFactory;
+
+    public AcademicDataService(SessionFactory sessionFactory) {
+        this.sessionFactory = sessionFactory;
+    }
+
+    public List<ServiceProductCycleSchema> getCourses() {
         List<ServiceProductCycleSchema> course;
-        try (SessionFactory updateSessionFactory = HibernateDatabaseAccess.getUpdateSessionFactory(); Session session = updateSessionFactory.openSession()) {
+        try (Session session = sessionFactory.openSession()) {
             course = session.createSelectionQuery("from ServiceProductCycleSchema ", ServiceProductCycleSchema.class).getResultList();
         }
         return course;

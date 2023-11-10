@@ -30,13 +30,20 @@ import static com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase.getYearGroupI
 
 @Service
 public class ElectiveService {
-    public static List<List<ElectiveDTO>> getElectiveCarouselStoredMappings(Integer yearGroupInt) {
-        List<ServiceProductCycleOrder> serviceProductCycleOrders = getElectiveRankings(yearGroupInt);
+
+    private final SessionFactory sessionFactory;
+
+    public ElectiveService(SessionFactory sessionFactory) {
+        this.sessionFactory = sessionFactory;
+    }
+
+    public List<List<ElectiveDTO>> getElectiveCarouselStoredMappings(StudentService studentService, Integer yearGroupInt) {
+        List<ServiceProductCycleOrder> serviceProductCycleOrders = getElectiveRankings(studentService, yearGroupInt);
 
         return ElectiveService.extractElectiveDTOs(serviceProductCycleOrders);
     }
-    public static List<List<ElectiveDTO>> getElectiveCarouselDefaultMappings(Integer yearGroupRank) {
-        List<ServiceProductCycleOrder> serviceProductCycleOrders = getElectiveRankings(yearGroupRank);
+    public List<List<ElectiveDTO>> getElectiveCarouselDefaultMappings(StudentService studentService, Integer yearGroupRank) {
+        List<ServiceProductCycleOrder> serviceProductCycleOrders = getElectiveRankings(studentService, yearGroupRank);
 
 //        Integer electiveCarouselLength = getElectiveCarouselLength(yearGroupRank);
 
@@ -106,14 +113,14 @@ public class ElectiveService {
         return pivotedList;
     }
 
-    public static List<ServiceProductCycleOrder> getElectiveRankings(Integer yearGroupRank) {
-        List<PartyGroup> yearGroups = StudentService.getYearGroups(List.of(yearGroupRank));
+    public List<ServiceProductCycleOrder> getElectiveRankings(StudentService studentService, Integer yearGroupRank) {
+        List<PartyGroup> yearGroups = studentService.getYearGroups(List.of(yearGroupRank));
         PartyGroup yearGroup = yearGroups.get(0);
 
         Set<Long> personIdSet = yearGroup.getMembersOfGroup().stream().filter(party -> party instanceof Person).map(Party::getParty_id).collect(Collectors.toSet());
 
 
-        try (Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession()) {
+        try (Session session = sessionFactory.openSession()) {
             return getElectiveRankingsFromPartyIds(session, personIdSet);
         }
     }
@@ -161,11 +168,11 @@ public class ElectiveService {
                 .toList();
     }
 
-    public static YearGroupWithElectivesDTO getYearGroupWithElectives(Integer yearGroupIntRank) {
+    public YearGroupWithElectivesDTO getYearGroupWithElectives(Integer yearGroupIntRank) {
         YearGroupWithElectivesDTO responseDTO = null;
         Transaction tx = null;
-        SessionFactory updateSessionFactory = HibernateDatabaseAccess.getUpdateSessionFactory();
-        Session session = updateSessionFactory.openSession();
+
+        Session session = sessionFactory.openSession();
         try {
             tx = session.beginTransaction();
             PartyGroup yearGroup = StudentService.getSingleYearGroup(session, yearGroupIntRank);
@@ -183,7 +190,6 @@ public class ElectiveService {
             if (tx != null) session.close();
         } finally {
             session.close();
-            updateSessionFactory.close();
         }
         return responseDTO;
     }
@@ -240,9 +246,9 @@ public class ElectiveService {
         return carouselListMap;
     }
 
-    public static Map<Long, List<ElectivePreferenceDTO>> putCarouselAssignments(Map<Long, List<ElectivePreferenceDTO>> updatedCarouselAssignments) {
-        SessionFactory updateSessionFactory = HibernateDatabaseAccess.getUpdateSessionFactory();
-                updateSessionFactory.inTransaction(session -> {
+    public Map<Long, List<ElectivePreferenceDTO>> putCarouselAssignments(Map<Long, List<ElectivePreferenceDTO>> updatedCarouselAssignments) {
+
+                sessionFactory.inTransaction(session -> {
             List<ServiceProductCycleOrder> updatedRankings = new ArrayList<>();
 
             List<ServiceProductCycleOrder> electiveRankingsFromPartyIds = getElectiveRankingsFromPartyIds(session, updatedCarouselAssignments.keySet());
@@ -291,7 +297,6 @@ public class ElectiveService {
             electiveRankingsFromPartyIds.forEach(session::persist);
             session.flush();
         });
-                updateSessionFactory.close();
         return updatedCarouselAssignments;
     }
 

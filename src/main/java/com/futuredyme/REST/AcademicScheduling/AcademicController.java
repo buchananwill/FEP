@@ -1,11 +1,9 @@
 package com.futuredyme.REST.AcademicScheduling;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.REST.AcademicScheduling.DTO.*;
 import com.futuredyme.REST.AcademicScheduling.Services.*;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
@@ -19,12 +17,14 @@ public class AcademicController {
 
 
 
-    public AcademicController(StudentService studentService, ScheduleService scheduleService, ElectiveService electiveService, AuthenticationService authenticationService, PremisesService premisesService) {
+    public AcademicController(StudentService studentService, ScheduleService scheduleService, ElectiveService electiveService, AuthenticationService authenticationService, PremisesService premisesService, AcademicDataService academicDataService, CycleMetricsService cycleMetricsService) {
         this.studentService = studentService;
         this.scheduleService = scheduleService;
         this.electiveService = electiveService;
         this.authenticationService = authenticationService;
         this.premisesService = premisesService;
+        this.academicDataService = academicDataService;
+        this.cycleMetricsService = cycleMetricsService;
     }
 
     private final StudentService studentService;
@@ -36,6 +36,10 @@ public class AcademicController {
     private final AuthenticationService authenticationService;
 
     private final PremisesService premisesService;
+
+    private final AcademicDataService academicDataService;
+
+    private final CycleMetricsService cycleMetricsService;
 
 
 
@@ -56,7 +60,7 @@ public class AcademicController {
 
     @GetMapping("/yeargroups")
     public List<YearGroupDTO> getYearGroups(@RequestParam(value = "yearGroups", required = false) List<Integer> yearGroups) {
-        return StudentService.getYearGroupDTOs(yearGroups);
+        return studentService.getYearGroupDTOs(yearGroups);
     }
 
     @GetMapping("/schedules")
@@ -67,50 +71,50 @@ public class AcademicController {
 
     @GetMapping("/electives-stored")
     public List<List<ElectiveDTO>> getElectivesStored(@RequestParam(value = "yearGroup") Integer yearGroup) {
-        return ElectiveService.getElectiveCarouselStoredMappings(yearGroup);
+        return electiveService.getElectiveCarouselStoredMappings(studentService, yearGroup);
     }
 
 
     @GetMapping("/electives-yeargroup-with-all-students/{yearGroupIntRank}")
     public YearGroupWithElectivesDTO getElectivesYearGroupWithAllStudents(@PathVariable Integer yearGroupIntRank) {
         System.out.println("Request logged" + yearGroupIntRank);
-        return ElectiveService.getYearGroupWithElectives(yearGroupIntRank);
+        return electiveService.getYearGroupWithElectives(yearGroupIntRank);
     }
 
     @PutMapping("/electives/option-block-assignments")
     public Map<Long, List<ElectivePreferenceDTO>> putUpdatedCarouselAssignments(@RequestBody Map<Long, List<ElectivePreferenceDTO>> updatedCarouselAssignments) {
-        return ElectiveService.putCarouselAssignments(updatedCarouselAssignments);
+        return electiveService.putCarouselAssignments(updatedCarouselAssignments);
 
     }
 
 
     @GetMapping("/electives-default")
     public List<List<ElectiveDTO>> getElectivesDefault(@RequestParam(value = "yearGroup") Integer yearGroup) {
-        return ElectiveService.getElectiveCarouselDefaultMappings(yearGroup);
+        return electiveService.getElectiveCarouselDefaultMappings(studentService, yearGroup);
     }
     @PostMapping("/class-rooms")
     public List<ClassRoomDTO> getClassRooms() {
-        return PremisesService.getClassRooms();
+        return premisesService.getClassRooms();
     }
 
     @GetMapping("/courses")
     public List<ServiceProductCycleSchema> getCourses() {
-        return AcademicDataService.getCourses();
+        return academicDataService.getCourses();
     }
 
     @GetMapping("/all-subjects-contact-time")
     public AllSubjectsContactTimeDTO getAllSubjectsContactTime() {
-        return CycleMetricsService.getAllSubjectsContactTimeDTO();
+        return cycleMetricsService.getAllSubjectsContactTimeDTO();
 
     }
 
     @GetMapping("/single-subject-per-year-group-contact-time")
     public NamedNumberRecord getSingleSubjectPerYearGroupContactTime(@RequestParam(value = "subjectName") String subjectName) {
-        return CycleMetricsService.getSingleServiceProductCategoryContactTimeBreakdown(subjectName);
+        return cycleMetricsService.getSingleServiceProductCategoryContactTimeBreakdown(subjectName);
     }
     @GetMapping("/all-subjects-per-year-group-contact-time")
     public List<NamedNumberRecord> getAllSubjectPerYearGroupContactTime() {
-        return CycleMetricsService.getAllServiceProductCategoryContactTimeBreakdowns();
+        return cycleMetricsService.getAllServiceProductCategoryContactTimeBreakdowns();
     }
 
     // TODO Replace un-typed object and anonymous inner class with proper type definition.

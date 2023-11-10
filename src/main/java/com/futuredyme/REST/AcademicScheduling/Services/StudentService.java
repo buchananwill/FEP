@@ -33,7 +33,7 @@ public class StudentService {
         this.sessionFactory = sessionFactory;
     }
 
-    public static List<StudentDTO> getStudents() {
+    public  List<StudentDTO> getStudents() {
         List<YearGroupDTO> yearGroupDTOS = getYearGroupDTOs(new ArrayList<>());
         return yearGroupDTOS.stream().flatMap(yearGroupDTO -> yearGroupDTO.getStudentList().stream()).sorted(getYearThenNameComparator()).limit(100).toList();
     }
@@ -43,16 +43,16 @@ public class StudentService {
     }
 
 
-    public static List<YearGroupDTO> getYearGroupDTOs(List<Integer> yearGroupRankList) {
+    public List<YearGroupDTO> getYearGroupDTOs(List<Integer> yearGroupRankList) {
         List<PartyGroup> fromYearGroup;
         fromYearGroup = getYearGroups(yearGroupRankList);
 
         return fromYearGroup.stream().map(StudentService::convertYearGroupToDTO).toList();
     }
 
-    public static List<PartyGroup> getYearGroups(List<Integer> yearGroups) {
+    public List<PartyGroup> getYearGroups(List<Integer> yearGroups) {
 
-        try (Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession()) {
+        try (Session session = sessionFactory.openSession()) {
             if (yearGroups == null || yearGroups.isEmpty()) {
                 return getAllYearGroups(session);
             } else {
@@ -62,7 +62,7 @@ public class StudentService {
 
     }
 
-    public static List<PartyGroup> getAllYearGroups(Session session) {
+    public List<PartyGroup> getAllYearGroups(Session session) {
         List<PartyGroup> resultList = session.createSelectionQuery("from PartyGroup pg " +
                         "join PartyGroupType pgt on pg.partyGroupType = pgt " +
                         "where pgt.name = :pgtName", PartyGroup.class)
@@ -94,7 +94,7 @@ public class StudentService {
         return yearGroup.getMembersOfGroup().stream().filter(party -> party.getClass().equals(Person.class)).map(party -> (Person) party).map(person -> StudentDTO.extractFromPerson(person, yearGroupInt)).toList();
     }
 
-    public static List<StudentDTO> getStudentsByName(String q) {
+    public  List<StudentDTO> getStudentsByName(String q) {
         return getYearGroupDTOs(new ArrayList<>()).stream().flatMap(yearGroupDTO -> yearGroupDTO.getStudentList().stream()).sorted(getYearThenNameComparator()).filter(studentDTO -> studentDTO.name().toLowerCase().contains(q.toLowerCase())).limit(100).toList();
     }
 

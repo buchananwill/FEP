@@ -8,6 +8,7 @@ import com.futuredyme.Sandbox.CoreTypes;
 import com.futuredyme.Data.HibernateDatabaseAccess;
 import com.futuredyme.Sandbox.JuddVenueAssetCreation;
 import org.hibernate.Session;
+import org.hibernate.SessionFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -19,10 +20,17 @@ import java.util.stream.Collectors;
 
 @Service
 public class PremisesService {
-    public static List<ClassRoomDTO> getClassRooms() {
+
+    private final SessionFactory sessionFactory;
+
+    public PremisesService(SessionFactory sessionFactory) {
+        this.sessionFactory = sessionFactory;
+    }
+
+    public List<ClassRoomDTO> getClassRooms() {
         List<ClassRoomDTO> responseList = new ArrayList<>();
 
-        HibernateDatabaseAccess.getUpdateSessionFactory().inTransaction(session -> {
+        sessionFactory.inTransaction(session -> {
             AssetType classroom = getAssetType(session, CoreTypes.CLASS_ROOM_ASSET_TYPE_NAME);
 
             AssetType premises = getAssetType(session, CoreTypes.PREMISES_ASSET_TYPE_NAME);
