@@ -9,8 +9,8 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServicePartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRoleType;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
-import com.futuredyme.REST.AcademicScheduling.Services.AcademicDataService;
-import com.futuredyme.REST.AcademicScheduling.Services.StudentService;
+import com.futuredyme.Spring.AcademicScheduling.Services.AcademicDataService;
+import com.futuredyme.Spring.AcademicScheduling.Services.StudentService;
 import com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase;
 import org.hibernate.Session;
 
@@ -39,7 +39,7 @@ public class PersonCache implements PersonRegistryReadOnly {
     }
 
     public PersonCache(Session openSession) {
-        ServiceProductGroupType academicLevel = AcademicDataService.getUniquelyNamedEntityByName(openSession, ACADEMIC_LEVEL_NAME, ServiceProductGroupType.class);
+        ServiceProductGroupType academicLevel = AcademicDataService.getUniquelyNamedEntityByName(openSession, ACADEMIC_YEAR_NAME, ServiceProductGroupType.class);
 
         this.yearGroup = AcademicDataService.getUniquelyNamedEntityByName(openSession, YEAR_GROUP_TYPE_NAME, PartyGroupType.class);
 

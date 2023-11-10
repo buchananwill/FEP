@@ -5,6 +5,9 @@ import com.futuredyme.Data.Generic.Scheduling.Models.TimeSpan;
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
 import com.futuredyme.Data.HibernateDatabaseAccess;
+import org.hibernate.SessionFactory;
+import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import java.time.DayOfWeek;
 import java.time.Duration;
@@ -15,11 +18,18 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+@Component
 public class JuddTimetableConstants {
 
-    public static void main(String[] args) {
-        HibernateDatabaseAccess.getUpdateSessionFactory().inTransaction(session -> {
-            session.persist(JuddTimetableConstants.buildTimetable());
+    private final SessionFactory sessionFactory;
+
+    public JuddTimetableConstants(SessionFactory sessionFactory) {
+        this.sessionFactory = sessionFactory;
+    }
+
+    public void run() {
+        this.sessionFactory.inTransaction(session -> {
+            session.persist(this.buildTimetable());
             session.flush();
                 }
         );
@@ -129,7 +139,7 @@ public class JuddTimetableConstants {
         return endTime;
     }
 
-    public static Cycle buildTimetable() {
+    public Cycle buildTimetable() {
         Map<LocalTime, TimeSpan> timeDivisionMap = new HashMap<>();
 
         Cycle juddCycle = new Cycle(14);

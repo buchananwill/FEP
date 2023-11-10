@@ -1,38 +1,37 @@
 package com.futuredyme.Data.EducationScheduling.School;
 
-import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
-import com.futuredyme.Sandbox.SubjectName;
+import com.futuredyme.Data.Generic.Services.ServiceProductType;
 
 import java.util.List;
 import java.util.Set;
 
 public interface CoursePresets {
-    ServiceProductCycleSchema getCourse(ServiceProductGroup serviceProductGroup, SubjectName subjectName);
-    ServiceProductCycleSchema getCourse(ServiceProductGroup serviceProductGroup, String subjectName);
 
-    Set<ServiceProductCycleSchema> getObligatoryCourses(ServiceProductGroup serviceProductGroup);
+    ServiceProductCycleSchema getCourse(ServiceProductCategory yearGroupProductCategory, String subjectName);
+
+    Set<ServiceProductCycleSchema> getObligatoryCourses(ServiceProductCategory yearGroupProductCategory);
 
     int getTeachersPerSubject(ServiceProductCategory subject);
 
-    Set<ServiceProductCycleSchema> getOptionalCourses(ServiceProductGroup serviceProductGroup);
+    Set<ServiceProductCycleSchema> getOptionalCourses(ServiceProductCategory yearGroupProductCategory);
 
-    int getIndependentTutorGroupSize(ServiceProductGroup serviceProductGroup);
+    int getIndependentTutorGroupSize(ServiceProductCategory yearGroupProductCategory);
 
-    List<Integer> getPermittedIntersectionFactors(ServiceProductGroup serviceProductGroup);
+    List<Integer> getPermittedIntersectionFactors(ServiceProductCategory serviceProductGroup);
 
-    int getElectivesPerStudent(ServiceProductGroup serviceProductGroup);
+    int getElectivesPerStudent(ServiceProductCategory yearGroupProductCategory);
 
-    List<Integer> getCarouselLessonAllocation(ServiceProductGroup serviceProductGroup);
+    List<Integer> getCarouselLessonAllocation(ServiceProductCategory yearGroupProductCategory);
 
-    int getBandwdithLimit(ServiceProductCategory subject);
+    int getBandwidthLimit(ServiceProductCategory subject);
 
     Set<ServiceProductCategory> getAllSubjects();
 
-    ServiceProductGroup getServiceProductGroup(int academicLevelValue);
+    ServiceProductCategory getServiceProductCategory(int academicLevelValue);
 
     Set<ServiceProductCycleSchema> getAllCourses();
 
-    ServiceProductCategory getSecondarySchoolTeaching();
+    ServiceProductType getSecondarySchoolTeaching();
 }

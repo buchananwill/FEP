@@ -5,11 +5,13 @@ import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetGroupType;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetType;
 import com.futuredyme.Data.HibernateDatabaseAccess;
-import com.futuredyme.REST.AcademicScheduling.Services.PremisesService;
+import com.futuredyme.Spring.AcademicScheduling.Services.PremisesService;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -17,19 +19,34 @@ import java.util.stream.Stream;
 
 import static com.futuredyme.Data.Generic.PhysicalEntities.TestPersistence.persistEntityList;
 
+@Component
 public class JuddVenueAssetCreation {
+
+    private final SessionFactory sessionFactory;
 
     public static final String THE_JUDD_SCHOOL = "The Judd School";
 
-    private final AssetType classRoom;
-    private final AssetType premises;
-    private final AssetGroupType floor;
-    private final AssetGroupType building;
-    private final AssetGroupType campus;
+    private AssetType classRoom;
+    private  AssetType premises;
+    private  AssetGroupType floor;
+    private  AssetGroupType building;
+    private  AssetGroupType campus;
 
 
-    public static void main(String[] args) {
+    public void run() {
 
+        Session session = sessionFactory.openSession();
+        Transaction tx = null;
+        AssetGroup theJuddSchool = null;
+
+        try {
+            tx = session.beginTransaction();
+
+        this.classRoom = PremisesService.getAssetType(session, CoreTypes.CLASS_ROOM_ASSET_TYPE_NAME);
+        this.building = PremisesService.getAssetGroupType(session, CoreTypes.BUILDING_ASSET_TYPE_NAME);
+        this.premises = PremisesService.getAssetType(session, CoreTypes.PREMISES_ASSET_TYPE_NAME);
+        this.campus = PremisesService.getAssetGroupType(session, CoreTypes.CAMPUS_ASSET_GROUP_TYPE_NAME);
+        this.floor = PremisesService.getAssetGroupType(session, CoreTypes.FLOOR_OF_BUILDING_ASSET_TYPE_NAME);
 
 
         Stream<List<String>> libRooms = createRoomStream("L01, L02, L03", "L11, L12, L13, L14, L15, PL5", "L21");
@@ -58,29 +75,24 @@ public class JuddVenueAssetCreation {
         List<String> burtonFloors = createFloorList("First Floor, Entrance Level");
         List<String> ashtonFloors = createFloorList("First Floor");
 
-        SessionFactory updateSessionFactory = HibernateDatabaseAccess.getUpdateSessionFactory();
-        AssetGroup theJuddSchool = null;
-
-        Session session = updateSessionFactory.openSession();
-        Transaction tx = null;
-        JuddVenueAssetCreation juddVenueAssetCreation = new JuddVenueAssetCreation(session);
-
-        try {
-            tx = session.beginTransaction();
-
-
-            AssetGroup libraryBuilding = juddVenueAssetCreation.buildingBuilder("Guy Hands Library Building", libFloors, libRooms, session);
-            AssetGroup cohenBuilding = juddVenueAssetCreation.buildingBuilder("Cohen Building", cohenFloors, cohenRooms, session);
-            AssetGroup andrewJuddeBuilding = juddVenueAssetCreation.buildingBuilder("Andrew Judde Building", juddeFloors, juddeBuildingRooms, session);
-            AssetGroup atwellBuilding = juddVenueAssetCreation.buildingBuilder("Laurence Atwell Building", atwellFloors, atwellRooms, session);
-            AssetGroup lawtonsHouse = juddVenueAssetCreation.buildingBuilder("Lawtons House", lawtonsFloors, lawtonsRooms, session);
-            AssetGroup dukeBuilding = juddVenueAssetCreation.buildingBuilder("Neville Duke Building", dukeFloors, dukeRooms, session);
-            AssetGroup burtonMusicCentre = juddVenueAssetCreation.buildingBuilder("Sir Humphrey Burton Music Centre", burtonFloors, burtonMusicRooms, session);
-            AssetGroup ashtonBuilding = juddVenueAssetCreation.buildingBuilder("Ashton Building", ashtonFloors, ashtonRooms, session);
 
 
 
-            theJuddSchool = new AssetGroup(THE_JUDD_SCHOOL, juddVenueAssetCreation.premises, juddVenueAssetCreation.campus, List.of(libraryBuilding, cohenBuilding, andrewJuddeBuilding, atwellBuilding, lawtonsHouse, dukeBuilding, burtonMusicCentre, ashtonBuilding));
+
+
+
+            AssetGroup libraryBuilding = this.buildingBuilder("Guy Hands Library Building", libFloors, libRooms, session);
+            AssetGroup cohenBuilding = this.buildingBuilder("Cohen Building", cohenFloors, cohenRooms, session);
+            AssetGroup andrewJuddeBuilding = this.buildingBuilder("Andrew Judde Building", juddeFloors, juddeBuildingRooms, session);
+            AssetGroup atwellBuilding = this.buildingBuilder("Laurence Atwell Building", atwellFloors, atwellRooms, session);
+            AssetGroup lawtonsHouse = this.buildingBuilder("Lawtons House", lawtonsFloors, lawtonsRooms, session);
+            AssetGroup dukeBuilding = this.buildingBuilder("Neville Duke Building", dukeFloors, dukeRooms, session);
+            AssetGroup burtonMusicCentre = this.buildingBuilder("Sir Humphrey Burton Music Centre", burtonFloors, burtonMusicRooms, session);
+            AssetGroup ashtonBuilding = this.buildingBuilder("Ashton Building", ashtonFloors, ashtonRooms, session);
+
+
+
+            theJuddSchool = new AssetGroup(THE_JUDD_SCHOOL, this.premises, this.campus, List.of(libraryBuilding, cohenBuilding, andrewJuddeBuilding, atwellBuilding, lawtonsHouse, dukeBuilding, burtonMusicCentre, ashtonBuilding));
             session.persist(theJuddSchool);
 
             tx.commit();
@@ -102,7 +114,7 @@ public class JuddVenueAssetCreation {
 
             assets.forEach(System.out::println);
 
-            List<Asset> classrooms = assets.stream().filter(asset -> asset.getAssetType().equals(juddVenueAssetCreation.classRoom)).toList();
+            List<Asset> classrooms = assets.stream().filter(asset -> asset.getAssetType().equals(this.classRoom)).toList();
 
             classrooms.forEach(System.out::println);
 
@@ -132,13 +144,10 @@ public class JuddVenueAssetCreation {
         return completedBuilding;
     }
 
-    public JuddVenueAssetCreation(Session session) {
+    public JuddVenueAssetCreation(SessionFactory sessionFactory) {
+        this.sessionFactory = sessionFactory;
 
-        this.classRoom = PremisesService.getAssetType(session, CoreTypes.CLASS_ROOM_ASSET_TYPE_NAME);
-        this.building = PremisesService.getAssetGroupType(session, CoreTypes.BUILDING_ASSET_TYPE_NAME);
-        this.premises = PremisesService.getAssetType(session, CoreTypes.PREMISES_ASSET_TYPE_NAME);
-        this.campus = PremisesService.getAssetGroupType(session, CoreTypes.CAMPUS_ASSET_GROUP_TYPE_NAME);
-        this.floor = PremisesService.getAssetGroupType(session, CoreTypes.FLOOR_OF_BUILDING_ASSET_TYPE_NAME);
+
     }
 
     private Asset roomBuilder(String name) {

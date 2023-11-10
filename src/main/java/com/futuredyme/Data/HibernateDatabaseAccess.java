@@ -89,6 +89,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(ServiceProduct.class)
                 .addAnnotatedClass(ServiceProductCategory.class)
                 .addAnnotatedClass(ServiceProductCategoryType.class)
+                .addAnnotatedClass(ServiceProductCategoryTypeClosure.class)
                 .addAnnotatedClass(ServiceProductCycleOrderItem.class)
                 .addAnnotatedClass(ServiceProductCycleSchema.class)
                 .addAnnotatedClass(ServiceProductDelivery.class)

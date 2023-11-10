@@ -44,42 +44,42 @@ public class JuddFixedCycles implements FixedCycles {
 
 
         fixedCycleMap.put(
-                courseDatabase.getServiceProductGroup(7),
-                Set.of(gamesFixedCycle(courseDatabase.getServiceProductGroup(7), DayOfWeek.FRIDAY, List.of(0, 1)),
-                        registrationFixedCycle(courseDatabase.getServiceProductGroup(7), List.of(0, 1))
+                courseDatabase.getServiceProductCategory(7),
+                Set.of(gamesFixedCycle(courseDatabase.getServiceProductCategory(7), DayOfWeek.FRIDAY, List.of(0, 1)),
+                        registrationFixedCycle(courseDatabase.getServiceProductCategory(7), List.of(0, 1))
                 )
         );
-        fixedCycleMap.put(courseDatabase.getServiceProductGroup(8),
-                Set.of(gamesFixedCycle(courseDatabase.getServiceProductGroup(8), DayOfWeek.MONDAY, List.of(0, 1)),
-                        registrationFixedCycle(courseDatabase.getServiceProductGroup(8), List.of(0, 1))
+        fixedCycleMap.put(courseDatabase.getServiceProductCategory(8),
+                Set.of(gamesFixedCycle(courseDatabase.getServiceProductCategory(8), DayOfWeek.MONDAY, List.of(0, 1)),
+                        registrationFixedCycle(courseDatabase.getServiceProductCategory(8), List.of(0, 1))
                 )
         );
-        fixedCycleMap.put(courseDatabase.getServiceProductGroup(9),
-                Set.of(gamesFixedCycle(courseDatabase.getServiceProductGroup(9), DayOfWeek.TUESDAY, List.of(0, 1)),
-                        registrationFixedCycle(courseDatabase.getServiceProductGroup(9), List.of(0, 1))
+        fixedCycleMap.put(courseDatabase.getServiceProductCategory(9),
+                Set.of(gamesFixedCycle(courseDatabase.getServiceProductCategory(9), DayOfWeek.TUESDAY, List.of(0, 1)),
+                        registrationFixedCycle(courseDatabase.getServiceProductCategory(9), List.of(0, 1))
                 )
         );
-        fixedCycleMap.put(courseDatabase.getServiceProductGroup(10),
-                Set.of(gamesFixedCycle(courseDatabase.getServiceProductGroup(10), DayOfWeek.THURSDAY, List.of(0)),
-                        registrationFixedCycle(courseDatabase.getServiceProductGroup(10), List.of(0, 1))
+        fixedCycleMap.put(courseDatabase.getServiceProductCategory(10),
+                Set.of(gamesFixedCycle(courseDatabase.getServiceProductCategory(10), DayOfWeek.THURSDAY, List.of(0)),
+                        registrationFixedCycle(courseDatabase.getServiceProductCategory(10), List.of(0, 1))
                 )
         );
-        fixedCycleMap.put(courseDatabase.getServiceProductGroup(11),
-                Set.of(gamesFixedCycle(courseDatabase.getServiceProductGroup(11), DayOfWeek.WEDNESDAY, List.of(0)),
+        fixedCycleMap.put(courseDatabase.getServiceProductCategory(11),
+                Set.of(gamesFixedCycle(courseDatabase.getServiceProductCategory(11), DayOfWeek.WEDNESDAY, List.of(0)),
 //                        gamesFixedCycle(YearGroup.YEAR_11, DayOfWeek.WEDNESDAY, List.of(1)),
-                        registrationFixedCycle(courseDatabase.getServiceProductGroup(11), List.of(0, 1))
+                        registrationFixedCycle(courseDatabase.getServiceProductCategory(11), List.of(0, 1))
                 )
         );
-        fixedCycleMap.put(courseDatabase.getServiceProductGroup(12),
-                Set.of(gamesFixedCycle(courseDatabase.getServiceProductGroup(12), DayOfWeek.WEDNESDAY, List.of(0)),
-                        gamesFixedCycle(courseDatabase.getServiceProductGroup(12), DayOfWeek.WEDNESDAY, List.of(1)),
-                        formPeriodCycle(courseDatabase.getServiceProductGroup(12), DayOfWeek.FRIDAY, 0),
-                        registrationFixedCycle(courseDatabase.getServiceProductGroup(12), List.of(0, 1))
+        fixedCycleMap.put(courseDatabase.getServiceProductCategory(12),
+                Set.of(gamesFixedCycle(courseDatabase.getServiceProductCategory(12), DayOfWeek.WEDNESDAY, List.of(0)),
+                        gamesFixedCycle(courseDatabase.getServiceProductCategory(12), DayOfWeek.WEDNESDAY, List.of(1)),
+                        formPeriodCycle(courseDatabase.getServiceProductCategory(12), DayOfWeek.FRIDAY, 0),
+                        registrationFixedCycle(courseDatabase.getServiceProductCategory(12), List.of(0, 1))
                 )
         );
-        fixedCycleMap.put(courseDatabase.getServiceProductGroup(13),
-                Set.of(formPeriodCycle(courseDatabase.getServiceProductGroup(13), DayOfWeek.FRIDAY, 1),
-                        registrationFixedCycle(courseDatabase.getServiceProductGroup(13), List.of(0, 1)))
+        fixedCycleMap.put(courseDatabase.getServiceProductCategory(13),
+                Set.of(formPeriodCycle(courseDatabase.getServiceProductCategory(13), DayOfWeek.FRIDAY, 1),
+                        registrationFixedCycle(courseDatabase.getServiceProductCategory(13), List.of(0, 1)))
         );
     }
 

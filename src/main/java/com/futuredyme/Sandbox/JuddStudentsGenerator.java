@@ -1,5 +1,6 @@
 package com.futuredyme.Sandbox;
 
+import com.futuredyme.Data.EducationScheduling.Carousel.ElectiveCarouselOptimisation;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.*;
 import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
@@ -11,9 +12,12 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRoleType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
 import com.futuredyme.Data.HibernateDatabaseAccess;
-import com.futuredyme.REST.AcademicScheduling.Services.AcademicDataService;
-import com.futuredyme.REST.AcademicScheduling.Services.StudentService;
+import com.futuredyme.Spring.AcademicScheduling.Services.AcademicDataService;
+import com.futuredyme.Spring.AcademicScheduling.Services.StudentService;
 import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
+import org.springframework.stereotype.Component;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -21,15 +25,18 @@ import java.util.stream.Collectors;
 import static com.futuredyme.Data.Generic.PhysicalEntities.TestPersistence.persistEntityList;
 import static com.futuredyme.Sandbox.CoreTypes.*;
 
+@Component
 public class JuddStudentsGenerator {
 
+    private final SessionFactory sessionFactory;
 
-    private final ServiceRoleType formGroup;
-    private final ServiceRoleType educationServiceRoleType;
-    private final PartyGroupType studentGroupType;
-    private final PartyGroupType yearGroupCohort;
-    private final PartyRoleRelationshipType pastoralCareRelationship;
-    private final PartyRelationshipType membershipRelationship;
+
+    private ServiceRoleType formGroup;
+    private ServiceRoleType educationServiceRoleType;
+    private PartyGroupType studentGroupType;
+    private PartyGroupType yearGroupCohort;
+    private PartyRoleRelationshipType pastoralCareRelationship;
+    private PartyRelationshipType membershipRelationship;
     private final Map<Integer, ServiceProductGroup> serviceProductGroupMap = new HashMap<>();
     private final Map<Integer, PartyGroup> yearGroupCohortMap = new HashMap<>();
     private final Map<Integer, List<ProviderPartyRole>> formGroupMap = new HashMap<>();
@@ -38,32 +45,28 @@ public class JuddStudentsGenerator {
 
     private int currentYearGroupInit = 0;
 
-    public JuddStudentsGenerator(ServiceRoleType educationServiceRoleType, ServiceRoleType formGroup, PartyGroupType studentGroupType, PartyGroupType yearGroupCohort, PartyRoleRelationshipType pastoralCareRelationship, PartyRelationshipType membershipRelationship) {
-        this.educationServiceRoleType = educationServiceRoleType;
-        this.formGroup = formGroup;
-        this.studentGroupType = studentGroupType;
-        this.yearGroupCohort = yearGroupCohort;
-        this.pastoralCareRelationship = pastoralCareRelationship;
-        this.membershipRelationship = membershipRelationship;
+    public JuddStudentsGenerator(SessionFactory sessionFactory) {
+
+        this.sessionFactory = sessionFactory;
     }
 
-    public static void main(String[] args) {
+    public void run() {
         try (Session openSession = HibernateDatabaseAccess.getUpdateSessionFactory().openSession()) {
             openSession.beginTransaction();
 
-            ServiceRoleType serviceRoleTypeOfEducation = AcademicDataService.getUniquelyNamedEntityByName(openSession, EDUCATION_SERVICE_ROLE_TYPE, ServiceRoleType.class);
+            ServiceRoleType serviceRoleTypeOfEducation = AcademicDataService.getUniquelyNamedEntityByName(openSession, EDUCATION_TYPE_NAME, ServiceRoleType.class);
             ServiceRoleType serviceRoleTypeOfFormGroup = AcademicDataService.getUniquelyNamedEntityByName(openSession, FORM_GROUP_ROLE_TYPE_NAME, ServiceRoleType.class);
             PartyGroupType studentGroupType = AcademicDataService.getUniquelyNamedEntityByName(openSession, STUDENT_USER_ROLE_NAME, PartyGroupType.class);
             PartyGroupType yearGroupCohort = AcademicDataService.getUniquelyNamedEntityByName(openSession, YEAR_GROUP_COHORT_TYPE_NAME, PartyGroupType.class);
             PartyRelationshipType yearGroupMembership = AcademicDataService.getUniquelyNamedEntityByName(openSession, YEAR_GROUP_MEMBERSHIP_TYPE_NAME, PartyRelationshipType.class);
             PartyRoleRelationshipType pastoralCareRelationship = AcademicDataService.getUniquelyNamedEntityByName(openSession, PASTORAL_CARE_SERVICE_ROLE_TYPE, PartyRoleRelationshipType.class);
 
-            JuddStudentsGenerator studentsGenerator = new JuddStudentsGenerator(
-                    serviceRoleTypeOfEducation,
-                    serviceRoleTypeOfFormGroup,
-                    studentGroupType,
-                    yearGroupCohort, pastoralCareRelationship,
-                    yearGroupMembership);
+            this.educationServiceRoleType = serviceRoleTypeOfEducation;
+            this.formGroup = serviceRoleTypeOfFormGroup;
+            this.studentGroupType = studentGroupType;
+            this.yearGroupCohort = yearGroupCohort;
+            this.pastoralCareRelationship = pastoralCareRelationship;
+            this.membershipRelationship = yearGroupMembership;
 
             RandomNameGenerator randomNameGenerator = new RandomNameGenerator(openSession);
 
@@ -71,20 +74,20 @@ public class JuddStudentsGenerator {
             int numberOfSixthFormPerYear = 280;
 
             JuddCoursePresetsFromDatabase juddCourses = new JuddCoursePresetsFromDatabase(openSession);
-            Map<Integer, ServiceProductGroup> serviceProductGroupMap = studentsGenerator.serviceProductGroupMap;
-            Map<Integer, PartyGroup> yearGroupCohortMap = studentsGenerator.yearGroupCohortMap;
-            List<UserPartyRole> allStudents = studentsGenerator.allStudents;
+            Map<Integer, ServiceProductGroup> serviceProductGroupMap = this.serviceProductGroupMap;
+            Map<Integer, PartyGroup> yearGroupCohortMap = this.yearGroupCohortMap;
+            List<UserPartyRole> allStudents = this.allStudents;
             for (int i = 7; i < 14; i++) {
-                studentsGenerator.currentYearGroupInit = i;
+                this.currentYearGroupInit = i;
                 int studentCount = i <= 11 ? numberOfPersonsPerYearLowerSchool : numberOfSixthFormPerYear;
                 int entryYear = 2030 - i;
-                serviceProductGroupMap.put(i, juddCourses.getServiceProductGroup(i));
+                serviceProductGroupMap.put(i, juddCourses.getServiceProductCategory(i));
                 yearGroupCohortMap.put(i, new PartyGroup(yearGroupMembership, ENTRY_YEAR_COHORT_GROUP_NAME_PREFIX + " " + entryYear, yearGroupCohort));
                 List<Person> studentPersons = Utils.generatePersons(studentCount, randomNameGenerator);
                 persistEntityList(openSession, studentPersons);
-                studentPersons.forEach(studentsGenerator::addStudentToCohort);
-                List<UserPartyRole> userPartyRoleList = studentPersons.stream().map(studentsGenerator::registerStudent).toList();
-                studentsGenerator.generateFormGroups(userPartyRoleList);
+                studentPersons.forEach(this::addStudentToCohort);
+                List<UserPartyRole> userPartyRoleList = studentPersons.stream().map(this::registerStudent).toList();
+                this.generateFormGroups(userPartyRoleList);
                 allStudents.addAll(userPartyRoleList);
             }
 
@@ -100,9 +103,9 @@ public class JuddStudentsGenerator {
 
 
             Map<UserPartyRole, ServiceProductCycleOrder> personElectiveRankingMap = new HashMap<>();
-            Map<UserPartyRole, List<ServiceProductCycleSchema>> year9Electives = Utils.randomiseElectives(new ArrayList<>(studentsGenerator.getStudentsInCohort(9)), randomElectiveSubjects, serviceProductGroupMap.get(9), 5, personElectiveRankingMap);
+            Map<UserPartyRole, List<ServiceProductCycleSchema>> year9Electives = Utils.randomiseElectives(new ArrayList<>(this.getStudentsInCohort(9)), randomElectiveSubjects, serviceProductGroupMap.get(9), 5, personElectiveRankingMap);
             for (int i = 10; i < 14; i++) {
-                List<UserPartyRole> userPartyRoleList = new ArrayList<>(studentsGenerator.getStudentsInCohort(i));
+                List<UserPartyRole> userPartyRoleList = new ArrayList<>(this.getStudentsInCohort(i));
                 Map<UserPartyRole, List<ServiceProductCycleSchema>> nextElectives = Utils.randomiseElectives(userPartyRoleList, randomElectiveSubjects, serviceProductGroupMap.get(i), 4, personElectiveRankingMap);
 
             }
@@ -115,13 +118,24 @@ public class JuddStudentsGenerator {
 //            persistEntitySource(openSession, yearGroups);
             persistEntityList(openSession, serviceProductCycleOrders);
             persistEntityList(openSession, allStudents);
-            persistEntityList(openSession, studentsGenerator.relationshipList);
+            persistEntityList(openSession, this.relationshipList);
             persistEntityList(openSession, yearGroupCohortMap.values().stream().toList());
-            persistEntityList(openSession, studentsGenerator.formGroupMap.values().stream().flatMap(List::stream).toList());
+            persistEntityList(openSession, this.formGroupMap.values().stream().flatMap(List::stream).toList());
 //            persistEntitySource(openSession, personCache.getUserRoleTypesMap().values().stream().toList());
             openSession.flush();
 
         }
+
+
+        Session session = sessionFactory.openSession();
+        Transaction transaction = session.beginTransaction();
+        for (int i = 9; i < 14 ; i++) {
+            ElectiveCarouselOptimisation.initialiseAndPersistCarousels(session, i);
+        }
+        session.flush();
+        transaction.commit();
+        session.close();
+
     }
 
     private UserPartyRole registerStudent(Person person) {

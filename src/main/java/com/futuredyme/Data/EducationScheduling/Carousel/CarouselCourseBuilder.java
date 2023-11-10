@@ -1,6 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Carousel;
 
-import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
+import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.Builder;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
@@ -10,10 +10,10 @@ import java.util.List;
 
 public class CarouselCourseBuilder {
     private final Builder builder;
-    public CarouselCourseBuilder(ServiceProductGroup serviceProductGroup, ServiceProductType serviceProductType) {
+    public CarouselCourseBuilder(ServiceProductCategory serviceProductCategory, ServiceProductType serviceProductType) {
 
         this.builder = new Builder(serviceProductType);
-        this.builder.setServiceProductGroup(serviceProductGroup);
+        this.builder.setAcademicYearCategory(serviceProductCategory);
         
         builder.setAllocationType(AllocationType.YEAR_GROUP);
 

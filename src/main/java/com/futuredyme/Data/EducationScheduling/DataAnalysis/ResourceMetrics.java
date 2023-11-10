@@ -5,7 +5,6 @@ import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryRegistryReadOnly;
 import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
-import com.futuredyme.REST.AcademicScheduling.DTO.NamedNumberRecord;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
@@ -19,7 +18,7 @@ public class ResourceMetrics {
     public static int countSubjectPeriodRequirements(CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly, ServiceProductCategory subject) {
         Map<ServiceProductGroup, List<CycleFactory>> serviceProductGroupListMap = cycleFactoryRegistryReadOnly.getFactories().stream()
                 .filter(cycleFactory -> cycleFactory.getCourse().getServiceProductType().getProductCategory().getName().equalsIgnoreCase(subject.getName()))
-                .collect(Collectors.groupingBy(cycleFactory -> cycleFactory.getCourse().getServiceProductGroup()));
+                .collect(Collectors.groupingBy(cycleFactory -> cycleFactory.getCourse().getServiceProductCategory()));
 
         Map<String, Map<CategoryBandwidthToken, Integer>> serviceProducGroupNameBandwidthTokenIntegerMap = new HashMap<>();
         compileIntermediateMap(serviceProductGroupListMap, serviceProducGroupNameBandwidthTokenIntegerMap);

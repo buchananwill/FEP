@@ -1,7 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
-import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -18,15 +17,15 @@ public final class CategoryBandwidthToken {
     @Id
     private UUID uuid;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    private ServiceProductCategory serviceProductCategory;
+    private ServiceProductCategory subjectProductCategory;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    private ServiceProductGroup serviceProductGroup;
+    private ServiceProductCategory yearGroupProductCategory;
     private Integer value;
 
-    public CategoryBandwidthToken(UUID uuid, ServiceProductCategory serviceProductCategory, ServiceProductGroup serviceProductGroup, Integer value) {
+    public CategoryBandwidthToken(UUID uuid, ServiceProductCategory subjectProductCategory, ServiceProductCategory yearGroupProductCategory, Integer value) {
         this.uuid = uuid;
-        this.serviceProductCategory = serviceProductCategory;
-        this.serviceProductGroup = serviceProductGroup;
+        this.subjectProductCategory = subjectProductCategory;
+        this.yearGroupProductCategory = yearGroupProductCategory;
         this.value = value;
     }
 
@@ -37,12 +36,12 @@ public final class CategoryBandwidthToken {
         return uuid;
     }
 
-    public ServiceProductCategory getServiceProductCategory() {
-        return serviceProductCategory;
+    public ServiceProductCategory getSubjectProductCategory() {
+        return subjectProductCategory;
     }
 
-    public ServiceProductGroup getServiceProductGroup() {
-        return serviceProductGroup;
+    public ServiceProductCategory getYearGroupProductCategory() {
+        return yearGroupProductCategory;
     }
 
     public Integer getValue() {
@@ -55,22 +54,22 @@ public final class CategoryBandwidthToken {
         if (obj == null || obj.getClass() != this.getClass()) return false;
         var that = (CategoryBandwidthToken) obj;
         return Objects.equals(this.uuid, that.uuid) &&
-                Objects.equals(this.serviceProductCategory, that.serviceProductCategory) &&
-                Objects.equals(this.serviceProductGroup, that.serviceProductGroup) &&
+                Objects.equals(this.subjectProductCategory, that.subjectProductCategory) &&
+                Objects.equals(this.yearGroupProductCategory, that.yearGroupProductCategory) &&
                 Objects.equals(this.value, that.value);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(uuid, serviceProductCategory, serviceProductGroup, value);
+        return Objects.hash(uuid, subjectProductCategory, yearGroupProductCategory, value);
     }
 
     @Override
     public String toString() {
         return "CategoryBandwidthToken[" +
                 "uuid=" + uuid + ", " +
-                "serviceProductCategory=" + serviceProductCategory + ", " +
-                "serviceProductGroup=" + serviceProductGroup + ", " +
+                "serviceProductCategory=" + subjectProductCategory + ", " +
+                "serviceProductGroup=" + yearGroupProductCategory + ", " +
                 "value=" + value + ']';
     }
 

@@ -3,7 +3,7 @@ package com.futuredyme.Data.Generic.ServiceScheduling.Schema;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
-import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
+import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.HungarianAuction.Elements.EntryToken;
 import jakarta.persistence.*;
@@ -21,8 +21,8 @@ public class ServiceProductCycleSchema {
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
     private ServiceProductType serviceProductType;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    @JoinColumn(name = "service_product_group_id")
-    private ServiceProductGroup serviceProductGroup;
+    @JoinColumn(name = "service_product_cateogry_id")
+    private ServiceProductCategory serviceProductCategory;
     @OneToMany(mappedBy = "serviceProductCycleSchema", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
     private List<SpanAllocation> spanAllocations;
     private int lessonBandwidth = 1;
@@ -43,12 +43,12 @@ public class ServiceProductCycleSchema {
     public ServiceProductCycleSchema() {
     }
 
-    public ServiceProductGroup getServiceProductGroup() {
-        return serviceProductGroup;
+    public ServiceProductCategory getServiceProductCategory() {
+        return serviceProductCategory;
     }
 
-    public void setServiceProductGroup(ServiceProductGroup serviceProductGroup) {
-        this.serviceProductGroup = serviceProductGroup;
+    public void setServiceProductCategory(ServiceProductCategory serviceProductCategory) {
+        this.serviceProductCategory = serviceProductCategory;
     }
 
     public UUID getServiceProductCycleSchemaId() {

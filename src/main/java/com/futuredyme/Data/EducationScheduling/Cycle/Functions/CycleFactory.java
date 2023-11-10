@@ -88,7 +88,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         setProviderBandwidth(new CategoryBandwidthToken(
                 UUID.randomUUID(),
                 serviceProductCycleSchema.getServiceProductType().getProductCategory(),
-                serviceProductCycleSchema.getServiceProductGroup(),
+                serviceProductCycleSchema.getServiceProductCategory(),
                 serviceProductCycleSchema.getDefaultSchemaBandwidth()));
     }
 

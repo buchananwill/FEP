@@ -2,7 +2,6 @@ package com.futuredyme;
 
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxBuilder;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxCache;
-import com.futuredyme.Data.EducationScheduling.Boxes.SingleLayerCycleBox;
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCache;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryBuilder;
@@ -22,7 +21,7 @@ import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
 import com.futuredyme.Data.HibernateDatabaseAccess;
 import com.futuredyme.Data.HungarianAuction.Process.AllocationAuction;
-import com.futuredyme.REST.AcademicScheduling.Services.ElectiveService;
+import com.futuredyme.Spring.AcademicScheduling.Services.ElectiveService;
 import com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase;
 import com.futuredyme.Sandbox.JuddFixedCycles;
 import org.hibernate.Session;
@@ -100,13 +99,13 @@ public class Main {
             /*
              * Here we can switch on and off different year groups from the allocation process.
              **/
-            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(13), coursePresets.getServiceProductGroup(13), electiveChoices13, 20);
-            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(12), coursePresets.getServiceProductGroup(12), electiveChoices12, 20);
-            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(11), coursePresets.getServiceProductGroup(11), electiveChoices11, 30);
-            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(10), coursePresets.getServiceProductGroup(10), electiveChoices10, 30);
-            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(9), coursePresets.getServiceProductGroup(9), electiveChoices9, 30);
-            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(8), coursePresets.getServiceProductGroup(8), new ArrayList<>(), 30);
-            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(7), coursePresets.getServiceProductGroup(7), new ArrayList<>(), 30);
+            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(13), coursePresets.getServiceProductCategory(13), electiveChoices13, 20);
+            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(12), coursePresets.getServiceProductCategory(12), electiveChoices12, 20);
+            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(11), coursePresets.getServiceProductCategory(11), electiveChoices11, 30);
+            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(10), coursePresets.getServiceProductCategory(10), electiveChoices10, 30);
+            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(9), coursePresets.getServiceProductCategory(9), electiveChoices9, 30);
+            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(8), coursePresets.getServiceProductCategory(8), new ArrayList<>(), 30);
+            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(7), coursePresets.getServiceProductCategory(7), new ArrayList<>(), 30);
 
             TaskQueueBuilder taskQueueBuilder = new TaskQueueBuilder(cycleBoxCache, juddCycleFactoryBuilder.getCycleFactoryRegistry());
 

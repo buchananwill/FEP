@@ -4,27 +4,25 @@ import com.futuredyme.Data.EducationScheduling.Carousel.ElectiveCarouselOptimisa
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
 import com.futuredyme.Sandbox.*;
 import com.futuredyme.Data.HibernateDatabaseAccess;
+import com.futuredyme.Spring.Beans.TerminateBean;
+import com.futuredyme.Spring.MyApplication;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.ConfigurableApplicationContext;
 
+@SpringBootApplication
 public class InitDataForAllocation {
     public static void main(String[] args) {
-        CoreTypes.main(new String[1]);
-        JuddCoursePresets.main(new String[1]);
-        JuddTeachersGenerator.main(new String[1]);
-        JuddVenueAssetCreation.main(new String[1]);
-        JuddTimetableConstants.main(new String[1]);
-        JuddStudentsGenerator.main(new String[1]);
+        SpringApplication applicationContext = new  SpringApplication(InitDataForAllocation.class);
+        applicationContext.setAdditionalProfiles("init");
 
-        Session session = HibernateDatabaseAccess.getUpdateSessionFactory().openSession();
-        Transaction transaction = session.beginTransaction();
-        for (int i = 9; i < 14 ; i++) {
-            ElectiveCarouselOptimisation.initialiseAndPersistCarousels(session, i);
-        }
-        session.flush();
-        transaction.commit();
-        session.close();
+        ConfigurableApplicationContext runningApp = applicationContext.run(args);
 
+        runningApp.getBean(TerminateBean.class);
+
+        runningApp.close();
 
     }
 }

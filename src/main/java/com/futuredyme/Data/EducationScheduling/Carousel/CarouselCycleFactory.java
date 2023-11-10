@@ -17,7 +17,6 @@ import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Tessellation.Observer;
-import org.apache.logging.log4j.util.PropertySource;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -261,7 +260,7 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
     public String toString() {
         return "CarouselFactory{" +
                 serviceProductCycle.getSessionId() +
-                "; " + this.serviceProductCycle.getCourse().getServiceProductGroup().toString() +
+                "; " + this.serviceProductCycle.getCourse().getServiceProductCategory().toString() +
                 "}";
     }
 

@@ -18,11 +18,11 @@ import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
-import com.futuredyme.REST.AcademicScheduling.DTO.AllSubjectsContactTimeDTO;
-import com.futuredyme.REST.AcademicScheduling.DTO.NamedNumberRecord;
-import com.futuredyme.REST.AcademicScheduling.DTO.SubjectContactTimeDTO;
-import com.futuredyme.REST.AcademicScheduling.Services.AcademicDataService;
-import com.futuredyme.REST.AcademicScheduling.Services.ElectiveService;
+import com.futuredyme.Spring.AcademicScheduling.DTO.AllSubjectsContactTimeDTO;
+import com.futuredyme.Spring.AcademicScheduling.DTO.NamedNumberRecord;
+import com.futuredyme.Spring.AcademicScheduling.DTO.SubjectContactTimeDTO;
+import com.futuredyme.Spring.AcademicScheduling.Services.AcademicDataService;
+import com.futuredyme.Spring.AcademicScheduling.Services.ElectiveService;
 import com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase;
 import com.futuredyme.Sandbox.JuddFixedCycles;
 import org.hibernate.Session;
@@ -79,13 +79,13 @@ public class PreSchedulingAnalysis {
         /*
          * Here we can switch on and off different year groups from the allocation process.
          **/
-        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(13), coursePresets.getServiceProductGroup(13), electiveChoices13, 20);
-        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(12), coursePresets.getServiceProductGroup(12), electiveChoices12, 20);
-        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(11), coursePresets.getServiceProductGroup(11), electiveChoices11, 30);
-        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(10), coursePresets.getServiceProductGroup(10), electiveChoices10, 30);
-        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(9), coursePresets.getServiceProductGroup(9), electiveChoices9, 30);
-        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(8), coursePresets.getServiceProductGroup(8), new ArrayList<>(), 30);
-        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(7), coursePresets.getServiceProductGroup(7), new ArrayList<>(), 30);
+        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(13), coursePresets.getServiceProductCategory(13), electiveChoices13, 20);
+        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(12), coursePresets.getServiceProductCategory(12), electiveChoices12, 20);
+        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(11), coursePresets.getServiceProductCategory(11), electiveChoices11, 30);
+        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(10), coursePresets.getServiceProductCategory(10), electiveChoices10, 30);
+        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(9), coursePresets.getServiceProductCategory(9), electiveChoices9, 30);
+        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(8), coursePresets.getServiceProductCategory(8), new ArrayList<>(), 30);
+        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(7), coursePresets.getServiceProductCategory(7), new ArrayList<>(), 30);
 
         TaskQueueBuilder taskQueueBuilder = new TaskQueueBuilder(cycleBoxCache, juddCycleFactoryBuilder.getCycleFactoryRegistry());
 
@@ -130,7 +130,7 @@ public class PreSchedulingAnalysis {
     public NamedNumberRecord getSingleSubjectByYearGroupBreakdown(String serviceProductCategoryName) {
         Map<ServiceProductGroup, List<CycleFactory>> serviceProductGroupListMap = juddCycleFactoryBuilder.getCycleFactoryRegistry().getFactories().stream()
                 .filter(cycleFactory -> cycleFactory.getCourse().getServiceProductType().getProductCategory().getName().equalsIgnoreCase(serviceProductCategoryName))
-                .collect(Collectors.groupingBy(cycleFactory -> cycleFactory.getCourse().getServiceProductGroup()));
+                .collect(Collectors.groupingBy(cycleFactory -> cycleFactory.getCourse().getServiceProductCategory()));
 
         Map<String, Map<CategoryBandwidthToken, Integer>> serviceProducGroupNameBandwidthTokenIntegerMap = new HashMap<>();
         compileIntermediateMap(serviceProductGroupListMap, serviceProducGroupNameBandwidthTokenIntegerMap);
