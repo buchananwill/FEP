@@ -22,6 +22,11 @@ import java.util.stream.Stream;
 public class ServiceProductCycle implements CanTessellate<CycleFactory>{
 
         private static final SubjectSpecificCounters subjectIdentifier = SubjectSpecificCounters.getInstance();;
+    public Integer getId() {
+        return lessonCycleId;
+    }
+
+    // TODO Switch this to Long or UUID??
     @Id
     @GeneratedValue
     Integer lessonCycleId;

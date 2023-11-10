@@ -1,8 +1,8 @@
 package com.futuredyme.REST.AcademicScheduling;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
-import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.REST.AcademicScheduling.DTO.*;
 import com.futuredyme.REST.AcademicScheduling.Services.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,25 +11,31 @@ import org.springframework.web.bind.annotation.*;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 
 @RestController
 @RequestMapping("/api/academic")
 public class AcademicController {
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
 
-    @Autowired
-    private StudentService studentService;
-    @Autowired
-    private ScheduleService scheduleService;
-    @Autowired
-    private ElectiveService electiveService;
-    @Autowired
-    private AuthenticationService authenticationService;
-    @Autowired
-    private PremisesService premisesService;
+
+    public AcademicController(StudentService studentService, ScheduleService scheduleService, ElectiveService electiveService, AuthenticationService authenticationService, PremisesService premisesService) {
+        this.studentService = studentService;
+        this.scheduleService = scheduleService;
+        this.electiveService = electiveService;
+        this.authenticationService = authenticationService;
+        this.premisesService = premisesService;
+    }
+
+    private final StudentService studentService;
+
+    private final ScheduleService scheduleService;
+
+    private final ElectiveService electiveService;
+
+    private final AuthenticationService authenticationService;
+
+    private final PremisesService premisesService;
 
 
 
@@ -111,6 +117,16 @@ public class AcademicController {
     @GetMapping("/get-all-periods-in-cycle")
     public TabularDTO<String, PeriodDTO> getAllPeriodsInCycle() {
         return ScheduleService.getAllPeriodsInCycle();
+    }
+
+    @GetMapping("/get-person")
+    public Person getPerson() {
+        return studentService.getPerson();
+    }
+
+    @GetMapping("/get-all-lesson-cycles")
+    public List<LessonCycleDTO> getAllLessonCycles() {
+        return scheduleService.getAllLessonCycles();
     }
 
 

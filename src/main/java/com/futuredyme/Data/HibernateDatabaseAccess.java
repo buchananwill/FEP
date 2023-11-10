@@ -46,6 +46,7 @@ public class HibernateDatabaseAccess {
 
     }
 
+
     public static Configuration getSessionFactory() {
         return new Configuration()
                 // Add the annotated classes here

@@ -11,6 +11,7 @@ import org.hibernate.Hibernate;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -26,6 +27,11 @@ import static com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase.getYearGroupI
 @Service
 public class StudentService {
 
+    private final SessionFactory sessionFactory;
+
+    public StudentService(SessionFactory sessionFactory) {
+        this.sessionFactory = sessionFactory;
+    }
 
     public static List<StudentDTO> getStudents() {
         List<YearGroupDTO> yearGroupDTOS = getYearGroupDTOs(new ArrayList<>());
@@ -164,6 +170,19 @@ public class StudentService {
 
     public static int convertYearGroupIntToEntryYear(Integer yearGroupRankInt) {
         return LocalDate.now().getYear() - yearGroupRankInt + ENTRY_YEAR_AT_SECONDARY_UK;
+    }
+
+    public Person getPerson() {
+        List<Person> list = new ArrayList<>();
+        this.sessionFactory.inTransaction(session -> {
+
+            list.addAll(session.createSelectionQuery("from Person ", Person.class)
+                    .getResultList());
+
+
+        });
+        if (list.isEmpty()) return new Person();
+        else return list.get(0);
     }
 
     @NotNull

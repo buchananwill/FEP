@@ -1,6 +1,8 @@
 package com.futuredyme.REST.AcademicScheduling.Services;
 
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.REST.AcademicScheduling.DTO.*;
 import com.futuredyme.Data.HibernateDatabaseAccess;
 import com.futuredyme.Utils.StringUtils;
@@ -14,10 +16,42 @@ import java.time.DayOfWeek;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class ScheduleService {
 
+    private final SessionFactory sessionFactory;
+
+    public ScheduleService(SessionFactory sessionFactory) {
+        this.sessionFactory = sessionFactory;
+    }
+
+    public List<LessonCycleDTO> getAllLessonCycles() {
+        List<LessonCycleDTO> responseList = new ArrayList<>();
+        sessionFactory.inTransaction(session -> {
+            List<ServiceProductCycle> fromServiceProductCycle = session.createSelectionQuery("from ServiceProductCycle ", ServiceProductCycle.class)
+                    .getResultList();
+
+            fromServiceProductCycle.stream().map(this::extractLessonCycleDTO).forEach(responseList::add);
+
+        });
+        return responseList;
+    }
+
+    private LessonCycleDTO extractLessonCycleDTO(ServiceProductCycle serviceProductCycle) {
+        Map<Long, String> periodIdToVenuAssignmentUuidMap = serviceProductCycle.getAllPeriods().stream().map(CycleSubSpan::getId).collect(Collectors.toMap(
+                key -> key,
+                key -> ""
+        ));
+        int requiredNumberOfPeriods = serviceProductCycle.getCourse().getSpanAllocationsPerCycle();
+        String name = serviceProductCycle.getCourse().getServiceProductType().getName();
+        String subjectName = name.length() > 9 ?  name.substring(9) : name;
+        Integer id = serviceProductCycle.getId();
+        String cycleName = subjectName + " " + serviceProductCycle.getCourse().getServiceProductGroup().getName();
+        return new LessonCycleDTO(periodIdToVenuAssignmentUuidMap, new ArrayList<>(), new ArrayList<>(), requiredNumberOfPeriods, cycleName, subjectName, id );
+    }
 
     public static TabularDTO<String, PeriodDTO> getAllPeriodsInCycle() {
         List<CellDataAndMetaData<PeriodDTO>> responseList = new ArrayList<>();
@@ -37,14 +71,14 @@ public class ScheduleService {
             int col = 0;
             int currentDay = toSort.get(0).getZeroIndexedCycleDay();
             List<String> headerData = new ArrayList<>();
-            headerData.add(toSort.get(0).getDayOfWeek().toString());
+            headerData.add(toSort.get(0).getDayOfWeek().toString() + " (" + col + ")");
             for (CycleSubSpan cycleSubSpan : toSort) {
                 if (cycleSubSpan.getZeroIndexedCycleDay() != currentDay) {
                     maxRow = Math.max(maxRow, row);
                     col++;
                     row = 0;
                     currentDay = cycleSubSpan.getZeroIndexedCycleDay();
-                    headerData.add(cycleSubSpan.getDayOfWeek().toString());
+                    headerData.add(cycleSubSpan.getDayOfWeek().toString() + " (" + col + ")");
                 }
                 PeriodDTO periodDTO = new PeriodDTO(cycleSubSpan.getId())
                         .setDayOfCycle(cycleSubSpan.getZeroIndexedCycleDay())
