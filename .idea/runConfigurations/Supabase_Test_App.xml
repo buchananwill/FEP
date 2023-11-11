@@ -10,7 +10,7 @@
       <env name="JWT_SECRET" value="andthemeekshallinherittheearth" />
     </envs>
     <module name="FutureEducationParadigm.main" />
-    <option name="SPRING_BOOT_MAIN_CLASS" value="com.futuredyme.Spring.MyApplication" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="com.futuredyme.ServiceLayers.MyApplication" />
     <method v="2">
       <option name="Make" enabled="true" />
     </method>

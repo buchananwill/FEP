@@ -1,12 +1,12 @@
 package com.futuredyme.Data.EducationScheduling.School.Builders;
 
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
-import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryBuilder;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.EducationScheduling.School.Groundworks;
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Development.TimerLogger;
 import org.jetbrains.annotations.NotNull;
 
@@ -35,56 +35,56 @@ public class GroundworksByAcademicLevelOnly implements Groundworks {
      */
     
     @Override
-    public void initializeAcademicLevel(List<Person> personsToAllocate, ServiceProductGroup serviceProductGroup, List<Carousel> carousels, int formGroupSize) {
+    public void initializeAcademicLevel(List<UserPartyRole> usersToAllocate, ServiceProductCategory yearGroupProductCategory, List<Carousel> carousels, int formGroupSize) {
 
         TimerLogger timerLogger = new TimerLogger();
-        timerLogger.log("Beginning year group allocation: " + serviceProductGroup.toString());
+        timerLogger.log("Beginning year group allocation: " + yearGroupProductCategory.toString());
 
-        List<MultiLayerCycleBox> formGroupBoxes = cycleBoxBuilder.createFormGroupCycleBoxes(serviceProductGroup, personsToAllocate, formGroupSize);
+        List<MultiLayerCycleBox> formGroupBoxes = cycleBoxBuilder.createFormGroupCycleBoxes(yearGroupProductCategory, usersToAllocate, formGroupSize);
         timerLogger.log("Make the form boxes first.");
 
-        MultiLayerCycleBox academicLevelCycleBox = generateYearGroupBox(serviceProductGroup);
+        MultiLayerCycleBox academicLevelCycleBox = generateYearGroupBox(yearGroupProductCategory);
         formGroupBoxes.forEach(academicLevelCycleBox::alignBox);
         timerLogger.log("Make the Highest Level Box Next.");
 
         // Generate intersecting boxes. Inserts into hierarchy between form and year.
-        generateIntersectingBoxes(formGroupBoxes, serviceProductGroup);
+        generateIntersectingBoxes(formGroupBoxes, yearGroupProductCategory);
         timerLogger.log("Generate partially intersecting cycles and boxes.");
 
         // Initialise the lowest level factories next.
-        initFormGroupCycleFactories(serviceProductGroup, formGroupBoxes);
+        initFormGroupCycleFactories(yearGroupProductCategory, formGroupBoxes);
         timerLogger.log("Initialise the lowest level factories next.");
 
         // Initialise the intersecting factories if needed.
-        initIntersectingFactories(serviceProductGroup);
+        initIntersectingFactories(yearGroupProductCategory);
         timerLogger.log("Initialise the intersecting factories next.");
 
         // Initialise the academicLevel cycles.
-        initYearGroupFactories(serviceProductGroup, carousels);
+        initYearGroupFactories(yearGroupProductCategory, carousels);
         timerLogger.log("Initialise the academicLevel cycle factories last.");
 
 //        timerLogger.printLog();
 
      }
-    private void initIntersectingFactories(ServiceProductGroup serviceProductGroup) {
-        List<MultiLayerCycleBox> intersectingCycleBoxList = cycleBoxRegistryReadOnly.getIntersectingBoxes(serviceProductGroup);
+    private void initIntersectingFactories(ServiceProductCategory yearGroupProductCategory) {
+        List<MultiLayerCycleBox> intersectingCycleBoxList = cycleBoxRegistryReadOnly.getIntersectingBoxes(yearGroupProductCategory);
         if (intersectingCycleBoxList.isEmpty()) return;
-        cycleFactoryBuilder.createIntersectingFactories(serviceProductGroup, intersectingCycleBoxList);
+        cycleFactoryBuilder.createIntersectingFactories(yearGroupProductCategory, intersectingCycleBoxList);
     }
 
     @NotNull
-    private MultiLayerCycleBox generateYearGroupBox(ServiceProductGroup serviceProductGroup) {
-        MultiLayerCycleBox academicLevelBox = cycleBoxRegistryReadOnly.getYearGroupBox(serviceProductGroup);
+    private MultiLayerCycleBox generateYearGroupBox(ServiceProductCategory yearGroupProductCategory) {
+        MultiLayerCycleBox academicLevelBox = cycleBoxRegistryReadOnly.getYearGroupBox(yearGroupProductCategory);
         if (academicLevelBox == null) {
-            academicLevelBox = cycleBoxBuilder.createYearGroupBox(serviceProductGroup);
+            academicLevelBox = cycleBoxBuilder.createYearGroupBox(yearGroupProductCategory);
         }
         return academicLevelBox;
     }
 
-    private void initYearGroupFactories(ServiceProductGroup serviceProductGroup, List<Carousel> electiveChoices) {
-        MultiLayerCycleBox academicLevelCycleBox = cycleBoxRegistryReadOnly.getYearGroupBox(serviceProductGroup);
-        cycleFactoryBuilder.inputFixedCycles(serviceProductGroup, academicLevelCycleBox);
-        cycleFactoryBuilder.initObligatoryFactories(serviceProductGroup, academicLevelCycleBox, AllocationType.YEAR_GROUP);
+    private void initYearGroupFactories(ServiceProductCategory yearGroupProductCategory, List<Carousel> electiveChoices) {
+        MultiLayerCycleBox academicLevelCycleBox = cycleBoxRegistryReadOnly.getYearGroupBox(yearGroupProductCategory);
+        cycleFactoryBuilder.inputFixedCycles(yearGroupProductCategory, academicLevelCycleBox);
+        cycleFactoryBuilder.initObligatoryFactories(yearGroupProductCategory, academicLevelCycleBox, AllocationType.YEAR_GROUP);
         if (!electiveChoices.isEmpty()) {
             cycleFactoryBuilder.initCarouselFactories(electiveChoices);
         }
@@ -92,15 +92,15 @@ public class GroundworksByAcademicLevelOnly implements Groundworks {
 
     }
 
-    private void generateIntersectingBoxes(List<MultiLayerCycleBox> formGroupBoxes, ServiceProductGroup serviceProductGroup) {
-        int numberOfIntersectingBoxes = cycleFactoryBuilder.computeNumberOfIntersectingBoxes(serviceProductGroup, formGroupBoxes);
-        cycleBoxBuilder.createIntersectingCyclesBoxes(serviceProductGroup, numberOfIntersectingBoxes);
+    private void generateIntersectingBoxes(List<MultiLayerCycleBox> formGroupBoxes, ServiceProductCategory yearGroupProductCategory) {
+        int numberOfIntersectingBoxes = cycleFactoryBuilder.computeNumberOfIntersectingBoxes(yearGroupProductCategory, formGroupBoxes);
+        cycleBoxBuilder.createIntersectingCyclesBoxes(yearGroupProductCategory, numberOfIntersectingBoxes);
     }
 
-    private void initFormGroupCycleFactories(ServiceProductGroup serviceProductGroup, List<MultiLayerCycleBox> formGroupBoxes) {
+    private void initFormGroupCycleFactories(ServiceProductCategory yearGroupProductCategory, List<MultiLayerCycleBox> formGroupBoxes) {
         for (MultiLayerCycleBox formGroupBox : formGroupBoxes) {
             // Init the independent factories.
-            cycleFactoryBuilder.initObligatoryFactories(serviceProductGroup, formGroupBox, AllocationType.INDEPENDENT);
+            cycleFactoryBuilder.initObligatoryFactories(yearGroupProductCategory, formGroupBox, AllocationType.INDEPENDENT);
         }
 
     }

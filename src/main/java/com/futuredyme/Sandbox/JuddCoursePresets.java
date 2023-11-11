@@ -1,18 +1,21 @@
 package com.futuredyme.Sandbox;
 
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCourseBuilder;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRoleType;
 import com.futuredyme.Data.Generic.Services.*;
 import com.futuredyme.Data.Generic.PhysicalEntities.TestPersistence;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.Builder;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
-import com.futuredyme.Spring.AcademicScheduling.Services.AcademicDataService;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Services.AcademicDataService;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
+
 import static com.futuredyme.Sandbox.CoreTypes.*;
 
 
@@ -36,9 +39,10 @@ public class JuddCoursePresets implements CoursePresets {
     private final List<ServiceProductCycleSchema> carouselMap = new ArrayList<>();
     private ServiceProductType secondarySchoolTeaching;
     private ServiceProductCategory carousel;
-    private ServiceProductType carouselProductType;
+    //    private ServiceProductType carouselProductType;
     private ServiceProductCategoryType academicYear;
     private ServiceProductCategoryType academicSubject;
+    private ServiceRoleType educationServiceRoleType;
 
     public JuddCoursePresets(SessionFactory sessionFactory) {
         this.sessionFactory = sessionFactory;
@@ -53,9 +57,8 @@ public class JuddCoursePresets implements CoursePresets {
             this.carousel = AcademicDataService.getServiceProductCategory(session, CoreTypes.CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME);
             this.academicYear = AcademicDataService.getUniquelyNamedEntityByName(session, CoreTypes.ACADEMIC_YEAR_NAME, ServiceProductCategoryType.class);
             this.academicSubject = AcademicDataService.getUniquelyNamedEntityByName(session, ACADEMIC_SUBJECT_TYPE_NAME, ServiceProductCategoryType.class);
-            this.carouselProductType = AcademicDataService.getUniquelyNamedEntityByName(session, CoreTypes.CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME, ServiceProductType.class);
+            this.educationServiceRoleType = AcademicDataService.getUniquelyNamedEntityByName(session, EDUCATION_TYPE_NAME, ServiceRoleType.class);
             this.secondarySchoolTeaching = AcademicDataService.getUniquelyNamedEntityByName(session, CoreTypes.SECONDARY_SCHOOL_SERVICE_PRODUCT_TYPE_NAME, ServiceProductType.class);
-
 
 
             inputYear7and8CommonAllocations();
@@ -76,8 +79,8 @@ public class JuddCoursePresets implements CoursePresets {
 
 
             TestPersistence.persistEntityList(session, this.allCourses.stream().toList());
-        TestPersistence.persistEntityList(session, this.carouselMap);
-        session.flush();
+            TestPersistence.persistEntityList(session, this.carouselMap);
+            session.flush();
         });
 
     }
@@ -106,7 +109,7 @@ public class JuddCoursePresets implements CoursePresets {
         year7LessonAllocations.put(PHYSICS, List.of(1, 1));
     }
 
-private void inputYear8Allocations() {
+    private void inputYear8Allocations() {
         year8LessonAllocations.put(BIOLOGY, List.of(1, 1, 1));
         year8LessonAllocations.put(CHEMISTRY, List.of(1, 1, 1));
         year8LessonAllocations.put(PE, List.of(1, 1));
@@ -133,14 +136,15 @@ private void inputYear8Allocations() {
         GCSELessonAllocations.put(GcseSubjectCategories.SCIENCE, List.of(1, 1, 1, 1, 1));
     }
 
-        private void inputALevelAllocations() {
+    private void inputALevelAllocations() {
         ALevelLessonAllocations.put(ALevelSubjectCategories.FORM_PERIOD, List.of(1));
         ALevelLessonAllocations.put(ALevelSubjectCategories.GAMES, List.of(2));
         ALevelLessonAllocations.put(ALevelSubjectCategories.STANDARD_OPTION, List.of(2, 2, 2, 1, 1, 1, 1, 1));
         ALevelLessonAllocations.put(ALevelSubjectCategories.DT_AND_ART, List.of(2, 2, 2, 2, 1, 1));
         ALevelLessonAllocations.put(ALevelSubjectCategories.FLEXIBLE_CAROUSEL, List.of(2, 2, 2, 2, 1, 1, 1, 1, 1));
     }
-private void inputRegistrationAllocation() {
+
+    private void inputRegistrationAllocation() {
         year7LessonAllocations.put(REGISTRATION, List.of(1, 1));
         year8LessonAllocations.put(REGISTRATION, List.of(1, 1));
         year9LessonAllocations.put(GcseSubjectCategories.REGISTRATION, List.of(1, 1));
@@ -150,33 +154,42 @@ private void inputRegistrationAllocation() {
 
     private void compileSubjectAsCategoryMap(Session session) {
         session.createSelectionQuery("from ServiceProductCategory spc " +
-                "where spc.serviceProductCategoryType = :subject", ServiceProductCategory.class)
-                        .setParameter("subject", this.academicSubject)
-                                .getResultList()
+                        "where spc.serviceProductCategoryType = :subject", ServiceProductCategory.class)
+                .setParameter("subject", this.academicSubject)
+                .getResultList()
                 .forEach(subject -> {
-            nameToSubjectMap.put(subject.getName(), subject);
-        });
+                    nameToSubjectMap.put(subject.getName(), subject);
+                });
     }
 
     private void compileLevelMap(Session session) {
         session.createSelectionQuery("from ServiceProductCategory spc " +
-                "where spc.serviceProductCategoryType = :academicYear", ServiceProductCategory.class)
+                        "where spc.serviceProductCategoryType = :academicYear", ServiceProductCategory.class)
                 .setParameter("academicYear", this.academicYear)
                 .getResultList()
                 .forEach(serviceProductCategory -> {
-                    String name = serviceProductCategory.getName();
-                    int colonPosition = name.indexOf(":");
-                    Integer level = getLevel(serviceProductCategory);
-                    integerToAcademicYearMap.put(level, serviceProductCategory);
-                    ServiceProductType serviceProductType = new ServiceProductType.Builder(session)
-                            .setServiceProductCategory(serviceProductCategory)
-                            .setName(TEACHING_NAME + " Year " + level)
-                            .setParentType(secondarySchoolTeaching)
-                            .build();
-                    integerServiceProductTypeMap.put(level, serviceProductType);
-                    compileServiceProductTypeToSetMap(session, serviceProductType);
+                    createYearGroupProductTypes(session, serviceProductCategory);
+                    createYearGroupServiceRoleType(session, serviceProductCategory);
                 });
 
+    }
+
+    private void createYearGroupServiceRoleType(Session session, ServiceProductCategory serviceProductCategory) {
+        session.persist(new ServiceRoleType(serviceProductCategory.getName(), serviceProductCategory).setParentType(educationServiceRoleType));
+    }
+
+    private void createYearGroupProductTypes(Session session, ServiceProductCategory serviceProductCategory) {
+        String name = serviceProductCategory.getName();
+        int colonPosition = name.indexOf(":");
+        Integer level = getLevel(serviceProductCategory);
+        integerToAcademicYearMap.put(level, serviceProductCategory);
+        ServiceProductType serviceProductType = new ServiceProductType.Builder(session)
+                .setServiceProductCategory(serviceProductCategory)
+                .setName(TEACHING_NAME + " Year " + level)
+                .setParentType(secondarySchoolTeaching)
+                .build();
+        integerServiceProductTypeMap.put(level, serviceProductType);
+        compileServiceProductTypeToSetMap(session, serviceProductType);
     }
 
     private void compileTeachersPerSubjectMap(Map<String, Integer> teachersPerSubjectMap) {
@@ -203,77 +216,94 @@ private void inputRegistrationAllocation() {
         teachersPerSubjectMap.put(DESIGN_AND_T, 3);
     }
 
-        private void compileServiceProductTypeToSetMap(Session session, ServiceProductType parentType) {
+    private void compileServiceProductTypeToSetMap(Session session, ServiceProductType parentType) {
+        Set<ServiceProductType> yearGroupProductTypeSet = this.serviceProductTypeSetHashMap.computeIfAbsent(parentType, k -> new HashSet<>());
 
         this.nameToSubjectMap.values()
                 .forEach(subject -> {
-            ServiceProductType serviceProductType = new ServiceProductType.Builder(session)
-                    .setServiceProductCategory(subject)
-                    .setParentType(parentType)
-                    .setName(subject.getName())
-                    .build();
-            this.serviceProductTypeSetHashMap.computeIfAbsent(parentType, k -> new HashSet<>()).add(serviceProductType);
-            if (subject.getName().equalsIgnoreCase(MATHS) && (parentType.getName().contains(YEAR_12.toString()) || parentType.getName().contains(YEAR_13.toString()))) {
-                ServiceProductType fMaths1 = new ServiceProductType.Builder(session)
-                        .setServiceProductCategory(nameToSubjectMap.get(MATHS))
-                        .setParentType(parentType)
-                        .setName(FURTHER_MATHS_1)
-                        .build();
-                
-                ServiceProductType fMaths2 = new ServiceProductType.Builder(session)
-                        .setServiceProductCategory(nameToSubjectMap.get(MATHS))
-                        .setParentType(parentType)
-                        .setName(FURTHER_MATHS_2)
-                        .build();
-                this.serviceProductTypeSetHashMap.computeIfAbsent(parentType, k -> new HashSet<>()).add(fMaths1);
-                this.serviceProductTypeSetHashMap.computeIfAbsent(parentType, k -> new HashSet<>()).add(fMaths2);
-            }
-        });
-        
-        
+                    ServiceProductType serviceProductType = new ServiceProductType.Builder(session)
+                            .setServiceProductCategory(subject)
+                            .setParentType(parentType)
+                            .setName(parentType.getName() + ": " + subject.getName())
+                            .build();
+                    yearGroupProductTypeSet.add(serviceProductType);
+                    if (subject.getName().equalsIgnoreCase(MATHS) && (parentType.getName().contains(YEAR_12.toString()) || parentType.getName().contains(YEAR_13.toString()))) {
+                        ServiceProductType fMaths1 = new ServiceProductType.Builder(session)
+                                .setServiceProductCategory(nameToSubjectMap.get(MATHS))
+                                .setParentType(parentType)
+                                .setName(parentType.getName() + " " + FURTHER_MATHS_1)
+                                .build();
+
+                        ServiceProductType fMaths2 = new ServiceProductType.Builder(session)
+                                .setServiceProductCategory(nameToSubjectMap.get(MATHS))
+                                .setParentType(parentType)
+                                .setName(parentType.getName() + " " + FURTHER_MATHS_2)
+                                .build();
+                        yearGroupProductTypeSet.add(fMaths1);
+                        yearGroupProductTypeSet.add(fMaths2);
+                    }
+                });
+
+        ServiceProductType carouselServiceProductType = new ServiceProductType.Builder(session)
+                .setParentType(parentType)
+                .setName(CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME + " " + parentType.getName())
+                .setServiceProductCategory(carousel)
+                .build();
+
+        yearGroupProductTypeSet.add(carouselServiceProductType);
+
     }
+
     private void compileCourseMap(ServiceProductType yearGroupProductType) {
         Set<ServiceProductType> serviceProductTypes = serviceProductTypeSetHashMap.get(yearGroupProductType);
         Map<String, ServiceProductCycleSchema> subjectNameCourseMap = new HashMap<>();
-        serviceProductTypes.forEach(serviceProductType1 -> {
-            Builder builder = new Builder(serviceProductType1);
-            if (specificLessonAllocation(builder)) {
-                this.setLessonBandwidth(builder);
-                builder.setAcademicYearCategory(yearGroupProductType.getProductCategory());
-                ServiceProductCycleSchema createdServiceProductCycleSchema = builder.build();
-            subjectNameCourseMap.put(
-                    serviceProductType1.getName(),
-                    createdServiceProductCycleSchema
-            );
+        serviceProductTypes.forEach(subjectServiceProductType -> {
+            if (subjectServiceProductType.getProductCategory().equals(carousel)) {
+                createCarouselCourse(subjectServiceProductType);
+            } else {
+                Builder builder = new Builder(subjectServiceProductType);
+                if (specificLessonAllocation(builder)) {
+                    this.setLessonBandwidth(builder);
+                    ServiceProductCycleSchema createdServiceProductCycleSchema = builder.build();
+                    subjectNameCourseMap.put(
+                            subjectServiceProductType.getName(),
+                            createdServiceProductCycleSchema
+                    );
+                }
             }
 
         });
 
         yearSubjectCourseMap.put(getLevel(yearGroupProductType.getProductCategory()), subjectNameCourseMap);
-        
 
-        List<Integer> carouselLessonAllocation = this.getCarouselLessonAllocation(yearGroupProductType.getProductCategory());
+
+        allCourses.addAll(subjectNameCourseMap.values());
+    }
+
+    private void createCarouselCourse(ServiceProductType carouselServiceProductType) {
+        ServiceProductCategory yearGroupProductCategory = carouselServiceProductType.getParentType().getProductCategory();
+        List<Integer> carouselLessonAllocation = this.getCarouselLessonAllocation(yearGroupProductCategory);
         if (!carouselLessonAllocation.isEmpty()) {
-            ServiceProductCycleSchema carouselCourse = new CarouselCourseBuilder(yearGroupProductType.getProductCategory(), this.carouselProductType)
-                    .setStudentTeacherRatio(this.getIndependentTutorGroupSize(yearGroupProductType.getProductCategory()))
+            ServiceProductCycleSchema carouselCourse = new CarouselCourseBuilder(carouselServiceProductType)
+                    .setStudentTeacherRatio(this.getIndependentTutorGroupSize(yearGroupProductCategory))
                     .setLessonTokens(carouselLessonAllocation)
                     .getCourse();
             carouselMap.add(carouselCourse);
         }
-
-        allCourses.addAll(subjectNameCourseMap.values());
     }
 
     public ServiceProductCategory getConceptualAsset(String subjectName) {
         return nameToSubjectMap.get(subjectName);
     }
 
-private boolean specificLessonAllocation(Builder builder) {
+    private boolean specificLessonAllocation(Builder builder) {
         ServiceProductType serviceProductType = builder.getServiceProductType();
-    String name = serviceProductType.getName();
-    int level = getLevel(serviceProductType.getParentType().getProductCategory());
 
-    List<Integer> totalAllocation;
+        String fullName = serviceProductType.getName();
+        String name = parseServiceProductTypeForAllocationName(fullName);
+        int level = getLevel(serviceProductType.getParentType().getProductCategory());
+
+        List<Integer> totalAllocation;
 
 
         switch (level) {
@@ -297,6 +327,14 @@ private boolean specificLessonAllocation(Builder builder) {
         return true;
     }
 
+    /**
+     * Hack to separate the name in the map without the year group specifier.
+     * */
+    @NotNull
+    private static String parseServiceProductTypeForAllocationName(String fullName) {
+        return fullName.substring((fullName.indexOf(":") + 2)).trim();
+    }
+
     private void setLessonBandwidth(Builder builder) {
         ServiceProductType serviceProductType = builder.getServiceProductType();
         int level = getLevel(serviceProductType.getParentType().getProductCategory());
@@ -310,13 +348,12 @@ private boolean specificLessonAllocation(Builder builder) {
     }
 
 
-
     EnglishSchoolSystemYearGroups getYearGroup(ServiceProductCategory serviceProductCategory) {
         int yearGroupInt = getLevel(serviceProductCategory);
         return EnglishSchoolSystemYearGroups.values()[yearGroupInt];
     }
 
-        private List<Integer> getYear9Allocation(String name) {
+    private List<Integer> getYear9Allocation(String name) {
         return switch (name) {
             case REGISTRATION -> year9LessonAllocations.get(GcseSubjectCategories.REGISTRATION);
             case ENGLISH -> year9LessonAllocations.get(GcseSubjectCategories.ENGLISH);
@@ -330,6 +367,7 @@ private boolean specificLessonAllocation(Builder builder) {
             default -> year9LessonAllocations.get(GcseSubjectCategories.OPTION);
         };
     }
+
     private List<Integer> getGCSEAllocation(String name) {
         return switch (name) {
             case REGISTRATION -> GCSELessonAllocations.get(GcseSubjectCategories.REGISTRATION);
@@ -355,7 +393,7 @@ private boolean specificLessonAllocation(Builder builder) {
         };
     }
 
-private void setAllocationType(Builder builder, int level, String name) {
+    private void setAllocationType(Builder builder, int level, String name) {
         switch (name) {
             case MATHS -> {
                 switch (level) {
@@ -395,12 +433,13 @@ private void setAllocationType(Builder builder, int level, String name) {
         };
     }
 
-        @Override
+    @Override
     public int getTeachersPerSubject(ServiceProductCategory subject) {
         Optional<Integer> number = Optional.ofNullable(teachersPerSubjectMap.get(subject.getName()));
         return number.orElse(0);
     }
-@Override
+
+    @Override
     public Set<ServiceProductCycleSchema> getOptionalCourses(ServiceProductCategory yearGroupProductCategory) {
         EnglishSchoolSystemYearGroups englishSchoolSystemYearGroups = getYearGroup(yearGroupProductCategory);
 
@@ -412,14 +451,14 @@ private void setAllocationType(Builder builder, int level, String name) {
         return optionalCours;
     }
 
-private Set<ServiceProductCycleSchema> obligatoryLowerSchoolCourses(EnglishSchoolSystemYearGroups englishSchoolSystemYearGroups) {
+    private Set<ServiceProductCycleSchema> obligatoryLowerSchoolCourses(EnglishSchoolSystemYearGroups englishSchoolSystemYearGroups) {
         Set<ServiceProductCycleSchema> obligatoryCours = new HashSet<>(yearSubjectCourseMap.get(englishSchoolSystemYearGroups.ordinal()).values());
         obligatoryCours.removeIf(course -> course.getServiceProductType().getProductCategory().equals(nameToSubjectMap.get(GAMES)));
         obligatoryCours.removeIf(course -> course.getServiceProductType().getProductCategory().equals(nameToSubjectMap.get(REGISTRATION)));
         return obligatoryCours;
     }
 
-private Set<ServiceProductCycleSchema> obligatoryGCSECourses(EnglishSchoolSystemYearGroups englishSchoolSystemYearGroups) {
+    private Set<ServiceProductCycleSchema> obligatoryGCSECourses(EnglishSchoolSystemYearGroups englishSchoolSystemYearGroups) {
         Set<ServiceProductCycleSchema> obligatoryCours = new HashSet<>();
         List<String> subjectNames = List.of(ENGLISH, MATHS, PE, RS, BIOLOGY, CHEMISTRY, PHYSICS);
         subjectNames.forEach(subjectName -> obligatoryCours.add(yearSubjectCourseMap.get(englishSchoolSystemYearGroups.ordinal()).get(subjectName)));
@@ -428,11 +467,11 @@ private Set<ServiceProductCycleSchema> obligatoryGCSECourses(EnglishSchoolSystem
         return obligatoryCours;
     }
 
-private Set<ServiceProductCycleSchema> obligatoryYear12Courses() {
+    private Set<ServiceProductCycleSchema> obligatoryYear12Courses() {
         return null;
     }
 
-private Set<ServiceProductCycleSchema> obligatoryYear13Courses() {
+    private Set<ServiceProductCycleSchema> obligatoryYear13Courses() {
 
         return Set.of(yearSubjectCourseMap.get(EnglishSchoolSystemYearGroups.YEAR_13.ordinal()).get(FORM_PERIOD));
     }
@@ -447,7 +486,7 @@ private Set<ServiceProductCycleSchema> obligatoryYear13Courses() {
         return List.of(2, 3);
     }
 
-        @Override
+    @Override
     public int getElectivesPerStudent(ServiceProductCategory yearGroupProductCategory) {
         EnglishSchoolSystemYearGroups englishSchoolSystemYearGroups = getYearGroup(yearGroupProductCategory);
 
@@ -456,6 +495,7 @@ private Set<ServiceProductCycleSchema> obligatoryYear13Courses() {
 
         return englishSchoolSystemYearGroups == EnglishSchoolSystemYearGroups.YEAR_9 ? ELECTIVES_YEAR_9 : ELECTIVES_YEAR_10_OR_11;
     }
+
     @Override
     public List<Integer> getCarouselLessonAllocation(ServiceProductCategory yearGroupProductCategory) {
         EnglishSchoolSystemYearGroups englishSchoolSystemYearGroups = getYearGroup(yearGroupProductCategory);
@@ -501,7 +541,7 @@ private Set<ServiceProductCycleSchema> obligatoryYear13Courses() {
     }
 
     @Override
-    public ServiceProductCategory getServiceProductCategory(int academicLevelValue) {
+    public ServiceProductCategory getYearGroupProductCategory(int academicLevelValue) {
         return integerToAcademicYearMap.get(academicLevelValue);
     }
 
@@ -527,7 +567,7 @@ private Set<ServiceProductCycleSchema> obligatoryYear13Courses() {
 
     }
 
-private enum ALevelSubjectCategories {
+    private enum ALevelSubjectCategories {
         FORM_PERIOD, GAMES, STANDARD_OPTION, DT_AND_ART, FURTHER_MATHS, FLEXIBLE_CAROUSEL, REGISTRATION
     }
 }

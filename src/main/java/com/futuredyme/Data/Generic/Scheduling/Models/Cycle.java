@@ -18,7 +18,7 @@ public class Cycle implements CycleModel {
     @GeneratedValue
     private long cycle_id;
     @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, mappedBy = "parentCycle")
-    private Set<CycleSubSpan> cycleSubSpans = new TreeSet<>();
+    private Set<CycleSubspan> cycleSubspans = new TreeSet<>();
     @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, mappedBy = "parentCycle")
     private Set<CombinedCycleSubSpan> validCombinedCycleSubSpans = new TreeSet<>(treeOrderComparator);
     private int cycleLengthInDays;
@@ -33,9 +33,9 @@ public class Cycle implements CycleModel {
     public Cycle() {
     }
 
-    public void addCycleTimeSpan(CycleSubSpan period) {
+    public void addCycleTimeSpan(CycleSubspan period) {
         period.setParentCycle(this);
-        cycleSubSpans.add(period);
+        cycleSubspans.add(period);
     }
 
     public void addValidLessonTimeSize(int validLessonTimeSize) {
@@ -43,18 +43,18 @@ public class Cycle implements CycleModel {
     }
 
     @Override
-    public List<CycleSubSpan> getCycleSubSpans() {
-        return (new ArrayList<>(cycleSubSpans));
+    public List<CycleSubspan> getCycleSubSpans() {
+        return (new ArrayList<>(cycleSubspans));
     }
 
-    public void setCycleSubSpans(Set<CycleSubSpan> cycleSubSpans) {
-        this.cycleSubSpans = new TreeSet<>(cycleSubSpans);
-        cycleSubSpans.forEach(cycleTimeSpan -> cycleTimeSpan.setParentCycle(this));
+    public void setCycleSubSpans(Set<CycleSubspan> cycleSubspans) {
+        this.cycleSubspans = new TreeSet<>(cycleSubspans);
+        cycleSubspans.forEach(cycleTimeSpan -> cycleTimeSpan.setParentCycle(this));
     }
 
     @Override
-    public Stream<CycleSubSpan> stream() {
-        return cycleSubSpans.stream().sorted();
+    public Stream<CycleSubspan> stream() {
+        return cycleSubspans.stream().sorted();
     }
 
     @Override

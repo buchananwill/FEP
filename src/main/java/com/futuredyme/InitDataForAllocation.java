@@ -1,13 +1,6 @@
 package com.futuredyme;
 
-import com.futuredyme.Data.EducationScheduling.Carousel.ElectiveCarouselOptimisation;
-import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
-import com.futuredyme.Sandbox.*;
-import com.futuredyme.Data.HibernateDatabaseAccess;
-import com.futuredyme.Spring.Beans.TerminateBean;
-import com.futuredyme.Spring.MyApplication;
-import org.hibernate.Session;
-import org.hibernate.Transaction;
+import com.futuredyme.ServiceLayers.Beans.TerminateBean;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ConfigurableApplicationContext;

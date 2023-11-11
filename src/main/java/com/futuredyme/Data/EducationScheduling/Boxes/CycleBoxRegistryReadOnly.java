@@ -1,7 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
-import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -10,15 +10,15 @@ import java.util.List;
 import java.util.Map;
 
 public interface CycleBoxRegistryReadOnly {
-    Map<? extends Person, SingleLayerCycleBox> getPersonBoxesMap();
+    Map<UserPartyRole, SingleLayerCycleBox> getPersonBoxesMap();
 
     boolean containsAll(@NotNull Collection<AbstractCycleBox> tessellationBoxCollection);
 
-    @Nullable SingleLayerCycleBox getPersonBox(Person person);
+    @Nullable SingleLayerCycleBox getPersonBox(UserPartyRole person);
 
-    List<MultiLayerCycleBox> getFormGroupBoxes(ServiceProductGroup serviceProductGroup);
+    List<MultiLayerCycleBox> getFormGroupBoxes(ServiceProductCategory serviceProductGroup);
 
-    @Nullable MultiLayerCycleBox getYearGroupBox(ServiceProductGroup serviceProductGroup);
+    @Nullable MultiLayerCycleBox getYearGroupBox(ServiceProductCategory serviceProductGroup);
 
-    List<MultiLayerCycleBox> getIntersectingBoxes(ServiceProductGroup serviceProductGroup);
+    List<MultiLayerCycleBox> getIntersectingBoxes(ServiceProductCategory serviceProductGroup);
 }

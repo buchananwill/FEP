@@ -3,7 +3,7 @@ package com.futuredyme.Sandbox;
 import com.futuredyme.Data.EducationScheduling.Carousel.ElectiveCarouselOptimisation;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.*;
-import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
+import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.PartyRelationshipType;
 import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationshipType;
@@ -11,15 +11,16 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRoleType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
-import com.futuredyme.Data.HibernateDatabaseAccess;
-import com.futuredyme.Spring.AcademicScheduling.Services.AcademicDataService;
-import com.futuredyme.Spring.AcademicScheduling.Services.StudentService;
+import com.futuredyme.ServiceLayers.HibernateDatabaseAccess;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Services.AcademicDataService;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Services.StudentService;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.futuredyme.Data.Generic.PhysicalEntities.TestPersistence.persistEntityList;
@@ -29,20 +30,19 @@ import static com.futuredyme.Sandbox.CoreTypes.*;
 public class JuddStudentsGenerator {
 
     private final SessionFactory sessionFactory;
+    private final Map<Integer, ServiceProductCategory> yearGroupProductCategoryMap = new HashMap<Integer, ServiceProductCategory>();
+    private final Map<Integer, PartyGroup> yearGroupCohortMap = new HashMap<>();
+    private final Map<Integer, List<ProviderPartyRole>> formGroupMap = new HashMap<>();
+    private final List<PartyRoleRelationship> relationshipList = new ArrayList<>();
 
-
+    private Map<ServiceProductCategory, ServiceRoleType> yearGroupCategoryToRoleTypeMap = new HashMap<>();
+    private final List<UserPartyRole> allStudents = new ArrayList<>();
     private ServiceRoleType formGroup;
     private ServiceRoleType educationServiceRoleType;
     private PartyGroupType studentGroupType;
     private PartyGroupType yearGroupCohort;
     private PartyRoleRelationshipType pastoralCareRelationship;
     private PartyRelationshipType membershipRelationship;
-    private final Map<Integer, ServiceProductGroup> serviceProductGroupMap = new HashMap<>();
-    private final Map<Integer, PartyGroup> yearGroupCohortMap = new HashMap<>();
-    private final Map<Integer, List<ProviderPartyRole>> formGroupMap = new HashMap<>();
-    private final List<PartyRoleRelationship> relationshipList = new ArrayList<>();
-    private final List<UserPartyRole> allStudents = new ArrayList<>();
-
     private int currentYearGroupInit = 0;
 
     public JuddStudentsGenerator(SessionFactory sessionFactory) {
@@ -61,6 +61,17 @@ public class JuddStudentsGenerator {
             PartyRelationshipType yearGroupMembership = AcademicDataService.getUniquelyNamedEntityByName(openSession, YEAR_GROUP_MEMBERSHIP_TYPE_NAME, PartyRelationshipType.class);
             PartyRoleRelationshipType pastoralCareRelationship = AcademicDataService.getUniquelyNamedEntityByName(openSession, PASTORAL_CARE_SERVICE_ROLE_TYPE, PartyRoleRelationshipType.class);
 
+            this.yearGroupCategoryToRoleTypeMap = openSession.createSelectionQuery("from ServiceRoleType srt " +
+                            "where srt.serviceProductCategory.serviceProductCategoryType.name = :academicYear", ServiceRoleType.class)
+                    .setParameter("academicYear", ACADEMIC_YEAR_NAME)
+                    .getResultList()
+                    .stream()
+                    .collect(Collectors.toMap(
+                            ServiceRoleType::getServiceProductCategory,
+                            Function.identity()
+                    ));
+
+
             this.educationServiceRoleType = serviceRoleTypeOfEducation;
             this.formGroup = serviceRoleTypeOfFormGroup;
             this.studentGroupType = studentGroupType;
@@ -73,15 +84,20 @@ public class JuddStudentsGenerator {
             int numberOfPersonsPerYearLowerSchool = 180;
             int numberOfSixthFormPerYear = 280;
 
+            Map<Integer, ServiceProductCategory> yearGroupProductCategoryMap = this.yearGroupProductCategoryMap;
             JuddCoursePresetsFromDatabase juddCourses = new JuddCoursePresetsFromDatabase(openSession);
-            Map<Integer, ServiceProductGroup> serviceProductGroupMap = this.serviceProductGroupMap;
             Map<Integer, PartyGroup> yearGroupCohortMap = this.yearGroupCohortMap;
             List<UserPartyRole> allStudents = this.allStudents;
+
+            for (int i = 7; i < 14; i++) {
+
+            yearGroupProductCategoryMap.put(i,juddCourses.getYearGroupProductCategory(i));
+            }
+
             for (int i = 7; i < 14; i++) {
                 this.currentYearGroupInit = i;
                 int studentCount = i <= 11 ? numberOfPersonsPerYearLowerSchool : numberOfSixthFormPerYear;
                 int entryYear = 2030 - i;
-                serviceProductGroupMap.put(i, juddCourses.getServiceProductCategory(i));
                 yearGroupCohortMap.put(i, new PartyGroup(yearGroupMembership, ENTRY_YEAR_COHORT_GROUP_NAME_PREFIX + " " + entryYear, yearGroupCohort));
                 List<Person> studentPersons = Utils.generatePersons(studentCount, randomNameGenerator);
                 persistEntityList(openSession, studentPersons);
@@ -93,27 +109,18 @@ public class JuddStudentsGenerator {
 
             persistEntityList(openSession, allStudents);
 
-
-
-//
-
             // Random Year Subject choices.
             RandomElectiveSubjects randomElectiveSubjects = new RandomElectiveSubjects(juddCourses);
 
-
-
             Map<UserPartyRole, ServiceProductCycleOrder> personElectiveRankingMap = new HashMap<>();
-            Map<UserPartyRole, List<ServiceProductCycleSchema>> year9Electives = Utils.randomiseElectives(new ArrayList<>(this.getStudentsInCohort(9)), randomElectiveSubjects, serviceProductGroupMap.get(9), 5, personElectiveRankingMap);
+            Map<UserPartyRole, List<ServiceProductCycleSchema>> year9Electives = Utils.randomiseElectives(new ArrayList<>(this.getStudentsInCohort(9)), randomElectiveSubjects, yearGroupProductCategoryMap.get(9), 5, personElectiveRankingMap);
             for (int i = 10; i < 14; i++) {
                 List<UserPartyRole> userPartyRoleList = new ArrayList<>(this.getStudentsInCohort(i));
-                Map<UserPartyRole, List<ServiceProductCycleSchema>> nextElectives = Utils.randomiseElectives(userPartyRoleList, randomElectiveSubjects, serviceProductGroupMap.get(i), 4, personElectiveRankingMap);
+                Map<UserPartyRole, List<ServiceProductCycleSchema>> nextElectives = Utils.randomiseElectives(userPartyRoleList, randomElectiveSubjects, yearGroupProductCategoryMap.get(i), 4, personElectiveRankingMap);
 
             }
 
-
-
             ArrayList<ServiceProductCycleOrder> serviceProductCycleOrders = new ArrayList<>(personElectiveRankingMap.values());
-
 
 //            persistEntitySource(openSession, yearGroups);
             persistEntityList(openSession, serviceProductCycleOrders);
@@ -127,25 +134,19 @@ public class JuddStudentsGenerator {
         }
 
 
-        Session session = sessionFactory.openSession();
-        Transaction transaction = session.beginTransaction();
-        for (int i = 9; i < 14 ; i++) {
-            ElectiveCarouselOptimisation.initialiseAndPersistCarousels(session, i);
-        }
-        session.flush();
-        transaction.commit();
-        session.close();
-
-    }
-
-    private UserPartyRole registerStudent(Person person) {
-
-        return new UserPartyRole().setPartyRoleType(this.educationServiceRoleType).setPartyAssignedToRole(person).setRoleName(STUDENT_USER_ROLE_NAME);
+        initializeCarousels();
 
     }
 
     private void addStudentToCohort(Person person) {
         this.yearGroupCohortMap.get(this.currentYearGroupInit).addGroupMember(person);
+    }
+
+    private UserPartyRole registerStudent(Person person) {
+        ServiceProductCategory serviceProductCategory = this.yearGroupProductCategoryMap.get(this.currentYearGroupInit);
+        ServiceRoleType serviceRoleType = yearGroupCategoryToRoleTypeMap.get(serviceProductCategory);
+        return new UserPartyRole().setPartyRoleType(serviceRoleType).setPartyAssignedToRole(person).setRoleName(STUDENT_USER_ROLE_NAME);
+
     }
 
     private void generateFormGroups(List<UserPartyRole> userPartyRoleList) {
@@ -167,6 +168,11 @@ public class JuddStudentsGenerator {
 
     }
 
+    private List<UserPartyRole> getStudentsInCohort(int cohortInt) {
+        Set<Party> personsInCohort = new HashSet<>(getPersonsInCohort(cohortInt));
+        return allStudents.stream().filter(userPartyRole -> personsInCohort.contains(userPartyRole.getPartyAssignedToRole())).toList();
+    }
+
     private ProviderPartyRole getNextFormGroup() {
         return new ProviderPartyRole(formGroup).setPartyAssignedToRole(new PartyGroup("Form Group").setPartyGroupType(studentGroupType));
     }
@@ -175,9 +181,15 @@ public class JuddStudentsGenerator {
         return yearGroupCohortMap.get(cohortYearGroupInt).getMembersOfGroup().stream().map(StudentService.convertPartyToPersonOrNull()).collect(Collectors.toSet());
     }
 
-    private List<UserPartyRole> getStudentsInCohort(int cohortInt) {
-        Set<Party> personsInCohort = new HashSet<>(getPersonsInCohort(cohortInt));
-        return allStudents.stream().filter(userPartyRole -> personsInCohort.contains(userPartyRole.getPartyAssignedToRole())).toList();
+    private void initializeCarousels() {
+        Session session = sessionFactory.openSession();
+        Transaction transaction = session.beginTransaction();
+        for (int i = 9; i < 14; i++) {
+            ElectiveCarouselOptimisation.initialiseAndPersistCarousels(session, i);
+        }
+        session.flush();
+        transaction.commit();
+        session.close();
     }
 
 }

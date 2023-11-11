@@ -1,0 +1,119 @@
+package com.futuredyme.Data.Generic.Scheduling.Models;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
+
+import java.time.DayOfWeek;
+import java.time.Duration;
+import java.time.LocalTime;
+import java.util.Objects;
+
+@Entity
+public class CycleSubspan implements Comparable<CycleSubspan> {
+
+    public Long getId() {
+        return id;
+    }
+
+    @Id
+    @GeneratedValue
+    private Long id; // persistence ID
+
+    public TimeSpan getTimeSpan() {
+        return timeSpan;
+    }
+
+    @ManyToOne (cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @NotNull
+    private TimeSpan timeSpan;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "cycle_id")
+    private Cycle parentCycle;
+    private String description;
+    @Basic
+    @NotNull
+    private int zeroIndexedCycleDay;
+
+    public CycleSubspan(TimeSpan timeSpan, int zeroIndexedDayNumber) {
+        this.timeSpan = timeSpan;
+        zeroIndexedCycleDay = zeroIndexedDayNumber;
+        this.setDescription("Period");
+    }
+
+    public CycleSubspan() {
+    }
+
+    public Cycle getParentCycle() {
+        return parentCycle;
+    }
+
+    public void setParentCycle(Cycle parentCycle) {
+        this.parentCycle = parentCycle;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    @Override
+    public int compareTo(@NotNull @org.jetbrains.annotations.NotNull CycleSubspan other) {
+        if (this.equals(other)) return 0;
+
+        if (this.getZeroIndexedCycleDay() != other.getZeroIndexedCycleDay())
+            return this.getZeroIndexedCycleDay() - other.getZeroIndexedCycleDay();
+        else return this.timeSpan.compareTo(other.timeSpan);
+
+    }
+
+    public int getZeroIndexedCycleDay() {
+        return zeroIndexedCycleDay; // (Days in the week)
+    }
+
+    public Duration getDuration() {
+        return Duration.between(timeSpan.getStartTime(), timeSpan.getEndTime());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(timeSpan, zeroIndexedCycleDay);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null || getClass() != obj.getClass()) {
+            return false;
+        }
+        CycleSubspan other = (CycleSubspan) obj;
+        return Objects.equals(timeSpan, other.timeSpan) && getZeroIndexedCycleDay() == other.getZeroIndexedCycleDay();
+    }
+
+    @Override
+    public String toString() {
+        return "Week " + getZeroIndexedWeekNumber() + " " + getDayOfWeek() + ": " + getStartTime() + "-" + getEndTime();
+    }
+
+    public int getZeroIndexedWeekNumber() {
+        return zeroIndexedCycleDay / DayOfWeek.values().length;
+    }
+
+    public DayOfWeek getDayOfWeek() {
+        int valueOfCycleStartDay = parentCycle.getCycleDayZero().getValue();
+        return DayOfWeek.of((zeroIndexedCycleDay + valueOfCycleStartDay) % 7);
+    }
+
+    public LocalTime getStartTime() {
+        return timeSpan.getStartTime();
+    }
+
+    public LocalTime getEndTime() {
+        return timeSpan.getEndTime();
+    }
+
+}

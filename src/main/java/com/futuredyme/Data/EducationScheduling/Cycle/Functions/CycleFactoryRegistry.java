@@ -1,6 +1,5 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
-import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
@@ -14,7 +13,7 @@ import java.util.stream.Collectors;
 
 public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
     private final Map<AbstractCycleBox, Set<CycleFactory>> cycleBoxFactoryMap = new ConcurrentHashMap<>();
-    private final Map<ServiceProductGroup, Map<Set<ServiceProductCycleSchema>, List<CycleFactory>>> yearGroupElectiveFactoryMap = new ConcurrentHashMap<>();
+    private final Map<ServiceProductCategory, Map<Set<ServiceProductCycleSchema>, List<CycleFactory>>> yearGroupElectiveFactoryMap = new ConcurrentHashMap<ServiceProductCategory, Map<Set<ServiceProductCycleSchema>, List<CycleFactory>>>();
     private final Map<CarouselCycleFactory, Set<CycleFactory>> carouselFactorySetMap = new ConcurrentHashMap<>();
 
     @Override
@@ -46,11 +45,11 @@ public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
     }
 
     @Override
-    public List<ServiceProductCycle> getCyclesFromCarousel(ServiceProductGroup currentServiceProductGroup, Set<ServiceProductCycleSchema> electives) {
+    public List<ServiceProductCycle> getCyclesFromCarousel(ServiceProductCategory currentServiceProductGroup, Set<ServiceProductCycleSchema> electives) {
         return yearGroupElectiveFactoryMap.get(currentServiceProductGroup).get(electives).stream().map(CycleFactory::build).toList();
     }
 
-    public void putAcademicLevelWithElectiveFactoryMap(ServiceProductGroup yearGroup, Map<Set<ServiceProductCycleSchema>, List<CycleFactory>> courseSetToFactoryMap) {
+    public void putAcademicLevelWithElectiveFactoryMap(ServiceProductCategory yearGroup, Map<Set<ServiceProductCycleSchema>, List<CycleFactory>> courseSetToFactoryMap) {
         yearGroupElectiveFactoryMap.put(yearGroup, courseSetToFactoryMap);
     }
 

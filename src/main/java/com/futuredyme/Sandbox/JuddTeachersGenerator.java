@@ -12,7 +12,7 @@ import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleR
 import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationshipType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRoleType;
-import com.futuredyme.Spring.AcademicScheduling.Services.AcademicDataService;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Services.AcademicDataService;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;

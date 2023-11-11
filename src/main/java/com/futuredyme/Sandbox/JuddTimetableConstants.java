@@ -3,11 +3,9 @@ package com.futuredyme.Sandbox;
 import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
 import com.futuredyme.Data.Generic.Scheduling.Models.TimeSpan;
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
-import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
-import com.futuredyme.Data.HibernateDatabaseAccess;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import org.hibernate.SessionFactory;
 import org.springframework.stereotype.Component;
-import org.springframework.stereotype.Service;
 
 import java.time.DayOfWeek;
 import java.time.Duration;
@@ -151,7 +149,7 @@ public class JuddTimetableConstants {
                     LocalTime periodEndTime = getPeriodEndTime(week, day, period);
                     TimeSpan timeSpan = timeDivisionMap.computeIfAbsent(periodStartTime, k -> new TimeSpan(periodStartTime, periodEndTime));
 
-                    juddCycle.addCycleTimeSpan(new CycleSubSpan(
+                    juddCycle.addCycleTimeSpan(new CycleSubspan(
                             timeSpan,
                             (week * DayOfWeek.values().length + dayValue)
                     ));
@@ -162,7 +160,7 @@ public class JuddTimetableConstants {
         juddCycle.addValidLessonTimeSize(1);
         juddCycle.addValidLessonTimeSize(2);
 
-        Function<List<CycleSubSpan>, Boolean> continuousLessonCalculator = getContinuousLessonCalculator(juddCycle);
+        Function<List<CycleSubspan>, Boolean> continuousLessonCalculator = getContinuousLessonCalculator(juddCycle);
 
 
         Set<CombinedCycleSubSpan> validCombinedCycleSubSpans = juddCycle.getValidCombinedCycleSubSpanSizes().stream()
@@ -179,14 +177,14 @@ public class JuddTimetableConstants {
         return juddCycle;
     }
 
-    private static Function<List<CycleSubSpan>, Boolean> getContinuousLessonCalculator(Cycle cycle){
-        BiFunction<CycleSubSpan, CycleSubSpan, Duration> shortestDurationCalculator = getShortestDurationCalculator(cycle);
+    private static Function<List<CycleSubspan>, Boolean> getContinuousLessonCalculator(Cycle cycle){
+        BiFunction<CycleSubspan, CycleSubspan, Duration> shortestDurationCalculator = getShortestDurationCalculator(cycle);
         return (cycleTimeSpanList -> {
             Duration epsilon = Duration.ofSeconds(1);
             Collections.sort(cycleTimeSpanList);
             for (int period = 0; period < cycleTimeSpanList.size() - 1; period++) {
-                CycleSubSpan period1 = cycleTimeSpanList.get(period);
-                CycleSubSpan period2 = cycleTimeSpanList.get(period + 1);
+                CycleSubspan period1 = cycleTimeSpanList.get(period);
+                CycleSubspan period2 = cycleTimeSpanList.get(period + 1);
                 if ((period1.getZeroIndexedCycleDay() != period2.getZeroIndexedCycleDay()) ||
                         (epsilon.minus(shortestDurationCalculator.apply(period1, period2)).isNegative()
                         )
@@ -201,12 +199,12 @@ public class JuddTimetableConstants {
     }
 
 
-    private static BiFunction<CycleSubSpan, CycleSubSpan, Duration> getShortestDurationCalculator(Cycle cycle){
+    private static BiFunction<CycleSubspan, CycleSubspan, Duration> getShortestDurationCalculator(Cycle cycle){
         return ((cycleTimeSpan1, cycleTimeSpan2) -> {
             if (cycleTimeSpan1.equals(cycleTimeSpan2)) return Duration.ofSeconds(cycle.getCycleLengthInSeconds()-cycleTimeSpan1.getDuration().toSeconds());
 
-            CycleSubSpan firstPeriod = cycleTimeSpan1.compareTo(cycleTimeSpan2) < 0 ? cycleTimeSpan1 : cycleTimeSpan2;
-            CycleSubSpan secondPeriod = firstPeriod == cycleTimeSpan1 ? cycleTimeSpan2 : cycleTimeSpan1;
+            CycleSubspan firstPeriod = cycleTimeSpan1.compareTo(cycleTimeSpan2) < 0 ? cycleTimeSpan1 : cycleTimeSpan2;
+            CycleSubspan secondPeriod = firstPeriod == cycleTimeSpan1 ? cycleTimeSpan2 : cycleTimeSpan1;
 
             Duration durationForwards = Duration.between(firstPeriod.getEndTime(), secondPeriod.getStartTime());
             Duration durationBackwards = Duration.between(secondPeriod.getEndTime(), firstPeriod.getStartTime());

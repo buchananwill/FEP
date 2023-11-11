@@ -72,7 +72,7 @@ public class ServiceProductCategory {
 
     @Override
     public String toString() {
-        return "ConceptualAsset{" +
+        return "ServiceProductCategory{" +
                 serviceProductCategoryType +
                 ": '" + name + "'" +
                 '}';

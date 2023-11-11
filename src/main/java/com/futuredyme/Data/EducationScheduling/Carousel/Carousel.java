@@ -3,7 +3,6 @@ package com.futuredyme.Data.EducationScheduling.Carousel;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CategoryBandwidthToken;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
-import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
 import com.futuredyme.Sandbox.CoreTypes;
 import jakarta.persistence.*;
@@ -30,17 +29,17 @@ public class Carousel {
     private Long carouselId;
     private Integer carouselOrdinal;
     @ManyToOne
-    private ServiceProductGroup serviceProductGroup;
+    private ServiceProductCategory yearGroupProductCategory;
 
     public Carousel() {
     }
 
-    public ServiceProductGroup getServiceProductGroup() {
-        return serviceProductGroup;
+    public ServiceProductCategory getYearGroupProductCategory() {
+        return yearGroupProductCategory;
     }
 
-    public void setServiceProductGroup(ServiceProductGroup serviceProductGroup) {
-        this.serviceProductGroup = serviceProductGroup;
+    public void setYearGroupProductCategory(ServiceProductCategory serviceProductGroup) {
+        this.yearGroupProductCategory = serviceProductGroup;
     }
 
     public Set<ServiceProductCycleOrderItem> getSubscribersPerCourse(ServiceProductCycleSchema serviceProductCycleSchema) {
@@ -88,6 +87,6 @@ public class Carousel {
             int localBandwidth = (int) Math.ceil((double) subscribersThisCycleSchema / bandwidthBreakPoint);
             totalBandwidth += localBandwidth;
         }
-        return new CategoryBandwidthToken(UUID.randomUUID(), productCategory, this.serviceProductGroup, totalBandwidth);
+        return new CategoryBandwidthToken(UUID.randomUUID(), productCategory, this.yearGroupProductCategory, totalBandwidth);
     }
 }

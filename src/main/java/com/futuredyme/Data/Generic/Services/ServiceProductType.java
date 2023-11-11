@@ -1,11 +1,13 @@
 package com.futuredyme.Data.Generic.Services;
 
+import com.futuredyme.Data.Generic.PhysicalEntities.CircularHierarchyException;
 import jakarta.persistence.*;
 import org.hibernate.Session;
 
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(uniqueConstraints = {@UniqueConstraint(columnNames = {"name", "product_category_id"})})
@@ -20,25 +22,27 @@ public class ServiceProductType {
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "product_category_id")
     private ServiceProductCategory productCategory;
-    @ManyToMany(mappedBy = "service_product_category_type_closure")
-    private Set<ServiceProductTypeClosure> serviceProductTypeClosures = new HashSet<>();
+    @OneToMany(mappedBy = "ancestor", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.EAGER)
+    private Set<ServiceProductTypeClosure> serviceProductTypeClosuresAsAncestor = new HashSet<>();
+    @OneToMany(mappedBy = "descendant", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.EAGER)
+    private Set<ServiceProductTypeClosure> serviceProductTypeClosuresAsDescendant = new HashSet<>();
 
     protected ServiceProductType() {
     }
 
-    private ServiceProductType(String name, ServiceProductCategory productCategory) {
-        setName(name);
-        setProductCategory(productCategory);
-    }
-
-    public ServiceProductType(Builder builder) {
+    private ServiceProductType(Builder builder) {
         name = builder.name;
         productCategory = builder.serviceProductCategory;
     }
 
-    public Set<ServiceProductTypeClosure> getServiceProductTypeClosures() {
-        return serviceProductTypeClosures;
+    public void setParentType(ServiceProductType parentType) {
+        Set<ServiceProductType> allParents = parentType.getAllParentTypes();
+        if (allParents.contains(this))
+            throw new CircularHierarchyException("Circular hierarchy detected: " + this + " is already parent of " + parentType);
+
+        cascadeParentClosures(parentType);
     }
+
 
     public ServiceProductCategory getProductCategory() {
         return productCategory;
@@ -48,28 +52,35 @@ public class ServiceProductType {
         this.productCategory = serviceProductCategory;
     }
 
-    private void cascadeParentClosures(ServiceProductType parentType, Session session) {
+    private void cascadeParentClosures(ServiceProductType parentType) {
         // Closure relationship mapping
         ServiceProductType nextParent = parentType;
+        ServiceProductType previousParent = null;
         int depth = 1;
-        while (nextParent != null) {
+        while (nextParent != previousParent) {
+            previousParent = nextParent;
             ServiceProductTypeClosure serviceProductTypeClosure = new ServiceProductTypeClosure(nextParent, this, depth);
-            session.persist(serviceProductTypeClosure);
 
-            serviceProductTypeClosures.add(serviceProductTypeClosure);
-            nextParent.serviceProductTypeClosures.add(serviceProductTypeClosure);
+            serviceProductTypeClosuresAsDescendant.add(serviceProductTypeClosure);
+            nextParent.serviceProductTypeClosuresAsAncestor.add(serviceProductTypeClosure);
             nextParent = nextParent.getParentType();
             depth++;
         }
+
     }
 
     public ServiceProductType getParentType() {
-        return serviceProductTypeClosures.stream().filter(productTypeClosure -> productTypeClosure.getDescendant().equals(this) && productTypeClosure.getDepth() == 1).map(ServiceProductTypeClosure::getAncestor).findFirst().orElse(null);
+        return serviceProductTypeClosuresAsDescendant.stream().filter(productTypeClosure -> productTypeClosure.getDescendant().equals(this) && productTypeClosure.getDepth() == 1).map(ServiceProductTypeClosure::getAncestor).findFirst().orElse(this);
     }
+
+    public Set<ServiceProductType> getAllParentTypes() {
+        return serviceProductTypeClosuresAsDescendant.stream().filter(serviceProductTypeClosure -> serviceProductTypeClosure.getDepth() > 0).map(ServiceProductTypeClosure::getAncestor).collect(Collectors.toSet());
+    }
+
 
     @Override
     public int hashCode() {
-        return Objects.hash(productCategory, name);
+        return Objects.hash(serviceProductTypeId);
     }
 
     @Override
@@ -77,12 +88,12 @@ public class ServiceProductType {
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
         var that = (ServiceProductType) obj;
-        return Objects.equals(this.productCategory, that.productCategory) && Objects.equals(this.name, that.name);
+        return serviceProductTypeId.equals(that.serviceProductTypeId);
     }
 
     @Override
     public String toString() {
-        return productCategory.toString() + " " + getName();
+        return "ServiceProductType{" + " " + getName() + "}";
     }
 
     public String getName() {
@@ -95,10 +106,6 @@ public class ServiceProductType {
 
     public Long getServiceProductTypeId() {
         return serviceProductTypeId;
-    }
-
-    public void setServiceProductTypeId(Long serviceProductTypeId) {
-        this.serviceProductTypeId = serviceProductTypeId;
     }
 
     public static class Builder{
@@ -129,11 +136,11 @@ public class ServiceProductType {
             session.persist(serviceProductType);
 
             ServiceProductTypeClosure serviceProductTypeClosure = new ServiceProductTypeClosure(serviceProductType, serviceProductType, 0);
-            session.persist(serviceProductTypeClosure);
-            serviceProductType.serviceProductTypeClosures.add(serviceProductTypeClosure);
+            serviceProductType.serviceProductTypeClosuresAsAncestor.add(serviceProductTypeClosure);
+            serviceProductType.serviceProductTypeClosuresAsDescendant.add(serviceProductTypeClosure);
 
             if (parentType != null) {
-                serviceProductType.cascadeParentClosures(parentType, session);
+                serviceProductType.setParentType(parentType);
             }
 
             return serviceProductType;

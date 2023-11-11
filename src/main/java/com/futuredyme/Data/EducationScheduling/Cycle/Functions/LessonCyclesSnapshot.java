@@ -5,7 +5,7 @@ import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleS
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
-import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -13,12 +13,12 @@ import java.util.stream.Collectors;
 public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
 
     private final Set<ServiceProductCycle> serviceProductCyclesSnapshot;
-    private final Map<ServiceProductCategory, Map<CycleSubSpan, Set<ServiceProductCycle>>> exclusionCacheSnapshot;
+    private final Map<ServiceProductCategory, Map<CycleSubspan, Set<ServiceProductCycle>>> exclusionCacheSnapshot;
     private final Map<ServiceProductCategory, Map<CombinedCycleSubSpan, Set<ServiceProductCycle>>> lessonTimeCycleOverlapCache = new HashMap<>();
 
     public LessonCyclesSnapshot(
             Set<ServiceProductCycle> serviceProductCyclesSnapshot,
-            HashMap<ServiceProductCategory, Map<CycleSubSpan, Set<ServiceProductCycle>>> exclusionCacheSnapshot
+            HashMap<ServiceProductCategory, Map<CycleSubspan, Set<ServiceProductCycle>>> exclusionCacheSnapshot
     ) {
         this.serviceProductCyclesSnapshot = serviceProductCyclesSnapshot;
         this.exclusionCacheSnapshot = exclusionCacheSnapshot;
@@ -44,7 +44,7 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
     }
 
     private Set<ServiceProductCycle> buildNewOverlapCache(ServiceProductCategory subject, CombinedCycleSubSpan combinedCycleSubSpan) {
-        Map<CycleSubSpan, Set<ServiceProductCycle>> subjectExclusionCache = exclusionCacheSnapshot.computeIfAbsent(subject, k -> new HashMap<>());
+        Map<CycleSubspan, Set<ServiceProductCycle>> subjectExclusionCache = exclusionCacheSnapshot.computeIfAbsent(subject, k -> new HashMap<>());
 
         return combinedCycleSubSpan.streamPeriods()
                 .map(timetablePeriod -> subjectExclusionCache.computeIfAbsent(timetablePeriod, k-> new HashSet<>()))
@@ -64,7 +64,7 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
     }
 
     @Override
-    public int getConcurrency(ServiceProductCategory subject, CycleSubSpan cycleSubSpan) {
+    public int getConcurrency(ServiceProductCategory subject, CycleSubspan cycleSubSpan) {
         Set<CategoryBandwidthToken> tokenSet = new HashSet<>();
         for (ServiceProductCycle lessonCycle : serviceProductCyclesSnapshot) {
             if (lessonCycle.getSubject().equals(subject)) {

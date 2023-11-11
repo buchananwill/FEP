@@ -1,11 +1,11 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerDomain;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Tessellation.*;
 import org.jetbrains.annotations.NotNull;
 
@@ -21,7 +21,7 @@ public class SingleLayerCycleBox extends AbstractCycleBox {
 
     Map<CanTessellate<CycleFactory>, CanTessellate<CycleFactory>> overrideMap = new HashMap<>();
 
-    private Person owner;
+    private UserPartyRole owner;
 
     public SingleLayerCycleBox(Set<WorkerDomain<CycleFactory>> workerDomains) {
         super(workerDomains);
@@ -52,13 +52,13 @@ public class SingleLayerCycleBox extends AbstractCycleBox {
         return cyclesAtThisLevel.isEmpty() ? Set.of() : Collections.unmodifiableSet(cyclesAtThisLevel);
     }
 
-    public Person getOwner() {
+    public UserPartyRole getOwner() {
         return owner;
     }
 
-    public SingleLayerCycleBox setOwner(Person owner) {
+    public SingleLayerCycleBox setOwner(UserPartyRole owner) {
         this.owner = owner;
-        setDescription("Single Layer Box: " + owner.getPersonalAndFamilyNames());
+        setDescription("Single Layer Box: " + owner.getPartyAssignedToRole().getParty_id());
         return this;
     }
 

@@ -1,12 +1,12 @@
 package com.futuredyme.Data.EducationScheduling.School;
 
-import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
-import com.futuredyme.Data.EducationScheduling.Boxes.*;
+import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistryReadOnly;
+import com.futuredyme.Data.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryRegistryReadOnly;
+import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskBatch;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskRequest;
-import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 
 import java.util.*;
 
@@ -19,7 +19,7 @@ public class TaskQueueBuilder {
     private final CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly;
     private final Set<TaskBatch<CycleFactory>> taskBatchSortedSet;
     private final Map<TaskBatch<CycleFactory>, MultiLayerCycleBox> taskBatchMultiLayerCycleBoxMap = new HashMap<>();
-    private final Map<TaskBatch<CycleFactory>, ServiceProductGroup> taskBatchYearGroupMap = new HashMap<>();
+    private final Map<TaskBatch<CycleFactory>, ServiceProductCategory> taskBatchYearGroupMap = new HashMap<TaskBatch<CycleFactory>, ServiceProductCategory>();
 
 
     public TaskQueueBuilder(CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly, CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly) {
@@ -28,9 +28,9 @@ public class TaskQueueBuilder {
 
         Comparator<TaskBatch<CycleFactory>> nesting = Comparator.comparing(TaskBatch::getDegreeOfNesting);
         Comparator<TaskBatch<CycleFactory>> yearGroup = (batch1, batch2) -> {
-            ServiceProductGroup serviceProductGroup = taskBatchYearGroupMap.get(batch1);
-            ServiceProductGroup serviceProductGroup2 = taskBatchYearGroupMap.get(batch2);
-            return getYearGroupInt(serviceProductGroup) - getYearGroupInt(serviceProductGroup2);
+            ServiceProductCategory yearGroupProductCategory = taskBatchYearGroupMap.get(batch1);
+            ServiceProductCategory yearGroupProductCategory2 = taskBatchYearGroupMap.get(batch2);
+            return getYearGroupInt(yearGroupProductCategory) - getYearGroupInt(yearGroupProductCategory2);
         };
         Comparator<TaskBatch<CycleFactory>> boxID = (batch1, batch2) -> {
             MultiLayerCycleBox box1 = taskBatchMultiLayerCycleBoxMap.get(batch1);
@@ -59,7 +59,7 @@ public class TaskQueueBuilder {
         return new ArrayDeque<>(taskBatchSortedSet);
     }
 
-    public void addAcademicLevel(ServiceProductGroup serviceProductGroup) {
+    public void addAcademicLevel(ServiceProductCategory serviceProductGroup) {
         List<MultiLayerCycleBox> allBoxes = new ArrayList<>();
         allBoxes.add(cycleBoxRegistryReadOnly.getYearGroupBox(serviceProductGroup));
         allBoxes.addAll(cycleBoxRegistryReadOnly.getIntersectingBoxes(serviceProductGroup));
@@ -68,7 +68,7 @@ public class TaskQueueBuilder {
         allBoxes.forEach(box -> this.retrieveCyclesAndQueueBatches(box, serviceProductGroup));
     }
 
-    private void retrieveCyclesAndQueueBatches(MultiLayerCycleBox studentMultiLayerCycleBox, ServiceProductGroup serviceProductGroup) {
+    private void retrieveCyclesAndQueueBatches(MultiLayerCycleBox studentMultiLayerCycleBox, ServiceProductCategory serviceProductGroup) {
         List<? extends CycleFactory> factoriesForBox = this.cycleFactoryRegistryReadOnly.getFactories(studentMultiLayerCycleBox);
 
         if (factoriesForBox==null || factoriesForBox.isEmpty()) {

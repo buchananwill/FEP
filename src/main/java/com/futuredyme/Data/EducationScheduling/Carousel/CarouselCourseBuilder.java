@@ -10,10 +10,10 @@ import java.util.List;
 
 public class CarouselCourseBuilder {
     private final Builder builder;
-    public CarouselCourseBuilder(ServiceProductCategory serviceProductCategory, ServiceProductType serviceProductType) {
+    public CarouselCourseBuilder(ServiceProductType serviceProductType) {
 
         this.builder = new Builder(serviceProductType);
-        this.builder.setAcademicYearCategory(serviceProductCategory);
+
         
         builder.setAllocationType(AllocationType.YEAR_GROUP);
 

@@ -18,10 +18,9 @@ import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
-import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
-import com.futuredyme.Data.HibernateDatabaseAccess;
+import com.futuredyme.ServiceLayers.HibernateDatabaseAccess;
 import com.futuredyme.Data.HungarianAuction.Process.AllocationAuction;
-import com.futuredyme.Spring.AcademicScheduling.Services.ElectiveService;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Services.ElectiveService;
 import com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase;
 import com.futuredyme.Sandbox.JuddFixedCycles;
 import org.hibernate.Session;
@@ -83,29 +82,29 @@ public class Main {
             Groundworks groundworks = new GroundworksByAcademicLevelOnly(juddBoxBuilder, juddCycleFactoryBuilder);
             Set<Integer> integers = Set.of(7, 8, 9, 10, 11, 12, 13);
 
-            Map<Integer, ServiceProductGroup> integerToAcademicLevelSpgMap = integers.stream().collect(Collectors.toMap(
+            Map<Integer, ServiceProductCategory> integerYearGroupProductCategoryMap = integers.stream().collect(Collectors.toMap(
                     Function.identity(),
-                    integer -> personCache.getAcademicLevelYearGroupMap().keySet().stream().filter(spg -> spg.getGroupName().contains(integer.toString())).findFirst().orElseThrow(IllegalArgumentException::new))
+                    integer -> personCache.getAcademicLevelYearGroupMap().keySet().stream().filter(spg -> spg.getName().contains(integer.toString())).findFirst().orElseThrow(IllegalArgumentException::new))
             );
 
-            List<Carousel> electiveChoices13 = getCarousels(integerToAcademicLevelSpgMap.get(13), openSession);
-            List<Carousel> electiveChoices12 = getCarousels(integerToAcademicLevelSpgMap.get(12), openSession);
-            List<Carousel> electiveChoices11 = getCarousels(integerToAcademicLevelSpgMap.get(11), openSession);
-            List<Carousel> electiveChoices10 = getCarousels(integerToAcademicLevelSpgMap.get(10), openSession);
-            List<Carousel> electiveChoices9 = getCarousels(integerToAcademicLevelSpgMap.get(9), openSession);
+            List<Carousel> electiveChoices13 = getCarousels(integerYearGroupProductCategoryMap.get(13), openSession);
+            List<Carousel> electiveChoices12 = getCarousels(integerYearGroupProductCategoryMap.get(12), openSession);
+            List<Carousel> electiveChoices11 = getCarousels(integerYearGroupProductCategoryMap.get(11), openSession);
+            List<Carousel> electiveChoices10 = getCarousels(integerYearGroupProductCategoryMap.get(10), openSession);
+            List<Carousel> electiveChoices9 = getCarousels(integerYearGroupProductCategoryMap.get(9), openSession);
 
             Map<UserPartyRole, List<ServiceProductCycleSchema>> allElectives = new HashMap<>();
 
             /*
              * Here we can switch on and off different year groups from the allocation process.
              **/
-            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(13), coursePresets.getServiceProductCategory(13), electiveChoices13, 20);
-            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(12), coursePresets.getServiceProductCategory(12), electiveChoices12, 20);
-            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(11), coursePresets.getServiceProductCategory(11), electiveChoices11, 30);
-            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(10), coursePresets.getServiceProductCategory(10), electiveChoices10, 30);
-            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(9), coursePresets.getServiceProductCategory(9), electiveChoices9, 30);
-            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(8), coursePresets.getServiceProductCategory(8), new ArrayList<>(), 30);
-            groundworks.initializeAcademicLevel(personCache.getPersonsInYear(7), coursePresets.getServiceProductCategory(7), new ArrayList<>(), 30);
+            groundworks.initializeAcademicLevel(personCache.serviceUserRolesInYear(13), coursePresets.getYearGroupProductCategory(13), electiveChoices13, 20);
+            groundworks.initializeAcademicLevel(personCache.serviceUserRolesInYear(12), coursePresets.getYearGroupProductCategory(12), electiveChoices12, 20);
+            groundworks.initializeAcademicLevel(personCache.serviceUserRolesInYear(11), coursePresets.getYearGroupProductCategory(11), electiveChoices11, 30);
+            groundworks.initializeAcademicLevel(personCache.serviceUserRolesInYear(10), coursePresets.getYearGroupProductCategory(10), electiveChoices10, 30);
+            groundworks.initializeAcademicLevel(personCache.serviceUserRolesInYear(9), coursePresets.getYearGroupProductCategory(9), electiveChoices9, 30);
+            groundworks.initializeAcademicLevel(personCache.serviceUserRolesInYear(8), coursePresets.getYearGroupProductCategory(8), new ArrayList<>(), 30);
+            groundworks.initializeAcademicLevel(personCache.serviceUserRolesInYear(7), coursePresets.getYearGroupProductCategory(7), new ArrayList<>(), 30);
 
             TaskQueueBuilder taskQueueBuilder = new TaskQueueBuilder(cycleBoxCache, juddCycleFactoryBuilder.getCycleFactoryRegistry());
 
@@ -162,7 +161,7 @@ public class Main {
         }
     }
 
-    private static List<Carousel> getCarousels(ServiceProductGroup academicLevelAsSpg, Session openSession) {
+    private static List<Carousel> getCarousels(ServiceProductCategory academicLevelAsSpg, Session openSession) {
         return  ElectiveService.getCarouselsForScheduling(openSession, academicLevelAsSpg);
 
     }

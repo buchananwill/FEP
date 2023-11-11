@@ -8,7 +8,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCache;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectConcurrencySnapshot;
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
-import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 import com.futuredyme.Data.Tessellation.TessellationSolver;
@@ -45,13 +45,13 @@ public class Benchmark {
         Duration hashingTime = Duration.between(now, then);
         System.out.println("Invariant Hashing Time in: " + hashingTime.toNanos() + "ns");
 
-        ArrayList<CycleSubSpan> randomPeriods = new ArrayList<>();
+        ArrayList<CycleSubspan> randomPeriods = new ArrayList<>();
         ArrayList<Integer> randomSeeds = new ArrayList<>();
 
         for (int i = 0; i < 100; i++) {
             int seed = Math.abs(rand.nextInt(0, 1209600));
             randomSeeds.add(seed);
-            CycleSubSpan randomPeriod = timetableQuery.getIdealPeriod(seed);
+            CycleSubspan randomPeriod = timetableQuery.getIdealPeriod(seed);
             randomPeriods.add(randomPeriod);
         }
 
@@ -70,7 +70,7 @@ public class Benchmark {
 
     public static void testRandomPhasePeriodDistribution(TimetableQuery timetableQuery) {
 
-        Map<Integer, CycleSubSpan> seedsToPeriodsMap = randomSeedMap(timetableQuery);
+        Map<Integer, CycleSubspan> seedsToPeriodsMap = randomSeedMap(timetableQuery);
 
 
 //
@@ -82,15 +82,15 @@ public class Benchmark {
 
     }
 
-    private static Map<Integer, CycleSubSpan> randomSeedMap(TimetableQuery timetableQuery) {
-        ArrayList<CycleSubSpan> randomPeriods = new ArrayList<>();
+    private static Map<Integer, CycleSubspan> randomSeedMap(TimetableQuery timetableQuery) {
+        ArrayList<CycleSubspan> randomPeriods = new ArrayList<>();
         ArrayList<Integer> randomSeeds = new ArrayList<>();
 
-        Map<Integer, CycleSubSpan> map = new HashMap<>();
+        Map<Integer, CycleSubspan> map = new HashMap<>();
 
         for (int i = 0; i < 100; i++) {
             int seed = Math.abs(rand.nextInt(0, 1209600));
-            CycleSubSpan period = timetableQuery.getIdealPeriod(seed);
+            CycleSubspan period = timetableQuery.getIdealPeriod(seed);
             map.put(seed, period);
         }
 
@@ -179,12 +179,12 @@ public class Benchmark {
 
     public static void peakConcurrencyPerDepartment(SubjectConcurrencySnapshot lessonCyclesSnapshot, TimetableQuery timetableQuery) {
         List<ServiceProductCategory> allSubjects = lessonCyclesSnapshot.getAllSubjects();
-        Set<CycleSubSpan> allPeriods = timetableQuery.getAllPeriods();
+        Set<CycleSubspan> allPeriods = timetableQuery.getAllPeriods();
         System.out.println("Max concurrency per subject:");
         for (ServiceProductCategory serviceProductCategory : allSubjects) {
             boolean seen = false;
             Integer best = null;
-            for (CycleSubSpan cycleSubSpan : allPeriods) {
+            for (CycleSubspan cycleSubSpan : allPeriods) {
                 Integer concurrency = lessonCyclesSnapshot.getConcurrency(serviceProductCategory, cycleSubSpan);
                 if (!seen || concurrency.compareTo(best) > 0) {
                     seen = true;
@@ -199,7 +199,7 @@ public class Benchmark {
     public static void phaseBenchMarks(Cycle juddCycleConstants) {
         // Further Testing on Phase Calculations
         TimetableQuery timetableQuery = new TimetableQuery(juddCycleConstants);
-        Map<CycleSubSpan, Double> phaseMap = timetableQuery.getAllPeriods()
+        Map<CycleSubspan, Double> phaseMap = timetableQuery.getAllPeriods()
                 .stream()
                 .collect(Collectors.toMap(
                         Function.identity(),
@@ -207,32 +207,32 @@ public class Benchmark {
                 ));
 
         timetableQuery.getAllPeriods().stream().sorted().forEach(timetablePeriod -> System.out.println(timetablePeriod + " has phase: " + phaseMap.get(timetablePeriod)));
-        CartesianProduct<CycleSubSpan> timetablePeriodCartesianProduct = new CartesianProduct<>(List.of(timetableQuery.getAllPeriods().stream().sorted().toList(), timetableQuery.getAllPeriods().stream().sorted().toList()));
+        CartesianProduct<CycleSubspan> timetablePeriodCartesianProduct = new CartesianProduct<>(List.of(timetableQuery.getAllPeriods().stream().sorted().toList(), timetableQuery.getAllPeriods().stream().sorted().toList()));
         while (timetablePeriodCartesianProduct.hasNextList()) {
-            List<CycleSubSpan> nextList = timetablePeriodCartesianProduct.getNextList();
-            CycleSubSpan period1 = nextList.get(0);
-            CycleSubSpan period2 = nextList.get(1);
+            List<CycleSubspan> nextList = timetablePeriodCartesianProduct.getNextList();
+            CycleSubspan period1 = nextList.get(0);
+            CycleSubspan period2 = nextList.get(1);
             if (timetableQuery.getPhaseDifference(period1, period2) > 0.5)
                 System.out.println("Phase difference greater than 0.5: " + period1 + period2);
         }
     }
 
     public static void moreProximityBenchMarking(Cycle juddCycleConstants) {
-        List<CycleSubSpan> list = juddCycleConstants.stream().toList();
+        List<CycleSubspan> list = juddCycleConstants.stream().toList();
 
-        CartesianProduct<CycleSubSpan> timetablePeriodCartesianProduct = new CartesianProduct<>(List.of(list, list));
+        CartesianProduct<CycleSubspan> timetablePeriodCartesianProduct = new CartesianProduct<>(List.of(list, list));
 
         TimetableQuery timetableQuery = new TimetableQuery(juddCycleConstants);
 
         while (timetablePeriodCartesianProduct.hasNextList()) {
-            List<CycleSubSpan> nextList = timetablePeriodCartesianProduct.getNextList();
-            CycleSubSpan cycleSubSpan1 = nextList.get(0);
-            CycleSubSpan cycleSubSpan2 = nextList.get(1);
-            boolean violation = timetableQuery.proximityViolation(cycleSubSpan1, cycleSubSpan2, Duration.ofHours(12));
-            if (cycleSubSpan1.getZeroIndexedCycleDay() == (cycleSubSpan2.getZeroIndexedCycleDay()) &&
+            List<CycleSubspan> nextList = timetablePeriodCartesianProduct.getNextList();
+            CycleSubspan cycleSubspan1 = nextList.get(0);
+            CycleSubspan cycleSubspan2 = nextList.get(1);
+            boolean violation = timetableQuery.proximityViolation(cycleSubspan1, cycleSubspan2, Duration.ofHours(12));
+            if (cycleSubspan1.getZeroIndexedCycleDay() == (cycleSubspan2.getZeroIndexedCycleDay()) &&
                     !violation) {
-                System.out.println("Violation? " + cycleSubSpan1 + cycleSubSpan2 + violation);
-                timetableQuery.proximityViolation(cycleSubSpan1, cycleSubSpan2, Duration.ofHours(12));
+                System.out.println("Violation? " + cycleSubspan1 + cycleSubspan2 + violation);
+                timetableQuery.proximityViolation(cycleSubspan1, cycleSubspan2, Duration.ofHours(12));
             }
         }
     }

@@ -10,7 +10,7 @@ import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
 import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
-import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Tessellation.Observer;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
@@ -33,10 +33,10 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     private final ServiceProductCycleCache cyclesRegistry;
     private final StringBuilder buildLog = new StringBuilder();
     private final ServiceProductCycleSchema serviceProductCycleSchema;
-    private final Deque<CycleSubSpan> idealPeriods = new ArrayDeque<>();
+    private final Deque<CycleSubspan> idealPeriods = new ArrayDeque<>();
     private final Set<WorkerDomain<CycleFactory>> unusedWorkerDomains = new HashSet<>();
     private final Map<CombinedCycleSubSpan, Set<WorkerDomain<CycleFactory>>> usedDomainMap = new HashMap<>();
-    private final Deque<CycleSubSpan> assignedIdealPeriods = new ArrayDeque<>();
+    private final Deque<CycleSubspan> assignedIdealPeriods = new ArrayDeque<>();
     private final TimetableQuery timetableQuery;
     protected AbstractCycleBox boxToConstrainCycle;
     private int logCounter = 0;
@@ -88,7 +88,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         setProviderBandwidth(new CategoryBandwidthToken(
                 UUID.randomUUID(),
                 serviceProductCycleSchema.getServiceProductType().getProductCategory(),
-                serviceProductCycleSchema.getServiceProductCategory(),
+                serviceProductCycleSchema.getYearGroupProductCategory(),
                 serviceProductCycleSchema.getDefaultSchemaBandwidth()));
     }
 
@@ -112,7 +112,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         this.domainConstraint = domainConstraint;
     }
 
-    public CycleSubSpan peekIdealPeriod() {
+    public CycleSubspan peekIdealPeriod() {
         return idealPeriods.peek();
     }
 
@@ -204,7 +204,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     private void decrementIdealPeriods() {
         if (idealPeriods.isEmpty())
             throw new IllegalStateException("Cannot decrement - no more ideal periods." + this);
-        CycleSubSpan cycleSubSpan = idealPeriods.poll();
+        CycleSubspan cycleSubSpan = idealPeriods.poll();
         assignedIdealPeriods.push(cycleSubSpan);
     }
 
@@ -282,7 +282,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     private void incrementIdealPeriod() {
         if (assignedIdealPeriods.isEmpty())
             throw new IllegalStateException("Cannot increment - no more ideal periods." + this);
-        CycleSubSpan cycleSubSpan = assignedIdealPeriods.poll();
+        CycleSubspan cycleSubSpan = assignedIdealPeriods.poll();
         idealPeriods.push(cycleSubSpan);
     }
 
@@ -290,7 +290,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     public ServiceProductCycle build() {
         if (!this.serviceProductCycle.getCompletedStatus()) {
             addToLog("Number of periods in this cycle: " + serviceProductCycle.stream().count());
-            if (serviceProductCycleSchema.getSpanAllocationsPerCycle() != serviceProductCycle.getAllPeriods().size())
+            if (serviceProductCycleSchema.getSpanAllocationsPerCycle() != serviceProductCycle.getAllSubspans().size())
                 throw new IllegalStateException(
                         "Cannot build " +
                                 this.serviceProductCycle +

@@ -87,16 +87,16 @@ public class CoreTypes {
     public static final String GAMES = "Games";
     public static final String GEOGRAPHY = "Geography";
     public static final String GERMAN = "German";
-    public static final String GP = "Gp";
+    public static final String GP = "GP";
     public static final String HISTORY = "History";
     public static final String LATIN = "Latin";
     public static final String LEARNING_DEVELOPMENT = "Learning Development";
     public static final String MATHS = "Maths";
     public static final String MUSIC = "Music";
-    public static final String PE = "Pe";
+    public static final String PE = "PE";
     public static final String PHILOSOPHY = "Philosophy";
     public static final String PHYSICS = "Physics";
-    public static final String RS = "Rs";
+    public static final String RS = "RS";
     public static final String REGISTRATION = "Registration";
 
 
@@ -128,7 +128,7 @@ public class CoreTypes {
         this.sessionFactory = sessionFactory;
     }
 
-    static int getLevel(ServiceProductCategory serviceProductCategory) {
+    public static int getLevel(ServiceProductCategory serviceProductCategory) {
         String parentName = serviceProductCategory.getName();
         int colonPosition = parentName.indexOf(":");
         return Integer.parseInt(parentName.substring(0, colonPosition));
@@ -175,10 +175,10 @@ public class CoreTypes {
                      .setName(SECONDARY_SCHOOL_SERVICE_PRODUCT_TYPE_NAME)
                      .build();
 
-             ServiceProductType CAROUSEL_PRODUCT_TYPE = new ServiceProductType.Builder(session)
-                     .setName(CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME)
-                     .setServiceProductCategory(CAROUSEL_TEACHING)
-                     .build();
+//             ServiceProductType CAROUSEL_PRODUCT_TYPE = new ServiceProductType.Builder(session)
+//                     .setName(CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME)
+//                     .setServiceProductCategory(CAROUSEL_TEACHING)
+//                     .build();
 
 //            Role Types
              ServiceRoleType TEACHER = new ServiceRoleType(EDUCATION_TYPE_NAME, teaching);
@@ -189,7 +189,7 @@ public class CoreTypes {
 
             session.persist(TEACHER);
             session.persist(CAROUSEL_TEACHING);
-            session.persist(CAROUSEL_PRODUCT_TYPE);
+//            session.persist(CAROUSEL_PRODUCT_TYPE);
             session.persist(teaching);
             session.persist(secondarySchoolTeaching);
 

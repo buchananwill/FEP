@@ -4,14 +4,12 @@ import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.Asset;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetGroupType;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetType;
-import com.futuredyme.Data.HibernateDatabaseAccess;
-import com.futuredyme.Spring.AcademicScheduling.Services.PremisesService;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Services.PremisesService;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Component;
-import org.springframework.stereotype.Service;
 
 import java.util.*;
 import java.util.stream.Collectors;

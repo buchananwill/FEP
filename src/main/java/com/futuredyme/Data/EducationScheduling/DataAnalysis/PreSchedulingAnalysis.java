@@ -17,12 +17,11 @@ import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
-import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
-import com.futuredyme.Spring.AcademicScheduling.DTO.AllSubjectsContactTimeDTO;
-import com.futuredyme.Spring.AcademicScheduling.DTO.NamedNumberRecord;
-import com.futuredyme.Spring.AcademicScheduling.DTO.SubjectContactTimeDTO;
-import com.futuredyme.Spring.AcademicScheduling.Services.AcademicDataService;
-import com.futuredyme.Spring.AcademicScheduling.Services.ElectiveService;
+import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.AllSubjectsContactTimeDTO;
+import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.NamedNumberRecord;
+import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.SubjectContactTimeDTO;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Services.AcademicDataService;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Services.ElectiveService;
 import com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase;
 import com.futuredyme.Sandbox.JuddFixedCycles;
 import org.hibernate.Session;
@@ -31,7 +30,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.Data.EducationScheduling.DataAnalysis.ResourceMetrics.compileIntermediateMap;
+import static com.futuredyme.Data.EducationScheduling.DataAnalysis.ResourceMetrics.extractStringMapFromYearGroupProductCategory;
 import static com.futuredyme.Data.EducationScheduling.DataAnalysis.ResourceMetrics.getStringIntegerMap;
 import static com.futuredyme.Sandbox.CoreTypes.*;
 import static com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase.getYearGroupInt;
@@ -63,9 +62,9 @@ public class PreSchedulingAnalysis {
         Groundworks groundworks = new GroundworksByAcademicLevelOnly(juddBoxBuilder, juddCycleFactoryBuilder);
         Set<Integer> integers = Set.of(7, 8, 9, 10, 11, 12, 13);
 
-        Map<Integer, ServiceProductGroup> integerToAcademicLevelSpgMap = integers.stream().collect(Collectors.toMap(
+        Map<Integer, ServiceProductCategory> integerToAcademicLevelSpgMap = integers.stream().collect(Collectors.toMap(
                 Function.identity(),
-                integer -> personCache.getAcademicLevelYearGroupMap().keySet().stream().filter(spg -> spg.getGroupName().contains(integer.toString())).findFirst().orElseThrow(IllegalArgumentException::new))
+                integer -> personCache.getAcademicLevelYearGroupMap().keySet().stream().filter(spg -> spg.getName().contains(integer.toString())).findFirst().orElseThrow(IllegalArgumentException::new))
         );
 
         List<Carousel> electiveChoices13 = ElectiveService.getCarouselsForScheduling(openSession, integerToAcademicLevelSpgMap.get(13));
@@ -79,13 +78,13 @@ public class PreSchedulingAnalysis {
         /*
          * Here we can switch on and off different year groups from the allocation process.
          **/
-        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(13), coursePresets.getServiceProductCategory(13), electiveChoices13, 20);
-        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(12), coursePresets.getServiceProductCategory(12), electiveChoices12, 20);
-        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(11), coursePresets.getServiceProductCategory(11), electiveChoices11, 30);
-        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(10), coursePresets.getServiceProductCategory(10), electiveChoices10, 30);
-        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(9), coursePresets.getServiceProductCategory(9), electiveChoices9, 30);
-        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(8), coursePresets.getServiceProductCategory(8), new ArrayList<>(), 30);
-        groundworks.initializeAcademicLevel(personCache.getPersonsInYear(7), coursePresets.getServiceProductCategory(7), new ArrayList<>(), 30);
+        groundworks.initializeAcademicLevel(personCache.serviceUserRolesInYear(13), coursePresets.getYearGroupProductCategory(13), electiveChoices13, 20);
+        groundworks.initializeAcademicLevel(personCache.serviceUserRolesInYear(12), coursePresets.getYearGroupProductCategory(12), electiveChoices12, 20);
+        groundworks.initializeAcademicLevel(personCache.serviceUserRolesInYear(11), coursePresets.getYearGroupProductCategory(11), electiveChoices11, 30);
+        groundworks.initializeAcademicLevel(personCache.serviceUserRolesInYear(10), coursePresets.getYearGroupProductCategory(10), electiveChoices10, 30);
+        groundworks.initializeAcademicLevel(personCache.serviceUserRolesInYear(9), coursePresets.getYearGroupProductCategory(9), electiveChoices9, 30);
+        groundworks.initializeAcademicLevel(personCache.serviceUserRolesInYear(8), coursePresets.getYearGroupProductCategory(8), new ArrayList<>(), 30);
+        groundworks.initializeAcademicLevel(personCache.serviceUserRolesInYear(7), coursePresets.getYearGroupProductCategory(7), new ArrayList<>(), 30);
 
         TaskQueueBuilder taskQueueBuilder = new TaskQueueBuilder(cycleBoxCache, juddCycleFactoryBuilder.getCycleFactoryRegistry());
 
@@ -105,7 +104,7 @@ public class PreSchedulingAnalysis {
                 subject -> {
                     Set<CycleFactory> factories = juddCycleFactoryBuilder.getCycleFactoryRegistry().getFactories(subject);
                     Map<CategoryBandwidthToken, Integer> tokenIntegerMap = new HashMap<>();
-                    ResourceMetrics.compileBandwithTokenIntegerMap(factories.stream().toList(), tokenIntegerMap);
+                    ResourceMetrics.compileBandwidthTokenIntegerMap(factories.stream().toList(), tokenIntegerMap);
                     return ResourceMetrics.getSummedProducts(tokenIntegerMap.entrySet());
                 }
         ));
@@ -128,13 +127,13 @@ public class PreSchedulingAnalysis {
     }
 
     public NamedNumberRecord getSingleSubjectByYearGroupBreakdown(String serviceProductCategoryName) {
-        Map<ServiceProductGroup, List<CycleFactory>> serviceProductGroupListMap = juddCycleFactoryBuilder.getCycleFactoryRegistry().getFactories().stream()
+        Map<ServiceProductCategory, List<CycleFactory>> serviceProductGroupListMap = juddCycleFactoryBuilder.getCycleFactoryRegistry().getFactories().stream()
                 .filter(cycleFactory -> cycleFactory.getCourse().getServiceProductType().getProductCategory().getName().equalsIgnoreCase(serviceProductCategoryName))
-                .collect(Collectors.groupingBy(cycleFactory -> cycleFactory.getCourse().getServiceProductCategory()));
+                .collect(Collectors.groupingBy(cycleFactory -> cycleFactory.getCourse().getYearGroupProductCategory()));
 
-        Map<String, Map<CategoryBandwidthToken, Integer>> serviceProducGroupNameBandwidthTokenIntegerMap = new HashMap<>();
-        compileIntermediateMap(serviceProductGroupListMap, serviceProducGroupNameBandwidthTokenIntegerMap);
-        Map<String, Integer> yearGroupNameToTotalContactTimeMap = getStringIntegerMap(serviceProducGroupNameBandwidthTokenIntegerMap);
+        Map<String, Map<CategoryBandwidthToken, Integer>> yearGroupProductCategoryBandwidthTokenIntegerMap = new HashMap<>();
+        extractStringMapFromYearGroupProductCategory(serviceProductGroupListMap, yearGroupProductCategoryBandwidthTokenIntegerMap);
+        Map<String, Integer> yearGroupNameToTotalContactTimeMap = getStringIntegerMap(yearGroupProductCategoryBandwidthTokenIntegerMap);
 
         // Name = service product category name, record = year group to contact time total.
         return new NamedNumberRecord(serviceProductCategoryName, yearGroupNameToTotalContactTimeMap);

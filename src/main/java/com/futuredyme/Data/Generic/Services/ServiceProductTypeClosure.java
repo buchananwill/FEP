@@ -4,19 +4,18 @@ import jakarta.persistence.*;
 
 import java.util.Objects;
 
-    @Table(uniqueConstraints = {@UniqueConstraint(columnNames = {"descendant", "depth"})}, name = "service_product_type_closure")
+    @Table(uniqueConstraints = {@UniqueConstraint(columnNames = {"descendant", "ancestor"})}, name = "service_product_type_closure")
     @Entity
 public class ServiceProductTypeClosure {
-
         @Id
-        @GeneratedValue
-        private Long id;
         @ManyToOne
         @JoinColumn(name = "ancestor")
         private ServiceProductType ancestor;
+        @Id
         @ManyToOne
         @JoinColumn(name = "descendant")
         private ServiceProductType descendant;
+        @Id
         private int depth;
 
         public ServiceProductTypeClosure(ServiceProductType ancestor, ServiceProductType descendant, int depth) {
@@ -29,9 +28,7 @@ public class ServiceProductTypeClosure {
         }
 
 
-        public Long getId() {
-            return id;
-        }
+
 
         public ServiceProductType getAncestor() {
             return ancestor;
@@ -47,15 +44,15 @@ public class ServiceProductTypeClosure {
 
         @Override
         public int hashCode() {
-            if (id != null) return Objects.hash(id);
-            else return Objects.hash(ancestor, descendant, depth);
+
+            return Objects.hash(ancestor, descendant, depth);
         }
 
         @Override
         public boolean equals(Object o) {
             if (this == o) return true;
             if (!(o instanceof com.futuredyme.Data.Generic.Services.ServiceProductTypeClosure that)) return false;
-            if (id != null && that.id != null) return id.equals(that.id);
+
             return depth == that.depth && Objects.equals(ancestor, that.ancestor) && Objects.equals(descendant, that.descendant);
         }
     }

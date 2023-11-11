@@ -1,12 +1,12 @@
 package com.futuredyme.Data.EducationScheduling.Carousel;
 
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
-import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
+import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
-import com.futuredyme.Spring.AcademicScheduling.Services.AcademicDataService;
-import com.futuredyme.Spring.AcademicScheduling.Services.ElectiveService;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Services.AcademicDataService;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Services.ElectiveService;
 import org.hibernate.Session;
 
 import java.util.*;
@@ -40,13 +40,13 @@ public class ElectiveCarouselOptimisation {
 
     }
 
-    public static List<Carousel> assignElectivesToCarousel(LeanElectiveCarouselMatrix<ServiceProductCycleSchema> matrix, List<ServiceProductCycleOrder> serviceProductCycleOrderList, ServiceProductGroup serviceProductGroup) {
+    public static List<Carousel> assignElectivesToCarousel(LeanElectiveCarouselMatrix<ServiceProductCycleSchema> matrix, List<ServiceProductCycleOrder> serviceProductCycleOrderList, ServiceProductCategory serviceProductGroup) {
         List<Carousel> carouselList = matrix.getFullGroupingsList().stream().map(list -> list.stream()
                         .map(CarouselElement::getMappedElement).toList())
                 .map(list -> {
                     Carousel carousel = new Carousel();
                     carousel.getCarouselCourses().addAll(list);
-                    carousel.setServiceProductGroup(serviceProductGroup);
+                    carousel.setYearGroupProductCategory(serviceProductGroup);
                     return carousel;
                 })
                 .toList();
@@ -175,16 +175,16 @@ public class ElectiveCarouselOptimisation {
 }
 
     public static void initialiseAndPersistCarousels(Session session, Integer yearGroupRank) {
-        ServiceProductGroup serviceProductGroup = AcademicDataService.getServiceProductGroup(session, yearGroupRank);
+        ServiceProductCategory yearGroupProductCategory = AcademicDataService.getYearGroupProductCategory(session, yearGroupRank);
 
 
-        List<ServiceProductCycleOrder> serviceProductCycleOrders = ElectiveService.getElectiveRankings(session, serviceProductGroup);
+        List<ServiceProductCycleOrder> serviceProductCycleOrders = ElectiveService.getElectiveRankings(session, yearGroupProductCategory);
         int activeElectiveCount = serviceProductCycleOrders.get(0).getListOfActiveElectives().size();
         LeanElectiveCarouselMatrix<ServiceProductCycleSchema> courseLeanElectiveCarouselMatrix = convertElectiveRankingsToMatrix(serviceProductCycleOrders, activeElectiveCount);
         List<Carousel> carousels;
 
 
-        carousels = assignElectivesToCarousel(courseLeanElectiveCarouselMatrix, serviceProductCycleOrders, serviceProductGroup);
+        carousels = assignElectivesToCarousel(courseLeanElectiveCarouselMatrix, serviceProductCycleOrders, yearGroupProductCategory);
 
         persistEntityList(session, carousels);
 

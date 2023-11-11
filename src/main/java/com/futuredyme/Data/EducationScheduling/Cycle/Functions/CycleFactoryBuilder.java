@@ -1,7 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
-import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
+import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.AllocationData;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
@@ -52,7 +52,7 @@ public class CycleFactoryBuilder {
         allocationCalculator = new CycleAllocationCalculator(allocationData);
     }
 
-    public List<CycleFactory> initObligatoryFactories(ServiceProductGroup serviceProductGroup, AbstractCycleBox box, AllocationType aType) {
+    public List<CycleFactory> initObligatoryFactories(ServiceProductCategory serviceProductGroup, AbstractCycleBox box, AllocationType aType) {
         Set<ServiceProductCycleSchema> cours = getObligatoryCourses(serviceProductGroup, aType);
         List<CycleFactory> factoryList = convertCoursesToCycleFactories(cours);
         factoryList.forEach(factory -> {
@@ -64,7 +64,7 @@ public class CycleFactoryBuilder {
     }
 
     @NotNull
-    private Set<ServiceProductCycleSchema> getObligatoryCourses(ServiceProductGroup serviceProductGroup, AllocationType allocationType) {
+    private Set<ServiceProductCycleSchema> getObligatoryCourses(ServiceProductCategory serviceProductGroup, AllocationType allocationType) {
         Set<ServiceProductCycleSchema> obligatoryCours = coursePresets.getObligatoryCourses(serviceProductGroup);
         if (obligatoryCours !=null)
                         return obligatoryCours.stream().filter(course -> course.getAllocationType().equals(allocationType)).collect(Collectors.toSet());
@@ -94,12 +94,12 @@ public class CycleFactoryBuilder {
     }
 
 
-    public void inputFixedCycles(ServiceProductGroup serviceProductGroup, TessellationBox<CycleFactory> academicLevelBox) {
+    public void inputFixedCycles(ServiceProductCategory serviceProductGroup, TessellationBox<CycleFactory> academicLevelBox) {
         Set<ServiceProductCycle> fixedServiceProductCycles = fixedCycles.getFixedCycles(serviceProductGroup);
         fixedServiceProductCycles.forEach(lessonCycle -> {
             academicLevelBox.add(lessonCycle);
-            lessonCycle.getAllLessons().forEach(lessonTime -> {
-                academicLevelBox.assignWorkerGrouping(new CycleFactoryWorkerGrouping(lessonTime), lessonCycle);
+            lessonCycle.getAllParts().forEach(lessonTime -> {
+                academicLevelBox.assignWorkerGrouping(new CycleFactoryWorkerGrouping(lessonTime.getCombinedCycleSubSpan()), lessonCycle);
             });
         });
 
@@ -112,7 +112,7 @@ public class CycleFactoryBuilder {
 
         if (carousels.isEmpty()) throw new IllegalArgumentException("No carousels in list.");
 
-        ServiceProductGroup serviceProductGroup = carousels.get(0).getServiceProductGroup();
+        ServiceProductCategory serviceProductGroup = carousels.get(0).getYearGroupProductCategory();
 
         List<CarouselCycleFactory> carouselCycleFactoryList = carousels.stream().map(this::createCarouselFactory).toList();
 
@@ -129,7 +129,7 @@ public class CycleFactoryBuilder {
 
     private CarouselCycleFactory createCarouselFactory(Carousel carousel) {
 
-        ServiceProductGroup serviceProductGroup = carousel.getServiceProductGroup();
+        ServiceProductCategory serviceProductGroup = carousel.getYearGroupProductCategory();
 
         ServiceProductCycleSchema carouselServiceProductCycleSchema = coursePresets.getCourse(serviceProductGroup, CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME);
 
@@ -139,7 +139,7 @@ public class CycleFactoryBuilder {
         return carouselCycleFactory;
     }
 
-    private void coordinateCarouselFactoriesAndCourseSets(Map<Set<CarouselElement<ServiceProductCycleSchema>>, List<CarouselElement<ServiceProductCycleSchema>>> carouselSequenceMap, List<CarouselCycleFactory> cycleFactoryList, ServiceProductGroup serviceProductGroup) {
+    private void coordinateCarouselFactoriesAndCourseSets(Map<Set<CarouselElement<ServiceProductCycleSchema>>, List<CarouselElement<ServiceProductCycleSchema>>> carouselSequenceMap, List<CarouselCycleFactory> cycleFactoryList, ServiceProductCategory serviceProductGroup) {
         Map<Set<ServiceProductCycleSchema>, List<ServiceProductCycleSchema>> courseSetToCanonicalOrderListMap = carouselSequenceMap.entrySet().stream().collect(Collectors.toMap(CycleFactoryBuilder::unpackCarouselSet, CycleFactoryBuilder::unPackCarouselList));
 
         Map<Set<ServiceProductCycleSchema>, List<CycleFactory>> courseSetToFactoryMap = courseSetToCanonicalOrderListMap.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, setListEntry -> this.replaceCoursesWithCycleFactories(setListEntry.getValue(), cycleFactoryList)
@@ -169,7 +169,7 @@ public class CycleFactoryBuilder {
         return factories;
     }
 
-    public int computeNumberOfIntersectingBoxes(ServiceProductGroup serviceProductGroup, List<MultiLayerCycleBox> formGroupBoxes) {
+    public int computeNumberOfIntersectingBoxes(ServiceProductCategory serviceProductGroup, List<MultiLayerCycleBox> formGroupBoxes) {
         // Check if there are any intersecting courses.
         HashMap<MultiLayerCycleBox, List<CycleFactory>> boxToFactoriesMap = new HashMap<>();
         Set<ServiceProductCycleSchema> intersectingCours = getObligatoryCourses(serviceProductGroup, AllocationType.INTERSECTING_COURSES);
@@ -186,7 +186,7 @@ public class CycleFactoryBuilder {
     }
 
 
-    public void createIntersectingFactories(ServiceProductGroup serviceProductGroup, List<MultiLayerCycleBox> intersectedCycleBoxList) {
+    public void createIntersectingFactories(ServiceProductCategory serviceProductGroup, List<MultiLayerCycleBox> intersectedCycleBoxList) {
         Set<ServiceProductCycleSchema> intersectingCours = getObligatoryCourses(serviceProductGroup, AllocationType.INTERSECTING_COURSES);
         intersectedCycleBoxList.forEach(intersectingCycleBox -> {
         List<CycleFactory> cycleFactories = convertCoursesToCycleFactories(intersectingCours);

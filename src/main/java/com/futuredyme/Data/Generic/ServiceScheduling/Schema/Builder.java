@@ -63,10 +63,7 @@ public class Builder {
     }
 
     public ServiceProductCategory getAcademicYearCategory() {
-        return this.serviceProductCycleSchema.getServiceProductCategory();
+        return this.serviceProductCycleSchema.getYearGroupProductCategory();
     }
 
-    public void setAcademicYearCategory(ServiceProductCategory serviceProductGroup) {
-        this.serviceProductCycleSchema.setServiceProductCategory(serviceProductGroup);
-    }
 }

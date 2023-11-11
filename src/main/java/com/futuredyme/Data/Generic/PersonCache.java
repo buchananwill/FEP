@@ -1,23 +1,20 @@
 package com.futuredyme.Data.Generic;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
-import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
-import com.futuredyme.Data.Generic.Services.ServiceProductGroupType;
+import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
+import com.futuredyme.Data.Generic.Services.ServiceProductCategoryType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroupType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServicePartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRoleType;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
-import com.futuredyme.Spring.AcademicScheduling.Services.AcademicDataService;
-import com.futuredyme.Spring.AcademicScheduling.Services.StudentService;
-import com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase;
+import com.futuredyme.Sandbox.CoreTypes;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Services.AcademicDataService;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Services.StudentService;
 import org.hibernate.Session;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -25,9 +22,9 @@ import static com.futuredyme.Sandbox.CoreTypes.*;
 import static com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase.getYearGroupInt;
 
 public class PersonCache implements PersonRegistryReadOnly {
-    private final Map<Person, ServiceProductGroup> personAcademicLevelMap = new HashMap<>();
+    private final Map<Person, UserPartyRole> personUserPartyRoleMap = new HashMap<>();
     private final Map<String, Set<ServicePartyRole>> roleTypeNameInstanceMap = new HashMap<>();
-    private final Map<ServiceProductGroup, PartyGroup> academicLevelYearGroupMap = new HashMap<>();
+    private final Map<ServiceProductCategory, PartyGroup> academicLevelYearGroupMap = new HashMap<>();
     private Map<UserPartyRole, ServiceProductCycleOrder> personElectiveRankingMap = new HashMap<UserPartyRole, ServiceProductCycleOrder>();
     private final PartyGroupType yearGroup;
     private PartyGroupType yearGroupCohort = null;
@@ -39,15 +36,15 @@ public class PersonCache implements PersonRegistryReadOnly {
     }
 
     public PersonCache(Session openSession) {
-        ServiceProductGroupType academicLevel = AcademicDataService.getUniquelyNamedEntityByName(openSession, ACADEMIC_YEAR_NAME, ServiceProductGroupType.class);
+        ServiceProductCategoryType academicLevel = AcademicDataService.getUniquelyNamedEntityByName(openSession, ACADEMIC_YEAR_NAME, ServiceProductCategoryType.class);
 
         this.yearGroup = AcademicDataService.getUniquelyNamedEntityByName(openSession, YEAR_GROUP_TYPE_NAME, PartyGroupType.class);
 
         this.yearGroupCohort = AcademicDataService.getUniquelyNamedEntityByName(openSession, YEAR_GROUP_COHORT_TYPE_NAME, PartyGroupType.class);
 
-        List<ServiceProductGroup> serviceProductGroups = openSession.createSelectionQuery("from ServiceProductGroup spg " +
-                        "where spg.serviceProductGroupType = :spgType", ServiceProductGroup.class)
-                .setParameter("spgType", academicLevel)
+        List<ServiceProductCategory> yearGroupProductCategory = openSession.createSelectionQuery("from ServiceProductCategory spc " +
+                        "where spc.serviceProductCategoryType = :spcType", ServiceProductCategory.class)
+                .setParameter("spcType", academicLevel)
                 .getResultList();
 
         List<PartyGroup> fromYearGroup = openSession.createSelectionQuery("from PartyGroup pg " +
@@ -63,19 +60,26 @@ public class PersonCache implements PersonRegistryReadOnly {
             }
         }
 
-        Map<Integer, ServiceProductGroup> integerServiceProductGroupMap = serviceProductGroups.stream().collect(Collectors.toMap(
-                JuddCoursePresetsFromDatabase::getYearGroupInt,
+        Map<Integer, ServiceProductCategory> integerServiceProductGroupMap = yearGroupProductCategory.stream().collect(Collectors.toMap(
+                CoreTypes::getLevel,
                 Function.identity()
         ));
 
 
         integerPartyGroupMap.keySet().forEach(yearGroupInt ->
             academicLevelYearGroupMap.put(integerServiceProductGroupMap.get(yearGroupInt), integerPartyGroupMap.get(yearGroupInt)));
-        academicLevelYearGroupMap.forEach((key, value) -> value.getMembersOfGroup().stream()
-                .map(StudentService.convertPartyToPersonOrNull())
-                .forEach(person -> personAcademicLevelMap.put(person, key)));
+
 
         openSession.createSelectionQuery("from ServiceRoleType ", ServiceRoleType.class).getResultList().forEach(role -> serviceRoleTypeMap.put(role.getName(), role));
+
+        openSession.createSelectionQuery("from UserPartyRole upr " +
+                "where upr.roleName = :studentRoleName", UserPartyRole.class)
+                        .setParameter("studentRoleName", STUDENT_USER_ROLE_NAME)
+                                .getResultList()
+                                        .forEach(userPartyRole -> {
+                                            Person apply = StudentService.convertPartyToPersonOrNull().apply(userPartyRole.getPartyAssignedToRole());
+                                            if (apply != null) personUserPartyRoleMap.put(apply, userPartyRole);
+                                        });
 
         openSession.createSelectionQuery("from ServiceProductCycleOrder", ServiceProductCycleOrder.class).getResultList().forEach(er -> personElectiveRankingMap.put(er.getServiceUser(), er));
     }
@@ -84,7 +88,7 @@ public class PersonCache implements PersonRegistryReadOnly {
 
 
 
-    public Map<ServiceProductGroup, PartyGroup> getAcademicLevelYearGroupMap() {
+    public Map<ServiceProductCategory, PartyGroup> getAcademicLevelYearGroupMap() {
         return academicLevelYearGroupMap;
     }
 
@@ -98,12 +102,12 @@ public class PersonCache implements PersonRegistryReadOnly {
 
     @Override
     public Set<Person> getAllEntries() {
-        return Set.copyOf(personAcademicLevelMap.keySet());
+        return Set.copyOf(personUserPartyRoleMap.keySet());
     }
 
     @Override
-    public ServiceProductGroup getCurrentAcademicLevel(Person person) {
-        return personAcademicLevelMap.get(person);
+    public ServiceProductCategory getCurrentAcademicLevel(UserPartyRole studentUserRole) {
+        return studentUserRole.getPartyRoleType().getServiceProductCategory();
     }
 
 
@@ -112,12 +116,12 @@ public class PersonCache implements PersonRegistryReadOnly {
     }
 
 
-    public void addPartyRoleInstance(ServicePartyRole entry, ServiceProductGroup serviceProductGroup) {
+    public void addPartyRoleInstance(ServicePartyRole entry, ServiceProductCategory yearGroupProductCategory) {
 //        this.personAcademicLevelMap.put(entry, serviceProductGroup);
 
-        PartyGroup yearGroup = academicLevelYearGroupMap.computeIfAbsent(serviceProductGroup, k -> new PartyGroup()
+        PartyGroup yearGroup = academicLevelYearGroupMap.computeIfAbsent(yearGroupProductCategory, k -> new PartyGroup()
                 .setPartyGroupType(this.yearGroup)
-                .setName(serviceProductGroup.getGroupName()));
+                .setName(yearGroupProductCategory.getName()));
 
         // Not all groups have "members". "Membership" doesn't give enough information about the basis of the relationship.
         // Replace this naive nesting approach with Relationship-as-first-class-citizen, so capture data about:
@@ -129,7 +133,7 @@ public class PersonCache implements PersonRegistryReadOnly {
 
 
     public void removePerson(Person entry) {
-        this.personAcademicLevelMap.remove(entry);
+        this.personUserPartyRoleMap.remove(entry);
     }
 
     public Map<String, ServiceRoleType> getUserRoleTypesMap() {
@@ -145,7 +149,10 @@ public class PersonCache implements PersonRegistryReadOnly {
         serviceRoleTypeMap.put(serviceRoleType.getName(), serviceRoleType);
     }
 
-    public List<Person> getPersonsInYear(int academicLevelId) {
-        return personAcademicLevelMap.entrySet().stream().filter(entry -> getYearGroupInt(entry.getValue())==academicLevelId).map(Map.Entry::getKey).toList();
+    public List<UserPartyRole> serviceUserRolesInYear(int academicLevelInt) {
+        Optional<ServiceProductCategory> first = academicLevelYearGroupMap.keySet().stream().filter(serviceProductCategory -> serviceProductCategory.getName().contains(String.valueOf(academicLevelInt))).findFirst();
+        if (first.isEmpty()) return new ArrayList<>();
+        ServiceProductCategory serviceProductCategory = first.get();
+        return personUserPartyRoleMap.values().stream().filter(entry -> entry.getPartyRoleType().getServiceProductCategory().equals(serviceProductCategory)).toList();
     }
 }

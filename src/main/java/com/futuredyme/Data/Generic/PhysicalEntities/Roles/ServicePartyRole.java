@@ -6,20 +6,21 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
+/**
+ * Class needs Builder or Factory pattern to safeguard PartyRoleType null exception.
+ * */
 @Entity
 @Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
 public class ServicePartyRole {
 
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
+    protected ServiceRoleType partyRoleType;
     @Id
     @GeneratedValue
     private Integer partyRoleId;
-
     private String roleName = "";
-
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private Party partyAssignedToRole;
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
-    protected ServiceRoleType partyRoleType;
     private LocalDateTime startDate;
     private LocalDateTime thruDate;
 
@@ -74,6 +75,8 @@ public class ServicePartyRole {
     }
 
     public ServiceRoleType getPartyRoleType() {
+        if (partyRoleType==null)
+            throw new IllegalStateException("Type must be assigned to properly initialise role");
         return partyRoleType;
     }
 

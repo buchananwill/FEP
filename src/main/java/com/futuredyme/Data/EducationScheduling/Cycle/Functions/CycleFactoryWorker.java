@@ -1,7 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
 import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
-import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskCost;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskRequest;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
@@ -11,13 +11,13 @@ import java.util.Objects;
 
 public class CycleFactoryWorker implements Worker<CycleFactory> {
 
-    public CycleSubSpan getCycleSubSpan() {
+    public CycleSubspan getCycleSubSpan() {
         return cycleSubSpan;
     }
 
-    private final CycleSubSpan cycleSubSpan;
+    private final CycleSubspan cycleSubSpan;
 
-    public CycleFactoryWorker(CycleSubSpan cycleSubSpan) {
+    public CycleFactoryWorker(CycleSubspan cycleSubSpan) {
         this.cycleSubSpan = cycleSubSpan;
     }
 
@@ -32,7 +32,7 @@ public class CycleFactoryWorker implements Worker<CycleFactory> {
     public int compareTo(@NotNull Worker<CycleFactory> other) {
         if (this.equals(other)) return 0;
         if (other instanceof CycleFactoryWorker cycleFactoryWorker) {
-            CycleSubSpan otherSubSpan = cycleFactoryWorker.getCycleSubSpan();
+            CycleSubspan otherSubSpan = cycleFactoryWorker.getCycleSubSpan();
             if (cycleSubSpan.getZeroIndexedCycleDay() != otherSubSpan.getZeroIndexedCycleDay())
                 return cycleSubSpan.getZeroIndexedCycleDay() - otherSubSpan.getZeroIndexedCycleDay();
             else return cycleSubSpan.getTimeSpan().compareTo(otherSubSpan.getTimeSpan());

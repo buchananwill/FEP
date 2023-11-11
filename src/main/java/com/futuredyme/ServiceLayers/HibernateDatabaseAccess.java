@@ -1,0 +1,127 @@
+package com.futuredyme.ServiceLayers;
+
+
+import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CategoryBandwidthToken;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.SpanAllocation;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.SpanAllocationSize;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCyclePart;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductDelivery;
+import com.futuredyme.Data.Generic.Services.*;
+import com.futuredyme.Data.Generic.GenericEntityPatternInstance;
+import com.futuredyme.Data.Generic.GenericEntityPatternType;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.*;
+import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.HierarchicalPartyRelationship;
+import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.HierarchicalPartyRelationshipType;
+import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.PartyRelationship;
+import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.PartyRelationshipType;
+import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.*;
+import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.HierarchicalPartyRoleRelationship;
+import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.HierarchicalPartyRoleRelationshipType;
+import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
+import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationshipType;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.*;
+import com.futuredyme.Data.Generic.Scheduling.Models.*;
+import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItemKey;
+import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
+import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
+import org.hibernate.SessionFactory;
+import org.hibernate.cfg.AvailableSettings;
+import org.hibernate.cfg.Configuration;
+import org.hibernate.tool.schema.Action;
+
+import static java.lang.Boolean.TRUE;
+
+public class HibernateDatabaseAccess {
+
+    private static final String DATABASE_URL = System.getenv("DB_URL");
+    private static final String DATABASE_USERNAME = System.getenv("DB_USERNAME");
+    private static final String DATABASE_PASSWORD = System.getenv("DB_PASSWORD");
+
+    public static SessionFactory getUpdateSessionFactory() {
+        return HibernateDatabaseAccess.getSessionFactory()
+                .setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.ACTION_UPDATE)
+                .buildSessionFactory();
+
+    }
+
+
+    public static Configuration getSessionFactory() {
+        return new Configuration()
+                // Add the annotated classes here
+                .addAnnotatedClass(AbstractPartyRoleType.class)
+                .addAnnotatedClass(Asset.class)
+                .addAnnotatedClass(AssetConsumptionRecord.class)
+                .addAnnotatedClass(AssetGroup.class)
+                .addAnnotatedClass(AssetGroupType.class)
+                .addAnnotatedClass(AssetType.class)
+                .addAnnotatedClass(AssetRoleInstance.class)
+                .addAnnotatedClass(AssetRoleType.class)
+                .addAnnotatedClass(ConsumptionUnit.class)
+                .addAnnotatedClass(Carousel.class)
+                .addAnnotatedClass(CategoryBandwidthToken.class)
+                .addAnnotatedClass(CycleSubspan.class)
+                .addAnnotatedClass(CombinedCycleSubSpan.class)
+                .addAnnotatedClass(Cycle.class)
+                .addAnnotatedClass(GenericPartyRoleType.class)
+                .addAnnotatedClass(GenericEntityPatternInstance.class)
+                .addAnnotatedClass(GenericEntityPatternType.class)
+                .addAnnotatedClass(HierarchicalPartyRelationship.class)
+                .addAnnotatedClass(HierarchicalPartyRelationshipType.class)
+                .addAnnotatedClass(HierarchicalPartyRoleRelationship.class)
+                .addAnnotatedClass(HierarchicalPartyRoleRelationshipType.class)
+                .addAnnotatedClass(Party.class)
+                .addAnnotatedClass(PartyGroup.class)
+                .addAnnotatedClass(PartyGroupType.class)
+                .addAnnotatedClass(PartyRelationship.class)
+                .addAnnotatedClass(PartyRelationshipType.class)
+                .addAnnotatedClass(PartyRoleRelationship.class)
+                .addAnnotatedClass(PartyRoleRelationshipType.class)
+                .addAnnotatedClass(Person.class)
+                .addAnnotatedClass(PersonName.class)
+                .addAnnotatedClass(ProviderPartyRole.class)
+                .addAnnotatedClass(ServicePartyRole.class)
+                .addAnnotatedClass(ServiceRoleType.class)
+                .addAnnotatedClass(ServiceProduct.class)
+                .addAnnotatedClass(ServiceProductCategory.class)
+                .addAnnotatedClass(ServiceProductCategoryType.class)
+                .addAnnotatedClass(ServiceProductCategoryTypeClosure.class)
+                .addAnnotatedClass(ServiceProductCycle.class)
+                .addAnnotatedClass(ServiceProductCycleOrderItemKey.class)
+                .addAnnotatedClass(ServiceProductCycleOrder.class)
+                .addAnnotatedClass(ServiceProductCycleOrderItem.class)
+                .addAnnotatedClass(ServiceProductCyclePart.class)
+                .addAnnotatedClass(ServiceProductCycleSchema.class)
+                .addAnnotatedClass(ServiceProductDelivery.class)
+                .addAnnotatedClass(ServiceProductType.class)
+                .addAnnotatedClass(ServiceProductTypeClosure.class)
+                .addAnnotatedClass(SpanAllocation.class)
+                .addAnnotatedClass(SpanAllocationSize.class)
+                .addAnnotatedClass(TimeDivision.class)
+                .addAnnotatedClass(TimeSpanKey.class)
+                .addAnnotatedClass(TimeSpan.class)
+                .addAnnotatedClass(UserPartyRole.class)
+                .addAnnotatedClass(Utilization.class)
+                .addAnnotatedClass(UtilizationType.class)
+                // PostgreSQL
+                .setProperty("hibernate.connection.url", DATABASE_URL)
+                // Credentials
+                .setProperty("hibernate.connection.username", DATABASE_USERNAME)
+                .setProperty("hibernate.connection.password", DATABASE_PASSWORD)
+                // SQL statement logging
+                .setProperty(AvailableSettings.SHOW_SQL, TRUE.toString())
+                .setProperty(AvailableSettings.FORMAT_SQL, TRUE.toString())
+                .setProperty(AvailableSettings.HIGHLIGHT_SQL, TRUE.toString());
+        // Automatic schema export
+
+
+    }
+
+    public static SessionFactory getDropAndCreateSession() {
+        return HibernateDatabaseAccess.getSessionFactory()
+                .setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.SPEC_ACTION_DROP_AND_CREATE)
+                .buildSessionFactory();
+    }
+}

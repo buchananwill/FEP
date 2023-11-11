@@ -1,7 +1,7 @@
 package com.futuredyme.Data.Generic.Scheduling.Functions;
 
 import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
-import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Utils.CartesianProduct;
 import com.futuredyme.Utils.Collatz;
 
@@ -15,8 +15,8 @@ public class TimetableQuery {
     private static final int DAYS_IN_A_WEEK = 7;
     private final CycleModel timetable;
 
-    private final Map<CycleSubSpan, Map<CycleSubSpan, Double>> absPhaseDifferenceCache = new HashMap<>();
-    private final List<CycleSubSpan> periodSeedList = new ArrayList<>();
+    private final Map<CycleSubspan, Map<CycleSubspan, Double>> absPhaseDifferenceCache = new HashMap<>();
+    private final List<CycleSubspan> periodSeedList = new ArrayList<>();
 
     public TimetableQuery(CycleModel timetable) {
         this.timetable = timetable;
@@ -25,8 +25,8 @@ public class TimetableQuery {
     }
 
     private void cachePhaseDifferenceValues() {
-        List<CycleSubSpan> cycleSubSpans = new ArrayList<>(timetable.getCycleSubSpans());
-        CartesianProduct<CycleSubSpan> product = new CartesianProduct<>(List.of(cycleSubSpans, cycleSubSpans));
+        List<CycleSubspan> cycleSubspans = new ArrayList<>(timetable.getCycleSubSpans());
+        CartesianProduct<CycleSubspan> product = new CartesianProduct<>(List.of(cycleSubspans, cycleSubspans));
 
 //        int countPeriods = periodList.size();
 //        for (int tPeriod1 = 0; tPeriod1 < countPeriods; tPeriod1++) {
@@ -38,18 +38,18 @@ public class TimetableQuery {
 //            }
 //        }
         while (product.hasNextList()) {
-            List<CycleSubSpan> nextList = product.getNextList();
+            List<CycleSubspan> nextList = product.getNextList();
             cachePairOfPeriods(nextList);
         }
 
     }
 
     private void cacheSeedSequence() {
-        Set<CycleSubSpan> unsequencedPeriods = new HashSet<>(timetable.getCycleSubSpans());
+        Set<CycleSubspan> unsequencedPeriods = new HashSet<>(timetable.getCycleSubSpans());
         int currentSeed = Collatz.PRINCIPAL_SEED;
         while (!unsequencedPeriods.isEmpty()) {
             double phase = Collatz.mantissaBase2(currentSeed);
-            CycleSubSpan period = getNearestPeriodFromPhase(phase, unsequencedPeriods);
+            CycleSubspan period = getNearestPeriodFromPhase(phase, unsequencedPeriods);
             periodSeedList.add(period);
             unsequencedPeriods.remove(period);
             currentSeed = Collatz.next(currentSeed);
@@ -57,11 +57,11 @@ public class TimetableQuery {
         }
     }
 
-    private void cachePairOfPeriods(List<CycleSubSpan> cycleSubSpans) {
-        if (cycleSubSpans.size() != 2) throw new IllegalArgumentException("Must be pair!");
-        ArrayList<CycleSubSpan> timetablePeriods1 = new ArrayList<>(cycleSubSpans);
-        CycleSubSpan period1 = timetablePeriods1.get(0);
-        CycleSubSpan period2 = timetablePeriods1.get(1);
+    private void cachePairOfPeriods(List<CycleSubspan> cycleSubspans) {
+        if (cycleSubspans.size() != 2) throw new IllegalArgumentException("Must be pair!");
+        ArrayList<CycleSubspan> timetablePeriods1 = new ArrayList<>(cycleSubspans);
+        CycleSubspan period1 = timetablePeriods1.get(0);
+        CycleSubspan period2 = timetablePeriods1.get(1);
 
 //        if (period1.getZeroIndexedCycleDay()==1 && period2.getZeroIndexedCycleDay()==1){
 //            System.out.println("Danger");
@@ -71,11 +71,11 @@ public class TimetableQuery {
         addToPhaseCache(phaseDifference, period1, period2);
     }
 
-    public CycleSubSpan getNearestPeriodFromPhase(double phase, Set<CycleSubSpan> possiblePeriods) {
+    public CycleSubspan getNearestPeriodFromPhase(double phase, Set<CycleSubspan> possiblePeriods) {
         double normalisedPhase = normalisePhaseDelta(phase);
 
 
-        Optional<CycleSubSpan> min = possiblePeriods.stream()
+        Optional<CycleSubspan> min = possiblePeriods.stream()
                 .min(Comparator
                         .comparingDouble(tPeriod -> {
                             double diff = Math.abs(this.getPhase(tPeriod) - normalisedPhase);
@@ -88,7 +88,7 @@ public class TimetableQuery {
 
     }
 
-    private double calculatePhaseDifference(CycleSubSpan period1, CycleSubSpan period2) {
+    private double calculatePhaseDifference(CycleSubspan period1, CycleSubspan period2) {
         /**
          * This method returns 0 when the arguments are the same period.
          * */
@@ -102,7 +102,7 @@ public class TimetableQuery {
         return Math.min(phaseDifference1, phaseDifference2);
     }
 
-    private void addToPhaseCache(double phaseDifference, CycleSubSpan period1, CycleSubSpan period2) {
+    private void addToPhaseCache(double phaseDifference, CycleSubspan period1, CycleSubspan period2) {
         absPhaseDifferenceCache.computeIfAbsent(period1, k -> new HashMap<>()).put(period2, phaseDifference);
         absPhaseDifferenceCache.computeIfAbsent(period2, k -> new HashMap<>()).put(period1, phaseDifference);
     }
@@ -115,7 +115,7 @@ public class TimetableQuery {
         }
     }
 
-    public double getPhase(CycleSubSpan period) {
+    public double getPhase(CycleSubspan period) {
         double secondOfDay = period.getStartTime().toSecondOfDay();
         double cycleDayValue = period.getZeroIndexedCycleDay();
 //        double dayValue = period.getDayOfWeek().getValue() - 1; // DayOfWeek is 1-7, so a period on Monday has 0 days elapsed.
@@ -126,7 +126,7 @@ public class TimetableQuery {
         return phase;
     }
 
-    public CycleSubSpan getIdealPeriod(int seed) {
+    public CycleSubspan getIdealPeriod(int seed) {
 
         if (seed >= periodSeedList.size()) {
             seed = seed % periodSeedList.size();
@@ -146,12 +146,12 @@ public class TimetableQuery {
     }
 
     public double getEndTimePhase() {
-        CycleSubSpan lastPeriod = timetable.getCycleSubSpans().get(timetable.getCycleSubSpans().size() - 1);
+        CycleSubspan lastPeriod = timetable.getCycleSubSpans().get(timetable.getCycleSubSpans().size() - 1);
         return getPhase(lastPeriod);
     }
 
     public double getStartTimePhase() {
-        CycleSubSpan firstPeriod = timetable.getCycleSubSpans().get(0);
+        CycleSubspan firstPeriod = timetable.getCycleSubSpans().get(0);
         return getPhase(firstPeriod);
     }
 
@@ -159,26 +159,26 @@ public class TimetableQuery {
         return (int) timetable.stream().filter(period -> period.getZeroIndexedCycleDay() == dayNum).count();
     }
 
-    public boolean proximityViolation(CycleSubSpan period, CycleSubSpan otherPeriod, Duration minimum) {
+    public boolean proximityViolation(CycleSubspan period, CycleSubspan otherPeriod, Duration minimum) {
 
         long betweenPeriods = phaseToSeconds(getPhaseDifference(period, otherPeriod));
         long minimumSeconds = minimum.toSeconds();
         return betweenPeriods < minimumSeconds;
     }
 
-    public double getPhaseDifference(CycleSubSpan period1, CycleSubSpan period2) {
+    public double getPhaseDifference(CycleSubspan period1, CycleSubspan period2) {
         if (period1 == null || period2 == null)
             throw new IllegalArgumentException("Cannot check null periods.");
         return absPhaseDifferenceCache.get(period1).get(period2);
     }
 
-    public Stream<CycleSubSpan> getAvailablePeriods(Set<CycleSubSpan> enrolledPeriods) {
+    public Stream<CycleSubspan> getAvailablePeriods(Set<CycleSubspan> enrolledPeriods) {
         return timetable.stream().filter(tp -> !enrolledPeriods.contains(tp));
     }
 
-    public Stream<CombinedCycleSubSpan> streamAvailableLessons(Set<CycleSubSpan> enrolledPeriods, int size) {
+    public Stream<CombinedCycleSubSpan> streamAvailableLessons(Set<CycleSubspan> enrolledPeriods, int size) {
         return getLessons(size).filter(lesson -> {
-            for (CycleSubSpan tp: lesson.getCycleTimeSpansList()
+            for (CycleSubspan tp: lesson.getCycleTimeSpansList()
                  ) {
                 if (enrolledPeriods.contains(tp)) return false;
             }
@@ -195,7 +195,7 @@ public class TimetableQuery {
 
     }
 
-    public Set<CycleSubSpan> getAllPeriods() {
+    public Set<CycleSubspan> getAllPeriods() {
         return new HashSet<>(timetable.getCycleSubSpans());
     }
 

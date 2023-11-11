@@ -1,10 +1,10 @@
 package com.futuredyme.Data.EducationScheduling.DataAnalysis;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CategoryBandwidthToken;
-import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryRegistryReadOnly;
-import com.futuredyme.Data.Generic.Services.ServiceProductGroup;
+import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
+import com.futuredyme.Development.Annotations.SchedulingLogic;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
@@ -16,22 +16,22 @@ import java.util.stream.Collectors;
 public class ResourceMetrics {
 
     public static int countSubjectPeriodRequirements(CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly, ServiceProductCategory subject) {
-        Map<ServiceProductGroup, List<CycleFactory>> serviceProductGroupListMap = cycleFactoryRegistryReadOnly.getFactories().stream()
+        Map<ServiceProductCategory, List<CycleFactory>> serviceProductGroupListMap = cycleFactoryRegistryReadOnly.getFactories().stream()
                 .filter(cycleFactory -> cycleFactory.getCourse().getServiceProductType().getProductCategory().getName().equalsIgnoreCase(subject.getName()))
-                .collect(Collectors.groupingBy(cycleFactory -> cycleFactory.getCourse().getServiceProductCategory()));
+                .collect(Collectors.groupingBy(cycleFactory -> cycleFactory.getCourse().getYearGroupProductCategory()));
 
         Map<String, Map<CategoryBandwidthToken, Integer>> serviceProducGroupNameBandwidthTokenIntegerMap = new HashMap<>();
-        compileIntermediateMap(serviceProductGroupListMap, serviceProducGroupNameBandwidthTokenIntegerMap);
+        extractStringMapFromYearGroupProductCategory(serviceProductGroupListMap, serviceProducGroupNameBandwidthTokenIntegerMap);
         Map<String, Integer> yearGroupNameToTotalContactTimeMap = getStringIntegerMap(serviceProducGroupNameBandwidthTokenIntegerMap);
 
         // Name = service product category name, record = year group to contact time total.
         return yearGroupNameToTotalContactTimeMap.values().stream().mapToInt(Integer::intValue).sum();
     }
 
-    public static void compileIntermediateMap(Map<ServiceProductGroup, List<CycleFactory>> serviceProductGroupListMap, Map<String, Map<CategoryBandwidthToken, Integer>> serviceProducGroupNameBandwidthTokenIntegerMap) {
-        serviceProductGroupListMap.forEach((serviceProductGroup, cycleFactoryList) -> {
-            Map<CategoryBandwidthToken, Integer> categoryBandwidthTokenIntegerMap = serviceProducGroupNameBandwidthTokenIntegerMap.computeIfAbsent(serviceProductGroup.getGroupName(), k -> new HashMap<>());
-            compileBandwithTokenIntegerMap(cycleFactoryList, categoryBandwidthTokenIntegerMap);
+    public static void extractStringMapFromYearGroupProductCategory(Map<ServiceProductCategory, List<CycleFactory>> yearGroupProductCategoryListMap, Map<String, Map<CategoryBandwidthToken, Integer>> yearGroupProductCategoryBandwidthTokenIntegerMap) {
+        yearGroupProductCategoryListMap.forEach((yearGroupProductCategory, cycleFactoryList) -> {
+            Map<CategoryBandwidthToken, Integer> categoryBandwidthTokenIntegerMap = yearGroupProductCategoryBandwidthTokenIntegerMap.computeIfAbsent(yearGroupProductCategory.getName(), k -> new HashMap<>());
+            compileBandwidthTokenIntegerMap(cycleFactoryList, categoryBandwidthTokenIntegerMap);
         });
     }
 
@@ -49,8 +49,9 @@ public class ResourceMetrics {
         return cycleFactory.getTotalTaskBandwidth() * cycleFactory.getCourse().getSpanAllocationsPerCycle();
     }
 
-    public static void compileBandwithTokenIntegerMap(List<CycleFactory> value, Map<CategoryBandwidthToken, Integer> categoryBandwidthTokenIntegerMap) {
-        for (CycleFactory cycleFactory : value) {
+    @SchedulingLogic.Assumption("Assumes that all Bandwidth Tokens are associated with a single, consistent Span Allocation.")
+    public static void compileBandwidthTokenIntegerMap(List<CycleFactory> cycleFactoryList, Map<CategoryBandwidthToken, Integer> categoryBandwidthTokenIntegerMap) {
+        for (CycleFactory cycleFactory : cycleFactoryList) {
             CategoryBandwidthToken categoryBandwidthToken = cycleFactory.getCategoryBandwidthToken();
             int spanAllocationsPerCycle = cycleFactory.getCourse().getSpanAllocationsPerCycle();
             categoryBandwidthTokenIntegerMap.putIfAbsent(categoryBandwidthToken, spanAllocationsPerCycle);

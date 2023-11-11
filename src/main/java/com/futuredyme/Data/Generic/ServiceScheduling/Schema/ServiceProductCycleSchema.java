@@ -20,9 +20,6 @@ public class ServiceProductCycleSchema {
     private String name;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
     private ServiceProductType serviceProductType;
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    @JoinColumn(name = "service_product_cateogry_id")
-    private ServiceProductCategory serviceProductCategory;
     @OneToMany(mappedBy = "serviceProductCycleSchema", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
     private List<SpanAllocation> spanAllocations;
     private int lessonBandwidth = 1;
@@ -31,6 +28,10 @@ public class ServiceProductCycleSchema {
     private int maximumPersonsPerCycle;
     @Id
     private UUID serviceProductCycleSchemaId;
+
+    @ManyToOne
+    private ServiceProductCategory yearGroupProductCategory;
+
     /**
      * Constructor for use by application logic, via Builder.
      */
@@ -38,24 +39,32 @@ public class ServiceProductCycleSchema {
         if (serviceProductType == null) {
             throw new IllegalArgumentException("Curriculum must be provided.");
         }
-        this.serviceProductType = serviceProductType;
+        setServiceProductType(serviceProductType);
+
     }
+
     public ServiceProductCycleSchema() {
     }
 
-    public ServiceProductCategory getServiceProductCategory() {
-        return serviceProductCategory;
+    /**
+     * Returns the Product Category of the ServiceProductCycleSchema Type's parent, which corresponds to the academic year of this course.
+     */
+    public ServiceProductCategory getYearGroupProductCategory() {
+        return this.yearGroupProductCategory;
     }
 
-    public void setServiceProductCategory(ServiceProductCategory serviceProductCategory) {
-        this.serviceProductCategory = serviceProductCategory;
+    /**
+     * Returns the Product Category of the ServiceProductCycleSchema immediate Type, which corresponds to the academic subject in general (e.g. Maths)
+     */
+    public ServiceProductCategory getSubjectProductCategory() {
+        return serviceProductType.getProductCategory();
     }
 
     public UUID getServiceProductCycleSchemaId() {
         return serviceProductCycleSchemaId;
     }
 
-    public void setServiceProductCycleSchemaId(UUID uuid) {
+    protected void setServiceProductCycleSchemaId(UUID uuid) {
         this.serviceProductCycleSchemaId = uuid;
     }
 
@@ -83,12 +92,18 @@ public class ServiceProductCycleSchema {
         this.allocationType = allocationType;
     }
 
+    /**
+     * Returns the immediate type of the ServiceProductCycleSchema, which corresponds to teaching a specific subject type (e.g. Pure Maths, or Orgnanic Chemistry, distinct from Maths or Chemistry) to a specific year group.
+     */
     public ServiceProductType getServiceProductType() {
         return serviceProductType;
     }
 
     public void setServiceProductType(ServiceProductType serviceType) {
         this.serviceProductType = serviceType;
+        ServiceProductType parentType = serviceProductType.getParentType();
+        if (parentType != null)
+            this.yearGroupProductCategory = parentType.getProductCategory();
     }
 
     public List<EntryToken<CycleFactory>> getAllocationEntryTokens() {

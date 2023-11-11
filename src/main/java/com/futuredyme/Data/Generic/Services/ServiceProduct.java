@@ -1,6 +1,7 @@
 package com.futuredyme.Data.Generic.Services;
 
 
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
 import jakarta.persistence.*;
 
 import java.util.Objects;
@@ -9,12 +10,13 @@ import java.util.Objects;
 @Inheritance(strategy = InheritanceType.JOINED)
 public class ServiceProduct {
 
-        @Id
-        @GeneratedValue
-        private Long serviceProductId;
-
         private String name;
 
+        @Id
+        @ManyToOne
+        private ProviderPartyRole serviceProductProvider;
+
+        @Id
         @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
         private ServiceProductType serviceProductType;
 
@@ -30,13 +32,9 @@ public class ServiceProduct {
             this.name = name;
         }
 
-        public Long getServiceProductId() {
-            return serviceProductId;
-        }
 
-        public void setServiceProductId(Long serviceProductId) {
-            this.serviceProductId = serviceProductId;
-        }
+
+
 
         public String getName() {
             return name;
@@ -54,24 +52,31 @@ public class ServiceProduct {
             this.serviceProductType = serviceProductType;
         }
 
-        @Override
-        public int hashCode() {
-            return Objects.hash(serviceProductId);
-        }
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof ServiceProduct that)) return false;
+        return Objects.equals(serviceProductProvider, that.serviceProductProvider) && Objects.equals(serviceProductType, that.serviceProductType);
+    }
 
-        @Override
-        public boolean equals(Object o) {
-            if (this == o) return true;
-            if (!(o instanceof ServiceProduct serviceProduct)) return false;
-            return Objects.equals(serviceProductId, serviceProduct.serviceProductId);
-        }
+    @Override
+    public int hashCode() {
+        return Objects.hash(serviceProductProvider, serviceProductType);
+    }
 
-        @Override
+    @Override
         public String toString() {
             return "ServiceProduct{" +
                     serviceProductType +
                     ": '" + name + "'" +
                     '}';
         }
-    
+
+    public ProviderPartyRole getServiceProductProvider() {
+        return serviceProductProvider;
+    }
+
+    public void setServiceProductProvider(ProviderPartyRole serviceProductProvider) {
+        this.serviceProductProvider = serviceProductProvider;
+    }
 }

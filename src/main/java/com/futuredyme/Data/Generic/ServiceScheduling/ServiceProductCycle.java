@@ -3,6 +3,7 @@ package com.futuredyme.Data.Generic.ServiceScheduling;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CategoryBandwidthToken;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorker;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
@@ -10,7 +11,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectSpecificCo
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
-import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 import jakarta.persistence.*;
 
@@ -22,30 +23,25 @@ import java.util.stream.Stream;
 public class ServiceProductCycle implements CanTessellate<CycleFactory>{
 
         private static final SubjectSpecificCounters subjectIdentifier = SubjectSpecificCounters.getInstance();;
-    public Integer getId() {
-        return lessonCycleId;
+    public Long getId() {
+        return id;
     }
 
     // TODO Switch this to Long or UUID??
     @Id
     @GeneratedValue
-    Integer lessonCycleId;
+    Long id;
     @Transient
     Integer sessionId;
-    @ManyToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    @JoinTable(
-            name = "lessons",
-            joinColumns = @JoinColumn(name = "lesson_cycle_id"),
-            inverseJoinColumns = @JoinColumn(name = "combined_cycle_timespan_id")
-    )
-    private Set<CombinedCycleSubSpan> combinedCycleSubspans = new TreeSet<>();
+    @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, mappedBy = "serviceProductCycle")
+    private Set<ServiceProductCyclePart> serviceProductCycleParts = new HashSet<>();
     @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinTable(
-            name = "lesson_cycle_enrollments",
-            joinColumns = @JoinColumn(name = "lesson_cycle_id"),
+            name = "service_product_cycle_enrollments",
+            joinColumns = @JoinColumn(name = "service_product_cycle_id"),
             inverseJoinColumns = @JoinColumn(name = "person_id")
     )
-    private Set<Person> enrolledPersons = new HashSet<>();
+    private Set<UserPartyRole> enrolledServiceUserRoles = new HashSet<>();
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private ServiceProductCycleSchema serviceProductCycleSchema;
     private boolean completedStatus = false;
@@ -70,32 +66,24 @@ public class ServiceProductCycle implements CanTessellate<CycleFactory>{
 public ServiceProductCycle shallowCopyThisCycle() {
         ServiceProductCycle serviceProductCycle = new ServiceProductCycle();
         serviceProductCycle.sessionId = subjectIdentifier.getNextID(serviceProductCycleSchema.getServiceProductType().getProductCategory());
-        serviceProductCycle.combinedCycleSubspans = this.combinedCycleSubspans;
-        serviceProductCycle.enrolledPersons = this.enrolledPersons;
+        serviceProductCycle.serviceProductCycleParts = this.serviceProductCycleParts;
+        serviceProductCycle.enrolledServiceUserRoles = this.enrolledServiceUserRoles;
         serviceProductCycle.serviceProductCycleSchema = this.serviceProductCycleSchema;
         serviceProductCycle.completedStatus = this.completedStatus;
         return serviceProductCycle;
     }
 
-    public Set<CombinedCycleSubSpan> getCombinedCycleSubspans() {
-        return combinedCycleSubspans;
-    }
 
-    public void setCombinedCycleSubspans(Set<CombinedCycleSubSpan> combinedCycleSubSpans) {
-        this.combinedCycleSubspans = combinedCycleSubSpans;
-    }
+
 
     public CategoryBandwidthToken getCategoryBandwidthToken() {
         return this.categoryBandwidthRecord;
     }
 
-    public Set<Person> getEnrolledPersons() {
-        return enrolledPersons;
+    public Set<UserPartyRole> getEnrolledServiceUserRoles() {
+        return enrolledServiceUserRoles;
     }
 
-    public void setEnrolledPersons(Set<Person> enrolledPersons) {
-        this.enrolledPersons = enrolledPersons;
-    }
 
     public ServiceProductCycleSchema getCourse() {
         return this.serviceProductCycleSchema;
@@ -106,15 +94,15 @@ public ServiceProductCycle shallowCopyThisCycle() {
     }
 
     public int getEnrollmentCount() {
-        return enrolledPersons.size();
+        return enrolledServiceUserRoles.size();
     }
 
-    public Stream<CycleSubSpan> stream() {
-        return combinedCycleSubspans.stream().flatMap(CombinedCycleSubSpan::streamPeriods);
+    public Stream<CycleSubspan> stream() {
+        return serviceProductCycleParts.stream().sorted().map(ServiceProductCyclePart::getCombinedCycleSubSpan).flatMap(CombinedCycleSubSpan::streamPeriods);
     }
 
     public int getVacancies() {
-        return getPersonCapacity() - enrolledPersons.size();
+        return getPersonCapacity() - enrolledServiceUserRoles.size();
     }
 
     public int getPersonCapacity() {
@@ -122,40 +110,40 @@ public ServiceProductCycle shallowCopyThisCycle() {
     }
 
     public void removePerson(Person person) {
-        enrolledPersons.remove(person);
+        enrolledServiceUserRoles.removeIf(role -> role.getPartyAssignedToRole().equals(person));
     }
 
-    public Set<CombinedCycleSubSpan> getAllLessons() {
-        return new HashSet<>(combinedCycleSubspans);
+    public Set<ServiceProductCyclePart> getAllParts() {
+        return new TreeSet<>(serviceProductCycleParts);
     }
 
     public int getNumLessons() {
-        return this.combinedCycleSubspans.size();
+        return this.serviceProductCycleParts.size();
     }
 
-    public boolean addLesson(CombinedCycleSubSpan combinedCycleSubSpan) {
-        Set<CycleSubSpan> allPeriodsCurrent = getAllPeriods();
+    public boolean addPart(CombinedCycleSubSpan combinedCycleSubSpan) {
+        Set<CycleSubspan> allPeriodsCurrent = getAllSubspans();
         if (combinedCycleSubSpan.streamPeriods().anyMatch(allPeriodsCurrent::contains)) return false;
-        this.combinedCycleSubspans.add(combinedCycleSubSpan);
+        this.serviceProductCycleParts.add(new ServiceProductCyclePart(combinedCycleSubSpan, null));
         return true;
     }
 
-    public Set<CycleSubSpan> getAllPeriods() {
-        return combinedCycleSubspans.stream().flatMap(CombinedCycleSubSpan::streamPeriods).collect(Collectors.toCollection(TreeSet::new));
+    public Set<CycleSubspan> getAllSubspans() {
+        return serviceProductCycleParts.stream().sorted().map(ServiceProductCyclePart::getCombinedCycleSubSpan).flatMap(CombinedCycleSubSpan::streamPeriods).collect(Collectors.toCollection(TreeSet::new));
     }
 
-    public boolean removeLesson(CombinedCycleSubSpan combinedCycleSubSpan) {
-        return this.combinedCycleSubspans.remove(combinedCycleSubSpan);
+    public boolean removeCombinedCycleSubspan(CombinedCycleSubSpan combinedCycleSubSpan) {
+        return this.serviceProductCycleParts.removeIf(part -> part.combinedCycleSubSpan.equals(combinedCycleSubSpan));
     }
 
     @Override
     public Set<Worker<CycleFactory>> getShape() {
-        return getAllPeriods().stream().map(CycleFactoryWorker::new).collect(Collectors.toCollection(TreeSet::new));
+        return getAllSubspans().stream().map(CycleFactoryWorker::new).collect(Collectors.toCollection(TreeSet::new));
     }
 
     @Override
     public int getSize() {
-        return getAllPeriods().size();
+        return getAllSubspans().size();
     }
 
     @Override
@@ -201,16 +189,16 @@ public ServiceProductCycle shallowCopyThisCycle() {
         return "LessonCycle{" + serviceProductCycleSchema + getSessionId();
     }
 
-    public int getSessionId() {
-        int id = sessionId != null ?
+    public Long getSessionId() {
+        Long id = sessionId != null ?
                 sessionId
-                : -1;
-        id = id < 0 && lessonCycleId != null ? lessonCycleId : id;
+                : -1L;
+        id = id < 0 && this.id != null ? this.id : id;
 
         return id;
     }
 
-    public boolean hasPerson(Person person) {
-        return enrolledPersons.contains(person);
+    public boolean hasEnrolledUser(UserPartyRole person) {
+        return enrolledServiceUserRoles.contains(person);
     }
 }

@@ -29,7 +29,7 @@ public interface CoursePresets {
 
     Set<ServiceProductCategory> getAllSubjects();
 
-    ServiceProductCategory getServiceProductCategory(int academicLevelValue);
+    ServiceProductCategory getYearGroupProductCategory(int academicLevelValue);
 
     Set<ServiceProductCycleSchema> getAllCourses();
 
