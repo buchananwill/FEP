@@ -4,7 +4,7 @@ import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
-import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 
 import java.util.*;
@@ -14,7 +14,7 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
 
     private final Set<ServiceProductCycle> serviceProductCyclesSnapshot;
     private final Map<ServiceProductCategory, Map<CycleSubspan, Set<ServiceProductCycle>>> exclusionCacheSnapshot;
-    private final Map<ServiceProductCategory, Map<CombinedCycleSubSpan, Set<ServiceProductCycle>>> lessonTimeCycleOverlapCache = new HashMap<>();
+    private final Map<ServiceProductCategory, Map<CycleSubspanGroup, Set<ServiceProductCycle>>> lessonTimeCycleOverlapCache = new HashMap<>();
 
     public LessonCyclesSnapshot(
             Set<ServiceProductCycle> serviceProductCyclesSnapshot,
@@ -30,23 +30,23 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
 
 
     @Override
-    public int getPeakConcurrencyAcrossThisCombinedCycleSubSpan(ServiceProductCategory subject, CombinedCycleSubSpan combinedCycleSubSpan) {
-        Optional<Integer> maxConcurrency = combinedCycleSubSpan.streamPeriods()
+    public int getPeakConcurrencyAcrossThisCombinedCycleSubSpan(ServiceProductCategory subject, CycleSubspanGroup cycleSubSpanGroup) {
+        Optional<Integer> maxConcurrency = cycleSubSpanGroup.streamPeriods()
                 .map(timetablePeriod -> this.getConcurrency(subject, timetablePeriod))
                 .max(Comparator.naturalOrder());
         return maxConcurrency.orElse(0);
     }
 
 @Override
-    public Set<ServiceProductCycle> getCycleOverlaps(ServiceProductCategory subject, CombinedCycleSubSpan combinedCycleSubSpan) {
-    Map<CombinedCycleSubSpan, Set<ServiceProductCycle>> subjectSpecificLessonTimeOverlaps = lessonTimeCycleOverlapCache.computeIfAbsent(subject, k -> new HashMap<>());
-    return subjectSpecificLessonTimeOverlaps.computeIfAbsent(combinedCycleSubSpan, k -> this.buildNewOverlapCache(subject, combinedCycleSubSpan));
+    public Set<ServiceProductCycle> getCycleOverlaps(ServiceProductCategory subject, CycleSubspanGroup cycleSubSpanGroup) {
+    Map<CycleSubspanGroup, Set<ServiceProductCycle>> subjectSpecificLessonTimeOverlaps = lessonTimeCycleOverlapCache.computeIfAbsent(subject, k -> new HashMap<>());
+    return subjectSpecificLessonTimeOverlaps.computeIfAbsent(cycleSubSpanGroup, k -> this.buildNewOverlapCache(subject, cycleSubSpanGroup));
     }
 
-    private Set<ServiceProductCycle> buildNewOverlapCache(ServiceProductCategory subject, CombinedCycleSubSpan combinedCycleSubSpan) {
+    private Set<ServiceProductCycle> buildNewOverlapCache(ServiceProductCategory subject, CycleSubspanGroup cycleSubSpanGroup) {
         Map<CycleSubspan, Set<ServiceProductCycle>> subjectExclusionCache = exclusionCacheSnapshot.computeIfAbsent(subject, k -> new HashMap<>());
 
-        return combinedCycleSubSpan.streamPeriods()
+        return cycleSubSpanGroup.streamPeriods()
                 .map(timetablePeriod -> subjectExclusionCache.computeIfAbsent(timetablePeriod, k-> new HashSet<>()))
                 .flatMap(Set::stream)
                 .collect(Collectors.toSet());

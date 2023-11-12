@@ -2,7 +2,7 @@ package com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFu
 
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectConcurrencySnapshot;
-import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 
 import java.util.Collection;
@@ -26,11 +26,11 @@ public class ExclusionCostFunction extends AllocationCostFunction {
     }
 
     @SchedulingLogic.SchedulingConstraint("Delta for {overlaps with other cycles in this subject}.")
-    private double calculateExclusionIncrease(CombinedCycleSubSpan prospectiveCombinedCycleSubSpan) {
+    private double calculateExclusionIncrease(CycleSubspanGroup prospectiveCycleSubspanGroup) {
 
         Set<ServiceProductCycle> prospectiveExclusions = subjectConcurrencySnapshot.getCycleOverlaps(
                 serviceProductCycle.getSubject(),
-                prospectiveCombinedCycleSubSpan
+                prospectiveCycleSubspanGroup
         );
 
         prospectiveExclusions.removeAll(existingExclusionCache);
@@ -48,8 +48,8 @@ public class ExclusionCostFunction extends AllocationCostFunction {
     }
 
     @Override
-    public Double apply(CombinedCycleSubSpan combinedCycleSubSpan) {
+    public Double apply(CycleSubspanGroup cycleSubSpanGroup) {
 
-        return calculateExclusionIncrease(combinedCycleSubSpan);
+        return calculateExclusionIncrease(cycleSubSpanGroup);
     }
 }

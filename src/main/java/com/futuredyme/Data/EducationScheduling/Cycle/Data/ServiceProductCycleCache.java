@@ -8,7 +8,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectConcurrenc
 import com.futuredyme.Data.EducationScheduling.Filters;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
-import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import org.jetbrains.annotations.NotNull;
 
@@ -55,8 +55,8 @@ public class ServiceProductCycleCache {
         if (stateChange) currentSnapshot = null;
         return stateChange;
     }
-    public synchronized boolean removeLessonFromCycle(CombinedCycleSubSpan combinedCycleSubSpan, ServiceProductCycle serviceProductCycle) {
-        boolean stateChange = serviceProductCycle.removeCombinedCycleSubspan(combinedCycleSubSpan);
+    public synchronized boolean removeLessonFromCycle(CycleSubspanGroup cycleSubSpanGroup, ServiceProductCycle serviceProductCycle) {
+        boolean stateChange = serviceProductCycle.removeCombinedCycleSubspan(cycleSubSpanGroup);
         if (stateChange) {
             currentSnapshot = null;
             ServiceProductCategory serviceProductCategory = serviceProductCycle.getCourse().getServiceProductType().getProductCategory();
@@ -65,8 +65,8 @@ public class ServiceProductCycleCache {
         return stateChange;
     }
 
-    public synchronized boolean addLessonToCycle(CombinedCycleSubSpan combinedCycleSubSpan, ServiceProductCycle serviceProductCycle) {
-        boolean stateChange = serviceProductCycle.addPart(combinedCycleSubSpan);
+    public synchronized boolean addLessonToCycle(CycleSubspanGroup cycleSubSpanGroup, ServiceProductCycle serviceProductCycle) {
+        boolean stateChange = serviceProductCycle.addPart(cycleSubSpanGroup);
         if (stateChange) {
             currentSnapshot = null;
             ServiceProductCategory serviceProductCategory = serviceProductCycle.getCourse().getServiceProductType().getProductCategory();

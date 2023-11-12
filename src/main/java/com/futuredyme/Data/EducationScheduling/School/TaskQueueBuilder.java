@@ -10,7 +10,7 @@ import com.futuredyme.Data.HungarianAuction.Elements.TaskRequest;
 
 import java.util.*;
 
-import static com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase.getYearGroupInt;
+import static com.futuredyme.Sandbox.JuddCourseCacheFromDatabase.getYearGroupInt;
 
 public class TaskQueueBuilder {
     private static final int ZERO_TOKEN_SIZE = 0;
@@ -59,13 +59,13 @@ public class TaskQueueBuilder {
         return new ArrayDeque<>(taskBatchSortedSet);
     }
 
-    public void addAcademicLevel(ServiceProductCategory serviceProductGroup) {
+    public void addAcademicLevel(ServiceProductCategory yearGroupProductCategory) {
         List<MultiLayerCycleBox> allBoxes = new ArrayList<>();
-        allBoxes.add(cycleBoxRegistryReadOnly.getYearGroupBox(serviceProductGroup));
-        allBoxes.addAll(cycleBoxRegistryReadOnly.getIntersectingBoxes(serviceProductGroup));
-        allBoxes.addAll(cycleBoxRegistryReadOnly.getFormGroupBoxes(serviceProductGroup));
+        allBoxes.add(cycleBoxRegistryReadOnly.getYearGroupBox(yearGroupProductCategory));
+        allBoxes.addAll(cycleBoxRegistryReadOnly.getIntersectingBoxes(yearGroupProductCategory));
+        allBoxes.addAll(cycleBoxRegistryReadOnly.getFormGroupBoxes(yearGroupProductCategory));
 
-        allBoxes.forEach(box -> this.retrieveCyclesAndQueueBatches(box, serviceProductGroup));
+        allBoxes.forEach(box -> this.retrieveCyclesAndQueueBatches(box, yearGroupProductCategory));
     }
 
     private void retrieveCyclesAndQueueBatches(MultiLayerCycleBox studentMultiLayerCycleBox, ServiceProductCategory serviceProductGroup) {

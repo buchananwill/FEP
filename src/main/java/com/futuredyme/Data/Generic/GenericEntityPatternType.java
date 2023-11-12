@@ -9,14 +9,14 @@ public abstract class GenericEntityPatternType {
 
     @Column(unique = true)
     String name = "";
-    @OneToMany(mappedBy = "genericEntityPatternType")
+    @OneToMany(mappedBy = "genericEntityPatternType", fetch = FetchType.LAZY)
     Set<GenericEntityPatternInstance> genericEntityPatternInstances = new HashSet<>();
     @Id
     @GeneratedValue
     private Long genericEntityPatternTypeId;
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     private GenericEntityPatternType parentType;
-    @OneToMany(mappedBy = "parentType")
+    @OneToMany(mappedBy = "parentType", fetch = FetchType.LAZY)
     private Set<GenericEntityPatternType> childTypeSet = new HashSet<>();
 
     public GenericEntityPatternType() {

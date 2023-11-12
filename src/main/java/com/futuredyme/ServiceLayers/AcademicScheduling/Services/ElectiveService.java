@@ -25,7 +25,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase.getYearGroupInt;
+import static com.futuredyme.Sandbox.JuddCourseCacheFromDatabase.getYearGroupInt;
 
 @Service
 public class ElectiveService {

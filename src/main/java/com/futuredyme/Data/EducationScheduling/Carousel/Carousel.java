@@ -4,8 +4,9 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CategoryBandwidth
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
-import com.futuredyme.Sandbox.CoreTypes;
+import com.futuredyme.Sandbox.CoreTypes.InitializeTypes;
 import jakarta.persistence.*;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.HashSet;
 import java.util.List;
@@ -14,21 +15,21 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Entity
-public class Carousel {
-    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
+public class Carousel implements Comparable<Carousel> {
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     @JoinTable(
             name = "carousel_course_combinations",
             joinColumns = @JoinColumn(name = "carousel_id"),
             inverseJoinColumns = @JoinColumn(name = "service_product_cycle_schema_id")
     )
     Set<ServiceProductCycleSchema> serviceProductCycleSchemas = new HashSet<>();
-    @OneToMany(mappedBy = "assignedCarousel", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @OneToMany(mappedBy = "assignedCarousel", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     Set<ServiceProductCycleOrderItem> subscribers = new HashSet<>();
     @Id
     @GeneratedValue
     private Long carouselId;
     private Integer carouselOrdinal;
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     private ServiceProductCategory yearGroupProductCategory;
 
     public Carousel() {
@@ -79,7 +80,7 @@ public class Carousel {
     }
 
     public CategoryBandwidthToken getBandwidthPerServiceProductCategory(ServiceProductCategory productCategory) {
-        int bandwidthBreakPoint = CoreTypes.ELECTIVES_TUTOR_GROUP_SIZE;
+        int bandwidthBreakPoint = InitializeTypes.ELECTIVES_TUTOR_GROUP_SIZE;
         List<ServiceProductCycleSchema> cycleSchemas = serviceProductCycleSchemas.stream().filter(serviceProductCycleSchema -> serviceProductCycleSchema.getServiceProductType().getProductCategory().equals(productCategory)).toList();
         int totalBandwidth = 0;
         for (ServiceProductCycleSchema cycleSchema : cycleSchemas) {
@@ -88,5 +89,10 @@ public class Carousel {
             totalBandwidth += localBandwidth;
         }
         return new CategoryBandwidthToken(UUID.randomUUID(), productCategory, this.yearGroupProductCategory, totalBandwidth);
+    }
+
+    @Override
+    public int compareTo(@NotNull Carousel o) {
+        return carouselOrdinal - o.carouselOrdinal;
     }
 }

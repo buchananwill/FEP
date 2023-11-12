@@ -1,9 +1,6 @@
 package com.futuredyme.Data.Generic.ServiceScheduling.Schema;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.*;
 
 import java.util.HashMap;
 import java.util.List;
@@ -16,7 +13,7 @@ public class SpanAllocation {
     @Id
     @GeneratedValue
     private Long spanAllocationId;
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     private ServiceProductCycleSchema serviceProductCycleSchema;
     private SpanAllocationSize spanAllocationSize;
     private Integer count;

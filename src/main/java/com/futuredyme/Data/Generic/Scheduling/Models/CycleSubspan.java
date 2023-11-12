@@ -23,7 +23,7 @@ public class CycleSubspan implements Comparable<CycleSubspan> {
         return timeSpan;
     }
 
-    @ManyToOne (cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @ManyToOne (cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     @NotNull
     private TimeSpan timeSpan;
     @ManyToOne(fetch = FetchType.LAZY)

@@ -3,7 +3,7 @@ package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerDomain;
 import com.futuredyme.Data.Generic.Scheduling.Functions.DomainDivisionViaHourDurations;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
-import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 
 
@@ -34,7 +34,7 @@ public class CycleDomainFactory {
     }
 
     private Set<WorkerDomain<CycleFactory>> createTemplates(Duration domainSize) {
-        Set<CombinedCycleSubSpan> lessonsAllSizes = timetableQuery.getLessonsAllSizes();
+        Set<CycleSubspanGroup> lessonsAllSizes = timetableQuery.getLessonsAllSizes();
         Set<CycleFactoryWorkerGrouping> cycleFactoryWorkerGroupings = lessonsAllSizes.stream().map(CycleFactoryWorkerGrouping::new).collect(Collectors.toSet());
         Set<CycleSubspan> allPeriods = timetableQuery.getAllPeriods();
         Set<CycleFactoryWorker> cycleFactoryWorkers = allPeriods.stream().map(CycleFactoryWorker::new).collect(Collectors.toSet());

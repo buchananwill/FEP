@@ -104,25 +104,25 @@ public class RestController {
         return academicDataService.getCourses();
     }
 
-    @GetMapping("/all-subjects-contact-time")
-    public AllSubjectsContactTimeDTO getAllSubjectsContactTime() {
-        return cycleMetricsService.getAllSubjectsContactTimeDTO();
+//    @GetMapping("/all-subjects-contact-time")
+//    public AllSubjectsContactTimeDTO getAllSubjectsContactTime() {
+//        return cycleMetricsService.getAllSubjectsContactTimeDTO();
+//
+//    }
 
-    }
-
-    @GetMapping("/single-subject-per-year-group-contact-time")
-    public NamedNumberRecord getSingleSubjectPerYearGroupContactTime(@RequestParam(value = "subjectName") String subjectName) {
-        return cycleMetricsService.getSingleServiceProductCategoryContactTimeBreakdown(subjectName);
-    }
-    @GetMapping("/all-subjects-per-year-group-contact-time")
-    public List<NamedNumberRecord> getAllSubjectPerYearGroupContactTime() {
-        return cycleMetricsService.getAllServiceProductCategoryContactTimeBreakdowns();
-    }
+//    @GetMapping("/single-subject-per-year-group-contact-time")
+//    public NamedNumberRecord getSingleSubjectPerYearGroupContactTime(@RequestParam(value = "subjectName") String subjectName) {
+//        return cycleMetricsService.getSingleServiceProductCategoryContactTimeBreakdown(subjectName);
+//    }
+//    @GetMapping("/all-subjects-per-year-group-contact-time")
+//    public List<NamedNumberRecord> getAllSubjectPerYearGroupContactTime() {
+//        return cycleMetricsService.getAllServiceProductCategoryContactTimeBreakdowns();
+//    }
 
     // TODO Replace un-typed object and anonymous inner class with proper type definition.
     @GetMapping("/get-all-periods-in-cycle")
     public TabularDTO<String, PeriodDTO> getAllPeriodsInCycle() {
-        return ScheduleService.getAllPeriodsInCycle();
+        return scheduleService.getAllPeriodsInCycle();
     }
 
     @GetMapping("/get-person")

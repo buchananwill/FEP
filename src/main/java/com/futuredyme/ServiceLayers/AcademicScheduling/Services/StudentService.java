@@ -4,6 +4,7 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.PartyRelationship;
+import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
 import com.futuredyme.ServiceLayers.HibernateDatabaseAccess;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.StudentDTO;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.YearGroupDTO;
@@ -20,8 +21,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 
-import static com.futuredyme.Sandbox.CoreTypes.*;
-import static com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase.getYearGroupInt;
+import static com.futuredyme.Sandbox.CoreTypes.InitializeTypes.*;
+import static com.futuredyme.Sandbox.JuddCourseCacheFromDatabase.getYearGroupInt;
 
 @Service
 public class StudentService {
@@ -65,7 +66,7 @@ public class StudentService {
         List<PartyGroup> resultList = session.createSelectionQuery("from PartyGroup pg " +
                         "join PartyGroupType pgt on pg.partyGroupType = pgt " +
                         "where pgt.name = :pgtName", PartyGroup.class)
-                .setParameter("pgtName", YEAR_GROUP_COHORT_TYPE_NAME)
+                .setParameter("pgtName", PartyTypes.YEAR_GROUP_COHORT_TYPE_NAME)
                 .getResultList();
 
         resultList.forEach(partyGroup -> Hibernate.initialize(partyGroup.getMembersOfGroup()));
@@ -112,12 +113,12 @@ public class StudentService {
 
                 List<PartyRelationship> yearGroupMembership = session.createSelectionQuery("from PartyRelationship pr " +
                                 "where pr.name = :yearGroupMembership", PartyRelationship.class)
-                        .setParameter("yearGroupMembership", YEAR_GROUP_MEMBERSHIP_TYPE_NAME)
+                        .setParameter("yearGroupMembership", PartyTypes.YEAR_GROUP_MEMBERSHIP_TYPE_NAME)
                         .getResultList();
 
                 List<PartyGroup> yearGroupCohortList = session.createSelectionQuery("from PartyGroup pg " +
                                 "where pg.partyGroupType.name like :entryYear", PartyGroup.class)
-                        .setParameter("entryYear", "%" + ENTRY_YEAR_COHORT_GROUP_NAME_PREFIX + "%")
+                        .setParameter("entryYear", "%" + PartyTypes.ENTRY_YEAR_COHORT_GROUP_NAME_PREFIX + "%")
                         .getResultList();
 
                 responsePersonList.forEach(person ->
@@ -157,7 +158,7 @@ public class StudentService {
         return session.createSelectionQuery("from PartyGroup pg " +
                 "where pg.partyGroupType.name = :partyGroupTypeName " +
                         "and pg.groupName like :yearGroupCohortEntryYear", PartyGroup.class)
-                .setParameter("partyGroupTypeName", YEAR_GROUP_COHORT_TYPE_NAME)
+                .setParameter("partyGroupTypeName", PartyTypes.YEAR_GROUP_COHORT_TYPE_NAME)
                 .setParameter("yearGroupCohortEntryYear", "%" + convertedYearGroupIntToEntryYear + "%")
                 .uniqueResult();
     }

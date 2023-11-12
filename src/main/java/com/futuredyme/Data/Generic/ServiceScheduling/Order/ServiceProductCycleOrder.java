@@ -17,7 +17,7 @@ public class ServiceProductCycleOrder {
     private UUID serviceProductCycleOrder;
     // Generically speaking, an order for a service product.
 
-    @OneToMany(mappedBy = "serviceProductCycleOrder", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "serviceProductCycleOrder", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private List<ServiceProductCycleOrderItem> serviceProductCycleOrderItems = new ArrayList<>();
 
     @OneToOne

@@ -1,7 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFunctions;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
-import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 
@@ -19,14 +19,14 @@ public class PhaseCostFunction extends AllocationCostFunction{
     }
 
     @SchedulingLogic.SchedulingConstraint("Soft: allocations for a specific LessonCycle are to be evenly spread across the Cycle.")
-    private Double phaseFromIdealPeriod(CombinedCycleSubSpan combinedCycleSubSpan) {
+    private Double phaseFromIdealPeriod(CycleSubspanGroup cycleSubSpanGroup) {
 
         return dataSource.getPhaseDifference(
-                combinedCycleSubSpan.getCycleTimeSpansList().get(0),
+                cycleSubSpanGroup.getCycleTimeSpansList().get(0),
                 functionOwner.peekIdealPeriod());
     }
     @Override
-    public Double apply(CombinedCycleSubSpan combinedCycleSubSpan) {
-        return phaseFromIdealPeriod(combinedCycleSubSpan);
+    public Double apply(CycleSubspanGroup cycleSubSpanGroup) {
+        return phaseFromIdealPeriod(cycleSubSpanGroup);
     }
 }

@@ -1,12 +1,11 @@
 package com.futuredyme.Data.Generic.ServiceScheduling;
 
-import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Services.ServiceProduct;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.Objects;
 
 @Entity
 @Table(uniqueConstraints = {@UniqueConstraint(columnNames = {"service_product_cycle_id", "combined_cycle_subspan"})})
@@ -21,7 +20,7 @@ public class ServiceProductCyclePart implements Comparable<ServiceProductCyclePa
     @Id
     @ManyToOne
             @JoinColumn(name = "combined_cycle_subspan")
-    CombinedCycleSubSpan combinedCycleSubSpan;
+    CycleSubspanGroup cycleSubSpanGroup;
     @Id
     @ManyToOne
     @JoinColumns({
@@ -33,8 +32,8 @@ public class ServiceProductCyclePart implements Comparable<ServiceProductCyclePa
     public ServiceProductCyclePart() {
     }
 
-    public ServiceProductCyclePart(CombinedCycleSubSpan combinedCycleSubSpan, ServiceProduct serviceProduct) {
-        this.combinedCycleSubSpan = combinedCycleSubSpan;
+    public ServiceProductCyclePart(CycleSubspanGroup cycleSubSpanGroup, ServiceProduct serviceProduct) {
+        this.cycleSubSpanGroup = cycleSubSpanGroup;
         this.serviceProduct = serviceProduct;
     }
 
@@ -42,8 +41,8 @@ public class ServiceProductCyclePart implements Comparable<ServiceProductCyclePa
         return serviceProductCycle;
     }
 
-    public CombinedCycleSubSpan getCombinedCycleSubSpan() {
-        return combinedCycleSubSpan;
+    public CycleSubspanGroup getCombinedCycleSubSpan() {
+        return cycleSubSpanGroup;
     }
 
     public ServiceProduct getServiceProduct() {
@@ -52,6 +51,18 @@ public class ServiceProductCyclePart implements Comparable<ServiceProductCyclePa
 
     @Override
     public int compareTo(@NotNull ServiceProductCyclePart o) {
-        return combinedCycleSubSpan.compareTo(o.combinedCycleSubSpan);
+        return cycleSubSpanGroup.compareTo(o.cycleSubSpanGroup);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof ServiceProductCyclePart that)) return false;
+        return Objects.equals(cycleSubSpanGroup, that.cycleSubSpanGroup) && Objects.equals(serviceProduct, that.serviceProduct);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(cycleSubSpanGroup, serviceProduct);
     }
 }

@@ -9,7 +9,7 @@ import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
-import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Tessellation.Observer;
@@ -35,7 +35,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     private final ServiceProductCycleSchema serviceProductCycleSchema;
     private final Deque<CycleSubspan> idealPeriods = new ArrayDeque<>();
     private final Set<WorkerDomain<CycleFactory>> unusedWorkerDomains = new HashSet<>();
-    private final Map<CombinedCycleSubSpan, Set<WorkerDomain<CycleFactory>>> usedDomainMap = new HashMap<>();
+    private final Map<CycleSubspanGroup, Set<WorkerDomain<CycleFactory>>> usedDomainMap = new HashMap<>();
     private final Deque<CycleSubspan> assignedIdealPeriods = new ArrayDeque<>();
     private final TimetableQuery timetableQuery;
     protected AbstractCycleBox boxToConstrainCycle;
@@ -168,9 +168,9 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
                 boxToConstrainCycle.assignWorkerGrouping(workerGrouping, this.serviceProductCycle);
             }
         }
-        CombinedCycleSubSpan combinedCycleSubSpan = this.retrieveCombinedCycleSubSpan(workerGrouping);
-        cyclesRegistry.addLessonToCycle(combinedCycleSubSpan, serviceProductCycle);
-        removeDomainAvailability(combinedCycleSubSpan);
+        CycleSubspanGroup cycleSubSpanGroup = this.retrieveCombinedCycleSubSpan(workerGrouping);
+        cyclesRegistry.addLessonToCycle(cycleSubSpanGroup, serviceProductCycle);
+        removeDomainAvailability(cycleSubSpanGroup);
 
         // TODO SORT OUT FIXED CYCLE CREATION TO AVOID BACK DOOR BUGS.
         if (entryToken != null) {
@@ -183,21 +183,21 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         decrementIdealPeriods();
     }
 
-    private CombinedCycleSubSpan retrieveCombinedCycleSubSpan(WorkerGrouping<CycleFactory> workerGrouping) {
+    private CycleSubspanGroup retrieveCombinedCycleSubSpan(WorkerGrouping<CycleFactory> workerGrouping) {
         if (workerGrouping instanceof CycleFactoryWorkerGrouping)
             return ((CycleFactoryWorkerGrouping) workerGrouping).getCombinedCycleSubSpan();
         throw new IllegalArgumentException("Cannot handle workerGrouping not of type CycleFactoryWorkerGrouping");
     }
 
     @SchedulingLogic.SchedulingConstraint("One lesson per domain.")
-    private void removeDomainAvailability(CombinedCycleSubSpan acquiredCombinedCycleSubSpan) {
+    private void removeDomainAvailability(CycleSubspanGroup acquiredCycleSubspanGroup) {
         if (boxToConstrainCycle == null) {
             return;
         }
         if (domainConstraint) {
-        Set<WorkerDomain<CycleFactory>> domainsUsed = boxToConstrainCycle.getDomains(new CycleFactoryWorkerGrouping(acquiredCombinedCycleSubSpan));
+        Set<WorkerDomain<CycleFactory>> domainsUsed = boxToConstrainCycle.getDomains(new CycleFactoryWorkerGrouping(acquiredCycleSubspanGroup));
             unusedWorkerDomains.removeAll(domainsUsed);
-            usedDomainMap.put(acquiredCombinedCycleSubSpan, domainsUsed);
+            usedDomainMap.put(acquiredCycleSubspanGroup, domainsUsed);
         }
     }
 
@@ -210,13 +210,13 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
 
     @Override
     public void recallWorkerGrouping(WorkerGrouping<CycleFactory> workerGrouping, EntryToken<CycleFactory> entryToken) {
-        CombinedCycleSubSpan combinedCycleSubSpan = this.retrieveCombinedCycleSubSpan(workerGrouping);
-        cyclesRegistry.removeLessonFromCycle(combinedCycleSubSpan, this.serviceProductCycle);
+        CycleSubspanGroup cycleSubSpanGroup = this.retrieveCombinedCycleSubSpan(workerGrouping);
+        cyclesRegistry.removeLessonFromCycle(cycleSubSpanGroup, this.serviceProductCycle);
 
         completedAllocationTokens.remove(entryToken);
         pendingAllocationTokens.add(entryToken);
-        boxToConstrainCycle.assignWorkerGrouping(new CycleFactoryWorkerGrouping(combinedCycleSubSpan), null);
-        restoreDomainAvailability(combinedCycleSubSpan);
+        boxToConstrainCycle.assignWorkerGrouping(new CycleFactoryWorkerGrouping(cycleSubSpanGroup), null);
+        restoreDomainAvailability(cycleSubSpanGroup);
 //        addToLog("Lesson time recalled: " + workerGrouping); // REMOVED FOR SPEED
 //        addToLog("Number of domains available: " + unusedWorkerDomains.size()); // REMOVED FOR SPEED.
         incrementIdealPeriod();
@@ -268,12 +268,12 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         completedAllocationTokens.remove(entryToken);
     }
 
-    private void restoreDomainAvailability(CombinedCycleSubSpan recalledCombinedCycleSubSpan) {
+    private void restoreDomainAvailability(CycleSubspanGroup recalledCycleSubspanGroup) {
         if (boxToConstrainCycle == null) {
             return;
         }
         if (domainConstraint) {
-            Set<WorkerDomain<CycleFactory>> removedDomains = usedDomainMap.remove(recalledCombinedCycleSubSpan);
+            Set<WorkerDomain<CycleFactory>> removedDomains = usedDomainMap.remove(recalledCycleSubspanGroup);
             if (removedDomains==null) return;
             unusedWorkerDomains.addAll(removedDomains);
         }
@@ -349,20 +349,20 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     @SchedulingLogic.SchedulingConstraint("Calculates desirability based on injected functions.")
-    public double offerFee(CombinedCycleSubSpan combinedCycleSubSpan) {
+    public double offerFee(CycleSubspanGroup cycleSubSpanGroup) {
         if (allocationCostCalculator == null) throw new IllegalStateException("Need calculator to return cost!" + this);
         if (allocationCostFunctionList == null) acquireCostFunctionList();
-        if (!lessonTimeIsFeasible(combinedCycleSubSpan)) return Double.POSITIVE_INFINITY;
+        if (!lessonTimeIsFeasible(cycleSubSpanGroup)) return Double.POSITIVE_INFINITY;
         double fee = 0;
         for (AllocationCostFunction function : allocationCostFunctionList) {
             if (function.isActive())
-                fee += function.apply(combinedCycleSubSpan);
+                fee += function.apply(cycleSubSpanGroup);
         }
         return fee;
     }
 
 @SchedulingLogic.SchedulingConstraint("Domain usage")
-    private boolean lessonTimeIsFeasible(CombinedCycleSubSpan candidateTime) {
+    private boolean lessonTimeIsFeasible(CycleSubspanGroup candidateTime) {
         return candidateTime.streamPeriods().allMatch(tP ->
                 unusedWorkerDomains.stream().anyMatch(domain -> domain.workersInThisDomain().contains(new CycleFactoryWorker(tP))));
     }

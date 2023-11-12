@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 @Inheritance(strategy = InheritanceType.JOINED)
 public class PartyGroup extends Party {
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     private PartyRelationshipType membershipRelationshipType = null;
 
 //    // TODO Remove this collection field, and create an external container/DTO class to collect the group with the membership relationships.
@@ -24,11 +24,11 @@ public class PartyGroup extends Party {
         return groupMembers;
     }
 
-    @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private List<PartyRelationship> groupMembers = new ArrayList<>();
 
     private String groupName;
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private PartyGroupType partyGroupType;
 
     public PartyGroup() {

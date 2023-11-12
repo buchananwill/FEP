@@ -11,14 +11,14 @@ public class PartyRelationshipType {
 
     @Column(unique = true)
     String name = "";
-    @OneToMany(mappedBy = "partyRelationshipType")
+    @OneToMany(mappedBy = "partyRelationshipType", fetch = FetchType.LAZY)
     Set<PartyRelationship> partyRelationships = new HashSet<>();
     @Id
     @GeneratedValue
     private Long partyRelationshipTypeId;
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     private PartyRelationshipType parentType;
-    @OneToMany(mappedBy = "parentType")
+    @OneToMany(mappedBy = "parentType", fetch = FetchType.LAZY)
     private Set<PartyRelationshipType> childTypeSet = new HashSet<>();
 
     public PartyRelationshipType() {

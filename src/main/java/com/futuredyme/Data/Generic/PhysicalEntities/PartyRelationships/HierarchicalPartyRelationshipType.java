@@ -11,15 +11,15 @@ public class HierarchicalPartyRelationshipType {
 
     @Column(unique = true)
     String name = "";
-    @OneToMany(mappedBy = "hierarchicalPartyRelationshipType")
+    @OneToMany(mappedBy = "hierarchicalPartyRelationshipType", fetch = FetchType.LAZY)
     List<HierarchicalPartyRelationship> hierarchicalPartyRelationships = new ArrayList<>();
     @Id
     @GeneratedValue
     @Column(name = "id")
     private Long hierarchicalPartyRelationshipTypeId;
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     private HierarchicalPartyRelationshipType parentType;
-    @OneToMany(mappedBy = "parentType")
+    @OneToMany(mappedBy = "parentType", fetch = FetchType.LAZY)
     private List<HierarchicalPartyRelationshipType> childTypeSet = new ArrayList<>();
 
     public HierarchicalPartyRelationshipType() {

@@ -1,12 +1,9 @@
 package com.futuredyme.Data.EducationScheduling.School.Builders;
 
-import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryRegistryReadOnly;
-import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCache;
 import com.futuredyme.Data.EducationScheduling.School.TaskQueueBuilder;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
@@ -18,31 +15,23 @@ import java.time.Duration;
 import java.time.LocalTime;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.stream.Collectors;
-
-import static com.futuredyme.Sandbox.CoreTypes.CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME;
 
 public class PreComputedQueueSchoolBuilder {
     private static final int ZERO_TOKEN_SIZE = 0;
     private static final int LONG_ALLOCATION_LIMIT = 8;
-    private final ServiceProductCycleCache serviceProductCycleCache;
     private final CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly;
     private final CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly;
-    private final PersonRegistryReadOnly personRegistry;
     private final AuctionHouse<CycleFactory> auctionHouse = new FixedQueueAuctionHouse<>();
     private final Deque<TaskBatch<CycleFactory>> forwardsQueue;
     private final Deque<TaskBatch<CycleFactory>> backwardsQueue = new ArrayDeque<>();
     private final Map<TaskBatch<CycleFactory>, MultiLayerCycleBox> batchToBoxMap;
     private final AtomicInteger totalAuctionCounter = new AtomicInteger();
     private boolean useDomainProxies = true;
-    private Map<UserPartyRole, List<ServiceProductCycleSchema>> personToElectivesMap;
 
 
     public PreComputedQueueSchoolBuilder(CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly, CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly, ServiceProductCycleCache serviceProductCycleCache, PersonRegistryReadOnly personRegistry, TaskQueueBuilder taskQueueBuilder) {
         this.cycleBoxRegistryReadOnly = cycleBoxRegistryReadOnly;
         this.cycleFactoryRegistryReadOnly = cycleFactoryRegistryReadOnly;
-        this.serviceProductCycleCache = serviceProductCycleCache;
-        this.personRegistry = personRegistry;
         this.forwardsQueue = taskQueueBuilder.getTaskBatchForwardsDeque();
         this.batchToBoxMap = taskQueueBuilder.getBatchToBoxMap();
 
@@ -186,64 +175,6 @@ public class PreComputedQueueSchoolBuilder {
         }
     }
 
-    public void enrollPerson(UserPartyRole userPartyRole) {
-        SingleLayerCycleBox personSingleLayerCycleBox = cycleBoxRegistryReadOnly.getPersonBox(userPartyRole);
-        if (personSingleLayerCycleBox == null)
-            throw new IllegalStateException("Could not find SingleLayerCycleBox for " + userPartyRole + " in " + cycleBoxRegistryReadOnly);
-        List<AbstractCycleBox> cycleBoxHierarchy = new ArrayList<>();
-        cycleBoxHierarchy.add(personSingleLayerCycleBox);
-        AbstractCycleBox nextParent = personSingleLayerCycleBox.getParent();
-        while (nextParent != null) {
-            cycleBoxHierarchy.add(nextParent);
-            nextParent = nextParent.getParent();
-        }
-        Set<? extends CycleFactory> collect = new HashSet<>(cycleBoxHierarchy.stream().map(cycleFactoryRegistryReadOnly::getFactories).flatMap(List::stream).toList());
-        personSingleLayerCycleBox.getContentsIncludingParents().stream().map(cycleFactoryCanTessellate -> (ServiceProductCycle) cycleFactoryCanTessellate).forEach(lessonCycle -> serviceProductCycleCache.enrollPersonInCycle(userPartyRole, lessonCycle));
-        Map<Boolean, List<ServiceProductCycle>> isCarouselCycleMap = collect.stream().map(CycleFactory::build).collect(Collectors.groupingBy(lessonCycle -> lessonCycle.getCourse().getServiceProductType().getProductCategory().getName().equals(CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME)));
-        List<ServiceProductCycle> serviceProductCycles = isCarouselCycleMap.get(false);
-        List<ServiceProductCycle> carouselCycles = isCarouselCycleMap.get(true);
 
-        if (serviceProductCycles != null) {
-            for (ServiceProductCycle serviceProductCycle : serviceProductCycles) {
-                serviceProductCycleCache.enrollPersonInCycle(userPartyRole, serviceProductCycle);
-            }
-        }
-        if (carouselCycles != null) {
-            enrollPersonInCarouselCycles(isCarouselCycleMap.get(true), userPartyRole);
-        }
-    }
-
-    // TODO Move this data call to the registry, not the builder.
-    private void enrollPersonInCarouselCycles(List<ServiceProductCycle> serviceProductCycleList, UserPartyRole person) {
-        if (serviceProductCycleList == null || serviceProductCycleList.isEmpty())
-            return;
-        Set<ServiceProductCycleSchema> electiveServiceProductCycleSchemaSet = new HashSet<>(personToElectivesMap.get(person));
-        if (electiveServiceProductCycleSchemaSet.isEmpty()) return;
-        ServiceProductCategory currentServiceProductGroup = personRegistry.getCurrentAcademicLevel(person);
-        List<ServiceProductCycle> cyclesFromCarousel = cycleFactoryRegistryReadOnly.getCyclesFromCarousel(currentServiceProductGroup, electiveServiceProductCycleSchemaSet);
-        cyclesFromCarousel.forEach(lessonCycleFromCarousel -> {
-            if (!lessonCycleFromCarousel.hasEnrolledUser(person))
-                serviceProductCycleCache.enrollPersonInCycle(person, lessonCycleFromCarousel);
-
-        });
-        SingleLayerCycleBox personSingleLayerCycleBox = cycleBoxRegistryReadOnly.getPersonBox(person);
-        if (personSingleLayerCycleBox == null)
-            throw new IllegalStateException("Could not find SingleLayerCycleBox for " + person + " in " + cycleBoxRegistryReadOnly);
-
-        cyclesFromCarousel.forEach(personSingleLayerCycleBox::add);
-    }
-
-
-    public Map<UserPartyRole, SingleLayerCycleBox> getPersonBoxesMap() {
-        return cycleBoxRegistryReadOnly.getPersonBoxesMap();
-    }
-
-    public Map<UserPartyRole, List<ServiceProductCycleSchema>> getPersonToElectivesMap() {
-        return personToElectivesMap;
-    }
-
-    public void setPersonToElectivesMap(Map<UserPartyRole, List<ServiceProductCycleSchema>> personToElectivesMap) {
-        this.personToElectivesMap = personToElectivesMap;
-    }
 }
 

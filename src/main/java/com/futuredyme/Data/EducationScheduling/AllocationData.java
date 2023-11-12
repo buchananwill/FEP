@@ -3,7 +3,7 @@ package com.futuredyme.Data.EducationScheduling;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxCache;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryRegistry;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCache;
-import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
+import com.futuredyme.Data.EducationScheduling.School.CourseCache;
 import com.futuredyme.Data.Generic.PersonCache;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 
@@ -45,7 +45,7 @@ import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 
 public class AllocationData {
 
-    private CoursePresets coursePresets;
+    private CourseCache courseCache;
     private ServiceProductCycleCache lessonCycles;
     private PersonCache personCache;
     private CycleBoxCache cycleBoxCache;
@@ -62,12 +62,12 @@ public class AllocationData {
         this.personCache = personCache;
     }
 
-    public CoursePresets getCoursePresets() {
-        return coursePresets;
+    public CourseCache getCoursePresets() {
+        return courseCache;
     }
 
-    public AllocationData setCoursePresets(CoursePresets coursePresets) {
-        this.coursePresets = coursePresets;
+    public AllocationData setCoursePresets(CourseCache courseCache) {
+        this.courseCache = courseCache;
         return this;
     }
 

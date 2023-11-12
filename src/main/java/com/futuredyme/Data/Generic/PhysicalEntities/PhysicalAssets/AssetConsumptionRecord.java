@@ -16,7 +16,7 @@ public class AssetConsumptionRecord {
     @PrimaryKeyJoinColumn(name = "asset_id")
     private Asset asset;
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     private ConsumptionUnit consumptionUnit;
 
     private Double consumption;

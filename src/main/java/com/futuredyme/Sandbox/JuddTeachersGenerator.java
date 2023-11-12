@@ -2,7 +2,7 @@ package com.futuredyme.Sandbox;
 
 
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
-import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
+import com.futuredyme.Data.EducationScheduling.School.CourseCache;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
@@ -12,6 +12,8 @@ import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleR
 import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationshipType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRoleType;
+import com.futuredyme.Sandbox.CoreTypes.AcademicTypes;
+import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.AcademicDataService;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -21,7 +23,6 @@ import org.springframework.stereotype.Component;
 import java.util.*;
 
 import static com.futuredyme.Data.Generic.PhysicalEntities.TestPersistence.persistEntityList;
-import static com.futuredyme.Sandbox.CoreTypes.*;
 
 
 @Component
@@ -38,15 +39,16 @@ public class JuddTeachersGenerator {
 
         try (Session session = sessionFactory.openSession()) {
             Transaction transaction = session.beginTransaction();
-            CoursePresets coursePresets = new JuddCoursePresetsFromDatabase(session);
-            employmentRelationshipType = AcademicDataService.getUniquelyNamedEntityByName(session, EMPLOYMENT_RELATIONSHIP_TYPE_NAME, PartyRoleRelationshipType.class);
-            education = AcademicDataService.getUniquelyNamedEntityByName(session, EDUCATION_TYPE_NAME, ServiceRoleType.class);
-            division = AcademicDataService.getUniquelyNamedEntityByName(session, ORGANISATION_DIVISION_GROUP_TYPE_NAME, PartyGroupType.class);
-            department = AcademicDataService.getUniquelyNamedEntityByName(session, DEPARTMENT_TYPE_NAME, PartyGroupType.class);
+            List<ServiceProductCycleSchema> serviceProductCycleSchemaList = session.createSelectionQuery("from ServiceProductCycleSchema ", ServiceProductCycleSchema.class).getResultList();
+            CourseCache courseCache = new JuddCourseCacheFromDatabase(serviceProductCycleSchemaList);
+            employmentRelationshipType = AcademicDataService.getUniquelyNamedEntityByName(session, PartyTypes.EMPLOYMENT_RELATIONSHIP_TYPE_NAME, PartyRoleRelationshipType.class);
+            education = AcademicDataService.getUniquelyNamedEntityByName(session, AcademicTypes.EDUCATION_TYPE_NAME, ServiceRoleType.class);
+            division = AcademicDataService.getUniquelyNamedEntityByName(session, PartyTypes.ORGANISATION_DIVISION_GROUP_TYPE_NAME, PartyGroupType.class);
+            department = AcademicDataService.getUniquelyNamedEntityByName(session, PartyTypes.DEPARTMENT_TYPE_NAME, PartyGroupType.class);
 
 
-            List<DepartmentInitContainer> juddPresetDepartments = this.getJuddPresetDepartments(coursePresets);
-            PartyGroup juddFaculty = new PartyGroup().setPartyGroupType(this.division).setName(CoreTypes.FACULTY_GROUP_NAME);
+            List<DepartmentInitContainer> juddPresetDepartments = this.getJuddPresetDepartments(courseCache);
+            PartyGroup juddFaculty = new PartyGroup().setPartyGroupType(this.division).setName(PartyTypes.FACULTY_GROUP_NAME);
 
 
             juddPresetDepartments.forEach(departmentInitContainer -> {
@@ -65,36 +67,36 @@ public class JuddTeachersGenerator {
     private static final RandomNameGenerator randomNameGenerator = new RandomNameGenerator();
 
     private static final Map<String, Integer> TEACHER_NUMBERS_1 = Map.of(
-            ART, 2,
-            BIOLOGY, 8,
-            CHEMISTRY, 7,
-            CLASSICAL_CIV, 2,
-            COMPUTING, 2,
-            DESIGN_AND_T, 4,
-            ECONOMICS, 3,
-            ENGLISH, 10,
-            FORM_PERIOD, 0,
-            FRENCH, 3);
+            AcademicTypes.ART, 2,
+            AcademicTypes.BIOLOGY, 8,
+            AcademicTypes.CHEMISTRY, 7,
+            AcademicTypes.CLASSICAL_CIV, 2,
+            AcademicTypes.COMPUTING, 2,
+            AcademicTypes.DESIGN_AND_T, 4,
+            AcademicTypes.ECONOMICS, 3,
+            AcademicTypes.ENGLISH, 10,
+            AcademicTypes.FORM_PERIOD, 0,
+            AcademicTypes.FRENCH, 3);
 
     private static final Map<String, Integer> TEACHER_NUMBERS_2 = Map.of(
-            FURTHER_MATHS_1, 0,
-            FURTHER_MATHS_2, 0,
-            GAMES, 0,
-            GEOGRAPHY, 5,
-            GERMAN, 6,
-            GP, 0,
-            HISTORY, 5,
-            LATIN, 2,
-            LEARNING_DEVELOPMENT, 0,
-            MATHS, 15);
+            AcademicTypes.FURTHER_MATHS_1, 0,
+            AcademicTypes.FURTHER_MATHS_2, 0,
+            AcademicTypes.GAMES, 0,
+            AcademicTypes.GEOGRAPHY, 5,
+            AcademicTypes.GERMAN, 6,
+            AcademicTypes.GP, 0,
+            AcademicTypes.HISTORY, 5,
+            AcademicTypes.LATIN, 2,
+            AcademicTypes.LEARNING_DEVELOPMENT, 0,
+            AcademicTypes.MATHS, 15);
 
     private static final Map<String, Integer> TEACHER_NUMBERS_3 = Map.of(
-            MUSIC, 3,
-            PE, 8,
-            PHILOSOPHY, 2,
-            PHYSICS, 6,
-            RS, 5,
-            REGISTRATION, 0
+            AcademicTypes.MUSIC, 3,
+            AcademicTypes.PE, 8,
+            AcademicTypes.PHILOSOPHY, 2,
+            AcademicTypes.PHYSICS, 6,
+            AcademicTypes.RS, 5,
+            AcademicTypes.REGISTRATION, 0
             );
 
     public JuddTeachersGenerator(SessionFactory sessionFactory) {
@@ -105,7 +107,7 @@ public class JuddTeachersGenerator {
     private DepartmentInitContainer getRandomTeachers(int howMany, ServiceProductCategory serviceProductCategory) {
         PartyGroup department = new PartyGroup()
                 .setPartyGroupType(this.department)
-                .setName(serviceProductCategory.getName() + " " + CoreTypes.DEPARTMENT_TYPE_NAME);
+                .setName(serviceProductCategory.getName() + " " + PartyTypes.DEPARTMENT_TYPE_NAME);
 
         DepartmentInitContainer responseObject = new DepartmentInitContainer(department);
 
@@ -114,11 +116,11 @@ public class JuddTeachersGenerator {
         ServiceRoleType serviceRoleType = new ServiceRoleType();
         serviceRoleType.setParentType(this.education);
         serviceRoleType.setServiceProductCategory(serviceProductCategory);
-        serviceRoleType.setName(serviceProductCategory.getName() + " " + CoreTypes.EDUCATION_TYPE_NAME);
+        serviceRoleType.setName(serviceProductCategory.getName() + " " + AcademicTypes.EDUCATION_TYPE_NAME);
 
         // Set up the department itself, with user and provider roles.
         ProviderPartyRole departmentProvider = new ProviderPartyRole()
-                .setRoleName(serviceProductCategory.getName() + " " + CoreTypes.DEPARTMENT_TYPE_NAME + " as Teaching Provider")
+                .setRoleName(serviceProductCategory.getName() + " " + PartyTypes.DEPARTMENT_TYPE_NAME + " as Teaching Provider")
                 .setPartyRoleType(this.education)
                 .setPartyAssignedToRole(department);
 
@@ -128,7 +130,7 @@ public class JuddTeachersGenerator {
 
         responseObject.getTeachers().addAll(people);
 
-        List<ProviderPartyRole> list = people.stream().map(person -> new ProviderPartyRole().setPartyRoleType(serviceRoleType).setPartyAssignedToRole(person).setRoleName(TEACHER_PROVIDER_ROLE_NAME)).toList();
+        List<ProviderPartyRole> list = people.stream().map(person -> new ProviderPartyRole().setPartyRoleType(serviceRoleType).setPartyAssignedToRole(person).setRoleName(PartyTypes.TEACHER_PROVIDER_ROLE_NAME)).toList();
 
         List<PartyRoleRelationship> principleEmployerRelationships = list.stream().map(partyRoleInstance -> new PartyRoleRelationship("Principle employer")
                 .setPartyRoleRelationshipType(this.employmentRelationshipType)
@@ -145,17 +147,17 @@ public class JuddTeachersGenerator {
         return responseObject;
     }
 
-    private List<DepartmentInitContainer> getJuddPresetDepartments(CoursePresets coursePresets) {
+    private List<DepartmentInitContainer> getJuddPresetDepartments(CourseCache courseCache) {
         Map<String, Integer> allTeachers = new HashMap<>(TEACHER_NUMBERS_1);
         allTeachers.putAll(TEACHER_NUMBERS_2);
         allTeachers.putAll(TEACHER_NUMBERS_3);
 
         List<DepartmentInitContainer> responseList = new ArrayList<>();
         Set<ServiceProductCategory> uniqueValues = new HashSet<>();
-        for (ServiceProductCycleSchema serviceProductCycleSchema : coursePresets.getAllCourses()) {
+        for (ServiceProductCycleSchema serviceProductCycleSchema : courseCache.getAllCourses()) {
             ServiceProductType serviceProductType = serviceProductCycleSchema.getServiceProductType();
             ServiceProductCategory subject = serviceProductType.getProductCategory();
-            if (subject.getName().equalsIgnoreCase(CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME)) continue;
+            if (subject.getName().equalsIgnoreCase(AcademicTypes.CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME)) continue;
             if (uniqueValues.add(subject)) {
                 Integer integer = allTeachers.get(subject.getName());
                 integer = integer == null ? 0 : integer;

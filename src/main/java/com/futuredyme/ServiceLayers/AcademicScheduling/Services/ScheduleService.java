@@ -52,11 +52,11 @@ public class ScheduleService {
         return new LessonCycleDTO(periodIdToVenuAssignmentUuidMap, new ArrayList<>(), new ArrayList<>(), requiredNumberOfPeriods, cycleName, subjectName, id );
     }
 
-    public static TabularDTO<String, PeriodDTO> getAllPeriodsInCycle() {
+    public TabularDTO<String, PeriodDTO> getAllPeriodsInCycle() {
         List<CellDataAndMetaData<PeriodDTO>> responseList = new ArrayList<>();
         TabularDTO<String, PeriodDTO> responseObject = new TabularDTO<>(0, 0, new ArrayList<>(), new ArrayList<>());
         Transaction tx = null;
-        try (SessionFactory sessionFactory = HibernateDatabaseAccess.getUpdateSessionFactory(); Session session = sessionFactory.openSession();) {
+        try (Session session = sessionFactory.openSession();) {
             tx = session.beginTransaction();
             List<CycleSubspan> fromCycleSubspan = session.createSelectionQuery("from CycleSubspan ", CycleSubspan.class)
                     .getResultList();
@@ -101,8 +101,7 @@ public class ScheduleService {
 
 
     public ScheduleInstance getScheduleInstance(Integer id) {
-        SessionFactory updateSession = HibernateDatabaseAccess.getUpdateSessionFactory();
-        Session session = updateSession.openSession();
+        Session session = sessionFactory.openSession();
 
         ScheduleInstance scheduleInstance = null;
         try {
@@ -112,9 +111,9 @@ public class ScheduleService {
                                     "join lc.serviceProductCycleParts as l " +
                                     "join lc.serviceProductCycleSchema as spcs " +
                                     "join spcs.serviceProductType.name as pbas " +
-                                    "join l.cycleSubSpans as css " +
-                                    "join lc.enrolledServiceUserRoles as ep " +
-                                    "where ep.party_id = :requestedScheduleId " +
+                                    "join l.combinedCycleSubSpan as css " +
+                                    "join lc.enrolledServiceUserRoles as esur " +
+                                    "where esur.partyAssignedToRole.party_id = :requestedScheduleId " +
                                     "order by css.id", String.class)
                     .setParameter("requestedScheduleId", id)
                     .getResultList();
@@ -144,7 +143,7 @@ public class ScheduleService {
             throw new RuntimeException(e);
         } finally {
         session.close();
-        updateSession.close();
+
         }
 
         return scheduleInstance;

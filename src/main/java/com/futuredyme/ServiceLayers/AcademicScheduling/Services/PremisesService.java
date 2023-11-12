@@ -3,8 +3,8 @@ package com.futuredyme.ServiceLayers.AcademicScheduling.Services;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetGroupType;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetType;
+import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.ClassRoomDTO;
-import com.futuredyme.Sandbox.CoreTypes;
 import com.futuredyme.Sandbox.JuddVenueAssetCreation;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -30,14 +30,14 @@ public class PremisesService {
         List<ClassRoomDTO> responseList = new ArrayList<>();
 
         sessionFactory.inTransaction(session -> {
-            AssetType classroom = getAssetType(session, CoreTypes.CLASS_ROOM_ASSET_TYPE_NAME);
+            AssetType classroom = getAssetType(session, AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME);
 
-            AssetType premises = getAssetType(session, CoreTypes.PREMISES_ASSET_TYPE_NAME);
+            AssetType premises = getAssetType(session, AssetTypes.PREMISES_ASSET_TYPE_NAME);
 
 
-            AssetGroupType building = getAssetGroupType(session, CoreTypes.BUILDING_ASSET_TYPE_NAME);
+            AssetGroupType building = getAssetGroupType(session, AssetTypes.BUILDING_ASSET_TYPE_NAME);
 
-            AssetGroupType floor = getAssetGroupType(session, CoreTypes.FLOOR_OF_BUILDING_ASSET_TYPE_NAME);
+            AssetGroupType floor = getAssetGroupType(session, AssetTypes.FLOOR_OF_BUILDING_ASSET_TYPE_NAME);
 
             AssetGroup schoolPremises = getAssetGroup(session, JuddVenueAssetCreation.THE_JUDD_SCHOOL);
 

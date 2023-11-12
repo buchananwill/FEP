@@ -13,7 +13,7 @@ import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCycleFactory;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCache;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
-import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
+import com.futuredyme.Data.EducationScheduling.School.CourseCache;
 import com.futuredyme.Data.EducationScheduling.School.FixedCycles;
 import com.futuredyme.Data.Generic.Scheduling.Functions.CycleModel;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
@@ -22,7 +22,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.Sandbox.CoreTypes.CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME;
+import static com.futuredyme.Sandbox.CoreTypes.AcademicTypes.CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME;
 
 /**
  * Currently responsible for the order in which auctions are added to the stack, on the basis on the token size.
@@ -31,7 +31,7 @@ import static com.futuredyme.Sandbox.CoreTypes.CAROUSEL_SERVICE_PRODUCT_CATEGORY
 public class CycleFactoryBuilder {
     private final TimetableQuery queryEngine;
     private final ServiceProductCycleCache cycleRegistry;
-    private final CoursePresets coursePresets;
+    private final CourseCache courseCache;
     private final FixedCycles fixedCycles;
     private final CycleFactoryRegistry cycleFactoryRegistry = new CycleFactoryRegistry();
     private final CycleAllocationCalculator allocationCalculator;
@@ -40,15 +40,15 @@ public class CycleFactoryBuilder {
     private Map<String, Boolean> specificConstraintSettings = new HashMap<>();
 
 
-    public CycleFactoryBuilder(CycleModel schoolTimetableModel, ServiceProductCycleCache cycleRegistry, CoursePresets coursePresets, FixedCycles fixedCycles, CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly) {
+    public CycleFactoryBuilder(CycleModel schoolTimetableModel, ServiceProductCycleCache cycleRegistry, CourseCache courseCache, FixedCycles fixedCycles, CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly) {
         this.queryEngine = new TimetableQuery(schoolTimetableModel);
         this.cycleRegistry = cycleRegistry;
-        this.coursePresets = coursePresets;
+        this.courseCache = courseCache;
         this.fixedCycles = fixedCycles;
         AllocationData allocationData = new AllocationData(cycleRegistry, queryEngine);
         this.cycleBoxRegistryReadOnly = cycleBoxRegistryReadOnly;
         allocationData.setFactoryRegistry(cycleFactoryRegistry)
-                .setCoursePresets(coursePresets);
+                .setCoursePresets(courseCache);
         allocationCalculator = new CycleAllocationCalculator(allocationData);
     }
 
@@ -65,7 +65,7 @@ public class CycleFactoryBuilder {
 
     @NotNull
     private Set<ServiceProductCycleSchema> getObligatoryCourses(ServiceProductCategory serviceProductGroup, AllocationType allocationType) {
-        Set<ServiceProductCycleSchema> obligatoryCours = coursePresets.getObligatoryCourses(serviceProductGroup);
+        Set<ServiceProductCycleSchema> obligatoryCours = courseCache.getObligatoryCourses(serviceProductGroup);
         if (obligatoryCours !=null)
                         return obligatoryCours.stream().filter(course -> course.getAllocationType().equals(allocationType)).collect(Collectors.toSet());
         else
@@ -131,7 +131,7 @@ public class CycleFactoryBuilder {
 
         ServiceProductCategory serviceProductGroup = carousel.getYearGroupProductCategory();
 
-        ServiceProductCycleSchema carouselServiceProductCycleSchema = coursePresets.getCourse(serviceProductGroup, CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME);
+        ServiceProductCycleSchema carouselServiceProductCycleSchema = courseCache.getCourse(serviceProductGroup, CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME);
 
         CarouselCycleFactory carouselCycleFactory = new CarouselCycleFactory(carouselServiceProductCycleSchema, carousel, cycleRegistry, queryEngine);
         carouselCycleFactory.setAllocationCostCalculator(this.allocationCalculator);
@@ -177,7 +177,7 @@ public class CycleFactoryBuilder {
 
         // Calculate how many boxes are needed at this level.
         int numberOfIndependentBoxes = formGroupBoxes.size();
-        List<Integer> permittedIntersectionFactors = coursePresets.getPermittedIntersectionFactors(serviceProductGroup);
+        List<Integer> permittedIntersectionFactors = courseCache.getPermittedIntersectionFactors(serviceProductGroup);
         int highestIntersectionFactor = permittedIntersectionFactors.stream()
                 .filter(integer -> (numberOfIndependentBoxes % integer == 0))
                 .max(Comparator.naturalOrder())

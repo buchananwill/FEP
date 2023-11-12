@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.AcademicScheduling.Services;
+package com.futuredyme.ServiceLayers.Beans;
 
 import com.futuredyme.ServiceLayers.HibernateDatabaseAccess;
 import org.hibernate.SessionFactory;

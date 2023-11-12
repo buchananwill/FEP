@@ -1,7 +1,7 @@
 package com.futuredyme.Sandbox;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorkerGrouping;
-import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
+import com.futuredyme.Data.EducationScheduling.School.CourseCache;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
@@ -9,17 +9,16 @@ import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCache;
 import com.futuredyme.Data.EducationScheduling.School.FixedCycles;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
-import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
+import com.futuredyme.Sandbox.CoreTypes.AcademicTypes;
 
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.*;
 
-import static com.futuredyme.Sandbox.CoreTypes.*;
-
 public class JuddFixedCycles implements FixedCycles {
-    private final CoursePresets courseDatabase;
+    private final CourseCache courseDatabase;
     private final Cycle juddCycle;
     private final ServiceProductCycleCache cycleRegistry;
 
@@ -27,7 +26,7 @@ public class JuddFixedCycles implements FixedCycles {
 
     private final Map<ServiceProductCategory, Set<ServiceProductCycle>> fixedCycleMap = new HashMap<>();
 
-    public JuddFixedCycles(CoursePresets courseDatabase, Cycle juddCycle, ServiceProductCycleCache cycleRegistry) {
+    public JuddFixedCycles(CourseCache courseDatabase, Cycle juddCycle, ServiceProductCycleCache cycleRegistry) {
         this.courseDatabase = courseDatabase;
         this.juddCycle = juddCycle;
         this.cycleRegistry = cycleRegistry;
@@ -86,27 +85,27 @@ public class JuddFixedCycles implements FixedCycles {
     }
 
     private ServiceProductCycle formPeriodCycle(ServiceProductCategory serviceProductGroup, DayOfWeek dayOfWeek, int weekNumber) {
-        ServiceProductCycleSchema formPeriod = courseDatabase.getCourse(serviceProductGroup, FORM_PERIOD);
-        Optional<CombinedCycleSubSpan> firstPeriodFriday0 = juddCycle.getValidCombinedCycleTimeSpans().stream()
+        ServiceProductCycleSchema formPeriod = courseDatabase.getCourse(serviceProductGroup, AcademicTypes.FORM_PERIOD);
+        Optional<CycleSubspanGroup> firstPeriodFriday0 = juddCycle.getValidCombinedCycleSubspans().stream()
                 .filter(tP -> matchDayOfWeek(dayOfWeek, tP))
                 .filter(tp -> (tp.getCycleDay() / 7) == weekNumber)
                 .sorted()
                 .findFirst();
-        CombinedCycleSubSpan formPeriodCombinedCycleSubSpan;
+        CycleSubspanGroup formPeriodCycleSubspanGroup;
         if (firstPeriodFriday0.isPresent()) {
-            formPeriodCombinedCycleSubSpan = firstPeriodFriday0.get();
+            formPeriodCycleSubspanGroup = firstPeriodFriday0.get();
             CycleFactory formPeriodFactory = new CycleFactory(formPeriod, cycleRegistry, timetableQuery);
-            formPeriodFactory.receiveWorkerGrouping(new CycleFactoryWorkerGrouping(formPeriodCombinedCycleSubSpan), null);
+            formPeriodFactory.receiveWorkerGrouping(new CycleFactoryWorkerGrouping(formPeriodCycleSubspanGroup), null);
             return formPeriodFactory.build();
         } else throw new IllegalStateException("Optional " + firstPeriodFriday0 + " empty - couldn't create cycle.");
     }
 
 
     private ServiceProductCycle gamesFixedCycle(ServiceProductCategory yearGroupProductCategory, DayOfWeek dayOfWeek, List<Integer> weekNumbers) {
-        ServiceProductCycleSchema games = courseDatabase.getCourse(yearGroupProductCategory, GAMES);
+        ServiceProductCycleSchema games = courseDatabase.getCourse(yearGroupProductCategory, AcademicTypes.GAMES);
         CycleFactory gamesFactory = new CycleFactory(games, cycleRegistry, timetableQuery);
 
-        Set<CombinedCycleSubSpan> validCombinedCycleTimeSpans = new HashSet<>(juddCycle.getValidCombinedCycleTimeSpans());
+        Set<CycleSubspanGroup> validCombinedCycleTimeSpans = new HashSet<>(juddCycle.getValidCombinedCycleSubspans());
         validCombinedCycleTimeSpans.removeIf(combinedCycleSubSpan -> !weekNumbers.contains(combinedCycleSubSpan.getCycleDay() / 7));
         validCombinedCycleTimeSpans.removeIf(combinedCycleSubSpan -> !matchDayOfWeek(dayOfWeek, combinedCycleSubSpan));
         validCombinedCycleTimeSpans.removeIf(combinedCycleSubSpan -> combinedCycleSubSpan.getStartTime().isBefore(LocalTime.of(13, 0)));
@@ -118,22 +117,22 @@ public class JuddFixedCycles implements FixedCycles {
         return gamesFactory.build();
     }
 
-    private static boolean matchDayOfWeek(DayOfWeek dayOfWeek, CombinedCycleSubSpan tP) {
+    private static boolean matchDayOfWeek(DayOfWeek dayOfWeek, CycleSubspanGroup tP) {
         return tP.getDayOfWeek().equals(dayOfWeek);
     }
 
     private ServiceProductCycle registrationFixedCycle(ServiceProductCategory serviceProductGroup, List<Integer> weekNumbers) {
-        ServiceProductCycleSchema registration = courseDatabase.getCourse(serviceProductGroup, REGISTRATION);
+        ServiceProductCycleSchema registration = courseDatabase.getCourse(serviceProductGroup, AcademicTypes.REGISTRATION);
         CycleFactory registrationFactory = new CycleFactory(registration, cycleRegistry, timetableQuery);
 
         weekNumbers.forEach(integer -> {
-            CombinedCycleSubSpan combinedCycleSubSpan = juddCycle.stream()
+            CycleSubspanGroup cycleSubSpanGroup = juddCycle.stream()
                     .sorted()
                     .filter(timetablePeriod -> timetablePeriod.getZeroIndexedWeekNumber() == integer)
-                    .map(CombinedCycleSubSpan::new)
+                    .map(CycleSubspanGroup::new)
                     .findFirst()
                     .orElseThrow();
-            registrationFactory.receiveWorkerGrouping(new CycleFactoryWorkerGrouping(combinedCycleSubSpan), null);
+            registrationFactory.receiveWorkerGrouping(new CycleFactoryWorkerGrouping(cycleSubSpanGroup), null);
         });
 
         return registrationFactory.build();

@@ -16,13 +16,13 @@ public class PartyRelationship {
     @Column(name = "party_relationship_id")
     private Long partyRelationshipId;
     private String name;
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     @JoinColumn(name = "party_relationship_type")
     private PartyRelationshipType partyRelationshipType;
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "from_party")
     private Party fromParty;
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "to_party")
     private Party toParty;
 

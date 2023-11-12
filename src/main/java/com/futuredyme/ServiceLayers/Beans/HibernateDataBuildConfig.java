@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.AcademicScheduling.Services;
+package com.futuredyme.ServiceLayers.Beans;
 
 import com.futuredyme.ServiceLayers.HibernateDatabaseAccess;
 import org.hibernate.SessionFactory;
@@ -7,12 +7,11 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
 @Configuration
-@Profile("init")
-public class HibernateDataInitConfig {
+@Profile("build")
+public class HibernateDataBuildConfig {
 
     @Bean
     public SessionFactory sessionFactory() {
-        return HibernateDatabaseAccess.getDropAndCreateSession();
+        return HibernateDatabaseAccess.getUpdateSessionFactory();
     }
-
 }

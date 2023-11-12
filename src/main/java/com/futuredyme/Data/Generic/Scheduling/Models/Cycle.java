@@ -11,16 +11,16 @@ import java.util.stream.Stream;
 @Entity
 public class Cycle implements CycleModel {
 
-    private static Comparator<CombinedCycleSubSpan> treeOrderComparator = Comparator
-            .comparing(CombinedCycleSubSpan::getSize)
-            .thenComparing(CombinedCycleSubSpan::compareTo);
+    private static Comparator<CycleSubspanGroup> treeOrderComparator = Comparator
+            .comparing(CycleSubspanGroup::getSize)
+            .thenComparing(CycleSubspanGroup::compareTo);
     @Id
     @GeneratedValue
     private long cycle_id;
     @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, mappedBy = "parentCycle")
     private Set<CycleSubspan> cycleSubspans = new TreeSet<>();
     @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, mappedBy = "parentCycle")
-    private Set<CombinedCycleSubSpan> validCombinedCycleSubSpans = new TreeSet<>(treeOrderComparator);
+    private Set<CycleSubspanGroup> validCycleSubspanGroups = new TreeSet<>(treeOrderComparator);
     private int cycleLengthInDays;
     private DayOfWeek cycleDayZero;
     @Transient
@@ -81,14 +81,14 @@ public class Cycle implements CycleModel {
     }
 
     @Override
-    public Set<CombinedCycleSubSpan> getValidCombinedCycleTimeSpans() {
-        return Set.copyOf(validCombinedCycleSubSpans);
+    public Set<CycleSubspanGroup> getValidCombinedCycleSubspans() {
+        return Set.copyOf(validCycleSubspanGroups);
     }
 
-    public void setValidCombinedCycleTimeSpans(Set<CombinedCycleSubSpan> validCombinedCycleSubSpans) {
-        this.validCombinedCycleSubSpans = new TreeSet<>(treeOrderComparator);
-        this.validCombinedCycleSubSpans.addAll(validCombinedCycleSubSpans);
-        validCombinedCycleSubSpans.forEach(combinedCycleTimeSpan -> combinedCycleTimeSpan.setParentCycle(this));
+    public void setValidCombinedCycleTimeSpans(Set<CycleSubspanGroup> validCycleSubspanGroups) {
+        this.validCycleSubspanGroups = new TreeSet<>(treeOrderComparator);
+        this.validCycleSubspanGroups.addAll(validCycleSubspanGroups);
+        validCycleSubspanGroups.forEach(combinedCycleTimeSpan -> combinedCycleTimeSpan.setParentCycle(this));
     }
 
     public long getCycle_id() {

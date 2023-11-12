@@ -4,6 +4,7 @@ import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.Asset;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetGroupType;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetType;
+import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.PremisesService;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -40,11 +41,11 @@ public class JuddVenueAssetCreation {
         try {
             tx = session.beginTransaction();
 
-        this.classRoom = PremisesService.getAssetType(session, CoreTypes.CLASS_ROOM_ASSET_TYPE_NAME);
-        this.building = PremisesService.getAssetGroupType(session, CoreTypes.BUILDING_ASSET_TYPE_NAME);
-        this.premises = PremisesService.getAssetType(session, CoreTypes.PREMISES_ASSET_TYPE_NAME);
-        this.campus = PremisesService.getAssetGroupType(session, CoreTypes.CAMPUS_ASSET_GROUP_TYPE_NAME);
-        this.floor = PremisesService.getAssetGroupType(session, CoreTypes.FLOOR_OF_BUILDING_ASSET_TYPE_NAME);
+        this.classRoom = PremisesService.getAssetType(session, AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME);
+        this.building = PremisesService.getAssetGroupType(session, AssetTypes.BUILDING_ASSET_TYPE_NAME);
+        this.premises = PremisesService.getAssetType(session, AssetTypes.PREMISES_ASSET_TYPE_NAME);
+        this.campus = PremisesService.getAssetGroupType(session, AssetTypes.CAMPUS_ASSET_GROUP_TYPE_NAME);
+        this.floor = PremisesService.getAssetGroupType(session, AssetTypes.FLOOR_OF_BUILDING_ASSET_TYPE_NAME);
 
 
         Stream<List<String>> libRooms = createRoomStream("L01, L02, L03", "L11, L12, L13, L14, L15, PL5", "L21");

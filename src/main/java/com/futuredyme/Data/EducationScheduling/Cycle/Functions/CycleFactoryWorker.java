@@ -1,6 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
-import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskCost;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskRequest;
@@ -24,7 +24,7 @@ public class CycleFactoryWorker implements Worker<CycleFactory> {
     @Override
     public TaskCost calculateBaseCost(TaskRequest<CycleFactory> taskRequest) {
         CycleFactory cycleFactory = (CycleFactory) taskRequest.getTaskSource();
-        double cost = cycleFactory.offerFee(new CombinedCycleSubSpan(this.cycleSubSpan));
+        double cost = cycleFactory.offerFee(new CycleSubspanGroup(this.cycleSubSpan));
         return new TaskCost(cost);
     }
 

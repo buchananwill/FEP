@@ -6,7 +6,7 @@ import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleS
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 
-import com.futuredyme.Sandbox.CoreTypes;
+import com.futuredyme.Sandbox.CoreTypes.AcademicTypes;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.query.Query;
@@ -38,7 +38,7 @@ public class AcademicDataService {
             yearGroupProductCategory = session.createSelectionQuery("from ServiceProductCategory as spc " +
                     "where spc.serviceProductCategoryType.name = :yearGroupCategoryType " +
                             "and spc.name like :academicYearInt", ServiceProductCategory.class)
-                    .setParameter("yearGroupCategoryType", CoreTypes.ACADEMIC_YEAR_NAME)
+                    .setParameter("yearGroupCategoryType", AcademicTypes.ACADEMIC_YEAR_NAME)
                     .setParameter("academicYearInt", "%" + academicYearGroupInteger + "%")
                     .getSingleResult();
         } catch (Exception e) {

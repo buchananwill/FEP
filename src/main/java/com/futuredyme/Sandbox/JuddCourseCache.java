@@ -7,7 +7,9 @@ import com.futuredyme.Data.Generic.PhysicalEntities.TestPersistence;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.Builder;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
-import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
+import com.futuredyme.Data.EducationScheduling.School.CourseCache;
+import com.futuredyme.Sandbox.CoreTypes.AcademicTypes;
+import com.futuredyme.Sandbox.CoreTypes.InitializeTypes;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.AcademicDataService;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -16,11 +18,11 @@ import org.springframework.stereotype.Component;
 
 import java.util.*;
 
-import static com.futuredyme.Sandbox.CoreTypes.*;
+import static com.futuredyme.Sandbox.CoreTypes.InitializeTypes.*;
 
 
 @Component
-public class JuddCoursePresets implements CoursePresets {
+public class JuddCourseCache implements CourseCache {
 
     private final SessionFactory sessionFactory;
     private final Map<Integer, ServiceProductCategory> integerToAcademicYearMap = new HashMap<>();
@@ -44,7 +46,7 @@ public class JuddCoursePresets implements CoursePresets {
     private ServiceProductCategoryType academicSubject;
     private ServiceRoleType educationServiceRoleType;
 
-    public JuddCoursePresets(SessionFactory sessionFactory) {
+    public JuddCourseCache(SessionFactory sessionFactory) {
         this.sessionFactory = sessionFactory;
 
 
@@ -54,11 +56,11 @@ public class JuddCoursePresets implements CoursePresets {
 
         sessionFactory.inTransaction(session -> {
 
-            this.carousel = AcademicDataService.getServiceProductCategory(session, CoreTypes.CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME);
-            this.academicYear = AcademicDataService.getUniquelyNamedEntityByName(session, CoreTypes.ACADEMIC_YEAR_NAME, ServiceProductCategoryType.class);
-            this.academicSubject = AcademicDataService.getUniquelyNamedEntityByName(session, ACADEMIC_SUBJECT_TYPE_NAME, ServiceProductCategoryType.class);
-            this.educationServiceRoleType = AcademicDataService.getUniquelyNamedEntityByName(session, EDUCATION_TYPE_NAME, ServiceRoleType.class);
-            this.secondarySchoolTeaching = AcademicDataService.getUniquelyNamedEntityByName(session, CoreTypes.SECONDARY_SCHOOL_SERVICE_PRODUCT_TYPE_NAME, ServiceProductType.class);
+            this.carousel = AcademicDataService.getServiceProductCategory(session, AcademicTypes.CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME);
+            this.academicYear = AcademicDataService.getUniquelyNamedEntityByName(session, AcademicTypes.ACADEMIC_YEAR_NAME, ServiceProductCategoryType.class);
+            this.academicSubject = AcademicDataService.getUniquelyNamedEntityByName(session, AcademicTypes.ACADEMIC_SUBJECT_TYPE_NAME, ServiceProductCategoryType.class);
+            this.educationServiceRoleType = AcademicDataService.getUniquelyNamedEntityByName(session, AcademicTypes.EDUCATION_TYPE_NAME, ServiceRoleType.class);
+            this.secondarySchoolTeaching = AcademicDataService.getUniquelyNamedEntityByName(session, AcademicTypes.SECONDARY_SCHOOL_SERVICE_PRODUCT_TYPE_NAME, ServiceProductType.class);
 
 
             inputYear7and8CommonAllocations();
@@ -86,34 +88,34 @@ public class JuddCoursePresets implements CoursePresets {
     }
 
     private void inputYear7and8CommonAllocations() {
-        year7And8CommonLessonAllocations.put(ART, List.of(2, 1));
-        year7And8CommonLessonAllocations.put(COMPUTING, List.of(1));
-        year7And8CommonLessonAllocations.put(DESIGN_AND_T, List.of(2, 1));
-        year7And8CommonLessonAllocations.put(ENGLISH, List.of(1, 1, 1, 1, 1, 1, 1));
-        year7And8CommonLessonAllocations.put(FRENCH, List.of(1, 1, 1, 1));
-        year7And8CommonLessonAllocations.put(GAMES, List.of(2, 2));
-        year7And8CommonLessonAllocations.put(GEOGRAPHY, List.of(1, 1, 1));
-        year7And8CommonLessonAllocations.put(GERMAN, List.of(1, 1, 1, 1));
-        year7And8CommonLessonAllocations.put(HISTORY, List.of(1, 1, 1));
-        year7And8CommonLessonAllocations.put(LATIN, List.of(1, 1, 1));
-        year7And8CommonLessonAllocations.put(MATHS, List.of(1, 1, 1, 1, 1, 1));
-        year7And8CommonLessonAllocations.put(MUSIC, List.of(1, 1, 1));
-        year7And8CommonLessonAllocations.put(RS, List.of(1, 1, 1));
+        year7And8CommonLessonAllocations.put(AcademicTypes.ART, List.of(2, 1));
+        year7And8CommonLessonAllocations.put(AcademicTypes.COMPUTING, List.of(1));
+        year7And8CommonLessonAllocations.put(AcademicTypes.DESIGN_AND_T, List.of(2, 1));
+        year7And8CommonLessonAllocations.put(AcademicTypes.ENGLISH, List.of(1, 1, 1, 1, 1, 1, 1));
+        year7And8CommonLessonAllocations.put(AcademicTypes.FRENCH, List.of(1, 1, 1, 1));
+        year7And8CommonLessonAllocations.put(AcademicTypes.GAMES, List.of(2, 2));
+        year7And8CommonLessonAllocations.put(AcademicTypes.GEOGRAPHY, List.of(1, 1, 1));
+        year7And8CommonLessonAllocations.put(AcademicTypes.GERMAN, List.of(1, 1, 1, 1));
+        year7And8CommonLessonAllocations.put(AcademicTypes.HISTORY, List.of(1, 1, 1));
+        year7And8CommonLessonAllocations.put(AcademicTypes.LATIN, List.of(1, 1, 1));
+        year7And8CommonLessonAllocations.put(AcademicTypes.MATHS, List.of(1, 1, 1, 1, 1, 1));
+        year7And8CommonLessonAllocations.put(AcademicTypes.MUSIC, List.of(1, 1, 1));
+        year7And8CommonLessonAllocations.put(AcademicTypes.RS, List.of(1, 1, 1));
     }
 
     private void inputYear7Allocations() {
-        year7LessonAllocations.put(BIOLOGY, List.of(1, 1));
-        year7LessonAllocations.put(CHEMISTRY, List.of(1, 1));
-        year7LessonAllocations.put(LEARNING_DEVELOPMENT, List.of(1));
-        year7LessonAllocations.put(PE, List.of(1, 1, 1, 1));
-        year7LessonAllocations.put(PHYSICS, List.of(1, 1));
+        year7LessonAllocations.put(AcademicTypes.BIOLOGY, List.of(1, 1));
+        year7LessonAllocations.put(AcademicTypes.CHEMISTRY, List.of(1, 1));
+        year7LessonAllocations.put(AcademicTypes.LEARNING_DEVELOPMENT, List.of(1));
+        year7LessonAllocations.put(AcademicTypes.PE, List.of(1, 1, 1, 1));
+        year7LessonAllocations.put(AcademicTypes.PHYSICS, List.of(1, 1));
     }
 
     private void inputYear8Allocations() {
-        year8LessonAllocations.put(BIOLOGY, List.of(1, 1, 1));
-        year8LessonAllocations.put(CHEMISTRY, List.of(1, 1, 1));
-        year8LessonAllocations.put(PE, List.of(1, 1));
-        year8LessonAllocations.put(PHYSICS, List.of(1, 1, 1));
+        year8LessonAllocations.put(AcademicTypes.BIOLOGY, List.of(1, 1, 1));
+        year8LessonAllocations.put(AcademicTypes.CHEMISTRY, List.of(1, 1, 1));
+        year8LessonAllocations.put(AcademicTypes.PE, List.of(1, 1));
+        year8LessonAllocations.put(AcademicTypes.PHYSICS, List.of(1, 1, 1));
     }
 
     private void inputYear9Allocations() {
@@ -145,8 +147,8 @@ public class JuddCoursePresets implements CoursePresets {
     }
 
     private void inputRegistrationAllocation() {
-        year7LessonAllocations.put(REGISTRATION, List.of(1, 1));
-        year8LessonAllocations.put(REGISTRATION, List.of(1, 1));
+        year7LessonAllocations.put(AcademicTypes.REGISTRATION, List.of(1, 1));
+        year8LessonAllocations.put(AcademicTypes.REGISTRATION, List.of(1, 1));
         year9LessonAllocations.put(GcseSubjectCategories.REGISTRATION, List.of(1, 1));
         GCSELessonAllocations.put(GcseSubjectCategories.REGISTRATION, List.of(1, 1));
         ALevelLessonAllocations.put(ALevelSubjectCategories.REGISTRATION, List.of(1, 1));
@@ -185,7 +187,7 @@ public class JuddCoursePresets implements CoursePresets {
         integerToAcademicYearMap.put(level, serviceProductCategory);
         ServiceProductType serviceProductType = new ServiceProductType.Builder(session)
                 .setServiceProductCategory(serviceProductCategory)
-                .setName(TEACHING_NAME + " Year " + level)
+                .setName(AcademicTypes.TEACHING_NAME + " Year " + level)
                 .setParentType(secondarySchoolTeaching)
                 .build();
         integerServiceProductTypeMap.put(level, serviceProductType);
@@ -193,27 +195,27 @@ public class JuddCoursePresets implements CoursePresets {
     }
 
     private void compileTeachersPerSubjectMap(Map<String, Integer> teachersPerSubjectMap) {
-        teachersPerSubjectMap.put(MUSIC, 3);
-        teachersPerSubjectMap.put(GP, 2);
-        teachersPerSubjectMap.put(COMPUTING, 3);
-        teachersPerSubjectMap.put(LATIN, 2);
-        teachersPerSubjectMap.put(PE, 3);
-        teachersPerSubjectMap.put(BIOLOGY, 5);
-        teachersPerSubjectMap.put(PHILOSOPHY, 2);
-        teachersPerSubjectMap.put(HISTORY, 4);
-        teachersPerSubjectMap.put(ECONOMICS, 2);
-        teachersPerSubjectMap.put(PHYSICS, 5);
-        teachersPerSubjectMap.put(ENGLISH, 6);
-        teachersPerSubjectMap.put(RS, 3);
-        teachersPerSubjectMap.put(ART, 2);
-        teachersPerSubjectMap.put(LEARNING_DEVELOPMENT, 3);
-        teachersPerSubjectMap.put(FRENCH, 4);
-        teachersPerSubjectMap.put(MATHS, 10);
-        teachersPerSubjectMap.put(GEOGRAPHY, 4);
-        teachersPerSubjectMap.put(CLASSICAL_CIV, 2);
-        teachersPerSubjectMap.put(CHEMISTRY, 5);
-        teachersPerSubjectMap.put(GERMAN, 3);
-        teachersPerSubjectMap.put(DESIGN_AND_T, 3);
+        teachersPerSubjectMap.put(AcademicTypes.MUSIC, 3);
+        teachersPerSubjectMap.put(AcademicTypes.GP, 2);
+        teachersPerSubjectMap.put(AcademicTypes.COMPUTING, 3);
+        teachersPerSubjectMap.put(AcademicTypes.LATIN, 2);
+        teachersPerSubjectMap.put(AcademicTypes.PE, 3);
+        teachersPerSubjectMap.put(AcademicTypes.BIOLOGY, 5);
+        teachersPerSubjectMap.put(AcademicTypes.PHILOSOPHY, 2);
+        teachersPerSubjectMap.put(AcademicTypes.HISTORY, 4);
+        teachersPerSubjectMap.put(AcademicTypes.ECONOMICS, 2);
+        teachersPerSubjectMap.put(AcademicTypes.PHYSICS, 5);
+        teachersPerSubjectMap.put(AcademicTypes.ENGLISH, 6);
+        teachersPerSubjectMap.put(AcademicTypes.RS, 3);
+        teachersPerSubjectMap.put(AcademicTypes.ART, 2);
+        teachersPerSubjectMap.put(AcademicTypes.LEARNING_DEVELOPMENT, 3);
+        teachersPerSubjectMap.put(AcademicTypes.FRENCH, 4);
+        teachersPerSubjectMap.put(AcademicTypes.MATHS, 10);
+        teachersPerSubjectMap.put(AcademicTypes.GEOGRAPHY, 4);
+        teachersPerSubjectMap.put(AcademicTypes.CLASSICAL_CIV, 2);
+        teachersPerSubjectMap.put(AcademicTypes.CHEMISTRY, 5);
+        teachersPerSubjectMap.put(AcademicTypes.GERMAN, 3);
+        teachersPerSubjectMap.put(AcademicTypes.DESIGN_AND_T, 3);
     }
 
     private void compileServiceProductTypeToSetMap(Session session, ServiceProductType parentType) {
@@ -227,17 +229,17 @@ public class JuddCoursePresets implements CoursePresets {
                             .setName(parentType.getName() + ": " + subject.getName())
                             .build();
                     yearGroupProductTypeSet.add(serviceProductType);
-                    if (subject.getName().equalsIgnoreCase(MATHS) && (parentType.getName().contains(YEAR_12.toString()) || parentType.getName().contains(YEAR_13.toString()))) {
+                    if (subject.getName().equalsIgnoreCase(AcademicTypes.MATHS) && (parentType.getName().contains(AcademicTypes.YEAR_12.toString()) || parentType.getName().contains(AcademicTypes.YEAR_13.toString()))) {
                         ServiceProductType fMaths1 = new ServiceProductType.Builder(session)
-                                .setServiceProductCategory(nameToSubjectMap.get(MATHS))
+                                .setServiceProductCategory(nameToSubjectMap.get(AcademicTypes.MATHS))
                                 .setParentType(parentType)
-                                .setName(parentType.getName() + " " + FURTHER_MATHS_1)
+                                .setName(parentType.getName() + " " + AcademicTypes.FURTHER_MATHS_1)
                                 .build();
 
                         ServiceProductType fMaths2 = new ServiceProductType.Builder(session)
-                                .setServiceProductCategory(nameToSubjectMap.get(MATHS))
+                                .setServiceProductCategory(nameToSubjectMap.get(AcademicTypes.MATHS))
                                 .setParentType(parentType)
-                                .setName(parentType.getName() + " " + FURTHER_MATHS_2)
+                                .setName(parentType.getName() + " " + AcademicTypes.FURTHER_MATHS_2)
                                 .build();
                         yearGroupProductTypeSet.add(fMaths1);
                         yearGroupProductTypeSet.add(fMaths2);
@@ -246,7 +248,7 @@ public class JuddCoursePresets implements CoursePresets {
 
         ServiceProductType carouselServiceProductType = new ServiceProductType.Builder(session)
                 .setParentType(parentType)
-                .setName(CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME + " " + parentType.getName())
+                .setName(AcademicTypes.CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME + " " + parentType.getName())
                 .setServiceProductCategory(carousel)
                 .build();
 
@@ -340,9 +342,9 @@ public class JuddCoursePresets implements CoursePresets {
         int level = getLevel(serviceProductType.getParentType().getProductCategory());
 
         String academicSubject = serviceProductType.getName();
-        if (academicSubject.equals(MATHS) && (level >= 7 && level <= 11)) {
+        if (academicSubject.equals(AcademicTypes.MATHS) && (level >= 7 && level <= 11)) {
             builder.setLessonBandwidth(6);
-        } else if (academicSubject.equals(DESIGN_AND_T) && (level == 7 || level == 8)) {
+        } else if (academicSubject.equals(AcademicTypes.DESIGN_AND_T) && (level == 7 || level == 8)) {
             builder.setLessonBandwidth(2);
         } else builder.setLessonBandwidth(1);
     }
@@ -355,14 +357,14 @@ public class JuddCoursePresets implements CoursePresets {
 
     private List<Integer> getYear9Allocation(String name) {
         return switch (name) {
-            case REGISTRATION -> year9LessonAllocations.get(GcseSubjectCategories.REGISTRATION);
-            case ENGLISH -> year9LessonAllocations.get(GcseSubjectCategories.ENGLISH);
-            case MATHS -> year9LessonAllocations.get(GcseSubjectCategories.MATHS);
-            case GAMES -> year9LessonAllocations.get(GcseSubjectCategories.GAMES);
-            case PE -> year9LessonAllocations.get(GcseSubjectCategories.PE);
-            case RS -> year9LessonAllocations.get(GcseSubjectCategories.RS);
-            case PHYSICS, CHEMISTRY, BIOLOGY -> year9LessonAllocations.get(GcseSubjectCategories.SCIENCE);
-            case FURTHER_MATHS_1, FURTHER_MATHS_2, LEARNING_DEVELOPMENT, PHILOSOPHY, ECONOMICS, FORM_PERIOD, GP, CLASSICAL_CIV ->
+            case AcademicTypes.REGISTRATION -> year9LessonAllocations.get(GcseSubjectCategories.REGISTRATION);
+            case AcademicTypes.ENGLISH -> year9LessonAllocations.get(GcseSubjectCategories.ENGLISH);
+            case AcademicTypes.MATHS -> year9LessonAllocations.get(GcseSubjectCategories.MATHS);
+            case AcademicTypes.GAMES -> year9LessonAllocations.get(GcseSubjectCategories.GAMES);
+            case AcademicTypes.PE -> year9LessonAllocations.get(GcseSubjectCategories.PE);
+            case AcademicTypes.RS -> year9LessonAllocations.get(GcseSubjectCategories.RS);
+            case AcademicTypes.PHYSICS, AcademicTypes.CHEMISTRY, AcademicTypes.BIOLOGY -> year9LessonAllocations.get(GcseSubjectCategories.SCIENCE);
+            case AcademicTypes.FURTHER_MATHS_1, AcademicTypes.FURTHER_MATHS_2, AcademicTypes.LEARNING_DEVELOPMENT, AcademicTypes.PHILOSOPHY, AcademicTypes.ECONOMICS, AcademicTypes.FORM_PERIOD, AcademicTypes.GP, AcademicTypes.CLASSICAL_CIV ->
                     null;
             default -> year9LessonAllocations.get(GcseSubjectCategories.OPTION);
         };
@@ -370,14 +372,14 @@ public class JuddCoursePresets implements CoursePresets {
 
     private List<Integer> getGCSEAllocation(String name) {
         return switch (name) {
-            case REGISTRATION -> GCSELessonAllocations.get(GcseSubjectCategories.REGISTRATION);
-            case ENGLISH -> GCSELessonAllocations.get(GcseSubjectCategories.ENGLISH);
-            case MATHS -> GCSELessonAllocations.get(GcseSubjectCategories.MATHS);
-            case GAMES -> GCSELessonAllocations.get(GcseSubjectCategories.GAMES);
-            case PE -> GCSELessonAllocations.get(GcseSubjectCategories.PE);
-            case RS -> GCSELessonAllocations.get(GcseSubjectCategories.RS);
-            case PHYSICS, CHEMISTRY, BIOLOGY -> GCSELessonAllocations.get(GcseSubjectCategories.SCIENCE);
-            case FURTHER_MATHS_1, FURTHER_MATHS_2, LEARNING_DEVELOPMENT, PHILOSOPHY, ECONOMICS, FORM_PERIOD, GP, CLASSICAL_CIV ->
+            case AcademicTypes.REGISTRATION -> GCSELessonAllocations.get(GcseSubjectCategories.REGISTRATION);
+            case AcademicTypes.ENGLISH -> GCSELessonAllocations.get(GcseSubjectCategories.ENGLISH);
+            case AcademicTypes.MATHS -> GCSELessonAllocations.get(GcseSubjectCategories.MATHS);
+            case AcademicTypes.GAMES -> GCSELessonAllocations.get(GcseSubjectCategories.GAMES);
+            case AcademicTypes.PE -> GCSELessonAllocations.get(GcseSubjectCategories.PE);
+            case AcademicTypes.RS -> GCSELessonAllocations.get(GcseSubjectCategories.RS);
+            case AcademicTypes.PHYSICS, AcademicTypes.CHEMISTRY, AcademicTypes.BIOLOGY -> GCSELessonAllocations.get(GcseSubjectCategories.SCIENCE);
+            case AcademicTypes.FURTHER_MATHS_1, AcademicTypes.FURTHER_MATHS_2, AcademicTypes.LEARNING_DEVELOPMENT, AcademicTypes.PHILOSOPHY, AcademicTypes.ECONOMICS, AcademicTypes.FORM_PERIOD, AcademicTypes.GP, AcademicTypes.CLASSICAL_CIV ->
                     null;
             default -> GCSELessonAllocations.get(GcseSubjectCategories.OPTION);
         };
@@ -385,24 +387,24 @@ public class JuddCoursePresets implements CoursePresets {
 
     private List<Integer> getALevelAllocation(String name) {
         return switch (name) {
-            case REGISTRATION -> ALevelLessonAllocations.get(ALevelSubjectCategories.REGISTRATION);
-            case DESIGN_AND_T, ART -> ALevelLessonAllocations.get(ALevelSubjectCategories.DT_AND_ART);
-            case FORM_PERIOD -> ALevelLessonAllocations.get(ALevelSubjectCategories.FORM_PERIOD);
-            case GAMES -> ALevelLessonAllocations.get(ALevelSubjectCategories.GAMES);
+            case AcademicTypes.REGISTRATION -> ALevelLessonAllocations.get(ALevelSubjectCategories.REGISTRATION);
+            case AcademicTypes.DESIGN_AND_T, AcademicTypes.ART -> ALevelLessonAllocations.get(ALevelSubjectCategories.DT_AND_ART);
+            case AcademicTypes.FORM_PERIOD -> ALevelLessonAllocations.get(ALevelSubjectCategories.FORM_PERIOD);
+            case AcademicTypes.GAMES -> ALevelLessonAllocations.get(ALevelSubjectCategories.GAMES);
             default -> ALevelLessonAllocations.get(ALevelSubjectCategories.STANDARD_OPTION);
         };
     }
 
     private void setAllocationType(Builder builder, int level, String name) {
         switch (name) {
-            case MATHS -> {
+            case AcademicTypes.MATHS -> {
                 switch (level) {
                     case 12, 13 -> builder.setAllocationType(AllocationType.INDEPENDENT);
                     default -> builder.setAllocationType(AllocationType.YEAR_GROUP);
                 }
             }
-            case GAMES, REGISTRATION -> builder.setAllocationType(AllocationType.YEAR_GROUP);
-            case DESIGN_AND_T -> {
+            case AcademicTypes.GAMES, AcademicTypes.REGISTRATION -> builder.setAllocationType(AllocationType.YEAR_GROUP);
+            case AcademicTypes.DESIGN_AND_T -> {
                 switch (level) {
                     case 7, 8 -> builder.setAllocationType(AllocationType.INTERSECTING_COURSES);
                     default -> builder.setAllocationType(AllocationType.INDEPENDENT);
@@ -446,24 +448,24 @@ public class JuddCoursePresets implements CoursePresets {
         HashSet<ServiceProductCycleSchema> optionalCours = new HashSet<>(yearSubjectCourseMap.get(englishSchoolSystemYearGroups.ordinal()).values());
         Set<ServiceProductCycleSchema> obligatoryCours = getObligatoryCourses(yearGroupProductCategory);
         if (obligatoryCours != null) optionalCours.removeAll(obligatoryCours);
-        Set<ServiceProductCategory> neverOptional = Set.of(nameToSubjectMap.get(GAMES), nameToSubjectMap.get(REGISTRATION), nameToSubjectMap.get(LEARNING_DEVELOPMENT), nameToSubjectMap.get(FORM_PERIOD));
+        Set<ServiceProductCategory> neverOptional = Set.of(nameToSubjectMap.get(AcademicTypes.GAMES), nameToSubjectMap.get(AcademicTypes.REGISTRATION), nameToSubjectMap.get(AcademicTypes.LEARNING_DEVELOPMENT), nameToSubjectMap.get(AcademicTypes.FORM_PERIOD));
         optionalCours.removeIf(course -> neverOptional.contains(course.getServiceProductType().getProductCategory()));
         return optionalCours;
     }
 
     private Set<ServiceProductCycleSchema> obligatoryLowerSchoolCourses(EnglishSchoolSystemYearGroups englishSchoolSystemYearGroups) {
         Set<ServiceProductCycleSchema> obligatoryCours = new HashSet<>(yearSubjectCourseMap.get(englishSchoolSystemYearGroups.ordinal()).values());
-        obligatoryCours.removeIf(course -> course.getServiceProductType().getProductCategory().equals(nameToSubjectMap.get(GAMES)));
-        obligatoryCours.removeIf(course -> course.getServiceProductType().getProductCategory().equals(nameToSubjectMap.get(REGISTRATION)));
+        obligatoryCours.removeIf(course -> course.getServiceProductType().getProductCategory().equals(nameToSubjectMap.get(AcademicTypes.GAMES)));
+        obligatoryCours.removeIf(course -> course.getServiceProductType().getProductCategory().equals(nameToSubjectMap.get(AcademicTypes.REGISTRATION)));
         return obligatoryCours;
     }
 
     private Set<ServiceProductCycleSchema> obligatoryGCSECourses(EnglishSchoolSystemYearGroups englishSchoolSystemYearGroups) {
         Set<ServiceProductCycleSchema> obligatoryCours = new HashSet<>();
-        List<String> subjectNames = List.of(ENGLISH, MATHS, PE, RS, BIOLOGY, CHEMISTRY, PHYSICS);
+        List<String> subjectNames = List.of(AcademicTypes.ENGLISH, AcademicTypes.MATHS, AcademicTypes.PE, AcademicTypes.RS, AcademicTypes.BIOLOGY, AcademicTypes.CHEMISTRY, AcademicTypes.PHYSICS);
         subjectNames.forEach(subjectName -> obligatoryCours.add(yearSubjectCourseMap.get(englishSchoolSystemYearGroups.ordinal()).get(subjectName)));
-        obligatoryCours.removeIf(course -> course.getServiceProductType().getProductCategory().equals(nameToSubjectMap.get(GAMES)));
-        obligatoryCours.removeIf(course -> course.getServiceProductType().getProductCategory().equals(nameToSubjectMap.get(REGISTRATION)));
+        obligatoryCours.removeIf(course -> course.getServiceProductType().getProductCategory().equals(nameToSubjectMap.get(AcademicTypes.GAMES)));
+        obligatoryCours.removeIf(course -> course.getServiceProductType().getProductCategory().equals(nameToSubjectMap.get(AcademicTypes.REGISTRATION)));
         return obligatoryCours;
     }
 
@@ -473,12 +475,12 @@ public class JuddCoursePresets implements CoursePresets {
 
     private Set<ServiceProductCycleSchema> obligatoryYear13Courses() {
 
-        return Set.of(yearSubjectCourseMap.get(EnglishSchoolSystemYearGroups.YEAR_13.ordinal()).get(FORM_PERIOD));
+        return Set.of(yearSubjectCourseMap.get(EnglishSchoolSystemYearGroups.YEAR_13.ordinal()).get(AcademicTypes.FORM_PERIOD));
     }
 
     @Override
     public int getIndependentTutorGroupSize(ServiceProductCategory yearGroupProductCategory) {
-        return CoreTypes.LOWER_SCHOOL_TUTOR_GROUP_SIZE;
+        return InitializeTypes.LOWER_SCHOOL_TUTOR_GROUP_SIZE;
     }
 
     @Override
@@ -514,19 +516,19 @@ public class JuddCoursePresets implements CoursePresets {
         if (subject == this.carousel) return 30;
         String subjectName = subject.getName();
         switch (subjectName) {
-            case LATIN, CLASSICAL_CIV, MUSIC -> {
+            case AcademicTypes.LATIN, AcademicTypes.CLASSICAL_CIV, AcademicTypes.MUSIC -> {
                 return 2;
             }
-            case ART, COMPUTING, DESIGN_AND_T, ECONOMICS, GP, PHILOSOPHY, RS, FRENCH, GERMAN -> {
+            case AcademicTypes.ART, AcademicTypes.COMPUTING, AcademicTypes.DESIGN_AND_T, AcademicTypes.ECONOMICS, AcademicTypes.GP, AcademicTypes.PHILOSOPHY, AcademicTypes.RS, AcademicTypes.FRENCH, AcademicTypes.GERMAN -> {
                 return 3;
             }
-            case GEOGRAPHY, HISTORY -> {
+            case AcademicTypes.GEOGRAPHY, AcademicTypes.HISTORY -> {
                 return 4;
             }
-            case BIOLOGY, CHEMISTRY, PHYSICS, ENGLISH -> {
+            case AcademicTypes.BIOLOGY, AcademicTypes.CHEMISTRY, AcademicTypes.PHYSICS, AcademicTypes.ENGLISH -> {
                 return 5;
             }
-            case MATHS -> {
+            case AcademicTypes.MATHS -> {
                 return 10;
             }
             default -> {
@@ -547,11 +549,6 @@ public class JuddCoursePresets implements CoursePresets {
 
     public Set<ServiceProductCycleSchema> getAllCourses() {
         return Set.copyOf(allCourses);
-    }
-
-    @Override
-    public ServiceProductType getSecondarySchoolTeaching() {
-        return this.secondarySchoolTeaching;
     }
 
     public ServiceProductCycleSchema getCourse(EnglishSchoolSystemYearGroups englishSchoolSystemYearGroups, String subjectName) {

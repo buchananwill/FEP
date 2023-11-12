@@ -1,6 +1,6 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Models.TimeSpan;
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
@@ -163,14 +163,14 @@ public class JuddTimetableConstants {
         Function<List<CycleSubspan>, Boolean> continuousLessonCalculator = getContinuousLessonCalculator(juddCycle);
 
 
-        Set<CombinedCycleSubSpan> validCombinedCycleSubSpans = juddCycle.getValidCombinedCycleSubSpanSizes().stream()
+        Set<CycleSubspanGroup> validCycleSubspanGroups = juddCycle.getValidCombinedCycleSubSpanSizes().stream()
                 .flatMap(size -> IntStream.range(0, juddCycle.getCycleSubSpans().size() - size + 1)
                         .mapToObj(i -> juddCycle.getCycleSubSpans().subList(i, i + size))
                         .filter(continuousLessonCalculator::apply)
-                        .map(CombinedCycleSubSpan::new))
+                        .map(CycleSubspanGroup::new))
                 .collect(Collectors.toSet());
 
-        juddCycle.setValidCombinedCycleTimeSpans(validCombinedCycleSubSpans);
+        juddCycle.setValidCombinedCycleTimeSpans(validCycleSubspanGroups);
 
         juddCycle.setCycleStartDay(DayOfWeek.MONDAY);
 

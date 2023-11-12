@@ -2,12 +2,11 @@ package com.futuredyme.Data.EducationScheduling.School;
 
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
-import com.futuredyme.Data.Generic.Services.ServiceProductType;
 
 import java.util.List;
 import java.util.Set;
 
-public interface CoursePresets {
+public interface CourseCache {
 
     ServiceProductCycleSchema getCourse(ServiceProductCategory yearGroupProductCategory, String subjectName);
 
@@ -33,5 +32,4 @@ public interface CoursePresets {
 
     Set<ServiceProductCycleSchema> getAllCourses();
 
-    ServiceProductType getSecondarySchoolTeaching();
 }

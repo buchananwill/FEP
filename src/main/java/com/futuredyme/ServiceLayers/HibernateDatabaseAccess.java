@@ -63,7 +63,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(Carousel.class)
                 .addAnnotatedClass(CategoryBandwidthToken.class)
                 .addAnnotatedClass(CycleSubspan.class)
-                .addAnnotatedClass(CombinedCycleSubSpan.class)
+                .addAnnotatedClass(CycleSubspanGroup.class)
                 .addAnnotatedClass(Cycle.class)
                 .addAnnotatedClass(GenericPartyRoleType.class)
                 .addAnnotatedClass(GenericEntityPatternInstance.class)

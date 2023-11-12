@@ -10,7 +10,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectSpecificCounters;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
-import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 import jakarta.persistence.*;
@@ -33,19 +33,19 @@ public class ServiceProductCycle implements CanTessellate<CycleFactory>{
     Long id;
     @Transient
     Integer sessionId;
-    @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, mappedBy = "serviceProductCycle")
+    @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, mappedBy = "serviceProductCycle", fetch = FetchType.LAZY)
     private Set<ServiceProductCyclePart> serviceProductCycleParts = new HashSet<>();
-    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     @JoinTable(
             name = "service_product_cycle_enrollments",
             joinColumns = @JoinColumn(name = "service_product_cycle_id"),
             inverseJoinColumns = @JoinColumn(name = "person_id")
     )
     private Set<UserPartyRole> enrolledServiceUserRoles = new HashSet<>();
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private ServiceProductCycleSchema serviceProductCycleSchema;
     private boolean completedStatus = false;
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private CategoryBandwidthToken categoryBandwidthRecord = null;
 
     public ServiceProductCycle(ServiceProductCycleSchema serviceProductCycleSchema) {
@@ -98,7 +98,7 @@ public ServiceProductCycle shallowCopyThisCycle() {
     }
 
     public Stream<CycleSubspan> stream() {
-        return serviceProductCycleParts.stream().sorted().map(ServiceProductCyclePart::getCombinedCycleSubSpan).flatMap(CombinedCycleSubSpan::streamPeriods);
+        return serviceProductCycleParts.stream().sorted().map(ServiceProductCyclePart::getCombinedCycleSubSpan).flatMap(CycleSubspanGroup::streamPeriods);
     }
 
     public int getVacancies() {
@@ -121,19 +121,19 @@ public ServiceProductCycle shallowCopyThisCycle() {
         return this.serviceProductCycleParts.size();
     }
 
-    public boolean addPart(CombinedCycleSubSpan combinedCycleSubSpan) {
+    public boolean addPart(CycleSubspanGroup cycleSubSpanGroup) {
         Set<CycleSubspan> allPeriodsCurrent = getAllSubspans();
-        if (combinedCycleSubSpan.streamPeriods().anyMatch(allPeriodsCurrent::contains)) return false;
-        this.serviceProductCycleParts.add(new ServiceProductCyclePart(combinedCycleSubSpan, null));
+        if (cycleSubSpanGroup.streamPeriods().anyMatch(allPeriodsCurrent::contains)) return false;
+        this.serviceProductCycleParts.add(new ServiceProductCyclePart(cycleSubSpanGroup, null));
         return true;
     }
 
     public Set<CycleSubspan> getAllSubspans() {
-        return serviceProductCycleParts.stream().sorted().map(ServiceProductCyclePart::getCombinedCycleSubSpan).flatMap(CombinedCycleSubSpan::streamPeriods).collect(Collectors.toCollection(TreeSet::new));
+        return serviceProductCycleParts.stream().sorted().map(ServiceProductCyclePart::getCombinedCycleSubSpan).flatMap(CycleSubspanGroup::streamPeriods).collect(Collectors.toCollection(TreeSet::new));
     }
 
-    public boolean removeCombinedCycleSubspan(CombinedCycleSubSpan combinedCycleSubSpan) {
-        return this.serviceProductCycleParts.removeIf(part -> part.combinedCycleSubSpan.equals(combinedCycleSubSpan));
+    public boolean removeCombinedCycleSubspan(CycleSubspanGroup cycleSubSpanGroup) {
+        return this.serviceProductCycleParts.removeIf(part -> part.cycleSubSpanGroup.equals(cycleSubSpanGroup));
     }
 
     @Override

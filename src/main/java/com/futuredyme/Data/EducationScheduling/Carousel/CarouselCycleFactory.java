@@ -14,7 +14,7 @@ import com.futuredyme.Data.HungarianAuction.Elements.EntryToken;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskBatch;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskRequest;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
-import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Tessellation.Observer;
 
@@ -275,12 +275,12 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
     }
 
     @Override
-    public double offerFee(CombinedCycleSubSpan combinedCycleSubSpan) {
+    public double offerFee(CycleSubspanGroup cycleSubSpanGroup) {
         if (taskBatchForwardsQueue==null) initTaskBatchForwardsQueue();
         List<Double> list = new ArrayList<>();
 
 
-        int entryTokenSize = combinedCycleSubSpan.getSize();
+        int entryTokenSize = cycleSubSpanGroup.getSize();
 
         // Entry token is set to live when in use by an auction.
         EntryToken<CycleFactory> cycleFactoryEntryToken = findLiveEntryToken();
@@ -290,7 +290,7 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
         Set<CycleFactory> cycleFactories = carouselTokenFactoryTokenMapMap.get(cycleFactoryEntryToken).keySet();
 
         for (CycleFactory cycleFactory : cycleFactories) {
-            Double offerFee = cycleFactory.offerFee(combinedCycleSubSpan);
+            Double offerFee = cycleFactory.offerFee(cycleSubSpanGroup);
             list.add(offerFee);
         }
         if (list.stream().anyMatch(aDouble -> aDouble.isInfinite())) {

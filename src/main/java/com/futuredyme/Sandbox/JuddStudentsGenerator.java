@@ -11,7 +11,8 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRoleType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
-import com.futuredyme.ServiceLayers.HibernateDatabaseAccess;
+import com.futuredyme.Sandbox.CoreTypes.AcademicTypes;
+import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.AcademicDataService;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.StudentService;
 import org.hibernate.Session;
@@ -24,7 +25,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.futuredyme.Data.Generic.PhysicalEntities.TestPersistence.persistEntityList;
-import static com.futuredyme.Sandbox.CoreTypes.*;
 
 @Component
 public class JuddStudentsGenerator {
@@ -51,25 +51,27 @@ public class JuddStudentsGenerator {
     }
 
     public void run() {
-        try (Session openSession = HibernateDatabaseAccess.getUpdateSessionFactory().openSession()) {
+        try (Session openSession = sessionFactory.openSession()) {
             openSession.beginTransaction();
 
-            ServiceRoleType serviceRoleTypeOfEducation = AcademicDataService.getUniquelyNamedEntityByName(openSession, EDUCATION_TYPE_NAME, ServiceRoleType.class);
-            ServiceRoleType serviceRoleTypeOfFormGroup = AcademicDataService.getUniquelyNamedEntityByName(openSession, FORM_GROUP_ROLE_TYPE_NAME, ServiceRoleType.class);
-            PartyGroupType studentGroupType = AcademicDataService.getUniquelyNamedEntityByName(openSession, STUDENT_USER_ROLE_NAME, PartyGroupType.class);
-            PartyGroupType yearGroupCohort = AcademicDataService.getUniquelyNamedEntityByName(openSession, YEAR_GROUP_COHORT_TYPE_NAME, PartyGroupType.class);
-            PartyRelationshipType yearGroupMembership = AcademicDataService.getUniquelyNamedEntityByName(openSession, YEAR_GROUP_MEMBERSHIP_TYPE_NAME, PartyRelationshipType.class);
-            PartyRoleRelationshipType pastoralCareRelationship = AcademicDataService.getUniquelyNamedEntityByName(openSession, PASTORAL_CARE_SERVICE_ROLE_TYPE, PartyRoleRelationshipType.class);
+            ServiceRoleType serviceRoleTypeOfEducation = AcademicDataService.getUniquelyNamedEntityByName(openSession, AcademicTypes.EDUCATION_TYPE_NAME, ServiceRoleType.class);
+            ServiceRoleType serviceRoleTypeOfFormGroup = AcademicDataService.getUniquelyNamedEntityByName(openSession, PartyTypes.FORM_GROUP_ROLE_TYPE_NAME, ServiceRoleType.class);
+            PartyGroupType studentGroupType = AcademicDataService.getUniquelyNamedEntityByName(openSession, PartyTypes.STUDENT_USER_ROLE_NAME, PartyGroupType.class);
+            PartyGroupType yearGroupCohort = AcademicDataService.getUniquelyNamedEntityByName(openSession, PartyTypes.YEAR_GROUP_COHORT_TYPE_NAME, PartyGroupType.class);
+            PartyRelationshipType yearGroupMembership = AcademicDataService.getUniquelyNamedEntityByName(openSession, PartyTypes.YEAR_GROUP_MEMBERSHIP_TYPE_NAME, PartyRelationshipType.class);
+            PartyRoleRelationshipType pastoralCareRelationship = AcademicDataService.getUniquelyNamedEntityByName(openSession, AcademicTypes.PASTORAL_CARE_SERVICE_ROLE_TYPE, PartyRoleRelationshipType.class);
 
             this.yearGroupCategoryToRoleTypeMap = openSession.createSelectionQuery("from ServiceRoleType srt " +
                             "where srt.serviceProductCategory.serviceProductCategoryType.name = :academicYear", ServiceRoleType.class)
-                    .setParameter("academicYear", ACADEMIC_YEAR_NAME)
+                    .setParameter("academicYear", AcademicTypes.ACADEMIC_YEAR_NAME)
                     .getResultList()
                     .stream()
                     .collect(Collectors.toMap(
                             ServiceRoleType::getServiceProductCategory,
                             Function.identity()
                     ));
+
+            List<ServiceProductCycleSchema> serviceProductCycleSchemaList = openSession.createSelectionQuery("from ServiceProductCycleSchema ", ServiceProductCycleSchema.class).getResultList();
 
 
             this.educationServiceRoleType = serviceRoleTypeOfEducation;
@@ -85,7 +87,7 @@ public class JuddStudentsGenerator {
             int numberOfSixthFormPerYear = 280;
 
             Map<Integer, ServiceProductCategory> yearGroupProductCategoryMap = this.yearGroupProductCategoryMap;
-            JuddCoursePresetsFromDatabase juddCourses = new JuddCoursePresetsFromDatabase(openSession);
+            JuddCourseCacheFromDatabase juddCourses = new JuddCourseCacheFromDatabase(serviceProductCycleSchemaList);
             Map<Integer, PartyGroup> yearGroupCohortMap = this.yearGroupCohortMap;
             List<UserPartyRole> allStudents = this.allStudents;
 
@@ -98,7 +100,7 @@ public class JuddStudentsGenerator {
                 this.currentYearGroupInit = i;
                 int studentCount = i <= 11 ? numberOfPersonsPerYearLowerSchool : numberOfSixthFormPerYear;
                 int entryYear = 2030 - i;
-                yearGroupCohortMap.put(i, new PartyGroup(yearGroupMembership, ENTRY_YEAR_COHORT_GROUP_NAME_PREFIX + " " + entryYear, yearGroupCohort));
+                yearGroupCohortMap.put(i, new PartyGroup(yearGroupMembership, PartyTypes.ENTRY_YEAR_COHORT_GROUP_NAME_PREFIX + " " + entryYear, yearGroupCohort));
                 List<Person> studentPersons = Utils.generatePersons(studentCount, randomNameGenerator);
                 persistEntityList(openSession, studentPersons);
                 studentPersons.forEach(this::addStudentToCohort);
@@ -145,7 +147,7 @@ public class JuddStudentsGenerator {
     private UserPartyRole registerStudent(Person person) {
         ServiceProductCategory serviceProductCategory = this.yearGroupProductCategoryMap.get(this.currentYearGroupInit);
         ServiceRoleType serviceRoleType = yearGroupCategoryToRoleTypeMap.get(serviceProductCategory);
-        return new UserPartyRole().setPartyRoleType(serviceRoleType).setPartyAssignedToRole(person).setRoleName(STUDENT_USER_ROLE_NAME);
+        return new UserPartyRole().setPartyRoleType(serviceRoleType).setPartyAssignedToRole(person).setRoleName(PartyTypes.STUDENT_USER_ROLE_NAME);
 
     }
 
@@ -160,7 +162,7 @@ public class JuddStudentsGenerator {
                 formGroupRoleList.add(currentFormGroup);
                 formGroupSizeCounter = 0;
             }
-            PartyRoleRelationship partyRoleRelationship = new PartyRoleRelationship(FORM_GROUP_MEMBERSHIP_ROLE_RELATIONSHIP_NAME).setPartyRoleRelationshipType(pastoralCareRelationship).setFromPartyRole(currentFormGroup).setToPartyRole(userPartyRole);
+            PartyRoleRelationship partyRoleRelationship = new PartyRoleRelationship(PartyTypes.FORM_GROUP_MEMBERSHIP_ROLE_RELATIONSHIP_NAME).setPartyRoleRelationshipType(pastoralCareRelationship).setFromPartyRole(currentFormGroup).setToPartyRole(userPartyRole);
             relationshipList.add(partyRoleRelationship);
             formGroupSizeCounter++;
         }

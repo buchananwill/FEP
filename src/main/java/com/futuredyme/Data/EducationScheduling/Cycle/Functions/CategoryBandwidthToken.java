@@ -2,10 +2,7 @@ package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.*;
 
 import java.util.Objects;
 import java.util.UUID;
@@ -16,9 +13,9 @@ public final class CategoryBandwidthToken {
 
     @Id
     private UUID uuid;
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     private ServiceProductCategory subjectProductCategory;
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     private ServiceProductCategory yearGroupProductCategory;
     private Integer value;
 

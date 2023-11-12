@@ -1,13 +1,16 @@
 package com.futuredyme.Data.EducationScheduling.School.Builders;
 
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
+import com.futuredyme.Data.EducationScheduling.School.CourseCache;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryBuilder;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.EducationScheduling.School.Groundworks;
 import com.futuredyme.Development.TimerLogger;
+import com.futuredyme.Sandbox.CoreTypes.InitializeTypes;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -16,11 +19,16 @@ public class GroundworksByAcademicLevelOnly implements Groundworks {
     private final CycleFactoryBuilder cycleFactoryBuilder;
     private final CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly;
     private final CycleBoxBuilder cycleBoxBuilder;
+    private final List<UserPartyRole> userPartyRoleList;
 
-    public GroundworksByAcademicLevelOnly(CycleBoxBuilder cycleBoxBuilder, CycleFactoryBuilder cycleFactoryBuilder) {
-        this.cycleFactoryBuilder = cycleFactoryBuilder;
-        this.cycleBoxBuilder = cycleBoxBuilder;
+    private final List<Carousel> carouselList;
+
+    private GroundworksByAcademicLevelOnly(Builder builder) {
+        this.cycleFactoryBuilder = builder.cycleFactoryBuilder;
+        this.cycleBoxBuilder = builder.cycleBoxBuilder;
         this.cycleBoxRegistryReadOnly = cycleBoxBuilder.getCycleBoxReadQueries();
+        this.userPartyRoleList = builder.userPartyRoleList;
+        this.carouselList = builder.carouselList;
     }
 
     /**
@@ -35,12 +43,14 @@ public class GroundworksByAcademicLevelOnly implements Groundworks {
      */
     
     @Override
-    public void initializeAcademicLevel(List<UserPartyRole> usersToAllocate, ServiceProductCategory yearGroupProductCategory, List<Carousel> carousels, int formGroupSize) {
+    public void initializeAcademicLevel(ServiceProductCategory yearGroupProductCategory) {
+        List<UserPartyRole> usersToAllocate = userPartyRoleList.stream().filter(userPartyRole -> userPartyRole.getPartyRoleType().getServiceProductCategory().equals(yearGroupProductCategory)).toList();
+        List<Carousel> carousels = carouselList.stream().filter(carousel -> carousel.getYearGroupProductCategory().equals(yearGroupProductCategory)).sorted().toList();
 
         TimerLogger timerLogger = new TimerLogger();
         timerLogger.log("Beginning year group allocation: " + yearGroupProductCategory.toString());
 
-        List<MultiLayerCycleBox> formGroupBoxes = cycleBoxBuilder.createFormGroupCycleBoxes(yearGroupProductCategory, usersToAllocate, formGroupSize);
+        List<MultiLayerCycleBox> formGroupBoxes = cycleBoxBuilder.createFormGroupCycleBoxes(yearGroupProductCategory, usersToAllocate, InitializeTypes.LOWER_SCHOOL_TUTOR_GROUP_SIZE);
         timerLogger.log("Make the form boxes first.");
 
         MultiLayerCycleBox academicLevelCycleBox = generateYearGroupBox(yearGroupProductCategory);
@@ -103,6 +113,47 @@ public class GroundworksByAcademicLevelOnly implements Groundworks {
             cycleFactoryBuilder.initObligatoryFactories(yearGroupProductCategory, formGroupBox, AllocationType.INDEPENDENT);
         }
 
+    }
+
+    public static class Builder {
+
+        private List<UserPartyRole> userPartyRoleList;
+        private List<Carousel> carouselList;
+
+
+        public Builder setCycleBoxBuilder(CycleBoxBuilder cycleBoxBuilder) {
+            this.cycleBoxBuilder = cycleBoxBuilder;
+            return this;
+        }
+
+        public Builder setCycleFactoryBuilder(CycleFactoryBuilder cycleFactoryBuilder) {
+            this.cycleFactoryBuilder = cycleFactoryBuilder;
+            return this;
+        }
+
+        private CycleBoxBuilder cycleBoxBuilder = null;
+        private CycleFactoryBuilder cycleFactoryBuilder = null;
+
+        public Builder() {
+
+        }
+
+        public GroundworksByAcademicLevelOnly build() {
+            return new GroundworksByAcademicLevelOnly(this);
+        }
+
+
+        public Builder setUserList(List<UserPartyRole> personCache) {
+            this.userPartyRoleList = personCache;
+            return this;
+        }
+
+
+
+        public Builder setCarouselList(List<Carousel> carouselList) {
+            this.carouselList = carouselList;
+            return this;
+        }
     }
 
 

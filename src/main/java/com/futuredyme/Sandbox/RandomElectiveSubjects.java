@@ -1,65 +1,65 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.EducationScheduling.School.CoursePresets;
+import com.futuredyme.Data.EducationScheduling.School.CourseCache;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
+import com.futuredyme.Sandbox.CoreTypes.AcademicTypes;
 
 import java.util.*;
 
-import static com.futuredyme.Sandbox.CoreTypes.*;
-import static com.futuredyme.Sandbox.JuddCoursePresetsFromDatabase.getYearGroupInt;
+import static com.futuredyme.Sandbox.JuddCourseCacheFromDatabase.getYearGroupInt;
 
 public class RandomElectiveSubjects {
-    private final CoursePresets coursePresets;
+    private final CourseCache courseCache;
 
     private final static Map<String, Integer> GCSEpools = Map.of(
-            RS, 174,
-            GEOGRAPHY, 127,
-            GERMAN, 99,
-            HISTORY, 128,
-            FRENCH, 72,
-            COMPUTING, 70,
-            DESIGN_AND_T, 53,
-            MUSIC, 48,
-            ART, 26,
-            LATIN, 26
+            AcademicTypes.RS, 174,
+            AcademicTypes.GEOGRAPHY, 127,
+            AcademicTypes.GERMAN, 99,
+            AcademicTypes.HISTORY, 128,
+            AcademicTypes.FRENCH, 72,
+            AcademicTypes.COMPUTING, 70,
+            AcademicTypes.DESIGN_AND_T, 53,
+            AcademicTypes.MUSIC, 48,
+            AcademicTypes.ART, 26,
+            AcademicTypes.LATIN, 26
     );
 
     private final static Map<String, Integer> ALevelPools1 = Map.of(
-            CHEMISTRY, 134,
-            PHYSICS, 128,
-            BIOLOGY, 127,
-            ECONOMICS, 101,
-            MATHS, 400,
-            FURTHER_MATHS_1, 80,
-            FURTHER_MATHS_2, 80,
-            COMPUTING, 46,
-            GEOGRAPHY, 40,
-            GP, 38
+            AcademicTypes.CHEMISTRY, 134,
+            AcademicTypes.PHYSICS, 128,
+            AcademicTypes.BIOLOGY, 127,
+            AcademicTypes.ECONOMICS, 101,
+            AcademicTypes.MATHS, 400,
+            AcademicTypes.FURTHER_MATHS_1, 80,
+            AcademicTypes.FURTHER_MATHS_2, 80,
+            AcademicTypes.COMPUTING, 46,
+            AcademicTypes.GEOGRAPHY, 40,
+            AcademicTypes.GP, 38
     );
 
     private final static Map<String, Integer> ALevelPools2 = Map.of(
-            HISTORY, 35,
-            PHILOSOPHY, 32,
-            ENGLISH, 31,
-            MUSIC, 19,
-            CLASSICAL_CIV, 18,
-            DESIGN_AND_T, 18,
-            GERMAN, 18,
-            FRENCH, 18,
-            PE, 11,
-            RS, 10
+            AcademicTypes.HISTORY, 35,
+            AcademicTypes.PHILOSOPHY, 32,
+            AcademicTypes.ENGLISH, 31,
+            AcademicTypes.MUSIC, 19,
+            AcademicTypes.CLASSICAL_CIV, 18,
+            AcademicTypes.DESIGN_AND_T, 18,
+            AcademicTypes.GERMAN, 18,
+            AcademicTypes.FRENCH, 18,
+            AcademicTypes.PE, 11,
+            AcademicTypes.RS, 10
     );
 
     private final static Map<String, Integer> ALevelPools3 = Map.of(
-            LATIN, 10,
-            ART, 10
+            AcademicTypes.LATIN, 10,
+            AcademicTypes.ART, 10
     );
 
-    public RandomElectiveSubjects(CoursePresets coursePresets) {
-        this.coursePresets = coursePresets;
+    public RandomElectiveSubjects(CourseCache courseCache) {
+        this.courseCache = courseCache;
 
     }
 
@@ -68,7 +68,7 @@ public class RandomElectiveSubjects {
         ServiceProductCycleOrder serviceProductCycleOrder = new ServiceProductCycleOrder();
         List<ServiceProductCycleOrderItem> serviceProductCycleOrderItems = serviceProductCycleOrder.getElectives();
 
-        Set<ServiceProductCycleSchema> optionalCourse = coursePresets.getOptionalCourses(serviceProductGroup);
+        Set<ServiceProductCycleSchema> optionalCourse = courseCache.getOptionalCourses(serviceProductGroup);
 
         int yearGroupInt = getYearGroupInt(serviceProductGroup);
 
@@ -122,28 +122,28 @@ public class RandomElectiveSubjects {
                     coursesToReturn.add(nextServiceProductCycleSchema);
                     addToElectivesList(howMany, serviceProductCycleOrderItems, nextServiceProductCycleSchema);
                     String courseAlreadyChosen = nextServiceProductCycleSchema.getName();
-                    if (courseAlreadyChosen.contains(" " + MATHS)) {
+                    if (courseAlreadyChosen.contains(" " + AcademicTypes.MATHS)) {
                         serviceProductCycleSchemaList.removeIf(course -> {
                             String courseDescription = course.getName();
-                            return courseDescription.contains(FURTHER_MATHS_2) ||
-                                    courseDescription.contains(FURTHER_MATHS_1);
+                            return courseDescription.contains(AcademicTypes.FURTHER_MATHS_2) ||
+                                    courseDescription.contains(AcademicTypes.FURTHER_MATHS_1);
                         });
-                    } else if (courseAlreadyChosen.contains(FURTHER_MATHS_1)) {
+                    } else if (courseAlreadyChosen.contains(AcademicTypes.FURTHER_MATHS_1)) {
                         serviceProductCycleSchemaList.removeIf(course -> {
                             String courseDescription = course.getName();
-                            return courseDescription.contains(" " + MATHS);
+                            return courseDescription.contains(" " + AcademicTypes.MATHS);
                         });
                         ServiceProductCycleSchema fMaths2 = serviceProductCycleSchemaList.stream().filter(course ->
-                                        course.getName().contains(FURTHER_MATHS_2))
+                                        course.getName().contains(AcademicTypes.FURTHER_MATHS_2))
                                 .findFirst().orElseThrow();
                         replaceNonFMathsSubject(howMany, serviceProductCycleOrderItems, coursesToReturn, fMaths2);
-                    } else if (courseAlreadyChosen.contains(FURTHER_MATHS_2)) {
+                    } else if (courseAlreadyChosen.contains(AcademicTypes.FURTHER_MATHS_2)) {
                         serviceProductCycleSchemaList.removeIf(course -> {
                             String courseName = course.getName();
-                            return courseName.contains(" " + MATHS);
+                            return courseName.contains(" " + AcademicTypes.MATHS);
                         });
                         ServiceProductCycleSchema fMaths1 = serviceProductCycleSchemaList.stream().filter(course ->
-                                        course.getName().contains(FURTHER_MATHS_1))
+                                        course.getName().contains(AcademicTypes.FURTHER_MATHS_1))
                                 .findFirst().orElseThrow();
                         replaceNonFMathsSubject(howMany, serviceProductCycleOrderItems, coursesToReturn, fMaths1);
                     }
@@ -158,17 +158,17 @@ public class RandomElectiveSubjects {
 
     private String checkWhichKindOfMaths(ServiceProductCycleSchema serviceProductCycleSchema) {
         if (serviceProductCycleSchema.getName().toLowerCase().contains("further_maths_1"))
-            return FURTHER_MATHS_1;
+            return AcademicTypes.FURTHER_MATHS_1;
         if (serviceProductCycleSchema.getName().toLowerCase().contains("further_maths_2"))
-            return FURTHER_MATHS_2;
-        else return MATHS;
+            return AcademicTypes.FURTHER_MATHS_2;
+        else return AcademicTypes.MATHS;
     }
 
     private void replaceNonFMathsSubject(int howMany, List<ServiceProductCycleOrderItem> serviceProductCycleOrderItems, Set<ServiceProductCycleSchema> coursesToReturn, ServiceProductCycleSchema fMaths2) {
         if (coursesToReturn.size() <= howMany) {
             Optional<ServiceProductCycleSchema> courseNotMaths = coursesToReturn.stream().filter(course -> {
                 String courseDescription = course.getName();
-                return !courseDescription.contains(FURTHER_MATHS_1) && !courseDescription.contains(FURTHER_MATHS_2);
+                return !courseDescription.contains(AcademicTypes.FURTHER_MATHS_1) && !courseDescription.contains(AcademicTypes.FURTHER_MATHS_2);
             }).findFirst();
             if (courseNotMaths.isPresent()) {
                 coursesToReturn.remove(courseNotMaths.get());

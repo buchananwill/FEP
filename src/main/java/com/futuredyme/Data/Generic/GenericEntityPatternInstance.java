@@ -17,12 +17,12 @@ public abstract class GenericEntityPatternInstance {
     @Column(name = "generic_entity_pattern_id")
     private Long genericEntityPatternId;
     private String name;
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private GenericEntityPatternType genericEntityPatternType;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     private GenericEntityPatternInstance parentEntity;
-    @OneToMany(mappedBy = "parentEntity")
+    @OneToMany(mappedBy = "parentEntity", fetch = FetchType.LAZY)
     private List<GenericEntityPatternInstance> childEntities = new ArrayList<>();
 
     public GenericEntityPatternInstance(String name) {

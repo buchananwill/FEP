@@ -62,8 +62,8 @@ public class CycleBoxBuilder {
                 integerDivision : integerDivision +1;
     }
 
-    private SingleLayerCycleBox createPersonBox(UserPartyRole person) {
-        return (SingleLayerCycleBox) initSingleLayerCycleBox().setOwner(person).setDescription(person + " " + personRegistryReadOnly.getCurrentAcademicLevel(person).toString());
+    private SingleLayerCycleBox createPersonBox(UserPartyRole studentUser) {
+        return (SingleLayerCycleBox) initSingleLayerCycleBox().setOwner(studentUser).setDescription(studentUser + " " + studentUser.getPartyRoleType().getServiceProductCategory().toString());
     }
 
     private SingleLayerCycleBox initSingleLayerCycleBox(){

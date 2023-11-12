@@ -1,6 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
-import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskCost;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskRequest;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
@@ -12,32 +12,32 @@ import java.util.stream.Collectors;
 
 public class CycleFactoryWorkerGrouping implements WorkerGrouping<CycleFactory> {
 
-    public CombinedCycleSubSpan getCombinedCycleSubSpan() {
-        return combinedCycleSubSpan;
+    public CycleSubspanGroup getCombinedCycleSubSpan() {
+        return cycleSubSpanGroup;
     }
 
-    private final CombinedCycleSubSpan combinedCycleSubSpan;
+    private final CycleSubspanGroup cycleSubSpanGroup;
 
 
 
-    public CycleFactoryWorkerGrouping(CombinedCycleSubSpan combinedCycleSubSpan) {
-        this.combinedCycleSubSpan = combinedCycleSubSpan;
+    public CycleFactoryWorkerGrouping(CycleSubspanGroup cycleSubSpanGroup) {
+        this.cycleSubSpanGroup = cycleSubSpanGroup;
     }
 
     @Override
     public Set<Worker<CycleFactory>> getWorkers() {
-        return combinedCycleSubSpan.getCycleSubSpans().stream().map(CycleFactoryWorker::new).collect(Collectors.toSet());
+        return cycleSubSpanGroup.getCycleSubSpans().stream().map(CycleFactoryWorker::new).collect(Collectors.toSet());
     }
 
     @Override
     public int getSize() {
-        return combinedCycleSubSpan.getSize();
+        return cycleSubSpanGroup.getSize();
     }
 
     @Override
     public TaskCost calculateMaxWorkerCost(TaskRequest<CycleFactory> taskRequest) {
         CycleFactory cycleFactory = (CycleFactory) taskRequest.getTaskSource();
-        double cost = cycleFactory.offerFee(this.combinedCycleSubSpan);
+        double cost = cycleFactory.offerFee(this.cycleSubSpanGroup);
         return new TaskCost(cost);
     }
 
@@ -49,7 +49,7 @@ public class CycleFactoryWorkerGrouping implements WorkerGrouping<CycleFactory> 
     @Override
     public TaskCost calculateTotalCost(TaskRequest<CycleFactory> taskRequest) {
         CycleFactory taskSource = (CycleFactory) taskRequest.getTaskSource();
-        double fee = taskSource.offerFee(this.combinedCycleSubSpan);
+        double fee = taskSource.offerFee(this.cycleSubSpanGroup);
         return new TaskCost(fee);
     }
 
@@ -57,11 +57,11 @@ public class CycleFactoryWorkerGrouping implements WorkerGrouping<CycleFactory> 
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof CycleFactoryWorkerGrouping that)) return false;
-        return Objects.equals(combinedCycleSubSpan, that.combinedCycleSubSpan);
+        return Objects.equals(cycleSubSpanGroup, that.cycleSubSpanGroup);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(combinedCycleSubSpan);
+        return Objects.hash(cycleSubSpanGroup);
     }
 }

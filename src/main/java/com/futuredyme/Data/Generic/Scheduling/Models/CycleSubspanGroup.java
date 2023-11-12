@@ -6,51 +6,52 @@ import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalTime;
 import java.util.*;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 
 
 @Entity
-public class CombinedCycleSubSpan implements Comparable<CombinedCycleSubSpan>{
+public class CycleSubspanGroup implements Comparable<CycleSubspanGroup>{
 
 
     public Set<CycleSubspan> getCycleSubSpans() {
-        return Set.copyOf(cycleSubspans);
+        return cycleSubspanJoins.stream().map(CycleSubspanJoin::getCycleSubspan).collect(Collectors.toSet());
     }
 
-    public void setCycleTimeSpans(Set<CycleSubspan> cycleSubspans) {
-        this.cycleSubspans = new TreeSet<>(cycleSubspans);
+    public void setCycleSubspanJoins(Set<CycleSubspan> cycleSubspans) {
+        this.cycleSubspanJoins = new TreeSet<>(cycleSubspans);
     }
 
-    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     @JoinTable(
             name = "cycle_subspan_combinations",
             joinColumns = @JoinColumn(name = "combined_cycle_subspan_id"),
             inverseJoinColumns = @JoinColumn(name = "cycle_subspan_id")
     )
-    private Set<CycleSubspan> cycleSubspans = new HashSet<>();
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    private Set<CycleSubspanJoin> cycleSubspanJoins = new HashSet<>();
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     private Cycle parentCycle;
     private int size;
     @Id
     @GeneratedValue
-    private Long combinedCycleTimeSpanId;
+    private Long combinedCycleSubSpanId;
 
-    public CombinedCycleSubSpan(List<CycleSubspan> periods) {
-        cycleSubspans.addAll(periods);
+    public CycleSubspanGroup(List<CycleSubspan> periods) {
+        cycleSubspanJoins.addAll(periods);
 
-        size = cycleSubspans.size();
+        size = cycleSubspanJoins.size();
     }
 
-    public CombinedCycleSubSpan(CycleSubspan period) {
-        cycleSubspans.add(period);
-        size = cycleSubspans.size();
+    public CycleSubspanGroup(CycleSubspan period) {
+        cycleSubspanJoins.add(period);
+        size = cycleSubspanJoins.size();
     }
 
-    public CombinedCycleSubSpan() {
+    public CycleSubspanGroup() {
     }
 
-    public CombinedCycleSubSpan(int length) {
+    public CycleSubspanGroup(int length) {
         this.size = length;
     }
 
@@ -64,25 +65,26 @@ public class CombinedCycleSubSpan implements Comparable<CombinedCycleSubSpan>{
 
     public Duration getTotalDuration() {
         Duration totalDuration = Duration.ofSeconds(0);
-        for (CycleSubspan cycleSubSpan : this.cycleSubspans) {
+        for (CycleSubspan cycleSubSpan : this.cycleSubspanJoins) {
             totalDuration = totalDuration.plus(cycleSubSpan.getDuration());
         }
         return totalDuration;
     }
 
     public LocalTime getStartTime() {
-        return cycleSubspans.stream().toList().get(0).getStartTime();
+        return getCycleSubSpans().stream().sorted().toList().get(0).getStartTime();
     }
 
     public LocalTime getEndTime() {
-        List<CycleSubspan> periodList = cycleSubspans.stream().toList();
+        List<CycleSubspan> periodList = getCycleSubSpans().stream().sorted().toList();
         return periodList.get(periodList.size() - 1).getEndTime();
     }
 
     @Override
-    public int compareTo(CombinedCycleSubSpan otherCombinedCycleSubSpan) {
+    public int compareTo(CycleSubspanGroup otherCycleSubspanGroup) {
+        if (otherCycleSubspanGroup.equals(this)) return 0;
         List<CycleSubspan> timetablePeriods1 = getCycleTimeSpansList();
-        List<CycleSubspan> timetablePeriods2 = otherCombinedCycleSubSpan.getCycleTimeSpansList();
+        List<CycleSubspan> timetablePeriods2 = otherCycleSubspanGroup.getCycleTimeSpansList();
 
         CycleSubspan period_1_from_combi_1 = timetablePeriods1.get(0);
         CycleSubspan period_1_from_combi_2 = timetablePeriods2.get(0);
@@ -97,16 +99,16 @@ public class CombinedCycleSubSpan implements Comparable<CombinedCycleSubSpan>{
     }
 
     public List<CycleSubspan> getCycleTimeSpansList() {
-        return this.cycleSubspans.stream().toList();
+        return this.cycleSubspanJoins.stream().toList();
     }
 
     public Stream<CycleSubspan> streamPeriods() {
-        return cycleSubspans.stream();
+        return cycleSubspanJoins.stream();
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(cycleSubspans);
+        return Objects.hashCode(cycleSubspanJoins);
     }
 
     @Override
@@ -117,14 +119,14 @@ public class CombinedCycleSubSpan implements Comparable<CombinedCycleSubSpan>{
         if (obj == null || getClass() != obj.getClass()) {
             return false;
         }
-        CombinedCycleSubSpan otherCombinedCycleSubSpan = (CombinedCycleSubSpan) obj;
-        return Objects.equals(cycleSubspans, otherCombinedCycleSubSpan.cycleSubspans);
+        CycleSubspanGroup otherCycleSubspanGroup = (CycleSubspanGroup) obj;
+        return Objects.equals(cycleSubspanJoins, otherCycleSubspanGroup.cycleSubspanJoins);
     }
 
     @Override
     public String toString() {
         return "Lesson{" +
-                "timetablePeriods=" + cycleSubspans +
+                "timetablePeriods=" + cycleSubspanJoins +
                 ", length=" + size +
                 '}';
     }
@@ -139,12 +141,12 @@ public class CombinedCycleSubSpan implements Comparable<CombinedCycleSubSpan>{
     }
 
 
-    public Long getCombinedCycleTimeSpanId() {
-        return combinedCycleTimeSpanId;
+    public Long getCombinedCycleSubSpanId() {
+        return combinedCycleSubSpanId;
     }
 
-    public void setCombinedCycleTimeSpanId(Long combinedCycleTimeSpanId) {
-        this.combinedCycleTimeSpanId = combinedCycleTimeSpanId;
+    public void setCombinedCycleSubSpanId(Long combinedCycleTimeSpanId) {
+        this.combinedCycleSubSpanId = combinedCycleTimeSpanId;
     }
 
     public DayOfWeek getDayOfWeek() {

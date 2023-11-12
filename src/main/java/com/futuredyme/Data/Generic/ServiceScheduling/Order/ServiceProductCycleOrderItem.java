@@ -12,18 +12,18 @@ import jakarta.persistence.*;
 @IdClass(ServiceProductCycleOrderItemKey.class)
 public class ServiceProductCycleOrderItem {
     @Id
-    @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "service_product_cycle_order_id")
     private ServiceProductCycleOrder serviceProductCycleOrder;
 
     @Id
-    @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "service_product_cycle_schema_id")
     private ServiceProductCycleSchema serviceProductCycleSchema;
 
     private int preferencePosition;
     private boolean isActive;
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     private Carousel assignedCarousel;
 
     public ServiceProductCycleOrderItem() {

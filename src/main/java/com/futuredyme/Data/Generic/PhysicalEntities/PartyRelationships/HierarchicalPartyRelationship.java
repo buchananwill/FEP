@@ -26,13 +26,13 @@ public class HierarchicalPartyRelationship {
     @Column(name = "id")
     private Long hierarchicalPartyRelationshipId;
     private String name;
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     @JoinColumn(name = "hierarchical_party_relationship_type")
     private HierarchicalPartyRelationshipType hierarchicalPartyRelationshipType;
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parent_party")
     private Party parentParty;
-    @OneToOne
+    @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "child_party")
     private Party childParty;
 

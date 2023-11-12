@@ -1,6 +1,6 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Sandbox.*;
+import com.futuredyme.Sandbox.CoreTypes.InitializeTypes;
 import jakarta.annotation.PostConstruct;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
@@ -11,8 +11,8 @@ import org.springframework.stereotype.Component;
 public class MasterInitializer {
 
 
-    private final CoreTypes coreTypes;
-    private final JuddCoursePresets juddCoursePresets;
+    private final InitializeTypes initializeTypes;
+    private final JuddCourseCache juddCoursePresets;
     private final JuddTeachersGenerator juddTeachersGenerator;
     private final JuddVenueAssetCreation juddVenueAssetCreation;
     private final JuddStudentsGenerator juddStudentsGenerator;
@@ -20,9 +20,9 @@ public class MasterInitializer {
 
 
 
-    public MasterInitializer(CoreTypes coreTypes, JuddCoursePresets juddCoursePresets, JuddTeachersGenerator juddTeachersGenerator, JuddVenueAssetCreation juddVenueAssetCreation, JuddStudentsGenerator juddStudentsGenerator, JuddTimetableConstants juddTimetableConstants) {
+    public MasterInitializer(InitializeTypes initializeTypes, JuddCourseCache juddCoursePresets, JuddTeachersGenerator juddTeachersGenerator, JuddVenueAssetCreation juddVenueAssetCreation, JuddStudentsGenerator juddStudentsGenerator, JuddTimetableConstants juddTimetableConstants) {
 
-        this.coreTypes = coreTypes;
+        this.initializeTypes = initializeTypes;
         this.juddCoursePresets = juddCoursePresets;
         this.juddTeachersGenerator = juddTeachersGenerator;
         this.juddVenueAssetCreation = juddVenueAssetCreation;
@@ -34,7 +34,7 @@ public class MasterInitializer {
 
     @PostConstruct
     public void init() {
-        this.coreTypes.run();
+        this.initializeTypes.run();
         this.juddTimetableConstants.run();
         this.juddCoursePresets.run();
         this.juddTeachersGenerator.run();

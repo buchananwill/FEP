@@ -1,6 +1,6 @@
 package com.futuredyme.Data.Generic.Scheduling.Functions;
 
-import com.futuredyme.Data.Generic.Scheduling.Models.CombinedCycleSubSpan;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Utils.CartesianProduct;
 import com.futuredyme.Utils.Collatz;
@@ -176,7 +176,7 @@ public class TimetableQuery {
         return timetable.stream().filter(tp -> !enrolledPeriods.contains(tp));
     }
 
-    public Stream<CombinedCycleSubSpan> streamAvailableLessons(Set<CycleSubspan> enrolledPeriods, int size) {
+    public Stream<CycleSubspanGroup> streamAvailableLessons(Set<CycleSubspan> enrolledPeriods, int size) {
         return getLessons(size).filter(lesson -> {
             for (CycleSubspan tp: lesson.getCycleTimeSpansList()
                  ) {
@@ -186,12 +186,12 @@ public class TimetableQuery {
         });
     }
 
-    public Stream<CombinedCycleSubSpan> getLessons(int size) {
+    public Stream<CycleSubspanGroup> getLessons(int size) {
         if (size < 1) {
             return Stream.empty();
         }
 
-        else return timetable.getValidCombinedCycleTimeSpans().stream().filter(combinedCycleTimeSpan -> combinedCycleTimeSpan.getSize()==size);
+        else return timetable.getValidCombinedCycleSubspans().stream().filter(combinedCycleTimeSpan -> combinedCycleTimeSpan.getSize()==size);
 
     }
 
@@ -203,7 +203,7 @@ public class TimetableQuery {
         return timetable.getCycleLengthInSeconds();
     }
 
-    public Set<CombinedCycleSubSpan> getLessonsAllSizes() {
-        return timetable.getValidCombinedCycleTimeSpans();
+    public Set<CycleSubspanGroup> getLessonsAllSizes() {
+        return timetable.getValidCombinedCycleSubspans();
     }
 }

@@ -18,9 +18,9 @@ public class ServiceProductCategoryType {
     @GeneratedValue
     private Long serviceProductCategoryTypeId;
 
-    @OneToMany(mappedBy = "ancestor", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "ancestor", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private Set<ServiceProductCategoryTypeClosure> serviceProductCategoryTypeClosuresAsAncestor = new HashSet<>();
-    @OneToMany(mappedBy = "descendant", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "descendant", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private Set<ServiceProductCategoryTypeClosure> serviceProductCategoryTypeClosuresAsDescendant = new HashSet<>();
 
     protected ServiceProductCategoryType() {

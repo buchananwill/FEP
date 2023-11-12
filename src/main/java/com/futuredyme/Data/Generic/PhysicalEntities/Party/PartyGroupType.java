@@ -10,16 +10,16 @@ public class PartyGroupType {
     
     @Column(unique = true)
     String name = "";
-    @OneToMany(mappedBy = "partyGroupType")
+    @OneToMany(mappedBy = "partyGroupType", fetch = FetchType.LAZY)
     Set<PartyGroup> partyGroupsOfType = new HashSet<>();
     @Id
     @GeneratedValue
     private Integer partyGroupTypeId;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     private PartyGroupType parentType;
 
-    @OneToMany
+    @OneToMany(fetch = FetchType.LAZY)
     private List<PartyGroupType> childTypes = new ArrayList<>();
 
     public PartyGroupType() {
