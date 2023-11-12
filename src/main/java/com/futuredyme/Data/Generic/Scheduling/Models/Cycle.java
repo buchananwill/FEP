@@ -20,7 +20,7 @@ public class Cycle implements CycleModel {
     @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, mappedBy = "parentCycle")
     private Set<CycleSubspan> cycleSubspans = new TreeSet<>();
     @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, mappedBy = "parentCycle")
-    private Set<CycleSubspanGroup> validCycleSubspanGroups = new TreeSet<>(treeOrderComparator);
+    private Set<CycleSubspanGroup> cycleSubspanGroups = new TreeSet<>(treeOrderComparator);
     private int cycleLengthInDays;
     private DayOfWeek cycleDayZero;
     @Transient
@@ -82,12 +82,12 @@ public class Cycle implements CycleModel {
 
     @Override
     public Set<CycleSubspanGroup> getValidCombinedCycleSubspans() {
-        return Set.copyOf(validCycleSubspanGroups);
+        return Set.copyOf(cycleSubspanGroups);
     }
 
     public void setValidCombinedCycleTimeSpans(Set<CycleSubspanGroup> validCycleSubspanGroups) {
-        this.validCycleSubspanGroups = new TreeSet<>(treeOrderComparator);
-        this.validCycleSubspanGroups.addAll(validCycleSubspanGroups);
+        this.cycleSubspanGroups = new TreeSet<>(treeOrderComparator);
+        this.cycleSubspanGroups.addAll(validCycleSubspanGroups);
         validCycleSubspanGroups.forEach(combinedCycleTimeSpan -> combinedCycleTimeSpan.setParentCycle(this));
     }
 

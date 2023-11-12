@@ -178,7 +178,7 @@ public class TimetableQuery {
 
     public Stream<CycleSubspanGroup> streamAvailableLessons(Set<CycleSubspan> enrolledPeriods, int size) {
         return getLessons(size).filter(lesson -> {
-            for (CycleSubspan tp: lesson.getCycleTimeSpansList()
+            for (CycleSubspan tp: lesson.getCycleSubspansList()
                  ) {
                 if (enrolledPeriods.contains(tp)) return false;
             }

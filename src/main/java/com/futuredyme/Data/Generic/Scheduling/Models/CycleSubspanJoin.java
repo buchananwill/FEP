@@ -1,8 +1,6 @@
 package com.futuredyme.Data.Generic.Scheduling.Models;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
@@ -11,25 +9,30 @@ import java.util.Objects;
 public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>{
 
     @Id
-    @ManyToOne
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private CycleSubspan cycleSubspan;
     @Id
-    @ManyToOne
-    private CycleSubspanGroup group;
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
+    private CycleSubspanGroup cycleSubspanGroup;
 
-    public CycleSubspanJoin() {
+    protected CycleSubspanJoin() {
+    }
+
+    public CycleSubspanJoin(CycleSubspan cycleSubspan, CycleSubspanGroup cycleSubspanGroup) {
+        this.cycleSubspan = cycleSubspan;
+        this.cycleSubspanGroup = cycleSubspanGroup;
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof CycleSubspanJoin that)) return false;
-        return Objects.equals(cycleSubspan, that.cycleSubspan) && Objects.equals(group, that.group);
+        return Objects.equals(cycleSubspan, that.cycleSubspan) && Objects.equals(cycleSubspanGroup, that.cycleSubspanGroup);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(cycleSubspan, group);
+        return Objects.hash(cycleSubspan, cycleSubspanGroup);
     }
 
     public CycleSubspan getCycleSubspan() {
@@ -37,14 +40,14 @@ public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>{
     }
 
 
-    public CycleSubspanGroup getGroup() {
-        return group;
+    public CycleSubspanGroup getCycleSubspanGroup() {
+        return cycleSubspanGroup;
     }
 
     @Override
     public int compareTo(@NotNull CycleSubspanJoin o) {
         if (o.equals(this)) return 0;
-        if (o.group.equals(this.group)) return o.cycleSubspan.compareTo(this.cycleSubspan);
-        else return (o.group.compareTo(this.group));
+        if (o.cycleSubspanGroup.equals(this.cycleSubspanGroup)) return o.cycleSubspan.compareTo(this.cycleSubspan);
+        else return (o.cycleSubspanGroup.compareTo(this.cycleSubspanGroup));
     }
 }

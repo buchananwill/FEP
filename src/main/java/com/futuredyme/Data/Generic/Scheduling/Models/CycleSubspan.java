@@ -6,7 +6,9 @@ import jakarta.validation.constraints.NotNull;
 import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalTime;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 @Entity
 public class CycleSubspan implements Comparable<CycleSubspan> {
@@ -30,6 +32,9 @@ public class CycleSubspan implements Comparable<CycleSubspan> {
     @JoinColumn(name = "cycle_id")
     private Cycle parentCycle;
     private String description;
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "cycleSubspan")
+    private Set<CycleSubspanJoin> cycleSubspanJoins = new HashSet<>();
+
     @Basic
     @NotNull
     private int zeroIndexedCycleDay;

@@ -22,7 +22,7 @@ public class PhaseCostFunction extends AllocationCostFunction{
     private Double phaseFromIdealPeriod(CycleSubspanGroup cycleSubSpanGroup) {
 
         return dataSource.getPhaseDifference(
-                cycleSubSpanGroup.getCycleTimeSpansList().get(0),
+                cycleSubSpanGroup.getCycleSubspansList().get(0),
                 functionOwner.peekIdealPeriod());
     }
     @Override

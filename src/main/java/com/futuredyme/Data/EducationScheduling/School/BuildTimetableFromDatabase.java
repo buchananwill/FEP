@@ -68,8 +68,9 @@ public class BuildTimetableFromDatabase {
 
             // Data Fetching
             Cycle juddCycleSchema = openSession.createSelectionQuery("from Cycle c " +
-                    "join CycleSubspanGroup ccss on ccss.parentCycle = c " +
-                    "join CycleSubspan css on cycle " +
+                    "join CycleSubspanGroup csg on csg.parentCycle = c " +
+                    "join CycleSubspanJoin csj on csj.cycleSubspanGroup = csg " +
+                    "join CycleSubspan css on csj.cycleSubspan = css " +
                     "join TimeSpan ts on css.timeSpan = ts " +
                     "join TimeDivision tde on ts.endTime = tde " +
                     "join TimeDivision tds on ts.startTime = tds ", Cycle.class).getSingleResult();
