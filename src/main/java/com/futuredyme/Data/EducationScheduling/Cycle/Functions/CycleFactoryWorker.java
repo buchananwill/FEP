@@ -24,7 +24,7 @@ public class CycleFactoryWorker implements Worker<CycleFactory> {
     @Override
     public TaskCost calculateBaseCost(TaskRequest<CycleFactory> taskRequest) {
         CycleFactory cycleFactory = (CycleFactory) taskRequest.getTaskSource();
-        double cost = cycleFactory.offerFee(new CycleSubspanGroup(this.cycleSubSpan));
+        double cost = cycleFactory.offerFee(this.cycleSubSpan.getSingletonGroup());
         return new TaskCost(cost);
     }
 

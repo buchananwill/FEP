@@ -2,6 +2,7 @@ package com.futuredyme.Sandbox;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorkerGrouping;
 import com.futuredyme.Data.EducationScheduling.School.CourseCache;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
@@ -86,7 +87,7 @@ public class JuddFixedCycles implements FixedCycles {
 
     private ServiceProductCycle formPeriodCycle(ServiceProductCategory serviceProductGroup, DayOfWeek dayOfWeek, int weekNumber) {
         ServiceProductCycleSchema formPeriod = courseDatabase.getCourse(serviceProductGroup, AcademicTypes.FORM_PERIOD);
-        Optional<CycleSubspanGroup> firstPeriodFriday0 = juddCycle.getValidCombinedCycleSubspans().stream()
+        Optional<CycleSubspanGroup> firstPeriodFriday0 = juddCycle.getValidCycleSubspanGroups().stream()
                 .filter(tP -> matchDayOfWeek(dayOfWeek, tP))
                 .filter(tp -> (tp.getCycleDay() / 7) == weekNumber)
                 .sorted()
@@ -105,7 +106,7 @@ public class JuddFixedCycles implements FixedCycles {
         ServiceProductCycleSchema games = courseDatabase.getCourse(yearGroupProductCategory, AcademicTypes.GAMES);
         CycleFactory gamesFactory = new CycleFactory(games, cycleRegistry, timetableQuery);
 
-        Set<CycleSubspanGroup> validCombinedCycleTimeSpans = new HashSet<>(juddCycle.getValidCombinedCycleSubspans());
+        Set<CycleSubspanGroup> validCombinedCycleTimeSpans = new HashSet<>(juddCycle.getValidCycleSubspanGroups());
         validCombinedCycleTimeSpans.removeIf(combinedCycleSubSpan -> !weekNumbers.contains(combinedCycleSubSpan.getCycleDay() / 7));
         validCombinedCycleTimeSpans.removeIf(combinedCycleSubSpan -> !matchDayOfWeek(dayOfWeek, combinedCycleSubSpan));
         validCombinedCycleTimeSpans.removeIf(combinedCycleSubSpan -> combinedCycleSubSpan.getStartTime().isBefore(LocalTime.of(13, 0)));
@@ -129,7 +130,7 @@ public class JuddFixedCycles implements FixedCycles {
             CycleSubspanGroup cycleSubSpanGroup = juddCycle.stream()
                     .sorted()
                     .filter(timetablePeriod -> timetablePeriod.getZeroIndexedWeekNumber() == integer)
-                    .map(CycleSubspanGroup::new)
+                    .map(CycleSubspan::getSingletonGroup)
                     .findFirst()
                     .orElseThrow();
             registrationFactory.receiveWorkerGrouping(new CycleFactoryWorkerGrouping(cycleSubSpanGroup), null);

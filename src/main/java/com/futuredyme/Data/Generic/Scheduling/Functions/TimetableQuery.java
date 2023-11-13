@@ -15,11 +15,14 @@ public class TimetableQuery {
     private static final int DAYS_IN_A_WEEK = 7;
     private final CycleModel timetable;
 
+    private final Set<CycleSubspanGroup> cycleSubspanGroups;
+
     private final Map<CycleSubspan, Map<CycleSubspan, Double>> absPhaseDifferenceCache = new HashMap<>();
     private final List<CycleSubspan> periodSeedList = new ArrayList<>();
 
     public TimetableQuery(CycleModel timetable) {
         this.timetable = timetable;
+        this.cycleSubspanGroups = timetable.getValidCycleSubspanGroups();
         cachePhaseDifferenceValues();
         cacheSeedSequence();
     }
@@ -191,7 +194,7 @@ public class TimetableQuery {
             return Stream.empty();
         }
 
-        else return timetable.getValidCombinedCycleSubspans().stream().filter(combinedCycleTimeSpan -> combinedCycleTimeSpan.getSize()==size);
+        else return cycleSubspanGroups.stream().filter(combinedCycleTimeSpan -> combinedCycleTimeSpan.getSize()==size);
 
     }
 
@@ -204,6 +207,6 @@ public class TimetableQuery {
     }
 
     public Set<CycleSubspanGroup> getLessonsAllSizes() {
-        return timetable.getValidCombinedCycleSubspans();
+        return Set.copyOf(cycleSubspanGroups);
     }
 }

@@ -16,6 +16,7 @@ import com.futuredyme.Data.Generic.PersonCache;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
@@ -25,9 +26,11 @@ import com.futuredyme.ServiceLayers.AcademicScheduling.Services.ElectiveService;
 import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
 import com.futuredyme.Sandbox.JuddFixedCycles;
 import jakarta.annotation.PostConstruct;
+import org.hibernate.Hibernate;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
+import org.hibernate.graph.RootGraph;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
@@ -68,12 +71,14 @@ public class BuildTimetableFromDatabase {
 
             // Data Fetching
             Cycle juddCycleSchema = openSession.createSelectionQuery("from Cycle c " +
-                    "join CycleSubspanGroup csg on csg.parentCycle = c " +
-                    "join CycleSubspanJoin csj on csj.cycleSubspanGroup = csg " +
-                    "join CycleSubspan css on csj.cycleSubspan = css " +
-                    "join TimeSpan ts on css.timeSpan = ts " +
-                    "join TimeDivision tde on ts.endTime = tde " +
-                    "join TimeDivision tds on ts.startTime = tds ", Cycle.class).getSingleResult();
+                    "join fetch CycleSubspan css on css.parentCycle = c " +
+                    "join fetch CycleSubspanJoin csj on csj.cycleSubspan = css " +
+                    "join fetch CycleSubspanGroup csg on csj.cycleSubspanGroup = csg " +
+                    "join fetch TimeSpan ts on css.timeSpan = ts " +
+                    "join fetch TimeDivision tde on ts.endTime = tde " +
+                    "join fetch TimeDivision tds on ts.startTime = tds ", Cycle.class).getSingleResult();
+
+
             List<ServiceProductCycleSchema> serviceProductCycleSchemaList = openSession.createSelectionQuery("from ServiceProductCycleSchema ", ServiceProductCycleSchema.class).getResultList();
             List<UserPartyRole> studentRoleList = openSession.createSelectionQuery("from UserPartyRole upr " +
                             "where upr.roleName = :studentRoleName", UserPartyRole.class)

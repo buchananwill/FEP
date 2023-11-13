@@ -27,7 +27,13 @@ public class JuddTimetableConstants {
 
     public void run() {
         this.sessionFactory.inTransaction(session -> {
-            session.persist(this.buildTimetable());
+            Cycle cycle = this.buildTimetable();
+            cycle.getValidCycleSubspanGroups().forEach(session::persist);
+            List<TimeSpan> list = cycle.getCycleSubSpans().stream()
+                    .map(CycleSubspan::getTimeSpan).toList();
+
+            list.forEach(session::persist);
+            session.persist(cycle);
             session.flush();
                 }
         );
@@ -149,9 +155,11 @@ public class JuddTimetableConstants {
                     LocalTime periodEndTime = getPeriodEndTime(week, day, period);
                     TimeSpan timeSpan = timeDivisionMap.computeIfAbsent(periodStartTime, k -> new TimeSpan(periodStartTime, periodEndTime));
 
-                    juddCycle.addCycleTimeSpan(new CycleSubspan(
+                    juddCycle.addCycleSubspan(new CycleSubspan(
                             timeSpan,
-                            (week * DayOfWeek.values().length + dayValue)
+                            (week * DayOfWeek.values().length + dayValue),
+                            "Period " + period,
+                            juddCycle
                     ));
                 }
             }
@@ -163,14 +171,14 @@ public class JuddTimetableConstants {
         Function<List<CycleSubspan>, Boolean> continuousLessonCalculator = getContinuousLessonCalculator(juddCycle);
 
 
-        Set<CycleSubspanGroup> validCycleSubspanGroups = juddCycle.getValidCombinedCycleSubSpanSizes().stream()
+        Set<CycleSubspanGroup> validCycleSubspanGroups = juddCycle.getValidCycleSubspanGroupSizes().stream()
                 .flatMap(size -> IntStream.range(0, juddCycle.getCycleSubSpans().size() - size + 1)
                         .mapToObj(i -> juddCycle.getCycleSubSpans().subList(i, i + size))
                         .filter(continuousLessonCalculator::apply)
                         .map(CycleSubspanGroup::new))
                 .collect(Collectors.toSet());
 
-        juddCycle.setValidCombinedCycleTimeSpans(validCycleSubspanGroups);
+
 
         juddCycle.setCycleStartDay(DayOfWeek.MONDAY);
 

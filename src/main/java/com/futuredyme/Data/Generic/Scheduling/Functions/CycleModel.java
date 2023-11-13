@@ -16,7 +16,7 @@ public interface CycleModel {
 
     long getCycleLengthInSeconds();
 
-    Set<Integer> getValidCombinedCycleSubSpanSizes();
+    Set<Integer> getValidCycleSubspanGroupSizes();
 
-    Set<CycleSubspanGroup> getValidCombinedCycleSubspans();
+    Set<CycleSubspanGroup> getValidCycleSubspanGroups();
 }

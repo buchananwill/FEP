@@ -13,46 +13,46 @@ import java.util.Set;
 @Entity
 public class CycleSubspan implements Comparable<CycleSubspan> {
 
-    public Long getId() {
-        return id;
-    }
-
     @Id
-    @GeneratedValue
-    private Long id; // persistence ID
-
-    public TimeSpan getTimeSpan() {
-        return timeSpan;
-    }
-
-    @ManyToOne (cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
+    private Long id; // persistence ID - generated from content of the object at inception.
+    @ManyToOne (cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
     @NotNull
     private TimeSpan timeSpan;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cycle_id")
     private Cycle parentCycle;
     private String description;
-    @OneToMany(fetch = FetchType.LAZY, mappedBy = "cycleSubspan")
+    @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY, mappedBy = "cycleSubspan")
     private Set<CycleSubspanJoin> cycleSubspanJoins = new HashSet<>();
-
+    @Transient
+    private CycleSubspanGroup singletonGroup = null;
     @Basic
     @NotNull
     private int zeroIndexedCycleDay;
-
-    public CycleSubspan(TimeSpan timeSpan, int zeroIndexedDayNumber) {
+    public CycleSubspan(TimeSpan timeSpan, int zeroIndexedDayNumber, String description, Cycle parentCycle) {
+        this.setParentCycle(parentCycle);
         this.timeSpan = timeSpan;
         zeroIndexedCycleDay = zeroIndexedDayNumber;
-        this.setDescription("Period");
+        this.setDescription(description);
+        this.id = (long) Objects.hash(timeSpan, zeroIndexedDayNumber, parentCycle);
     }
 
     public CycleSubspan() {
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public TimeSpan getTimeSpan() {
+        return timeSpan;
     }
 
     public Cycle getParentCycle() {
         return parentCycle;
     }
 
-    public void setParentCycle(Cycle parentCycle) {
+    private void setParentCycle(Cycle parentCycle) {
         this.parentCycle = parentCycle;
     }
 
@@ -75,7 +75,7 @@ public class CycleSubspan implements Comparable<CycleSubspan> {
     }
 
     public int getZeroIndexedCycleDay() {
-        return zeroIndexedCycleDay; // (Days in the week)
+        return zeroIndexedCycleDay;
     }
 
     public Duration getDuration() {
@@ -84,7 +84,7 @@ public class CycleSubspan implements Comparable<CycleSubspan> {
 
     @Override
     public int hashCode() {
-        return Objects.hash(timeSpan, zeroIndexedCycleDay);
+        return Objects.hash(id);
     }
 
     @Override
@@ -96,7 +96,7 @@ public class CycleSubspan implements Comparable<CycleSubspan> {
             return false;
         }
         CycleSubspan other = (CycleSubspan) obj;
-        return Objects.equals(timeSpan, other.timeSpan) && getZeroIndexedCycleDay() == other.getZeroIndexedCycleDay();
+        return Objects.equals(this.id, other.id);
     }
 
     @Override
@@ -121,4 +121,13 @@ public class CycleSubspan implements Comparable<CycleSubspan> {
         return timeSpan.getEndTime();
     }
 
+    public Set<CycleSubspanJoin> getCycleSubspanJoins() {
+        return cycleSubspanJoins;
+    }
+
+    public CycleSubspanGroup getSingletonGroup() {
+        if (singletonGroup == null)
+                singletonGroup = cycleSubspanJoins.stream().filter(cycleSubspanJoin -> cycleSubspanJoin.getCycleSubspanGroup().getSize()==1).findFirst().orElseThrow().getCycleSubspanGroup();
+        return singletonGroup;
+    }
 }

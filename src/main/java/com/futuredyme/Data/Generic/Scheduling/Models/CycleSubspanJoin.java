@@ -9,10 +9,10 @@ import java.util.Objects;
 public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>{
 
     @Id
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.EAGER)
     private CycleSubspan cycleSubspan;
     @Id
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.EAGER)
     private CycleSubspanGroup cycleSubspanGroup;
 
     protected CycleSubspanJoin() {

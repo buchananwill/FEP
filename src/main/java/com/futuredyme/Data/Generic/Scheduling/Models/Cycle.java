@@ -6,12 +6,13 @@ import jakarta.persistence.*;
 import java.time.DayOfWeek;
 import java.time.Duration;
 import java.util.*;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Entity
 public class Cycle implements CycleModel {
 
-    private static Comparator<CycleSubspanGroup> treeOrderComparator = Comparator
+    private static final Comparator<CycleSubspanGroup> treeOrderComparator = Comparator
             .comparing(CycleSubspanGroup::getSize)
             .thenComparing(CycleSubspanGroup::compareTo);
     @Id
@@ -19,12 +20,11 @@ public class Cycle implements CycleModel {
     private long cycle_id;
     @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, mappedBy = "parentCycle")
     private Set<CycleSubspan> cycleSubspans = new TreeSet<>();
-    @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, mappedBy = "parentCycle")
-    private Set<CycleSubspanGroup> cycleSubspanGroups = new TreeSet<>(treeOrderComparator);
+
     private int cycleLengthInDays;
     private DayOfWeek cycleDayZero;
     @Transient
-    private Set<Integer> validCombinedCycleSubSpanSizes = new HashSet<>();
+    private Set<Integer> validCycleSubspanGroupSizes = new HashSet<>();
 
     public Cycle(int cycleLengthInDays) {
         setCycleLengthInDays(cycleLengthInDays);
@@ -33,23 +33,18 @@ public class Cycle implements CycleModel {
     public Cycle() {
     }
 
-    public void addCycleTimeSpan(CycleSubspan period) {
-        period.setParentCycle(this);
+    public void addCycleSubspan(CycleSubspan period) {
+        if (!period.getParentCycle().equals(this)) throw new IllegalArgumentException("Can only accept periods with this as parent.");
         cycleSubspans.add(period);
     }
 
     public void addValidLessonTimeSize(int validLessonTimeSize) {
-        validCombinedCycleSubSpanSizes.add(validLessonTimeSize);
+        validCycleSubspanGroupSizes.add(validLessonTimeSize);
     }
 
     @Override
     public List<CycleSubspan> getCycleSubSpans() {
         return (new ArrayList<>(cycleSubspans));
-    }
-
-    public void setCycleSubSpans(Set<CycleSubspan> cycleSubspans) {
-        this.cycleSubspans = new TreeSet<>(cycleSubspans);
-        cycleSubspans.forEach(cycleTimeSpan -> cycleTimeSpan.setParentCycle(this));
     }
 
     @Override
@@ -76,20 +71,17 @@ public class Cycle implements CycleModel {
         return Duration.ofDays(getCycleLengthInDays()).toSeconds();
     }
 
-    public Set<Integer> getValidCombinedCycleSubSpanSizes() {
-        return new HashSet<>(validCombinedCycleSubSpanSizes);
+    public Set<Integer> getValidCycleSubspanGroupSizes() {
+        return new HashSet<>(validCycleSubspanGroupSizes);
     }
 
     @Override
-    public Set<CycleSubspanGroup> getValidCombinedCycleSubspans() {
-        return Set.copyOf(cycleSubspanGroups);
+    public Set<CycleSubspanGroup> getValidCycleSubspanGroups() {
+        TreeSet<CycleSubspanGroup> cycleSubspanGroups = new TreeSet<>(treeOrderComparator);
+        cycleSubspans.stream().map(CycleSubspan::getCycleSubspanJoins).flatMap(Set::stream).map(CycleSubspanJoin::getCycleSubspanGroup).forEach(cycleSubspanGroups::add);
+        return cycleSubspanGroups;
     }
 
-    public void setValidCombinedCycleTimeSpans(Set<CycleSubspanGroup> validCycleSubspanGroups) {
-        this.cycleSubspanGroups = new TreeSet<>(treeOrderComparator);
-        this.cycleSubspanGroups.addAll(validCycleSubspanGroups);
-        validCycleSubspanGroups.forEach(combinedCycleTimeSpan -> combinedCycleTimeSpan.setParentCycle(this));
-    }
 
     public long getCycle_id() {
         return cycle_id;
