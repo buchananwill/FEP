@@ -10,12 +10,18 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
+@NamedEntityGraph(
+        name = "cycleSubspansGraph",
+        attributeNodes = {
+                @NamedAttributeNode("cycleSubspanJoins")
+        }
+)
 @Entity
 public class CycleSubspan implements Comparable<CycleSubspan> {
 
     @Id
     private Long id; // persistence ID - generated from content of the object at inception.
-    @ManyToOne (cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
+    @ManyToOne (cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     @NotNull
     private TimeSpan timeSpan;
     @ManyToOne(fetch = FetchType.LAZY)
@@ -79,7 +85,7 @@ public class CycleSubspan implements Comparable<CycleSubspan> {
     }
 
     public Duration getDuration() {
-        return Duration.between(timeSpan.getStartTime(), timeSpan.getEndTime());
+        return Duration.between(timeSpan.getStartTimeDivision(), timeSpan.getEndTimeDivision());
     }
 
     @Override
@@ -114,11 +120,11 @@ public class CycleSubspan implements Comparable<CycleSubspan> {
     }
 
     public LocalTime getStartTime() {
-        return timeSpan.getStartTime();
+        return timeSpan.getStartTimeDivision();
     }
 
     public LocalTime getEndTime() {
-        return timeSpan.getEndTime();
+        return timeSpan.getEndTimeDivision();
     }
 
     public Set<CycleSubspanJoin> getCycleSubspanJoins() {

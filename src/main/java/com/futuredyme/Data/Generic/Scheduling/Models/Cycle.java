@@ -6,8 +6,46 @@ import jakarta.persistence.*;
 import java.time.DayOfWeek;
 import java.time.Duration;
 import java.util.*;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
+
+@NamedEntityGraph(
+        name = "completeCycleModel",
+        attributeNodes = {
+                @NamedAttributeNode(value = "cycleSubspans", subgraph = "cycleSubspansGraph"),
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "cycleSubspansGraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "cycleSubspanJoins", subgraph = "cycleSubspanJoinsGraph"),
+                                @NamedAttributeNode(value = "timeSpan", subgraph = "timeSpanGraph"),
+                                @NamedAttributeNode(value = "parentCycle"),
+                        }
+
+                ),
+
+                @NamedSubgraph(
+                        name = "cycleSubspanJoinsGraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "cycleSubspanGroup", subgraph = "cycleSubspanGroupGraph"),
+                                @NamedAttributeNode(value = "cycleSubspan")
+                        }
+                        ),
+                @NamedSubgraph(
+                        name = "cycleSubspanGroupGraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "cycleSubspanJoins")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "timeSpanGraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "startTimeDivision"),
+                                @NamedAttributeNode(value = "endTimeDivision")
+                        }
+                )
+        }
+)
 
 @Entity
 public class Cycle implements CycleModel {
@@ -18,7 +56,7 @@ public class Cycle implements CycleModel {
     @Id
     @GeneratedValue
     private long cycle_id;
-    @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, mappedBy = "parentCycle")
+    @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, mappedBy = "parentCycle", fetch = FetchType.LAZY)
     private Set<CycleSubspan> cycleSubspans = new TreeSet<>();
 
     private int cycleLengthInDays;

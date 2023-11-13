@@ -20,41 +20,41 @@ public class TimeSpan implements Comparable<TimeSpan> {
     @EmbeddedId
     private TimeSpanKey timeSpanId = new TimeSpanKey();
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
     @MapsId("startTimeId") // Corresponds to startTimeId in TimeSpanKey
     @JoinColumn(name = "start_time_id")
-    private TimeDivision startTime;
+    private TimeDivision startTimeDivision;
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
     @MapsId("endTimeId") // Corresponds to endTimeId in TimeSpanKey
     @JoinColumn(name = "end_time_id")
-    private TimeDivision endTime;
+    private TimeDivision endTimeDivision;
 
-    public TimeSpan(LocalTime startTime, LocalTime endTime) {
-        if (startTime.isAfter(endTime)) {
+    public TimeSpan(LocalTime startTimeDivision, LocalTime endTimeDivision) {
+        if (startTimeDivision.isAfter(endTimeDivision)) {
             throw new IllegalArgumentException("Start time must be before end time.");
         }
-        this.startTime = TimeDivision.Factory.getTimeDivision(startTime);
-        this.endTime = TimeDivision.Factory.getTimeDivision(endTime);
+        this.startTimeDivision = TimeDivision.Factory.getTimeDivision(startTimeDivision);
+        this.endTimeDivision = TimeDivision.Factory.getTimeDivision(endTimeDivision);
     }
 
     public TimeSpan() {
     }
 
-    public LocalTime getStartTime() {
-        return startTime.getInstant();
+    public LocalTime getStartTimeDivision() {
+        return startTimeDivision.getInstant();
     }
 
-    public void setStartTime(LocalTime startTime) {
-        this.startTime = TimeDivision.Factory.getTimeDivision(startTime);
+    public void setStartTimeDivision(LocalTime startTime) {
+        this.startTimeDivision = TimeDivision.Factory.getTimeDivision(startTime);
     }
 
-    public LocalTime getEndTime() {
-        return endTime.getInstant();
+    public LocalTime getEndTimeDivision() {
+        return endTimeDivision.getInstant();
     }
 
-    public void setEndTime(LocalTime endTime) {
-        this.endTime = TimeDivision.Factory.getTimeDivision(endTime);
+    public void setEndTimeDivision(LocalTime endTime) {
+        this.endTimeDivision = TimeDivision.Factory.getTimeDivision(endTime);
     }
 
     /**
@@ -63,14 +63,14 @@ public class TimeSpan implements Comparable<TimeSpan> {
     @Override
     public int compareTo(@NotNull TimeSpan other) {
         if (this.equals(other)) return 0;
-        int startTimeComparison = this.startTime.compareTo(other.startTime);
+        int startTimeComparison = this.startTimeDivision.compareTo(other.startTimeDivision);
         if (startTimeComparison != 0) return startTimeComparison;
-        return this.endTime.compareTo(other.endTime);
+        return this.endTimeDivision.compareTo(other.endTimeDivision);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(startTime, endTime);
+        return Objects.hash(startTimeDivision, endTimeDivision);
     }
 
     @Override
@@ -82,7 +82,7 @@ public class TimeSpan implements Comparable<TimeSpan> {
             return false;
         }
         TimeSpan timeSpan = (TimeSpan) obj;
-        return startTime.equals(timeSpan.startTime) && endTime.equals(timeSpan.endTime);
+        return startTimeDivision.equals(timeSpan.startTimeDivision) && endTimeDivision.equals(timeSpan.endTimeDivision);
     }
 
     public TimeSpanKey getTimeSpanId() {

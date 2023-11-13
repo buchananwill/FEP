@@ -3,6 +3,7 @@ import org.springframework.boot.gradle.tasks.bundling.BootJar
 plugins {
     id("org.springframework.boot") version "3.1.5"
     id("java")
+    id("org.hibernate.orm") version "6.4.0.CR1"
 }
 
 apply(plugin = "io.spring.dependency-management")

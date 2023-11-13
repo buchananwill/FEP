@@ -15,8 +15,7 @@ import com.futuredyme.Data.EducationScheduling.School.TaskQueueBuilder;
 import com.futuredyme.Data.Generic.PersonCache;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
-import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
-import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
+import com.futuredyme.Data.Generic.Scheduling.Models.*;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
@@ -26,11 +25,14 @@ import com.futuredyme.ServiceLayers.AcademicScheduling.Services.ElectiveService;
 import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
 import com.futuredyme.Sandbox.JuddFixedCycles;
 import jakarta.annotation.PostConstruct;
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.JoinType;
 import org.hibernate.Hibernate;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.hibernate.graph.RootGraph;
+import org.hibernate.query.criteria.*;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
@@ -65,18 +67,52 @@ public class BuildTimetableFromDatabase {
     @PostConstruct
     public void buildTimetableFromDatabase() {
         Session openSession = sessionFactory.openSession();
+        HibernateCriteriaBuilder criteriaBuilder = sessionFactory.getCriteriaBuilder();
         Transaction tx = null;
         try {
             tx = openSession.beginTransaction();
 
             // Data Fetching
-            Cycle juddCycleSchema = openSession.createSelectionQuery("from Cycle c " +
-                    "join fetch CycleSubspan css on css.parentCycle = c " +
-                    "join fetch CycleSubspanJoin csj on csj.cycleSubspan = css " +
-                    "join fetch CycleSubspanGroup csg on csj.cycleSubspanGroup = csg " +
-                    "join fetch TimeSpan ts on css.timeSpan = ts " +
-                    "join fetch TimeDivision tde on ts.endTime = tde " +
-                    "join fetch TimeDivision tds on ts.startTime = tds ", Cycle.class).getSingleResult();
+//            Cycle juddCycleQuery = openSession.createSelectionQuery("from Cycle c " +
+//                    "join CycleSubspan css on css.parentCycle = c " +
+//                    "join CycleSubspanJoin csj on csj.cycleSubspan = css " +
+//                    "join CycleSubspanGroup csg on csj.cycleSubspanGroup = csg " +
+//                    "join TimeSpan ts on css.timeSpan = ts " +
+//                    "join TimeDivision tde on ts.endTime = tde " +
+//                    "join TimeDivision tds on ts.startTime = tds "
+//                    , Cycle.class).getSingleResult();
+
+//            RootGraph<Cycle> entityGraph = openSession.createEntityGraph(Cycle.class, "completeCycleModel");
+//            Cycle juddCycleQuery = openSession.byId(Cycle.class).withLoadGraph(entityGraph).load(1);
+
+//            Cycle juddCycleQuery = openSession.createQuery("select c from Cycle c " +
+//                            "join fetch CycleSubspan css on css.parentCycle = c " +
+//                            "join fetch CycleSubspanJoin csj on csj.cycleSubspan = css " +
+//                            "join fetch CycleSubspanGroup csg on csj.cycleSubspanGroup = csg " +
+//                            "join fetch TimeSpan ts on css.timeSpan = ts " +
+//                            "join fetch TimeDivision tds on ts.startTimeDivision = tds " +
+//                            "join fetch TimeDivision tde on ts.endTimeDivision = tde "
+//                            , Cycle.class)
+//                    .uniqueResult();
+
+            JpaCriteriaQuery<Cycle> cycleQuery = criteriaBuilder.createQuery(Cycle.class);
+            JpaRoot<Cycle> cycleJpaRoot = cycleQuery.from(Cycle.class);
+            JpaFetch<Object, Object> cycleSubspans = cycleJpaRoot.fetch("cycleSubspans", JoinType.LEFT);
+            JpaFetch<Object, Object> cycleSubspanJoins = cycleSubspans.fetch("cycleSubspanJoins", JoinType.LEFT);
+            JpaFetch<Object, Object> cycleSubspanGroup = cycleSubspanJoins.fetch("cycleSubspanGroup", JoinType.LEFT);
+            JpaFetch<Object, Object> joinStart = cycleSubspans.fetch("timeSpan", JoinType.LEFT).fetch("startTimeDivision", JoinType.LEFT);
+            JpaFetch<Object, Object> joinEnd = cycleSubspans.fetch("timeSpan", JoinType.LEFT).fetch("endTimeDivision", JoinType.LEFT);
+
+            cycleQuery.select(cycleJpaRoot);
+//                    cycleSubspans.get("timeSpan"),
+//                    cycleSubspans.get("cycleSubspanJoins"),
+//                    cycleSubspanJoins.get("cycleSubspanGroup"),
+//                    cycleSubspanGroup.get("cycleSubspanJoins"),
+//                    joinStart.get("instant"),
+//                    joinEnd.get("instant")
+//                    ));
+
+            Cycle juddCycleQuery = openSession.createSelectionQuery(cycleQuery).getSingleResult();
 
 
             List<ServiceProductCycleSchema> serviceProductCycleSchemaList = openSession.createSelectionQuery("from ServiceProductCycleSchema ", ServiceProductCycleSchema.class).getResultList();
@@ -89,18 +125,18 @@ public class BuildTimetableFromDatabase {
             PersonCache personCache = new PersonCache(studentRoleList);
 
             // Judd Sandbox Data.
-            TimetableQuery timetableQuery = new TimetableQuery(juddCycleSchema);
+            TimetableQuery timetableQuery = new TimetableQuery(juddCycleQuery);
 
             CourseCache courseCache = new JuddCourseCacheFromDatabase(serviceProductCycleSchemaList); // constructor overloading allows specifying a single subject.
             ServiceProductCycleCache cycleRegistry = new ServiceProductCycleCache();
             CycleBoxCache cycleBoxCache = new CycleBoxCache();
 
-            JuddFixedCycles juddFixedCycles = new JuddFixedCycles(courseCache, juddCycleSchema, cycleRegistry); // TODO handle fixed courses differently to avoid null exceptions when building only a single subject.
+            JuddFixedCycles juddFixedCycles = new JuddFixedCycles(courseCache, juddCycleQuery, cycleRegistry); // TODO handle fixed courses differently to avoid null exceptions when building only a single subject.
 
             // Generalised Workflow instantiation.
             CycleBoxBuilder juddBoxBuilder = new CycleBoxBuilder(timetableQuery, cycleBoxCache);
             juddBoxBuilder.setPersonRegistryReadOnly(personCache);
-            CycleFactoryBuilder juddCycleFactoryBuilder = new CycleFactoryBuilder(juddCycleSchema, cycleRegistry, courseCache, juddFixedCycles, cycleBoxCache);
+            CycleFactoryBuilder juddCycleFactoryBuilder = new CycleFactoryBuilder(juddCycleQuery, cycleRegistry, courseCache, juddFixedCycles, cycleBoxCache);
             juddCycleFactoryBuilder.setDefaultConstraintSetting(true);
 
 
@@ -142,7 +178,7 @@ public class BuildTimetableFromDatabase {
 
 
             if (auctionState == AllocationAuction.AuctionState.SUCCESS) {
-                Benchmark.benchmarkFacultySizeEfficiency(new TimetableQuery(juddCycleSchema), cycleRegistry);
+                Benchmark.benchmarkFacultySizeEfficiency(new TimetableQuery(juddCycleQuery), cycleRegistry);
                 Benchmark.peakConcurrencyPerDepartment(cycleRegistry.getRegistrySnapshot(), timetableQuery);
             }
 

@@ -5,6 +5,12 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
+@NamedEntityGraph(
+        name = "cycleSubspanJoinsGraph",
+        attributeNodes = {
+                @NamedAttributeNode(value = "cycleSubspanGroup")
+        }
+)
 @Entity
 public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>{
 
