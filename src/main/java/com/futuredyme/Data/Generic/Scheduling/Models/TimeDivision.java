@@ -13,6 +13,7 @@ import java.util.TreeMap;
  * By enumerating and therefore limiting the options available for demarcating TimeSpans,
  * we avoid arbitrarily small variations in the beginnings and endings of TimeSpans.
  * */
+
 @Entity
 public class TimeDivision implements Comparable<TimeDivision> {
 

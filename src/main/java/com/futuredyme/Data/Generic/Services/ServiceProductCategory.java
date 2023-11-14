@@ -1,6 +1,7 @@
 package com.futuredyme.Data.Generic.Services;
 
 import jakarta.persistence.*;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
@@ -12,15 +13,12 @@ public class ServiceProductCategory {
     @Column(name = "service_product_category_id")
     private Long serviceProductCategoryId;
 
+    @NotNull
     @Column(unique = true)
-    private String name;
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    private String name = "";
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private ServiceProductCategoryType serviceProductCategoryType;
 
-    public ServiceProductCategory(String name) {
-        this.name = name;
-
-    }
 
     public ServiceProductCategory(String name, ServiceProductCategoryType serviceProductCategoryType) {
         setName(name);
@@ -46,28 +44,26 @@ public class ServiceProductCategory {
         this.serviceProductCategoryId = subjectId;
     }
 
-    public String getName() {
+    public @NotNull String getName() {
         return name;
     }
 
-    public void setName(String subjectName) {
-        this.name = subjectName;
+    public void setName(@NotNull String name) {
+        this.name = name;
     }
 
     @Override
     public int hashCode() {
-        if (serviceProductCategoryId != null) return Objects.hash(serviceProductCategoryId);
-        else return Objects.hash(name);
+        return Objects.hash(getServiceProductCategoryId());
     }
 
     @Override
     public boolean equals(Object obj) {
         if (obj == this) return true;
-        if (obj == null || obj.getClass() != this.getClass()) return false;
-        var that = (ServiceProductCategory) obj;
-        if (serviceProductCategoryId != null && that.serviceProductCategoryId != null)
-            return serviceProductCategoryId.equals(that.serviceProductCategoryId);
-        else return Objects.equals(this.name, that.name);
+        if (obj == null) return false;
+        if (obj instanceof ServiceProductCategory that) {
+            return this.getServiceProductCategoryId().equals(that.getServiceProductCategoryId());
+        } else return false;
     }
 
     @Override

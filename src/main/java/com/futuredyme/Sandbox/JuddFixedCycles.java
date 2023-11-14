@@ -3,6 +3,7 @@ package com.futuredyme.Sandbox;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorkerGrouping;
 import com.futuredyme.Data.EducationScheduling.School.CourseCache;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanJoin;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
@@ -20,18 +21,16 @@ import java.util.*;
 
 public class JuddFixedCycles implements FixedCycles {
     private final CourseCache courseDatabase;
-    private final Cycle juddCycle;
     private final ServiceProductCycleCache cycleRegistry;
 
     private final TimetableQuery timetableQuery;
 
     private final Map<ServiceProductCategory, Set<ServiceProductCycle>> fixedCycleMap = new HashMap<>();
 
-    public JuddFixedCycles(CourseCache courseDatabase, Cycle juddCycle, ServiceProductCycleCache cycleRegistry) {
+    public JuddFixedCycles(CourseCache courseDatabase, TimetableQuery juddCycle, ServiceProductCycleCache cycleRegistry) {
         this.courseDatabase = courseDatabase;
-        this.juddCycle = juddCycle;
         this.cycleRegistry = cycleRegistry;
-        timetableQuery = new TimetableQuery(juddCycle);
+        timetableQuery = juddCycle;
 
         compileFixedPeriods();
     }
@@ -87,7 +86,7 @@ public class JuddFixedCycles implements FixedCycles {
 
     private ServiceProductCycle formPeriodCycle(ServiceProductCategory serviceProductGroup, DayOfWeek dayOfWeek, int weekNumber) {
         ServiceProductCycleSchema formPeriod = courseDatabase.getCourse(serviceProductGroup, AcademicTypes.FORM_PERIOD);
-        Optional<CycleSubspanGroup> firstPeriodFriday0 = juddCycle.getValidCycleSubspanGroups().stream()
+        Optional<CycleSubspanGroup> firstPeriodFriday0 = timetableQuery.getAllCycleSubspanGroups().stream()
                 .filter(tP -> matchDayOfWeek(dayOfWeek, tP))
                 .filter(tp -> (tp.getCycleDay() / 7) == weekNumber)
                 .sorted()
@@ -106,7 +105,7 @@ public class JuddFixedCycles implements FixedCycles {
         ServiceProductCycleSchema games = courseDatabase.getCourse(yearGroupProductCategory, AcademicTypes.GAMES);
         CycleFactory gamesFactory = new CycleFactory(games, cycleRegistry, timetableQuery);
 
-        Set<CycleSubspanGroup> validCombinedCycleTimeSpans = new HashSet<>(juddCycle.getValidCycleSubspanGroups());
+        Set<CycleSubspanGroup> validCombinedCycleTimeSpans = new HashSet<>(timetableQuery.getAllCycleSubspanGroups());
         validCombinedCycleTimeSpans.removeIf(combinedCycleSubSpan -> !weekNumbers.contains(combinedCycleSubSpan.getCycleDay() / 7));
         validCombinedCycleTimeSpans.removeIf(combinedCycleSubSpan -> !matchDayOfWeek(dayOfWeek, combinedCycleSubSpan));
         validCombinedCycleTimeSpans.removeIf(combinedCycleSubSpan -> combinedCycleSubSpan.getStartTime().isBefore(LocalTime.of(13, 0)));
@@ -127,10 +126,12 @@ public class JuddFixedCycles implements FixedCycles {
         CycleFactory registrationFactory = new CycleFactory(registration, cycleRegistry, timetableQuery);
 
         weekNumbers.forEach(integer -> {
-            CycleSubspanGroup cycleSubSpanGroup = juddCycle.stream()
+            CycleSubspanGroup cycleSubSpanGroup = timetableQuery.getCycleSubspanJoins().stream()
                     .sorted()
-                    .filter(timetablePeriod -> timetablePeriod.getZeroIndexedWeekNumber() == integer)
-                    .map(CycleSubspan::getSingletonGroup)
+                    .filter(join -> join.getCycleSubspan().getZeroIndexedWeekNumber() == integer)
+                    .map(CycleSubspanJoin::getCycleSubspanGroup)
+                    .filter(cycleSubspanGroup -> cycleSubspanGroup.getSize() == 1)
+                    .sorted()
                     .findFirst()
                     .orElseThrow();
             registrationFactory.receiveWorkerGrouping(new CycleFactoryWorkerGrouping(cycleSubSpanGroup), null);

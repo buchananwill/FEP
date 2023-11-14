@@ -3,6 +3,7 @@ package com.futuredyme.Data.Generic.ServiceScheduling.Schema;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
+import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.HungarianAuction.Elements.EntryToken;
@@ -13,6 +14,31 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Stream;
 
+@NamedEntityGraph(
+        name = EntityGraphNames.SERVICE_PRODUCT_CYCLE_SCHEMA,
+        attributeNodes = {
+                @NamedAttributeNode(value = "serviceProductType"),
+                @NamedAttributeNode(value = "lessonBandwidth"),
+                @NamedAttributeNode(value = "allocationType"),
+                @NamedAttributeNode(value = "studentToTeacherRatio"),
+                @NamedAttributeNode(value = "maximumPersonsPerCycle"),
+                @NamedAttributeNode(value = "serviceProductCycleSchemaId"),
+                @NamedAttributeNode(value = "yearGroupProductCategory"),
+                @NamedAttributeNode(value = "spanAllocations", subgraph = "subgraph.spanAllocations")
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "subgraph.spanAllocations",
+                        type = SpanAllocation.class,
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "spanAllocationId"),
+                                @NamedAttributeNode(value = "serviceProductCycleSchema"),
+                                @NamedAttributeNode(value = "spanAllocationSize"),
+                                @NamedAttributeNode(value = "count")
+                        }
+                )
+        }
+)
 @Entity
 public class ServiceProductCycleSchema {
 

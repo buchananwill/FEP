@@ -1,13 +1,23 @@
 package com.futuredyme.Data.Generic.Services;
 
+import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import jakarta.persistence.*;
 
 import java.util.Objects;
 
+@NamedEntityGraph(
+        name = EntityGraphNames.SERVICE_PRODUCT_TYPE_CLOSURE,
+        attributeNodes = {
+                @NamedAttributeNode(value = "ancestor"),
+                @NamedAttributeNode(value = "descendant"),
+                @NamedAttributeNode(value = "depth")
+        }
+)
+
     @Table(uniqueConstraints = {@UniqueConstraint(columnNames = {"descendant", "ancestor"})}, name = "service_product_type_closure")
     @Entity
 public class ServiceProductTypeClosure {
-        @Id
+    @Id
         @ManyToOne
         @JoinColumn(name = "ancestor")
         private ServiceProductType ancestor;

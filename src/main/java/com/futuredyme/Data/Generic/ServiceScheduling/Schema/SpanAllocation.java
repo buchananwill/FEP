@@ -1,10 +1,21 @@
 package com.futuredyme.Data.Generic.ServiceScheduling.Schema;
 
+import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import jakarta.persistence.*;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+@NamedEntityGraph(
+        name = EntityGraphNames.SPAN_ALLOCATION,
+        attributeNodes = {
+                @NamedAttributeNode(value = "spanAllocationId"),
+                @NamedAttributeNode(value = "serviceProductCycleSchema"),
+                @NamedAttributeNode(value = "spanAllocationSize"),
+                @NamedAttributeNode(value = "count")
+        }
+)
 
 @Entity
 public class SpanAllocation {

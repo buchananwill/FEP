@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Generic.Scheduling.Models;
 
+import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import jakarta.persistence.*;
 
 import java.time.DayOfWeek;
@@ -9,12 +10,18 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-
+@NamedEntityGraph(
+        name = EntityGraphNames.CYCLE_SUBSPAN_GROUP,
+        attributeNodes = {
+                @NamedAttributeNode(value = "cycleSubspanGroupId"),
+                @NamedAttributeNode(value = "cycleSubspanJoins")
+        }
+)
 @Entity
 public class CycleSubspanGroup implements Comparable<CycleSubspanGroup> {
 
 
-    @OneToMany(cascade = {CascadeType.MERGE}, fetch = FetchType.EAGER, mappedBy = "cycleSubspanGroup")
+    @OneToMany(cascade = {CascadeType.MERGE}, fetch = FetchType.LAZY, mappedBy = "cycleSubspanGroup")
     private Set<CycleSubspanJoin> cycleSubspanJoins = new HashSet<>();
 
     @Id

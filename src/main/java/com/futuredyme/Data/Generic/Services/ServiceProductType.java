@@ -1,6 +1,7 @@
 package com.futuredyme.Data.Generic.Services;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.CircularHierarchyException;
+import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import jakarta.persistence.*;
 import org.hibernate.Session;
 
@@ -9,6 +10,27 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+
+@NamedEntityGraph(
+        name = EntityGraphNames.SERVICE_PRODUCT_TYPE,
+        attributeNodes = {
+                @NamedAttributeNode(value = "name"),
+                @NamedAttributeNode(value = "serviceProductTypeId"),
+                @NamedAttributeNode(
+                        value = "productCategory", subgraph = "productCategory")
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "productCategory",
+                        type = ServiceProductCategory.class,
+                        attributeNodes = {
+                               @NamedAttributeNode(value = "serviceProductCategoryId"),
+                               @NamedAttributeNode(value = "name"),
+                               @NamedAttributeNode(value = "serviceProductCategoryType")
+                        }
+                )
+        }
+)
 @Entity
 @Table(uniqueConstraints = {@UniqueConstraint(columnNames = {"name", "product_category_id"})})
 public class ServiceProductType {

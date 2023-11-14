@@ -1,7 +1,9 @@
 package com.futuredyme.Data.Generic.Scheduling.Models;
 
+import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
+import jdk.jshell.EvalException;
 
 import java.time.DayOfWeek;
 import java.time.Duration;
@@ -11,14 +13,29 @@ import java.util.Objects;
 import java.util.Set;
 
 @NamedEntityGraph(
-        name = "cycleSubspansGraph",
+        name = EntityGraphNames.CYCLE_SUBSPANS_AND_TIME_SPANS_AND_PARENT_CYCLE,
         attributeNodes = {
-                @NamedAttributeNode("cycleSubspanJoins")
+                @NamedAttributeNode(value = "id"),
+                @NamedAttributeNode(value = "timeSpan", subgraph = "timeSpanGraph"),
+                @NamedAttributeNode(value = "parentCycle"),
+                @NamedAttributeNode(value = "description"),
+                @NamedAttributeNode(value = "zeroIndexedCycleDay"),
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "timeSpanGraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "timeSpanId"),
+                                @NamedAttributeNode(value = "startTimeDivision"),
+                                @NamedAttributeNode(value = "endTimeDivision")
+                        }
+                )
         }
 )
 @Entity
 public class CycleSubspan implements Comparable<CycleSubspan> {
 
+    @Basic
     @Id
     private Long id; // persistence ID - generated from content of the object at inception.
     @ManyToOne (cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
@@ -27,6 +44,7 @@ public class CycleSubspan implements Comparable<CycleSubspan> {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cycle_id")
     private Cycle parentCycle;
+    @Basic
     private String description;
     @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY, mappedBy = "cycleSubspan")
     private Set<CycleSubspanJoin> cycleSubspanJoins = new HashSet<>();

@@ -1,9 +1,11 @@
 package com.futuredyme.Data.Generic.ServiceScheduling.Schema;
 
+import jakarta.persistence.Basic;
 import jakarta.persistence.Embeddable;
 
 @Embeddable
 public class SpanAllocationSize {
+    @Basic
     private Integer size;
 
     public SpanAllocationSize() {

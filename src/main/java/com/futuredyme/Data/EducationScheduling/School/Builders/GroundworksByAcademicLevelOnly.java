@@ -44,7 +44,15 @@ public class GroundworksByAcademicLevelOnly implements Groundworks {
     
     @Override
     public void initializeAcademicLevel(ServiceProductCategory yearGroupProductCategory) {
-        List<UserPartyRole> usersToAllocate = userPartyRoleList.stream().filter(userPartyRole -> userPartyRole.getPartyRoleType().getServiceProductCategory().equals(yearGroupProductCategory)).toList();
+
+
+        List<UserPartyRole> usersToAllocate = new ArrayList<>();
+        for (UserPartyRole userPartyRole : userPartyRoleList) {
+            ServiceProductCategory serviceProductCategory = userPartyRole.getPartyRoleType().getServiceProductCategory();
+            if (serviceProductCategory.equals(yearGroupProductCategory)) {
+                usersToAllocate.add(userPartyRole);
+            }
+        }
         List<Carousel> carousels = carouselList.stream().filter(carousel -> carousel.getYearGroupProductCategory().equals(yearGroupProductCategory)).sorted().toList();
 
         TimerLogger timerLogger = new TimerLogger();

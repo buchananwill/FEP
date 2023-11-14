@@ -1,24 +1,27 @@
 package com.futuredyme.Data.Generic.Scheduling.Models;
 
+import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
 @NamedEntityGraph(
-        name = "cycleSubspanJoinsGraph",
+        name = EntityGraphNames.CYCLE_SUBSPAN_JOINS_GRAPH,
         attributeNodes = {
-                @NamedAttributeNode(value = "cycleSubspanGroup")
+                @NamedAttributeNode(value = "cycleSubspanGroup"),
+                @NamedAttributeNode(value = "cycleSubspan")
         }
+
 )
 @Entity
 public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>{
 
     @Id
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.EAGER)
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private CycleSubspan cycleSubspan;
     @Id
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.EAGER)
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private CycleSubspanGroup cycleSubspanGroup;
 
     protected CycleSubspanJoin() {

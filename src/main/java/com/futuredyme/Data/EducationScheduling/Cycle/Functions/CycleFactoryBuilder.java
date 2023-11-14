@@ -15,7 +15,6 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCac
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.EducationScheduling.School.CourseCache;
 import com.futuredyme.Data.EducationScheduling.School.FixedCycles;
-import com.futuredyme.Data.Generic.Scheduling.Functions.CycleModel;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import org.jetbrains.annotations.NotNull;
 
@@ -40,8 +39,8 @@ public class CycleFactoryBuilder {
     private Map<String, Boolean> specificConstraintSettings = new HashMap<>();
 
 
-    public CycleFactoryBuilder(CycleModel schoolTimetableModel, ServiceProductCycleCache cycleRegistry, CourseCache courseCache, FixedCycles fixedCycles, CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly) {
-        this.queryEngine = new TimetableQuery(schoolTimetableModel);
+    public CycleFactoryBuilder(TimetableQuery schoolTimetableModel, ServiceProductCycleCache cycleRegistry, CourseCache courseCache, FixedCycles fixedCycles, CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly) {
+        this.queryEngine = schoolTimetableModel;
         this.cycleRegistry = cycleRegistry;
         this.courseCache = courseCache;
         this.fixedCycles = fixedCycles;

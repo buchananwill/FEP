@@ -1,6 +1,7 @@
 package com.futuredyme.Data.Generic.PhysicalEntities.Roles;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
+import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -9,6 +10,31 @@ import java.util.Objects;
 /**
  * Class needs Builder or Factory pattern to safeguard PartyRoleType null exception.
  * */
+@NamedEntityGraph(
+        name = EntityGraphNames.SERVICE_PARTY_ROLE,
+        attributeNodes = {
+                @NamedAttributeNode(value = "partyRoleType", subgraph = "partyRoleTypeSubgraph"),
+                @NamedAttributeNode(value = "partyRoleId"),
+                @NamedAttributeNode(value = "roleName"),
+                @NamedAttributeNode(value = "partyAssignedToRole"),
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "partyRoleTypeSubgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode("serviceProductCategory"),
+                                @NamedAttributeNode(value = "parentType", subgraph = "parentTypeSubgraph")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "parentTypeSubgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode("serviceProductCategory"),
+                                @NamedAttributeNode(value = "parentType")
+                        }
+                )
+        }
+)
 @Entity
 @Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
 public class ServicePartyRole {

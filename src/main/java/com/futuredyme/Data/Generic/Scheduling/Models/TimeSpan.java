@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalTime;
+import java.util.Collection;
 import java.util.Objects;
 
 /**
@@ -29,6 +30,15 @@ public class TimeSpan implements Comparable<TimeSpan> {
     @MapsId("endTimeId") // Corresponds to endTimeId in TimeSpanKey
     @JoinColumn(name = "end_time_id")
     private TimeDivision endTimeDivision;
+//    public void setId(Long id) {
+//        this.id = id;
+//    }
+//
+//    public Long getId() {
+//        return id;
+//    }
+    @OneToMany(mappedBy = "timeSpan", fetch = FetchType.LAZY)
+    private Collection<CycleSubspan> cycleSubspans;
 
     public TimeSpan(LocalTime startTimeDivision, LocalTime endTimeDivision) {
         if (startTimeDivision.isAfter(endTimeDivision)) {
@@ -93,11 +103,11 @@ public class TimeSpan implements Comparable<TimeSpan> {
         this.timeSpanId = timeSpanId;
     }
 
-//    public void setId(Long id) {
-//        this.id = id;
-//    }
-//
-//    public Long getId() {
-//        return id;
-//    }
+    public Collection<CycleSubspan> getCycleSubspans() {
+        return cycleSubspans;
+    }
+
+    public void setCycleSubspans(Collection<CycleSubspan> cycleSubspan) {
+        this.cycleSubspans = cycleSubspan;
+    }
 }

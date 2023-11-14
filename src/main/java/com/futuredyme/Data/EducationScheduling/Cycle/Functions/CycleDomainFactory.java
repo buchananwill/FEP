@@ -34,7 +34,7 @@ public class CycleDomainFactory {
     }
 
     private Set<WorkerDomain<CycleFactory>> createTemplates(Duration domainSize) {
-        Set<CycleSubspanGroup> lessonsAllSizes = timetableQuery.getLessonsAllSizes();
+        Set<CycleSubspanGroup> lessonsAllSizes = timetableQuery.getAllCycleSubspanGroups();
         Set<CycleFactoryWorkerGrouping> cycleFactoryWorkerGroupings = lessonsAllSizes.stream().map(CycleFactoryWorkerGrouping::new).collect(Collectors.toSet());
         Set<CycleSubspan> allPeriods = timetableQuery.getAllPeriods();
         Set<CycleFactoryWorker> cycleFactoryWorkers = allPeriods.stream().map(CycleFactoryWorker::new).collect(Collectors.toSet());

@@ -50,10 +50,10 @@ public final class CategoryBandwidthToken {
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
         var that = (CategoryBandwidthToken) obj;
-        return Objects.equals(this.uuid, that.uuid) &&
-                Objects.equals(this.subjectProductCategory, that.subjectProductCategory) &&
-                Objects.equals(this.yearGroupProductCategory, that.yearGroupProductCategory) &&
-                Objects.equals(this.value, that.value);
+        return Objects.equals(this.getUuid(), that.getUuid()) &&
+                Objects.equals(this.getSubjectProductCategory(), that.getSubjectProductCategory()) &&
+                Objects.equals(this.getYearGroupProductCategory(), that.getYearGroupProductCategory()) &&
+                Objects.equals(this.getValue(), that.getValue());
     }
 
     @Override

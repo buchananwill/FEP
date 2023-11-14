@@ -9,28 +9,26 @@ import com.futuredyme.Data.EducationScheduling.DataAnalysis.Benchmark;
 import com.futuredyme.Data.EducationScheduling.DataAnalysis.ResourceMetrics;
 import com.futuredyme.Data.EducationScheduling.School.Builders.GroundworksByAcademicLevelOnly;
 import com.futuredyme.Data.EducationScheduling.School.Builders.PreComputedQueueSchoolBuilder;
-import com.futuredyme.Data.EducationScheduling.School.CourseCache;
-import com.futuredyme.Data.EducationScheduling.School.Groundworks;
-import com.futuredyme.Data.EducationScheduling.School.TaskQueueBuilder;
 import com.futuredyme.Data.Generic.PersonCache;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Scheduling.Models.*;
-import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.SpanAllocation;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
+import com.futuredyme.Data.Generic.Services.ServiceProductType;
+import com.futuredyme.Data.Generic.Services.ServiceProductTypeClosure;
 import com.futuredyme.Data.HungarianAuction.Process.AllocationAuction;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.ElectiveService;
 import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
 import com.futuredyme.Sandbox.JuddFixedCycles;
 import jakarta.annotation.PostConstruct;
-import jakarta.persistence.criteria.Join;
-import jakarta.persistence.criteria.JoinType;
-import org.hibernate.Hibernate;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
+import org.hibernate.graph.GraphSemantic;
 import org.hibernate.graph.RootGraph;
 import org.hibernate.query.criteria.*;
 import org.springframework.context.annotation.Profile;
@@ -64,6 +62,11 @@ public class BuildTimetableFromDatabase {
 
 
 
+
+    private void printDataOnConsole(CycleSubspanJoin cycleSubspanJoin) {
+        System.out.println(cycleSubspanJoin.toString() + cycleSubspanJoin.getCycleSubspan() + cycleSubspanJoin.getCycleSubspanGroup());
+    }
+
     @PostConstruct
     public void buildTimetableFromDatabase() {
         Session openSession = sessionFactory.openSession();
@@ -72,71 +75,40 @@ public class BuildTimetableFromDatabase {
         try {
             tx = openSession.beginTransaction();
 
-            // Data Fetching
-//            Cycle juddCycleQuery = openSession.createSelectionQuery("from Cycle c " +
-//                    "join CycleSubspan css on css.parentCycle = c " +
-//                    "join CycleSubspanJoin csj on csj.cycleSubspan = css " +
-//                    "join CycleSubspanGroup csg on csj.cycleSubspanGroup = csg " +
-//                    "join TimeSpan ts on css.timeSpan = ts " +
-//                    "join TimeDivision tde on ts.endTime = tde " +
-//                    "join TimeDivision tds on ts.startTime = tds "
-//                    , Cycle.class).getSingleResult();
 
-//            RootGraph<Cycle> entityGraph = openSession.createEntityGraph(Cycle.class, "completeCycleModel");
-//            Cycle juddCycleQuery = openSession.byId(Cycle.class).withLoadGraph(entityGraph).load(1);
+            RootGraph<CycleSubspan> cycleSubspanRootGraph = openSession.createEntityGraph(CycleSubspan.class, EntityGraphNames.CYCLE_SUBSPANS_AND_TIME_SPANS_AND_PARENT_CYCLE);
+            RootGraph<CycleSubspanJoin> cycleSubspanJoinsGraph = openSession.createEntityGraph(CycleSubspanJoin.class, EntityGraphNames.CYCLE_SUBSPAN_JOINS_GRAPH);
+            RootGraph<CycleSubspanGroup> cycleSubspanGroup = openSession.createEntityGraph(CycleSubspanGroup.class, "cycleSubspanGroup");
 
-//            Cycle juddCycleQuery = openSession.createQuery("select c from Cycle c " +
-//                            "join fetch CycleSubspan css on css.parentCycle = c " +
-//                            "join fetch CycleSubspanJoin csj on csj.cycleSubspan = css " +
-//                            "join fetch CycleSubspanGroup csg on csj.cycleSubspanGroup = csg " +
-//                            "join fetch TimeSpan ts on css.timeSpan = ts " +
-//                            "join fetch TimeDivision tds on ts.startTimeDivision = tds " +
-//                            "join fetch TimeDivision tde on ts.endTimeDivision = tde "
-//                            , Cycle.class)
-//                    .uniqueResult();
+            List<CycleSubspan> fromCycleSubspan = openSession.createSelectionQuery("from CycleSubspan ", CycleSubspan.class).setEntityGraph(cycleSubspanRootGraph, GraphSemantic.FETCH).getResultList();
+            List<CycleSubspanJoin> fromCycleSubspanJoin = openSession.createSelectionQuery("from CycleSubspanJoin ", CycleSubspanJoin.class).setEntityGraph(cycleSubspanJoinsGraph, GraphSemantic.FETCH).getResultList();
+            List<CycleSubspanGroup> fromCycleSubspanGroup = openSession.createSelectionQuery("from CycleSubspanGroup ", CycleSubspanGroup.class).setEntityGraph(cycleSubspanGroup, GraphSemantic.FETCH).getResultList();
 
-            JpaCriteriaQuery<Cycle> cycleQuery = criteriaBuilder.createQuery(Cycle.class);
-            JpaRoot<Cycle> cycleJpaRoot = cycleQuery.from(Cycle.class);
-            JpaFetch<Object, Object> cycleSubspans = cycleJpaRoot.fetch("cycleSubspans", JoinType.LEFT);
-            JpaFetch<Object, Object> cycleSubspanJoins = cycleSubspans.fetch("cycleSubspanJoins", JoinType.LEFT);
-            JpaFetch<Object, Object> cycleSubspanGroup = cycleSubspanJoins.fetch("cycleSubspanGroup", JoinType.LEFT);
-            JpaFetch<Object, Object> joinStart = cycleSubspans.fetch("timeSpan", JoinType.LEFT).fetch("startTimeDivision", JoinType.LEFT);
-            JpaFetch<Object, Object> joinEnd = cycleSubspans.fetch("timeSpan", JoinType.LEFT).fetch("endTimeDivision", JoinType.LEFT);
-
-            cycleQuery.select(cycleJpaRoot);
-//                    cycleSubspans.get("timeSpan"),
-//                    cycleSubspans.get("cycleSubspanJoins"),
-//                    cycleSubspanJoins.get("cycleSubspanGroup"),
-//                    cycleSubspanGroup.get("cycleSubspanJoins"),
-//                    joinStart.get("instant"),
-//                    joinEnd.get("instant")
-//                    ));
-
-            Cycle juddCycleQuery = openSession.createSelectionQuery(cycleQuery).getSingleResult();
+            if (fromCycleSubspan.isEmpty()) throw new IllegalStateException("No subspans found!");
+            Cycle juddCycle = fromCycleSubspan.get(0).getParentCycle();
 
 
-            List<ServiceProductCycleSchema> serviceProductCycleSchemaList = openSession.createSelectionQuery("from ServiceProductCycleSchema ", ServiceProductCycleSchema.class).getResultList();
-            List<UserPartyRole> studentRoleList = openSession.createSelectionQuery("from UserPartyRole upr " +
-                            "where upr.roleName = :studentRoleName", UserPartyRole.class)
-                    .setParameter("studentRoleName", PartyTypes.STUDENT_USER_ROLE_NAME)
-                    .getResultList();
+            List<ServiceProductCycleSchema> serviceProductCycleSchemaList = getFromServiceProductCycleSchema(openSession);
+            List<UserPartyRole> studentRoleList = getStudentRoles(openSession);
+
             List<Carousel> carouselList = openSession.createSelectionQuery("from Carousel ", Carousel.class).getResultList();
 
             PersonCache personCache = new PersonCache(studentRoleList);
 
             // Judd Sandbox Data.
-            TimetableQuery timetableQuery = new TimetableQuery(juddCycleQuery);
+//            TimetableQuery timetableQuery = new TimetableQuery(juddCycle);
+            TimetableQuery timetableQuery = new TimetableQuery(fromCycleSubspanJoin);
 
             CourseCache courseCache = new JuddCourseCacheFromDatabase(serviceProductCycleSchemaList); // constructor overloading allows specifying a single subject.
             ServiceProductCycleCache cycleRegistry = new ServiceProductCycleCache();
             CycleBoxCache cycleBoxCache = new CycleBoxCache();
 
-            JuddFixedCycles juddFixedCycles = new JuddFixedCycles(courseCache, juddCycleQuery, cycleRegistry); // TODO handle fixed courses differently to avoid null exceptions when building only a single subject.
+            JuddFixedCycles juddFixedCycles = new JuddFixedCycles(courseCache, timetableQuery, cycleRegistry); // TODO handle fixed courses differently to avoid null exceptions when building only a single subject.
 
             // Generalised Workflow instantiation.
             CycleBoxBuilder juddBoxBuilder = new CycleBoxBuilder(timetableQuery, cycleBoxCache);
             juddBoxBuilder.setPersonRegistryReadOnly(personCache);
-            CycleFactoryBuilder juddCycleFactoryBuilder = new CycleFactoryBuilder(juddCycleQuery, cycleRegistry, courseCache, juddFixedCycles, cycleBoxCache);
+            CycleFactoryBuilder juddCycleFactoryBuilder = new CycleFactoryBuilder(timetableQuery, cycleRegistry, courseCache, juddFixedCycles, cycleBoxCache);
             juddCycleFactoryBuilder.setDefaultConstraintSetting(true);
 
 
@@ -155,7 +127,7 @@ public class BuildTimetableFromDatabase {
              * Here we can switch on and off different year groups from the allocation process.
              **/
             TaskQueueBuilder taskQueueBuilder = new TaskQueueBuilder(cycleBoxCache, juddCycleFactoryBuilder.getCycleFactoryRegistry());
-            for (int i = 13; i > 6; i--) {
+            for (int i = 7; i < 14; i++) {
                 ServiceProductCategory yearGroupProductCategory = courseCache.getYearGroupProductCategory(i);
                 groundworks.initializeAcademicLevel(yearGroupProductCategory);
                 taskQueueBuilder.addAcademicLevel(yearGroupProductCategory);
@@ -178,12 +150,12 @@ public class BuildTimetableFromDatabase {
 
 
             if (auctionState == AllocationAuction.AuctionState.SUCCESS) {
-                Benchmark.benchmarkFacultySizeEfficiency(new TimetableQuery(juddCycleQuery), cycleRegistry);
+                Benchmark.benchmarkFacultySizeEfficiency(new TimetableQuery(juddCycle), cycleRegistry);
                 Benchmark.peakConcurrencyPerDepartment(cycleRegistry.getRegistrySnapshot(), timetableQuery);
             }
 
 
-        persistEntityList(openSession, new ArrayList<>(cycleRegistry.getAllLessonCycles()));
+//        persistEntityList(openSession, new ArrayList<>(cycleRegistry.getAllLessonCycles()));
         openSession.flush();
 
 
@@ -195,6 +167,42 @@ public class BuildTimetableFromDatabase {
         } finally {
             openSession.close();
         }
+    }
+
+    private static List<UserPartyRole> getStudentRoles(Session openSession) {
+        RootGraph<UserPartyRole> userPartyRoleGraph = openSession.createEntityGraph(UserPartyRole.class, "userPartyRole");
+        return openSession.createSelectionQuery("from UserPartyRole upr " +
+                        "where upr.roleName = :studentRoleName", UserPartyRole.class)
+                .setParameter("studentRoleName", PartyTypes.STUDENT_USER_ROLE_NAME)
+                .setEntityGraph(userPartyRoleGraph, GraphSemantic.FETCH)
+                .getResultList();
+    }
+
+    private static List<ServiceProductCycleSchema> getFromServiceProductCycleSchema(Session openSession) {
+        RootGraph<ServiceProductTypeClosure> closureGraph = openSession.createEntityGraph(ServiceProductTypeClosure.class, EntityGraphNames.SERVICE_PRODUCT_TYPE_CLOSURE);
+        RootGraph<ServiceProductType> productTypeRootGraph = openSession.createEntityGraph(ServiceProductType.class, EntityGraphNames.SERVICE_PRODUCT_TYPE);
+        RootGraph<SpanAllocation> spanAllocationRootGraph = openSession.createEntityGraph(SpanAllocation.class, EntityGraphNames.SPAN_ALLOCATION);
+        RootGraph<ServiceProductCycleSchema> cycleSchemaRootGraph = openSession.createEntityGraph(ServiceProductCycleSchema.class, EntityGraphNames.SERVICE_PRODUCT_CYCLE_SCHEMA);
+
+        List<ServiceProductTypeClosure> fromServiceProductTypeClosure = openSession.createSelectionQuery("from ServiceProductTypeClosure", ServiceProductTypeClosure.class).setEntityGraph(closureGraph, GraphSemantic.FETCH).getResultList();
+        List<ServiceProductType> fromServiceProductType = openSession.createSelectionQuery("from ServiceProductType ", ServiceProductType.class).setEntityGraph(productTypeRootGraph, GraphSemantic.FETCH).getResultList();
+        List<SpanAllocation> spanAllocationList = openSession.createSelectionQuery("from SpanAllocation ", SpanAllocation.class).setEntityGraph(spanAllocationRootGraph, GraphSemantic.FETCH).getResultList();
+
+
+        return openSession.createSelectionQuery("from ServiceProductCycleSchema ", ServiceProductCycleSchema.class).setEntityGraph(cycleSchemaRootGraph, GraphSemantic.FETCH).getResultList();
+    }
+
+    private static Cycle getCycle(Session openSession) {
+        RootGraph<CycleSubspan> cycleSubspanRootGraph = openSession.createEntityGraph(CycleSubspan.class, EntityGraphNames.CYCLE_SUBSPANS_AND_TIME_SPANS_AND_PARENT_CYCLE);
+        RootGraph<CycleSubspanJoin> cycleSubspanJoinsGraph = openSession.createEntityGraph(CycleSubspanJoin.class, EntityGraphNames.CYCLE_SUBSPAN_JOINS_GRAPH);
+        RootGraph<CycleSubspanGroup> cycleSubspanGroup = openSession.createEntityGraph(CycleSubspanGroup.class, "cycleSubspanGroup");
+
+        List<CycleSubspan> fromCycleSubspan = openSession.createSelectionQuery("from CycleSubspan ", CycleSubspan.class).setEntityGraph(cycleSubspanRootGraph, GraphSemantic.FETCH).getResultList();
+        List<CycleSubspanJoin> fromCycleSubspanJoin = openSession.createSelectionQuery("from CycleSubspanJoin ", CycleSubspanJoin.class).setEntityGraph(cycleSubspanJoinsGraph, GraphSemantic.FETCH).getResultList();
+        List<CycleSubspanGroup> fromCycleSubspanGroup = openSession.createSelectionQuery("from CycleSubspanGroup ", CycleSubspanGroup.class).setEntityGraph(cycleSubspanGroup, GraphSemantic.FETCH).getResultList();
+
+        if (fromCycleSubspan.isEmpty()) throw new IllegalStateException("No subspans found!");
+        return fromCycleSubspan.get(0).getParentCycle();
     }
 
     private static void printMetricsToConsole(CourseCache courseCache, CycleFactoryBuilder juddCycleFactoryBuilder) {
