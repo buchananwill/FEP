@@ -24,7 +24,7 @@ public record StudentDTO(long id, String name, int yearGroup) {
     }
 
     public static StudentDTO extractFromUserPartyRoleAndPerson(UserPartyRole studentRole, Person person) {
-        String personalAndFamilyNames = new String(person.getPersonalAndFamilyNames());
+        String personalAndFamilyNames = person.getPersonalAndFamilyNames();
         int yearGroupInt = JuddCourseCacheFromDatabase.getYearGroupInt(studentRole.getPartyRoleType().getServiceProductCategory());
         long partyRoleId = studentRole.getPartyRoleId();
         return new StudentDTO(partyRoleId, personalAndFamilyNames, yearGroupInt);
