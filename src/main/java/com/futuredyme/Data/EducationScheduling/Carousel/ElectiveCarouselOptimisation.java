@@ -5,8 +5,8 @@ import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Services.AcademicDataService;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Services.ElectiveService;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.AcademicDataService;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.ElectiveService;
 import org.hibernate.Session;
 
 import java.util.*;

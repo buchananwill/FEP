@@ -5,7 +5,7 @@ import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetGroupType;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetType;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Services.PremisesService;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.PremisesService;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;

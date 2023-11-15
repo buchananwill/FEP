@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.AcademicScheduling.Services;
+package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound;
 
 import org.springframework.stereotype.Service;
 

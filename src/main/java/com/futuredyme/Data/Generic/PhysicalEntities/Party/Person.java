@@ -1,10 +1,35 @@
 package com.futuredyme.Data.Generic.PhysicalEntities.Party;
 
+import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import jakarta.persistence.*;
 
 import java.util.*;
 
+@NamedEntityGraph(
+        name = EntityGraphNames.GRAPH_PERSON_WITH_FIRST_AND_LAST_NAMES,
+        attributeNodes = {
+                @NamedAttributeNode(value = "party_id"),
+                @NamedAttributeNode(value = "personalName", subgraph = "subgraph.personalName"),
+                @NamedAttributeNode(value = "familyName", subgraph = "subgraph.familyName"),
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "subgraph.personalName",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "value")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "subgraph.familyName",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "value")
+                        }
+                )
+        }
+)
+
 @Entity
+@Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
 public class Person extends Party{
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.REFRESH}, fetch = FetchType.LAZY)

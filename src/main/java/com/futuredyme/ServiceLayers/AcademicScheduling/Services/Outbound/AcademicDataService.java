@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.AcademicScheduling.Services;
+package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
@@ -21,14 +21,6 @@ public class AcademicDataService {
 
     public AcademicDataService(SessionFactory sessionFactory) {
         this.sessionFactory = sessionFactory;
-    }
-
-    public List<ServiceProductCycleSchema> getCourses() {
-        List<ServiceProductCycleSchema> course;
-        try (Session session = sessionFactory.openSession()) {
-            course = session.createSelectionQuery("from ServiceProductCycleSchema ", ServiceProductCycleSchema.class).getResultList();
-        }
-        return course;
     }
 
     public static ServiceProductCategory getYearGroupProductCategory(Session session, int academicYearGroupInteger) {
@@ -71,6 +63,7 @@ public class AcademicDataService {
 
     public static List<ProviderPartyRole> getPersonProvidersForCategory(Session openSession, ServiceProductCategory key) {
         return openSession.createSelectionQuery("from ProviderPartyRole ppr " +
+                        "join fetch ppr.partyAssignedToRole " +
                 "where ppr.partyRoleType.serviceProductCategory = :categoryKey", ProviderPartyRole.class)
                 .setParameter("categoryKey", key)
                 .getResultList()

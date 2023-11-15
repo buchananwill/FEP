@@ -10,7 +10,7 @@ import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.EducationScheduling.School.CourseCache;
 import com.futuredyme.Sandbox.CoreTypes.AcademicTypes;
 import com.futuredyme.Sandbox.CoreTypes.InitializeTypes;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Services.AcademicDataService;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.AcademicDataService;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.jetbrains.annotations.NotNull;

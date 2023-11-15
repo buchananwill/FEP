@@ -1,9 +1,8 @@
-package com.futuredyme.ServiceLayers.AcademicScheduling.Services;
+package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound;
 
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.*;
-import com.futuredyme.ServiceLayers.HibernateDatabaseAccess;
 import com.futuredyme.Utils.StringUtils;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;

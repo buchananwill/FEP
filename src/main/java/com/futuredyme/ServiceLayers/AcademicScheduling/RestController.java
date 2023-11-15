@@ -1,13 +1,16 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.*;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Services.*;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.*;
 import org.springframework.context.annotation.Profile;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -45,13 +48,16 @@ public class RestController {
 
 
 
-    @GetMapping("/students")
+    @GetMapping(value = "/students", produces = MediaType.APPLICATION_JSON_VALUE)
     public List<StudentDTO> getStudents(@RequestParam(value = "q", required = false) String q) {
         if (q != null && !q.isEmpty()) {
-            return studentService.getStudentsByName(q);
+//            return studentService.getStudentsByName(q);
+            return new ArrayList<>();
         } else {
             return studentService.getStudents();
+
         }
+
     }
 
     @RequestMapping("/students-by-party-ids")
@@ -99,25 +105,20 @@ public class RestController {
         return premisesService.getClassRooms();
     }
 
-    @GetMapping("/courses")
-    public List<ServiceProductCycleSchema> getCourses() {
-        return academicDataService.getCourses();
+        @GetMapping("/all-subjects-contact-time")
+    public AllSubjectsContactTimeDTO getAllSubjectsContactTime() {
+        return cycleMetricsService.getAllSubjectsContactTimeDTO();
+
     }
 
-//    @GetMapping("/all-subjects-contact-time")
-//    public AllSubjectsContactTimeDTO getAllSubjectsContactTime() {
-//        return cycleMetricsService.getAllSubjectsContactTimeDTO();
-//
-//    }
-
-//    @GetMapping("/single-subject-per-year-group-contact-time")
-//    public NamedNumberRecord getSingleSubjectPerYearGroupContactTime(@RequestParam(value = "subjectName") String subjectName) {
-//        return cycleMetricsService.getSingleServiceProductCategoryContactTimeBreakdown(subjectName);
-//    }
-//    @GetMapping("/all-subjects-per-year-group-contact-time")
-//    public List<NamedNumberRecord> getAllSubjectPerYearGroupContactTime() {
-//        return cycleMetricsService.getAllServiceProductCategoryContactTimeBreakdowns();
-//    }
+    @GetMapping("/single-subject-per-year-group-contact-time")
+    public NamedNumberRecord getSingleSubjectPerYearGroupContactTime(@RequestParam(value = "subjectName") String subjectName) {
+        return cycleMetricsService.getSingleServiceProductCategoryContactTimeBreakdown(subjectName);
+    }
+    @GetMapping("/all-subjects-per-year-group-contact-time")
+    public List<NamedNumberRecord> getAllSubjectPerYearGroupContactTime() {
+        return cycleMetricsService.getAllServiceProductCategoryContactTimeBreakdowns();
+    }
 
     // TODO Replace un-typed object and anonymous inner class with proper type definition.
     @GetMapping("/get-all-periods-in-cycle")
@@ -125,10 +126,6 @@ public class RestController {
         return scheduleService.getAllPeriodsInCycle();
     }
 
-    @GetMapping("/get-person")
-    public Person getPerson() {
-        return studentService.getPerson();
-    }
 
     @GetMapping("/get-all-lesson-cycles")
     public List<LessonCycleDTO> getAllLessonCycles() {

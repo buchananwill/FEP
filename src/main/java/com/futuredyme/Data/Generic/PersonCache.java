@@ -2,15 +2,8 @@ package com.futuredyme.Data.Generic;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
-import com.futuredyme.Data.Generic.Services.ServiceProductCategoryType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
-import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRoleType;
-import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
-import com.futuredyme.Sandbox.CoreTypes.AcademicTypes;
-import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Services.AcademicDataService;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Services.StudentService;
-import org.hibernate.Session;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.StudentService;
 
 import java.util.*;
 

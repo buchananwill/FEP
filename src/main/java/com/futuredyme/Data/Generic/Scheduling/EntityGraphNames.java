@@ -10,4 +10,6 @@ public abstract class EntityGraphNames {
     public static final String SERVICE_PRODUCT_TYPE_CLOSURE = "serviceProductTypeClosure";
     public static final String SERVICE_PARTY_ROLE = "servicePartyRole";
     public static final String SERVICE_PRODUCT_CYCLE_SCHEMA = "serviceProductCycleSchema";
+    public static final String USER_PARTY_ROLE = "userPartyRole";
+    public static final String GRAPH_PERSON_WITH_FIRST_AND_LAST_NAMES = "graph.personWithFirstAndLastNames";
 }

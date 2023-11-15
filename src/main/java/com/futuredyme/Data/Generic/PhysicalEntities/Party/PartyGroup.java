@@ -10,15 +10,14 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Entity
-@Inheritance(strategy = InheritanceType.JOINED)
+@Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
 public class PartyGroup extends Party {
 
     @ManyToOne(fetch = FetchType.LAZY)
     private PartyRelationshipType membershipRelationshipType = null;
 
-//    // TODO Remove this collection field, and create an external container/DTO class to collect the group with the membership relationships.
-//    @ManyToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-//    private Set<Party> membersOfGroup = new HashSet<>();
+
+
 
     public List<PartyRelationship> getGroupMembers() {
         return groupMembers;

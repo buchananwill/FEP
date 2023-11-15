@@ -3,13 +3,11 @@ package com.futuredyme.Data.Generic.PhysicalEntities.Roles;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
 import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
-import jakarta.persistence.Entity;
-import jakarta.persistence.NamedAttributeNode;
-import jakarta.persistence.NamedEntityGraph;
-import jakarta.persistence.NamedSubgraph;
+import jakarta.persistence.*;
+
 
 @NamedEntityGraph(
-        name = "userPartyRole",
+        name = EntityGraphNames.USER_PARTY_ROLE,
         attributeNodes = {
                 @NamedAttributeNode(value = "partyRoleType", subgraph = "subgraph.partyRoleType"),
                 @NamedAttributeNode(value = "partyRoleId"),
@@ -43,6 +41,7 @@ import jakarta.persistence.NamedSubgraph;
                         }
                 )
         }
+
 )
 @Entity
 public class UserPartyRole extends ServicePartyRole {
@@ -50,19 +49,19 @@ public class UserPartyRole extends ServicePartyRole {
 
     @Override
     public UserPartyRole setRoleName(String roleName) {
-                super.setRoleName(roleName);
+        super.setRoleName(roleName);
         return this;
     }
 
     @Override
     public UserPartyRole setPartyAssignedToRole(Party partyProposedForRole) {
-                super.setPartyAssignedToRole(partyProposedForRole);
+        super.setPartyAssignedToRole(partyProposedForRole);
         return this;
     }
 
     @Override
     public UserPartyRole setPartyRoleType(ServiceRoleType genericPartyRoleType) {
-                super.setPartyRoleType(genericPartyRoleType);
+        super.setPartyRoleType(genericPartyRoleType);
         return this;
     }
 }

@@ -1,25 +1,27 @@
-package com.futuredyme.ServiceLayers.AcademicScheduling.Services;
+package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.PartyRelationship;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServicePartyRole;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
 import com.futuredyme.ServiceLayers.HibernateDatabaseAccess;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.StudentDTO;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.YearGroupDTO;
 import org.hibernate.Hibernate;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import static com.futuredyme.Sandbox.CoreTypes.InitializeTypes.*;
 import static com.futuredyme.Sandbox.JuddCourseCacheFromDatabase.getYearGroupInt;
@@ -34,12 +36,20 @@ public class StudentService {
     }
 
     public  List<StudentDTO> getStudents() {
-        List<YearGroupDTO> yearGroupDTOS = getYearGroupDTOs(new ArrayList<>());
-        return yearGroupDTOS.stream().flatMap(yearGroupDTO -> yearGroupDTO.getStudentList().stream()).sorted(getYearThenNameComparator()).limit(100).toList();
-    }
-
-    private static Comparator<StudentDTO> getYearThenNameComparator() {
-        return Comparator.comparing(StudentDTO::yearGroup).thenComparing(StudentDTO::name);
+        List<StudentDTO> studentDTOList = new ArrayList<>();
+        Transaction tx = null;
+        try (Session session = sessionFactory.openSession()) {
+            tx = session.beginTransaction();
+            List<UserPartyRole> studentRoles = HibernateQuery.getStudentRoles(session);
+            Set<Integer> setOfPartyRoleIds = studentRoles.stream().map(ServicePartyRole::getPartyRoleId).collect(Collectors.toSet());
+            Map<Long, Person> personsFromRoleIds = HibernateQuery.getPersonsFromRoleIds(session, setOfPartyRoleIds);
+            studentRoles.stream().map(studentRole ->
+                    StudentDTO.extractFromUserPartyRoleAndPerson(studentRole, personsFromRoleIds.get(studentRole.getPartyAssignedToRole().getParty_id())))
+                    .forEach(studentDTOList::add);
+        } catch (Exception e) {
+            if (tx != null) tx.rollback();
+        }
+        return studentDTOList;
     }
 
 
@@ -92,10 +102,6 @@ public class StudentService {
     @NotNull
     private static List<StudentDTO> getStudentDTOList(PartyGroup yearGroup, int yearGroupInt) {
         return yearGroup.getMembersOfGroup().stream().filter(party -> party.getClass().equals(Person.class)).map(party -> (Person) party).map(person -> StudentDTO.extractFromPerson(person, yearGroupInt)).toList();
-    }
-
-    public  List<StudentDTO> getStudentsByName(String q) {
-        return getYearGroupDTOs(new ArrayList<>()).stream().flatMap(yearGroupDTO -> yearGroupDTO.getStudentList().stream()).sorted(getYearThenNameComparator()).filter(studentDTO -> studentDTO.name().toLowerCase().contains(q.toLowerCase())).limit(100).toList();
     }
 
     public static List<StudentDTO> getStudentsByPartyID(List<Long> partyIDlist) {

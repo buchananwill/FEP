@@ -6,7 +6,7 @@ import java.time.LocalDate;
 import java.util.Objects;
 
 @Entity
-@Inheritance(strategy = InheritanceType.JOINED)
+@Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
 public abstract class Party {
     @Id
     @GeneratedValue
@@ -23,10 +23,6 @@ public abstract class Party {
 
     public Long getParty_id() {
         return party_id;
-    }
-
-    public void setParty_id(Long party_id) {
-        this.party_id = party_id;
     }
 
     @Override
