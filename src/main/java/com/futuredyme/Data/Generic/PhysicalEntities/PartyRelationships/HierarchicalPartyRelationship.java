@@ -150,10 +150,10 @@ public class HierarchicalPartyRelationship {
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
         var that = (HierarchicalPartyRelationship) obj;
-        if (hierarchicalPartyRelationshipId != null && that.hierarchicalPartyRelationshipId != null)
-            return hierarchicalPartyRelationshipId.equals(that.hierarchicalPartyRelationshipId);
+        if (hierarchicalPartyRelationshipId != null && that.getHierarchicalPartyRelationshipId() != null)
+            return hierarchicalPartyRelationshipId.equals(that.getHierarchicalPartyRelationshipId());
         else
-            return Objects.equals(this.name, that.name) && Objects.equals(this.parentParty, that.parentParty) && Objects.equals(this.childParty, that.childParty);
+            return Objects.equals(this.name, that.getName()) && Objects.equals(this.parentParty, that.getParentParty()) && Objects.equals(this.childParty, that.getChildParty());
     }
 
     @Override

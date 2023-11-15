@@ -26,6 +26,14 @@ public class TimeSpan implements Comparable<TimeSpan> {
     @JoinColumn(name = "start_time_id")
     private TimeDivision startTimeDivision;
 
+    public TimeDivision getStartTimeDivision() {
+        return startTimeDivision;
+    }
+
+    public TimeDivision getEndTimeDivision() {
+        return endTimeDivision;
+    }
+
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
     @MapsId("endTimeId") // Corresponds to endTimeId in TimeSpanKey
     @JoinColumn(name = "end_time_id")
@@ -51,19 +59,19 @@ public class TimeSpan implements Comparable<TimeSpan> {
     public TimeSpan() {
     }
 
-    public LocalTime getStartTimeDivision() {
+    public LocalTime getStartTime() {
         return startTimeDivision.getInstant();
     }
 
-    public void setStartTimeDivision(LocalTime startTime) {
+    public void setStartTime(LocalTime startTime) {
         this.startTimeDivision = TimeDivision.Factory.getTimeDivision(startTime);
     }
 
-    public LocalTime getEndTimeDivision() {
+    public LocalTime getEndTime() {
         return endTimeDivision.getInstant();
     }
 
-    public void setEndTimeDivision(LocalTime endTime) {
+    public void setEndTime(LocalTime endTime) {
         this.endTimeDivision = TimeDivision.Factory.getTimeDivision(endTime);
     }
 
@@ -73,9 +81,9 @@ public class TimeSpan implements Comparable<TimeSpan> {
     @Override
     public int compareTo(@NotNull TimeSpan other) {
         if (this.equals(other)) return 0;
-        int startTimeComparison = this.startTimeDivision.compareTo(other.startTimeDivision);
+        int startTimeComparison = this.startTimeDivision.compareTo(other.getStartTimeDivision());
         if (startTimeComparison != 0) return startTimeComparison;
-        return this.endTimeDivision.compareTo(other.endTimeDivision);
+        return this.endTimeDivision.compareTo(other.getEndTimeDivision());
     }
 
     @Override
@@ -92,7 +100,7 @@ public class TimeSpan implements Comparable<TimeSpan> {
             return false;
         }
         TimeSpan timeSpan = (TimeSpan) obj;
-        return startTimeDivision.equals(timeSpan.startTimeDivision) && endTimeDivision.equals(timeSpan.endTimeDivision);
+        return this.startTimeDivision.equals(timeSpan.getStartTimeDivision()) && endTimeDivision.equals(timeSpan.getEndTimeDivision());
     }
 
     public TimeSpanKey getTimeSpanId() {

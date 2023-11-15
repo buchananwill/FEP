@@ -12,7 +12,7 @@ public class TaskRequest<T> {
 
     private final EntryToken<T> entryToken;
 
-    private final int taskID;
+    private final int taskId;
 
     private final ConcurrentMap<Worker<T>, TaskCost> mapWorkerTaskCost = new ConcurrentHashMap<>();
     private final ConcurrentMap<WorkerGrouping<T>, TaskCost> mapWorkerGroupingTaskCost = new ConcurrentHashMap<>();
@@ -20,7 +20,7 @@ public class TaskRequest<T> {
     public TaskRequest(TaskSource<T> taskSource, EntryToken<T> token) {
         this.taskSource = taskSource;
         this.entryToken = token;
-        taskID = taskOfferingCounter.incrementAndGet();
+        taskId = taskOfferingCounter.incrementAndGet();
     }
 
     public TaskSource<T> getTaskSource() {
@@ -74,12 +74,16 @@ public class TaskRequest<T> {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         TaskRequest<?> that = (TaskRequest<?>) o;
-        return this.taskID == that.taskID;
+        return this.taskId == that.getTaskId();
+    }
+
+    private int getTaskId() {
+        return taskId;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(taskID);
+        return Objects.hash(taskId);
     }
 
     public void resetValueSum(Worker<T> eWorker) {
@@ -146,5 +150,9 @@ public class TaskRequest<T> {
     public void resetAllCosts() {
         mapWorkerGroupingTaskCost.clear();
         mapWorkerTaskCost.clear();
+    }
+
+    protected int getId() {
+        return taskId;
     }
 }

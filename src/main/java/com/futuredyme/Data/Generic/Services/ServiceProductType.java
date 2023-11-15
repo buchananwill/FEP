@@ -110,7 +110,7 @@ public class ServiceProductType {
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
         var that = (ServiceProductType) obj;
-        return serviceProductTypeId.equals(that.serviceProductTypeId);
+        return serviceProductTypeId.equals(that.getServiceProductTypeId());
     }
 
     @Override

@@ -36,7 +36,7 @@ public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>{
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof CycleSubspanJoin that)) return false;
-        return Objects.equals(cycleSubspan, that.cycleSubspan) && Objects.equals(cycleSubspanGroup, that.cycleSubspanGroup);
+        return Objects.equals(cycleSubspan, that.getCycleSubspan()) && Objects.equals(cycleSubspanGroup, that.getCycleSubspanGroup());
     }
 
     @Override
@@ -56,7 +56,7 @@ public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>{
     @Override
     public int compareTo(@NotNull CycleSubspanJoin o) {
         if (o.equals(this)) return 0;
-        if (o.cycleSubspanGroup.equals(this.cycleSubspanGroup)) return o.cycleSubspan.compareTo(this.cycleSubspan);
-        else return (o.cycleSubspanGroup.compareTo(this.cycleSubspanGroup));
+        if (o.getCycleSubspanGroup().equals(this.cycleSubspanGroup)) return o.getCycleSubspan().compareTo(this.cycleSubspan);
+        else return (o.getCycleSubspanGroup().compareTo(this.cycleSubspanGroup));
     }
 }

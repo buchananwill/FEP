@@ -40,8 +40,8 @@ public class ConsumptionUnit {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ConsumptionUnit that)) return false;
-        if (unitID != null) return Objects.equals(unitID, that.unitID);
-        else return Objects.equals(unitName, that.unitName);
+        if (unitID != null) return Objects.equals(unitID, that.getUnitID());
+        else return Objects.equals(unitName, that.getUnitName());
     }
 
     @Override

@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 
 public class CycleFactoryWorkerGrouping implements WorkerGrouping<CycleFactory> {
 
-    public CycleSubspanGroup getCombinedCycleSubSpan() {
+    public CycleSubspanGroup getCycleSubspanGroup() {
         return cycleSubSpanGroup;
     }
 
@@ -57,7 +57,7 @@ public class CycleFactoryWorkerGrouping implements WorkerGrouping<CycleFactory> 
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof CycleFactoryWorkerGrouping that)) return false;
-        return Objects.equals(cycleSubSpanGroup, that.cycleSubSpanGroup);
+        return Objects.equals(cycleSubSpanGroup, that.getCycleSubspanGroup());
     }
 
     @Override

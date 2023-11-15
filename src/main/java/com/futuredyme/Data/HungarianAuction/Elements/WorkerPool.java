@@ -7,7 +7,7 @@ import java.util.stream.Collectors;
 public class WorkerPool<T> {
     private final static AtomicInteger workerPoolCounter = new AtomicInteger(0);
 
-    private final int poolID;
+    private final int poolId;
     private final Set<Worker<T>> availableWorkers;
 
     private final Set<WorkerGrouping<T>> validWorkerGroupings = new HashSet<>();
@@ -18,7 +18,7 @@ public class WorkerPool<T> {
     public WorkerPool(Set<? extends Worker<T>> availableWorkers) {
         this.availableWorkers = new HashSet<>(availableWorkers);
         assignedWorkers = new HashSet<>();
-        poolID = workerPoolCounter.incrementAndGet();
+        poolId = workerPoolCounter.incrementAndGet();
     }
 
     public boolean assignWorker(Worker<T> worker) {
@@ -113,12 +113,16 @@ public class WorkerPool<T> {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         WorkerPool<?> that = (WorkerPool<?>) o;
-        return poolID == that.poolID;
+        return poolId == that.getPoolId();
+    }
+
+    private int getPoolId() {
+        return poolId;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(poolID);
+        return Objects.hash(poolId);
     }
 
     public boolean addValidWorkerGroupings(Set<WorkerGrouping<T>> lessonTimeWorkers) {

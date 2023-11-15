@@ -89,9 +89,9 @@ public class PartyRoleRelationshipType {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof PartyRoleRelationshipType that)) return false;
-        if (partyRoleRelationshipTypeId != null && that.partyRoleRelationshipTypeId != null)
-            return Objects.equals(partyRoleRelationshipTypeId, that.partyRoleRelationshipTypeId);
-        else return Objects.equals(name, that.name);
+        if (partyRoleRelationshipTypeId != null && that.getPartyRoleRelationshipTypeId() != null)
+            return Objects.equals(partyRoleRelationshipTypeId, that.getPartyRoleRelationshipTypeId());
+        else return Objects.equals(name, that.getName());
     }
 
     @Override

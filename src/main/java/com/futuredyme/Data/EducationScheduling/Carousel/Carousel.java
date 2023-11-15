@@ -94,6 +94,6 @@ public class Carousel implements Comparable<Carousel> {
 
     @Override
     public int compareTo(@NotNull Carousel o) {
-        return carouselOrdinal - o.carouselOrdinal;
+        return carouselOrdinal - o.getCarouselOrdinal();
     }
 }

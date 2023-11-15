@@ -3,7 +3,6 @@ package com.futuredyme.Data.Generic.Scheduling.Models;
 import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
-import jdk.jshell.EvalException;
 
 import java.time.DayOfWeek;
 import java.time.Duration;
@@ -94,7 +93,7 @@ public class CycleSubspan implements Comparable<CycleSubspan> {
 
         if (this.getZeroIndexedCycleDay() != other.getZeroIndexedCycleDay())
             return this.getZeroIndexedCycleDay() - other.getZeroIndexedCycleDay();
-        else return this.timeSpan.compareTo(other.timeSpan);
+        else return this.getTimeSpan().compareTo(other.getTimeSpan());
 
     }
 
@@ -103,7 +102,7 @@ public class CycleSubspan implements Comparable<CycleSubspan> {
     }
 
     public Duration getDuration() {
-        return Duration.between(timeSpan.getStartTimeDivision(), timeSpan.getEndTimeDivision());
+        return Duration.between(getTimeSpan().getStartTime(), getTimeSpan().getEndTime());
     }
 
     @Override
@@ -120,7 +119,7 @@ public class CycleSubspan implements Comparable<CycleSubspan> {
             return false;
         }
         CycleSubspan other = (CycleSubspan) obj;
-        return Objects.equals(this.id, other.id);
+        return Objects.equals(this.getId(), other.getId());
     }
 
     @Override
@@ -138,11 +137,11 @@ public class CycleSubspan implements Comparable<CycleSubspan> {
     }
 
     public LocalTime getStartTime() {
-        return timeSpan.getStartTimeDivision();
+        return timeSpan.getStartTime();
     }
 
     public LocalTime getEndTime() {
-        return timeSpan.getEndTimeDivision();
+        return timeSpan.getEndTime();
     }
 
     public Set<CycleSubspanJoin> getCycleSubspanJoins() {

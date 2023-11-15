@@ -37,7 +37,7 @@ public class TimeSpanKey implements Serializable {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof TimeSpanKey that)) return false;
-        return Objects.equals(startTimeId, that.startTimeId) && Objects.equals(endTimeId, that.endTimeId);
+        return Objects.equals(startTimeId, that.getStartTimeId()) && Objects.equals(endTimeId, that.getEndTimeId());
     }
 
     @Override

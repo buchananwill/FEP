@@ -28,7 +28,11 @@ public class TimeDivision implements Comparable<TimeDivision> {
 
     @Override
     public int compareTo(@NotNull TimeDivision o) {
-        return this.instant.compareTo(o.instant);
+        return this.instant.compareTo(o.getInstant());
+    }
+
+    public Long getId() {
+        return id;
     }
 
     public static class Factory {

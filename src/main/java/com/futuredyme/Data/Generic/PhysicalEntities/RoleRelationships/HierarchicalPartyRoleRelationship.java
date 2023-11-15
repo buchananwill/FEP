@@ -148,10 +148,10 @@ public class HierarchicalPartyRoleRelationship {
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
         var that = (HierarchicalPartyRoleRelationship) obj;
-        if (hierarchicalPartyRoleRelationshipId != null && that.hierarchicalPartyRoleRelationshipId != null)
-            return hierarchicalPartyRoleRelationshipId.equals(that.hierarchicalPartyRoleRelationshipId);
+        if (hierarchicalPartyRoleRelationshipId != null && that.getHierarchicalPartyRoleRelationshipId() != null)
+            return hierarchicalPartyRoleRelationshipId.equals(that.getHierarchicalPartyRoleRelationshipId());
         else
-            return Objects.equals(this.name, that.name) && Objects.equals(this.parentRole, that.parentRole) && Objects.equals(this.childRole, that.childRole);
+            return Objects.equals(this.name, that.getName()) && Objects.equals(this.parentRole, that.getParentRole()) && Objects.equals(this.childRole, that.getChildRole());
     }
 
     @Override

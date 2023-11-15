@@ -120,6 +120,6 @@ public class ServicePartyRole {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ServicePartyRole that)) return false;
-        return Objects.equals(partyRoleId, that.partyRoleId);
+        return Objects.equals(partyRoleId, that.getPartyRoleId());
     }
 }

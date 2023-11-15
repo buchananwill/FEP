@@ -104,9 +104,9 @@ public abstract class GenericEntityPatternInstance {
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
         var that = (GenericEntityPatternInstance) obj;
-        if (genericEntityPatternId != null && that.genericEntityPatternId != null)
-            return genericEntityPatternId.equals(that.genericEntityPatternId);
-        else return Objects.equals(this.name, that.name);
+        if (genericEntityPatternId != null && that.getGenericEntityPatternId() != null)
+            return genericEntityPatternId.equals(that.getGenericEntityPatternId());
+        else return Objects.equals(this.name, that.getName());
     }
 
     @Override

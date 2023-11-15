@@ -115,9 +115,9 @@ public class PartyRoleRelationship {
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
         var that = (PartyRoleRelationship) obj;
-        if (partyRoleRelationshipId != null && that.partyRoleRelationshipId != null)
-            return partyRoleRelationshipId.equals(that.partyRoleRelationshipId);
-        else return Objects.equals(this.name, that.name);
+        if (partyRoleRelationshipId != null && that.getPartyRoleRelationshipId() != null)
+            return partyRoleRelationshipId.equals(that.getPartyRoleRelationshipId());
+        else return Objects.equals(this.name, that.getName());
     }
 
     @Override

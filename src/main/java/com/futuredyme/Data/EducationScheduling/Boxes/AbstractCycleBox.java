@@ -284,7 +284,7 @@ public abstract class AbstractCycleBox implements TessellationBox<CycleFactory>,
         else return this.parentBox.getDegreeOfNesting() + 1;
     }
 
-    public int getID() {
+    public int getId() {
         return this.id;
     }
 }

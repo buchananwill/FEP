@@ -41,7 +41,7 @@ public class ServiceProductCyclePart implements Comparable<ServiceProductCyclePa
         return serviceProductCycle;
     }
 
-    public CycleSubspanGroup getCombinedCycleSubSpan() {
+    public CycleSubspanGroup getCycleSubpanGroup() {
         return cycleSubSpanGroup;
     }
 
@@ -51,14 +51,14 @@ public class ServiceProductCyclePart implements Comparable<ServiceProductCyclePa
 
     @Override
     public int compareTo(@NotNull ServiceProductCyclePart o) {
-        return cycleSubSpanGroup.compareTo(o.cycleSubSpanGroup);
+        return cycleSubSpanGroup.compareTo(o.getCycleSubpanGroup());
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ServiceProductCyclePart that)) return false;
-        return Objects.equals(cycleSubSpanGroup, that.cycleSubSpanGroup) && Objects.equals(serviceProduct, that.serviceProduct);
+        return cycleSubSpanGroup.equals(that.getCycleSubpanGroup()) && serviceProduct.equals(that.getServiceProduct());
     }
 
     @Override

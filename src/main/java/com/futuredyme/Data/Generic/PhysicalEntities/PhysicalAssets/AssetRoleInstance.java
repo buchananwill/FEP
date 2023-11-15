@@ -66,7 +66,7 @@ public class AssetRoleInstance {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof AssetRoleInstance assetRoleInstance)) return false;
-        return Objects.equals(assetRoleId, assetRoleInstance.assetRoleId);
+        return Objects.equals(assetRoleId, assetRoleInstance.getAssetRoleId());
     }
 
 }

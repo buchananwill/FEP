@@ -44,7 +44,7 @@ public class CycleFactoryWorker implements Worker<CycleFactory> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof CycleFactoryWorker that)) return false;
-        return Objects.equals(cycleSubSpan, that.cycleSubSpan);
+        return Objects.equals(cycleSubSpan, that.getCycleSubSpan());
     }
 
     @Override

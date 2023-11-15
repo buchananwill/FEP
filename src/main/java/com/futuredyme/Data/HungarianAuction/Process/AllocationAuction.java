@@ -65,7 +65,7 @@ public class AllocationAuction<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof AllocationAuction<?> that)) return false;
-        return auctionId == that.auctionId;
+        return auctionId == that.getAuctionId();
     }
 
     @Override

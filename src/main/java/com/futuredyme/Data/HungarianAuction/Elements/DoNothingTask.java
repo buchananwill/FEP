@@ -36,7 +36,7 @@ public class DoNothingTask<T> extends TaskRequest<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof DoNothingTask<?> that)) return false;
-        return id == that.id;
+        return id == that.getId();
     }
 
     @Override

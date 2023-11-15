@@ -81,8 +81,8 @@ public class AssetType {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof AssetType assetType)) return false;
-        if (assetTypeID != null && assetType.assetTypeID != null) return Objects.equals(assetTypeID, assetType.assetTypeID);
-        else return (name.equals(assetType.name) && isMoveable == assetType.isMoveable && isConsumable == assetType.isConsumable);
+        if (assetTypeID != null && assetType.assetTypeID != null) return Objects.equals(assetTypeID, assetType.getAssetTypeID());
+        else return (name.equals(assetType.getName()) && isMoveable == assetType.getMoveable() && isConsumable == assetType.getConsumable());
     }
 
     @Override

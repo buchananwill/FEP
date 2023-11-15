@@ -97,9 +97,9 @@ public class HierarchicalPartyRelationshipType {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof HierarchicalPartyRelationshipType that)) return false;
-        if (hierarchicalPartyRelationshipTypeId != null && that.hierarchicalPartyRelationshipTypeId != null)
-            return Objects.equals(hierarchicalPartyRelationshipTypeId, that.hierarchicalPartyRelationshipTypeId);
-        else return Objects.equals(name, that.name);
+        if (hierarchicalPartyRelationshipTypeId != null && that.getHierarchicalPartyRelationshipTypeId() != null)
+            return Objects.equals(hierarchicalPartyRelationshipTypeId, that.getHierarchicalPartyRelationshipTypeId());
+        else return Objects.equals(name, that.getName());
     }
 
     @Override

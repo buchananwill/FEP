@@ -105,14 +105,14 @@ public class SingleLayerCycleBox extends AbstractCycleBox {
 
     @Override
     public int hashCode() {
-        return Objects.hash(this.id);
+        return Objects.hash(this.getId());
     }
 
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (!(obj instanceof SingleLayerCycleBox otherCycleSet)) return false;
-        return id == otherCycleSet.id;
+        return id == otherCycleSet.getId();
     }
 
     @Override

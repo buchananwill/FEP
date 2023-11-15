@@ -61,9 +61,9 @@ public class AssetGroupType {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof AssetGroupType that)) return false;
-        if (assetGroupTypeId != null && that.assetGroupTypeId != null)
-            return Objects.equals(assetGroupTypeId, that.assetGroupTypeId);
-        else return Objects.equals(name, that.name);
+        if (assetGroupTypeId != null && that.getAssetGroupTypeId() != null)
+            return Objects.equals(assetGroupTypeId, that.getAssetGroupTypeId());
+        else return Objects.equals(name, that.getName());
     }
 
     @Override

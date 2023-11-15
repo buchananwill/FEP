@@ -4,26 +4,30 @@ import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class CarouselElement<T> {
-    private final int elementID;
+    private final int elementId;
 
     private final T mappedElement;
     private final static AtomicInteger elementCounter = new AtomicInteger();
 
     public CarouselElement(T mappedElement) {
         this.mappedElement = mappedElement;
-        elementID = elementCounter.getAndIncrement();
+        elementId = elementCounter.getAndIncrement();
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof CarouselElement<?> that)) return false;
-        return elementID == that.elementID;
+        return elementId == that.getElementId();
+    }
+
+    private int getElementId() {
+        return elementId;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(elementID);
+        return Objects.hash(elementId);
     }
 
     public T getMappedElement() {

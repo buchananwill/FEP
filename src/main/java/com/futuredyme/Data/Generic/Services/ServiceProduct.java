@@ -56,7 +56,7 @@ public class ServiceProduct {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ServiceProduct that)) return false;
-        return Objects.equals(serviceProductProvider, that.serviceProductProvider) && Objects.equals(serviceProductType, that.serviceProductType);
+        return Objects.equals(serviceProductProvider, that.getServiceProductProvider()) && Objects.equals(serviceProductType, that.getServiceProductType());
     }
 
     @Override

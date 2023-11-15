@@ -63,7 +63,7 @@ public class ServiceProductTypeClosure {
             if (this == o) return true;
             if (!(o instanceof com.futuredyme.Data.Generic.Services.ServiceProductTypeClosure that)) return false;
 
-            return depth == that.depth && Objects.equals(ancestor, that.ancestor) && Objects.equals(descendant, that.descendant);
+            return depth == that.getDepth() && Objects.equals(ancestor, that.getAncestor()) && Objects.equals(descendant, that.getDescendant());
         }
     }
 

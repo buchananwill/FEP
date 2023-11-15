@@ -50,6 +50,6 @@ public class ServiceProductCategoryTypeClosure {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ServiceProductCategoryTypeClosure that)) return false;
-        return depth == that.depth && Objects.equals(ancestor, that.ancestor) && Objects.equals(descendant, that.descendant);
+        return depth == that.getDepth() && Objects.equals(ancestor, that.getAncestor()) && Objects.equals(descendant, that.getDescendant());
     }
 }

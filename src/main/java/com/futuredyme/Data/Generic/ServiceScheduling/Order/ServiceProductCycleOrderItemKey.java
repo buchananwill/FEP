@@ -35,7 +35,7 @@ public class ServiceProductCycleOrderItemKey implements Serializable {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ServiceProductCycleOrderItemKey that)) return false;
-        return Objects.equals(serviceProductCycleOrder, that.serviceProductCycleOrder) && Objects.equals(serviceProductCycleSchema, that.serviceProductCycleSchema);
+        return Objects.equals(serviceProductCycleOrder, that.getServiceProductCycleOrder()) && Objects.equals(serviceProductCycleSchema, that.getServiceProductCycleSchema());
     }
 
     @Override

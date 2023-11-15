@@ -75,9 +75,9 @@ public class PartyGroupType {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof PartyGroupType that)) return false;
-        if (partyGroupTypeId != null && that.partyGroupTypeId != null)
-            return Objects.equals(partyGroupTypeId, that.partyGroupTypeId);
-        else return Objects.equals(name, that.name);
+        if (partyGroupTypeId != null && that.getPartyGroupTypeId() != null)
+            return Objects.equals(partyGroupTypeId, that.getPartyGroupTypeId());
+        else return Objects.equals(name, that.getName());
     }
 
     @Override

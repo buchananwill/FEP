@@ -117,7 +117,7 @@ public class ServiceProductCategoryType {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ServiceProductCategoryType that)) return false;
-        return Objects.equals(serviceProductCategoryTypeId, that.serviceProductCategoryTypeId);
+        return Objects.equals(serviceProductCategoryTypeId, that.getServiceProductCategoryTypeId());
 
     }
 

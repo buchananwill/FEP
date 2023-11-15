@@ -29,7 +29,11 @@ public class PersonName implements Comparable<PersonName>{
     @Override
     public int compareTo(@NotNull PersonName o) {
         if (this.equals(o)) return 0;
-        else return this.value.compareTo(o.value);
+        else return this.value.compareTo(o.getValue());
+    }
+
+    private String getValue() {
+        return value;
     }
 
     /**
@@ -48,7 +52,7 @@ public class PersonName implements Comparable<PersonName>{
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof PersonName name1)) return false;
-        return Objects.equals(value, name1.value);
+        return Objects.equals(value, name1.getValue());
     }
 
     @Override

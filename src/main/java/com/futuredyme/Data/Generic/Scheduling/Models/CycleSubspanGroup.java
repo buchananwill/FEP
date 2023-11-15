@@ -102,7 +102,7 @@ public class CycleSubspanGroup implements Comparable<CycleSubspanGroup> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof CycleSubspanGroup that)) return false;
-        return Objects.equals(cycleSubspanGroupId, that.cycleSubspanGroupId);
+        return Objects.equals(cycleSubspanGroupId, that.getCycleSubspanGroupId());
     }
 
     @Override

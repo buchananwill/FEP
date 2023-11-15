@@ -66,9 +66,9 @@ public class AssetRoleType {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof AssetRoleType that)) return false;
-        if (assetRoleTypeId != null && that.assetRoleTypeId != null)
-            return Objects.equals(assetRoleTypeId, that.assetRoleTypeId);
-        else return Objects.equals(name, that.name);
+        if (assetRoleTypeId != null && that.getAssetRoleTypeId() != null)
+            return Objects.equals(assetRoleTypeId, that.getAssetRoleTypeId());
+        else return Objects.equals(name, that.getName());
     }
 
     @Override

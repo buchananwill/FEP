@@ -94,9 +94,9 @@ public abstract class GenericEntityPatternType {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof GenericEntityPatternType that)) return false;
-        if (genericEntityPatternTypeId != null && that.genericEntityPatternTypeId != null)
-            return Objects.equals(genericEntityPatternTypeId, that.genericEntityPatternTypeId);
-        else return Objects.equals(name, that.name);
+        if (genericEntityPatternTypeId != null && that.getGenericEntityPatternTypeId() != null)
+            return Objects.equals(genericEntityPatternTypeId, that.getGenericEntityPatternTypeId());
+        else return Objects.equals(name, that.getName());
     }
 
     @Override

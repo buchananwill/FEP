@@ -42,7 +42,7 @@ public class UtilizationType {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof UtilizationType that)) return false;
-        return Objects.equals(utilizationTypeID, that.utilizationTypeID);
+        return Objects.equals(utilizationTypeID, that.getUtilizationTypeID());
     }
 
     @Override

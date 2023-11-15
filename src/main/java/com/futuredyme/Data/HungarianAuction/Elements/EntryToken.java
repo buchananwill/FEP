@@ -11,7 +11,7 @@ public final class EntryToken<T> {
 
     private static final AtomicInteger tokenCounter = new AtomicInteger();
 
-    private final int ID;
+    private final int id;
 
     private boolean auctionIsLive = false;
 
@@ -20,7 +20,7 @@ public final class EntryToken<T> {
      */
     public EntryToken(int size) {
         this.size = size;
-        ID = tokenCounter.getAndIncrement();
+        id = tokenCounter.getAndIncrement();
     }
 
     public int size() {
@@ -32,19 +32,23 @@ public final class EntryToken<T> {
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
         var that = (EntryToken) obj;
-        return this.ID == that.ID;
+        return this.id == that.getId();
+    }
+
+    private int getId() {
+        return id;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(ID);
+        return Objects.hash(id);
     }
 
     @Override
     public String toString() {
         return "EntryToken[" +
                 "size=" + size +
-                ", ID="+ ID + ']';
+                ", ID="+ id + ']';
     }
 
     public boolean isAuctionIsLive() {

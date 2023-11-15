@@ -185,7 +185,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
 
     private CycleSubspanGroup retrieveCombinedCycleSubSpan(WorkerGrouping<CycleFactory> workerGrouping) {
         if (workerGrouping instanceof CycleFactoryWorkerGrouping)
-            return ((CycleFactoryWorkerGrouping) workerGrouping).getCombinedCycleSubSpan();
+            return ((CycleFactoryWorkerGrouping) workerGrouping).getCycleSubspanGroup();
         throw new IllegalArgumentException("Cannot handle workerGrouping not of type CycleFactoryWorkerGrouping");
     }
 
@@ -310,7 +310,11 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof CycleFactory cycleFactory)) return false;
-        return Objects.equals(serviceProductCycle, cycleFactory.serviceProductCycle);
+        return Objects.equals(serviceProductCycle, cycleFactory.getServiceProductCycle());
+    }
+
+    protected ServiceProductCycle getServiceProductCycle() {
+        return serviceProductCycle;
     }
 
     @Override

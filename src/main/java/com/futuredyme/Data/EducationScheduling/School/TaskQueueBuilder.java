@@ -36,7 +36,7 @@ public class TaskQueueBuilder {
             MultiLayerCycleBox box1 = taskBatchMultiLayerCycleBoxMap.get(batch1);
             MultiLayerCycleBox box2 = taskBatchMultiLayerCycleBoxMap.get(batch2);
             if (box1!=null && box2 != null)
-                return box1.getID() - box2.getID();
+                return box1.getId() - box2.getId();
             else return 0;
         };
         Comparator<TaskBatch<CycleFactory>> taskLength = Comparator.comparing(TaskBatch::getTaskLength);

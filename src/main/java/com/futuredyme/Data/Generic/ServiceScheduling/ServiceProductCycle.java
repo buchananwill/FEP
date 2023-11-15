@@ -98,7 +98,7 @@ public ServiceProductCycle shallowCopyThisCycle() {
     }
 
     public Stream<CycleSubspan> stream() {
-        return serviceProductCycleParts.stream().sorted().map(ServiceProductCyclePart::getCombinedCycleSubSpan).flatMap(CycleSubspanGroup::streamPeriods);
+        return serviceProductCycleParts.stream().sorted().map(ServiceProductCyclePart::getCycleSubpanGroup).flatMap(CycleSubspanGroup::streamPeriods);
     }
 
     public int getVacancies() {
@@ -129,7 +129,7 @@ public ServiceProductCycle shallowCopyThisCycle() {
     }
 
     public Set<CycleSubspan> getAllSubspans() {
-        return serviceProductCycleParts.stream().sorted().map(ServiceProductCyclePart::getCombinedCycleSubSpan).flatMap(CycleSubspanGroup::streamPeriods).collect(Collectors.toCollection(TreeSet::new));
+        return serviceProductCycleParts.stream().sorted().map(ServiceProductCyclePart::getCycleSubpanGroup).flatMap(CycleSubspanGroup::streamPeriods).collect(Collectors.toCollection(TreeSet::new));
     }
 
     public boolean removeCombinedCycleSubspan(CycleSubspanGroup cycleSubSpanGroup) {

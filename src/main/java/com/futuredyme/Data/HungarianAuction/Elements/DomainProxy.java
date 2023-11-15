@@ -23,7 +23,11 @@ public class DomainProxy<T> implements WorkerGrouping<T>{
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof DomainProxy<?> that)) return false;
-        return proxySize == that.proxySize && Objects.equals(proxySet, that.proxySet);
+        return proxySize == that.getProxySize() && Objects.equals(proxySet, that.proxySet);
+    }
+
+    private int getProxySize() {
+        return proxySize;
     }
 
     @Override

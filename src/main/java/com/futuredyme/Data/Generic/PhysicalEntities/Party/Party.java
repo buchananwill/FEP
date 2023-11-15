@@ -38,6 +38,6 @@ public abstract class Party {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof Party party)) return false;
-        return Objects.equals(party_id, party.party_id);
+        return Objects.equals(party_id, party.getParty_id());
     }
 }

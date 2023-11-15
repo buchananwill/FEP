@@ -74,9 +74,9 @@ public abstract class AbstractPartyRoleType {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         AbstractPartyRoleType that = (AbstractPartyRoleType) o;
-        if (partyRoleTypeId != null && that.partyRoleTypeId != null)
-            return Objects.equals(partyRoleTypeId, that.partyRoleTypeId);
-        else return Objects.equals(name, that.name);
+        if (partyRoleTypeId != null && that.getPartyRoleTypeId() != null)
+            return Objects.equals(partyRoleTypeId, that.getPartyRoleTypeId());
+        else return Objects.equals(name, that.getName());
     }
 
     @Override

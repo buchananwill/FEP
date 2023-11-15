@@ -63,7 +63,7 @@ public class Asset {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof Asset asset)) return false;
-        return Objects.equals(assetId, asset.assetId);
+        return Objects.equals(assetId, asset.getAssetId());
     }
 
     @Override
