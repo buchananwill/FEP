@@ -14,7 +14,7 @@ public abstract class AbstractPartyRoleType {
     String name = "";
     @Id
     @GeneratedValue
-    protected Integer partyRoleTypeId;
+    protected Integer id;
     private boolean personCanPerformRole = true;
     private boolean partyGroupCanPerformRole = true;
     private long roleInstanceLimit = Long.MAX_VALUE;
@@ -40,12 +40,12 @@ public abstract class AbstractPartyRoleType {
         this.partyGroupCanPerformRole = partyGroupCanPerformRole;
     }
 
-    public Integer getPartyRoleTypeId() {
-        return partyRoleTypeId;
+    public Integer getId() {
+        return id;
     }
 
-    public void setPartyRoleTypeId(Integer partyRoleTypeId) {
-        this.partyRoleTypeId = partyRoleTypeId;
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public String getName() {
@@ -64,8 +64,8 @@ public abstract class AbstractPartyRoleType {
 
     @Override
     public int hashCode() {
-        if (partyRoleTypeId != null)
-            return Objects.hash(partyRoleTypeId);
+        if (id != null)
+            return Objects.hash(id);
         else return Objects.hash(name);
     }
 
@@ -74,8 +74,8 @@ public abstract class AbstractPartyRoleType {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         AbstractPartyRoleType that = (AbstractPartyRoleType) o;
-        if (partyRoleTypeId != null && that.getPartyRoleTypeId() != null)
-            return Objects.equals(partyRoleTypeId, that.getPartyRoleTypeId());
+        if (id != null && that.getId() != null)
+            return Objects.equals(id, that.getId());
         else return Objects.equals(name, that.getName());
     }
 

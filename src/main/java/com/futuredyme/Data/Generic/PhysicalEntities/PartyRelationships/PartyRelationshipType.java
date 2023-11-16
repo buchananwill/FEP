@@ -15,7 +15,7 @@ public class PartyRelationshipType {
     Set<PartyRelationship> partyRelationships = new HashSet<>();
     @Id
     @GeneratedValue
-    private Long partyRelationshipTypeId;
+    private Integer id;
     @ManyToOne(fetch = FetchType.LAZY)
     private PartyRelationshipType parentType;
     @OneToMany(mappedBy = "parentType", fetch = FetchType.LAZY)
@@ -55,8 +55,8 @@ public class PartyRelationshipType {
         return this;
     }
 
-    public Long getPartyRelationshipTypeId() {
-        return partyRelationshipTypeId;
+    public Integer getId() {
+        return id;
     }
 
     public String getName() {
@@ -75,8 +75,8 @@ public class PartyRelationshipType {
 
     @Override
     public int hashCode() {
-        if (partyRelationshipTypeId != null)
-            return Objects.hash(partyRelationshipTypeId);
+        if (id != null)
+            return Objects.hash(id);
         else return Objects.hash(name);
     }
 
@@ -84,8 +84,8 @@ public class PartyRelationshipType {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof PartyRelationshipType that)) return false;
-        if (partyRelationshipTypeId != null && that.getPartyRelationshipTypeId() != null)
-            return Objects.equals(partyRelationshipTypeId, that.getPartyRelationshipTypeId());
+        if (id != null && that.getId() != null)
+            return Objects.equals(id, that.getId());
         else return Objects.equals(name, that.getName());
     }
 

@@ -16,7 +16,7 @@ public class AssetRoleType {
     Set<AssetRoleInstance> assetRoleTypeInstances = new HashSet<>();
     @Id
     @GeneratedValue
-    private Integer assetRoleTypeId;
+    private Integer id;
 
     public AssetRoleType() {
     }
@@ -33,12 +33,12 @@ public class AssetRoleType {
         this.assetRoleTypeInstances = assetRolesOfTypeInstance;
     }
 
-    public Integer getAssetRoleTypeId() {
-        return assetRoleTypeId;
+    public Integer getId() {
+        return id;
     }
 
-    public void setAssetRoleTypeId(Integer assetRoleTypeId) {
-        this.assetRoleTypeId = assetRoleTypeId;
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public String getName() {
@@ -57,8 +57,8 @@ public class AssetRoleType {
 
     @Override
     public int hashCode() {
-        if (assetRoleTypeId != null)
-            return Objects.hash(assetRoleTypeId);
+        if (id != null)
+            return Objects.hash(id);
         else return Objects.hash(name);
     }
 
@@ -66,8 +66,8 @@ public class AssetRoleType {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof AssetRoleType that)) return false;
-        if (assetRoleTypeId != null && that.getAssetRoleTypeId() != null)
-            return Objects.equals(assetRoleTypeId, that.getAssetRoleTypeId());
+        if (id != null && that.getId() != null)
+            return Objects.equals(id, that.getId());
         else return Objects.equals(name, that.getName());
     }
 

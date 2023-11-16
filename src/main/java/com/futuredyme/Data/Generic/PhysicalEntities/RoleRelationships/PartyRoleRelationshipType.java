@@ -15,7 +15,7 @@ public class PartyRoleRelationshipType {
     Set<PartyRoleRelationship> partyRoleRelationships = new HashSet<>();
     @Id
     @GeneratedValue
-    private Long partyRoleRelationshipTypeId;
+    private Long id;
     @ManyToOne
     private PartyRoleRelationshipType parentType;
     @OneToMany(mappedBy = "parentType")
@@ -55,12 +55,12 @@ public class PartyRoleRelationshipType {
         return this;
     }
 
-    public Long getPartyRoleRelationshipTypeId() {
-        return partyRoleRelationshipTypeId;
+    public Long getId() {
+        return id;
     }
 
-    public PartyRoleRelationshipType setPartyRoleRelationshipTypeId(Long conceptualAssetTypeId) {
-        this.partyRoleRelationshipTypeId = conceptualAssetTypeId;
+    public PartyRoleRelationshipType setId(Long conceptualAssetTypeId) {
+        this.id = conceptualAssetTypeId;
         return this;
     }
 
@@ -80,8 +80,8 @@ public class PartyRoleRelationshipType {
 
     @Override
     public int hashCode() {
-        if (partyRoleRelationshipTypeId != null)
-            return Objects.hash(partyRoleRelationshipTypeId);
+        if (id != null)
+            return Objects.hash(id);
         else return Objects.hash(name);
     }
 
@@ -89,8 +89,8 @@ public class PartyRoleRelationshipType {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof PartyRoleRelationshipType that)) return false;
-        if (partyRoleRelationshipTypeId != null && that.getPartyRoleRelationshipTypeId() != null)
-            return Objects.equals(partyRoleRelationshipTypeId, that.getPartyRoleRelationshipTypeId());
+        if (id != null && that.getId() != null)
+            return Objects.equals(id, that.getId());
         else return Objects.equals(name, that.getName());
     }
 

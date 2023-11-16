@@ -3,7 +3,6 @@ package com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets;
 import jakarta.persistence.*;
 
 import java.util.Objects;
-import java.util.UUID;
 
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
@@ -11,7 +10,7 @@ public class Asset {
 
     @Id
     @GeneratedValue
-    private Long assetId;
+    private Integer id;
 
     private String name;
 
@@ -30,12 +29,12 @@ public class Asset {
         this.name = name;
     }
 
-    public Long getAssetId() {
-        return assetId;
+    public Integer getId() {
+        return id;
     }
 
-    public void setAssetId(Long assetId) {
-        this.assetId = assetId;
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public String getName() {
@@ -56,14 +55,14 @@ public class Asset {
 
     @Override
     public int hashCode() {
-        return Objects.hash(assetId);
+        return Objects.hash(id);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof Asset asset)) return false;
-        return Objects.equals(assetId, asset.getAssetId());
+        return Objects.equals(id, asset.getId());
     }
 
     @Override

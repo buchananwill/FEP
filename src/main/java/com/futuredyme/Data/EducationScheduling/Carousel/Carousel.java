@@ -24,7 +24,7 @@ public class Carousel implements Comparable<Carousel>, Nameable {
 
     @Id
     @GeneratedValue
-    private Long carouselId;
+    private Integer id;
     private String name;
     private Integer carouselOrdinal;
     @ManyToOne(fetch = FetchType.LAZY)
@@ -40,8 +40,8 @@ public class Carousel implements Comparable<Carousel>, Nameable {
         this.yearGroupProductCategory = serviceProductGroup;
     }
 
-    public Long getCarouselId() {
-        return carouselId;
+    public Integer getId() {
+        return id;
     }
 
     public Set<ServiceProductCycleSchema> getCarouselCourses() {

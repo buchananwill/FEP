@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ElectiveDTO {
-    Long carouselId;
+    Integer carouselId;
     Integer courseCarouselId;
 
     String uuid;
@@ -38,11 +38,11 @@ public class ElectiveDTO {
         return this;
     }
 
-    public Long getCarouselId() {
+    public Integer getCarouselId() {
         return carouselId;
     }
 
-    public ElectiveDTO setCarouselId(Long carouselId) {
+    public ElectiveDTO setCarouselId(Integer carouselId) {
         this.carouselId = carouselId;
         return this;
     }

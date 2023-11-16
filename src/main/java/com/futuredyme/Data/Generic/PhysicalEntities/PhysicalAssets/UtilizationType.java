@@ -11,7 +11,7 @@ public class UtilizationType {
 
     @Id
     @GeneratedValue
-    private Long utilizationTypeID;
+    private Integer id;
 
     private String utilizationTypeName;
 
@@ -22,12 +22,12 @@ public class UtilizationType {
         this.utilizationTypeName = utilizationTypeName;
     }
 
-    public Long getUtilizationTypeID() {
-        return utilizationTypeID;
+    public Integer getId() {
+        return id;
     }
 
-    public void setUtilizationTypeID(Long utilizationTypeID) {
-        this.utilizationTypeID = utilizationTypeID;
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public String getUtilizationTypeName() {
@@ -42,11 +42,11 @@ public class UtilizationType {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof UtilizationType that)) return false;
-        return Objects.equals(utilizationTypeID, that.getUtilizationTypeID());
+        return Objects.equals(id, that.getId());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(utilizationTypeID);
+        return Objects.hash(id);
     }
 }

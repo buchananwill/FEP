@@ -41,7 +41,7 @@ public class StudentService {
         try (Session session = sessionFactory.openSession()) {
             tx = session.beginTransaction();
             List<UserPartyRole> studentRoles = HibernateQuery.getStudentRoles(session);
-            Set<Integer> setOfPartyRoleIds = studentRoles.stream().map(ServicePartyRole::getPartyRoleId).collect(Collectors.toSet());
+            Set<Integer> setOfPartyRoleIds = studentRoles.stream().map(ServicePartyRole::getId).collect(Collectors.toSet());
             Map<Long, Person> personsFromRoleIds = HibernateQuery.getPersonsFromRoleIds(session, setOfPartyRoleIds);
             studentRoles.stream().map(studentRole ->
                     StudentDTO.extractFromUserPartyRoleAndPerson(studentRole, personsFromRoleIds.get(studentRole.getPartyAssignedToRole().getId())))

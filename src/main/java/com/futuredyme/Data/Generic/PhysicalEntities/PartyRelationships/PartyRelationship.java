@@ -13,8 +13,8 @@ import java.util.Objects;
 public class PartyRelationship {
     @Id
     @GeneratedValue
-    @Column(name = "party_relationship_id")
-    private Long partyRelationshipId;
+    @Column(name = "id")
+    private Integer id;
     private String name;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     @JoinColumn(name = "party_relationship_type")
@@ -67,12 +67,12 @@ public class PartyRelationship {
 
     }
 
-    public Long getPartyRelationshipId() {
-        return partyRelationshipId;
+    public Integer getId() {
+        return id;
     }
 
-    public void setPartyRelationshipId(Long subjectId) {
-        this.partyRelationshipId = subjectId;
+    public void setId(Integer subjectId) {
+        this.id = subjectId;
     }
 
     public String getName() {
@@ -85,7 +85,7 @@ public class PartyRelationship {
 
     @Override
     public int hashCode() {
-        if (partyRelationshipId != null) return Objects.hash(partyRelationshipId);
+        if (id != null) return Objects.hash(id);
         else return Objects.hash(name);
     }
 
@@ -94,8 +94,8 @@ public class PartyRelationship {
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
         var that = (PartyRelationship) obj;
-        if (partyRelationshipId != null && that.getPartyRelationshipId() != null)
-            return partyRelationshipId.equals(that.getPartyRelationshipId());
+        if (id != null && that.getId() != null)
+            return id.equals(that.getId());
         else return Objects.equals(this.name, that.getName());
     }
 

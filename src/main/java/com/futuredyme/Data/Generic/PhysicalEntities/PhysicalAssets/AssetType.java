@@ -15,8 +15,7 @@ public class AssetType {
 
     @Id
     @GeneratedValue
-    @Column(name = "asset_type_id")
-    private Integer assetTypeID;
+    private Integer id;
 
     @Column(name = "name")
     private String name = "";
@@ -53,12 +52,12 @@ public class AssetType {
         this.name = name;
     }
 
-    public Integer getAssetTypeID() {
-        return assetTypeID;
+    public Integer getId() {
+        return id;
     }
 
-    public void setAssetTypeID(Integer assetTypeID) {
-        this.assetTypeID = assetTypeID;
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public Boolean getMoveable() {
@@ -81,13 +80,13 @@ public class AssetType {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof AssetType assetType)) return false;
-        if (assetTypeID != null && assetType.assetTypeID != null) return Objects.equals(assetTypeID, assetType.getAssetTypeID());
+        if (id != null && assetType.id != null) return Objects.equals(id, assetType.getId());
         else return (name.equals(assetType.getName()) && isMoveable == assetType.getMoveable() && isConsumable == assetType.getConsumable());
     }
 
     @Override
     public int hashCode() {
-        if (assetTypeID != null) return Objects.hash(assetTypeID);
+        if (id != null) return Objects.hash(id);
         else return Objects.hash(name, isMoveable, isConsumable);
 
     }

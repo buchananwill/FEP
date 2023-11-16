@@ -19,7 +19,7 @@ public class TimeSpan implements Comparable<TimeSpan> {
 
     @GeneratedValue
     @EmbeddedId
-    private TimeSpanKey timeSpanId = new TimeSpanKey();
+    private TimeSpanKey id = new TimeSpanKey();
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
     @MapsId("startTimeId") // Corresponds to startTimeId in TimeSpanKey
@@ -103,12 +103,8 @@ public class TimeSpan implements Comparable<TimeSpan> {
         return this.startTimeDivision.equals(timeSpan.getStartTimeDivision()) && endTimeDivision.equals(timeSpan.getEndTimeDivision());
     }
 
-    public TimeSpanKey getTimeSpanId() {
-        return timeSpanId;
-    }
-
-    public void setTimeSpanId(TimeSpanKey timeSpanId) {
-        this.timeSpanId = timeSpanId;
+    public TimeSpanKey getId() {
+        return id;
     }
 
     public Collection<CycleSubspan> getCycleSubspans() {

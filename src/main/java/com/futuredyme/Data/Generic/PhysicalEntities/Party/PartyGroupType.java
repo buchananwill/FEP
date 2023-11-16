@@ -14,7 +14,7 @@ public class PartyGroupType {
     Set<PartyGroup> partyGroupsOfType = new HashSet<>();
     @Id
     @GeneratedValue
-    private Integer partyGroupTypeId;
+    private Integer id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     private PartyGroupType parentType;
@@ -42,13 +42,10 @@ public class PartyGroupType {
         this.partyGroupsOfType = partyGroupsOfType;
     }
 
-    public Integer getPartyGroupTypeId() {
-        return partyGroupTypeId;
+    public Integer getId() {
+        return id;
     }
 
-    public void setPartyGroupTypeId(Integer partyGroupTypeId) {
-        this.partyGroupTypeId = partyGroupTypeId;
-    }
 
     public String getName() {
         return name;
@@ -66,8 +63,8 @@ public class PartyGroupType {
 
     @Override
     public int hashCode() {
-        if (partyGroupTypeId != null)
-            return Objects.hash(partyGroupTypeId);
+        if (id != null)
+            return Objects.hash(id);
         else return Objects.hash(name);
     }
 
@@ -75,8 +72,8 @@ public class PartyGroupType {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof PartyGroupType that)) return false;
-        if (partyGroupTypeId != null && that.getPartyGroupTypeId() != null)
-            return Objects.equals(partyGroupTypeId, that.getPartyGroupTypeId());
+        if (id != null && that.getId() != null)
+            return Objects.equals(id, that.getId());
         else return Objects.equals(name, that.getName());
     }
 

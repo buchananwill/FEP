@@ -7,7 +7,7 @@ public class ClassRoomDTO {
     private String floor;
     private String building;
 
-    public ClassRoomDTO(Long uuid, String name) {
+    public ClassRoomDTO(Integer uuid, String name) {
         this.name = name;
         this.uuid = uuid.toString();
     }

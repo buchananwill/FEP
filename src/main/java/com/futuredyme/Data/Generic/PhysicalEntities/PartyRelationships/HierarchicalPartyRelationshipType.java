@@ -16,7 +16,7 @@ public class HierarchicalPartyRelationshipType {
     @Id
     @GeneratedValue
     @Column(name = "id")
-    private Long hierarchicalPartyRelationshipTypeId;
+    private Integer id;
     @ManyToOne(fetch = FetchType.LAZY)
     private HierarchicalPartyRelationshipType parentType;
     @OneToMany(mappedBy = "parentType", fetch = FetchType.LAZY)
@@ -63,13 +63,8 @@ public class HierarchicalPartyRelationshipType {
         return this;
     }
 
-    public Long getHierarchicalPartyRelationshipTypeId() {
-        return hierarchicalPartyRelationshipTypeId;
-    }
-
-    private HierarchicalPartyRelationshipType setHierarchicalPartyRelationshipTypeId(Long conceptualAssetTypeId) {
-        this.hierarchicalPartyRelationshipTypeId = conceptualAssetTypeId;
-        return this;
+    public Integer getId() {
+        return id;
     }
 
     public String getName() {
@@ -88,8 +83,8 @@ public class HierarchicalPartyRelationshipType {
 
     @Override
     public int hashCode() {
-        if (hierarchicalPartyRelationshipTypeId != null)
-            return Objects.hash(hierarchicalPartyRelationshipTypeId);
+        if (id != null)
+            return Objects.hash(id);
         else return Objects.hash(name);
     }
 
@@ -97,8 +92,8 @@ public class HierarchicalPartyRelationshipType {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof HierarchicalPartyRelationshipType that)) return false;
-        if (hierarchicalPartyRelationshipTypeId != null && that.getHierarchicalPartyRelationshipTypeId() != null)
-            return Objects.equals(hierarchicalPartyRelationshipTypeId, that.getHierarchicalPartyRelationshipTypeId());
+        if (id != null && that.getId() != null)
+            return Objects.equals(id, that.getId());
         else return Objects.equals(name, that.getName());
     }
 

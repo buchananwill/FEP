@@ -10,7 +10,7 @@ public class AssetConsumptionRecord {
 
     @Id
     @GeneratedValue
-    private Long recordID;
+    private Long id;
 
     @OneToOne
     @PrimaryKeyJoinColumn(name = "asset_id")
@@ -32,12 +32,8 @@ public class AssetConsumptionRecord {
         this.consumption = consumption;
     }
 
-    public Long getRecordID() {
-        return recordID;
-    }
-
-    public void setRecordID(Long recordID) {
-        this.recordID = recordID;
+    public Long getId() {
+        return id;
     }
 
     public Asset getAsset() {

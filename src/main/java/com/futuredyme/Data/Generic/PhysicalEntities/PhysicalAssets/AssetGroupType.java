@@ -5,14 +5,13 @@ import jakarta.persistence.*;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
-import java.util.UUID;
 
 @Entity
 public class AssetGroupType {
 
     @Id
     @GeneratedValue
-    private Integer assetGroupTypeId;
+    private Integer id;
 
     @Column(unique = true)
     String name = "";
@@ -35,12 +34,12 @@ public class AssetGroupType {
         this.name = name;
     }
 
-    public Integer getAssetGroupTypeId() {
-        return assetGroupTypeId;
+    public Integer getId() {
+        return id;
     }
 
-    public void setAssetGroupTypeId(Integer assetGroupTypeId) {
-        this.assetGroupTypeId = assetGroupTypeId;
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public String getName() {
@@ -61,15 +60,15 @@ public class AssetGroupType {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof AssetGroupType that)) return false;
-        if (assetGroupTypeId != null && that.getAssetGroupTypeId() != null)
-            return Objects.equals(assetGroupTypeId, that.getAssetGroupTypeId());
+        if (id != null && that.getId() != null)
+            return Objects.equals(id, that.getId());
         else return Objects.equals(name, that.getName());
     }
 
     @Override
     public int hashCode() {
-        if (assetGroupTypeId != null)
-            return Objects.hash(assetGroupTypeId);
+        if (id != null)
+            return Objects.hash(id);
         else return Objects.hash(name);
     }
 

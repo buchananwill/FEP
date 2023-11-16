@@ -13,7 +13,7 @@ public abstract class GenericEntityPatternType {
     Set<GenericEntityPatternInstance> genericEntityPatternInstances = new HashSet<>();
     @Id
     @GeneratedValue
-    private Long genericEntityPatternTypeId;
+    private Integer id;
     @ManyToOne(fetch = FetchType.LAZY)
     private GenericEntityPatternType parentType;
     @OneToMany(mappedBy = "parentType", fetch = FetchType.LAZY)
@@ -60,12 +60,12 @@ public abstract class GenericEntityPatternType {
         return this;
     }
 
-    public Long getGenericEntityPatternTypeId() {
-        return genericEntityPatternTypeId;
+    public Integer getId() {
+        return id;
     }
 
-    public GenericEntityPatternType setGenericEntityPatternTypeId(Long conceptualAssetTypeId) {
-        this.genericEntityPatternTypeId = conceptualAssetTypeId;
+    public GenericEntityPatternType setId(Integer conceptualAssetTypeId) {
+        this.id = conceptualAssetTypeId;
         return this;
     }
 
@@ -85,8 +85,8 @@ public abstract class GenericEntityPatternType {
 
     @Override
     public int hashCode() {
-        if (genericEntityPatternTypeId != null)
-            return Objects.hash(genericEntityPatternTypeId);
+        if (id != null)
+            return Objects.hash(id);
         else return Objects.hash(name);
     }
 
@@ -94,8 +94,8 @@ public abstract class GenericEntityPatternType {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof GenericEntityPatternType that)) return false;
-        if (genericEntityPatternTypeId != null && that.getGenericEntityPatternTypeId() != null)
-            return Objects.equals(genericEntityPatternTypeId, that.getGenericEntityPatternTypeId());
+        if (id != null && that.getId() != null)
+            return Objects.equals(id, that.getId());
         else return Objects.equals(name, that.getName());
     }
 

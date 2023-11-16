@@ -16,7 +16,7 @@ public class PartyRoleRelationship {
     @Id
     @GeneratedValue
     @Column(name = "party_role_relationship_id")
-    private Long partyRoleRelationshipId;
+    private Integer id;
     private String name;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "party_role_relationship_type")
@@ -88,12 +88,12 @@ public class PartyRoleRelationship {
 
     }
 
-    public Long getPartyRoleRelationshipId() {
-        return partyRoleRelationshipId;
+    public Integer getId() {
+        return id;
     }
 
-    public void setPartyRoleRelationshipId(Long subjectId) {
-        this.partyRoleRelationshipId = subjectId;
+    public void setId(Integer subjectId) {
+        this.id = subjectId;
     }
 
     public String getName() {
@@ -106,7 +106,7 @@ public class PartyRoleRelationship {
 
     @Override
     public int hashCode() {
-        if (partyRoleRelationshipId != null) return Objects.hash(partyRoleRelationshipId);
+        if (id != null) return Objects.hash(id);
         else return Objects.hash(name);
     }
 
@@ -115,8 +115,8 @@ public class PartyRoleRelationship {
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
         var that = (PartyRoleRelationship) obj;
-        if (partyRoleRelationshipId != null && that.getPartyRoleRelationshipId() != null)
-            return partyRoleRelationshipId.equals(that.getPartyRoleRelationshipId());
+        if (id != null && that.getId() != null)
+            return id.equals(that.getId());
         else return Objects.equals(this.name, that.getName());
     }
 

@@ -12,15 +12,15 @@ import java.util.UUID;
 public final class CategoryBandwidthToken {
 
     @Id
-    private UUID uuid;
+    private UUID id;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     private ServiceProductCategory subjectProductCategory;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     private ServiceProductCategory yearGroupProductCategory;
     private Integer value;
 
-    public CategoryBandwidthToken(UUID uuid, ServiceProductCategory subjectProductCategory, ServiceProductCategory yearGroupProductCategory, Integer value) {
-        this.uuid = uuid;
+    public CategoryBandwidthToken(UUID id, ServiceProductCategory subjectProductCategory, ServiceProductCategory yearGroupProductCategory, Integer value) {
+        this.id = id;
         this.subjectProductCategory = subjectProductCategory;
         this.yearGroupProductCategory = yearGroupProductCategory;
         this.value = value;
@@ -29,8 +29,8 @@ public final class CategoryBandwidthToken {
     public CategoryBandwidthToken() {
     }
 
-    public UUID getUuid() {
-        return uuid;
+    public UUID getId() {
+        return id;
     }
 
     public ServiceProductCategory getSubjectProductCategory() {
@@ -50,7 +50,7 @@ public final class CategoryBandwidthToken {
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
         var that = (CategoryBandwidthToken) obj;
-        return Objects.equals(this.getUuid(), that.getUuid()) &&
+        return Objects.equals(this.getId(), that.getId()) &&
                 Objects.equals(this.getSubjectProductCategory(), that.getSubjectProductCategory()) &&
                 Objects.equals(this.getYearGroupProductCategory(), that.getYearGroupProductCategory()) &&
                 Objects.equals(this.getValue(), that.getValue());
@@ -58,13 +58,13 @@ public final class CategoryBandwidthToken {
 
     @Override
     public int hashCode() {
-        return Objects.hash(uuid, subjectProductCategory, yearGroupProductCategory, value);
+        return Objects.hash(id, subjectProductCategory, yearGroupProductCategory, value);
     }
 
     @Override
     public String toString() {
         return "CategoryBandwidthToken[" +
-                "uuid=" + uuid + ", " +
+                "uuid=" + id + ", " +
                 "serviceProductCategory=" + subjectProductCategory + ", " +
                 "serviceProductGroup=" + yearGroupProductCategory + ", " +
                 "value=" + value + ']';

@@ -1,6 +1,5 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound;
 
-import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.Asset;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetGroupType;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetType;
@@ -44,7 +43,7 @@ public class PremisesService {
 
             Map<String, ClassRoomDTO> idToDTOMap = schoolPremises.getFlattenedAssetSet().stream()
                     .filter(asset -> asset.getAssetType().equals(classroom))
-                    .map(asset -> new ClassRoomDTO(asset.getAssetId(), asset.getName()))
+                    .map(asset -> new ClassRoomDTO(asset.getId(), asset.getName()))
                     .collect(Collectors.toMap(
                             ClassRoomDTO::getUuid,
                             Function.identity()
@@ -56,11 +55,11 @@ public class PremisesService {
                             AssetGroupType groupType = assetGroup.getAssetGroupType();
                             if (groupType.equals(building)) {
                                 assetGroup.getFlattenedAssetSet().stream().filter(asset1 -> asset1.getAssetType().equals(classroom))
-                                        .forEach(asset1 -> idToDTOMap.get(asset1.getAssetId().toString()).setBuilding(assetGroup.getName()));
+                                        .forEach(asset1 -> idToDTOMap.get(asset1.getId().toString()).setBuilding(assetGroup.getName()));
                             }
                             if (groupType.equals(floor)) {
                                 assetGroup.getFlattenedAssetSet().stream().filter(asset1 -> asset1.getAssetType().equals(classroom))
-                                        .forEach(asset1 -> idToDTOMap.get(asset1.getAssetId().toString()).setFloor(assetGroup.getName()));
+                                        .forEach(asset1 -> idToDTOMap.get(asset1.getId().toString()).setFloor(assetGroup.getName()));
                             }
                         }
                     });

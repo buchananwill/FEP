@@ -13,7 +13,7 @@ import java.util.stream.Stream;
 @NamedEntityGraph(
         name = EntityGraphNames.CYCLE_SUBSPAN_GROUP,
         attributeNodes = {
-                @NamedAttributeNode(value = "cycleSubspanGroupId"),
+                @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "cycleSubspanJoins")
         }
 )
@@ -25,12 +25,12 @@ public class CycleSubspanGroup implements Comparable<CycleSubspanGroup> {
     private Set<CycleSubspanJoin> cycleSubspanJoins = new HashSet<>();
 
     @Id
-    private Long cycleSubspanGroupId; // Generated from the constituent subspans at the moment of this object's instantiation.
+    private Integer id; // Generated from the constituent subspans at the moment of this object's instantiation.
 
     public CycleSubspanGroup(List<CycleSubspan> periods) {
         ArrayList<CycleSubspan> cycleSubspans = new ArrayList<>(periods);
         cycleSubspans.sort(Comparator.naturalOrder());
-        this.cycleSubspanGroupId = (long) Objects.hash(cycleSubspans);
+        this.id =  Objects.hash(cycleSubspans);
         periods.forEach(this::addCycleSubspanJoin);
 
     }
@@ -95,14 +95,14 @@ public class CycleSubspanGroup implements Comparable<CycleSubspanGroup> {
 
     @Override
     public int hashCode() {
-        return Objects.hash(cycleSubspanGroupId);
+        return Objects.hash(id);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof CycleSubspanGroup that)) return false;
-        return Objects.equals(cycleSubspanGroupId, that.getCycleSubspanGroupId());
+        return Objects.equals(id, that.getId());
     }
 
     @Override
@@ -118,12 +118,12 @@ public class CycleSubspanGroup implements Comparable<CycleSubspanGroup> {
         return getCycleSubspansList().get(0).getZeroIndexedCycleDay();
     }
 
-    public Long getCycleSubspanGroupId() {
-        return cycleSubspanGroupId;
+    public Integer getId() {
+        return id;
     }
 
-    public void setCycleSubspanGroupId(Long combinedCycleTimeSpanId) {
-        this.cycleSubspanGroupId = combinedCycleTimeSpanId;
+    public void setId(Integer combinedCycleTimeSpanId) {
+        this.id = combinedCycleTimeSpanId;
     }
 
     public DayOfWeek getDayOfWeek() {

@@ -17,7 +17,7 @@ public record StudentDTO(long id, String name, int yearGroup) {
     public static StudentDTO extractFromUserPartyRole(UserPartyRole userPartyRole) {
         Person apply = StudentService.convertPartyToPersonOrNull().apply(userPartyRole.getPartyAssignedToRole());
         String personalAndFamilyNames = apply.getPersonalAndFamilyNames();
-        Integer partyRoleId = userPartyRole.getPartyRoleId();
+        Integer partyRoleId = userPartyRole.getId();
         int yearGroupInt = JuddCourseCacheFromDatabase.getYearGroupInt(userPartyRole.getPartyRoleType().getServiceProductCategory());
         return new StudentDTO((long) partyRoleId, personalAndFamilyNames, yearGroupInt);
 
@@ -26,7 +26,7 @@ public record StudentDTO(long id, String name, int yearGroup) {
     public static StudentDTO extractFromUserPartyRoleAndPerson(UserPartyRole studentRole, Person person) {
         String personalAndFamilyNames = person.getPersonalAndFamilyNames();
         int yearGroupInt = JuddCourseCacheFromDatabase.getYearGroupInt(studentRole.getPartyRoleType().getServiceProductCategory());
-        long partyRoleId = studentRole.getPartyRoleId();
+        long partyRoleId = studentRole.getId();
         return new StudentDTO(partyRoleId, personalAndFamilyNames, yearGroupInt);
     }
 }

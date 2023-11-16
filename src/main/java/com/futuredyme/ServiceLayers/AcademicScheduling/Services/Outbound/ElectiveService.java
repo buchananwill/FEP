@@ -209,7 +209,7 @@ public class ElectiveService {
 
         List<ElectiveDTO> flatList = new ArrayList<>();
         List<Carousel> toSort = new ArrayList<>(carouselListMap.keySet());
-        toSort.sort(Comparator.comparing(Carousel::getCarouselId));
+        toSort.sort(Comparator.comparing(Carousel::getId));
         for (Carousel carousel : toSort) {
             Map<ServiceProductCycleSchema, ElectiveDTO> value = carouselListMap.get(carousel);
             int counter = 0;
@@ -234,7 +234,7 @@ public class ElectiveService {
                 Map<ServiceProductCycleSchema, ElectiveDTO> courseElectiveDTOMap = carouselListMap.computeIfAbsent(assignedCarousel, k -> {
                     Map<ServiceProductCycleSchema, ElectiveDTO> mappedMap = new HashMap<>();
                     for (ServiceProductCycleSchema course : assignedCarousel.getCarouselCourses()) {
-                        mappedMap.put(course, getElectiveDTO(course).setCarouselId(assignedCarousel.getCarouselId()));
+                        mappedMap.put(course, getElectiveDTO(course).setCarouselId(assignedCarousel.getId()));
                     }
                     return mappedMap;
                 });
@@ -267,7 +267,7 @@ public class ElectiveService {
                             "where c.carouselId in :carouselIdSet", Carousel.class)
                     .setParameter("carouselIdSet", carouselIds)
                     .getResultList().stream().collect(Collectors.toMap(
-                            Carousel::getCarouselId,
+                            Carousel::getId,
                             Function.identity()
                     ));
 

@@ -3,7 +3,7 @@ package com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets;
 import jakarta.persistence.*;
 
 import java.util.Objects;
-import java.util.Set;
+
 @Entity
 public class AssetRoleInstance {
 
@@ -14,7 +14,7 @@ public class AssetRoleInstance {
     private AssetRoleType assetRoleType;
     @Id
     @GeneratedValue
-    private Long assetRoleId;
+    private Integer id;
 
     public AssetRoleInstance(Asset asset, String assetRoleName, AssetRoleType assetRoleType) {
         this.asset = asset;
@@ -49,24 +49,24 @@ public class AssetRoleInstance {
         this.assetRoleType = assetRoleType;
     }
 
-    public Long getAssetRoleId() {
-        return assetRoleId;
+    public Integer getId() {
+        return id;
     }
 
-    public void setAssetRoleId(Long assetRoleId) {
-        this.assetRoleId = assetRoleId;
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(assetRoleId);
+        return Objects.hash(id);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof AssetRoleInstance assetRoleInstance)) return false;
-        return Objects.equals(assetRoleId, assetRoleInstance.getAssetRoleId());
+        return Objects.equals(id, assetRoleInstance.getId());
     }
 
 }

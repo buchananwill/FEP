@@ -14,7 +14,7 @@ import java.util.Objects;
         name = EntityGraphNames.SERVICE_PARTY_ROLE,
         attributeNodes = {
                 @NamedAttributeNode(value = "partyRoleType", subgraph = "partyRoleTypeSubgraph"),
-                @NamedAttributeNode(value = "partyRoleId"),
+                @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "roleName"),
                 @NamedAttributeNode(value = "partyAssignedToRole"),
         },
@@ -43,7 +43,7 @@ public class ServicePartyRole {
     protected ServiceRoleType partyRoleType;
     @Id
     @GeneratedValue
-    private Integer partyRoleId;
+    private Integer id;
     private String roleName = "";
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     private Party partyAssignedToRole;
@@ -69,13 +69,10 @@ public class ServicePartyRole {
         this.thruDate = thruDate;
     }
 
-    public Integer getPartyRoleId() {
-        return partyRoleId;
+    public Integer getId() {
+        return id;
     }
 
-    public void setPartyRoleId(Integer partyRoleId) {
-        this.partyRoleId = partyRoleId;
-    }
 
     public String getRoleName() {
         return roleName;
@@ -113,13 +110,13 @@ public class ServicePartyRole {
 
     @Override
     public int hashCode() {
-        return Objects.hash(partyRoleId);
+        return Objects.hash(id);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ServicePartyRole that)) return false;
-        return Objects.equals(partyRoleId, that.getPartyRoleId());
+        return Objects.equals(id, that.getId());
     }
 }

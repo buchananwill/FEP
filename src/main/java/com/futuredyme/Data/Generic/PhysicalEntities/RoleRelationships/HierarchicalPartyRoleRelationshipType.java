@@ -11,11 +11,11 @@ public class HierarchicalPartyRoleRelationshipType {
     String name = "";
     @OneToMany(mappedBy = "hierarchicalPartyRoleRelationshipType")
     List<HierarchicalPartyRoleRelationship> hierarchicalPartyRoleRelationships = new ArrayList<>();
-    @Id
-    @GeneratedValue
-    private Long hierarchicalPartyRoleRelationshipTypeId;
     @ManyToOne
     private HierarchicalPartyRoleRelationshipType parentType;
+    @Id
+    @GeneratedValue
+    private Integer id;
     @OneToMany(mappedBy = "parentType")
     private List<HierarchicalPartyRoleRelationshipType> childTypeSet = new ArrayList<>();
 
@@ -60,12 +60,12 @@ public class HierarchicalPartyRoleRelationshipType {
         return this;
     }
 
-    public Long getHierarchicalPartyRoleRelationshipTypeId() {
-        return hierarchicalPartyRoleRelationshipTypeId;
+    public Integer getId() {
+        return id;
     }
 
-    private HierarchicalPartyRoleRelationshipType setHierarchicalPartyRoleRelationshipTypeId(Long conceptualAssetTypeId) {
-        this.hierarchicalPartyRoleRelationshipTypeId = conceptualAssetTypeId;
+    private HierarchicalPartyRoleRelationshipType setId(Integer conceptualAssetTypeId) {
+        this.id = conceptualAssetTypeId;
         return this;
     }
 
@@ -85,8 +85,8 @@ public class HierarchicalPartyRoleRelationshipType {
 
     @Override
     public int hashCode() {
-        if (hierarchicalPartyRoleRelationshipTypeId != null)
-            return Objects.hash(hierarchicalPartyRoleRelationshipTypeId);
+        if (id != null)
+            return Objects.hash(id);
         else return Objects.hash(name);
     }
 
@@ -94,8 +94,8 @@ public class HierarchicalPartyRoleRelationshipType {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof HierarchicalPartyRoleRelationshipType that)) return false;
-        if (hierarchicalPartyRoleRelationshipTypeId != null && that.getHierarchicalPartyRoleRelationshipTypeId() != null)
-            return Objects.equals(hierarchicalPartyRoleRelationshipTypeId, that.getHierarchicalPartyRoleRelationshipTypeId());
+        if (id != null && that.getId() != null)
+            return Objects.equals(id, that.getId());
         else return Objects.equals(name, that.getName());
     }
 

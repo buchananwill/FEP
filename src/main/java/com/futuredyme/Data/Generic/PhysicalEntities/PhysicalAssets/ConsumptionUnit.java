@@ -12,7 +12,7 @@ public class ConsumptionUnit {
 
     @Id
     @GeneratedValue
-    private Integer unitID;
+    private Integer id;
 
     @Column(unique = true)
     private String unitName;
@@ -20,12 +20,12 @@ public class ConsumptionUnit {
     public ConsumptionUnit() {
     }
 
-    public Integer getUnitID() {
-        return unitID;
+    public Integer getId() {
+        return id;
     }
 
-    public void setUnitID(Integer unitID) {
-        this.unitID = unitID;
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public String getUnitName() {
@@ -40,14 +40,14 @@ public class ConsumptionUnit {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ConsumptionUnit that)) return false;
-        if (unitID != null) return Objects.equals(unitID, that.getUnitID());
+        if (id != null) return Objects.equals(id, that.getId());
         else return Objects.equals(unitName, that.getUnitName());
     }
 
     @Override
     public int hashCode() {
-        if (unitID != null)
-            return Objects.hash(unitID);
+        if (id != null)
+            return Objects.hash(id);
         else return Objects.hash(unitName);
 
     }

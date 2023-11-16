@@ -3,7 +3,6 @@ package com.futuredyme.Data.Generic;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.CircularHierarchyException;
 import jakarta.persistence.*;
-import org.apache.logging.log4j.plugins.di.CircularDependencyException;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -15,7 +14,7 @@ public abstract class GenericEntityPatternInstance {
     @Id
     @GeneratedValue
     @Column(name = "generic_entity_pattern_id")
-    private Long genericEntityPatternId;
+    private Integer id;
     private String name;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private GenericEntityPatternType genericEntityPatternType;
@@ -75,12 +74,12 @@ public abstract class GenericEntityPatternInstance {
         return this;
     }
 
-    public Long getGenericEntityPatternId() {
-        return genericEntityPatternId;
+    public Integer getId() {
+        return id;
     }
 
-    public GenericEntityPatternInstance setGenericEntityPatternId(Long subjectId) {
-        this.genericEntityPatternId = subjectId;
+    public GenericEntityPatternInstance setId(Integer subjectId) {
+        this.id = subjectId;
         return this;
     }
 
@@ -95,7 +94,7 @@ public abstract class GenericEntityPatternInstance {
 
     @Override
     public int hashCode() {
-        if (genericEntityPatternId != null) return Objects.hash(genericEntityPatternId);
+        if (id != null) return Objects.hash(id);
         else return Objects.hash(name);
     }
 
@@ -104,8 +103,8 @@ public abstract class GenericEntityPatternInstance {
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
         var that = (GenericEntityPatternInstance) obj;
-        if (genericEntityPatternId != null && that.getGenericEntityPatternId() != null)
-            return genericEntityPatternId.equals(that.getGenericEntityPatternId());
+        if (id != null && that.getId() != null)
+            return id.equals(that.getId());
         else return Objects.equals(this.name, that.getName());
     }
 

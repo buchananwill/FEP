@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 public class Utilization {
     @Id
     @GeneratedValue
-    private Long utilizationId;
+    private Long id;
 
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private UtilizationType utilizationType;
@@ -24,12 +24,12 @@ public class Utilization {
 
     private LocalDateTime thruDateTime;
 
-    public Long getUtilizationId() {
-        return utilizationId;
+    public Long getId() {
+        return id;
     }
 
-    public void setUtilizationId(Long utilizationId) {
-        this.utilizationId = utilizationId;
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public UtilizationType getUtilizationType() {
