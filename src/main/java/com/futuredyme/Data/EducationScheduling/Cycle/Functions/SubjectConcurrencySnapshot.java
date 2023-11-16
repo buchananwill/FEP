@@ -1,19 +1,19 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
-import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
+import com.futuredyme.Data.Generic.Services.ServiceProductType;
 
 import java.util.List;
 import java.util.Set;
 
 public interface SubjectConcurrencySnapshot {
-    int getPeakConcurrencyAcrossThisCombinedCycleSubSpan(ServiceProductCategory subject, CycleSubspanGroup cycleSubSpanGroup);
+    int getPeakConcurrencyAcrossThisCombinedCycleSubSpan(ServiceProductType subject, CycleSubspanGroup cycleSubSpanGroup);
 
-    int getConcurrency(ServiceProductCategory subject, CycleSubspan cycleSubSpan);
+    int getConcurrency(ServiceProductType subject, CycleSubspan cycleSubSpan);
 
-    Set<ServiceProductCycle> getCycleOverlaps(ServiceProductCategory subject, CycleSubspanGroup cycleSubSpanGroup);
+    Set<ServiceProductCycle> getCycleOverlaps(ServiceProductType subject, CycleSubspanGroup cycleSubSpanGroup);
 
-    List<ServiceProductCategory> getAllSubjects();
+    List<ServiceProductType> getAllSubjects();
 }

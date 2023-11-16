@@ -11,6 +11,7 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRoleType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
+import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicTypes;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.AcademicDataService;
@@ -30,7 +31,7 @@ import static com.futuredyme.Data.Generic.PhysicalEntities.TestPersistence.persi
 public class JuddStudentsGenerator {
 
     private final SessionFactory sessionFactory;
-    private final Map<Integer, ServiceProductCategory> yearGroupProductCategoryMap = new HashMap<Integer, ServiceProductCategory>();
+    private final Map<Integer, ServiceProductType> yearGroupProductCategoryMap = new HashMap<Integer, ServiceProductType>();
     private final Map<Integer, PartyGroup> yearGroupCohortMap = new HashMap<>();
     private final Map<Integer, List<ProviderPartyRole>> formGroupMap = new HashMap<>();
     private final List<PartyRoleRelationship> relationshipList = new ArrayList<>();
@@ -67,7 +68,7 @@ public class JuddStudentsGenerator {
                     .getResultList()
                     .stream()
                     .collect(Collectors.toMap(
-                            ServiceRoleType::getServiceProductCategory,
+                            ServiceRoleType::getServiceProductType,
                             Function.identity()
                     ));
 
@@ -86,7 +87,7 @@ public class JuddStudentsGenerator {
             int numberOfPersonsPerYearLowerSchool = 180;
             int numberOfSixthFormPerYear = 280;
 
-            Map<Integer, ServiceProductCategory> yearGroupProductCategoryMap = this.yearGroupProductCategoryMap;
+            Map<Integer, ServiceProductType> yearGroupProductCategoryMap = this.yearGroupProductCategoryMap;
             JuddCourseCacheFromDatabase juddCourses = new JuddCourseCacheFromDatabase(serviceProductCycleSchemaList);
             Map<Integer, PartyGroup> yearGroupCohortMap = this.yearGroupCohortMap;
             List<UserPartyRole> allStudents = this.allStudents;
@@ -150,9 +151,9 @@ public class JuddStudentsGenerator {
     }
 
     private UserPartyRole registerStudent(Person person) {
-        ServiceProductCategory serviceProductCategory = this.yearGroupProductCategoryMap.get(this.currentYearGroupInit);
+        ServiceProductType serviceProductCategory = this.yearGroupProductCategoryMap.get(this.currentYearGroupInit);
         ServiceRoleType serviceRoleType = yearGroupCategoryToRoleTypeMap.get(serviceProductCategory);
-        return new UserPartyRole().setPartyRoleType(serviceRoleType).setPartyAssignedToRole(person).setRoleName(PartyTypes.STUDENT_USER_ROLE_NAME);
+        return new UserPartyRole().setServiceRoleType(serviceRoleType).setPartyAssignedToRole(person).setName(PartyTypes.STUDENT_USER_ROLE_NAME);
 
     }
 
@@ -167,7 +168,7 @@ public class JuddStudentsGenerator {
                 formGroupRoleList.add(currentFormGroup);
                 formGroupSizeCounter = 0;
             }
-            PartyRoleRelationship partyRoleRelationship = new PartyRoleRelationship(PartyTypes.FORM_GROUP_MEMBERSHIP_ROLE_RELATIONSHIP_NAME).setPartyRoleRelationshipType(pastoralCareRelationship).setFromPartyRole(currentFormGroup).setToPartyRole(userPartyRole);
+            PartyRoleRelationship partyRoleRelationship = new PartyRoleRelationship(PartyTypes.FORM_GROUP_MEMBERSHIP_ROLE_RELATIONSHIP_NAME).setServiceProductType(pastoralCareRelationship).setFromPartyRole(currentFormGroup).setToPartyRole(userPartyRole);
             relationshipList.add(partyRoleRelationship);
             formGroupSizeCounter++;
         }

@@ -45,7 +45,7 @@ public class ScheduleService {
         String subjectName = name.length() > 9 ?  name.substring(9) : name;
         UUID id = serviceProductCycle.getId();
         String cycleName = subjectName + " " + serviceProductCycle.getCourse().getYearGroupProductCategory().getName();
-        return new LessonCycleDTO(periodIdToVenuAssignmentUuidMap, new ArrayList<>(), new ArrayList<>(), requiredNumberOfPeriods, cycleName, subjectName, id );
+        return new LessonCycleDTO(periodIdToVenuAssignmentUuidMap, new ArrayList<>(), new ArrayList<>(), requiredNumberOfPeriods, cycleName, subjectName, id.toString() );
     }
 
     public TabularDTO<String, PeriodDTO> getAllPeriodsInCycle() {
@@ -102,13 +102,15 @@ public class ScheduleService {
         ScheduleInstance scheduleInstance = null;
         try {
             List<String> cellContentList = session.createSelectionQuery(
-                            "select pbas " +
-                                    " from ServiceProductCycle as lc " +
-                                    "join lc.serviceProductCycleParts as l " +
-                                    "join lc.serviceProductCycleSchema as spcs " +
-                                    "join spcs.serviceProductType.name as pbas " +
-                                    "join l.combinedCycleSubSpan as css " +
-                                    "join lc.enrolledServiceUserRoles as esur " +
+                            "select sptn " +
+                                    " from ServiceProductCycle as spc " +
+                                    "join spc.serviceProductCycleParts as spcp " +
+                                    "join spc.serviceProductCycleSchema as spcs " +
+                                    "join spcs.serviceProductType.name as sptn " +
+                                    "join spcp.cycleSubSpanGroup as csg " +
+                                    "join CycleSubspanJoin as csj on csj.cycleSubspanGroup = csg " +
+                                    "join csj.cycleSubspan as css " +
+                                    "join spc.enrolledServiceUserRoles as esur " +
                                     "where esur.partyAssignedToRole.id = :requestedScheduleId " +
                                     "order by css.id", String.class)
                     .setParameter("requestedScheduleId", id)

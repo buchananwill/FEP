@@ -3,6 +3,8 @@ package com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServicePartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -19,14 +21,14 @@ public class PartyRoleRelationship {
     private Integer id;
     private String name;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    @JoinColumn(name = "party_role_relationship_type")
-    private PartyRoleRelationshipType partyRoleRelationshipType;
+    @JoinColumn(name = "service_product_type")
+    private ServiceProductType serviceProductType;
     @ManyToOne
     @JoinColumn(name = "from_party_role")
     private ProviderPartyRole fromPartyRole;
     @ManyToOne
     @JoinColumn(name = "to_party_role")
-    private ServicePartyRole toServicePartyRole;
+    private UserPartyRole toPartyRole;
 
     public LocalDateTime getFromDate() {
         return fromDate;
@@ -52,9 +54,9 @@ public class PartyRoleRelationship {
 
     }
 
-    public PartyRoleRelationship(String name, PartyRoleRelationshipType partyRoleRelationshipType) {
+    public PartyRoleRelationship(String name, ServiceProductType serviceProductType) {
         setName(name);
-        this.partyRoleRelationshipType = partyRoleRelationshipType;
+        this.serviceProductType = serviceProductType;
     }
 
     public PartyRoleRelationship() {
@@ -70,20 +72,20 @@ public class PartyRoleRelationship {
     }
 
     public ServicePartyRole getToPartyRole() {
-        return toServicePartyRole;
+        return toPartyRole;
     }
 
-    public PartyRoleRelationship setToPartyRole(ServicePartyRole toServicePartyRole) {
-        this.toServicePartyRole = toServicePartyRole;
+    public PartyRoleRelationship setToPartyRole(UserPartyRole userPartyRole) {
+        this.toPartyRole = userPartyRole;
         return this;
     }
 
-    public PartyRoleRelationshipType getPartyRoleRelationshipType() {
-        return partyRoleRelationshipType;
+    public ServiceProductType getServiceProductType() {
+        return serviceProductType;
     }
 
-    public PartyRoleRelationship setPartyRoleRelationshipType(PartyRoleRelationshipType partyRoleRelationshipType) {
-        this.partyRoleRelationshipType = partyRoleRelationshipType;
+    public PartyRoleRelationship setServiceProductType(ServiceProductType serviceProductType) {
+        this.serviceProductType = serviceProductType;
         return this;
 
     }
@@ -123,7 +125,7 @@ public class PartyRoleRelationship {
     @Override
     public String toString() {
         return "DirectionalRelationshipInstance{" +
-                partyRoleRelationshipType +
+                serviceProductType +
                 ": '" + name + "'" +
                 '}';
     }

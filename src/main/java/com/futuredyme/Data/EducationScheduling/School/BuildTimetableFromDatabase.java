@@ -19,6 +19,7 @@ import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Scheduling.Models.*;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
+import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.HungarianAuction.Process.AllocationAuction;
 import com.futuredyme.Sandbox.CoreTypes.AcademicTypes;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.AllSubjectsContactTimeDTO;
@@ -145,7 +146,7 @@ public class BuildTimetableFromDatabase {
          **/
         taskQueueBuilder = new TaskQueueBuilder(cycleBoxCache, juddCycleFactoryBuilder.getCycleFactoryRegistry());
         for (int i = 7; i < 14; i++) {
-            ServiceProductCategory yearGroupProductCategory = courseCache.getYearGroupProductCategory(i);
+            ServiceProductType yearGroupProductCategory = courseCache.getYearGroupProductCategory(i);
             groundworks.initializeAcademicLevel(yearGroupProductCategory);
             taskQueueBuilder.addAcademicLevel(yearGroupProductCategory);
         }

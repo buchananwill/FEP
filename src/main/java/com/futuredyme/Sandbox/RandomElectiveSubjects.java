@@ -1,10 +1,10 @@
 package com.futuredyme.Sandbox;
 
 import com.futuredyme.Data.EducationScheduling.School.CourseCache;
-import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
+import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicTypes;
 
 import java.util.*;
@@ -63,7 +63,7 @@ public class RandomElectiveSubjects {
 
     }
 
-    public ServiceProductCycleOrder getControlledRandomElectives(int howMany, ServiceProductCategory serviceProductGroup) {
+    public ServiceProductCycleOrder getControlledRandomElectives(int howMany, ServiceProductType serviceProductGroup) {
 
         ServiceProductCycleOrder serviceProductCycleOrder = new ServiceProductCycleOrder();
         List<ServiceProductCycleOrderItem> serviceProductCycleOrderItems = serviceProductCycleOrder.getElectives();

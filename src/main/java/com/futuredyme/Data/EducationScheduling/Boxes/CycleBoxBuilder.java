@@ -1,11 +1,11 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
-import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleDomainFactory;
 import com.futuredyme.Data.Generic.PersonRegistryReadOnly;
 
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
+import com.futuredyme.Data.Generic.Services.ServiceProductType;
 
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
@@ -31,7 +31,7 @@ public class CycleBoxBuilder {
         this.personRegistryReadOnly = personRegistryReadOnly;
     }
 
-    public List<MultiLayerCycleBox> createFormGroupCycleBoxes(ServiceProductCategory yearGroupProductCategory, List<UserPartyRole> persons, int formGroupSize) {
+    public List<MultiLayerCycleBox> createFormGroupCycleBoxes(ServiceProductType yearGroupProductCategory, List<UserPartyRole> persons, int formGroupSize) {
         int numberOfIndependentBoxes = computeNumberOfBoxesNeeded(formGroupSize, persons);
         List<SingleLayerCycleBox> list = persons.stream()
                 .map(this::createPersonBox)
@@ -63,14 +63,14 @@ public class CycleBoxBuilder {
     }
 
     private SingleLayerCycleBox createPersonBox(UserPartyRole studentUser) {
-        return (SingleLayerCycleBox) initSingleLayerCycleBox().setOwner(studentUser).setDescription(studentUser + " " + studentUser.getPartyRoleType().getServiceProductCategory().toString());
+        return (SingleLayerCycleBox) initSingleLayerCycleBox().setOwner(studentUser).setDescription(studentUser + " " + studentUser.getServiceRoleType().getServiceProductType().toString());
     }
 
     private SingleLayerCycleBox initSingleLayerCycleBox(){
         return new SingleLayerCycleBox(domainFactory.createDomains(STANDARD_DOMAIN_SIZE));
     }
 
-    public List<MultiLayerCycleBox> createIntersectingCyclesBoxes(ServiceProductCategory serviceProductGroup, int numberOfIntersectingBoxes) {
+    public List<MultiLayerCycleBox> createIntersectingCyclesBoxes(ServiceProductType serviceProductGroup, int numberOfIntersectingBoxes) {
         if (numberOfIntersectingBoxes==0) return new ArrayList<>();
         MultiLayerCycleBox yearGroupBox = cycleBoxCache.getYearGroupBox(serviceProductGroup);
         List<MultiLayerCycleBox> formGroupBoxes = cycleBoxCache.getFormGroupBoxes(serviceProductGroup);
@@ -97,7 +97,7 @@ public class CycleBoxBuilder {
 
     }
 
-    public MultiLayerCycleBox createYearGroupBox(ServiceProductCategory serviceProductGroup) {
+    public MultiLayerCycleBox createYearGroupBox(ServiceProductType serviceProductGroup) {
         MultiLayerCycleBox yearGroupBox = new MultiLayerCycleBox(domainFactory.createDomains(STANDARD_DOMAIN_SIZE));
         cycleBoxCache.putYearGroupBox(serviceProductGroup, yearGroupBox);
         return yearGroupBox;

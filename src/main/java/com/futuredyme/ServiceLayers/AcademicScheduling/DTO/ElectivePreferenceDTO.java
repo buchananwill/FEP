@@ -4,15 +4,15 @@ import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
 
 public record ElectivePreferenceDTO(
-        Long partyId,
+        Integer partyId,
         String name,
         String uuid,
         Integer preferencePosition,
-        Long assignedCarouselId,
+        Integer assignedCarouselId,
         boolean isActive) {
 
     public static ElectivePreferenceDTO extract(ServiceProductCycleOrderItem serviceProductCycleOrderItem) {
-        Long extractedPartyId = serviceProductCycleOrderItem.getElectiveRanking().getServiceUser().getPartyAssignedToRole().getId();
+        Integer extractedPartyId = serviceProductCycleOrderItem.getElectiveRanking().getServiceUser().getPartyAssignedToRole().getId();
         String courseUUID = serviceProductCycleOrderItem.getserviceProductCycleSchema().getId().toString();
         String electiveDescription = ElectiveDTO.getElectiveDescription(serviceProductCycleOrderItem.getserviceProductCycleSchema());
         Integer extractedPreferencePosition = serviceProductCycleOrderItem.getPreferencePosition();

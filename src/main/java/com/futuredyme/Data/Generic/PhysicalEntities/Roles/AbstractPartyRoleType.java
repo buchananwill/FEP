@@ -1,96 +1,36 @@
 package com.futuredyme.Data.Generic.PhysicalEntities.Roles;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import jakarta.persistence.*;
 
-import java.util.Objects;
-
-@Entity
+@MappedSuperclass
 @Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
 public abstract class AbstractPartyRoleType {
-    @Column(unique = true)
-    String name = "";
-    @Id
-    @GeneratedValue
-    protected Integer id;
-    private boolean personCanPerformRole = true;
-    private boolean partyGroupCanPerformRole = true;
-    private long roleInstanceLimit = Long.MAX_VALUE;
 
-    public boolean checkPartyCanPerformRole(Party proposedParty) {
-         return (personCanPerformRole && proposedParty.getClass() == Person.class) ||
-                 (partyGroupCanPerformRole && proposedParty.getClass() == PartyGroup.class);
-    }
+    public abstract boolean checkPartyCanPerformRole(Party proposedParty);
 
-    public long getRoleInstanceLimit() {
-        return roleInstanceLimit;
-    }
+    public abstract long getRoleInstanceLimit();
 
-    public void setRoleInstanceLimit(long roleInstanceLimit) {
-        this.roleInstanceLimit = roleInstanceLimit;
-    }
+    public abstract void setRoleInstanceLimit(long roleInstanceLimit);
 
-    public boolean isPartyGroupCanPerformRole() {
-        return partyGroupCanPerformRole;
-    }
+    public abstract boolean isPartyGroupCanPerformRole();
 
-    public void setPartyGroupCanPerformRole(boolean partyGroupCanPerformRole) {
-        this.partyGroupCanPerformRole = partyGroupCanPerformRole;
-    }
+    public abstract void setPartyGroupCanPerformRole(boolean partyGroupCanPerformRole);
 
-    public Integer getId() {
-        return id;
-    }
+    public abstract Integer getId();
 
-    public void setId(Integer id) {
-        this.id = id;
-    }
+    public abstract String getName();
 
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-
-    }
-
-    @PrePersist
-    private void setGenericName() {
-        if (name.isEmpty()) name = "unnamed party role type";
-    }
+    public abstract void setName(String name);
 
     @Override
-    public int hashCode() {
-        if (id != null)
-            return Objects.hash(id);
-        else return Objects.hash(name);
-    }
+    public abstract int hashCode();
 
     @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        AbstractPartyRoleType that = (AbstractPartyRoleType) o;
-        if (id != null && that.getId() != null)
-            return Objects.equals(id, that.getId());
-        else return Objects.equals(name, that.getName());
-    }
+    public abstract boolean equals(Object o);
 
-    @Override
-    public String toString() {
-        return "PartyRoleType{" +
-                "'" + name + '\'' +
-                '}';
-    }
 
-    public boolean isPersonCanPerformRole() {
-        return personCanPerformRole;
-    }
+    public abstract boolean isPersonCanPerformRole();
 
-    public void setPersonCanPerformRole(boolean personCanPerformRole) {
-        this.personCanPerformRole = personCanPerformRole;
-    }
+    public abstract void setPersonCanPerformRole(boolean personCanPerformRole);
 }

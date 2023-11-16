@@ -3,6 +3,7 @@ package com.futuredyme.Data.Generic;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
+import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.StudentService;
 
 import java.util.*;
@@ -29,7 +30,7 @@ public class PersonCache implements PersonRegistryReadOnly {
                                             if (apply != null) personUserPartyRoleMap.put(apply, userPartyRole);
                                         });
 
-        personUserPartyRoleMap.values().stream().map(userPartyRole -> userPartyRole.getPartyRoleType().getServiceProductCategory()).distinct().forEach(academicLevelYearGroupSet::add);
+        personUserPartyRoleMap.values().stream().map(userPartyRole -> userPartyRole.getServiceRoleType().getServiceProductType()).distinct().forEach(academicLevelYearGroupSet::add);
 
     }
 
@@ -45,7 +46,7 @@ public class PersonCache implements PersonRegistryReadOnly {
     public List<UserPartyRole> serviceUserRolesInYear(int academicLevelInt) {
         Optional<ServiceProductCategory> first = academicLevelYearGroupSet.stream().filter(serviceProductCategory -> serviceProductCategory.getName().contains(String.valueOf(academicLevelInt))).findFirst();
         if (first.isEmpty()) return new ArrayList<>();
-        ServiceProductCategory serviceProductCategory = first.get();
-        return personUserPartyRoleMap.values().stream().filter(entry -> entry.getPartyRoleType().getServiceProductCategory().equals(serviceProductCategory)).toList();
+        ServiceProductType serviceProductCategory = first.get();
+        return personUserPartyRoleMap.values().stream().filter(entry -> entry.getServiceRoleType().getServiceProductType().equals(serviceProductCategory)).toList();
     }
 }

@@ -129,7 +129,7 @@ public class StudentService {
 
                 responsePersonList.forEach(person ->
                 {
-                    Long party_id = person.getId();
+                    Integer party_id = person.getId();
                     Optional<Party> partyOptional = yearGroupMembership.stream().filter(findYearGroupMembership -> findYearGroupMembership.getToParty().getId().equals(party_id)).map(PartyRelationship::getFromParty).findFirst();
                     int yearGroupInt = 0;
 //                                = getYearGroupInt(yearGroup);

@@ -5,12 +5,12 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.StudentService;
 
-public record StudentDTO(long id, String name, int yearGroup) {
+public record StudentDTO(Integer id, String name, int yearGroup) {
 
     public static StudentDTO extractFromPerson(Person person, int yearGroup) {
 
         String subjectName = person.getPersonalName() + " " + person.getFamilyName();
-        Long party_id = person.getId();
+        Integer party_id = person.getId();
         return new StudentDTO(party_id, subjectName, yearGroup);
     }
 
@@ -18,15 +18,15 @@ public record StudentDTO(long id, String name, int yearGroup) {
         Person apply = StudentService.convertPartyToPersonOrNull().apply(userPartyRole.getPartyAssignedToRole());
         String personalAndFamilyNames = apply.getPersonalAndFamilyNames();
         Integer partyRoleId = userPartyRole.getId();
-        int yearGroupInt = JuddCourseCacheFromDatabase.getYearGroupInt(userPartyRole.getPartyRoleType().getServiceProductCategory());
-        return new StudentDTO((long) partyRoleId, personalAndFamilyNames, yearGroupInt);
+        int yearGroupInt = JuddCourseCacheFromDatabase.getYearGroupInt(userPartyRole.getServiceRoleType().getServiceProductType());
+        return new StudentDTO(partyRoleId, personalAndFamilyNames, yearGroupInt);
 
     }
 
     public static StudentDTO extractFromUserPartyRoleAndPerson(UserPartyRole studentRole, Person person) {
         String personalAndFamilyNames = person.getPersonalAndFamilyNames();
-        int yearGroupInt = JuddCourseCacheFromDatabase.getYearGroupInt(studentRole.getPartyRoleType().getServiceProductCategory());
-        long partyRoleId = studentRole.getId();
+        int yearGroupInt = JuddCourseCacheFromDatabase.getYearGroupInt(studentRole.getServiceRoleType().getServiceProductType());
+        int partyRoleId = studentRole.getId();
         return new StudentDTO(partyRoleId, personalAndFamilyNames, yearGroupInt);
     }
 }

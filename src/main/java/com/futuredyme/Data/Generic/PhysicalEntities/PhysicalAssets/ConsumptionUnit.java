@@ -15,7 +15,7 @@ public class ConsumptionUnit {
     private Integer id;
 
     @Column(unique = true)
-    private String unitName;
+    private String name;
 
     public ConsumptionUnit() {
     }
@@ -28,12 +28,12 @@ public class ConsumptionUnit {
         this.id = id;
     }
 
-    public String getUnitName() {
-        return unitName;
+    public String getName() {
+        return name;
     }
 
-    public void setUnitName(String unitName) {
-        this.unitName = unitName;
+    public void setName(String name) {
+        this.name = name;
     }
 
     @Override
@@ -41,14 +41,14 @@ public class ConsumptionUnit {
         if (this == o) return true;
         if (!(o instanceof ConsumptionUnit that)) return false;
         if (id != null) return Objects.equals(id, that.getId());
-        else return Objects.equals(unitName, that.getUnitName());
+        else return Objects.equals(name, that.getName());
     }
 
     @Override
     public int hashCode() {
         if (id != null)
             return Objects.hash(id);
-        else return Objects.hash(unitName);
+        else return Objects.hash(name);
 
     }
 }

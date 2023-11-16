@@ -8,6 +8,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFun
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
+import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
@@ -93,7 +94,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     private void setIdealPeriods(List<Integer> lessonAllocationTokens) {
-        ServiceProductCategory subject = serviceProductCycle.getSubject();
+        ServiceProductType subject = serviceProductCycle.getSubject();
         AtomicInteger atomicInteger = serviceProductBasisLessonCounterMap.computeIfAbsent(subject, k -> new AtomicInteger());
         for (int idealLessonIndex = 0; idealLessonIndex < lessonAllocationTokens.size(); idealLessonIndex++) {
             idealPeriods.add(timetableQuery.getIdealPeriod(atomicInteger.getAndIncrement()));

@@ -13,7 +13,7 @@ public class ElectiveDTO {
 
     String uuid;
     String name;
-    List<Long> subscriberPartyIDs = new ArrayList<Long>();
+    List<Integer> subscriberPartyIDs = new ArrayList<Integer>();
 
     public ElectiveDTO() {
     }
@@ -56,16 +56,16 @@ public class ElectiveDTO {
         return this;
     }
 
-    public List<Long> getSubscriberPartyIDs() {
+    public List<Integer> getSubscriberPartyIDs() {
         return List.copyOf(subscriberPartyIDs);
     }
 
-    public ElectiveDTO setSubscriberPartyIDs(List<Long> subscriberPartyIDs) {
+    public ElectiveDTO setSubscriberPartyIDs(List<Integer> subscriberPartyIDs) {
         this.subscriberPartyIDs = subscriberPartyIDs;
         return this;
     }
 
-    public void addSubscriber(Long partyId) {
+    public void addSubscriber(Integer partyId) {
         if (!subscriberPartyIDs.contains(partyId))
             subscriberPartyIDs.add(partyId);
 

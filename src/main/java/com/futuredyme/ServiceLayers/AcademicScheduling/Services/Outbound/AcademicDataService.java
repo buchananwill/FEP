@@ -2,7 +2,6 @@ package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 
@@ -39,7 +38,7 @@ public class AcademicDataService {
         return yearGroupProductCategory;
     }
 
-    public static ServiceProductCategory getServiceProductCategory(Session session, String serviceProductCategoryName) {
+    public static ServiceProductType getServiceProductCategory(Session session, String serviceProductCategoryName) {
         return session.createSelectionQuery("from ServiceProductCategory spc " +
                 "where spc.name = :serviceProductCategoryName" , ServiceProductCategory.class)
                 .setParameter("serviceProductCategoryName", serviceProductCategoryName)
@@ -64,7 +63,7 @@ public class AcademicDataService {
     public static List<ProviderPartyRole> getPersonProvidersForCategory(Session openSession, ServiceProductCategory key) {
         return openSession.createSelectionQuery("from ProviderPartyRole ppr " +
                         "join fetch ppr.partyAssignedToRole " +
-                "where ppr.partyRoleType.serviceProductCategory = :categoryKey", ProviderPartyRole.class)
+                "where ppr.providerRoleType.serviceProductCategory = :categoryKey", ProviderPartyRole.class)
                 .setParameter("categoryKey", key)
                 .getResultList()
                 .stream().filter(ppr -> ppr.getPartyAssignedToRole() instanceof Person).toList();

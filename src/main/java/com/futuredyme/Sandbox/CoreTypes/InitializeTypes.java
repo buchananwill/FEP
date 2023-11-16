@@ -56,7 +56,7 @@ public class InitializeTypes {
         this.sessionFactory = sessionFactory;
     }
 
-    public static int getLevel(ServiceProductCategory serviceProductCategory) {
+    public static int getLevel(ServiceProductType serviceProductCategory) {
         String parentName = serviceProductCategory.getName();
         int colonPosition = parentName.indexOf(":");
         return Integer.parseInt(parentName.substring(0, colonPosition));
@@ -93,9 +93,9 @@ public class InitializeTypes {
             ServiceProductCategoryType academicSubject = catTypeBuilder.setName(AcademicTypes.ACADEMIC_SUBJECT_TYPE_NAME).build();
 
             // Service Product Category
-            ServiceProductCategory STUDENT_SUPPORT = new ServiceProductCategory(AcademicTypes.STUDENT_SUPPORT_SERVICE_CATEGORY_NAME, caring);
+            ServiceProductType STUDENT_SUPPORT = new ServiceProductCategory(AcademicTypes.STUDENT_SUPPORT_SERVICE_CATEGORY_NAME, caring);
             ServiceProductCategory CAROUSEL_TEACHING = new ServiceProductCategory(AcademicTypes.CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME, education);
-            ServiceProductCategory teaching = new ServiceProductCategory(AcademicTypes.TEACHING_NAME, education);
+            ServiceProductType teaching = new ServiceProductCategory(AcademicTypes.TEACHING_NAME, education);
 
             // Service Product Types
              ServiceProductType secondarySchoolTeaching = new ServiceProductType.Builder(session)

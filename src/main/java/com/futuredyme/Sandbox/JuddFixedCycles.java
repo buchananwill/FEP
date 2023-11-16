@@ -2,9 +2,7 @@ package com.futuredyme.Sandbox;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorkerGrouping;
 import com.futuredyme.Data.EducationScheduling.School.CourseCache;
-import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanJoin;
-import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
@@ -12,7 +10,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCac
 import com.futuredyme.Data.EducationScheduling.School.FixedCycles;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
-import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
+import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicTypes;
 
 import java.time.DayOfWeek;
@@ -25,7 +23,7 @@ public class JuddFixedCycles implements FixedCycles {
 
     private final TimetableQuery timetableQuery;
 
-    private final Map<ServiceProductCategory, Set<ServiceProductCycle>> fixedCycleMap = new HashMap<>();
+    private final Map<ServiceProductType, Set<ServiceProductCycle>> fixedCycleMap = new HashMap<com.futuredyme.Data.Generic.Services.ServiceProductType, Set<ServiceProductCycle>>();
 
     public JuddFixedCycles(CourseCache courseDatabase, TimetableQuery juddCycle, ServiceProductCycleCache cycleRegistry) {
         this.courseDatabase = courseDatabase;
@@ -35,7 +33,7 @@ public class JuddFixedCycles implements FixedCycles {
         compileFixedPeriods();
     }
 
-    public Set<ServiceProductCycle> getFixedCycles(ServiceProductCategory serviceProductGroup) {
+    public Set<ServiceProductCycle> getFixedCycles(ServiceProductType serviceProductGroup) {
 
 
         return new HashSet<>(fixedCycleMap.get(serviceProductGroup));
@@ -84,7 +82,7 @@ public class JuddFixedCycles implements FixedCycles {
         );
     }
 
-    private ServiceProductCycle formPeriodCycle(ServiceProductCategory serviceProductGroup, DayOfWeek dayOfWeek, int weekNumber) {
+    private ServiceProductCycle formPeriodCycle(ServiceProductType serviceProductGroup, DayOfWeek dayOfWeek, int weekNumber) {
         ServiceProductCycleSchema formPeriod = courseDatabase.getCourse(serviceProductGroup, AcademicTypes.FORM_PERIOD);
         Optional<CycleSubspanGroup> firstPeriodFriday0 = timetableQuery.getAllCycleSubspanGroups().stream()
                 .filter(tP -> matchDayOfWeek(dayOfWeek, tP))
@@ -101,7 +99,7 @@ public class JuddFixedCycles implements FixedCycles {
     }
 
 
-    private ServiceProductCycle gamesFixedCycle(ServiceProductCategory yearGroupProductCategory, DayOfWeek dayOfWeek, List<Integer> weekNumbers) {
+    private ServiceProductCycle gamesFixedCycle(ServiceProductType yearGroupProductCategory, DayOfWeek dayOfWeek, List<Integer> weekNumbers) {
         ServiceProductCycleSchema games = courseDatabase.getCourse(yearGroupProductCategory, AcademicTypes.GAMES);
         CycleFactory gamesFactory = new CycleFactory(games, cycleRegistry, timetableQuery);
 
@@ -121,7 +119,7 @@ public class JuddFixedCycles implements FixedCycles {
         return tP.getDayOfWeek().equals(dayOfWeek);
     }
 
-    private ServiceProductCycle registrationFixedCycle(ServiceProductCategory serviceProductGroup, List<Integer> weekNumbers) {
+    private ServiceProductCycle registrationFixedCycle(ServiceProductType serviceProductGroup, List<Integer> weekNumbers) {
         ServiceProductCycleSchema registration = courseDatabase.getCourse(serviceProductGroup, AcademicTypes.REGISTRATION);
         CycleFactory registrationFactory = new CycleFactory(registration, cycleRegistry, timetableQuery);
 

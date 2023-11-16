@@ -25,7 +25,7 @@ import static com.futuredyme.Sandbox.CoreTypes.InitializeTypes.*;
 public class JuddCourseCache implements CourseCache {
 
     private final SessionFactory sessionFactory;
-    private final Map<Integer, ServiceProductCategory> integerToAcademicYearMap = new HashMap<>();
+    private final Map<Integer, ServiceProductType> integerToAcademicYearMap = new HashMap<Integer, ServiceProductType>();
     private final Map<Integer, ServiceProductType> integerServiceProductTypeMap = new HashMap<>();
     private final HashMap<String, ServiceProductCategory> nameToSubjectMap = new HashMap<>();
     private final HashMap<String, List<Integer>> year7And8CommonLessonAllocations = new HashMap<>();
@@ -40,7 +40,7 @@ public class JuddCourseCache implements CourseCache {
     private final Map<ServiceProductType, Set<ServiceProductType>> serviceProductTypeSetHashMap = new HashMap<>();
     private final List<ServiceProductCycleSchema> carouselMap = new ArrayList<>();
     private ServiceProductType secondarySchoolTeaching;
-    private ServiceProductCategory carousel;
+    private ServiceProductType carousel;
     //    private ServiceProductType carouselProductType;
     private ServiceProductCategoryType academicYear;
     private ServiceProductCategoryType academicSubject;
@@ -176,11 +176,11 @@ public class JuddCourseCache implements CourseCache {
 
     }
 
-    private void createYearGroupServiceRoleType(Session session, ServiceProductCategory serviceProductCategory) {
+    private void createYearGroupServiceRoleType(Session session, ServiceProductType serviceProductCategory) {
         session.persist(new ServiceRoleType(serviceProductCategory.getName(), serviceProductCategory).setParentType(educationServiceRoleType));
     }
 
-    private void createYearGroupProductTypes(Session session, ServiceProductCategory serviceProductCategory) {
+    private void createYearGroupProductTypes(Session session, ServiceProductType serviceProductCategory) {
         String name = serviceProductCategory.getName();
         int colonPosition = name.indexOf(":");
         Integer level = getLevel(serviceProductCategory);
@@ -283,7 +283,7 @@ public class JuddCourseCache implements CourseCache {
     }
 
     private void createCarouselCourse(ServiceProductType carouselServiceProductType) {
-        ServiceProductCategory yearGroupProductCategory = carouselServiceProductType.getParentType().getProductCategory();
+        ServiceProductType yearGroupProductCategory = carouselServiceProductType.getParentType().getProductCategory();
         List<Integer> carouselLessonAllocation = this.getCarouselLessonAllocation(yearGroupProductCategory);
         if (!carouselLessonAllocation.isEmpty()) {
             ServiceProductCycleSchema carouselCourse = new CarouselCourseBuilder(carouselServiceProductType)
@@ -350,7 +350,7 @@ public class JuddCourseCache implements CourseCache {
     }
 
 
-    EnglishSchoolSystemYearGroups getYearGroup(ServiceProductCategory serviceProductCategory) {
+    EnglishSchoolSystemYearGroups getYearGroup(ServiceProductType serviceProductCategory) {
         int yearGroupInt = getLevel(serviceProductCategory);
         return EnglishSchoolSystemYearGroups.values()[yearGroupInt];
     }
@@ -415,7 +415,7 @@ public class JuddCourseCache implements CourseCache {
     }
 
     @Override
-    public ServiceProductCycleSchema getCourse(ServiceProductCategory yearGroupProductCategory, String subjectName) {
+    public ServiceProductCycleSchema getCourse(ServiceProductType yearGroupProductCategory, String subjectName) {
         EnglishSchoolSystemYearGroups yearGroup = getYearGroup(yearGroupProductCategory);
 
         return yearSubjectCourseMap.get(yearGroup).get(subjectName);
@@ -423,7 +423,7 @@ public class JuddCourseCache implements CourseCache {
     }
 
     @Override
-    public Set<ServiceProductCycleSchema> getObligatoryCourses(ServiceProductCategory yearGroupProductCategory) {
+    public Set<ServiceProductCycleSchema> getObligatoryCourses(ServiceProductType yearGroupProductCategory) {
         EnglishSchoolSystemYearGroups englishSchoolSystemYearGroups = getYearGroup(yearGroupProductCategory);
 
         return switch (englishSchoolSystemYearGroups) {
@@ -442,7 +442,7 @@ public class JuddCourseCache implements CourseCache {
     }
 
     @Override
-    public Set<ServiceProductCycleSchema> getOptionalCourses(ServiceProductCategory yearGroupProductCategory) {
+    public Set<ServiceProductCycleSchema> getOptionalCourses(ServiceProductType yearGroupProductCategory) {
         EnglishSchoolSystemYearGroups englishSchoolSystemYearGroups = getYearGroup(yearGroupProductCategory);
 
         HashSet<ServiceProductCycleSchema> optionalCours = new HashSet<>(yearSubjectCourseMap.get(englishSchoolSystemYearGroups.ordinal()).values());
@@ -479,17 +479,17 @@ public class JuddCourseCache implements CourseCache {
     }
 
     @Override
-    public int getIndependentTutorGroupSize(ServiceProductCategory yearGroupProductCategory) {
+    public int getIndependentTutorGroupSize(ServiceProductType yearGroupProductCategory) {
         return InitializeTypes.LOWER_SCHOOL_TUTOR_GROUP_SIZE;
     }
 
     @Override
-    public List<Integer> getPermittedIntersectionFactors(ServiceProductCategory serviceProductCategory) {
+    public List<Integer> getPermittedIntersectionFactors(ServiceProductType serviceProductCategory) {
         return List.of(2, 3);
     }
 
     @Override
-    public int getElectivesPerStudent(ServiceProductCategory yearGroupProductCategory) {
+    public int getElectivesPerStudent(ServiceProductType yearGroupProductCategory) {
         EnglishSchoolSystemYearGroups englishSchoolSystemYearGroups = getYearGroup(yearGroupProductCategory);
 
         int ELECTIVES_YEAR_9 = 5;
@@ -499,7 +499,7 @@ public class JuddCourseCache implements CourseCache {
     }
 
     @Override
-    public List<Integer> getCarouselLessonAllocation(ServiceProductCategory yearGroupProductCategory) {
+    public List<Integer> getCarouselLessonAllocation(ServiceProductType yearGroupProductCategory) {
         EnglishSchoolSystemYearGroups englishSchoolSystemYearGroups = getYearGroup(yearGroupProductCategory);
 
         return switch (englishSchoolSystemYearGroups) {
@@ -512,7 +512,7 @@ public class JuddCourseCache implements CourseCache {
 
     // TODO find better heuristics to arrive within these constraints.
     @Override
-    public int getBandwidthLimit(ServiceProductCategory subject) {
+    public int getBandwidthLimit(ServiceProductType subject) {
         if (subject == this.carousel) return 30;
         String subjectName = subject.getName();
         switch (subjectName) {
@@ -543,7 +543,7 @@ public class JuddCourseCache implements CourseCache {
     }
 
     @Override
-    public ServiceProductCategory getYearGroupProductCategory(int academicLevelValue) {
+    public ServiceProductType getYearGroupProductCategory(int academicLevelValue) {
         return integerToAcademicYearMap.get(academicLevelValue);
     }
 
@@ -555,7 +555,7 @@ public class JuddCourseCache implements CourseCache {
         return yearSubjectCourseMap.get(englishSchoolSystemYearGroups.ordinal()).get(subjectName);
     }
 
-    public ServiceProductCategory getAcademicLevel(EnglishSchoolSystemYearGroups englishSchoolSystemYearGroups) {
+    public ServiceProductType getAcademicLevel(EnglishSchoolSystemYearGroups englishSchoolSystemYearGroups) {
         return integerToAcademicYearMap.get(englishSchoolSystemYearGroups.ordinal());
     }
 

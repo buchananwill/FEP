@@ -4,7 +4,6 @@ package com.futuredyme.Data.Generic.ServiceScheduling.Schema;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
-import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.HungarianAuction.Elements.EntryToken;
 import jakarta.persistence.*;
@@ -56,7 +55,7 @@ public class ServiceProductCycleSchema {
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    private ServiceProductCategory yearGroupProductCategory;
+    private ServiceProductType yearGroupProductCategory;
 
     /**
      * Constructor for use by application logic, via Builder.
@@ -75,14 +74,14 @@ public class ServiceProductCycleSchema {
     /**
      * Returns the Product Category of the ServiceProductCycleSchema Type's parent, which corresponds to the academic year of this course.
      */
-    public ServiceProductCategory getYearGroupProductCategory() {
+    public ServiceProductType getYearGroupProductCategory() {
         return this.yearGroupProductCategory;
     }
 
     /**
      * Returns the Product Category of the ServiceProductCycleSchema immediate Type, which corresponds to the academic subject in general (e.g. Maths)
      */
-    public ServiceProductCategory getSubjectProductCategory() {
+    public ServiceProductType getSubjectProductCategory() {
         return serviceProductType.getProductCategory();
     }
 

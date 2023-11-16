@@ -13,13 +13,13 @@ public class UtilizationType {
     @GeneratedValue
     private Integer id;
 
-    private String utilizationTypeName;
+    private String name;
 
     public UtilizationType() {
     }
 
     public UtilizationType(String utilizationTypeName) {
-        this.utilizationTypeName = utilizationTypeName;
+        this.name = utilizationTypeName;
     }
 
     public Integer getId() {
@@ -30,12 +30,12 @@ public class UtilizationType {
         this.id = id;
     }
 
-    public String getUtilizationTypeName() {
-        return utilizationTypeName;
+    public String getName() {
+        return name;
     }
 
-    public void setUtilizationTypeName(String utilizationTypeName) {
-        this.utilizationTypeName = utilizationTypeName;
+    public void setName(String name) {
+        this.name = name;
     }
 
     @Override

@@ -11,6 +11,7 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
+import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.ElectiveDTO;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.ElectivePreferenceDTO;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.StudentDTO;
@@ -72,7 +73,7 @@ public class ElectiveService {
                 ServiceProductCycleSchema mappedElement = carouselElements.get(j).getMappedElement();
                 ElectiveDTO electiveDTO = getElectiveDTO(mappedElement)
                         .setCourseCarouselId(j)
-                        .setCarouselId((long) i);
+                        .setCarouselId(i);
                 electiveDTOList.add(electiveDTO);
             }
         }
@@ -116,18 +117,18 @@ public class ElectiveService {
         List<PartyGroup> yearGroups = studentService.getYearGroups(List.of(yearGroupRank));
         PartyGroup yearGroup = yearGroups.get(0);
 
-        Set<Long> personIdSet = yearGroup.getMembersOfGroup().stream().filter(party -> party instanceof Person).map(Party::getId).collect(Collectors.toSet());
+        Set<Integer> personIdSet = yearGroup.getMembersOfGroup().stream().filter(party -> party instanceof Person).map(Party::getId).collect(Collectors.toSet());
 
 
         try (Session session = sessionFactory.openSession()) {
             return getElectiveRankingsFromPartyIds(session, personIdSet);
         }
     }
-    public static List<ServiceProductCycleOrder> getElectiveRankings(Session session, ServiceProductCategory academicLevel) {
+    public static List<ServiceProductCycleOrder> getElectiveRankings(Session session, ServiceProductType academicLevel) {
 
         return session.createSelectionQuery("from ServiceProductCycleOrder er " +
                 "join UserPartyRole upr on upr = er.serviceUser " +
-                "join ServiceProductCategory spc on spc = upr.partyRoleType.serviceProductCategory " +
+                "join ServiceProductCategory spc on spc = upr.userRoleType.serviceProductCategory " +
                 "where spc = :yearGroup", ServiceProductCycleOrder.class)
                 .setParameter("yearGroup", academicLevel)
                 .getResultList();
@@ -136,7 +137,7 @@ public class ElectiveService {
 
 
 
-    public static List<ServiceProductCycleOrder> getElectiveRankingsFromPartyIds(Session session, Collection<Long> personIdSet) {
+    public static List<ServiceProductCycleOrder> getElectiveRankingsFromPartyIds(Session session, Set<Integer> personIdSet) {
         return session.createSelectionQuery("from ServiceProductCycleOrder as spco " +
                         "where spco.serviceUser.partyAssignedToRole.id in :personsInYearGroup", ServiceProductCycleOrder.class)
                 .setParameter("personsInYearGroup", personIdSet)
@@ -144,7 +145,7 @@ public class ElectiveService {
     }
 
 
-    public static List<ElectivePreferenceDTO> getElectivePreferencesByPartyIds(Session session, List<Long> partyIds) {
+    public static List<? extends ElectivePreferenceDTO> getElectivePreferencesByPartyIds(Session session, Set<Integer> partyIds) {
             List<ServiceProductCycleOrder> electiveRankingsFromPartyIds = null;
         try (session) {
             electiveRankingsFromPartyIds = getElectiveRankingsFromPartyIds(session, partyIds);
@@ -157,7 +158,6 @@ public class ElectiveService {
         return null;
     }
 
-    @NotNull
     private static List<ElectivePreferenceDTO> getElectivePreferenceDTOList(List<ServiceProductCycleOrder> electiveRankingsFromPartyIds) {
         return electiveRankingsFromPartyIds.stream()
                 .flatMap(electiveRanking -> electiveRanking.getElectives().stream().map(ElectivePreferenceDTO::extract))
@@ -176,7 +176,7 @@ public class ElectiveService {
             tx = session.beginTransaction();
             PartyGroup yearGroup = StudentService.getSingleYearGroup(session, yearGroupIntRank);
             List<StudentDTO> studentDTOList = yearGroup.getMembersOfGroup().stream().map(StudentService.convertPartyToPersonOrNull()).map(party -> StudentDTO.extractFromPerson(party, yearGroupIntRank)).toList();
-            List<Long> studentIdList = studentDTOList.stream().map(StudentDTO::id).toList();
+            Set<Integer> studentIdList = studentDTOList.stream().map(StudentDTO::id).collect(Collectors.toSet());
             List<ServiceProductCycleOrder> electiveRankingsFromPartyIds = getElectiveRankingsFromPartyIds(session, studentIdList);
             List<ElectiveDTO> electiveDTOS = extractElectiveDTOFlatList(electiveRankingsFromPartyIds);
             List<ElectivePreferenceDTO> electivePreferenceDTOList = getElectivePreferenceDTOList(electiveRankingsFromPartyIds);
@@ -245,7 +245,7 @@ public class ElectiveService {
         return carouselListMap;
     }
 
-    public Map<Long, List<ElectivePreferenceDTO>> putCarouselAssignments(Map<Long, List<ElectivePreferenceDTO>> updatedCarouselAssignments) {
+    public Map<Integer, List<ElectivePreferenceDTO>> putCarouselAssignments(Map<Integer, List<ElectivePreferenceDTO>> updatedCarouselAssignments) {
 
                 sessionFactory.inTransaction(session -> {
             List<ServiceProductCycleOrder> updatedRankings = new ArrayList<>();
@@ -261,10 +261,10 @@ public class ElectiveService {
                     ))
             ));
 
-            Set<Long> carouselIds = updatedCarouselAssignments.values().stream().flatMap(List::stream).map(ElectivePreferenceDTO::assignedCarouselId).collect(Collectors.toSet());
+            Set<Integer> carouselIds = updatedCarouselAssignments.values().stream().flatMap(List::stream).map(ElectivePreferenceDTO::assignedCarouselId).collect(Collectors.toSet());
 
-            Map<Long, Carousel> carouselIdMap = session.createSelectionQuery("from Carousel c " +
-                            "where c.carouselId in :carouselIdSet", Carousel.class)
+            Map<Integer, Carousel> carouselIdMap = session.createSelectionQuery("from Carousel c " +
+                            "where c.id in :carouselIdSet", Carousel.class)
                     .setParameter("carouselIdSet", carouselIds)
                     .getResultList().stream().collect(Collectors.toMap(
                             Carousel::getId,

@@ -1,122 +1,44 @@
 package com.futuredyme.Data.Generic.PhysicalEntities.Roles;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
-import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
-import java.util.Objects;
 
 /**
  * Class needs Builder or Factory pattern to safeguard PartyRoleType null exception.
  * */
-@NamedEntityGraph(
-        name = EntityGraphNames.SERVICE_PARTY_ROLE,
-        attributeNodes = {
-                @NamedAttributeNode(value = "partyRoleType", subgraph = "partyRoleTypeSubgraph"),
-                @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "roleName"),
-                @NamedAttributeNode(value = "partyAssignedToRole"),
-        },
-        subgraphs = {
-                @NamedSubgraph(
-                        name = "partyRoleTypeSubgraph",
-                        attributeNodes = {
-                                @NamedAttributeNode("serviceProductCategory"),
-                                @NamedAttributeNode(value = "parentType", subgraph = "parentTypeSubgraph")
-                        }
-                ),
-                @NamedSubgraph(
-                        name = "parentTypeSubgraph",
-                        attributeNodes = {
-                                @NamedAttributeNode("serviceProductCategory"),
-                                @NamedAttributeNode(value = "parentType")
-                        }
-                )
-        }
-)
-@Entity
-@Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
-public class ServicePartyRole {
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
-    protected ServiceRoleType partyRoleType;
-    @Id
-    @GeneratedValue
-    private Integer id;
-    private String roleName = "";
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
-    private Party partyAssignedToRole;
-    private LocalDateTime startDate;
-    private LocalDateTime thruDate;
+@MappedSuperclass
+@Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
+public abstract class ServicePartyRole {
 
     public ServicePartyRole() {
     }
 
-    public LocalDateTime getStartDate() {
-        return startDate;
-    }
+    public abstract LocalDateTime getStartDate();
 
-    public void setStartDate(LocalDateTime startDate) {
-        this.startDate = startDate;
-    }
+    public abstract void setStartDate(LocalDateTime startDate);
 
-    public LocalDateTime getThruDate() {
-        return thruDate;
-    }
+    public abstract LocalDateTime getThruDate();
 
-    public void setThruDate(LocalDateTime thruDate) {
-        this.thruDate = thruDate;
-    }
+    public abstract void setThruDate(LocalDateTime thruDate);
 
-    public Integer getId() {
-        return id;
-    }
+    public abstract Integer getId();
 
 
-    public String getRoleName() {
-        return roleName;
-    }
+    public abstract String getName();
 
-    public ServicePartyRole setRoleName(String roleName) {
-        this.roleName = roleName;
-        return this;
-    }
+    public abstract ServicePartyRole setName(String name);
 
-    public Party getPartyAssignedToRole() {
-        return partyAssignedToRole;
-    }
+    @ManyToOne
+    public abstract Party getPartyAssignedToRole();
 
-    public ServicePartyRole setPartyAssignedToRole(Party partyProposedForRole) {
-        if (getPartyRoleType().checkPartyCanPerformRole(partyProposedForRole)) {
-            if (this.roleName == null)
-                setRoleName(this.partyRoleType.toString() + " " + partyProposedForRole.getId().toString());
-            this.partyAssignedToRole = partyProposedForRole;
-        } else
-            throw new IllegalArgumentException("Party " + partyProposedForRole + " not suitable for role of type " + getPartyRoleType());
-        return this;
-    }
+    public abstract ServicePartyRole setPartyAssignedToRole(Party partyProposedForRole);
 
-    public ServiceRoleType getPartyRoleType() {
-        if (partyRoleType==null)
-            throw new IllegalStateException("Type must be assigned to properly initialise role");
-        return partyRoleType;
-    }
+    @ManyToOne
+    public abstract ServiceRoleType getServiceRoleType();
 
-    public ServicePartyRole setPartyRoleType(ServiceRoleType genericPartyRoleType) {
-        this.partyRoleType = genericPartyRoleType;
-        return this;
-    }
+    public abstract ServicePartyRole setServiceRoleType(ServiceRoleType genericPartyRoleType);
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(id);
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof ServicePartyRole that)) return false;
-        return Objects.equals(id, that.getId());
-    }
 }

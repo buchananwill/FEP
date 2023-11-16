@@ -5,13 +5,16 @@ import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import jakarta.persistence.*;
 
+import java.time.LocalDateTime;
+import java.util.Objects;
+
 
 @NamedEntityGraph(
         name = EntityGraphNames.USER_PARTY_ROLE,
         attributeNodes = {
-                @NamedAttributeNode(value = "partyRoleType", subgraph = "subgraph.partyRoleType"),
-                @NamedAttributeNode(value = "partyRoleId"),
-                @NamedAttributeNode(value = "roleName"),
+                @NamedAttributeNode(value = "userRoleType", subgraph = "subgraph.partyRoleType"),
+                @NamedAttributeNode(value = "id"),
+                @NamedAttributeNode(value = "name"),
                 @NamedAttributeNode(value = "partyAssignedToRole"),
         },
         subgraphs = {
@@ -47,21 +50,91 @@ import jakarta.persistence.*;
 public class UserPartyRole extends ServicePartyRole {
 
 
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
+    protected ServiceRoleType userRoleType;
+    @Id
+    @GeneratedValue
+    private Integer id;
+    private String name = "";
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
+    private Party partyAssignedToRole;
+    private LocalDateTime startDate;
+    private LocalDateTime thruDate;
+
     @Override
-    public UserPartyRole setRoleName(String roleName) {
-        super.setRoleName(roleName);
+    public int hashCode() {
+        return Objects.hash(id);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof ServicePartyRole that)) return false;
+        return Objects.equals(id, that.getId());
+    }
+
+    @Override
+    public LocalDateTime getStartDate() {
+        return startDate;
+    }
+
+    @Override
+    public void setStartDate(LocalDateTime startDate) {
+        this.startDate = startDate;
+    }
+
+    @Override
+    public LocalDateTime getThruDate() {
+        return thruDate;
+    }
+
+    @Override
+    public void setThruDate(LocalDateTime thruDate) {
+        this.thruDate = thruDate;
+    }
+
+    @Override
+    public Integer getId() {
+        return id;
+    }
+
+    @Override
+    public String getName() {
+        return name;
+    }
+
+    @Override
+    public UserPartyRole setName(String name) {
+        this.name = name;
         return this;
+    }
+
+    @Override
+    public Party getPartyAssignedToRole() {
+        return partyAssignedToRole;
     }
 
     @Override
     public UserPartyRole setPartyAssignedToRole(Party partyProposedForRole) {
-        super.setPartyAssignedToRole(partyProposedForRole);
+        if (getServiceRoleType().checkPartyCanPerformRole(partyProposedForRole)) {
+            if (this.name == null)
+                setName(this.userRoleType.toString() + " " + partyProposedForRole.getId().toString());
+            this.partyAssignedToRole = partyProposedForRole;
+        } else
+            throw new IllegalArgumentException("Party " + partyProposedForRole + " not suitable for role of type " + getServiceRoleType());
         return this;
     }
 
     @Override
-    public UserPartyRole setPartyRoleType(ServiceRoleType genericPartyRoleType) {
-        super.setPartyRoleType(genericPartyRoleType);
+    public ServiceRoleType getServiceRoleType() {
+        if (userRoleType ==null)
+            throw new IllegalStateException("Type must be assigned to properly initialise role");
+        return userRoleType;
+    }
+
+    @Override
+    public UserPartyRole setServiceRoleType(ServiceRoleType genericPartyRoleType) {
+        this.userRoleType = genericPartyRoleType;
         return this;
     }
 }

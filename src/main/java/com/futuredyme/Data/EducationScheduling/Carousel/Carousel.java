@@ -3,7 +3,6 @@ package com.futuredyme.Data.EducationScheduling.Carousel;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CategoryBandwidthToken;
 import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
-import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Sandbox.CoreTypes.InitializeTypes;
@@ -28,15 +27,15 @@ public class Carousel implements Comparable<Carousel>, Nameable {
     private String name;
     private Integer carouselOrdinal;
     @ManyToOne(fetch = FetchType.LAZY)
-    private ServiceProductCategory yearGroupProductCategory;
+    private ServiceProductType yearGroupProductCategory;
     public Carousel() {
     }
 
-    public ServiceProductCategory getYearGroupProductCategory() {
+    public ServiceProductType getYearGroupProductCategory() {
         return yearGroupProductCategory;
     }
 
-    public void setYearGroupProductCategory(ServiceProductCategory serviceProductGroup) {
+    public void setYearGroupProductCategory(ServiceProductType serviceProductGroup) {
         this.yearGroupProductCategory = serviceProductGroup;
     }
 
@@ -52,7 +51,7 @@ public class Carousel implements Comparable<Carousel>, Nameable {
         return carouselOptions.stream().map(CarouselOption::getSubscribers).flatMap(Set::stream).collect(Collectors.toSet());
     }
 
-    public CategoryBandwidthToken getBandwidthPerServiceProductCategory(ServiceProductCategory productCategory) {
+    public CategoryBandwidthToken getBandwidthPerServiceProductCategory(ServiceProductType productCategory) {
         int bandwidthBreakPoint = InitializeTypes.ELECTIVES_TUTOR_GROUP_SIZE;
         List<ServiceProductCycleSchema> cycleSchemas = carouselOptions.stream().map(CarouselOption::getServiceProductCycleSchema).filter(serviceProductCycleSchema -> serviceProductCycleSchema.getServiceProductType().getProductCategory().equals(productCategory)).toList();
         int totalBandwidth = 0;

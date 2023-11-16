@@ -13,7 +13,7 @@ public class AssetRoleType {
     @Column(unique = true)
     String name = "";
     @OneToMany(mappedBy = "assetRoleType", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    Set<AssetRoleInstance> assetRoleTypeInstances = new HashSet<>();
+    Set<AssetRole> assetRoleTypeInstances = new HashSet<>();
     @Id
     @GeneratedValue
     private Integer id;
@@ -25,11 +25,11 @@ public class AssetRoleType {
         this.name = name;
     }
 
-    public Set<AssetRoleInstance> getAssetRolesOfType() {
+    public Set<AssetRole> getAssetRolesOfType() {
         return assetRoleTypeInstances;
     }
 
-    public void setAssetRolesOfType(Set<AssetRoleInstance> assetRolesOfTypeInstance) {
+    public void setAssetRolesOfType(Set<AssetRole> assetRolesOfTypeInstance) {
         this.assetRoleTypeInstances = assetRolesOfTypeInstance;
     }
 

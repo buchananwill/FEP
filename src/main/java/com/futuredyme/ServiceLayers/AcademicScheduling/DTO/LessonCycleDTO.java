@@ -10,5 +10,5 @@ public record LessonCycleDTO(
         Integer requiredNumberOfPeriods,
         String name,
         String subject,
-        Long id) {
+        String id) {
 }

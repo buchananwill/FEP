@@ -1,9 +1,9 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
-import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.Data.Generic.Services.ServiceProductType;
 
 import java.util.List;
 import java.util.Set;
@@ -13,7 +13,7 @@ public interface CycleFactoryRegistryReadOnly {
 
     List<? extends CycleFactory> getFactories(AbstractCycleBox box);
 
-    Set<CycleFactory> getFactories(ServiceProductCategory serviceProductCategory);
+    Set<CycleFactory> getFactories(ServiceProductType serviceProductCategory);
 
-    List<ServiceProductCycle> getCyclesFromCarousel(ServiceProductCategory currentServiceProductGroup, Set<ServiceProductCycleSchema> electives);
+    List<ServiceProductCycle> getCyclesFromCarousel(ServiceProductType currentServiceProductGroup, Set<ServiceProductCycleSchema> electives);
 }

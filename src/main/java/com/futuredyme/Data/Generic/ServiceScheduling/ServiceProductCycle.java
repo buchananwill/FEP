@@ -3,13 +3,14 @@ package com.futuredyme.Data.Generic.ServiceScheduling;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CategoryBandwidthToken;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorker;
+import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
-import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
+import com.futuredyme.Data.Generic.Services.ServiceProduct;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectSpecificCounters;
+import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.Tessellation.CanTessellate;
@@ -33,13 +34,9 @@ public class ServiceProductCycle implements CanTessellate<CycleFactory>{
 
     @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, mappedBy = "serviceProductCycle", fetch = FetchType.LAZY)
     private Set<ServiceProductCyclePart> serviceProductCycleParts = new HashSet<>();
-    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
-    @JoinTable(
-            name = "service_product_cycle_enrollments",
-            joinColumns = @JoinColumn(name = "service_product_cycle_id"),
-            inverseJoinColumns = @JoinColumn(name = "person_id")
-    )
-    private Set<UserPartyRole> enrolledServiceUserRoles = new HashSet<>();
+
+    @OneToMany
+    private Set<PartyRoleRelationship> serviceUsers;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private ServiceProductCycleSchema serviceProductCycleSchema;
     private boolean completedStatus = false;
@@ -64,7 +61,7 @@ public class ServiceProductCycle implements CanTessellate<CycleFactory>{
 public ServiceProductCycle shallowCopyThisCycle() {
         ServiceProductCycle serviceProductCycle = new ServiceProductCycle(this.serviceProductCycleSchema);
         serviceProductCycle.serviceProductCycleParts = this.serviceProductCycleParts;
-        serviceProductCycle.enrolledServiceUserRoles = this.enrolledServiceUserRoles;
+        serviceProductCycle.serviceUsers = this.serviceUsers;
         serviceProductCycle.completedStatus = this.completedStatus;
         return serviceProductCycle;
     }
@@ -76,8 +73,8 @@ public ServiceProductCycle shallowCopyThisCycle() {
         return this.categoryBandwidthRecord;
     }
 
-    public Set<UserPartyRole> getEnrolledServiceUserRoles() {
-        return enrolledServiceUserRoles;
+    public Set<PartyRoleRelationship> getServiceUsers() {
+        return serviceUsers;
     }
 
 
@@ -89,24 +86,8 @@ public ServiceProductCycle shallowCopyThisCycle() {
         this.serviceProductCycleSchema = serviceProductCycleSchema;
     }
 
-    public int getEnrollmentCount() {
-        return enrolledServiceUserRoles.size();
-    }
-
     public Stream<CycleSubspan> stream() {
         return serviceProductCycleParts.stream().sorted().map(ServiceProductCyclePart::getCycleSubpanGroup).flatMap(CycleSubspanGroup::streamPeriods);
-    }
-
-    public int getVacancies() {
-        return getPersonCapacity() - enrolledServiceUserRoles.size();
-    }
-
-    public int getPersonCapacity() {
-        return serviceProductCycleSchema.getMaximumPersonsPerCycle();
-    }
-
-    public void removePerson(Person person) {
-        enrolledServiceUserRoles.removeIf(role -> role.getPartyAssignedToRole().equals(person));
     }
 
     public Set<ServiceProductCyclePart> getAllParts() {
@@ -158,7 +139,7 @@ public ServiceProductCycle shallowCopyThisCycle() {
 
 
 
-    public ServiceProductCategory getSubject() {
+    public ServiceProductType getSubject() {
         return serviceProductCycleSchema.getServiceProductType().getProductCategory();
     }
 
@@ -181,6 +162,15 @@ public ServiceProductCycle shallowCopyThisCycle() {
     }
 
     public boolean hasEnrolledUser(UserPartyRole person) {
-        return enrolledServiceUserRoles.contains(person);
+        return serviceUsers.contains(person);
+    }
+
+    // TODO PRODUCT CATEGORY OR TYPE?!?!?!?
+
+    public void addServiceUser(UserPartyRole serviceUser) {
+        serviceProductCycleParts.stream()
+                .map(ServiceProductCyclePart::getServiceProduct)
+                .map(ServiceProduct::getServiceProductProvider)
+                .map(providerPartyRole -> new PartyRoleRelationship(providerPartyRole, serviceUser))
     }
 }

@@ -1,17 +1,17 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFunctions;
 
-import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectConcurrencySnapshot;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
+import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 
 public class SubjectConcurrencyLimitFunction extends AllocationCostFunction{
     private final SubjectConcurrencySnapshot concurrencySnapshot;
-    private final ServiceProductCategory serviceProductCategory;
+    private final ServiceProductType serviceProductCategory;
     private final int limit;
     private final int bandwidth;
 
-    public SubjectConcurrencyLimitFunction(SubjectConcurrencySnapshot concurrencySnapshot, ServiceProductCategory serviceProductCategory, int limit, int bandwidth) {
+    public SubjectConcurrencyLimitFunction(SubjectConcurrencySnapshot concurrencySnapshot, ServiceProductType serviceProductCategory, int limit, int bandwidth) {
         this.concurrencySnapshot = concurrencySnapshot;
         this.serviceProductCategory = serviceProductCategory;
         this.limit = limit;

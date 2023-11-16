@@ -12,16 +12,16 @@ public class TestTask implements TaskSource<Integer> {
 
     private final int id;
 
-    private final String taskName;
+    private final String name;
 
     @Override
     public String toString() {
-        return "taskName='" + taskName + '\'';
+        return "taskName='" + name + '\'';
     }
 
     public TestTask() {
         id = taskSourceCounter.getAndIncrement();
-        taskName = AssignmentTestTasks.values()[id].toString();
+        name = AssignmentTestTasks.values()[id].toString();
     }
 
     @Override

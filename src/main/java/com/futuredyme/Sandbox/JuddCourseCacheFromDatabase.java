@@ -56,7 +56,7 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
         else return AcademicTypes.MATHS;
     }
 
-    public static int getYearGroupInt(ServiceProductCategory yearGroupProductCategory) {
+    public static int getYearGroupInt(ServiceProductType yearGroupProductCategory) {
         for (int i = 7; i < 14; i++) {
             if (yearGroupProductCategory.getName().contains(String.valueOf(i))) return i;
         }
@@ -74,12 +74,12 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
     }
 
     @Override
-    public ServiceProductCycleSchema getCourse(ServiceProductCategory yearGroupProductCategory, String subjectName) {
+    public ServiceProductCycleSchema getCourse(ServiceProductType yearGroupProductCategory, String subjectName) {
         return yearSubjectCourseMap.get(yearGroupProductCategory).get(subjectName);
     }
 
     @Override
-    public Set<ServiceProductCycleSchema> getObligatoryCourses(ServiceProductCategory yearGroupProductCategory) {
+    public Set<ServiceProductCycleSchema> getObligatoryCourses(ServiceProductType yearGroupProductCategory) {
         int yearGroupInt = getLevel(yearGroupProductCategory);
 
         return switch (yearGroupInt) {
@@ -97,7 +97,7 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
     }
 
     @Override
-    public Set<ServiceProductCycleSchema> getOptionalCourses(ServiceProductCategory yearGroupProductCategory) {
+    public Set<ServiceProductCycleSchema> getOptionalCourses(ServiceProductType yearGroupProductCategory) {
 
         HashSet<ServiceProductCycleSchema> optionalCourses = new HashSet<>(yearSubjectCourseMap.get(yearGroupProductCategory).values());
         Set<ServiceProductCycleSchema> obligatoryCours = getObligatoryCourses(yearGroupProductCategory);
@@ -107,14 +107,14 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
         return optionalCourses;
     }
 
-    private Set<ServiceProductCycleSchema> obligatoryLowerSchoolCourses(ServiceProductCategory serviceProductGroup) {
+    private Set<ServiceProductCycleSchema> obligatoryLowerSchoolCourses(ServiceProductType serviceProductGroup) {
         Set<ServiceProductCycleSchema> obligatoryCourses = new HashSet<>(yearSubjectCourseMap.get(serviceProductGroup).values());
         obligatoryCourses.removeIf(course -> course.getServiceProductType().getProductCategory().getName().equals(SubjectName.GAMES.toString()));
         obligatoryCourses.removeIf(course -> course.getServiceProductType().getProductCategory().getName().equals(SubjectName.REGISTRATION.toString()));
         return obligatoryCourses;
     }
 
-    private Set<ServiceProductCycleSchema> obligatoryGCSECourses(ServiceProductCategory serviceProductGroup) {
+    private Set<ServiceProductCycleSchema> obligatoryGCSECourses(ServiceProductType serviceProductGroup) {
         Set<ServiceProductCycleSchema> obligatoryCourses = new HashSet<>();
         List<SubjectName> subjectNames = List.of(SubjectName.ENGLISH, SubjectName.MATHS, SubjectName.PE, SubjectName.RS, SubjectName.BIOLOGY, SubjectName.CHEMISTRY, SubjectName.PHYSICS);
         subjectNames.forEach(subjectName -> obligatoryCourses.add(yearSubjectCourseMap.get(serviceProductGroup).get(subjectName.toString())));
@@ -124,28 +124,28 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
         return obligatoryCourses;
     }
 
-    private Set<ServiceProductCycleSchema> obligatoryYear12Courses(ServiceProductCategory serviceProductGroup) {
+    private Set<ServiceProductCycleSchema> obligatoryYear12Courses(ServiceProductType serviceProductGroup) {
         return null;
     }
 
-    private Set<ServiceProductCycleSchema> obligatoryYear13Courses(ServiceProductCategory serviceProductGroup) {
+    private Set<ServiceProductCycleSchema> obligatoryYear13Courses(ServiceProductType serviceProductGroup) {
         ServiceProductCycleSchema serviceProductCycleSchema = yearSubjectCourseMap.get(serviceProductGroup).get(SubjectName.FORM_PERIOD.toString());
         if (serviceProductCycleSchema == null) return new HashSet<>();
         return Set.of(serviceProductCycleSchema);
     }
 
     @Override
-    public int getIndependentTutorGroupSize(ServiceProductCategory yearGroupProductCategory) {
+    public int getIndependentTutorGroupSize(ServiceProductType yearGroupProductCategory) {
         return 30;
     }
 
     @Override
-    public List<Integer> getPermittedIntersectionFactors(ServiceProductCategory serviceProductGroup) {
+    public List<Integer> getPermittedIntersectionFactors(ServiceProductType serviceProductGroup) {
         return List.of(2, 3);
     }
 
     @Override
-    public int getElectivesPerStudent(ServiceProductCategory yearGroupProductCategory) {
+    public int getElectivesPerStudent(ServiceProductType yearGroupProductCategory) {
 
 
         int ELECTIVES_YEAR_9 = 5;
@@ -155,13 +155,13 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
     }
 
     @Override
-    public List<Integer> getCarouselLessonAllocation(ServiceProductCategory serviceProductGroup) {
+    public List<Integer> getCarouselLessonAllocation(ServiceProductType serviceProductGroup) {
         throw new IllegalArgumentException("Operation not yet supported.");
     }
 
     // TODO find better heuristics to arrived within these constraints.
     @Override
-    public int getBandwidthLimit(ServiceProductCategory subject) {
+    public int getBandwidthLimit(ServiceProductType subject) {
         if (subject.getName().equals(AcademicTypes.CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME)) return 30;
         String subjectName = subject.getName();
         switch (subjectName) {
@@ -200,7 +200,7 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
     }
 
     @Override
-    public ServiceProductCategory getYearGroupProductCategory(int academicLevelValue) {
+    public ServiceProductType getYearGroupProductCategory(int academicLevelValue) {
         return yearSubjectCourseMap.keySet().stream().filter(serviceProductGroup -> serviceProductGroup.getName().contains(String.valueOf(academicLevelValue))).findFirst().orElse(null);
     }
 

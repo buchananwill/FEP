@@ -13,16 +13,16 @@ public class TestWorker implements WorkerGrouping<Integer> {
     private static final AtomicInteger workerCounter = new AtomicInteger();
     
     private final int id;
-    private final String workerName;
+    private final String name;
 
     @Override
     public String toString() {
-        return "workerName='" + workerName + '\'';
+        return "workerName='" + name + '\'';
     }
 
     public TestWorker() {
         id = workerCounter.getAndIncrement();
-        workerName = AssignmentTestWorkers.values()[id].toString();
+        name = AssignmentTestWorkers.values()[id].toString();
     }
 
     @Override

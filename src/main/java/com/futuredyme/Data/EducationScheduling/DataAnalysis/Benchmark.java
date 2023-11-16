@@ -10,6 +10,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectConcurrenc
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
+import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 import com.futuredyme.Data.Tessellation.TessellationSolver;
 import com.futuredyme.Sandbox.SubjectName;
@@ -178,10 +179,10 @@ public class Benchmark {
     }
 
     public static void peakConcurrencyPerDepartment(SubjectConcurrencySnapshot lessonCyclesSnapshot, TimetableQuery timetableQuery) {
-        List<ServiceProductCategory> allSubjects = lessonCyclesSnapshot.getAllSubjects();
+        List<ServiceProductType> allSubjects = lessonCyclesSnapshot.getAllSubjects();
         Set<CycleSubspan> allPeriods = timetableQuery.getAllPeriods();
         System.out.println("Max concurrency per subject:");
-        for (ServiceProductCategory serviceProductCategory : allSubjects) {
+        for (ServiceProductType serviceProductCategory : allSubjects) {
             boolean seen = false;
             Integer best = null;
             for (CycleSubspan cycleSubSpan : allPeriods) {

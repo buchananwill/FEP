@@ -1,6 +1,6 @@
 package com.futuredyme.Data.Generic.PhysicalEntities.Party;
 
-import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
+import com.futuredyme.Data.Generic.Interfaces.IntegerIdentifiable;
 import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import jakarta.persistence.*;
 
@@ -9,10 +9,10 @@ import java.util.Objects;
 
 @Entity
 @Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
-public abstract class Party implements Nameable, LongIdentifiable {
+public abstract class Party implements Nameable, IntegerIdentifiable {
     @Id
     @GeneratedValue
-    protected Long id;
+    protected Integer id;
     private LocalDate dateOfBirth;
 
     public LocalDate getDateOfBirth() {
@@ -23,7 +23,7 @@ public abstract class Party implements Nameable, LongIdentifiable {
         this.dateOfBirth = dateOfBirth;
     }
 
-    public Long getId() {
+    public Integer getId() {
         return id;
     }
 

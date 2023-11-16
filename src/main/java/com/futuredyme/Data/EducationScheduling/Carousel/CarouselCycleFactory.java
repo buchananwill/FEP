@@ -52,7 +52,7 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
 
     private void updateFactoryBandwidthFromSubscribersPerCategory() {
         for (CycleFactory cycleFactory : cycleFactories) {
-            ServiceProductCategory productCategory = cycleFactory.getCourse().getServiceProductType().getProductCategory();
+            ServiceProductType productCategory = cycleFactory.getCourse().getServiceProductType().getProductCategory();
             CategoryBandwidthToken bandwidthPerServiceProductCategory = this.serviceProductCategoryBandwidthMap.computeIfAbsent(
                     productCategory,
                     k-> carousel.getBandwidthPerServiceProductCategory(productCategory)
@@ -63,7 +63,7 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
 
     private void mapServiceProductCategoriesToFactorySets() {
         for (CycleFactory cycleFactory : cycleFactories) {
-            ServiceProductCategory productCategory = cycleFactory.getCourse().getServiceProductType().getProductCategory();
+            ServiceProductType productCategory = cycleFactory.getCourse().getServiceProductType().getProductCategory();
             serviceProductCategorySetMap.computeIfAbsent(productCategory, k -> new HashSet<>()).add(cycleFactory);
         }
     }

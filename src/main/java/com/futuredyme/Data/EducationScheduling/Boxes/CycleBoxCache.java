@@ -3,6 +3,7 @@ package com.futuredyme.Data.EducationScheduling.Boxes;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
+import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -14,7 +15,7 @@ public class CycleBoxCache implements CycleBoxRegistryReadOnly {
     private final Set<AbstractCycleBox> allBoxes = new HashSet<>();
 
 
-    private final Map<ServiceProductCategory, MultiLayerCycleBox> yearGroupCycleBoxMap = new ConcurrentHashMap<ServiceProductCategory, MultiLayerCycleBox>();
+    private final Map<ServiceProductType, MultiLayerCycleBox> yearGroupCycleBoxMap = new ConcurrentHashMap<ServiceProductType, MultiLayerCycleBox>();
 
     private final Map<ServiceProductCategory, Set<MultiLayerCycleBox>> intersectingCycleBoxMap = new ConcurrentHashMap<>();
 
@@ -64,11 +65,11 @@ public class CycleBoxCache implements CycleBoxRegistryReadOnly {
     }
 
     @Override
-    public List<MultiLayerCycleBox> getFormGroupBoxes(ServiceProductCategory serviceProductGroup) {
+    public List<MultiLayerCycleBox> getFormGroupBoxes(ServiceProductType serviceProductGroup) {
         return formGroupCycleBoxMap.get(serviceProductGroup).stream().toList();
     }
 
-    public void putFormGroupBoxes(ServiceProductCategory serviceProductGroup, List<MultiLayerCycleBox> formGroupBoxes) {
+    public void putFormGroupBoxes(ServiceProductType serviceProductGroup, List<MultiLayerCycleBox> formGroupBoxes) {
         formGroupCycleBoxMap.computeIfAbsent(serviceProductGroup, k -> new HashSet<>()).addAll(formGroupBoxes);
     }
 
@@ -76,20 +77,20 @@ public class CycleBoxCache implements CycleBoxRegistryReadOnly {
 
     @Override
     @Nullable
-    public MultiLayerCycleBox getYearGroupBox(ServiceProductCategory serviceProductGroup) {
+    public MultiLayerCycleBox getYearGroupBox(ServiceProductType serviceProductGroup) {
         return yearGroupCycleBoxMap.get(serviceProductGroup);
     }
 
-    public void putYearGroupBox(ServiceProductCategory yearGroupProductCategory, MultiLayerCycleBox yearGroupBox) {
+    public void putYearGroupBox(ServiceProductType yearGroupProductCategory, MultiLayerCycleBox yearGroupBox) {
         yearGroupCycleBoxMap.put(yearGroupProductCategory, yearGroupBox);
     }
 
-    public void putIntersectingBoxes(ServiceProductCategory yearGroupProductCategory, List<MultiLayerCycleBox> intersectedCycleBoxList) {
+    public void putIntersectingBoxes(ServiceProductType yearGroupProductCategory, List<MultiLayerCycleBox> intersectedCycleBoxList) {
         intersectingCycleBoxMap.computeIfAbsent(yearGroupProductCategory, k -> new HashSet<>()).addAll(intersectedCycleBoxList);
     }
 
     @Override
-    public List<MultiLayerCycleBox> getIntersectingBoxes(ServiceProductCategory yearGroupProductCategory) {
+    public List<MultiLayerCycleBox> getIntersectingBoxes(ServiceProductType yearGroupProductCategory) {
         if (intersectingCycleBoxMap.get(yearGroupProductCategory)==null) return new ArrayList<>();
         return List.copyOf(intersectingCycleBoxMap.get(yearGroupProductCategory));
     }

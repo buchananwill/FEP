@@ -1,6 +1,5 @@
 package com.futuredyme.Data.Generic.ServiceScheduling.Schema;
 
-import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 
@@ -62,7 +61,7 @@ public class Builder {
         return this;
     }
 
-    public ServiceProductCategory getAcademicYearCategory() {
+    public ServiceProductType getAcademicYearCategory() {
         return this.serviceProductCycleSchema.getYearGroupProductCategory();
     }
 

@@ -6,6 +6,14 @@ import jakarta.persistence.*;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
+
+/**
+ * I *think* this class is superfluous. It seems like a PartyRoleRelationship would be defined in fact by the RoleType itself.
+ * A ServiceRoleType inherently describes the nature of the service passing from provider to user, so the Relationship does not need a substantive type.
+ * An Education ServiceRoleType forms a Teaching RoleRelationship from the Education Provider to the Student User.
+ * An Education ServiceRoleType forms an Employment RoleRelationship from the Education ServiceProductProvider (Teacher) to the Departmental User (Employer)
+ * TODO: Remove this class. Add a ServiceRoleType
+ * */
 @Entity
 public class PartyRoleRelationshipType {
 

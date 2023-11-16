@@ -16,6 +16,7 @@ import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.EducationScheduling.School.CourseCache;
 import com.futuredyme.Data.EducationScheduling.School.FixedCycles;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
+import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -51,7 +52,7 @@ public class CycleFactoryBuilder {
         allocationCalculator = new CycleAllocationCalculator(allocationData);
     }
 
-    public List<CycleFactory> initObligatoryFactories(ServiceProductCategory serviceProductGroup, AbstractCycleBox box, AllocationType aType) {
+    public List<CycleFactory> initObligatoryFactories(ServiceProductType serviceProductGroup, AbstractCycleBox box, AllocationType aType) {
         Set<ServiceProductCycleSchema> cours = getObligatoryCourses(serviceProductGroup, aType);
         List<CycleFactory> factoryList = convertCoursesToCycleFactories(cours);
         factoryList.forEach(factory -> {
@@ -63,7 +64,7 @@ public class CycleFactoryBuilder {
     }
 
     @NotNull
-    private Set<ServiceProductCycleSchema> getObligatoryCourses(ServiceProductCategory serviceProductGroup, AllocationType allocationType) {
+    private Set<ServiceProductCycleSchema> getObligatoryCourses(ServiceProductType serviceProductGroup, AllocationType allocationType) {
         Set<ServiceProductCycleSchema> obligatoryCours = courseCache.getObligatoryCourses(serviceProductGroup);
         if (obligatoryCours !=null)
                         return obligatoryCours.stream().filter(course -> course.getAllocationType().equals(allocationType)).collect(Collectors.toSet());
@@ -93,7 +94,7 @@ public class CycleFactoryBuilder {
     }
 
 
-    public void inputFixedCycles(ServiceProductCategory serviceProductGroup, TessellationBox<CycleFactory> academicLevelBox) {
+    public void inputFixedCycles(ServiceProductType serviceProductGroup, TessellationBox<CycleFactory> academicLevelBox) {
         Set<ServiceProductCycle> fixedServiceProductCycles = fixedCycles.getFixedCycles(serviceProductGroup);
         fixedServiceProductCycles.forEach(lessonCycle -> {
             academicLevelBox.add(lessonCycle);
@@ -111,7 +112,7 @@ public class CycleFactoryBuilder {
 
         if (carousels.isEmpty()) throw new IllegalArgumentException("No carousels in list.");
 
-        ServiceProductCategory serviceProductGroup = carousels.get(0).getYearGroupProductCategory();
+        ServiceProductType serviceProductGroup = carousels.get(0).getYearGroupProductCategory();
 
         List<CarouselCycleFactory> carouselCycleFactoryList = carousels.stream().map(this::createCarouselFactory).toList();
 
@@ -128,7 +129,7 @@ public class CycleFactoryBuilder {
 
     private CarouselCycleFactory createCarouselFactory(Carousel carousel) {
 
-        ServiceProductCategory serviceProductGroup = carousel.getYearGroupProductCategory();
+        ServiceProductType serviceProductGroup = carousel.getYearGroupProductCategory();
 
         ServiceProductCycleSchema carouselServiceProductCycleSchema = courseCache.getCourse(serviceProductGroup, CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME);
 
@@ -168,7 +169,7 @@ public class CycleFactoryBuilder {
         return factories;
     }
 
-    public int computeNumberOfIntersectingBoxes(ServiceProductCategory serviceProductGroup, List<MultiLayerCycleBox> formGroupBoxes) {
+    public int computeNumberOfIntersectingBoxes(ServiceProductType serviceProductGroup, List<MultiLayerCycleBox> formGroupBoxes) {
         // Check if there are any intersecting courses.
         HashMap<MultiLayerCycleBox, List<CycleFactory>> boxToFactoriesMap = new HashMap<>();
         Set<ServiceProductCycleSchema> intersectingCours = getObligatoryCourses(serviceProductGroup, AllocationType.INTERSECTING_COURSES);
@@ -185,7 +186,7 @@ public class CycleFactoryBuilder {
     }
 
 
-    public void createIntersectingFactories(ServiceProductCategory serviceProductGroup, List<MultiLayerCycleBox> intersectedCycleBoxList) {
+    public void createIntersectingFactories(ServiceProductType serviceProductGroup, List<MultiLayerCycleBox> intersectedCycleBoxList) {
         Set<ServiceProductCycleSchema> intersectingCours = getObligatoryCourses(serviceProductGroup, AllocationType.INTERSECTING_COURSES);
         intersectedCycleBoxList.forEach(intersectingCycleBox -> {
         List<CycleFactory> cycleFactories = convertCoursesToCycleFactories(intersectingCours);
