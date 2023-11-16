@@ -8,7 +8,7 @@ import java.util.*;
 @NamedEntityGraph(
         name = EntityGraphNames.GRAPH_PERSON_WITH_FIRST_AND_LAST_NAMES,
         attributeNodes = {
-                @NamedAttributeNode(value = "party_id"),
+                @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "personalName", subgraph = "subgraph.personalName"),
                 @NamedAttributeNode(value = "familyName", subgraph = "subgraph.familyName"),
         },
@@ -38,8 +38,6 @@ public class Person extends Party{
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.REFRESH}, fetch = FetchType.LAZY)
     private PersonName familyName;
 
-    /** Compiler doesn't like these annotations - but they've been tested and work fine.
-     * */
     @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     @JoinTable(
             name = "person_personName", // This should match your join table name in the database
@@ -61,6 +59,10 @@ public class Person extends Party{
     }
 
     public Person() {
+    }
+
+    public String getName() {
+        return getPersonalAndFamilyNames();
     }
 
     public String getFullName() {
@@ -102,7 +104,7 @@ public class Person extends Party{
     public String toString() {
 
         return "{name='" + getPersonalAndFamilyNames() + "'" +
-                " id=" + party_id +
+                " id=" + id +
                 '}';
     }
 

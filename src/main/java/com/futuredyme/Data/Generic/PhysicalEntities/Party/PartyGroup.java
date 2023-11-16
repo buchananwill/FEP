@@ -1,6 +1,5 @@
 package com.futuredyme.Data.Generic.PhysicalEntities.Party;
 
-import com.futuredyme.Data.Generic.PhysicalEntities.CircularHierarchyException;
 import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.PartyRelationship;
 import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.PartyRelationshipType;
 import jakarta.persistence.*;
@@ -26,7 +25,7 @@ public class PartyGroup extends Party {
     @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private List<PartyRelationship> groupMembers = new ArrayList<>();
 
-    private String groupName;
+    private String name;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private PartyGroupType partyGroupType;
 
@@ -36,17 +35,17 @@ public class PartyGroup extends Party {
     /**
      * Use this constructor if the "membership" type already exists in the database.
      * */
-    public PartyGroup(@NotNull PartyRelationshipType membershipRelationshipType, String groupName, PartyGroupType partyGroupType) {
+    public PartyGroup(@NotNull PartyRelationshipType membershipRelationshipType, String name, PartyGroupType partyGroupType) {
         this.membershipRelationshipType = membershipRelationshipType;
-        this.groupName = groupName;
+        this.name = name;
         this.partyGroupType = partyGroupType;
     }
 
     /**
      * Use this constructor in a database initialisation scenario.
      * */
-    public PartyGroup(String groupName) {
-        this.groupName = groupName;
+    public PartyGroup(String name) {
+        this.name = name;
     }
 
     public PartyGroupType getPartyGroupType() {
@@ -112,11 +111,11 @@ public class PartyGroup extends Party {
     }
 
     public String getName() {
-        return groupName;
+        return name;
     }
     
     public PartyGroup setName(String name) {
-        this.groupName = name;
+        this.name = name;
         return this;
     }
 }

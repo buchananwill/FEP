@@ -58,7 +58,7 @@ public class SingleLayerCycleBox extends AbstractCycleBox {
 
     public SingleLayerCycleBox setOwner(UserPartyRole owner) {
         this.owner = owner;
-        setDescription("Single Layer Box: " + owner.getPartyAssignedToRole().getParty_id());
+        setDescription("Single Layer Box: " + owner.getPartyAssignedToRole().getId());
         return this;
     }
 

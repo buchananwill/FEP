@@ -44,7 +44,7 @@ public class StudentService {
             Set<Integer> setOfPartyRoleIds = studentRoles.stream().map(ServicePartyRole::getPartyRoleId).collect(Collectors.toSet());
             Map<Long, Person> personsFromRoleIds = HibernateQuery.getPersonsFromRoleIds(session, setOfPartyRoleIds);
             studentRoles.stream().map(studentRole ->
-                    StudentDTO.extractFromUserPartyRoleAndPerson(studentRole, personsFromRoleIds.get(studentRole.getPartyAssignedToRole().getParty_id())))
+                    StudentDTO.extractFromUserPartyRoleAndPerson(studentRole, personsFromRoleIds.get(studentRole.getPartyAssignedToRole().getId())))
                     .forEach(studentDTOList::add);
         } catch (Exception e) {
             if (tx != null) tx.rollback();
@@ -111,7 +111,7 @@ public class StudentService {
             updateSessionFactory.inTransaction(session -> {
                 List<Person> responsePersonList = session.createSelectionQuery("select p " +
                                 "from Person p " +
-                                "where p.party_id IN :partyIDlist", Person.class)
+                                "where p.id IN :partyIDlist", Person.class)
                         .setParameter("partyIDlist", partyIDlist)
                         .getResultList()
                         .stream().toList();
@@ -129,8 +129,8 @@ public class StudentService {
 
                 responsePersonList.forEach(person ->
                 {
-                    Long party_id = person.getParty_id();
-                    Optional<Party> partyOptional = yearGroupMembership.stream().filter(findYearGroupMembership -> findYearGroupMembership.getToParty().getParty_id().equals(party_id)).map(PartyRelationship::getFromParty).findFirst();
+                    Long party_id = person.getId();
+                    Optional<Party> partyOptional = yearGroupMembership.stream().filter(findYearGroupMembership -> findYearGroupMembership.getToParty().getId().equals(party_id)).map(PartyRelationship::getFromParty).findFirst();
                     int yearGroupInt = 0;
 //                                = getYearGroupInt(yearGroup);
                     if (partyOptional.isPresent()) {

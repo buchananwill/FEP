@@ -10,7 +10,7 @@ public record StudentDTO(long id, String name, int yearGroup) {
     public static StudentDTO extractFromPerson(Person person, int yearGroup) {
 
         String subjectName = person.getPersonalName() + " " + person.getFamilyName();
-        Long party_id = person.getParty_id();
+        Long party_id = person.getId();
         return new StudentDTO(party_id, subjectName, yearGroup);
     }
 

@@ -35,7 +35,7 @@ import jakarta.persistence.*;
                         name = "subgraph.serviceProductCategory",
                         type = ServiceProductCategory.class,
                         attributeNodes = {
-                                @NamedAttributeNode(value = "serviceProductCategoryId"),
+                                @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "name"),
                                 @NamedAttributeNode(value = "serviceProductCategoryType")
                         }

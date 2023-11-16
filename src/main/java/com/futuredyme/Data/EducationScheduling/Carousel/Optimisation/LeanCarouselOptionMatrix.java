@@ -1,4 +1,4 @@
-package com.futuredyme.Data.EducationScheduling.Carousel;
+package com.futuredyme.Data.EducationScheduling.Carousel.Optimisation;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -6,7 +6,7 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
-public class LeanElectiveCarouselMatrix<T> {
+public class LeanCarouselOptionMatrix<T> {
 
     private static final int CORNER_CONSTANT = 1;
     private static final int AVOID_ARRAY_OUT_OF_BOUNDS = 1;
@@ -44,7 +44,7 @@ public class LeanElectiveCarouselMatrix<T> {
      * Integer k - Number of electives in each group
      * Set S - Set of all chosen elective groupings
      */
-    public LeanElectiveCarouselMatrix(Set<CarouselElement<T>> electives, int electivesPerPerson, List<Set<CarouselElement<T>>> electivePreferences) {
+    public LeanCarouselOptionMatrix(Set<CarouselElement<T>> electives, int electivesPerPerson, List<Set<CarouselElement<T>>> electivePreferences) {
         this.electives = electives;
         this.electivesPerPerson = electivesPerPerson;
         this.electivePreferences = List.copyOf(electivePreferences);

@@ -1,6 +1,6 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.EducationScheduling.Carousel.ElectiveCarouselOptimisation;
+import com.futuredyme.Data.EducationScheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.*;
 import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
@@ -52,7 +52,7 @@ public class JuddStudentsGenerator {
 
     public void run() {
         try (Session openSession = sessionFactory.openSession()) {
-            openSession.beginTransaction();
+            Transaction transaction = openSession.beginTransaction();
 
             ServiceRoleType serviceRoleTypeOfEducation = AcademicDataService.getUniquelyNamedEntityByName(openSession, AcademicTypes.EDUCATION_TYPE_NAME, ServiceRoleType.class);
             ServiceRoleType serviceRoleTypeOfFormGroup = AcademicDataService.getUniquelyNamedEntityByName(openSession, PartyTypes.FORM_GROUP_ROLE_TYPE_NAME, ServiceRoleType.class);
@@ -131,12 +131,17 @@ public class JuddStudentsGenerator {
             persistEntityList(openSession, yearGroupCohortMap.values().stream().toList());
             persistEntityList(openSession, this.formGroupMap.values().stream().flatMap(List::stream).toList());
 //            persistEntitySource(openSession, personCache.getUserRoleTypesMap().values().stream().toList());
+
+            for (int i = 9; i < 14; i++) {
+                ElectiveCarouselOptimisation.initialiseAndPersistCarousels(openSession, yearGroupProductCategoryMap.get(i));
+            }
             openSession.flush();
+            transaction.commit();
 
         }
 
 
-        initializeCarousels();
+
 
     }
 
@@ -183,15 +188,6 @@ public class JuddStudentsGenerator {
         return yearGroupCohortMap.get(cohortYearGroupInt).getMembersOfGroup().stream().map(StudentService.convertPartyToPersonOrNull()).collect(Collectors.toSet());
     }
 
-    private void initializeCarousels() {
-        Session session = sessionFactory.openSession();
-        Transaction transaction = session.beginTransaction();
-        for (int i = 9; i < 14; i++) {
-            ElectiveCarouselOptimisation.initialiseAndPersistCarousels(session, i);
-        }
-        session.flush();
-        transaction.commit();
-        session.close();
-    }
+
 
 }

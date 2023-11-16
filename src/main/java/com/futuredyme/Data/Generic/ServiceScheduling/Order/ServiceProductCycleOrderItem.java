@@ -1,6 +1,7 @@
 package com.futuredyme.Data.Generic.ServiceScheduling.Order;
 
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
+import com.futuredyme.Data.EducationScheduling.Carousel.CarouselOption;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import jakarta.persistence.*;
 
@@ -24,7 +25,7 @@ public class ServiceProductCycleOrderItem {
     private int preferencePosition;
     private boolean isActive;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
-    private Carousel assignedCarousel;
+    private CarouselOption assignedCarouselOption;
 
     public ServiceProductCycleOrderItem() {
     }
@@ -35,12 +36,11 @@ public class ServiceProductCycleOrderItem {
     }
 
     public Carousel getAssignedCarousel() {
-        return assignedCarousel;
+        return assignedCarouselOption.getCarousel();
     }
 
     public void setAssignedCarousel(Carousel assignedCarousel) {
-        this.assignedCarousel = assignedCarousel;
-        assignedCarousel.getSubscribers().add(this);
+        this.assignedCarouselOption = assignedCarousel.getOption(serviceProductCycleSchema.getServiceProductType());
     }
 
     public boolean isActive() {

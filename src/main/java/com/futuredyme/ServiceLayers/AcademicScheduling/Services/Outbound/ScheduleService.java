@@ -112,7 +112,7 @@ public class ScheduleService {
                                     "join spcs.serviceProductType.name as pbas " +
                                     "join l.combinedCycleSubSpan as css " +
                                     "join lc.enrolledServiceUserRoles as esur " +
-                                    "where esur.partyAssignedToRole.party_id = :requestedScheduleId " +
+                                    "where esur.partyAssignedToRole.id = :requestedScheduleId " +
                                     "order by css.id", String.class)
                     .setParameter("requestedScheduleId", id)
                     .getResultList();

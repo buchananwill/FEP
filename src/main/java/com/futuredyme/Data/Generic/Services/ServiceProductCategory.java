@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Generic.Services;
 
+import com.futuredyme.Data.Generic.Interfaces.IntegerIdentifiable;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
 
@@ -7,16 +8,21 @@ import java.util.Objects;
 
 
 @Entity
-public class ServiceProductCategory {
+@Table(
+        uniqueConstraints = {
+                @UniqueConstraint(columnNames = {"name", "serviceProductCategoryType_id"})
+        }
+)
+public class ServiceProductCategory implements IntegerIdentifiable {
     @Id
     @GeneratedValue
-    @Column(name = "service_product_category_id")
-    private Long serviceProductCategoryId;
+    @Column(name = "id")
+    private Integer id;
 
     @NotNull
-    @Column(unique = true)
     private String name = "";
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
+    @JoinColumn(name = "serviceProductCategoryType_id")
     private ServiceProductCategoryType serviceProductCategoryType;
 
 
@@ -36,12 +42,12 @@ public class ServiceProductCategory {
         this.serviceProductCategoryType = serviceProductCategoryType;
     }
 
-    public Long getServiceProductCategoryId() {
-        return serviceProductCategoryId;
+    public Integer getId() {
+        return id;
     }
 
-    public void setServiceProductCategoryId(Long subjectId) {
-        this.serviceProductCategoryId = subjectId;
+    public void setId(Integer subjectId) {
+        this.id = subjectId;
     }
 
     public @NotNull String getName() {
@@ -53,17 +59,15 @@ public class ServiceProductCategory {
     }
 
     @Override
-    public int hashCode() {
-        return Objects.hash(getServiceProductCategoryId());
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof ServiceProductCategory that)) return false;
+        return Objects.equals(name, that.getName()) && Objects.equals(serviceProductCategoryType, that.getServiceProductCategoryType());
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (obj == this) return true;
-        if (obj == null) return false;
-        if (obj instanceof ServiceProductCategory that) {
-            return this.getServiceProductCategoryId().equals(that.getServiceProductCategoryId());
-        } else return false;
+    public int hashCode() {
+        return Objects.hash(name, serviceProductCategoryType);
     }
 
     @Override

@@ -1,6 +1,7 @@
 package com.futuredyme.Data.Generic.Services;
 
 
+import com.futuredyme.Data.Generic.Interfaces.IntegerIdentifiable;
 import com.futuredyme.Data.Generic.PhysicalEntities.CircularHierarchyException;
 import jakarta.persistence.*;
 import org.hibernate.Session;
@@ -8,15 +9,24 @@ import org.hibernate.Session;
 import java.util.*;
 
 @Entity
-public class ServiceProductCategoryType {
+public class ServiceProductCategoryType implements IntegerIdentifiable {
 
     @Column(unique = true)
     String name = "";
     @OneToMany(mappedBy = "serviceProductCategoryType")
     Set<ServiceProductCategory> serviceProductCategoryInstances = new HashSet<>();
+
+    public Set<ServiceProductCategoryTypeClosure> getServiceProductCategoryTypeClosuresAsAncestor() {
+        return serviceProductCategoryTypeClosuresAsAncestor;
+    }
+
+    public Set<ServiceProductCategoryTypeClosure> getServiceProductCategoryTypeClosuresAsDescendant() {
+        return serviceProductCategoryTypeClosuresAsDescendant;
+    }
+
     @Id
     @GeneratedValue
-    private Long serviceProductCategoryTypeId;
+    private Integer serviceProductCategoryTypeId;
 
     @OneToMany(mappedBy = "ancestor", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private Set<ServiceProductCategoryTypeClosure> serviceProductCategoryTypeClosuresAsAncestor = new HashSet<>();
@@ -85,7 +95,7 @@ public class ServiceProductCategoryType {
         this.serviceProductCategoryInstances = conceptualAssetsOfType;
     }
 
-    public Long getServiceProductCategoryTypeId() {
+    public Integer getId() {
         return serviceProductCategoryTypeId;
     }
 
@@ -110,14 +120,14 @@ public class ServiceProductCategoryType {
 
     @Override
     public int hashCode() {
-        return Objects.hash(serviceProductCategoryTypeId);
+        return Objects.hash(name);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ServiceProductCategoryType that)) return false;
-        return Objects.equals(serviceProductCategoryTypeId, that.getServiceProductCategoryTypeId());
+        return Objects.equals(name, that.getName());
 
     }
 

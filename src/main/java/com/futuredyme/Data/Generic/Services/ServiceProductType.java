@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
         name = EntityGraphNames.SERVICE_PRODUCT_TYPE,
         attributeNodes = {
                 @NamedAttributeNode(value = "name"),
-                @NamedAttributeNode(value = "serviceProductTypeId"),
+                @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(
                         value = "productCategory", subgraph = "productCategory")
         },
@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
                         name = "productCategory",
                         type = ServiceProductCategory.class,
                         attributeNodes = {
-                               @NamedAttributeNode(value = "serviceProductCategoryId"),
+                               @NamedAttributeNode(value = "id"),
                                @NamedAttributeNode(value = "name"),
                                @NamedAttributeNode(value = "serviceProductCategoryType")
                         }
@@ -38,12 +38,21 @@ public class ServiceProductType {
     String name;
     @Id
     @GeneratedValue
-    @Column(name = "service_product_type_id")
-    private Long serviceProductTypeId;
+    @Column(name = "id")
+    private Integer id;
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "product_category_id")
     private ServiceProductCategory productCategory;
+
+    public Set<ServiceProductTypeClosure> getServiceProductTypeClosuresAsAncestor() {
+        return serviceProductTypeClosuresAsAncestor;
+    }
+
+    public Set<ServiceProductTypeClosure> getServiceProductTypeClosuresAsDescendant() {
+        return serviceProductTypeClosuresAsDescendant;
+    }
+
     @OneToMany(mappedBy = "ancestor", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private Set<ServiceProductTypeClosure> serviceProductTypeClosuresAsAncestor = new HashSet<>();
     @OneToMany(mappedBy = "descendant", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
@@ -101,16 +110,15 @@ public class ServiceProductType {
 
 
     @Override
-    public int hashCode() {
-        return Objects.hash(serviceProductTypeId);
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof ServiceProductType that)) return false;
+        return Objects.equals(name, that.getName()) && Objects.equals(productCategory, that.getProductCategory());
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (obj == this) return true;
-        if (obj == null || obj.getClass() != this.getClass()) return false;
-        var that = (ServiceProductType) obj;
-        return serviceProductTypeId.equals(that.getServiceProductTypeId());
+    public int hashCode() {
+        return Objects.hash(name, productCategory);
     }
 
     @Override
@@ -126,8 +134,8 @@ public class ServiceProductType {
         this.name = curriculumDescription;
     }
 
-    public Long getServiceProductTypeId() {
-        return serviceProductTypeId;
+    public Integer getId() {
+        return id;
     }
 
     public static class Builder{
@@ -164,6 +172,7 @@ public class ServiceProductType {
             if (parentType != null) {
                 serviceProductType.setParentType(parentType);
             }
+
 
             return serviceProductType;
         }

@@ -93,7 +93,7 @@ public class ServicePartyRole {
     public ServicePartyRole setPartyAssignedToRole(Party partyProposedForRole) {
         if (getPartyRoleType().checkPartyCanPerformRole(partyProposedForRole)) {
             if (this.roleName == null)
-                setRoleName(this.partyRoleType.toString() + " " + partyProposedForRole.getParty_id().toString());
+                setRoleName(this.partyRoleType.toString() + " " + partyProposedForRole.getId().toString());
             this.partyAssignedToRole = partyProposedForRole;
         } else
             throw new IllegalArgumentException("Party " + partyProposedForRole + " not suitable for role of type " + getPartyRoleType());

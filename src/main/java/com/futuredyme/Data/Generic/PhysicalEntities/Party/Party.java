@@ -1,5 +1,7 @@
 package com.futuredyme.Data.Generic.PhysicalEntities.Party;
 
+import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
+import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
@@ -7,10 +9,10 @@ import java.util.Objects;
 
 @Entity
 @Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
-public abstract class Party {
+public abstract class Party implements Nameable, LongIdentifiable {
     @Id
     @GeneratedValue
-    protected Long party_id;
+    protected Long id;
     private LocalDate dateOfBirth;
 
     public LocalDate getDateOfBirth() {
@@ -21,19 +23,20 @@ public abstract class Party {
         this.dateOfBirth = dateOfBirth;
     }
 
-    public Long getParty_id() {
-        return party_id;
+    public Long getId() {
+        return id;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(party_id);
+        return Objects.hash(id);
     }
+
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof Party party)) return false;
-        return Objects.equals(party_id, party.getParty_id());
+        return Objects.equals(id, party.getId());
     }
 }

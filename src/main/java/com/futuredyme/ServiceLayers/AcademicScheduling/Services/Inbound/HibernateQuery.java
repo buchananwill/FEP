@@ -20,7 +20,6 @@ import org.hibernate.graph.RootGraph;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class HibernateQuery {
@@ -36,14 +35,14 @@ public class HibernateQuery {
     public static Map<Long, Person> getPersonsFromRoleIds(Session session, Set<Integer> setOfRoleIds) {
         RootGraph<Person> entityGraph = session.createEntityGraph(Person.class, EntityGraphNames.GRAPH_PERSON_WITH_FIRST_AND_LAST_NAMES);
         return session.createSelectionQuery("from Person p " +
-                "join UserPartyRole upr on upr.partyAssignedToRole.party_id = p.party_id " +
+                "join UserPartyRole upr on upr.partyAssignedToRole.id = p.id " +
                 "where upr.partyRoleId in :setOfRoleIds", Person.class)
                 .setEntityGraph(entityGraph, GraphSemantic.FETCH)
                 .setParameter("setOfRoleIds", setOfRoleIds)
                 .getResultList()
                 .stream()
                 .collect(Collectors.toMap(
-                        Party::getParty_id,
+                        Party::getId,
                         person -> person
                 ));
     }
