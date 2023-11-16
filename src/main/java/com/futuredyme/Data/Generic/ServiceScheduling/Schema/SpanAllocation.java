@@ -10,7 +10,7 @@ import java.util.Map;
 @NamedEntityGraph(
         name = EntityGraphNames.SPAN_ALLOCATION,
         attributeNodes = {
-                @NamedAttributeNode(value = "spanAllocationId"),
+                @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "serviceProductCycleSchema"),
                 @NamedAttributeNode(value = "spanAllocationSize"),
                 @NamedAttributeNode(value = "count")
@@ -23,7 +23,7 @@ public class SpanAllocation {
     private static Map<Integer, SpanAllocationSize> spanAllocationSizeMap = new HashMap<>();
     @Id
     @GeneratedValue
-    private Long spanAllocationId;
+    private Integer id;
     @ManyToOne(fetch = FetchType.LAZY)
     private ServiceProductCycleSchema serviceProductCycleSchema;
     private SpanAllocationSize spanAllocationSize;
@@ -51,13 +51,10 @@ public class SpanAllocation {
         this.count = count;
     }
 
-    public Long getSpanAllocationId() {
-        return spanAllocationId;
+    public Integer getId() {
+        return id;
     }
 
-    public void setSpanAllocationId(Long spanAllocationId) {
-        this.spanAllocationId = spanAllocationId;
-    }
 
     public ServiceProductCycleSchema getCourse() {
         return serviceProductCycleSchema;

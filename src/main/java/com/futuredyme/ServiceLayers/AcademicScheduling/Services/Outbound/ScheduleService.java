@@ -11,10 +11,7 @@ import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 
 import java.time.DayOfWeek;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -46,7 +43,7 @@ public class ScheduleService {
         int requiredNumberOfPeriods = serviceProductCycle.getCourse().getSpanAllocationsPerCycle();
         String name = serviceProductCycle.getCourse().getServiceProductType().getName();
         String subjectName = name.length() > 9 ?  name.substring(9) : name;
-        Long id = serviceProductCycle.getId();
+        UUID id = serviceProductCycle.getId();
         String cycleName = subjectName + " " + serviceProductCycle.getCourse().getYearGroupProductCategory().getName();
         return new LessonCycleDTO(periodIdToVenuAssignmentUuidMap, new ArrayList<>(), new ArrayList<>(), requiredNumberOfPeriods, cycleName, subjectName, id );
     }

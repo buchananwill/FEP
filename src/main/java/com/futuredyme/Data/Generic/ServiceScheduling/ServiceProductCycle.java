@@ -23,16 +23,14 @@ import java.util.stream.Stream;
 public class ServiceProductCycle implements CanTessellate<CycleFactory>{
 
         private static final SubjectSpecificCounters subjectIdentifier = SubjectSpecificCounters.getInstance();;
-    public Long getId() {
+    public UUID getId() {
         return id;
     }
 
     // TODO Switch this to Long or UUID??
     @Id
-    @GeneratedValue
-    Long id;
-    @Transient
-    Integer sessionId;
+    UUID id;
+
     @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, mappedBy = "serviceProductCycle", fetch = FetchType.LAZY)
     private Set<ServiceProductCyclePart> serviceProductCycleParts = new HashSet<>();
     @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
@@ -53,10 +51,10 @@ public class ServiceProductCycle implements CanTessellate<CycleFactory>{
             throw new IllegalArgumentException("Course must be provided.");
         }
         this.serviceProductCycleSchema = serviceProductCycleSchema;
-        this.sessionId = subjectIdentifier.getNextID(serviceProductCycleSchema.getServiceProductType().getProductCategory());
+        this.id = UUID.randomUUID();
     }
 
-    public ServiceProductCycle() {
+    protected ServiceProductCycle() {
     }
 
     public void setProviderBandwidth(CategoryBandwidthToken categoryBandwidthToken) {
@@ -64,11 +62,9 @@ public class ServiceProductCycle implements CanTessellate<CycleFactory>{
     }
 
 public ServiceProductCycle shallowCopyThisCycle() {
-        ServiceProductCycle serviceProductCycle = new ServiceProductCycle();
-        serviceProductCycle.sessionId = subjectIdentifier.getNextID(serviceProductCycleSchema.getServiceProductType().getProductCategory());
+        ServiceProductCycle serviceProductCycle = new ServiceProductCycle(this.serviceProductCycleSchema);
         serviceProductCycle.serviceProductCycleParts = this.serviceProductCycleParts;
         serviceProductCycle.enrolledServiceUserRoles = this.enrolledServiceUserRoles;
-        serviceProductCycle.serviceProductCycleSchema = this.serviceProductCycleSchema;
         serviceProductCycle.completedStatus = this.completedStatus;
         return serviceProductCycle;
     }
@@ -160,42 +156,28 @@ public ServiceProductCycle shallowCopyThisCycle() {
         this.completedStatus = buildStatus;
     }
 
-    /**
-     *  ID-number based identity
-     *  TODO refactor to use CycleFactories as proxy for Cycle until the Cycle is complete.
-     */
-    @Override
-    public int hashCode() {
-        return Objects.hash(getSubject(), sessionId);
-    }
+
 
     public ServiceProductCategory getSubject() {
         return serviceProductCycleSchema.getServiceProductType().getProductCategory();
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || getClass() != obj.getClass())
-            return false;
-        ServiceProductCycle otherServiceProductCycle = (ServiceProductCycle) obj;
-        return getSubject().equals(otherServiceProductCycle.getSubject()) &&
-                sessionId.equals(otherServiceProductCycle.sessionId);
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof ServiceProductCycle that)) return false;
+        return Objects.equals(id, that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
     }
 
     @Override
     public String toString() {
 
-        return "LessonCycle{" + serviceProductCycleSchema + getSessionId();
-    }
-
-    public Long getSessionId() {
-        Long id = sessionId != null ?
-                sessionId
-                : -1L;
-        id = id < 0 && this.id != null ? this.id : id;
-
-        return id;
+        return "LessonCycle{" + serviceProductCycleSchema + getId();
     }
 
     public boolean hasEnrolledUser(UserPartyRole person) {

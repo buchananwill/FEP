@@ -22,7 +22,7 @@ import java.util.stream.Stream;
                 @NamedAttributeNode(value = "allocationType"),
                 @NamedAttributeNode(value = "studentToTeacherRatio"),
                 @NamedAttributeNode(value = "maximumPersonsPerCycle"),
-                @NamedAttributeNode(value = "serviceProductCycleSchemaId"),
+                @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "yearGroupProductCategory"),
                 @NamedAttributeNode(value = "spanAllocations", subgraph = "subgraph.spanAllocations")
         },
@@ -53,7 +53,7 @@ public class ServiceProductCycleSchema {
     private float studentToTeacherRatio;
     private int maximumPersonsPerCycle;
     @Id
-    private UUID serviceProductCycleSchemaId;
+    private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     private ServiceProductCategory yearGroupProductCategory;
@@ -86,12 +86,12 @@ public class ServiceProductCycleSchema {
         return serviceProductType.getProductCategory();
     }
 
-    public UUID getServiceProductCycleSchemaId() {
-        return serviceProductCycleSchemaId;
+    public UUID getId() {
+        return id;
     }
 
-    protected void setServiceProductCycleSchemaId(UUID uuid) {
-        this.serviceProductCycleSchemaId = uuid;
+    protected void setId(UUID uuid) {
+        this.id = uuid;
     }
 
     public String getName() {
@@ -148,14 +148,14 @@ public class ServiceProductCycleSchema {
 
     @Override
     public int hashCode() {
-        return Objects.hash(serviceProductCycleSchemaId);
+        return Objects.hash(id);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ServiceProductCycleSchema serviceProductCycleSchema)) return false;
-        return Objects.equals(serviceProductCycleSchemaId, serviceProductCycleSchema.serviceProductCycleSchemaId);
+        return Objects.equals(id, serviceProductCycleSchema.id);
     }
 
     @Override

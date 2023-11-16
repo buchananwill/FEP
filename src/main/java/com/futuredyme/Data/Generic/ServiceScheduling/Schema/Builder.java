@@ -14,7 +14,7 @@ public class Builder {
     public Builder(ServiceProductType serviceType) {
         this.serviceProductCycleSchema = new ServiceProductCycleSchema(serviceType);
         this.serviceProductCycleSchema.setStudentToTeacherRatio(DEFAULT_STUDENTS_PER_TEACHER);
-        this.serviceProductCycleSchema.setServiceProductCycleSchemaId(UUID.randomUUID());
+        this.serviceProductCycleSchema.setId(UUID.randomUUID());
     }
 
     public Builder setLessonTokens(List<Integer> tokens) {

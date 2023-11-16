@@ -259,7 +259,7 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
     @Override
     public String toString() {
         return "CarouselFactory{" +
-                serviceProductCycle.getSessionId() +
+                serviceProductCycle.getId() +
                 "; " + this.serviceProductCycle.getCourse().getYearGroupProductCategory().toString() +
                 "}";
     }

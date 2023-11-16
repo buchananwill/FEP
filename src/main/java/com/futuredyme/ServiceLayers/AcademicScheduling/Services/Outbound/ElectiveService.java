@@ -83,7 +83,7 @@ public class ElectiveService {
     private static ElectiveDTO getElectiveDTO(ServiceProductCycleSchema mappedElement) {
         ElectiveDTO electiveDTO = new ElectiveDTO();
         String substring = ElectiveDTO.getElectiveDescription(mappedElement).trim();
-        return electiveDTO.setName(substring).setUuid(mappedElement.getServiceProductCycleSchemaId().toString());
+        return electiveDTO.setName(substring).setUuid(mappedElement.getId().toString());
 
 
     }
@@ -256,7 +256,7 @@ public class ElectiveService {
             Map<ServiceProductCycleOrder, Map<String, ServiceProductCycleOrderItem>> uuidToCourseMap = electiveRankingsFromPartyIds.stream().collect(Collectors.toMap(
                     Function.identity(),
                     electiveRanking -> electiveRanking.getElectives().stream().collect(Collectors.toMap(
-                            spcoi -> spcoi.getserviceProductCycleSchema().getServiceProductCycleSchemaId().toString(),
+                            spcoi -> spcoi.getserviceProductCycleSchema().getId().toString(),
                             Function.identity()
                     ))
             ));

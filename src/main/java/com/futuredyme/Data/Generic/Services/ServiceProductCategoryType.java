@@ -26,7 +26,7 @@ public class ServiceProductCategoryType implements IntegerIdentifiable {
 
     @Id
     @GeneratedValue
-    private Integer serviceProductCategoryTypeId;
+    private Integer id;
 
     @OneToMany(mappedBy = "ancestor", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private Set<ServiceProductCategoryTypeClosure> serviceProductCategoryTypeClosuresAsAncestor = new HashSet<>();
@@ -96,7 +96,7 @@ public class ServiceProductCategoryType implements IntegerIdentifiable {
     }
 
     public Integer getId() {
-        return serviceProductCategoryTypeId;
+        return id;
     }
 
 

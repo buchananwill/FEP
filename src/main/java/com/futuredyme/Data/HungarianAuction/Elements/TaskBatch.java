@@ -15,14 +15,14 @@ public class TaskBatch<T> {
 
     private final int taskSize;
 
-    private final int taskBatchID;
+    private final int id;
 
     public TaskBatch(Collection<TaskRequest<T>> taskRequests) {
         this(taskRequests, NO_NESTING, BASE_TASK_SIZE);
     }
 
     public TaskBatch(Collection<TaskRequest<T>> taskRequests, int degreeOfNesting, int taskSize) {
-        taskBatchID = taskBatchCounter.getAndIncrement();
+        id = taskBatchCounter.getAndIncrement();
         this.degreeOfNesting = degreeOfNesting;
         this.taskSize = taskSize;
         if (taskRequests.isEmpty()) throw new IllegalArgumentException(
@@ -82,12 +82,12 @@ public class TaskBatch<T> {
         if (o == null || getClass() != o.getClass()) return false;
         TaskBatch<?> taskBatch = (TaskBatch<?>) o;
 
-        return taskBatchID == taskBatch.taskBatchID;
+        return id == taskBatch.id;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(taskBatchID, degreeOfNesting, taskSize);
+        return Objects.hash(id, degreeOfNesting, taskSize);
     }
 
     @Override

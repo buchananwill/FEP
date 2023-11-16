@@ -13,7 +13,7 @@ public record ElectivePreferenceDTO(
 
     public static ElectivePreferenceDTO extract(ServiceProductCycleOrderItem serviceProductCycleOrderItem) {
         Long extractedPartyId = serviceProductCycleOrderItem.getElectiveRanking().getServiceUser().getPartyAssignedToRole().getId();
-        String courseUUID = serviceProductCycleOrderItem.getserviceProductCycleSchema().getServiceProductCycleSchemaId().toString();
+        String courseUUID = serviceProductCycleOrderItem.getserviceProductCycleSchema().getId().toString();
         String electiveDescription = ElectiveDTO.getElectiveDescription(serviceProductCycleOrderItem.getserviceProductCycleSchema());
         Integer extractedPreferencePosition = serviceProductCycleOrderItem.getPreferencePosition();
         Carousel extractedCarouselAssignment = serviceProductCycleOrderItem.getAssignedCarousel();

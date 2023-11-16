@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class WorkerDomain<T> {
     private static final AtomicInteger domainIDCounter = new AtomicInteger();
 
-    private final int domainID;
+    private final int id;
 
 
 
@@ -26,7 +26,7 @@ public class WorkerDomain<T> {
 
     public WorkerDomain(Set<Worker<T>> unitsInThisDomain) {
         this.unitsInThisDomain = Set.copyOf(unitsInThisDomain);
-        domainID = domainIDCounter.getAndIncrement();
+        id = domainIDCounter.getAndIncrement();
     }
 
 
@@ -55,18 +55,18 @@ public class WorkerDomain<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof WorkerDomain<?> domain)) return false;
-        return domainID == domain.domainID;
+        return id == domain.id;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(domainID);
+        return Objects.hash(id);
     }
 
     @Override
     public String toString() {
         return "Domain{" +
-                "domainID=" + domainID +
+                "domainID=" + id +
                 ", setOfSubDomains=" + setOfWorkerGroupings +
                 '}';
     }

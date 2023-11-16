@@ -58,7 +58,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
 
         // Initialise seed and rotate to dis-align cycles in the same subject.
         setRequiredLessons();
-        addToLog("Lesson Cycle ID: " + serviceProductCycle.getSessionId());
+        addToLog("Lesson Cycle ID: " + serviceProductCycle.getId());
 
     }
 

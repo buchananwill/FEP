@@ -10,7 +10,7 @@ public class ServiceProductDelivery {
 
     @Id
     @GeneratedValue
-    private Long deliveryId;
+    private Long id;
     @ManyToOne
     private ServiceProduct serviceProduct;
     private LocalDateTime fromTime;
@@ -19,12 +19,12 @@ public class ServiceProductDelivery {
     public ServiceProductDelivery() {
     }
 
-    public Long getDeliveryId() {
-        return deliveryId;
+    public Long getId() {
+        return id;
     }
 
-    public void setDeliveryId(Long deliveryId) {
-        this.deliveryId = deliveryId;
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public ServiceProduct getServiceProduct() {

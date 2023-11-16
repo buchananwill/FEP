@@ -23,7 +23,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class AllocationAuction<T> {
 
     private static final AtomicInteger auctionCounter = new AtomicInteger(0);
-    private final int auctionId;
+    private final int id;
     private final int taskSize;
     private final TaskBatch<T> taskBatch;
     private final WorkerPool<T> workerPool;
@@ -42,17 +42,17 @@ public class AllocationAuction<T> {
         taskBatch.getTasks().forEach(TaskRequest::resetAllCosts);
         this.workerPool = workerPool;
         this.currentState = AuctionState.INITIALISED;
-        this.auctionId = auctionCounter.incrementAndGet();
+        this.id = auctionCounter.incrementAndGet();
         this.taskSize = taskBatch.getTaskLength();
     }
 
-    public int getAuctionId() {
-        return auctionId;
+    public int getId() {
+        return id;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(auctionId);
+        return Objects.hash(id);
     }
 
     public void addUnviableAssignmentSet(Set<Assignment<T>> unviableAssignmentSet) {
@@ -65,12 +65,12 @@ public class AllocationAuction<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof AllocationAuction<?> that)) return false;
-        return auctionId == that.getAuctionId();
+        return id == that.getId();
     }
 
     @Override
     public String toString() {
-        return "AllocationAuction{" + "auctionId=" + auctionId + ", taskBatch=" + taskBatch + '}';
+        return "AllocationAuction{" + "auctionId=" + id + ", taskBatch=" + taskBatch + '}';
     }
 
 
