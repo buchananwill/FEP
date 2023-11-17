@@ -12,6 +12,7 @@ public class AssetGroup extends Asset{
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     private AssetGroupType assetGroupType;
 
+    // Todo: add intersection  entity for this relationship.
     @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     @JoinTable(
             name = "asset_group_members",

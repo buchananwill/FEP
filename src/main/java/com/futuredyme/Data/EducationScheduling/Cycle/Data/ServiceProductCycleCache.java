@@ -38,7 +38,7 @@ public class ServiceProductCycleCache {
     }
 
     public synchronized void unEnrollPersonFromCycle(Person person, ServiceProductCycle serviceProductCycle) {
-        serviceProductCycle.getServiceProviderToUserRelationships().remove(person);
+        serviceProductCycle.getServiceProductCycleEnrollments().remove(person);
     }
 
 

@@ -1,11 +1,14 @@
 package com.futuredyme.Data.Generic.PhysicalEntities.Roles;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
+import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.Objects;
 
 
@@ -49,8 +52,13 @@ public class UserPartyRole extends ServicePartyRole {
     private String name = "";
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     private Party partyAssignedToRole;
+
+
+
     private LocalDateTime startDate;
     private LocalDateTime thruDate;
+    @OneToMany(mappedBy = "toPartyRole")
+    private Collection<PartyRoleRelationship> partyRoleRelationships = new HashSet<>();
 
     @Override
     public int hashCode() {
@@ -127,5 +135,13 @@ public class UserPartyRole extends ServicePartyRole {
     public UserPartyRole setServiceRoleType(ServiceRoleType genericPartyRoleType) {
         this.userRoleType = genericPartyRoleType;
         return this;
+    }
+
+    public Collection<PartyRoleRelationship> getPartyRoleRelationships() {
+        return partyRoleRelationships;
+    }
+
+    public void setPartyRoleRelationships(Collection<PartyRoleRelationship> partyRoleRelationships) {
+        this.partyRoleRelationships = partyRoleRelationships;
     }
 }

@@ -8,6 +8,7 @@ import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleS
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.SpanAllocation;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.SpanAllocationSize;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycleEnrollment;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCyclePart;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductDelivery;
 import com.futuredyme.Data.Generic.Services.*;
@@ -89,6 +90,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(ServiceCategoryType.class)
                 .addAnnotatedClass(ServiceCategoryTypeClosure.class)
                 .addAnnotatedClass(ServiceProductCycle.class)
+                .addAnnotatedClass(ServiceProductCycleEnrollment.class)
                 .addAnnotatedClass(ServiceProductCycleOrderItemKey.class)
                 .addAnnotatedClass(ServiceProductCycleOrder.class)
                 .addAnnotatedClass(ServiceProductCycleOrderItem.class)

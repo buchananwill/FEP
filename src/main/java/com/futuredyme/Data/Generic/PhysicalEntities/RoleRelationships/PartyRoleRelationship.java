@@ -55,6 +55,8 @@ public class PartyRoleRelationship {
         this.fromPartyRole = provider;
         this.toPartyRole = user;
         this.setFromDate(LocalDateTime.now());
+        provider.getPartyRoleRelationships().add(this);
+        user.getPartyRoleRelationships().add(this);
     }
 
     public PartyRoleRelationship() {
@@ -92,9 +94,6 @@ public class PartyRoleRelationship {
         return id;
     }
 
-    public void setId(Integer subjectId) {
-        this.id = subjectId;
-    }
 
     public String getName() {
         return name;
@@ -105,19 +104,15 @@ public class PartyRoleRelationship {
     }
 
     @Override
-    public int hashCode() {
-        if (id != null) return Objects.hash(id);
-        else return Objects.hash(name);
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof PartyRoleRelationship that)) return false;
+        return Objects.equals(name, that.getName()) && Objects.equals(serviceProductType, that.getServiceProductType()) && Objects.equals(fromPartyRole, that.getFromPartyRole()) && Objects.equals(toPartyRole, that.getToPartyRole()) && Objects.equals(fromDate, that.getFromDate());
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (obj == this) return true;
-        if (obj == null || obj.getClass() != this.getClass()) return false;
-        var that = (PartyRoleRelationship) obj;
-        if (id != null && that.getId() != null)
-            return id.equals(that.getId());
-        else return Objects.equals(this.name, that.getName());
+    public int hashCode() {
+        return Objects.hash(name, serviceProductType, fromPartyRole, toPartyRole, fromDate);
     }
 
     @Override

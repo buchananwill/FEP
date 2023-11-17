@@ -5,7 +5,7 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 
 public class Filters {
     public static boolean cycleContainsPerson(ServiceProductCycle cycle, Person person) {
-        return cycle.getServiceProviderToUserRelationships().contains(person);
+        return cycle.getServiceProductCycleEnrollments().contains(person);
     }
 
 }

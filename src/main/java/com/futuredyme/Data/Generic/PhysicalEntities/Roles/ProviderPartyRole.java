@@ -1,9 +1,12 @@
 package com.futuredyme.Data.Generic.PhysicalEntities.Roles;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
+import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.Objects;
 
 @Entity
@@ -19,6 +22,8 @@ public class ProviderPartyRole extends ServicePartyRole {
     private Party partyAssignedToRole;
     private LocalDateTime startDate;
     private LocalDateTime thruDate;
+    @OneToMany(mappedBy = "fromPartyRole")
+    private Collection<PartyRoleRelationship> partyRoleRelationship = new HashSet<>();
 
     public ProviderPartyRole(ServiceRoleType serviceRoleType) {
         this.setServiceRoleType(serviceRoleType);
@@ -102,5 +107,13 @@ public class ProviderPartyRole extends ServicePartyRole {
     public ProviderPartyRole setServiceRoleType(ServiceRoleType genericPartyRoleType) {
         this.providerRoleType = genericPartyRoleType;
         return this;
+    }
+
+    public Collection<PartyRoleRelationship> getPartyRoleRelationships() {
+        return partyRoleRelationship;
+    }
+
+    public void setPartyRoleRelationship(Collection<PartyRoleRelationship> partyRoleRelationship) {
+        this.partyRoleRelationship = partyRoleRelationship;
     }
 }

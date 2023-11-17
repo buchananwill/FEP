@@ -13,7 +13,7 @@ public class AssetConsumptionRecord {
     private Long id;
 
     @OneToOne
-    @PrimaryKeyJoinColumn(name = "asset_id")
+    @PrimaryKeyJoinColumn(name = "id")
     private Asset asset;
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
