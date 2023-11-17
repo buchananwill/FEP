@@ -2,7 +2,7 @@ package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
-import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
+import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 
 import com.futuredyme.Sandbox.CoreTypes.AcademicTypes;
@@ -22,13 +22,13 @@ public class AcademicDataService {
         this.sessionFactory = sessionFactory;
     }
 
-    public static ServiceProductCategory getYearGroupProductCategory(Session session, int academicYearGroupInteger) {
+    public static ServiceCategory getYearGroupProductCategory(Session session, int academicYearGroupInteger) {
 
-        ServiceProductCategory yearGroupProductCategory = null;
+        ServiceCategory yearGroupProductCategory = null;
         try  {
-            yearGroupProductCategory = session.createSelectionQuery("from ServiceProductCategory as spc " +
+            yearGroupProductCategory = session.createSelectionQuery("from ServiceCategory as spc " +
                     "where spc.serviceProductCategoryType.name = :yearGroupCategoryType " +
-                            "and spc.name like :academicYearInt", ServiceProductCategory.class)
+                            "and spc.name like :academicYearInt", ServiceCategory.class)
                     .setParameter("yearGroupCategoryType", AcademicTypes.ACADEMIC_YEAR_NAME)
                     .setParameter("academicYearInt", "%" + academicYearGroupInteger + "%")
                     .getSingleResult();
@@ -38,9 +38,9 @@ public class AcademicDataService {
         return yearGroupProductCategory;
     }
 
-    public static ServiceProductType getServiceProductCategory(Session session, String serviceProductCategoryName) {
-        return session.createSelectionQuery("from ServiceProductCategory spc " +
-                "where spc.name = :serviceProductCategoryName" , ServiceProductCategory.class)
+    public static ServiceCategory getServiceProductCategory(Session session, String serviceProductCategoryName) {
+        return session.createSelectionQuery("from ServiceCategory spc " +
+                "where spc.name = :serviceProductCategoryName" , ServiceCategory.class)
                 .setParameter("serviceProductCategoryName", serviceProductCategoryName)
                 .uniqueResult();
     }
@@ -60,7 +60,7 @@ public class AcademicDataService {
     }
 
 
-    public static List<ProviderPartyRole> getPersonProvidersForCategory(Session openSession, ServiceProductCategory key) {
+    public static List<ProviderPartyRole> getPersonProvidersForCategory(Session openSession, ServiceCategory key) {
         return openSession.createSelectionQuery("from ProviderPartyRole ppr " +
                         "join fetch ppr.partyAssignedToRole " +
                 "where ppr.providerRoleType.serviceProductCategory = :categoryKey", ProviderPartyRole.class)

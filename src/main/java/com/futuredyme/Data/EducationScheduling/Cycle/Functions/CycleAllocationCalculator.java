@@ -54,7 +54,7 @@ public class CycleAllocationCalculator implements AllocationCostCalculator{
         SubjectConcurrencyLimitFunction subjectConcurrencyLimitFunction = new SubjectConcurrencyLimitFunction(
                 allocationData.getLessonCycles().getRegistrySnapshot(),
                 cycleFactory.serviceProductCycle.getSubject(),
-                allocationData.getCoursePresets().getBandwidthLimit(cycleFactory.serviceProductCycle.getSubject()),
+                allocationData.getCoursePresets().getBandwidthLimit(cycleFactory.getServiceProductCycleSchema()),
                 cycleFactory.getTotalTaskBandwidth()
                 );
 

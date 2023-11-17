@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 @Table(uniqueConstraints={
-        @UniqueConstraint(columnNames = {"from_party_role", "to_party_role", "party_role_relationship_type", "name"})
+        @UniqueConstraint(columnNames = {"from_party_role", "to_party_role", "service_product_type", "name"})
 })
 @Entity
 public class PartyRoleRelationship {
@@ -23,10 +23,10 @@ public class PartyRoleRelationship {
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "service_product_type")
     private ServiceProductType serviceProductType;
-    @ManyToOne
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "from_party_role")
     private ProviderPartyRole fromPartyRole;
-    @ManyToOne
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "to_party_role")
     private UserPartyRole toPartyRole;
 
@@ -49,14 +49,12 @@ public class PartyRoleRelationship {
     LocalDateTime fromDate;
     LocalDateTime thruDate;
 
-    public PartyRoleRelationship(String name) {
-        this.name = name;
-
-    }
-
-    public PartyRoleRelationship(String name, ServiceProductType serviceProductType) {
-        setName(name);
+    public PartyRoleRelationship(ServiceProductType serviceProductType, ProviderPartyRole provider, UserPartyRole user) {
         this.serviceProductType = serviceProductType;
+        this.name = serviceProductType.getName();
+        this.fromPartyRole = provider;
+        this.toPartyRole = user;
+        this.setFromDate(LocalDateTime.now());
     }
 
     public PartyRoleRelationship() {

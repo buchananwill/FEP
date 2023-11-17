@@ -1,6 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
-import com.futuredyme.Data.Generic.Services.ServiceProductType;
+import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import jakarta.persistence.*;
 
@@ -14,12 +14,12 @@ public final class CategoryBandwidthToken {
     @Id
     private UUID id;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
-    private ServiceProductType subjectProductCategory;
+    private ServiceCategory subjectProductCategory;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
-    private ServiceProductType yearGroupProductCategory;
+    private ServiceCategory yearGroupProductCategory;
     private Integer value;
 
-    public CategoryBandwidthToken(UUID id, ServiceProductType subjectProductCategory, ServiceProductType yearGroupProductCategory, Integer value) {
+    public CategoryBandwidthToken(UUID id, ServiceCategory subjectProductCategory, ServiceCategory yearGroupProductCategory, Integer value) {
         this.id = id;
         this.subjectProductCategory = subjectProductCategory;
         this.yearGroupProductCategory = yearGroupProductCategory;
@@ -33,11 +33,11 @@ public final class CategoryBandwidthToken {
         return id;
     }
 
-    public ServiceProductType getSubjectProductCategory() {
+    public ServiceCategory getSubjectProductCategory() {
         return subjectProductCategory;
     }
 
-    public ServiceProductType getYearGroupProductCategory() {
+    public ServiceCategory getYearGroupProductCategory() {
         return yearGroupProductCategory;
     }
 

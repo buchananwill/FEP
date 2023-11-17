@@ -2,7 +2,7 @@ package com.futuredyme.Data.Generic.PhysicalEntities.Roles;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
 import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
-import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
+import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -22,25 +22,16 @@ import java.util.Objects;
                         name = "subgraph.partyRoleType",
                         type = ServiceRoleType.class,
                         attributeNodes = {
-                                @NamedAttributeNode(value = "serviceProductCategory", subgraph = "subgraph.serviceProductCategory"),
-                                @NamedAttributeNode(value = "parentType", subgraph = "parentTypeSubgraph")
+                                @NamedAttributeNode(value = "serviceProductType", subgraph = "subgraph.serviceProductType"),
                         }
                 ),
                 @NamedSubgraph(
-                        name = "parentTypeSubgraph",
-                        type = ServiceRoleType.class,
-                        attributeNodes = {
-                                @NamedAttributeNode("serviceProductCategory"),
-                                @NamedAttributeNode(value = "parentType")
-                        }
-                ),
-                @NamedSubgraph(
-                        name = "subgraph.serviceProductCategory",
-                        type = ServiceProductCategory.class,
+                        name = "subgraph.serviceProductType",
+                        type = ServiceCategory.class,
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "name"),
-                                @NamedAttributeNode(value = "serviceProductCategoryType")
+                                @NamedAttributeNode(value = "serviceCategory")
                         }
                 )
         }

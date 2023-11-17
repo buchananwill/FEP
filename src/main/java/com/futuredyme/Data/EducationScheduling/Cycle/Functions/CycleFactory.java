@@ -7,8 +7,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCac
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFunctions.AllocationCostFunction;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
-import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
-import com.futuredyme.Data.Generic.Services.ServiceProductType;
+import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
@@ -25,7 +24,7 @@ import java.util.stream.Collectors;
 
 public class CycleFactory implements TaskSource<CycleFactory>, Observer {
 
-    static private final Map<ServiceProductCategory, AtomicInteger> serviceProductBasisLessonCounterMap = new HashMap<>();
+    static private final Map<ServiceCategory, AtomicInteger> serviceProductBasisLessonCounterMap = new HashMap<>();
 
     protected final ServiceProductCycle serviceProductCycle;
     protected final PriorityQueue<EntryToken<CycleFactory>> lessonAllocationTokens = new PriorityQueue<>((token1, token2) -> token2.size() - token1.size());
@@ -88,13 +87,13 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
 
         setProviderBandwidth(new CategoryBandwidthToken(
                 UUID.randomUUID(),
-                serviceProductCycleSchema.getServiceProductType().getProductCategory(),
-                serviceProductCycleSchema.getYearGroupProductCategory(),
+                serviceProductCycleSchema.getServiceProductType().getServiceCategory(),
+                serviceProductCycleSchema.getServiceProductType().getParentType().getServiceCategory(),
                 serviceProductCycleSchema.getDefaultSchemaBandwidth()));
     }
 
     private void setIdealPeriods(List<Integer> lessonAllocationTokens) {
-        ServiceProductType subject = serviceProductCycle.getSubject();
+        ServiceCategory subject = serviceProductCycle.getSubject();
         AtomicInteger atomicInteger = serviceProductBasisLessonCounterMap.computeIfAbsent(subject, k -> new AtomicInteger());
         for (int idealLessonIndex = 0; idealLessonIndex < lessonAllocationTokens.size(); idealLessonIndex++) {
             idealPeriods.add(timetableQuery.getIdealPeriod(atomicInteger.getAndIncrement()));
@@ -373,7 +372,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     public String getSubjectName() {
-        return getCourse().getServiceProductType().getProductCategory().getName();
+        return getCourse().getServiceProductType().getServiceCategory().getName();
     }
 
     public ServiceProductCycleSchema getCourse() {
@@ -390,5 +389,9 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
 
     public CategoryBandwidthToken getCategoryBandwidthToken() {
         return this.serviceProductCycle.getCategoryBandwidthToken();
+    }
+
+    public ServiceProductCycleSchema getServiceProductCycleSchema() {
+        return this.serviceProductCycleSchema;
     }
 }

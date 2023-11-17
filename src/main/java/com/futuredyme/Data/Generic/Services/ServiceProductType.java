@@ -17,22 +17,29 @@ import java.util.stream.Collectors;
                 @NamedAttributeNode(value = "name"),
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(
-                        value = "productCategory", subgraph = "productCategory")
+                        value = "serviceCategory", subgraph = "serviceCategory")
         },
         subgraphs = {
                 @NamedSubgraph(
-                        name = "productCategory",
-                        type = ServiceProductCategory.class,
+                        name = "serviceCategory",
+                        type = ServiceCategory.class,
                         attributeNodes = {
-                               @NamedAttributeNode(value = "id"),
-                               @NamedAttributeNode(value = "name"),
-                               @NamedAttributeNode(value = "serviceProductCategoryType")
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "name"),
+                                @NamedAttributeNode(value = "serviceCategoryType")
                         }
                 )
         }
 )
 @Entity
-@Table(uniqueConstraints = {@UniqueConstraint(columnNames = {"name", "product_category_id"})})
+@Table(
+        name = "service_product_type",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        columnNames = {"name", "service_category_id"}
+                )
+        }
+)
 public class ServiceProductType {
 
     String name;
@@ -42,8 +49,8 @@ public class ServiceProductType {
     private Integer id;
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    @JoinColumn(name = "product_category_id")
-    private ServiceProductType productCategory;
+    @JoinColumn(name = "service_category_id")
+    private ServiceCategory serviceCategory;
     @OneToMany(mappedBy = "ancestor", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private Set<ServiceProductTypeClosure> serviceProductTypeClosuresAsAncestor = new HashSet<>();
     @OneToMany(mappedBy = "descendant", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
@@ -51,9 +58,10 @@ public class ServiceProductType {
 
     protected ServiceProductType() {
     }
+
     private ServiceProductType(Builder builder) {
-        name = builder.name;
-        productCategory = builder.serviceProductCategory;
+        serviceCategory = builder.serviceCategory != null ? builder.serviceCategory : builder.parentType.getServiceCategory();
+        name = builder.name != null ? builder.name : this.serviceCategory.getName();
     }
 
     public Set<ServiceProductTypeClosure> getServiceProductTypeClosuresAsAncestor() {
@@ -66,8 +74,10 @@ public class ServiceProductType {
 
     @Override
     public int hashCode() {
-        return Objects.hash(name, productCategory);
-    }    public void setParentType(ServiceProductType parentType) {
+        return Objects.hash(name, serviceCategory);
+    }
+
+    public void setParentType(ServiceProductType parentType) {
         Set<ServiceProductType> allParents = parentType.getAllParentTypes();
         if (allParents.contains(this))
             throw new CircularHierarchyException("Circular hierarchy detected: " + this + " is already parent of " + parentType);
@@ -79,21 +89,27 @@ public class ServiceProductType {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ServiceProductType that)) return false;
-        return Objects.equals(name, that.getName()) && Objects.equals(productCategory, that.getProductCategory());
-    }    public ServiceProductType getProductCategory() {
-        return productCategory;
+        return Objects.equals(name, that.getName()) && Objects.equals(serviceCategory, that.getServiceCategory());
+    }
+
+    public ServiceCategory getServiceCategory() {
+        return serviceCategory;
     }
 
     @Override
     public String toString() {
         return "ServiceProductType{" + " " + getName() + "}";
-    }    public void setProductCategory(ServiceProductType serviceProductCategory) {
-        this.productCategory = serviceProductCategory;
+    }
+
+    public void setServiceCategory(ServiceCategory serviceCategory) {
+        this.serviceCategory = serviceCategory;
     }
 
     public Integer getId() {
         return id;
-    }    private void cascadeParentClosures(ServiceProductType parentType) {
+    }
+
+    private void cascadeParentClosures(ServiceProductType parentType) {
         // Closure relationship mapping
         ServiceProductType nextParent = parentType;
         ServiceProductType previousParent = null;
@@ -110,11 +126,11 @@ public class ServiceProductType {
 
     }
 
-    public static class Builder{
+    public static class Builder {
         private final Session session;
         private ServiceProductType parentType = null;
         private String name = null;
-        private ServiceProductType serviceProductCategory = null;
+        private ServiceCategory serviceCategory = null;
 
         public Builder(Session session) {
             this.session = session;
@@ -131,8 +147,8 @@ public class ServiceProductType {
         }
 
         public ServiceProductType build() {
-            if (name == null) throw new IllegalArgumentException("No Name Supplied: " + this);
-            if (serviceProductCategory == null) throw new IllegalArgumentException("No Service Product Category Supplied" + this);
+            if (serviceCategory == null && parentType == null)
+                throw new IllegalArgumentException("No Service Product Category or Parent Type Supplied" + this);
 
             ServiceProductType serviceProductType = new ServiceProductType(this);
             session.persist(serviceProductType);
@@ -149,23 +165,19 @@ public class ServiceProductType {
             return serviceProductType;
         }
 
-        public ServiceProductType.Builder setServiceProductCategory(ServiceProductType serviceProductCategory) {
-            this.serviceProductCategory = serviceProductCategory;
+        public ServiceProductType.Builder setServiceProductCategory(ServiceCategory serviceCategory) {
+            this.serviceCategory = serviceCategory;
             return this;
         }
-    }    public ServiceProductType getParentType() {
+    }
+
+    public ServiceProductType getParentType() {
         return serviceProductTypeClosuresAsDescendant.stream().filter(productTypeClosure -> productTypeClosure.getDescendant().equals(this) && productTypeClosure.getDepth() == 1).map(ServiceProductTypeClosure::getAncestor).findFirst().orElse(this);
     }
 
     public Set<ServiceProductType> getAllParentTypes() {
         return serviceProductTypeClosuresAsDescendant.stream().filter(serviceProductTypeClosure -> serviceProductTypeClosure.getDepth() > 0).map(ServiceProductTypeClosure::getAncestor).collect(Collectors.toSet());
     }
-
-
-
-
-
-
 
 
     public String getName() {
@@ -175,9 +187,6 @@ public class ServiceProductType {
     public void setName(String curriculumDescription) {
         this.name = curriculumDescription;
     }
-
-
-
 
 
 }

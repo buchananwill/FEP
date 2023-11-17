@@ -9,12 +9,12 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryRegis
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
-import com.futuredyme.Data.Generic.Services.ServiceProductType;
+import com.futuredyme.Data.Generic.Services.ServiceCategory;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.Sandbox.CoreTypes.AcademicTypes.CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME;
+import static com.futuredyme.Sandbox.CoreTypes.AcademicTypes.CAROUSEL_SERVICE_PRODUCT_TYPE;
 
 public class EnrollStudentsHandler {
 
@@ -43,7 +43,7 @@ public class EnrollStudentsHandler {
         }
         Set<? extends CycleFactory> collect = new HashSet<>(cycleBoxHierarchy.stream().map(cycleFactoryRegistryReadOnly::getFactories).flatMap(List::stream).toList());
         personSingleLayerCycleBox.getContentsIncludingParents().stream().map(cycleFactoryCanTessellate -> (ServiceProductCycle) cycleFactoryCanTessellate).forEach(lessonCycle -> serviceProductCycleCache.enrollPersonInCycle(userPartyRole, lessonCycle));
-        Map<Boolean, List<ServiceProductCycle>> isCarouselCycleMap = collect.stream().map(CycleFactory::build).collect(Collectors.groupingBy(lessonCycle -> lessonCycle.getCourse().getServiceProductType().getProductCategory().getName().equals(CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME)));
+        Map<Boolean, List<ServiceProductCycle>> isCarouselCycleMap = collect.stream().map(CycleFactory::build).collect(Collectors.groupingBy(lessonCycle -> lessonCycle.getCourse().getServiceProductType().getServiceCategory().getName().equals(CAROUSEL_SERVICE_PRODUCT_TYPE)));
         List<ServiceProductCycle> serviceProductCycles = isCarouselCycleMap.get(false);
         List<ServiceProductCycle> carouselCycles = isCarouselCycleMap.get(true);
 
@@ -58,21 +58,21 @@ public class EnrollStudentsHandler {
     }
 
     // TODO Move this data call to the registry, not the builder.
-    private void enrollPersonInCarouselCycles(List<ServiceProductCycle> serviceProductCycleList, UserPartyRole person) {
+    private void enrollPersonInCarouselCycles(List<ServiceProductCycle> serviceProductCycleList, UserPartyRole userRole) {
         if (serviceProductCycleList == null || serviceProductCycleList.isEmpty())
             return;
-        Set<ServiceProductCycleSchema> electiveServiceProductCycleSchemaSet = new HashSet<>(personToElectivesMap.get(person));
+        Set<ServiceProductCycleSchema> electiveServiceProductCycleSchemaSet = new HashSet<>(personToElectivesMap.get(userRole));
         if (electiveServiceProductCycleSchemaSet.isEmpty()) return;
-        ServiceProductType currentServiceProductGroup = person.getServiceRoleType().getServiceProductType();
+        ServiceCategory currentServiceProductGroup = userRole.getServiceRoleType().getServiceProductType().getServiceCategory();
         List<ServiceProductCycle> cyclesFromCarousel = cycleFactoryRegistryReadOnly.getCyclesFromCarousel(currentServiceProductGroup, electiveServiceProductCycleSchemaSet);
         cyclesFromCarousel.forEach(lessonCycleFromCarousel -> {
-            if (!lessonCycleFromCarousel.hasEnrolledUser(person))
-                serviceProductCycleCache.enrollPersonInCycle(person, lessonCycleFromCarousel);
+            if (!lessonCycleFromCarousel.hasEnrolledUser(userRole))
+                serviceProductCycleCache.enrollPersonInCycle(userRole, lessonCycleFromCarousel);
 
         });
-        SingleLayerCycleBox personSingleLayerCycleBox = cycleBoxRegistryReadOnly.getPersonBox(person);
+        SingleLayerCycleBox personSingleLayerCycleBox = cycleBoxRegistryReadOnly.getPersonBox(userRole);
         if (personSingleLayerCycleBox == null)
-            throw new IllegalStateException("Could not find SingleLayerCycleBox for " + person + " in " + cycleBoxRegistryReadOnly);
+            throw new IllegalStateException("Could not find SingleLayerCycleBox for " + userRole + " in " + cycleBoxRegistryReadOnly);
 
         cyclesFromCarousel.forEach(personSingleLayerCycleBox::add);
     }

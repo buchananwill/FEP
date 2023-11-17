@@ -4,7 +4,7 @@ import com.futuredyme.Data.EducationScheduling.School.CourseCache;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
-import com.futuredyme.Data.Generic.Services.ServiceProductType;
+import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Sandbox.CoreTypes.AcademicTypes;
 
 import java.util.*;
@@ -63,7 +63,7 @@ public class RandomElectiveSubjects {
 
     }
 
-    public ServiceProductCycleOrder getControlledRandomElectives(int howMany, ServiceProductType serviceProductGroup) {
+    public ServiceProductCycleOrder getControlledRandomElectives(int howMany, ServiceCategory serviceProductGroup) {
 
         ServiceProductCycleOrder serviceProductCycleOrder = new ServiceProductCycleOrder();
         List<ServiceProductCycleOrderItem> serviceProductCycleOrderItems = serviceProductCycleOrder.getElectives();
@@ -76,7 +76,7 @@ public class RandomElectiveSubjects {
             case 9, 10, 11 -> {
                 List<ServiceProductCycleSchema> serviceProductCycleSchemaList = new ArrayList<>();
                 for (ServiceProductCycleSchema course : optionalCourse) {
-                    String subjectName = course.getServiceProductType().getProductCategory().getName();
+                    String subjectName = course.getServiceProductType().getServiceCategory().getName();
                     if (!GCSEpools.containsKey(subjectName))
                         continue;
                     for (int i = 0; i < GCSEpools.get(subjectName); i++) {
@@ -100,7 +100,7 @@ public class RandomElectiveSubjects {
                 List<ServiceProductCycleSchema> serviceProductCycleSchemaList = new ArrayList<>();
                 optionalCourse.forEach(course -> {
                             Map<String, Integer> mapContainingCourse = null;
-                            String subjectName = course.getServiceProductType().getProductCategory().getName();
+                            String subjectName = course.getServiceProductType().getServiceCategory().getName();
                             if (ALevelPools1.containsKey(subjectName)) mapContainingCourse = ALevelPools1;
                             else if (ALevelPools2.containsKey(subjectName)) mapContainingCourse = ALevelPools2;
                             else if (ALevelPools3.containsKey(subjectName)) mapContainingCourse = ALevelPools3;

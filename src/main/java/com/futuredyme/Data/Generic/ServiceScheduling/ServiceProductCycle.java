@@ -9,7 +9,7 @@ import com.futuredyme.Data.Generic.Services.ServiceProduct;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectSpecificCounters;
-import com.futuredyme.Data.Generic.Services.ServiceProductType;
+import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
@@ -36,7 +36,7 @@ public class ServiceProductCycle implements CanTessellate<CycleFactory>{
     private Set<ServiceProductCyclePart> serviceProductCycleParts = new HashSet<>();
 
     @OneToMany
-    private Set<PartyRoleRelationship> serviceUsers;
+    private Set<PartyRoleRelationship> serviceProviderToUserRelationships;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private ServiceProductCycleSchema serviceProductCycleSchema;
     private boolean completedStatus = false;
@@ -58,10 +58,13 @@ public class ServiceProductCycle implements CanTessellate<CycleFactory>{
         this.categoryBandwidthRecord = categoryBandwidthToken;
     }
 
+    /**
+     * Currently copies all the data - should it leave behind the relationships?
+     * */
 public ServiceProductCycle shallowCopyThisCycle() {
         ServiceProductCycle serviceProductCycle = new ServiceProductCycle(this.serviceProductCycleSchema);
         serviceProductCycle.serviceProductCycleParts = this.serviceProductCycleParts;
-        serviceProductCycle.serviceUsers = this.serviceUsers;
+        serviceProductCycle.serviceProviderToUserRelationships = this.serviceProviderToUserRelationships;
         serviceProductCycle.completedStatus = this.completedStatus;
         return serviceProductCycle;
     }
@@ -73,8 +76,8 @@ public ServiceProductCycle shallowCopyThisCycle() {
         return this.categoryBandwidthRecord;
     }
 
-    public Set<PartyRoleRelationship> getServiceUsers() {
-        return serviceUsers;
+    public Set<PartyRoleRelationship> getServiceProviderToUserRelationships() {
+        return serviceProviderToUserRelationships;
     }
 
 
@@ -139,8 +142,8 @@ public ServiceProductCycle shallowCopyThisCycle() {
 
 
 
-    public ServiceProductType getSubject() {
-        return serviceProductCycleSchema.getServiceProductType().getProductCategory();
+    public ServiceCategory getSubject() {
+        return serviceProductCycleSchema.getServiceProductType().getServiceCategory();
     }
 
     @Override
@@ -162,15 +165,16 @@ public ServiceProductCycle shallowCopyThisCycle() {
     }
 
     public boolean hasEnrolledUser(UserPartyRole person) {
-        return serviceUsers.contains(person);
+        return serviceProviderToUserRelationships.contains(person);
     }
 
-    // TODO PRODUCT CATEGORY OR TYPE?!?!?!?
 
     public void addServiceUser(UserPartyRole serviceUser) {
         serviceProductCycleParts.stream()
                 .map(ServiceProductCyclePart::getServiceProduct)
                 .map(ServiceProduct::getServiceProductProvider)
-                .map(providerPartyRole -> new PartyRoleRelationship(providerPartyRole, serviceUser))
+                .distinct()
+                .map(providerPartyRole -> new PartyRoleRelationship(serviceProductCycleSchema.getServiceProductType(), providerPartyRole, serviceUser))
+                .forEach(this.serviceProviderToUserRelationships::add);
     }
 }

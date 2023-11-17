@@ -5,14 +5,14 @@ import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleS
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
-import com.futuredyme.Data.Generic.Services.ServiceProductType;
+import com.futuredyme.Data.Generic.Services.ServiceCategory;
 
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class Utils {
-    public static Map<UserPartyRole, List<ServiceProductCycleSchema>> randomiseElectives(List<UserPartyRole> personList, RandomElectiveSubjects randomElectiveSubjects, ServiceProductType serviceProductGroup, int howMany, Map<UserPartyRole, ServiceProductCycleOrder> personElectiveRankingMap) {
+    public static Map<UserPartyRole, List<ServiceProductCycleSchema>> randomiseElectives(List<UserPartyRole> personList, RandomElectiveSubjects randomElectiveSubjects, ServiceCategory serviceProductGroup, int howMany, Map<UserPartyRole, ServiceProductCycleOrder> personElectiveRankingMap) {
 
 
         return personList.stream().collect(Collectors.toMap(

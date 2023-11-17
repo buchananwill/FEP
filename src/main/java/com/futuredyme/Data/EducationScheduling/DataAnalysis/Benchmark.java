@@ -1,7 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.DataAnalysis;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CategoryBandwidthToken;
-import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
+import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
@@ -10,7 +10,6 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectConcurrenc
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
-import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 import com.futuredyme.Data.Tessellation.TessellationSolver;
 import com.futuredyme.Sandbox.SubjectName;
@@ -23,7 +22,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.Sandbox.CoreTypes.AcademicTypes.CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME;
+import static com.futuredyme.Sandbox.CoreTypes.AcademicTypes.CAROUSEL_SERVICE_PRODUCT_TYPE;
 
 public class Benchmark {
     private static final Random rand = new Random();
@@ -123,15 +122,15 @@ public class Benchmark {
 
         ArrayList<TessellationBox<CycleFactory>> masterTeacherBoxList = new ArrayList<>();
 
-        Map<ServiceProductCategory, Set<ServiceProductCycle>> groupedCycles = cycleRegistry.stream()
+        Map<ServiceCategory, Set<ServiceProductCycle>> groupedCycles = cycleRegistry.stream()
                 .collect(Collectors.groupingBy(ServiceProductCycle::getSubject, Collectors.toSet()
                         )
                 );
 
-        for (ServiceProductCategory key : groupedCycles.keySet()
+        for (ServiceCategory key : groupedCycles.keySet()
         ) {
 
-            if (key.getName().equals(CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME)) continue;
+            if (key.getName().equals(CAROUSEL_SERVICE_PRODUCT_TYPE)) continue;
 
             if (nonBenchmarkedSubjects.contains(key.getName())) continue;
 
@@ -179,21 +178,21 @@ public class Benchmark {
     }
 
     public static void peakConcurrencyPerDepartment(SubjectConcurrencySnapshot lessonCyclesSnapshot, TimetableQuery timetableQuery) {
-        List<ServiceProductType> allSubjects = lessonCyclesSnapshot.getAllSubjects();
+        List<ServiceCategory> allSubjects = lessonCyclesSnapshot.getAllSubjects();
         Set<CycleSubspan> allPeriods = timetableQuery.getAllPeriods();
         System.out.println("Max concurrency per subject:");
-        for (ServiceProductType serviceProductCategory : allSubjects) {
+        for (ServiceCategory serviceCategory : allSubjects) {
             boolean seen = false;
             Integer best = null;
             for (CycleSubspan cycleSubSpan : allPeriods) {
-                Integer concurrency = lessonCyclesSnapshot.getConcurrency(serviceProductCategory, cycleSubSpan);
+                Integer concurrency = lessonCyclesSnapshot.getConcurrency(serviceCategory, cycleSubSpan);
                 if (!seen || concurrency.compareTo(best) > 0) {
                     seen = true;
                     best = concurrency;
                 }
             }
             Integer maxConcurrency = seen ? best : 0;
-            System.out.println(serviceProductCategory + " - " + maxConcurrency);
+            System.out.println(serviceCategory + " - " + maxConcurrency);
         }
     }
 

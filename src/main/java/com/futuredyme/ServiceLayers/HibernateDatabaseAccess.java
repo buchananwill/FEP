@@ -22,7 +22,6 @@ import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.*;
 import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.HierarchicalPartyRoleRelationship;
 import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.HierarchicalPartyRoleRelationshipType;
 import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
-import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationshipType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.*;
 import com.futuredyme.Data.Generic.Scheduling.Models.*;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItemKey;
@@ -68,7 +67,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(CycleSubspanGroup.class)
                 .addAnnotatedClass(CycleSubspanJoin.class)
                 .addAnnotatedClass(Cycle.class)
-                .addAnnotatedClass(GenericPartyRoleType.class)
                 .addAnnotatedClass(GenericEntityPatternInstance.class)
                 .addAnnotatedClass(GenericEntityPatternType.class)
                 .addAnnotatedClass(HierarchicalPartyRelationship.class)
@@ -81,16 +79,15 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(PartyRelationship.class)
                 .addAnnotatedClass(PartyRelationshipType.class)
                 .addAnnotatedClass(PartyRoleRelationship.class)
-                .addAnnotatedClass(PartyRoleRelationshipType.class)
                 .addAnnotatedClass(Person.class)
                 .addAnnotatedClass(PersonName.class)
                 .addAnnotatedClass(ProviderPartyRole.class)
                 .addAnnotatedClass(ServicePartyRole.class)
                 .addAnnotatedClass(ServiceRoleType.class)
                 .addAnnotatedClass(ServiceProduct.class)
-                .addAnnotatedClass(ServiceProductCategory.class)
-                .addAnnotatedClass(ServiceProductCategoryType.class)
-                .addAnnotatedClass(ServiceProductCategoryTypeClosure.class)
+                .addAnnotatedClass(ServiceCategory.class)
+                .addAnnotatedClass(ServiceCategoryType.class)
+                .addAnnotatedClass(ServiceCategoryTypeClosure.class)
                 .addAnnotatedClass(ServiceProductCycle.class)
                 .addAnnotatedClass(ServiceProductCycleOrderItemKey.class)
                 .addAnnotatedClass(ServiceProductCycleOrder.class)

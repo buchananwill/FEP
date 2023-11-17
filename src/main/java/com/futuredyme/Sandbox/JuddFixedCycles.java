@@ -10,7 +10,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCac
 import com.futuredyme.Data.EducationScheduling.School.FixedCycles;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
-import com.futuredyme.Data.Generic.Services.ServiceProductType;
+import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Sandbox.CoreTypes.AcademicTypes;
 
 import java.time.DayOfWeek;
@@ -23,7 +23,7 @@ public class JuddFixedCycles implements FixedCycles {
 
     private final TimetableQuery timetableQuery;
 
-    private final Map<ServiceProductType, Set<ServiceProductCycle>> fixedCycleMap = new HashMap<com.futuredyme.Data.Generic.Services.ServiceProductType, Set<ServiceProductCycle>>();
+    private final Map<ServiceCategory, Set<ServiceProductCycle>> fixedCycleMap = new HashMap<ServiceCategory, Set<ServiceProductCycle>>();
 
     public JuddFixedCycles(CourseCache courseDatabase, TimetableQuery juddCycle, ServiceProductCycleCache cycleRegistry) {
         this.courseDatabase = courseDatabase;
@@ -33,7 +33,7 @@ public class JuddFixedCycles implements FixedCycles {
         compileFixedPeriods();
     }
 
-    public Set<ServiceProductCycle> getFixedCycles(ServiceProductType serviceProductGroup) {
+    public Set<ServiceProductCycle> getFixedCycles(ServiceCategory serviceProductGroup) {
 
 
         return new HashSet<>(fixedCycleMap.get(serviceProductGroup));
@@ -43,46 +43,46 @@ public class JuddFixedCycles implements FixedCycles {
 
 
         fixedCycleMap.put(
-                courseDatabase.getYearGroupProductCategory(7),
-                Set.of(gamesFixedCycle(courseDatabase.getYearGroupProductCategory(7), DayOfWeek.FRIDAY, List.of(0, 1)),
-                        registrationFixedCycle(courseDatabase.getYearGroupProductCategory(7), List.of(0, 1))
+                courseDatabase.getYearGroupServiceCategory(7),
+                Set.of(gamesFixedCycle(courseDatabase.getYearGroupServiceCategory(7), DayOfWeek.FRIDAY, List.of(0, 1)),
+                        registrationFixedCycle(courseDatabase.getYearGroupServiceCategory(7), List.of(0, 1))
                 )
         );
-        fixedCycleMap.put(courseDatabase.getYearGroupProductCategory(8),
-                Set.of(gamesFixedCycle(courseDatabase.getYearGroupProductCategory(8), DayOfWeek.MONDAY, List.of(0, 1)),
-                        registrationFixedCycle(courseDatabase.getYearGroupProductCategory(8), List.of(0, 1))
+        fixedCycleMap.put(courseDatabase.getYearGroupServiceCategory(8),
+                Set.of(gamesFixedCycle(courseDatabase.getYearGroupServiceCategory(8), DayOfWeek.MONDAY, List.of(0, 1)),
+                        registrationFixedCycle(courseDatabase.getYearGroupServiceCategory(8), List.of(0, 1))
                 )
         );
-        fixedCycleMap.put(courseDatabase.getYearGroupProductCategory(9),
-                Set.of(gamesFixedCycle(courseDatabase.getYearGroupProductCategory(9), DayOfWeek.TUESDAY, List.of(0, 1)),
-                        registrationFixedCycle(courseDatabase.getYearGroupProductCategory(9), List.of(0, 1))
+        fixedCycleMap.put(courseDatabase.getYearGroupServiceCategory(9),
+                Set.of(gamesFixedCycle(courseDatabase.getYearGroupServiceCategory(9), DayOfWeek.TUESDAY, List.of(0, 1)),
+                        registrationFixedCycle(courseDatabase.getYearGroupServiceCategory(9), List.of(0, 1))
                 )
         );
-        fixedCycleMap.put(courseDatabase.getYearGroupProductCategory(10),
-                Set.of(gamesFixedCycle(courseDatabase.getYearGroupProductCategory(10), DayOfWeek.THURSDAY, List.of(0)),
-                        registrationFixedCycle(courseDatabase.getYearGroupProductCategory(10), List.of(0, 1))
+        fixedCycleMap.put(courseDatabase.getYearGroupServiceCategory(10),
+                Set.of(gamesFixedCycle(courseDatabase.getYearGroupServiceCategory(10), DayOfWeek.THURSDAY, List.of(0)),
+                        registrationFixedCycle(courseDatabase.getYearGroupServiceCategory(10), List.of(0, 1))
                 )
         );
-        fixedCycleMap.put(courseDatabase.getYearGroupProductCategory(11),
-                Set.of(gamesFixedCycle(courseDatabase.getYearGroupProductCategory(11), DayOfWeek.WEDNESDAY, List.of(0)),
+        fixedCycleMap.put(courseDatabase.getYearGroupServiceCategory(11),
+                Set.of(gamesFixedCycle(courseDatabase.getYearGroupServiceCategory(11), DayOfWeek.WEDNESDAY, List.of(0)),
 //                        gamesFixedCycle(YearGroup.YEAR_11, DayOfWeek.WEDNESDAY, List.of(1)),
-                        registrationFixedCycle(courseDatabase.getYearGroupProductCategory(11), List.of(0, 1))
+                        registrationFixedCycle(courseDatabase.getYearGroupServiceCategory(11), List.of(0, 1))
                 )
         );
-        fixedCycleMap.put(courseDatabase.getYearGroupProductCategory(12),
-                Set.of(gamesFixedCycle(courseDatabase.getYearGroupProductCategory(12), DayOfWeek.WEDNESDAY, List.of(0)),
-                        gamesFixedCycle(courseDatabase.getYearGroupProductCategory(12), DayOfWeek.WEDNESDAY, List.of(1)),
-                        formPeriodCycle(courseDatabase.getYearGroupProductCategory(12), DayOfWeek.FRIDAY, 0),
-                        registrationFixedCycle(courseDatabase.getYearGroupProductCategory(12), List.of(0, 1))
+        fixedCycleMap.put(courseDatabase.getYearGroupServiceCategory(12),
+                Set.of(gamesFixedCycle(courseDatabase.getYearGroupServiceCategory(12), DayOfWeek.WEDNESDAY, List.of(0)),
+                        gamesFixedCycle(courseDatabase.getYearGroupServiceCategory(12), DayOfWeek.WEDNESDAY, List.of(1)),
+                        formPeriodCycle(courseDatabase.getYearGroupServiceCategory(12), DayOfWeek.FRIDAY, 0),
+                        registrationFixedCycle(courseDatabase.getYearGroupServiceCategory(12), List.of(0, 1))
                 )
         );
-        fixedCycleMap.put(courseDatabase.getYearGroupProductCategory(13),
-                Set.of(formPeriodCycle(courseDatabase.getYearGroupProductCategory(13), DayOfWeek.FRIDAY, 1),
-                        registrationFixedCycle(courseDatabase.getYearGroupProductCategory(13), List.of(0, 1)))
+        fixedCycleMap.put(courseDatabase.getYearGroupServiceCategory(13),
+                Set.of(formPeriodCycle(courseDatabase.getYearGroupServiceCategory(13), DayOfWeek.FRIDAY, 1),
+                        registrationFixedCycle(courseDatabase.getYearGroupServiceCategory(13), List.of(0, 1)))
         );
     }
 
-    private ServiceProductCycle formPeriodCycle(ServiceProductType serviceProductGroup, DayOfWeek dayOfWeek, int weekNumber) {
+    private ServiceProductCycle formPeriodCycle(ServiceCategory serviceProductGroup, DayOfWeek dayOfWeek, int weekNumber) {
         ServiceProductCycleSchema formPeriod = courseDatabase.getCourse(serviceProductGroup, AcademicTypes.FORM_PERIOD);
         Optional<CycleSubspanGroup> firstPeriodFriday0 = timetableQuery.getAllCycleSubspanGroups().stream()
                 .filter(tP -> matchDayOfWeek(dayOfWeek, tP))
@@ -99,7 +99,7 @@ public class JuddFixedCycles implements FixedCycles {
     }
 
 
-    private ServiceProductCycle gamesFixedCycle(ServiceProductType yearGroupProductCategory, DayOfWeek dayOfWeek, List<Integer> weekNumbers) {
+    private ServiceProductCycle gamesFixedCycle(ServiceCategory yearGroupProductCategory, DayOfWeek dayOfWeek, List<Integer> weekNumbers) {
         ServiceProductCycleSchema games = courseDatabase.getCourse(yearGroupProductCategory, AcademicTypes.GAMES);
         CycleFactory gamesFactory = new CycleFactory(games, cycleRegistry, timetableQuery);
 
@@ -119,7 +119,7 @@ public class JuddFixedCycles implements FixedCycles {
         return tP.getDayOfWeek().equals(dayOfWeek);
     }
 
-    private ServiceProductCycle registrationFixedCycle(ServiceProductType serviceProductGroup, List<Integer> weekNumbers) {
+    private ServiceProductCycle registrationFixedCycle(ServiceCategory serviceProductGroup, List<Integer> weekNumbers) {
         ServiceProductCycleSchema registration = courseDatabase.getCourse(serviceProductGroup, AcademicTypes.REGISTRATION);
         CycleFactory registrationFactory = new CycleFactory(registration, cycleRegistry, timetableQuery);
 

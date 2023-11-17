@@ -8,7 +8,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCache;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
-import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
+import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.HungarianAuction.Elements.EntryToken;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskBatch;
@@ -28,8 +28,8 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
     private Carousel carousel;
     private final Set<CycleFactory> cycleFactories;
     private final Map<ServiceProductType, CycleFactory> serviceProductTypeCycleFactoryMap = new HashMap<>();
-    private final Map<ServiceProductCategory, Set<CycleFactory>> serviceProductCategorySetMap = new HashMap<>();
-    private final Map<ServiceProductCategory, CategoryBandwidthToken> serviceProductCategoryBandwidthMap = new HashMap<>();
+    private final Map<ServiceCategory, Set<CycleFactory>> serviceProductCategorySetMap = new HashMap<>();
+    private final Map<ServiceCategory, CategoryBandwidthToken> serviceProductCategoryBandwidthMap = new HashMap<>();
     private final Map<EntryToken<CycleFactory>, Map<CycleFactory, EntryToken<CycleFactory>>> carouselTokenFactoryTokenMapMap = new HashMap<>();
     private final Set<Observer> observers = new HashSet<>();
     private final Set<ServiceProductCycle> finishedCycles = new HashSet<>();
@@ -52,7 +52,7 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
 
     private void updateFactoryBandwidthFromSubscribersPerCategory() {
         for (CycleFactory cycleFactory : cycleFactories) {
-            ServiceProductType productCategory = cycleFactory.getCourse().getServiceProductType().getProductCategory();
+            ServiceCategory productCategory = cycleFactory.getCourse().getServiceProductType().getServiceCategory();
             CategoryBandwidthToken bandwidthPerServiceProductCategory = this.serviceProductCategoryBandwidthMap.computeIfAbsent(
                     productCategory,
                     k-> carousel.getBandwidthPerServiceProductCategory(productCategory)
@@ -63,7 +63,7 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
 
     private void mapServiceProductCategoriesToFactorySets() {
         for (CycleFactory cycleFactory : cycleFactories) {
-            ServiceProductType productCategory = cycleFactory.getCourse().getServiceProductType().getProductCategory();
+            ServiceCategory productCategory = cycleFactory.getCourse().getServiceProductType().getServiceCategory();
             serviceProductCategorySetMap.computeIfAbsent(productCategory, k -> new HashSet<>()).add(cycleFactory);
         }
     }

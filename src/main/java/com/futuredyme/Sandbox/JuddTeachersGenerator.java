@@ -1,14 +1,15 @@
 package com.futuredyme.Sandbox;
 
 
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.School.CourseCache;
+import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroupType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
-import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationshipType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRoleType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicTypes;
@@ -27,12 +28,14 @@ import static com.futuredyme.Data.Generic.PhysicalEntities.TestPersistence.persi
 @Component
 public class JuddTeachersGenerator {
 
+    private static final String EMPLOYEE = "Employee";
     private final SessionFactory sessionFactory;
 
     private PartyGroupType division;
-    private  PartyGroupType department;
-    private  ServiceRoleType education;
-    private  PartyRoleRelationshipType employmentRelationshipType;
+    private PartyGroupType department;
+    private ServiceRoleType education;
+    private ServiceRoleType employmentServiceRoleType;
+    private ServiceProductType secondarySchoolTeaching;
 
     public void run() {
 
@@ -40,13 +43,13 @@ public class JuddTeachersGenerator {
             Transaction transaction = session.beginTransaction();
             List<ServiceProductCycleSchema> serviceProductCycleSchemaList = session.createSelectionQuery("from ServiceProductCycleSchema ", ServiceProductCycleSchema.class).getResultList();
             CourseCache courseCache = new JuddCourseCacheFromDatabase(serviceProductCycleSchemaList);
-            employmentRelationshipType = AcademicDataService.getUniquelyNamedEntityByName(session, PartyTypes.EMPLOYMENT_RELATIONSHIP_TYPE_NAME, PartyRoleRelationshipType.class);
+            employmentServiceRoleType = AcademicDataService.getUniquelyNamedEntityByName(session, PartyTypes.EMPLOYMENT_TYPE_NAME, ServiceRoleType.class);
             education = AcademicDataService.getUniquelyNamedEntityByName(session, AcademicTypes.EDUCATION_TYPE_NAME, ServiceRoleType.class);
             division = AcademicDataService.getUniquelyNamedEntityByName(session, PartyTypes.ORGANISATION_DIVISION_GROUP_TYPE_NAME, PartyGroupType.class);
             department = AcademicDataService.getUniquelyNamedEntityByName(session, PartyTypes.DEPARTMENT_TYPE_NAME, PartyGroupType.class);
+            secondarySchoolTeaching = AcademicDataService.getUniquelyNamedEntityByName(session, AcademicTypes.SECONDARY_SCHOOL_TEACHING, ServiceProductType.class);
 
-
-            List<DepartmentInitContainer> juddPresetDepartments = this.getJuddPresetDepartments(courseCache);
+            List<DepartmentInitContainer> juddPresetDepartments = this.getJuddPresetDepartments(courseCache, session);
             PartyGroup juddFaculty = new PartyGroup().setPartyGroupType(this.division).setName(PartyTypes.FACULTY_GROUP_NAME);
 
 
@@ -96,31 +99,33 @@ public class JuddTeachersGenerator {
             AcademicTypes.PHYSICS, 6,
             AcademicTypes.RS, 5,
             AcademicTypes.REGISTRATION, 0
-            );
+    );
 
     public JuddTeachersGenerator(SessionFactory sessionFactory) {
         this.sessionFactory = sessionFactory;
 
     }
 
-    private DepartmentInitContainer getRandomTeachers(int howMany, ServiceProductType serviceProductCategory) {
+    private DepartmentInitContainer getRandomTeachers(int howMany, ServiceProductType serviceProductType) {
         PartyGroup department = new PartyGroup()
                 .setPartyGroupType(this.department)
-                .setName(serviceProductCategory.getName() + " " + PartyTypes.DEPARTMENT_TYPE_NAME);
+                .setName(serviceProductType.getServiceCategory().getName() + " " + PartyTypes.DEPARTMENT_TYPE_NAME);
 
         DepartmentInitContainer responseObject = new DepartmentInitContainer(department);
 
+        ServiceRoleType subjectTeachingServiceRoleType = new ServiceRoleType.Builder(serviceProductType)
+                .build();
 
-        // Set up the Service ProviderRoleType for this subject department.
-        ServiceRoleType serviceRoleType = new ServiceRoleType();
-        serviceRoleType.setParentType(this.education);
-        serviceRoleType.setServiceProductType(serviceProductCategory);
-        serviceRoleType.setName(serviceProductCategory.getName() + " " + AcademicTypes.EDUCATION_TYPE_NAME);
 
-        // Set up the department itself, with user and provider roles.
-        ProviderPartyRole departmentProvider = new ProviderPartyRole()
-                .setName(serviceProductCategory.getName() + " " + PartyTypes.DEPARTMENT_TYPE_NAME + " as Teaching Provider")
-                .setServiceRoleType(this.education)
+        // Set up the department as, with provider roles for teaching and employing.
+        ProviderPartyRole departmentTeachingProvider = new ProviderPartyRole()
+                .setServiceRoleType(subjectTeachingServiceRoleType)
+                .setName(serviceProductType.getName() + " " + PartyTypes.DEPARTMENT_TYPE_NAME + " as Teaching Provider")
+                .setPartyAssignedToRole(department);
+
+        ProviderPartyRole departmentEmploymentProvider = new ProviderPartyRole()
+                .setServiceRoleType(employmentServiceRoleType)
+                .setName(department.getName() + " as employer")
                 .setPartyAssignedToRole(department);
 
 
@@ -129,38 +134,43 @@ public class JuddTeachersGenerator {
 
         responseObject.getTeachers().addAll(people);
 
-        List<ProviderPartyRole> list = people.stream().map(person -> new ProviderPartyRole().setServiceRoleType(serviceRoleType).setPartyAssignedToRole(person).setName(PartyTypes.TEACHER_PROVIDER_ROLE_NAME)).toList();
+        List<ProviderPartyRole> list = people.stream().map(person -> new ProviderPartyRole().setServiceRoleType(subjectTeachingServiceRoleType).setPartyAssignedToRole(person).setName(PartyTypes.TEACHER_PROVIDER_ROLE_NAME)).toList();
 
-        List<PartyRoleRelationship> principleEmployerRelationships = list.stream().map(partyRoleInstance -> new PartyRoleRelationship("Principle employer")
-                .setServiceProductType(this.employmentRelationshipType)
-                .setFromPartyRole(departmentProvider)
-                .setToPartyRole(partyRoleInstance)
-        ).toList();
+        List<PartyRoleRelationship> principleEmployerRelationships = list.stream()
+                .map(partyRoleInstance -> new PartyRoleRelationship(
+                                secondarySchoolTeaching,
+                                departmentEmploymentProvider,
+                                new UserPartyRole().setServiceRoleType(employmentServiceRoleType).setName(EMPLOYEE).setPartyAssignedToRole(partyRoleInstance.getPartyAssignedToRole())
+                        )
+                ).toList();
 
         responseObject.getEmploymentRelationships().addAll(principleEmployerRelationships);
 
         List<ProviderPartyRole> partyRoles = responseObject.getPartyRoles();
-        partyRoles.add(departmentProvider);
+        partyRoles.add(departmentTeachingProvider);
         partyRoles.addAll(list);
 
         return responseObject;
     }
 
-    private List<DepartmentInitContainer> getJuddPresetDepartments(CourseCache courseCache) {
+    private List<DepartmentInitContainer> getJuddPresetDepartments(CourseCache courseCache, Session session) {
         Map<String, Integer> allTeachers = new HashMap<>(TEACHER_NUMBERS_1);
         allTeachers.putAll(TEACHER_NUMBERS_2);
         allTeachers.putAll(TEACHER_NUMBERS_3);
 
         List<DepartmentInitContainer> responseList = new ArrayList<>();
-        Set<ServiceProductType> uniqueValues = new HashSet<>();
+        Set<ServiceCategory> uniqueValues = new HashSet<>();
         for (ServiceProductCycleSchema serviceProductCycleSchema : courseCache.getAllCourses()) {
-            ServiceProductType serviceProductType = serviceProductCycleSchema.getServiceProductType();
-            ServiceProductType subject = serviceProductType.getProductCategory();
-            if (subject.getName().equalsIgnoreCase(AcademicTypes.CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME)) continue;
-            if (uniqueValues.add(subject)) {
-                Integer integer = allTeachers.get(subject.getName());
-                integer = integer == null ? 0 : integer;
-                DepartmentInitContainer teachers = this.getRandomTeachers(integer, subject);
+            ServiceCategory subjectCategory = serviceProductCycleSchema.getServiceProductType().getServiceCategory();
+            if (subjectCategory.getName().equalsIgnoreCase(AcademicTypes.CAROUSEL_SERVICE_PRODUCT_TYPE)) continue;
+            if (uniqueValues.add(subjectCategory)) {
+                Integer integer = allTeachers.get(subjectCategory.getName());
+                if (integer == null || integer == 0) continue;
+                ServiceProductType subjectTeachingServiceProductType = new ServiceProductType.Builder(session)
+                        .setServiceProductCategory(subjectCategory)
+                        .setParentType(secondarySchoolTeaching)
+                        .build();
+                DepartmentInitContainer teachers = this.getRandomTeachers(integer, subjectTeachingServiceProductType);
                 responseList.add(teachers);
             }
         }

@@ -4,7 +4,7 @@ import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
-import com.futuredyme.Data.Generic.Services.ServiceProductType;
+import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.ElectiveService;
 import org.hibernate.Session;
 
@@ -39,7 +39,7 @@ public class ElectiveCarouselOptimisation {
 
     }
 
-    public static List<Carousel> assignElectivesToCarousel(LeanCarouselOptionMatrix<ServiceProductCycleSchema> matrix, List<ServiceProductCycleOrder> serviceProductCycleOrderList, ServiceProductType serviceProductGroup) {
+    public static List<Carousel> assignElectivesToCarousel(LeanCarouselOptionMatrix<ServiceProductCycleSchema> matrix, List<ServiceProductCycleOrder> serviceProductCycleOrderList, ServiceCategory serviceProductGroup) {
         List<Carousel> carouselList = matrix.getFullGroupingsList().stream().map(list -> list.stream()
                         .map(CarouselElement::getMappedElement).toList())
                 .map(list -> {
@@ -67,7 +67,7 @@ public class ElectiveCarouselOptimisation {
         return carouselList;
     }
 
-    public static void initialiseAndPersistCarousels(Session session, ServiceProductType yearGroupProductCategory) {
+    public static void initialiseAndPersistCarousels(Session session, ServiceCategory yearGroupProductCategory) {
 
 
 

@@ -18,14 +18,14 @@ public record StudentDTO(Integer id, String name, int yearGroup) {
         Person apply = StudentService.convertPartyToPersonOrNull().apply(userPartyRole.getPartyAssignedToRole());
         String personalAndFamilyNames = apply.getPersonalAndFamilyNames();
         Integer partyRoleId = userPartyRole.getId();
-        int yearGroupInt = JuddCourseCacheFromDatabase.getYearGroupInt(userPartyRole.getServiceRoleType().getServiceProductType());
+        int yearGroupInt = JuddCourseCacheFromDatabase.getYearGroupInt(userPartyRole.getServiceRoleType().getServiceProductType().getServiceCategory());
         return new StudentDTO(partyRoleId, personalAndFamilyNames, yearGroupInt);
 
     }
 
     public static StudentDTO extractFromUserPartyRoleAndPerson(UserPartyRole studentRole, Person person) {
         String personalAndFamilyNames = person.getPersonalAndFamilyNames();
-        int yearGroupInt = JuddCourseCacheFromDatabase.getYearGroupInt(studentRole.getServiceRoleType().getServiceProductType());
+        int yearGroupInt = JuddCourseCacheFromDatabase.getYearGroupInt(studentRole.getServiceRoleType().getServiceProductType().getServiceCategory());
         int partyRoleId = studentRole.getId();
         return new StudentDTO(partyRoleId, personalAndFamilyNames, yearGroupInt);
     }

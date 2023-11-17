@@ -24,7 +24,7 @@ import java.util.Set;
                 @NamedSubgraph(
                         name = "timeSpanGraph",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "timeSpanId"),
+                                @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "startTimeDivision"),
                                 @NamedAttributeNode(value = "endTimeDivision")
                         }

@@ -4,6 +4,7 @@ package com.futuredyme.Data.Generic.ServiceScheduling.Schema;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
+import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.HungarianAuction.Elements.EntryToken;
 import jakarta.persistence.*;
@@ -22,7 +23,6 @@ import java.util.stream.Stream;
                 @NamedAttributeNode(value = "studentToTeacherRatio"),
                 @NamedAttributeNode(value = "maximumPersonsPerCycle"),
                 @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "yearGroupProductCategory"),
                 @NamedAttributeNode(value = "spanAllocations", subgraph = "subgraph.spanAllocations")
         },
         subgraphs = {
@@ -30,7 +30,7 @@ import java.util.stream.Stream;
                         name = "subgraph.spanAllocations",
                         type = SpanAllocation.class,
                         attributeNodes = {
-                                @NamedAttributeNode(value = "spanAllocationId"),
+                                @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "serviceProductCycleSchema"),
                                 @NamedAttributeNode(value = "spanAllocationSize"),
                                 @NamedAttributeNode(value = "count")
@@ -54,9 +54,6 @@ public class ServiceProductCycleSchema {
     @Id
     private UUID id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    private ServiceProductType yearGroupProductCategory;
-
     /**
      * Constructor for use by application logic, via Builder.
      */
@@ -72,17 +69,10 @@ public class ServiceProductCycleSchema {
     }
 
     /**
-     * Returns the Product Category of the ServiceProductCycleSchema Type's parent, which corresponds to the academic year of this course.
-     */
-    public ServiceProductType getYearGroupProductCategory() {
-        return this.yearGroupProductCategory;
-    }
-
-    /**
      * Returns the Product Category of the ServiceProductCycleSchema immediate Type, which corresponds to the academic subject in general (e.g. Maths)
      */
-    public ServiceProductType getSubjectProductCategory() {
-        return serviceProductType.getProductCategory();
+    public ServiceCategory getSubjectProductCategory() {
+        return serviceProductType.getServiceCategory();
     }
 
     public UUID getId() {
@@ -124,11 +114,9 @@ public class ServiceProductCycleSchema {
         return serviceProductType;
     }
 
-    public void setServiceProductType(ServiceProductType serviceType) {
+    protected void setServiceProductType(ServiceProductType serviceType) {
         this.serviceProductType = serviceType;
-        ServiceProductType parentType = serviceProductType.getParentType();
-        if (parentType != null)
-            this.yearGroupProductCategory = parentType.getProductCategory();
+
     }
 
     public List<EntryToken<CycleFactory>> getAllocationEntryTokens() {
@@ -184,5 +172,9 @@ public class ServiceProductCycleSchema {
 
     public void setLessonBandwidth(int lessonBandwidth) {
         this.lessonBandwidth = lessonBandwidth;
+    }
+
+    public ServiceCategory getYearGroupProductCategory() {
+        return serviceProductType.getParentType().getServiceCategory();
     }
 }

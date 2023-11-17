@@ -5,13 +5,12 @@ import com.futuredyme.Data.EducationScheduling.Carousel.Optimisation.CarouselEle
 import com.futuredyme.Data.EducationScheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
 import com.futuredyme.Data.EducationScheduling.Carousel.Optimisation.LeanCarouselOptionMatrix;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
-import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
+import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
-import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.ElectiveDTO;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.ElectivePreferenceDTO;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.StudentDTO;
@@ -124,12 +123,12 @@ public class ElectiveService {
             return getElectiveRankingsFromPartyIds(session, personIdSet);
         }
     }
-    public static List<ServiceProductCycleOrder> getElectiveRankings(Session session, ServiceProductType academicLevel) {
+    public static List<ServiceProductCycleOrder> getElectiveRankings(Session session, ServiceCategory academicLevel) {
 
         return session.createSelectionQuery("from ServiceProductCycleOrder er " +
                 "join UserPartyRole upr on upr = er.serviceUser " +
-                "join ServiceProductCategory spc on spc = upr.userRoleType.serviceProductCategory " +
-                "where spc = :yearGroup", ServiceProductCycleOrder.class)
+                "join ServiceCategory sc on sc = upr.userRoleType.serviceProductType.serviceCategory " +
+                "where sc = :yearGroup", ServiceProductCycleOrder.class)
                 .setParameter("yearGroup", academicLevel)
                 .getResultList();
 
@@ -195,8 +194,8 @@ public class ElectiveService {
 
     private static List<Integer> getCarouselRowsAndColumns(Session session, Integer yearGroupIntRank) {
         List<Carousel> carouselList = session.createSelectionQuery("from Carousel car " +
-                        "join ServiceProductCategory spc on spc = car.yearGroupProductCategory " +
-                        "where spc.name like :yearGroupIntRank", Carousel.class)
+                        "join ServiceCategory sc on sc = car.yearGroupProductCategory " +
+                        "where sc.name like :yearGroupIntRank", Carousel.class)
                 .setParameter("yearGroupIntRank", "%" + yearGroupIntRank + "%")
                 .getResultList();
         Integer rows = carouselList.stream().map(Carousel::getCarouselCourses).max(Comparator.comparing(Set::size)).map(Set::size).orElse(0);
@@ -299,7 +298,7 @@ public class ElectiveService {
         return updatedCarouselAssignments;
     }
 
-    public static List<Carousel> getCarouselsForScheduling(Session openSession, ServiceProductCategory yearGroupProductCategory) {
+    public static List<Carousel> getCarouselsForScheduling(Session openSession, ServiceCategory yearGroupProductCategory) {
         return openSession.createSelectionQuery("from Carousel c " +
                 "where c.yearGroupProductCategory = :yearGroupProductCategory", Carousel.class)
                 .setParameter("yearGroupProductCategory", yearGroupProductCategory)

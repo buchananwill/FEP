@@ -1,35 +1,34 @@
 package com.futuredyme.Data.EducationScheduling.School;
 
-import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
+import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
-import com.futuredyme.Data.Generic.Services.ServiceProductType;
 
 import java.util.List;
 import java.util.Set;
 
 public interface CourseCache {
 
-    ServiceProductCycleSchema getCourse(ServiceProductType yearGroupProductCategory, String subjectName);
+    ServiceProductCycleSchema getCourse(ServiceCategory yearGroupProductCategory, String subjectName);
 
-    Set<ServiceProductCycleSchema> getObligatoryCourses(ServiceProductType yearGroupProductCategory);
+    Set<ServiceProductCycleSchema> getObligatoryCourses(ServiceCategory yearGroupProductCategory);
 
-    int getTeachersPerSubject(ServiceProductCategory subject);
+    int getTeachersPerSubject(ServiceCategory subject);
 
-    Set<ServiceProductCycleSchema> getOptionalCourses(ServiceProductType yearGroupProductCategory);
+    Set<ServiceProductCycleSchema> getOptionalCourses(ServiceCategory yearGroupProductCategory);
 
-    int getIndependentTutorGroupSize(ServiceProductType yearGroupProductCategory);
+    int getIndependentTutorGroupSize(ServiceCategory yearGroupProductCategory);
 
-    List<Integer> getPermittedIntersectionFactors(ServiceProductType serviceProductGroup);
+    List<Integer> getPermittedIntersectionFactors(ServiceCategory serviceProductGroup);
 
-    int getElectivesPerStudent(ServiceProductType yearGroupProductCategory);
+    int getElectivesPerStudent(ServiceCategory yearGroupProductCategory);
 
-    List<Integer> getCarouselLessonAllocation(ServiceProductType yearGroupProductCategory);
+    List<Integer> getCarouselLessonAllocation(ServiceCategory yearGroupProductCategory);
 
-    int getBandwidthLimit(ServiceProductType subject);
+    int getBandwidthLimit(ServiceProductCycleSchema serviceProductCycleSchema);
 
-    Set<ServiceProductCategory> getAllSubjects();
+    Set<ServiceCategory> getAllSubjects();
 
-    ServiceProductType getYearGroupProductCategory(int academicLevelValue);
+    ServiceCategory getYearGroupServiceCategory(int academicLevelValue);
 
     Set<ServiceProductCycleSchema> getAllCourses();
 

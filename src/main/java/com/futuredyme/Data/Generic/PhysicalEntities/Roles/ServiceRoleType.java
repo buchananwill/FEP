@@ -16,7 +16,7 @@ import java.util.*;
 @Entity
 @Table(
         uniqueConstraints = {
-                @UniqueConstraint(columnNames = {"name", "service_product_category_id"})
+                @UniqueConstraint(columnNames = {"name", "service_product_type_id"})
         }
 )
 public class ServiceRoleType extends AbstractPartyRoleType {
@@ -31,22 +31,23 @@ public class ServiceRoleType extends AbstractPartyRoleType {
 
     String name = "";
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    @JoinColumn(name = "service_product_category_id")
+    @JoinColumn(name = "service_product_type_id")
     private ServiceProductType serviceProductType;
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    private ServiceRoleType parentType;
-    @OneToMany(mappedBy = "parentType", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    private List<ServiceRoleType> childTypes = new ArrayList<>();
+
     private boolean personCanPerformRole = true;
     private boolean partyGroupCanPerformRole = true;
     private long roleInstanceLimit = Long.MAX_VALUE;
 
-    public ServiceRoleType(String serviceRoleTypeName, ServiceProductType serviceProductType) {
-        super();
-        this.setName(serviceRoleTypeName);
-        this.setServiceProductType(serviceProductType);
-    }
     public ServiceRoleType() {
+    }
+
+    private ServiceRoleType(Builder builder) {
+        super();
+        setServiceProductType(builder.getServiceProductType());
+        setName(builder.getName());
+        setRoleInstanceLimit(builder.getRoleInstanceLimit());
+        setPartyGroupCanPerformRole(builder.isPartyGroupCanPerformRole());
+        setPersonCanPerformRole(builder.isPersonCanPerformRole());
     }
 
     public Set<UserPartyRole> getUserPartyRoles() {
@@ -61,26 +62,10 @@ public class ServiceRoleType extends AbstractPartyRoleType {
         return serviceProductType;
     }
 
-    public void setServiceProductType(ServiceProductType serviceProviderCategory) {
-        this.serviceProductType = serviceProviderCategory;
+    public void setServiceProductType(ServiceProductType serviceProviderType) {
+        this.serviceProductType = serviceProviderType;
     }
 
-    public ServiceRoleType getParentType() {
-        return parentType;
-    }
-
-    public ServiceRoleType setParentType(ServiceRoleType parentType) {
-        this.parentType = parentType;
-        return this;
-    }
-
-    public List<ServiceRoleType> getChildTypes() {
-        return childTypes;
-    }
-
-    public void setChildTypes(List<ServiceRoleType> childrenTypes) {
-        this.childTypes = childrenTypes;
-    }
 
     @Override
     public boolean checkPartyCanPerformRole(Party proposedParty) {
@@ -157,5 +142,66 @@ public class ServiceRoleType extends AbstractPartyRoleType {
         return "PartyRoleType{" +
                 "'" + name + '\'' +
                 '}';
+    }
+
+    public static class Builder {
+        private final ServiceProductType serviceProductType;
+
+        public String getName() {
+            return name;
+        }
+
+        public Builder setName(String name) {
+            this.name = name;
+            return this;
+        }
+
+        private String name;
+
+        private int roleInstanceLimit = Integer.MAX_VALUE;
+
+        private boolean personCanPerformRole = true;
+
+        public int getRoleInstanceLimit() {
+            return roleInstanceLimit;
+        }
+
+        public boolean isPersonCanPerformRole() {
+            return personCanPerformRole;
+        }
+
+        public boolean isPartyGroupCanPerformRole() {
+            return partyGroupCanPerformRole;
+        }
+
+        private boolean partyGroupCanPerformRole = true;
+
+        public ServiceRoleType.Builder setRoleInstanceLimit(int roleInstanceLimit) {
+            this.roleInstanceLimit = roleInstanceLimit;
+            return this;
+        }
+
+        public ServiceRoleType.Builder setPersonCanPerformRole(boolean personCanPerformRole) {
+            this.personCanPerformRole = personCanPerformRole;
+            return this;
+        }
+
+        public ServiceRoleType.Builder setPartyGroupCanPerformRole(boolean partyGroupCanPerformRole) {
+            this.partyGroupCanPerformRole = partyGroupCanPerformRole;
+            return this;
+        }
+
+        public Builder(ServiceProductType serviceProductType) {
+            this.serviceProductType = serviceProductType;
+            this.name = serviceProductType.getName();
+        }
+
+        public ServiceProductType getServiceProductType() {
+            return serviceProductType;
+        }
+
+        public ServiceRoleType build() {
+            return new ServiceRoleType(this);
+        }
     }
 }

@@ -2,7 +2,9 @@ package com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships;
 
 
 import com.futuredyme.Data.Generic.PhysicalEntities.CircularHierarchyException;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServicePartyRole;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
 
@@ -29,16 +31,16 @@ public class HierarchicalPartyRoleRelationship {
     private HierarchicalPartyRoleRelationshipType hierarchicalPartyRoleRelationshipType;
     @ManyToOne
     @JoinColumn(name = "parent_role")
-    private ServicePartyRole parentRole;
+    private ProviderPartyRole parentRole;
     @OneToOne
     @JoinColumn(name = "child_role")
-    private ServicePartyRole childRole;
+    private UserPartyRole childRole;
 
 
     /**
      * All non-basic type arguments must be persisted entities to avoid unpredictable hash behaviour.
      */
-    public HierarchicalPartyRoleRelationship(@NotNull String name, @NotNull HierarchicalPartyRoleRelationshipType hierarchicalPartyRoleRelationshipType, @NotNull ServicePartyRole childRole, @NotNull ServicePartyRole parentRole) {
+    public HierarchicalPartyRoleRelationship(@NotNull String name, @NotNull HierarchicalPartyRoleRelationshipType hierarchicalPartyRoleRelationshipType, @NotNull UserPartyRole childRole, @NotNull ProviderPartyRole parentRole) {
         setName(name);
         this.hierarchicalPartyRoleRelationshipType = hierarchicalPartyRoleRelationshipType;
         setParentRole(parentRole);
@@ -98,7 +100,7 @@ public class HierarchicalPartyRoleRelationship {
         return parentRole;
     }
 
-    private void setParentRole(ServicePartyRole parentRole) {
+    private void setParentRole(ProviderPartyRole parentRole) {
         this.parentRole = parentRole;
     }
 
@@ -106,7 +108,7 @@ public class HierarchicalPartyRoleRelationship {
         return this.childRole;
     }
 
-    private void setChildRole(ServicePartyRole childRole) {
+    private void setChildRole(UserPartyRole childRole) {
         if (parentRole == null) throw new IllegalStateException("Must set parent role first. " + this);
         this.childRole = childRole;
     }

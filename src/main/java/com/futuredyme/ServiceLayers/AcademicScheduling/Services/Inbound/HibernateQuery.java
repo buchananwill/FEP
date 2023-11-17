@@ -32,11 +32,11 @@ public class HibernateQuery {
                 .getResultList();
     }
 
-    public static Map<Long, Person> getPersonsFromRoleIds(Session session, Set<Integer> setOfRoleIds) {
+    public static Map<Integer, Person> getPersonsFromRoleIds(Session session, Set<Integer> setOfRoleIds) {
         RootGraph<Person> entityGraph = session.createEntityGraph(Person.class, EntityGraphNames.GRAPH_PERSON_WITH_FIRST_AND_LAST_NAMES);
         return session.createSelectionQuery("from Person p " +
                 "join UserPartyRole upr on upr.partyAssignedToRole.id = p.id " +
-                "where upr.partyRoleId in :setOfRoleIds", Person.class)
+                "where upr.id in :setOfRoleIds", Person.class)
                 .setEntityGraph(entityGraph, GraphSemantic.FETCH)
                 .setParameter("setOfRoleIds", setOfRoleIds)
                 .getResultList()

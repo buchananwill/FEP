@@ -18,8 +18,7 @@ import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Scheduling.Models.*;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
-import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
-import com.futuredyme.Data.Generic.Services.ServiceProductType;
+import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Data.HungarianAuction.Process.AllocationAuction;
 import com.futuredyme.Sandbox.CoreTypes.AcademicTypes;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.AllSubjectsContactTimeDTO;
@@ -45,7 +44,7 @@ import java.util.stream.Collectors;
 
 import static com.futuredyme.Data.EducationScheduling.DataAnalysis.ResourceMetrics.extractStringMapFromYearGroupProductCategory;
 import static com.futuredyme.Data.EducationScheduling.DataAnalysis.ResourceMetrics.getStringIntegerMap;
-import static com.futuredyme.Sandbox.CoreTypes.AcademicTypes.CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME;
+import static com.futuredyme.Sandbox.CoreTypes.AcademicTypes.CAROUSEL_SERVICE_PRODUCT_TYPE;
 import static com.futuredyme.Sandbox.JuddCourseCacheFromDatabase.getYearGroupInt;
 
 @Component
@@ -146,7 +145,7 @@ public class BuildTimetableFromDatabase {
          **/
         taskQueueBuilder = new TaskQueueBuilder(cycleBoxCache, juddCycleFactoryBuilder.getCycleFactoryRegistry());
         for (int i = 7; i < 14; i++) {
-            ServiceProductType yearGroupProductCategory = courseCache.getYearGroupProductCategory(i);
+            ServiceCategory yearGroupProductCategory = courseCache.getYearGroupServiceCategory(i);
             groundworks.initializeAcademicLevel(yearGroupProductCategory);
             taskQueueBuilder.addAcademicLevel(yearGroupProductCategory);
         }
@@ -179,16 +178,16 @@ public class BuildTimetableFromDatabase {
     }
 
     private static void printMetricsToConsole(CourseCache courseCache, CycleFactoryBuilder juddCycleFactoryBuilder) {
-        Set<ServiceProductCategory> allSubjects = courseCache.getAllSubjects();
+        Set<ServiceCategory> allSubjects = courseCache.getAllSubjects();
 
         int grandTotal = 0;
 
-        for (Map.Entry<ServiceProductCategory, Integer> entry : allSubjects.stream().collect(Collectors.toMap(
+        for (Map.Entry<ServiceCategory, Integer> entry : allSubjects.stream().collect(Collectors.toMap(
                 Function.identity(),
                 subject -> ResourceMetrics.countSubjectPeriodRequirements(juddCycleFactoryBuilder.getCycleFactoryRegistry(), subject)
         )).entrySet()) {
-            ServiceProductCategory key = entry.getKey();
-            if (!key.getName().equals(CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME)) {
+            ServiceCategory key = entry.getKey();
+            if (!key.getName().equals(CAROUSEL_SERVICE_PRODUCT_TYPE)) {
                 Integer value = entry.getValue();
                 grandTotal += value;
                 System.out.println(key.getName() + " -- " + value + " -- requirements for venue period consumption.");
@@ -201,11 +200,11 @@ public class BuildTimetableFromDatabase {
     public AllSubjectsContactTimeDTO getFullSchoolSummary() {
         try (Session session = sessionFactory.openSession()) {
             prepareBuild(session);
-            Set<ServiceProductCategory> allSubjects = courseCache.getAllSubjects();
+            Set<ServiceCategory> allSubjects = courseCache.getAllSubjects();
 
             List<SubjectContactTimeDTO> responseList = new ArrayList<>();
 
-            Map<ServiceProductCategory, Integer> serviceProductCategoryIntegerMap = allSubjects.stream().collect(Collectors.toMap(
+            Map<ServiceCategory, Integer> serviceProductCategoryIntegerMap = allSubjects.stream().collect(Collectors.toMap(
                     Function.identity(),
                     subject -> {
                         Set<CycleFactory> factories = cycleFactoryRegistry.getFactories(subject);
@@ -215,9 +214,9 @@ public class BuildTimetableFromDatabase {
                     }
             ));
 
-            for (Map.Entry<ServiceProductCategory, Integer> entry : serviceProductCategoryIntegerMap.entrySet()) {
-                ServiceProductCategory key = entry.getKey();
-                if (!key.getName().equals(AcademicTypes.CAROUSEL_SERVICE_PRODUCT_CATEGORY_NAME)) {
+            for (Map.Entry<ServiceCategory, Integer> entry : serviceProductCategoryIntegerMap.entrySet()) {
+                ServiceCategory key = entry.getKey();
+                if (!key.getName().equals(AcademicTypes.CAROUSEL_SERVICE_PRODUCT_TYPE)) {
                     int teachers = countProviderRolesForCategory(session, key);
                     Integer periods = entry.getValue();
                     double perTeacher = (double) periods / teachers;
@@ -229,17 +228,18 @@ public class BuildTimetableFromDatabase {
         }
     }
 
-    private static int countProviderRolesForCategory(Session openSession, ServiceProductCategory key) {
+    private static int countProviderRolesForCategory(Session openSession, ServiceCategory key) {
         return AcademicDataService.getPersonProvidersForCategory(openSession, key).size();
     }
 
     public NamedNumberRecord getSingleSubjectByYearGroupBreakdown(String serviceProductCategoryName) {
-        Map<ServiceProductCategory, List<CycleFactory>> serviceProductGroupListMap = cycleFactoryRegistry.getFactories().stream()
-                .filter(cycleFactory -> cycleFactory.getCourse().getServiceProductType().getProductCategory().getName().equalsIgnoreCase(serviceProductCategoryName))
-                .collect(Collectors.groupingBy(cycleFactory -> cycleFactory.getCourse().getYearGroupProductCategory()));
+        Map<ServiceCategory, List<CycleFactory>> yearGroupServiceCategoryListMap = cycleFactoryRegistry.getFactories()
+                .stream()
+                .filter(cycleFactory -> cycleFactory.getCourse().getServiceProductType().getServiceCategory().getName().equalsIgnoreCase(serviceProductCategoryName))
+                .collect(Collectors.groupingBy(cycleFactory -> cycleFactory.getServiceProductCycleSchema().getYearGroupProductCategory()));
 
         Map<String, Map<CategoryBandwidthToken, Integer>> yearGroupProductCategoryBandwidthTokenIntegerMap = new HashMap<>();
-        extractStringMapFromYearGroupProductCategory(serviceProductGroupListMap, yearGroupProductCategoryBandwidthTokenIntegerMap);
+        extractStringMapFromYearGroupProductCategory(yearGroupServiceCategoryListMap, yearGroupProductCategoryBandwidthTokenIntegerMap);
         Map<String, Integer> yearGroupNameToTotalContactTimeMap = getStringIntegerMap(yearGroupProductCategoryBandwidthTokenIntegerMap);
 
         // Name = service product category name, record = year group to contact time total.
@@ -247,7 +247,7 @@ public class BuildTimetableFromDatabase {
     }
 
 
-    private Set<ServiceProductCategory> getAllSubjectCategories() {
+    private Set<ServiceCategory> getAllSubjectCategories() {
         return courseCache.getAllSubjects();
     }
 

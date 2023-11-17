@@ -1,8 +1,8 @@
 package com.futuredyme.Data.EducationScheduling.School;
 
-import com.futuredyme.Data.Generic.Services.ServiceProductType;
+import com.futuredyme.Data.Generic.Services.ServiceCategory;
 
 public interface Groundworks {
 
-    void initializeAcademicLevel(ServiceProductType yearGroupProductCategory);
+    void initializeAcademicLevel(ServiceCategory yearGroupProductCategory);
 }

@@ -4,6 +4,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CategoryBandwidth
 import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
+import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Sandbox.CoreTypes.InitializeTypes;
 import jakarta.persistence.*;
@@ -27,15 +28,15 @@ public class Carousel implements Comparable<Carousel>, Nameable {
     private String name;
     private Integer carouselOrdinal;
     @ManyToOne(fetch = FetchType.LAZY)
-    private ServiceProductType yearGroupProductCategory;
+    private ServiceCategory yearGroupProductCategory;
     public Carousel() {
     }
 
-    public ServiceProductType getYearGroupProductCategory() {
+    public ServiceCategory getYearGroupProductCategory() {
         return yearGroupProductCategory;
     }
 
-    public void setYearGroupProductCategory(ServiceProductType serviceProductGroup) {
+    public void setYearGroupProductCategory(ServiceCategory serviceProductGroup) {
         this.yearGroupProductCategory = serviceProductGroup;
     }
 
@@ -51,9 +52,9 @@ public class Carousel implements Comparable<Carousel>, Nameable {
         return carouselOptions.stream().map(CarouselOption::getSubscribers).flatMap(Set::stream).collect(Collectors.toSet());
     }
 
-    public CategoryBandwidthToken getBandwidthPerServiceProductCategory(ServiceProductType productCategory) {
+    public CategoryBandwidthToken getBandwidthPerServiceProductCategory(ServiceCategory productCategory) {
         int bandwidthBreakPoint = InitializeTypes.ELECTIVES_TUTOR_GROUP_SIZE;
-        List<ServiceProductCycleSchema> cycleSchemas = carouselOptions.stream().map(CarouselOption::getServiceProductCycleSchema).filter(serviceProductCycleSchema -> serviceProductCycleSchema.getServiceProductType().getProductCategory().equals(productCategory)).toList();
+        List<ServiceProductCycleSchema> cycleSchemas = carouselOptions.stream().map(CarouselOption::getServiceProductCycleSchema).filter(serviceProductCycleSchema -> serviceProductCycleSchema.getServiceProductType().getServiceCategory().equals(productCategory)).toList();
         int totalBandwidth = 0;
         for (ServiceProductCycleSchema cycleSchema : cycleSchemas) {
             int subscribersThisCycleSchema = getSubscribersByCourse(cycleSchema).size();

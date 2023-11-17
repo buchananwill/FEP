@@ -2,8 +2,7 @@ package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
-import com.futuredyme.Data.Generic.Services.ServiceProductCategory;
-import com.futuredyme.Data.Generic.Services.ServiceProductType;
+import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -15,11 +14,11 @@ public class CycleBoxCache implements CycleBoxRegistryReadOnly {
     private final Set<AbstractCycleBox> allBoxes = new HashSet<>();
 
 
-    private final Map<ServiceProductType, MultiLayerCycleBox> yearGroupCycleBoxMap = new ConcurrentHashMap<ServiceProductType, MultiLayerCycleBox>();
+    private final Map<ServiceCategory, MultiLayerCycleBox> yearGroupCycleBoxMap = new ConcurrentHashMap<ServiceCategory, MultiLayerCycleBox>();
 
-    private final Map<ServiceProductCategory, Set<MultiLayerCycleBox>> intersectingCycleBoxMap = new ConcurrentHashMap<>();
+    private final Map<ServiceCategory, Set<MultiLayerCycleBox>> intersectingCycleBoxMap = new ConcurrentHashMap<>();
 
-    private final Map<ServiceProductCategory, Set<MultiLayerCycleBox>> formGroupCycleBoxMap = new ConcurrentHashMap<>();
+    private final Map<ServiceCategory, Set<MultiLayerCycleBox>> formGroupCycleBoxMap = new ConcurrentHashMap<>();
 
     private final Map<UserPartyRole, SingleLayerCycleBox> personCycleBoxMap = new ConcurrentHashMap<UserPartyRole, SingleLayerCycleBox>();
     @Override
@@ -65,11 +64,11 @@ public class CycleBoxCache implements CycleBoxRegistryReadOnly {
     }
 
     @Override
-    public List<MultiLayerCycleBox> getFormGroupBoxes(ServiceProductType serviceProductGroup) {
+    public List<MultiLayerCycleBox> getFormGroupBoxes(ServiceCategory serviceProductGroup) {
         return formGroupCycleBoxMap.get(serviceProductGroup).stream().toList();
     }
 
-    public void putFormGroupBoxes(ServiceProductType serviceProductGroup, List<MultiLayerCycleBox> formGroupBoxes) {
+    public void putFormGroupBoxes(ServiceCategory serviceProductGroup, List<MultiLayerCycleBox> formGroupBoxes) {
         formGroupCycleBoxMap.computeIfAbsent(serviceProductGroup, k -> new HashSet<>()).addAll(formGroupBoxes);
     }
 
@@ -77,20 +76,20 @@ public class CycleBoxCache implements CycleBoxRegistryReadOnly {
 
     @Override
     @Nullable
-    public MultiLayerCycleBox getYearGroupBox(ServiceProductType serviceProductGroup) {
+    public MultiLayerCycleBox getYearGroupBox(ServiceCategory serviceProductGroup) {
         return yearGroupCycleBoxMap.get(serviceProductGroup);
     }
 
-    public void putYearGroupBox(ServiceProductType yearGroupProductCategory, MultiLayerCycleBox yearGroupBox) {
+    public void putYearGroupBox(ServiceCategory yearGroupProductCategory, MultiLayerCycleBox yearGroupBox) {
         yearGroupCycleBoxMap.put(yearGroupProductCategory, yearGroupBox);
     }
 
-    public void putIntersectingBoxes(ServiceProductType yearGroupProductCategory, List<MultiLayerCycleBox> intersectedCycleBoxList) {
+    public void putIntersectingBoxes(ServiceCategory yearGroupProductCategory, List<MultiLayerCycleBox> intersectedCycleBoxList) {
         intersectingCycleBoxMap.computeIfAbsent(yearGroupProductCategory, k -> new HashSet<>()).addAll(intersectedCycleBoxList);
     }
 
     @Override
-    public List<MultiLayerCycleBox> getIntersectingBoxes(ServiceProductType yearGroupProductCategory) {
+    public List<MultiLayerCycleBox> getIntersectingBoxes(ServiceCategory yearGroupProductCategory) {
         if (intersectingCycleBoxMap.get(yearGroupProductCategory)==null) return new ArrayList<>();
         return List.copyOf(intersectingCycleBoxMap.get(yearGroupProductCategory));
     }

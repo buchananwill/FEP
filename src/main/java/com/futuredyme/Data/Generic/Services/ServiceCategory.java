@@ -13,7 +13,7 @@ import java.util.Objects;
                 @UniqueConstraint(columnNames = {"name", "serviceProductCategoryType_id"})
         }
 )
-public class ServiceProductCategory implements IntegerIdentifiable {
+public class ServiceCategory implements IntegerIdentifiable {
     @Id
     @GeneratedValue
     @Column(name = "id")
@@ -23,23 +23,23 @@ public class ServiceProductCategory implements IntegerIdentifiable {
     private String name = "";
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     @JoinColumn(name = "serviceProductCategoryType_id")
-    private ServiceProductCategoryType serviceProductCategoryType;
+    private ServiceCategoryType serviceCategoryType;
 
 
-    public ServiceProductCategory(String name, ServiceProductCategoryType serviceProductCategoryType) {
+    public ServiceCategory(String name, ServiceCategoryType serviceCategoryType) {
         setName(name);
-        this.serviceProductCategoryType = serviceProductCategoryType;
+        this.serviceCategoryType = serviceCategoryType;
     }
 
-    public ServiceProductCategory() {
+    public ServiceCategory() {
     }
 
-    public ServiceProductCategoryType getServiceProductCategoryType() {
-        return serviceProductCategoryType;
+    public ServiceCategoryType getServiceProductCategoryType() {
+        return serviceCategoryType;
     }
 
-    public void setServiceProductCategoryType(ServiceProductCategoryType serviceProductCategoryType) {
-        this.serviceProductCategoryType = serviceProductCategoryType;
+    public void setServiceProductCategoryType(ServiceCategoryType serviceCategoryType) {
+        this.serviceCategoryType = serviceCategoryType;
     }
 
     public Integer getId() {
@@ -61,19 +61,19 @@ public class ServiceProductCategory implements IntegerIdentifiable {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof ServiceProductCategory that)) return false;
-        return Objects.equals(name, that.getName()) && Objects.equals(serviceProductCategoryType, that.getServiceProductCategoryType());
+        if (!(o instanceof ServiceCategory that)) return false;
+        return Objects.equals(name, that.getName()) && Objects.equals(serviceCategoryType, that.getServiceProductCategoryType());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(name, serviceProductCategoryType);
+        return Objects.hash(name, serviceCategoryType);
     }
 
     @Override
     public String toString() {
         return "ServiceProductCategory{" +
-                serviceProductCategoryType +
+                serviceCategoryType +
                 ": '" + name + "'" +
                 '}';
     }

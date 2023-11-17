@@ -4,36 +4,36 @@ import jakarta.persistence.*;
 
 import java.util.Objects;
 
-@Table(name = "service_product_category_type_closure", uniqueConstraints = {@UniqueConstraint(columnNames = {"ancestor", "descendant"})})
+@Table(name = "service_category_type_closure", uniqueConstraints = {@UniqueConstraint(columnNames = {"ancestor", "descendant"})})
 @Entity
-public class ServiceProductCategoryTypeClosure {
+public class ServiceCategoryTypeClosure {
 
     @Id
     @ManyToOne
     @JoinColumn(name = "ancestor")
-    private ServiceProductCategoryType ancestor;
+    private ServiceCategoryType ancestor;
     @Id
     @ManyToOne
     @JoinColumn(name = "descendant")
-    private ServiceProductCategoryType descendant;
+    private ServiceCategoryType descendant;
     @Id
     private int depth;
 
-    public ServiceProductCategoryTypeClosure(ServiceProductCategoryType ancestor, ServiceProductCategoryType descendant, int depth) {
+    public ServiceCategoryTypeClosure(ServiceCategoryType ancestor, ServiceCategoryType descendant, int depth) {
         this.ancestor = ancestor;
         this.descendant = descendant;
         this.depth = depth;
     }
 
-    public ServiceProductCategoryTypeClosure() {
+    public ServiceCategoryTypeClosure() {
     }
 
 
-    public ServiceProductCategoryType getAncestor() {
+    public ServiceCategoryType getAncestor() {
         return ancestor;
     }
 
-    public ServiceProductCategoryType getDescendant() {
+    public ServiceCategoryType getDescendant() {
         return descendant;
     }
 
@@ -49,7 +49,7 @@ public class ServiceProductCategoryTypeClosure {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof ServiceProductCategoryTypeClosure that)) return false;
+        if (!(o instanceof ServiceCategoryTypeClosure that)) return false;
         return depth == that.getDepth() && Objects.equals(ancestor, that.getAncestor()) && Objects.equals(descendant, that.getDescendant());
     }
 }

@@ -12,7 +12,7 @@ public class MasterInitializer {
 
 
     private final InitializeTypes initializeTypes;
-    private final JuddCourseCache juddCoursePresets;
+    private final JuddCourseGenerator juddCoursePresets;
     private final JuddTeachersGenerator juddTeachersGenerator;
     private final JuddVenueAssetCreation juddVenueAssetCreation;
     private final JuddStudentsGenerator juddStudentsGenerator;
@@ -20,7 +20,7 @@ public class MasterInitializer {
 
 
 
-    public MasterInitializer(InitializeTypes initializeTypes, JuddCourseCache juddCoursePresets, JuddTeachersGenerator juddTeachersGenerator, JuddVenueAssetCreation juddVenueAssetCreation, JuddStudentsGenerator juddStudentsGenerator, JuddTimetableConstants juddTimetableConstants) {
+    public MasterInitializer(InitializeTypes initializeTypes, JuddCourseGenerator juddCoursePresets, JuddTeachersGenerator juddTeachersGenerator, JuddVenueAssetCreation juddVenueAssetCreation, JuddStudentsGenerator juddStudentsGenerator, JuddTimetableConstants juddTimetableConstants) {
 
         this.initializeTypes = initializeTypes;
         this.juddCoursePresets = juddCoursePresets;

@@ -42,7 +42,7 @@ public class StudentService {
             tx = session.beginTransaction();
             List<UserPartyRole> studentRoles = HibernateQuery.getStudentRoles(session);
             Set<Integer> setOfPartyRoleIds = studentRoles.stream().map(ServicePartyRole::getId).collect(Collectors.toSet());
-            Map<Long, Person> personsFromRoleIds = HibernateQuery.getPersonsFromRoleIds(session, setOfPartyRoleIds);
+            Map<Integer, Person> personsFromRoleIds = HibernateQuery.getPersonsFromRoleIds(session, setOfPartyRoleIds);
             studentRoles.stream().map(studentRole ->
                     StudentDTO.extractFromUserPartyRoleAndPerson(studentRole, personsFromRoleIds.get(studentRole.getPartyAssignedToRole().getId())))
                     .forEach(studentDTOList::add);
@@ -163,7 +163,7 @@ public class StudentService {
 
         return session.createSelectionQuery("from PartyGroup pg " +
                 "where pg.partyGroupType.name = :partyGroupTypeName " +
-                        "and pg.groupName like :yearGroupCohortEntryYear", PartyGroup.class)
+                        "and pg.name like :yearGroupCohortEntryYear", PartyGroup.class)
                 .setParameter("partyGroupTypeName", PartyTypes.YEAR_GROUP_COHORT_TYPE_NAME)
                 .setParameter("yearGroupCohortEntryYear", "%" + convertedYearGroupIntToEntryYear + "%")
                 .uniqueResult();
