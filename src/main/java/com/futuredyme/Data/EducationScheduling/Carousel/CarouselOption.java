@@ -10,17 +10,20 @@ import java.util.Objects;
 import java.util.Set;
 
 @Entity
-@Table(
-        uniqueConstraints = {@UniqueConstraint(columnNames = {"carousel_id", "serviceProductCycleSchema_id"})}
-)
+@Table(name = "CarouselOption", uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"carousel_id", "serviceProductCycleSchema_id"})
+})
+@NamedQueries({
+        @NamedQuery(name = "CarouselOption.findByIdSet", query = "select c from CarouselOption c where c.id in :idSet")
+})
 public class CarouselOption implements IntegerIdentifiable {
 
     @Id
     private Integer id;
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "carousel_id")
     private Carousel carousel;
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "serviceProductCycleSchema_id")
     private ServiceProductCycleSchema serviceProductCycleSchema;
 

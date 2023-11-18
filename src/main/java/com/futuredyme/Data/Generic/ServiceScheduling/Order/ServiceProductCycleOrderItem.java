@@ -3,6 +3,7 @@ package com.futuredyme.Data.Generic.ServiceScheduling.Order;
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselOption;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import jakarta.persistence.*;
 
 /**
@@ -36,7 +37,7 @@ public class ServiceProductCycleOrderItem {
     }
 
     public Carousel getAssignedCarousel() {
-        return assignedCarouselOption.getCarousel();
+        return assignedCarouselOption != null ? assignedCarouselOption.getCarousel() : null;
     }
 
     public void setAssignedCarousel(Carousel assignedCarousel) {
@@ -49,6 +50,10 @@ public class ServiceProductCycleOrderItem {
 
     public void setActive(boolean active) {
         isActive = active;
+    }
+
+    public boolean hasAssignedCarousel() {
+        return assignedCarouselOption != null;
     }
 
     public ServiceProductCycleOrder getElectiveRanking() {
@@ -73,5 +78,13 @@ public class ServiceProductCycleOrderItem {
 
     public void setPreferencePosition(int sequencePosition) {
         this.preferencePosition = sequencePosition;
+    }
+
+    public CarouselOption getCarouselOption() {
+        return this.assignedCarouselOption;
+    }
+
+    public void setCarouselOption(CarouselOption carouselOption) {
+        this.assignedCarouselOption = carouselOption;
     }
 }

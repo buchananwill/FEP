@@ -11,10 +11,37 @@ import java.util.stream.Collectors;
 /**
  * RENAME TO: ServiceProductCycleSchemaOrder
  * */
+
 @Entity
+@Table(name = "ServiceProductCycleOrder", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_id", columnNames = {"serviceUser_id"})
+})
+@NamedQueries({
+        @NamedQuery(name = "ServiceProductCycleOrder.findByServiceUserId", query = "select s from ServiceProductCycleOrder s where s.serviceUser.id in :serviceUserIdSet")
+})
+@NamedEntityGraph(
+        name = "graph.serviceProductCycleOrder",
+        attributeNodes = {
+                @NamedAttributeNode(value = "id"),
+                @NamedAttributeNode(value = "serviceProductCycleOrderItems", subgraph = "subgraph.serviceProductCycleOrderItems"),
+                @NamedAttributeNode(value = "serviceUser")
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "subgraph.serviceProductCycleOrderItems",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "serviceProductCycleOrder"),
+                                @NamedAttributeNode(value = "serviceProductCycleSchema"),
+                                @NamedAttributeNode(value = "preferencePosition"),
+                                @NamedAttributeNode(value = "isActive"),
+                                @NamedAttributeNode(value = "assignedCarouselOption")
+                        }
+                )
+        }
+)
 public class ServiceProductCycleOrder {
     @Id
-    private UUID serviceProductCycleOrder;
+    private UUID id;
     // Generically speaking, an order for a service product.
 
     @OneToMany(mappedBy = "serviceProductCycleOrder", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
@@ -24,15 +51,15 @@ public class ServiceProductCycleOrder {
     private UserPartyRole serviceUser;
 
     public ServiceProductCycleOrder() {
-        setServiceProductCycleOrder(UUID.randomUUID());
+        setId(UUID.randomUUID());
     }
 
-    public UUID getServiceProductCycleOrder() {
-        return serviceProductCycleOrder;
+    public UUID getId() {
+        return id;
     }
 
-    public void setServiceProductCycleOrder(UUID electiveRankingId) {
-        this.serviceProductCycleOrder = electiveRankingId;
+    public void setId(UUID electiveRankingId) {
+        this.id = electiveRankingId;
     }
 
     public UserPartyRole getServiceUser() {

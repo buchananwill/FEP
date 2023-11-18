@@ -43,9 +43,8 @@ public class ElectiveCarouselOptimisation {
         List<Carousel> carouselList = matrix.getFullGroupingsList().stream().map(list -> list.stream()
                         .map(CarouselElement::getMappedElement).toList())
                 .map(list -> {
-                    Carousel carousel = new Carousel();
+                    Carousel carousel = new Carousel(serviceProductGroup);
                     carousel.addAll(list);
-                    carousel.setYearGroupProductCategory(serviceProductGroup);
                     return carousel;
                 })
                 .toList();

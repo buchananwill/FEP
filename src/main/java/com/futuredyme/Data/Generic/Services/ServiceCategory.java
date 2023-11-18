@@ -13,6 +13,23 @@ import java.util.Objects;
                 @UniqueConstraint(columnNames = {"name", "serviceProductCategoryType_id"})
         }
 )
+@NamedEntityGraph(
+        name = "ServiceCategoryAndType",
+        attributeNodes = {
+                @NamedAttributeNode(value = "id"),
+                @NamedAttributeNode(value = "name"),
+                @NamedAttributeNode(value = "serviceCategoryType", subgraph = "serviceCategoryType.WithName")
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "serviceCategoryType.WithName",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "name"),
+                                @NamedAttributeNode(value = "id")
+                        }
+                )
+        }
+)
 public class ServiceCategory implements IntegerIdentifiable {
     @Id
     @GeneratedValue

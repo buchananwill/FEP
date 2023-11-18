@@ -1,14 +1,16 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.DTO;
 
-import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
 
 public record ElectivePreferenceDTO(
+        // Of the service user role:
         Integer partyId,
+        // Of the course:
         String name,
         String uuid,
+        // Of the preference:
         Integer preferencePosition,
-        Integer assignedCarouselId,
+        Integer assignedCarouselOptionId,
         boolean isActive) {
 
     public static ElectivePreferenceDTO extract(ServiceProductCycleOrderItem serviceProductCycleOrderItem) {
@@ -16,11 +18,9 @@ public record ElectivePreferenceDTO(
         String courseUUID = serviceProductCycleOrderItem.getserviceProductCycleSchema().getId().toString();
         String electiveDescription = ElectiveDTO.getElectiveDescription(serviceProductCycleOrderItem.getserviceProductCycleSchema());
         Integer extractedPreferencePosition = serviceProductCycleOrderItem.getPreferencePosition();
-        Carousel extractedCarouselAssignment = serviceProductCycleOrderItem.getAssignedCarousel();
-        Integer assignedCarousel = null;
-        if (extractedCarouselAssignment==null) assignedCarousel = -1;
-        else assignedCarousel = extractedCarouselAssignment.getId();
 
-        return new ElectivePreferenceDTO(extractedPartyId, electiveDescription, courseUUID, extractedPreferencePosition, assignedCarousel, serviceProductCycleOrderItem.isActive());
+        Integer assignedCarouselOption = serviceProductCycleOrderItem.hasAssignedCarousel() ? serviceProductCycleOrderItem.getCarouselOption().getId() : -1;
+
+        return new ElectivePreferenceDTO(extractedPartyId, electiveDescription, courseUUID, extractedPreferencePosition, assignedCarouselOption, serviceProductCycleOrderItem.isActive());
     }
 }

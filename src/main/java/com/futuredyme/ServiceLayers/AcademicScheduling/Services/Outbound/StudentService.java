@@ -4,7 +4,6 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.PartyRelationship;
-import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServicePartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
@@ -170,25 +169,14 @@ public class StudentService {
     }
 
 
-    public static List<UserPartyRole> getSingleYearGroup(Session session, Integer yearGroupRankInt) {
-        ServiceCategory serviceCategory = session.createSelectionQuery("from ServiceCategory sc " +
-                        "join fetch ServiceCategoryType sct on sct = sc.serviceCategoryType " +
-                        "where sct.name = :academicYear " +
-                        "and sc.name like :yearGroupStr", ServiceCategory.class)
-                .setParameter("academicYear", AcademicTypes.ACADEMIC_YEAR_NAME)
-                .setParameter("yearGroupStr", "%" + yearGroupRankInt + "%")
-                .uniqueResult();
+    public static List<UserPartyRole> getYearGroupsByServiceProductTypeSet(Session session, Set<ServiceProductType> serviceProductTypeSet) {
 
-        Set<ServiceProductType> serviceProductType = session.createSelectionQuery("from ServiceProductType spt " +
-                        "where spt.serviceCategory = :serviceCat", ServiceProductType.class)
-                .setParameter("serviceCat", serviceCategory)
-                .getResultList().stream().collect(Collectors.toSet());
 
 
 
         SelectionQuery<UserPartyRole> userPartyRoles = session.createSelectionQuery("from UserPartyRole upr " +
                         "where upr.userRoleType.serviceProductType in :serviceProductTypeSet ", UserPartyRole.class)
-                .setParameter("serviceProductTypeSet", serviceProductType);
+                .setParameter("serviceProductTypeSet", serviceProductTypeSet);
 
 
         return addUserRoleEntityGraph(userPartyRoles, session).getResultList();

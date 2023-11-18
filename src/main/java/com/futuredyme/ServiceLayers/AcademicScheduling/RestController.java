@@ -77,11 +77,6 @@ public class RestController {
         return scheduleService.getScheduleInstance(instanceId);
     }
 
-    @GetMapping("/electives-stored")
-    public List<List<ElectiveDTO>> getElectivesStored(@RequestParam(value = "yearGroup") Integer yearGroup) {
-        return electiveService.getElectiveCarouselStoredMappings(studentService, yearGroup);
-    }
-
 
     @GetMapping("/electives-yeargroup-with-all-students/{yearGroupIntRank}")
     public YearGroupWithElectivesDTO getElectivesYearGroupWithAllStudents(@PathVariable Integer yearGroupIntRank) {

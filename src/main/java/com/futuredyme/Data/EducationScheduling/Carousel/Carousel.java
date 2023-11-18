@@ -10,37 +10,75 @@ import com.futuredyme.Sandbox.CoreTypes.InitializeTypes;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 
 @Entity
+@NamedQueries({
+        @NamedQuery(name = "Carousel.findByIdSetOrderByCarouselOrdinalAsc", query = "select c from Carousel c where c.id in :idSet order by c.carouselOrdinal")
+})
+
+@NamedEntityGraph(
+        name = "graph.carouselWithAssociatedOptions",
+        attributeNodes = {
+                @NamedAttributeNode(value = "id"),
+                @NamedAttributeNode(value = "name"),
+                @NamedAttributeNode(value = "carouselOrdinal"),
+                @NamedAttributeNode(value = "yearGroupProductCategory"),
+                @NamedAttributeNode(value = "carouselOptions", subgraph = "subgraph.carouselOptions")
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "subgraph.carouselOptions",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "carousel"),
+                                @NamedAttributeNode(value = "serviceProductCycleSchema"),
+                        }
+                )
+        }
+)
+
 public class Carousel implements Comparable<Carousel>, Nameable {
     @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY, mappedBy = "carousel")
     Set<CarouselOption> carouselOptions = new HashSet<>();
 
     @Id
-    @GeneratedValue
-    private Integer id;
+    private UUID id;
     private String name;
     private Integer carouselOrdinal;
     @ManyToOne(fetch = FetchType.LAZY)
     private ServiceCategory yearGroupProductCategory;
-    public Carousel() {
+    protected Carousel() {
+    }
+
+    public Carousel(ServiceCategory serviceCategory) {
+        this.setYearGroupProductCategory(serviceCategory);
+        this.id = UUID.randomUUID();
     }
 
     public ServiceCategory getYearGroupProductCategory() {
         return yearGroupProductCategory;
     }
 
-    public void setYearGroupProductCategory(ServiceCategory serviceProductGroup) {
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Carousel carousel)) return false;
+        return Objects.equals(id, carousel.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
+
+    private void setYearGroupProductCategory(ServiceCategory serviceProductGroup) {
         this.yearGroupProductCategory = serviceProductGroup;
     }
 
-    public Integer getId() {
+    public UUID getId() {
         return id;
     }
 
@@ -73,7 +111,10 @@ public class Carousel implements Comparable<Carousel>, Nameable {
 
     @Override
     public int compareTo(@NotNull Carousel o) {
-        return carouselOrdinal - o.getCarouselOrdinal();
+        if (this.equals(o)) return 0;
+        if (this.yearGroupProductCategory.equals(o.yearGroupProductCategory))
+            return carouselOrdinal - o.getCarouselOrdinal();
+        else return yearGroupProductCategory.getId().compareTo(o.getYearGroupProductCategory().getId());
     }
 
     public Integer getCarouselOrdinal() {
@@ -103,5 +144,9 @@ public class Carousel implements Comparable<Carousel>, Nameable {
 
     public CarouselOption getOption(ServiceProductType serviceProductType) {
         return carouselOptions.stream().filter(carouselOption -> carouselOption.getServiceProductCycleSchema().getServiceProductType().equals(serviceProductType)).findFirst().orElseThrow();
+    }
+
+    public Set<CarouselOption> getOptions() {
+        return carouselOptions;
     }
 }

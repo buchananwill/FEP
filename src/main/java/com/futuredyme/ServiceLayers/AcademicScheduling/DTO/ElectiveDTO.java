@@ -8,12 +8,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ElectiveDTO {
-    Integer carouselId;
-    Integer courseCarouselId;
-
+    // Carousel Option ID
+    Integer id;
+    // Carousel Ordinal
+    Integer carouselOrdinal;
+    // Course UUID
     String uuid;
+    // Course name
     String name;
-    List<Integer> subscriberPartyIDs = new ArrayList<Integer>();
+    // Student User Role IDs
+    List<Integer> subscriberUserRoleIds = new ArrayList<Integer>();
 
     public ElectiveDTO() {
     }
@@ -38,41 +42,41 @@ public class ElectiveDTO {
         return this;
     }
 
-    public Integer getCarouselId() {
-        return carouselId;
+    public Integer getId() {
+        return id;
     }
 
-    public ElectiveDTO setCarouselId(Integer carouselId) {
-        this.carouselId = carouselId;
+    public ElectiveDTO setId(Integer id) {
+        this.id = id;
         return this;
     }
 
-    public Integer getCourseCarouselId() {
-        return courseCarouselId;
+    public Integer getCarouselOrdinal() {
+        return carouselOrdinal;
     }
 
-    public ElectiveDTO setCourseCarouselId(Integer courseCarouselId) {
-        this.courseCarouselId = courseCarouselId;
+    public ElectiveDTO setCarouselOrdinal(Integer carouselOrdinal) {
+        this.carouselOrdinal = carouselOrdinal;
         return this;
     }
 
-    public List<Integer> getSubscriberPartyIDs() {
-        return List.copyOf(subscriberPartyIDs);
+    public List<Integer> getSubscriberUserRoleIds() {
+        return List.copyOf(subscriberUserRoleIds);
     }
 
-    public ElectiveDTO setSubscriberPartyIDs(List<Integer> subscriberPartyIDs) {
-        this.subscriberPartyIDs = subscriberPartyIDs;
+    public ElectiveDTO setSubscriberUserRoleIds(List<Integer> subscriberUserRoleIds) {
+        this.subscriberUserRoleIds = subscriberUserRoleIds;
         return this;
     }
 
     public void addSubscriber(Integer partyId) {
-        if (!subscriberPartyIDs.contains(partyId))
-            subscriberPartyIDs.add(partyId);
+        if (!subscriberUserRoleIds.contains(partyId))
+            subscriberUserRoleIds.add(partyId);
 
     }
 
     public void removeSubscriber(Long partyId) {
-        subscriberPartyIDs.remove(partyId);
+        subscriberUserRoleIds.remove(partyId);
 
     }
 

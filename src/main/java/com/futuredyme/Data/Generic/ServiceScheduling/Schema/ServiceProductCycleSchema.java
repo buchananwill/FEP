@@ -38,7 +38,28 @@ import java.util.stream.Stream;
                 )
         }
 )
+@NamedEntityGraph(
+        name = "ServiceProductCycleSchemaAndServiceProductType",
+        attributeNodes = {
+                @NamedAttributeNode(value = "id"),
+                @NamedAttributeNode(value = "serviceProductType", subgraph = "serviceProductTypeSubgraph"),
+                @NamedAttributeNode(value = "name")
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "serviceProductTypeSubgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "name"),
+                                @NamedAttributeNode(value = "id")
+                        }
+                )
+        }
+)
+
 @Entity
+@NamedQueries({
+        @NamedQuery(name = "ServiceProductCycleSchema.findByIdSet", query = "select s from ServiceProductCycleSchema s where s.id in :idSet")
+})
 public class ServiceProductCycleSchema {
 
 
