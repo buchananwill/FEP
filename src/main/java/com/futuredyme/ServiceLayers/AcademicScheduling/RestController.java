@@ -61,7 +61,7 @@ public class RestController {
     }
 
     @RequestMapping("/students-by-party-ids")
-    public List<StudentDTO> getStudentsByPartyIDs(@RequestBody List<Long> studentIDlist) throws IOException {
+    public List<StudentDTO> getStudentsByPartyIDs(@RequestBody List<Integer> studentIDlist) throws IOException {
 
         return StudentService.getStudentsByPartyID(studentIDlist);
     }

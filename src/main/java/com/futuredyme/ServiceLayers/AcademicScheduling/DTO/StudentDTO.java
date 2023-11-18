@@ -23,10 +23,10 @@ public record StudentDTO(Integer id, String name, int yearGroup) {
 
     }
 
-    public static StudentDTO extractFromUserPartyRoleAndPerson(UserPartyRole studentRole, Person person) {
-        String personalAndFamilyNames = person.getPersonalAndFamilyNames();
+    public static StudentDTO extractFromUserRoleAndName(UserPartyRole studentRole, String studentName) {
+
         int yearGroupInt = JuddCourseCacheFromDatabase.getYearGroupInt(studentRole.getServiceRoleType().getServiceProductType().getServiceCategory());
         int partyRoleId = studentRole.getId();
-        return new StudentDTO(partyRoleId, personalAndFamilyNames, yearGroupInt);
+        return new StudentDTO(partyRoleId, studentName, yearGroupInt);
     }
 }

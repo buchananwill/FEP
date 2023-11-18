@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.PersonNameJoin;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
@@ -16,35 +17,62 @@ import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
 import org.hibernate.Session;
 import org.hibernate.graph.GraphSemantic;
 import org.hibernate.graph.RootGraph;
+import org.hibernate.query.SelectionQuery;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class HibernateQuery {
     public static List<UserPartyRole> getStudentRoles(Session openSession) {
-        RootGraph<UserPartyRole> userPartyRoleGraph = openSession.createEntityGraph(UserPartyRole.class, "userPartyRole");
-        return openSession.createSelectionQuery("from UserPartyRole upr " +
-                        "where upr.roleName = :studentRoleName", UserPartyRole.class)
-                .setParameter("studentRoleName", PartyTypes.STUDENT_USER_ROLE_NAME)
-                .setEntityGraph(userPartyRoleGraph, GraphSemantic.FETCH)
-                .getResultList();
+        SelectionQuery<UserPartyRole> studentRoleName = openSession.createSelectionQuery(
+                "from UserPartyRole upr " +
+                        "where upr.name = :studentRoleName", UserPartyRole.class)
+                .setParameter("studentRoleName", PartyTypes.STUDENT_USER_ROLE_NAME);
+        studentRoleName = addUserRoleEntityGraph(studentRoleName, openSession);
+        return studentRoleName.getResultList();
     }
 
-    public static Map<Integer, Person> getPersonsFromRoleIds(Session session, Set<Integer> setOfRoleIds) {
-        RootGraph<Person> entityGraph = session.createEntityGraph(Person.class, EntityGraphNames.GRAPH_PERSON_WITH_FIRST_AND_LAST_NAMES);
-        return session.createSelectionQuery("from Person p " +
-                "join UserPartyRole upr on upr.partyAssignedToRole.id = p.id " +
-                "where upr.id in :setOfRoleIds", Person.class)
+    public static SelectionQuery<UserPartyRole> addUserRoleEntityGraph(SelectionQuery<UserPartyRole> selectionQuery, Session session) {
+        RootGraph<UserPartyRole> userPartyRoleGraph = getUserPartyRoleGraph(session);
+        return selectionQuery.setEntityGraph(userPartyRoleGraph, GraphSemantic.FETCH);
+
+    }
+
+    private static RootGraph<UserPartyRole> getUserPartyRoleGraph(Session openSession) {
+        return openSession.createEntityGraph(UserPartyRole.class, "userPartyRole");
+    }
+
+    public static Map<Integer, String> getRoleIdToNameMap(Session session, Map<Integer, Integer> integerIntegerMap) {
+        RootGraph<PersonNameJoin> entityGraph = session.createEntityGraph(PersonNameJoin.class, "graph.personNameJoin");
+
+        List<PersonNameJoin> personNameJoins = session.createSelectionQuery("from PersonNameJoin pnj " +
+                        "join fetch Person p on p.id = pnj.person.id " +
+                        "where pnj.nameOrdinal in :nameOrdinals " +
+                        "and p.id in :setOfPartyIds", PersonNameJoin.class)
                 .setEntityGraph(entityGraph, GraphSemantic.FETCH)
-                .setParameter("setOfRoleIds", setOfRoleIds)
-                .getResultList()
-                .stream()
-                .collect(Collectors.toMap(
-                        Party::getId,
-                        person -> person
-                ));
+                .setParameter("nameOrdinals", Set.of(0, 1))
+                .setParameter("setOfPartyIds", integerIntegerMap.values())
+                .getResultList();
+
+        Map<Integer, List<PersonNameJoin>> collect = personNameJoins.stream().collect(Collectors.groupingBy(personNameJoin -> personNameJoin.getPerson().getId()));
+
+        Map<Integer, String> userIdToNameMap = new HashMap<>();
+        integerIntegerMap.forEach((key, value) -> userIdToNameMap.put(key, getDisplayNameFromList(collect.get(value))));
+        return userIdToNameMap;
+    }
+
+    private static String getDisplayNameFromList(List<PersonNameJoin> personNameJoins) {
+        personNameJoins.sort(Comparator.comparing(PersonNameJoin::getNameOrdinal));
+        StringBuilder stringBuilder = new StringBuilder(personNameJoins.get(0).getPersonName().toString());
+        if (personNameJoins.size() > 1) {
+            stringBuilder.append(",");
+            for (int i = 1; i < personNameJoins.size(); i++) {
+                stringBuilder.append(" ");
+                stringBuilder.append(personNameJoins.get(i).getPersonName().toString());
+            }
+        }
+
+        return stringBuilder.toString();
     }
 
     public static List<ServiceProductCycleSchema> getFromServiceProductCycleSchema(Session openSession) {

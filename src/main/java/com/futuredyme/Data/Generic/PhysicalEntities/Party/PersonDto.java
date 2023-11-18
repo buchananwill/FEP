@@ -8,20 +8,20 @@ import java.util.Objects;
  * DTO for {@link Person}
  */
 public class PersonDto implements Serializable {
-    private final Long party_id;
+    private final Integer id;
     private final LocalDate dateOfBirth;
     private final String personalNamePersonalName;
     private final String familyNameFamilyName;
 
-    public PersonDto(Long party_id, LocalDate dateOfBirth, String personalNamePersonalName, String familyNameFamilyName) {
-        this.party_id = party_id;
+    public PersonDto(Integer id, LocalDate dateOfBirth, String personalNamePersonalName, String familyNameFamilyName) {
+        this.id = id;
         this.dateOfBirth = dateOfBirth;
         this.personalNamePersonalName = personalNamePersonalName;
         this.familyNameFamilyName = familyNameFamilyName;
     }
 
-    public Long getParty_id() {
-        return party_id;
+    public Integer getId() {
+        return id;
     }
 
     public LocalDate getDateOfBirth() {
@@ -41,7 +41,7 @@ public class PersonDto implements Serializable {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         PersonDto entity = (PersonDto) o;
-        return Objects.equals(this.party_id, entity.party_id) &&
+        return Objects.equals(this.id, entity.id) &&
                 Objects.equals(this.dateOfBirth, entity.dateOfBirth) &&
                 Objects.equals(this.personalNamePersonalName, entity.personalNamePersonalName) &&
                 Objects.equals(this.familyNameFamilyName, entity.familyNameFamilyName);
@@ -49,13 +49,13 @@ public class PersonDto implements Serializable {
 
     @Override
     public int hashCode() {
-        return Objects.hash(party_id, dateOfBirth, personalNamePersonalName, familyNameFamilyName);
+        return Objects.hash(id, dateOfBirth, personalNamePersonalName, familyNameFamilyName);
     }
 
     @Override
     public String toString() {
         return getClass().getSimpleName() + "(" +
-                "party_id = " + party_id + ", " +
+                "party_id = " + id + ", " +
                 "dateOfBirth = " + dateOfBirth + ", " +
                 "personalNamePersonalName = " + personalNamePersonalName + ", " +
                 "familyNameFamilyName = " + familyNameFamilyName + ")";

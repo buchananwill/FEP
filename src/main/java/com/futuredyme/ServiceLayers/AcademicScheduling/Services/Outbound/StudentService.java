@@ -6,6 +6,9 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.PartyRelationship;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServicePartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.ServiceProductType;
+import com.futuredyme.Sandbox.CoreTypes.AcademicTypes;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
 import com.futuredyme.ServiceLayers.HibernateDatabaseAccess;
@@ -15,6 +18,7 @@ import org.hibernate.Hibernate;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
+import org.hibernate.query.SelectionQuery;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 
@@ -25,6 +29,7 @@ import java.util.stream.Collectors;
 
 import static com.futuredyme.Sandbox.CoreTypes.InitializeTypes.*;
 import static com.futuredyme.Sandbox.JuddCourseCacheFromDatabase.getYearGroupInt;
+import static com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery.addUserRoleEntityGraph;
 
 @Service
 public class StudentService {
@@ -41,15 +46,23 @@ public class StudentService {
         try (Session session = sessionFactory.openSession()) {
             tx = session.beginTransaction();
             List<UserPartyRole> studentRoles = HibernateQuery.getStudentRoles(session);
-            Set<Integer> setOfPartyRoleIds = studentRoles.stream().map(ServicePartyRole::getId).collect(Collectors.toSet());
-            Map<Integer, Person> personsFromRoleIds = HibernateQuery.getPersonsFromRoleIds(session, setOfPartyRoleIds);
-            studentRoles.stream().map(studentRole ->
-                    StudentDTO.extractFromUserPartyRoleAndPerson(studentRole, personsFromRoleIds.get(studentRole.getPartyAssignedToRole().getId())))
-                    .forEach(studentDTOList::add);
+            List<StudentDTO> list = getStudentDTOs(studentRoles, session);
+            studentDTOList.addAll(list);
         } catch (Exception e) {
             if (tx != null) tx.rollback();
         }
         return studentDTOList;
+    }
+
+    @NotNull
+    public static List<StudentDTO> getStudentDTOs(List<UserPartyRole> studentRoles, Session session) {
+        Map<Integer, Integer> roleIdPartyIdMap = studentRoles.stream().collect(Collectors.toMap(
+                UserPartyRole::getId,
+                role -> role.getPartyAssignedToRole().getId()
+        ));
+        Map<Integer, String> userRoleIdToNameMap = HibernateQuery.getRoleIdToNameMap(session, roleIdPartyIdMap);
+        return studentRoles.stream().map(studentRole ->
+                StudentDTO.extractFromUserRoleAndName(studentRole, userRoleIdToNameMap.get(studentRole.getId()))).toList();
     }
 
 
@@ -104,7 +117,7 @@ public class StudentService {
         return yearGroup.getMembersOfGroup().stream().filter(party -> party.getClass().equals(Person.class)).map(party -> (Person) party).map(person -> StudentDTO.extractFromPerson(person, yearGroupInt)).toList();
     }
 
-    public static List<StudentDTO> getStudentsByPartyID(List<Long> partyIDlist) {
+    public static List<StudentDTO> getStudentsByPartyID(List<Integer> partyIDlist) {
         List<StudentDTO> studentDTOList = new ArrayList<>();
 
         try (SessionFactory updateSessionFactory = HibernateDatabaseAccess.getUpdateSessionFactory()) {
@@ -157,16 +170,28 @@ public class StudentService {
     }
 
 
-    public static PartyGroup getSingleYearGroup(Session session, Integer yearGroupRankInt) {
-
-        int convertedYearGroupIntToEntryYear = convertYearGroupIntToEntryYear(yearGroupRankInt);
-
-        return session.createSelectionQuery("from PartyGroup pg " +
-                "where pg.partyGroupType.name = :partyGroupTypeName " +
-                        "and pg.name like :yearGroupCohortEntryYear", PartyGroup.class)
-                .setParameter("partyGroupTypeName", PartyTypes.YEAR_GROUP_COHORT_TYPE_NAME)
-                .setParameter("yearGroupCohortEntryYear", "%" + convertedYearGroupIntToEntryYear + "%")
+    public static List<UserPartyRole> getSingleYearGroup(Session session, Integer yearGroupRankInt) {
+        ServiceCategory serviceCategory = session.createSelectionQuery("from ServiceCategory sc " +
+                        "join fetch ServiceCategoryType sct on sct = sc.serviceCategoryType " +
+                        "where sct.name = :academicYear " +
+                        "and sc.name like :yearGroupStr", ServiceCategory.class)
+                .setParameter("academicYear", AcademicTypes.ACADEMIC_YEAR_NAME)
+                .setParameter("yearGroupStr", "%" + yearGroupRankInt + "%")
                 .uniqueResult();
+
+        Set<ServiceProductType> serviceProductType = session.createSelectionQuery("from ServiceProductType spt " +
+                        "where spt.serviceCategory = :serviceCat", ServiceProductType.class)
+                .setParameter("serviceCat", serviceCategory)
+                .getResultList().stream().collect(Collectors.toSet());
+
+
+
+        SelectionQuery<UserPartyRole> userPartyRoles = session.createSelectionQuery("from UserPartyRole upr " +
+                        "where upr.userRoleType.serviceProductType in :serviceProductTypeSet ", UserPartyRole.class)
+                .setParameter("serviceProductTypeSet", serviceProductType);
+
+
+        return addUserRoleEntityGraph(userPartyRoles, session).getResultList();
     }
     public static int convertEntryYearToYearGroupInt(int entryYearInt) {
         int yearGroupInt;

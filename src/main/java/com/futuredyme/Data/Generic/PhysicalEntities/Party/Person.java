@@ -3,59 +3,35 @@ package com.futuredyme.Data.Generic.PhysicalEntities.Party;
 import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import jakarta.persistence.*;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
-@NamedEntityGraph(
-        name = EntityGraphNames.GRAPH_PERSON_WITH_FIRST_AND_LAST_NAMES,
-        attributeNodes = {
-                @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "personalName", subgraph = "subgraph.personalName"),
-                @NamedAttributeNode(value = "familyName", subgraph = "subgraph.familyName"),
-        },
-        subgraphs = {
-                @NamedSubgraph(
-                        name = "subgraph.personalName",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "value")
-                        }
-                ),
-                @NamedSubgraph(
-                        name = "subgraph.familyName",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "value")
-                        }
-                )
-        }
-)
 
 @Entity
-@Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
-public class Person extends Party{
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+public class Person extends Party {
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.REFRESH}, fetch = FetchType.LAZY)
-    private PersonName personalName;
+    @OneToMany(
+            mappedBy = "person", orphanRemoval = true, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @OrderBy("nameOrdinal")
+    private List<PersonNameJoin> personNameJoins = new ArrayList<>();
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.REFRESH}, fetch = FetchType.LAZY)
-    private PersonName familyName;
+    public Person(PersonName personalName, PersonName familyName) {
+        personNameJoins.add(new PersonNameJoin(familyName, this, 0));
+        personNameJoins.add(new PersonNameJoin(personalName, this, 1));
+    }
 
-    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
-    @JoinTable(
-            name = "person_personName", // This should match your join table name in the database
-            joinColumns = @JoinColumn(name = "person_id"), // This should match your join table's column
-
-            inverseJoinColumns = @JoinColumn(name = "personName_value") // Match your join table's inverse column
-    )
-    @OrderColumn(name = "middle_name_position")
-    private List<PersonName> middleNames = new ArrayList<>();
+    public List<PersonNameJoin> getPersonNameJoins() {
+        return personNameJoins;
+    }
 
     public Person(String personalName, String familyName) {
         setFamilyName(familyName);
         setPersonalName(personalName);
     }
 
-    public Person(PersonName personalName, PersonName familyName) {
-        this.personalName = personalName;
-        this.familyName = familyName;
+    public void setPersonNameJoins(List<PersonNameJoin> personNameJoins) {
+        this.personNameJoins = personNameJoins;
     }
 
     public Person() {
@@ -70,33 +46,45 @@ public class Person extends Party{
     }
 
     public String getPersonalName() {
-        return personalName.toString();
+        return personNameJoins.size() > 1 ? personNameJoins.get(1).getPersonName().toString() : "";
     }
 
     public String getMiddleNames() {
-        if (middleNames.isEmpty()) return "";
-        return String.join(" ", middleNames.stream().map(PersonName::toString).toList());
+        if (personNameJoins.size() < 3) return "";
+        return String.join(" ", personNameJoins.stream().map(PersonNameJoin::getPersonName).map(PersonName::toString).toList());
     }
 
     public String getFamilyName() {
-        return familyName.toString();
+        return !personNameJoins.isEmpty() ? personNameJoins.get(0).getPersonName().toString() : "";
     }
 
     public void setFamilyName(String familyName) {
-        this.familyName = PersonName.Factory.computeIfAbsent(familyName);
+        personNameJoins.add(0, new PersonNameJoin(PersonName.Factory.computeIfAbsent(familyName), this, 0));
     }
 
     public void setMiddleNames(List<PersonName> list) {
-        middleNames.clear();
-        middleNames.addAll(list);
+        if (personNameJoins.size() < 3) {
+            this.setFamilyName("");
+            this.setPersonalName("");
+        }
+        for (int i = 0; i < list.size(); i++) {
+            PersonNameJoin personNameJoin = new PersonNameJoin(list.get(i), this, i + 2);
+            personNameJoins.add(i+2, personNameJoin);
+        }
     }
 
     public void setPersonalName(String personalName) {
-        this.personalName = PersonName.Factory.computeIfAbsent(personalName);
+        if (personNameJoins.isEmpty()) {
+            setFamilyName("");
+        }
+        personNameJoins.add(
+
+                new PersonNameJoin(PersonName.Factory.computeIfAbsent(personalName), this, 1));
+
     }
 
     public void addMiddleName(String middleName) {
-        middleNames.add(PersonName.Factory.computeIfAbsent(middleName));
+        personNameJoins.add(new PersonNameJoin(PersonName.Factory.computeIfAbsent(middleName), this, personNameJoins.size()));
     }
 
 

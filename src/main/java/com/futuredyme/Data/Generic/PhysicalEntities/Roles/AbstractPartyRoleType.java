@@ -4,7 +4,6 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
 import jakarta.persistence.*;
 
 @MappedSuperclass
-@Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
 public abstract class AbstractPartyRoleType {
 
     public abstract boolean checkPartyCanPerformRole(Party proposedParty);

@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
  * */
 
 @MappedSuperclass
-@Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
 public abstract class ServicePartyRole {
 
     public ServicePartyRole() {

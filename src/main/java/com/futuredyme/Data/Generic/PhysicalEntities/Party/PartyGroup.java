@@ -9,26 +9,20 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Entity
-@Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 public class PartyGroup extends Party {
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @Transient
     private PartyRelationshipType membershipRelationshipType = null;
+    @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY, mappedBy = "toParty")
+    private List<PartyRelationship> partyRelationships = new ArrayList<>();
 
-
-
-
-    public List<PartyRelationship> getGroupMembers() {
-        return groupMembers;
-    }
-
-    @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
-    private List<PartyRelationship> groupMembers = new ArrayList<>();
-
+    // Todo: include in group characteristic join list?
     private String name;
+
+    // Todo: replace this with a OneToMany "PartyGroupCharacteristics" collection, with the intersection entity providing a common table, or table_per_class for various characteristics of groups.
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private PartyGroupType partyGroupType;
-
     public PartyGroup() {
     }
 
@@ -48,6 +42,10 @@ public class PartyGroup extends Party {
         this.name = name;
     }
 
+    public List<PartyRelationship> getPartyRelationships() {
+        return partyRelationships;
+    }
+
     public PartyGroupType getPartyGroupType() {
         return partyGroupType;
     }
@@ -58,7 +56,7 @@ public class PartyGroup extends Party {
     }
 
     public Set<Party> getMembersOfGroup() {
-        return groupMembers.stream().map(PartyRelationship::getToParty).collect(Collectors.toSet());
+        return partyRelationships.stream().filter(partyRelationship -> partyRelationship.getPartyRelationshipType().equals(membershipRelationshipType)).map(PartyRelationship::getToParty).collect(Collectors.toSet());
     }
 
 //    public void setMembersOfGroup(Set<Party> membersOfGroup) {
@@ -96,16 +94,16 @@ public class PartyGroup extends Party {
 
     public boolean addGroupMember(Party party) {
         if (membershipRelationshipType == null) throw new IllegalArgumentException("Simple membership not supported by this group.");
-        if (groupMembers.stream().anyMatch(partyRelationship -> partyRelationship.getToParty().equals(party))) return false;
+        if (partyRelationships.stream().anyMatch(partyRelationship -> partyRelationship.getToParty().equals(party))) return false;
         PartyRelationship partyRelationship = new PartyRelationship(membershipRelationshipType.getName()).setPartyRelationshipType(this.membershipRelationshipType).setFromParty(this).setToParty(party);
-        return groupMembers.add(partyRelationship);
+        return partyRelationships.add(partyRelationship);
     }
 
     public boolean removeGroupMember(Party party) {
         if (membershipRelationshipType == null) throw new IllegalArgumentException("Simple membership not supported by this group.");
-        Optional<PartyRelationship> any = groupMembers.stream().filter(partyRelationship -> partyRelationship.getToParty().equals(party)).findAny();
+        Optional<PartyRelationship> any = partyRelationships.stream().filter(partyRelationship -> partyRelationship.getToParty().equals(party)).findAny();
         if (any.isPresent()) {
-            groupMembers.remove(any.get());
+            partyRelationships.remove(any.get());
             return true;
         } else return false;
     }
