@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.DTO;
 
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Utils.StringUtils;
 import org.jetbrains.annotations.NotNull;
 
@@ -12,25 +12,34 @@ public class ElectiveDTO {
     Integer id;
     // Carousel Ordinal
     Integer carouselOrdinal;
+    // Generated at the point of extraction from the number of subscribers per carousel option.
+    Integer electiveOrdinal;
     // Course UUID
     String uuid;
     // Course name
     String name;
     // Student User Role IDs
     List<Integer> subscriberUserRoleIds = new ArrayList<Integer>();
-
     public ElectiveDTO() {
     }
 
     @NotNull
-    public static String getElectiveDescription(ServiceProductCycleSchema mappedElement) {
-        String string = mappedElement.getServiceProductType().getName();
-        int indexOf = string.indexOf(" ");
+    public static String getElectiveDescription(ServiceProductType mappedElement) {
+        String string = mappedElement.getName();
+        int indexOf = string.indexOf(": ")+1;
         String substring2 = string.substring(indexOf).replace("_", " ").trim();
         if (substring2.equals("RS") || substring2.equals("GP")) return substring2;
         String trimmed = StringUtils.toTitleCase(substring2).trim();
 
         return trimmed;
+    }
+
+    public Integer getElectiveOrdinal() {
+        return electiveOrdinal;
+    }
+
+    public void setElectiveOrdinal(Integer electiveOrdinal) {
+        this.electiveOrdinal = electiveOrdinal;
     }
 
     public String getUuid() {

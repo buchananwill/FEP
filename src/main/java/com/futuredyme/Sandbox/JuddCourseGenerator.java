@@ -240,13 +240,13 @@ public class JuddCourseGenerator implements CourseCache {
                         ServiceProductType fMaths1 = new ServiceProductType.Builder(session)
                                 .setServiceProductCategory(nameToSubjectMap.get(AcademicTypes.MATHS))
                                 .setParentType(parentType)
-                                .setName(parentType.getName() + " " + AcademicTypes.FURTHER_MATHS_1)
+                                .setName(parentType.getName() + ": " + AcademicTypes.FURTHER_MATHS_1)
                                 .build();
 
                         ServiceProductType fMaths2 = new ServiceProductType.Builder(session)
                                 .setServiceProductCategory(nameToSubjectMap.get(AcademicTypes.MATHS))
                                 .setParentType(parentType)
-                                .setName(parentType.getName() + " " + AcademicTypes.FURTHER_MATHS_2)
+                                .setName(parentType.getName() + ": " + AcademicTypes.FURTHER_MATHS_2)
                                 .build();
                         yearGroupProductTypeSet.add(fMaths1);
                         yearGroupProductTypeSet.add(fMaths2);
