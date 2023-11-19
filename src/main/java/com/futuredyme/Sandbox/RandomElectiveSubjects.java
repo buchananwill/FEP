@@ -65,7 +65,7 @@ public class RandomElectiveSubjects {
 
     public ServiceProductCycleOrder getControlledRandomElectives(int howMany, ServiceCategory serviceProductGroup) {
 
-        ServiceProductCycleOrder serviceProductCycleOrder = new ServiceProductCycleOrder();
+        ServiceProductCycleOrder serviceProductCycleOrder = new ServiceProductCycleOrder(null);
         List<ServiceProductCycleOrderItem> serviceProductCycleOrderItems = serviceProductCycleOrder.getElectives();
 
         Set<ServiceProductCycleSchema> optionalCourse = courseCache.getOptionalCourses(serviceProductGroup);

@@ -50,9 +50,9 @@ public class RestController {
 
     @GetMapping(value = "/students", produces = MediaType.APPLICATION_JSON_VALUE)
     public List<StudentDTO> getStudents(@RequestParam(value = "q", required = false) String q) {
+        System.out.println("Param: " + q);
         if (q != null && !q.isEmpty()) {
-//            return studentService.getStudentsByName(q);
-            return new ArrayList<>();
+            return studentService.getStudentsByFirstOrLastName(q);
         } else {
             return studentService.getStudents();
 
@@ -60,16 +60,6 @@ public class RestController {
 
     }
 
-    @RequestMapping("/students-by-party-ids")
-    public List<StudentDTO> getStudentsByPartyIDs(@RequestBody List<Integer> studentIDlist) throws IOException {
-
-        return StudentService.getStudentsByPartyID(studentIDlist);
-    }
-
-    @GetMapping("/yeargroups")
-    public List<YearGroupDTO> getYearGroups(@RequestParam(value = "yearGroups", required = false) List<Integer> yearGroups) {
-        return studentService.getYearGroupDTOs(yearGroups);
-    }
 
     @GetMapping("/schedules")
     public ScheduleInstance getSchedule(@RequestParam(value = "id", required = false) Integer id) {
@@ -91,10 +81,6 @@ public class RestController {
     }
 
 
-    @GetMapping("/electives-default")
-    public List<List<ElectiveDTO>> getElectivesDefault(@RequestParam(value = "yearGroup") Integer yearGroup) {
-        return electiveService.getElectiveCarouselDefaultMappings(studentService, yearGroup);
-    }
     @PostMapping("/class-rooms")
     public List<ClassRoomDTO> getClassRooms() {
         return premisesService.getClassRooms();

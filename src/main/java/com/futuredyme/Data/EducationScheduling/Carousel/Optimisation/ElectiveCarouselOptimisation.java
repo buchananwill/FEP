@@ -1,11 +1,15 @@
 package com.futuredyme.Data.EducationScheduling.Carousel.Optimisation;
 
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.ServiceProductType;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.AcademicDataService;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.ElectiveService;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.StudentService;
 import org.hibernate.Session;
 
 import java.util.*;
@@ -55,11 +59,11 @@ public class ElectiveCarouselOptimisation {
             List<ServiceProductCycleOrderItem> listOfActiveServiceProductCycleOrderItems = electiveRanking.getListOfActiveElectives();
             Map<ServiceProductCycleSchema, ServiceProductCycleOrderItem> courseElectiveMap = new HashMap<>();
             listOfActiveServiceProductCycleOrderItems.forEach(elective -> courseElectiveMap.put(elective.getserviceProductCycleSchema(), elective));
-            List<ServiceProductCycleSchema> cours = carouselElementSequenceMap.get(serviceProductCycleSchemaSet);
+            List<ServiceProductCycleSchema> course = carouselElementSequenceMap.get(serviceProductCycleSchemaSet);
             for (int i = 0; i < carouselList.size(); i++) {
                 Carousel carousel = carouselList.get(i);
                 carousel.setCarouselOrdinal(i);
-                ServiceProductCycleOrderItem serviceProductCycleOrderItem = courseElectiveMap.get(cours.get(i));
+                ServiceProductCycleOrderItem serviceProductCycleOrderItem = courseElectiveMap.get(course.get(i));
                 serviceProductCycleOrderItem.setAssignedCarousel(carousel);
             }
         });
@@ -67,11 +71,14 @@ public class ElectiveCarouselOptimisation {
     }
 
     public static void initialiseAndPersistCarousels(Session session, ServiceCategory yearGroupProductCategory) {
+        Set<ServiceProductType> serviceProductTypeSet = AcademicDataService.getServiceProductTypeSet(session, yearGroupProductCategory);
 
+        List<UserPartyRole> yearGroupsByServiceProductTypeSet = StudentService.getYearGroupsByServiceProductTypeSet(session, serviceProductTypeSet);
 
+        Set<Integer> idSet = yearGroupsByServiceProductTypeSet.stream().map(UserPartyRole::getId).collect(Collectors.toSet());
 
-        List<ServiceProductCycleOrder> serviceProductCycleOrders = ElectiveService.getElectiveRankings(session, yearGroupProductCategory);
-        int activeElectiveCount = serviceProductCycleOrders.get(0).getListOfActiveElectives().size();
+        List<ServiceProductCycleOrder> serviceProductCycleOrders = ElectiveService.getElectiveRankingsFromUserRoleIds(session, idSet);
+        int activeElectiveCount = serviceProductCycleOrders.stream().max(Comparator.comparingInt(order -> order.getListOfActiveElectives().size())).orElse(new ServiceProductCycleOrder(null)).getListOfActiveElectives().size();
         LeanCarouselOptionMatrix<ServiceProductCycleSchema> courseLeanCarouselOptionMatrix = convertElectiveRankingsToMatrix(serviceProductCycleOrders, activeElectiveCount);
         List<Carousel> carousels;
 

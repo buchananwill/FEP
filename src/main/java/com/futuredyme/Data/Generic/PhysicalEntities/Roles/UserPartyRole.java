@@ -41,6 +41,11 @@ import java.util.Objects;
 
 )
 @Entity
+@NamedQueries({
+        @NamedQuery(name = "UserPartyRole.findByName", query = "select u from UserPartyRole u where u.name = :name"),
+        @NamedQuery(name = "UserPartyRole.findByPartyAssignedToRole_Id", query = "select u from UserPartyRole u where u.partyAssignedToRole.id in :idSet")
+})
+
 public class UserPartyRole extends ServicePartyRole {
 
 

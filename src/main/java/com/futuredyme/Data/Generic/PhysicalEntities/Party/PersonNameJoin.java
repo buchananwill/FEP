@@ -26,11 +26,13 @@ import java.util.Objects;
 
 
 @Entity
-@Table(
-        name = "person_name_join",
-        uniqueConstraints = {
-                @UniqueConstraint(name = "uc_personnamejoin_person_id", columnNames = {"person_id", "name_ordinal"})
-        })
+@Table(name = "person_name_join", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_personnamejoin_person_id", columnNames = {"person_id", "name_ordinal"})
+})
+@NamedQueries({
+        @NamedQuery(name = "PersonNameJoin.findByPersonNameAndNameOrdinalSet", query = "select p from PersonNameJoin p where LOWER(p.personName.value) like :personName and p.nameOrdinal in :nameOrdinalSet"),
+        @NamedQuery(name = "PersonNameJoin.findByPerson_IdAndNameOrdinalSet", query = "select p from PersonNameJoin p where p.person.id in :idSet and p.nameOrdinal in :nameOrdinalSet")
+})
 public class PersonNameJoin {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)

@@ -50,8 +50,18 @@ public class ServiceProductCycleOrder {
     @OneToOne
     private UserPartyRole serviceUser;
 
-    public ServiceProductCycleOrder() {
+    /**
+     * Available exclusively for Hibernate.
+     * */
+    protected ServiceProductCycleOrder() {
+    }
+
+    /**
+     * All native code instances must use this constructor to ensure UUID is set.
+     * */
+    public ServiceProductCycleOrder(UserPartyRole serviceUser) {
         setId(UUID.randomUUID());
+        this.serviceUser = serviceUser;
     }
 
     public UUID getId() {
