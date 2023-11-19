@@ -1,5 +1,3 @@
-import org.springframework.boot.gradle.tasks.bundling.BootJar
-
 plugins {
     id("org.springframework.boot") version "3.1.5"
     id("java")
@@ -16,8 +14,6 @@ repositories {
 }
 
 dependencies {
-    implementation("com.formdev:flatlaf:3.0")
-    implementation("com.formdev:flatlaf:3.0")
     implementation("org.realityforge.org.jetbrains.annotations:org.jetbrains.annotations:1.7.0")
     implementation("org.jetbrains:annotations:24.0.1")
     implementation("org.hibernate:hibernate-core:6.3.0.CR1")
@@ -40,7 +36,7 @@ dependencies {
 
 springBoot {
     buildInfo()
-    mainClass.set("com.futuredyme.REST.MyApplication")
+    mainClass.set("com.futuredyme.MyApplication")
 }
 
 
