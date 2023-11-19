@@ -77,7 +77,7 @@ public class ElectiveCarouselOptimisation {
 
         Set<Integer> idSet = yearGroupsByServiceProductTypeSet.stream().map(UserPartyRole::getId).collect(Collectors.toSet());
 
-        List<ServiceProductCycleOrder> serviceProductCycleOrders = ElectiveService.getElectiveRankingsFromUserRoleIds(session, idSet);
+        List<ServiceProductCycleOrder> serviceProductCycleOrders = ElectiveService.getServiceProductOrdersFromUserRoleIds(session, idSet);
         int activeElectiveCount = serviceProductCycleOrders.stream().max(Comparator.comparingInt(order -> order.getListOfActiveElectives().size())).orElse(new ServiceProductCycleOrder(null)).getListOfActiveElectives().size();
         LeanCarouselOptionMatrix<ServiceProductCycleSchema> courseLeanCarouselOptionMatrix = convertElectiveRankingsToMatrix(serviceProductCycleOrders, activeElectiveCount);
         List<Carousel> carousels;

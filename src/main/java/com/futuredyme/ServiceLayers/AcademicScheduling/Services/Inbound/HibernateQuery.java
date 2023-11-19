@@ -130,4 +130,53 @@ public class HibernateQuery {
         if (fromCycleSubspan.isEmpty()) throw new IllegalStateException("No subspans found!");
         return fromCycleSubspan.get(0).getParentCycle();
     }
+
+    public static List<ServiceProductType> findServiceProductTypeByServiceCategoryTypeName(Session openSession, String serviceCategoryTypeName) {
+        RootGraph<ServiceProductType> productTypeRootGraph = openSession.createEntityGraph(ServiceProductType.class, EntityGraphNames.SERVICE_PRODUCT_TYPE);
+        return openSession.createNamedQuery("ServiceProductType.findByServiceCategoryTypeName", ServiceProductType.class)
+                .setEntityGraph(productTypeRootGraph, GraphSemantic.FETCH)
+                .setParameter("name", serviceCategoryTypeName)
+                .getResultList();
+    }
+
+    public static Map<ServiceProductType, Set<ServiceProductType>> findServiceProductTypesByParentTypeAndDepth(Session openSession, Set<ServiceProductType> serviceProductTypeSet, Integer depth) {
+        RootGraph<ServiceProductTypeClosure> entityGraph = openSession.createEntityGraph(ServiceProductTypeClosure.class, EntityGraphNames.SERVICE_PRODUCT_TYPE_CLOSURE);
+
+        SelectionQuery<ServiceProductTypeClosure> selectionQuery = openSession.createSelectionQuery(
+                "select sptc from ServiceProductTypeClosure sptc " +
+                        "join sptc.ancestor as sptca " +
+                        "join sptc.descendant as sptd " +
+                        "where sptc.depth = :depth " +
+                        "and sptca in :parentTypeSet",
+                ServiceProductTypeClosure.class
+        );
+        selectionQuery.setEntityGraph(entityGraph, GraphSemantic.FETCH);
+
+        selectionQuery.setParameter("depth", depth);
+        selectionQuery.setParameter("parentTypeSet", serviceProductTypeSet);
+        List<ServiceProductTypeClosure> resultList = selectionQuery.getResultList();
+
+        Map<ServiceProductType, Set<ServiceProductType>> responseSet = new HashMap<>();
+        resultList.forEach(serviceProductTypeClosure -> {
+            responseSet.computeIfAbsent(serviceProductTypeClosure.getAncestor(), k -> new HashSet<>()).add(serviceProductTypeClosure.getDescendant());
+        });
+
+        return responseSet;
+
+    }
+
+    public static Map<ServiceProductType, Set<ServiceProductCycleSchema>> findServiceProductSchemasByServiceProductType(Session openSession, Set<ServiceProductType> subjectProductTypeSet) {
+        Map<ServiceProductType, Set<ServiceProductCycleSchema>> productTypeSetMap = new HashMap<>();
+
+        RootGraph<ServiceProductCycleSchema> cycleSchemaRootGraph = openSession.createEntityGraph(ServiceProductCycleSchema.class, EntityGraphNames.SERVICE_PRODUCT_CYCLE_SCHEMA);
+        Query<ServiceProductCycleSchema> namedQuery = openSession.createNamedQuery("ServiceProductCycleSchema.findByServiceProductType", ServiceProductCycleSchema.class);
+        namedQuery.setParameter("serviceProductTypeSet", subjectProductTypeSet);
+        namedQuery.setEntityGraph(cycleSchemaRootGraph, GraphSemantic.FETCH);
+        namedQuery.getResultList()
+                .forEach(serviceProductCycleSchema -> {
+                    productTypeSetMap.computeIfAbsent(serviceProductCycleSchema.getServiceProductType(), k -> new HashSet<>()).add(serviceProductCycleSchema);
+                });
+
+        return productTypeSetMap;
+    }
 }

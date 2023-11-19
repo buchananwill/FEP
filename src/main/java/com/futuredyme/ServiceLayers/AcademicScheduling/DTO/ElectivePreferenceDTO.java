@@ -14,7 +14,7 @@ public record ElectivePreferenceDTO(
         boolean isActive) {
 
     public static ElectivePreferenceDTO extract(ServiceProductCycleOrderItem serviceProductCycleOrderItem) {
-        Integer extractedPartyId = serviceProductCycleOrderItem.getElectiveRanking().getServiceUser().getId();
+        Integer extractedPartyId = serviceProductCycleOrderItem.getServiceProductCycleOrder().getServiceUser().getId();
         String courseUUID = serviceProductCycleOrderItem.getserviceProductCycleSchema().getId().toString();
         String electiveDescription = ElectiveDTO.getElectiveDescription(serviceProductCycleOrderItem.getserviceProductCycleSchema().getServiceProductType());
         Integer extractedPreferencePosition = serviceProductCycleOrderItem.getPreferencePosition();

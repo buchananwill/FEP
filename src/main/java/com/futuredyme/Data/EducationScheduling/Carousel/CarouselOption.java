@@ -16,6 +16,14 @@ import java.util.Set;
 @NamedQueries({
         @NamedQuery(name = "CarouselOption.findByIdSet", query = "select c from CarouselOption c where c.id in :idSet")
 })
+@NamedEntityGraph(
+        name = "CarouselOption.graph",
+        attributeNodes = {
+                @NamedAttributeNode(value = "carousel"),
+                @NamedAttributeNode(value = "serviceProductCycleSchema"),
+                @NamedAttributeNode(value = "id")
+        }
+)
 public class CarouselOption implements IntegerIdentifiable {
 
     @Id

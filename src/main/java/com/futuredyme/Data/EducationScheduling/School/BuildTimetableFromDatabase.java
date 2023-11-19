@@ -19,6 +19,7 @@ import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Scheduling.Models.*;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.HungarianAuction.Process.AllocationAuction;
 import com.futuredyme.Sandbox.CoreTypes.AcademicTypes;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.AllSubjectsContactTimeDTO;
@@ -110,6 +111,17 @@ public class BuildTimetableFromDatabase {
 
 
         List<ServiceProductCycleSchema> serviceProductCycleSchemaList = HibernateQuery.getFromServiceProductCycleSchema(openSession);
+
+        // Fetch Academic Year Service Product Type list.
+        List<ServiceProductType> academicYearProductTypes = HibernateQuery.findServiceProductTypeByServiceCategoryTypeName(openSession, AcademicTypes.ACADEMIC_YEAR_NAME);
+
+        // For each year group, fetch and map the Type to the Set of ProductTypes
+        Map<ServiceProductType, Set<ServiceProductType>> serviceProductTypesByYearGroupProductType = HibernateQuery.findServiceProductTypesByParentTypeAndDepth(openSession, new HashSet<>(academicYearProductTypes), 1);
+
+        Set<ServiceProductType> subjectProductTypeSet = serviceProductTypesByYearGroupProductType.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
+
+        Map<ServiceProductType, Set<ServiceProductCycleSchema>> serviceProductSchemasByServiceProductType = HibernateQuery.findServiceProductSchemasByServiceProductType(openSession, subjectProductTypeSet);
+
         List<UserPartyRole> studentRoleList = HibernateQuery.getStudentRoles(openSession);
 
         List<Carousel> carouselList = openSession.createSelectionQuery("from Carousel ", Carousel.class).getResultList();
@@ -119,7 +131,7 @@ public class BuildTimetableFromDatabase {
         timetableQuery = new TimetableQuery(fromCycleSubspanJoin);
 
         // constructor overloading allows specifying a single subject.
-        courseCache = new JuddCourseCacheFromDatabase(serviceProductCycleSchemaList);
+        courseCache = new JuddCourseCacheFromDatabase(serviceProductTypesByYearGroupProductType, serviceProductSchemasByServiceProductType);
         cycleRegistry = new ServiceProductCycleCache();
         cycleBoxCache = new CycleBoxCache();
 

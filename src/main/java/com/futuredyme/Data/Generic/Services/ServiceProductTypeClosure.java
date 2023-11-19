@@ -9,8 +9,28 @@ import java.util.Objects;
         name = EntityGraphNames.SERVICE_PRODUCT_TYPE_CLOSURE,
         attributeNodes = {
                 @NamedAttributeNode(value = "ancestor"),
-                @NamedAttributeNode(value = "descendant"),
+                @NamedAttributeNode(value = "descendant", subgraph = "descendant.subgraph"),
                 @NamedAttributeNode(value = "depth")
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "descendant.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "name"),
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(
+                                        value = "serviceCategory", subgraph = "serviceCategory")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "serviceCategory",
+                        type = ServiceCategory.class,
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "name"),
+                                @NamedAttributeNode(value = "serviceCategoryType")
+                        }
+                )
         }
 )
 

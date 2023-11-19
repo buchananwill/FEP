@@ -48,15 +48,7 @@ public class ServiceCategory implements IntegerIdentifiable {
         this.serviceCategoryType = serviceCategoryType;
     }
 
-    public ServiceCategory() {
-    }
-
-    public ServiceCategoryType getServiceProductCategoryType() {
-        return serviceCategoryType;
-    }
-
-    public void setServiceProductCategoryType(ServiceCategoryType serviceCategoryType) {
-        this.serviceCategoryType = serviceCategoryType;
+    protected ServiceCategory() {
     }
 
     public Integer getId() {
@@ -67,12 +59,9 @@ public class ServiceCategory implements IntegerIdentifiable {
         this.id = subjectId;
     }
 
-    public @NotNull String getName() {
-        return name;
-    }
-
-    public void setName(@NotNull String name) {
-        this.name = name;
+    @Override
+    public int hashCode() {
+        return Objects.hash(name, serviceCategoryType);
     }
 
     @Override
@@ -82,9 +71,20 @@ public class ServiceCategory implements IntegerIdentifiable {
         return Objects.equals(name, that.getName()) && Objects.equals(serviceCategoryType, that.getServiceProductCategoryType());
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(name, serviceCategoryType);
+    public @NotNull String getName() {
+        return name;
+    }
+
+    public ServiceCategoryType getServiceProductCategoryType() {
+        return serviceCategoryType;
+    }
+
+    public void setServiceProductCategoryType(ServiceCategoryType serviceCategoryType) {
+        this.serviceCategoryType = serviceCategoryType;
+    }
+
+    public void setName(@NotNull String name) {
+        this.name = name;
     }
 
     @Override

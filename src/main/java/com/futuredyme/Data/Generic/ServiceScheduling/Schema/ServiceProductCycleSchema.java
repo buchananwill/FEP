@@ -17,12 +17,12 @@ import java.util.stream.Stream;
 @NamedEntityGraph(
         name = EntityGraphNames.SERVICE_PRODUCT_CYCLE_SCHEMA,
         attributeNodes = {
-                @NamedAttributeNode(value = "serviceProductType"),
+                @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "lessonBandwidth"),
                 @NamedAttributeNode(value = "allocationType"),
                 @NamedAttributeNode(value = "studentToTeacherRatio"),
                 @NamedAttributeNode(value = "maximumPersonsPerCycle"),
-                @NamedAttributeNode(value = "id"),
+                @NamedAttributeNode(value = "serviceProductType", subgraph = "serviceProductType.subgraph"),
                 @NamedAttributeNode(value = "spanAllocations", subgraph = "subgraph.spanAllocations")
         },
         subgraphs = {
@@ -35,7 +35,25 @@ import java.util.stream.Stream;
                                 @NamedAttributeNode(value = "spanAllocationSize"),
                                 @NamedAttributeNode(value = "count")
                         }
+                ),
+                @NamedSubgraph(
+                        name = "serviceProductType.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "name"),
+                                @NamedAttributeNode(value = "serviceCategory", subgraph = "serviceCategory.subgraph")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "serviceCategory.subgraph",
+                        type = ServiceCategory.class,
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "name"),
+                                @NamedAttributeNode(value = "serviceCategoryType")
+                        }
                 )
+
         }
 )
 @NamedEntityGraph(
@@ -58,7 +76,8 @@ import java.util.stream.Stream;
 
 @Entity
 @NamedQueries({
-        @NamedQuery(name = "ServiceProductCycleSchema.findByIdSet", query = "select s from ServiceProductCycleSchema s where s.id in :idSet")
+        @NamedQuery(name = "ServiceProductCycleSchema.findByIdSet", query = "select s from ServiceProductCycleSchema s where s.id in :idSet"),
+        @NamedQuery(name = "ServiceProductCycleSchema.findByServiceProductType", query = "select s from ServiceProductCycleSchema s where s.serviceProductType in :serviceProductTypeSet")
 })
 public class ServiceProductCycleSchema {
 

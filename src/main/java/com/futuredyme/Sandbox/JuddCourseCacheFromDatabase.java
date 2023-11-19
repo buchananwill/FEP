@@ -17,6 +17,9 @@ import static com.futuredyme.Sandbox.CoreTypes.InitializeTypes.*;
 public class JuddCourseCacheFromDatabase implements CourseCache {
 
     private final Map<ServiceCategory, Map<String, ServiceProductCycleSchema>> yearSubjectCourseMap;
+    private Map<ServiceProductType, Set<ServiceProductType>> yearProductTypeMap;
+    private Map<ServiceProductType, Set<ServiceProductCycleSchema>> yearSubjectProductTypeMap;
+
     private Map<ServiceCategory, Integer> teachersPerSubjectMap = new HashMap<>();
 
     public JuddCourseCacheFromDatabase(List<ServiceProductCycleSchema> serviceProductCycleSchemaList) {
@@ -26,6 +29,30 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
 
         yearSubjectCourseMap = getAcademicLevelMapMap(serviceProductCycleSchemaList);
 
+
+    }
+
+    public JuddCourseCacheFromDatabase(Map<ServiceProductType, Set<ServiceProductType>> serviceProductTypesByYearGroupProductType, Map<ServiceProductType, Set<ServiceProductCycleSchema>> serviceProductSchemasByServiceProductType) {
+        yearProductTypeMap = serviceProductTypesByYearGroupProductType;
+        yearSubjectProductTypeMap = serviceProductSchemasByServiceProductType;
+        yearSubjectCourseMap = new HashMap<>();
+        yearProductTypeMap.keySet().forEach(
+                serviceProductType -> {
+                    Map<String, ServiceProductCycleSchema> put = yearSubjectCourseMap.computeIfAbsent(serviceProductType.getServiceCategory(), k -> new HashMap<>());
+                    if (put != null) {
+                        Set<ServiceProductType> serviceProductTypes = yearProductTypeMap.get(serviceProductType);
+                        if (serviceProductTypes != null) {
+                            serviceProductTypes.forEach(subjectProductType -> {
+                                Set<ServiceProductCycleSchema> serviceProductCycleSchemas = yearSubjectProductTypeMap.get(subjectProductType);
+                                if (serviceProductCycleSchemas != null && !serviceProductCycleSchemas.isEmpty()) {
+                                    ServiceProductCycleSchema serviceProductCycleSchema = serviceProductCycleSchemas.stream().findFirst().get();
+                                    put.put(extractCourseName(serviceProductCycleSchema), serviceProductCycleSchema);
+                                }
+                            });
+                        }
+                    }
+                }
+        );
 
     }
 

@@ -41,6 +41,7 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
     public CarouselCycleFactory(ServiceProductCycleSchema carouselServiceProductCycleSchema, Carousel carousel, ServiceProductCycleCache cycleCache, TimetableQuery queryEngine) {
         super(carouselServiceProductCycleSchema, cycleCache, queryEngine);
         this.cycleFactories = extractSchemasOnCarousel(carousel)
+                .filter(Objects::nonNull)
                 .map(serviceProductCycleSchema -> new CycleFactory(serviceProductCycleSchema, cycleCache, queryEngine))
                 .collect(Collectors.toSet());
         taskBatchTreeSet = new TreeSet<>(TaskBatch.getComparator());

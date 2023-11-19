@@ -73,7 +73,7 @@ public class CycleFactoryBuilder {
 
     @NotNull
     private List<CycleFactory> convertCoursesToCycleFactories(Set<ServiceProductCycleSchema> cours) {
-        List<CycleFactory> cycleFactoryList = cours.stream().map(course -> new CycleFactory(course, cycleRegistry, queryEngine)).toList();
+        List<CycleFactory> cycleFactoryList = cours.stream().filter(Objects::nonNull).map(course -> new CycleFactory(course, cycleRegistry, queryEngine)).toList();
         cycleFactoryList.forEach(cycleFactory -> {
             cycleFactory.setAllocationCostCalculator(allocationCalculator);
             setConstraintsActive(cycleFactory);
@@ -111,10 +111,12 @@ public class CycleFactoryBuilder {
 
         if (carousels.isEmpty()) throw new IllegalArgumentException("No carousels in list.");
 
+
         ServiceCategory serviceProductGroup = carousels.get(0).getYearGroupProductCategory();
 
-        List<CarouselCycleFactory> carouselCycleFactoryList = carousels.stream().map(this::createCarouselFactory).toList();
+        List<CarouselCycleFactory> carouselCycleFactoryList = carousels.stream().filter(Objects::nonNull).map(this::createCarouselFactory).filter(Objects::nonNull).toList();
 
+        if (carouselCycleFactoryList.isEmpty()) return;
 
         MultiLayerCycleBox academicLevelBox = cycleBoxRegistryReadOnly.getYearGroupBox(serviceProductGroup);
 
@@ -131,6 +133,8 @@ public class CycleFactoryBuilder {
         ServiceCategory serviceProductGroup = carousel.getYearGroupProductCategory();
 
         ServiceProductCycleSchema carouselServiceProductCycleSchema = courseCache.getCourse(serviceProductGroup, CAROUSEL_SERVICE_PRODUCT_TYPE);
+
+        if (carouselServiceProductCycleSchema == null) return null;
 
         CarouselCycleFactory carouselCycleFactory = new CarouselCycleFactory(carouselServiceProductCycleSchema, carousel, cycleRegistry, queryEngine);
         carouselCycleFactory.setAllocationCostCalculator(this.allocationCalculator);

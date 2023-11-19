@@ -17,11 +17,11 @@ import java.util.stream.Collectors;
                 @NamedAttributeNode(value = "name"),
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(
-                        value = "serviceCategory", subgraph = "serviceCategory")
+                        value = "serviceCategory", subgraph = "serviceCategory.subgraph")
         },
         subgraphs = {
                 @NamedSubgraph(
-                        name = "serviceCategory",
+                        name = "serviceCategory.subgraph",
                         type = ServiceCategory.class,
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id"),
@@ -32,14 +32,18 @@ import java.util.stream.Collectors;
         }
 )
 @Entity
-@Table(
-        name = "service_product_type",
-        uniqueConstraints = {
-                @UniqueConstraint(
-                        columnNames = {"name", "service_category_id"}
-                )
-        }
-)
+@Table(name = "service_product_type", uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"name", "service_category_id"})
+})
+@NamedQueries({
+        @NamedQuery(
+                name = "ServiceProductType.findByServiceCategoryTypeName",
+                query = "select s from ServiceProductType s " +
+                        "join s.serviceCategory as sc " +
+                        "join sc.serviceCategoryType as sct " +
+                        "where sct.name = :name")
+})
+
 public class ServiceProductType {
 
     String name;

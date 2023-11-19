@@ -27,26 +27,10 @@ public class AcademicDataService {
         this.sessionFactory = sessionFactory;
     }
 
-    public static ServiceCategory getYearGroupProductCategory(Session session, int academicYearGroupInteger) {
-
-        ServiceCategory yearGroupProductCategory = null;
-        try  {
-            yearGroupProductCategory = session.createSelectionQuery("from ServiceCategory as spc " +
-                    "where spc.serviceProductCategoryType.name = :yearGroupCategoryType " +
-                            "and spc.name like :academicYearInt", ServiceCategory.class)
-                    .setParameter("yearGroupCategoryType", AcademicTypes.ACADEMIC_YEAR_NAME)
-                    .setParameter("academicYearInt", "%" + academicYearGroupInteger + "%")
-                    .getSingleResult();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return yearGroupProductCategory;
-    }
-
-    public static ServiceCategory getServiceProductCategory(Session session, String serviceProductCategoryName) {
+    public static ServiceCategory getServiceProductCategory(Session session, String serviceCategoryName) {
         return session.createSelectionQuery("from ServiceCategory spc " +
-                "where spc.name = :serviceProductCategoryName" , ServiceCategory.class)
-                .setParameter("serviceProductCategoryName", serviceProductCategoryName)
+                "where spc.name = :serviceCategoryName" , ServiceCategory.class)
+                .setParameter("serviceCategoryName", serviceCategoryName)
                 .uniqueResult();
     }
 
@@ -68,13 +52,13 @@ public class AcademicDataService {
     public static List<ProviderPartyRole> getPersonProvidersForCategory(Session openSession, ServiceCategory key) {
         return openSession.createSelectionQuery("from ProviderPartyRole ppr " +
                         "join fetch ppr.partyAssignedToRole " +
-                "where ppr.providerRoleType.serviceProductCategory = :categoryKey", ProviderPartyRole.class)
+                "where ppr.providerRoleType.serviceProductType.serviceCategory = :categoryKey", ProviderPartyRole.class)
                 .setParameter("categoryKey", key)
                 .getResultList()
                 .stream().filter(ppr -> ppr.getPartyAssignedToRole() instanceof Person).toList();
     }
 
-    public static ServiceCategory getServiceCategory(Integer yearGroupRankInt, Session session) {
+    public static ServiceCategory getYearGroupServiceCategory(Integer yearGroupRankInt, Session session) {
         RootGraph<ServiceCategory> serviceCategoryAndType = session.createEntityGraph(ServiceCategory.class, "ServiceCategoryAndType");
         return session.createSelectionQuery("from ServiceCategory sc " +
                         "join fetch ServiceCategoryType sct on sct = sc.serviceCategoryType " +
