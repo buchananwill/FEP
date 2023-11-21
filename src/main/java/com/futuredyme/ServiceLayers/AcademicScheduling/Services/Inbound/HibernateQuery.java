@@ -69,14 +69,16 @@ public class HibernateQuery {
     public static Map<Integer, String> getRoleIdToNameMap(Session session, Map<Integer, Integer> integerIntegerMap) {
         RootGraph<PersonNameJoin> entityGraph = session.createEntityGraph(PersonNameJoin.class, "graph.personNameJoin");
 
-        session.createNamedQuery("PersonNameJoin.findByPerson_IdAndNameOrdinalSet", PersonNameJoin.class)
+        session.createSelectionQuery("from PersonNameJoin pnj " +
+                        "where pnj.person.id in :idSet " +
+                        "and pnj.nameOrdinal in :nameOrdinalSet", PersonNameJoin.class)
                 .setEntityGraph(entityGraph, GraphSemantic.FETCH)
                 .setParameter("idSet", integerIntegerMap.values())
                 .setParameter("nameOrdinalSet", Set.of(0,1))
                 .getResultList();
 
         List<PersonNameJoin> personNameJoins = session.createSelectionQuery("from PersonNameJoin pnj " +
-                        "join fetch Person p on p.id = pnj.person.id " +
+                        "inner join fetch Person p on p.id = pnj.person.id " +
                         "where pnj.nameOrdinal in :nameOrdinals " +
                         "and p.id in :setOfPartyIds", PersonNameJoin.class)
                 .setEntityGraph(entityGraph, GraphSemantic.FETCH)

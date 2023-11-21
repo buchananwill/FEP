@@ -1,16 +1,14 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PersonNameJoin;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
-import com.futuredyme.Data.Generic.Services.ServiceProductType;
-import com.futuredyme.Sandbox.CoreTypes.AcademicTypes;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.StudentDTO;
-import org.hibernate.Hibernate;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
@@ -23,7 +21,6 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.Sandbox.CoreTypes.InitializeTypes.*;
 import static com.futuredyme.Sandbox.JuddCourseCacheFromDatabase.getYearGroupInt;
 import static com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery.addUserRoleEntityGraph;
 
@@ -77,18 +74,18 @@ public class StudentService {
     }
 
 
-    public static List<UserPartyRole> getYearGroupsByServiceProductTypeSet(Session session, Set<ServiceProductType> serviceProductTypeSet) {
+    public static List<UserPartyRole> getUserPartyRolesByKnowledgeLevel(Session session, KnowledgeLevel knowledgeLevel) {
 
         SelectionQuery<UserPartyRole> userPartyRoles = session.createSelectionQuery("from UserPartyRole upr " +
-                        "where upr.userRoleType.serviceProductType in :serviceProductTypeSet ", UserPartyRole.class)
-                .setParameter("serviceProductTypeSet", serviceProductTypeSet);
+                        "where upr.userRoleType.knowledgeLevel = :knowledgeLevel", UserPartyRole.class)
+                .setParameter("knowledgeLevel", knowledgeLevel);
 
 
         return addUserRoleEntityGraph(userPartyRoles, session).getResultList();
     }
 
     public static int convertYearGroupIntToEntryYear(Integer yearGroupRankInt) {
-        return LocalDate.now().getYear() - yearGroupRankInt + ENTRY_YEAR_AT_SECONDARY_UK;
+        return LocalDate.now().getYear() - yearGroupRankInt + AcademicConstants.ENTRY_YEAR_AT_SECONDARY_UK;
     }
 
     @NotNull

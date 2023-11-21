@@ -6,7 +6,7 @@ import com.futuredyme.Data.Generic.Services.*;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Sandbox.CoreTypes.AcademicTypes;
+import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.StudentService;
 
@@ -17,6 +17,8 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
 
     private final Map<KnowledgeLevel, Map<String, ServiceProductCycleSchema>> yearSubjectCourseMap;
     private Map<KnowledgeLevel, Set<ServiceProductType>> yearProductTypeMap;
+
+    private Map<Integer, KnowledgeLevel> integerKnowledgeLevelMap = new HashMap<>();
     private Map<ServiceProductType, Set<ServiceProductCycleSchema>> yearSubjectProductTypeMap;
 
     private Map<KnowledgeDomain, Integer> teachersPerSubjectMap = new HashMap<>();
@@ -24,7 +26,7 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
     public JuddCourseCacheFromDatabase(List<ServiceProductCycleSchema> serviceProductCycleSchemaList) {
 
 
-
+        serviceProductCycleSchemaList.stream().map(ServiceProductCycleSchema::getKnowledgeLevel).distinct().forEach(kl -> integerKnowledgeLevelMap.put(kl.getLevelOrdinal(), kl));
 
         yearSubjectCourseMap = getAcademicLevelMapMap(serviceProductCycleSchemaList);
 
@@ -33,6 +35,7 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
 
     public JuddCourseCacheFromDatabase(Map<KnowledgeLevel, Set<ServiceProductType>> serviceProductTypesByYearGroupProductType, Map<ServiceProductType, Set<ServiceProductCycleSchema>> serviceProductSchemasByServiceProductType) {
         yearProductTypeMap = serviceProductTypesByYearGroupProductType;
+        yearProductTypeMap.keySet().forEach(kl -> integerKnowledgeLevelMap.put(kl.getLevelOrdinal(), kl));
         yearSubjectProductTypeMap = serviceProductSchemasByServiceProductType;
         yearSubjectCourseMap = new HashMap<>();
         yearProductTypeMap.keySet().forEach(
@@ -71,14 +74,14 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
     }
 
     private static String extractCourseName(ServiceProductCycleSchema course) {
-        if (course.getServiceProductType().getName().equals(AcademicTypes.CAROUSEL_SERVICE_PRODUCT_TYPE)) return AcademicTypes.CAROUSEL_SERVICE_PRODUCT_TYPE;
+        if (course.getServiceProductType().getName().equals(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)) return AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE;
         String subjectName = course.getServiceProductType().getKnowledgeDomain().getName();
-        if (!subjectName.equalsIgnoreCase(AcademicTypes.MATHS)) return subjectName;
-        else if (course.getName().contains(AcademicTypes.FURTHER_MATHS_1))
-            return AcademicTypes.FURTHER_MATHS_1;
-        else if (course.getName().contains(AcademicTypes.FURTHER_MATHS_2))
-            return AcademicTypes.FURTHER_MATHS_2;
-        else return AcademicTypes.MATHS;
+        if (!subjectName.equalsIgnoreCase(AcademicConstants.MATHS)) return subjectName;
+        else if (course.getName().contains(AcademicConstants.FURTHER_MATHS_1))
+            return AcademicConstants.FURTHER_MATHS_1;
+        else if (course.getName().contains(AcademicConstants.FURTHER_MATHS_2))
+            return AcademicConstants.FURTHER_MATHS_2;
+        else return AcademicConstants.MATHS;
     }
 
     public static int getYearGroupInt(KnowledgeLevel knowledgeLevel) {
@@ -187,7 +190,7 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
     // TODO find better heuristics to arrived within these constraints.
     @Override
     public int getBandwidthLimit(ServiceProductCycleSchema serviceProductCycleSchema) {
-        if (serviceProductCycleSchema.getName().equals(AcademicTypes.CAROUSEL_SERVICE_PRODUCT_TYPE)) return 30;
+        if (serviceProductCycleSchema.getName().equals(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)) return 30;
         String subjectName = serviceProductCycleSchema.getName();
         switch (subjectName) {
 //            case LATIN, CLASSICAL_CIV, MUSIC -> {
@@ -199,13 +202,13 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
 //            case DESIGN_AND_T, RS -> {
 //                return 4;
 //            }
-            case AcademicTypes.GEOGRAPHY, AcademicTypes.HISTORY, AcademicTypes.BIOLOGY, AcademicTypes.CHEMISTRY, AcademicTypes.PHYSICS -> {
+            case AcademicConstants.GEOGRAPHY, AcademicConstants.HISTORY, AcademicConstants.BIOLOGY, AcademicConstants.CHEMISTRY, AcademicConstants.PHYSICS -> {
                 return 5;
             }
 //            case ENGLISH -> {
 //                return 7;
 //            }
-            case AcademicTypes.MATHS -> {
+            case AcademicConstants.MATHS -> {
                 return 13;
             }
             default -> {
@@ -226,7 +229,7 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
 
     @Override
     public KnowledgeLevel getKnowledgeLevel(int academicLevelValue) {
-        return yearSubjectCourseMap.keySet().stream().filter(serviceProductGroup -> serviceProductGroup.getName().contains(String.valueOf(academicLevelValue))).findFirst().orElse(null);
+        return integerKnowledgeLevelMap.get(academicLevelValue);
     }
 
     @Override

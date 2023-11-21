@@ -10,6 +10,7 @@ import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.HungarianAuction.Elements.EntryToken;
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -82,17 +83,17 @@ import java.util.stream.Stream;
 public class ServiceProductCycleSchema {
 
 
+    @Id
+    private UUID id;
     private String name;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     private ServiceProductType serviceProductType;
     @OneToMany(mappedBy = "serviceProductCycleSchema", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
-    private List<SpanAllocation> spanAllocations;
+    private List<SpanAllocation> spanAllocations = new ArrayList<>();
     private int lessonBandwidth = 1;
     private AllocationType allocationType = AllocationType.INDEPENDENT;
     private float studentToTeacherRatio;
     private int maximumPersonsPerCycle;
-    @Id
-    private UUID id;
 
     /**
      * Constructor for use by application logic, via Builder.
@@ -102,7 +103,7 @@ public class ServiceProductCycleSchema {
             throw new IllegalArgumentException("Curriculum must be provided.");
         }
         setServiceProductType(serviceProductType);
-
+        setId(UUID.randomUUID());
     }
 
     public ServiceProductCycleSchema() {
@@ -175,14 +176,14 @@ public class ServiceProductCycleSchema {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(this.id);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ServiceProductCycleSchema serviceProductCycleSchema)) return false;
-        return Objects.equals(id, serviceProductCycleSchema.id);
+        return Objects.equals(id, serviceProductCycleSchema.getId());
     }
 
     @Override

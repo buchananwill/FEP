@@ -11,7 +11,7 @@ import com.futuredyme.Data.EducationScheduling.School.FixedCycles;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Sandbox.CoreTypes.AcademicTypes;
+import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 
 import java.time.DayOfWeek;
 import java.time.LocalTime;
@@ -83,7 +83,7 @@ public class JuddFixedCycles implements FixedCycles {
     }
 
     private ServiceProductCycle formPeriodCycle(KnowledgeLevel knowledgeLevel, DayOfWeek dayOfWeek, int weekNumber) {
-        ServiceProductCycleSchema formPeriod = courseDatabase.getCourse(knowledgeLevel, AcademicTypes.FORM_PERIOD);
+        ServiceProductCycleSchema formPeriod = courseDatabase.getCourse(knowledgeLevel, AcademicConstants.FORM_PERIOD);
         Optional<CycleSubspanGroup> firstPeriodFriday0 = timetableQuery.getAllCycleSubspanGroups().stream()
                 .filter(tP -> matchDayOfWeek(dayOfWeek, tP))
                 .filter(tp -> (tp.getCycleDay() / 7) == weekNumber)
@@ -100,7 +100,7 @@ public class JuddFixedCycles implements FixedCycles {
 
 
     private ServiceProductCycle gamesFixedCycle(KnowledgeLevel knowledgeLevel, DayOfWeek dayOfWeek, List<Integer> weekNumbers) {
-        ServiceProductCycleSchema games = courseDatabase.getCourse(knowledgeLevel, AcademicTypes.GAMES);
+        ServiceProductCycleSchema games = courseDatabase.getCourse(knowledgeLevel, AcademicConstants.GAMES);
         CycleFactory gamesFactory = new CycleFactory(games, cycleRegistry, timetableQuery);
 
         Set<CycleSubspanGroup> validCombinedCycleTimeSpans = new HashSet<>(timetableQuery.getAllCycleSubspanGroups());
@@ -120,7 +120,7 @@ public class JuddFixedCycles implements FixedCycles {
     }
 
     private ServiceProductCycle registrationFixedCycle(KnowledgeLevel knowledgeLevel, List<Integer> weekNumbers) {
-        ServiceProductCycleSchema registration = courseDatabase.getCourse(knowledgeLevel, AcademicTypes.REGISTRATION);
+        ServiceProductCycleSchema registration = courseDatabase.getCourse(knowledgeLevel, AcademicConstants.REGISTRATION);
         CycleFactory registrationFactory = new CycleFactory(registration, cycleRegistry, timetableQuery);
 
         weekNumbers.forEach(integer -> {

@@ -22,7 +22,7 @@ import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomai
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.HungarianAuction.Process.AllocationAuction;
-import com.futuredyme.Sandbox.CoreTypes.AcademicTypes;
+import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.AllSubjectsContactTimeDTO;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.NamedNumberRecord;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.SubjectContactTimeDTO;
@@ -46,7 +46,7 @@ import java.util.stream.Collectors;
 
 import static com.futuredyme.Data.EducationScheduling.DataAnalysis.ResourceMetrics.extractStringMapFromYearGroupProductCategory;
 import static com.futuredyme.Data.EducationScheduling.DataAnalysis.ResourceMetrics.getStringIntegerMap;
-import static com.futuredyme.Sandbox.CoreTypes.AcademicTypes.CAROUSEL_SERVICE_PRODUCT_TYPE;
+import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE;
 import static com.futuredyme.Sandbox.JuddCourseCacheFromDatabase.getYearGroupInt;
 
 @Component
@@ -114,7 +114,7 @@ public class BuildTimetableFromDatabase {
         List<ServiceProductCycleSchema> serviceProductCycleSchemaList = HibernateQuery.getFromServiceProductCycleSchema(openSession);
 
         // Fetch Academic Year Knowledge Level list.
-        List<KnowledgeLevel> knowledgeLevelByServiceCategoryName = HibernateQuery.findKnowledgeLevelByServiceCategoryName(openSession, AcademicTypes.SECONDARY_EDUCATION);
+        List<KnowledgeLevel> knowledgeLevelByServiceCategoryName = HibernateQuery.findKnowledgeLevelByServiceCategoryName(openSession, AcademicConstants.SECONDARY);
 
         // For each year group, fetch and map the Type to the Set of ProductTypes
         Map<KnowledgeLevel, Set<ServiceProductType>> serviceProductTypesByYearGroupProductType = HibernateQuery.findServiceProductTypesByKnowledgeLevel(openSession, new HashSet<>(knowledgeLevelByServiceCategoryName));
@@ -231,7 +231,7 @@ public class BuildTimetableFromDatabase {
 
             for (Map.Entry<KnowledgeDomain, Integer> entry : serviceProductCategoryIntegerMap.entrySet()) {
                 KnowledgeDomain key = entry.getKey();
-                if (!key.getName().equals(AcademicTypes.CAROUSEL_SERVICE_PRODUCT_TYPE)) {
+                if (!key.getName().equals(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)) {
                     int teachers = countProviderRolesForCategory(session, key);
                     Integer periods = entry.getValue();
                     double perTeacher = (double) periods / teachers;

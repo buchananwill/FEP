@@ -7,7 +7,7 @@ import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOr
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
-import com.futuredyme.Sandbox.CoreTypes.InitializeTypes;
+import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
 
@@ -92,7 +92,7 @@ public class Carousel implements Comparable<Carousel>, Nameable {
     }
 
     public CategoryBandwidthToken getBandwidthPerServiceProductCategory(KnowledgeDomain productCategory) {
-        int bandwidthBreakPoint = InitializeTypes.ELECTIVES_TUTOR_GROUP_SIZE;
+        int bandwidthBreakPoint = AcademicConstants.ELECTIVES_TUTOR_GROUP_SIZE;
         List<ServiceProductCycleSchema> cycleSchemas = carouselOptions.stream().map(CarouselOption::getServiceProductCycleSchema).filter(serviceProductCycleSchema -> serviceProductCycleSchema.getServiceProductType().getServiceCategory().equals(productCategory)).toList();
         int totalBandwidth = 0;
         for (ServiceProductCycleSchema cycleSchema : cycleSchemas) {

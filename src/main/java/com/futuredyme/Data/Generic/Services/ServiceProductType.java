@@ -1,13 +1,16 @@
 package com.futuredyme.Data.Generic.Services;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.CircularHierarchyException;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.DeliveryValidationType;
 import jakarta.persistence.*;
-import org.hibernate.Session;
 
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
@@ -36,19 +39,18 @@ import java.util.stream.Collectors;
 @Entity
 public class ServiceProductType {
 
+    @Basic
+    String name;
     @Id
     @GeneratedValue
     private Integer id;
-    @Basic
-    String name;
-
     @ManyToOne(optional = false)
     private ServiceCategory serviceCategory;
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private KnowledgeDomain knowledgeDomain;
 
-    @ManyToOne
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private KnowledgeLevel knowledgeLevel;
 
     @ManyToOne
@@ -58,37 +60,36 @@ public class ServiceProductType {
     private Set<ServiceProductTypeClosure> serviceProductTypeClosuresAsAncestor = new HashSet<>();
     @OneToMany(mappedBy = "descendant", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private Set<ServiceProductTypeClosure> serviceProductTypeClosuresAsDescendant = new HashSet<>();
-
+    @OneToMany(mappedBy = "serviceProductType")
+    private Collection<ServiceProductCycleSchema> serviceProductCycleSchemas = new HashSet<>();
+    @OneToMany(mappedBy = "userRoleType")
+    private Collection<UserPartyRole> userPartyRoles = new HashSet<>();
+    @OneToMany(mappedBy = "providerRoleType")
+    private Collection<ProviderPartyRole> providerPartyRoles = new HashSet<>();
     private ServiceProductType(Builder builder) {
         this.serviceCategory = builder.getServiceCategory();
         this.deliveryValidationType = builder.getDeliveryValidationType();
         this.knowledgeLevel = builder.getKnowledgeLevel();
         this.knowledgeDomain = builder.getKnowledgeDomain();
-        name = builder.name;
+        name = builder.getName() != null ? builder.getName() : builder.generateName(this);
+
+        // Once all the fields are set up, add self to otherside collections.
+        this.serviceCategory.getServiceProductTypes().add(this);
+        this.knowledgeLevel.getServiceProductTypes().add(this);
+        this.knowledgeDomain.getServiceProductTypes().add(this);
+        this.deliveryValidationType.getServiceProductTypes().add(this);
+
+    }public KnowledgeLevel getKnowledgeLevel() {
+        return knowledgeLevel;
     }
 
     protected ServiceProductType() {
     }
-
-    public KnowledgeLevel getKnowledgeLevel() {
-        return knowledgeLevel;
-    }
-
-    public void setKnowledgeLevel(KnowledgeLevel knowledgeLevel) {
-        this.knowledgeLevel = knowledgeLevel;
-    }
-
-    public DeliveryValidationType getDeliveryValidationType() {
-        return deliveryValidationType;
-    }
-
-    public void setDeliveryValidationType(DeliveryValidationType deliveryValidationType) {
-        this.deliveryValidationType = deliveryValidationType;
-    }
-
-    @Override
+@Override
     public int hashCode() {
         return Objects.hash(name, serviceCategory, knowledgeDomain, knowledgeLevel, deliveryValidationType);
+    }public void setKnowledgeLevel(KnowledgeLevel knowledgeLevel) {
+        this.knowledgeLevel = knowledgeLevel;
     }
 
     @Override
@@ -97,10 +98,20 @@ public class ServiceProductType {
         if (!(o instanceof ServiceProductType that)) return false;
         return Objects.equals(name, that.getName()) && Objects.equals(serviceCategory, that.getServiceCategory()) && Objects.equals(knowledgeDomain, that.getKnowledgeDomain()) && Objects.equals(knowledgeLevel, that.getKnowledgeLevel()) && Objects.equals(deliveryValidationType, that.getDeliveryValidationType());
     }
-
-    @Override
+@Override
     public String toString() {
         return "ServiceProductType{" + " " + getName() + "}";
+    }public DeliveryValidationType getDeliveryValidationType() {
+        return deliveryValidationType;
+    }
+
+        public String getName() {
+        return name;
+    }
+    public void setName(String curriculumDescription) {
+        this.name = curriculumDescription;
+    }public void setDeliveryValidationType(DeliveryValidationType deliveryValidationType) {
+        this.deliveryValidationType = deliveryValidationType;
     }
 
     public Set<ServiceProductTypeClosure> getServiceProductTypeClosuresAsAncestor() {
@@ -111,67 +122,38 @@ public class ServiceProductType {
         return serviceProductTypeClosuresAsDescendant;
     }
 
-    public ServiceCategory getServiceCategory() {
-        return serviceCategory;
-    }
-
-    public void setServiceCategory(ServiceCategory serviceCategory) {
-        this.serviceCategory = serviceCategory;
-    }
-
-    public KnowledgeDomain getKnowledgeDomain() {
-        return knowledgeDomain;
-    }
-
     public Integer getId() {
         return id;
     }
 
-    public ServiceProductType getParentType() {
-        return serviceProductTypeClosuresAsDescendant.stream().filter(productTypeClosure -> productTypeClosure.getDescendant().equals(this) && productTypeClosure.getDepth() == 1).map(ServiceProductTypeClosure::getAncestor).findFirst().orElse(this);
+public Collection<ServiceProductCycleSchema> getServiceProductCycleSchemas() {
+        return serviceProductCycleSchemas;
     }
 
-    private void cascadeParentClosures(ServiceProductType parentType) {
-        // Closure relationship mapping
-        ServiceProductType nextParent = parentType;
-        ServiceProductType previousParent = null;
-        int depth = 1;
-        while (nextParent != previousParent) {
-            previousParent = nextParent;
-            ServiceProductTypeClosure serviceProductTypeClosure = new ServiceProductTypeClosure(nextParent, this, depth);
-
-            serviceProductTypeClosuresAsDescendant.add(serviceProductTypeClosure);
-            nextParent.serviceProductTypeClosuresAsAncestor.add(serviceProductTypeClosure);
-            nextParent = nextParent.getParentType();
-            depth++;
-        }
-
+public void setServiceProductCycleSchemas(Collection<ServiceProductCycleSchema> serviceProductCycleSchemas) {
+        this.serviceProductCycleSchemas = serviceProductCycleSchemas;
     }
 
-    public void setParentType(ServiceProductType parentType) {
-        Set<ServiceProductType> allParents = parentType.getAllParentTypes();
-        if (allParents.contains(this))
-            throw new CircularHierarchyException("Circular hierarchy detected: " + this + " is already parent of " + parentType);
-
-        cascadeParentClosures(parentType);
+        public Collection<UserPartyRole> getUserPartyRoles() {
+        return userPartyRoles;
+    }
+    public void setUserPartyRoles(Collection<UserPartyRole> userPartyRoles) {
+        this.userPartyRoles = userPartyRoles;
+    }public ServiceCategory getServiceCategory() {
+        return serviceCategory;
     }
 
-    public Set<ServiceProductType> getAllParentTypes() {
-        return serviceProductTypeClosuresAsDescendant.stream().filter(serviceProductTypeClosure -> serviceProductTypeClosure.getDepth() > 0).map(ServiceProductTypeClosure::getAncestor).collect(Collectors.toSet());
+        public Collection<ProviderPartyRole> getProviderPartyRoles() {
+        return providerPartyRoles;
     }
-
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String curriculumDescription) {
-        this.name = curriculumDescription;
+    public void setProviderPartyRoles(Collection<ProviderPartyRole> providerPartyRoles) {
+        this.providerPartyRoles = providerPartyRoles;
+    }public void setServiceCategory(ServiceCategory serviceCategory) {
+        this.serviceCategory = serviceCategory;
     }
 
     public static class Builder {
-        private final Session session;
-        public KnowledgeLevel knowledgeLevel;
+        private KnowledgeLevel knowledgeLevel;
         private ServiceProductType parentType = null;
         private String name = null;
         private KnowledgeDomain knowledgeDomain = null;
@@ -179,8 +161,7 @@ public class ServiceProductType {
         private DeliveryValidationType deliveryValidationType = null;
         private ServiceCategory serviceCategory = null;
 
-        public Builder(Session session) {
-            this.session = session;
+        public Builder() {
         }
 
         private KnowledgeLevel getKnowledgeLevel() {
@@ -225,17 +206,12 @@ public class ServiceProductType {
             return this;
         }
 
-        public ServiceProductType.Builder setName(String name) {
-            this.name = name;
-            return this;
-        }
-
         public ServiceProductType build() {
             if (parentType == null && (knowledgeDomain == null || knowledgeLevel == null || deliveryValidationType == null || serviceCategory == null))
                 throw new IllegalArgumentException("No Service Product Category or Parent Type Supplied" + this);
 
             ServiceProductType serviceProductType = new ServiceProductType(this);
-            session.persist(serviceProductType);
+
 
             ServiceProductTypeClosure serviceProductTypeClosure = new ServiceProductTypeClosure(serviceProductType, serviceProductType, 0);
             serviceProductType.serviceProductTypeClosuresAsAncestor.add(serviceProductTypeClosure);
@@ -249,8 +225,67 @@ public class ServiceProductType {
             return serviceProductType;
         }
 
+        public String getName() {
+            return name;
+        }
+
+        public ServiceProductType.Builder setName(String name) {
+            this.name = name;
+            return this;
+        }
+
+        public String generateName(ServiceProductType serviceProductType) {
+            return serviceProductType.getKnowledgeLevel().getName() + " " + serviceProductType.getKnowledgeDomain().getName();
+        }
+    }    public KnowledgeDomain getKnowledgeDomain() {
+        return knowledgeDomain;
+    }
+
+
+
+    public ServiceProductType getParentType() {
+        return serviceProductTypeClosuresAsDescendant.stream().filter(productTypeClosure -> productTypeClosure.getDescendant().equals(this) && productTypeClosure.getDepth() == 1).map(ServiceProductTypeClosure::getAncestor).findFirst().orElse(this);
+    }
+
+    private void cascadeParentClosures(ServiceProductType parentType) {
+        // Closure relationship mapping
+        ServiceProductType nextParent = parentType;
+        ServiceProductType previousParent = null;
+        int depth = 1;
+        while (nextParent != previousParent) {
+            previousParent = nextParent;
+            ServiceProductTypeClosure serviceProductTypeClosure = new ServiceProductTypeClosure(nextParent, this, depth);
+
+            serviceProductTypeClosuresAsDescendant.add(serviceProductTypeClosure);
+            nextParent.serviceProductTypeClosuresAsAncestor.add(serviceProductTypeClosure);
+            nextParent = nextParent.getParentType();
+            depth++;
+        }
 
     }
+
+    public void setParentType(ServiceProductType parentType) {
+        Set<ServiceProductType> allParents = parentType.getAllParentTypes();
+        if (allParents.contains(this))
+            throw new CircularHierarchyException("Circular hierarchy detected: " + this + " is already parent of " + parentType);
+
+        cascadeParentClosures(parentType);
+    }
+
+    public Set<ServiceProductType> getAllParentTypes() {
+        return serviceProductTypeClosuresAsDescendant.stream().filter(serviceProductTypeClosure -> serviceProductTypeClosure.getDepth() > 0).map(ServiceProductTypeClosure::getAncestor).collect(Collectors.toSet());
+    }
+
+
+
+
+
+
+
+
+
+
+
 
 
 }

@@ -1,11 +1,9 @@
 package com.futuredyme.Data.Generic;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.StudentService;
-import jakarta.persistence.criteria.CriteriaBuilder;
 
 import java.util.*;
 
@@ -33,7 +31,7 @@ public class PersonCache implements PersonRegistryReadOnly {
                                             if (apply != null) personUserPartyRoleMap.put(apply, userPartyRole);
                                         });
 
-        personUserPartyRoleMap.values().stream().map(userPartyRole -> userPartyRole.getServiceRoleType().getServiceProductType().getKnowledgeLevel()).distinct().forEach(knowledgeLevelSet::add);
+        personUserPartyRoleMap.values().stream().map(userPartyRole -> userPartyRole.getServiceProductType().getKnowledgeLevel()).distinct().forEach(knowledgeLevelSet::add);
 
     }
 
@@ -49,6 +47,6 @@ public class PersonCache implements PersonRegistryReadOnly {
     public List<UserPartyRole> serviceUserRolesInYear(int knowledgeLevelOrdinal) {
         KnowledgeLevel knowledgeLevel = knowledgeLevelMap.get(knowledgeLevelOrdinal);
         if (knowledgeLevel == null ) return new ArrayList<>();
-        return personUserPartyRoleMap.values().stream().filter(entry -> entry.getServiceRoleType().getServiceProductType().getKnowledgeLevel().equals(knowledgeLevel)).toList();
+        return personUserPartyRoleMap.values().stream().filter(entry -> entry.getServiceProductType().getKnowledgeLevel().equals(knowledgeLevel)).toList();
     }
 }

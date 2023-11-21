@@ -6,9 +6,9 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Data.Generic.Services.ServiceProductType;
+import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
+import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.ElectiveDTO;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.ElectivePreferenceDTO;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.StudentDTO;
@@ -19,6 +19,7 @@ import org.hibernate.Transaction;
 import org.hibernate.graph.GraphSemantic;
 import org.hibernate.graph.RootGraph;
 import org.hibernate.query.Query;
+import org.hibernate.query.SelectionQuery;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 
@@ -47,10 +48,12 @@ public class ElectiveService {
 
     public static List<ServiceProductCycleOrder> getServiceProductOrdersFromUserRoleIds(Session session, Set<Integer> idSet) {
         RootGraph<ServiceProductCycleOrder> entityGraph = session.createEntityGraph(ServiceProductCycleOrder.class, "graph.serviceProductCycleOrder");
-        Query<ServiceProductCycleOrder> namedQuery = session.createNamedQuery("ServiceProductCycleOrder.findByServiceUserId", ServiceProductCycleOrder.class);
-        namedQuery.setParameter("serviceUserIdSet", idSet);
-        namedQuery.setEntityGraph(entityGraph, GraphSemantic.FETCH);
-        List<ServiceProductCycleOrder> resultList = namedQuery.getResultList();
+        SelectionQuery<ServiceProductCycleOrder> selectionQuery = session.createSelectionQuery("from ServiceProductCycleOrder spco " +
+                "inner join UserPartyRole upr on upr = spco.serviceUser " +
+                "where upr.id in :serviceUserIdSet", ServiceProductCycleOrder.class);
+        selectionQuery.setParameter("serviceUserIdSet", idSet);
+        selectionQuery.setEntityGraph(entityGraph, GraphSemantic.FETCH);
+        List<ServiceProductCycleOrder> resultList = selectionQuery.getResultList();
         return resultList;
     }
 
@@ -64,9 +67,7 @@ public class ElectiveService {
 
             KnowledgeLevel knowledgeLevel = AcademicDataService.getKnowledgeLevel(yearGroupRankInt, session);
 
-            Set<ServiceProductType> serviceProductTypeSet = AcademicDataService.getServiceProductTypeSet(session, knowledgeLevel);
-
-            List<UserPartyRole> yearGroup = StudentService.getYearGroupsByServiceProductTypeSet(session, serviceProductTypeSet);
+            List<UserPartyRole> yearGroup = StudentService.getUserPartyRolesByKnowledgeLevel(session, knowledgeLevel).stream().filter(role -> role.getName().equals(PartyTypes.STUDENT_USER_ROLE_NAME)).toList();
             List<StudentDTO> studentDTOList = StudentService.getStudentDTOs(yearGroup, session);
 
             Set<Integer> studentIdList = studentDTOList.stream().map(StudentDTO::id).collect(Collectors.toSet());
@@ -141,10 +142,13 @@ public class ElectiveService {
 
 
         RootGraph<ServiceProductCycleOrderItem> entityGraph = session.createEntityGraph(ServiceProductCycleOrderItem.class, "ServiceProductCycleOrderItem.Graph");
-        return session.createNamedQuery("ServiceProductCycleOrderItem.findByServiceProductCycleOrder_ServiceUser_Id", ServiceProductCycleOrderItem.class)
+        List<ServiceProductCycleOrderItem> idSet = session.createSelectionQuery("from ServiceProductCycleOrderItem spcoi " +
+                        "inner join ServiceProductCycleOrder spco on spcoi.serviceProductCycleOrder = spco " +
+                        "where spco.serviceUser.id in :idSet", ServiceProductCycleOrderItem.class)
                 .setParameter("idSet", userRoleIdSet)
                 .setEntityGraph(entityGraph, GraphSemantic.FETCH)
                 .getResultList();
+        return idSet;
     }
 
     @NotNull
@@ -190,7 +194,7 @@ public class ElectiveService {
                             // Order Items have a composite key so we need a nested map of service user ID, then schema UUID.
                             Map<Integer, Map<UUID, ServiceProductCycleOrderItem>> userIdToUuidToCycleOrderMap = electiveRankingsFromPartyIds.stream().collect(Collectors.toMap(
                                     serviceProductCycleOrder -> serviceProductCycleOrder.getServiceUser().getId(),
-                                    electiveRanking -> electiveRanking.getElectives().stream().collect(Collectors.toMap(
+                                    electiveRanking -> electiveRanking.getOrderItems().stream().collect(Collectors.toMap(
                                             spcoi -> spcoi.getserviceProductCycleSchema().getId(),
                                             Function.identity()
                                     ))

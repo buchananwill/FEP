@@ -8,7 +8,7 @@ import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.EducationScheduling.School.Groundworks;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Development.TimerLogger;
-import com.futuredyme.Sandbox.CoreTypes.InitializeTypes;
+import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -46,7 +46,7 @@ public class GroundworksByAcademicLevelOnly implements Groundworks {
 
         List<UserPartyRole> usersToAllocate = new ArrayList<>();
         for (UserPartyRole userPartyRole : userPartyRoleList) {
-            KnowledgeLevel knowledgeDomain = userPartyRole.getServiceRoleType().getServiceProductType().getKnowledgeLevel();
+            KnowledgeLevel knowledgeDomain = userPartyRole.getServiceProductType().getKnowledgeLevel();
             if (knowledgeDomain.equals(knowledgeLevel)) {
                 usersToAllocate.add(userPartyRole);
             }
@@ -56,7 +56,7 @@ public class GroundworksByAcademicLevelOnly implements Groundworks {
         TimerLogger timerLogger = new TimerLogger();
         timerLogger.log("Beginning year group allocation: " + knowledgeLevel.toString());
 
-        List<MultiLayerCycleBox> formGroupBoxes = cycleBoxBuilder.createFormGroupCycleBoxes(knowledgeLevel, usersToAllocate, InitializeTypes.LOWER_SCHOOL_TUTOR_GROUP_SIZE);
+        List<MultiLayerCycleBox> formGroupBoxes = cycleBoxBuilder.createFormGroupCycleBoxes(knowledgeLevel, usersToAllocate, AcademicConstants.LOWER_SCHOOL_TUTOR_GROUP_SIZE);
         timerLogger.log("Make the form boxes first.");
 
         MultiLayerCycleBox academicLevelCycleBox = generateYearGroupBox(knowledgeLevel);

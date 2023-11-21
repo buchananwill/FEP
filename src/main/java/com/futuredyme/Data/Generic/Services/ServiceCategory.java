@@ -3,23 +3,32 @@ package com.futuredyme.Data.Generic.Services;
 
 import com.futuredyme.Data.Generic.Interfaces.IntegerIdentifiable;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import jakarta.persistence.*;
 import org.hibernate.Session;
 
-import java.util.*;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
 
 @Entity
 public class ServiceCategory implements IntegerIdentifiable {
 
     @Column(unique = true)
-    String name = "";
+    String name;
     @Id
     @GeneratedValue
     private Integer id;
     private String knowledgeDomainDescriptor;
+    @OneToMany(mappedBy = "serviceCategory", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    private Collection<KnowledgeDomain> knowledgeDomains = new HashSet<>();
     private String knowledgeLevelDescriptor;
-    @OneToMany(mappedBy = "serviceCategory")
-    private Collection<ServiceProductType> serviceProductType;
+    @OneToMany(mappedBy = "serviceCategory", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    private Collection<KnowledgeLevel> knowledgeLevels = new HashSet<>();
+    @OneToMany(mappedBy = "serviceCategory", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    private Collection<ServiceProductType> serviceProductTypes = new HashSet<>();
+
     protected ServiceCategory() {
     }
 
@@ -86,22 +95,36 @@ public class ServiceCategory implements IntegerIdentifiable {
         if (name.isEmpty()) name = "unnamed conceptual asset type";
     }
 
-    public Collection<ServiceProductType> getServiceProductType() {
-        return serviceProductType;
+    public Collection<ServiceProductType> getServiceProductTypes() {
+        return serviceProductTypes;
     }
 
-    public void setServiceProductType(Collection<ServiceProductType> serviceProductType) {
-        this.serviceProductType = serviceProductType;
+    protected void setServiceProductTypes(Collection<ServiceProductType> serviceProductTypes) {
+        this.serviceProductTypes = serviceProductTypes;
+    }
+
+    public Collection<KnowledgeLevel> getKnowledgeLevels() {
+        return knowledgeLevels;
+    }
+
+    protected void setKnowledgeLevels(Collection<KnowledgeLevel> knowledgeLevels) {
+        this.knowledgeLevels = knowledgeLevels;
+    }
+
+    public Collection<KnowledgeDomain> getKnowledgeDomains() {
+        return knowledgeDomains;
+    }
+
+    protected void setKnowledgeDomains(Collection<KnowledgeDomain> knowledgeDomains) {
+        this.knowledgeDomains = knowledgeDomains;
     }
 
     public static class Builder{
-        private final Session session;
         private String name = null;
         private String knowledgeDomainDescriptor;
         private String knowledgeLevelDescriptor;
 
-        public Builder(Session session) {
-            this.session = session;
+        public Builder() {
         }
 
         private String getKnowledgeDomainDescriptor() {
@@ -126,7 +149,7 @@ public class ServiceCategory implements IntegerIdentifiable {
             if (name == null) throw new IllegalArgumentException("No Name Supplied: " + this);
 
             ServiceCategory serviceCategory = new ServiceCategory(this);
-            session.persist(serviceCategory);
+
 
 
 

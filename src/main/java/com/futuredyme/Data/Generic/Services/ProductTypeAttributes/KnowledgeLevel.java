@@ -29,14 +29,12 @@ import java.util.Set;
                 )
         }
 )
-@Table(
-        name = "knowledge_level",
-        uniqueConstraints = {
-                @UniqueConstraint(columnNames = "name")
-        }
-)
+@Table(name = "knowledge_level", uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"name"}),
+        @UniqueConstraint(name = "uc_knowledgelevel", columnNames = {"level_ordinal", "service_category_id"})
+})
 public class KnowledgeLevel implements IntegerIdentifiable {
-    @Basic
+    @Basic(fetch = FetchType.EAGER)
     String name;
     @Id
     @GeneratedValue
@@ -47,6 +45,7 @@ public class KnowledgeLevel implements IntegerIdentifiable {
             unique = true,
             nullable = false
     )
+    @Basic(fetch = FetchType.EAGER)
     private Integer levelOrdinal;
 
 
@@ -61,6 +60,7 @@ public class KnowledgeLevel implements IntegerIdentifiable {
         this.setName(name);
         this.serviceCategory = serviceCategory;
         this.levelOrdinal = levelOrdinal;
+        serviceCategory.getKnowledgeLevels().add(this);
     }
 
     protected KnowledgeLevel() {

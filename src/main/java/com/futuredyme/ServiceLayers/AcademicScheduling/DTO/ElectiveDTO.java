@@ -28,6 +28,10 @@ public class ElectiveDTO {
         String string = mappedElement.getName();
         int indexOf = string.indexOf(": ")+1;
         String substring2 = string.substring(indexOf).replace("_", " ").trim();
+        indexOf = substring2.indexOf(": ")+1;
+        if (indexOf >= 0) {
+            substring2 = substring2.substring(indexOf).trim();
+        }
         if (substring2.equals("RS") || substring2.equals("GP")) return substring2;
         String trimmed = StringUtils.toTitleCase(substring2).trim();
 

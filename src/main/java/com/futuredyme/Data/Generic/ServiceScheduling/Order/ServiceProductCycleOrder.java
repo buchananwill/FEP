@@ -2,8 +2,8 @@ package com.futuredyme.Data.Generic.ServiceScheduling.Order;
 
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import jakarta.persistence.*;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "ServiceProductCycleOrder", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_id", columnNames = {"serviceUser_id"})
+        @UniqueConstraint(name = "uc_id", columnNames = {"service_user_id"})
 })
 @NamedQueries({
         @NamedQuery(name = "ServiceProductCycleOrder.findByServiceUserId", query = "select s from ServiceProductCycleOrder s where s.serviceUser.id in :serviceUserIdSet")
@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "serviceProductCycleOrderItems", subgraph = "subgraph.serviceProductCycleOrderItems"),
-                @NamedAttributeNode(value = "serviceUser")
+                @NamedAttributeNode(value = "serviceUser", subgraph = "serviceUser.subgraph")
         },
         subgraphs = {
                 @NamedSubgraph(
@@ -35,6 +35,12 @@ import java.util.stream.Collectors;
                                 @NamedAttributeNode(value = "preferencePosition"),
                                 @NamedAttributeNode(value = "isActive"),
                                 @NamedAttributeNode(value = "assignedCarouselOption")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "serviceUser.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id")
                         }
                 )
         }
@@ -48,6 +54,7 @@ public class ServiceProductCycleOrder {
     private List<ServiceProductCycleOrderItem> serviceProductCycleOrderItems = new ArrayList<>();
 
     @OneToOne
+    @JoinColumn(name = "service_user_id")
     private UserPartyRole serviceUser;
 
     /**
@@ -59,7 +66,7 @@ public class ServiceProductCycleOrder {
     /**
      * All native code instances must use this constructor to ensure UUID is set.
      * */
-    public ServiceProductCycleOrder(UserPartyRole serviceUser) {
+    public ServiceProductCycleOrder(@NotNull UserPartyRole serviceUser) {
         setId(UUID.randomUUID());
         this.serviceUser = serviceUser;
     }
@@ -80,66 +87,21 @@ public class ServiceProductCycleOrder {
         this.serviceUser = serviceUser;
     }
 
-    public List<ServiceProductCycleOrderItem> getElectives() {
+    public List<ServiceProductCycleOrderItem> getOrderItems() {
         return serviceProductCycleOrderItems;
-    }
-
-    public void setElectives(List<ServiceProductCycleOrderItem> serviceProductCycleOrderItems) {
-        this.serviceProductCycleOrderItems = serviceProductCycleOrderItems;
-        serviceProductCycleOrderItems.sort(Comparator.comparing(ServiceProductCycleOrderItem::getPreferencePosition));
-    }
-
-    public boolean addCourse(ServiceProductCycleSchema electiveServiceProductCycleSchema) {
-
-
-        boolean noneMatch = serviceProductCycleOrderItems.stream().noneMatch(elective -> elective.getserviceProductCycleSchema().equals(electiveServiceProductCycleSchema));
-
-        if (noneMatch)  {
-            ServiceProductCycleOrderItem serviceProductCycleOrderItem = new ServiceProductCycleOrderItem();
-            serviceProductCycleOrderItem.setCourse(electiveServiceProductCycleSchema);
-            serviceProductCycleOrderItem.setElectiveRanking(this);
-            serviceProductCycleOrderItems.add(serviceProductCycleOrderItem);
-            return true;
-        } else return false;
     }
 
     @PrePersist
     private void confirmSequencePositions() {
         serviceProductCycleOrderItems.forEach(elective -> {
-            elective.setElectiveRanking(this);
+            elective.setServiceProductCycleOrder(this);
             int indexOf = serviceProductCycleOrderItems.indexOf(elective);
             elective.setPreferencePosition(indexOf);
         });
     }
 
-    public boolean removeCourse(ServiceProductCycleSchema electiveSubject) {
-        Optional<ServiceProductCycleOrderItem> any = serviceProductCycleOrderItems.stream().filter(elective -> elective.getserviceProductCycleSchema().equals(electiveSubject)).findAny();
-        if (any.isEmpty()) {
-            return false;
-        } else {
-            ServiceProductCycleOrderItem serviceProductCycleOrderItem = any.get();
-            return serviceProductCycleOrderItems.remove(serviceProductCycleOrderItem);
-        }
-    }
-
     public List<ServiceProductCycleOrderItem> getListOfActiveElectives() {
         return serviceProductCycleOrderItems.stream().filter(ServiceProductCycleOrderItem::isActive).toList();
-    }
-
-    public boolean swapActiveElectives(int activeElectiveIndex, int inactiveElectiveIndex) {
-        int size = serviceProductCycleOrderItems.size();
-        if (activeElectiveIndex >= size || inactiveElectiveIndex >= size) {
-            throw new IllegalArgumentException("Elective index out of range: " + size);
-        }
-        ServiceProductCycleOrderItem activeServiceProductCycleOrderItem = serviceProductCycleOrderItems.get(activeElectiveIndex);
-        ServiceProductCycleOrderItem inactiveServiceProductCycleOrderItem = serviceProductCycleOrderItems.get(inactiveElectiveIndex);
-        if (activeServiceProductCycleOrderItem.isActive() && !inactiveServiceProductCycleOrderItem.isActive()) {
-            activeServiceProductCycleOrderItem.setActive(false);
-            inactiveServiceProductCycleOrderItem.setActive(true);
-            return true;
-        }
-        return false;
-
     }
 
     public Set<Carousel> getSubscribedCarousels() {

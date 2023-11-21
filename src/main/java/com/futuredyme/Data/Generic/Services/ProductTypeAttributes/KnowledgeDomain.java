@@ -2,9 +2,12 @@ package com.futuredyme.Data.Generic.Services.ProductTypeAttributes;
 
 import com.futuredyme.Data.Generic.Interfaces.IntegerIdentifiable;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.Objects;
 
 
@@ -27,7 +30,7 @@ import java.util.Objects;
         }
 )
 public class KnowledgeDomain implements IntegerIdentifiable {
-    @Basic
+    @Basic(fetch = FetchType.EAGER)
     String name;
     @Id
     @GeneratedValue
@@ -44,6 +47,7 @@ public class KnowledgeDomain implements IntegerIdentifiable {
     public KnowledgeDomain(String name, ServiceCategory serviceCategory) {
         setName(name);
         this.serviceCategory = serviceCategory;
+        serviceCategory.getKnowledgeDomains().add(this);
     }
 
     protected KnowledgeDomain() {
@@ -66,18 +70,18 @@ public class KnowledgeDomain implements IntegerIdentifiable {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof KnowledgeDomain that)) return false;
-        return Objects.equals(name, that.getName()) && Objects.equals(serviceCategory, that.getServiceProductCategoryType());
+        return Objects.equals(name, that.getName()) && Objects.equals(serviceCategory, that.getServiceCategory());
     }
     @Basic
     public @NotNull String getName() {
         return name;
     }
 
-    public ServiceCategory getServiceProductCategoryType() {
+    public ServiceCategory getServiceCategory() {
         return serviceCategory;
     }
 
-    public void setServiceProductCategoryType(ServiceCategory serviceCategory) {
+    public void setServiceCategory(ServiceCategory serviceCategory) {
         this.serviceCategory = serviceCategory;
     }
 
@@ -87,10 +91,20 @@ public class KnowledgeDomain implements IntegerIdentifiable {
 
     @Override
     public String toString() {
-        return "ServiceProductCategory{" +
-                serviceCategory +
+        return "KnowledgeDomain{" +
+                serviceCategory.getName() +
                 ": '" + name + "'" +
                 '}';
     }
 
+    @OneToMany(mappedBy = "knowledgeDomain")
+    private Collection<ServiceProductType> serviceProductTypes = new HashSet<>();
+
+    public Collection<ServiceProductType> getServiceProductTypes() {
+        return serviceProductTypes;
+    }
+
+    public void setServiceProductTypes(Collection<ServiceProductType> serviceProductTypes) {
+        this.serviceProductTypes = serviceProductTypes;
+    }
 }

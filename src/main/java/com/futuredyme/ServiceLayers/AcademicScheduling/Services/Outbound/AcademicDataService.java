@@ -71,8 +71,8 @@ public class AcademicDataService {
     public static Set<ServiceProductType> getServiceProductTypeSet(Session session, KnowledgeLevel knowledgeLevel) {
         return new HashSet<>(
                 session.createSelectionQuery("from ServiceProductType spt " +
-                                "where spt.serviceCategory = :serviceCat", ServiceProductType.class)
-                        .setParameter("serviceCat", knowledgeLevel)
+                                "where spt.knowledgeLevel = :knowledgeLevel", ServiceProductType.class)
+                        .setParameter("knowledgeLevel", knowledgeLevel)
                         .getResultList()
         );
     }

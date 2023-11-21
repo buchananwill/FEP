@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Objects;
 
@@ -46,7 +47,7 @@ public class TimeSpan implements Comparable<TimeSpan> {
 //        return id;
 //    }
     @OneToMany(mappedBy = "timeSpan", fetch = FetchType.LAZY)
-    private Collection<CycleSubspan> cycleSubspans;
+    private Collection<CycleSubspan> cycleSubspans = new ArrayList<>();
 
     public TimeSpan(LocalTime startTimeDivision, LocalTime endTimeDivision) {
         if (startTimeDivision.isAfter(endTimeDivision)) {

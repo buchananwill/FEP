@@ -1,6 +1,7 @@
 package com.futuredyme.Data.Generic.PhysicalEntities.Roles;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
+import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -19,7 +20,7 @@ public abstract class ServicePartyRole {
     @GeneratedValue
     protected Integer id;
 
-    @Basic
+    @Basic(fetch = FetchType.EAGER)
     protected String name = "";
     @Basic
     protected LocalDateTime startDate;
@@ -72,9 +73,12 @@ public abstract class ServicePartyRole {
         return this.partyAssignedToRole;
     }
 
-    public abstract ServicePartyRole setPartyAssignedToRole(Party partyProposedForRole);
+    public ServicePartyRole setPartyAssignedToRole(Party partyAssignedToRole) {
+        this.partyAssignedToRole = partyAssignedToRole;
+        return this;
+    }
 
 
-    public abstract ServicePartyRole setServiceRoleType(ServiceRoleType genericPartyRoleType);
+    public abstract ServicePartyRole setServiceProductType(ServiceProductType serviceProductType);
 
 }

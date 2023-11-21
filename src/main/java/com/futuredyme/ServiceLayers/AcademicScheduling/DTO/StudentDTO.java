@@ -2,7 +2,6 @@ package com.futuredyme.ServiceLayers.AcademicScheduling.DTO;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
-import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.StudentService;
 
 public record StudentDTO(Integer id, String name, int yearGroup) {
@@ -18,14 +17,14 @@ public record StudentDTO(Integer id, String name, int yearGroup) {
         Person apply = StudentService.convertPartyToPersonOrNull().apply(userPartyRole.getPartyAssignedToRole());
         String personalAndFamilyNames = apply.getPersonalAndFamilyNames();
         Integer partyRoleId = userPartyRole.getId();
-        int yearGroupInt = userPartyRole.getServiceRoleType().getServiceProductType().getKnowledgeLevel().getLevelOrdinal();
+        int yearGroupInt = userPartyRole.getServiceProductType().getKnowledgeLevel().getLevelOrdinal();
         return new StudentDTO(partyRoleId, personalAndFamilyNames, yearGroupInt);
 
     }
 
     public static StudentDTO extractFromUserRoleAndName(UserPartyRole studentRole, String studentName) {
 
-        int yearGroupInt = studentRole.getServiceRoleType().getServiceProductType().getKnowledgeLevel().getLevelOrdinal();
+        int yearGroupInt = studentRole.getServiceProductType().getKnowledgeLevel().getLevelOrdinal();
         int partyRoleId = studentRole.getId();
         return new StudentDTO(partyRoleId, studentName, yearGroupInt);
     }

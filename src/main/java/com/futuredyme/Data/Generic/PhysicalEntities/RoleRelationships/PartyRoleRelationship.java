@@ -6,6 +6,7 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import jakarta.persistence.*;
+import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDateTime;
 import java.util.Objects;
@@ -49,7 +50,7 @@ public class PartyRoleRelationship {
     LocalDateTime fromDate;
     LocalDateTime thruDate;
 
-    public PartyRoleRelationship(ServiceProductType serviceProductType, ProviderPartyRole provider, UserPartyRole user) {
+    public PartyRoleRelationship(@NotNull ServiceProductType serviceProductType,@NotNull ProviderPartyRole provider,@NotNull UserPartyRole user) {
         this.serviceProductType = serviceProductType;
         this.name = serviceProductType.getName();
         this.fromPartyRole = provider;

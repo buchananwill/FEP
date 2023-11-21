@@ -5,6 +5,8 @@ import com.futuredyme.Data.EducationScheduling.Carousel.CarouselOption;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import jakarta.persistence.*;
 
+import java.util.Objects;
+
 /**
  * ServiceProductCycleOrderItem
  * */
@@ -43,18 +45,25 @@ import jakarta.persistence.*;
 )
 
 @Entity
-@Table(name = "service_product_cycle_order_items")
+@Table(name = "service_product_cycle_order_items", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_serviceproductcycleorderitem", columnNames = {"service_product_cycle_order_id", "service_product_cycle_schema_id"})
+})
 @NamedQueries({
         @NamedQuery(name = "ServiceProductCycleOrderItem.findByServiceProductCycleOrder_ServiceUser_Id", query = "select s from ServiceProductCycleOrderItem s where s.serviceProductCycleOrder.serviceUser.id in :idSet")
 })
-@IdClass(ServiceProductCycleOrderItemKey.class)
+
+
 public class ServiceProductCycleOrderItem {
     @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
+    @Column(name = "id", nullable = false)
+    private Integer id;
+
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "service_product_cycle_order_id")
     private ServiceProductCycleOrder serviceProductCycleOrder;
 
-    @Id
+
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "service_product_cycle_schema_id")
     private ServiceProductCycleSchema serviceProductCycleSchema;
@@ -64,11 +73,21 @@ public class ServiceProductCycleOrderItem {
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     private CarouselOption assignedCarouselOption;
 
+    public Integer getId() {
+        return id;
+    }
+
+    protected void setId(Integer id) {
+        this.id = id;
+    }
+
     public ServiceProductCycleOrderItem() {
     }
 
-    public ServiceProductCycleOrderItem(ServiceProductCycleSchema serviceProductCycleSchema) {
+    public ServiceProductCycleOrderItem(ServiceProductCycleSchema serviceProductCycleSchema, ServiceProductCycleOrder serviceProductCycleOrder) {
         setCourse(serviceProductCycleSchema);
+        setServiceProductCycleOrder(serviceProductCycleOrder);
+        serviceProductCycleOrder.getOrderItems().add(this);
         setActive(true);
     }
 
@@ -96,7 +115,7 @@ public class ServiceProductCycleOrderItem {
         return serviceProductCycleOrder;
     }
 
-    public void setElectiveRanking(ServiceProductCycleOrder serviceProductCycleOrder) {
+    public void setServiceProductCycleOrder(ServiceProductCycleOrder serviceProductCycleOrder) {
         this.serviceProductCycleOrder = serviceProductCycleOrder;
     }
 
@@ -122,5 +141,17 @@ public class ServiceProductCycleOrderItem {
 
     public void setCarouselOption(CarouselOption carouselOption) {
         this.assignedCarouselOption = carouselOption;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof ServiceProductCycleOrderItem that)) return false;
+        return Objects.equals(serviceProductCycleOrder, that.getServiceProductCycleOrder()) && Objects.equals(serviceProductCycleSchema, that.getserviceProductCycleSchema());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(serviceProductCycleOrder, serviceProductCycleSchema);
     }
 }
