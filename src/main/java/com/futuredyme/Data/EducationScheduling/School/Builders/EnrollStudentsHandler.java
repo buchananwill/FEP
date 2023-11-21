@@ -9,7 +9,8 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryRegis
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -63,7 +64,7 @@ public class EnrollStudentsHandler {
             return;
         Set<ServiceProductCycleSchema> electiveServiceProductCycleSchemaSet = new HashSet<>(personToElectivesMap.get(userRole));
         if (electiveServiceProductCycleSchemaSet.isEmpty()) return;
-        ServiceCategory currentServiceProductGroup = userRole.getServiceRoleType().getServiceProductType().getServiceCategory();
+        KnowledgeLevel currentServiceProductGroup = userRole.getServiceRoleType().getServiceProductType().getKnowledgeLevel();
         List<ServiceProductCycle> cyclesFromCarousel = cycleFactoryRegistryReadOnly.getCyclesFromCarousel(currentServiceProductGroup, electiveServiceProductCycleSchemaSet);
         cyclesFromCarousel.forEach(lessonCycleFromCarousel -> {
             if (!lessonCycleFromCarousel.hasEnrolledUser(userRole))

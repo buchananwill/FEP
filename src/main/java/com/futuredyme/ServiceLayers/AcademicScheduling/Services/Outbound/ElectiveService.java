@@ -6,7 +6,8 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.ElectiveDTO;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.ElectivePreferenceDTO;
@@ -61,9 +62,9 @@ public class ElectiveService {
         try {
             tx = session.beginTransaction();
 
-            ServiceCategory serviceCategory = AcademicDataService.getYearGroupServiceCategory(yearGroupRankInt, session);
+            KnowledgeLevel knowledgeLevel = AcademicDataService.getKnowledgeLevel(yearGroupRankInt, session);
 
-            Set<ServiceProductType> serviceProductTypeSet = AcademicDataService.getServiceProductTypeSet(session, serviceCategory);
+            Set<ServiceProductType> serviceProductTypeSet = AcademicDataService.getServiceProductTypeSet(session, knowledgeLevel);
 
             List<UserPartyRole> yearGroup = StudentService.getYearGroupsByServiceProductTypeSet(session, serviceProductTypeSet);
             List<StudentDTO> studentDTOList = StudentService.getStudentDTOs(yearGroup, session);

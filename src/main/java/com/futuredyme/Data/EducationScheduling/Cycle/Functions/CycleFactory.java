@@ -7,7 +7,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCac
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFunctions.AllocationCostFunction;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
 
 public class CycleFactory implements TaskSource<CycleFactory>, Observer {
 
-    static private final Map<ServiceCategory, AtomicInteger> serviceProductBasisLessonCounterMap = new HashMap<>();
+    static private final Map<KnowledgeDomain, AtomicInteger> serviceProductBasisLessonCounterMap = new HashMap<>();
 
     protected final ServiceProductCycle serviceProductCycle;
     protected final PriorityQueue<EntryToken<CycleFactory>> lessonAllocationTokens = new PriorityQueue<>((token1, token2) -> token2.size() - token1.size());
@@ -87,13 +87,13 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
 
         setProviderBandwidth(new CategoryBandwidthToken(
                 UUID.randomUUID(),
-                serviceProductCycleSchema.getServiceProductType().getServiceCategory(),
-                serviceProductCycleSchema.getServiceProductType().getParentType().getServiceCategory(),
+                serviceProductCycleSchema.getServiceProductType().getKnowledgeDomain(),
+                serviceProductCycleSchema.getServiceProductType().getKnowledgeLevel(),
                 serviceProductCycleSchema.getDefaultSchemaBandwidth()));
     }
 
     private void setIdealPeriods(List<Integer> lessonAllocationTokens) {
-        ServiceCategory subject = serviceProductCycle.getSubject();
+        KnowledgeDomain subject = serviceProductCycle.getSubject();
         AtomicInteger atomicInteger = serviceProductBasisLessonCounterMap.computeIfAbsent(subject, k -> new AtomicInteger());
         for (int idealLessonIndex = 0; idealLessonIndex < lessonAllocationTokens.size(); idealLessonIndex++) {
             idealPeriods.add(timetableQuery.getIdealPeriod(atomicInteger.getAndIncrement()));

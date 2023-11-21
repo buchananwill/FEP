@@ -1,6 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
@@ -13,12 +13,12 @@ import java.util.stream.Collectors;
 public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
 
     private final Set<ServiceProductCycle> serviceProductCyclesSnapshot;
-    private final Map<ServiceCategory, Map<CycleSubspan, Set<ServiceProductCycle>>> exclusionCacheSnapshot;
-    private final Map<ServiceCategory, Map<CycleSubspanGroup, Set<ServiceProductCycle>>> lessonTimeCycleOverlapCache = new HashMap<>();
+    private final Map<KnowledgeDomain, Map<CycleSubspan, Set<ServiceProductCycle>>> exclusionCacheSnapshot;
+    private final Map<KnowledgeDomain, Map<CycleSubspanGroup, Set<ServiceProductCycle>>> lessonTimeCycleOverlapCache = new HashMap<>();
 
     public LessonCyclesSnapshot(
             Set<ServiceProductCycle> serviceProductCyclesSnapshot,
-            HashMap<ServiceCategory, Map<CycleSubspan, Set<ServiceProductCycle>>> exclusionCacheSnapshot
+            HashMap<KnowledgeDomain, Map<CycleSubspan, Set<ServiceProductCycle>>> exclusionCacheSnapshot
     ) {
         this.serviceProductCyclesSnapshot = serviceProductCyclesSnapshot;
         this.exclusionCacheSnapshot = exclusionCacheSnapshot;
@@ -30,7 +30,7 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
 
 
     @Override
-    public int getPeakConcurrencyAcrossThisCombinedCycleSubSpan(ServiceCategory subject, CycleSubspanGroup cycleSubSpanGroup) {
+    public int getPeakConcurrencyAcrossThisCombinedCycleSubSpan(KnowledgeDomain subject, CycleSubspanGroup cycleSubSpanGroup) {
         Optional<Integer> maxConcurrency = cycleSubSpanGroup.streamPeriods()
                 .map(timetablePeriod -> this.getConcurrency(subject, timetablePeriod))
                 .max(Comparator.naturalOrder());
@@ -38,12 +38,12 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
     }
 
 @Override
-    public Set<ServiceProductCycle> getCycleOverlaps(ServiceCategory subject, CycleSubspanGroup cycleSubSpanGroup) {
+    public Set<ServiceProductCycle> getCycleOverlaps(KnowledgeDomain subject, CycleSubspanGroup cycleSubSpanGroup) {
     Map<CycleSubspanGroup, Set<ServiceProductCycle>> subjectSpecificLessonTimeOverlaps = lessonTimeCycleOverlapCache.computeIfAbsent(subject, k -> new HashMap<>());
     return subjectSpecificLessonTimeOverlaps.computeIfAbsent(cycleSubSpanGroup, k -> this.buildNewOverlapCache(subject, cycleSubSpanGroup));
     }
 
-    private Set<ServiceProductCycle> buildNewOverlapCache(ServiceCategory subject, CycleSubspanGroup cycleSubSpanGroup) {
+    private Set<ServiceProductCycle> buildNewOverlapCache(KnowledgeDomain subject, CycleSubspanGroup cycleSubSpanGroup) {
         Map<CycleSubspan, Set<ServiceProductCycle>> subjectExclusionCache = exclusionCacheSnapshot.computeIfAbsent(subject, k -> new HashMap<>());
 
         return cycleSubSpanGroup.streamPeriods()
@@ -54,17 +54,17 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
     }
 
     @Override
-    public List<ServiceCategory> getAllSubjects() {
+    public List<KnowledgeDomain> getAllSubjects() {
         return serviceProductCyclesSnapshot.stream()
                 .map(ServiceProductCycle::getCourse)
                 .map(ServiceProductCycleSchema::getServiceProductType)
-                .map(ServiceProductType::getServiceCategory)
+                .map(ServiceProductType::getKnowledgeDomain)
                 .collect(Collectors.toSet())
                 .stream().toList();
     }
 
     @Override
-    public int getConcurrency(ServiceCategory subject, CycleSubspan cycleSubSpan) {
+    public int getConcurrency(KnowledgeDomain subject, CycleSubspan cycleSubSpan) {
         Set<CategoryBandwidthToken> tokenSet = new HashSet<>();
         for (ServiceProductCycle lessonCycle : serviceProductCyclesSnapshot) {
             if (lessonCycle.getSubject().equals(subject)) {

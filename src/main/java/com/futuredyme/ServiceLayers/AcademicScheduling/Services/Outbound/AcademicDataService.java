@@ -2,10 +2,10 @@ package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 
-import com.futuredyme.Sandbox.CoreTypes.AcademicTypes;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.graph.GraphSemantic;
@@ -27,9 +27,9 @@ public class AcademicDataService {
         this.sessionFactory = sessionFactory;
     }
 
-    public static ServiceCategory getServiceProductCategory(Session session, String serviceCategoryName) {
-        return session.createSelectionQuery("from ServiceCategory spc " +
-                "where spc.name = :serviceCategoryName" , ServiceCategory.class)
+    public static KnowledgeDomain getServiceProductCategory(Session session, String serviceCategoryName) {
+        return session.createSelectionQuery("from KnowledgeDomain spc " +
+                "where spc.name = :serviceCategoryName" , KnowledgeDomain.class)
                 .setParameter("serviceCategoryName", serviceCategoryName)
                 .uniqueResult();
     }
@@ -49,7 +49,7 @@ public class AcademicDataService {
     }
 
 
-    public static List<ProviderPartyRole> getPersonProvidersForCategory(Session openSession, ServiceCategory key) {
+    public static List<ProviderPartyRole> getPersonProvidersForCategory(Session openSession, KnowledgeDomain key) {
         return openSession.createSelectionQuery("from ProviderPartyRole ppr " +
                         "join fetch ppr.partyAssignedToRole " +
                 "where ppr.providerRoleType.serviceProductType.serviceCategory = :categoryKey", ProviderPartyRole.class)
@@ -58,24 +58,21 @@ public class AcademicDataService {
                 .stream().filter(ppr -> ppr.getPartyAssignedToRole() instanceof Person).toList();
     }
 
-    public static ServiceCategory getYearGroupServiceCategory(Integer yearGroupRankInt, Session session) {
-        RootGraph<ServiceCategory> serviceCategoryAndType = session.createEntityGraph(ServiceCategory.class, "ServiceCategoryAndType");
-        return session.createSelectionQuery("from ServiceCategory sc " +
-                        "join fetch ServiceCategoryType sct on sct = sc.serviceCategoryType " +
-                        "where sct.name = :academicYear " +
-                        "and sc.name like :yearGroupStr", ServiceCategory.class)
-                .setParameter("academicYear", AcademicTypes.ACADEMIC_YEAR_NAME)
-                .setParameter("yearGroupStr", "%" + yearGroupRankInt + "%")
+    public static KnowledgeLevel getKnowledgeLevel(Integer yearGroupRankInt, Session session) {
+        RootGraph<KnowledgeLevel> serviceCategoryAndType = session.createEntityGraph(KnowledgeLevel.class, "ServiceCategoryAndType");
+        return session.createSelectionQuery("from KnowledgeLevel kl " +
+                        "where kl.levelOrdinal = :levelOrdinal", KnowledgeLevel.class)
+                .setParameter("levelOrdinal", yearGroupRankInt)
                 .setEntityGraph(serviceCategoryAndType, GraphSemantic.FETCH)
                 .uniqueResult();
     }
 
     @NotNull
-    public static Set<ServiceProductType> getServiceProductTypeSet(Session session, ServiceCategory serviceCategory) {
+    public static Set<ServiceProductType> getServiceProductTypeSet(Session session, KnowledgeLevel knowledgeLevel) {
         return new HashSet<>(
                 session.createSelectionQuery("from ServiceProductType spt " +
                                 "where spt.serviceCategory = :serviceCat", ServiceProductType.class)
-                        .setParameter("serviceCat", serviceCategory)
+                        .setParameter("serviceCat", knowledgeLevel)
                         .getResultList()
         );
     }

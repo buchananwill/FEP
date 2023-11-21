@@ -1,7 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -16,9 +16,9 @@ public interface CycleBoxRegistryReadOnly {
 
     @Nullable SingleLayerCycleBox getPersonBox(UserPartyRole person);
 
-    List<MultiLayerCycleBox> getFormGroupBoxes(ServiceCategory serviceProductGroup);
+    List<MultiLayerCycleBox> getFormGroupBoxes(KnowledgeLevel knowledgeLevel);
 
-    @Nullable MultiLayerCycleBox getYearGroupBox(ServiceCategory serviceProductGroup);
+    @Nullable MultiLayerCycleBox getYearGroupBox(KnowledgeLevel serviceProductGroup);
 
-    List<MultiLayerCycleBox> getIntersectingBoxes(ServiceCategory serviceProductGroup);
+    List<MultiLayerCycleBox> getIntersectingBoxes(KnowledgeLevel knowledgeLevel);
 }

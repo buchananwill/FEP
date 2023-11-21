@@ -1,6 +1,7 @@
 package com.futuredyme.Data.Generic.Services;
 
 import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import jakarta.persistence.*;
 
 import java.util.Objects;
@@ -24,11 +25,10 @@ import java.util.Objects;
                 ),
                 @NamedSubgraph(
                         name = "serviceCategory",
-                        type = ServiceCategory.class,
+                        type = KnowledgeDomain.class,
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "name"),
-                                @NamedAttributeNode(value = "serviceCategoryType")
                         }
                 )
         }

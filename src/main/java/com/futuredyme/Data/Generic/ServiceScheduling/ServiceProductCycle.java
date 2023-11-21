@@ -9,7 +9,7 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ServiceProduct;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.Tessellation.CanTessellate;
@@ -130,8 +130,8 @@ public ServiceProductCycle shallowCopyThisCycle() {
         this.completedStatus = buildStatus;
     }
 
-    public ServiceCategory getSubject() {
-        return serviceProductCycleSchema.getServiceProductType().getServiceCategory();
+    public KnowledgeDomain getSubject() {
+        return serviceProductCycleSchema.getServiceProductType().getKnowledgeDomain();
     }
 
     @Override

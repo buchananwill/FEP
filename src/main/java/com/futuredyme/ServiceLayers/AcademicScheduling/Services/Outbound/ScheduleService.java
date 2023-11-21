@@ -44,7 +44,7 @@ public class ScheduleService {
         String name = serviceProductCycle.getCourse().getServiceProductType().getName();
         String subjectName = name.length() > 9 ?  name.substring(9) : name;
         UUID id = serviceProductCycle.getId();
-        String cycleName = subjectName + " " + serviceProductCycle.getCourse().getYearGroupProductCategory().getName();
+        String cycleName = subjectName + " " + serviceProductCycle.getCourse().getKnowledgeLevel().getName();
         return new LessonCycleDTO(periodIdToVenuAssignmentUuidMap, new ArrayList<>(), new ArrayList<>(), requiredNumberOfPeriods, cycleName, subjectName, id.toString() );
     }
 

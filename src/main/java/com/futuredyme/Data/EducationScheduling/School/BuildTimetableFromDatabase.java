@@ -18,7 +18,8 @@ import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Scheduling.Models.*;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.HungarianAuction.Process.AllocationAuction;
 import com.futuredyme.Sandbox.CoreTypes.AcademicTypes;
@@ -112,11 +113,13 @@ public class BuildTimetableFromDatabase {
 
         List<ServiceProductCycleSchema> serviceProductCycleSchemaList = HibernateQuery.getFromServiceProductCycleSchema(openSession);
 
-        // Fetch Academic Year Service Product Type list.
-        List<ServiceProductType> academicYearProductTypes = HibernateQuery.findServiceProductTypeByServiceCategoryTypeName(openSession, AcademicTypes.ACADEMIC_YEAR_NAME);
+        // Fetch Academic Year Knowledge Level list.
+        List<KnowledgeLevel> knowledgeLevelByServiceCategoryName = HibernateQuery.findKnowledgeLevelByServiceCategoryName(openSession, AcademicTypes.SECONDARY_EDUCATION);
 
         // For each year group, fetch and map the Type to the Set of ProductTypes
-        Map<ServiceProductType, Set<ServiceProductType>> serviceProductTypesByYearGroupProductType = HibernateQuery.findServiceProductTypesByParentTypeAndDepth(openSession, new HashSet<>(academicYearProductTypes), 1);
+        Map<KnowledgeLevel, Set<ServiceProductType>> serviceProductTypesByYearGroupProductType = HibernateQuery.findServiceProductTypesByKnowledgeLevel(openSession, new HashSet<>(knowledgeLevelByServiceCategoryName));
+
+
 
         Set<ServiceProductType> subjectProductTypeSet = serviceProductTypesByYearGroupProductType.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
 
@@ -157,9 +160,9 @@ public class BuildTimetableFromDatabase {
          **/
         taskQueueBuilder = new TaskQueueBuilder(cycleBoxCache, juddCycleFactoryBuilder.getCycleFactoryRegistry());
         for (int i = 7; i < 14; i++) {
-            ServiceCategory yearGroupProductCategory = courseCache.getYearGroupServiceCategory(i);
-            groundworks.initializeAcademicLevel(yearGroupProductCategory);
-            taskQueueBuilder.addAcademicLevel(yearGroupProductCategory);
+            KnowledgeLevel knowledgeLevel = courseCache.getKnowledgeLevel(i);
+            groundworks.initializeAcademicLevel(knowledgeLevel);
+            taskQueueBuilder.addAcademicLevel(knowledgeLevel);
         }
 
 
@@ -175,7 +178,7 @@ public class BuildTimetableFromDatabase {
         AllocationAuction.AuctionState auctionState = preComputedQueueSchoolBuilder.processTaskBatchQueue();
 
         if (auctionState == AllocationAuction.AuctionState.SUCCESS) {
-            personCache.getAcademicLevelYearGroupSet()
+            personCache.getKnowledgeLevelSet()
                     .stream()
                     .filter(serviceProductGroup -> INTEGERS.contains(getYearGroupInt(serviceProductGroup)))
                     .forEach(preComputedQueueSchoolBuilder::buildCompletedCycles);
@@ -190,15 +193,15 @@ public class BuildTimetableFromDatabase {
     }
 
     private static void printMetricsToConsole(CourseCache courseCache, CycleFactoryBuilder juddCycleFactoryBuilder) {
-        Set<ServiceCategory> allSubjects = courseCache.getAllSubjects();
+        Set<KnowledgeDomain> allSubjects = courseCache.getAllSubjects();
 
         int grandTotal = 0;
 
-        for (Map.Entry<ServiceCategory, Integer> entry : allSubjects.stream().collect(Collectors.toMap(
+        for (Map.Entry<KnowledgeDomain, Integer> entry : allSubjects.stream().collect(Collectors.toMap(
                 Function.identity(),
                 subject -> ResourceMetrics.countSubjectPeriodRequirements(juddCycleFactoryBuilder.getCycleFactoryRegistry(), subject)
         )).entrySet()) {
-            ServiceCategory key = entry.getKey();
+            KnowledgeDomain key = entry.getKey();
             if (!key.getName().equals(CAROUSEL_SERVICE_PRODUCT_TYPE)) {
                 Integer value = entry.getValue();
                 grandTotal += value;
@@ -212,11 +215,11 @@ public class BuildTimetableFromDatabase {
     public AllSubjectsContactTimeDTO getFullSchoolSummary() {
         try (Session session = sessionFactory.openSession()) {
             prepareBuild(session);
-            Set<ServiceCategory> allSubjects = courseCache.getAllSubjects();
+            Set<KnowledgeDomain> allSubjects = courseCache.getAllSubjects();
 
             List<SubjectContactTimeDTO> responseList = new ArrayList<>();
 
-            Map<ServiceCategory, Integer> serviceProductCategoryIntegerMap = allSubjects.stream().collect(Collectors.toMap(
+            Map<KnowledgeDomain, Integer> serviceProductCategoryIntegerMap = allSubjects.stream().collect(Collectors.toMap(
                     Function.identity(),
                     subject -> {
                         Set<CycleFactory> factories = cycleFactoryRegistry.getFactories(subject);
@@ -226,8 +229,8 @@ public class BuildTimetableFromDatabase {
                     }
             ));
 
-            for (Map.Entry<ServiceCategory, Integer> entry : serviceProductCategoryIntegerMap.entrySet()) {
-                ServiceCategory key = entry.getKey();
+            for (Map.Entry<KnowledgeDomain, Integer> entry : serviceProductCategoryIntegerMap.entrySet()) {
+                KnowledgeDomain key = entry.getKey();
                 if (!key.getName().equals(AcademicTypes.CAROUSEL_SERVICE_PRODUCT_TYPE)) {
                     int teachers = countProviderRolesForCategory(session, key);
                     Integer periods = entry.getValue();
@@ -240,15 +243,15 @@ public class BuildTimetableFromDatabase {
         }
     }
 
-    private static int countProviderRolesForCategory(Session openSession, ServiceCategory key) {
+    private static int countProviderRolesForCategory(Session openSession, KnowledgeDomain key) {
         return AcademicDataService.getPersonProvidersForCategory(openSession, key).size();
     }
 
     public NamedNumberRecord getSingleSubjectByYearGroupBreakdown(String serviceProductCategoryName) {
-        Map<ServiceCategory, List<CycleFactory>> yearGroupServiceCategoryListMap = cycleFactoryRegistry.getFactories()
+        Map<KnowledgeLevel, List<CycleFactory>> yearGroupServiceCategoryListMap = cycleFactoryRegistry.getFactories()
                 .stream()
                 .filter(cycleFactory -> cycleFactory.getCourse().getServiceProductType().getServiceCategory().getName().equalsIgnoreCase(serviceProductCategoryName))
-                .collect(Collectors.groupingBy(cycleFactory -> cycleFactory.getServiceProductCycleSchema().getYearGroupProductCategory()));
+                .collect(Collectors.groupingBy(cycleFactory -> cycleFactory.getServiceProductCycleSchema().getKnowledgeLevel()));
 
         Map<String, Map<CategoryBandwidthToken, Integer>> yearGroupProductCategoryBandwidthTokenIntegerMap = new HashMap<>();
         extractStringMapFromYearGroupProductCategory(yearGroupServiceCategoryListMap, yearGroupProductCategoryBandwidthTokenIntegerMap);
@@ -259,7 +262,7 @@ public class BuildTimetableFromDatabase {
     }
 
 
-    private Set<ServiceCategory> getAllSubjectCategories() {
+    private Set<KnowledgeDomain> getAllSubjectCategories() {
         return courseCache.getAllSubjects();
     }
 

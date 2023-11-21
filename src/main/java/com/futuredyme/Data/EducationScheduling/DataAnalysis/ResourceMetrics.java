@@ -3,7 +3,8 @@ package com.futuredyme.Data.EducationScheduling.DataAnalysis;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CategoryBandwidthToken;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryRegistryReadOnly;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import org.jetbrains.annotations.NotNull;
 
@@ -15,10 +16,10 @@ import java.util.stream.Collectors;
 
 public class ResourceMetrics {
 
-    public static int countSubjectPeriodRequirements(CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly, ServiceCategory subject) {
-        Map<ServiceCategory, List<CycleFactory>> serviceProductGroupListMap = cycleFactoryRegistryReadOnly.getFactories().stream()
+    public static int countSubjectPeriodRequirements(CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly, KnowledgeDomain subject) {
+        Map<KnowledgeLevel, List<CycleFactory>> serviceProductGroupListMap = cycleFactoryRegistryReadOnly.getFactories().stream()
                 .filter(cycleFactory -> cycleFactory.getCourse().getServiceProductType().getServiceCategory().getName().equalsIgnoreCase(subject.getName()))
-                .collect(Collectors.groupingBy(cycleFactory -> cycleFactory.getServiceProductCycleSchema().getYearGroupProductCategory()));
+                .collect(Collectors.groupingBy(cycleFactory -> cycleFactory.getServiceProductCycleSchema().getKnowledgeLevel()));
 
         Map<String, Map<CategoryBandwidthToken, Integer>> serviceProducGroupNameBandwidthTokenIntegerMap = new HashMap<>();
         extractStringMapFromYearGroupProductCategory(serviceProductGroupListMap, serviceProducGroupNameBandwidthTokenIntegerMap);
@@ -28,9 +29,9 @@ public class ResourceMetrics {
         return yearGroupNameToTotalContactTimeMap.values().stream().mapToInt(Integer::intValue).sum();
     }
 
-    public static void extractStringMapFromYearGroupProductCategory(Map<ServiceCategory, List<CycleFactory>> yearGroupProductCategoryListMap, Map<String, Map<CategoryBandwidthToken, Integer>> yearGroupProductCategoryBandwidthTokenIntegerMap) {
-        yearGroupProductCategoryListMap.forEach((yearGroupProductCategory, cycleFactoryList) -> {
-            Map<CategoryBandwidthToken, Integer> categoryBandwidthTokenIntegerMap = yearGroupProductCategoryBandwidthTokenIntegerMap.computeIfAbsent(yearGroupProductCategory.getName(), k -> new HashMap<>());
+    public static void extractStringMapFromYearGroupProductCategory(Map<KnowledgeLevel, List<CycleFactory>> knowledgeLevelListMapListMap, Map<String, Map<CategoryBandwidthToken, Integer>> knowledgeLevelBandwidthTokenIntegerMap) {
+        knowledgeLevelListMapListMap.forEach((yearGroupProductCategory, cycleFactoryList) -> {
+            Map<CategoryBandwidthToken, Integer> categoryBandwidthTokenIntegerMap = knowledgeLevelBandwidthTokenIntegerMap.computeIfAbsent(yearGroupProductCategory.getName(), k -> new HashMap<>());
             compileBandwidthTokenIntegerMap(cycleFactoryList, categoryBandwidthTokenIntegerMap);
         });
     }

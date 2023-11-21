@@ -9,34 +9,71 @@ import java.time.LocalDateTime;
  * Class needs Builder or Factory pattern to safeguard PartyRoleType null exception.
  * */
 
-@MappedSuperclass
+@Entity
+@Inheritance(
+        strategy = InheritanceType.JOINED
+)
 public abstract class ServicePartyRole {
+
+    @Id
+    @GeneratedValue
+    protected Integer id;
+
+    @Basic
+    protected String name = "";
+    @Basic
+    protected LocalDateTime startDate;
+    @Basic
+    protected LocalDateTime thruDate;
+
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
+    protected Party partyAssignedToRole;
+
 
     public ServicePartyRole() {
     }
 
-    public abstract LocalDateTime getStartDate();
+    public LocalDateTime getStartDate() {
+        return this.startDate;
+    }
 
-    public abstract void setStartDate(LocalDateTime startDate);
+    public void setStartDate(LocalDateTime startDate) {
+        this.startDate = startDate;
+    }
 
-    public abstract LocalDateTime getThruDate();
+    public LocalDateTime getThruDate() {
+        return this.thruDate;
+    }
 
-    public abstract void setThruDate(LocalDateTime thruDate);
+    public void setThruDate(LocalDateTime thruDate) {
+        this.thruDate = thruDate;
+    }
 
-    public abstract Integer getId();
+
+    public Integer getId() {
+        return id;
+    }
+
+    protected void setId(Integer id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return this.name;
+    }
+
+    public ServicePartyRole setName(String name) {
+        this.name = name;
+        return this;
+    }
 
 
-    public abstract String getName();
-
-    public abstract ServicePartyRole setName(String name);
-
-    @ManyToOne
-    public abstract Party getPartyAssignedToRole();
+    public Party getPartyAssignedToRole() {
+        return this.partyAssignedToRole;
+    }
 
     public abstract ServicePartyRole setPartyAssignedToRole(Party partyProposedForRole);
 
-    @ManyToOne
-    public abstract ServiceRoleType getServiceRoleType();
 
     public abstract ServicePartyRole setServiceRoleType(ServiceRoleType genericPartyRoleType);
 

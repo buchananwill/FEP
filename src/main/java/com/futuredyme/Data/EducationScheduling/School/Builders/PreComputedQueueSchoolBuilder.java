@@ -5,7 +5,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryRegistryReadOnly;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCache;
 import com.futuredyme.Data.EducationScheduling.School.TaskQueueBuilder;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
 import com.futuredyme.Data.HungarianAuction.Process.*;
 import com.futuredyme.Data.Generic.PersonRegistryReadOnly;
@@ -146,7 +146,7 @@ public class PreComputedQueueSchoolBuilder {
     }
 
 
-    public void buildCompletedCycles(ServiceCategory serviceProductGroup) {
+    public void buildCompletedCycles(KnowledgeLevel serviceProductGroup) {
 
         MultiLayerCycleBox academicLevelBox = cycleBoxRegistryReadOnly.getYearGroupBox(serviceProductGroup);
         List<? extends CycleFactory> academicLevelFactories = cycleFactoryRegistryReadOnly.getFactories(academicLevelBox);

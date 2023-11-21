@@ -1,13 +1,13 @@
 package com.futuredyme.Sandbox.CoreTypes;
 
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.InteractionBasedValidation;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
-import com.futuredyme.Data.Generic.Services.ServiceCategoryType;
-import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroupType;
 import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.PartyRelationshipType;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetGroupType;
 import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetType;
-import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRoleType;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
@@ -16,13 +16,13 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.futuredyme.Sandbox.CoreTypes.AcademicTypes.TEACHING;
+import static com.futuredyme.Sandbox.CoreTypes.AcademicTypes.SECONDARY_EDUCATION;
 
 
 @Component
 public class InitializeTypes {
 
-    private static final String APPLIED_SKILL = "Applied_skill";
+    public static final String ATTENDANCE = "Attendance";
     private final SessionFactory sessionFactory;
 
     public static final int ENTRY_YEAR_AT_SECONDARY_UK = 7;
@@ -55,8 +55,8 @@ public class InitializeTypes {
         this.sessionFactory = sessionFactory;
     }
 
-    public static int getLevel(ServiceCategory serviceCategory) {
-        String parentName = serviceCategory.getName();
+    public static int getLevel(KnowledgeDomain knowledgeDomain) {
+        String parentName = knowledgeDomain.getName();
         int colonPosition = parentName.indexOf(":");
         return Integer.parseInt(parentName.substring(0, colonPosition));
     }
@@ -85,104 +85,69 @@ public class InitializeTypes {
             session.persist(YEAR_GROUP_COHORT);
 
             // Service Product Category Types
-            ServiceCategoryType.Builder catTypeBuilder = new ServiceCategoryType.Builder(session);
+            ServiceCategory.Builder categoryBuilder = new ServiceCategory.Builder(session);
 
             // I.e. the sharing and developing of skills.
-            ServiceCategoryType educational = catTypeBuilder.setName(AcademicTypes.EDUCATIONAL_CATEGORY_TYPE).build();
+            ServiceCategory secondaryEducation = categoryBuilder
+                    .setName(AcademicTypes.SECONDARY_EDUCATION)
+                    .setKnowledgeDomainDescriptor(AcademicTypes.ACADEMIC_SUBJECT_NAME)
+                    .setKnowledgeLevelDescriptor(AcademicTypes.ACADEMIC_YEAR_NAME)
+                    .build();
 
-            // I.e. the applying of a skill.
-            ServiceCategoryType appliedSkill = catTypeBuilder.setName(APPLIED_SKILL).build();
+            session.persist(secondaryEducation);
 
-            // I.e. the division of children on the basis of their age and/or level of educational development.
-            ServiceCategoryType academicYear = catTypeBuilder.setName(AcademicTypes.ACADEMIC_YEAR_NAME).build();
-
-            // I.e. the grouping of skills and knowledge into distinct domains for learning.
-            ServiceCategoryType academicSubject = catTypeBuilder.setName(AcademicTypes.ACADEMIC_SUBJECT_TYPE_NAME).build();
-
-            // Service Product Categories
-            ServiceCategory primaryEducation = new ServiceCategory(AcademicTypes.PRIMARY_EDUCATION, educational);
-            ServiceCategory secondaryEducation = new ServiceCategory(AcademicTypes.SECONDARY_EDUCATION, educational);
-            ServiceCategory higherEducation = new ServiceCategory(AcademicTypes.HIGHER_EDUCATION, educational);
-            ServiceCategory furtherEducation = new ServiceCategory(AcademicTypes.FURTHER_EDUCATION, educational);
-
-            session.persist(primaryEducation);
-            session.persist(higherEducation);
-            session.persist(furtherEducation);
 
             // I.e. the using of emotional intelligence to care for the individual.
-            ServiceCategory pastoralSupport = new ServiceCategory(AcademicTypes.PASTORAL_SUPPORT_CATEGORY, appliedSkill);
+            ServiceCategory pastoralSupport = new ServiceCategory.Builder(session)
+            .setName(AcademicTypes.PASTORAL_SUPPORT_CATEGORY)
+                    .setKnowledgeDomainDescriptor(AcademicTypes.SUPPORT_TYPE)
+                    .setKnowledgeLevelDescriptor(AcademicTypes.ACADEMIC_YEAR_NAME)
+                            .build();
             session.persist(pastoralSupport);
 
-            // I.e. the transmission of knowledge of skills.
-            ServiceCategory teachingCategory = new ServiceCategory(TEACHING, appliedSkill);
-            session.persist(teachingCategory);
-
+            InteractionBasedValidation attendance = new InteractionBasedValidation(ATTENDANCE);
 
             // Service Product Types
-            ServiceProductType teaching = new ServiceProductType.Builder(session)
-                    .setServiceProductCategory(teachingCategory)
-                    .setName(TEACHING)
-                    .build();
+            KnowledgeDomain knowledgeDomain = new KnowledgeDomain(SECONDARY_EDUCATION, secondaryEducation);
 
-            ServiceProductType secondaryTeaching = new ServiceProductType.Builder(session)
-                    .setServiceProductCategory(secondaryEducation)
-                    .setParentType(teaching)
-                    .setName(AcademicTypes.SECONDARY_SCHOOL_TEACHING)
-                    .build();
+            session.persist(knowledgeDomain);
+            session.persist(attendance);
 
-            ServiceProductType carouselTeaching = new ServiceProductType.Builder(session)
-                    .setParentType(teaching)
-                    .setName(AcademicTypes.CAROUSEL_SERVICE_PRODUCT_TYPE)
-                    .build();
-
-            ServiceProductType studentWelfare = new ServiceProductType.Builder(session)
-                    .setServiceProductCategory(pastoralSupport)
-                    .setName(AcademicTypes.STUDENT_WELFARE)
-                    .build();
-
-            ServiceProductType employmentServiceProductType = new ServiceProductType.Builder(session)
-                    .setParentType(secondaryTeaching)
-                    .setServiceProductCategory(teachingCategory)
-                    .setName(PartyTypes.EMPLOYMENT_TYPE_NAME)
-                    .build();
 
 //          Role Types
 
-            ServiceRoleType teachingRoleType = new ServiceRoleType.Builder(teaching)
-                    .build();
+////            ServiceRoleType teachingRoleType = new ServiceRoleType.Builder(teaching)
+////                    .build();
+////
+////            ServiceRoleType secondaryTeachingRoleType = new ServiceRoleType.Builder(secondaryTeaching)
+////                    .build();
+////
+////            ServiceRoleType employmentServiceRoleType = new ServiceRoleType.Builder(employmentServiceProductType)
+////                    .build();
+////
+////
+////            ServiceRoleType studentSupportRoleType = new ServiceRoleType.Builder(studentWelfare)
+////                    .setName(AcademicTypes.STUDENT_SUPPORT_CATEGORY_NAME)
+////                    .build();
+////            ServiceRoleType formGroup = new ServiceRoleType.Builder(studentWelfare)
+////                    .setName(PartyTypes.FORM_GROUP_ROLE_TYPE_NAME)
+////                    .build();
+//
+//            session.persist(teachingRoleType);
+//            session.persist(employmentServiceRoleType);
+//            session.persist(carouselTeaching);
+//            session.persist(teaching);
+//
+//            session.persist(secondaryTeachingRoleType);
+//            session.persist(employmentServiceProductType);
+//
+//            session.persist(studentSupportRoleType);
+//            session.persist(formGroup);
+//            session.persist(tutorGroup);
 
-            ServiceRoleType secondaryTeachingRoleType = new ServiceRoleType.Builder(secondaryTeaching)
-                    .build();
+            compileSubjects(session, secondaryEducation);
 
-            ServiceRoleType employmentServiceRoleType = new ServiceRoleType.Builder(employmentServiceProductType)
-                    .build();
-            ServiceRoleType tutorGroup = new ServiceRoleType.Builder(secondaryTeaching)
-                    .setPersonCanPerformRole(false)
-                    .setName(AcademicTypes.TUTOR_GROUP)
-                    .build();
-
-            ServiceRoleType studentSupportRoleType = new ServiceRoleType.Builder(studentWelfare)
-                    .setName(AcademicTypes.STUDENT_SUPPORT_CATEGORY_NAME)
-                    .build();
-            ServiceRoleType formGroup = new ServiceRoleType.Builder(studentWelfare)
-                    .setName(PartyTypes.FORM_GROUP_ROLE_TYPE_NAME)
-                    .build();
-
-            session.persist(teachingRoleType);
-            session.persist(employmentServiceRoleType);
-            session.persist(carouselTeaching);
-            session.persist(teaching);
-
-            session.persist(secondaryTeachingRoleType);
-            session.persist(employmentServiceProductType);
-
-            session.persist(studentSupportRoleType);
-            session.persist(formGroup);
-            session.persist(tutorGroup);
-
-            compileSubjects(session, academicSubject);
-
-            compileYears(session, academicYear);
+            compileYears(session, secondaryEducation);
 
             session.flush();
         } catch (Exception e) {
@@ -192,44 +157,44 @@ public class InitializeTypes {
 
     }
 
-    private void compileYears(Session session, ServiceCategoryType academicYear) {
-        List<ServiceCategory> allYears = new ArrayList<>();
-        allYears.add(new ServiceCategory(AcademicTypes.KS_3_YEAR_7, academicYear));
-        allYears.add(new ServiceCategory(AcademicTypes.KS_3_YEAR_8, academicYear));
-        allYears.add(new ServiceCategory(AcademicTypes.KS_3_YEAR_9, academicYear));
-        allYears.add(new ServiceCategory(AcademicTypes.GCSE_YEAR_10, academicYear));
-        allYears.add(new ServiceCategory(AcademicTypes.GCSE_YEAR_11, academicYear));
-        allYears.add(new ServiceCategory(AcademicTypes.A_LEVEL_YEAR_12, academicYear));
-        allYears.add(new ServiceCategory(AcademicTypes.A_LEVEL_YEAR_13, academicYear));
+    private void compileYears(Session session, ServiceCategory secondaryEducationServiceCategory) {
+        List<KnowledgeLevel> allYears = new ArrayList<>();
+        allYears.add(new KnowledgeLevel(AcademicTypes.KS_3_YEAR_7, secondaryEducationServiceCategory, 7));
+        allYears.add(new KnowledgeLevel(AcademicTypes.KS_3_YEAR_8, secondaryEducationServiceCategory, 8));
+        allYears.add(new KnowledgeLevel(AcademicTypes.KS_3_YEAR_9, secondaryEducationServiceCategory, 9));
+        allYears.add(new KnowledgeLevel(AcademicTypes.GCSE_YEAR_10, secondaryEducationServiceCategory, 10));
+        allYears.add(new KnowledgeLevel(AcademicTypes.GCSE_YEAR_11, secondaryEducationServiceCategory, 11));
+        allYears.add(new KnowledgeLevel(AcademicTypes.A_LEVEL_YEAR_12, secondaryEducationServiceCategory, 12));
+        allYears.add(new KnowledgeLevel(AcademicTypes.A_LEVEL_YEAR_13, secondaryEducationServiceCategory, 13));
         allYears.forEach(session::persist);
     }
 
-    private void compileSubjects(Session session, ServiceCategoryType academicSubject) {
-        List<ServiceCategory> allSubjects = new ArrayList<>();
-        allSubjects.add(new ServiceCategory(AcademicTypes.ART, academicSubject));
-        allSubjects.add(new ServiceCategory(AcademicTypes.BIOLOGY, academicSubject));
-        allSubjects.add(new ServiceCategory(AcademicTypes.CHEMISTRY, academicSubject));
-        allSubjects.add(new ServiceCategory(AcademicTypes.CLASSICAL_CIV, academicSubject));
-        allSubjects.add(new ServiceCategory(AcademicTypes.COMPUTING, academicSubject));
-        allSubjects.add(new ServiceCategory(AcademicTypes.DESIGN_AND_T, academicSubject));
-        allSubjects.add(new ServiceCategory(AcademicTypes.ECONOMICS, academicSubject));
-        allSubjects.add(new ServiceCategory(AcademicTypes.ENGLISH, academicSubject));
-        allSubjects.add(new ServiceCategory(AcademicTypes.FORM_PERIOD, academicSubject));
-        allSubjects.add(new ServiceCategory(AcademicTypes.FRENCH, academicSubject));
-        allSubjects.add(new ServiceCategory(AcademicTypes.GAMES, academicSubject));
-        allSubjects.add(new ServiceCategory(AcademicTypes.GEOGRAPHY, academicSubject));
-        allSubjects.add(new ServiceCategory(AcademicTypes.GERMAN, academicSubject));
-        allSubjects.add(new ServiceCategory(AcademicTypes.GP, academicSubject));
-        allSubjects.add(new ServiceCategory(AcademicTypes.HISTORY, academicSubject));
-        allSubjects.add(new ServiceCategory(AcademicTypes.LATIN, academicSubject));
-        allSubjects.add(new ServiceCategory(AcademicTypes.LEARNING_DEVELOPMENT, academicSubject));
-        allSubjects.add(new ServiceCategory(AcademicTypes.MATHS, academicSubject));
-        allSubjects.add(new ServiceCategory(AcademicTypes.MUSIC, academicSubject));
-        allSubjects.add(new ServiceCategory(AcademicTypes.PE, academicSubject));
-        allSubjects.add(new ServiceCategory(AcademicTypes.PHILOSOPHY, academicSubject));
-        allSubjects.add(new ServiceCategory(AcademicTypes.PHYSICS, academicSubject));
-        allSubjects.add(new ServiceCategory(AcademicTypes.RS, academicSubject));
-        allSubjects.add(new ServiceCategory(AcademicTypes.REGISTRATION, academicSubject));
+    private void compileSubjects(Session session, ServiceCategory secondaryEducationServiceCategory) {
+        List<KnowledgeDomain> allSubjects = new ArrayList<>();
+        allSubjects.add(new KnowledgeDomain(AcademicTypes.ART, secondaryEducationServiceCategory));
+        allSubjects.add(new KnowledgeDomain(AcademicTypes.BIOLOGY, secondaryEducationServiceCategory));
+        allSubjects.add(new KnowledgeDomain(AcademicTypes.CHEMISTRY, secondaryEducationServiceCategory));
+        allSubjects.add(new KnowledgeDomain(AcademicTypes.CLASSICAL_CIV, secondaryEducationServiceCategory));
+        allSubjects.add(new KnowledgeDomain(AcademicTypes.COMPUTING, secondaryEducationServiceCategory));
+        allSubjects.add(new KnowledgeDomain(AcademicTypes.DESIGN_AND_T, secondaryEducationServiceCategory));
+        allSubjects.add(new KnowledgeDomain(AcademicTypes.ECONOMICS, secondaryEducationServiceCategory));
+        allSubjects.add(new KnowledgeDomain(AcademicTypes.ENGLISH, secondaryEducationServiceCategory));
+        allSubjects.add(new KnowledgeDomain(AcademicTypes.FORM_PERIOD, secondaryEducationServiceCategory));
+        allSubjects.add(new KnowledgeDomain(AcademicTypes.FRENCH, secondaryEducationServiceCategory));
+        allSubjects.add(new KnowledgeDomain(AcademicTypes.GAMES, secondaryEducationServiceCategory));
+        allSubjects.add(new KnowledgeDomain(AcademicTypes.GEOGRAPHY, secondaryEducationServiceCategory));
+        allSubjects.add(new KnowledgeDomain(AcademicTypes.GERMAN, secondaryEducationServiceCategory));
+        allSubjects.add(new KnowledgeDomain(AcademicTypes.GP, secondaryEducationServiceCategory));
+        allSubjects.add(new KnowledgeDomain(AcademicTypes.HISTORY, secondaryEducationServiceCategory));
+        allSubjects.add(new KnowledgeDomain(AcademicTypes.LATIN, secondaryEducationServiceCategory));
+        allSubjects.add(new KnowledgeDomain(AcademicTypes.LEARNING_DEVELOPMENT, secondaryEducationServiceCategory));
+        allSubjects.add(new KnowledgeDomain(AcademicTypes.MATHS, secondaryEducationServiceCategory));
+        allSubjects.add(new KnowledgeDomain(AcademicTypes.MUSIC, secondaryEducationServiceCategory));
+        allSubjects.add(new KnowledgeDomain(AcademicTypes.PE, secondaryEducationServiceCategory));
+        allSubjects.add(new KnowledgeDomain(AcademicTypes.PHILOSOPHY, secondaryEducationServiceCategory));
+        allSubjects.add(new KnowledgeDomain(AcademicTypes.PHYSICS, secondaryEducationServiceCategory));
+        allSubjects.add(new KnowledgeDomain(AcademicTypes.RS, secondaryEducationServiceCategory));
+        allSubjects.add(new KnowledgeDomain(AcademicTypes.REGISTRATION, secondaryEducationServiceCategory));
         allSubjects.forEach(session::persist);
     }
 }

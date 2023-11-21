@@ -1,98 +1,145 @@
 package com.futuredyme.Data.Generic.Services;
 
+
 import com.futuredyme.Data.Generic.Interfaces.IntegerIdentifiable;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import jakarta.persistence.*;
-import org.jetbrains.annotations.NotNull;
+import org.hibernate.Session;
 
-import java.util.Objects;
-
+import java.util.*;
 
 @Entity
-@Table(
-        uniqueConstraints = {
-                @UniqueConstraint(columnNames = {"name", "serviceProductCategoryType_id"})
-        }
-)
-@NamedEntityGraph(
-        name = "ServiceCategoryAndType",
-        attributeNodes = {
-                @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "name"),
-                @NamedAttributeNode(value = "serviceCategoryType", subgraph = "serviceCategoryType.WithName")
-        },
-        subgraphs = {
-                @NamedSubgraph(
-                        name = "serviceCategoryType.WithName",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "name"),
-                                @NamedAttributeNode(value = "id")
-                        }
-                )
-        }
-)
 public class ServiceCategory implements IntegerIdentifiable {
+
+    @Column(unique = true)
+    String name = "";
     @Id
     @GeneratedValue
-    @Column(name = "id")
     private Integer id;
-
-    @NotNull
-    private String name = "";
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
-    @JoinColumn(name = "serviceProductCategoryType_id")
-    private ServiceCategoryType serviceCategoryType;
-
-
-    public ServiceCategory(String name, ServiceCategoryType serviceCategoryType) {
-        setName(name);
-        this.serviceCategoryType = serviceCategoryType;
-    }
-
+    private String knowledgeDomainDescriptor;
+    private String knowledgeLevelDescriptor;
+    @OneToMany(mappedBy = "serviceCategory")
+    private Collection<ServiceProductType> serviceProductType;
     protected ServiceCategory() {
     }
 
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer subjectId) {
-        this.id = subjectId;
+    /**
+     * Constructor must remain private and be accessed via the Builder, to ensure identity can be coupled to the persistence context.
+     */
+    private ServiceCategory(Builder builder) {
+        setName(builder.getName());
+        setKnowledgeDomainDescriptor(builder.getKnowledgeDomainDescriptor());
+        setKnowledgeLevelDescriptor(builder.getKnowledgeLevelDescriptor());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(name, serviceCategoryType);
+        return Objects.hash(name);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ServiceCategory that)) return false;
-        return Objects.equals(name, that.getName()) && Objects.equals(serviceCategoryType, that.getServiceProductCategoryType());
+        return Objects.equals(name, that.getName());
     }
 
-    public @NotNull String getName() {
+    public String getName() {
         return name;
     }
 
-    public ServiceCategoryType getServiceProductCategoryType() {
-        return serviceCategoryType;
-    }
-
-    public void setServiceProductCategoryType(ServiceCategoryType serviceCategoryType) {
-        this.serviceCategoryType = serviceCategoryType;
-    }
-
-    public void setName(@NotNull String name) {
+    public void setName(String name) {
         this.name = name;
+
     }
 
     @Override
     public String toString() {
-        return "ServiceProductCategory{" +
-                serviceCategoryType +
-                ": '" + name + "'" +
-                '}';
+        return "ServiceCategory{" + "'" + name + '\'' + '}';
     }
 
+    public String getKnowledgeDomainDescriptor() {
+        return knowledgeDomainDescriptor;
+    }
+
+    public void setKnowledgeDomainDescriptor(String knowledgeDomainDescriptor) {
+        this.knowledgeDomainDescriptor = knowledgeDomainDescriptor;
+    }
+
+    public String getKnowledgeLevelDescriptor() {
+        return knowledgeLevelDescriptor;
+    }
+
+    public void setKnowledgeLevelDescriptor(String knowledgeLevelDescriptor) {
+        this.knowledgeLevelDescriptor = knowledgeLevelDescriptor;
+    }
+
+    public void setServiceProductCategoryInstances(Set<KnowledgeDomain> conceptualAssetsOfType) {
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    @PrePersist
+    public void setGenericName() {
+        if (name.isEmpty()) name = "unnamed conceptual asset type";
+    }
+
+    public Collection<ServiceProductType> getServiceProductType() {
+        return serviceProductType;
+    }
+
+    public void setServiceProductType(Collection<ServiceProductType> serviceProductType) {
+        this.serviceProductType = serviceProductType;
+    }
+
+    public static class Builder{
+        private final Session session;
+        private String name = null;
+        private String knowledgeDomainDescriptor;
+        private String knowledgeLevelDescriptor;
+
+        public Builder(Session session) {
+            this.session = session;
+        }
+
+        private String getKnowledgeDomainDescriptor() {
+            return knowledgeDomainDescriptor;
+        }
+
+        public Builder setKnowledgeDomainDescriptor(String knowledgeDomainDescriptor) {
+            this.knowledgeDomainDescriptor = knowledgeDomainDescriptor;
+            return this;
+        }
+
+        private String getKnowledgeLevelDescriptor() {
+            return knowledgeLevelDescriptor;
+        }
+
+        public Builder setKnowledgeLevelDescriptor(String knowledgeLevelDescriptor) {
+            this.knowledgeLevelDescriptor = knowledgeLevelDescriptor;
+            return this;
+        }
+
+        public ServiceCategory build() {
+            if (name == null) throw new IllegalArgumentException("No Name Supplied: " + this);
+
+            ServiceCategory serviceCategory = new ServiceCategory(this);
+            session.persist(serviceCategory);
+
+
+
+            return serviceCategory;
+        }
+
+        private String getName() {
+            return this.name;
+        }
+
+        public Builder setName(String name) {
+            this.name = name;
+            return this;
+        }
+    }
 }

@@ -4,7 +4,7 @@ import com.futuredyme.Data.EducationScheduling.School.CourseCache;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicTypes;
 
 import java.util.*;
@@ -63,14 +63,14 @@ public class RandomElectiveSubjects {
 
     }
 
-    public ServiceProductCycleOrder getControlledRandomElectives(int howMany, ServiceCategory serviceProductGroup) {
+    public ServiceProductCycleOrder getControlledRandomElectives(int howMany, KnowledgeLevel knowledgeLevel) {
 
         ServiceProductCycleOrder serviceProductCycleOrder = new ServiceProductCycleOrder(null);
         List<ServiceProductCycleOrderItem> serviceProductCycleOrderItems = serviceProductCycleOrder.getElectives();
 
-        Set<ServiceProductCycleSchema> optionalCourse = courseCache.getOptionalCourses(serviceProductGroup);
+        Set<ServiceProductCycleSchema> optionalCourse = courseCache.getOptionalCourses(knowledgeLevel);
 
-        int yearGroupInt = getYearGroupInt(serviceProductGroup);
+        int yearGroupInt = knowledgeLevel.getLevelOrdinal();
 
         switch (yearGroupInt) {
             case 9, 10, 11 -> {

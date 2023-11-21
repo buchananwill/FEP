@@ -28,6 +28,11 @@ import com.futuredyme.Data.Generic.Scheduling.Models.*;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItemKey;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.DeliveryValidationType;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.InteractionBasedValidation;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.OutcomeBasedValidation;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.cfg.Configuration;
@@ -52,7 +57,7 @@ public class HibernateDatabaseAccess {
     public static Configuration getSessionFactory() {
         return new Configuration()
                 // Add the annotated classes here
-                .addAnnotatedClass(AbstractPartyRoleType.class)
+
                 .addAnnotatedClass(Asset.class)
                 .addAnnotatedClass(AssetConsumptionRecord.class)
                 .addAnnotatedClass(AssetGroup.class)
@@ -68,12 +73,17 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(CycleSubspanGroup.class)
                 .addAnnotatedClass(CycleSubspanJoin.class)
                 .addAnnotatedClass(Cycle.class)
+                .addAnnotatedClass(DeliveryValidationType.class)
                 .addAnnotatedClass(GenericEntityPatternInstance.class)
                 .addAnnotatedClass(GenericEntityPatternType.class)
                 .addAnnotatedClass(HierarchicalPartyRelationship.class)
                 .addAnnotatedClass(HierarchicalPartyRelationshipType.class)
                 .addAnnotatedClass(HierarchicalPartyRoleRelationship.class)
                 .addAnnotatedClass(HierarchicalPartyRoleRelationshipType.class)
+                .addAnnotatedClass(InteractionBasedValidation.class)
+                .addAnnotatedClass(KnowledgeDomain.class)
+                .addAnnotatedClass(KnowledgeLevel.class)
+                .addAnnotatedClass(OutcomeBasedValidation.class)
                 .addAnnotatedClass(Party.class)
                 .addAnnotatedClass(PartyGroup.class)
                 .addAnnotatedClass(PartyGroupType.class)
@@ -88,8 +98,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(ServiceRoleType.class)
                 .addAnnotatedClass(ServiceProduct.class)
                 .addAnnotatedClass(ServiceCategory.class)
-                .addAnnotatedClass(ServiceCategoryType.class)
-                .addAnnotatedClass(ServiceCategoryTypeClosure.class)
                 .addAnnotatedClass(ServiceProductCycle.class)
                 .addAnnotatedClass(ServiceProductCycleEnrollment.class)
                 .addAnnotatedClass(ServiceProductCycleOrderItemKey.class)

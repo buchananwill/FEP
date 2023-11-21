@@ -1,7 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.DataAnalysis;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CategoryBandwidthToken;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
@@ -122,12 +122,12 @@ public class Benchmark {
 
         ArrayList<TessellationBox<CycleFactory>> masterTeacherBoxList = new ArrayList<>();
 
-        Map<ServiceCategory, Set<ServiceProductCycle>> groupedCycles = cycleRegistry.stream()
+        Map<KnowledgeDomain, Set<ServiceProductCycle>> groupedCycles = cycleRegistry.stream()
                 .collect(Collectors.groupingBy(ServiceProductCycle::getSubject, Collectors.toSet()
                         )
                 );
 
-        for (ServiceCategory key : groupedCycles.keySet()
+        for (KnowledgeDomain key : groupedCycles.keySet()
         ) {
 
             if (key.getName().equals(CAROUSEL_SERVICE_PRODUCT_TYPE)) continue;
@@ -178,21 +178,21 @@ public class Benchmark {
     }
 
     public static void peakConcurrencyPerDepartment(SubjectConcurrencySnapshot lessonCyclesSnapshot, TimetableQuery timetableQuery) {
-        List<ServiceCategory> allSubjects = lessonCyclesSnapshot.getAllSubjects();
+        List<KnowledgeDomain> allSubjects = lessonCyclesSnapshot.getAllSubjects();
         Set<CycleSubspan> allPeriods = timetableQuery.getAllPeriods();
         System.out.println("Max concurrency per subject:");
-        for (ServiceCategory serviceCategory : allSubjects) {
+        for (KnowledgeDomain knowledgeDomain : allSubjects) {
             boolean seen = false;
             Integer best = null;
             for (CycleSubspan cycleSubSpan : allPeriods) {
-                Integer concurrency = lessonCyclesSnapshot.getConcurrency(serviceCategory, cycleSubSpan);
+                Integer concurrency = lessonCyclesSnapshot.getConcurrency(knowledgeDomain, cycleSubSpan);
                 if (!seen || concurrency.compareTo(best) > 0) {
                     seen = true;
                     best = concurrency;
                 }
             }
             Integer maxConcurrency = seen ? best : 0;
-            System.out.println(serviceCategory + " - " + maxConcurrency);
+            System.out.println(knowledgeDomain + " - " + maxConcurrency);
         }
     }
 

@@ -4,7 +4,7 @@ public class AcademicTypes {
     public static final String ACADEMIC_YEAR_NAME = "Academic Year";
     public static final String CAROUSEL_SERVICE_PRODUCT_TYPE = "Carousel";
     public static final String EDUCATION_TYPE_NAME = "Education";
-    public static final String ACADEMIC_SUBJECT_TYPE_NAME = "Academic Subject";
+    public static final String ACADEMIC_SUBJECT_NAME = "Academic Subject";
     public static final String PASTORAL_CARE_SERVICE_ROLE_TYPE = "Pastoral Care";
     public static final String STUDENT_SUPPORT_CATEGORY_NAME = "Student Support";
     public static final String LESSON_SERVICE_PRODUCT_TYPE_NAME = "Lesson";
@@ -59,4 +59,5 @@ public class AcademicTypes {
     public static final String STUDENT_WELFARE = "Student Welfare";
     public static final String TUTOR_GROUP = "Tutor Group";
     public static final String SECONDARY_SCHOOL_TEACHING = "Secondary School Teaching";
+    public static final String SUPPORT_TYPE = "Support Type";
 }

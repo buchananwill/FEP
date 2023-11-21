@@ -4,7 +4,8 @@ package com.futuredyme.Data.Generic.ServiceScheduling.Schema;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.HungarianAuction.Elements.EntryToken;
 import jakarta.persistence.*;
@@ -46,11 +47,10 @@ import java.util.stream.Stream;
                 ),
                 @NamedSubgraph(
                         name = "serviceCategory.subgraph",
-                        type = ServiceCategory.class,
+                        type = KnowledgeDomain.class,
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "name"),
-                                @NamedAttributeNode(value = "serviceCategoryType")
                         }
                 )
 
@@ -111,8 +111,8 @@ public class ServiceProductCycleSchema {
     /**
      * Returns the Product Category of the ServiceProductCycleSchema immediate Type, which corresponds to the academic subject in general (e.g. Maths)
      */
-    public ServiceCategory getSubjectProductCategory() {
-        return serviceProductType.getServiceCategory();
+    public KnowledgeDomain getKnowledgeDomain() {
+        return serviceProductType.getKnowledgeDomain();
     }
 
     public UUID getId() {
@@ -214,7 +214,7 @@ public class ServiceProductCycleSchema {
         this.lessonBandwidth = lessonBandwidth;
     }
 
-    public ServiceCategory getYearGroupProductCategory() {
-        return serviceProductType.getParentType().getServiceCategory();
+    public KnowledgeLevel getKnowledgeLevel() {
+        return serviceProductType.getKnowledgeLevel();
     }
 }

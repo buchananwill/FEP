@@ -14,20 +14,11 @@ import java.util.*;
  *
  * */
 @Entity
-@Table(
-        uniqueConstraints = {
-                @UniqueConstraint(columnNames = {"name", "service_product_type_id"})
-        }
-)
-public class ServiceRoleType extends AbstractPartyRoleType {
+public class ServiceRoleType {
 
     @Id
     @GeneratedValue
     protected Integer id;
-    @OneToMany(mappedBy = "userRoleType", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    Set<UserPartyRole> userPartyRoles = new HashSet<>();
-    @OneToMany(mappedBy = "providerRoleType", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    Set<ProviderPartyRole> providerPartyRoles = new HashSet<>();
 
     String name = "";
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
@@ -37,6 +28,8 @@ public class ServiceRoleType extends AbstractPartyRoleType {
     private boolean personCanPerformRole = true;
     private boolean partyGroupCanPerformRole = true;
     private long roleInstanceLimit = Long.MAX_VALUE;
+    @OneToMany(mappedBy = "userRoleType")
+    private Collection<UserPartyRole> userPartyRole;
 
     public ServiceRoleType() {
     }
@@ -50,12 +43,45 @@ public class ServiceRoleType extends AbstractPartyRoleType {
         setPersonCanPerformRole(builder.isPersonCanPerformRole());
     }
 
-    public Set<UserPartyRole> getUserPartyRoles() {
-        return userPartyRoles;
+    public boolean checkPartyCanPerformRole(Party proposedParty) {
+         return (personCanPerformRole && proposedParty.getClass() == Person.class) ||
+                 (partyGroupCanPerformRole && proposedParty.getClass() == PartyGroup.class);
     }
 
-    public Set<ProviderPartyRole> getProviderPartyRoles() {
-        return providerPartyRoles;
+    public long getRoleInstanceLimit() {
+        return roleInstanceLimit;
+    }
+
+    public void setRoleInstanceLimit(long roleInstanceLimit) {
+        this.roleInstanceLimit = roleInstanceLimit;
+    }
+
+    public boolean isPartyGroupCanPerformRole() {
+        return partyGroupCanPerformRole;
+    }
+
+    public void setPartyGroupCanPerformRole(boolean partyGroupCanPerformRole) {
+        this.partyGroupCanPerformRole = partyGroupCanPerformRole;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(name, serviceProductType);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof ServiceRoleType that)) return false;
+        return Objects.equals(name, that.getName()) && Objects.equals(serviceProductType, that.getServiceProductType());
+    }
+
+    public String getName() {
+        return name;
     }
 
     public ServiceProductType getServiceProductType() {
@@ -66,75 +92,9 @@ public class ServiceRoleType extends AbstractPartyRoleType {
         this.serviceProductType = serviceProviderType;
     }
 
-
-    @Override
-    public boolean checkPartyCanPerformRole(Party proposedParty) {
-         return (personCanPerformRole && proposedParty.getClass() == Person.class) ||
-                 (partyGroupCanPerformRole && proposedParty.getClass() == PartyGroup.class);
-    }
-
-    @Override
-    public long getRoleInstanceLimit() {
-        return roleInstanceLimit;
-    }
-
-    @Override
-    public void setRoleInstanceLimit(long roleInstanceLimit) {
-        this.roleInstanceLimit = roleInstanceLimit;
-    }
-
-    @Override
-    public boolean isPartyGroupCanPerformRole() {
-        return partyGroupCanPerformRole;
-    }
-
-    @Override
-    public void setPartyGroupCanPerformRole(boolean partyGroupCanPerformRole) {
-        this.partyGroupCanPerformRole = partyGroupCanPerformRole;
-    }
-
-    @Override
-    public Integer getId() {
-        return id;
-    }
-
-
-    @Override
-    public String getName() {
-        return name;
-    }
-
-    @Override
     public void setName(String name) {
         this.name = name;
 
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof ServiceRoleType that)) return false;
-        return Objects.equals(name, that.getName()) && Objects.equals(serviceProductType, that.getServiceProductType());
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(name, serviceProductType);
-    }
-
-    @Override
-    public boolean isPersonCanPerformRole() {
-        return personCanPerformRole;
-    }
-
-    @Override
-    public void setPersonCanPerformRole(boolean personCanPerformRole) {
-        this.personCanPerformRole = personCanPerformRole;
-    }
-
-    @PrePersist
-    private void setGenericName() {
-        if (name.isEmpty()) name = "unnamed party role type";
     }
 
     @Override
@@ -144,8 +104,38 @@ public class ServiceRoleType extends AbstractPartyRoleType {
                 '}';
     }
 
+    public boolean isPersonCanPerformRole() {
+        return personCanPerformRole;
+    }
+
+    public void setPersonCanPerformRole(boolean personCanPerformRole) {
+        this.personCanPerformRole = personCanPerformRole;
+    }
+
+    @PrePersist
+    private void setGenericName() {
+        if (name.isEmpty()) name = "unnamed party role type";
+    }
+
+    public Collection<UserPartyRole> getUserPartyRole() {
+        return userPartyRole;
+    }
+
+    public void setUserPartyRole(Collection<UserPartyRole> userPartyRole) {
+        this.userPartyRole = userPartyRole;
+    }
+
     public static class Builder {
         private final ServiceProductType serviceProductType;
+        private String name;
+        private int roleInstanceLimit = Integer.MAX_VALUE;
+        private boolean personCanPerformRole = true;
+        private boolean partyGroupCanPerformRole = true;
+
+        public Builder(ServiceProductType serviceProductType) {
+            this.serviceProductType = serviceProductType;
+            this.name = serviceProductType.getName();
+        }
 
         public String getName() {
             return name;
@@ -156,29 +146,17 @@ public class ServiceRoleType extends AbstractPartyRoleType {
             return this;
         }
 
-        private String name;
-
-        private int roleInstanceLimit = Integer.MAX_VALUE;
-
-        private boolean personCanPerformRole = true;
-
         public int getRoleInstanceLimit() {
             return roleInstanceLimit;
         }
 
-        public boolean isPersonCanPerformRole() {
-            return personCanPerformRole;
-        }
-
-        public boolean isPartyGroupCanPerformRole() {
-            return partyGroupCanPerformRole;
-        }
-
-        private boolean partyGroupCanPerformRole = true;
-
         public ServiceRoleType.Builder setRoleInstanceLimit(int roleInstanceLimit) {
             this.roleInstanceLimit = roleInstanceLimit;
             return this;
+        }
+
+        public boolean isPersonCanPerformRole() {
+            return personCanPerformRole;
         }
 
         public ServiceRoleType.Builder setPersonCanPerformRole(boolean personCanPerformRole) {
@@ -186,14 +164,13 @@ public class ServiceRoleType extends AbstractPartyRoleType {
             return this;
         }
 
+        public boolean isPartyGroupCanPerformRole() {
+            return partyGroupCanPerformRole;
+        }
+
         public ServiceRoleType.Builder setPartyGroupCanPerformRole(boolean partyGroupCanPerformRole) {
             this.partyGroupCanPerformRole = partyGroupCanPerformRole;
             return this;
-        }
-
-        public Builder(ServiceProductType serviceProductType) {
-            this.serviceProductType = serviceProductType;
-            this.name = serviceProductType.getName();
         }
 
         public ServiceProductType getServiceProductType() {
@@ -203,5 +180,16 @@ public class ServiceRoleType extends AbstractPartyRoleType {
         public ServiceRoleType build() {
             return new ServiceRoleType(this);
         }
+    }
+
+    @OneToMany(mappedBy = "providerRoleType")
+    private Collection<ProviderPartyRole> providerPartyRole;
+
+    public Collection<ProviderPartyRole> getProviderPartyRole() {
+        return providerPartyRole;
+    }
+
+    public void setProviderPartyRole(Collection<ProviderPartyRole> providerPartyRole) {
+        this.providerPartyRole = providerPartyRole;
     }
 }

@@ -12,16 +12,12 @@ import java.util.Objects;
 @Entity
 public class ProviderPartyRole extends ServicePartyRole {
 
+    @JoinColumn(
+            name = "provider_party_role"
+    )
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
-    protected ServiceRoleType providerRoleType;
-    @Id
-    @GeneratedValue
-    private Integer id;
-    private String name = "";
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
-    private Party partyAssignedToRole;
-    private LocalDateTime startDate;
-    private LocalDateTime thruDate;
+    private ServiceRoleType providerRoleType;
+
     @OneToMany(mappedBy = "fromPartyRole")
     private Collection<PartyRoleRelationship> partyRoleRelationship = new HashSet<>();
 
@@ -44,35 +40,8 @@ public class ProviderPartyRole extends ServicePartyRole {
         return Objects.equals(id, that.getId());
     }
 
-    @Override
-    public LocalDateTime getStartDate() {
-        return startDate;
-    }
 
-    @Override
-    public void setStartDate(LocalDateTime startDate) {
-        this.startDate = startDate;
-    }
 
-    @Override
-    public LocalDateTime getThruDate() {
-        return thruDate;
-    }
-
-    @Override
-    public void setThruDate(LocalDateTime thruDate) {
-        this.thruDate = thruDate;
-    }
-
-    @Override
-    public Integer getId() {
-        return id;
-    }
-
-    @Override
-    public String getName() {
-        return name;
-    }
 
     @Override
     public ProviderPartyRole setName(String name) {
@@ -96,7 +65,7 @@ public class ProviderPartyRole extends ServicePartyRole {
         return this;
     }
 
-    @Override
+
     public ServiceRoleType getServiceRoleType() {
         if (providerRoleType ==null)
             throw new IllegalStateException("Type must be assigned to properly initialise role");

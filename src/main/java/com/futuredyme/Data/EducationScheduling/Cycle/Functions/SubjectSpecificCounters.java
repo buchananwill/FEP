@@ -1,5 +1,5 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -10,11 +10,11 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public class SubjectSpecificCounters {
     private static final SubjectSpecificCounters INSTANCE = new SubjectSpecificCounters();
-    private final ConcurrentHashMap<ServiceCategory, AtomicInteger> cycleCounterMap;
-    private final ConcurrentHashMap<ServiceCategory, AtomicInteger> lessonTimeCounterMap;
+    private final ConcurrentHashMap<KnowledgeDomain, AtomicInteger> cycleCounterMap;
+    private final ConcurrentHashMap<KnowledgeDomain, AtomicInteger> lessonTimeCounterMap;
 
     // New map to store locks for each AcademicSubject
-    private final ConcurrentHashMap<ServiceCategory, Lock> lockMap;
+    private final ConcurrentHashMap<KnowledgeDomain, Lock> lockMap;
 
     private SubjectSpecificCounters() {
         cycleCounterMap = new ConcurrentHashMap<>();
@@ -26,12 +26,12 @@ public class SubjectSpecificCounters {
         return INSTANCE;
     }
 
-    public int getNextID(ServiceCategory subject) {
+    public int getNextID(KnowledgeDomain subject) {
         this.cycleCounterMap.putIfAbsent(subject, new AtomicInteger(0));
         return this.cycleCounterMap.get(subject).incrementAndGet();
     }
 
-    public List<Integer> allocateNextSubjectSeeds(ServiceCategory subject, int requiredAllocation) {
+    public List<Integer> allocateNextSubjectSeeds(KnowledgeDomain subject, int requiredAllocation) {
         // Get the lock for the given subject, or create a new one if it doesn't exist
         Lock lock = lockMap.computeIfAbsent(subject, k-> new ReentrantLock());
 

@@ -3,13 +3,13 @@ package com.futuredyme.Sandbox;
 import com.futuredyme.Data.EducationScheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.*;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.PartyRelationshipType;
 import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRoleType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicTypes;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
@@ -30,9 +30,9 @@ import static com.futuredyme.Data.Generic.PhysicalEntities.TestPersistence.persi
 public class JuddStudentsGenerator {
 
     private final SessionFactory sessionFactory;
-    private final Map<Integer, ServiceCategory> yearGroupServiceCategoryMap = new HashMap<>();
+    private final Map<Integer, KnowledgeLevel> yearGroupServiceCategoryMap = new HashMap<>();
 
-    private final Map<ServiceCategory, ServiceProductType> yearGroupCategoryToYearGroupProductTypeMap = new HashMap<>();
+    private final Map<KnowledgeLevel, ServiceProductType> knowledgeLevelServiceProductTypeHashMap = new HashMap<>();
     private final Map<Integer, PartyGroup> yearGroupCohortMap = new HashMap<>();
     private final Map<Integer, List<ProviderPartyRole>> formGroupMap = new HashMap<>();
     private final List<PartyRoleRelationship> relationshipList = new ArrayList<>();
@@ -64,8 +64,8 @@ public class JuddStudentsGenerator {
             this.studentWelfare = AcademicDataService.getUniquelyNamedEntityByName(openSession, AcademicTypes.STUDENT_WELFARE, ServiceProductType.class);
 
             this.yearGroupCategoryToRoleTypeMap = openSession.createSelectionQuery("from ServiceRoleType srt " +
-                            "where srt.serviceProductType.serviceCategory.serviceCategoryType.name = :academicYear", ServiceRoleType.class)
-                    .setParameter("academicYear", AcademicTypes.ACADEMIC_YEAR_NAME)
+                            "where srt.serviceProductType.knowledgeDomain.name = :secondaryEducation", ServiceRoleType.class)
+                    .setParameter("secondaryEducation", AcademicTypes.SECONDARY_EDUCATION)
                     .getResultList()
                     .stream()
                     .collect(Collectors.toMap(
@@ -73,7 +73,7 @@ public class JuddStudentsGenerator {
                             Function.identity()
                     ));
 
-            yearGroupCategoryToRoleTypeMap.keySet().forEach(serviceProductType -> yearGroupCategoryToYearGroupProductTypeMap.put(serviceProductType.getServiceCategory(), serviceProductType));
+            yearGroupCategoryToRoleTypeMap.keySet().forEach(serviceProductType -> knowledgeLevelServiceProductTypeHashMap.put(serviceProductType.getKnowledgeLevel(), serviceProductType));
 
             List<ServiceProductCycleSchema> serviceProductCycleSchemaList = openSession.createSelectionQuery("from ServiceProductCycleSchema ", ServiceProductCycleSchema.class).getResultList();
 
@@ -89,14 +89,14 @@ public class JuddStudentsGenerator {
             int numberOfPersonsPerYearLowerSchool = 180;
             int numberOfSixthFormPerYear = 280;
 
-            Map<Integer, ServiceCategory> yearGroupServiceCategoryMap = this.yearGroupServiceCategoryMap;
+            Map<Integer, KnowledgeLevel> yearGroupServiceCategoryMap = this.yearGroupServiceCategoryMap;
             JuddCourseCacheFromDatabase juddCourses = new JuddCourseCacheFromDatabase(serviceProductCycleSchemaList);
             Map<Integer, PartyGroup> yearGroupCohortMap = this.yearGroupCohortMap;
             List<UserPartyRole> allStudents = this.allStudents;
 
             for (int i = 7; i < 14; i++) {
 
-            yearGroupServiceCategoryMap.put(i,juddCourses.getYearGroupServiceCategory(i));
+            yearGroupServiceCategoryMap.put(i,juddCourses.getKnowledgeLevel(i));
 
             }
 
@@ -154,9 +154,12 @@ public class JuddStudentsGenerator {
     }
 
     private UserPartyRole registerStudent(Person person) {
-        ServiceCategory serviceCategory = this.yearGroupServiceCategoryMap.get(this.currentYearGroupInit);
-        ServiceRoleType serviceRoleType = yearGroupCategoryToRoleTypeMap.get(yearGroupCategoryToYearGroupProductTypeMap.get(serviceCategory));
-        return new UserPartyRole().setServiceRoleType(serviceRoleType).setPartyAssignedToRole(person).setName(PartyTypes.STUDENT_USER_ROLE_NAME);
+        KnowledgeLevel knowledgeDomain = this.yearGroupServiceCategoryMap.get(this.currentYearGroupInit);
+        ServiceRoleType serviceRoleType = yearGroupCategoryToRoleTypeMap.get(knowledgeLevelServiceProductTypeHashMap.get(knowledgeDomain));
+        return new UserPartyRole()
+                .setServiceRoleType(serviceRoleType)
+                .setPartyAssignedToRole(person)
+                .setName(PartyTypes.STUDENT_USER_ROLE_NAME);
 
     }
 
@@ -185,7 +188,9 @@ public class JuddStudentsGenerator {
     }
 
     private ProviderPartyRole getNextFormGroup() {
-        return new ProviderPartyRole(formGroup).setPartyAssignedToRole(new PartyGroup("Form Group").setPartyGroupType(studentGroupType));
+        return new ProviderPartyRole(formGroup)
+                .setServiceRoleType(educationServiceRoleType)
+                .setPartyAssignedToRole(new PartyGroup("Form Group").setPartyGroupType(studentGroupType));
     }
 
     private Set<Person> getPersonsInCohort(int cohortYearGroupInt) {

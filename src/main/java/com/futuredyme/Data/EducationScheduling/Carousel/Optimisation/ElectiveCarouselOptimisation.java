@@ -5,7 +5,7 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.AcademicDataService;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.ElectiveService;
@@ -43,11 +43,11 @@ public class ElectiveCarouselOptimisation {
 
     }
 
-    public static List<Carousel> assignElectivesToCarousel(LeanCarouselOptionMatrix<ServiceProductCycleSchema> matrix, List<ServiceProductCycleOrder> serviceProductCycleOrderList, ServiceCategory serviceProductGroup) {
+    public static List<Carousel> assignElectivesToCarousel(LeanCarouselOptionMatrix<ServiceProductCycleSchema> matrix, List<ServiceProductCycleOrder> serviceProductCycleOrderList, KnowledgeLevel knowledgeLevel) {
         List<Carousel> carouselList = matrix.getFullGroupingsList().stream().map(list -> list.stream()
                         .map(CarouselElement::getMappedElement).toList())
                 .map(list -> {
-                    Carousel carousel = new Carousel(serviceProductGroup);
+                    Carousel carousel = new Carousel(knowledgeLevel);
                     carousel.addAll(list);
                     return carousel;
                 })
@@ -70,8 +70,8 @@ public class ElectiveCarouselOptimisation {
         return carouselList;
     }
 
-    public static void initialiseAndPersistCarousels(Session session, ServiceCategory yearGroupProductCategory) {
-        Set<ServiceProductType> serviceProductTypeSet = AcademicDataService.getServiceProductTypeSet(session, yearGroupProductCategory);
+    public static void initialiseAndPersistCarousels(Session session, KnowledgeLevel knowledgeLevel) {
+        Set<ServiceProductType> serviceProductTypeSet = AcademicDataService.getServiceProductTypeSet(session, knowledgeLevel);
 
         List<UserPartyRole> yearGroupsByServiceProductTypeSet = StudentService.getYearGroupsByServiceProductTypeSet(session, serviceProductTypeSet);
 
@@ -83,7 +83,7 @@ public class ElectiveCarouselOptimisation {
         List<Carousel> carousels;
 
 
-        carousels = assignElectivesToCarousel(courseLeanCarouselOptionMatrix, serviceProductCycleOrders, yearGroupProductCategory);
+        carousels = assignElectivesToCarousel(courseLeanCarouselOptionMatrix, serviceProductCycleOrders, knowledgeLevel);
 
         persistEntityList(session, carousels);
 

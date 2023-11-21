@@ -1,6 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import jakarta.persistence.*;
 
@@ -14,15 +15,15 @@ public final class CategoryBandwidthToken {
     @Id
     private UUID id;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
-    private ServiceCategory subjectProductCategory;
+    private KnowledgeDomain knowledgeDomain;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
-    private ServiceCategory yearGroupProductCategory;
+    private KnowledgeLevel knowledgeLevel;
     private Integer value;
 
-    public CategoryBandwidthToken(UUID id, ServiceCategory subjectProductCategory, ServiceCategory yearGroupProductCategory, Integer value) {
+    public CategoryBandwidthToken(UUID id, KnowledgeDomain knowledgeDomain, KnowledgeLevel knowledgeLevel, Integer value) {
         this.id = id;
-        this.subjectProductCategory = subjectProductCategory;
-        this.yearGroupProductCategory = yearGroupProductCategory;
+        this.knowledgeDomain = knowledgeDomain;
+        this.knowledgeLevel = knowledgeLevel;
         this.value = value;
     }
 
@@ -33,12 +34,12 @@ public final class CategoryBandwidthToken {
         return id;
     }
 
-    public ServiceCategory getSubjectProductCategory() {
-        return subjectProductCategory;
+    public KnowledgeDomain getKnowledgeDomain() {
+        return knowledgeDomain;
     }
 
-    public ServiceCategory getYearGroupProductCategory() {
-        return yearGroupProductCategory;
+    public KnowledgeLevel getKnowledgeLevel() {
+        return knowledgeLevel;
     }
 
     public Integer getValue() {
@@ -51,22 +52,22 @@ public final class CategoryBandwidthToken {
         if (obj == null || obj.getClass() != this.getClass()) return false;
         var that = (CategoryBandwidthToken) obj;
         return Objects.equals(this.getId(), that.getId()) &&
-                Objects.equals(this.getSubjectProductCategory(), that.getSubjectProductCategory()) &&
-                Objects.equals(this.getYearGroupProductCategory(), that.getYearGroupProductCategory()) &&
+                Objects.equals(this.getKnowledgeDomain(), that.getKnowledgeDomain()) &&
+                Objects.equals(this.getKnowledgeLevel(), that.getKnowledgeLevel()) &&
                 Objects.equals(this.getValue(), that.getValue());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, subjectProductCategory, yearGroupProductCategory, value);
+        return Objects.hash(id, knowledgeDomain, knowledgeLevel, value);
     }
 
     @Override
     public String toString() {
         return "CategoryBandwidthToken[" +
                 "uuid=" + id + ", " +
-                "serviceProductCategory=" + subjectProductCategory + ", " +
-                "serviceProductGroup=" + yearGroupProductCategory + ", " +
+                "serviceProductCategory=" + knowledgeDomain + ", " +
+                "serviceProductGroup=" + knowledgeLevel + ", " +
                 "value=" + value + ']';
     }
 
