@@ -40,8 +40,8 @@ public class ExclusionCostFunction extends AllocationCostFunction {
     private Collection<ServiceProductCycle> getExistingExclusions(ServiceProductCycle serviceProductCycle, SubjectConcurrencySnapshot registrySnapshot) {
 
         Collection<ServiceProductCycle> existingExclusions = new HashSet<>();
-        serviceProductCycle.getAllParts().forEach(lessonTime -> {
-            Set<ServiceProductCycle> exclusions = registrySnapshot.getCycleOverlaps(serviceProductCycle.getSubject(), lessonTime.getCycleSubpanGroup());
+        serviceProductCycle.getAllProducts().forEach(lessonTime -> {
+            Set<ServiceProductCycle> exclusions = registrySnapshot.getCycleOverlaps(serviceProductCycle.getSubject(), lessonTime.getCycleSubspanGroup());
             existingExclusions.addAll(exclusions);
         });
         return existingExclusions;

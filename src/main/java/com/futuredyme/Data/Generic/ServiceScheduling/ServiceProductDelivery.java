@@ -1,6 +1,7 @@
 package com.futuredyme.Data.Generic.ServiceScheduling;
 
-import com.futuredyme.Data.Generic.Services.ServiceProduct;
+
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -15,6 +16,18 @@ public class ServiceProductDelivery {
     private ServiceProduct serviceProduct;
     private LocalDateTime fromTime;
     private LocalDateTime thruTime;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "user_party_role_id", nullable = false)
+    private UserPartyRole deliveredTo;
+
+    public UserPartyRole getDeliveredTo() {
+        return deliveredTo;
+    }
+
+    public void setDeliveredTo(UserPartyRole deliveredTo) {
+        this.deliveredTo = deliveredTo;
+    }
 
     public ServiceProductDelivery() {
     }

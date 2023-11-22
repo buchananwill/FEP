@@ -5,7 +5,9 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
+import java.util.LinkedHashSet;
 import java.util.Objects;
+import java.util.Set;
 
 @Entity
 @Table(name = "service_product_cycle_enrollment", uniqueConstraints = {
@@ -20,37 +22,34 @@ import java.util.Objects;
 }
 )
 public class ServiceProductCycleEnrollment implements LongIdentifiable {
+    @OneToMany(mappedBy = "serviceProductCycleEnrollment", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<ServiceProductEnrollment> serviceProductEnrollments = new LinkedHashSet<>();
+    @Id
+    @GeneratedValue
+    private Long id;
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
+    @JoinColumn(name = "user_party_role_id", nullable = false)
+    private UserPartyRole userPartyRole;
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinColumn(name = "service_product_cycle_id")
+    private ServiceProductCycle serviceProductCycle;
+    @Column(name = "thru_date")
+    private LocalDate thruDate;
+    @Column(name = "from_date")
+    private LocalDate fromDate;
+
     public ServiceProductCycleEnrollment(UserPartyRole userPartyRole, ServiceProductCycle serviceProductCycle, LocalDate fromDate) {
-        this.userPartyRole = userPartyRole;
-        this.serviceProductCycle = serviceProductCycle;
         this.fromDate = fromDate;
+        this.serviceProductCycle = serviceProductCycle;
+        setUserPartyRole(userPartyRole);
     }
 
     public ServiceProductCycleEnrollment() {
     }
 
-    @Id
-    @GeneratedValue
-    private Long id;
-
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
-    @JoinColumn(name = "user_party_role_id", nullable = false)
-    private UserPartyRole userPartyRole;
-
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    @JoinColumn(name = "service_product_cycle_id")
-    private ServiceProductCycle serviceProductCycle;
-
-    public ServiceProductCycle getServiceProductCycle() {
-        return serviceProductCycle;
-    }
-
-    public void setServiceProductCycle(ServiceProductCycle serviceProductCycle) {
-        this.serviceProductCycle = serviceProductCycle;
-    }
-
-    public UserPartyRole getUserPartyRole() {
-        return userPartyRole;
+    @Override
+    public int hashCode() {
+        return Objects.hash(userPartyRole, serviceProductCycle, fromDate);
     }
 
     @Override
@@ -60,23 +59,31 @@ public class ServiceProductCycleEnrollment implements LongIdentifiable {
         return Objects.equals(userPartyRole, that.getUserPartyRole()) && Objects.equals(serviceProductCycle, that.getServiceProductCycle()) && Objects.equals(fromDate, that.getFromDate());
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(userPartyRole, serviceProductCycle, fromDate);
+    public UserPartyRole getUserPartyRole() {
+        return userPartyRole;
     }
 
-    @Column(name = "thru_date")
-    private LocalDate thruDate;
-
-    @Column(name = "from_date")
-    private LocalDate fromDate;
-
-    public LocalDate getThruDate() {
-        return thruDate;
+    protected void setUserPartyRole(UserPartyRole userPartyRole) {
+        this.userPartyRole = userPartyRole;
+        serviceProductCycle.getAllProducts().forEach(serviceProduct -> {
+                    serviceProduct.getCycleSubspanGroup().getCycleSubSpans().forEach(cycleSubspan -> serviceProductEnrollments.add(
+                                    new ServiceProductEnrollment(
+                                            this,
+                                            userPartyRole,
+                                            cycleSubspan
+                                    )
+                            )
+                    );
+                }
+        );
     }
 
-    public void setThruDate(LocalDate thruDate) {
-        this.thruDate = thruDate;
+    public ServiceProductCycle getServiceProductCycle() {
+        return serviceProductCycle;
+    }
+
+    public void setServiceProductCycle(ServiceProductCycle serviceProductCycle) {
+        this.serviceProductCycle = serviceProductCycle;
     }
 
     public LocalDate getFromDate() {
@@ -85,6 +92,22 @@ public class ServiceProductCycleEnrollment implements LongIdentifiable {
 
     public void setFromDate(LocalDate fromDate) {
         this.fromDate = fromDate;
+    }
+
+    public Set<ServiceProductEnrollment> getServiceProductEnrollments() {
+        return serviceProductEnrollments;
+    }
+
+    public void setServiceProductEnrollments(Set<ServiceProductEnrollment> serviceProductEnrollments) {
+        this.serviceProductEnrollments = serviceProductEnrollments;
+    }
+
+    public LocalDate getThruDate() {
+        return thruDate;
+    }
+
+    public void setThruDate(LocalDate thruDate) {
+        this.thruDate = thruDate;
     }
 
     public Long getId() {

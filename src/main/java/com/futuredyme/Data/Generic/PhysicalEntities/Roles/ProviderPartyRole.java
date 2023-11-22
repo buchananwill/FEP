@@ -32,6 +32,10 @@ public class ProviderPartyRole extends ServicePartyRole {
     protected ProviderPartyRole() {
     }
 
+    @Override
+    public int hashCode() {
+        return Objects.hash(providerRoleType, getPartyAssignedToRole(), getStartDate(), this.getClass());
+    }
 
     @Override
     public boolean equals(Object o) {
@@ -40,9 +44,16 @@ public class ProviderPartyRole extends ServicePartyRole {
         return Objects.equals(providerRoleType, that.getServiceProductType()) && Objects.equals(getPartyAssignedToRole(), that.getPartyAssignedToRole()) && Objects.equals(getStartDate(), that.getStartDate());
     }
 
+    public ServiceProductType getServiceProductType() {
+        if (providerRoleType ==null)
+            throw new IllegalStateException("Type must be assigned to properly initialise role");
+        return providerRoleType;
+    }
+
     @Override
-    public int hashCode() {
-        return Objects.hash(providerRoleType, getPartyAssignedToRole(), getStartDate(), this.getClass());
+    public ProviderPartyRole setServiceProductType(ServiceProductType serviceProductType) {
+        this.providerRoleType = serviceProductType;
+        return this;
     }
 
     @Override
@@ -54,19 +65,6 @@ public class ProviderPartyRole extends ServicePartyRole {
     @Override
     public ProviderPartyRole setPartyAssignedToRole(Party partyAssignedToRole) {
         super.setPartyAssignedToRole(partyAssignedToRole);
-        return this;
-    }
-
-
-    public ServiceProductType getServiceProductType() {
-        if (providerRoleType ==null)
-            throw new IllegalStateException("Type must be assigned to properly initialise role");
-        return providerRoleType;
-    }
-
-    @Override
-    public ProviderPartyRole setServiceProductType(ServiceProductType serviceProductType) {
-        this.providerRoleType = serviceProductType;
         return this;
     }
 

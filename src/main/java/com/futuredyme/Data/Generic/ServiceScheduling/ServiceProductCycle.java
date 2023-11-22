@@ -4,13 +4,14 @@ package com.futuredyme.Data.Generic.ServiceScheduling;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CategoryBandwidthToken;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorker;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyProxy;
 import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Data.Generic.Services.ServiceProduct;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 import jakarta.persistence.*;
@@ -24,11 +25,15 @@ import java.util.stream.Stream;
 public class ServiceProductCycle implements CanTessellate<CycleFactory>{
 
 
-    // TODO Switch this to Long or UUID??
     @Id
     UUID id;
+
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
+    @JoinColumn(name = "schedule_id", nullable = false)
+    private Schedule scheduleVersion;
+
     @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, mappedBy = "serviceProductCycle", fetch = FetchType.LAZY)
-    private Set<ServiceProductCyclePart> serviceProductCycleParts = new HashSet<>();
+    private Set<ServiceProduct> serviceProducts = new HashSet<>();
     @OneToMany(mappedBy = "serviceProductCycle")
     private Set<ServiceProductCycleEnrollment> serviceProductCycleEnrollments;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
@@ -36,16 +41,48 @@ public class ServiceProductCycle implements CanTessellate<CycleFactory>{
     private boolean completedStatus = false;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private CategoryBandwidthToken categoryBandwidthRecord = null;
+    @OneToOne
+    private PartyProxy partyProxy = new PartyProxy();
+    @OneToOne
+    private ProviderPartyRole providerPartyRoleProxy;
+
     public ServiceProductCycle(ServiceProductCycleSchema serviceProductCycleSchema) {
         if (serviceProductCycleSchema == null) {
             throw new IllegalArgumentException("Course must be provided.");
         }
         this.serviceProductCycleSchema = serviceProductCycleSchema;
         this.id = UUID.randomUUID();
+        this.partyProxy.setDateOfBirth(LocalDate.now());
+        this.partyProxy.setName("Proxy " + serviceProductCycleSchema.getServiceProductType().getName());
+        providerPartyRoleProxy = new ProviderPartyRole(serviceProductCycleSchema.getServiceProductType(), partyProxy).setName("Provider " + partyProxy.getName());
     }
 
     protected ServiceProductCycle() {
         // for Hibernate
+    }
+
+    public PartyProxy getPartyProxy() {
+        return partyProxy;
+    }
+
+    protected void setPartyProxy(PartyProxy partyProxy) {
+        this.partyProxy = partyProxy;
+    }
+
+    public ProviderPartyRole getProviderPartyRoleProxy() {
+        return providerPartyRoleProxy;
+    }
+
+    protected void setProviderPartyRoleProxy(ProviderPartyRole providerPartyRoleProxy) {
+        this.providerPartyRoleProxy = providerPartyRoleProxy;
+    }
+
+    public Schedule getScheduleVersion() {
+        return scheduleVersion;
+    }
+
+    public void setScheduleVersion(Schedule scheduleVersion) {
+        this.scheduleVersion = scheduleVersion;
     }
 
     public void setProviderBandwidth(CategoryBandwidthToken categoryBandwidthToken) {
@@ -57,7 +94,7 @@ public class ServiceProductCycle implements CanTessellate<CycleFactory>{
      * */
 public ServiceProductCycle shallowCopyThisCycle() {
         ServiceProductCycle serviceProductCycle = new ServiceProductCycle(this.serviceProductCycleSchema);
-        serviceProductCycle.serviceProductCycleParts = this.serviceProductCycleParts;
+        serviceProductCycle.serviceProducts = this.serviceProducts;
         serviceProductCycle.serviceProductCycleEnrollments = this.serviceProductCycleEnrollments;
         serviceProductCycle.completedStatus = this.completedStatus;
         return serviceProductCycle;
@@ -80,30 +117,30 @@ public ServiceProductCycle shallowCopyThisCycle() {
     }
 
     public Stream<CycleSubspan> stream() {
-        return serviceProductCycleParts.stream().sorted().map(ServiceProductCyclePart::getCycleSubpanGroup).flatMap(CycleSubspanGroup::streamPeriods);
+        return serviceProducts.stream().sorted().map(ServiceProduct::getCycleSubspanGroup).flatMap(CycleSubspanGroup::streamPeriods);
     }
 
-    public Set<ServiceProductCyclePart> getAllParts() {
-        return new TreeSet<>(serviceProductCycleParts);
+    public Set<ServiceProduct> getAllProducts() {
+        return new TreeSet<>(serviceProducts);
     }
 
     public int getNumLessons() {
-        return this.serviceProductCycleParts.size();
+        return this.serviceProducts.size();
     }
 
-    public boolean addPart(CycleSubspanGroup cycleSubSpanGroup) {
+    public boolean addProduct(CycleSubspanGroup cycleSubSpanGroup) {
         Set<CycleSubspan> allPeriodsCurrent = getAllSubspans();
         if (cycleSubSpanGroup.streamPeriods().anyMatch(allPeriodsCurrent::contains)) return false;
-        this.serviceProductCycleParts.add(new ServiceProductCyclePart(cycleSubSpanGroup, null));
+        this.serviceProducts.add(new ServiceProduct(cycleSubSpanGroup, providerPartyRoleProxy));
         return true;
     }
 
     public Set<CycleSubspan> getAllSubspans() {
-        return serviceProductCycleParts.stream().sorted().map(ServiceProductCyclePart::getCycleSubpanGroup).flatMap(CycleSubspanGroup::streamPeriods).collect(Collectors.toCollection(TreeSet::new));
+        return serviceProducts.stream().sorted().map(ServiceProduct::getCycleSubspanGroup).flatMap(CycleSubspanGroup::streamPeriods).collect(Collectors.toCollection(TreeSet::new));
     }
 
-    public boolean removeCombinedCycleSubspan(CycleSubspanGroup cycleSubSpanGroup) {
-        return this.serviceProductCycleParts.removeIf(part -> part.cycleSubSpanGroup.equals(cycleSubSpanGroup));
+    public boolean removeProduct(CycleSubspanGroup cycleSubSpanGroup) {
+        return this.serviceProducts.removeIf(part -> part.cycleSubSpanGroup.equals(cycleSubSpanGroup));
     }
 
     @Override
@@ -162,9 +199,8 @@ public ServiceProductCycle shallowCopyThisCycle() {
 
 
     public void addServiceUser(UserPartyRole serviceUser) {
-        serviceProductCycleParts.stream()
-                .map(ServiceProductCyclePart::getServiceProduct)
-                .map(ServiceProduct::getServiceProductProvider)
+        serviceProducts.stream()
+                .map(ServiceProduct::getProviderPartyRole)
                 .distinct()
                 .forEach(providerPartyRole -> new PartyRoleRelationship(serviceProductCycleSchema.getServiceProductType(), providerPartyRole, serviceUser));
         this.serviceProductCycleEnrollments.add(new ServiceProductCycleEnrollment(serviceUser, this, LocalDate.now()));

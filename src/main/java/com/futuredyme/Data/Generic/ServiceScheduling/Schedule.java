@@ -1,0 +1,89 @@
+package com.futuredyme.Data.Generic.ServiceScheduling;
+
+import jakarta.persistence.*;
+
+import java.time.LocalDateTime;
+import java.util.LinkedHashSet;
+import java.util.Set;
+
+@Entity
+public class Schedule {
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
+    @Column(name = "id", nullable = false)
+    private Integer id;
+
+    @Column(name = "creation_date_time", nullable = false, unique = true)
+    private LocalDateTime creationDateTime;
+
+    @Column(name = "from_date")
+    private LocalDateTime fromDate;
+
+    @Column(name = "thru_date")
+    private LocalDateTime thruDate;
+
+    @Column(name = "is_active", nullable = false)
+    private Boolean isActive = false;
+
+    @OneToMany(mappedBy = "scheduleVersion", orphanRemoval = true)
+    private Set<ServiceProductCycle> serviceProductCycles = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "scheduleVersion", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<ServiceProductEnrollment> serviceProductEnrollments = new LinkedHashSet<>();
+
+    public Set<ServiceProductEnrollment> getServiceProductEnrollments() {
+        return serviceProductEnrollments;
+    }
+
+    public void setServiceProductEnrollments(Set<ServiceProductEnrollment> serviceProductEnrollments) {
+        this.serviceProductEnrollments = serviceProductEnrollments;
+    }
+
+    public Boolean getIsActive() {
+        return isActive;
+    }
+
+    public void setIsActive(Boolean isActive) {
+        this.isActive = isActive;
+    }
+
+    public LocalDateTime getThruDate() {
+        return thruDate;
+    }
+
+    public void setThruDate(LocalDateTime thruDate) {
+        this.thruDate = thruDate;
+    }
+
+    public LocalDateTime getFromDate() {
+        return fromDate;
+    }
+
+    public void setFromDate(LocalDateTime fromDate) {
+        this.fromDate = fromDate;
+    }
+
+    public Set<ServiceProductCycle> getServiceProductCycles() {
+        return serviceProductCycles;
+    }
+
+    public void setServiceProductCycles(Set<ServiceProductCycle> serviceProductCycles) {
+        this.serviceProductCycles = serviceProductCycles;
+    }
+
+    public LocalDateTime getCreationDateTime() {
+        return creationDateTime;
+    }
+
+    public void setCreationDateTime(LocalDateTime creationDateTime) {
+        this.creationDateTime = creationDateTime;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    protected void setId(Integer id) {
+        this.id = id;
+    }
+}

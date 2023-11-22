@@ -96,8 +96,8 @@ public class CycleFactoryBuilder {
         Set<ServiceProductCycle> fixedServiceProductCycles = fixedCycles.getFixedCycles(serviceProductGroup);
         fixedServiceProductCycles.forEach(lessonCycle -> {
             academicLevelBox.add(lessonCycle);
-            lessonCycle.getAllParts().forEach(lessonTime -> {
-                academicLevelBox.assignWorkerGrouping(new CycleFactoryWorkerGrouping(lessonTime.getCycleSubpanGroup()), lessonCycle);
+            lessonCycle.getAllProducts().forEach(lessonTime -> {
+                academicLevelBox.assignWorkerGrouping(new CycleFactoryWorkerGrouping(lessonTime.getCycleSubspanGroup()), lessonCycle);
             });
         });
 

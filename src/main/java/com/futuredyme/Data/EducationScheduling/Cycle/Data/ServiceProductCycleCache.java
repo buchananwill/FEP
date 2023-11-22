@@ -57,7 +57,7 @@ public class ServiceProductCycleCache {
         return stateChange;
     }
     public synchronized boolean removeLessonFromCycle(CycleSubspanGroup cycleSubSpanGroup, ServiceProductCycle serviceProductCycle) {
-        boolean stateChange = serviceProductCycle.removeCombinedCycleSubspan(cycleSubSpanGroup);
+        boolean stateChange = serviceProductCycle.removeProduct(cycleSubSpanGroup);
         if (stateChange) {
             currentSnapshot = null;
             KnowledgeDomain knowledgeDomain = serviceProductCycle.getCourse().getServiceProductType().getKnowledgeDomain();
@@ -67,7 +67,7 @@ public class ServiceProductCycleCache {
     }
 
     public synchronized boolean addLessonToCycle(CycleSubspanGroup cycleSubSpanGroup, ServiceProductCycle serviceProductCycle) {
-        boolean stateChange = serviceProductCycle.addPart(cycleSubSpanGroup);
+        boolean stateChange = serviceProductCycle.addProduct(cycleSubSpanGroup);
         if (stateChange) {
             currentSnapshot = null;
             KnowledgeDomain knowledgeDomain = serviceProductCycle.getCourse().getServiceProductType().getKnowledgeDomain();

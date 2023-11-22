@@ -4,13 +4,10 @@ package com.futuredyme.ServiceLayers;
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselOption;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CategoryBandwidthToken;
+import com.futuredyme.Data.Generic.ServiceScheduling.*;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.SpanAllocation;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.SpanAllocationSize;
-import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
-import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycleEnrollment;
-import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCyclePart;
-import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductDelivery;
 import com.futuredyme.Data.Generic.Services.*;
 import com.futuredyme.Data.Generic.GenericEntityPatternInstance;
 import com.futuredyme.Data.Generic.GenericEntityPatternType;
@@ -87,6 +84,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(Party.class)
                 .addAnnotatedClass(PartyGroup.class)
                 .addAnnotatedClass(PartyGroupType.class)
+                .addAnnotatedClass(PartyProxy.class)
                 .addAnnotatedClass(PartyRelationship.class)
                 .addAnnotatedClass(PartyRelationshipType.class)
                 .addAnnotatedClass(PartyRoleRelationship.class)
@@ -94,6 +92,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(PersonName.class)
                 .addAnnotatedClass(PersonNameJoin.class)
                 .addAnnotatedClass(ProviderPartyRole.class)
+                .addAnnotatedClass(Schedule.class)
                 .addAnnotatedClass(ServicePartyRole.class)
                 .addAnnotatedClass(ServiceProduct.class)
                 .addAnnotatedClass(ServiceCategory.class)
@@ -102,7 +101,8 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(ServiceProductCycleOrderItemKey.class)
                 .addAnnotatedClass(ServiceProductCycleOrder.class)
                 .addAnnotatedClass(ServiceProductCycleOrderItem.class)
-                .addAnnotatedClass(ServiceProductCyclePart.class)
+                .addAnnotatedClass(ServiceProductEnrollment.class)
+                .addAnnotatedClass(ServiceProduct.class)
                 .addAnnotatedClass(ServiceProductCycleSchema.class)
                 .addAnnotatedClass(ServiceProductDelivery.class)
                 .addAnnotatedClass(ServiceProductType.class)
