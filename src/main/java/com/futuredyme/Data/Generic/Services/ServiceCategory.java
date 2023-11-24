@@ -2,15 +2,14 @@ package com.futuredyme.Data.Generic.Services;
 
 
 import com.futuredyme.Data.Generic.Interfaces.IntegerIdentifiable;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import jakarta.persistence.*;
 import org.hibernate.Session;
 
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 @Entity
 public class ServiceCategory implements IntegerIdentifiable {
@@ -28,6 +27,18 @@ public class ServiceCategory implements IntegerIdentifiable {
     private Collection<KnowledgeLevel> knowledgeLevels = new HashSet<>();
     @OneToMany(mappedBy = "serviceCategory", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private Collection<ServiceProductType> serviceProductTypes = new HashSet<>();
+
+    @OneToMany(mappedBy = "serviceCategory", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<UserPartyRole> userPartyRoles = new LinkedHashSet<>();
+
+    public Set<UserPartyRole> getUserPartyRoles() {
+        return userPartyRoles;
+    }
+
+    public ServiceCategory setUserPartyRoles(Set<UserPartyRole> userPartyRoles) {
+        this.userPartyRoles = userPartyRoles;
+        return this;
+    }
 
     protected ServiceCategory() {
     }

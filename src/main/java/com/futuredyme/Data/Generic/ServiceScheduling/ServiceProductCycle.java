@@ -7,6 +7,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorke
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyProxy;
 import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceCompetency;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
@@ -54,7 +55,8 @@ public class ServiceProductCycle implements CanTessellate<CycleFactory>{
         this.id = UUID.randomUUID();
         this.partyProxy.setDateOfBirth(LocalDate.now());
         this.partyProxy.setName("Proxy " + serviceProductCycleSchema.getServiceProductType().getName());
-        providerPartyRoleProxy = new ProviderPartyRole(serviceProductCycleSchema.getServiceProductType(), partyProxy).setName("Provider " + partyProxy.getName());
+        providerPartyRoleProxy = new ProviderPartyRole(serviceProductCycleSchema.getServiceProductType().getKnowledgeDomain(), partyProxy).setName("Provider " + partyProxy.getName());
+        providerPartyRoleProxy.getServiceCompetencies().add(new ServiceCompetency(providerPartyRoleProxy, serviceProductCycleSchema.getKnowledgeLevel()));
     }
 
     protected ServiceProductCycle() {

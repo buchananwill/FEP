@@ -2,57 +2,61 @@ package com.futuredyme.Data.Generic.PhysicalEntities.Roles;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
 import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
-import com.futuredyme.Data.Generic.Services.ServiceProductType;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.Objects;
+import java.util.*;
 
 @Entity
 public class ProviderPartyRole extends ServicePartyRole {
 
-    @JoinColumn(
-            name = "provider_party_role"
-    )
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
-    private ServiceProductType providerRoleType;
+    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
+    @JoinColumn(name = "knowledge_domain_id", nullable = false)
+    private KnowledgeDomain knowledgeDomain;
 
     @OneToMany(mappedBy = "fromPartyRole")
-    private Collection<PartyRoleRelationship> partyRoleRelationship = new HashSet<>();
+    private Collection<PartyRoleRelationship> partyRoleRelationships = new HashSet<>();
+    @OneToMany(mappedBy = "providerPartyRole", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<ServiceCompetency> serviceCompetencies = new LinkedHashSet<>();
 
-    public ProviderPartyRole(ServiceProductType serviceProductType, Party partyAssignedToRole) {
-        this.setServiceProductType(serviceProductType);
+    public ProviderPartyRole(KnowledgeDomain knowledgeDomain, Party partyAssignedToRole) {
+        setKnowledgeDomain(knowledgeDomain);
         setPartyAssignedToRole(partyAssignedToRole);
         setStartDate(LocalDateTime.now());
-        providerRoleType.getProviderPartyRoles().add(this);
+
     }
 
     protected ProviderPartyRole() {
     }
 
+    public Set<ServiceCompetency> getServiceCompetencies() {
+        return serviceCompetencies;
+    }
+
+    protected ProviderPartyRole setServiceCompetencies(Set<ServiceCompetency> serviceCompetencies) {
+        this.serviceCompetencies = serviceCompetencies;
+        return this;
+    }
+
     @Override
     public int hashCode() {
-        return Objects.hash(providerRoleType, getPartyAssignedToRole(), getStartDate(), this.getClass());
+        return Objects.hash(knowledgeDomain, getStartDate());
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ProviderPartyRole that)) return false;
-        return Objects.equals(providerRoleType, that.getServiceProductType()) && Objects.equals(getPartyAssignedToRole(), that.getPartyAssignedToRole()) && Objects.equals(getStartDate(), that.getStartDate());
+        return Objects.equals(knowledgeDomain, that.getKnowledgeDomain()) && Objects.equals(getStartDate(), that.getStartDate());
     }
 
-    public ServiceProductType getServiceProductType() {
-        if (providerRoleType ==null)
-            throw new IllegalStateException("Type must be assigned to properly initialise role");
-        return providerRoleType;
+    public KnowledgeDomain getKnowledgeDomain() {
+        return knowledgeDomain;
     }
 
-    @Override
-    public ProviderPartyRole setServiceProductType(ServiceProductType serviceProductType) {
-        this.providerRoleType = serviceProductType;
+    protected ProviderPartyRole setKnowledgeDomain(KnowledgeDomain knowledgeDomain) {
+        this.knowledgeDomain = knowledgeDomain;
         return this;
     }
 
@@ -69,10 +73,10 @@ public class ProviderPartyRole extends ServicePartyRole {
     }
 
     public Collection<PartyRoleRelationship> getPartyRoleRelationships() {
-        return partyRoleRelationship;
+        return partyRoleRelationships;
     }
 
-    public void setPartyRoleRelationship(Collection<PartyRoleRelationship> partyRoleRelationship) {
-        this.partyRoleRelationship = partyRoleRelationship;
+    protected void setPartyRoleRelationships(Collection<PartyRoleRelationship> partyRoleRelationships) {
+        this.partyRoleRelationships = partyRoleRelationships;
     }
 }

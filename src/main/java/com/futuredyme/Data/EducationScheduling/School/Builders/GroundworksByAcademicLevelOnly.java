@@ -46,10 +46,8 @@ public class GroundworksByAcademicLevelOnly implements Groundworks {
 
         List<UserPartyRole> usersToAllocate = new ArrayList<>();
         for (UserPartyRole userPartyRole : userPartyRoleList) {
-            KnowledgeLevel knowledgeDomain = userPartyRole.getServiceProductType().getKnowledgeLevel();
-            if (knowledgeDomain.equals(knowledgeLevel)) {
+            if (userPartyRole.getServiceRequirements().stream().anyMatch(serviceRequirement -> serviceRequirement.getKnowledgeLevel().equals(knowledgeLevel)))
                 usersToAllocate.add(userPartyRole);
-            }
         }
         List<Carousel> carousels = carouselList.stream().filter(carousel -> carousel.getKnowledgeLevel().equals(knowledgeLevel)).sorted().toList();
 

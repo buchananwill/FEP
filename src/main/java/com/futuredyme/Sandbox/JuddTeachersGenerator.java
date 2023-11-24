@@ -13,6 +13,7 @@ import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomai
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceCompetency;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.AcademicDataService;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -78,25 +79,21 @@ public class JuddTeachersGenerator {
 
         DepartmentInitContainer responseObject = new DepartmentInitContainer(department);
 
-
+        ProviderPartyRole departmentTeachingProvider = new ProviderPartyRole(knowledgeDomain, department).setName(knowledgeDomain.getName() + " " + PartyTypes.DEPARTMENT_TYPE_NAME + " as Teaching Provider");
+            UserPartyRole departmentEmployer = new UserPartyRole(knowledgeDomain.getServiceCategory(), department)
+                    .setName(department.getName() + " as employer");
 
         List<Person> people = Utils.generatePersons(howMany, randomNameGenerator);
         department.getMembersOfGroup().addAll(people);
         responseObject.getTeachers().addAll(people);
+            List<ProviderPartyRole> providerPartyRoleList = people.stream().map(person -> new ProviderPartyRole(knowledgeDomain, person)
+                .setName(PartyTypes.TEACHER_PROVIDER_ROLE_NAME))
+                .toList();
 
         for (ServiceProductType serviceProductType : serviceProductTypeSet) {
 
         // Set up the department as, with provider roles for teaching and employing.
-            ProviderPartyRole departmentTeachingProvider = new ProviderPartyRole(serviceProductType, department).setName(serviceProductType.getName() + " " + PartyTypes.DEPARTMENT_TYPE_NAME + " as Teaching Provider");
-
-            UserPartyRole departmentEmployer = new UserPartyRole(serviceProductType, department)
-                    .setName(department.getName() + " as employer");
-
-            List<ProviderPartyRole> list = people.stream().map(person -> new ProviderPartyRole(serviceProductType, person)
-                .setName(PartyTypes.TEACHER_PROVIDER_ROLE_NAME))
-                .toList();
-
-        List<PartyRoleRelationship> principleEmployerRelationships = list.stream()
+        List<PartyRoleRelationship> principleEmployerRelationships = providerPartyRoleList.stream()
                 .map(partyRoleInstance -> new PartyRoleRelationship(
                                 serviceProductType,
                                 partyRoleInstance,
@@ -104,10 +101,14 @@ public class JuddTeachersGenerator {
                         )
                 ).toList();
 
+        providerPartyRoleList.forEach(providerPartyRole -> providerPartyRole.getServiceCompetencies().add(
+                new ServiceCompetency(providerPartyRole, serviceProductType.getKnowledgeLevel() )
+        ));
+
         responseObject.getEmploymentRelationships().addAll(principleEmployerRelationships);
         List<ProviderPartyRole> partyRoles = responseObject.getPartyRoles();
         partyRoles.add(departmentTeachingProvider);
-        partyRoles.addAll(list);
+        partyRoles.addAll(providerPartyRoleList);
         }
 
 

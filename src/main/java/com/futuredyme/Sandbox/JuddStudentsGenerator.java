@@ -8,6 +8,7 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.PartyRelationshipType;
 import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRequirement;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
@@ -142,8 +143,11 @@ public class JuddStudentsGenerator {
     private UserPartyRole registerStudent(Person person) {
         KnowledgeLevel knowledgeLevel = this.yearGroupServiceCategoryMap.get(this.currentYearGroupInit);
         ServiceProductType serviceProductType = knowledgeLevelServiceProductTypeHashMap.get(knowledgeLevel);
-        return new UserPartyRole(serviceProductType, person)
+        UserPartyRole userPartyRole = new UserPartyRole(serviceProductType.getServiceCategory(), person)
                 .setName(PartyTypes.STUDENT_USER_ROLE_NAME);
+        userPartyRole.getServiceRequirements().add(new ServiceRequirement(knowledgeLevel, serviceProductType.getKnowledgeDomain(), userPartyRole));
+
+        return userPartyRole;
 
     }
 
@@ -179,7 +183,7 @@ public class JuddStudentsGenerator {
     private ProviderPartyRole getNextFormGroup() {
         KnowledgeLevel knowledgeLevel = yearGroupServiceCategoryMap.get(currentYearGroupInit);
         ServiceProductType serviceProductType = knowledgeLevelServiceProductTypeHashMap.get(knowledgeLevel);
-        return new ProviderPartyRole(serviceProductType, new PartyGroup("Form Group").setPartyGroupType(studentGroupType));
+        return new ProviderPartyRole(serviceProductType.getKnowledgeDomain(), new PartyGroup("Form Group").setPartyGroupType(studentGroupType));
     }
 
     private Set<Person> getPersonsInCohort(int cohortYearGroupInt) {

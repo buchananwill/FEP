@@ -79,6 +79,4 @@ public abstract class ServicePartyRole {
     }
 
 
-    public abstract ServicePartyRole setServiceProductType(ServiceProductType serviceProductType);
-
 }

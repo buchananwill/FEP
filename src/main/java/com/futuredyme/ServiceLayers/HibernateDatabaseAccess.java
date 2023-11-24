@@ -107,6 +107,8 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(ServiceProductDelivery.class)
                 .addAnnotatedClass(ServiceProductType.class)
                 .addAnnotatedClass(ServiceProductTypeClosure.class)
+                .addAnnotatedClass(ServiceRequirement.class)
+                .addAnnotatedClass(ServiceCompetency.class)
                 .addAnnotatedClass(SpanAllocation.class)
                 .addAnnotatedClass(SpanAllocationSize.class)
                 .addAnnotatedClass(TimeDivision.class)

@@ -86,10 +86,7 @@ public class ServiceProductType {
     private Set<ServiceProductTypeClosure> serviceProductTypeClosuresAsDescendant = new HashSet<>();
     @OneToMany(mappedBy = "serviceProductType")
     private Collection<ServiceProductCycleSchema> serviceProductCycleSchemas = new HashSet<>();
-    @OneToMany(mappedBy = "userRoleType")
-    private Collection<UserPartyRole> userPartyRoles = new HashSet<>();
-    @OneToMany(mappedBy = "providerRoleType")
-    private Collection<ProviderPartyRole> providerPartyRoles = new HashSet<>();
+
     private ServiceProductType(Builder builder) {
         this.serviceCategory = builder.getServiceCategory();
         this.deliveryValidationType = builder.getDeliveryValidationType();
@@ -160,21 +157,11 @@ public void setServiceProductCycleSchemas(Collection<ServiceProductCycleSchema> 
         this.serviceProductCycleSchemas = serviceProductCycleSchemas;
     }
 
-        public Collection<UserPartyRole> getUserPartyRoles() {
-        return userPartyRoles;
-    }
-    public void setUserPartyRoles(Collection<UserPartyRole> userPartyRoles) {
-        this.userPartyRoles = userPartyRoles;
-    }public ServiceCategory getServiceCategory() {
+    public ServiceCategory getServiceCategory() {
         return serviceCategory;
     }
 
-        public Collection<ProviderPartyRole> getProviderPartyRoles() {
-        return providerPartyRoles;
-    }
-    public void setProviderPartyRoles(Collection<ProviderPartyRole> providerPartyRoles) {
-        this.providerPartyRoles = providerPartyRoles;
-    }public void setServiceCategory(ServiceCategory serviceCategory) {
+    public void setServiceCategory(ServiceCategory serviceCategory) {
         this.serviceCategory = serviceCategory;
     }
 

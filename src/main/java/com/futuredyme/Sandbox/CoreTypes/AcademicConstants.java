@@ -110,4 +110,11 @@ public class AcademicConstants {
     public static final int LOWER_SCHOOL_TUTOR_GROUP_SIZE = 30;
     public static final int ELECTIVES_TUTOR_GROUP_SIZE = 25;
     public static final String GENERAL = "General";
+    public static final String SERVICEREQUIREMENT_TABLE_NAME = "service_requirement";
+    public static final String SERVICEREQUIREMENT_COLUMN_ID_NAME = "id";
+    public static final String SERVICECOMPETENCY_TABLE_NAME = "service_competency";
+    public static final String SERVICECOMPETENCY_COLUMN_ID_NAME = "id";
+    public static final String SERVICECOMPETENCY_COLUMN_COMPETENCYRATING_NAME = "competency_rating";
+
+
 }

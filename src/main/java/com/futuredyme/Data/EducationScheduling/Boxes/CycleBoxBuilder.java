@@ -63,7 +63,7 @@ public class CycleBoxBuilder {
     }
 
     private SingleLayerCycleBox createPersonBox(UserPartyRole studentUser) {
-        return (SingleLayerCycleBox) initSingleLayerCycleBox().setOwner(studentUser).setDescription(studentUser + " " + studentUser.getServiceProductType().toString());
+        return (SingleLayerCycleBox) initSingleLayerCycleBox().setOwner(studentUser).setDescription(studentUser.getName() + " - " + studentUser.getServiceCategory().getName());
     }
 
     private SingleLayerCycleBox initSingleLayerCycleBox(){

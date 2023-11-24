@@ -1,14 +1,13 @@
 package com.futuredyme.Data.Generic.Services.ProductTypeAttributes;
 
 import com.futuredyme.Data.Generic.Interfaces.IntegerIdentifiable;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.Objects;
+import java.util.*;
 
 
 @Entity
@@ -42,6 +41,9 @@ public class KnowledgeDomain implements IntegerIdentifiable {
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     @JoinColumn(name = "service_category_id")
     private ServiceCategory serviceCategory;
+
+    @OneToMany(mappedBy = "knowledgeDomain", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<ProviderPartyRole> providerPartyRoles = new LinkedHashSet<>();
 
 
     public KnowledgeDomain(String name, ServiceCategory serviceCategory) {
@@ -99,6 +101,15 @@ public class KnowledgeDomain implements IntegerIdentifiable {
 
     @OneToMany(mappedBy = "knowledgeDomain")
     private Collection<ServiceProductType> serviceProductTypes = new HashSet<>();
+
+    public Set<ProviderPartyRole> getProviderPartyRoles() {
+        return providerPartyRoles;
+    }
+
+    public KnowledgeDomain setProviderPartyRoles(Set<ProviderPartyRole> providerPartyRoles) {
+        this.providerPartyRoles = providerPartyRoles;
+        return this;
+    }
 
     public Collection<ServiceProductType> getServiceProductTypes() {
         return serviceProductTypes;
