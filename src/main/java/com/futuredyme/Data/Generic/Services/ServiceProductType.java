@@ -21,17 +21,41 @@ import java.util.stream.Collectors;
         name = EntityGraphNames.SERVICE_PRODUCT_TYPE,
         attributeNodes = {
                 @NamedAttributeNode(value = "name"),
-                @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(
-                        value = "knowledgeDomain", subgraph = "serviceCategory.subgraph")
+                @NamedAttributeNode(value = "serviceCategory",subgraph = "serviceCategory.subgraph"),
+                @NamedAttributeNode(value = "knowledgeDomain", subgraph = "knowledgeDomain.subgraph"),
+                @NamedAttributeNode(value = "knowledgeLevel", subgraph = "knowledgeLevel.subgraph"),
+                @NamedAttributeNode(value = "deliveryValidationType", subgraph = "deliveryValidationType.subgraph")
         },
         subgraphs = {
                 @NamedSubgraph(
-                        name = "serviceCategory.subgraph",
+                        name = "knowledgeDomain.subgraph",
                         type = KnowledgeDomain.class,
                         attributeNodes = {
-                                @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "name"),
+                                @NamedAttributeNode(value = "serviceCategory")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "knowledgeLevel.subgraph",
+                        type = KnowledgeLevel.class,
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "name"),
+                                @NamedAttributeNode(value = "levelOrdinal"),
+                                @NamedAttributeNode(value = "serviceCategory")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "serviceCategory.subgraph",
+                        type = ServiceCategory.class,
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "name")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "deliveryValidationType.subgraph",
+                        type = DeliveryValidationType.class,
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "name")
                         }
                 )
         }
@@ -85,10 +109,12 @@ public class ServiceProductType {
 
     protected ServiceProductType() {
     }
-@Override
+    @Override
     public int hashCode() {
         return Objects.hash(name, serviceCategory, knowledgeDomain, knowledgeLevel, deliveryValidationType);
-    }public void setKnowledgeLevel(KnowledgeLevel knowledgeLevel) {
+    }
+
+    public void setKnowledgeLevel(KnowledgeLevel knowledgeLevel) {
         this.knowledgeLevel = knowledgeLevel;
     }
 

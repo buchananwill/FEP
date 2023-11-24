@@ -89,8 +89,16 @@ public class CycleSubspanGroup implements Comparable<CycleSubspanGroup> {
         return this.streamPeriods().toList();
     }
 
+    public Integer getId() {
+        return id;
+    }
+
     public Stream<CycleSubspan> streamPeriods() {
         return cycleSubspanJoins.stream().map(CycleSubspanJoin::getCycleSubspan);
+    }
+
+    public void setId(Integer combinedCycleTimeSpanId) {
+        this.id = combinedCycleTimeSpanId;
     }
 
     @Override
@@ -116,14 +124,6 @@ public class CycleSubspanGroup implements Comparable<CycleSubspanGroup> {
 
     public int getCycleDay() {
         return getCycleSubspansList().get(0).getZeroIndexedCycleDay();
-    }
-
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer combinedCycleTimeSpanId) {
-        this.id = combinedCycleTimeSpanId;
     }
 
     public DayOfWeek getDayOfWeek() {

@@ -99,27 +99,34 @@ public class BuildTimetableFromDatabase {
     }
 
     private void prepareBuild(Session openSession) {
-        RootGraph<CycleSubspan> cycleSubspanRootGraph = openSession.createEntityGraph(CycleSubspan.class, EntityGraphNames.CYCLE_SUBSPANS_AND_TIME_SPANS_AND_PARENT_CYCLE);
+
         RootGraph<CycleSubspanJoin> cycleSubspanJoinsGraph = openSession.createEntityGraph(CycleSubspanJoin.class, EntityGraphNames.CYCLE_SUBSPAN_JOINS_GRAPH);
-        RootGraph<CycleSubspanGroup> cycleSubspanGroup = openSession.createEntityGraph(CycleSubspanGroup.class, "cycleSubspanGroup");
-
-        List<CycleSubspan> fromCycleSubspan = openSession.createSelectionQuery("from CycleSubspan ", CycleSubspan.class).setEntityGraph(cycleSubspanRootGraph, GraphSemantic.FETCH).getResultList();
-        List<CycleSubspanJoin> fromCycleSubspanJoin = openSession.createSelectionQuery("from CycleSubspanJoin ", CycleSubspanJoin.class).setEntityGraph(cycleSubspanJoinsGraph, GraphSemantic.FETCH).getResultList();
-        List<CycleSubspanGroup> fromCycleSubspanGroup = openSession.createSelectionQuery("from CycleSubspanGroup ", CycleSubspanGroup.class).setEntityGraph(cycleSubspanGroup, GraphSemantic.FETCH).getResultList();
-
-        if (fromCycleSubspan.isEmpty()) throw new IllegalStateException("No subspans found!");
-        Cycle juddCycle = fromCycleSubspan.get(0).getParentCycle();
 
 
-        List<ServiceProductCycleSchema> serviceProductCycleSchemaList = HibernateQuery.getFromServiceProductCycleSchema(openSession);
+
+        List<CycleSubspanJoin> fromCycleSubspanJoin = openSession
+                .createSelectionQuery("from CycleSubspanJoin csj " +
+                        "join fetch CycleSubspanGroup csg on csj.cycleSubspanGroup = csg " +
+                        "join fetch CycleSubspan cs on csj.cycleSubspan = cs", CycleSubspanJoin.class)
+                .setEntityGraph(cycleSubspanJoinsGraph, GraphSemantic.LOAD)
+                .getResultList();
+
+        Set<Integer> csgIds = fromCycleSubspanJoin.stream().map(CycleSubspanJoin::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
+
+        // Caching the CycleSubspanGroups, because Hibernate is a dumb-ass.
+        RootGraph<CycleSubspanGroup> entityGraph = openSession.createEntityGraph(CycleSubspanGroup.class, EntityGraphNames.CYCLE_SUBSPAN_GROUP);
+        openSession.createSelectionQuery("from CycleSubspanGroup csg " +
+                "where csg.id in :cycleSubspanGroups", CycleSubspanGroup.class)
+                .setEntityGraph(entityGraph, GraphSemantic.FETCH)
+                .setParameter("cycleSubspanGroups", csgIds)
+                .getResultList();
+
 
         // Fetch Academic Year Knowledge Level list.
         List<KnowledgeLevel> knowledgeLevelByServiceCategoryName = HibernateQuery.findKnowledgeLevelByServiceCategoryName(openSession, AcademicConstants.SECONDARY);
 
-        // For each year group, fetch and map the Type to the Set of ProductTypes
+        // For each year group, fetch and map the Level to the Set of ProductTypes
         Map<KnowledgeLevel, Set<ServiceProductType>> serviceProductTypesByYearGroupProductType = HibernateQuery.findServiceProductTypesByKnowledgeLevel(openSession, new HashSet<>(knowledgeLevelByServiceCategoryName));
-
-
 
         Set<ServiceProductType> subjectProductTypeSet = serviceProductTypesByYearGroupProductType.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
 

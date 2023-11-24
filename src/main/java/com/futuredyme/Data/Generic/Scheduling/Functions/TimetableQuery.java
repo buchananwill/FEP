@@ -49,8 +49,8 @@ public class TimetableQuery {
     }
 
     private void cachePhaseDifferenceValues() {
-        List<CycleSubspan> cycleSubspans = cycleSubspanGroups.stream().map(CycleSubspanGroup::getCycleSubSpans).flatMap(Set::stream).distinct().toList();
-        CartesianProduct<CycleSubspan> product = new CartesianProduct<>(List.of(cycleSubspans, cycleSubspans));
+        List<CycleSubspan> cycleSubspanArrayList = new ArrayList<>(this.cycleSubspans);
+        CartesianProduct<CycleSubspan> product = new CartesianProduct<>(List.of(cycleSubspanArrayList, cycleSubspanArrayList));
 
 //        int countPeriods = periodList.size();
 //        for (int tPeriod1 = 0; tPeriod1 < countPeriods; tPeriod1++) {

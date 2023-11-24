@@ -4,6 +4,7 @@ import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import jakarta.persistence.*;
 
 import java.util.LinkedHashSet;
+import java.util.Objects;
 import java.util.Set;
 
 @Entity
@@ -29,6 +30,17 @@ public abstract class DeliveryValidationType {
         this.serviceProductTypes = serviceProductTypes;
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof DeliveryValidationType that)) return false;
+        return Objects.equals(name, that.getName());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(name);
+    }
 
     public Integer getId() {
         return id;

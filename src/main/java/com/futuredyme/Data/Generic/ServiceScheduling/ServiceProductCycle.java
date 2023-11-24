@@ -124,14 +124,10 @@ public ServiceProductCycle shallowCopyThisCycle() {
         return new TreeSet<>(serviceProducts);
     }
 
-    public int getNumLessons() {
-        return this.serviceProducts.size();
-    }
-
     public boolean addProduct(CycleSubspanGroup cycleSubSpanGroup) {
         Set<CycleSubspan> allPeriodsCurrent = getAllSubspans();
         if (cycleSubSpanGroup.streamPeriods().anyMatch(allPeriodsCurrent::contains)) return false;
-        this.serviceProducts.add(new ServiceProduct(cycleSubSpanGroup, providerPartyRoleProxy));
+        this.serviceProducts.add(new ServiceProduct(cycleSubSpanGroup, providerPartyRoleProxy, this));
         return true;
     }
 
@@ -140,7 +136,7 @@ public ServiceProductCycle shallowCopyThisCycle() {
     }
 
     public boolean removeProduct(CycleSubspanGroup cycleSubSpanGroup) {
-        return this.serviceProducts.removeIf(part -> part.cycleSubSpanGroup.equals(cycleSubSpanGroup));
+        return this.serviceProducts.removeIf(product -> product.getCycleSubspanGroup().equals(cycleSubSpanGroup));
     }
 
     @Override
@@ -194,7 +190,7 @@ public ServiceProductCycle shallowCopyThisCycle() {
     }
 
     public boolean hasEnrolledUser(UserPartyRole person) {
-        return serviceProductCycleEnrollments.contains(person);
+        return serviceProductCycleEnrollments.stream().anyMatch(serviceProductCycleEnrollment -> serviceProductCycleEnrollment.getUserPartyRole().equals(person));
     }
 
 

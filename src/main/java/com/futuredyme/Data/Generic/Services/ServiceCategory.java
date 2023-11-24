@@ -92,7 +92,7 @@ public class ServiceCategory implements IntegerIdentifiable {
 
     @PrePersist
     public void setGenericName() {
-        if (name.isEmpty()) name = "unnamed conceptual asset type";
+        if (name.isEmpty()) name = "unnamed service category";
     }
 
     public Collection<ServiceProductType> getServiceProductTypes() {

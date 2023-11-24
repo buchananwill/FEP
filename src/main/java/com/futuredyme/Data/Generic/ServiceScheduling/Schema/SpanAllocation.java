@@ -26,7 +26,9 @@ public class SpanAllocation {
     private Integer id;
     @ManyToOne(fetch = FetchType.LAZY)
     private ServiceProductCycleSchema serviceProductCycleSchema;
+    @Basic
     private SpanAllocationSize spanAllocationSize;
+    @Basic
     private Integer count;
     public SpanAllocation() {
     }

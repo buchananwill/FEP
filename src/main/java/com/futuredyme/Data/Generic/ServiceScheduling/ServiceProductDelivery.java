@@ -1,42 +1,98 @@
 package com.futuredyme.Data.Generic.ServiceScheduling;
 
 
-import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import jakarta.persistence.*;
 
-import java.time.LocalDateTime;
+import java.util.Objects;
 
 @Entity
+@Table(name = "ServiceProductDelivery", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_serviceproductdelivery", columnNames = {"schedule_id", "cycle_subspan_id", "party_id"})
+})
 public class ServiceProductDelivery {
-
     @Id
     @GeneratedValue
     private Long id;
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinColumn(name = "schedule_id")
+    private Schedule schedule;
+
     @ManyToOne
     private ServiceProduct serviceProduct;
-    private LocalDateTime fromTime;
-    private LocalDateTime thruTime;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "user_party_role_id", nullable = false)
-    private UserPartyRole deliveredTo;
-
-    public UserPartyRole getDeliveredTo() {
-        return deliveredTo;
-    }
-
-    public void setDeliveredTo(UserPartyRole deliveredTo) {
-        this.deliveredTo = deliveredTo;
-    }
+    @JoinColumn(name = "cycle_subspan_id", nullable = false)
+    private CycleSubspan cycleSubspan;
+    @ManyToOne
+    @JoinColumn(name = "provider_party_role_id")
+    private ProviderPartyRole providerPartyRole;
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "party_id", nullable = false)
+    private Party party;
 
     public ServiceProductDelivery() {
+    }
+
+    public ServiceProductDelivery(ServiceProduct serviceProduct, CycleSubspan cycleSubspan) {
+        this.serviceProduct = serviceProduct;
+        this.cycleSubspan = cycleSubspan;
+        this.providerPartyRole = serviceProduct.getProviderPartyRole();
+        setSchedule(serviceProduct.getScheduleVersion());
+        setParty(serviceProduct.getProviderParty());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(schedule, serviceProduct, cycleSubspan, providerPartyRole);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof ServiceProductDelivery that)) return false;
+        return Objects.equals(schedule, that.getSchedule()) && Objects.equals(serviceProduct, that.getServiceProduct()) && Objects.equals(cycleSubspan, that.getCycleSubspan()) && Objects.equals(providerPartyRole, that.getProviderPartyRole());
+    }
+
+    public Schedule getSchedule() {
+        return schedule;
+    }
+
+    protected void setSchedule(Schedule schedule) {
+        this.schedule = schedule;
+    }
+
+    public Party getParty() {
+        return party;
+    }
+
+    protected void setParty(Party party) {
+        this.party = party;
+    }
+
+    public ProviderPartyRole getProviderPartyRole() {
+        return providerPartyRole;
+    }
+
+    protected void setProviderPartyRole(ProviderPartyRole providerPartyRole) {
+        this.providerPartyRole = providerPartyRole;
+    }
+
+    public CycleSubspan getCycleSubspan() {
+        return cycleSubspan;
+    }
+
+    protected void setCycleSubspan(CycleSubspan cycleSubspan) {
+        this.cycleSubspan = cycleSubspan;
     }
 
     public Long getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    protected void setId(Long id) {
         this.id = id;
     }
 
@@ -44,24 +100,17 @@ public class ServiceProductDelivery {
         return serviceProduct;
     }
 
-    public void setServiceProduct(ServiceProduct serviceProduct) {
+    protected void setServiceProduct(ServiceProduct serviceProduct) {
         this.serviceProduct = serviceProduct;
     }
 
-    public LocalDateTime getFromTime() {
-        return fromTime;
+    /**
+     * USED WHEN CHANGING THE PROVIDER ASSIGNED TO A PRODUCT.
+     * CALLED WITHIN THE SERVICE PRODUCT OBJECT SO CANNOT MODIFY BACK TO IN THAT DIRECTION.
+     * */
+    public void setToNull() {
+        this.serviceProduct = null;
+        this.schedule.getServiceProductDeliveries().remove(this);
+        this.schedule = null;
     }
-
-    public void setFromTime(LocalDateTime fromTime) {
-        this.fromTime = fromTime;
-    }
-
-    public LocalDateTime getThruTime() {
-        return thruTime;
-    }
-
-    public void setThruTime(LocalDateTime thruTime) {
-        this.thruTime = thruTime;
-    }
-
 }

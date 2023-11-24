@@ -6,9 +6,9 @@ import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.LinkedHashSet;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Objects;
-import java.util.Set;
 
 @Entity
 @Table(
@@ -19,39 +19,50 @@ import java.util.Set;
                                 "cycle_subspan_group_id",
                                 "schedule_version_id"
                         }
-                ),
-                @UniqueConstraint(
-                        columnNames = {
-                                "cycle_subspan_group_id",
-                                "provider_party_id",
-                                "schedule_version_id"
-                        }
                 )
         }
 )
 public class ServiceProduct implements Comparable<ServiceProduct> {
 
+    @ManyToOne
+    @JoinColumn(name = "provider_party_id")
+    Party providerParty;
     @Id
     @GeneratedValue
     private Long id;
-
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "schedule_version_id", nullable = false)
     private Schedule scheduleVersion;
-
     @ManyToOne
     @JoinColumn(
             name = "service_product_cycle_id"
     )
-    ServiceProductCycle serviceProductCycle;
-
+    private ServiceProductCycle serviceProductCycle;
     @ManyToOne
-            @JoinColumn(name = "cycle_subspan_group_id")
-    CycleSubspanGroup cycleSubSpanGroup;
-
+    @JoinColumn(name = "cycle_subspan_group_id")
+    private CycleSubspanGroup cycleSubSpanGroup;
     @ManyToOne
     @JoinColumn(name = "provider_party_role_id")
-    ProviderPartyRole providerPartyRole;
+    private ProviderPartyRole providerPartyRole;
+    @OneToMany(mappedBy = "serviceProduct")
+    private Collection<ServiceProductDelivery> serviceProductDeliveries = new ArrayList<>();
+
+    public ServiceProduct() {
+    }
+
+    public ServiceProduct(CycleSubspanGroup cycleSubSpanGroup, ProviderPartyRole providerPartyRole, ServiceProductCycle serviceProductCycle) {
+        setCycleSubSpanGroup(cycleSubSpanGroup);
+        setServiceProductCycle(serviceProductCycle);
+        setProviderPartyRole(providerPartyRole);
+    }
+
+    protected void setScheduleVersion(Schedule scheduleVersion) {
+        this.scheduleVersion = scheduleVersion;
+    }
+
+    public CycleSubspanGroup getCycleSubSpanGroup() {
+        return cycleSubSpanGroup;
+    }
 
     public Party getProviderParty() {
         return providerParty;
@@ -61,47 +72,45 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
         this.providerParty = providerParty;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "provider_party_id")
-    Party providerParty;
-
-
     public Schedule getScheduleVersion() {
         return scheduleVersion;
     }
 
-    public void setScheduleVersion(Schedule scheduleVersion) {
-        this.scheduleVersion = scheduleVersion;
-    }
-
-    public void setProviderPartyRole(ProviderPartyRole providerPartyRole) {
-        this.providerPartyRole = providerPartyRole;
-        setProviderParty(providerPartyRole.getPartyAssignedToRole());
-    }
-
-    public ServiceProduct() {
-    }
-
-    public ServiceProduct(CycleSubspanGroup cycleSubSpanGroup, ProviderPartyRole providerPartyRole) {
+    protected void setCycleSubSpanGroup(CycleSubspanGroup cycleSubSpanGroup) {
         this.cycleSubSpanGroup = cycleSubSpanGroup;
-        setProviderPartyRole(providerPartyRole);
-    }
-
-    public ServiceProductCycle getServiceProductCycle() {
-        return serviceProductCycle;
-    }
-
-    public CycleSubspanGroup getCycleSubspanGroup() {
-        return cycleSubSpanGroup;
     }
 
     public ProviderPartyRole getProviderPartyRole() {
         return providerPartyRole;
     }
 
+    public void setProviderPartyRole(ProviderPartyRole providerPartyRole) {
+        if (!serviceProductDeliveries.isEmpty()) {
+            serviceProductDeliveries.forEach(ServiceProductDelivery::setToNull);
+            serviceProductDeliveries.clear();
+        }
+        this.providerPartyRole = providerPartyRole;
+        setProviderParty(providerPartyRole.getPartyAssignedToRole());
+        cycleSubSpanGroup.getCycleSubSpans().forEach(cycleSubspan ->
+                serviceProductDeliveries.add(
+                        new ServiceProductDelivery(
+                                this,
+                                cycleSubspan)
+                ));
+    }
+
     @Override
     public int compareTo(@NotNull ServiceProduct o) {
         return cycleSubSpanGroup.compareTo(o.getCycleSubspanGroup());
+    }
+
+    public CycleSubspanGroup getCycleSubspanGroup() {
+        return cycleSubSpanGroup;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(cycleSubSpanGroup, serviceProductCycle);
     }
 
     @Override
@@ -111,8 +120,20 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
         return cycleSubSpanGroup.equals(that.getCycleSubspanGroup()) && serviceProductCycle.equals(that.getServiceProductCycle());
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(cycleSubSpanGroup, serviceProductCycle);
+    public ServiceProductCycle getServiceProductCycle() {
+        return serviceProductCycle;
+    }
+
+    protected void setServiceProductCycle(ServiceProductCycle serviceProductCycle) {
+        this.serviceProductCycle = serviceProductCycle;
+        setScheduleVersion(serviceProductCycle.getScheduleVersion());
+    }
+
+    public Collection<ServiceProductDelivery> getServiceProductDeliveries() {
+        return serviceProductDeliveries;
+    }
+
+    protected void setServiceProductDeliveries(Collection<ServiceProductDelivery> serviceProductDeliveries) {
+        this.serviceProductDeliveries = serviceProductDeliveries;
     }
 }

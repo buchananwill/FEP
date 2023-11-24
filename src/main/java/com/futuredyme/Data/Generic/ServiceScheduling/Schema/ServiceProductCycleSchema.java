@@ -19,7 +19,6 @@ import java.util.stream.Stream;
 @NamedEntityGraph(
         name = EntityGraphNames.SERVICE_PRODUCT_CYCLE_SCHEMA,
         attributeNodes = {
-                @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "lessonBandwidth"),
                 @NamedAttributeNode(value = "allocationType"),
                 @NamedAttributeNode(value = "studentToTeacherRatio"),
@@ -32,7 +31,6 @@ import java.util.stream.Stream;
                         name = "subgraph.spanAllocations",
                         type = SpanAllocation.class,
                         attributeNodes = {
-                                @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "serviceProductCycleSchema"),
                                 @NamedAttributeNode(value = "spanAllocationSize"),
                                 @NamedAttributeNode(value = "count")
@@ -41,7 +39,6 @@ import java.util.stream.Stream;
                 @NamedSubgraph(
                         name = "serviceProductType.subgraph",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "name"),
                                 @NamedAttributeNode(value = "serviceCategory", subgraph = "serviceCategory.subgraph")
                         }
@@ -50,7 +47,6 @@ import java.util.stream.Stream;
                         name = "serviceCategory.subgraph",
                         type = KnowledgeDomain.class,
                         attributeNodes = {
-                                @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "name"),
                         }
                 )
@@ -98,9 +94,9 @@ public class ServiceProductCycleSchema {
     /**
      * Constructor for use by application logic, via Builder.
      */
-    public ServiceProductCycleSchema(ServiceProductType serviceProductType) {
+    protected ServiceProductCycleSchema(ServiceProductType serviceProductType) {
         if (serviceProductType == null) {
-            throw new IllegalArgumentException("Curriculum must be provided.");
+            throw new IllegalArgumentException("Service Product Type must be provided.");
         }
         setServiceProductType(serviceProductType);
         setId(UUID.randomUUID());

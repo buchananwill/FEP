@@ -31,6 +31,17 @@ public class Schedule {
     @OneToMany(mappedBy = "scheduleVersion", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ServiceProductEnrollment> serviceProductEnrollments = new LinkedHashSet<>();
 
+    @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<ServiceProductDelivery> serviceProductDeliveries = new LinkedHashSet<>();
+
+    public Set<ServiceProductDelivery> getServiceProductDeliveries() {
+        return serviceProductDeliveries;
+    }
+
+    public void setServiceProductDeliveries(Set<ServiceProductDelivery> serviceProductDeliveries) {
+        this.serviceProductDeliveries = serviceProductDeliveries;
+    }
+
     public Set<ServiceProductEnrollment> getServiceProductEnrollments() {
         return serviceProductEnrollments;
     }
