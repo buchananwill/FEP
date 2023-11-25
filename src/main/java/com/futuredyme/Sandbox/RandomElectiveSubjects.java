@@ -34,9 +34,9 @@ public class RandomElectiveSubjects {
             AcademicConstants.PHYSICS, 128,
             AcademicConstants.BIOLOGY, 127,
             AcademicConstants.ECONOMICS, 101,
-            MATHS, 400,
-            AcademicConstants.FURTHER_MATHS_1, 80,
-            AcademicConstants.FURTHER_MATHS_2, 80,
+            MATHS, 250,
+            AcademicConstants.FURTHER_MATHS_1, 60,
+            AcademicConstants.FURTHER_MATHS_2, 60,
             AcademicConstants.COMPUTING, 46,
             AcademicConstants.GEOGRAPHY, 40,
             AcademicConstants.GP, 38
@@ -159,9 +159,9 @@ public class RandomElectiveSubjects {
     }
 
     private String checkWhichKindOfMaths(ServiceProductCycleSchema serviceProductCycleSchema) {
-        if (serviceProductCycleSchema.getName().toLowerCase().contains("further_maths_1"))
+        if (serviceProductCycleSchema.getName().toLowerCase().contains("further maths 1"))
             return AcademicConstants.FURTHER_MATHS_1;
-        if (serviceProductCycleSchema.getName().toLowerCase().contains("further_maths_2"))
+        if (serviceProductCycleSchema.getName().toLowerCase().contains("further maths 2"))
             return AcademicConstants.FURTHER_MATHS_2;
         else return MATHS;
     }

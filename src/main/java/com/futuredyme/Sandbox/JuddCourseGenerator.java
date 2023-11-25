@@ -277,11 +277,9 @@ public class JuddCourseGenerator implements CourseCache {
         Set<ServiceProductType> serviceProductTypes = serviceProductTypeSetHashMap.get(yearGroupProductType);
         Map<String, ServiceProductCycleSchema> subjectNameCourseMap = new HashMap<>();
         for (ServiceProductType subjectServiceProductType : serviceProductTypes) {
-            if (subjectServiceProductType.getKnowledgeDomain().getName().equals(AcademicConstants.GENERAL)) continue;
-
             if (subjectServiceProductType.getName().equals(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)) {
                 createCarouselCourse(subjectServiceProductType);
-            } else {
+            } else if (!subjectServiceProductType.getKnowledgeDomain().getName().equals(AcademicConstants.GENERAL)) {
                 Builder builder = new Builder(subjectServiceProductType);
                 if (specificLessonAllocation(builder)) {
                     this.setLessonBandwidth(builder);
@@ -495,8 +493,8 @@ public class JuddCourseGenerator implements CourseCache {
         Set<ServiceProductCycleSchema> obligatoryCours = new HashSet<>();
         List<String> subjectNames = List.of(AcademicConstants.ENGLISH, AcademicConstants.MATHS, AcademicConstants.PE, AcademicConstants.RS, AcademicConstants.BIOLOGY, AcademicConstants.CHEMISTRY, AcademicConstants.PHYSICS);
         subjectNames.forEach(subjectName -> obligatoryCours.add(yearSubjectCourseMap.get(levelOrdinal).get(subjectName)));
-        obligatoryCours.removeIf(course -> course.getServiceProductType().getServiceCategory().equals(nameToSubjectMap.get(AcademicConstants.GAMES)));
-        obligatoryCours.removeIf(course -> course.getServiceProductType().getServiceCategory().equals(nameToSubjectMap.get(AcademicConstants.REGISTRATION)));
+        obligatoryCours.removeIf(course -> course.getServiceProductType().getKnowledgeDomain().equals(nameToSubjectMap.get(AcademicConstants.GAMES)));
+        obligatoryCours.removeIf(course -> course.getServiceProductType().getKnowledgeDomain().equals(nameToSubjectMap.get(AcademicConstants.REGISTRATION)));
         return obligatoryCours;
     }
 

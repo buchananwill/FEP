@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Generic.PhysicalEntities.Party;
 
+import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -10,7 +11,7 @@ import java.util.Objects;
         name = "graph.personNameJoin",
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "person"),
+                @NamedAttributeNode(value = "person", subgraph = "person.subgraph"),
                 @NamedAttributeNode(value = "personName", subgraph = "subgraph.personName"),
                 @NamedAttributeNode(value = "nameOrdinal")
         },
@@ -18,20 +19,28 @@ import java.util.Objects;
                 @NamedSubgraph(
                         name = "subgraph.personName",
                         attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "value")
                         }
+                ),
+                @NamedSubgraph(
+                        name = "person.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id")
+                        }
                 )
+
         }
 )
 
 
 @Entity
-@Table(name = "person_name_join", uniqueConstraints = {
+@Table(name = AcademicConstants.PERSONNAMEJOIN_TABLE_NAME, uniqueConstraints = {
         @UniqueConstraint(name = "uc_personnamejoin_person_id", columnNames = {"person_id", "name_ordinal"})
 })
 @NamedQueries({
-        @NamedQuery(name = "PersonNameJoin.findByPersonNameAndNameOrdinalSet", query = "select p from PersonNameJoin p where LOWER(p.personName.value) like :personName and p.nameOrdinal in :nameOrdinalSet"),
-        @NamedQuery(name = "PersonNameJoin.findByPerson_IdAndNameOrdinalSet", query = "select p from PersonNameJoin p where p.person.id in :idSet and p.nameOrdinal in :nameOrdinalSet")
+        @NamedQuery(name = "PersonNameJoin.findByPerson_IdAndNameOrdinalSet", query = "select p from PersonNameJoin p where p.person.id in :idSet and p.nameOrdinal in :nameOrdinalSet"),
+        @NamedQuery(name = "PersonNameJoin.findByPersonName_ValueIgnoreCaseAndPerson_Id", query = "select p from PersonNameJoin p where upper(p.personName.value) like upper(:value) and p.nameOrdinal in :ordinalSet")
 })
 public class PersonNameJoin {
     @Id

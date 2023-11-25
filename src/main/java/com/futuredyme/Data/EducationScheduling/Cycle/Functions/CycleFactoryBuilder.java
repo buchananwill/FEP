@@ -1,6 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schedule;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.AllocationData;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
@@ -35,6 +36,8 @@ public class CycleFactoryBuilder {
     private final CycleAllocationCalculator allocationCalculator;
     private final CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly;
     private boolean defaultConstraintSetting;
+
+    private Schedule scheduleVersion = new Schedule();
     private Map<String, Boolean> specificConstraintSettings = new HashMap<>();
 
 

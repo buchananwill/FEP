@@ -29,9 +29,9 @@ public class TaskQueueBuilder {
 
         Comparator<TaskBatch<CycleFactory>> nesting = Comparator.comparing(TaskBatch::getDegreeOfNesting);
         Comparator<TaskBatch<CycleFactory>> yearGroup = (batch1, batch2) -> {
-            KnowledgeLevel yearGroupProductCategory = taskBatchYearGroupMap.get(batch1);
-            KnowledgeLevel yearGroupProductCategory2 = taskBatchYearGroupMap.get(batch2);
-            return yearGroupProductCategory.getLevelOrdinal() - yearGroupProductCategory2.getLevelOrdinal();
+            KnowledgeLevel knowledgeLevel = taskBatchYearGroupMap.get(batch1);
+            KnowledgeLevel knowledgeLevel2 = taskBatchYearGroupMap.get(batch2);
+            return knowledgeLevel.getLevelOrdinal() - knowledgeLevel2.getLevelOrdinal();
         };
         Comparator<TaskBatch<CycleFactory>> boxID = (batch1, batch2) -> {
             MultiLayerCycleBox box1 = taskBatchMultiLayerCycleBoxMap.get(batch1);
@@ -46,7 +46,8 @@ public class TaskQueueBuilder {
         Comparator<TaskBatch<CycleFactory>> maxSingleTaskBandwidth = Comparator.comparing(TaskBatch::getMaxTaskBandwidth);
         Comparator<TaskBatch<CycleFactory>> batchID = Comparator.comparing(TaskBatch::hashCode);
 
-        taskBatchSortedSet = new TreeSet<>(nesting // Least nesting first - i.e. the root of the allocation tree. #1
+        taskBatchSortedSet = new TreeSet<>(
+                nesting // Least nesting first - i.e. the root of the allocation tree. #1
                 .thenComparing(yearGroup) // #2
                 .thenComparing(boxID) // #3
                 .thenComparing(taskLength.reversed())  // Largest task lengths first. #4

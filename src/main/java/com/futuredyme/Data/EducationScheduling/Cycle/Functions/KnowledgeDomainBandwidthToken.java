@@ -10,7 +10,7 @@ import java.util.UUID;
 
 @SchedulingLogic.Assumption("Current usage depends on shared tokens being for cycles with exactly the same number of span allocations.")
 @Entity
-public final class CategoryBandwidthToken {
+public final class KnowledgeDomainBandwidthToken {
 
     @Id
     private UUID id;
@@ -20,14 +20,14 @@ public final class CategoryBandwidthToken {
     private KnowledgeLevel knowledgeLevel;
     private Integer value;
 
-    public CategoryBandwidthToken(UUID id, KnowledgeDomain knowledgeDomain, KnowledgeLevel knowledgeLevel, Integer value) {
+    public KnowledgeDomainBandwidthToken(UUID id, KnowledgeDomain knowledgeDomain, KnowledgeLevel knowledgeLevel, Integer value) {
         this.id = id;
         this.knowledgeDomain = knowledgeDomain;
         this.knowledgeLevel = knowledgeLevel;
         this.value = value;
     }
 
-    public CategoryBandwidthToken() {
+    public KnowledgeDomainBandwidthToken() {
     }
 
     public UUID getId() {
@@ -50,7 +50,7 @@ public final class CategoryBandwidthToken {
     public boolean equals(Object obj) {
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
-        var that = (CategoryBandwidthToken) obj;
+        var that = (KnowledgeDomainBandwidthToken) obj;
         return Objects.equals(this.getId(), that.getId()) &&
                 Objects.equals(this.getKnowledgeDomain(), that.getKnowledgeDomain()) &&
                 Objects.equals(this.getKnowledgeLevel(), that.getKnowledgeLevel()) &&

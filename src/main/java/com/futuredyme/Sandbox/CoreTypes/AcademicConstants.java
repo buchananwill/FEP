@@ -115,6 +115,7 @@ public class AcademicConstants {
     public static final String SERVICECOMPETENCY_TABLE_NAME = "service_competency";
     public static final String SERVICECOMPETENCY_COLUMN_ID_NAME = "id";
     public static final String SERVICECOMPETENCY_COLUMN_COMPETENCYRATING_NAME = "competency_rating";
+    public static final String PERSONNAMEJOIN_TABLE_NAME = "person_name_join";
 
 
 }

@@ -1,17 +1,12 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PersonNameJoin;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRequirement;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
-import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
-import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
-import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
-import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanJoin;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.SpanAllocation;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
-import com.futuredyme.Data.Generic.Services.ServiceProductTypeClosure;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
 import org.hibernate.Session;
 import org.hibernate.graph.GraphSemantic;
@@ -24,27 +19,21 @@ import java.util.stream.Collectors;
 
 public class HibernateQuery {
     public static List<UserPartyRole> getStudentRoles(Session openSession) {
-        Query<UserPartyRole> name = openSession.createNamedQuery("UserPartyRole.findByName", UserPartyRole.class)
-                .setParameter("name", PartyTypes.STUDENT_USER_ROLE_NAME);
-
-        addUserRoleEntityGraph(name, openSession);
-
-        return name.getResultList();
-
-//        SelectionQuery<UserPartyRole> studentRoleName = openSession.createSelectionQuery(
-//                "from UserPartyRole upr " +
-//                        "where upr.name = :roleName", UserPartyRole.class)
-//                .setParameter("roleName", PartyTypes.STUDENT_USER_ROLE_NAME);
-//        studentRoleName = addUserRoleEntityGraph(studentRoleName, openSession);
-//        return studentRoleName.getResultList();
+        return openSession.createSelectionQuery("select upr from UserPartyRole upr " +
+                        "where upr.name = :name ", UserPartyRole.class)
+                .setParameter("name", PartyTypes.STUDENT_USER_ROLE_NAME)
+                .setEntityGraph(getUserPartyRoleGraph(openSession), GraphSemantic.FETCH)
+                .getResultList();
     }
 
     public static List<UserPartyRole> getUserRolesByPartyIdSet(Session session, Set<Integer> idSet) {
-        Query<UserPartyRole> idSetQuery = session.createNamedQuery("UserPartyRole.findByPartyAssignedToRole_Id", UserPartyRole.class)
-                .setParameter("idSet", idSet);
-
-        addUserRoleEntityGraph(idSetQuery, session);
-        return idSetQuery.getResultList();
+        RootGraph<UserPartyRole> entityGraph = session.createEntityGraph(UserPartyRole.class, EntityGraphNames.USER_PARTY_ROLE);
+        return session.createSelectionQuery("select upr from UserPartyRole upr " +
+                "join Person p on p = upr.partyAssignedToRole " +
+                "where p.id in :idSet", UserPartyRole.class)
+                .setParameter("idSet", idSet)
+                .setEntityGraph(entityGraph, GraphSemantic.FETCH)
+                .getResultList();
     }
 
     public static SelectionQuery<UserPartyRole> addUserRoleEntityGraph(SelectionQuery<UserPartyRole> selectionQuery, Session session) {
@@ -59,41 +48,31 @@ public class HibernateQuery {
 
     public static List<PersonNameJoin> getPersonNameJoinsByNameValue(Session session, String nameValue) {
         RootGraph<PersonNameJoin> entityGraph = session.createEntityGraph(PersonNameJoin.class, "graph.personNameJoin");
-        return session.createNamedQuery("PersonNameJoin.findByPersonNameAndNameOrdinalSet", PersonNameJoin.class)
+        return session.createNamedQuery("PersonNameJoin.findByPersonName_ValueIgnoreCaseAndPerson_Id", PersonNameJoin.class)
                 .setEntityGraph(entityGraph, GraphSemantic.FETCH)
-                .setParameter("personName", "%" + nameValue + "%")
-                .setParameter("nameOrdinalSet", Set.of(0,1))
+                .setParameter("value", "%" + nameValue + "%")
+                .setParameter("ordinalSet", Set.of(0,1))
                 .getResultList();
     }
 
-    public static Map<Integer, String> getRoleIdToNameMap(Session session, Map<Integer, Integer> integerIntegerMap) {
+    public static Map<Integer, List<PersonNameJoin>> getPartyIdToNameMap(Session session, Map<Integer, Integer> roleIdPartyIdMap) {
         RootGraph<PersonNameJoin> entityGraph = session.createEntityGraph(PersonNameJoin.class, "graph.personNameJoin");
 
-        session.createSelectionQuery("from PersonNameJoin pnj " +
-                        "where pnj.person.id in :idSet " +
-                        "and pnj.nameOrdinal in :nameOrdinalSet", PersonNameJoin.class)
-                .setEntityGraph(entityGraph, GraphSemantic.FETCH)
-                .setParameter("idSet", integerIntegerMap.values())
-                .setParameter("nameOrdinalSet", Set.of(0,1))
-                .getResultList();
-
         List<PersonNameJoin> personNameJoins = session.createSelectionQuery("from PersonNameJoin pnj " +
-                        "inner join fetch Person p on p.id = pnj.person.id " +
-                        "where pnj.nameOrdinal in :nameOrdinals " +
-                        "and p.id in :setOfPartyIds", PersonNameJoin.class)
+                        "join Person p on pnj.person = p " +
+                        "where p.id in :partyIdSet " +
+                        "and pnj.nameOrdinal in :ordinalSet", PersonNameJoin.class)
+                .setParameter("partyIdSet", roleIdPartyIdMap.values())
+                .setParameter("ordinalSet", Set.of(0, 1))
                 .setEntityGraph(entityGraph, GraphSemantic.FETCH)
-                .setParameter("nameOrdinals", Set.of(0, 1))
-                .setParameter("setOfPartyIds", integerIntegerMap.values())
                 .getResultList();
 
-        Map<Integer, List<PersonNameJoin>> collect = personNameJoins.stream().collect(Collectors.groupingBy(personNameJoin -> personNameJoin.getPerson().getId()));
+        return personNameJoins.stream().collect(Collectors.groupingBy(personNameJoin -> personNameJoin.getPerson().getId()));
 
-        Map<Integer, String> userIdToNameMap = new HashMap<>();
-        integerIntegerMap.forEach((key, value) -> userIdToNameMap.put(key, getDisplayNameFromList(collect.get(value))));
-        return userIdToNameMap;
+
     }
 
-    private static String getDisplayNameFromList(List<PersonNameJoin> personNameJoins) {
+    public static String getDisplayNameFromList(List<PersonNameJoin> personNameJoins) {
         personNameJoins.sort(Comparator.comparing(PersonNameJoin::getNameOrdinal));
         StringBuilder stringBuilder = new StringBuilder(personNameJoins.get(0).getPersonName().toString());
         if (personNameJoins.size() > 1) {
@@ -148,5 +127,24 @@ public class HibernateQuery {
                 });
 
         return productTypeSetMap;
+    }
+
+    public static Set<ServiceRequirement> findServiceRequirements(Session openSession, Set<UserPartyRole> userPartyRoles, Set<KnowledgeLevel> knowledgeLevelSet) {
+        return openSession.createSelectionQuery("select sr from ServiceRequirement sr " +
+                "where sr.userPartyRole in :userPartyRoles " +
+                "and sr.knowledgeLevel in :knowledgeLevelSet", ServiceRequirement.class)
+                .setParameter("userPartyRoles", userPartyRoles)
+                .setParameter("knowledgeLevelSet", knowledgeLevelSet)
+                .getResultStream().collect(Collectors.toSet());
+    }
+
+    public static Set<ServiceRequirement> findServiceRequirements(Session session, List<UserPartyRole> studentRoles) {
+        RootGraph<ServiceRequirement> serviceRequirementRootGraph = session.createEntityGraph(ServiceRequirement.class, "serviceRequirement.graph");
+
+        return session.createSelectionQuery("select sr from ServiceRequirement sr " +
+                        "where sr.userPartyRole in :userPartyRoles ", ServiceRequirement.class)
+                .setParameter("userPartyRoles", studentRoles)
+                .setEntityGraph(serviceRequirementRootGraph, GraphSemantic.FETCH)
+                .getResultStream().collect(Collectors.toSet());
     }
 }

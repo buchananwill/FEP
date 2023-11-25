@@ -6,7 +6,37 @@ import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
 
 import java.util.Objects;
-
+@NamedEntityGraph(
+        name = "serviceRequirement.graph",
+        attributeNodes = {
+                @NamedAttributeNode(value = "knowledgeLevel", subgraph = "knowledgeLevel.subgraph"),
+                @NamedAttributeNode(value = "knowledgeDomain", subgraph = "knowledgeDomain.subgraph"),
+                @NamedAttributeNode(value = "userPartyRole", subgraph = "userPartyRole.subgraph")
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "knowledgeLevel.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "levelOrdinal")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "knowledgeDomain.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "name")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "userPartyRole.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "name")
+                        }
+                )
+        }
+)
 @Entity
 @Table(name = AcademicConstants.SERVICEREQUIREMENT_TABLE_NAME, uniqueConstraints = {
         @UniqueConstraint(name = "uc_servicerequirement", columnNames = {"knowledge_level_id", "knowledge_domain_id", "user_party_role_id"})

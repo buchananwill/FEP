@@ -1,6 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.DataAnalysis;
 
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CategoryBandwidthToken;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.KnowledgeDomainBandwidthToken;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
@@ -22,7 +22,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE;
+import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.*;
 
 public class Benchmark {
     private static final Random rand = new Random();
@@ -112,10 +112,12 @@ public class Benchmark {
 
     public static void benchmarkFacultySizeEfficiency(TimetableQuery queryEngine, ServiceProductCycleCache cycleRegistry) {
 
-        Set<String> nonBenchmarkedSubjects = Set.of(SubjectName.GAMES.toString(),
-                SubjectName.FORM_PERIOD.toString(),
-                SubjectName.LEARNING_DEVELOPMENT.toString(),
-                SubjectName.REGISTRATION.toString()
+        Set<String> nonBenchmarkedSubjects = Set.of(GAMES,
+                FORM_PERIOD,
+                LEARNING_DEVELOPMENT,
+                REGISTRATION,
+                CAROUSEL_SERVICE_PRODUCT_TYPE,
+                GENERAL
         );
 
 //        System.out.println("Cycles generated. Beginning tessellation.");
@@ -130,13 +132,13 @@ public class Benchmark {
         for (KnowledgeDomain key : groupedCycles.keySet()
         ) {
 
-            if (key.getName().equals(CAROUSEL_SERVICE_PRODUCT_TYPE)) continue;
+//            if (key.getName().equals(CAROUSEL_SERVICE_PRODUCT_TYPE)) continue;
 
             if (nonBenchmarkedSubjects.contains(key.getName())) continue;
 
             Set<ServiceProductCycle> nextSubjectSet = groupedCycles.get(key);
 
-            Set<CategoryBandwidthToken> tokenSet = new HashSet<>();
+            Set<KnowledgeDomainBandwidthToken> tokenSet = new HashSet<>();
 
             List<ServiceProductCycle> cyclesList = new ArrayList<>(nextSubjectSet);
             List<ServiceProductCycle> serviceProductCycles = nextSubjectSet.stream()
@@ -144,13 +146,13 @@ public class Benchmark {
                     .toList();
             for (ServiceProductCycle serviceProductCycle : serviceProductCycles
             ) {
-                CategoryBandwidthToken categoryBandwidthToken = serviceProductCycle.getCategoryBandwidthToken();
-                if (!tokenSet.contains(categoryBandwidthToken)) {
-                float requiredTeachersNumber = categoryBandwidthToken.getValue();
+                KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken = serviceProductCycle.getCategoryBandwidthToken();
+                if (!tokenSet.contains(knowledgeDomainBandwidthToken)) {
+                float requiredTeachersNumber = knowledgeDomainBandwidthToken.getValue();
                 for (int teacher = 1; teacher < requiredTeachersNumber; teacher++) {
                     cyclesList.add(serviceProductCycle.shallowCopyThisCycle());
                 }
-                tokenSet.add(categoryBandwidthToken);
+                tokenSet.add(knowledgeDomainBandwidthToken);
                 }
             }
             System.out.println("Number of periods in " + cyclesList.size() + " " + key + " cycles: " + cyclesList.stream().mapToInt(ServiceProductCycle::getSize).sum());

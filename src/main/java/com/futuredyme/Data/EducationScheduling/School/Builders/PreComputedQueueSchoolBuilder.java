@@ -29,7 +29,7 @@ public class PreComputedQueueSchoolBuilder {
     private boolean useDomainProxies = true;
 
 
-    public PreComputedQueueSchoolBuilder(CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly, CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly, ServiceProductCycleCache serviceProductCycleCache, PersonRegistryReadOnly personRegistry, TaskQueueBuilder taskQueueBuilder) {
+    public PreComputedQueueSchoolBuilder(CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly, CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly, TaskQueueBuilder taskQueueBuilder) {
         this.cycleBoxRegistryReadOnly = cycleBoxRegistryReadOnly;
         this.cycleFactoryRegistryReadOnly = cycleFactoryRegistryReadOnly;
         this.forwardsQueue = taskQueueBuilder.getTaskBatchForwardsDeque();

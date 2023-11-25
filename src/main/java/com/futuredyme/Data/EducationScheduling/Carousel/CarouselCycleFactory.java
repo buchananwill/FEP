@@ -1,6 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Carousel;
 
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CategoryBandwidthToken;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.KnowledgeDomainBandwidthToken;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleAllocationCalculator;
@@ -29,7 +29,7 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
     private final Set<CycleFactory> cycleFactories;
     private final Map<ServiceProductType, CycleFactory> serviceProductTypeCycleFactoryMap = new HashMap<>();
     private final Map<KnowledgeDomain, Set<CycleFactory>> serviceProductCategorySetMap = new HashMap<>();
-    private final Map<KnowledgeDomain, CategoryBandwidthToken> serviceProductCategoryBandwidthMap = new HashMap<>();
+    private final Map<KnowledgeDomain, KnowledgeDomainBandwidthToken> serviceProductCategoryBandwidthMap = new HashMap<>();
     private final Map<EntryToken<CycleFactory>, Map<CycleFactory, EntryToken<CycleFactory>>> carouselTokenFactoryTokenMapMap = new HashMap<>();
     private final Set<Observer> observers = new HashSet<>();
     private final Set<ServiceProductCycle> finishedCycles = new HashSet<>();
@@ -54,7 +54,7 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
     private void updateFactoryBandwidthFromSubscribersPerCategory() {
         for (CycleFactory cycleFactory : cycleFactories) {
             KnowledgeDomain knowledgeDomain = cycleFactory.getCourse().getServiceProductType().getKnowledgeDomain();
-            CategoryBandwidthToken bandwidthPerServiceProductCategory = this.serviceProductCategoryBandwidthMap.computeIfAbsent(
+            KnowledgeDomainBandwidthToken bandwidthPerServiceProductCategory = this.serviceProductCategoryBandwidthMap.computeIfAbsent(
                     knowledgeDomain,
                     k-> carousel.getBandwidthPerServiceProductCategory(knowledgeDomain)
             );
@@ -196,7 +196,7 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
 
     @Override
     public int getTotalTaskBandwidth() {
-        return serviceProductCategoryBandwidthMap.values().stream().mapToInt(CategoryBandwidthToken::getValue).sum();
+        return serviceProductCategoryBandwidthMap.values().stream().mapToInt(KnowledgeDomainBandwidthToken::getValue).sum();
     }
 
     @Override

@@ -3,6 +3,7 @@ package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PersonNameJoin;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRequirement;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
@@ -23,6 +24,7 @@ import java.util.stream.Collectors;
 
 import static com.futuredyme.Sandbox.JuddCourseCacheFromDatabase.getYearGroupInt;
 import static com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery.addUserRoleEntityGraph;
+import static com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery.getDisplayNameFromList;
 
 @Service
 public class StudentService {
@@ -52,10 +54,21 @@ public class StudentService {
         Transaction tx = null;
         try (Session session = sessionFactory.openSession()) {
             tx = session.beginTransaction();
-            Set<Integer> collect = HibernateQuery.getPersonNameJoinsByNameValue(session, nameValue.toLowerCase()).stream().map(PersonNameJoin::getPerson).map(Party::getId).collect(Collectors.toSet());
-            List<UserPartyRole> studentRoles = HibernateQuery.getUserRolesByPartyIdSet(session, collect).stream().filter(userRole -> userRole.getName().equals(PartyTypes.STUDENT_USER_ROLE_NAME)).toList();
-            List<StudentDTO> list = getStudentDTOs(studentRoles, session);
-            studentDTOList.addAll(list);
+            List<PersonNameJoin> personNameJoinsByNameValue = HibernateQuery.getPersonNameJoinsByNameValue(session, nameValue);
+            Map<Integer, List<PersonNameJoin>> partyIdToPnjListMap = personNameJoinsByNameValue.stream().collect(Collectors.groupingBy(personNameJoin -> personNameJoin.getPerson().getId()));
+            List<UserPartyRole> userRolesByPartyIdSet = HibernateQuery.getUserRolesByPartyIdSet(session, partyIdToPnjListMap.keySet());
+            List<UserPartyRole> studentRoles = userRolesByPartyIdSet.stream().filter(userRole -> userRole.getName().equals(PartyTypes.STUDENT_USER_ROLE_NAME)).toList();
+            Map<Integer, List<PersonNameJoin>> userIdToPersonNameJoinListMap = studentRoles.stream().collect(Collectors.toMap(
+                    UserPartyRole::getId,
+                    studentRole -> partyIdToPnjListMap.get(studentRole.getPartyAssignedToRole().getId())
+            ));
+            Map<Integer, String> integerStringMap = extractUserIdToStringNameMap(userIdToPersonNameJoinListMap);
+            Map<Integer, Integer> userIdToMaxKnowledgeLevelInt = getUserIdToMaxKnowledgeLevelInt(studentRoles, session);
+            for (UserPartyRole studentRole : studentRoles) {
+                StudentDTO studentDTO = StudentDTO.extractFromUserRoleAndName(studentRole, integerStringMap.get(studentRole.getId()), userIdToMaxKnowledgeLevelInt.get(studentRole.getId()));
+                studentDTOList.add(studentDTO);
+            }
+            studentDTOList.sort(Comparator.comparing(StudentDTO::name));
         } catch (Exception e) {
             if (tx != null) tx.rollback();
         }
@@ -68,9 +81,49 @@ public class StudentService {
                 UserPartyRole::getId,
                 role -> role.getPartyAssignedToRole().getId()
         ));
-        Map<Integer, String> userRoleIdToNameMap = HibernateQuery.getRoleIdToNameMap(session, roleIdPartyIdMap);
-        return studentRoles.stream().map(studentRole ->
-                StudentDTO.extractFromUserRoleAndName(studentRole, userRoleIdToNameMap.get(studentRole.getId()))).sorted(Comparator.comparing(StudentDTO::name)).toList();
+        Map<Integer, List<PersonNameJoin>> partyIdToNameMap = HibernateQuery.getPartyIdToNameMap(session, roleIdPartyIdMap);
+
+        Map<Integer, List<PersonNameJoin>> userIdToPersonNameListMap = studentRoles.stream().collect(Collectors.toMap(
+                UserPartyRole::getId,
+                userPartyRole -> partyIdToNameMap.get(userPartyRole.getPartyAssignedToRole().getId())
+        ));
+
+        Map<Integer, String> userIdToNameMap = extractUserIdToStringNameMap(userIdToPersonNameListMap);
+
+
+        Map<Integer, Integer> userIdToMaxKnowledgeLevelInt = getUserIdToMaxKnowledgeLevelInt(studentRoles, session);
+
+        List<StudentDTO> list = new ArrayList<>();
+        for (UserPartyRole studentRole : studentRoles) {
+            Integer id = studentRole.getId();
+            String string = userIdToNameMap.get(id);
+            Integer yearGroup = userIdToMaxKnowledgeLevelInt.get(id);
+            StudentDTO studentDTO = StudentDTO.extractFromUserRoleAndName(studentRole, string, yearGroup);
+            list.add(studentDTO);
+        }
+        list.sort(Comparator.comparing(StudentDTO::name));
+        return list;
+    }
+
+    @NotNull
+    private static Map<Integer, Integer> getUserIdToMaxKnowledgeLevelInt(List<UserPartyRole> studentRoles, Session session) {
+        Set<ServiceRequirement> serviceRequirements = HibernateQuery.findServiceRequirements(session, studentRoles);
+
+        Map<Integer, List<ServiceRequirement>> collect = serviceRequirements.stream().collect(Collectors.groupingBy(serviceRequirement -> serviceRequirement.getUserPartyRole().getId()));
+
+        Map<Integer, Integer> userIdToMaxKnowledgeLevelInt = new HashMap<>();
+
+        for (Map.Entry<Integer, List<ServiceRequirement>> integerListEntry : collect.entrySet()) {
+            int maxLevelInt = integerListEntry.getValue().stream().map(ServiceRequirement::getKnowledgeLevel).mapToInt(KnowledgeLevel::getLevelOrdinal).max().orElse(0);
+            userIdToMaxKnowledgeLevelInt.put(integerListEntry.getKey(), maxLevelInt);
+        }
+        return userIdToMaxKnowledgeLevelInt;
+    }
+
+    private static Map<Integer, String> extractUserIdToStringNameMap(Map<Integer, List<PersonNameJoin>> userRoleIdToNameJoinListMap) {
+        Map<Integer, String> integerStringMap = new HashMap<>();
+        userRoleIdToNameJoinListMap.forEach((key, value) -> integerStringMap.put(key, getDisplayNameFromList(userRoleIdToNameJoinListMap.get(key))));
+        return integerStringMap;
     }
 
 

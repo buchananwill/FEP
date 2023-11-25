@@ -1,7 +1,7 @@
 package com.futuredyme.Data.Generic.ServiceScheduling;
 
 
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CategoryBandwidthToken;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.KnowledgeDomainBandwidthToken;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorker;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyProxy;
@@ -41,7 +41,7 @@ public class ServiceProductCycle implements CanTessellate<CycleFactory>{
     private ServiceProductCycleSchema serviceProductCycleSchema;
     private boolean completedStatus = false;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
-    private CategoryBandwidthToken categoryBandwidthRecord = null;
+    private KnowledgeDomainBandwidthToken categoryBandwidthRecord = null;
     @OneToOne
     private PartyProxy partyProxy = new PartyProxy();
     @OneToOne
@@ -87,8 +87,8 @@ public class ServiceProductCycle implements CanTessellate<CycleFactory>{
         this.scheduleVersion = scheduleVersion;
     }
 
-    public void setProviderBandwidth(CategoryBandwidthToken categoryBandwidthToken) {
-        this.categoryBandwidthRecord = categoryBandwidthToken;
+    public void setProviderBandwidth(KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken) {
+        this.categoryBandwidthRecord = knowledgeDomainBandwidthToken;
     }
 
     /**
@@ -102,7 +102,7 @@ public ServiceProductCycle shallowCopyThisCycle() {
         return serviceProductCycle;
     }
 
-    public CategoryBandwidthToken getCategoryBandwidthToken() {
+    public KnowledgeDomainBandwidthToken getCategoryBandwidthToken() {
         return this.categoryBandwidthRecord;
     }
 

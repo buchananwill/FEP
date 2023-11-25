@@ -2,7 +2,6 @@ package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleDomainFactory;
-import com.futuredyme.Data.Generic.PersonRegistryReadOnly;
 
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
@@ -16,19 +15,10 @@ public class CycleBoxBuilder {
     public static final Duration STANDARD_DOMAIN_SIZE = Duration.of(12, ChronoUnit.HOURS);
     private final CycleDomainFactory domainFactory;
     private final CycleBoxCache cycleBoxCache;
-    private PersonRegistryReadOnly personRegistryReadOnly;
 
     public CycleBoxBuilder(TimetableQuery timetableQuery, CycleBoxCache cycleBoxCache) {
         domainFactory = new CycleDomainFactory(timetableQuery);
         this.cycleBoxCache = cycleBoxCache;
-    }
-
-    public PersonRegistryReadOnly getPersonRegistryReadOnly() {
-        return personRegistryReadOnly;
-    }
-
-    public void setPersonRegistryReadOnly(PersonRegistryReadOnly personRegistryReadOnly) {
-        this.personRegistryReadOnly = personRegistryReadOnly;
     }
 
     public List<MultiLayerCycleBox> createFormGroupCycleBoxes(KnowledgeLevel yearGroupProductCategory, List<UserPartyRole> persons, int formGroupSize) {

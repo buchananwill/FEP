@@ -85,7 +85,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         addToLog("Entry Tokens: " + lessonAllocationTokens);
         addToLog("Total periods needed: " + lessonAllocationTokens.stream().mapToInt(EntryToken::size).sum());
 
-        setProviderBandwidth(new CategoryBandwidthToken(
+        setProviderBandwidth(new KnowledgeDomainBandwidthToken(
                 UUID.randomUUID(),
                 serviceProductCycleSchema.getServiceProductType().getKnowledgeDomain(),
                 serviceProductCycleSchema.getServiceProductType().getKnowledgeLevel(),
@@ -100,7 +100,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         }
     }
 
-    public void setProviderBandwidth(CategoryBandwidthToken providerBandwidth) {
+    public void setProviderBandwidth(KnowledgeDomainBandwidthToken providerBandwidth) {
         this.serviceProductCycle.setProviderBandwidth(providerBandwidth);
     }
 
@@ -372,7 +372,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     public String getSubjectName() {
-        return getCourse().getServiceProductType().getServiceCategory().getName();
+        return getCourse().getServiceProductType().getKnowledgeDomain().getName();
     }
 
     public ServiceProductCycleSchema getCourse() {
@@ -387,7 +387,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         this.allocationCostCalculator = allocationCalculator;
     }
 
-    public CategoryBandwidthToken getCategoryBandwidthToken() {
+    public KnowledgeDomainBandwidthToken getCategoryBandwidthToken() {
         return this.serviceProductCycle.getCategoryBandwidthToken();
     }
 

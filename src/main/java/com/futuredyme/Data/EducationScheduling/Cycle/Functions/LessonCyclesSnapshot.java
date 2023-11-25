@@ -65,7 +65,7 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
 
     @Override
     public int getConcurrency(KnowledgeDomain subject, CycleSubspan cycleSubSpan) {
-        Set<CategoryBandwidthToken> tokenSet = new HashSet<>();
+        Set<KnowledgeDomainBandwidthToken> tokenSet = new HashSet<>();
         for (ServiceProductCycle lessonCycle : serviceProductCyclesSnapshot) {
             if (lessonCycle.getSubject().equals(subject)) {
                 if (lessonCycle.stream().anyMatch(timetablePeriod2 -> timetablePeriod2.equals(cycleSubSpan))) {
@@ -73,7 +73,7 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
                 }
             }
         }
-        return tokenSet.stream().mapToInt(CategoryBandwidthToken::getValue).sum();
+        return tokenSet.stream().mapToInt(KnowledgeDomainBandwidthToken::getValue).sum();
     }
 
 }

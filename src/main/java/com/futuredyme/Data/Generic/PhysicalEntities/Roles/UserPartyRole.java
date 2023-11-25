@@ -16,7 +16,7 @@ import java.util.*;
         name = EntityGraphNames.USER_PARTY_ROLE,
         attributeNodes = {
                 @NamedAttributeNode(value = "serviceCategory", subgraph = "serviceCategory.subgraph"),
-                @NamedAttributeNode(value = "partyAssignedToRole"),
+                @NamedAttributeNode(value = "partyAssignedToRole", subgraph = "partyAssignedToRole.subgraph"),
         },
         subgraphs = {
                 @NamedSubgraph(
@@ -26,15 +26,18 @@ import java.util.*;
                                 @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "name"),
                         }
+                ),
+                @NamedSubgraph(
+                        name = "partyAssignedToRole.subgraph",
+                        type = Party.class,
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id")
+                        }
+
                 )
         }
 )
 @Entity
-@NamedQueries({
-        @NamedQuery(name = "UserPartyRole.findByName", query = "select u from UserPartyRole u where u.name = :name"),
-        @NamedQuery(name = "UserPartyRole.findByPartyAssignedToRole_Id", query = "select u from UserPartyRole u where u.partyAssignedToRole.id in :idSet")
-})
-
 public class UserPartyRole extends ServicePartyRole {
 
 

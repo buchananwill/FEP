@@ -1,6 +1,7 @@
 package com.futuredyme.Data.Generic.ServiceScheduling;
 
 import jakarta.persistence.*;
+import org.springframework.context.annotation.Bean;
 
 import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
@@ -33,6 +34,18 @@ public class Schedule {
 
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ServiceProductDelivery> serviceProductDeliveries = new LinkedHashSet<>();
+
+    public Schedule() {
+    }
+
+    public Schedule(LocalDateTime localDateTime) {
+        setCreationDateTime(localDateTime);
+    }
+
+    @Bean
+    public static Schedule getSchedule() {
+        return new Schedule(LocalDateTime.now());
+    }
 
     public Set<ServiceProductDelivery> getServiceProductDeliveries() {
         return serviceProductDeliveries;

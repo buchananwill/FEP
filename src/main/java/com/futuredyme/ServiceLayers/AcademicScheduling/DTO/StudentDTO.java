@@ -24,10 +24,8 @@ public record StudentDTO(Integer id, String name, int yearGroup) {
 
     }
 
-    public static StudentDTO extractFromUserRoleAndName(UserPartyRole studentRole, String studentName) {
-
-        int yearGroupInt = studentRole.getServiceRequirements().stream().map(ServiceRequirement::getKnowledgeLevel).mapToInt(KnowledgeLevel::getLevelOrdinal).max().orElse(0);
-        int partyRoleId = studentRole.getId();
-        return new StudentDTO(partyRoleId, studentName, yearGroupInt);
+    public static StudentDTO extractFromUserRoleAndName(UserPartyRole studentRole, String studentName, Integer studentYear) {
+        int userRoleId = studentRole.getId();
+        return new StudentDTO(userRoleId, studentName, studentYear);
     }
 }

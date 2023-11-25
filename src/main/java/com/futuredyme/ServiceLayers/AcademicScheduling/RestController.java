@@ -55,7 +55,6 @@ public class RestController {
             return studentService.getStudentsByFirstOrLastName(q);
         } else {
             return studentService.getStudents();
-
         }
 
     }
