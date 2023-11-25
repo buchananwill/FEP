@@ -102,7 +102,7 @@ public ServiceProductCycle shallowCopyThisCycle() {
         return serviceProductCycle;
     }
 
-    public KnowledgeDomainBandwidthToken getCategoryBandwidthToken() {
+    public KnowledgeDomainBandwidthToken getDomainBandwidthToken() {
         return this.categoryBandwidthRecord;
     }
 

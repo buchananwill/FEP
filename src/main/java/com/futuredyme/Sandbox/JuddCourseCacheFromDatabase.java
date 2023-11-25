@@ -7,6 +7,7 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
+import com.futuredyme.Sandbox.CoreTypes.JuddPartyConstants;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.StudentService;
 
@@ -14,6 +15,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.ENGLISH;
+import static com.futuredyme.Sandbox.CoreTypes.JuddPartyConstants.compileTeachersPerSubjectMap;
 
 public class JuddCourseCacheFromDatabase implements CourseCache {
 
@@ -23,7 +25,7 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
     private Map<Integer, KnowledgeLevel> integerKnowledgeLevelMap = new HashMap<>();
     private Map<ServiceProductType, Set<ServiceProductCycleSchema>> yearSubjectProductTypeMap;
 
-    private Map<KnowledgeDomain, Integer> teachersPerSubjectMap = new HashMap<>();
+    private final Map<String, Integer> teachersPerSubjectMap = new HashMap<>();
 
     public JuddCourseCacheFromDatabase(List<ServiceProductCycleSchema> serviceProductCycleSchemaList) {
 
@@ -36,6 +38,7 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
     }
 
     public JuddCourseCacheFromDatabase(Map<KnowledgeLevel, Set<ServiceProductType>> serviceProductTypesByYearGroupProductType, Map<ServiceProductType, Set<ServiceProductCycleSchema>> serviceProductSchemasByServiceProductType) {
+        compileTeachersPerSubjectMap(teachersPerSubjectMap);
         yearProductTypeMap = serviceProductTypesByYearGroupProductType;
         yearProductTypeMap.keySet().forEach(kl -> integerKnowledgeLevelMap.put(kl.getLevelOrdinal(), kl));
         yearSubjectProductTypeMap = serviceProductSchemasByServiceProductType;
@@ -123,7 +126,8 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
 
     @Override
     public int getTeachersPerSubject(KnowledgeDomain subject) {
-        return this.teachersPerSubjectMap.get(subject);
+        Optional<Integer> i = Optional.ofNullable(this.teachersPerSubjectMap.get(subject.getName()));
+        return i.orElse(0);
     }
 
     @Override
@@ -192,7 +196,7 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
     // TODO find better heuristics to arrived within these constraints.
     @Override
     public int getBandwidthLimit(ServiceProductCycleSchema serviceProductCycleSchema) {
-        if (serviceProductCycleSchema.getName().equals(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)) return 30;
+        if (serviceProductCycleSchema.getServiceProductType().getName().equals(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)) return 30;
         String subjectName = serviceProductCycleSchema.getKnowledgeDomain().getName();
         switch (subjectName) {
 //            case LATIN, CLASSICAL_CIV, MUSIC -> {

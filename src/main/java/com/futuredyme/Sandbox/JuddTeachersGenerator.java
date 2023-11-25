@@ -60,11 +60,37 @@ public class JuddTeachersGenerator {
 
     private static final RandomNameGenerator randomNameGenerator = new RandomNameGenerator();
 
-    private static final Map<String, Integer> TEACHER_NUMBERS_1 = Map.of(AcademicConstants.ART, 2, AcademicConstants.BIOLOGY, 8, AcademicConstants.CHEMISTRY, 7, AcademicConstants.CLASSICAL_CIV, 2, AcademicConstants.COMPUTING, 3, AcademicConstants.DESIGN_AND_T, 4, AcademicConstants.ECONOMICS, 3, AcademicConstants.ENGLISH, 10, AcademicConstants.FORM_PERIOD, 0, AcademicConstants.FRENCH, 3);
+    private static final Map<String, Integer> TEACHER_NUMBERS_1 = Map.of(
+            AcademicConstants.ART, 2,
+            AcademicConstants.BIOLOGY, 8,
+            AcademicConstants.CHEMISTRY, 7,
+            AcademicConstants.CLASSICAL_CIV, 2,
+            AcademicConstants.COMPUTING, 3,
+            AcademicConstants.DESIGN_AND_T, 4,
+            AcademicConstants.ECONOMICS, 3,
+            AcademicConstants.ENGLISH, 10,
+            AcademicConstants.FORM_PERIOD, 0,
+            AcademicConstants.FRENCH, 3);
 
-    private static final Map<String, Integer> TEACHER_NUMBERS_2 = Map.of(AcademicConstants.FURTHER_MATHS_1, 0, AcademicConstants.FURTHER_MATHS_2, 0, AcademicConstants.GAMES, 0, AcademicConstants.GEOGRAPHY, 5, AcademicConstants.GERMAN, 6, AcademicConstants.GP, 2, AcademicConstants.HISTORY, 5, AcademicConstants.LATIN, 2, AcademicConstants.LEARNING_DEVELOPMENT, 0, AcademicConstants.MATHS, 15);
+    private static final Map<String, Integer> TEACHER_NUMBERS_2 = Map.of(
+            AcademicConstants.FURTHER_MATHS_1, 0,
+            AcademicConstants.FURTHER_MATHS_2, 0,
+            AcademicConstants.GAMES, 0,
+            AcademicConstants.GEOGRAPHY, 5,
+            AcademicConstants.GERMAN, 6,
+            AcademicConstants.GP, 2,
+            AcademicConstants.HISTORY, 5,
+            AcademicConstants.LATIN, 2,
+            AcademicConstants.LEARNING_DEVELOPMENT, 0,
+            AcademicConstants.MATHS, 15);
 
-    private static final Map<String, Integer> TEACHER_NUMBERS_3 = Map.of(AcademicConstants.MUSIC, 3, AcademicConstants.PE, 8, AcademicConstants.PHILOSOPHY, 2, AcademicConstants.PHYSICS, 6, AcademicConstants.RS, 5, AcademicConstants.REGISTRATION, 0
+    private static final Map<String, Integer> TEACHER_NUMBERS_3 = Map.of(
+            AcademicConstants.MUSIC, 3,
+            AcademicConstants.PE, 8,
+            AcademicConstants.PHILOSOPHY, 2,
+            AcademicConstants.PHYSICS, 6,
+            AcademicConstants.RS, 5,
+            AcademicConstants.REGISTRATION, 0
     );
 
     public JuddTeachersGenerator(SessionFactory sessionFactory) {

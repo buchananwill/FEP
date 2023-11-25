@@ -237,13 +237,13 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     @Override
     public int getTotalTaskBandwidth() {
         if (boxToConstrainCycle == null) return 1;
-        return serviceProductCycle.getCategoryBandwidthToken().getValue();
+        return serviceProductCycle.getDomainBandwidthToken().getValue();
     }
 
     @Override
     public int getMaxTaskBandwidth() {
         if (boxToConstrainCycle == null) return 1;
-        return serviceProductCycle.getCategoryBandwidthToken().getValue();
+        return serviceProductCycle.getDomainBandwidthToken().getValue();
     }
 
     @Override
@@ -388,7 +388,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     public KnowledgeDomainBandwidthToken getCategoryBandwidthToken() {
-        return this.serviceProductCycle.getCategoryBandwidthToken();
+        return this.serviceProductCycle.getDomainBandwidthToken();
     }
 
     public ServiceProductCycleSchema getServiceProductCycleSchema() {

@@ -11,6 +11,7 @@ import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomai
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.InteractionBasedValidation;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
+import com.futuredyme.Sandbox.CoreTypes.JuddPartyConstants;
 import com.futuredyme.Sandbox.CoreTypes.ServiceConstants;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.AcademicDataService;
 import org.hibernate.Session;
@@ -20,8 +21,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.*;
 import java.util.stream.Collectors;
-
-import static com.futuredyme.Sandbox.CoreTypes.InitializeTypes.*;
 
 
 @Component
@@ -65,7 +64,7 @@ public class JuddCourseGenerator implements CourseCache {
             compileLevelMap(session);
             compileSubjectAsCategoryMap(session);
 
-            compileTeachersPerSubjectMap(this.teachersPerSubjectMap);
+            JuddPartyConstants.compileTeachersPerSubjectMap(this.teachersPerSubjectMap);
             integerServiceProductTypeMap.values().forEach(this::compileServiceProductTypeToSetMap);
 
 
@@ -212,30 +211,6 @@ public class JuddCourseGenerator implements CourseCache {
 
     }
 
-    private void compileTeachersPerSubjectMap(Map<String, Integer> teachersPerSubjectMap) {
-        teachersPerSubjectMap.put(AcademicConstants.MUSIC, 3);
-        teachersPerSubjectMap.put(AcademicConstants.GP, 2);
-        teachersPerSubjectMap.put(AcademicConstants.COMPUTING, 3);
-        teachersPerSubjectMap.put(AcademicConstants.LATIN, 2);
-        teachersPerSubjectMap.put(AcademicConstants.PE, 3);
-        teachersPerSubjectMap.put(AcademicConstants.BIOLOGY, 5);
-        teachersPerSubjectMap.put(AcademicConstants.PHILOSOPHY, 2);
-        teachersPerSubjectMap.put(AcademicConstants.HISTORY, 4);
-        teachersPerSubjectMap.put(AcademicConstants.ECONOMICS, 2);
-        teachersPerSubjectMap.put(AcademicConstants.PHYSICS, 5);
-        teachersPerSubjectMap.put(AcademicConstants.ENGLISH, 6);
-        teachersPerSubjectMap.put(AcademicConstants.RS, 3);
-        teachersPerSubjectMap.put(AcademicConstants.ART, 2);
-        teachersPerSubjectMap.put(AcademicConstants.LEARNING_DEVELOPMENT, 3);
-        teachersPerSubjectMap.put(AcademicConstants.FRENCH, 4);
-        teachersPerSubjectMap.put(AcademicConstants.MATHS, 10);
-        teachersPerSubjectMap.put(AcademicConstants.GEOGRAPHY, 4);
-        teachersPerSubjectMap.put(AcademicConstants.CLASSICAL_CIV, 2);
-        teachersPerSubjectMap.put(AcademicConstants.CHEMISTRY, 5);
-        teachersPerSubjectMap.put(AcademicConstants.GERMAN, 3);
-        teachersPerSubjectMap.put(AcademicConstants.DESIGN_AND_T, 3);
-    }
-
     private void compileServiceProductTypeToSetMap(ServiceProductType parentType) {
         Set<ServiceProductType> yearGroupProductTypeSet = this.serviceProductTypeSetHashMap.computeIfAbsent(parentType, k -> new HashSet<>());
 
@@ -375,11 +350,6 @@ public class JuddCourseGenerator implements CourseCache {
     }
 
 
-    EnglishSchoolSystemYearGroups getYearGroup(KnowledgeDomain knowledgeDomain) {
-        int yearGroupInt = getLevel(knowledgeDomain);
-        return EnglishSchoolSystemYearGroups.values()[yearGroupInt];
-    }
-
     private List<Integer> getYear9Allocation(String name) {
         return switch (name) {
             case AcademicConstants.REGISTRATION -> year9LessonAllocations.get(GcseSubjectCategories.REGISTRATION);
@@ -504,7 +474,7 @@ public class JuddCourseGenerator implements CourseCache {
 
     private Set<ServiceProductCycleSchema> obligatoryYear13Courses() {
 
-        return Set.of(yearSubjectCourseMap.get(EnglishSchoolSystemYearGroups.YEAR_13.ordinal()).get(AcademicConstants.FORM_PERIOD));
+        return Set.of(yearSubjectCourseMap.get(AcademicConstants.YEAR_13).get(AcademicConstants.FORM_PERIOD));
     }
 
     @Override
@@ -580,10 +550,6 @@ public class JuddCourseGenerator implements CourseCache {
 
     public Set<ServiceProductCycleSchema> getAllCourses() {
         return Set.copyOf(allCourses);
-    }
-
-    public ServiceProductCycleSchema getCourse(EnglishSchoolSystemYearGroups levelOrdinal, String subjectName) {
-        return yearSubjectCourseMap.get(levelOrdinal.ordinal()).get(subjectName);
     }
 
     private enum GcseSubjectCategories {

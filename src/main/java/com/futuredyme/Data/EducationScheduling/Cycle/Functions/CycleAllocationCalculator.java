@@ -3,8 +3,9 @@ package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 import com.futuredyme.Data.EducationScheduling.AllocationData;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFunctions.AllocationCostFunction;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFunctions.SubjectConcurrencyLimitFunction;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFunctions.ExclusionCostFunction;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFunctions.DeltaOverlapCostFunction;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFunctions.PhaseCostFunction;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 
 import java.util.List;
@@ -47,10 +48,13 @@ public class CycleAllocationCalculator implements AllocationCostCalculator{
     @Override
     @SchedulingLogic.SchedulingConstraint("Combines active constraints.")
     public List<AllocationCostFunction> apply(CycleFactory cycleFactory) {
+        KnowledgeDomain knowledgeDomain = cycleFactory.getCourse().getKnowledgeDomain();
+
+        int teachersPerSubject = allocationData.getCoursePresets().getTeachersPerSubject(knowledgeDomain);
 
 
         PhaseCostFunction phaseCostFunction = new PhaseCostFunction(cycleFactory, this.allocationData.getTimetableQuery());
-        ExclusionCostFunction exclusionPenaltyCalculator = new ExclusionCostFunction(cycleFactory.serviceProductCycle, allocationData.getLessonCycles().getRegistrySnapshot());
+        DeltaOverlapCostFunction deltaOverlapCostFunction = new DeltaOverlapCostFunction(cycleFactory.serviceProductCycle, allocationData.getLessonCycles().getRegistrySnapshot(), teachersPerSubject,5D );
         SubjectConcurrencyLimitFunction subjectConcurrencyLimitFunction = new SubjectConcurrencyLimitFunction(
                 allocationData.getLessonCycles().getRegistrySnapshot(),
                 cycleFactory.serviceProductCycle.getSubject(),
@@ -60,7 +64,7 @@ public class CycleAllocationCalculator implements AllocationCostCalculator{
 
         return List.of(
                 phaseCostFunction
-                ,exclusionPenaltyCalculator
+                ,deltaOverlapCostFunction
                 ,subjectConcurrencyLimitFunction
         );
     }
