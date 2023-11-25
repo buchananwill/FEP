@@ -3,6 +3,18 @@ package com.futuredyme.ServiceLayers.AcademicScheduling.DTO;
 import java.time.LocalTime;
 
 public class PeriodDTO {
+
+    private String description;
+
+    public String getDescription() {
+        return description;
+    }
+
+    public PeriodDTO setDescription(String description) {
+        this.description = description;
+        return this;
+    }
+
     private final Long periodId;
     private LocalTime startTime;
     private LocalTime endTime;

@@ -56,7 +56,7 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
     @Override
     public List<KnowledgeDomain> getAllSubjects() {
         return serviceProductCyclesSnapshot.stream()
-                .map(ServiceProductCycle::getCourse)
+                .map(ServiceProductCycle::getServiceProductCycleSchema)
                 .map(ServiceProductCycleSchema::getServiceProductType)
                 .map(ServiceProductType::getKnowledgeDomain)
                 .collect(Collectors.toSet())

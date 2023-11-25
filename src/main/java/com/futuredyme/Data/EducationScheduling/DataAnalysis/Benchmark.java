@@ -25,7 +25,7 @@ import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.*;
 
 public class Benchmark {
     private static final Random rand = new Random();
-    private static final int ARBITRARY_JUDD_CONTACT_TIME_LIMIT = 55;
+    public static final int ARBITRARY_JUDD_CONTACT_TIME_LIMIT = 55;
 
     public static void testCachedPhaseRetrieval(TimetableQuery timetableQuery) {
         var allPeriods = timetableQuery.getAvailablePeriods(new HashSet<>()).toList();
@@ -119,7 +119,6 @@ public class Benchmark {
                 GENERAL
         );
 
-//        System.out.println("Cycles generated. Beginning tessellation.");
 
         ArrayList<TessellationBox<CycleFactory>> masterTeacherBoxList = new ArrayList<>();
 
@@ -131,7 +130,7 @@ public class Benchmark {
         for (KnowledgeDomain key : groupedCycles.keySet()
         ) {
 
-//            if (key.getName().equals(CAROUSEL_SERVICE_PRODUCT_TYPE)) continue;
+
 
             if (nonBenchmarkedSubjects.contains(key.getName())) continue;
 

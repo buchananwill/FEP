@@ -14,7 +14,7 @@ import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.Student
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.ENGLISH;
+import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.*;
 import static com.futuredyme.Sandbox.CoreTypes.JuddPartyConstants.compileTeachersPerSubjectMap;
 
 public class JuddCourseCacheFromDatabase implements CourseCache {
@@ -202,13 +202,13 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
 //            case LATIN, CLASSICAL_CIV, MUSIC -> {
 //                return 3;
 //            }
-//            case ART, COMPUTING, ECONOMICS, GP, PHILOSOPHY, FRENCH, GERMAN -> {
+//            case ART, FRENCH, GERMAN -> {
 //                return 3;
 //            }
-//            case DESIGN_AND_T, RS -> {
+//            case DESIGN_AND_T, RS, ECONOMICS, GP, PHILOSOPHY -> {
 //                return 4;
 //            }
-            case AcademicConstants.GEOGRAPHY, AcademicConstants.HISTORY, AcademicConstants.BIOLOGY, AcademicConstants.CHEMISTRY, AcademicConstants.PHYSICS -> {
+            case AcademicConstants.GEOGRAPHY, AcademicConstants.HISTORY, AcademicConstants.BIOLOGY, AcademicConstants.CHEMISTRY, AcademicConstants.PHYSICS, COMPUTING  -> {
                 return 5;
             }
             case ENGLISH -> {
@@ -218,7 +218,7 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
                 return 15;
             }
             default -> {
-                return 10;
+                return 5;
             }
         }
     }

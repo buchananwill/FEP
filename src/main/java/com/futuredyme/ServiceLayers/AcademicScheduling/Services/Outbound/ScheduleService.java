@@ -1,8 +1,14 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound;
 
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanJoin;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProduct;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.*;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
 import com.futuredyme.Utils.StringUtils;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -23,15 +29,19 @@ public class ScheduleService {
         this.sessionFactory = sessionFactory;
     }
 
-    public List<LessonCycleDTO> getAllLessonCycles() {
+    public List<LessonCycleDTO> getAllLessonCycles(Integer id) {
         List<LessonCycleDTO> responseList = new ArrayList<>();
         sessionFactory.inTransaction(session -> {
-            List<ServiceProductCycle> fromServiceProductCycle = session.createSelectionQuery("from ServiceProductCycle ", ServiceProductCycle.class)
+            List<ServiceProductCycle> fromServiceProductCycle = session.createSelectionQuery("from ServiceProductCycle spc " +
+                            "inner join Schedule s on spc.schedule = s " +
+                            "where s.id = :id", ServiceProductCycle.class)
+                    .setParameter("id", id)
                     .getResultList();
 
             fromServiceProductCycle.stream().map(this::extractLessonCycleDTO).forEach(responseList::add);
 
         });
+        responseList.sort(Comparator.comparing(LessonCycleDTO::name));
         return responseList;
     }
 
@@ -40,12 +50,14 @@ public class ScheduleService {
                 key -> key,
                 key -> ""
         ));
-        int requiredNumberOfPeriods = serviceProductCycle.getCourse().getSpanAllocationsPerCycle();
-        String name = serviceProductCycle.getCourse().getServiceProductType().getName();
-        String subjectName = name.length() > 9 ?  name.substring(9) : name;
+        int requiredNumberOfPeriods = serviceProductCycle.getServiceProductCycleSchema().getSpanAllocationsPerCycle();
+        String cycleName = serviceProductCycle.getServiceProductCycleSchema().getKnowledgeDomain().getName() +
+                ", Year " +
+                serviceProductCycle.getServiceProductCycleSchema().getKnowledgeLevel().getLevelOrdinal();
         UUID id = serviceProductCycle.getId();
-        String cycleName = subjectName + " " + serviceProductCycle.getCourse().getKnowledgeLevel().getName();
-        return new LessonCycleDTO(periodIdToVenuAssignmentUuidMap, new ArrayList<>(), new ArrayList<>(), requiredNumberOfPeriods, cycleName, subjectName, id.toString() );
+        KnowledgeDomain knowledgeDomain = serviceProductCycle.getServiceProductCycleSchema().getKnowledgeDomain();
+        List<Integer> list = serviceProductCycle.getAllProducts().stream().map(ServiceProduct::getProviderPartyRole).map(ProviderPartyRole::getId).toList();
+        return new LessonCycleDTO(periodIdToVenuAssignmentUuidMap, new ArrayList<>(), list, requiredNumberOfPeriods, cycleName, knowledgeDomain.getName(), id.toString() );
     }
 
     public TabularDTO<String, PeriodDTO> getAllPeriodsInCycle() {
@@ -80,7 +92,8 @@ public class ScheduleService {
                         .setCycleLengthInDays(cycleSubSpan.getParentCycle().getCycleLengthInDays())
                         .setStartTime(cycleSubSpan.getStartTime())
                         .setEndTime(cycleSubSpan.getEndTime())
-                        .setDayOfWeek(cycleSubSpan.getDayOfWeek().toString());
+                        .setDayOfWeek(cycleSubSpan.getDayOfWeek().toString())
+                        .setDescription("P" + (row+1));
                 responseList.add(new CellDataAndMetaData<>(periodDTO, row, col));
                     row++;
             }
@@ -96,7 +109,7 @@ public class ScheduleService {
     }
 
 
-    public ScheduleInstance getScheduleInstance(Integer id) {
+    public ScheduleInstance getScheduleInstance(Integer userRoleId) {
         Session session = sessionFactory.openSession();
 
         ScheduleInstance scheduleInstance = null;
@@ -104,16 +117,16 @@ public class ScheduleService {
             List<String> cellContentList = session.createSelectionQuery(
                             "select sptn " +
                                     " from ServiceProductCycle as spc " +
-                                    "join spc.serviceProductCycleParts as spcp " +
+                                    "join spc.serviceProducts as sp " +
                                     "join spc.serviceProductCycleSchema as spcs " +
                                     "join spcs.serviceProductType.name as sptn " +
-                                    "join spcp.cycleSubSpanGroup as csg " +
+                                    "join sp.cycleSubSpanGroup as csg " +
                                     "join CycleSubspanJoin as csj on csj.cycleSubspanGroup = csg " +
                                     "join csj.cycleSubspan as css " +
-                                    "join spc.enrolledServiceUserRoles as esur " +
-                                    "where esur.partyAssignedToRole.id = :requestedScheduleId " +
+                                    "join spc.serviceProductCycleEnrollments as esur " +
+                                    "where esur.userPartyRole.id = :id " +
                                     "order by css.id", String.class)
-                    .setParameter("requestedScheduleId", id)
+                    .setParameter("id", userRoleId)
                     .getResultList();
 
             List<ScheduleCell> scheduleCellList = cellContentList.stream().map(subjectName -> {
@@ -146,6 +159,19 @@ public class ScheduleService {
 
         return scheduleInstance;
 
+    }
+
+    public void exchangeServiceProductCycleSubspanGroups(Integer scheduleId, Integer cycleSubspanGroupId1, Integer cycleSubspanGroupId2) {
+        try (Session session = sessionFactory.openSession()) {
+            List<CycleSubspanJoin> cycleSubspanJoins = HibernateQuery.getCycleSubspanJoins(session);
+            Set<CycleSubspanGroup> collect = cycleSubspanJoins.stream().map(CycleSubspanJoin::getCycleSubspanGroup).collect(Collectors.toSet());
+            CycleSubspanGroup cycleSubspanGroup1 = collect.stream().filter(cycleSubspanGroup -> cycleSubspanGroup.getId().equals(cycleSubspanGroupId1)).findFirst().orElseThrow();
+            CycleSubspanGroup cycleSubspanGroup2 = collect.stream().filter(cycleSubspanGroup -> cycleSubspanGroup.getId().equals(cycleSubspanGroupId2)).findFirst().orElseThrow();
+            List<ServiceProduct> serviceProductsByCycleSubspanId1 = HibernateQuery.findServiceProductsByCycleSubspanId(session, cycleSubspanGroupId1);
+            List<ServiceProduct> serviceProductsByCycleSubspanId2 = HibernateQuery.findServiceProductsByCycleSubspanId(session, cycleSubspanGroupId2);
+            serviceProductsByCycleSubspanId1.stream().filter(serviceProduct -> serviceProduct.getScheduleVersion().getId().equals(scheduleId)).forEach(serviceProduct -> serviceProduct.setCycleSubSpanGroup(cycleSubspanGroup2));
+            serviceProductsByCycleSubspanId2.stream().filter(serviceProduct -> serviceProduct.getScheduleVersion().getId().equals(scheduleId)).forEach(serviceProduct -> serviceProduct.setCycleSubSpanGroup(cycleSubspanGroup1));
+        }
     }
 
     @NotNull

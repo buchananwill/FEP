@@ -1,10 +1,15 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PersonNameJoin;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRequirement;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanJoin;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProduct;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
@@ -13,6 +18,7 @@ import org.hibernate.graph.GraphSemantic;
 import org.hibernate.graph.RootGraph;
 import org.hibernate.query.Query;
 import org.hibernate.query.SelectionQuery;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -146,5 +152,69 @@ public class HibernateQuery {
                 .setParameter("userPartyRoles", studentRoles)
                 .setEntityGraph(serviceRequirementRootGraph, GraphSemantic.FETCH)
                 .getResultStream().collect(Collectors.toSet());
+    }
+
+    public static List<ServiceProductCycle> findServiceProductCyclesByScheduleVersionId(Session session, Integer scheduleVersionId) {
+        RootGraph<ServiceProductCycle> entityGraph = session.createEntityGraph(ServiceProductCycle.class, "serviceProductCycle.graph");
+
+        return session.createSelectionQuery("from ServiceProductCycle spc " +
+                "join Schedule s on s = spc.schedule " +
+                "where s.id = :id", ServiceProductCycle.class)
+                .setParameter("id", scheduleVersionId)
+                .setEntityGraph(entityGraph, GraphSemantic.FETCH)
+                .getResultList();
+
+    }
+
+    public static List<ServiceProductType> findServiceProductTypesByIdSet(Session session, Set<Integer> serviceProductTypeIdSet) {
+        RootGraph<ServiceProductType> productTypeRootGraph = session.createEntityGraph(ServiceProductType.class, EntityGraphNames.SERVICE_PRODUCT_TYPE);
+        return session.createSelectionQuery("select spt from ServiceProductType spt " +
+                "where spt.id in :idSet", ServiceProductType.class)
+                .setParameter("idSet", serviceProductTypeIdSet)
+                .setEntityGraph(productTypeRootGraph, GraphSemantic.FETCH)
+                .getResultList();
+    }
+
+    public static List<ProviderPartyRole> findServicePersonProvidersByKnowledgeDomainIdSet(Session session, Set<Integer> knowledgeDomainIdSet) {
+        RootGraph<ProviderPartyRole> entityGraph = session.createEntityGraph(ProviderPartyRole.class, "providerPartyRole.subgraph");
+        return session.createSelectionQuery("select ppr from ProviderPartyRole ppr " +
+                "join KnowledgeDomain kd on ppr.knowledgeDomain = kd " +
+                "inner join Person p on p = ppr.partyAssignedToRole " +
+                "where kd.id in :idSet", ProviderPartyRole.class)
+                .setEntityGraph(entityGraph, GraphSemantic.FETCH)
+                .setParameter("idSet", knowledgeDomainIdSet)
+                .getResultList();
+    }
+
+    @NotNull
+    public static List<CycleSubspanJoin> getCycleSubspanJoins(Session openSession) {
+        RootGraph<CycleSubspanJoin> cycleSubspanJoinsGraph = openSession.createEntityGraph(CycleSubspanJoin.class, EntityGraphNames.CYCLE_SUBSPAN_JOINS_GRAPH);
+
+        List<CycleSubspanJoin> fromCycleSubspanJoin = openSession
+                .createSelectionQuery("from CycleSubspanJoin csj " +
+                        "join fetch CycleSubspanGroup csg on csj.cycleSubspanGroup = csg " +
+                        "join fetch CycleSubspan cs on csj.cycleSubspan = cs", CycleSubspanJoin.class)
+                .setEntityGraph(cycleSubspanJoinsGraph, GraphSemantic.LOAD)
+                .getResultList();
+
+        Set<Integer> csgIds = fromCycleSubspanJoin.stream().map(CycleSubspanJoin::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
+
+        // Caching the CycleSubspanGroups, because Hibernate is a dumb-ass.
+        RootGraph<CycleSubspanGroup> entityGraph = openSession.createEntityGraph(CycleSubspanGroup.class, EntityGraphNames.CYCLE_SUBSPAN_GROUP);
+        openSession.createSelectionQuery("from CycleSubspanGroup csg " +
+                "where csg.id in :cycleSubspanGroups", CycleSubspanGroup.class)
+                .setEntityGraph(entityGraph, GraphSemantic.FETCH)
+                .setParameter("cycleSubspanGroups", csgIds)
+                .getResultList();
+
+        return fromCycleSubspanJoin;
+    }
+
+    public static List<ServiceProduct> findServiceProductsByCycleSubspanId(Session session, Integer cycleSubspanGroupId) {
+        return session.createSelectionQuery("select sp from ServiceProduct sp " +
+                "join CycleSubspanGroup csg on csg = sp.cycleSubSpanGroup " +
+                "where csg.id = :id", ServiceProduct.class)
+                .setParameter("id", cycleSubspanGroupId)
+                .getResultList();
     }
 }

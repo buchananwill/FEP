@@ -320,7 +320,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     @Override
     public String toString() {
         return "CycleFactory{" +
-                "lessonCycle=" + serviceProductCycle.getCourse().getServiceProductType() +
+                "lessonCycle=" + serviceProductCycle.getServiceProductCycleSchema().getServiceProductType() +
                 '}';
     }
 

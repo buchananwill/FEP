@@ -61,6 +61,9 @@ public class ServiceProductDelivery {
     }
 
     protected void setSchedule(Schedule schedule) {
+        if (this.schedule != null) {
+            this.schedule.getServiceProductDeliveries().remove(this);
+        }
         this.schedule = schedule;
     }
 
@@ -110,7 +113,8 @@ public class ServiceProductDelivery {
      * */
     public void setToNull() {
         this.serviceProduct = null;
-        this.schedule.getServiceProductDeliveries().remove(this);
+        if (this.schedule != null)
+            this.schedule.getServiceProductDeliveries().remove(this);
         this.schedule = null;
     }
 }

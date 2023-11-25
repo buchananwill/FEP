@@ -31,6 +31,7 @@ import java.util.stream.Collectors;
                         name = "knowledgeDomain.subgraph",
                         type = KnowledgeDomain.class,
                         attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "name"),
                                 @NamedAttributeNode(value = "serviceCategory")
                         }
@@ -39,6 +40,7 @@ import java.util.stream.Collectors;
                         name = "knowledgeLevel.subgraph",
                         type = KnowledgeLevel.class,
                         attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "name"),
                                 @NamedAttributeNode(value = "levelOrdinal"),
                                 @NamedAttributeNode(value = "serviceCategory")

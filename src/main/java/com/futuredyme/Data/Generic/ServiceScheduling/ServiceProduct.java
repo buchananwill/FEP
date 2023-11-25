@@ -6,9 +6,7 @@ import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Objects;
+import java.util.*;
 
 @Entity
 @Table(
@@ -32,7 +30,7 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
     private Long id;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "schedule_version_id", nullable = false)
-    private Schedule scheduleVersion;
+    private Schedule schedule;
     @ManyToOne
     @JoinColumn(
             name = "service_product_cycle_id"
@@ -47,7 +45,7 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
     @OneToMany(mappedBy = "serviceProduct")
     private Collection<ServiceProductDelivery> serviceProductDeliveries = new ArrayList<>();
 
-    public ServiceProduct() {
+    protected ServiceProduct() {
     }
 
     public ServiceProduct(CycleSubspanGroup cycleSubSpanGroup, ProviderPartyRole providerPartyRole, ServiceProductCycle serviceProductCycle) {
@@ -56,8 +54,14 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
         setProviderPartyRole(providerPartyRole);
     }
 
-    protected void setScheduleVersion(Schedule scheduleVersion) {
-        this.scheduleVersion = scheduleVersion;
+    protected void setScheduleVersion(Schedule schedule) {
+        this.schedule = schedule;
+        Set<ServiceProductDelivery> updatedSet = new HashSet<>();
+        serviceProductDeliveries.forEach(serviceProductDelivery -> {
+            serviceProductDelivery.setSchedule(schedule);
+            updatedSet.add(serviceProductDelivery);
+        });
+        setServiceProductDeliveries(updatedSet);
     }
 
     public CycleSubspanGroup getCycleSubSpanGroup() {
@@ -73,10 +77,13 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
     }
 
     public Schedule getScheduleVersion() {
-        return scheduleVersion;
+        return schedule;
     }
 
-    protected void setCycleSubSpanGroup(CycleSubspanGroup cycleSubSpanGroup) {
+    /**
+     * The Java runtime identity of a ServiceProduct is derived from its CycleSubspanGroup. This must only be changed in a single database round-trip transaction.
+     * */
+    public void setCycleSubSpanGroup(CycleSubspanGroup cycleSubSpanGroup) {
         this.cycleSubSpanGroup = cycleSubSpanGroup;
     }
 

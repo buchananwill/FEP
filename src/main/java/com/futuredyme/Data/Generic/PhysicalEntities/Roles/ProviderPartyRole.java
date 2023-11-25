@@ -8,6 +8,30 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.*;
 
+
+@NamedEntityGraph(
+        name = "providerPartyRole.subgraph",
+        attributeNodes = {
+                @NamedAttributeNode(value = "id"),
+                @NamedAttributeNode(value = "knowledgeDomain", subgraph = "knowledgeDomain.subgraph"),
+                @NamedAttributeNode(value = "partyAssignedToRole", subgraph = "partyAssignedTolRole.subgraph")
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "knowledgeDomain.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "name"),
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "partyAssignedTolRole.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id")
+                        }
+                )
+        }
+)
 @Entity
 public class ProviderPartyRole extends ServicePartyRole {
 

@@ -1,6 +1,7 @@
 package com.futuredyme.Data.Tessellation;
 
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -22,8 +23,14 @@ public abstract class TessellationBoxSolverV2<T> implements TessellationSolver<T
     public TessellationBoxSolverV2() {
 
     }
+    @Override
+    @NotNull
     public Set<TessellationBox<T>> getTessellatedItems() {
-        return new HashSet<>(tessellationBoxSetMap.keySet());
+        HashSet<TessellationBox<T>> objects = new HashSet<>();
+        Set<TessellationBox<T>> tessellationBoxes = tessellationBoxSetMap.keySet();
+        if (!tessellationBoxes.isEmpty())
+            objects.addAll(tessellationBoxes);
+        return objects;
     };
 
     public boolean solve(List<CanTessellate<T>> itemsToBeTessellated, int maxSizePerBox) {

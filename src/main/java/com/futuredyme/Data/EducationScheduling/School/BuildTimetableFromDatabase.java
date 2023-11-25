@@ -14,7 +14,6 @@ import com.futuredyme.Data.EducationScheduling.School.Builders.GroundworksByAcad
 import com.futuredyme.Data.EducationScheduling.School.Builders.PreComputedQueueSchoolBuilder;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRequirement;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
-import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Scheduling.Models.*;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schedule;
@@ -33,12 +32,9 @@ import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
 import com.futuredyme.Sandbox.JuddFixedCycles;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.AcademicDataService;
 import jakarta.annotation.PostConstruct;
-import jakarta.persistence.criteria.CriteriaBuilder;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
-import org.hibernate.graph.GraphSemantic;
-import org.hibernate.graph.RootGraph;
 import org.hibernate.query.criteria.*;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
@@ -50,7 +46,6 @@ import java.util.stream.Collectors;
 
 import static com.futuredyme.Data.EducationScheduling.DataAnalysis.ResourceMetrics.extractMapFromKnowledgeLevel;
 import static com.futuredyme.Data.EducationScheduling.DataAnalysis.ResourceMetrics.getStringIntegerMap;
-import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE;
 import static com.futuredyme.Sandbox.JuddCourseCacheFromDatabase.getYearGroupInt;
 
 @Component
@@ -63,7 +58,7 @@ public class BuildTimetableFromDatabase {
 
     private final SessionFactory sessionFactory;
 
-    private Schedule scheduleVersion;
+    private Schedule schedule;
 
     private Integer scheduleVersionId;
     private CycleBoxCache cycleBoxCache;
@@ -96,7 +91,7 @@ public class BuildTimetableFromDatabase {
             prepareBuild(openSession);
 
             doBuild();
-//        persistEntityList(openSession, new ArrayList<>(cycleRegistry.getAllLessonCycles()));
+            cycleRegistry.getAllLessonCycles().forEach(openSession::persist);
             openSession.flush();
 
             tx.commit();
@@ -113,29 +108,10 @@ public class BuildTimetableFromDatabase {
 
 
         if (scheduleVersionId == null) {
-            this.scheduleVersion = new Schedule(LocalDateTime.now());
+            this.schedule = new Schedule(LocalDateTime.now());
         }
 
-        RootGraph<CycleSubspanJoin> cycleSubspanJoinsGraph = openSession.createEntityGraph(CycleSubspanJoin.class, EntityGraphNames.CYCLE_SUBSPAN_JOINS_GRAPH);
-
-
-
-        List<CycleSubspanJoin> fromCycleSubspanJoin = openSession
-                .createSelectionQuery("from CycleSubspanJoin csj " +
-                        "join fetch CycleSubspanGroup csg on csj.cycleSubspanGroup = csg " +
-                        "join fetch CycleSubspan cs on csj.cycleSubspan = cs", CycleSubspanJoin.class)
-                .setEntityGraph(cycleSubspanJoinsGraph, GraphSemantic.LOAD)
-                .getResultList();
-
-        Set<Integer> csgIds = fromCycleSubspanJoin.stream().map(CycleSubspanJoin::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
-
-        // Caching the CycleSubspanGroups, because Hibernate is a dumb-ass.
-        RootGraph<CycleSubspanGroup> entityGraph = openSession.createEntityGraph(CycleSubspanGroup.class, EntityGraphNames.CYCLE_SUBSPAN_GROUP);
-        openSession.createSelectionQuery("from CycleSubspanGroup csg " +
-                "where csg.id in :cycleSubspanGroups", CycleSubspanGroup.class)
-                .setEntityGraph(entityGraph, GraphSemantic.FETCH)
-                .setParameter("cycleSubspanGroups", csgIds)
-                .getResultList();
+        List<CycleSubspanJoin> fromCycleSubspanJoin = HibernateQuery.getCycleSubspanJoins(openSession);
 
 
         // Fetch Academic Year Knowledge Level list.
@@ -210,7 +186,7 @@ public class BuildTimetableFromDatabase {
                     .filter(knowledgeLevel -> INCLUDE_THESE_YEAR_GROUPS.contains(knowledgeLevel.getLevelOrdinal()))
                     .forEach(preComputedQueueSchoolBuilder::buildCompletedCycles);
 
-            cycleRegistry.getAllLessonCycles().forEach(serviceProductCycle -> serviceProductCycle.setScheduleVersion(this.scheduleVersion));
+            cycleRegistry.getAllLessonCycles().forEach(serviceProductCycle -> serviceProductCycle.setScheduleVersion(this.schedule));
         }
 
 

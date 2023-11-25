@@ -14,7 +14,7 @@ import java.util.Objects;
 public class ServiceProductEnrollment {
     @ManyToOne(cascade = CascadeType.ALL, optional = false)
     @JoinColumn(name = "schedule_version_id", nullable = false)
-    private Schedule scheduleVersion;
+    private Schedule schedule;
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
@@ -58,12 +58,12 @@ public class ServiceProductEnrollment {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ServiceProductEnrollment that)) return false;
-        return Objects.equals(scheduleVersion, that.getScheduleVersion()) && Objects.equals(serviceProductCycleEnrollment, that.getServiceProductCycleEnrollment()) && Objects.equals(cycleSubspan, that.getCycleSubspan()) && Objects.equals(userPartyRole, that.getUserPartyRole());
+        return Objects.equals(schedule, that.getScheduleVersion()) && Objects.equals(serviceProductCycleEnrollment, that.getServiceProductCycleEnrollment()) && Objects.equals(cycleSubspan, that.getCycleSubspan()) && Objects.equals(userPartyRole, that.getUserPartyRole());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(scheduleVersion, serviceProductCycleEnrollment, cycleSubspan, userPartyRole);
+        return Objects.hash(schedule, serviceProductCycleEnrollment, cycleSubspan, userPartyRole);
     }
 
     public ServiceProductEnrollment() {
@@ -76,11 +76,14 @@ public class ServiceProductEnrollment {
     }
 
     public Schedule getScheduleVersion() {
-        return scheduleVersion;
+        return schedule;
     }
 
-    protected void setScheduleVersion(Schedule scheduleVariant) {
-        this.scheduleVersion = scheduleVariant;
+    public void setScheduleVersion(Schedule schedule) {
+        if (this.schedule != null) {
+            this.schedule.getServiceProductEnrollments().remove(this);
+        }
+        this.schedule = schedule;
     }
 
     public CycleSubspan getCycleSubspan() {

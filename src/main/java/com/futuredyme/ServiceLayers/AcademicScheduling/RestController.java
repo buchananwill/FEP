@@ -108,8 +108,8 @@ public class RestController {
 
 
     @GetMapping("/get-all-lesson-cycles")
-    public List<LessonCycleDTO> getAllLessonCycles() {
-        return scheduleService.getAllLessonCycles();
+    public List<LessonCycleDTO> getAllLessonCycles(@RequestParam(value = "id") Integer scheduleVersionId) {
+        return scheduleService.getAllLessonCycles(scheduleVersionId);
     }
 
 

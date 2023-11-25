@@ -4,7 +4,9 @@ import jakarta.persistence.*;
 import org.springframework.context.annotation.Bean;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 @Entity
@@ -26,14 +28,14 @@ public class Schedule {
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = false;
 
-    @OneToMany(mappedBy = "scheduleVersion", orphanRemoval = true)
+    @OneToMany(mappedBy = "schedule", orphanRemoval = true)
     private Set<ServiceProductCycle> serviceProductCycles = new LinkedHashSet<>();
 
-    @OneToMany(mappedBy = "scheduleVersion", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<ServiceProductEnrollment> serviceProductEnrollments = new LinkedHashSet<>();
+    @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ServiceProductEnrollment> serviceProductEnrollments = new ArrayList<>();
 
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<ServiceProductDelivery> serviceProductDeliveries = new LinkedHashSet<>();
+    private List<ServiceProductDelivery> serviceProductDeliveries = new ArrayList<>();
 
     public Schedule() {
     }
@@ -47,19 +49,19 @@ public class Schedule {
         return new Schedule(LocalDateTime.now());
     }
 
-    public Set<ServiceProductDelivery> getServiceProductDeliveries() {
+    public List<ServiceProductDelivery> getServiceProductDeliveries() {
         return serviceProductDeliveries;
     }
 
-    public void setServiceProductDeliveries(Set<ServiceProductDelivery> serviceProductDeliveries) {
+    public void setServiceProductDeliveries(List<ServiceProductDelivery> serviceProductDeliveries) {
         this.serviceProductDeliveries = serviceProductDeliveries;
     }
 
-    public Set<ServiceProductEnrollment> getServiceProductEnrollments() {
+    public List<ServiceProductEnrollment> getServiceProductEnrollments() {
         return serviceProductEnrollments;
     }
 
-    public void setServiceProductEnrollments(Set<ServiceProductEnrollment> serviceProductEnrollments) {
+    public void setServiceProductEnrollments(List<ServiceProductEnrollment> serviceProductEnrollments) {
         this.serviceProductEnrollments = serviceProductEnrollments;
     }
 
