@@ -48,7 +48,7 @@ public class TaskQueueBuilder {
 
         taskBatchSortedSet = new TreeSet<>(
                 nesting // Least nesting first - i.e. the root of the allocation tree. #1
-                .thenComparing(yearGroup) // #2
+                .thenComparing(yearGroup.reversed()) // #2
                 .thenComparing(boxID) // #3
                 .thenComparing(taskLength.reversed())  // Largest task lengths first. #4
                 .thenComparing(size) // Batches with fewest tasks first, to keep the combinations suppressed. #5
@@ -93,7 +93,10 @@ public class TaskQueueBuilder {
 
             List<TaskRequest<CycleFactory>> taskRequestList = new ArrayList<>();
 
-            factoriesMatchingThisTokenSize.forEach(cycleFactory -> taskRequestList.add(cycleFactory.getTaskOfSize(currentTokenSize)));
+            for (CycleFactory cycleFactory : factoriesMatchingThisTokenSize) {
+                TaskRequest<CycleFactory> taskOfSize = cycleFactory.getTaskOfSize(currentTokenSize);
+                taskRequestList.add(taskOfSize);
+            }
 
             TaskBatch<CycleFactory> cycleFactoryTaskBatch = new TaskBatch<>(taskRequestList, degreeOfNesting, currentTokenSize);
 

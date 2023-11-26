@@ -159,13 +159,13 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
     }
 
     private Set<ServiceProductCycleSchema> obligatoryYear12Courses(KnowledgeLevel serviceProductGroup) {
-        return null;
+        return new HashSet<>();
     }
 
     private Set<ServiceProductCycleSchema> obligatoryYear13Courses(KnowledgeLevel knowledgeLevel) {
-        ServiceProductCycleSchema serviceProductCycleSchema = yearSubjectCourseMap.get(knowledgeLevel).get(AcademicConstants.FORM_PERIOD);
-        if (serviceProductCycleSchema == null) return new HashSet<>();
-        return Set.of(serviceProductCycleSchema);
+//        ServiceProductCycleSchema serviceProductCycleSchema = yearSubjectCourseMap.get(knowledgeLevel).get(AcademicConstants.FORM_PERIOD);
+//        if (serviceProductCycleSchema == null) return new HashSet<>();
+        return new HashSet<>();
     }
 
     @Override
@@ -212,7 +212,7 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
                 return 5;
             }
             case ENGLISH -> {
-                return 7;
+                return 8;
             }
             case AcademicConstants.MATHS -> {
                 return 15;

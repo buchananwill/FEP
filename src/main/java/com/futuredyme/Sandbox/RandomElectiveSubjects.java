@@ -46,18 +46,18 @@ public class RandomElectiveSubjects {
             AcademicConstants.HISTORY, 35,
             AcademicConstants.PHILOSOPHY, 32,
             AcademicConstants.ENGLISH, 31,
-            AcademicConstants.MUSIC, 19,
-            AcademicConstants.CLASSICAL_CIV, 18,
+            AcademicConstants.MUSIC, 20,
+            AcademicConstants.CLASSICAL_CIV, 20,
             AcademicConstants.DESIGN_AND_T, 18,
-            AcademicConstants.GERMAN, 18,
-            AcademicConstants.FRENCH, 18,
+            AcademicConstants.GERMAN, 16,
+            AcademicConstants.FRENCH, 16,
             AcademicConstants.PE, 11,
-            AcademicConstants.RS, 10
+            AcademicConstants.RS, 12
     );
 
     private final static Map<String, Integer> ALevelPools3 = Map.of(
-            AcademicConstants.LATIN, 10,
-            AcademicConstants.ART, 10
+            AcademicConstants.LATIN, 12,
+            AcademicConstants.ART, 8
     );
 
     public RandomElectiveSubjects(CourseCache courseCache) {

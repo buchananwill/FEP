@@ -97,6 +97,7 @@ public class AllocationAuction<T> {
                 break;
             }
             case FAILURE, COMPLETE_NULL -> {
+                setEntryTokensLive(false);
                 return getCurrentState();
             }
             default -> {

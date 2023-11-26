@@ -29,7 +29,7 @@ public class ElectiveCarouselOptimisation {
                         CarouselElement::new
                 ));
 
-        List<Set<CarouselElement<ServiceProductCycleSchema>>> carouselElementSetList = courseElectiveList.stream().map(courses -> courses.stream().map(courseCarouselElementMap::get).collect(Collectors.toSet())).toList();
+        List<LinkedHashSet<CarouselElement<ServiceProductCycleSchema>>> carouselElementSetList = courseElectiveList.stream().map(courses -> courses.stream().map(courseCarouselElementMap::get).collect(Collectors.toCollection(LinkedHashSet::new))).toList();
 
         return new LeanCarouselOptionMatrix<>(new HashSet<>(courseCarouselElementMap.values()), electiveCarouselLength, carouselElementSetList);
     }
@@ -83,7 +83,16 @@ public class ElectiveCarouselOptimisation {
         List<Carousel> carousels;
 
 
+
+
         carousels = assignElectivesToCarousel(courseLeanCarouselOptionMatrix, serviceProductCycleOrders, knowledgeLevel);
+
+        if (knowledgeLevel.getLevelOrdinal() > 11) {
+            serviceProductCycleOrders.forEach(serviceProductCycleOrder -> {
+                List<ServiceProductCycleOrderItem> listOfActiveElectives = serviceProductCycleOrder.getListOfActiveElectives();
+                listOfActiveElectives.get(listOfActiveElectives.size()-1).setActive(false);
+            });
+        }
 
         persistEntityList(session, carousels);
 

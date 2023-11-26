@@ -37,7 +37,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     private final Set<WorkerDomain<CycleFactory>> unusedWorkerDomains = new HashSet<>();
     private final Map<CycleSubspanGroup, Set<WorkerDomain<CycleFactory>>> usedDomainMap = new HashMap<>();
     private final Deque<CycleSubspan> assignedIdealPeriods = new ArrayDeque<>();
-    private final TimetableQuery timetableQuery;
+    protected final TimetableQuery timetableQuery;
     protected AbstractCycleBox boxToConstrainCycle;
     private int logCounter = 0;
     private CycleAllocationCalculator allocationCostCalculator;

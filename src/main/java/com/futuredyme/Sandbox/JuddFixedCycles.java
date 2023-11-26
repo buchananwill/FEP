@@ -91,9 +91,9 @@ public class JuddFixedCycles implements FixedCycles {
             }
             case 12 -> {
                 return Set.of(
-                        gamesFixedCycle(knowledgeLevel, DayOfWeek.WEDNESDAY, List.of(0)),
+//                        gamesFixedCycle(knowledgeLevel, DayOfWeek.WEDNESDAY, List.of(0)),
                         gamesFixedCycle(knowledgeLevel, DayOfWeek.WEDNESDAY, List.of(1)),
-                        formPeriodCycle(knowledgeLevel, DayOfWeek.FRIDAY, 0),
+//                        formPeriodCycle(knowledgeLevel, DayOfWeek.FRIDAY, 0),
                         registrationFixedCycle(knowledgeLevel, List.of(0, 1))
                 );
 

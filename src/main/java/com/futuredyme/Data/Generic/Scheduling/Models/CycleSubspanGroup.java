@@ -21,6 +21,10 @@ import java.util.stream.Stream;
 public class CycleSubspanGroup implements Comparable<CycleSubspanGroup> {
 
 
+    public Set<CycleSubspanJoin> getCycleSubspanJoins() {
+        return cycleSubspanJoins;
+    }
+
     @OneToMany(cascade = {CascadeType.MERGE}, fetch = FetchType.LAZY, mappedBy = "cycleSubspanGroup")
     private Set<CycleSubspanJoin> cycleSubspanJoins = new HashSet<>();
 

@@ -2,11 +2,13 @@ package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerDomain;
 import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.Tessellation.Observer;
 import com.futuredyme.Data.Tessellation.*;
+import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -67,7 +69,45 @@ public abstract class AbstractCycleBox implements TessellationBox<CycleFactory>,
                 }
             }
         }
+
+        if (modification) {
+            domainsWithAvailabilityCache = null;
+            unMappedWorkersCache = null;
+            updateScarcityFactors(workerGrouping);
+        }
+
         return modification;
+    }
+
+    private void updateScarcityFactors(WorkerGrouping<CycleFactory> workerGrouping) {
+        Set<WorkerDomain<CycleFactory>> workerDomainSet = workerGrouping.getWorkers().stream().map(workerToDomainSetMap::get).flatMap(Set::stream).collect(Collectors.toSet());
+        Set<Worker<CycleFactory>> unMappedWorkersFullHierarchy = getUnMappedWorkersFullHierarchy();
+        for (WorkerDomain<CycleFactory> cycleFactoryWorkerDomain : workerDomainSet) {
+            HashSet<WorkerGrouping<CycleFactory>> workerGroupings = new HashSet<>(cycleFactoryWorkerDomain.getAllSubDomains());
+            Set<WorkerGrouping<CycleFactory>> groupingToRemove = new HashSet<>();
+            for (WorkerGrouping<CycleFactory> grouping : workerGroupings) {
+                Set<Worker<CycleFactory>> workers = grouping.getWorkers();
+                boolean keep = true;
+                for (Worker<CycleFactory> worker : workers) {
+                    keep = keep && unMappedWorkersFullHierarchy.contains(worker);
+                }
+                if (!keep)
+                    groupingToRemove.add(grouping);
+            }
+            workerGroupings.removeAll(groupingToRemove);
+            int startingSize = cycleFactoryWorkerDomain.getAllSubDomains().size();
+            double updatedFactor = Double.POSITIVE_INFINITY;
+            if (!workerGroupings.isEmpty()) {
+                updatedFactor = (1D / ((double) workerGroupings.size() / startingSize));
+                for (int i = 0; i < 3; i++) {
+                    updatedFactor *= updatedFactor;
+                }
+
+            }
+            for (WorkerGrouping<CycleFactory> grouping : workerGroupings) {
+                grouping.setScarcityFactor(updatedFactor);
+            }
+        }
     }
 
     @Override

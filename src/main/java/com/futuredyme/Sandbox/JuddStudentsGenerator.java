@@ -106,10 +106,17 @@ public class JuddStudentsGenerator {
             RandomElectiveSubjects randomElectiveSubjects = new RandomElectiveSubjects(juddCourses);
 
             Map<UserPartyRole, ServiceProductCycleOrder> personElectiveRankingMap = new HashMap<>();
-            Map<UserPartyRole, List<ServiceProductCycleSchema>> year9Electives = Utils.randomiseElectives(new ArrayList<>(this.getStudentsInCohort(9)), randomElectiveSubjects, yearGroupServiceCategoryMap.get(9), 5, personElectiveRankingMap);
+            /*Map<UserPartyRole, List<ServiceProductCycleSchema>> year9Electives = Utils.randomiseElectives(new ArrayList<>(this.getStudentsInCohort(9)), randomElectiveSubjects, yearGroupServiceCategoryMap.get(9), 5, personElectiveRankingMap);
             for (int i = 10; i < 14; i++) {
                 List<UserPartyRole> userPartyRoleList = new ArrayList<>(this.getStudentsInCohort(i));
                 Map<UserPartyRole, List<ServiceProductCycleSchema>> nextElectives = Utils.randomiseElectives(userPartyRoleList, randomElectiveSubjects, yearGroupServiceCategoryMap.get(i), 4, personElectiveRankingMap);
+
+            }*/
+
+            for (int i = 9; i < 14; i++) {
+                List<UserPartyRole> userPartyRoleList = new ArrayList<>(this.getStudentsInCohort(i));
+                int howMany = i == 10 || i == 11 ? 4 : 5;
+                Map<UserPartyRole, List<ServiceProductCycleSchema>> nextElectives = Utils.randomiseElectives(userPartyRoleList, randomElectiveSubjects, yearGroupServiceCategoryMap.get(i), howMany, personElectiveRankingMap);
 
             }
 

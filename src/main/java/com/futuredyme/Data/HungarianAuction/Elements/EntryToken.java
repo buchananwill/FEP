@@ -6,7 +6,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * Token of integer size to denote the means to enter an allocation auction.
  */
-public final class EntryToken<T> {
+public class EntryToken<T> {
     private final int size;
 
     private static final AtomicInteger tokenCounter = new AtomicInteger();
@@ -30,9 +30,9 @@ public final class EntryToken<T> {
     @Override
     public boolean equals(Object obj) {
         if (obj == this) return true;
-        if (obj == null || obj.getClass() != this.getClass()) return false;
-        var that = (EntryToken) obj;
-        return this.id == that.getId();
+        if (obj instanceof EntryToken<?> otherToken)
+            return this.id == otherToken.getId();
+        else return false;
     }
 
     private int getId() {

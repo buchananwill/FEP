@@ -122,11 +122,6 @@ public abstract class AbstractAuctionHouse<T> implements AuctionHouse<T> {
         return auctionState;
     }
 
-    public enum AuctionOrientation {
-        TOP_HEAVY,
-        BOTTOM_HEAVY
-    }
-
     @Override
     public void undoAllAuctions() {
         while (!successfulAuctions.isEmpty()) {

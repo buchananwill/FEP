@@ -3,12 +3,10 @@ package com.futuredyme.Data.EducationScheduling.School.Builders;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryRegistryReadOnly;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCache;
 import com.futuredyme.Data.EducationScheduling.School.TaskQueueBuilder;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
 import com.futuredyme.Data.HungarianAuction.Process.*;
-import com.futuredyme.Data.Generic.PersonRegistryReadOnly;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
@@ -46,12 +44,12 @@ public class PreComputedQueueSchoolBuilder {
      * 5. If auctions contain only a single entrant, or if the remaining periods are clustered on too few days, proxies are not used.
      */
 
-    public AllocationAuction.AuctionState processTaskBatchQueue() {
+    public AllocationAuction.AuctionState processTaskBatchQueue(int multiUndoIncrement, int timeOutInMs) {
         LocalTime start = LocalTime.now();
         boolean processForwards = true;
         int startingQueueSize = forwardsQueue.size();
         int currentRootNode = 0;
-        int multiUndo = 5;
+        int multiUndo = multiUndoIncrement;
         while (!forwardsQueue.isEmpty()) {
             if (forwardsQueue.size() + backwardsQueue.size() != startingQueueSize)
                 throw new IllegalStateException("Batch disappeared!");
@@ -90,10 +88,10 @@ public class PreComputedQueueSchoolBuilder {
                 }
                 batchToBoxMap.get(previousBatch).notifyFullStack();
             }
-            if (Duration.between(start, LocalTime.now()).toMillis() > 60_000) {
+            if (Duration.between(start, LocalTime.now()).toMillis() > timeOutInMs) {
                 System.out.println("Time out!");
                 int undoTarget = multiUndo;
-                multiUndo += 5;
+                multiUndo += multiUndoIncrement;
                 auctionHouse.undoSomeAuctions(undoTarget);
                 int undoCounter = 0;
                 while (!backwardsQueue.isEmpty() && undoCounter < undoTarget) {

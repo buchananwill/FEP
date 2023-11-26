@@ -401,7 +401,7 @@ public class JuddCourseGenerator implements CourseCache {
                     default -> builder.setAllocationType(AllocationType.YEAR_GROUP);
                 }
             }
-            case AcademicConstants.GAMES, AcademicConstants.REGISTRATION ->
+            case AcademicConstants.GAMES, AcademicConstants.REGISTRATION, AcademicConstants.FORM_PERIOD ->
                     builder.setAllocationType(AllocationType.YEAR_GROUP);
             case AcademicConstants.DESIGN_AND_T -> {
                 switch (level) {

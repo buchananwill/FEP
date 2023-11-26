@@ -9,7 +9,16 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class TestWorker implements WorkerGrouping<Integer> {
-    
+    @Override
+    public void setScarcityFactor(double scarcityFactor) {
+
+    }
+
+    @Override
+    public double getScarcityFactor() {
+        return 1;
+    }
+
     private static final AtomicInteger workerCounter = new AtomicInteger();
     
     private final int id;
