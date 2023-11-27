@@ -24,17 +24,17 @@ public class DeltaOverlapCostFunction extends AllocationCostFunction {
     private final Set<ServiceProductCycle> existingExclusionCache;
     private final double scaleFactor;
 
-    public DeltaOverlapCostFunction(ServiceProductCycle serviceProductCycle, SubjectConcurrencySnapshot subjectConcurrencySnapshot, Integer providerNumber, Double scaleFactor) {
+    public DeltaOverlapCostFunction(ServiceProductCycle serviceProductCycle, SubjectConcurrencySnapshot subjectConcurrencySnapshot, Integer providerNumber, Double strengthFactor) {
         this.serviceProductCycle = serviceProductCycle;
         this.subjectConcurrencySnapshot = subjectConcurrencySnapshot;
         existingExclusionCache = Set.copyOf(getExistingExclusions(serviceProductCycle, subjectConcurrencySnapshot));
-        this.scaleFactor = calculateScaleFactor(providerNumber, scaleFactor);
+        this.scaleFactor = calculateScaleFactor(providerNumber, strengthFactor);
 
     }
 
-    private double calculateScaleFactor(Integer providerNumber, Double scaleFactor) {
-        Double exponential = computeOverlapExponent(providerNumber*-1);
-        return scaleFactorLookUpTable.computeIfAbsent(exponential, k -> (exponential * scaleFactor));
+    private double calculateScaleFactor(Integer providerNumber, Double universalScaleFactor) {
+        Double exponential = computeOverlapExponent(providerNumber);
+        return scaleFactorLookUpTable.computeIfAbsent(exponential, k -> (universalScaleFactor / (exponential - 1 )));
     }
 
     @NotNull

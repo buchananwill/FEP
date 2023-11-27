@@ -15,6 +15,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.*;
+import static com.futuredyme.Sandbox.CoreTypes.JuddPartyConstants.compileRoomsPerSubjectMap;
 import static com.futuredyme.Sandbox.CoreTypes.JuddPartyConstants.compileTeachersPerSubjectMap;
 
 public class JuddCourseCacheFromDatabase implements CourseCache {
@@ -26,6 +27,8 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
     private Map<ServiceProductType, Set<ServiceProductCycleSchema>> yearSubjectProductTypeMap;
 
     private final Map<String, Integer> teachersPerSubjectMap = new HashMap<>();
+
+    private final Map<String, Integer> roomsPerSubjectMap = new HashMap<>();
 
     public JuddCourseCacheFromDatabase(List<ServiceProductCycleSchema> serviceProductCycleSchemaList) {
 
@@ -39,6 +42,7 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
 
     public JuddCourseCacheFromDatabase(Map<KnowledgeLevel, Set<ServiceProductType>> serviceProductTypesByYearGroupProductType, Map<ServiceProductType, Set<ServiceProductCycleSchema>> serviceProductSchemasByServiceProductType) {
         compileTeachersPerSubjectMap(teachersPerSubjectMap);
+        compileRoomsPerSubjectMap(roomsPerSubjectMap);
         yearProductTypeMap = serviceProductTypesByYearGroupProductType;
         yearProductTypeMap.keySet().forEach(kl -> integerKnowledgeLevelMap.put(kl.getLevelOrdinal(), kl));
         yearSubjectProductTypeMap = serviceProductSchemasByServiceProductType;
@@ -198,29 +202,31 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
     public int getBandwidthLimit(ServiceProductCycleSchema serviceProductCycleSchema) {
         if (serviceProductCycleSchema.getServiceProductType().getName().equals(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)) return 30;
         String subjectName = serviceProductCycleSchema.getKnowledgeDomain().getName();
-        switch (subjectName) {
-//            case LATIN, CLASSICAL_CIV, MUSIC -> {
-//                return 3;
+        return Optional.ofNullable(roomsPerSubjectMap.get(subjectName)).orElse(10);
+
+//        switch (subjectName) {
+//            case LATIN, CLASSICAL_CIV, MUSIC, GP, PHILOSOPHY-> {
+//                return 2;
 //            }
 //            case ART, FRENCH, GERMAN -> {
 //                return 3;
 //            }
-//            case DESIGN_AND_T, RS, ECONOMICS, GP, PHILOSOPHY -> {
+//            case DESIGN_AND_T, RS, ECONOMICS   -> {
 //                return 4;
 //            }
-            case AcademicConstants.GEOGRAPHY, AcademicConstants.HISTORY, AcademicConstants.BIOLOGY, AcademicConstants.CHEMISTRY, AcademicConstants.PHYSICS, COMPUTING  -> {
-                return 5;
-            }
-            case ENGLISH -> {
-                return 8;
-            }
-            case AcademicConstants.MATHS -> {
-                return 15;
-            }
-            default -> {
-                return 5;
-            }
-        }
+//            case AcademicConstants.GEOGRAPHY, AcademicConstants.HISTORY, AcademicConstants.BIOLOGY, AcademicConstants.CHEMISTRY, AcademicConstants.PHYSICS, COMPUTING  -> {
+//                return 5;
+//            }
+//            case ENGLISH -> {
+//                return 6;
+//            }
+//            case AcademicConstants.MATHS -> {
+//                return 15;
+//            }
+//            default -> {
+//                return 10;
+//            }
+//        }
     }
 
     @Override

@@ -178,7 +178,7 @@ public class BuildTimetableFromDatabase {
     private void doBuild() {
         PreComputedQueueSchoolBuilder preComputedQueueSchoolBuilder = new PreComputedQueueSchoolBuilder(cycleBoxCache, cycleFactoryRegistry, taskQueueBuilder);
 
-        AllocationAuction.AuctionState auctionState = preComputedQueueSchoolBuilder.processTaskBatchQueue(5, 600_000);
+        AllocationAuction.AuctionState auctionState = preComputedQueueSchoolBuilder.processTaskBatchQueue(5, 60_000);
 
         if (auctionState == AllocationAuction.AuctionState.SUCCESS) {
             this.knowledgeLevelSet

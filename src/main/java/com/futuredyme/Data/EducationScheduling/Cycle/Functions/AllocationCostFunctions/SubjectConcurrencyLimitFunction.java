@@ -22,6 +22,6 @@ public class SubjectConcurrencyLimitFunction extends AllocationCostFunction{
     @Override
     public Double apply(CycleSubspanGroup cycleSubSpanGroup) {
         int existingConcurrency = concurrencySnapshot.getPeakConcurrencyAcrossThisCombinedCycleSubSpan(knowledgeDomain, cycleSubSpanGroup);
-        return existingConcurrency + bandwidth > limit ? Double.POSITIVE_INFINITY : existingConcurrency;
+        return existingConcurrency + bandwidth > limit ? Double.POSITIVE_INFINITY : limit - existingConcurrency;
     }
 }
