@@ -11,7 +11,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryRegis
 import com.futuredyme.Data.EducationScheduling.DataAnalysis.Benchmark;
 import com.futuredyme.Data.EducationScheduling.DataAnalysis.ResourceMetrics;
 import com.futuredyme.Data.EducationScheduling.School.Builders.GroundworksByAcademicLevelOnly;
-import com.futuredyme.Data.EducationScheduling.School.Builders.PreComputedQueueSchoolBuilder;
+import com.futuredyme.Data.EducationScheduling.School.Builders.PreComputedQueueProcessor;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRequirement;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
@@ -90,11 +90,13 @@ public class BuildTimetableFromDatabase {
 
             prepareBuild(openSession);
 
-            doBuild();
-            cycleRegistry.getAllLessonCycles().forEach(openSession::persist);
-            openSession.flush();
+            boolean successfulBuild = doBuild();
+            if (successfulBuild) {
+                cycleRegistry.getAllLessonCycles().forEach(openSession::persist);
+                openSession.flush();
+                tx.commit();
+            }
 
-            tx.commit();
 
         } catch (Exception e) {
             if (tx != null && tx.isActive()) tx.rollback();
@@ -175,25 +177,28 @@ public class BuildTimetableFromDatabase {
         cycleFactoryRegistry = juddCycleFactoryBuilder.getCycleFactoryRegistry();
     }
 
-    private void doBuild() {
-        PreComputedQueueSchoolBuilder preComputedQueueSchoolBuilder = new PreComputedQueueSchoolBuilder(cycleBoxCache, cycleFactoryRegistry, taskQueueBuilder);
+    private boolean doBuild() {
+        PreComputedQueueProcessor preComputedQueueProcessor = new PreComputedQueueProcessor(taskQueueBuilder);
 
-        AllocationAuction.AuctionState auctionState = preComputedQueueSchoolBuilder.processTaskBatchQueue(5, 60_000);
+        AllocationAuction.AuctionState auctionState = preComputedQueueProcessor.processTaskBatchQueue(1, 60_000);
 
         if (auctionState == AllocationAuction.AuctionState.SUCCESS) {
+            CompletedQueueBuilder completedQueueBuilder = new CompletedQueueBuilder(cycleBoxCache, cycleFactoryRegistry);
             this.knowledgeLevelSet
                     .stream()
                     .filter(knowledgeLevel -> INCLUDE_THESE_YEAR_GROUPS.contains(knowledgeLevel.getLevelOrdinal()))
-                    .forEach(preComputedQueueSchoolBuilder::buildCompletedCycles);
+                    .forEach(completedQueueBuilder::buildCompletedCycles);
 
             cycleRegistry.getAllLessonCycles().forEach(serviceProductCycle -> serviceProductCycle.setScheduleVersion(this.schedule));
-        }
 
-
-        if (auctionState == AllocationAuction.AuctionState.SUCCESS) {
             Benchmark.benchmarkFacultySizeEfficiency(timetableQuery, cycleRegistry);
             Benchmark.peakConcurrencyPerDepartment(cycleRegistry.getRegistrySnapshot(), timetableQuery);
+
+            return true;
         }
+
+        return false;
+
     }
 
     private static void printMetricsToConsole(CourseCache courseCache, CycleFactoryBuilder juddCycleFactoryBuilder) {

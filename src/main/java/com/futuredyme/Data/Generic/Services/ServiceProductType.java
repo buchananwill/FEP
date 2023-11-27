@@ -1,8 +1,6 @@
 package com.futuredyme.Data.Generic.Services;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.CircularHierarchyException;
-import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
-import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
@@ -96,14 +94,12 @@ public class ServiceProductType {
         this.knowledgeDomain = builder.getKnowledgeDomain();
         name = builder.getName() != null ? builder.getName() : builder.generateName(this);
 
-        // Once all the fields are set up, add self to otherside collections.
+        // Once all the fields are set up, add self to other side collections.
         this.serviceCategory.getServiceProductTypes().add(this);
         this.knowledgeLevel.getServiceProductTypes().add(this);
         this.knowledgeDomain.getServiceProductTypes().add(this);
         this.deliveryValidationType.getServiceProductTypes().add(this);
 
-    }public KnowledgeLevel getKnowledgeLevel() {
-        return knowledgeLevel;
     }
 
     protected ServiceProductType() {
@@ -111,10 +107,8 @@ public class ServiceProductType {
     @Override
     public int hashCode() {
         return Objects.hash(name, serviceCategory, knowledgeDomain, knowledgeLevel, deliveryValidationType);
-    }
-
-    public void setKnowledgeLevel(KnowledgeLevel knowledgeLevel) {
-        this.knowledgeLevel = knowledgeLevel;
+    }public KnowledgeLevel getKnowledgeLevel() {
+        return knowledgeLevel;
     }
 
     @Override
@@ -123,24 +117,24 @@ public class ServiceProductType {
         if (!(o instanceof ServiceProductType that)) return false;
         return Objects.equals(name, that.getName()) && Objects.equals(serviceCategory, that.getServiceCategory()) && Objects.equals(knowledgeDomain, that.getKnowledgeDomain()) && Objects.equals(knowledgeLevel, that.getKnowledgeLevel()) && Objects.equals(deliveryValidationType, that.getDeliveryValidationType());
     }
-@Override
+
+    @Override
     public String toString() {
-        return "ServiceProductType{" + " " + getName() + "}";
-    }public DeliveryValidationType getDeliveryValidationType() {
-        return deliveryValidationType;
+        return getName();
     }
 
-        public String getName() {
+    public String getName() {
         return name;
     }
+
     public void setName(String curriculumDescription) {
         this.name = curriculumDescription;
-    }public void setDeliveryValidationType(DeliveryValidationType deliveryValidationType) {
-        this.deliveryValidationType = deliveryValidationType;
     }
 
     public Set<ServiceProductTypeClosure> getServiceProductTypeClosuresAsAncestor() {
         return serviceProductTypeClosuresAsAncestor;
+    }    public void setKnowledgeLevel(KnowledgeLevel knowledgeLevel) {
+        this.knowledgeLevel = knowledgeLevel;
     }
 
     public Set<ServiceProductTypeClosure> getServiceProductTypeClosuresAsDescendant() {
@@ -151,20 +145,12 @@ public class ServiceProductType {
         return id;
     }
 
-public Collection<ServiceProductCycleSchema> getServiceProductCycleSchemas() {
+    public Collection<ServiceProductCycleSchema> getServiceProductCycleSchemas() {
         return serviceProductCycleSchemas;
     }
 
-public void setServiceProductCycleSchemas(Collection<ServiceProductCycleSchema> serviceProductCycleSchemas) {
+    public void setServiceProductCycleSchemas(Collection<ServiceProductCycleSchema> serviceProductCycleSchemas) {
         this.serviceProductCycleSchemas = serviceProductCycleSchemas;
-    }
-
-    public ServiceCategory getServiceCategory() {
-        return serviceCategory;
-    }
-
-    public void setServiceCategory(ServiceCategory serviceCategory) {
-        this.serviceCategory = serviceCategory;
     }
 
     public static class Builder {
@@ -252,11 +238,29 @@ public void setServiceProductCycleSchemas(Collection<ServiceProductCycleSchema> 
         public String generateName(ServiceProductType serviceProductType) {
             return serviceProductType.getKnowledgeLevel().getName() + " " + serviceProductType.getKnowledgeDomain().getName();
         }
-    }    public KnowledgeDomain getKnowledgeDomain() {
-        return knowledgeDomain;
+    }    public DeliveryValidationType getDeliveryValidationType() {
+        return deliveryValidationType;
+    }
+
+    public void setDeliveryValidationType(DeliveryValidationType deliveryValidationType) {
+        this.deliveryValidationType = deliveryValidationType;
     }
 
 
+
+
+
+    public ServiceCategory getServiceCategory() {
+        return serviceCategory;
+    }
+
+    public void setServiceCategory(ServiceCategory serviceCategory) {
+        this.serviceCategory = serviceCategory;
+    }
+
+    public KnowledgeDomain getKnowledgeDomain() {
+        return knowledgeDomain;
+    }
 
     public ServiceProductType getParentType() {
         return serviceProductTypeClosuresAsDescendant.stream().filter(productTypeClosure -> productTypeClosure.getDescendant().equals(this) && productTypeClosure.getDepth() == 1).map(ServiceProductTypeClosure::getAncestor).findFirst().orElse(this);
@@ -290,14 +294,6 @@ public void setServiceProductCycleSchemas(Collection<ServiceProductCycleSchema> 
     public Set<ServiceProductType> getAllParentTypes() {
         return serviceProductTypeClosuresAsDescendant.stream().filter(serviceProductTypeClosure -> serviceProductTypeClosure.getDepth() > 0).map(ServiceProductTypeClosure::getAncestor).collect(Collectors.toSet());
     }
-
-
-
-
-
-
-
-
 
 
 

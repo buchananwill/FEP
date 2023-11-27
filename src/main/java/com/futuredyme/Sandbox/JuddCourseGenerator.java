@@ -283,11 +283,11 @@ public class JuddCourseGenerator implements CourseCache {
     }
 
     private void createCarouselCourse(ServiceProductType carouselServiceProductType) {
-        KnowledgeLevel yearGroupProductCategory = carouselServiceProductType.getKnowledgeLevel();
-        List<Integer> carouselLessonAllocation = this.getCarouselLessonAllocation(yearGroupProductCategory);
+        KnowledgeLevel knowledgeLevel = carouselServiceProductType.getKnowledgeLevel();
+        List<Integer> carouselLessonAllocation = this.getCarouselLessonAllocation(knowledgeLevel);
         if (!carouselLessonAllocation.isEmpty()) {
             ServiceProductCycleSchema carouselCourse = new CarouselCourseBuilder(carouselServiceProductType)
-                    .setStudentTeacherRatio(this.getIndependentTutorGroupSize(yearGroupProductCategory))
+                    .setStudentTeacherRatio(this.getIndependentTutorGroupSize(knowledgeLevel))
                     .setLessonTokens(carouselLessonAllocation)
                     .getCourse();
             carouselMap.add(carouselCourse);

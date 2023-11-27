@@ -12,6 +12,20 @@ public abstract class AbstractAuctionHouse<T> implements AuctionHouse<T> {
     protected final Deque<AllocationAuction<T>> failedAuctions = new ArrayDeque<>();
     protected final List<AllocationAuction<T>> voidedAuctions = new ArrayList<>();
     protected final List<List<AllocationAuction<T>>> auctionSeries = new ArrayList<>();
+    private int failureCount;
+
+
+    @Override
+    public boolean isKeepFailedAuctions() {
+        return keepFailedAuctions;
+    }
+
+    @Override
+    public void setKeepFailedAuctions(boolean keepFailedAuctions) {
+        this.keepFailedAuctions = keepFailedAuctions;
+    }
+
+    boolean keepFailedAuctions = false;
 
     @NotNull
     protected static <T> WorkerPool<T> createProxyPool(int currentTokenSize, Map<WorkerDomain<T>, Set<WorkerGrouping<T>>> availableWorkerGroupings) {
@@ -24,9 +38,6 @@ public abstract class AbstractAuctionHouse<T> implements AuctionHouse<T> {
         return poolForThisAuction;
     }
 
-
-    @Override
-    public abstract AllocationAuction.AuctionState openAuction(WorkerPool<T> workerPool, Set<TaskSource<T>> taskSourceSet, int currentTokenSize);
 
     protected void processSuccessfulAuction(AllocationAuction<T> auction) {
         AuctionResult<T> result = auction.getResult();
@@ -50,19 +61,6 @@ public abstract class AbstractAuctionHouse<T> implements AuctionHouse<T> {
         }
         taskSource.receiveWorkerGrouping(workerGrouping, assignment.task().getEntryToken());
         workerPool.assignAll(List.of(workerGrouping));
-    }
-
-    @Override
-    public boolean rebateTokensForFailedAuction() {
-        if (failedAuctions.isEmpty()) return false;
-        while (!failedAuctions.isEmpty()) {
-            AllocationAuction<T> lastFailedAuction = failedAuctions.poll();
-            lastFailedAuction.rebateTaskSources();
-            lastFailedAuction.getWorkerPool().resetWorkerAvailability();
-            voidedAuctions.add(lastFailedAuction);
-
-        }
-        return true;
     }
 
     @Override
@@ -102,12 +100,6 @@ public abstract class AbstractAuctionHouse<T> implements AuctionHouse<T> {
         taskSource.recallWorkerGrouping(workerGrouping, assignment.task().getEntryToken());
     }
 
-    @Override
-    public void ringFenceCompletedAuctions() {
-        this.auctionSeries.add(new ArrayList<>(this.successfulAuctions));
-        successfulAuctions.clear();
-    }
-
     protected AllocationAuction.AuctionState processAuction(WorkerPool<T> workerPool, TaskBatch<T> tTaskBatch) {
         AllocationAuction<T> auction = new AllocationAuction<>(workerPool, tTaskBatch);
         auction.validateState();
@@ -120,15 +112,6 @@ public abstract class AbstractAuctionHouse<T> implements AuctionHouse<T> {
 
         processSuccessfulAuction(auction);
         return auctionState;
-    }
-
-    @Override
-    public void undoAllAuctions() {
-        while (!successfulAuctions.isEmpty()) {
-            AllocationAuction<T> allocationAuction = successfulAuctions.poll();
-            undoAuction(allocationAuction);
-            failedAuctions.push(allocationAuction);
-        }
     }
 
     @Override
