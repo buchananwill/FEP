@@ -6,9 +6,9 @@ import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanJoin;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProduct;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductDelivery;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.*;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
 import com.futuredyme.Utils.StringUtils;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -45,7 +45,8 @@ public class ScheduleService {
         return responseList;
     }
 
-    public List<LessonCycleDTO> swapTwoPeriods(List<Integer> swapData) {
+    public int swapTwoPeriods(List<Integer> swapData) {
+        int returnCode = 500;
         Integer scheduleId = swapData.get(2);
         Transaction tx = null;
         swapData.forEach(swapDatum -> System.out.println("Datum: " + swapDatum));
@@ -86,14 +87,30 @@ public class ScheduleService {
                         .setParameter("group2", cycleSubspanGroup2)
                         .setParameter("scheduleId", scheduleId)
                         .getResultList();
-                serviceProductList1.forEach(serviceProduct -> serviceProduct.setCycleSubSpanGroup(cycleSubspanGroup2));
-                serviceProductList2.forEach(serviceProduct -> serviceProduct.setCycleSubSpanGroup(cycleSubspanGroup1));
+                clearAllDeliveries(serviceProductList1, session);
+                clearAllDeliveries(serviceProductList2, session);
+                replaceAllDeliveries(serviceProductList1, cycleSubspanGroup2);
+                replaceAllDeliveries(serviceProductList2, cycleSubspanGroup1);
+
             }
             session.flush();
+            returnCode = 201;
         } catch (Exception e) {
             if (tx != null && tx.isActive()) tx.rollback();
         }
-        return getAllLessonCycles(scheduleId);
+        return returnCode;
+    }
+
+    private static void replaceAllDeliveries(List<ServiceProduct> serviceProductList1, CycleSubspanGroup cycleSubspanGroup2) {
+        for (ServiceProduct serviceProduct : serviceProductList1) {
+            serviceProduct.setCycleSubSpanGroup(cycleSubspanGroup2);
+            serviceProduct.generateDeliveries();
+        }
+    }
+
+    private void clearAllDeliveries(List<ServiceProduct> serviceProductList, Session session) {
+        serviceProductList.stream().map(ServiceProduct::clearDeliveries).flatMap(Set::stream).forEach(session::remove);
+        session.flush();
     }
 
     private LessonCycleDTO extractLessonCycleDTO(ServiceProductCycle serviceProductCycle) {
@@ -210,19 +227,6 @@ public class ScheduleService {
 
         return scheduleInstance;
 
-    }
-
-    public void exchangeServiceProductCycleSubspanGroups(Integer scheduleId, Integer cycleSubspanGroupId1, Integer cycleSubspanGroupId2) {
-        try (Session session = sessionFactory.openSession()) {
-            List<CycleSubspanJoin> cycleSubspanJoins = HibernateQuery.getCycleSubspanJoins(session);
-            Set<CycleSubspanGroup> collect = cycleSubspanJoins.stream().map(CycleSubspanJoin::getCycleSubspanGroup).collect(Collectors.toSet());
-            CycleSubspanGroup cycleSubspanGroup1 = collect.stream().filter(cycleSubspanGroup -> cycleSubspanGroup.getId().equals(cycleSubspanGroupId1)).findFirst().orElseThrow();
-            CycleSubspanGroup cycleSubspanGroup2 = collect.stream().filter(cycleSubspanGroup -> cycleSubspanGroup.getId().equals(cycleSubspanGroupId2)).findFirst().orElseThrow();
-            List<ServiceProduct> serviceProductsByCycleSubspanId1 = HibernateQuery.findServiceProductsByCycleSubspanId(session, cycleSubspanGroupId1);
-            List<ServiceProduct> serviceProductsByCycleSubspanId2 = HibernateQuery.findServiceProductsByCycleSubspanId(session, cycleSubspanGroupId2);
-            serviceProductsByCycleSubspanId1.stream().filter(serviceProduct -> serviceProduct.getScheduleVersion().getId().equals(scheduleId)).forEach(serviceProduct -> serviceProduct.setCycleSubSpanGroup(cycleSubspanGroup2));
-            serviceProductsByCycleSubspanId2.stream().filter(serviceProduct -> serviceProduct.getScheduleVersion().getId().equals(scheduleId)).forEach(serviceProduct -> serviceProduct.setCycleSubSpanGroup(cycleSubspanGroup1));
-        }
     }
 
     @NotNull

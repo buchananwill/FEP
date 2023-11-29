@@ -1,16 +1,11 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.*;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.*;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
-import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -113,7 +108,7 @@ public class RestController {
     }
 
     @PutMapping("/swap-periods-in-schedule")
-    public List<LessonCycleDTO> swapPeriodsInSchedule(@RequestBody List<Integer> swapData) {
+    public int swapPeriodsInSchedule(@RequestBody List<Integer> swapData) {
         if (swapData.size() != 3) throw new IllegalArgumentException("Must receive one schedule ID and two Period IDs.");
 
 

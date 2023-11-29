@@ -50,18 +50,14 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
 
     public ServiceProduct(CycleSubspanGroup cycleSubSpanGroup, ProviderPartyRole providerPartyRole, ServiceProductCycle serviceProductCycle) {
         setServiceProductCycle(serviceProductCycle);
-        this.cycleSubSpanGroup = cycleSubSpanGroup;
         this.providerPartyRole = providerPartyRole;
         this.providerParty = providerPartyRole.getPartyAssignedToRole();
-        updateDeliveries();
+        this.cycleSubSpanGroup = cycleSubSpanGroup;
     }
 
-    protected void setScheduleVersion(Schedule schedule) {
+    public void setScheduleVersion(Schedule schedule) {
         this.schedule = schedule;
-        serviceProductDeliveries.forEach(serviceProductDelivery -> {
-            serviceProductDelivery.setSchedule(schedule);
-        });
-
+        generateDeliveries();
     }
 
     public CycleSubspanGroup getCycleSubSpanGroup() {
@@ -84,16 +80,22 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
      * The Java runtime identity of a ServiceProduct is derived from its CycleSubspanGroup. This must only be changed in a single database round-trip transaction.
      * */
     public void setCycleSubSpanGroup(CycleSubspanGroup cycleSubSpanGroup) {
+        if (!this.serviceProductDeliveries.isEmpty()) throw new IllegalStateException("Service Product Deliveries must be cleared before changing Provider Party.");
         this.cycleSubSpanGroup = cycleSubSpanGroup;
-        updateDeliveries();
+
     }
 
-    private void updateDeliveries() {
-        clearDeliveries();
+    /**
+     * Deliveries must be cleared first.
+     */
+
+    public void generateDeliveries() {
+        if (this.providerPartyRole == null || this.cycleSubSpanGroup == null || this.schedule == null || !serviceProductDeliveries.isEmpty()) throw new IllegalStateException("Must have schedule version to generate deliveries.");
         cycleSubSpanGroup.getCycleSubSpans()
                 .stream()
                 .map(cycleSubspan -> new ServiceProductDelivery(this, cycleSubspan))
                 .forEach(serviceProductDeliveries::add);
+
     }
 
     public ProviderPartyRole getProviderPartyRole() {
@@ -101,16 +103,18 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
     }
 
     public void setProviderPartyRole(ProviderPartyRole providerPartyRole) {
-        this.providerPartyRole = providerPartyRole;
+        if (!this.serviceProductDeliveries.isEmpty()) throw new IllegalStateException("Service Product Deliveries must be cleared before changing Provider Party.");
         setProviderParty(providerPartyRole.getPartyAssignedToRole());
-        updateDeliveries();
+       generateDeliveries();
     }
 
-    private void clearDeliveries() {
+    public Set<ServiceProductDelivery> clearDeliveries() {
+        HashSet<ServiceProductDelivery> staleDeliveries = new HashSet<>();
         if (!serviceProductDeliveries.isEmpty()) {
-            serviceProductDeliveries.forEach(ServiceProductDelivery::setToNull);
+            staleDeliveries.addAll(serviceProductDeliveries);
             serviceProductDeliveries.clear();
         }
+        return staleDeliveries;
     }
 
     @Override
