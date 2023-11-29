@@ -45,6 +45,57 @@ public class ScheduleService {
         return responseList;
     }
 
+    public List<LessonCycleDTO> swapTwoPeriods(List<Integer> swapData) {
+        Integer scheduleId = swapData.get(2);
+        Transaction tx = null;
+        swapData.forEach(swapDatum -> System.out.println("Datum: " + swapDatum));
+        try (Session session = sessionFactory.openSession()) {
+            tx = session.beginTransaction();
+            CycleSubspan cycleSubspan = session.createSelectionQuery("from CycleSubspan css " +
+                            "where css.id = :id1", CycleSubspan.class)
+                    .setParameter("id1", swapData.get(0))
+                    .uniqueResult();
+            List<CycleSubspanGroup> cycleSubspanGroups = cycleSubspan.getCycleSubspanJoins().stream()
+                    .map(CycleSubspanJoin::getCycleSubspanGroup)
+                    .filter(cycleSubspanGroup -> cycleSubspanGroup.getSize() == 2)
+                    .map(CycleSubspanGroup::getCycleSubspanJoins)
+                    .flatMap(Set::stream)
+                    .map(CycleSubspanJoin::getCycleSubspan)
+                    .map(CycleSubspan::getCycleSubspanJoins)
+                    .flatMap(Set::stream)
+                    .map(CycleSubspanJoin::getCycleSubspanGroup)
+                    .filter(cycleSubspanGroup -> cycleSubspanGroup.getSize() == 1)
+                    .distinct()
+                    .toList();
+            if (cycleSubspanGroups.size() == 2) {
+                CycleSubspanGroup cycleSubspanGroup1 = cycleSubspanGroups.get(0);
+                CycleSubspanGroup cycleSubspanGroup2 = cycleSubspanGroups.get(1);
+                List<ServiceProduct> serviceProductList1 = session.createSelectionQuery("from ServiceProduct sp " +
+                                "join CycleSubspanGroup csg on sp.cycleSubSpanGroup = csg " +
+                                "join Schedule s on sp.schedule = s " +
+                                "where csg = :group1 " +
+                                "and s.id = :scheduleId", ServiceProduct.class)
+                        .setParameter("group1", cycleSubspanGroup1)
+                        .setParameter("scheduleId", scheduleId)
+                        .getResultList();
+                List<ServiceProduct> serviceProductList2 = session.createSelectionQuery("from ServiceProduct sp " +
+                                "join CycleSubspanGroup csg on sp.cycleSubSpanGroup = csg " +
+                                "join Schedule s on sp.schedule = s " +
+                                "where csg = :group2 " +
+                                "and s.id = :scheduleId", ServiceProduct.class)
+                        .setParameter("group2", cycleSubspanGroup2)
+                        .setParameter("scheduleId", scheduleId)
+                        .getResultList();
+                serviceProductList1.forEach(serviceProduct -> serviceProduct.setCycleSubSpanGroup(cycleSubspanGroup2));
+                serviceProductList2.forEach(serviceProduct -> serviceProduct.setCycleSubSpanGroup(cycleSubspanGroup1));
+            }
+            session.flush();
+        } catch (Exception e) {
+            if (tx != null && tx.isActive()) tx.rollback();
+        }
+        return getAllLessonCycles(scheduleId);
+    }
+
     private LessonCycleDTO extractLessonCycleDTO(ServiceProductCycle serviceProductCycle) {
         Map<Long, String> periodIdToVenuAssignmentUuidMap = serviceProductCycle.getAllSubspans().stream().map(CycleSubspan::getId).collect(Collectors.toMap(
                 key -> key,

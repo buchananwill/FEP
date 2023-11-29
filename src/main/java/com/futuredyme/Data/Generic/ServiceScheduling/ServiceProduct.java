@@ -42,26 +42,26 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
     @ManyToOne
     @JoinColumn(name = "provider_party_role_id")
     private ProviderPartyRole providerPartyRole;
-    @OneToMany(mappedBy = "serviceProduct")
-    private Collection<ServiceProductDelivery> serviceProductDeliveries = new ArrayList<>();
+    @OneToMany(mappedBy = "serviceProduct", cascade = {CascadeType.ALL})
+    private List<ServiceProductDelivery> serviceProductDeliveries = new ArrayList<>();
 
     protected ServiceProduct() {
     }
 
     public ServiceProduct(CycleSubspanGroup cycleSubSpanGroup, ProviderPartyRole providerPartyRole, ServiceProductCycle serviceProductCycle) {
-        setCycleSubSpanGroup(cycleSubSpanGroup);
         setServiceProductCycle(serviceProductCycle);
-        setProviderPartyRole(providerPartyRole);
+        this.cycleSubSpanGroup = cycleSubSpanGroup;
+        this.providerPartyRole = providerPartyRole;
+        this.providerParty = providerPartyRole.getPartyAssignedToRole();
+        updateDeliveries();
     }
 
     protected void setScheduleVersion(Schedule schedule) {
         this.schedule = schedule;
-        Set<ServiceProductDelivery> updatedSet = new HashSet<>();
         serviceProductDeliveries.forEach(serviceProductDelivery -> {
             serviceProductDelivery.setSchedule(schedule);
-            updatedSet.add(serviceProductDelivery);
         });
-        setServiceProductDeliveries(updatedSet);
+
     }
 
     public CycleSubspanGroup getCycleSubSpanGroup() {
@@ -72,7 +72,7 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
         return providerParty;
     }
 
-    private void setProviderParty(Party providerParty) {
+    protected void setProviderParty(Party providerParty) {
         this.providerParty = providerParty;
     }
 
@@ -85,6 +85,15 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
      * */
     public void setCycleSubSpanGroup(CycleSubspanGroup cycleSubSpanGroup) {
         this.cycleSubSpanGroup = cycleSubSpanGroup;
+        updateDeliveries();
+    }
+
+    private void updateDeliveries() {
+        clearDeliveries();
+        cycleSubSpanGroup.getCycleSubSpans()
+                .stream()
+                .map(cycleSubspan -> new ServiceProductDelivery(this, cycleSubspan))
+                .forEach(serviceProductDeliveries::add);
     }
 
     public ProviderPartyRole getProviderPartyRole() {
@@ -92,18 +101,16 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
     }
 
     public void setProviderPartyRole(ProviderPartyRole providerPartyRole) {
+        this.providerPartyRole = providerPartyRole;
+        setProviderParty(providerPartyRole.getPartyAssignedToRole());
+        updateDeliveries();
+    }
+
+    private void clearDeliveries() {
         if (!serviceProductDeliveries.isEmpty()) {
             serviceProductDeliveries.forEach(ServiceProductDelivery::setToNull);
             serviceProductDeliveries.clear();
         }
-        this.providerPartyRole = providerPartyRole;
-        setProviderParty(providerPartyRole.getPartyAssignedToRole());
-        cycleSubSpanGroup.getCycleSubSpans().forEach(cycleSubspan ->
-                serviceProductDeliveries.add(
-                        new ServiceProductDelivery(
-                                this,
-                                cycleSubspan)
-                ));
     }
 
     @Override
@@ -136,11 +143,17 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
         setScheduleVersion(serviceProductCycle.getScheduleVersion());
     }
 
-    public Collection<ServiceProductDelivery> getServiceProductDeliveries() {
+    public List<ServiceProductDelivery> getServiceProductDeliveries() {
         return serviceProductDeliveries;
     }
 
-    protected void setServiceProductDeliveries(Collection<ServiceProductDelivery> serviceProductDeliveries) {
+    protected void setServiceProductDeliveries(List<ServiceProductDelivery> serviceProductDeliveries) {
         this.serviceProductDeliveries = serviceProductDeliveries;
+    }
+
+    @PrePersist
+    private void validateAttributes() {
+        if (!getScheduleVersion().equals(getServiceProductCycle().getScheduleVersion())) throw new IllegalStateException("Schedule version must match across ServiceProduct and ServiceProductCycle");
+        if (!this.providerParty.equals(this.providerPartyRole.getPartyAssignedToRole())) throw new IllegalStateException("Provider Role must match Party Id assigned to that role.");
     }
 }

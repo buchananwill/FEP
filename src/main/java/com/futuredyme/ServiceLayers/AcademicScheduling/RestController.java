@@ -112,5 +112,14 @@ public class RestController {
         return scheduleService.getAllLessonCycles(scheduleVersionId);
     }
 
+    @PutMapping("/swap-periods-in-schedule")
+    public List<LessonCycleDTO> swapPeriodsInSchedule(@RequestBody List<Integer> swapData) {
+        if (swapData.size() != 3) throw new IllegalArgumentException("Must receive one schedule ID and two Period IDs.");
+
+
+
+        return scheduleService.swapTwoPeriods(swapData);
+    }
+
 
 }

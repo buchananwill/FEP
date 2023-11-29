@@ -109,7 +109,7 @@ public class ServiceProductDelivery {
 
     /**
      * USED WHEN CHANGING THE PROVIDER ASSIGNED TO A PRODUCT.
-     * CALLED WITHIN THE SERVICE PRODUCT OBJECT SO CANNOT MODIFY BACK TO IN THAT DIRECTION.
+     * CALLED WITHIN THE SERVICE PRODUCT OBJECT SO CANNOT MODIFY BACK IN THAT DIRECTION.
      * */
     public void setToNull() {
         this.serviceProduct = null;

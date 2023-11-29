@@ -28,7 +28,7 @@ public class Schedule {
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = false;
 
-    @OneToMany(mappedBy = "schedule", orphanRemoval = true)
+    @OneToMany(mappedBy = "schedule",cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ServiceProductCycle> serviceProductCycles = new LinkedHashSet<>();
 
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
