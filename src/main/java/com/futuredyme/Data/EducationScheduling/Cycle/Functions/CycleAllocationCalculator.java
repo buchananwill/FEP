@@ -63,9 +63,9 @@ public class CycleAllocationCalculator implements AllocationCostCalculator{
                 );
 
         return List.of(
+                subjectConcurrencyLimitFunction,
+                deltaOverlapCostFunction,
                 phaseCostFunction
-                ,deltaOverlapCostFunction
-                ,subjectConcurrencyLimitFunction
         );
     }
 }

@@ -17,6 +17,16 @@ public class TaskBatch<T> {
 
     private final int id;
 
+    public Set<Assignment<T>> getOutcomes() {
+        return outcomes;
+    }
+
+    public void setOutcome(Set<Assignment<T>> outcomes) {
+        this.outcomes = outcomes;
+    }
+
+    private Set<Assignment<T>> outcomes;
+
     public TaskBatch(Collection<TaskRequest<T>> taskRequests) {
         this(taskRequests, NO_NESTING, BASE_TASK_SIZE);
     }
@@ -35,8 +45,8 @@ public class TaskBatch<T> {
 
     public static <T> Comparator<TaskBatch<T>> getComparator() {
         Comparator<TaskBatch<T>> nesting = Comparator.comparing(TaskBatch::getDegreeOfNesting);
-        Comparator<TaskBatch<T>> taskLength = Comparator.comparing(TaskBatch::getTaskLength);
-        Comparator<TaskBatch<T>> size = Comparator.comparing(TaskBatch::size);
+        Comparator<TaskBatch<T>> taskLength = Comparator.comparing(TaskBatch::getTaskSize);
+        Comparator<TaskBatch<T>> size = Comparator.comparing(TaskBatch::getBatchSize);
         Comparator<TaskBatch<T>> bandwidth = Comparator.comparing(TaskBatch::getTotalTaskBandwidth);
         Comparator<TaskBatch<T>> taskID = Comparator.comparing(TaskBatch::hashCode);
 
@@ -56,8 +66,7 @@ public class TaskBatch<T> {
         }
     }
 
-    // TODO Make taskSize an explicit property, and check that all offerings match?
-    public int getTaskLength(){
+    public int getTaskSize(){
         return this.taskSize;
     }
 
@@ -94,8 +103,8 @@ public class TaskBatch<T> {
     public String toString() {
         return "TaskBatch{" +
                 "; Nesting: " + degreeOfNesting +
-                "; TaskLength: " + getTaskLength() +
-                "; Size: " + size() +
+                "; TaskLength: " + getTaskSize() +
+                "; Size: " + getBatchSize() +
                 "; tasks=" + tasks +
                 '}';
     }
@@ -104,7 +113,7 @@ public class TaskBatch<T> {
         return new HashSet<>(tasks);
     }
 
-    public int size() {
+    public int getBatchSize() {
         return tasks.size();
     }
 

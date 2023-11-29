@@ -8,10 +8,9 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Functions.KnowledgeDomainBa
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryBuilder;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryRegistryReadOnly;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.BuildMetric;
 import com.futuredyme.Data.EducationScheduling.DataAnalysis.Benchmark;
 import com.futuredyme.Data.EducationScheduling.DataAnalysis.ResourceMetrics;
-import com.futuredyme.Data.EducationScheduling.School.Builders.GroundworksByAcademicLevelOnly;
-import com.futuredyme.Data.EducationScheduling.School.Builders.PreComputedQueueProcessor;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRequirement;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
@@ -69,6 +68,8 @@ public class BuildTimetableFromDatabase {
     private TaskQueueBuilder taskQueueBuilder;
     private TimetableQuery timetableQuery;
     private CourseCache courseCache;
+    private BuildMetric buildMetric;
+
     public BuildTimetableFromDatabase(SessionFactory sessionFactory) {
         this.sessionFactory = sessionFactory;
 
@@ -91,6 +92,15 @@ public class BuildTimetableFromDatabase {
             prepareBuild(openSession);
 
             boolean successfulBuild = doBuild();
+
+            buildMetric.getQueueTreeNodes().forEach(openSession::persist);
+
+            openSession.flush();
+
+
+
+            openSession.persist(buildMetric);
+
             if (successfulBuild) {
                 cycleRegistry.getAllLessonCycles().forEach(openSession::persist);
                 openSession.flush();
@@ -181,6 +191,11 @@ public class BuildTimetableFromDatabase {
         PreComputedQueueProcessor preComputedQueueProcessor = new PreComputedQueueProcessor(taskQueueBuilder);
 
         AllocationAuction.AuctionState auctionState = preComputedQueueProcessor.processTaskBatchQueue(1, 60_000);
+
+        buildMetric = preComputedQueueProcessor.getBuildMetric();
+
+        buildMetric.setSchedule(schedule);
+
 
         if (auctionState == AllocationAuction.AuctionState.SUCCESS) {
             CompletedQueueBuilder completedQueueBuilder = new CompletedQueueBuilder(cycleBoxCache, cycleFactoryRegistry);

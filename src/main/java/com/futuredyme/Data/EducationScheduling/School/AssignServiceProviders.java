@@ -9,6 +9,7 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanJoin;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProduct;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
@@ -58,6 +59,8 @@ public class AssignServiceProviders {
             TimetableQuery timetableQuery = new TimetableQuery(cycleSubspanJoins);
 
             List<ServiceProductCycle> serviceProductCyclesByScheduleVersionId = HibernateQuery.findServiceProductCyclesByScheduleVersionId(session, scheduleVersionId);
+
+
 
             Map<KnowledgeDomain, List<ServiceProductCycle>> cyclesGroupedByKnowledgeDomain = serviceProductCyclesByScheduleVersionId.stream().collect(Collectors.groupingBy(serviceProductCycle -> serviceProductCycle.getServiceProductCycleSchema().getKnowledgeDomain()));
 
@@ -135,19 +138,23 @@ public class AssignServiceProviders {
                                 .getContents()
                                 .stream()
                                 .map(cycleFactoryCanTessellate -> (ServiceProductCycle) cycleFactoryCanTessellate)
-                                .forEach(serviceProductCycle -> serviceProductCycle.getAllProducts().forEach(serviceProduct -> serviceProduct.setProviderPartyRole(poll)));
+                                .forEach(serviceProductCycle -> serviceProductCycle.getAllProducts().forEach(serviceProduct -> {
+                                    serviceProduct.clearDeliveries().forEach(session::remove);
+                                    session.flush();
+                                    serviceProduct.setProviderPartyRole(poll);
+                                }));
                     }
                 }
 
 
             }
-            for (TessellationBox<CycleFactory> cycleFactoryTessellationBox : masterTeacherBoxList) {
-                Set<CanTessellate<CycleFactory>> set = cycleFactoryTessellationBox.getContents();
-                for (CanTessellate<CycleFactory> cycleFactoryCanTessellate : set) {
-                    if (cycleFactoryCanTessellate instanceof ServiceProductCycle serviceProductCycle)
-                        session.persist(serviceProductCycle);
-                }
-            }
+//            for (TessellationBox<CycleFactory> cycleFactoryTessellationBox : masterTeacherBoxList) {
+//                Set<CanTessellate<CycleFactory>> set = cycleFactoryTessellationBox.getContents();
+//                for (CanTessellate<CycleFactory> cycleFactoryCanTessellate : set) {
+//                    if (cycleFactoryCanTessellate instanceof ServiceProductCycle serviceProductCycle)
+//                        session.persist(serviceProductCycle);
+//                }
+//            }
             session.flush();
         } catch (Exception e) {
             if (tx != null) tx.rollback();
@@ -156,7 +163,7 @@ public class AssignServiceProviders {
 
     @PostConstruct
     public void run() {
-        replaceProxiesWithPersons(1152);
+        replaceProxiesWithPersons(1202);
     }
 
 }

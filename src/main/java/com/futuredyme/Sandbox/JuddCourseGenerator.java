@@ -403,12 +403,13 @@ public class JuddCourseGenerator implements CourseCache {
             }
             case AcademicConstants.GAMES, AcademicConstants.REGISTRATION, AcademicConstants.FORM_PERIOD ->
                     builder.setAllocationType(AllocationType.YEAR_GROUP);
-            case AcademicConstants.DESIGN_AND_T -> {
-                switch (level) {
-                    case 7, 8 -> builder.setAllocationType(AllocationType.INTERSECTING_COURSES);
-                    default -> builder.setAllocationType(AllocationType.INDEPENDENT);
-                }
-            }
+            // Making DT a normal independent allocation may improve packing efficiency.
+//            case AcademicConstants.DESIGN_AND_T -> {
+//                switch (level) {
+//                    case 7, 8 -> builder.setAllocationType(AllocationType.INTERSECTING_COURSES);
+//                    default -> builder.setAllocationType(AllocationType.INDEPENDENT);
+//                }
+//            }
             default -> builder.setAllocationType(AllocationType.INDEPENDENT);
         }
     }

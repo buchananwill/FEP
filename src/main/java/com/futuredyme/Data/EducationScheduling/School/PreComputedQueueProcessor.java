@@ -1,8 +1,9 @@
-package com.futuredyme.Data.EducationScheduling.School.Builders;
+package com.futuredyme.Data.EducationScheduling.School;
 
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.School.TaskQueueBuilder;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.BuildMetric;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.QueueTreeNode;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
 import com.futuredyme.Data.HungarianAuction.Process.*;
 import org.jetbrains.annotations.NotNull;
@@ -12,7 +13,6 @@ import org.slf4j.LoggerFactory;
 import java.time.Duration;
 import java.time.LocalTime;
 import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
 
 public class PreComputedQueueProcessor {
     private static final Logger logger = LoggerFactory.getLogger(PreComputedQueueProcessor.class);
@@ -20,13 +20,19 @@ public class PreComputedQueueProcessor {
     private final Deque<TaskBatch<CycleFactory>> forwardsQueue;
     private final Deque<TaskBatch<CycleFactory>> backwardsQueue = new ArrayDeque<>();
     private final Map<TaskBatch<CycleFactory>, MultiLayerCycleBox> batchToBoxMap;
-    private final AtomicInteger totalAuctionCounter = new AtomicInteger();
     private boolean useDomainProxies = true;
 
     private final List<Integer> queueProgress = new ArrayList<>();
 
-    private int loopCounter = 0;
+    public BuildMetric getBuildMetric() {
+        return buildMetric;
+    }
 
+    private final BuildMetric buildMetric = new BuildMetric(UUID.randomUUID());
+
+    private int loopCounter = 0;
+    private final Map<Integer, Integer> successMap = new HashMap<>();
+    private final Map<Integer, Integer> failureMap = new HashMap<>();
 
 
     public PreComputedQueueProcessor(TaskQueueBuilder taskQueueBuilder) {
@@ -46,15 +52,13 @@ public class PreComputedQueueProcessor {
 
     public AllocationAuction.AuctionState processTaskBatchQueue(int multiUndoIncrement, int timeOutInMs) {
         AllocationAuction.AuctionState taskQueueResult = getTaskQueueResult(multiUndoIncrement, timeOutInMs);
-        generateQueueLog(taskQueueResult);
+        extractBuildMetrics(taskQueueResult);
+        logFinalQueueMetrics();
         return taskQueueResult;
     }
 
-    private void generateQueueLog(AllocationAuction.AuctionState taskQueueResult) {
-        logger.info("Final queue result: " + taskQueueResult.toString());
-        logger.info("Number of loops completed: " + totalAuctionCounter);
-        Map<Integer, Integer> successMap = new HashMap<>();
-        Map<Integer, Integer> failureMap = new HashMap<>();
+    private void extractBuildMetrics(AllocationAuction.AuctionState taskQueueResult) {
+        buildMetric.setFinalState(taskQueueResult);
         Integer previousNode = null;
         for (Integer node : queueProgress) {
             if (previousNode != null) {
@@ -66,13 +70,14 @@ public class PreComputedQueueProcessor {
             }
             previousNode = node;
         }
-        if (taskQueueResult.equals(AllocationAuction.AuctionState.SUCCESS)) successMap.put(previousNode, 1);
-        logOutcomeMap(successMap, "Success");
-        logOutcomeMap(failureMap, "Failure");
-        logFinalQueueState();
+        if (taskQueueResult.equals(AllocationAuction.AuctionState.SUCCESS)) {
+            successMap.put(previousNode, 1);
+        }
+
+
     }
 
-    private void logFinalQueueState() {
+    private void logFinalQueueMetrics() {
         Iterator<TaskBatch<CycleFactory>> taskBatchIterator;
         if (forwardsQueue.isEmpty()) {
             taskBatchIterator = backwardsQueue.descendingIterator();
@@ -81,15 +86,22 @@ public class PreComputedQueueProcessor {
         }
         int nodeCount = 0;
         while (taskBatchIterator.hasNext()) {
-            logger.info("Node: "+ nodeCount + "; " + taskBatchIterator.next());
+            TaskBatch<CycleFactory> next = taskBatchIterator.next();
+            QueueTreeNode queueTreeNode = new QueueTreeNode(next, nodeCount, successMap.get(nodeCount), failureMap.get(nodeCount), buildMetric);
+            buildMetric.getQueueTreeNodes().add(queueTreeNode);
             nodeCount++;
+            next.getTasks().stream()
+                    .map(TaskRequest::getTaskSource)
+                    .map(TaskSource::getNodeLinks)
+                    .flatMap(List::stream)
+                    .map(CycleFactory::getCycleSubspanGroupCostCounts)
+                    .flatMap(List::stream)
+                    .distinct().forEach(buildMetric::addServiceProductCycleInfinityCount);
         }
 
     }
 
-    private static void logOutcomeMap(Map<Integer, Integer> outcomeMap, String outcome) {
-        outcomeMap.forEach((node, outcomeCount) -> logger.info("Node: " + node + "; "+ outcome + "count: " + outcomeCount));
-    }
+
 
     @NotNull
     private AllocationAuction.AuctionState getTaskQueueResult(int multiUndoIncrement, int timeOutInMs) {
@@ -104,7 +116,7 @@ public class PreComputedQueueProcessor {
             }
             queueProgress.add(backwardsQueue.size());
             assert forwardsQueue.size() + backwardsQueue.size() == startingQueueSize;
-            totalAuctionCounter.incrementAndGet();
+            buildMetric.incrementTotalAllocationLoops();
             if (!processForwards && backwardsQueue.isEmpty()) {
                 if (!useDomainProxies) {
                     return AllocationAuction.AuctionState.TREE_FAILURE;
@@ -194,7 +206,7 @@ public class PreComputedQueueProcessor {
         Set<WorkerDomain<CycleFactory>> tessellationBoxDomains = tessellationBox.getDomains();
         WorkerPool<CycleFactory> cycleFactoryWorkerPool = new WorkerPool<>(unMappedWorkersFullHierarchy);
         cycleFactoryWorkerPool.setDomains(tessellationBoxDomains);
-        if (this.totalAuctionCounter.get() == 1 && cycleFactoryWorkerPool.countAvailableWorkers() == 0)
+        if (buildMetric.getTotalAllocationLoops() == 1 && cycleFactoryWorkerPool.countAvailableWorkers() == 0)
             throw new IllegalStateException("Why no workers?");
         return cycleFactoryWorkerPool;
     }

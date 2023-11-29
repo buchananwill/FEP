@@ -1,4 +1,4 @@
-package com.futuredyme.Data.EducationScheduling.School.Builders;
+package com.futuredyme.Data.EducationScheduling.School;
 
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxCache;

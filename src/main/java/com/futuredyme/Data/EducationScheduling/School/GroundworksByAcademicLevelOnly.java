@@ -1,12 +1,10 @@
-package com.futuredyme.Data.EducationScheduling.School.Builders;
+package com.futuredyme.Data.EducationScheduling.School;
 
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRequirement;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryBuilder;
-import com.futuredyme.Data.EducationScheduling.School.AllocationType;
-import com.futuredyme.Data.EducationScheduling.School.Groundworks;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Development.TimerLogger;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;

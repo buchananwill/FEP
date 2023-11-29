@@ -4,7 +4,6 @@ import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistryReadOnly;
 import com.futuredyme.Data.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryRegistryReadOnly;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskBatch;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskRequest;
@@ -40,8 +39,8 @@ public class TaskQueueBuilder {
                 return box1.getId() - box2.getId();
             else return 0;
         };
-        Comparator<TaskBatch<CycleFactory>> taskLength = Comparator.comparing(TaskBatch::getTaskLength);
-        Comparator<TaskBatch<CycleFactory>> size = Comparator.comparing(TaskBatch::size);
+        Comparator<TaskBatch<CycleFactory>> taskLength = Comparator.comparing(TaskBatch::getTaskSize);
+        Comparator<TaskBatch<CycleFactory>> size = Comparator.comparing(TaskBatch::getBatchSize);
         Comparator<TaskBatch<CycleFactory>> totalBandwidth = Comparator.comparing(TaskBatch::getTotalTaskBandwidth);
         Comparator<TaskBatch<CycleFactory>> maxSingleTaskBandwidth = Comparator.comparing(TaskBatch::getMaxTaskBandwidth);
         Comparator<TaskBatch<CycleFactory>> batchID = Comparator.comparing(TaskBatch::hashCode);

@@ -2,8 +2,6 @@ package com.futuredyme.Data.HungarianAuction.Process;
 
 import com.futuredyme.Data.HungarianAuction.Elements.*;
 import org.jetbrains.annotations.NotNull;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -41,7 +39,7 @@ public class AllocationAuction<T> {
         this.workerPool = workerPool;
         this.currentState = AuctionState.INITIALISED;
         this.id = auctionCounter.incrementAndGet();
-        this.taskSize = taskBatch.getTaskLength();
+        this.taskSize = taskBatch.getTaskSize();
     }
 
     public String getFailureMessage() {
@@ -78,14 +76,14 @@ public class AllocationAuction<T> {
     public void validateState() {
         currentState = AuctionState.VALIDATING_TASKS;
 
-        if (taskBatch.size() > workerPool.countAvailableWorkerGroupings(taskSize)) {
-            failureMessage = "%s: Number of buyers (%d) cannot exceed number of lots (%d).".formatted(this, taskBatch.size(), workerPool.countAvailableWorkerGroupings(taskSize));
+        if (taskBatch.getBatchSize() > workerPool.countAvailableWorkerGroupings(taskSize)) {
+            failureMessage = "%s: Number of buyers (%d) cannot exceed number of lots (%d).".formatted(this, taskBatch.getBatchSize(), workerPool.countAvailableWorkerGroupings(taskSize));
             setStateFailed();
             return;
         }
 
 //        If no buyers, end the auction.
-        if (taskBatch.size() == 0) {
+        if (taskBatch.getBatchSize() == 0) {
             currentState = AuctionState.COMPLETE_NULL;
         } else currentState = AuctionState.READY_TO_CALL;
     }
@@ -130,8 +128,10 @@ public class AllocationAuction<T> {
         boolean attempt = this.hungarianGroupingAllocator.applyAlgorithm();
         if (attempt) {
             this.currentResult = new AuctionResult<>(this.hungarianGroupingAllocator.getAssignedTasks());
-            if (this.currentResult.getAssignmentSet().size() == taskBatch.size())
+            if (this.currentResult.getAssignmentSet().size() == taskBatch.getBatchSize()) {
                 this.currentState = AuctionState.SUCCESS;
+                taskBatch.setOutcome(currentResult.getAssignmentSet());
+            }
             else setStateFailed();
         } else setStateFailed();
 

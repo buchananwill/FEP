@@ -1,0 +1,100 @@
+package com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics;
+
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
+import jakarta.persistence.*;
+
+import java.util.Objects;
+
+@Entity
+@Table(name = AcademicConstants.SERVICEPRODUCTCYCLENODELINK_TABLE_NAME, uniqueConstraints = {
+        @UniqueConstraint(name = "uc_serviceproductcyclenodelink", columnNames = {"queue_tree_node_id", "service_product_cycle_id"})
+})
+public class ServiceProductCycleNodeLink {
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
+    @Column(name = "id", nullable = false)
+    private Integer id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "queue_tree_node_id")
+    private QueueTreeNode queueTreeNode;
+
+    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
+    @JoinColumn(name = "service_product_cycle_id", nullable = false)
+    private ServiceProductCycle serviceProductCycle;
+
+    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinColumn(name = "outcome_id")
+    private CycleSubspanGroup outcome;
+
+    @Column(name = AcademicConstants.SERVICEPRODUCTCYCLENODELINK_COLUMN_SERVICEPRODUCTCYCLETOSTRING_NAME)
+    private String serviceProductCycleToString;
+
+    public ServiceProductCycleNodeLink(ServiceProductCycle serviceProductCycle, CycleSubspanGroup cycleSubspanGroup) {
+        this.serviceProductCycle = serviceProductCycle;
+        this.outcome = cycleSubspanGroup;
+        this.serviceProductCycleToString = serviceProductCycle.toString();
+    }
+
+    public ServiceProductCycleNodeLink() {
+    }
+
+    public String getServiceProductCycleToString() {
+        return serviceProductCycleToString;
+    }
+
+    public ServiceProductCycleNodeLink setServiceProductCycleToString(String serviceProductCycleToString) {
+        this.serviceProductCycleToString = serviceProductCycleToString;
+        return this;
+    }
+
+    public CycleSubspanGroup getOutcome() {
+        return outcome;
+    }
+
+    public ServiceProductCycleNodeLink setOutcome(CycleSubspanGroup outcome) {
+        this.outcome = outcome;
+        return this;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(queueTreeNode, serviceProductCycle);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof ServiceProductCycleNodeLink that)) return false;
+        return Objects.equals(queueTreeNode, that.getQueueTreeNode()) && Objects.equals(serviceProductCycle, that.getServiceProductCycle());
+    }
+
+    public QueueTreeNode getQueueTreeNode() {
+        return queueTreeNode;
+    }
+
+    public ServiceProductCycle getServiceProductCycle() {
+        return serviceProductCycle;
+    }
+
+    protected ServiceProductCycleNodeLink setServiceProductCycle(ServiceProductCycle serviceProductCycle) {
+        this.serviceProductCycle = serviceProductCycle;
+        return this;
+    }
+
+    protected ServiceProductCycleNodeLink setQueueTreeNode(QueueTreeNode queueTreeNode) {
+        this.queueTreeNode = queueTreeNode;
+        return this;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    protected ServiceProductCycleNodeLink setId(Integer id) {
+        this.id = id;
+        return this;
+    }
+}

@@ -49,7 +49,7 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
     }
 
     public ServiceProduct(CycleSubspanGroup cycleSubSpanGroup, ProviderPartyRole providerPartyRole, ServiceProductCycle serviceProductCycle) {
-        setServiceProductCycle(serviceProductCycle);
+        this.serviceProductCycle = serviceProductCycle;
         this.providerPartyRole = providerPartyRole;
         this.providerParty = providerPartyRole.getPartyAssignedToRole();
         this.cycleSubSpanGroup = cycleSubSpanGroup;

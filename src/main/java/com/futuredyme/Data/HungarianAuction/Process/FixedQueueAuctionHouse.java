@@ -17,7 +17,7 @@ public class FixedQueueAuctionHouse<T> extends AbstractAuctionHouse<T> {
     @Override
     public AllocationAuction.AuctionState taskBatchAuction(WorkerPool<T> workerPool, TaskBatch<T> preMadeTaskBatch, boolean useDomainProxies) {
 //        System.out.println("Current successful auction count: " + this.successfulAuctions.size());
-        int currentTokenSize = preMadeTaskBatch.getTaskLength();
+        int currentTokenSize = preMadeTaskBatch.getTaskSize();
         Set<WorkerDomain<T>> unusedDomainsInThisFactoryBatch = new HashSet<>();
         for (TaskRequest<T> tTaskRequest : preMadeTaskBatch.getTasks()) {
             TaskSource<T> taskSource = tTaskRequest.getTaskSource();
@@ -26,8 +26,8 @@ public class FixedQueueAuctionHouse<T> extends AbstractAuctionHouse<T> {
         }
         WorkerPool<T> poolForThisAuction = null;
 
-        Map<WorkerDomain<T>, Set<WorkerGrouping<T>>> availableWorkerGroupings = workerPool.getAvailableWorkerGroupings(currentTokenSize, preMadeTaskBatch.size(), unusedDomainsInThisFactoryBatch);
-        if (useDomainProxies && availableWorkerGroupings != null && preMadeTaskBatch.size() != 1) {
+        Map<WorkerDomain<T>, Set<WorkerGrouping<T>>> availableWorkerGroupings = workerPool.getAvailableWorkerGroupings(currentTokenSize, preMadeTaskBatch.getBatchSize(), unusedDomainsInThisFactoryBatch);
+        if (useDomainProxies && availableWorkerGroupings != null && preMadeTaskBatch.getBatchSize() != 1) {
             poolForThisAuction = createProxyPool(currentTokenSize, availableWorkerGroupings);
         } else {
             poolForThisAuction = workerPool;

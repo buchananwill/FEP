@@ -116,6 +116,27 @@ public class AcademicConstants {
     public static final String SERVICECOMPETENCY_COLUMN_ID_NAME = "id";
     public static final String SERVICECOMPETENCY_COLUMN_COMPETENCYRATING_NAME = "competency_rating";
     public static final String PERSONNAMEJOIN_TABLE_NAME = "person_name_join";
+    public static final String SERVICEPRODUCTCYCLEMETRIC_COLUMN_ID_NAME = "id";
+    public static final String SERVICEPRODUCTCYCLEMETRIC_COLUMN_INFINITYCOSTCOUNT_NAME = "infinity_cost_count";
+    public static final String SERVICEPRODUCTCYCLEMETRIC_TABLE_NAME = "ServiceProductCycleMetric";
+    public static final String QUEUETREEMETRIC_COLUMN_ID_NAME = "id";
+    public static final String QUEUETREEMETRIC_COLUMN_NODENUMBER_NAME = "node_number";
+    public static final String SERVICE_PRODUCT_CYCLE_NODE_METRIC_COLUMN_ID_NAME = "id";
+    public static final String QUEUETREENODE_COLUMN_TASKSIZE_NAME = "task_size";
+    public static final String QUEUETREENODE_COLUMN_DEGREEOFNESTING_NAME = "degree_of_nesting";
+    public static final String SERVICEPRODUCTCYCLENODELINK_TABLE_NAME = "ServiceProductCycleNodeLink";
+    public static final String QUEUETREENODE_COLUMN_SUCCESSCOUNT_NAME = "success_count";
+    public static final String QUEUETREENODE_COLUMN_FAILURECOUNT_NAME = "failure_count";
+    public static final String QUEUETREENODE_TABLE_NAME = "QueueTreeNode";
+    public static final String BUILDMETRIC_COLUMN_ID_NAME = "id";
+    public static final String BUILDMETRIC_COLUMN_SUCCESS_NAME = "success";
+    public static final String BUILDMETRIC_COLUMN_TOTALAUCTIONS_NAME = "total_auctions";
+    public static final String BUILDMETRIC_COLUMN_FINALSTATE_NAME = "final_state";
+    public static final String SERVICEPRODUCTCYCLENODELINK_COLUMN_SERVICEPRODUCTCYCLETOSTRING_NAME = "service_product_cycle_to_string";
+    public static final String SERVICEPRODUCTCYCLEINFINITYCOUNT_COLUMN_OVERALLCOSTCOUNT_NAME = "overall_cost_count";
+    public static final String SERVICEPRODUCTCYCLEINFINITYCOUNT_COLUMN_FINITECOSTCOUNT_NAME = "finite_cost_count";
+    public static final String BUILDMETRIC_COLUMN_ID_NAME1 = "id";
+    public static final String QUEUETREENODE_COLUMN_ID_NAME = "id";
 
 
 }

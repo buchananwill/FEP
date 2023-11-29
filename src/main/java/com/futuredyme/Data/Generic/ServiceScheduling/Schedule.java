@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Generic.ServiceScheduling;
 
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.BuildMetric;
 import jakarta.persistence.*;
 import org.springframework.context.annotation.Bean;
 
@@ -36,6 +37,18 @@ public class Schedule {
 
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ServiceProductDelivery> serviceProductDeliveries = new ArrayList<>();
+
+    @OneToOne(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
+    private BuildMetric buildMetric;
+
+    public BuildMetric getBuildMetric() {
+        return buildMetric;
+    }
+
+    public Schedule setBuildMetric(BuildMetric buildMetric) {
+        this.buildMetric = buildMetric;
+        return this;
+    }
 
     public Schedule() {
     }
