@@ -1,13 +1,17 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound;
 
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.BuildMetric;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.QueueTreeNode;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.ServiceProductCycleNodeLink;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanJoin;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProduct;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
-import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductDelivery;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.*;
 import com.futuredyme.Utils.StringUtils;
 import org.hibernate.Session;
@@ -43,6 +47,64 @@ public class ScheduleService {
         });
         responseList.sort(Comparator.comparing(LessonCycleDTO::name));
         return responseList;
+    }
+
+    public BuildMetricDto getBuildMetricDto(Integer scheduleId) {
+        BuildMetricDto buildMetricDto = null;
+        try (Session session = sessionFactory.openSession()) {
+            BuildMetric buildMetric = session.createSelectionQuery("from BuildMetric bm " +
+                            "join Schedule s on s = bm.schedule " +
+                            "where s.id = :id", BuildMetric.class)
+                    .setParameter("id", scheduleId)
+                    .uniqueResult();
+
+            List<QueueTreeNode> queueTreeNodeList = session.createSelectionQuery("from QueueTreeNode qtn " +
+                            "join BuildMetric bm on qtn.buildMetric = bm " +
+                            "where bm.id = :id", QueueTreeNode.class)
+                    .setParameter("id", buildMetric.getId())
+                    .getResultList();
+
+            List<QueueTreeNodeDto> queueTreeNodeDtoList = queueTreeNodeList.stream().sorted(Comparator.comparing(QueueTreeNode::getNodeNumber)).map(this::extractQtreeNodeDto).toList();
+            buildMetricDto = new BuildMetricDto(
+                    buildMetric.getId(),
+                    buildMetric.getFinalState().toString(),
+                    buildMetric.getTotalAllocationLoops(),
+                    scheduleId,
+                    queueTreeNodeDtoList
+            );
+
+        }
+        return buildMetricDto;
+    }
+
+    private QueueTreeNodeDto extractQtreeNodeDto(QueueTreeNode queueTreeNode) {
+        Integer nodeNumber = queueTreeNode.getNodeNumber();
+        Integer taskSize = queueTreeNode.getTaskSize();
+        int batchSize = queueTreeNode.getServiceProductCycleNodeLinks().size();
+        int totalAllocationArea = taskSize * batchSize;
+        Integer failureCount = Optional.ofNullable(queueTreeNode.getFailureCount()).orElse(0);
+        Integer successCount = Optional.ofNullable(queueTreeNode.getSuccessCount()).orElse(0);
+        int netFailureCount = failureCount - successCount + 1;
+        Integer yearGroup = queueTreeNode.getServiceProductCycleNodeLinks().stream()
+                .map(ServiceProductCycleNodeLink::getServiceProductCycle)
+                .map(ServiceProductCycle::getServiceProductCycleSchema)
+                .map(ServiceProductCycleSchema::getKnowledgeLevel)
+                .map(KnowledgeLevel::getLevelOrdinal)
+                .findFirst().orElse(-1);
+
+        return new QueueTreeNodeDto(
+                queueTreeNode.getId().toString(),
+                nodeNumber,
+                taskSize,
+                queueTreeNode.getDegreeOfNesting(),
+                netFailureCount,
+                batchSize,
+                totalAllocationArea,
+                yearGroup,
+                new HashMap<>()
+
+
+        );
     }
 
     public int swapTwoPeriods(List<Integer> swapData) {

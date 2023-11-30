@@ -116,5 +116,10 @@ public class RestController {
         return scheduleService.swapTwoPeriods(swapData);
     }
 
+    @GetMapping("get-build-metric-dto")
+    public BuildMetricDto getBuildMetricDto(@RequestParam(value = "scheduleId") Integer scheduleVersionId) {
+        return scheduleService.getBuildMetricDto(scheduleVersionId);
+    }
+
 
 }
