@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound;
 
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.KnowledgeDomainBandwidthToken;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.BuildMetric;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.QueueTreeNode;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.ServiceProductCycleNodeLink;
@@ -78,7 +79,9 @@ public class ScheduleService {
     }
 
     private QueueTreeNodeDto extractQtreeNodeDto(QueueTreeNode queueTreeNode) {
+        UUID id = queueTreeNode.getId();
         Integer nodeNumber = queueTreeNode.getNodeNumber();
+        Integer degreeOfNesting = queueTreeNode.getDegreeOfNesting();
         Integer taskSize = queueTreeNode.getTaskSize();
         int batchSize = queueTreeNode.getServiceProductCycleNodeLinks().size();
         int totalAllocationArea = taskSize * batchSize;
@@ -92,16 +95,24 @@ public class ScheduleService {
                 .map(KnowledgeLevel::getLevelOrdinal)
                 .findFirst().orElse(-1);
 
+        Map<KnowledgeDomain, List<ServiceProductCycleNodeLink>> collect = queueTreeNode.getServiceProductCycleNodeLinks().stream().collect(Collectors.groupingBy(serviceProductCycleNodeLink -> serviceProductCycleNodeLink.getServiceProductCycle().getServiceProductCycleSchema().getKnowledgeDomain()));
+        List<StringIntegerTuple> knowledgeDomainNameBandwidthMap = collect.entrySet().stream().map(knowledgeDomainListEntry ->
+                new StringIntegerTuple(
+                        knowledgeDomainListEntry.getKey().getName(),
+                        (int) knowledgeDomainListEntry.getValue().stream().map(ServiceProductCycleNodeLink::getOutcome).distinct().count()
+                )
+        ).toList();
+
         return new QueueTreeNodeDto(
-                queueTreeNode.getId().toString(),
+                id.toString(),
                 nodeNumber,
                 taskSize,
-                queueTreeNode.getDegreeOfNesting(),
+                degreeOfNesting,
                 netFailureCount,
                 batchSize,
                 totalAllocationArea,
                 yearGroup,
-                new HashMap<>()
+                knowledgeDomainNameBandwidthMap
 
 
         );
