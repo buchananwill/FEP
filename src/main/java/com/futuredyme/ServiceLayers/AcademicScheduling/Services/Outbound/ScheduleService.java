@@ -38,7 +38,7 @@ public class ScheduleService {
         List<LessonCycleDTO> responseList = new ArrayList<>();
         sessionFactory.inTransaction(session -> {
             List<ServiceProductCycle> fromServiceProductCycle = session.createSelectionQuery("from ServiceProductCycle spc " +
-                            "inner join Schedule s on spc.schedule = s " +
+                            "join Schedule s on spc.schedule = s " +
                             "where s.id = :id", ServiceProductCycle.class)
                     .setParameter("id", id)
                     .getResultList();
