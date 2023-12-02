@@ -99,7 +99,7 @@ public class ScheduleService {
         List<StringIntegerTuple> knowledgeDomainNameBandwidthMap = collect.entrySet().stream().map(knowledgeDomainListEntry ->
                 new StringIntegerTuple(
                         knowledgeDomainListEntry.getKey().getName(),
-                        (int) knowledgeDomainListEntry.getValue().stream().map(ServiceProductCycleNodeLink::getOutcome).distinct().count()
+                        knowledgeDomainListEntry.getValue().stream().map(ServiceProductCycleNodeLink::getServiceProductCycle).map(ServiceProductCycle::getDomainBandwidthToken).distinct().mapToInt(KnowledgeDomainBandwidthToken::getValue).map(integer -> integer*taskSize).sum()
                 )
         ).toList();
 
@@ -118,13 +118,15 @@ public class ScheduleService {
         );
     }
 
-    public int swapTwoPeriods(List<Integer> swapData) {
+    public List<LessonCycleDTO> swapTwoPeriods(List<Integer> swapData) {
         int returnCode = 500;
         Integer scheduleId = swapData.get(2);
         Transaction tx = null;
         swapData.forEach(swapDatum -> System.out.println("Datum: " + swapDatum));
+        List<LessonCycleDTO> updatedLessonCycles = new ArrayList<>();
         try (Session session = sessionFactory.openSession()) {
             tx = session.beginTransaction();
+
             CycleSubspan cycleSubspan = session.createSelectionQuery("from CycleSubspan css " +
                             "where css.id = :id1", CycleSubspan.class)
                     .setParameter("id1", swapData.get(0))
@@ -164,14 +166,18 @@ public class ScheduleService {
                 clearAllDeliveries(serviceProductList2, session);
                 replaceAllDeliveries(serviceProductList1, cycleSubspanGroup2);
                 replaceAllDeliveries(serviceProductList2, cycleSubspanGroup1);
-
+                Set<ServiceProductCycle> updatedServiceProductCycles = new HashSet<>();
+                serviceProductList1.stream().map(ServiceProduct::getServiceProductCycle).forEach(updatedServiceProductCycles::add);
+                serviceProductList2.stream().map(ServiceProduct::getServiceProductCycle).forEach(updatedServiceProductCycles::add);
+                updatedServiceProductCycles.stream().map(this::extractLessonCycleDTO).forEach(updatedLessonCycles::add);
             }
             session.flush();
             returnCode = 201;
+
         } catch (Exception e) {
             if (tx != null && tx.isActive()) tx.rollback();
         }
-        return returnCode;
+        return updatedLessonCycles;
     }
 
     private static void replaceAllDeliveries(List<ServiceProduct> serviceProductList1, CycleSubspanGroup cycleSubspanGroup2) {

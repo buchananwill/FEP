@@ -108,7 +108,7 @@ public class RestController {
     }
 
     @PutMapping("/swap-periods-in-schedule")
-    public int swapPeriodsInSchedule(@RequestBody List<Integer> swapData) {
+    public List<LessonCycleDTO> swapPeriodsInSchedule(@RequestBody List<Integer> swapData) {
         if (swapData.size() != 3) throw new IllegalArgumentException("Must receive one schedule ID and two Period IDs.");
 
 

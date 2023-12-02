@@ -18,9 +18,9 @@ public class QueueTreeNodeDto implements Serializable {
     private final Integer batchSize;
     private final Integer totalAllocationArea;
     private final Integer yearGroup;
-    private final List<StringIntegerTuple> subjectBandwidths;
+    private final List<StringIntegerTuple> subjectContactTimeUnits;
 
-    public QueueTreeNodeDto(String id, Integer nodeNumber, Integer taskSize, Integer degreeOfNesting, Integer netFailureCount, Integer batchSize, Integer totalAllocationArea, Integer yearGroup, List<StringIntegerTuple> subjectBandwidths) {
+    public QueueTreeNodeDto(String id, Integer nodeNumber, Integer taskSize, Integer degreeOfNesting, Integer netFailureCount, Integer batchSize, Integer totalAllocationArea, Integer yearGroup, List<StringIntegerTuple> subjectContactTimeUnits) {
         this.id = id;
         this.nodeNumber = nodeNumber;
         this.taskSize = taskSize;
@@ -29,7 +29,7 @@ public class QueueTreeNodeDto implements Serializable {
         this.batchSize = batchSize;
         this.totalAllocationArea = totalAllocationArea;
         this.yearGroup = yearGroup;
-        this.subjectBandwidths = subjectBandwidths;
+        this.subjectContactTimeUnits = subjectContactTimeUnits;
     }
 
     public Integer getBatchSize() {
@@ -44,8 +44,8 @@ public class QueueTreeNodeDto implements Serializable {
         return yearGroup;
     }
 
-    public List<StringIntegerTuple> getSubjectBandwidths() {
-        return subjectBandwidths;
+    public List<StringIntegerTuple> getSubjectContactTimeUnits() {
+        return subjectContactTimeUnits;
     }
 
     @Override
