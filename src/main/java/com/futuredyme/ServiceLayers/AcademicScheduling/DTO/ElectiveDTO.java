@@ -15,7 +15,7 @@ public class ElectiveDTO {
     // Generated at the point of extraction from the number of subscribers per carousel option.
     Integer electiveOrdinal;
     // Course UUID
-    String uuid;
+    String courseId;
     // Course name
     String name;
     // Student User Role IDs
@@ -46,12 +46,12 @@ public class ElectiveDTO {
         this.electiveOrdinal = electiveOrdinal;
     }
 
-    public String getUuid() {
-        return uuid;
+    public String getCourseId() {
+        return courseId;
     }
 
-    public ElectiveDTO setUuid(String uuid) {
-        this.uuid = uuid;
+    public ElectiveDTO setCourseId(String courseId) {
+        this.courseId = courseId;
         return this;
     }
 
