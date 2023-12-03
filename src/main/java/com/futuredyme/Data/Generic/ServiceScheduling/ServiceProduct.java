@@ -104,6 +104,7 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
 
     public void setProviderPartyRole(ProviderPartyRole providerPartyRole) {
         if (!this.serviceProductDeliveries.isEmpty()) throw new IllegalStateException("Service Product Deliveries must be cleared before changing Provider Party.");
+        this.providerPartyRole = providerPartyRole;
         setProviderParty(providerPartyRole.getPartyAssignedToRole());
        generateDeliveries();
     }

@@ -11,6 +11,7 @@ import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanJoin;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProduct;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductDelivery;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.Tessellation.CanTessellate;
@@ -59,8 +60,6 @@ public class AssignServiceProviders {
             TimetableQuery timetableQuery = new TimetableQuery(cycleSubspanJoins);
 
             List<ServiceProductCycle> serviceProductCyclesByScheduleVersionId = HibernateQuery.findServiceProductCyclesByScheduleVersionId(session, scheduleVersionId);
-
-
 
             Map<KnowledgeDomain, List<ServiceProductCycle>> cyclesGroupedByKnowledgeDomain = serviceProductCyclesByScheduleVersionId.stream().collect(Collectors.groupingBy(serviceProductCycle -> serviceProductCycle.getServiceProductCycleSchema().getKnowledgeDomain()));
 
@@ -129,6 +128,23 @@ public class AssignServiceProviders {
                     masterTeacherBoxList.addAll(boxTessellatorSet);
                     ArrayDeque<TessellationBox<CycleFactory>> tessellationBoxes = new ArrayDeque<>();
                     tessellationBoxes.addAll(boxTessellatorSet);
+                    List<TessellationBox<CycleFactory>> tessellationBoxArrayList = new ArrayList<>(tessellationBoxes);
+                    List<ServiceProductDelivery> clearanceList = new ArrayList<>();
+                    for (int i = 0; i < providerPartyRoleDeque.size(); i++) {
+                        if (i >= tessellationBoxArrayList.size()) break;
+                        TessellationBox<CycleFactory> cycleFactoryTessellationBox = tessellationBoxArrayList.get(i);
+                        if (cycleFactoryTessellationBox == null) continue;
+                        if (cycleFactoryTessellationBox.getContents().isEmpty()) continue;
+                        cycleFactoryTessellationBox
+                                .getContents()
+                                .stream()
+                                .map(cycleFactoryCanTessellate -> (ServiceProductCycle) cycleFactoryCanTessellate)
+                                .forEach(serviceProductCycle -> serviceProductCycle.getAllProducts().forEach(serviceProduct -> {
+                                    clearanceList.addAll(serviceProduct.clearDeliveries());
+                                }));
+                    }
+                    clearanceList.forEach(session::remove);
+                    session.flush();
                     while (!providerPartyRoleDeque.isEmpty() && !tessellationBoxes.isEmpty()) {
                         ProviderPartyRole poll = providerPartyRoleDeque.poll();
                         TessellationBox<CycleFactory> cycleFactoryTessellationBox = tessellationBoxes.poll();
@@ -139,8 +155,6 @@ public class AssignServiceProviders {
                                 .stream()
                                 .map(cycleFactoryCanTessellate -> (ServiceProductCycle) cycleFactoryCanTessellate)
                                 .forEach(serviceProductCycle -> serviceProductCycle.getAllProducts().forEach(serviceProduct -> {
-                                    serviceProduct.clearDeliveries().forEach(session::remove);
-                                    session.flush();
                                     serviceProduct.setProviderPartyRole(poll);
                                 }));
                     }
@@ -163,7 +177,7 @@ public class AssignServiceProviders {
 
     @PostConstruct
     public void run() {
-        replaceProxiesWithPersons(1702);
+        replaceProxiesWithPersons(1752);
     }
 
 }

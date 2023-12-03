@@ -8,6 +8,7 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanJoin;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schedule;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProduct;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
@@ -321,5 +322,15 @@ public class ScheduleService {
             scheduleCells.add(scheduleCell);
         }
         return scheduleCells;
+    }
+
+    public List<Integer> getListOfScheduleIds() {
+        List<Integer> responseList = new ArrayList<>();
+        try (Session session = sessionFactory.openSession()) {
+            session.createSelectionQuery("from Schedule ", Schedule.class)
+                    .getResultList()
+                    .forEach(schedule -> responseList.add(schedule.getId()));
+        }
+        return responseList;
     }
 }

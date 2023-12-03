@@ -121,5 +121,10 @@ public class RestController {
         return scheduleService.getBuildMetricDto(scheduleVersionId);
     }
 
+    @GetMapping("get-list-of-schedule-ids")
+    public List<Integer> getListOfScheduleIds() {
+        return scheduleService.getListOfScheduleIds();
+    }
+
 
 }
