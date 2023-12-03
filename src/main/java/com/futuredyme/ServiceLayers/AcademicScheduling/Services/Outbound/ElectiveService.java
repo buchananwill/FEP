@@ -39,8 +39,8 @@ public class ElectiveService {
         return serviceProductCycleOrderItems.stream()
                 .map(ElectivePreferenceDTO::extract)
                 .sorted(Comparator
-                        .comparing(ElectivePreferenceDTO::userRoleId)
-                        .thenComparing(ElectivePreferenceDTO::preferencePosition))
+                        .comparing(ElectivePreferenceDTO::getUserRoleId)
+                        .thenComparing(ElectivePreferenceDTO::getPreferencePosition))
                 .toList();
     }
 
@@ -197,7 +197,7 @@ public class ElectiveService {
                                             Function.identity()
                                     ))
                             ));
-                            Set<Integer> carouselOptionIdSet = updatedCarouselAssignments.values().stream().flatMap(List::stream).map(ElectivePreferenceDTO::assignedCarouselOptionId).collect(Collectors.toSet());
+                            Set<Integer> carouselOptionIdSet = updatedCarouselAssignments.values().stream().flatMap(List::stream).map(ElectivePreferenceDTO::getAssignedCarouselOptionId).collect(Collectors.toSet());
 
                             Map<Integer, CarouselOption> idMap = session.createNamedQuery("CarouselOption.findByIdSet", CarouselOption.class)
                                     .setParameter("idSet", carouselOptionIdSet)
@@ -206,7 +206,7 @@ public class ElectiveService {
                                             carouselOption -> carouselOption
                                     ));
 
-                            Set<UUID> orderItemIds = updatedCarouselAssignments.values().stream().flatMap(List::stream).map(ElectivePreferenceDTO::uuid).map(UUID::fromString).collect(Collectors.toSet());
+                            Set<UUID> orderItemIds = updatedCarouselAssignments.values().stream().flatMap(List::stream).map(ElectivePreferenceDTO::getCourseId).map(UUID::fromString).collect(Collectors.toSet());
 
 
 
@@ -214,17 +214,17 @@ public class ElectiveService {
                             updatedCarouselAssignments.forEach((id, list) ->{
                                 for (ElectivePreferenceDTO preferenceOrderItem : list) {
 
-                                UUID uuid = UUID.fromString(preferenceOrderItem.uuid());
+                                UUID uuid = UUID.fromString(preferenceOrderItem.getCourseId());
 
-                                Integer userRoleId = preferenceOrderItem.userRoleId();
+                                Integer userRoleId = preferenceOrderItem.getUserRoleId();
                                 Map<UUID, ServiceProductCycleOrderItem> uuidServiceProductCycleOrderItemMap = userIdToUuidToCycleOrderMap.get(userRoleId);
                                 ServiceProductCycleOrderItem serviceProductCycleOrderItem = uuidServiceProductCycleOrderItemMap.get(uuid);
                                 boolean updatePreferenceActive = serviceProductCycleOrderItem.isActive() != preferenceOrderItem.isActive();
                                 Integer carouselOptionId = !serviceProductCycleOrderItem.hasAssignedCarousel() ? -1 : serviceProductCycleOrderItem.getCarouselOption().getId();
-                                boolean updateAssignedCarouselOption = !carouselOptionId.equals(preferenceOrderItem.assignedCarouselOptionId());
+                                boolean updateAssignedCarouselOption = !carouselOptionId.equals(preferenceOrderItem.getAssignedCarouselOptionId());
                                 if (updatePreferenceActive || updateAssignedCarouselOption) {
                                     serviceProductCycleOrderItem.setActive(preferenceOrderItem.isActive());
-                                    serviceProductCycleOrderItem.setCarouselOption(idMap.get(preferenceOrderItem.assignedCarouselOptionId()));
+                                    serviceProductCycleOrderItem.setCarouselOption(idMap.get(preferenceOrderItem.getAssignedCarouselOptionId()));
                                     updatedRankings.add(serviceProductCycleOrderItem.getServiceProductCycleOrder());
                                 }
                                 }

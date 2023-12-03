@@ -65,7 +65,7 @@ public final class KnowledgeDomainBandwidthToken {
     @Override
     public String toString() {
         return "CategoryBandwidthToken[" +
-                "uuid=" + id + ", " +
+                "courseId=" + id + ", " +
                 "serviceProductCategory=" + knowledgeDomain + ", " +
                 "serviceProductGroup=" + knowledgeLevel + ", " +
                 "value=" + value + ']';
