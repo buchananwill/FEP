@@ -6,7 +6,7 @@ import java.util.Objects;
 
 public final class ElectivePreferenceDTO {
     private final Integer userRoleId;
-    private final String name;
+    private final String courseName;
     private final String courseId;
     private final Integer preferencePosition;
     private final Integer assignedCarouselOptionId;
@@ -23,7 +23,7 @@ public final class ElectivePreferenceDTO {
             Integer assignedCarouselOptionId,
             boolean isActive) {
         this.userRoleId = userRoleId;
-        this.name = name;
+        this.courseName = name;
         this.courseId = courseId;
         this.preferencePosition = preferencePosition;
         this.assignedCarouselOptionId = assignedCarouselOptionId;
@@ -46,7 +46,7 @@ public final class ElectivePreferenceDTO {
     }
 
     public String getCourseName() {
-        return name;
+        return courseName;
     }
 
     public String getCourseId() {
@@ -71,7 +71,7 @@ public final class ElectivePreferenceDTO {
         if (obj == null || obj.getClass() != this.getClass()) return false;
         var that = (ElectivePreferenceDTO) obj;
         return Objects.equals(this.userRoleId, that.getUserRoleId()) &&
-                Objects.equals(this.name, that.getCourseName()) &&
+                Objects.equals(this.courseName, that.getCourseName()) &&
                 Objects.equals(this.courseId, that.getCourseId()) &&
                 Objects.equals(this.preferencePosition, that.getPreferencePosition()) &&
                 Objects.equals(this.assignedCarouselOptionId, that.getAssignedCarouselOptionId()) &&
@@ -80,14 +80,14 @@ public final class ElectivePreferenceDTO {
 
     @Override
     public int hashCode() {
-        return Objects.hash(userRoleId, name, courseId, preferencePosition, assignedCarouselOptionId, isActive);
+        return Objects.hash(userRoleId, courseName, courseId, preferencePosition, assignedCarouselOptionId, isActive);
     }
 
     @Override
     public String toString() {
         return "ElectivePreferenceDTO[" +
                 "userRoleId=" + userRoleId + ", " +
-                "name=" + name + ", " +
+                "name=" + courseName + ", " +
                 "courseId=" + courseId + ", " +
                 "preferencePosition=" + preferencePosition + ", " +
                 "assignedCarouselOptionId=" + assignedCarouselOptionId + ", " +
