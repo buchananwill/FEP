@@ -59,7 +59,7 @@ public class AcademicDataService {
     }
 
     public static KnowledgeLevel getKnowledgeLevel(Integer yearGroupRankInt, Session session) {
-        RootGraph<KnowledgeLevel> serviceCategoryAndType = session.createEntityGraph(KnowledgeLevel.class, "ServiceCategoryAndType");
+        RootGraph<KnowledgeLevel> serviceCategoryAndType = session.createEntityGraph(KnowledgeLevel.class, "KnowledgeLevel.graph");
         return session.createSelectionQuery("from KnowledgeLevel kl " +
                         "where kl.levelOrdinal = :levelOrdinal", KnowledgeLevel.class)
                 .setParameter("levelOrdinal", yearGroupRankInt)

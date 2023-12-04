@@ -17,7 +17,8 @@ import java.util.Set;
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "name"),
-                @NamedAttributeNode(value = "serviceCategory", subgraph = "serviceCategory.WithName")
+                @NamedAttributeNode(value = "serviceCategory", subgraph = "serviceCategory.WithName"),
+                @NamedAttributeNode(value = "levelOrdinal")
         },
         subgraphs = {
                 @NamedSubgraph(
