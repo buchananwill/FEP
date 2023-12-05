@@ -9,7 +9,6 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanJoin;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
-import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProduct;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductDelivery;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
@@ -17,7 +16,6 @@ import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 import com.futuredyme.Data.Tessellation.TessellationSolver;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.ScheduleService;
 import jakarta.annotation.PostConstruct;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -94,11 +92,11 @@ public class AssignServiceProviders {
 
                 List<ServiceProductCycle> cyclesList = new ArrayList<>(nextSubjectSet);
                 List<ServiceProductCycle> serviceProductCycles = nextSubjectSet.stream()
-                        .filter(lessonCycle -> lessonCycle.getDomainBandwidthToken().getValue() > 0)
+                        .filter(lessonCycle -> lessonCycle.getCategoryBandwidthRecord().getValue() > 0)
                         .toList();
                 for (ServiceProductCycle serviceProductCycle : serviceProductCycles
                 ) {
-                    KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken = serviceProductCycle.getDomainBandwidthToken();
+                    KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken = serviceProductCycle.getCategoryBandwidthRecord();
                     if (!tokenSet.contains(knowledgeDomainBandwidthToken)) {
                         float requiredTeachersNumber = knowledgeDomainBandwidthToken.getValue();
                         for (int teacher = 1; teacher < requiredTeachersNumber; teacher++) {
@@ -139,7 +137,7 @@ public class AssignServiceProviders {
                                 .getContents()
                                 .stream()
                                 .map(cycleFactoryCanTessellate -> (ServiceProductCycle) cycleFactoryCanTessellate)
-                                .forEach(serviceProductCycle -> serviceProductCycle.getAllProducts().forEach(serviceProduct -> {
+                                .forEach(serviceProductCycle -> serviceProductCycle.getServiceProducts().forEach(serviceProduct -> {
                                     clearanceList.addAll(serviceProduct.clearDeliveries());
                                 }));
                     }
@@ -154,7 +152,7 @@ public class AssignServiceProviders {
                                 .getContents()
                                 .stream()
                                 .map(cycleFactoryCanTessellate -> (ServiceProductCycle) cycleFactoryCanTessellate)
-                                .forEach(serviceProductCycle -> serviceProductCycle.getAllProducts().forEach(serviceProduct -> {
+                                .forEach(serviceProductCycle -> serviceProductCycle.getServiceProducts().forEach(serviceProduct -> {
                                     serviceProduct.setProviderPartyRole(poll);
                                 }));
                     }

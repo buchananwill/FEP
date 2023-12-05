@@ -8,6 +8,22 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
+@NamedEntityGraph(
+        name = ServiceProduct.SERVICE_PRODUCT_GRAPH,
+        attributeNodes = {
+                @NamedAttributeNode(value = "id"),
+//                @NamedAttributeNode(value = "serviceProductCycle", subgraph = "serviceProductCycle.subgraph")
+        }
+//        subgraphs = {
+//                @NamedSubgraph(
+//                        name = "serviceProductCycle.subgraph",
+//                        attributeNodes = {
+//                                @NamedAttributeNode(value = "id")
+//                        }
+//                )
+//        }
+)
+
 @Entity
 @Table(
         uniqueConstraints = {
@@ -22,32 +38,31 @@ import java.util.*;
 )
 public class ServiceProduct implements Comparable<ServiceProduct> {
 
-    @ManyToOne
+    public static final String SERVICE_PRODUCT_GRAPH = "ServiceProduct.graph";
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "provider_party_id")
     Party providerParty;
     @Id
     @GeneratedValue
     private Long id;
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "schedule_version_id", nullable = false)
     private Schedule schedule;
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(
             name = "service_product_cycle_id"
     )
     private ServiceProductCycle serviceProductCycle;
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cycle_subspan_group_id")
     private CycleSubspanGroup cycleSubSpanGroup;
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "provider_party_role_id")
     private ProviderPartyRole providerPartyRole;
     @OneToMany(mappedBy = "serviceProduct", cascade = {CascadeType.ALL})
     private List<ServiceProductDelivery> serviceProductDeliveries = new ArrayList<>();
-
     protected ServiceProduct() {
     }
-
     public ServiceProduct(CycleSubspanGroup cycleSubSpanGroup, ProviderPartyRole providerPartyRole, ServiceProductCycle serviceProductCycle) {
         this.serviceProductCycle = serviceProductCycle;
         this.providerPartyRole = providerPartyRole;
@@ -55,13 +70,34 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
         this.cycleSubSpanGroup = cycleSubSpanGroup;
     }
 
-    public void setScheduleVersion(Schedule schedule) {
+    public Long getId() {
+        return id;
+    }
+
+    protected void setId(Long id) {
+        this.id = id;
+    }
+
+    public Schedule getSchedule() {
+        return schedule;
+    }
+
+    public void setSchedule(Schedule schedule) {
         this.schedule = schedule;
         generateDeliveries();
     }
 
     public CycleSubspanGroup getCycleSubSpanGroup() {
         return cycleSubSpanGroup;
+    }
+
+    /**
+     * The Java runtime identity of a ServiceProduct is derived from its CycleSubspanGroup. This must only be changed in a single database round-trip transaction.
+     * */
+    public void setCycleSubSpanGroup(CycleSubspanGroup cycleSubSpanGroup) {
+        if (!this.serviceProductDeliveries.isEmpty()) throw new IllegalStateException("Service Product Deliveries must be cleared before changing Provider Party.");
+        this.cycleSubSpanGroup = cycleSubSpanGroup;
+
     }
 
     public Party getProviderParty() {
@@ -72,17 +108,15 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
         this.providerParty = providerParty;
     }
 
-    public Schedule getScheduleVersion() {
-        return schedule;
+    public ProviderPartyRole getProviderPartyRole() {
+        return providerPartyRole;
     }
 
-    /**
-     * The Java runtime identity of a ServiceProduct is derived from its CycleSubspanGroup. This must only be changed in a single database round-trip transaction.
-     * */
-    public void setCycleSubSpanGroup(CycleSubspanGroup cycleSubSpanGroup) {
+    public void setProviderPartyRole(ProviderPartyRole providerPartyRole) {
         if (!this.serviceProductDeliveries.isEmpty()) throw new IllegalStateException("Service Product Deliveries must be cleared before changing Provider Party.");
-        this.cycleSubSpanGroup = cycleSubSpanGroup;
-
+        this.providerPartyRole = providerPartyRole;
+        setProviderParty(providerPartyRole.getPartyAssignedToRole());
+       generateDeliveries();
     }
 
     /**
@@ -96,17 +130,6 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
                 .map(cycleSubspan -> new ServiceProductDelivery(this, cycleSubspan))
                 .forEach(serviceProductDeliveries::add);
 
-    }
-
-    public ProviderPartyRole getProviderPartyRole() {
-        return providerPartyRole;
-    }
-
-    public void setProviderPartyRole(ProviderPartyRole providerPartyRole) {
-        if (!this.serviceProductDeliveries.isEmpty()) throw new IllegalStateException("Service Product Deliveries must be cleared before changing Provider Party.");
-        this.providerPartyRole = providerPartyRole;
-        setProviderParty(providerPartyRole.getPartyAssignedToRole());
-       generateDeliveries();
     }
 
     public Set<ServiceProductDelivery> clearDeliveries() {
@@ -145,7 +168,7 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
 
     protected void setServiceProductCycle(ServiceProductCycle serviceProductCycle) {
         this.serviceProductCycle = serviceProductCycle;
-        setScheduleVersion(serviceProductCycle.getScheduleVersion());
+        setSchedule(serviceProductCycle.getSchedule());
     }
 
     public List<ServiceProductDelivery> getServiceProductDeliveries() {
@@ -158,7 +181,16 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
 
     @PrePersist
     private void validateAttributes() {
-        if (!getScheduleVersion().equals(getServiceProductCycle().getScheduleVersion())) throw new IllegalStateException("Schedule version must match across ServiceProduct and ServiceProductCycle");
+        if (!getScheduleVersion().equals(getServiceProductCycle().getSchedule())) throw new IllegalStateException("Schedule version must match across ServiceProduct and ServiceProductCycle");
         if (!this.providerParty.equals(this.providerPartyRole.getPartyAssignedToRole())) throw new IllegalStateException("Provider Role must match Party Id assigned to that role.");
+    }
+
+    public Schedule getScheduleVersion() {
+        return schedule;
+    }
+
+    public void setScheduleVersion(Schedule schedule) {
+        this.schedule = schedule;
+
     }
 }

@@ -117,7 +117,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     public void setProviderBandwidth(KnowledgeDomainBandwidthToken providerBandwidth) {
-        this.serviceProductCycle.setProviderBandwidth(providerBandwidth);
+        this.serviceProductCycle.setCategoryBandwidthRecord(providerBandwidth);
     }
 
     public boolean isDomainConstraint() {
@@ -253,13 +253,13 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     @Override
     public int getTotalTaskBandwidth() {
         if (boxToConstrainCycle == null) return 1;
-        return serviceProductCycle.getDomainBandwidthToken().getValue();
+        return serviceProductCycle.getCategoryBandwidthRecord().getValue();
     }
 
     @Override
     public int getMaxTaskBandwidth() {
         if (boxToConstrainCycle == null) return 1;
-        return serviceProductCycle.getDomainBandwidthToken().getValue();
+        return serviceProductCycle.getCategoryBandwidthRecord().getValue();
     }
 
     @Override
@@ -414,7 +414,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     public KnowledgeDomainBandwidthToken getCategoryBandwidthToken() {
-        return this.serviceProductCycle.getDomainBandwidthToken();
+        return this.serviceProductCycle.getCategoryBandwidthRecord();
     }
 
     public ServiceProductCycleSchema getServiceProductCycleSchema() {

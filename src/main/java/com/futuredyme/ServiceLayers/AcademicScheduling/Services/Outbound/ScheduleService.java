@@ -4,7 +4,6 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Functions.KnowledgeDomainBa
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.BuildMetric;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.QueueTreeNode;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.ServiceProductCycleNodeLink;
-import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanJoin;
@@ -12,9 +11,11 @@ import com.futuredyme.Data.Generic.ServiceScheduling.Schedule;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProduct;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductDelivery;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.*;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
 import com.futuredyme.Utils.StringUtils;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -35,16 +36,19 @@ public class ScheduleService {
         this.sessionFactory = sessionFactory;
     }
 
-    public List<LessonCycleDTO> getAllLessonCycles(Integer id) {
+    public List<LessonCycleDTO> getAllLessonCycles(Integer scheduleId) {
         List<LessonCycleDTO> responseList = new ArrayList<>();
         sessionFactory.inTransaction(session -> {
-            List<ServiceProductCycle> fromServiceProductCycle = session.createSelectionQuery("from ServiceProductCycle spc " +
-                            "join Schedule s on spc.schedule = s " +
-                            "where s.id = :id", ServiceProductCycle.class)
-                    .setParameter("id", id)
-                    .getResultList();
+            List<ServiceProductDelivery> serviceProductDeliveriesByScheduleId = HibernateQuery.findServiceProductDeliveriesByScheduleId(session, scheduleId);
 
-            fromServiceProductCycle.stream().map(this::extractLessonCycleDTO).forEach(responseList::add);
+            Set<Long> serviceProductIds = serviceProductDeliveriesByScheduleId.stream().map(ServiceProductDelivery::getServiceProduct).map(ServiceProduct::getId).collect(Collectors.toSet());
+
+            List<ServiceProduct> serviceProductsById = HibernateQuery.findServiceProductsById(session, serviceProductIds);
+            Set<UUID> serviceProductCycleIds = serviceProductsById.stream().map(ServiceProduct::getServiceProductCycle).map(ServiceProductCycle::getId).collect(Collectors.toSet());
+
+            List<ServiceProductCycle> serviceProductCyclesById = HibernateQuery.findServiceProductCyclesById(session, serviceProductCycleIds);
+
+//            fromServiceProductCycle.stream().map(ServiceProductCycle::extractLessonCycleDTO).forEach(responseList::add);
 
         });
         responseList.sort(Comparator.comparing(LessonCycleDTO::name));
@@ -100,7 +104,7 @@ public class ScheduleService {
         List<StringIntegerTuple> knowledgeDomainNameBandwidthMap = collect.entrySet().stream().map(knowledgeDomainListEntry ->
                 new StringIntegerTuple(
                         knowledgeDomainListEntry.getKey().getName(),
-                        knowledgeDomainListEntry.getValue().stream().map(ServiceProductCycleNodeLink::getServiceProductCycle).map(ServiceProductCycle::getDomainBandwidthToken).distinct().mapToInt(KnowledgeDomainBandwidthToken::getValue).map(integer -> integer*taskSize).sum()
+                        knowledgeDomainListEntry.getValue().stream().map(ServiceProductCycleNodeLink::getServiceProductCycle).map(ServiceProductCycle::getCategoryBandwidthRecord).distinct().mapToInt(KnowledgeDomainBandwidthToken::getValue).map(integer -> integer*taskSize).sum()
                 )
         ).toList();
 
@@ -170,7 +174,7 @@ public class ScheduleService {
                 Set<ServiceProductCycle> updatedServiceProductCycles = new HashSet<>();
                 serviceProductList1.stream().map(ServiceProduct::getServiceProductCycle).forEach(updatedServiceProductCycles::add);
                 serviceProductList2.stream().map(ServiceProduct::getServiceProductCycle).forEach(updatedServiceProductCycles::add);
-                updatedServiceProductCycles.stream().map(this::extractLessonCycleDTO).forEach(updatedLessonCycles::add);
+                updatedServiceProductCycles.stream().map(LessonCycleDTO::extractLessonCycleDTO).forEach(updatedLessonCycles::add);
             }
             session.flush();
             returnCode = 201;
@@ -191,21 +195,6 @@ public class ScheduleService {
     private void clearAllDeliveries(List<ServiceProduct> serviceProductList, Session session) {
         serviceProductList.stream().map(ServiceProduct::clearDeliveries).flatMap(Set::stream).forEach(session::remove);
         session.flush();
-    }
-
-    private LessonCycleDTO extractLessonCycleDTO(ServiceProductCycle serviceProductCycle) {
-        Map<Long, String> periodIdToVenuAssignmentUuidMap = serviceProductCycle.getAllSubspans().stream().map(CycleSubspan::getId).collect(Collectors.toMap(
-                key -> key,
-                key -> ""
-        ));
-        int requiredNumberOfPeriods = serviceProductCycle.getServiceProductCycleSchema().getSpanAllocationsPerCycle();
-        String cycleName = serviceProductCycle.getServiceProductCycleSchema().getKnowledgeDomain().getName() +
-                ", Year " +
-                serviceProductCycle.getServiceProductCycleSchema().getKnowledgeLevel().getLevelOrdinal();
-        UUID id = serviceProductCycle.getId();
-        KnowledgeDomain knowledgeDomain = serviceProductCycle.getServiceProductCycleSchema().getKnowledgeDomain();
-        List<Integer> list = serviceProductCycle.getAllProducts().stream().map(ServiceProduct::getProviderPartyRole).map(ProviderPartyRole::getId).toList();
-        return new LessonCycleDTO(periodIdToVenuAssignmentUuidMap, new ArrayList<>(), list, requiredNumberOfPeriods, cycleName, knowledgeDomain.getName(), id.toString() );
     }
 
     public TabularDTO<String, PeriodDTO> getAllPeriodsInCycle() {

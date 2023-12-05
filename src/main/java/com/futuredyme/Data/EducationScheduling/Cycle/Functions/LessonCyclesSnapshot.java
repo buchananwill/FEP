@@ -69,7 +69,7 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
         for (ServiceProductCycle lessonCycle : serviceProductCyclesSnapshot) {
             if (lessonCycle.getSubject().equals(subject)) {
                 if (lessonCycle.stream().anyMatch(timetablePeriod2 -> timetablePeriod2.equals(cycleSubSpan))) {
-                    tokenSet.add(lessonCycle.getDomainBandwidthToken());
+                    tokenSet.add(lessonCycle.getCategoryBandwidthRecord());
                 }
             }
         }

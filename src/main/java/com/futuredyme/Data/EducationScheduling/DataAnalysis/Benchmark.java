@@ -140,11 +140,11 @@ public class Benchmark {
 
             List<ServiceProductCycle> cyclesList = new ArrayList<>(nextSubjectSet);
             List<ServiceProductCycle> serviceProductCycles = nextSubjectSet.stream()
-                    .filter(lessonCycle -> lessonCycle.getDomainBandwidthToken().getValue() > 0)
+                    .filter(lessonCycle -> lessonCycle.getCategoryBandwidthRecord().getValue() > 0)
                     .toList();
             for (ServiceProductCycle serviceProductCycle : serviceProductCycles
             ) {
-                KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken = serviceProductCycle.getDomainBandwidthToken();
+                KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken = serviceProductCycle.getCategoryBandwidthRecord();
                 if (!tokenSet.contains(knowledgeDomainBandwidthToken)) {
                 float requiredTeachersNumber = knowledgeDomainBandwidthToken.getValue();
                 for (int teacher = 1; teacher < requiredTeachersNumber; teacher++) {

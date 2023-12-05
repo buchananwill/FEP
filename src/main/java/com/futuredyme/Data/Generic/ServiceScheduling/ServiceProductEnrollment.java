@@ -43,7 +43,7 @@ public class ServiceProductEnrollment {
 
     public void setServiceProductCycleEnrollment(ServiceProductCycleEnrollment serviceProductCycleEnrollment) {
         this.serviceProductCycleEnrollment = serviceProductCycleEnrollment;
-        this.setScheduleVersion(serviceProductCycleEnrollment.getServiceProductCycle().getScheduleVersion());
+        this.setScheduleVersion(serviceProductCycleEnrollment.getServiceProductCycle().getSchedule());
     }
 
     public Party getParty() {

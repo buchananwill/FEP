@@ -21,10 +21,10 @@ public class BuildMetric {
     @JoinColumn(name = "schedule_id")
     private Schedule schedule;
 
-    @OneToMany(mappedBy = "buildMetric", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "buildMetric", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<ServiceProductCycleInfinityCount> serviceProductCycleInfinityCounts = new HashSet<>();
 
-    @OneToMany(mappedBy = "buildMetric", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "buildMetric", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("nodeNumber")
     private Set<QueueTreeNode> queueTreeNodes = new HashSet<>();
 

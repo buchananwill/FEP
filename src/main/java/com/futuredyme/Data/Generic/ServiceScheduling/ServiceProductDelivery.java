@@ -7,29 +7,78 @@ import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import jakarta.persistence.*;
 
 import java.util.Objects;
-
+@NamedEntityGraph(
+        name = ServiceProductDelivery.SERVICE_PRODUCT_DELIVERY_GRAPH,
+        attributeNodes = {
+                @NamedAttributeNode(value = "id"),
+                @NamedAttributeNode(value = "schedule", subgraph = "schedule.subgraph"),
+                @NamedAttributeNode(value = "cycleSubspan", subgraph = "cycleSubspan.subgraph"),
+                @NamedAttributeNode(value = "providerPartyRole", subgraph = "providerPartyRole.subgraph"),
+                @NamedAttributeNode(value = "serviceProduct", subgraph = "serviceProduct.subgraph"),
+                @NamedAttributeNode(value = "party", subgraph = "party.subgraph")
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "schedule.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "cycleSubspan.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "providerPartyRole.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "partyAssignedToRole.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "serviceProduct.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode("id")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "party.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode("id")
+                        }
+                )
+        }
+)
 @Entity
 @Table(name = "ServiceProductDelivery", uniqueConstraints = {
         @UniqueConstraint(name = "uc_serviceproductdelivery", columnNames = {"schedule_id", "cycle_subspan_id", "party_id"})
 })
 public class ServiceProductDelivery {
+    public static final String SERVICE_PRODUCT_DELIVERY_GRAPH = "ServiceProductDelivery.graph";
     @Id
     @GeneratedValue
     private Long id;
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     @JoinColumn(name = "schedule_id")
     private Schedule schedule;
 
     @ManyToOne
     private ServiceProduct serviceProduct;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "cycle_subspan_id", nullable = false)
     private CycleSubspan cycleSubspan;
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "provider_party_role_id")
     private ProviderPartyRole providerPartyRole;
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "party_id", nullable = false)
     private Party party;
 

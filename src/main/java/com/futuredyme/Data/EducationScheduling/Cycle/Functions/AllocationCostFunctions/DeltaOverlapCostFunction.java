@@ -68,7 +68,7 @@ public class DeltaOverlapCostFunction extends AllocationCostFunction {
     private Collection<ServiceProductCycle> getExistingExclusions(ServiceProductCycle serviceProductCycle, SubjectConcurrencySnapshot registrySnapshot) {
 
         Collection<ServiceProductCycle> existingExclusions = new HashSet<>();
-        serviceProductCycle.getAllProducts().forEach(lessonTime -> {
+        serviceProductCycle.getServiceProducts().forEach(lessonTime -> {
             Set<ServiceProductCycle> exclusions = registrySnapshot.getCycleOverlaps(serviceProductCycle.getSubject(), lessonTime.getCycleSubspanGroup());
             existingExclusions.addAll(exclusions);
         });

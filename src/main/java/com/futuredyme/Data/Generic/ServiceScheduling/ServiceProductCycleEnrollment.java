@@ -65,7 +65,7 @@ public class ServiceProductCycleEnrollment implements LongIdentifiable {
 
     protected void setUserPartyRole(UserPartyRole userPartyRole) {
         this.userPartyRole = userPartyRole;
-        serviceProductCycle.getAllProducts().forEach(serviceProduct -> {
+        serviceProductCycle.getServiceProducts().forEach(serviceProduct -> {
                     serviceProduct.getCycleSubspanGroup().getCycleSubSpans().forEach(cycleSubspan -> serviceProductEnrollments.add(
                                     new ServiceProductEnrollment(
                                             this,

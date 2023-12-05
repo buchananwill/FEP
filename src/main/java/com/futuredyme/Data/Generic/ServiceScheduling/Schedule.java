@@ -29,26 +29,15 @@ public class Schedule {
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = false;
 
-    @OneToMany(mappedBy = "schedule",cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "schedule",cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<ServiceProductCycle> serviceProductCycles = new LinkedHashSet<>();
 
-    @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<ServiceProductEnrollment> serviceProductEnrollments = new ArrayList<>();
 
-    @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+
     private List<ServiceProductDelivery> serviceProductDeliveries = new ArrayList<>();
-
-    @OneToOne(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
-    private BuildMetric buildMetric;
-
-    public BuildMetric getBuildMetric() {
-        return buildMetric;
-    }
-
-    public Schedule setBuildMetric(BuildMetric buildMetric) {
-        this.buildMetric = buildMetric;
-        return this;
-    }
 
     public Schedule() {
     }
@@ -57,10 +46,6 @@ public class Schedule {
         setCreationDateTime(localDateTime);
     }
 
-    @Bean
-    public static Schedule getSchedule() {
-        return new Schedule(LocalDateTime.now());
-    }
 
     public List<ServiceProductDelivery> getServiceProductDeliveries() {
         return serviceProductDeliveries;
