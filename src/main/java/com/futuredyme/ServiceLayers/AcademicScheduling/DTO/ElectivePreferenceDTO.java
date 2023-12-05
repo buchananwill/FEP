@@ -61,7 +61,7 @@ public final class ElectivePreferenceDTO {
         return assignedCarouselOptionId;
     }
 
-    public boolean isActive() {
+    public boolean getIsActive() {
         return isActive;
     }
 
@@ -75,7 +75,7 @@ public final class ElectivePreferenceDTO {
                 Objects.equals(this.courseId, that.getCourseId()) &&
                 Objects.equals(this.preferencePosition, that.getPreferencePosition()) &&
                 Objects.equals(this.assignedCarouselOptionId, that.getAssignedCarouselOptionId()) &&
-                this.isActive == that.isActive();
+                this.isActive == that.getIsActive();
     }
 
     @Override

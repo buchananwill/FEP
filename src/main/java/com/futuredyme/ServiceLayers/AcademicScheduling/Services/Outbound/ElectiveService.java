@@ -206,7 +206,7 @@ public class ElectiveService {
                 if (integerServiceProductCycleOrderItemMap == null ) continue;
                 ServiceProductCycleOrderItem serviceProductCycleOrderItem = integerServiceProductCycleOrderItemMap.get(preferencePosition);
                 if (serviceProductCycleOrderItem == null) continue;
-                serviceProductCycleOrderItem.setActive(electivePreferenceDTO.isActive());
+                serviceProductCycleOrderItem.setActive(electivePreferenceDTO.getIsActive());
                 serviceProductCycleOrderItem.setCarouselOption(idMap.get(electivePreferenceDTO.getAssignedCarouselOptionId()));
                 updatedRankings.add(serviceProductCycleOrderItem.getServiceProductCycleOrder());
             }
