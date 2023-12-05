@@ -45,11 +45,18 @@ import java.util.Objects;
                 @NamedSubgraph(
                         name = "serviceProduct.subgraph",
                         attributeNodes = {
-                                @NamedAttributeNode("id")
+                                @NamedAttributeNode("id"),
+                                @NamedAttributeNode(value = "serviceProductCycle", subgraph = "serviceProductCycle.subgraph")
                         }
                 ),
                 @NamedSubgraph(
                         name = "party.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode("id")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "serviceProductCycle.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode("id")
                         }

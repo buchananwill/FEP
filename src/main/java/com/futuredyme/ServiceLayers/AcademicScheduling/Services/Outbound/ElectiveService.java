@@ -110,7 +110,7 @@ public class ElectiveService {
             for (CarouselOption option : carousel.getOptions()) {
                 Integer optionId = option.getId();
                 UUID courseUuid = option.getServiceProductCycleSchema().getId();
-                String courseDescription = ElectiveDTO.getElectiveDescription(idMap.get(courseUuid).getServiceProductType());
+                String courseDescription = ElectiveDTO.getSubjectDescription(idMap.get(courseUuid).getServiceProductType());
                 Integer carouselOrdinal = option.getCarousel().getCarouselOrdinal();
                 ElectiveDTO nextElectiveDTO = new ElectiveDTO().setId(optionId).setCarouselOrdinal(carouselOrdinal).setCourseId(courseUuid.toString()).setName(courseDescription);
                 responseMap.put(optionId, nextElectiveDTO);

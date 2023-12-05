@@ -24,7 +24,7 @@ public class ElectiveDTO {
     }
 
     @NotNull
-    public static String getElectiveDescription(ServiceProductType mappedElement) {
+    public static String getSubjectDescription(ServiceProductType mappedElement) {
         String string = mappedElement.getName();
         int indexOf = string.indexOf(": ")+1;
         String substring2 = string.substring(indexOf).replace("_", " ").trim();

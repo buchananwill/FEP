@@ -8,6 +8,7 @@ import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanJoin;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.SpanAllocation;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProduct;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductDelivery;
@@ -230,10 +231,24 @@ public class HibernateQuery {
     }
 
     public static List<ServiceProductCycle> findServiceProductCyclesById(Session session, Set<UUID> serviceProductCycleIds) {
-
+        RootGraph<ServiceProductCycle> entityGraph = session.createEntityGraph(ServiceProductCycle.class, ServiceProductCycle.SERVICE_PRODUCT_CYCLE_GRAPH);
         return session.createSelectionQuery("from ServiceProductCycle spc " +
                 "where spc.id in :idSet", ServiceProductCycle.class)
                 .setParameter("idSet", serviceProductCycleIds)
+                .setEntityGraph(entityGraph, GraphSemantic.FETCH)
                 .getResultList();
+    }
+
+    public static Map<UUID, List<SpanAllocation>> findSpanAllocationsByServiceProductCycleSchemaIds(Session session, Set<UUID> serviceProductCycleSchemaIds) {
+        RootGraph<SpanAllocation> entityGraph = session.createEntityGraph(SpanAllocation.class, SpanAllocation.SPAN_ALLOCATION_GRAPH);
+        List<SpanAllocation> spanAllocationList = session.createSelectionQuery("from SpanAllocation sa " +
+                        "join ServiceProductCycleSchema spcs on sa.serviceProductCycleSchema.id = spcs.id " +
+                        "where spcs.id in :idSet", SpanAllocation.class)
+                .setEntityGraph(entityGraph, GraphSemantic.FETCH)
+                .setParameter("idSet", serviceProductCycleSchemaIds)
+                .getResultList();
+
+        Map<UUID, List<SpanAllocation>> serviceProductCycleSchemaIdToSpanAllocationSet = spanAllocationList.stream().distinct().collect(Collectors.groupingBy(spanAllocation -> spanAllocation.getServiceProductCycleSchema().getId()));
+        return serviceProductCycleSchemaIdToSpanAllocationSet;
     }
 }

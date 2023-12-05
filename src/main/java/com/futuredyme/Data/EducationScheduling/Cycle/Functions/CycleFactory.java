@@ -311,7 +311,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     public ServiceProductCycle build() {
         if (!this.serviceProductCycle.getCompletedStatus()) {
             addToLog("Number of periods in this cycle: " + serviceProductCycle.stream().count());
-            if (serviceProductCycleSchema.getSpanAllocationsPerCycle() != serviceProductCycle.getAllSubspans().size())
+            if (serviceProductCycleSchema.getSpanAllocationsPerCycle() != serviceProductCycle.getAllCycleSubspans().size())
                 throw new IllegalStateException(
                         "Cannot build " +
                                 this.serviceProductCycle +

@@ -2,11 +2,13 @@ package com.futuredyme.Data.Generic.ServiceScheduling;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @NamedEntityGraph(
         name = ServiceProduct.SERVICE_PRODUCT_GRAPH,
@@ -192,5 +194,10 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
     public void setScheduleVersion(Schedule schedule) {
         this.schedule = schedule;
 
+    }
+
+    public Set<CycleSubspan> getCycleSubspans() {
+        if (!serviceProductDeliveries.isEmpty()) return serviceProductDeliveries.stream().map(ServiceProductDelivery::getCycleSubspan).collect(Collectors.toCollection(TreeSet::new));
+        else return cycleSubSpanGroup.getCycleSubSpans();
     }
 }

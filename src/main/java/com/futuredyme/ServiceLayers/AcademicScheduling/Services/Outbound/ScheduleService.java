@@ -9,6 +9,7 @@ import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanJoin;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schedule;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.SpanAllocation;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProduct;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductDelivery;
@@ -41,14 +42,18 @@ public class ScheduleService {
         sessionFactory.inTransaction(session -> {
             List<ServiceProductDelivery> serviceProductDeliveriesByScheduleId = HibernateQuery.findServiceProductDeliveriesByScheduleId(session, scheduleId);
 
-            Set<Long> serviceProductIds = serviceProductDeliveriesByScheduleId.stream().map(ServiceProductDelivery::getServiceProduct).map(ServiceProduct::getId).collect(Collectors.toSet());
+            Map<ServiceProductCycle, List<ServiceProductDelivery>> serviceProductCycleListMap = serviceProductDeliveriesByScheduleId.stream().collect(Collectors.groupingBy(serviceProductDelivery -> serviceProductDelivery.getServiceProduct().getServiceProductCycle()));
 
-            List<ServiceProduct> serviceProductsById = HibernateQuery.findServiceProductsById(session, serviceProductIds);
-            Set<UUID> serviceProductCycleIds = serviceProductsById.stream().map(ServiceProduct::getServiceProductCycle).map(ServiceProductCycle::getId).collect(Collectors.toSet());
+            List<ServiceProductCycle> serviceProductCyclesById = HibernateQuery.findServiceProductCyclesById(session, serviceProductCycleListMap.keySet().stream().map(ServiceProductCycle::getId).collect(Collectors.toSet()));
 
-            List<ServiceProductCycle> serviceProductCyclesById = HibernateQuery.findServiceProductCyclesById(session, serviceProductCycleIds);
+            Map<ServiceProductCycle, UUID> serviceProductCycleToSchemaUUIDMap = serviceProductCyclesById.stream().collect(Collectors.toMap(
+                    item -> item,
+                    item -> item.getServiceProductCycleSchema().getId()
+            ));
 
-//            fromServiceProductCycle.stream().map(ServiceProductCycle::extractLessonCycleDTO).forEach(responseList::add);
+            Map<UUID, List<SpanAllocation>> spanAllocationsByServiceProductCycleSchemaIds = HibernateQuery.findSpanAllocationsByServiceProductCycleSchemaIds(session, new HashSet<>(serviceProductCycleToSchemaUUIDMap.values()));
+
+            serviceProductCyclesById.stream().map(serviceProductCycle -> LessonCycleDTO.extractLessonCycleDTOWithMaps(serviceProductCycle, serviceProductCycleListMap, serviceProductCycleToSchemaUUIDMap, spanAllocationsByServiceProductCycleSchemaIds)).forEach(responseList::add);
 
         });
         responseList.sort(Comparator.comparing(LessonCycleDTO::name));

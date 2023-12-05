@@ -23,7 +23,52 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 
-
+@NamedEntityGraph(
+        name = ServiceProductCycle.SERVICE_PRODUCT_CYCLE_GRAPH,
+        attributeNodes = {
+                @NamedAttributeNode(value = "id"),
+                @NamedAttributeNode(value = "schedule", subgraph = "schedule.subgraph"),
+                @NamedAttributeNode(value = "serviceProductCycleSchema", subgraph = "serviceProductCycleSchema.subgraph")
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "schedule.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "serviceProductCycleSchema.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "serviceProductType", subgraph = "serviceProductType.subgraph")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "serviceProductType.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "name"),
+                                @NamedAttributeNode(value = "knowledgeDomain", subgraph = "knowledgeDomain.subgraph"),
+                                @NamedAttributeNode(value = "knowledgeLevel", subgraph = "knowledgeLevel.subgraph")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "knowledgeDomain.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "name")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "knowledgeLevel.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "levelOrdinal")
+                        }
+                )
+        }
+)
 @Entity
 public class ServiceProductCycle implements CanTessellate<CycleFactory>{
 
@@ -163,14 +208,17 @@ public class ServiceProductCycle implements CanTessellate<CycleFactory>{
     }
 
     public boolean addProduct(CycleSubspanGroup cycleSubSpanGroup) {
-        Set<CycleSubspan> allPeriodsCurrent = getAllSubspans();
+        Set<CycleSubspan> allPeriodsCurrent = getAllCycleSubspans();
         if (cycleSubSpanGroup.streamPeriods().anyMatch(allPeriodsCurrent::contains)) return false;
         this.serviceProducts.add(new ServiceProduct(cycleSubSpanGroup, providerPartyRoleProxy, this));
         return true;
     }
 
-    public Set<CycleSubspan> getAllSubspans() {
-        return serviceProducts.stream().sorted().map(ServiceProduct::getCycleSubspanGroup).flatMap(CycleSubspanGroup::streamPeriods).collect(Collectors.toCollection(TreeSet::new));
+    public Set<CycleSubspan> getAllCycleSubspans() {
+        return serviceProducts.stream().sorted()
+                .map(ServiceProduct::getCycleSubspans)
+                .flatMap(Set::stream)
+                .collect(Collectors.toCollection(TreeSet::new));
     }
 
     public boolean removeProduct(CycleSubspanGroup cycleSubSpanGroup) {
@@ -179,12 +227,12 @@ public class ServiceProductCycle implements CanTessellate<CycleFactory>{
 
     @Override
     public Set<Worker<CycleFactory>> getShape() {
-        return getAllSubspans().stream().map(CycleFactoryWorker::new).collect(Collectors.toCollection(TreeSet::new));
+        return getAllCycleSubspans().stream().map(CycleFactoryWorker::new).collect(Collectors.toCollection(TreeSet::new));
     }
 
     @Override
     public int getSize() {
-        return getAllSubspans().size();
+        return getAllCycleSubspans().size();
     }
 
     @Override
