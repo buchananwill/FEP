@@ -69,7 +69,7 @@ public class RestController {
     }
 
     @PutMapping("/electives/option-block-assignments")
-    public Map<Integer, List<ElectivePreferenceDTO>> putUpdatedCarouselAssignments(@RequestBody Map<Integer, List<ElectivePreferenceDTO>> updatedCarouselAssignments) {
+    public Map<Integer, List<ElectivePreferenceDTO>> putUpdatedCarouselAssignments(@RequestBody List<ElectivePreferenceDTO> updatedCarouselAssignments) {
         return electiveService.putCarouselAssignments(updatedCarouselAssignments);
 
     }
