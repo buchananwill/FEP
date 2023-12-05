@@ -10,7 +10,7 @@ public final class ElectivePreferenceDTO {
     private final String courseId;
     private final Integer preferencePosition;
     private final Integer assignedCarouselOptionId;
-    private final boolean isActive;
+    private final boolean active;
 
     // Add a comment to force a commit.
     public ElectivePreferenceDTO(
@@ -28,7 +28,7 @@ public final class ElectivePreferenceDTO {
         this.courseId = courseId;
         this.preferencePosition = preferencePosition;
         this.assignedCarouselOptionId = assignedCarouselOptionId;
-        this.isActive = isActive;
+        this.active = isActive;
     }
 
     public static ElectivePreferenceDTO extract(ServiceProductCycleOrderItem serviceProductCycleOrderItem) {
@@ -62,8 +62,8 @@ public final class ElectivePreferenceDTO {
         return assignedCarouselOptionId;
     }
 
-    public boolean getIsActive() {
-        return isActive;
+    public boolean isActive() {
+        return active;
     }
 
     @Override
@@ -76,12 +76,12 @@ public final class ElectivePreferenceDTO {
                 Objects.equals(this.courseId, that.getCourseId()) &&
                 Objects.equals(this.preferencePosition, that.getPreferencePosition()) &&
                 Objects.equals(this.assignedCarouselOptionId, that.getAssignedCarouselOptionId()) &&
-                this.isActive == that.getIsActive();
+                this.active == that.isActive();
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(userRoleId, courseName, courseId, preferencePosition, assignedCarouselOptionId, isActive);
+        return Objects.hash(userRoleId, courseName, courseId, preferencePosition, assignedCarouselOptionId, active);
     }
 
     @Override
@@ -92,7 +92,7 @@ public final class ElectivePreferenceDTO {
                 "courseId=" + courseId + ", " +
                 "preferencePosition=" + preferencePosition + ", " +
                 "assignedCarouselOptionId=" + assignedCarouselOptionId + ", " +
-                "isActive=" + isActive + ']';
+                "isActive=" + active + ']';
     }
 
 }
