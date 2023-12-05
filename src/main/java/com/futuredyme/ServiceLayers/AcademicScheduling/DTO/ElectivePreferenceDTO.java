@@ -12,6 +12,7 @@ public final class ElectivePreferenceDTO {
     private final Integer assignedCarouselOptionId;
     private final boolean isActive;
 
+    // Add a comment to force a commit.
     public ElectivePreferenceDTO(
             // Of the service user role:
             Integer userRoleId,
