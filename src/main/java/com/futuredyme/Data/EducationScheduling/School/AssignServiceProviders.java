@@ -53,7 +53,7 @@ public class AssignServiceProviders {
                     GENERAL
             );
 
-            List<CycleSubspanJoin> cycleSubspanJoins = HibernateQuery.getCycleSubspanJoins(session);
+            List<CycleSubspanJoin> cycleSubspanJoins = HibernateQuery.findAllCycleSubspanJoins(session);
 
             TimetableQuery timetableQuery = new TimetableQuery(cycleSubspanJoins);
 

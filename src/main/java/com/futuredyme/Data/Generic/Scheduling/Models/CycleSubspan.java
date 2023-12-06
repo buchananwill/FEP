@@ -1,6 +1,5 @@
 package com.futuredyme.Data.Generic.Scheduling.Models;
 
-import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 
@@ -12,17 +11,17 @@ import java.util.Objects;
 import java.util.Set;
 
 @NamedEntityGraph(
-        name = EntityGraphNames.CYCLE_SUBSPANS_AND_TIME_SPANS_AND_PARENT_CYCLE,
+        name = CycleSubspan.CYCLE_SUBSPANS_AND_TIME_SPANS_AND_PARENT_CYCLE,
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "timeSpan", subgraph = "timeSpanGraph"),
+                @NamedAttributeNode(value = "timeSpan", subgraph = "timeSpan.subgraph"),
                 @NamedAttributeNode(value = "parentCycle"),
                 @NamedAttributeNode(value = "description"),
                 @NamedAttributeNode(value = "zeroIndexedCycleDay"),
         },
         subgraphs = {
                 @NamedSubgraph(
-                        name = "timeSpanGraph",
+                        name = "timeSpan.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "startTimeDivision"),
@@ -34,6 +33,7 @@ import java.util.Set;
 @Entity
 public class CycleSubspan implements Comparable<CycleSubspan> {
 
+    public static final String CYCLE_SUBSPANS_AND_TIME_SPANS_AND_PARENT_CYCLE = "cycleSubspansAndTimeSpansAndParentCycle";
     @Basic
     @Id
     private Long id; // persistence ID - generated from content of the object at inception.

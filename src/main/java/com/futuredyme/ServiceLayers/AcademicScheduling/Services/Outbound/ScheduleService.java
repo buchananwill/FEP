@@ -26,6 +26,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.DayOfWeek;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -127,60 +128,85 @@ public class ScheduleService {
 
         );
     }
-
-    public List<LessonCycleDTO> swapTwoPeriods(List<Integer> swapData) {
+/**
+ * Needs only one cycleSubspan ID, and the schedule ID.
+ * TODO Modify Function to operation of a supplied set of ids, rather than fetching them internally.
+ * */
+    public List<LessonCycleDTO> invertPeriodsInADouble(List<Integer> swapData) {
         int returnCode = 500;
         Integer scheduleId = swapData.get(2);
+        Integer firstPeriod = swapData.get(0);
         Transaction tx = null;
         swapData.forEach(swapDatum -> System.out.println("Datum: " + swapDatum));
         List<LessonCycleDTO> updatedLessonCycles = new ArrayList<>();
         try (Session session = sessionFactory.openSession()) {
             tx = session.beginTransaction();
 
-            CycleSubspan cycleSubspan = session.createSelectionQuery("from CycleSubspan css " +
-                            "where css.id = :id1", CycleSubspan.class)
-                    .setParameter("id1", swapData.get(0))
-                    .uniqueResult();
-            List<CycleSubspanGroup> cycleSubspanGroups = cycleSubspan.getCycleSubspanJoins().stream()
-                    .map(CycleSubspanJoin::getCycleSubspanGroup)
-                    .filter(cycleSubspanGroup -> cycleSubspanGroup.getSize() == 2)
-                    .map(CycleSubspanGroup::getCycleSubspanJoins)
-                    .flatMap(Set::stream)
-                    .map(CycleSubspanJoin::getCycleSubspan)
-                    .map(CycleSubspan::getCycleSubspanJoins)
-                    .flatMap(Set::stream)
-                    .map(CycleSubspanJoin::getCycleSubspanGroup)
-                    .filter(cycleSubspanGroup -> cycleSubspanGroup.getSize() == 1)
-                    .distinct()
-                    .toList();
-            if (cycleSubspanGroups.size() == 2) {
-                CycleSubspanGroup cycleSubspanGroup1 = cycleSubspanGroups.get(0);
-                CycleSubspanGroup cycleSubspanGroup2 = cycleSubspanGroups.get(1);
-                List<ServiceProduct> serviceProductList1 = session.createSelectionQuery("from ServiceProduct sp " +
-                                "join CycleSubspanGroup csg on sp.cycleSubSpanGroup = csg " +
-                                "join Schedule s on sp.schedule = s " +
-                                "where csg = :group1 " +
-                                "and s.id = :scheduleId", ServiceProduct.class)
-                        .setParameter("group1", cycleSubspanGroup1)
-                        .setParameter("scheduleId", scheduleId)
-                        .getResultList();
-                List<ServiceProduct> serviceProductList2 = session.createSelectionQuery("from ServiceProduct sp " +
-                                "join CycleSubspanGroup csg on sp.cycleSubSpanGroup = csg " +
-                                "join Schedule s on sp.schedule = s " +
-                                "where csg = :group2 " +
-                                "and s.id = :scheduleId", ServiceProduct.class)
-                        .setParameter("group2", cycleSubspanGroup2)
-                        .setParameter("scheduleId", scheduleId)
-                        .getResultList();
-                clearAllDeliveries(serviceProductList1, session);
-                clearAllDeliveries(serviceProductList2, session);
-                replaceAllDeliveries(serviceProductList1, cycleSubspanGroup2);
-                replaceAllDeliveries(serviceProductList2, cycleSubspanGroup1);
-                Set<ServiceProductCycle> updatedServiceProductCycles = new HashSet<>();
-                serviceProductList1.stream().map(ServiceProduct::getServiceProductCycle).forEach(updatedServiceProductCycles::add);
-                serviceProductList2.stream().map(ServiceProduct::getServiceProductCycle).forEach(updatedServiceProductCycles::add);
-                updatedServiceProductCycles.stream().map(LessonCycleDTO::extractLessonCycleDTO).forEach(updatedLessonCycles::add);
-            }
+            CycleSubspan firstCycleSubspan = HibernateQuery.findCycleSubspanById(session, (long) firstPeriod);
+
+            // Get the joins with the first period involved
+            List<CycleSubspanJoin> firstListOfJoins = HibernateQuery.findCycleSubspanJoinsBySubspanId(session, (long) firstPeriod);
+
+            Set<Integer> cycleSubspanGroupIdSet = firstListOfJoins.stream().map(CycleSubspanJoin::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
+
+            // Get all the groups from these joins
+            List<CycleSubspanGroup> cycleSubspanGroupsByIds = HibernateQuery.findCycleSubspanGroupsByIds(session, cycleSubspanGroupIdSet);
+
+            Set<Integer> groupIdSet = cycleSubspanGroupsByIds.stream().map(CycleSubspanGroup::getId).collect(Collectors.toSet());
+
+            // Get all the joins pertaining to any of these groups
+            List<CycleSubspanJoin> cycleSubspanJoinsByGroupIds = HibernateQuery.findCycleSubspanJoinsByGroupIds(session, groupIdSet);
+
+            // Group the joins according to their group.
+            Map<CycleSubspanGroup, List<CycleSubspanJoin>> cycleSubspanGroupListMap = cycleSubspanJoinsByGroupIds.stream().collect(Collectors.groupingBy(CycleSubspanJoin::getCycleSubspanGroup));
+
+            // Find the first singleton Group
+            CycleSubspanGroup firstCycleSubspanGroup = cycleSubspanGroupListMap.entrySet().stream().filter(entry -> entry.getValue().size() == 1).findFirst().orElseThrow().getKey();
+
+            // Find the group with two joins
+            Optional<Map.Entry<CycleSubspanGroup, List<CycleSubspanJoin>>> cycleSubspanGroupListEntry = cycleSubspanGroupListMap.entrySet().stream().filter(entry -> entry.getValue().size() == 2).findFirst();
+
+            // We should have precisely two cycleSubspans, which are part of a double.
+            List<CycleSubspan> cycleSubspans = cycleSubspanGroupListEntry.orElseThrow().getValue().stream().map(CycleSubspanJoin::getCycleSubspan).distinct().sorted().toList();
+
+            // Find second singleton group
+            CycleSubspan secondCycleSubspan = cycleSubspans.get(0).equals(firstCycleSubspan) ? cycleSubspans.get(1) : cycleSubspans.get(0);
+            List<CycleSubspanJoin> secondListOfJoins = HibernateQuery.findCycleSubspanJoinsBySubspanId(session, secondCycleSubspan.getId());
+            Set<Integer> secondGroupIdSet = secondListOfJoins.stream().map(CycleSubspanJoin::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
+            List<CycleSubspanJoin> secondCompleteJoinsList = HibernateQuery.findCycleSubspanJoinsByGroupIds(session, secondGroupIdSet);
+            Map<CycleSubspanGroup, List<CycleSubspanJoin>> secondGroupListMap = secondCompleteJoinsList.stream().collect(Collectors.groupingBy(CycleSubspanJoin::getCycleSubspanGroup));
+            CycleSubspanGroup secondCycleSubspanGroup = secondGroupListMap.entrySet().stream().filter(entry -> entry.getValue().size() == 1).findFirst().orElseThrow().getKey();
+
+
+            List<ServiceProduct> serviceProductList1 = HibernateQuery.findServiceProductsFromCycleSubspanGroupAndScheduleId(session, firstCycleSubspanGroup, scheduleId);
+            List<ServiceProduct> serviceProductList2 = HibernateQuery.findServiceProductsFromCycleSubspanGroupAndScheduleId(session, secondCycleSubspanGroup, scheduleId);
+
+            List<ServiceProduct> serviceProducts = new ArrayList<>(serviceProductList1);
+            serviceProducts.addAll(serviceProductList2);
+            Set<Long> serviceProductIdSet = serviceProducts.stream().map(ServiceProduct::getId).collect(Collectors.toSet());
+
+            // Find and remove the deliveries.
+            List<ServiceProductDelivery> serviceProductDeliveriesByServiceProductIds = HibernateQuery.findServiceProductDeliveriesByServiceProductIds(session, serviceProductIdSet);
+            serviceProductDeliveriesByServiceProductIds.forEach(session::remove);
+            session.flush();
+
+            // Replace the new deliveries.
+            replaceAllDeliveries(serviceProductList1, secondCycleSubspanGroup);
+            replaceAllDeliveries(serviceProductList2, firstCycleSubspanGroup);
+
+            // Retrieve the data for the Service Product Cycles.
+            Set<UUID> serviceProductCycleIdSet = serviceProducts.stream().map(ServiceProduct::getServiceProductCycle).map(ServiceProductCycle::getId).collect(Collectors.toSet());
+            List<ServiceProductCycle> serviceProductCyclesById = HibernateQuery.findServiceProductCyclesById(session, serviceProductCycleIdSet);
+            Map<ServiceProductCycle, List<ServiceProductDelivery>> serviceProductCycleListMap = HibernateQuery.findServiceProductDeliveriesByServiceProductCycleIdSet(session, serviceProductCycleIdSet).stream().collect(Collectors.groupingBy(spd -> spd.getServiceProduct().getServiceProductCycle()));
+            Map<ServiceProductCycle, UUID> serviceProductCycleToSchemaIdMap = serviceProductCycleListMap.keySet().stream().collect(Collectors.toMap(
+                    Function.identity(),
+                    serviceProductCycle -> serviceProductCycle.getServiceProductCycleSchema().getId()
+            ));
+            Map<UUID, List<SpanAllocation>> spanAllocationsByServiceProductCycleSchemaIds = HibernateQuery.findSpanAllocationsByServiceProductCycleSchemaIds(session, new HashSet<>(serviceProductCycleToSchemaIdMap.values()));
+
+            // Map the data to the LessonCycleDTOs
+            serviceProductCyclesById.stream().map(serviceProductCycle -> LessonCycleDTO.extractLessonCycleDTOWithMaps(serviceProductCycle, serviceProductCycleListMap, serviceProductCycleToSchemaIdMap, spanAllocationsByServiceProductCycleSchemaIds)).forEach(updatedLessonCycles::add);
+
             session.flush();
             returnCode = 201;
 
@@ -190,11 +216,24 @@ public class ScheduleService {
         return updatedLessonCycles;
     }
 
-    private static void replaceAllDeliveries(List<ServiceProduct> serviceProductList1, CycleSubspanGroup cycleSubspanGroup2) {
-        for (ServiceProduct serviceProduct : serviceProductList1) {
-            serviceProduct.setCycleSubSpanGroup(cycleSubspanGroup2);
-            serviceProduct.generateDeliveries();
+    private static CycleSubspanGroup getCycleSubspanGroup(Map<Integer, List<CycleSubspanJoin>> groupIdToJoinsMap, int sizeOfGroup) {
+        Map.Entry<Integer, List<CycleSubspanJoin>> integerListEntry = groupIdToJoinsMap.entrySet().stream().filter(csjEntry -> csjEntry.getValue().size() == sizeOfGroup).findFirst().orElseThrow();
+        return integerListEntry.getValue().get(0).getCycleSubspanGroup();
+    }
+
+    @NotNull
+    private static Map<Integer, List<CycleSubspanJoin>> getCycleSubspanGroupIdListMap(List<CycleSubspanJoin> cycleSubspanJoinList) {
+        Map<Integer, List<CycleSubspanJoin>> groupIdToJoinsMap = cycleSubspanJoinList.stream().collect(Collectors.groupingBy(csj -> csj.getCycleSubspanGroup().getId()));
+        return groupIdToJoinsMap;
+    }
+
+    private static List<ServiceProductDelivery> replaceAllDeliveries(List<ServiceProduct> serviceProductList, CycleSubspanGroup cycleSubspanGroup) {
+        List<ServiceProductDelivery> updatedDeliveries = new ArrayList<>();
+        for (ServiceProduct serviceProduct : serviceProductList) {
+            serviceProduct.setCycleSubSpanGroup(cycleSubspanGroup);
+            updatedDeliveries.addAll(serviceProduct.generateDeliveries());
         }
+        return updatedDeliveries;
     }
 
     private void clearAllDeliveries(List<ServiceProduct> serviceProductList, Session session) {

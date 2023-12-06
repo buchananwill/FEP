@@ -14,16 +14,37 @@ import java.util.stream.Collectors;
         name = ServiceProduct.SERVICE_PRODUCT_GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
-//                @NamedAttributeNode(value = "serviceProductCycle", subgraph = "serviceProductCycle.subgraph")
+                @NamedAttributeNode(value = "serviceProductCycle", subgraph = "serviceProductCycle.subgraph"),
+                @NamedAttributeNode(value = "providerPartyRole", subgraph = "providerPartyRole.subgraph"),
+                @NamedAttributeNode(value = "providerParty", subgraph = "providerParty.subgraph")
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "serviceProductCycle.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "serviceProductCycleSchema", subgraph = "serviceProductCycleSchema.subgraph")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "providerPartyRole.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "providerParty.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "serviceProductCycleSchema.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id")
+                        }
+                )
         }
-//        subgraphs = {
-//                @NamedSubgraph(
-//                        name = "serviceProductCycle.subgraph",
-//                        attributeNodes = {
-//                                @NamedAttributeNode(value = "id")
-//                        }
-//                )
-//        }
 )
 
 @Entity
@@ -125,13 +146,13 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
      * Deliveries must be cleared first.
      */
 
-    public void generateDeliveries() {
+    public List<ServiceProductDelivery> generateDeliveries() {
         if (this.providerPartyRole == null || this.cycleSubSpanGroup == null || this.schedule == null || !serviceProductDeliveries.isEmpty()) throw new IllegalStateException("Must have schedule version to generate deliveries.");
         cycleSubSpanGroup.getCycleSubSpans()
                 .stream()
                 .map(cycleSubspan -> new ServiceProductDelivery(this, cycleSubspan))
                 .forEach(serviceProductDeliveries::add);
-
+        return new ArrayList<>(serviceProductDeliveries);
     }
 
     public Set<ServiceProductDelivery> clearDeliveries() {

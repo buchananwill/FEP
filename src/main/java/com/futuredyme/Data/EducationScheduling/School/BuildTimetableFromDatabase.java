@@ -123,7 +123,7 @@ public class BuildTimetableFromDatabase {
             this.schedule = new Schedule(LocalDateTime.now());
         }
 
-        List<CycleSubspanJoin> fromCycleSubspanJoin = HibernateQuery.getCycleSubspanJoins(openSession);
+        List<CycleSubspanJoin> fromCycleSubspanJoin = HibernateQuery.findAllCycleSubspanJoins(openSession);
 
 
         // Fetch Academic Year Knowledge Level list.

@@ -51,9 +51,31 @@ import java.util.Objects;
         }
 
 )
+@NamedEntityGraph(
+        name = CycleSubspanJoin.CYCLE_SUBSPAN_JOIN_WITH_GROUPS_AND_SPANS_ID_ONLY,
+        attributeNodes = {
+                @NamedAttributeNode(value = "cycleSubspan", subgraph = "cycleSubspan.subgraph"),
+                @NamedAttributeNode(value = "cycleSubspanGroup", subgraph = "cycleSubspanGroup.subgraph")
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "cycleSubspan.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "cycleSubspanGroup.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id")
+                        }
+                )
+        }
+)
 @Entity
 public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>{
 
+    public static final String CYCLE_SUBSPAN_JOIN_WITH_GROUPS_AND_SPANS_ID_ONLY = "CycleSubspanJoin.withGroupsAndSpansIdOnly";
     @Id
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private CycleSubspan cycleSubspan;

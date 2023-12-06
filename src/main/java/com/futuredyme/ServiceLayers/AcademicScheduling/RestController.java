@@ -113,7 +113,7 @@ public class RestController {
 
 
 
-        return scheduleService.swapTwoPeriods(swapData);
+        return scheduleService.invertPeriodsInADouble(swapData);
     }
 
     @GetMapping("get-build-metric-dto")
