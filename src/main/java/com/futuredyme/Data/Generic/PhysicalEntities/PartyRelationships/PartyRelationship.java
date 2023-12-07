@@ -84,19 +84,15 @@ public class PartyRelationship {
     }
 
     @Override
-    public int hashCode() {
-        if (id != null) return Objects.hash(id);
-        else return Objects.hash(name);
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof PartyRelationship that)) return false;
+        return Objects.equals(name, that.getName()) && Objects.equals(partyRelationshipType, that.getPartyRelationshipType()) && Objects.equals(fromParty, that.getFromParty()) && Objects.equals(toParty, that.getToParty());
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (obj == this) return true;
-        if (obj == null || obj.getClass() != this.getClass()) return false;
-        var that = (PartyRelationship) obj;
-        if (id != null && that.getId() != null)
-            return id.equals(that.getId());
-        else return Objects.equals(this.name, that.getName());
+    public int hashCode() {
+        return Objects.hash(name, partyRelationshipType, fromParty, toParty);
     }
 
     @Override

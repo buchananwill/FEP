@@ -9,14 +9,73 @@ import java.util.Objects;
 @NamedEntityGraph(
         name = EntityGraphNames.CYCLE_SUBSPAN_JOINS_GRAPH,
         attributeNodes = {
-                @NamedAttributeNode(value = "cycleSubspanGroup"),
-                @NamedAttributeNode(value = "cycleSubspan")
+                @NamedAttributeNode(value = "cycleSubspanGroup", subgraph = "cycleSubspanGroup.subgraph"),
+                @NamedAttributeNode(value = "cycleSubspan", subgraph = "cycleSubspan.subgraph")
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "cycleSubspanGroup.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "cycleSubspan.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "timeSpan", subgraph = "timeSpan.subgraph"),
+                                @NamedAttributeNode(value = "parentCycle"),
+                                @NamedAttributeNode(value = "zeroIndexedCycleDay"),
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "timeSpan.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "startTimeDivision", subgraph = "startTimeDivision.subgraph"),
+                                @NamedAttributeNode(value = "endTimeDivision", subgraph = "endTimeDivision.subgraph")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "startTimeDivision.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode("instant")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "endTimeDivision.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode("instant")
+                        }
+                )
+
         }
 
+)
+@NamedEntityGraph(
+        name = CycleSubspanJoin.CYCLE_SUBSPAN_JOIN_WITH_GROUPS_AND_SPANS_ID_ONLY,
+        attributeNodes = {
+                @NamedAttributeNode(value = "cycleSubspan", subgraph = "cycleSubspan.subgraph"),
+                @NamedAttributeNode(value = "cycleSubspanGroup", subgraph = "cycleSubspanGroup.subgraph")
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "cycleSubspan.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "cycleSubspanGroup.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id")
+                        }
+                )
+        }
 )
 @Entity
 public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>{
 
+    public static final String CYCLE_SUBSPAN_JOIN_WITH_GROUPS_AND_SPANS_ID_ONLY = "CycleSubspanJoin.withGroupsAndSpansIdOnly";
     @Id
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private CycleSubspan cycleSubspan;

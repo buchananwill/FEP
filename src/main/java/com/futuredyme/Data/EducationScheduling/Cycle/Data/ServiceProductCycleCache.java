@@ -2,7 +2,7 @@ package com.futuredyme.Data.EducationScheduling.Cycle.Data;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.LessonCyclesSnapshot;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectConcurrencySnapshot;
 import com.futuredyme.Data.EducationScheduling.Filters;
@@ -18,9 +18,9 @@ import java.util.stream.Stream;
 
 public class ServiceProductCycleCache {
 
-    private final Map<ServiceCategory, Set<ServiceProductCycle>> allLessonCycles = new HashMap<>();
+    private final Map<KnowledgeDomain, Set<ServiceProductCycle>> allLessonCycles = new HashMap<>();
 
-    private final HashMap<ServiceCategory, Map<CycleSubspan, Set<ServiceProductCycle>>> exclusionCache = new HashMap<ServiceCategory, Map<CycleSubspan, Set<ServiceProductCycle>>>();
+    private final HashMap<KnowledgeDomain, Map<CycleSubspan, Set<ServiceProductCycle>>> exclusionCache = new HashMap<KnowledgeDomain, Map<CycleSubspan, Set<ServiceProductCycle>>>();
 
     private LessonCyclesSnapshot currentSnapshot;
 
@@ -50,36 +50,36 @@ public class ServiceProductCycleCache {
     }
 
     public synchronized boolean addEntry(@NotNull ServiceProductCycle serviceProductCycle) {
-        ServiceCategory subject = serviceProductCycle.getSubject();
+        KnowledgeDomain subject = serviceProductCycle.getSubject();
         Set<ServiceProductCycle> serviceProductCycles = subject !=null ? allLessonCycles.computeIfAbsent(subject, k-> new HashSet<>()) : null;
         boolean stateChange = serviceProductCycles != null && serviceProductCycles.add(serviceProductCycle);
         if (stateChange) currentSnapshot = null;
         return stateChange;
     }
     public synchronized boolean removeLessonFromCycle(CycleSubspanGroup cycleSubSpanGroup, ServiceProductCycle serviceProductCycle) {
-        boolean stateChange = serviceProductCycle.removeCombinedCycleSubspan(cycleSubSpanGroup);
+        boolean stateChange = serviceProductCycle.removeProduct(cycleSubSpanGroup);
         if (stateChange) {
             currentSnapshot = null;
-            ServiceCategory serviceCategory = serviceProductCycle.getCourse().getServiceProductType().getServiceCategory();
-            exclusionCache.remove(serviceCategory);
+            KnowledgeDomain knowledgeDomain = serviceProductCycle.getServiceProductCycleSchema().getServiceProductType().getKnowledgeDomain();
+            exclusionCache.remove(knowledgeDomain);
         }
         return stateChange;
     }
 
     public synchronized boolean addLessonToCycle(CycleSubspanGroup cycleSubSpanGroup, ServiceProductCycle serviceProductCycle) {
-        boolean stateChange = serviceProductCycle.addPart(cycleSubSpanGroup);
+        boolean stateChange = serviceProductCycle.addProduct(cycleSubSpanGroup);
         if (stateChange) {
             currentSnapshot = null;
-            ServiceCategory serviceCategory = serviceProductCycle.getCourse().getServiceProductType().getServiceCategory();
-            exclusionCache.remove(serviceCategory);
+            KnowledgeDomain knowledgeDomain = serviceProductCycle.getServiceProductCycleSchema().getServiceProductType().getKnowledgeDomain();
+            exclusionCache.remove(knowledgeDomain);
         }
         return stateChange;
     }
 
 
 
-    private void addTimetablePeriodToCache(CycleSubspan period, ServiceProductCycle serviceProductCycle, HashMap<ServiceCategory, Map<CycleSubspan, Set<ServiceProductCycle>>> exclusionCache) {
-        ServiceCategory subject = serviceProductCycle.getSubject();
+    private void addTimetablePeriodToCache(CycleSubspan period, ServiceProductCycle serviceProductCycle, HashMap<KnowledgeDomain, Map<CycleSubspan, Set<ServiceProductCycle>>> exclusionCache) {
+        KnowledgeDomain subject = serviceProductCycle.getSubject();
         if (!exclusionCache.containsKey(subject)) exclusionCache.put(subject, new HashMap<>());
         Map<CycleSubspan, Set<ServiceProductCycle>> subjectExclusionCache = exclusionCache.get(subject);
 
@@ -109,10 +109,10 @@ public class ServiceProductCycleCache {
     }
 
     private void buildSnapshot() {
-        HashMap<ServiceCategory, Map<CycleSubspan, Set<ServiceProductCycle>>> updatedExclusionCache = new HashMap<>();
-        Set<ServiceCategory> existingSubjectCaches = exclusionCache.keySet();
-        for (ServiceCategory serviceCategory : existingSubjectCaches) {
-            updatedExclusionCache.put(serviceCategory, this.exclusionCache.get(serviceCategory));
+        HashMap<KnowledgeDomain, Map<CycleSubspan, Set<ServiceProductCycle>>> updatedExclusionCache = new HashMap<>();
+        Set<KnowledgeDomain> existingSubjectCaches = exclusionCache.keySet();
+        for (KnowledgeDomain knowledgeDomain : existingSubjectCaches) {
+            updatedExclusionCache.put(knowledgeDomain, this.exclusionCache.get(knowledgeDomain));
         }
         Set<ServiceProductCycle> cyclesNeedingUpdating = getAllLessonCycles().stream()
                 .filter(lessonCycle -> !existingSubjectCaches.contains(lessonCycle.getSubject()))
@@ -122,9 +122,9 @@ public class ServiceProductCycleCache {
         ) {
             serviceProductCycle.stream().forEach(tPeriod -> this.addTimetablePeriodToCache(tPeriod, serviceProductCycle, updatedExclusionCache));
         }
-        Set<ServiceCategory> updatedSubjects = new HashSet<>(updatedExclusionCache.keySet());
+        Set<KnowledgeDomain> updatedSubjects = new HashSet<>(updatedExclusionCache.keySet());
         updatedSubjects.removeAll(existingSubjectCaches);
-        for (ServiceCategory updatedSubject : updatedSubjects) {
+        for (KnowledgeDomain updatedSubject : updatedSubjects) {
             this.exclusionCache.put(updatedSubject, updatedExclusionCache.get(updatedSubject));
         }
 

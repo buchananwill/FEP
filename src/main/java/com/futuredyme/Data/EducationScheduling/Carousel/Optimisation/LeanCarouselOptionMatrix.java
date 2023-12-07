@@ -11,17 +11,33 @@ public class LeanCarouselOptionMatrix<T> {
     private static final int CORNER_CONSTANT = 1;
     private static final int AVOID_ARRAY_OUT_OF_BOUNDS = 1;
     private final Set<CarouselElement<T>> electives;
-    private final int electivesPerPerson;
+    private final int carouselColumns;
 
     private final int[][] matrix;
 
     private final Map<Integer, CarouselElement<T>> hashToElementMap = new HashMap<>();
 
     private final List<Set<CarouselElement<T>>> electivePreferences;
-
+    private final Map<Set<CarouselElement<T>>, List<CarouselElement<T>>> carouselSequenceMap = new HashMap<>();
     /**The integer list is the rows to be combined, from left to right, to result in the given set.
      * */
     private Map<Set<CarouselElement<T>>, List<Integer>> matrixPlacementMap = new HashMap<>();
+    private Map<CarouselElement<T>, List<int[]>> matrixLocationMap = new HashMap<>();
+
+    /**
+     * Inputs:
+     * Set A - Set of all available electives
+     * Integer k - Number of electives in each group
+     * Set S - Set of all chosen elective groupings
+     */
+    public LeanCarouselOptionMatrix(Set<CarouselElement<T>> electives, int numberOfCarousels, List<? extends Set<CarouselElement<T>>> electivePreferences) {
+        this.electives = electives;
+        this.carouselColumns = numberOfCarousels;
+        this.electivePreferences = List.copyOf(electivePreferences);
+        this.matrix = initializeMatrix();
+
+        populateElectiveMatrix(this.matrix);
+    }
 
     public Map<Set<CarouselElement<T>>, List<CarouselElement<T>>> getCarouselSequenceMap() {
         return Collections.unmodifiableMap(carouselSequenceMap);
@@ -34,32 +50,13 @@ public class LeanCarouselOptionMatrix<T> {
         ));
     }
 
-    private final Map<Set<CarouselElement<T>>, List<CarouselElement<T>>> carouselSequenceMap = new HashMap<>();
-
-    private Map<CarouselElement<T>, List<int[]>> matrixLocationMap = new HashMap<>();
-
-    /**
-     * Inputs:
-     * Set A - Set of all available electives
-     * Integer k - Number of electives in each group
-     * Set S - Set of all chosen elective groupings
-     */
-    public LeanCarouselOptionMatrix(Set<CarouselElement<T>> electives, int electivesPerPerson, List<Set<CarouselElement<T>>> electivePreferences) {
-        this.electives = electives;
-        this.electivesPerPerson = electivesPerPerson;
-        this.electivePreferences = List.copyOf(electivePreferences);
-        this.matrix = initializeMatrix();
-
-        populateElectiveMatrix(this.matrix);
-    }
-
 //1.  Initialisation
     private int[][] initializeMatrix() {
-        int bandwidth = electives.size() - electivesPerPerson + CORNER_CONSTANT;
+        int bandwidth = electives.size() - carouselColumns + CORNER_CONSTANT;
 
 // 2. Initialize matrix M with dimensions bandwidth x pathLength
 
-        return new int[bandwidth][electivesPerPerson];
+        return new int[bandwidth][carouselColumns];
     }
 
 
@@ -74,14 +71,8 @@ public class LeanCarouselOptionMatrix<T> {
         Queue<Map.Entry<CarouselElement<T>, AtomicInteger>> electiveQueueOnFrequency = createElectiveQueue(itemCountMap);
 
         fillMatrixFromQueue(electiveMatrix, electiveQueueOnFrequency);
-//
-//    4.  Perform a failsafe check
-        Deque<CarouselElement<T>> electiveQueue = new ArrayDeque<>(electives);
 
-//    Generate all combinations from A choose k
-        Set<Set<CarouselElement<T>>> allCombinations = generateCombinatorialViaRecursion(electiveQueue);
 //    Check if every combination exists in the matrix using Cartesian products
-
         Set<Set<CarouselElement<T>>> uniqueElectiveCombinationChoices = new HashSet<>(electivePreferences);
 
         mapUsedCombinationsMatrix(uniqueElectiveCombinationChoices);
@@ -119,18 +110,18 @@ public class LeanCarouselOptionMatrix<T> {
             // Determine the starting column from whether we've reached the bottom/top of the matrix yet.
             if (startRowCounter < bandwidth) {
                 startRow = fillDirection < 0 ? startRowCounter : bandwidth - startRowCounter - AVOID_ARRAY_OUT_OF_BOUNDS;
-                startColumn = fillDirection < 0 ? 0 : electivesPerPerson - AVOID_ARRAY_OUT_OF_BOUNDS;
+                startColumn = fillDirection < 0 ? 0 : carouselColumns - AVOID_ARRAY_OUT_OF_BOUNDS;
             } else {
                 startRow = fillDirection < 0 ? startRowCounter - AVOID_ARRAY_OUT_OF_BOUNDS : 0;
-                startColumn = fillDirection < 0 ? startColumnCounter: electivesPerPerson - startColumnCounter;
+                startColumn = fillDirection < 0 ? startColumnCounter: carouselColumns - startColumnCounter;
             }
 
             // Place the entry.key into the matrix until we hit a boundary condition or the entry limit.
             for (int rowCounter = startRow, columnCounter = startColumn;
                  rowCounter >= 0 && rowCounter < bandwidth &&
                          (rowCounter - startRow) * fillDirection < bandwidth &&
-                         columnCounter >= 0 && columnCounter < electivesPerPerson &&
-                         (columnCounter - startColumn) * -1*fillDirection < electivesPerPerson
+                         columnCounter >= 0 && columnCounter < carouselColumns &&
+                         (columnCounter - startColumn) * -1*fillDirection < carouselColumns
                     ; rowCounter +=fillDirection, columnCounter -= fillDirection) {
                 electiveMatrix[rowCounter][columnCounter] = nextElective.getKey().hashCode();
                 matrixLocationMap.computeIfAbsent(nextElective.getKey(), k -> new ArrayList<>()).add(new int[]{rowCounter, columnCounter});
@@ -196,42 +187,6 @@ public class LeanCarouselOptionMatrix<T> {
         return nextRowList;
     }
 
-    private Set<Set<CarouselElement<T>>> generateCombinatorialViaRecursion(Deque<CarouselElement<T>> electiveQueue) {
-        Set<Set<CarouselElement<T>>> setOfCombinations = new HashSet<>();
-
-        while (!electiveQueue.isEmpty()) {
-            CarouselElement<T> principleElective = electiveQueue.poll();
-            Deque<CarouselElement<T>> queueToRecurse = new ArrayDeque<>(electiveQueue);
-            Set<CarouselElement<T>> partialCombination = new HashSet<>();
-            partialCombination.add(principleElective);
-            Set<Set<CarouselElement<T>>> sets = generateNextCombinationSubset(queueToRecurse, partialCombination, electivesPerPerson);
-            setOfCombinations.addAll(sets);
-        }
-        return setOfCombinations;
-    }
-
-    private Set<Set<CarouselElement<T>>> generateNextCombinationSubset(Deque<CarouselElement<T>> recursedQueue, Set<CarouselElement<T>> partialCombination, int numberOfChoicesNeeded) {
-
-        Set<Set<CarouselElement<T>>> setToReturn = new HashSet<>();
-        Deque<CarouselElement<T>> queueToModify = new ArrayDeque<>(recursedQueue);
-
-        if (numberOfChoicesNeeded - partialCombination.size() == 1) {
-            while (!queueToModify.isEmpty()) {
-                Set<CarouselElement<T>> nextSet = new HashSet<>(partialCombination);
-                nextSet.add(queueToModify.poll());
-                setToReturn.add(nextSet);
-            }
-        } else {
-            while (!queueToModify.isEmpty()) {
-                CarouselElement<T> nextElective = queueToModify.poll();
-                Set<CarouselElement<T>> expandedPartialCombination = new HashSet<>(partialCombination);
-                expandedPartialCombination.add(nextElective);
-                setToReturn.addAll(generateNextCombinationSubset(queueToModify, expandedPartialCombination, numberOfChoicesNeeded));
-            }
-        }
-        return setToReturn;
-    }
-
     public List<Set<CarouselElement<T>>> getCarouselGroupings() {
         int[][] counts = countUsageEachElement();
         List<List<CarouselElement<T>>> carouselGroupings = getFullGroupingsList();
@@ -246,19 +201,6 @@ public class LeanCarouselOptionMatrix<T> {
         }
         return carouselGroupings.stream().map(list -> list.stream().collect(Collectors.toSet())).toList();
     }
-    public List<List<CarouselElement<T>>> getFullGroupingsList() {
-        List<List<CarouselElement<T>>> listOfGroupings = new ArrayList<>();
-        for (int column = 0; column < electivesPerPerson; column++) {
-            List<CarouselElement<T>> nextSet = new ArrayList<>();
-            for (int row = 0; row < matrix.length; row++) {
-                int hashcode = matrix[row][column];
-                CarouselElement<T> tCarouselElement = hashToElementMap.get(hashcode);
-                nextSet.add(tCarouselElement);
-            }
-            listOfGroupings.add(nextSet);
-        }
-        return listOfGroupings;
-    }
 
     public int[][] countUsageEachElement(){
         int[][] counts = new int[matrix.length][matrix[0].length];
@@ -271,5 +213,19 @@ public class LeanCarouselOptionMatrix<T> {
         }
 
         return counts;
+    }
+
+    public List<List<CarouselElement<T>>> getFullGroupingsList() {
+        List<List<CarouselElement<T>>> listOfGroupings = new ArrayList<>();
+        for (int column = 0; column < carouselColumns; column++) {
+            List<CarouselElement<T>> nextSet = new ArrayList<>();
+            for (int row = 0; row < matrix.length; row++) {
+                int hashcode = matrix[row][column];
+                CarouselElement<T> tCarouselElement = hashToElementMap.get(hashcode);
+                nextSet.add(tCarouselElement);
+            }
+            listOfGroupings.add(nextSet);
+        }
+        return listOfGroupings;
     }
 }

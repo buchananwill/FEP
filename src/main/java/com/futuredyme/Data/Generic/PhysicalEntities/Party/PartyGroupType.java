@@ -62,19 +62,15 @@ public class PartyGroupType {
     }
 
     @Override
-    public int hashCode() {
-        if (id != null)
-            return Objects.hash(id);
-        else return Objects.hash(name);
-    }
-
-    @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof PartyGroupType that)) return false;
-        if (id != null && that.getId() != null)
-            return Objects.equals(id, that.getId());
-        else return Objects.equals(name, that.getName());
+        return Objects.equals(name, that.getName());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(name);
     }
 
     @Override

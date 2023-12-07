@@ -3,14 +3,15 @@ package com.futuredyme.ServiceLayers;
 
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselOption;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CategoryBandwidthToken;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.KnowledgeDomainBandwidthToken;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.BuildMetric;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.QueueTreeNode;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.ServiceProductCycleInfinityCount;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.ServiceProductCycleNodeLink;
+import com.futuredyme.Data.Generic.ServiceScheduling.*;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.SpanAllocation;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.SpanAllocationSize;
-import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
-import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycleEnrollment;
-import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCyclePart;
-import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductDelivery;
 import com.futuredyme.Data.Generic.Services.*;
 import com.futuredyme.Data.Generic.GenericEntityPatternInstance;
 import com.futuredyme.Data.Generic.GenericEntityPatternType;
@@ -28,6 +29,11 @@ import com.futuredyme.Data.Generic.Scheduling.Models.*;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItemKey;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.DeliveryValidationType;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.InteractionBasedValidation;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.OutcomeBasedValidation;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.cfg.Configuration;
@@ -52,7 +58,7 @@ public class HibernateDatabaseAccess {
     public static Configuration getSessionFactory() {
         return new Configuration()
                 // Add the annotated classes here
-                .addAnnotatedClass(AbstractPartyRoleType.class)
+
                 .addAnnotatedClass(Asset.class)
                 .addAnnotatedClass(AssetConsumptionRecord.class)
                 .addAnnotatedClass(AssetGroup.class)
@@ -60,23 +66,33 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(AssetType.class)
                 .addAnnotatedClass(AssetRole.class)
                 .addAnnotatedClass(AssetRoleType.class)
+                .addAnnotatedClass(BuildMetric.class)
+                .addAnnotatedClass(QueueTreeNode.class)
+                .addAnnotatedClass(ServiceProductCycleInfinityCount.class)
+                .addAnnotatedClass(ServiceProductCycleNodeLink.class)
                 .addAnnotatedClass(ConsumptionUnit.class)
                 .addAnnotatedClass(Carousel.class)
                 .addAnnotatedClass(CarouselOption.class)
-                .addAnnotatedClass(CategoryBandwidthToken.class)
+                .addAnnotatedClass(KnowledgeDomainBandwidthToken.class)
                 .addAnnotatedClass(CycleSubspan.class)
                 .addAnnotatedClass(CycleSubspanGroup.class)
                 .addAnnotatedClass(CycleSubspanJoin.class)
                 .addAnnotatedClass(Cycle.class)
+                .addAnnotatedClass(DeliveryValidationType.class)
                 .addAnnotatedClass(GenericEntityPatternInstance.class)
                 .addAnnotatedClass(GenericEntityPatternType.class)
                 .addAnnotatedClass(HierarchicalPartyRelationship.class)
                 .addAnnotatedClass(HierarchicalPartyRelationshipType.class)
                 .addAnnotatedClass(HierarchicalPartyRoleRelationship.class)
                 .addAnnotatedClass(HierarchicalPartyRoleRelationshipType.class)
+                .addAnnotatedClass(InteractionBasedValidation.class)
+                .addAnnotatedClass(KnowledgeDomain.class)
+                .addAnnotatedClass(KnowledgeLevel.class)
+                .addAnnotatedClass(OutcomeBasedValidation.class)
                 .addAnnotatedClass(Party.class)
                 .addAnnotatedClass(PartyGroup.class)
                 .addAnnotatedClass(PartyGroupType.class)
+                .addAnnotatedClass(PartyProxy.class)
                 .addAnnotatedClass(PartyRelationship.class)
                 .addAnnotatedClass(PartyRelationshipType.class)
                 .addAnnotatedClass(PartyRoleRelationship.class)
@@ -84,22 +100,23 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(PersonName.class)
                 .addAnnotatedClass(PersonNameJoin.class)
                 .addAnnotatedClass(ProviderPartyRole.class)
+                .addAnnotatedClass(Schedule.class)
                 .addAnnotatedClass(ServicePartyRole.class)
-                .addAnnotatedClass(ServiceRoleType.class)
                 .addAnnotatedClass(ServiceProduct.class)
                 .addAnnotatedClass(ServiceCategory.class)
-                .addAnnotatedClass(ServiceCategoryType.class)
-                .addAnnotatedClass(ServiceCategoryTypeClosure.class)
                 .addAnnotatedClass(ServiceProductCycle.class)
                 .addAnnotatedClass(ServiceProductCycleEnrollment.class)
                 .addAnnotatedClass(ServiceProductCycleOrderItemKey.class)
                 .addAnnotatedClass(ServiceProductCycleOrder.class)
                 .addAnnotatedClass(ServiceProductCycleOrderItem.class)
-                .addAnnotatedClass(ServiceProductCyclePart.class)
+                .addAnnotatedClass(ServiceProductEnrollment.class)
+                .addAnnotatedClass(ServiceProduct.class)
                 .addAnnotatedClass(ServiceProductCycleSchema.class)
                 .addAnnotatedClass(ServiceProductDelivery.class)
                 .addAnnotatedClass(ServiceProductType.class)
                 .addAnnotatedClass(ServiceProductTypeClosure.class)
+                .addAnnotatedClass(ServiceRequirement.class)
+                .addAnnotatedClass(ServiceCompetency.class)
                 .addAnnotatedClass(SpanAllocation.class)
                 .addAnnotatedClass(SpanAllocationSize.class)
                 .addAnnotatedClass(TimeDivision.class)

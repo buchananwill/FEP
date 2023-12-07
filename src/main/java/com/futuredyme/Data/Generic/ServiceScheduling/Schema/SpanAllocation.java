@@ -1,6 +1,5 @@
 package com.futuredyme.Data.Generic.ServiceScheduling.Schema;
 
-import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import jakarta.persistence.*;
 
 import java.util.HashMap;
@@ -8,25 +7,42 @@ import java.util.List;
 import java.util.Map;
 
 @NamedEntityGraph(
-        name = EntityGraphNames.SPAN_ALLOCATION,
+        name = SpanAllocation.SPAN_ALLOCATION_GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "serviceProductCycleSchema"),
-                @NamedAttributeNode(value = "spanAllocationSize"),
+                @NamedAttributeNode(value = "serviceProductCycleSchema", subgraph = "serviceProductCycleSchema.subgraph"),
+                @NamedAttributeNode(value = "spanAllocationSize", subgraph = "spanAllocationSize.subgraph"),
                 @NamedAttributeNode(value = "count")
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "serviceProductCycleSchema.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "spanAllocationSize.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "size")
+                        }
+                )
         }
 )
 
 @Entity
 public class SpanAllocation {
 
+    public static final String SPAN_ALLOCATION_GRAPH = "spanAllocation";
     private static Map<Integer, SpanAllocationSize> spanAllocationSizeMap = new HashMap<>();
     @Id
     @GeneratedValue
     private Integer id;
     @ManyToOne(fetch = FetchType.LAZY)
     private ServiceProductCycleSchema serviceProductCycleSchema;
+    @Basic
     private SpanAllocationSize spanAllocationSize;
+    @Basic
     private Integer count;
     public SpanAllocation() {
     }
@@ -56,7 +72,7 @@ public class SpanAllocation {
     }
 
 
-    public ServiceProductCycleSchema getCourse() {
+    public ServiceProductCycleSchema getServiceProductCycleSchema() {
         return serviceProductCycleSchema;
     }
 

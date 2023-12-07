@@ -6,8 +6,8 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
-import com.futuredyme.Data.Generic.Services.ServiceProductType;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.ElectiveDTO;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.ElectivePreferenceDTO;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.StudentDTO;
@@ -17,7 +17,7 @@ import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.hibernate.graph.GraphSemantic;
 import org.hibernate.graph.RootGraph;
-import org.hibernate.query.Query;
+import org.hibernate.query.SelectionQuery;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 
@@ -34,25 +34,6 @@ public class ElectiveService {
         this.sessionFactory = sessionFactory;
     }
 
-
-    private static List<ElectivePreferenceDTO> getElectivePreferenceDTOList(List<ServiceProductCycleOrderItem> serviceProductCycleOrderItems) {
-        return serviceProductCycleOrderItems.stream()
-                .map(ElectivePreferenceDTO::extract)
-                .sorted(Comparator
-                        .comparing(ElectivePreferenceDTO::userRoleId)
-                        .thenComparing(ElectivePreferenceDTO::preferencePosition))
-                .toList();
-    }
-
-    public static List<ServiceProductCycleOrder> getServiceProductOrdersFromUserRoleIds(Session session, Set<Integer> idSet) {
-        RootGraph<ServiceProductCycleOrder> entityGraph = session.createEntityGraph(ServiceProductCycleOrder.class, "graph.serviceProductCycleOrder");
-        Query<ServiceProductCycleOrder> namedQuery = session.createNamedQuery("ServiceProductCycleOrder.findByServiceUserId", ServiceProductCycleOrder.class);
-        namedQuery.setParameter("serviceUserIdSet", idSet);
-        namedQuery.setEntityGraph(entityGraph, GraphSemantic.FETCH);
-        List<ServiceProductCycleOrder> resultList = namedQuery.getResultList();
-        return resultList;
-    }
-
     public YearGroupWithElectivesDTO getYearGroupWithElectives(Integer yearGroupRankInt) {
         YearGroupWithElectivesDTO responseDTO = null;
         Transaction tx = null;
@@ -61,11 +42,9 @@ public class ElectiveService {
         try {
             tx = session.beginTransaction();
 
-            ServiceCategory serviceCategory = AcademicDataService.getYearGroupServiceCategory(yearGroupRankInt, session);
+            KnowledgeLevel knowledgeLevel = AcademicDataService.getKnowledgeLevel(yearGroupRankInt, session);
 
-            Set<ServiceProductType> serviceProductTypeSet = AcademicDataService.getServiceProductTypeSet(session, serviceCategory);
-
-            List<UserPartyRole> yearGroup = StudentService.getYearGroupsByServiceProductTypeSet(session, serviceProductTypeSet);
+            List<UserPartyRole> yearGroup = StudentService.getUserPartyRolesByKnowledgeLevel(session, knowledgeLevel).stream().filter(role -> role.getName().equals(PartyTypes.STUDENT_USER_ROLE_NAME)).toList();
             List<StudentDTO> studentDTOList = StudentService.getStudentDTOs(yearGroup, session);
 
             Set<Integer> studentIdList = studentDTOList.stream().map(StudentDTO::id).collect(Collectors.toSet());
@@ -103,47 +82,17 @@ public class ElectiveService {
         return responseDTO;
     }
 
-    private List<ElectiveDTO> createElectiveDTOFlatList(Map<UUID, ServiceProductCycleSchema> idMap, List<Carousel> carouselList, Map<Carousel, List<ServiceProductCycleOrderItem>> orderItemsGroupedByCarousel) {
-        Map<Integer, ElectiveDTO> responseMap = new HashMap<>();
-        for (Carousel carousel : carouselList) {
-            List<ElectiveDTO> intermediateList = new ArrayList<>();
-            for (CarouselOption option : carousel.getOptions()) {
-                Integer optionId = option.getId();
-                UUID courseUuid = option.getServiceProductCycleSchema().getId();
-                String courseDescription = ElectiveDTO.getElectiveDescription(idMap.get(courseUuid).getServiceProductType());
-                Integer carouselOrdinal = option.getCarousel().getCarouselOrdinal();
-                ElectiveDTO nextElectiveDTO = new ElectiveDTO().setId(optionId).setCarouselOrdinal(carouselOrdinal).setUuid(courseUuid.toString()).setName(courseDescription);
-                responseMap.put(optionId, nextElectiveDTO);
-                intermediateList.add(nextElectiveDTO);
-            }
-            orderItemsGroupedByCarousel.get(carousel).forEach(serviceProductCycleOrderItem -> {
-                Integer id = serviceProductCycleOrderItem.getCarouselOption().getId();
-                responseMap.get(id).addSubscriber(serviceProductCycleOrderItem.getServiceProductCycleOrder().getServiceUser().getId());
-            });
-            intermediateList.sort(ElectiveService::sortDtoListBySubscriberNumber);
-            for (int i = 0; i < intermediateList.size(); i++) {
-                intermediateList.get(i).setElectiveOrdinal(i);
-            }
-        }
-
-        return responseMap.values().stream().toList();
-    }
-
-    private static int sortDtoListBySubscriberNumber(ElectiveDTO electiveDTO, ElectiveDTO electiveDTO1) {
-        if (electiveDTO1.equals(electiveDTO)) return 0;
-        int subscriberComparison = electiveDTO1.getSubscriberUserRoleIds().size() - electiveDTO.getSubscriberUserRoleIds().size();
-        if (subscriberComparison != 0) return subscriberComparison;
-        return electiveDTO.getId() - electiveDTO1.getId();
-    }
-
     public static List<ServiceProductCycleOrderItem> getServiceProductOrderItemsFromUserRoleIds(Session session, Set<Integer> userRoleIdSet) {
 
 
         RootGraph<ServiceProductCycleOrderItem> entityGraph = session.createEntityGraph(ServiceProductCycleOrderItem.class, "ServiceProductCycleOrderItem.Graph");
-        return session.createNamedQuery("ServiceProductCycleOrderItem.findByServiceProductCycleOrder_ServiceUser_Id", ServiceProductCycleOrderItem.class)
+        List<ServiceProductCycleOrderItem> idSet = session.createSelectionQuery("from ServiceProductCycleOrderItem spcoi " +
+                        "inner join ServiceProductCycleOrder spco on spcoi.serviceProductCycleOrder = spco " +
+                        "where spco.serviceUser.id in :idSet", ServiceProductCycleOrderItem.class)
                 .setParameter("idSet", userRoleIdSet)
                 .setEntityGraph(entityGraph, GraphSemantic.FETCH)
                 .getResultList();
+        return idSet;
     }
 
     @NotNull
@@ -173,66 +122,111 @@ public class ElectiveService {
 
     }
 
+    private List<ElectiveDTO> createElectiveDTOFlatList(Map<UUID, ServiceProductCycleSchema> idMap, List<Carousel> carouselList, Map<Carousel, List<ServiceProductCycleOrderItem>> orderItemsGroupedByCarousel) {
+        Map<Integer, ElectiveDTO> responseMap = new HashMap<>();
+        for (Carousel carousel : carouselList) {
+            List<ElectiveDTO> intermediateList = new ArrayList<>();
+            for (CarouselOption option : carousel.getOptions()) {
+                Integer optionId = option.getId();
+                UUID courseUuid = option.getServiceProductCycleSchema().getId();
+                String courseDescription = ElectiveDTO.getSubjectDescription(idMap.get(courseUuid).getServiceProductType());
+                Integer carouselOrdinal = option.getCarousel().getCarouselOrdinal();
+                ElectiveDTO nextElectiveDTO = new ElectiveDTO().setId(optionId).setCarouselOrdinal(carouselOrdinal).setCourseId(courseUuid.toString()).setName(courseDescription);
+                responseMap.put(optionId, nextElectiveDTO);
+                intermediateList.add(nextElectiveDTO);
+            }
+            orderItemsGroupedByCarousel.get(carousel).forEach(serviceProductCycleOrderItem -> {
+                Integer id = serviceProductCycleOrderItem.getCarouselOption().getId();
+                responseMap.get(id).addSubscriber(serviceProductCycleOrderItem.getServiceProductCycleOrder().getServiceUser().getId());
+            });
+            intermediateList.sort(ElectiveService::sortDtoListBySubscriberNumber);
+            for (int i = 0; i < intermediateList.size(); i++) {
+                intermediateList.get(i).setElectiveOrdinal(i);
+            }
+        }
+
+        return responseMap.values().stream().toList();
+    }
+
+    private static List<ElectivePreferenceDTO> getElectivePreferenceDTOList(List<ServiceProductCycleOrderItem> serviceProductCycleOrderItems) {
+        return serviceProductCycleOrderItems.stream()
+                .map(ElectivePreferenceDTO::extract)
+                .sorted(Comparator
+                        .comparing(ElectivePreferenceDTO::getUserRoleId)
+                        .thenComparing(ElectivePreferenceDTO::getPreferencePosition))
+                .toList();
+    }
+
     private List<Integer> getRowsAndColumns(List<Carousel> carouselList) {
         Integer rows = carouselList.stream().map(Carousel::getOptions).max(Comparator.comparing(Set::size)).map(Set::size).orElse(0);
         int columns = carouselList.isEmpty() ? 0 : carouselList.size();
         return List.of(rows, columns);
     }
 
-    public Map<Integer, List<ElectivePreferenceDTO>> putCarouselAssignments(Map<Integer, List<ElectivePreferenceDTO>> updatedCarouselAssignments) {
+    private static int sortDtoListBySubscriberNumber(ElectiveDTO electiveDTO, ElectiveDTO electiveDTO1) {
+        if (electiveDTO1.equals(electiveDTO)) return 0;
+        int subscriberComparison = electiveDTO1.getSubscriberUserRoleIds().size() - electiveDTO.getSubscriberUserRoleIds().size();
+        if (subscriberComparison != 0) return subscriberComparison;
+        return electiveDTO.getId() - electiveDTO1.getId();
+    }
 
-                sessionFactory.inTransaction(session -> {
-                            Set<ServiceProductCycleOrder> updatedRankings = new HashSet<>();
+    public Map<Integer, List<ElectivePreferenceDTO>> putCarouselAssignments(List<ElectivePreferenceDTO> updatedCarouselAssignmentList) {
+        Map<Integer, List<ElectivePreferenceDTO>> updatedCarouselAssignmentMap = updatedCarouselAssignmentList.stream().collect(Collectors.groupingBy(ElectivePreferenceDTO::getUserRoleId));
 
-                            List<ServiceProductCycleOrder> electiveRankingsFromPartyIds = getServiceProductOrdersFromUserRoleIds(session, updatedCarouselAssignments.keySet());
+        sessionFactory.inTransaction(session -> {
+            Set<ServiceProductCycleOrder> updatedRankings = new HashSet<>();
 
-                            // Order Items have a composite key so we need a nested map of service user ID, then schema UUID.
-                            Map<Integer, Map<UUID, ServiceProductCycleOrderItem>> userIdToUuidToCycleOrderMap = electiveRankingsFromPartyIds.stream().collect(Collectors.toMap(
-                                    serviceProductCycleOrder -> serviceProductCycleOrder.getServiceUser().getId(),
-                                    electiveRanking -> electiveRanking.getElectives().stream().collect(Collectors.toMap(
-                                            spcoi -> spcoi.getserviceProductCycleSchema().getId(),
-                                            Function.identity()
-                                    ))
-                            ));
-                            Set<Integer> carouselOptionIdSet = updatedCarouselAssignments.values().stream().flatMap(List::stream).map(ElectivePreferenceDTO::assignedCarouselOptionId).collect(Collectors.toSet());
+            List<ServiceProductCycleOrder> electiveRankingsFromPartyIds = getServiceProductOrdersFromUserRoleIds(session, updatedCarouselAssignmentMap.keySet());
 
-                            Map<Integer, CarouselOption> idMap = session.createNamedQuery("CarouselOption.findByIdSet", CarouselOption.class)
-                                    .setParameter("idSet", carouselOptionIdSet)
-                                    .stream().collect(Collectors.toMap(
-                                            CarouselOption::getId,
-                                            carouselOption -> carouselOption
-                                    ));
+            // Order Items have a composite key so we need a nested map of service user ID, then schema UUID.
+            Map<Integer, Map<Integer, ServiceProductCycleOrderItem>> userRoleIdPreferencePositionMap = electiveRankingsFromPartyIds.stream().collect(Collectors.toMap(
+                    serviceProductCycleOrder -> serviceProductCycleOrder.getServiceUser().getId(),
+                    electiveRanking -> electiveRanking.getOrderItems().stream().collect(Collectors.toMap(
+                            ServiceProductCycleOrderItem::getPreferencePosition,
+                            Function.identity()
+                    ))
+            ));
+            Set<Integer> carouselOptionIdSet = updatedCarouselAssignmentMap.values().stream().flatMap(List::stream).map(ElectivePreferenceDTO::getAssignedCarouselOptionId).collect(Collectors.toSet());
 
-                            Set<UUID> orderItemIds = updatedCarouselAssignments.values().stream().flatMap(List::stream).map(ElectivePreferenceDTO::uuid).map(UUID::fromString).collect(Collectors.toSet());
+            Map<Integer, CarouselOption> idMap = session.createNamedQuery("CarouselOption.findByIdSet", CarouselOption.class)
+                    .setParameter("idSet", carouselOptionIdSet)
+                    .stream().collect(Collectors.toMap(
+                            CarouselOption::getId,
+                            carouselOption -> carouselOption
+                    ));
+
+            Set<UUID> orderItemIds = updatedCarouselAssignmentMap.values().stream().flatMap(List::stream).map(ElectivePreferenceDTO::getCourseId).map(UUID::fromString).collect(Collectors.toSet());
 
 
-
-                            boolean addThisRanking = false;
-                            updatedCarouselAssignments.forEach((id, list) ->{
-                                for (ElectivePreferenceDTO preferenceOrderItem : list) {
-
-                                UUID uuid = UUID.fromString(preferenceOrderItem.uuid());
-
-                                Integer userRoleId = preferenceOrderItem.userRoleId();
-                                Map<UUID, ServiceProductCycleOrderItem> uuidServiceProductCycleOrderItemMap = userIdToUuidToCycleOrderMap.get(userRoleId);
-                                ServiceProductCycleOrderItem serviceProductCycleOrderItem = uuidServiceProductCycleOrderItemMap.get(uuid);
-                                boolean updatePreferenceActive = serviceProductCycleOrderItem.isActive() != preferenceOrderItem.isActive();
-                                Integer carouselOptionId = !serviceProductCycleOrderItem.hasAssignedCarousel() ? -1 : serviceProductCycleOrderItem.getCarouselOption().getId();
-                                boolean updateAssignedCarouselOption = !carouselOptionId.equals(preferenceOrderItem.assignedCarouselOptionId());
-                                if (updatePreferenceActive || updateAssignedCarouselOption) {
-                                    serviceProductCycleOrderItem.setActive(preferenceOrderItem.isActive());
-                                    serviceProductCycleOrderItem.setCarouselOption(idMap.get(preferenceOrderItem.assignedCarouselOptionId()));
-                                    updatedRankings.add(serviceProductCycleOrderItem.getServiceProductCycleOrder());
-                                }
-                                }
-                            });
-
+            boolean addThisRanking = false;
+            for (ElectivePreferenceDTO electivePreferenceDTO : updatedCarouselAssignmentList) {
+                Integer userRoleId = electivePreferenceDTO.getUserRoleId();
+                Integer preferencePosition = electivePreferenceDTO.getPreferencePosition();
+                Map<Integer, ServiceProductCycleOrderItem> integerServiceProductCycleOrderItemMap = userRoleIdPreferencePositionMap.get(userRoleId);
+                if (integerServiceProductCycleOrderItemMap == null ) continue;
+                ServiceProductCycleOrderItem serviceProductCycleOrderItem = integerServiceProductCycleOrderItemMap.get(preferencePosition);
+                if (serviceProductCycleOrderItem == null) continue;
+                serviceProductCycleOrderItem.setActive(electivePreferenceDTO.isActive());
+                serviceProductCycleOrderItem.setCarouselOption(idMap.get(electivePreferenceDTO.getAssignedCarouselOptionId()));
+                updatedRankings.add(serviceProductCycleOrderItem.getServiceProductCycleOrder());
+            }
 
 
             updatedRankings.forEach(session::persist);
             session.flush();
         });
-        return updatedCarouselAssignments;
+        return updatedCarouselAssignmentMap;
+    }
+
+    public static List<ServiceProductCycleOrder> getServiceProductOrdersFromUserRoleIds(Session session, Set<Integer> idSet) {
+        RootGraph<ServiceProductCycleOrder> entityGraph = session.createEntityGraph(ServiceProductCycleOrder.class, "graph.serviceProductCycleOrder");
+        SelectionQuery<ServiceProductCycleOrder> selectionQuery = session.createSelectionQuery("from ServiceProductCycleOrder spco " +
+                "inner join UserPartyRole upr on upr = spco.serviceUser " +
+                "where upr.id in :serviceUserIdSet", ServiceProductCycleOrder.class);
+        selectionQuery.setParameter("serviceUserIdSet", idSet);
+        selectionQuery.setEntityGraph(entityGraph, GraphSemantic.FETCH);
+        List<ServiceProductCycleOrder> resultList = selectionQuery.getResultList();
+        return resultList;
     }
 
 }

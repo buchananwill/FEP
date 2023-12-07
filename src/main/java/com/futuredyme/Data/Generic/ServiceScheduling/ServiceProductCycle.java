@@ -1,16 +1,18 @@
 package com.futuredyme.Data.Generic.ServiceScheduling;
 
 
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CategoryBandwidthToken;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorker;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.KnowledgeDomainBandwidthToken;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyProxy;
 import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceCompetency;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
-import com.futuredyme.Data.Generic.Services.ServiceProduct;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.HungarianAuction.Elements.Worker;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 import jakarta.persistence.*;
@@ -20,59 +22,197 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+
+@NamedEntityGraph(
+        name = ServiceProductCycle.SERVICE_PRODUCT_CYCLE_GRAPH,
+        attributeNodes = {
+                @NamedAttributeNode(value = "id"),
+                @NamedAttributeNode(value = "schedule", subgraph = "schedule.subgraph"),
+                @NamedAttributeNode(value = "serviceProductCycleSchema", subgraph = "serviceProductCycleSchema.subgraph"),
+                @NamedAttributeNode(value = "categoryBandwidthRecord", subgraph = "categoryBandwidthRecord.subgraph")
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "schedule.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "serviceProductCycleSchema.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "serviceProductType", subgraph = "serviceProductType.subgraph")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "serviceProductType.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "name"),
+                                @NamedAttributeNode(value = "knowledgeDomain", subgraph = "knowledgeDomain.subgraph"),
+                                @NamedAttributeNode(value = "knowledgeLevel", subgraph = "knowledgeLevel.subgraph")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "knowledgeDomain.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "name"),
+                                @NamedAttributeNode(value = "serviceCategory", subgraph = "serviceCategory.subgraph")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "knowledgeLevel.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "levelOrdinal")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "categoryBandwidthRecord.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "value")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "serviceCategory.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "name")
+                        }
+                )
+        }
+)
 @Entity
 public class ServiceProductCycle implements CanTessellate<CycleFactory>{
 
+    public static final String SERVICE_PRODUCT_CYCLE_GRAPH = "serviceProductCycle.graph";
 
-    // TODO Switch this to Long or UUID??
     @Id
     UUID id;
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "schedule_id", nullable = false)
+    private Schedule schedule;
+    @OneToOne(cascade = {CascadeType.ALL}, fetch = FetchType.LAZY)
+    private PartyProxy partyProxy = new PartyProxy();
     @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, mappedBy = "serviceProductCycle", fetch = FetchType.LAZY)
-    private Set<ServiceProductCyclePart> serviceProductCycleParts = new HashSet<>();
-    @OneToMany(mappedBy = "serviceProductCycle")
-    private Set<ServiceProductCycleEnrollment> serviceProductCycleEnrollments;
+    private Set<ServiceProduct> serviceProducts = new HashSet<>();
+    @OneToMany(mappedBy = "serviceProductCycle", fetch = FetchType.LAZY)
+    private List<ServiceProductCycleEnrollment> serviceProductCycleEnrollments = new ArrayList<>();
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private ServiceProductCycleSchema serviceProductCycleSchema;
     private boolean completedStatus = false;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
-    private CategoryBandwidthToken categoryBandwidthRecord = null;
+    private KnowledgeDomainBandwidthToken categoryBandwidthRecord;
+    @OneToOne(cascade = {CascadeType.ALL}, fetch = FetchType.LAZY)
+    private ProviderPartyRole providerPartyRoleProxy;
+
     public ServiceProductCycle(ServiceProductCycleSchema serviceProductCycleSchema) {
         if (serviceProductCycleSchema == null) {
             throw new IllegalArgumentException("Course must be provided.");
         }
         this.serviceProductCycleSchema = serviceProductCycleSchema;
         this.id = UUID.randomUUID();
+        this.partyProxy.setDateOfBirth(LocalDate.now());
+        this.partyProxy.setName("Proxy " + serviceProductCycleSchema.getServiceProductType().getName());
+        providerPartyRoleProxy = new ProviderPartyRole(serviceProductCycleSchema.getServiceProductType().getKnowledgeDomain(), partyProxy).setName("Provider " + partyProxy.getName());
+        providerPartyRoleProxy.getServiceCompetencies().add(new ServiceCompetency(providerPartyRoleProxy, serviceProductCycleSchema.getKnowledgeLevel()));
     }
-
     protected ServiceProductCycle() {
         // for Hibernate
     }
 
-    public void setProviderBandwidth(CategoryBandwidthToken categoryBandwidthToken) {
-        this.categoryBandwidthRecord = categoryBandwidthToken;
+    public boolean isCompletedStatus() {
+        return completedStatus;
+    }
+
+    public Set<ServiceProduct> getServiceProducts() {
+        return new TreeSet<>(serviceProducts);
+    }
+
+    private void setServiceProducts(Set<ServiceProduct> serviceProducts) {
+        this.serviceProducts = serviceProducts;
+    }
+
+    public PartyProxy getPartyProxy() {
+        return partyProxy;
+    }
+
+    protected void setPartyProxy(PartyProxy partyProxy) {
+        this.partyProxy = partyProxy;
+    }
+
+    public ProviderPartyRole getProviderPartyRoleProxy() {
+        return providerPartyRoleProxy;
+    }
+
+    protected void setProviderPartyRoleProxy(ProviderPartyRole providerPartyRoleProxy) {
+        this.providerPartyRoleProxy = providerPartyRoleProxy;
     }
 
     /**
      * Currently copies all the data - should it leave behind the relationships?
      * */
-public ServiceProductCycle shallowCopyThisCycle() {
+    public ServiceProductCycle shallowCopyThisCycle() {
         ServiceProductCycle serviceProductCycle = new ServiceProductCycle(this.serviceProductCycleSchema);
-        serviceProductCycle.serviceProductCycleParts = this.serviceProductCycleParts;
+        serviceProductCycle.serviceProducts = this.serviceProducts;
         serviceProductCycle.serviceProductCycleEnrollments = this.serviceProductCycleEnrollments;
         serviceProductCycle.completedStatus = this.completedStatus;
         return serviceProductCycle;
     }
 
-    public CategoryBandwidthToken getCategoryBandwidthToken() {
+    public ServiceProductCycle deepCopyThisCycle() {
+        ServiceProductCycle copiedCycle = new ServiceProductCycle(this.getServiceProductCycleSchema());
+        this.serviceProducts.stream()
+                .map(serviceProduct -> new ServiceProduct(serviceProduct.getCycleSubSpanGroup(), copiedCycle.providerPartyRoleProxy, copiedCycle))
+                .forEach(copiedCycle.serviceProducts::add);
+        copiedCycle.setSchedule(this.getSchedule());
+        copiedCycle.setCategoryBandwidthRecord(this.getCategoryBandwidthRecord());
+        copiedCycle.setCompletedStatus(this.completedStatus);
+        return copiedCycle;
+    }
+
+    public ServiceProductCycleSchema getServiceProductCycleSchema() {
+        return this.serviceProductCycleSchema;
+    }
+
+    protected void setServiceProductCycleSchema(ServiceProductCycleSchema serviceProductCycleSchema) {
+        this.serviceProductCycleSchema = serviceProductCycleSchema;
+    }
+
+    public Schedule getSchedule() {
+        return schedule;
+    }
+
+    public void setSchedule(Schedule schedule) {
+        if (this.schedule != null) {
+            this.schedule.getServiceProductCycles().remove(this);
+        }
+        this.schedule = schedule;
+        Set<ServiceProduct> updatedServiceProducts = new HashSet<>();
+        serviceProducts.forEach(serviceProduct -> {
+            serviceProduct.setScheduleVersion(schedule);
+            updatedServiceProducts.add(serviceProduct);
+        });
+        this.setServiceProducts(updatedServiceProducts);
+    }
+
+    public KnowledgeDomainBandwidthToken getCategoryBandwidthRecord() {
         return this.categoryBandwidthRecord;
     }
 
-    public Set<ServiceProductCycleEnrollment> getServiceProductCycleEnrollments() {
+    public void setCategoryBandwidthRecord(KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken) {
+        this.categoryBandwidthRecord = knowledgeDomainBandwidthToken;
+    }
+
+    public List<ServiceProductCycleEnrollment> getServiceProductCycleEnrollments() {
         return serviceProductCycleEnrollments;
     }
 
-    public ServiceProductCycleSchema getCourse() {
-        return this.serviceProductCycleSchema;
+    protected void setServiceProductCycleEnrollments(List<ServiceProductCycleEnrollment> serviceProductCycleEnrollments) {
+        this.serviceProductCycleEnrollments = serviceProductCycleEnrollments;
     }
 
     public void setCourse(ServiceProductCycleSchema serviceProductCycleSchema) {
@@ -80,40 +220,35 @@ public ServiceProductCycle shallowCopyThisCycle() {
     }
 
     public Stream<CycleSubspan> stream() {
-        return serviceProductCycleParts.stream().sorted().map(ServiceProductCyclePart::getCycleSubpanGroup).flatMap(CycleSubspanGroup::streamPeriods);
+        return serviceProducts.stream().sorted().map(ServiceProduct::getCycleSubspanGroup).flatMap(CycleSubspanGroup::streamPeriods);
     }
 
-    public Set<ServiceProductCyclePart> getAllParts() {
-        return new TreeSet<>(serviceProductCycleParts);
-    }
-
-    public int getNumLessons() {
-        return this.serviceProductCycleParts.size();
-    }
-
-    public boolean addPart(CycleSubspanGroup cycleSubSpanGroup) {
-        Set<CycleSubspan> allPeriodsCurrent = getAllSubspans();
+    public boolean addProduct(CycleSubspanGroup cycleSubSpanGroup) {
+        Set<CycleSubspan> allPeriodsCurrent = getAllCycleSubspans();
         if (cycleSubSpanGroup.streamPeriods().anyMatch(allPeriodsCurrent::contains)) return false;
-        this.serviceProductCycleParts.add(new ServiceProductCyclePart(cycleSubSpanGroup, null));
+        this.serviceProducts.add(new ServiceProduct(cycleSubSpanGroup, providerPartyRoleProxy, this));
         return true;
     }
 
-    public Set<CycleSubspan> getAllSubspans() {
-        return serviceProductCycleParts.stream().sorted().map(ServiceProductCyclePart::getCycleSubpanGroup).flatMap(CycleSubspanGroup::streamPeriods).collect(Collectors.toCollection(TreeSet::new));
+    public Set<CycleSubspan> getAllCycleSubspans() {
+        return serviceProducts.stream().sorted()
+                .map(ServiceProduct::getCycleSubspans)
+                .flatMap(Set::stream)
+                .collect(Collectors.toCollection(TreeSet::new));
     }
 
-    public boolean removeCombinedCycleSubspan(CycleSubspanGroup cycleSubSpanGroup) {
-        return this.serviceProductCycleParts.removeIf(part -> part.cycleSubSpanGroup.equals(cycleSubSpanGroup));
+    public boolean removeProduct(CycleSubspanGroup cycleSubSpanGroup) {
+        return this.serviceProducts.removeIf(product -> product.getCycleSubspanGroup().equals(cycleSubSpanGroup));
     }
 
     @Override
     public Set<Worker<CycleFactory>> getShape() {
-        return getAllSubspans().stream().map(CycleFactoryWorker::new).collect(Collectors.toCollection(TreeSet::new));
+        return getAllCycleSubspans().stream().map(CycleFactoryWorker::new).collect(Collectors.toCollection(TreeSet::new));
     }
 
     @Override
     public int getSize() {
-        return getAllSubspans().size();
+        return getAllCycleSubspans().size();
     }
 
     @Override
@@ -130,8 +265,8 @@ public ServiceProductCycle shallowCopyThisCycle() {
         this.completedStatus = buildStatus;
     }
 
-    public ServiceCategory getSubject() {
-        return serviceProductCycleSchema.getServiceProductType().getServiceCategory();
+    public KnowledgeDomain getSubject() {
+        return serviceProductCycleSchema.getServiceProductType().getKnowledgeDomain();
     }
 
     @Override
@@ -150,6 +285,10 @@ public ServiceProductCycle shallowCopyThisCycle() {
         return id;
     }
 
+    protected void setId(UUID id) {
+        this.id = id;
+    }
+
     @Override
     public String toString() {
 
@@ -157,14 +296,12 @@ public ServiceProductCycle shallowCopyThisCycle() {
     }
 
     public boolean hasEnrolledUser(UserPartyRole person) {
-        return serviceProductCycleEnrollments.contains(person);
+        return serviceProductCycleEnrollments.stream().anyMatch(serviceProductCycleEnrollment -> serviceProductCycleEnrollment.getUserPartyRole().equals(person));
     }
 
-
     public void addServiceUser(UserPartyRole serviceUser) {
-        serviceProductCycleParts.stream()
-                .map(ServiceProductCyclePart::getServiceProduct)
-                .map(ServiceProduct::getServiceProductProvider)
+        serviceProducts.stream()
+                .map(ServiceProduct::getProviderPartyRole)
                 .distinct()
                 .forEach(providerPartyRole -> new PartyRoleRelationship(serviceProductCycleSchema.getServiceProductType(), providerPartyRole, serviceUser));
         this.serviceProductCycleEnrollments.add(new ServiceProductCycleEnrollment(serviceUser, this, LocalDate.now()));

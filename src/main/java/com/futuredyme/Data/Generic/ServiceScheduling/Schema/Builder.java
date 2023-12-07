@@ -1,6 +1,6 @@
 package com.futuredyme.Data.Generic.ServiceScheduling.Schema;
 
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 
@@ -62,8 +62,8 @@ public class Builder {
         return this;
     }
 
-    public ServiceCategory getAcademicYearCategory() {
-        return this.serviceProductCycleSchema.getYearGroupProductCategory();
+    public KnowledgeLevel getKnowledgeLevel() {
+        return this.serviceProductCycleSchema.getKnowledgeLevel();
     }
 
 }

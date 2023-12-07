@@ -31,10 +31,6 @@ public class AllocationAuction<T> {
     private HungarianGroupingAllocator<T> hungarianGroupingAllocator = null;
     private AuctionResult<T> currentResult;
     private AuctionState currentState;
-    public String getFailureMessage() {
-        return failureMessage;
-    }
-
     private String failureMessage = "";
 
     public AllocationAuction(WorkerPool<T> workerPool, @NotNull TaskBatch<T> taskBatch) {
@@ -43,22 +39,16 @@ public class AllocationAuction<T> {
         this.workerPool = workerPool;
         this.currentState = AuctionState.INITIALISED;
         this.id = auctionCounter.incrementAndGet();
-        this.taskSize = taskBatch.getTaskLength();
+        this.taskSize = taskBatch.getTaskSize();
     }
 
-    public int getId() {
-        return id;
+    public String getFailureMessage() {
+        return failureMessage;
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(id);
-    }
-
-    public void addUnviableAssignmentSet(Set<Assignment<T>> unviableAssignmentSet) {
-        Set<Set<Assignment<T>>> sets = new HashSet<>(unviableAssignmentSets);
-        if (sets.contains(unviableAssignmentSet)) return;
-        unviableAssignmentSets.add(unviableAssignmentSet);
     }
 
     @Override
@@ -68,25 +58,46 @@ public class AllocationAuction<T> {
         return id == that.getId();
     }
 
+    public int getId() {
+        return id;
+    }
+
     @Override
     public String toString() {
         return "AllocationAuction{" + "auctionId=" + id + ", taskBatch=" + taskBatch + '}';
     }
 
+    public void addUnviableAssignmentSet(Set<Assignment<T>> unviableAssignmentSet) {
+        Set<Set<Assignment<T>>> sets = new HashSet<>(unviableAssignmentSets);
+        if (sets.contains(unviableAssignmentSet)) return;
+        unviableAssignmentSets.add(unviableAssignmentSet);
+    }
 
     public void validateState() {
         currentState = AuctionState.VALIDATING_TASKS;
 
-        if (taskBatch.size() > workerPool.countAvailableWorkerGroupings(taskSize)) {
-            failureMessage = "%s: Number of buyers (%d) cannot exceed number of lots (%d).".formatted(this, taskBatch.size(), workerPool.countAvailableWorkerGroupings(taskSize));
-            currentState = AuctionState.FAILURE;
+        if (taskBatch.getBatchSize() > workerPool.countAvailableWorkerGroupings(taskSize)) {
+            failureMessage = "%s: Number of buyers (%d) cannot exceed number of lots (%d).".formatted(this, taskBatch.getBatchSize(), workerPool.countAvailableWorkerGroupings(taskSize));
+            setStateFailed();
             return;
         }
 
 //        If no buyers, end the auction.
-        if (taskBatch.size() == 0) {
+        if (taskBatch.getBatchSize() == 0) {
             currentState = AuctionState.COMPLETE_NULL;
         } else currentState = AuctionState.READY_TO_CALL;
+    }
+
+    private void setStateFailed() {
+        currentState = AuctionState.FAILURE;
+    }
+
+    public AuctionState findAlternativeAllocation() {
+        currentResult = null;
+        currentState = AuctionState.READY_TO_CALL;
+        AuctionState nextResult = this.callAuction();
+
+        return this.currentState;
     }
 
     public AuctionState callAuction() {
@@ -97,6 +108,7 @@ public class AllocationAuction<T> {
                 break;
             }
             case FAILURE, COMPLETE_NULL -> {
+                setEntryTokensLive(false);
                 return getCurrentState();
             }
             default -> {
@@ -116,10 +128,12 @@ public class AllocationAuction<T> {
         boolean attempt = this.hungarianGroupingAllocator.applyAlgorithm();
         if (attempt) {
             this.currentResult = new AuctionResult<>(this.hungarianGroupingAllocator.getAssignedTasks());
-            if (this.currentResult.getAssignmentSet().size() == taskBatch.size())
+            if (this.currentResult.getAssignmentSet().size() == taskBatch.getBatchSize()) {
                 this.currentState = AuctionState.SUCCESS;
-            else this.currentState = AuctionState.FAILURE;
-        } else this.currentState = AuctionState.FAILURE;
+                taskBatch.setOutcome(currentResult.getAssignmentSet());
+            }
+            else setStateFailed();
+        } else setStateFailed();
 
         setEntryTokensLive(false);
 
@@ -128,6 +142,10 @@ public class AllocationAuction<T> {
 
     private void setEntryTokensLive(boolean state) {
         taskBatch.getTasks().stream().map(TaskRequest::getEntryToken).forEach(entryToken -> entryToken.setAuctionIsLive(state));
+    }
+
+    public AuctionState getCurrentState() {
+        return currentState;
     }
 
     private void initializeHungarianGroupingAllocator() {
@@ -139,21 +157,9 @@ public class AllocationAuction<T> {
         this.hungarianGroupingAllocator = new HungarianGroupingAllocator<>(workerList, taskRequestList, taskSize);
 
         if (this.hungarianGroupingAllocator.getViability() == HungarianGroupingAllocator.AllocationViability.BASE_COSTS_CONTAINED_INFINITY_COLUMN || this.hungarianGroupingAllocator.getViability() == HungarianGroupingAllocator.AllocationViability.UNKNOWN_ERROR) {
-            this.currentState = AuctionState.FAILURE;
+            setStateFailed();
             return;
         }
-    }
-
-    public AuctionState findAlternativeAllocation() {
-        currentResult = null;
-        currentState = AuctionState.READY_TO_CALL;
-        AuctionState nextResult = this.callAuction();
-
-        return this.currentState;
-    }
-
-    public AuctionState getCurrentState() {
-        return currentState;
     }
 
     public AuctionResult<T> getResult() {

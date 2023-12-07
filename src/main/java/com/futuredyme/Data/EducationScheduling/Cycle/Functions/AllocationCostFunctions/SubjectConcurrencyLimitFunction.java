@@ -2,18 +2,18 @@ package com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFu
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectConcurrencySnapshot;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 
 public class SubjectConcurrencyLimitFunction extends AllocationCostFunction{
     private final SubjectConcurrencySnapshot concurrencySnapshot;
-    private final ServiceCategory serviceCategory;
+    private final KnowledgeDomain knowledgeDomain;
     private final int limit;
     private final int bandwidth;
 
-    public SubjectConcurrencyLimitFunction(SubjectConcurrencySnapshot concurrencySnapshot, ServiceCategory serviceCategory, int limit, int bandwidth) {
+    public SubjectConcurrencyLimitFunction(SubjectConcurrencySnapshot concurrencySnapshot, KnowledgeDomain knowledgeDomain, int limit, int bandwidth) {
         this.concurrencySnapshot = concurrencySnapshot;
-        this.serviceCategory = serviceCategory;
+        this.knowledgeDomain = knowledgeDomain;
         this.limit = limit;
         this.bandwidth = bandwidth;
     }
@@ -21,7 +21,7 @@ public class SubjectConcurrencyLimitFunction extends AllocationCostFunction{
     @SchedulingLogic.SchedulingConstraint("Hard: limits total concurrency per AcademicSubject per CycleSubSpan.")
     @Override
     public Double apply(CycleSubspanGroup cycleSubSpanGroup) {
-        int existingConcurrency = concurrencySnapshot.getPeakConcurrencyAcrossThisCombinedCycleSubSpan(serviceCategory, cycleSubSpanGroup);
-        return existingConcurrency + bandwidth > limit ? Double.POSITIVE_INFINITY : existingConcurrency;
+        int existingConcurrency = concurrencySnapshot.getPeakConcurrencyAcrossThisCombinedCycleSubSpan(knowledgeDomain, cycleSubSpanGroup);
+        return existingConcurrency + bandwidth > limit ? Double.POSITIVE_INFINITY : limit - existingConcurrency;
     }
 }

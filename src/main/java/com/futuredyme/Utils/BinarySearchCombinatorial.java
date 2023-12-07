@@ -20,6 +20,19 @@ public class BinarySearchCombinatorial<T> {
         combinatorialGenerator = new ExhaustiveBinaryCombinatorial(elements.size());
     }
 
+    // Performing tests!
+    public static void main(String[] args) {
+        CostMatrixWorkerGroupings<Integer> testCostMatrix = AssignmentCostLists.getTestCostMatrix();
+        AssignmentCostLists.solveMatrix(testCostMatrix);
+        Set<Assignment<Integer>> assignments = testCostMatrix.getAssignments();
+        BinarySearchCombinatorial<Assignment<Integer>> testCombinatorial = new BinarySearchCombinatorial<>(assignments);
+
+        while (testCombinatorial.hasNext()) {
+            System.out.println(testCombinatorial.getNext());
+        }
+
+    }
+
     public boolean hasNext() {
         return combinatorialGenerator.hasNext();
     }
@@ -39,24 +52,8 @@ public class BinarySearchCombinatorial<T> {
         return nextCombination;
     }
 
-
     public Set<T> getElementSet() {
         return Set.copyOf(elements);
-    }
-
-
-
-    // Performing tests!
-    public static void main(String[] args) {
-        CostMatrixWorkerGroupings<Integer> testCostMatrix = AssignmentCostLists.getTestCostMatrix();
-        AssignmentCostLists.solveMatrix(testCostMatrix);
-        Set<Assignment<Integer>> assignments = testCostMatrix.getAssignments();
-        BinarySearchCombinatorial<Assignment<Integer>> testCombinatorial = new BinarySearchCombinatorial<>(assignments);
-
-        while (testCombinatorial.hasNext()) {
-            System.out.println(testCombinatorial.getNext());
-        }
-
     }
 
 

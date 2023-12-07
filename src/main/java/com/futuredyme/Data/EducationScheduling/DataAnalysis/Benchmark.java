@@ -1,7 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.DataAnalysis;
 
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CategoryBandwidthToken;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.KnowledgeDomainBandwidthToken;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
@@ -12,7 +12,6 @@ import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 import com.futuredyme.Data.Tessellation.TessellationSolver;
-import com.futuredyme.Sandbox.SubjectName;
 import com.futuredyme.Utils.CartesianProduct;
 import com.futuredyme.Utils.HashUtils;
 
@@ -22,11 +21,11 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.Sandbox.CoreTypes.AcademicTypes.CAROUSEL_SERVICE_PRODUCT_TYPE;
+import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.*;
 
 public class Benchmark {
     private static final Random rand = new Random();
-    private static final int ARBITRARY_JUDD_CONTACT_TIME_LIMIT = 55;
+    public static final int ARBITRARY_JUDD_CONTACT_TIME_LIMIT = 55;
 
     public static void testCachedPhaseRetrieval(TimetableQuery timetableQuery) {
         var allPeriods = timetableQuery.getAvailablePeriods(new HashSet<>()).toList();
@@ -112,45 +111,46 @@ public class Benchmark {
 
     public static void benchmarkFacultySizeEfficiency(TimetableQuery queryEngine, ServiceProductCycleCache cycleRegistry) {
 
-        Set<String> nonBenchmarkedSubjects = Set.of(SubjectName.GAMES.toString(),
-                SubjectName.FORM_PERIOD.toString(),
-                SubjectName.LEARNING_DEVELOPMENT.toString(),
-                SubjectName.REGISTRATION.toString()
+        Set<String> nonBenchmarkedSubjects = Set.of(GAMES,
+                FORM_PERIOD,
+                LEARNING_DEVELOPMENT,
+                REGISTRATION,
+                CAROUSEL_SERVICE_PRODUCT_TYPE,
+                GENERAL
         );
 
-//        System.out.println("Cycles generated. Beginning tessellation.");
 
         ArrayList<TessellationBox<CycleFactory>> masterTeacherBoxList = new ArrayList<>();
 
-        Map<ServiceCategory, Set<ServiceProductCycle>> groupedCycles = cycleRegistry.stream()
+        Map<KnowledgeDomain, Set<ServiceProductCycle>> groupedCycles = cycleRegistry.stream()
                 .collect(Collectors.groupingBy(ServiceProductCycle::getSubject, Collectors.toSet()
                         )
                 );
 
-        for (ServiceCategory key : groupedCycles.keySet()
+        for (KnowledgeDomain key : groupedCycles.keySet()
         ) {
 
-            if (key.getName().equals(CAROUSEL_SERVICE_PRODUCT_TYPE)) continue;
+
 
             if (nonBenchmarkedSubjects.contains(key.getName())) continue;
 
             Set<ServiceProductCycle> nextSubjectSet = groupedCycles.get(key);
 
-            Set<CategoryBandwidthToken> tokenSet = new HashSet<>();
+            Set<KnowledgeDomainBandwidthToken> tokenSet = new HashSet<>();
 
             List<ServiceProductCycle> cyclesList = new ArrayList<>(nextSubjectSet);
             List<ServiceProductCycle> serviceProductCycles = nextSubjectSet.stream()
-                    .filter(lessonCycle -> lessonCycle.getCategoryBandwidthToken().getValue() > 0)
+                    .filter(lessonCycle -> lessonCycle.getCategoryBandwidthRecord().getValue() > 0)
                     .toList();
             for (ServiceProductCycle serviceProductCycle : serviceProductCycles
             ) {
-                CategoryBandwidthToken categoryBandwidthToken = serviceProductCycle.getCategoryBandwidthToken();
-                if (!tokenSet.contains(categoryBandwidthToken)) {
-                float requiredTeachersNumber = categoryBandwidthToken.getValue();
+                KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken = serviceProductCycle.getCategoryBandwidthRecord();
+                if (!tokenSet.contains(knowledgeDomainBandwidthToken)) {
+                float requiredTeachersNumber = knowledgeDomainBandwidthToken.getValue();
                 for (int teacher = 1; teacher < requiredTeachersNumber; teacher++) {
                     cyclesList.add(serviceProductCycle.shallowCopyThisCycle());
                 }
-                tokenSet.add(categoryBandwidthToken);
+                tokenSet.add(knowledgeDomainBandwidthToken);
                 }
             }
             System.out.println("Number of periods in " + cyclesList.size() + " " + key + " cycles: " + cyclesList.stream().mapToInt(ServiceProductCycle::getSize).sum());
@@ -178,21 +178,21 @@ public class Benchmark {
     }
 
     public static void peakConcurrencyPerDepartment(SubjectConcurrencySnapshot lessonCyclesSnapshot, TimetableQuery timetableQuery) {
-        List<ServiceCategory> allSubjects = lessonCyclesSnapshot.getAllSubjects();
+        List<KnowledgeDomain> allSubjects = lessonCyclesSnapshot.getAllSubjects();
         Set<CycleSubspan> allPeriods = timetableQuery.getAllPeriods();
         System.out.println("Max concurrency per subject:");
-        for (ServiceCategory serviceCategory : allSubjects) {
+        for (KnowledgeDomain knowledgeDomain : allSubjects) {
             boolean seen = false;
             Integer best = null;
             for (CycleSubspan cycleSubSpan : allPeriods) {
-                Integer concurrency = lessonCyclesSnapshot.getConcurrency(serviceCategory, cycleSubSpan);
+                Integer concurrency = lessonCyclesSnapshot.getConcurrency(knowledgeDomain, cycleSubSpan);
                 if (!seen || concurrency.compareTo(best) > 0) {
                     seen = true;
                     best = concurrency;
                 }
             }
             Integer maxConcurrency = seen ? best : 0;
-            System.out.println(serviceCategory + " - " + maxConcurrency);
+            System.out.println(knowledgeDomain + " - " + maxConcurrency);
         }
     }
 

@@ -15,7 +15,7 @@ public class ElectiveDTO {
     // Generated at the point of extraction from the number of subscribers per carousel option.
     Integer electiveOrdinal;
     // Course UUID
-    String uuid;
+    String courseId;
     // Course name
     String name;
     // Student User Role IDs
@@ -24,10 +24,14 @@ public class ElectiveDTO {
     }
 
     @NotNull
-    public static String getElectiveDescription(ServiceProductType mappedElement) {
+    public static String getSubjectDescription(ServiceProductType mappedElement) {
         String string = mappedElement.getName();
         int indexOf = string.indexOf(": ")+1;
         String substring2 = string.substring(indexOf).replace("_", " ").trim();
+        indexOf = substring2.indexOf(": ")+1;
+        if (indexOf >= 0) {
+            substring2 = substring2.substring(indexOf).trim();
+        }
         if (substring2.equals("RS") || substring2.equals("GP")) return substring2;
         String trimmed = StringUtils.toTitleCase(substring2).trim();
 
@@ -42,12 +46,12 @@ public class ElectiveDTO {
         this.electiveOrdinal = electiveOrdinal;
     }
 
-    public String getUuid() {
-        return uuid;
+    public String getCourseId() {
+        return courseId;
     }
 
-    public ElectiveDTO setUuid(String uuid) {
-        this.uuid = uuid;
+    public ElectiveDTO setCourseId(String courseId) {
+        this.courseId = courseId;
         return this;
     }
 

@@ -14,7 +14,7 @@ public class PersonName implements Comparable<PersonName>{
 
     private String value;
 
-    public PersonName() {
+    protected PersonName() {
     }
 
     public PersonName(String value) {

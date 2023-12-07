@@ -27,4 +27,6 @@ public interface TaskSource<T> {
 
 
     void rebateToken(EntryToken<T> entryToken);
+
+    List<T> getNodeLinks();
 }

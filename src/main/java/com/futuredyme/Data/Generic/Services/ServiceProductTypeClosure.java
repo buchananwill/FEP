@@ -1,7 +1,9 @@
 package com.futuredyme.Data.Generic.Services;
 
 import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import jakarta.persistence.*;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
@@ -24,11 +26,10 @@ import java.util.Objects;
                 ),
                 @NamedSubgraph(
                         name = "serviceCategory",
-                        type = ServiceCategory.class,
+                        type = KnowledgeDomain.class,
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "name"),
-                                @NamedAttributeNode(value = "serviceCategoryType")
                         }
                 )
         }
@@ -44,17 +45,19 @@ import java.util.Objects;
 @Entity
 public class ServiceProductTypeClosure {
     @Id
+    @GeneratedValue
+    private Integer id;
+
     @ManyToOne
     @JoinColumn(name = "ancestor")
     private ServiceProductType ancestor;
-    @Id
+
     @ManyToOne
     @JoinColumn(name = "descendant")
     private ServiceProductType descendant;
-    @Id
     private int depth;
 
-    public ServiceProductTypeClosure(ServiceProductType ancestor, ServiceProductType descendant, int depth) {
+    public ServiceProductTypeClosure(@NotNull ServiceProductType ancestor, @NotNull ServiceProductType descendant, int depth) {
         this.ancestor = ancestor;
         this.descendant = descendant;
         this.depth = depth;
@@ -79,7 +82,7 @@ public class ServiceProductTypeClosure {
     @Override
     public int hashCode() {
 
-        return Objects.hash(ancestor, descendant, depth);
+        return Objects.hash(ancestor, descendant);
     }
 
     @Override
@@ -87,7 +90,7 @@ public class ServiceProductTypeClosure {
         if (this == o) return true;
         if (!(o instanceof com.futuredyme.Data.Generic.Services.ServiceProductTypeClosure that)) return false;
 
-        return depth == that.getDepth() && Objects.equals(ancestor, that.getAncestor()) && Objects.equals(descendant, that.getDescendant());
+        return Objects.equals(ancestor, that.getAncestor()) && Objects.equals(descendant, that.getDescendant());
     }
 }
 

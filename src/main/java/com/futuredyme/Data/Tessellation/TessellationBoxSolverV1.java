@@ -1,6 +1,7 @@
 package com.futuredyme.Data.Tessellation;
 
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
@@ -17,6 +18,7 @@ public abstract class TessellationBoxSolverV1<T> implements TessellationSolver<T
 
     }
     @Override
+    @NotNull
     public Set<TessellationBox<T>> getTessellatedItems() {
         return new HashSet<>(tessellationBoxTreeSet);
     };

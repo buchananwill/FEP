@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Profile;
 public class TimetableBuilderApp {
     public static void main(String[] args) {
         SpringApplication applicationContext = new  SpringApplication(TimetableBuilderApp.class);
-//        applicationContext.setAdditionalProfiles("build");
+
 
         ConfigurableApplicationContext runningApp = applicationContext.run(args);
 

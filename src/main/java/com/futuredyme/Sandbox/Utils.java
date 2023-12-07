@@ -5,26 +5,26 @@ import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleS
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class Utils {
-    public static Map<UserPartyRole, List<ServiceProductCycleSchema>> randomiseElectives(List<UserPartyRole> personList, RandomElectiveSubjects randomElectiveSubjects, ServiceCategory serviceProductGroup, int howMany, Map<UserPartyRole, ServiceProductCycleOrder> personElectiveRankingMap) {
+    public static Map<UserPartyRole, List<ServiceProductCycleSchema>> randomiseElectives(List<UserPartyRole> userPartyRoleList, RandomElectiveSubjects randomElectiveSubjects, KnowledgeLevel knowledgeLevel, int howMany, Map<UserPartyRole, ServiceProductCycleOrder> personElectiveRankingMap) {
+        Map<UserPartyRole, List<ServiceProductCycleSchema>> map = new HashMap<>();
 
+        for (UserPartyRole userPartyRole : userPartyRoleList) {
+            ServiceProductCycleOrder serviceProductCycleOrder = randomElectiveSubjects.getControlledRandomElectives(howMany, knowledgeLevel, userPartyRole);
+            serviceProductCycleOrder.setServiceUser(userPartyRole);
+            personElectiveRankingMap.put(userPartyRole, serviceProductCycleOrder);
+            List<ServiceProductCycleSchema> cycleSchemas = serviceProductCycleOrder.getListOfActiveElectives().stream().map(ServiceProductCycleOrderItem::getserviceProductCycleSchema).toList();
 
-        return personList.stream().collect(Collectors.toMap(
-                person -> person,
-                person -> {
-                    // Some extremely hack-y code to avoid changing the sandbox generator.
-                    ServiceProductCycleOrder serviceProductCycleOrder = randomElectiveSubjects.getControlledRandomElectives(howMany, serviceProductGroup);
-                    serviceProductCycleOrder.setServiceUser(person);
-                    personElectiveRankingMap.put(person, serviceProductCycleOrder);
-                    return serviceProductCycleOrder.getListOfActiveElectives().stream().map(ServiceProductCycleOrderItem::getserviceProductCycleSchema).toList();
-                }
-        ));
+            map.put(userPartyRole, cycleSchemas);
+        }
+
+        return map;
 
     }
 

@@ -1,8 +1,6 @@
 package com.futuredyme.Data.HungarianAuction.Elements;
 
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class TaskRequest<T> {
@@ -14,8 +12,8 @@ public class TaskRequest<T> {
 
     private final int id;
 
-    private final ConcurrentMap<Worker<T>, TaskCost> mapWorkerTaskCost = new ConcurrentHashMap<>();
-    private final ConcurrentMap<WorkerGrouping<T>, TaskCost> mapWorkerGroupingTaskCost = new ConcurrentHashMap<>();
+    private final Map<Worker<T>, TaskCost> mapWorkerTaskCost = new HashMap<>();
+    private final Map<WorkerGrouping<T>, TaskCost> mapWorkerGroupingTaskCost = new HashMap<>();
 
     public TaskRequest(TaskSource<T> taskSource, EntryToken<T> token) {
         this.taskSource = taskSource;
@@ -151,4 +149,5 @@ public class TaskRequest<T> {
     protected int getId() {
         return id;
     }
+
 }

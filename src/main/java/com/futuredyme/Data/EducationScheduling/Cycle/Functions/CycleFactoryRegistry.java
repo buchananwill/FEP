@@ -1,10 +1,11 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCycleFactory;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 
 
 import java.util.*;
@@ -13,7 +14,6 @@ import java.util.stream.Collectors;
 
 public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
     private final Map<AbstractCycleBox, Set<CycleFactory>> cycleBoxFactoryMap = new ConcurrentHashMap<>();
-    private final Map<ServiceCategory, Map<Set<ServiceProductCycleSchema>, List<CycleFactory>>> yearGroupElectiveFactoryMap = new ConcurrentHashMap<ServiceCategory, Map<Set<ServiceProductCycleSchema>, List<CycleFactory>>>();
     private final Map<CarouselCycleFactory, Set<CycleFactory>> carouselFactorySetMap = new ConcurrentHashMap<>();
 
     @Override
@@ -38,19 +38,20 @@ public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
     }
 
     @Override
-    public Set<CycleFactory> getFactories(ServiceCategory serviceCategory) {
+    public Set<CycleFactory> getFactories(KnowledgeDomain knowledgeDomain) {
         return getFactories().stream()
-                .filter(cycleFactory -> cycleFactory.getCourse().getServiceProductType().getServiceCategory().equals(serviceCategory))
+                .filter(cycleFactory -> cycleFactory.getCourse().getServiceProductType().getKnowledgeDomain().equals(knowledgeDomain))
                 .collect(Collectors.toSet());
     }
 
+    // TODO Fix this method which won't actually work by isn't being called at the moment.
     @Override
-    public List<ServiceProductCycle> getCyclesFromCarousel(ServiceCategory currentServiceProductGroup, Set<ServiceProductCycleSchema> electives) {
-        return yearGroupElectiveFactoryMap.get(currentServiceProductGroup).get(electives).stream().map(CycleFactory::build).toList();
-    }
-
-    public void putAcademicLevelWithElectiveFactoryMap(ServiceCategory yearGroup, Map<Set<ServiceProductCycleSchema>, List<CycleFactory>> courseSetToFactoryMap) {
-        yearGroupElectiveFactoryMap.put(yearGroup, courseSetToFactoryMap);
+    public List<ServiceProductCycle> getCyclesFromCarousel(KnowledgeLevel knowledgeLevel, Set<ServiceProductCycleSchema> electives) {
+        return getFactories().stream()
+                .filter(cycleFactory -> cycleFactory.getServiceProductCycleSchema().getKnowledgeLevel().equals(knowledgeLevel))
+                .filter(cycleFactory -> electives.contains(cycleFactory.getServiceProductCycleSchema()))
+                .map(CycleFactory::build)
+                .toList();
     }
 
     public void putCyclesOnCarousel(CarouselCycleFactory carouselCycleFactory) {

@@ -1,12 +1,13 @@
 package com.futuredyme.Data.EducationScheduling.Carousel;
 
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CategoryBandwidthToken;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.KnowledgeDomainBandwidthToken;
 import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
-import com.futuredyme.Sandbox.CoreTypes.InitializeTypes;
+import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
 
@@ -25,7 +26,7 @@ import java.util.stream.Collectors;
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "name"),
                 @NamedAttributeNode(value = "carouselOrdinal"),
-                @NamedAttributeNode(value = "yearGroupProductCategory"),
+                @NamedAttributeNode(value = "knowledgeLevel"),
                 @NamedAttributeNode(value = "carouselOptions", subgraph = "subgraph.carouselOptions")
         },
         subgraphs = {
@@ -49,17 +50,17 @@ public class Carousel implements Comparable<Carousel>, Nameable {
     private String name;
     private Integer carouselOrdinal;
     @ManyToOne(fetch = FetchType.LAZY)
-    private ServiceCategory yearGroupProductCategory;
+    private KnowledgeLevel knowledgeLevel;
     protected Carousel() {
     }
 
-    public Carousel(ServiceCategory serviceCategory) {
-        this.setYearGroupProductCategory(serviceCategory);
+    public Carousel(KnowledgeLevel knowledgeDomain) {
+        this.setKnowledgeLevel(knowledgeDomain);
         this.id = UUID.randomUUID();
     }
 
-    public ServiceCategory getYearGroupProductCategory() {
-        return yearGroupProductCategory;
+    public KnowledgeLevel getKnowledgeLevel() {
+        return knowledgeLevel;
     }
 
     @Override
@@ -74,8 +75,8 @@ public class Carousel implements Comparable<Carousel>, Nameable {
         return Objects.hash(id);
     }
 
-    private void setYearGroupProductCategory(ServiceCategory serviceProductGroup) {
-        this.yearGroupProductCategory = serviceProductGroup;
+    private void setKnowledgeLevel(KnowledgeLevel knowledgeLevel) {
+        this.knowledgeLevel = knowledgeLevel;
     }
 
     public UUID getId() {
@@ -90,16 +91,16 @@ public class Carousel implements Comparable<Carousel>, Nameable {
         return carouselOptions.stream().map(CarouselOption::getSubscribers).flatMap(Set::stream).collect(Collectors.toSet());
     }
 
-    public CategoryBandwidthToken getBandwidthPerServiceProductCategory(ServiceCategory productCategory) {
-        int bandwidthBreakPoint = InitializeTypes.ELECTIVES_TUTOR_GROUP_SIZE;
-        List<ServiceProductCycleSchema> cycleSchemas = carouselOptions.stream().map(CarouselOption::getServiceProductCycleSchema).filter(serviceProductCycleSchema -> serviceProductCycleSchema.getServiceProductType().getServiceCategory().equals(productCategory)).toList();
+    public KnowledgeDomainBandwidthToken getBandwidthPerServiceProductCategory(KnowledgeDomain knowledgeDomain) {
+        int bandwidthBreakPoint = AcademicConstants.ELECTIVES_TUTOR_GROUP_SIZE;
+        List<ServiceProductCycleSchema> cycleSchemas = carouselOptions.stream().map(CarouselOption::getServiceProductCycleSchema).filter(serviceProductCycleSchema -> serviceProductCycleSchema.getServiceProductType().getKnowledgeDomain().equals(knowledgeDomain)).toList();
         int totalBandwidth = 0;
         for (ServiceProductCycleSchema cycleSchema : cycleSchemas) {
             int subscribersThisCycleSchema = getSubscribersByCourse(cycleSchema).size();
             int localBandwidth = (int) Math.ceil((double) subscribersThisCycleSchema / bandwidthBreakPoint);
             totalBandwidth += localBandwidth;
         }
-        return new CategoryBandwidthToken(UUID.randomUUID(), productCategory, this.yearGroupProductCategory, totalBandwidth);
+        return new KnowledgeDomainBandwidthToken(UUID.randomUUID(), knowledgeDomain, this.knowledgeLevel, totalBandwidth);
     }
 
     public Set<ServiceProductCycleOrderItem> getSubscribersByCourse(ServiceProductCycleSchema serviceProductCycleSchema) {
@@ -112,9 +113,9 @@ public class Carousel implements Comparable<Carousel>, Nameable {
     @Override
     public int compareTo(@NotNull Carousel o) {
         if (this.equals(o)) return 0;
-        if (this.yearGroupProductCategory.equals(o.yearGroupProductCategory))
+        if (this.knowledgeLevel.equals(o.knowledgeLevel))
             return carouselOrdinal - o.getCarouselOrdinal();
-        else return yearGroupProductCategory.getId().compareTo(o.getYearGroupProductCategory().getId());
+        else return knowledgeLevel.getId().compareTo(o.getKnowledgeLevel().getId());
     }
 
     public Integer getCarouselOrdinal() {

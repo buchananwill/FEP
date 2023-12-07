@@ -9,7 +9,7 @@ import java.util.Objects;
 
 
 @Entity
-@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@Inheritance(strategy = InheritanceType.JOINED)
 public abstract class Party implements Nameable, IntegerIdentifiable {
     @Id
     @GeneratedValue

@@ -1,98 +1,179 @@
 package com.futuredyme.Data.Generic.Services;
 
+
 import com.futuredyme.Data.Generic.Interfaces.IntegerIdentifiable;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import jakarta.persistence.*;
-import org.jetbrains.annotations.NotNull;
+import org.hibernate.Session;
 
-import java.util.Objects;
-
+import java.util.*;
 
 @Entity
-@Table(
-        uniqueConstraints = {
-                @UniqueConstraint(columnNames = {"name", "serviceProductCategoryType_id"})
-        }
-)
-@NamedEntityGraph(
-        name = "ServiceCategoryAndType",
-        attributeNodes = {
-                @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "name"),
-                @NamedAttributeNode(value = "serviceCategoryType", subgraph = "serviceCategoryType.WithName")
-        },
-        subgraphs = {
-                @NamedSubgraph(
-                        name = "serviceCategoryType.WithName",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "name"),
-                                @NamedAttributeNode(value = "id")
-                        }
-                )
-        }
-)
 public class ServiceCategory implements IntegerIdentifiable {
+
+    @Column(unique = true)
+    String name;
     @Id
     @GeneratedValue
-    @Column(name = "id")
     private Integer id;
+    private String knowledgeDomainDescriptor;
+    @OneToMany(mappedBy = "serviceCategory", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    private Collection<KnowledgeDomain> knowledgeDomains = new HashSet<>();
+    private String knowledgeLevelDescriptor;
+    @OneToMany(mappedBy = "serviceCategory", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    private Collection<KnowledgeLevel> knowledgeLevels = new HashSet<>();
+    @OneToMany(mappedBy = "serviceCategory", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    private Collection<ServiceProductType> serviceProductTypes = new HashSet<>();
 
-    @NotNull
-    private String name = "";
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
-    @JoinColumn(name = "serviceProductCategoryType_id")
-    private ServiceCategoryType serviceCategoryType;
+    @OneToMany(mappedBy = "serviceCategory", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<UserPartyRole> userPartyRoles = new LinkedHashSet<>();
 
+    public Set<UserPartyRole> getUserPartyRoles() {
+        return userPartyRoles;
+    }
 
-    public ServiceCategory(String name, ServiceCategoryType serviceCategoryType) {
-        setName(name);
-        this.serviceCategoryType = serviceCategoryType;
+    public ServiceCategory setUserPartyRoles(Set<UserPartyRole> userPartyRoles) {
+        this.userPartyRoles = userPartyRoles;
+        return this;
     }
 
     protected ServiceCategory() {
     }
 
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer subjectId) {
-        this.id = subjectId;
+    /**
+     * Constructor must remain private and be accessed via the Builder, to ensure identity can be coupled to the persistence context.
+     */
+    private ServiceCategory(Builder builder) {
+        setName(builder.getName());
+        setKnowledgeDomainDescriptor(builder.getKnowledgeDomainDescriptor());
+        setKnowledgeLevelDescriptor(builder.getKnowledgeLevelDescriptor());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(name, serviceCategoryType);
+        return Objects.hash(name);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ServiceCategory that)) return false;
-        return Objects.equals(name, that.getName()) && Objects.equals(serviceCategoryType, that.getServiceProductCategoryType());
+        return Objects.equals(name, that.getName());
     }
 
-    public @NotNull String getName() {
+    public String getName() {
         return name;
     }
 
-    public ServiceCategoryType getServiceProductCategoryType() {
-        return serviceCategoryType;
-    }
-
-    public void setServiceProductCategoryType(ServiceCategoryType serviceCategoryType) {
-        this.serviceCategoryType = serviceCategoryType;
-    }
-
-    public void setName(@NotNull String name) {
+    public void setName(String name) {
         this.name = name;
+
     }
 
     @Override
     public String toString() {
-        return "ServiceProductCategory{" +
-                serviceCategoryType +
-                ": '" + name + "'" +
-                '}';
+        return "ServiceCategory{" + "'" + name + '\'' + '}';
     }
 
+    public String getKnowledgeDomainDescriptor() {
+        return knowledgeDomainDescriptor;
+    }
+
+    public void setKnowledgeDomainDescriptor(String knowledgeDomainDescriptor) {
+        this.knowledgeDomainDescriptor = knowledgeDomainDescriptor;
+    }
+
+    public String getKnowledgeLevelDescriptor() {
+        return knowledgeLevelDescriptor;
+    }
+
+    public void setKnowledgeLevelDescriptor(String knowledgeLevelDescriptor) {
+        this.knowledgeLevelDescriptor = knowledgeLevelDescriptor;
+    }
+
+    public void setServiceProductCategoryInstances(Set<KnowledgeDomain> conceptualAssetsOfType) {
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    @PrePersist
+    public void setGenericName() {
+        if (name.isEmpty()) name = "unnamed service category";
+    }
+
+    public Collection<ServiceProductType> getServiceProductTypes() {
+        return serviceProductTypes;
+    }
+
+    protected void setServiceProductTypes(Collection<ServiceProductType> serviceProductTypes) {
+        this.serviceProductTypes = serviceProductTypes;
+    }
+
+    public Collection<KnowledgeLevel> getKnowledgeLevels() {
+        return knowledgeLevels;
+    }
+
+    protected void setKnowledgeLevels(Collection<KnowledgeLevel> knowledgeLevels) {
+        this.knowledgeLevels = knowledgeLevels;
+    }
+
+    public Collection<KnowledgeDomain> getKnowledgeDomains() {
+        return knowledgeDomains;
+    }
+
+    protected void setKnowledgeDomains(Collection<KnowledgeDomain> knowledgeDomains) {
+        this.knowledgeDomains = knowledgeDomains;
+    }
+
+    public static class Builder{
+        private String name = null;
+        private String knowledgeDomainDescriptor;
+        private String knowledgeLevelDescriptor;
+
+        public Builder() {
+        }
+
+        private String getKnowledgeDomainDescriptor() {
+            return knowledgeDomainDescriptor;
+        }
+
+        public Builder setKnowledgeDomainDescriptor(String knowledgeDomainDescriptor) {
+            this.knowledgeDomainDescriptor = knowledgeDomainDescriptor;
+            return this;
+        }
+
+        private String getKnowledgeLevelDescriptor() {
+            return knowledgeLevelDescriptor;
+        }
+
+        public Builder setKnowledgeLevelDescriptor(String knowledgeLevelDescriptor) {
+            this.knowledgeLevelDescriptor = knowledgeLevelDescriptor;
+            return this;
+        }
+
+        public ServiceCategory build() {
+            if (name == null) throw new IllegalArgumentException("No Name Supplied: " + this);
+
+            ServiceCategory serviceCategory = new ServiceCategory(this);
+
+
+
+
+            return serviceCategory;
+        }
+
+        private String getName() {
+            return this.name;
+        }
+
+        public Builder setName(String name) {
+            this.name = name;
+            return this;
+        }
+    }
 }

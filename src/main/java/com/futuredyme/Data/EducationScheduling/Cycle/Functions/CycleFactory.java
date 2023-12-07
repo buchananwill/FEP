@@ -1,5 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.ServiceProductCycleInfinityCount;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.ServiceProductCycleNodeLink;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
@@ -7,7 +9,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCac
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFunctions.AllocationCostFunction;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
@@ -24,7 +26,7 @@ import java.util.stream.Collectors;
 
 public class CycleFactory implements TaskSource<CycleFactory>, Observer {
 
-    static private final Map<ServiceCategory, AtomicInteger> serviceProductBasisLessonCounterMap = new HashMap<>();
+    static private final Map<KnowledgeDomain, AtomicInteger> serviceProductBasisLessonCounterMap = new HashMap<>();
 
     protected final ServiceProductCycle serviceProductCycle;
     protected final PriorityQueue<EntryToken<CycleFactory>> lessonAllocationTokens = new PriorityQueue<>((token1, token2) -> token2.size() - token1.size());
@@ -37,7 +39,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     private final Set<WorkerDomain<CycleFactory>> unusedWorkerDomains = new HashSet<>();
     private final Map<CycleSubspanGroup, Set<WorkerDomain<CycleFactory>>> usedDomainMap = new HashMap<>();
     private final Deque<CycleSubspan> assignedIdealPeriods = new ArrayDeque<>();
-    private final TimetableQuery timetableQuery;
+    protected final TimetableQuery timetableQuery;
     protected AbstractCycleBox boxToConstrainCycle;
     private int logCounter = 0;
     private CycleAllocationCalculator allocationCostCalculator;
@@ -45,6 +47,20 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     private ResourceMonitor resourceMonitor;
     private boolean costConstraints = true;
     private boolean domainConstraint = true;
+
+    public List<ServiceProductCycleInfinityCount> getCycleSubspanGroupCostCounts() {
+        HashSet<CycleSubspanGroup> cycleSubspanGroups = new HashSet<>(cycleSubspanGroupInfinityCountMap.keySet());
+        cycleSubspanGroups.addAll(cycleSubspanGroupFiniteCountMap.keySet());
+        return cycleSubspanGroups.stream().map(cycleSubspanGroup -> {
+            Integer finiteCount = Optional.ofNullable(cycleSubspanGroupFiniteCountMap.get(cycleSubspanGroup)).orElse(0);
+            Integer infinityCount = Optional.ofNullable(cycleSubspanGroupInfinityCountMap.get(cycleSubspanGroup)).orElse(0);
+            return new ServiceProductCycleInfinityCount(this.serviceProductCycle, cycleSubspanGroup, finiteCount, infinityCount);
+        }).toList();
+
+    }
+
+    private final Map<CycleSubspanGroup, Integer> cycleSubspanGroupInfinityCountMap = new HashMap<>();
+    private final Map<CycleSubspanGroup, Integer> cycleSubspanGroupFiniteCountMap = new HashMap<>();
 
     public CycleFactory(ServiceProductCycleSchema serviceProductCycleSchema, ServiceProductCycleCache cyclesRegistry, TimetableQuery queryEngine) {
         this.serviceProductCycleSchema = serviceProductCycleSchema;
@@ -85,23 +101,23 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         addToLog("Entry Tokens: " + lessonAllocationTokens);
         addToLog("Total periods needed: " + lessonAllocationTokens.stream().mapToInt(EntryToken::size).sum());
 
-        setProviderBandwidth(new CategoryBandwidthToken(
+        setProviderBandwidth(new KnowledgeDomainBandwidthToken(
                 UUID.randomUUID(),
-                serviceProductCycleSchema.getServiceProductType().getServiceCategory(),
-                serviceProductCycleSchema.getServiceProductType().getParentType().getServiceCategory(),
+                serviceProductCycleSchema.getServiceProductType().getKnowledgeDomain(),
+                serviceProductCycleSchema.getServiceProductType().getKnowledgeLevel(),
                 serviceProductCycleSchema.getDefaultSchemaBandwidth()));
     }
 
     private void setIdealPeriods(List<Integer> lessonAllocationTokens) {
-        ServiceCategory subject = serviceProductCycle.getSubject();
+        KnowledgeDomain subject = serviceProductCycle.getSubject();
         AtomicInteger atomicInteger = serviceProductBasisLessonCounterMap.computeIfAbsent(subject, k -> new AtomicInteger());
         for (int idealLessonIndex = 0; idealLessonIndex < lessonAllocationTokens.size(); idealLessonIndex++) {
             idealPeriods.add(timetableQuery.getIdealPeriod(atomicInteger.getAndIncrement()));
         }
     }
 
-    public void setProviderBandwidth(CategoryBandwidthToken providerBandwidth) {
-        this.serviceProductCycle.setProviderBandwidth(providerBandwidth);
+    public void setProviderBandwidth(KnowledgeDomainBandwidthToken providerBandwidth) {
+        this.serviceProductCycle.setCategoryBandwidthRecord(providerBandwidth);
     }
 
     public boolean isDomainConstraint() {
@@ -168,7 +184,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
                 boxToConstrainCycle.assignWorkerGrouping(workerGrouping, this.serviceProductCycle);
             }
         }
-        CycleSubspanGroup cycleSubSpanGroup = this.retrieveCombinedCycleSubSpan(workerGrouping);
+        CycleSubspanGroup cycleSubSpanGroup = this.retrieveCycleSubspanGroup(workerGrouping);
         cyclesRegistry.addLessonToCycle(cycleSubSpanGroup, serviceProductCycle);
         removeDomainAvailability(cycleSubSpanGroup);
 
@@ -183,7 +199,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         decrementIdealPeriods();
     }
 
-    private CycleSubspanGroup retrieveCombinedCycleSubSpan(WorkerGrouping<CycleFactory> workerGrouping) {
+    private CycleSubspanGroup retrieveCycleSubspanGroup(WorkerGrouping<CycleFactory> workerGrouping) {
         if (workerGrouping instanceof CycleFactoryWorkerGrouping)
             return ((CycleFactoryWorkerGrouping) workerGrouping).getCycleSubspanGroup();
         throw new IllegalArgumentException("Cannot handle workerGrouping not of type CycleFactoryWorkerGrouping");
@@ -210,7 +226,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
 
     @Override
     public void recallWorkerGrouping(WorkerGrouping<CycleFactory> workerGrouping, EntryToken<CycleFactory> entryToken) {
-        CycleSubspanGroup cycleSubSpanGroup = this.retrieveCombinedCycleSubSpan(workerGrouping);
+        CycleSubspanGroup cycleSubSpanGroup = this.retrieveCycleSubspanGroup(workerGrouping);
         cyclesRegistry.removeLessonFromCycle(cycleSubSpanGroup, this.serviceProductCycle);
 
         completedAllocationTokens.remove(entryToken);
@@ -237,13 +253,13 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     @Override
     public int getTotalTaskBandwidth() {
         if (boxToConstrainCycle == null) return 1;
-        return serviceProductCycle.getCategoryBandwidthToken().getValue();
+        return serviceProductCycle.getCategoryBandwidthRecord().getValue();
     }
 
     @Override
     public int getMaxTaskBandwidth() {
         if (boxToConstrainCycle == null) return 1;
-        return serviceProductCycle.getCategoryBandwidthToken().getValue();
+        return serviceProductCycle.getCategoryBandwidthRecord().getValue();
     }
 
     @Override
@@ -268,6 +284,11 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         completedAllocationTokens.remove(entryToken);
     }
 
+    @Override
+    public List<CycleFactory> getNodeLinks() {
+        return List.of(this);
+    }
+
     private void restoreDomainAvailability(CycleSubspanGroup recalledCycleSubspanGroup) {
         if (boxToConstrainCycle == null) {
             return;
@@ -290,7 +311,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     public ServiceProductCycle build() {
         if (!this.serviceProductCycle.getCompletedStatus()) {
             addToLog("Number of periods in this cycle: " + serviceProductCycle.stream().count());
-            if (serviceProductCycleSchema.getSpanAllocationsPerCycle() != serviceProductCycle.getAllSubspans().size())
+            if (serviceProductCycleSchema.getSpanAllocationsPerCycle() != serviceProductCycle.getAllCycleSubspans().size())
                 throw new IllegalStateException(
                         "Cannot build " +
                                 this.serviceProductCycle +
@@ -320,7 +341,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     @Override
     public String toString() {
         return "CycleFactory{" +
-                "lessonCycle=" + serviceProductCycle.getCourse().getServiceProductType() +
+                "lessonCycle=" + serviceProductCycle.getServiceProductCycleSchema().getServiceProductType() +
                 '}';
     }
 
@@ -361,7 +382,12 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         for (AllocationCostFunction function : allocationCostFunctionList) {
             if (function.isActive())
                 fee += function.apply(cycleSubSpanGroup);
+            if (fee == Double.POSITIVE_INFINITY) {
+                cycleSubspanGroupInfinityCountMap.compute(cycleSubSpanGroup, (k, oldValue) -> oldValue == null ? 1 : oldValue + 1);
+                return fee;
+            }
         }
+        cycleSubspanGroupFiniteCountMap.compute(cycleSubSpanGroup, (k, oldValue) -> oldValue == null ? 1 : oldValue + 1);
         return fee;
     }
 
@@ -372,7 +398,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     public String getSubjectName() {
-        return getCourse().getServiceProductType().getServiceCategory().getName();
+        return getCourse().getServiceProductType().getKnowledgeDomain().getName();
     }
 
     public ServiceProductCycleSchema getCourse() {
@@ -387,11 +413,17 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         this.allocationCostCalculator = allocationCalculator;
     }
 
-    public CategoryBandwidthToken getCategoryBandwidthToken() {
-        return this.serviceProductCycle.getCategoryBandwidthToken();
+    public KnowledgeDomainBandwidthToken getCategoryBandwidthToken() {
+        return this.serviceProductCycle.getCategoryBandwidthRecord();
     }
 
     public ServiceProductCycleSchema getServiceProductCycleSchema() {
         return this.serviceProductCycleSchema;
+    }
+
+    public List<ServiceProductCycleNodeLink> getServiceProductCycleNodeLinks(CycleSubspanGroup cycleSubspanGroup) {
+        return new ArrayList<>(Collections.singleton(new ServiceProductCycleNodeLink(this.serviceProductCycle, cycleSubspanGroup)));
+
+
     }
 }

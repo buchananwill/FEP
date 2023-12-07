@@ -4,7 +4,7 @@ import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistryReadOnly;
 import com.futuredyme.Data.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryRegistryReadOnly;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskBatch;
 import com.futuredyme.Data.HungarianAuction.Elements.TaskRequest;
 
@@ -19,7 +19,7 @@ public class TaskQueueBuilder {
     private final CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly;
     private final Set<TaskBatch<CycleFactory>> taskBatchSortedSet;
     private final Map<TaskBatch<CycleFactory>, MultiLayerCycleBox> taskBatchMultiLayerCycleBoxMap = new HashMap<>();
-    private final Map<TaskBatch<CycleFactory>, ServiceCategory> taskBatchYearGroupMap = new HashMap<TaskBatch<CycleFactory>, ServiceCategory>();
+    private final Map<TaskBatch<CycleFactory>, KnowledgeLevel> taskBatchYearGroupMap = new HashMap<>();
 
 
     public TaskQueueBuilder(CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly, CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly) {
@@ -28,9 +28,9 @@ public class TaskQueueBuilder {
 
         Comparator<TaskBatch<CycleFactory>> nesting = Comparator.comparing(TaskBatch::getDegreeOfNesting);
         Comparator<TaskBatch<CycleFactory>> yearGroup = (batch1, batch2) -> {
-            ServiceCategory yearGroupProductCategory = taskBatchYearGroupMap.get(batch1);
-            ServiceCategory yearGroupProductCategory2 = taskBatchYearGroupMap.get(batch2);
-            return getYearGroupInt(yearGroupProductCategory) - getYearGroupInt(yearGroupProductCategory2);
+            KnowledgeLevel knowledgeLevel = taskBatchYearGroupMap.get(batch1);
+            KnowledgeLevel knowledgeLevel2 = taskBatchYearGroupMap.get(batch2);
+            return knowledgeLevel.getLevelOrdinal() - knowledgeLevel2.getLevelOrdinal();
         };
         Comparator<TaskBatch<CycleFactory>> boxID = (batch1, batch2) -> {
             MultiLayerCycleBox box1 = taskBatchMultiLayerCycleBoxMap.get(batch1);
@@ -39,14 +39,15 @@ public class TaskQueueBuilder {
                 return box1.getId() - box2.getId();
             else return 0;
         };
-        Comparator<TaskBatch<CycleFactory>> taskLength = Comparator.comparing(TaskBatch::getTaskLength);
-        Comparator<TaskBatch<CycleFactory>> size = Comparator.comparing(TaskBatch::size);
+        Comparator<TaskBatch<CycleFactory>> taskLength = Comparator.comparing(TaskBatch::getTaskSize);
+        Comparator<TaskBatch<CycleFactory>> size = Comparator.comparing(TaskBatch::getBatchSize);
         Comparator<TaskBatch<CycleFactory>> totalBandwidth = Comparator.comparing(TaskBatch::getTotalTaskBandwidth);
         Comparator<TaskBatch<CycleFactory>> maxSingleTaskBandwidth = Comparator.comparing(TaskBatch::getMaxTaskBandwidth);
         Comparator<TaskBatch<CycleFactory>> batchID = Comparator.comparing(TaskBatch::hashCode);
 
-        taskBatchSortedSet = new TreeSet<>(nesting // Least nesting first - i.e. the root of the allocation tree. #1
-                .thenComparing(yearGroup) // #2
+        taskBatchSortedSet = new TreeSet<>(
+                nesting // Least nesting first - i.e. the root of the allocation tree. #1
+                .thenComparing(yearGroup.reversed()) // #2
                 .thenComparing(boxID) // #3
                 .thenComparing(taskLength.reversed())  // Largest task lengths first. #4
                 .thenComparing(size) // Batches with fewest tasks first, to keep the combinations suppressed. #5
@@ -59,16 +60,16 @@ public class TaskQueueBuilder {
         return new ArrayDeque<>(taskBatchSortedSet);
     }
 
-    public void addAcademicLevel(ServiceCategory yearGroupProductCategory) {
+    public void addAcademicLevel(KnowledgeLevel knowledgeLevel) {
         List<MultiLayerCycleBox> allBoxes = new ArrayList<>();
-        allBoxes.add(cycleBoxRegistryReadOnly.getYearGroupBox(yearGroupProductCategory));
-        allBoxes.addAll(cycleBoxRegistryReadOnly.getIntersectingBoxes(yearGroupProductCategory));
-        allBoxes.addAll(cycleBoxRegistryReadOnly.getFormGroupBoxes(yearGroupProductCategory));
+        allBoxes.add(cycleBoxRegistryReadOnly.getYearGroupBox(knowledgeLevel));
+        allBoxes.addAll(cycleBoxRegistryReadOnly.getIntersectingBoxes(knowledgeLevel));
+        allBoxes.addAll(cycleBoxRegistryReadOnly.getFormGroupBoxes(knowledgeLevel));
 
-        allBoxes.forEach(box -> this.retrieveCyclesAndQueueBatches(box, yearGroupProductCategory));
+        allBoxes.forEach(box -> this.retrieveCyclesAndQueueBatches(box, knowledgeLevel));
     }
 
-    private void retrieveCyclesAndQueueBatches(MultiLayerCycleBox studentMultiLayerCycleBox, ServiceCategory serviceProductGroup) {
+    private void retrieveCyclesAndQueueBatches(MultiLayerCycleBox studentMultiLayerCycleBox, KnowledgeLevel knowledgeLevel) {
         List<? extends CycleFactory> factoriesForBox = this.cycleFactoryRegistryReadOnly.getFactories(studentMultiLayerCycleBox);
 
         if (factoriesForBox==null || factoriesForBox.isEmpty()) {
@@ -91,11 +92,14 @@ public class TaskQueueBuilder {
 
             List<TaskRequest<CycleFactory>> taskRequestList = new ArrayList<>();
 
-            factoriesMatchingThisTokenSize.forEach(cycleFactory -> taskRequestList.add(cycleFactory.getTaskOfSize(currentTokenSize)));
+            for (CycleFactory cycleFactory : factoriesMatchingThisTokenSize) {
+                TaskRequest<CycleFactory> taskOfSize = cycleFactory.getTaskOfSize(currentTokenSize);
+                taskRequestList.add(taskOfSize);
+            }
 
             TaskBatch<CycleFactory> cycleFactoryTaskBatch = new TaskBatch<>(taskRequestList, degreeOfNesting, currentTokenSize);
 
-            taskBatchYearGroupMap.put(cycleFactoryTaskBatch, serviceProductGroup);
+            taskBatchYearGroupMap.put(cycleFactoryTaskBatch, knowledgeLevel);
             taskBatchMultiLayerCycleBoxMap.put(cycleFactoryTaskBatch, studentMultiLayerCycleBox);
             taskBatchSortedSet.add(cycleFactoryTaskBatch);
         }

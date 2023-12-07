@@ -22,6 +22,7 @@ public class CycleMetricsService {
     public AllSubjectsContactTimeDTO getAllSubjectsContactTimeDTO() {
         AllSubjectsContactTimeDTO responseObject = null;
 
+
             BuildTimetableFromDatabase preSchedulingAnalysis = new BuildTimetableFromDatabase(sessionFactory);
             responseObject = preSchedulingAnalysis.getFullSchoolSummary();
 

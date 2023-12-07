@@ -84,4 +84,9 @@ public class TestTask implements TaskSource<Integer> {
     public void rebateToken(EntryToken<Integer> entryToken) {
 
     }
+
+    @Override
+    public List<Integer> getNodeLinks() {
+        return List.of(id);
+    }
 }

@@ -1,12 +1,20 @@
 package com.futuredyme.Data.HungarianAuction.Elements;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class DomainProxy<T> implements WorkerGrouping<T>{
+    @Override
+    public void setScarcityFactor(double scarcityFactor) {
+
+    }
+
+    @Override
+    public double getScarcityFactor() {
+        return proxySet.stream().map(WorkerGrouping::getScarcityFactor).max(Comparator.naturalOrder()).orElse(Double.POSITIVE_INFINITY);
+    }
+
+
 
     private final int proxySize;
     private final Set<WorkerGrouping<T>> proxySet;

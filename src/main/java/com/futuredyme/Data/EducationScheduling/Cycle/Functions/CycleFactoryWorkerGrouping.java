@@ -12,13 +12,8 @@ import java.util.stream.Collectors;
 
 public class CycleFactoryWorkerGrouping implements WorkerGrouping<CycleFactory> {
 
-    public CycleSubspanGroup getCycleSubspanGroup() {
-        return cycleSubSpanGroup;
-    }
-
     private final CycleSubspanGroup cycleSubSpanGroup;
-
-
+    private Double scarcityFactor = 1D;
 
     public CycleFactoryWorkerGrouping(CycleSubspanGroup cycleSubSpanGroup) {
         this.cycleSubSpanGroup = cycleSubSpanGroup;
@@ -32,6 +27,16 @@ public class CycleFactoryWorkerGrouping implements WorkerGrouping<CycleFactory> 
     @Override
     public int getSize() {
         return cycleSubSpanGroup.getSize();
+    }
+
+    @Override
+    public double getScarcityFactor() {
+        return scarcityFactor;
+    }
+
+    @Override
+    public void setScarcityFactor(double scarcityFactor) {
+        this.scarcityFactor = scarcityFactor;
     }
 
     @Override
@@ -50,7 +55,14 @@ public class CycleFactoryWorkerGrouping implements WorkerGrouping<CycleFactory> 
     public TaskCost calculateTotalCost(TaskRequest<CycleFactory> taskRequest) {
         CycleFactory taskSource = (CycleFactory) taskRequest.getTaskSource();
         double fee = taskSource.offerFee(this.cycleSubSpanGroup);
-        return new TaskCost(fee);
+        TaskCost taskCost = new TaskCost(fee);
+        taskCost.modifyProduct(this.scarcityFactor);
+        return taskCost;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(cycleSubSpanGroup);
     }
 
     @Override
@@ -60,8 +72,7 @@ public class CycleFactoryWorkerGrouping implements WorkerGrouping<CycleFactory> 
         return Objects.equals(cycleSubSpanGroup, that.getCycleSubspanGroup());
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(cycleSubSpanGroup);
+    public CycleSubspanGroup getCycleSubspanGroup() {
+        return cycleSubSpanGroup;
     }
 }

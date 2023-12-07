@@ -1,34 +1,35 @@
 package com.futuredyme.Data.EducationScheduling.School;
 
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 
 import java.util.List;
 import java.util.Set;
 
 public interface CourseCache {
 
-    ServiceProductCycleSchema getCourse(ServiceCategory yearGroupProductCategory, String subjectName);
+    ServiceProductCycleSchema getCourse(KnowledgeLevel knowledgeLevel, String subjectName);
 
-    Set<ServiceProductCycleSchema> getObligatoryCourses(ServiceCategory yearGroupProductCategory);
+    Set<ServiceProductCycleSchema> getObligatoryCourses(KnowledgeLevel knowledgeLevel);
 
-    int getTeachersPerSubject(ServiceCategory subject);
+    int getTeachersPerSubject(KnowledgeDomain subject);
 
-    Set<ServiceProductCycleSchema> getOptionalCourses(ServiceCategory yearGroupProductCategory);
+    Set<ServiceProductCycleSchema> getOptionalCourses(KnowledgeLevel knowledgeLevel);
 
-    int getIndependentTutorGroupSize(ServiceCategory yearGroupProductCategory);
+    int getIndependentTutorGroupSize(KnowledgeLevel yearGroupProductCategory);
 
-    List<Integer> getPermittedIntersectionFactors(ServiceCategory serviceProductGroup);
+    List<Integer> getPermittedIntersectionFactors(KnowledgeLevel knowledgeLevel);
 
-    int getElectivesPerStudent(ServiceCategory yearGroupProductCategory);
+    int getElectivesPerStudent(KnowledgeLevel yearGroupProductCategory);
 
-    List<Integer> getCarouselLessonAllocation(ServiceCategory yearGroupProductCategory);
+    List<Integer> getCarouselLessonAllocation(KnowledgeLevel yearGroupProductCategory);
 
     int getBandwidthLimit(ServiceProductCycleSchema serviceProductCycleSchema);
 
-    Set<ServiceCategory> getAllSubjects();
+    Set<KnowledgeDomain> getAllSubjects();
 
-    ServiceCategory getYearGroupServiceCategory(int academicLevelValue);
+    KnowledgeLevel getKnowledgeLevel(int academicLevelValue);
 
     Set<ServiceProductCycleSchema> getAllCourses();
 

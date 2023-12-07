@@ -4,142 +4,58 @@ import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
 import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
+
 import jakarta.persistence.*;
 
+
 import java.time.LocalDateTime;
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.Objects;
+import java.util.*;
 
 
 @NamedEntityGraph(
         name = EntityGraphNames.USER_PARTY_ROLE,
         attributeNodes = {
-                @NamedAttributeNode(value = "userRoleType", subgraph = "subgraph.partyRoleType"),
-                @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "name"),
-                @NamedAttributeNode(value = "partyAssignedToRole"),
+                @NamedAttributeNode(value = "serviceCategory", subgraph = "serviceCategory.subgraph"),
+                @NamedAttributeNode(value = "partyAssignedToRole", subgraph = "partyAssignedToRole.subgraph"),
         },
         subgraphs = {
                 @NamedSubgraph(
-                        name = "subgraph.partyRoleType",
-                        type = ServiceRoleType.class,
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "serviceProductType", subgraph = "subgraph.serviceProductType"),
-                        }
-                ),
-                @NamedSubgraph(
-                        name = "subgraph.serviceProductType",
+                        name = "serviceCategory.subgraph",
                         type = ServiceCategory.class,
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "name"),
-                                @NamedAttributeNode(value = "serviceCategory")
                         }
+                ),
+                @NamedSubgraph(
+                        name = "partyAssignedToRole.subgraph",
+                        type = Party.class,
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id")
+                        }
+
                 )
         }
-
 )
 @Entity
-@NamedQueries({
-        @NamedQuery(name = "UserPartyRole.findByName", query = "select u from UserPartyRole u where u.name = :name"),
-        @NamedQuery(name = "UserPartyRole.findByPartyAssignedToRole_Id", query = "select u from UserPartyRole u where u.partyAssignedToRole.id in :idSet")
-})
-
 public class UserPartyRole extends ServicePartyRole {
 
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
-    protected ServiceRoleType userRoleType;
-    @Id
-    @GeneratedValue
-    private Integer id;
-    private String name = "";
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
-    private Party partyAssignedToRole;
-
-
-
-    private LocalDateTime startDate;
-    private LocalDateTime thruDate;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "service_category_id", nullable = false)
+    private ServiceCategory serviceCategory;
     @OneToMany(mappedBy = "toPartyRole")
     private Collection<PartyRoleRelationship> partyRoleRelationships = new HashSet<>();
+    @OneToMany(mappedBy = "userPartyRole", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<ServiceRequirement> serviceRequirements = new LinkedHashSet<>();
+    public UserPartyRole(ServiceCategory serviceCategory, Party partyAssignedToRole) {
+        setServiceCategory(serviceCategory);
+        setPartyAssignedToRole(partyAssignedToRole);
+        setStartDate(LocalDateTime.now());
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(id);
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof ServicePartyRole that)) return false;
-        return Objects.equals(id, that.getId());
-    }
-
-    @Override
-    public LocalDateTime getStartDate() {
-        return startDate;
-    }
-
-    @Override
-    public void setStartDate(LocalDateTime startDate) {
-        this.startDate = startDate;
-    }
-
-    @Override
-    public LocalDateTime getThruDate() {
-        return thruDate;
-    }
-
-    @Override
-    public void setThruDate(LocalDateTime thruDate) {
-        this.thruDate = thruDate;
-    }
-
-    @Override
-    public Integer getId() {
-        return id;
-    }
-
-    @Override
-    public String getName() {
-        return name;
-    }
-
-    @Override
-    public UserPartyRole setName(String name) {
-        this.name = name;
-        return this;
-    }
-
-    @Override
-    public Party getPartyAssignedToRole() {
-        return partyAssignedToRole;
-    }
-
-    @Override
-    public UserPartyRole setPartyAssignedToRole(Party partyProposedForRole) {
-        if (getServiceRoleType().checkPartyCanPerformRole(partyProposedForRole)) {
-            if (this.name == null)
-                setName(this.userRoleType.toString() + " " + partyProposedForRole.getId().toString());
-            this.partyAssignedToRole = partyProposedForRole;
-        } else
-            throw new IllegalArgumentException("Party " + partyProposedForRole + " not suitable for role of type " + getServiceRoleType());
-        return this;
-    }
-
-    @Override
-    public ServiceRoleType getServiceRoleType() {
-        if (userRoleType ==null)
-            throw new IllegalStateException("Type must be assigned to properly initialise role");
-        return userRoleType;
-    }
-
-    @Override
-    public UserPartyRole setServiceRoleType(ServiceRoleType genericPartyRoleType) {
-        this.userRoleType = genericPartyRoleType;
-        return this;
+    protected UserPartyRole() {
     }
 
     public Collection<PartyRoleRelationship> getPartyRoleRelationships() {
@@ -149,4 +65,53 @@ public class UserPartyRole extends ServicePartyRole {
     public void setPartyRoleRelationships(Collection<PartyRoleRelationship> partyRoleRelationships) {
         this.partyRoleRelationships = partyRoleRelationships;
     }
+
+    public Set<ServiceRequirement> getServiceRequirements() {
+        return serviceRequirements;
+    }
+
+    protected UserPartyRole setServiceRequirements(Set<ServiceRequirement> serviceRequirements) {
+        this.serviceRequirements = serviceRequirements;
+        return this;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(serviceCategory, getPartyAssignedToRole(), getStartDate());
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof UserPartyRole that)) return false;
+        return Objects.equals(serviceCategory, that.getServiceCategory()) && Objects.equals(getPartyAssignedToRole(), that.getPartyAssignedToRole()) && Objects.equals(getStartDate(), that.getStartDate());
+    }
+
+    public ServiceCategory getServiceCategory() {
+        return serviceCategory;
+    }
+
+    protected UserPartyRole setServiceCategory(ServiceCategory serviceCategory) {
+        this.serviceCategory = serviceCategory;
+        return this;
+    }
+
+    @Override
+    public Integer getId() {
+        return super.getId();
+    }
+
+    @Override
+    public UserPartyRole setName(String name) {
+        super.setName(name);
+        return this;
+    }
+
+    @Override
+    public UserPartyRole setPartyAssignedToRole(Party partyAssignedToRole) {
+        super.setPartyAssignedToRole(partyAssignedToRole);
+        return this;
+    }
+
+
 }
