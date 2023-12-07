@@ -18,7 +18,7 @@ public class Builder {
     }
 
     public Builder setLessonTokens(List<Integer> tokens) {
-        this.serviceProductCycleSchema.addSpanAllocations(tokens);
+        this.serviceProductCycleSchema.addDeliveryAllocations(tokens);
         return this;
     }
 
@@ -35,7 +35,7 @@ public class Builder {
         if (this.serviceProductCycleSchema.getServiceProductType() == null) {
             throw new IllegalArgumentException("Curriculum must be set before building a Course");
         }
-        if (this.serviceProductCycleSchema.getSpanAllocationsPerCycle() < 1) {
+        if (this.serviceProductCycleSchema.getDeliveryAllocationsPerCycle() < 1) {
             throw new IllegalArgumentException("Period allocation must be at least one before building a Course");
         }
         int maxStudentsPerCycle;
@@ -47,7 +47,7 @@ public class Builder {
         serviceProductCycleSchema.setMaximumPersonsPerCycle(maxStudentsPerCycle);
 
         serviceProductCycleSchema.setName(
-                serviceProductCycleSchema.getServiceProductType().getName() + " " + serviceProductCycleSchema.getSpanAllocationsPerCycle() + " periods per cycle as: " + serviceProductCycleSchema.getSpanAllocations());
+                serviceProductCycleSchema.getServiceProductType().getName() + " " + serviceProductCycleSchema.getDeliveryAllocationsPerCycle() + " periods per cycle as: " + serviceProductCycleSchema.getDeliveryAllocations());
 
         return this.serviceProductCycleSchema;
     }

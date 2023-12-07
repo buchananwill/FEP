@@ -11,6 +11,7 @@ import java.time.LocalDateTime;
  * */
 
 @Entity
+@Table(name = "service_party_role")
 @Inheritance(
         strategy = InheritanceType.JOINED
 )

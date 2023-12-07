@@ -29,7 +29,7 @@ import java.util.stream.Stream;
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "schedule", subgraph = "schedule.subgraph"),
                 @NamedAttributeNode(value = "serviceProductCycleSchema", subgraph = "serviceProductCycleSchema.subgraph"),
-                @NamedAttributeNode(value = "categoryBandwidthRecord", subgraph = "categoryBandwidthRecord.subgraph")
+                @NamedAttributeNode(value = "knowledgeDomainBandwidthToken", subgraph = "categoryBandwidthRecord.subgraph")
         },
         subgraphs = {
                 @NamedSubgraph(
@@ -86,6 +86,9 @@ import java.util.stream.Stream;
         }
 )
 @Entity
+@Table(
+        name = "service_product_cycle"
+)
 public class ServiceProductCycle implements CanTessellate<CycleFactory>{
 
     public static final String SERVICE_PRODUCT_CYCLE_GRAPH = "serviceProductCycle.graph";
@@ -105,7 +108,7 @@ public class ServiceProductCycle implements CanTessellate<CycleFactory>{
     private ServiceProductCycleSchema serviceProductCycleSchema;
     private boolean completedStatus = false;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
-    private KnowledgeDomainBandwidthToken categoryBandwidthRecord;
+    private KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken;
     @OneToOne(cascade = {CascadeType.ALL}, fetch = FetchType.LAZY)
     private ProviderPartyRole providerPartyRoleProxy;
 
@@ -169,7 +172,7 @@ public class ServiceProductCycle implements CanTessellate<CycleFactory>{
                 .map(serviceProduct -> new ServiceProduct(serviceProduct.getCycleSubSpanGroup(), copiedCycle.providerPartyRoleProxy, copiedCycle))
                 .forEach(copiedCycle.serviceProducts::add);
         copiedCycle.setSchedule(this.getSchedule());
-        copiedCycle.setCategoryBandwidthRecord(this.getCategoryBandwidthRecord());
+        copiedCycle.setKnowledgeDomainBandwidthToken(this.getKnowledgeDomainBandwidthToken());
         copiedCycle.setCompletedStatus(this.completedStatus);
         return copiedCycle;
     }
@@ -193,18 +196,18 @@ public class ServiceProductCycle implements CanTessellate<CycleFactory>{
         this.schedule = schedule;
         Set<ServiceProduct> updatedServiceProducts = new HashSet<>();
         serviceProducts.forEach(serviceProduct -> {
-            serviceProduct.setScheduleVersion(schedule);
+            serviceProduct.setSchedule(schedule);
             updatedServiceProducts.add(serviceProduct);
         });
         this.setServiceProducts(updatedServiceProducts);
     }
 
-    public KnowledgeDomainBandwidthToken getCategoryBandwidthRecord() {
-        return this.categoryBandwidthRecord;
+    public KnowledgeDomainBandwidthToken getKnowledgeDomainBandwidthToken() {
+        return this.knowledgeDomainBandwidthToken;
     }
 
-    public void setCategoryBandwidthRecord(KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken) {
-        this.categoryBandwidthRecord = knowledgeDomainBandwidthToken;
+    public void setKnowledgeDomainBandwidthToken(KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken) {
+        this.knowledgeDomainBandwidthToken = knowledgeDomainBandwidthToken;
     }
 
     public List<ServiceProductCycleEnrollment> getServiceProductCycleEnrollments() {

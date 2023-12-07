@@ -48,17 +48,9 @@ import java.util.stream.Collectors;
 )
 
 @Entity
-@Table(
-        uniqueConstraints = {
-                @UniqueConstraint(
-                        columnNames = {
-                                "service_product_cycle_id",
-                                "cycle_subspan_group_id",
-                                "schedule_version_id"
-                        }
-                )
-        }
-)
+@Table(name = "service_product", uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"service_product_cycle_id", "cycle_subspan_group_id", "schedule_version_id"})
+})
 public class ServiceProduct implements Comparable<ServiceProduct> {
 
     public static final String SERVICE_PRODUCT_GRAPH = "ServiceProduct.graph";
@@ -99,10 +91,6 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
 
     protected void setId(Long id) {
         this.id = id;
-    }
-
-    public Schedule getSchedule() {
-        return schedule;
     }
 
     public void setSchedule(Schedule schedule) {
@@ -204,17 +192,12 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
 
     @PrePersist
     private void validateAttributes() {
-        if (!getScheduleVersion().equals(getServiceProductCycle().getSchedule())) throw new IllegalStateException("Schedule version must match across ServiceProduct and ServiceProductCycle");
+        if (!getSchedule().equals(getServiceProductCycle().getSchedule())) throw new IllegalStateException("Schedule version must match across ServiceProduct and ServiceProductCycle");
         if (!this.providerParty.equals(this.providerPartyRole.getPartyAssignedToRole())) throw new IllegalStateException("Provider Role must match Party Id assigned to that role.");
     }
 
-    public Schedule getScheduleVersion() {
+    public Schedule getSchedule() {
         return schedule;
-    }
-
-    public void setScheduleVersion(Schedule schedule) {
-        this.schedule = schedule;
-
     }
 
     public Set<CycleSubspan> getCycleSubspans() {

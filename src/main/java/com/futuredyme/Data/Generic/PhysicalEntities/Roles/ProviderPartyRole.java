@@ -33,6 +33,7 @@ import java.util.*;
         }
 )
 @Entity
+@Table(name = "provider_party_role")
 public class ProviderPartyRole extends ServicePartyRole {
 
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)

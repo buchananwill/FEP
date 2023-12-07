@@ -1,8 +1,6 @@
 package com.futuredyme.Data.Generic.ServiceScheduling;
 
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.BuildMetric;
 import jakarta.persistence.*;
-import org.springframework.context.annotation.Bean;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -26,8 +24,8 @@ public class Schedule {
     @Column(name = "thru_date")
     private LocalDateTime thruDate;
 
-    @Column(name = "is_active", nullable = false)
-    private Boolean isActive = false;
+    @Column(name = "active", nullable = false)
+    private Boolean active = false;
 
     @OneToMany(mappedBy = "schedule",cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<ServiceProductCycle> serviceProductCycles = new LinkedHashSet<>();
@@ -63,12 +61,12 @@ public class Schedule {
         this.serviceProductEnrollments = serviceProductEnrollments;
     }
 
-    public Boolean getIsActive() {
-        return isActive;
+    public Boolean isActive() {
+        return active;
     }
 
-    public void setIsActive(Boolean isActive) {
-        this.isActive = isActive;
+    public void setActive(Boolean active) {
+        this.active = active;
     }
 
     public LocalDateTime getThruDate() {

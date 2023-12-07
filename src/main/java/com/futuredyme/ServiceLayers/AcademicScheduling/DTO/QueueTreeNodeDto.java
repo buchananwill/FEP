@@ -72,7 +72,7 @@ public class QueueTreeNodeDto implements Serializable {
                 new StringIntegerTuple(
                         knowledgeDomainListEntry.getKey().getName(),
                         knowledgeDomainListEntry.getValue().stream().map(ServiceProductCycleNodeLink::getServiceProductCycle)
-                                .map(ServiceProductCycle::getCategoryBandwidthRecord)
+                                .map(ServiceProductCycle::getKnowledgeDomainBandwidthToken)
                                 .distinct()
                                 .mapToInt(KnowledgeDomainBandwidthToken::getValue)
                                 .map(integer -> integer*taskSize).sum()

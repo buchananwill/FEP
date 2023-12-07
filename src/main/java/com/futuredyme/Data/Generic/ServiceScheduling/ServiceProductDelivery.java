@@ -64,7 +64,7 @@ import java.util.Objects;
         }
 )
 @Entity
-@Table(name = "ServiceProductDelivery", uniqueConstraints = {
+@Table(name = "service_product_delivery", uniqueConstraints = {
         @UniqueConstraint(name = "uc_serviceproductdelivery", columnNames = {"schedule_id", "cycle_subspan_id", "party_id"})
 })
 public class ServiceProductDelivery {
@@ -96,7 +96,7 @@ public class ServiceProductDelivery {
         this.serviceProduct = serviceProduct;
         this.cycleSubspan = cycleSubspan;
         this.providerPartyRole = serviceProduct.getProviderPartyRole();
-        setSchedule(serviceProduct.getScheduleVersion());
+        setSchedule(serviceProduct.getSchedule());
         setParty(serviceProduct.getProviderParty());
     }
 

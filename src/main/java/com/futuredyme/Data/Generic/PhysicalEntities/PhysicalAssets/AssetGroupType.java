@@ -7,6 +7,7 @@ import java.util.Objects;
 import java.util.Set;
 
 @Entity
+@Table(name = "asset_group_type")
 public class AssetGroupType {
 
     @Id

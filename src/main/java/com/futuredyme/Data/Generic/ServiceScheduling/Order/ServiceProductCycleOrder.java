@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
  * */
 
 @Entity
-@Table(name = "ServiceProductCycleOrder", uniqueConstraints = {
+@Table(name = "service_product_cycle_order", uniqueConstraints = {
         @UniqueConstraint(name = "uc_id", columnNames = {"service_user_id"})
 })
 @NamedQueries({
@@ -33,7 +33,7 @@ import java.util.stream.Collectors;
                                 @NamedAttributeNode(value = "serviceProductCycleOrder"),
                                 @NamedAttributeNode(value = "serviceProductCycleSchema"),
                                 @NamedAttributeNode(value = "preferencePosition"),
-                                @NamedAttributeNode(value = "isActive"),
+                                @NamedAttributeNode(value = "active"),
                                 @NamedAttributeNode(value = "assignedCarouselOption")
                         }
                 ),
@@ -91,12 +91,15 @@ public class ServiceProductCycleOrder {
         return serviceProductCycleOrderItems;
     }
 
+    /**
+     * Cascades the final order of preferences to the entities in the list, ensuring they can be recalled correctly in this sequence.
+     * */
     @PrePersist
     private void confirmSequencePositions() {
         serviceProductCycleOrderItems.forEach(elective -> {
             elective.setServiceProductCycleOrder(this);
             int indexOf = serviceProductCycleOrderItems.indexOf(elective);
-            elective.setPreferencePosition(indexOf);
+            elective.setPreferencePosition(indexOf + 1);
         });
     }
 

@@ -30,13 +30,15 @@ import java.util.Set;
                 )
         }
 )
+
 @Entity
+@Table(name = "cycle_subspan")
 public class CycleSubspan implements Comparable<CycleSubspan> {
 
     public static final String CYCLE_SUBSPANS_AND_TIME_SPANS_AND_PARENT_CYCLE = "cycleSubspansAndTimeSpansAndParentCycle";
     @Basic
     @Id
-    private Long id; // persistence ID - generated from content of the object at inception.
+    private Integer id; // persistence ID - generated from content of the object at inception.
     @ManyToOne (cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     @NotNull
     private TimeSpan timeSpan;
@@ -57,13 +59,13 @@ public class CycleSubspan implements Comparable<CycleSubspan> {
         this.timeSpan = timeSpan;
         zeroIndexedCycleDay = zeroIndexedDayNumber;
         this.setDescription(description);
-        this.id = (long) Objects.hash(timeSpan, zeroIndexedDayNumber, parentCycle);
+        this.id = Objects.hash(timeSpan, zeroIndexedDayNumber, parentCycle);
     }
 
     public CycleSubspan() {
     }
 
-    public Long getId() {
+    public Integer getId() {
         return id;
     }
 
@@ -107,7 +109,8 @@ public class CycleSubspan implements Comparable<CycleSubspan> {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        if (id != null) return Objects.hash(id);
+        else return Objects.hash(timeSpan, zeroIndexedCycleDay, parentCycle);
     }
 
     @Override
@@ -115,11 +118,13 @@ public class CycleSubspan implements Comparable<CycleSubspan> {
         if (this == obj) {
             return true;
         }
-        if (obj == null || getClass() != obj.getClass()) {
-            return false;
-        }
-        CycleSubspan other = (CycleSubspan) obj;
-        return Objects.equals(this.getId(), other.getId());
+        if (obj instanceof CycleSubspan other) {
+        if (this.id != null && other.getId() != null) return this.id.equals(other.getId());
+        else return
+                this.getZeroIndexedCycleDay() == other.getZeroIndexedCycleDay() &&
+                        this.timeSpan.equals(other.getTimeSpan()) &&
+                            this.parentCycle.equals(other.getParentCycle());
+        } else return false;
     }
 
     @Override

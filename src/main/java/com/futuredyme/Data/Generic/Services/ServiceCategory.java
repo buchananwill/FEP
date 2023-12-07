@@ -12,6 +12,7 @@ import org.hibernate.Session;
 import java.util.*;
 
 @Entity
+@Table(name = "service_category")
 public class ServiceCategory implements IntegerIdentifiable {
 
     @Column(unique = true)

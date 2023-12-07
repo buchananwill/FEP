@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import java.util.Objects;
 
 @Entity
+@Table(name = "asset")
 @Inheritance(strategy = InheritanceType.JOINED)
 public class Asset {
 

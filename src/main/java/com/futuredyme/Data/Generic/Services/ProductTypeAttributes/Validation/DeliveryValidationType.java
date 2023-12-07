@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.Set;
 
 @Entity
+@Table(name = "delivery_validation_type")
 @Inheritance(strategy = InheritanceType.JOINED)
 public abstract class DeliveryValidationType {
 

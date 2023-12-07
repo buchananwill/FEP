@@ -4,11 +4,11 @@ import jakarta.persistence.Basic;
 import jakarta.persistence.Embeddable;
 
 @Embeddable
-public class SpanAllocationSize {
+public class DeliveryAllocationSize {
     @Basic
     private Integer size;
 
-    public SpanAllocationSize() {
+    public DeliveryAllocationSize() {
     }
 
     public Integer getSize() {

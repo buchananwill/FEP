@@ -22,13 +22,13 @@ public final class ElectivePreferenceDTO {
             // Of the preference:
             Integer preferencePosition,
             Integer assignedCarouselOptionId,
-            boolean isActive) {
+            boolean active) {
         this.userRoleId = userRoleId;
         this.courseName = name;
         this.courseId = courseId;
         this.preferencePosition = preferencePosition;
         this.assignedCarouselOptionId = assignedCarouselOptionId;
-        this.active = isActive;
+        this.active = active;
     }
 
     public static ElectivePreferenceDTO extract(ServiceProductCycleOrderItem serviceProductCycleOrderItem) {

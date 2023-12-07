@@ -18,16 +18,12 @@ import java.util.stream.Stream;
         }
 )
 @Entity
+@Table(name = "cycle_subspan_group")
 public class CycleSubspanGroup implements Comparable<CycleSubspanGroup> {
-
-
-    public Set<CycleSubspanJoin> getCycleSubspanJoins() {
-        return cycleSubspanJoins;
-    }
-
-    @OneToMany(cascade = {CascadeType.MERGE}, fetch = FetchType.LAZY, mappedBy = "cycleSubspanGroup")
+    @Column(name = "size", nullable = false)
+    private Integer size;
+    @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY, mappedBy = "cycleSubspanGroup")
     private Set<CycleSubspanJoin> cycleSubspanJoins = new HashSet<>();
-
     @Id
     private Integer id; // Generated from the constituent subspans at the moment of this object's instantiation.
 
@@ -46,8 +42,11 @@ public class CycleSubspanGroup implements Comparable<CycleSubspanGroup> {
 
     }
 
-
     public CycleSubspanGroup() {
+    }
+
+    public Set<CycleSubspanJoin> getCycleSubspanJoins() {
+        return cycleSubspanJoins;
     }
 
     public Duration getTotalDuration() {
@@ -122,8 +121,22 @@ public class CycleSubspanGroup implements Comparable<CycleSubspanGroup> {
         return "Lesson{" + "timetablePeriods=" + cycleSubspanJoins + ", length=" + getSize() + '}';
     }
 
-    public int getSize() {
-        return cycleSubspanJoins.size();
+    public Integer getSize() {
+        if (size != null) return size;
+        else return cycleSubspanJoins.size();
+    }
+
+    protected void setSize(Integer size) {
+        this.size = size;
+    }
+
+    @PrePersist
+    public void prePersist() {
+        List<CycleSubspanJoin> list = cycleSubspanJoins.stream().sorted().toList();
+        for (int i = 0; i < list.size(); i++) {
+            list.get(i).setJoinOrdinal(i+1);
+        }
+        this.setSize(cycleSubspanJoins.size());
     }
 
     public int getCycleDay() {

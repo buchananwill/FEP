@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Objects;
 
 @Entity
+@Table(name = "hierarchical_party_relationship_type")
 public class HierarchicalPartyRelationshipType {
 
     @Column(unique = true)

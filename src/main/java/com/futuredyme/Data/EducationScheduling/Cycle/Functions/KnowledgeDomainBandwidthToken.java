@@ -12,6 +12,7 @@ import java.util.UUID;
 
 @SchedulingLogic.Assumption("Current usage depends on shared tokens being for cycles with exactly the same number of span allocations.")
 @Entity
+@Table(name = "knowledge_domain_bandwidth_token")
 public class KnowledgeDomainBandwidthToken {
 
     @Id
@@ -21,7 +22,7 @@ public class KnowledgeDomainBandwidthToken {
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     private KnowledgeLevel knowledgeLevel;
     private Integer value;
-    @OneToMany(mappedBy = "categoryBandwidthRecord", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "knowledgeDomainBandwidthToken", fetch = FetchType.LAZY)
     private Collection<ServiceProductCycle> serviceProductCycles;
 
     public KnowledgeDomainBandwidthToken(UUID id, KnowledgeDomain knowledgeDomain, KnowledgeLevel knowledgeLevel, Integer value) {

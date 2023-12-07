@@ -2,8 +2,6 @@ package com.futuredyme.Data.EducationScheduling.DataAnalysis;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.KnowledgeDomainBandwidthToken;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryRegistryReadOnly;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import org.jetbrains.annotations.NotNull;
@@ -36,15 +34,15 @@ public class ResourceMetrics {
     }
 
     public static int calculateContactBandwidthNeeded(CycleFactory cycleFactory) {
-        return cycleFactory.getTotalTaskBandwidth() * cycleFactory.getCourse().getSpanAllocationsPerCycle();
+        return cycleFactory.getTotalTaskBandwidth() * cycleFactory.getCourse().getDeliveryAllocationsPerCycle();
     }
 
     @SchedulingLogic.Assumption("Assumes that all Bandwidth Tokens are associated with a single, consistent Span Allocation.")
     public static void compileBandwidthTokenIntegerMap(List<CycleFactory> cycleFactoryList, Map<KnowledgeDomainBandwidthToken, Integer> categoryBandwidthTokenIntegerMap) {
         for (CycleFactory cycleFactory : cycleFactoryList) {
             KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken = cycleFactory.getCategoryBandwidthToken();
-            int spanAllocationsPerCycle = cycleFactory.getCourse().getSpanAllocationsPerCycle();
-            categoryBandwidthTokenIntegerMap.putIfAbsent(knowledgeDomainBandwidthToken, spanAllocationsPerCycle);
+            int deliveryAllocationsPerCycle = cycleFactory.getCourse().getDeliveryAllocationsPerCycle();
+            categoryBandwidthTokenIntegerMap.putIfAbsent(knowledgeDomainBandwidthToken, deliveryAllocationsPerCycle);
         }
     }
 

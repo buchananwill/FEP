@@ -14,7 +14,7 @@ import java.util.Set;
 /**
  * Due to the use of Hashsets to check for circular hierarchies, entities MUST be persisted to establish their PK, before entering into a relationship.
  */
-@Table(uniqueConstraints={
+@Table(name = "hierarchical_party_relationship", uniqueConstraints = {
         @UniqueConstraint(columnNames = {"parent_party", "child_party", "hierarchical_party_relationship_type", "name"})
 })
 @Entity

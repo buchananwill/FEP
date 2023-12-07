@@ -9,6 +9,7 @@ import java.util.Collection;
 import java.util.Objects;
 
 /**
+ * Hashcode and Equals revert to the database ID after this is assigned. Hash-based collections should be avoided if an entity will be persisted mid-session.
  * The purpose of TimeSpan is to quantise days to the minimum number of boundaries that exist between periodic events.
  * TimeSpans are STRICTLY non-overlapping.
  * If your days have heterogeneous-seeming subdivisions,
@@ -16,36 +17,20 @@ import java.util.Objects;
  * use a smaller division, and group them using the composed-class "periodic".
  */
 @Entity
+@Table(name = "time_span", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_timespan_start_time_id", columnNames = {"start_time_division_id", "end_time_division_id"})
+})
 public class TimeSpan implements Comparable<TimeSpan> {
 
     @GeneratedValue
-    @EmbeddedId
-    private TimeSpanKey id = new TimeSpanKey();
-
+    @Id
+    private Integer id;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
-    @MapsId("startTimeId") // Corresponds to startTimeId in TimeSpanKey
-    @JoinColumn(name = "start_time_id")
+    @JoinColumn(name = "start_time_division_id")
     private TimeDivision startTimeDivision;
-
-    public TimeDivision getStartTimeDivision() {
-        return startTimeDivision;
-    }
-
-    public TimeDivision getEndTimeDivision() {
-        return endTimeDivision;
-    }
-
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
-    @MapsId("endTimeId") // Corresponds to endTimeId in TimeSpanKey
-    @JoinColumn(name = "end_time_id")
+    @JoinColumn(name = "end_time_division_id")
     private TimeDivision endTimeDivision;
-//    public void setId(Long id) {
-//        this.id = id;
-//    }
-//
-//    public Long getId() {
-//        return id;
-//    }
     @OneToMany(mappedBy = "timeSpan", fetch = FetchType.LAZY)
     private Collection<CycleSubspan> cycleSubspans = new ArrayList<>();
 
@@ -89,7 +74,8 @@ public class TimeSpan implements Comparable<TimeSpan> {
 
     @Override
     public int hashCode() {
-        return Objects.hash(startTimeDivision, endTimeDivision);
+        if (id != null) return Objects.hash(id);
+        else return Objects.hash(startTimeDivision, endTimeDivision);
     }
 
     @Override
@@ -97,15 +83,34 @@ public class TimeSpan implements Comparable<TimeSpan> {
         if (this == obj) {
             return true;
         }
-        if (obj == null || getClass() != obj.getClass()) {
-            return false;
-        }
-        TimeSpan timeSpan = (TimeSpan) obj;
-        return this.startTimeDivision.equals(timeSpan.getStartTimeDivision()) && endTimeDivision.equals(timeSpan.getEndTimeDivision());
+        if (!(obj instanceof TimeSpan that)) return false;
+        if (id != null && that.getId() != null) return id.equals(that.getId());
+        else
+            return this.startTimeDivision.equals(that.getStartTimeDivision()) && endTimeDivision.equals(that.getEndTimeDivision());
     }
 
-    public TimeSpanKey getId() {
+    public Integer getId() {
         return id;
+    }
+
+    public TimeDivision getStartTimeDivision() {
+        return startTimeDivision;
+    }
+
+    protected void setStartTimeDivision(TimeDivision startTimeDivision) {
+        this.startTimeDivision = startTimeDivision;
+    }
+
+    public TimeDivision getEndTimeDivision() {
+        return endTimeDivision;
+    }
+
+    protected void setEndTimeDivision(TimeDivision endTimeDivision) {
+        this.endTimeDivision = endTimeDivision;
+    }
+
+    protected void setId(Integer id) {
+        this.id = id;
     }
 
     public Collection<CycleSubspan> getCycleSubspans() {

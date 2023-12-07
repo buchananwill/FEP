@@ -11,7 +11,7 @@ import org.jetbrains.annotations.NotNull;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
-@Table(uniqueConstraints={
+@Table(name = "party_role_relationship", uniqueConstraints = {
         @UniqueConstraint(columnNames = {"from_party_role", "to_party_role", "service_product_type", "name"})
 })
 @Entity

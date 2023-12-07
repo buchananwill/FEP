@@ -3,10 +3,12 @@ package com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 import java.util.Objects;
 
 @Entity
+@Table(name = "utilization_type")
 public class UtilizationType {
 
     @Id

@@ -24,15 +24,15 @@ import java.util.stream.Stream;
                 @NamedAttributeNode(value = "studentToTeacherRatio"),
                 @NamedAttributeNode(value = "maximumPersonsPerCycle"),
                 @NamedAttributeNode(value = "serviceProductType", subgraph = "serviceProductType.subgraph"),
-                @NamedAttributeNode(value = "spanAllocations", subgraph = "subgraph.spanAllocations")
+                @NamedAttributeNode(value = "deliveryAllocations", subgraph = "subgraph.deliveryAllocations")
         },
         subgraphs = {
                 @NamedSubgraph(
-                        name = "subgraph.spanAllocations",
-                        type = SpanAllocation.class,
+                        name = "subgraph.deliveryAllocations",
+                        type = DeliveryAllocation.class,
                         attributeNodes = {
                                 @NamedAttributeNode(value = "serviceProductCycleSchema"),
-                                @NamedAttributeNode(value = "spanAllocationSize"),
+                                @NamedAttributeNode(value = "deliveryAllocationSize"),
                                 @NamedAttributeNode(value = "count")
                         }
                 ),
@@ -72,6 +72,7 @@ import java.util.stream.Stream;
 )
 
 @Entity
+@Table(name = "service_product_cycle_schema")
 @NamedQueries({
         @NamedQuery(name = "ServiceProductCycleSchema.findByIdSet", query = "select s from ServiceProductCycleSchema s where s.id in :idSet"),
         @NamedQuery(name = "ServiceProductCycleSchema.findByServiceProductType", query = "select s from ServiceProductCycleSchema s where s.serviceProductType in :serviceProductTypeSet")
@@ -85,7 +86,7 @@ public class ServiceProductCycleSchema {
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     private ServiceProductType serviceProductType;
     @OneToMany(mappedBy = "serviceProductCycleSchema", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
-    private List<SpanAllocation> spanAllocations = new ArrayList<>();
+    private List<DeliveryAllocation> deliveryAllocations = new ArrayList<>();
     private int lessonBandwidth = 1;
     private AllocationType allocationType = AllocationType.INDEPENDENT;
     private float studentToTeacherRatio;
@@ -128,12 +129,12 @@ public class ServiceProductCycleSchema {
         this.name = name;
     }
 
-    public List<SpanAllocation> getSpanAllocations() {
-        return spanAllocations;
+    public List<DeliveryAllocation> getDeliveryAllocations() {
+        return deliveryAllocations;
     }
 
-    public void setSpanAllocations(List<SpanAllocation> spanAllocations) {
-        this.spanAllocations = spanAllocations;
+    public void setDeliveryAllocations(List<DeliveryAllocation> deliveryAllocations) {
+        this.deliveryAllocations = deliveryAllocations;
     }
 
     public AllocationType getAllocationType() {
@@ -157,17 +158,17 @@ public class ServiceProductCycleSchema {
     }
 
     public List<EntryToken<CycleFactory>> getAllocationEntryTokens() {
-        return spanAllocations.stream().flatMap(spanAllocation -> Stream.generate(() -> new EntryToken<CycleFactory>(spanAllocation.getSize())).limit(spanAllocation.getCount())).toList();
+        return deliveryAllocations.stream().flatMap(deliveryAllocation -> Stream.generate(() -> new EntryToken<CycleFactory>(deliveryAllocation.getSize())).limit(deliveryAllocation.getCount())).toList();
     }
 
-    public void addSpanAllocations(List<Integer> lessonsTokens) {
-        List<SpanAllocation> spanAllocationList = SpanAllocation.convertIntegerListToSpanAllocations(lessonsTokens);
-        spanAllocationList.forEach(spanAllocation -> spanAllocation.setCourse(this));
-        this.setSpanAllocations(spanAllocationList);
+    public void addDeliveryAllocations(List<Integer> lessonsTokens) {
+        List<DeliveryAllocation> deliveryAllocationList = DeliveryAllocation.convertIntegerListToDeliveryAllocations(lessonsTokens);
+        deliveryAllocationList.forEach(deliveryAllocation -> deliveryAllocation.setCourse(this));
+        this.setDeliveryAllocations(deliveryAllocationList);
     }
 
-    public int getSpanAllocationsPerCycle() {
-        return spanAllocations.stream().map(spanAllocation -> (spanAllocation.getSize() * spanAllocation.getCount())).reduce(Integer::sum).orElse(0);
+    public int getDeliveryAllocationsPerCycle() {
+        return deliveryAllocations.stream().map(deliveryAllocation -> (deliveryAllocation.getSize() * deliveryAllocation.getCount())).reduce(Integer::sum).orElse(0);
     }
 
     @Override
@@ -184,7 +185,7 @@ public class ServiceProductCycleSchema {
 
     @Override
     public String toString() {
-        return "Course{" + serviceProductType + ", allocationTokens=" + spanAllocations + '}';
+        return "Course{" + serviceProductType + ", allocationTokens=" + deliveryAllocations + '}';
     }
 
     public float getStudentToTeacherRatio() {

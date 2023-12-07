@@ -6,7 +6,7 @@ import jakarta.persistence.*;
 
 import java.util.Objects;
 
-@Table(uniqueConstraints={
+@Table(name = "party_relationship", uniqueConstraints = {
         @UniqueConstraint(columnNames = {"from_party", "to_party", "party_relationship_type", "name"})
 })
 @Entity

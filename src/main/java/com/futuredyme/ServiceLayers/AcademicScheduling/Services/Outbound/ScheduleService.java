@@ -7,7 +7,7 @@ import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanJoin;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schedule;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.SpanAllocation;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.DeliveryAllocation;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProduct;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductDelivery;
@@ -50,9 +50,9 @@ public class ScheduleService {
                     item -> item.getServiceProductCycleSchema().getId()
             ));
 
-            Map<UUID, List<SpanAllocation>> spanAllocationsByServiceProductCycleSchemaIds = HibernateQuery.findSpanAllocationsByServiceProductCycleSchemaIds(session, new HashSet<>(serviceProductCycleToSchemaUUIDMap.values()));
+            Map<UUID, List<DeliveryAllocation>> deliveryAllocationsByServiceProductCycleSchemaIds = HibernateQuery.findDeliveryAllocationsByServiceProductCycleSchemaIds(session, new HashSet<>(serviceProductCycleToSchemaUUIDMap.values()));
 
-            serviceProductCyclesById.stream().map(serviceProductCycle -> LessonCycleDTO.extractLessonCycleDTOWithMaps(serviceProductCycle, serviceProductCycleListMap, serviceProductCycleToSchemaUUIDMap, spanAllocationsByServiceProductCycleSchemaIds)).forEach(responseList::add);
+            serviceProductCyclesById.stream().map(serviceProductCycle -> LessonCycleDTO.extractLessonCycleDTOWithMaps(serviceProductCycle, serviceProductCycleListMap, serviceProductCycleToSchemaUUIDMap, deliveryAllocationsByServiceProductCycleSchemaIds)).forEach(responseList::add);
 
         });
         responseList.sort(Comparator.comparing(LessonCycleDTO::name));
@@ -122,7 +122,7 @@ public class ScheduleService {
             CycleSubspan firstCycleSubspan = HibernateQuery.findCycleSubspanById(session, (long) firstPeriod);
 
             // Get the joins with the first period involved
-            List<CycleSubspanJoin> firstListOfJoins = HibernateQuery.findCycleSubspanJoinsBySubspanId(session, (long) firstPeriod);
+            List<CycleSubspanJoin> firstListOfJoins = HibernateQuery.findCycleSubspanJoinsBySubspanId(session, firstPeriod);
 
             Set<Integer> cycleSubspanGroupIdSet = firstListOfJoins.stream().map(CycleSubspanJoin::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
 
@@ -179,10 +179,10 @@ public class ScheduleService {
                     Function.identity(),
                     serviceProductCycle -> serviceProductCycle.getServiceProductCycleSchema().getId()
             ));
-            Map<UUID, List<SpanAllocation>> spanAllocationsByServiceProductCycleSchemaIds = HibernateQuery.findSpanAllocationsByServiceProductCycleSchemaIds(session, new HashSet<>(serviceProductCycleToSchemaIdMap.values()));
+            Map<UUID, List<DeliveryAllocation>> deliveryAllocationsByServiceProductCycleSchemaIds = HibernateQuery.findDeliveryAllocationsByServiceProductCycleSchemaIds(session, new HashSet<>(serviceProductCycleToSchemaIdMap.values()));
 
             // Map the data to the LessonCycleDTOs
-            serviceProductCyclesById.stream().map(serviceProductCycle -> LessonCycleDTO.extractLessonCycleDTOWithMaps(serviceProductCycle, serviceProductCycleListMap, serviceProductCycleToSchemaIdMap, spanAllocationsByServiceProductCycleSchemaIds)).forEach(updatedLessonCycles::add);
+            serviceProductCyclesById.stream().map(serviceProductCycle -> LessonCycleDTO.extractLessonCycleDTOWithMaps(serviceProductCycle, serviceProductCycleListMap, serviceProductCycleToSchemaIdMap, deliveryAllocationsByServiceProductCycleSchemaIds)).forEach(updatedLessonCycles::add);
 
             session.flush();
             returnCode = 201;

@@ -103,8 +103,8 @@ public class RestController {
 
 
     @GetMapping("/get-all-lesson-cycles")
-    public List<LessonCycleDTO> getAllLessonCycles(@RequestParam(value = "id") Integer scheduleVersionId) {
-        return scheduleService.getAllLessonCycles(scheduleVersionId);
+    public List<LessonCycleDTO> getAllLessonCycles(@RequestParam(value = "scheduleId") Integer scheduleId) {
+        return scheduleService.getAllLessonCycles(scheduleId);
     }
 
     @PutMapping("/swap-periods-in-schedule")
@@ -117,8 +117,8 @@ public class RestController {
     }
 
     @GetMapping("get-build-metric-dto")
-    public BuildMetricDto getBuildMetricDto(@RequestParam(value = "scheduleId") Integer scheduleVersionId) {
-        return scheduleService.getBuildMetricDto(scheduleVersionId);
+    public BuildMetricDto getBuildMetricDto(@RequestParam(value = "scheduleId") Integer scheduleId) {
+        return scheduleService.getBuildMetricDto(scheduleId);
     }
 
     @GetMapping("get-list-of-schedule-ids")

@@ -40,7 +40,7 @@ public class AssignServiceProviders {
         this.sessionFactory = sessionFactory;
     }
 
-    public void replaceProxiesWithPersons(Integer scheduleVersionId) {
+    public void replaceProxiesWithPersons(Integer scheduleId) {
         Transaction tx = null;
         try (Session session = sessionFactory.openSession()) {
             tx = session.beginTransaction();
@@ -57,11 +57,11 @@ public class AssignServiceProviders {
 
             TimetableQuery timetableQuery = new TimetableQuery(cycleSubspanJoins);
 
-            List<ServiceProductCycle> serviceProductCyclesByScheduleVersionId = HibernateQuery.findServiceProductCyclesByScheduleVersionId(session, scheduleVersionId);
+            List<ServiceProductCycle> serviceProductCyclesByScheduleId = HibernateQuery.findServiceProductCyclesByScheduleId(session, scheduleId);
 
-            Map<KnowledgeDomain, List<ServiceProductCycle>> cyclesGroupedByKnowledgeDomain = serviceProductCyclesByScheduleVersionId.stream().collect(Collectors.groupingBy(serviceProductCycle -> serviceProductCycle.getServiceProductCycleSchema().getKnowledgeDomain()));
+            Map<KnowledgeDomain, List<ServiceProductCycle>> cyclesGroupedByKnowledgeDomain = serviceProductCyclesByScheduleId.stream().collect(Collectors.groupingBy(serviceProductCycle -> serviceProductCycle.getServiceProductCycleSchema().getKnowledgeDomain()));
 
-            Set<Integer> serviceProductTypeIdSet = serviceProductCyclesByScheduleVersionId.stream().map(ServiceProductCycle::getServiceProductCycleSchema).map(ServiceProductCycleSchema::getServiceProductType).map(ServiceProductType::getId).collect(Collectors.toSet());
+            Set<Integer> serviceProductTypeIdSet = serviceProductCyclesByScheduleId.stream().map(ServiceProductCycle::getServiceProductCycleSchema).map(ServiceProductCycleSchema::getServiceProductType).map(ServiceProductType::getId).collect(Collectors.toSet());
 
             List<ServiceProductType> serviceProductTypesByIdSet = HibernateQuery.findServiceProductTypesByIdSet(session, serviceProductTypeIdSet);
 
@@ -92,11 +92,11 @@ public class AssignServiceProviders {
 
                 List<ServiceProductCycle> cyclesList = new ArrayList<>(nextSubjectSet);
                 List<ServiceProductCycle> serviceProductCycles = nextSubjectSet.stream()
-                        .filter(lessonCycle -> lessonCycle.getCategoryBandwidthRecord().getValue() > 0)
+                        .filter(lessonCycle -> lessonCycle.getKnowledgeDomainBandwidthToken().getValue() > 0)
                         .toList();
                 for (ServiceProductCycle serviceProductCycle : serviceProductCycles
                 ) {
-                    KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken = serviceProductCycle.getCategoryBandwidthRecord();
+                    KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken = serviceProductCycle.getKnowledgeDomainBandwidthToken();
                     if (!tokenSet.contains(knowledgeDomainBandwidthToken)) {
                         float requiredTeachersNumber = knowledgeDomainBandwidthToken.getValue();
                         for (int teacher = 1; teacher < requiredTeachersNumber; teacher++) {

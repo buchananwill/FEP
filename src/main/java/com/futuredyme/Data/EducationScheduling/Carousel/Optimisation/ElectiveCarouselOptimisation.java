@@ -60,7 +60,7 @@ public class ElectiveCarouselOptimisation {
             List<ServiceProductCycleSchema> course = carouselElementSequenceMap.get(serviceProductCycleSchemaSet);
             for (int i = 0; i < carouselList.size(); i++) {
                 Carousel carousel = carouselList.get(i);
-                carousel.setCarouselOrdinal(i);
+                carousel.setCarouselOrdinal(i+1);
                 ServiceProductCycleOrderItem serviceProductCycleOrderItem = courseElectiveMap.get(course.get(i));
                 serviceProductCycleOrderItem.setAssignedCarousel(carousel);
             }

@@ -11,6 +11,7 @@ import java.util.*;
 
 
 @Entity
+@Table(name = "knowledge_domain")
 @NamedEntityGraph(
         name = "KnowledgeDomain",
         attributeNodes = {

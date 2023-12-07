@@ -1,13 +1,11 @@
 package com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 
 import java.util.Objects;
 
 @Entity
+@Table(name = "consumption_unit")
 public class ConsumptionUnit {
 
     @Id

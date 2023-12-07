@@ -43,7 +43,7 @@ public class ServiceProductEnrollment {
 
     public void setServiceProductCycleEnrollment(ServiceProductCycleEnrollment serviceProductCycleEnrollment) {
         this.serviceProductCycleEnrollment = serviceProductCycleEnrollment;
-        this.setScheduleVersion(serviceProductCycleEnrollment.getServiceProductCycle().getSchedule());
+        this.setSchedule(serviceProductCycleEnrollment.getServiceProductCycle().getSchedule());
     }
 
     public Party getParty() {
@@ -58,7 +58,7 @@ public class ServiceProductEnrollment {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ServiceProductEnrollment that)) return false;
-        return Objects.equals(schedule, that.getScheduleVersion()) && Objects.equals(serviceProductCycleEnrollment, that.getServiceProductCycleEnrollment()) && Objects.equals(cycleSubspan, that.getCycleSubspan()) && Objects.equals(userPartyRole, that.getUserPartyRole());
+        return Objects.equals(schedule, that.getSchedule()) && Objects.equals(serviceProductCycleEnrollment, that.getServiceProductCycleEnrollment()) && Objects.equals(cycleSubspan, that.getCycleSubspan()) && Objects.equals(userPartyRole, that.getUserPartyRole());
     }
 
     @Override
@@ -75,11 +75,11 @@ public class ServiceProductEnrollment {
         setCycleSubspan(cycleSubspan);
     }
 
-    public Schedule getScheduleVersion() {
+    public Schedule getSchedule() {
         return schedule;
     }
 
-    public void setScheduleVersion(Schedule schedule) {
+    public void setSchedule(Schedule schedule) {
         if (this.schedule != null) {
             this.schedule.getServiceProductEnrollments().remove(this);
         }

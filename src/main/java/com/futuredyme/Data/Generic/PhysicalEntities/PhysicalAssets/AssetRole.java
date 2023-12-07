@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import java.util.Objects;
 
 @Entity
+@Table(name = "asset_role")
 public class AssetRole {
 
     @ManyToOne

@@ -95,7 +95,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
         }
         setIdealPeriods(lessonAllocationTokens.stream().map(EntryToken::size).toList());
         int totalAuctionTokenValue = lessonAllocationTokens.stream().mapToInt(EntryToken::size).sum();
-        if (totalAuctionTokenValue != serviceProductCycleSchema.getSpanAllocationsPerCycle())
+        if (totalAuctionTokenValue != serviceProductCycleSchema.getDeliveryAllocationsPerCycle())
             throw new IllegalStateException("Not enough tokens were generated to begin with!");
 
         addToLog("Entry Tokens: " + lessonAllocationTokens);
@@ -117,7 +117,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     public void setProviderBandwidth(KnowledgeDomainBandwidthToken providerBandwidth) {
-        this.serviceProductCycle.setCategoryBandwidthRecord(providerBandwidth);
+        this.serviceProductCycle.setKnowledgeDomainBandwidthToken(providerBandwidth);
     }
 
     public boolean isDomainConstraint() {
@@ -253,13 +253,13 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     @Override
     public int getTotalTaskBandwidth() {
         if (boxToConstrainCycle == null) return 1;
-        return serviceProductCycle.getCategoryBandwidthRecord().getValue();
+        return serviceProductCycle.getKnowledgeDomainBandwidthToken().getValue();
     }
 
     @Override
     public int getMaxTaskBandwidth() {
         if (boxToConstrainCycle == null) return 1;
-        return serviceProductCycle.getCategoryBandwidthRecord().getValue();
+        return serviceProductCycle.getKnowledgeDomainBandwidthToken().getValue();
     }
 
     @Override
@@ -311,7 +311,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     public ServiceProductCycle build() {
         if (!this.serviceProductCycle.getCompletedStatus()) {
             addToLog("Number of periods in this cycle: " + serviceProductCycle.stream().count());
-            if (serviceProductCycleSchema.getSpanAllocationsPerCycle() != serviceProductCycle.getAllCycleSubspans().size())
+            if (serviceProductCycleSchema.getDeliveryAllocationsPerCycle() != serviceProductCycle.getAllCycleSubspans().size())
                 throw new IllegalStateException(
                         "Cannot build " +
                                 this.serviceProductCycle +
@@ -414,7 +414,7 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     }
 
     public KnowledgeDomainBandwidthToken getCategoryBandwidthToken() {
-        return this.serviceProductCycle.getCategoryBandwidthRecord();
+        return this.serviceProductCycle.getKnowledgeDomainBandwidthToken();
     }
 
     public ServiceProductCycleSchema getServiceProductCycleSchema() {

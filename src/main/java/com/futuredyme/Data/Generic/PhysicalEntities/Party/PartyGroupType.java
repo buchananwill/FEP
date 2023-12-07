@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 import java.util.*;
 
 @Entity
+@Table(name = "party_group_type")
 public class PartyGroupType {
     
     @Column(unique = true)

@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import java.util.*;
 
 @Entity
+@Table(name = "hierarchical_party_role_relationship_type")
 public class HierarchicalPartyRoleRelationshipType {
 
     @Column(unique = true)

@@ -72,16 +72,56 @@ import java.util.Objects;
                 )
         }
 )
+
 @Entity
+@Table(name = "cycle_subspan_join", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_cyclesubspanjoin", columnNames = {"cycle_subspan_id", "cycle_subspan_group_id"})
+})
 public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>{
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    protected void setCycleSubspan(CycleSubspan cycleSubspan) {
+        this.cycleSubspan = cycleSubspan;
+    }
+
+    protected void setCycleSubspanGroup(CycleSubspanGroup cycleSubspanGroup) {
+        this.cycleSubspanGroup = cycleSubspanGroup;
+    }
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
+    @Column(name = "id", nullable = false)
+    private Integer id;
 
     public static final String CYCLE_SUBSPAN_JOIN_WITH_GROUPS_AND_SPANS_ID_ONLY = "CycleSubspanJoin.withGroupsAndSpansIdOnly";
-    @Id
+
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
+    @JoinColumn(name = "cycle_subspan_id")
     private CycleSubspan cycleSubspan;
-    @Id
+
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
+    @JoinColumn(name = "cycle_subspan_group_id")
     private CycleSubspanGroup cycleSubspanGroup;
+
+    /**
+     * joinOrdinal is one-indexed. E.g. 1 of 2 is the first of a pair, and 2 of 2 is the last.
+     * */
+    @Column(name = "join_ordinal", nullable = false)
+    private Integer joinOrdinal;
+
+    public Integer getJoinOrdinal() {
+        return joinOrdinal;
+    }
+
+    public void setJoinOrdinal(Integer joinOrdinal) {
+        this.joinOrdinal = joinOrdinal;
+    }
+
+    public Integer getId() {
+        return id;
+    }
 
     protected CycleSubspanJoin() {
     }

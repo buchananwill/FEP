@@ -9,6 +9,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Entity
+@Table(name = "party_group")
 @Inheritance(strategy = InheritanceType.JOINED)
 public class PartyGroup extends Party {
 

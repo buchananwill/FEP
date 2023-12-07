@@ -6,6 +6,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.*;
 
 @Entity
+@Table(name = "person_name")
 public class PersonName implements Comparable<PersonName>{
 
     @Id

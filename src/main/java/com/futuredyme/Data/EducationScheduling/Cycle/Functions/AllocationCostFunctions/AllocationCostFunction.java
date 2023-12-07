@@ -5,13 +5,13 @@ import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import java.util.function.Function;
 
 public abstract class AllocationCostFunction implements Function<CycleSubspanGroup, Double> {
-    private boolean isActive = true;
+    private boolean active = true;
 
     public boolean isActive() {
-        return isActive;
+        return active;
     }
 
     public void setActive(boolean active) {
-        isActive = active;
+        this.active = active;
     }
 }

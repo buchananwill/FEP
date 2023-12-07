@@ -7,11 +7,11 @@ import java.util.List;
 import java.util.Map;
 
 @NamedEntityGraph(
-        name = SpanAllocation.SPAN_ALLOCATION_GRAPH,
+        name = DeliveryAllocation.SPAN_ALLOCATION_GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "serviceProductCycleSchema", subgraph = "serviceProductCycleSchema.subgraph"),
-                @NamedAttributeNode(value = "spanAllocationSize", subgraph = "spanAllocationSize.subgraph"),
+                @NamedAttributeNode(value = "deliveryAllocationSize", subgraph = "deliveryAllocationSize.subgraph"),
                 @NamedAttributeNode(value = "count")
         },
         subgraphs = {
@@ -22,7 +22,7 @@ import java.util.Map;
                         }
                 ),
                 @NamedSubgraph(
-                        name = "spanAllocationSize.subgraph",
+                        name = "deliveryAllocationSize.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "size")
                         }
@@ -31,31 +31,32 @@ import java.util.Map;
 )
 
 @Entity
-public class SpanAllocation {
+@Table(name = "delivery_allocation")
+public class DeliveryAllocation {
 
-    public static final String SPAN_ALLOCATION_GRAPH = "spanAllocation";
-    private static Map<Integer, SpanAllocationSize> spanAllocationSizeMap = new HashMap<>();
+    public static final String SPAN_ALLOCATION_GRAPH = "deliveryAllocation";
+    private static Map<Integer, DeliveryAllocationSize> deliveryAllocationSizeMap = new HashMap<>();
     @Id
     @GeneratedValue
     private Integer id;
     @ManyToOne(fetch = FetchType.LAZY)
     private ServiceProductCycleSchema serviceProductCycleSchema;
     @Basic
-    private SpanAllocationSize spanAllocationSize;
+    private DeliveryAllocationSize deliveryAllocationSize;
     @Basic
     private Integer count;
-    public SpanAllocation() {
+    public DeliveryAllocation() {
     }
 
-    public static List<SpanAllocation> convertIntegerListToSpanAllocations(List<Integer> lessonsTokens) {
-        lessonsTokens.stream().distinct().forEach(integer -> spanAllocationSizeMap.computeIfAbsent(integer, k -> new SpanAllocationSize()).setSize(integer));
-        return spanAllocationSizeMap.keySet().stream().map(integer -> {
+    public static List<DeliveryAllocation> convertIntegerListToDeliveryAllocations(List<Integer> lessonsTokens) {
+        lessonsTokens.stream().distinct().forEach(integer -> deliveryAllocationSizeMap.computeIfAbsent(integer, k -> new DeliveryAllocationSize()).setSize(integer));
+        return deliveryAllocationSizeMap.keySet().stream().map(integer -> {
             int sizeCount = (int) lessonsTokens.stream().filter(integer1 -> integer1.equals(integer)).count();
-            SpanAllocation spanAllocation = new SpanAllocation();
-            spanAllocation.setCount(sizeCount);
-            spanAllocation.setSpanAllocationSize(spanAllocationSizeMap.get(integer));
-            return spanAllocation;
-        }).filter(spanAllocation -> spanAllocation.getCount() > 0)
+            DeliveryAllocation deliveryAllocation = new DeliveryAllocation();
+            deliveryAllocation.setCount(sizeCount);
+            deliveryAllocation.setDeliveryAllocationSize(deliveryAllocationSizeMap.get(integer));
+            return deliveryAllocation;
+        }).filter(deliveryAllocation -> deliveryAllocation.getCount() > 0)
                 .toList();
     }
 
@@ -80,12 +81,12 @@ public class SpanAllocation {
         this.serviceProductCycleSchema = serviceProductCycleSchema;
     }
 
-    public SpanAllocationSize getSpanAllocationSize() {
-        return spanAllocationSize;
+    public DeliveryAllocationSize getDeliveryAllocationSize() {
+        return deliveryAllocationSize;
     }
 
-    public void setSpanAllocationSize(SpanAllocationSize size) {
-        this.spanAllocationSize = size;
+    public void setDeliveryAllocationSize(DeliveryAllocationSize size) {
+        this.deliveryAllocationSize = size;
     }
 
     @Override
@@ -97,6 +98,6 @@ public class SpanAllocation {
     }
 
     public Integer getSize() {
-        return spanAllocationSize.getSize();
+        return deliveryAllocationSize.getSize();
     }
 }

@@ -10,7 +10,7 @@ import java.util.Objects;
 import java.util.Set;
 
 @Entity
-@Table(name = "CarouselOption", uniqueConstraints = {
+@Table(name = "carousel_option", uniqueConstraints = {
         @UniqueConstraint(columnNames = {"carousel_id", "serviceProductCycleSchema_id"})
 })
 @NamedQueries({

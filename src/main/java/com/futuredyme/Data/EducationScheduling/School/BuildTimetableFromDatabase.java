@@ -17,7 +17,7 @@ import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Scheduling.Models.*;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schedule;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.SpanAllocation;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.DeliveryAllocation;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
@@ -59,7 +59,6 @@ public class BuildTimetableFromDatabase {
 
     private Schedule schedule;
 
-    private Integer scheduleVersionId;
     private CycleBoxCache cycleBoxCache;
     private CycleFactoryRegistryReadOnly cycleFactoryRegistry;
     private ServiceProductCycleCache cycleRegistry;
@@ -119,9 +118,9 @@ public class BuildTimetableFromDatabase {
     private void prepareBuild(Session openSession) {
 
 
-        if (scheduleVersionId == null) {
-            this.schedule = new Schedule(LocalDateTime.now());
-        }
+
+        this.schedule = new Schedule(LocalDateTime.now());
+
 
         List<CycleSubspanJoin> fromCycleSubspanJoin = HibernateQuery.findAllCycleSubspanJoins(openSession);
 
@@ -231,8 +230,8 @@ public class BuildTimetableFromDatabase {
             List<CycleFactory> cycleFactories = bandwidthTokenToFactoryListMap.get(knowledgeDomainBandwidthToken);
             if (!cycleFactories.isEmpty()) {
                 CycleFactory cycleFactory = cycleFactories.get(0);
-                List<SpanAllocation> spanAllocations = cycleFactory.getServiceProductCycleSchema().getSpanAllocations();
-                int sum = spanAllocations.stream().mapToInt(spanAllocation -> spanAllocation.getCount() * spanAllocation.getSize()).sum();
+                List<DeliveryAllocation> deliveryAllocations = cycleFactory.getServiceProductCycleSchema().getDeliveryAllocations();
+                int sum = deliveryAllocations.stream().mapToInt(deliveryAllocation -> deliveryAllocation.getCount() * deliveryAllocation.getSize()).sum();
                 tokenToIntegerMap.put(knowledgeDomainBandwidthToken, sum);
             }
         }

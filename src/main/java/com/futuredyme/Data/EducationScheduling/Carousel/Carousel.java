@@ -16,6 +16,7 @@ import java.util.stream.Collectors;
 
 
 @Entity
+@Table(name = "carousel")
 @NamedQueries({
         @NamedQuery(name = "Carousel.findByIdSetOrderByCarouselOrdinalAsc", query = "select c from Carousel c where c.id in :idSet order by c.carouselOrdinal")
 })
@@ -48,6 +49,9 @@ public class Carousel implements Comparable<Carousel>, Nameable {
     @Id
     private UUID id;
     private String name;
+
+    /** Carousel Ordinal is one-indexed
+     * */
     private Integer carouselOrdinal;
     @ManyToOne(fetch = FetchType.LAZY)
     private KnowledgeLevel knowledgeLevel;

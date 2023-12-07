@@ -5,6 +5,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalTime;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
 
 /**
@@ -15,15 +16,21 @@ import java.util.TreeMap;
  * */
 
 @Entity
+@Table(
+        name = "time_division",
+        uniqueConstraints = {
+                @UniqueConstraint(name = "uc_time_division_instant", columnNames = {"instant"})
+        }
+)
 public class TimeDivision implements Comparable<TimeDivision> {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Integer id;
 
     private LocalTime instant;
 
-    public TimeDivision() {
+    protected TimeDivision() {
     }
 
     @Override
@@ -31,7 +38,7 @@ public class TimeDivision implements Comparable<TimeDivision> {
         return this.instant.compareTo(o.getInstant());
     }
 
-    public Long getId() {
+    public Integer getId() {
         return id;
     }
 
@@ -45,6 +52,20 @@ public class TimeDivision implements Comparable<TimeDivision> {
 
     public LocalTime getInstant() {
         return instant;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof TimeDivision that)) return false;
+        if (id != null && that.getId() != null) return id.equals(that.getId());
+        else return Objects.equals(instant, that.getInstant());
+    }
+
+    @Override
+    public int hashCode() {
+        if (id != null) return Objects.hash(id);
+        else return Objects.hash(instant);
     }
 
     private static Map<LocalTime, TimeDivision> instanceMap = new TreeMap<>();

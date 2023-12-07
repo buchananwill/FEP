@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 @Entity
+@Table(name = "party_relationship_type")
 public class PartyRelationshipType {
 
     @Column(unique = true)

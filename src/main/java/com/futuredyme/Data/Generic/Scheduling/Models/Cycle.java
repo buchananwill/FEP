@@ -55,7 +55,7 @@ public class Cycle implements CycleModel {
             .thenComparing(CycleSubspanGroup::compareTo);
     @Id
     @GeneratedValue
-    private long cycle_id;
+    private Integer id;
     @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, mappedBy = "parentCycle", fetch = FetchType.LAZY)
     private Set<CycleSubspan> cycleSubspans = new TreeSet<>();
 
@@ -116,17 +116,23 @@ public class Cycle implements CycleModel {
     @Override
     public Set<CycleSubspanGroup> getValidCycleSubspanGroups() {
         TreeSet<CycleSubspanGroup> cycleSubspanGroups = new TreeSet<>(treeOrderComparator);
-        cycleSubspans.stream().map(CycleSubspan::getCycleSubspanJoins).flatMap(Set::stream).map(CycleSubspanJoin::getCycleSubspanGroup).forEach(cycleSubspanGroups::add);
+        for (CycleSubspan cycleSubspan : cycleSubspans) {
+            Set<CycleSubspanJoin> cycleSubspanJoins = cycleSubspan.getCycleSubspanJoins();
+            for (CycleSubspanJoin cycleSubspanJoin : cycleSubspanJoins) {
+                CycleSubspanGroup cycleSubspanGroup = cycleSubspanJoin.getCycleSubspanGroup();
+                cycleSubspanGroups.add(cycleSubspanGroup);
+            }
+        }
         return cycleSubspanGroups;
     }
 
 
-    public long getCycle_id() {
-        return cycle_id;
+    public Integer getId() {
+        return id;
     }
 
-    public void setCycle_id(long id) {
-        this.cycle_id = id;
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public DayOfWeek getCycleDayZero() {

@@ -10,7 +10,9 @@ import java.util.Set;
  * All fields are intended to be immutable after the object is initially constructed (see equals and hashcode).
  * */
 @Entity
-@Table(uniqueConstraints = {@UniqueConstraint(columnNames = {"name", "is_moveable", "is_consumable"})})
+@Table(name = "asset_type", uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"name", "is_moveable", "is_consumable"})
+})
 public class AssetType {
 
     @Id

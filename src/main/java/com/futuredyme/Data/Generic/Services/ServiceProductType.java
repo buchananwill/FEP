@@ -61,6 +61,7 @@ import java.util.stream.Collectors;
         }
 )
 @Entity
+@Table(name = "service_product_type")
 public class ServiceProductType {
 
     @Basic

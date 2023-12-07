@@ -10,11 +10,9 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.ServicePr
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.ServiceProductCycleNodeLink;
 import com.futuredyme.Data.Generic.ServiceScheduling.*;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.SpanAllocation;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.SpanAllocationSize;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.DeliveryAllocation;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.DeliveryAllocationSize;
 import com.futuredyme.Data.Generic.Services.*;
-import com.futuredyme.Data.Generic.GenericEntityPatternInstance;
-import com.futuredyme.Data.Generic.GenericEntityPatternType;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.*;
 import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.HierarchicalPartyRelationship;
 import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.HierarchicalPartyRelationshipType;
@@ -79,8 +77,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(CycleSubspanJoin.class)
                 .addAnnotatedClass(Cycle.class)
                 .addAnnotatedClass(DeliveryValidationType.class)
-                .addAnnotatedClass(GenericEntityPatternInstance.class)
-                .addAnnotatedClass(GenericEntityPatternType.class)
                 .addAnnotatedClass(HierarchicalPartyRelationship.class)
                 .addAnnotatedClass(HierarchicalPartyRelationshipType.class)
                 .addAnnotatedClass(HierarchicalPartyRoleRelationship.class)
@@ -117,11 +113,11 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(ServiceProductTypeClosure.class)
                 .addAnnotatedClass(ServiceRequirement.class)
                 .addAnnotatedClass(ServiceCompetency.class)
-                .addAnnotatedClass(SpanAllocation.class)
-                .addAnnotatedClass(SpanAllocationSize.class)
+                .addAnnotatedClass(DeliveryAllocation.class)
+                .addAnnotatedClass(DeliveryAllocationSize.class)
                 .addAnnotatedClass(TimeDivision.class)
                 .addAnnotatedClass(TimeSpan.class)
-                .addAnnotatedClass(TimeSpanKey.class)
+//                .addAnnotatedClass(TimeSpanKey.class)
                 .addAnnotatedClass(UserPartyRole.class)
                 .addAnnotatedClass(Utilization.class)
                 .addAnnotatedClass(UtilizationType.class)

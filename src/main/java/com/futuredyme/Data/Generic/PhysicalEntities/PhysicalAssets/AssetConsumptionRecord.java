@@ -6,6 +6,7 @@ import jakarta.persistence.*;
  * All fields should be considered final EXCEPT consumption.
  * */
 @Entity
+@Table(name = "asset_consumption_record")
 public class AssetConsumptionRecord {
 
     @Id

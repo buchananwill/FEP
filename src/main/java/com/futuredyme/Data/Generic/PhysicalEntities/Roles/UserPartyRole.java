@@ -38,6 +38,7 @@ import java.util.*;
         }
 )
 @Entity
+@Table(name = "user_party_role")
 public class UserPartyRole extends ServicePartyRole {
 
 

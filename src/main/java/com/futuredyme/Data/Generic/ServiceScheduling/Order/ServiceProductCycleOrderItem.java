@@ -16,7 +16,7 @@ import java.util.Objects;
                 @NamedAttributeNode(value = "serviceProductCycleOrder", subgraph = "serviceProductCycleOrder.subgraph"),
                 @NamedAttributeNode(value = "serviceProductCycleSchema", subgraph = "serviceProduceCycleSchema.subgraph"),
                 @NamedAttributeNode(value = "preferencePosition"),
-                @NamedAttributeNode(value = "isActive"),
+                @NamedAttributeNode(value = "active"),
                 @NamedAttributeNode(value = "assignedCarouselOption", subgraph = "assignedCarouselOption.subgraph")
         },
         subgraphs = {
@@ -68,8 +68,11 @@ public class ServiceProductCycleOrderItem {
     @JoinColumn(name = "service_product_cycle_schema_id")
     private ServiceProductCycleSchema serviceProductCycleSchema;
 
+    /**
+     * Preference Position is one-indexed.
+     * */
     private int preferencePosition;
-    private boolean isActive;
+    private boolean active;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     private CarouselOption assignedCarouselOption;
 
@@ -100,11 +103,11 @@ public class ServiceProductCycleOrderItem {
     }
 
     public boolean isActive() {
-        return isActive;
+        return active;
     }
 
     public void setActive(boolean active) {
-        isActive = active;
+        this.active = active;
     }
 
     public boolean hasAssignedCarousel() {

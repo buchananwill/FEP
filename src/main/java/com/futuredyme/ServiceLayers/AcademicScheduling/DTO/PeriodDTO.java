@@ -15,18 +15,18 @@ public class PeriodDTO {
         return this;
     }
 
-    private final Long periodId;
+    private final Integer periodId;
     private LocalTime startTime;
     private LocalTime endTime;
     private String dayOfWeek;
     private Integer dayOfCycle;
     private Integer cycleLengthInDays;
     private String cycleId;
-    public PeriodDTO(Long periodId) {
+    public PeriodDTO(Integer periodId) {
         this.periodId = periodId;
     }
 
-    public Long getPeriodId() {
+    public Integer getPeriodId() {
         return periodId;
     }
 
