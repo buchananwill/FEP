@@ -7,11 +7,28 @@ import jakarta.persistence.*;
 
 import java.util.Objects;
 
+@NamedEntityGraph(
+        name = ServiceProductCycleNodeLink.SERVICE_PRODUCT_CYCLE_NODE_LINK_GRAPH,
+        attributeNodes = {
+                @NamedAttributeNode(value = "id"),
+                @NamedAttributeNode(value = "queueTreeNode"),
+                @NamedAttributeNode(value = "serviceProductCycle", subgraph = "serviceProductCycle.subgraph"),
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "serviceProductCycle.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id")
+                        }
+                )
+        }
+)
 @Entity
 @Table(name = AcademicConstants.SERVICEPRODUCTCYCLENODELINK_TABLE_NAME, uniqueConstraints = {
         @UniqueConstraint(name = "uc_serviceproductcyclenodelink", columnNames = {"queue_tree_node_id", "service_product_cycle_id"})
 })
 public class ServiceProductCycleNodeLink {
+    public static final String SERVICE_PRODUCT_CYCLE_NODE_LINK_GRAPH = "ServiceProductCycleNodeLink.graph";
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)

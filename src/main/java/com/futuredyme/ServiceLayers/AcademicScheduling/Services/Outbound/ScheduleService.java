@@ -1,6 +1,5 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound;
 
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.KnowledgeDomainBandwidthToken;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.BuildMetric;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.QueueTreeNode;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.ServiceProductCycleNodeLink;
@@ -8,19 +7,18 @@ import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanJoin;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schedule;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.SpanAllocation;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProduct;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductDelivery;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.*;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
 import com.futuredyme.Utils.StringUtils;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
+import org.hibernate.graph.GraphSemantic;
+import org.hibernate.graph.RootGraph;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 
@@ -70,13 +68,21 @@ public class ScheduleService {
                     .setParameter("id", scheduleId)
                     .uniqueResult();
 
-            List<QueueTreeNode> queueTreeNodeList = session.createSelectionQuery("from QueueTreeNode qtn " +
-                            "join BuildMetric bm on qtn.buildMetric = bm " +
-                            "where bm.id = :id", QueueTreeNode.class)
-                    .setParameter("id", buildMetric.getId())
-                    .getResultList();
+            List<QueueTreeNode> queueTreeNodeList = HibernateQuery.findQueueTreeNodesFromBuildMetricId(session, buildMetric.getId());
 
-            List<QueueTreeNodeDto> queueTreeNodeDtoList = queueTreeNodeList.stream().sorted(Comparator.comparing(QueueTreeNode::getNodeNumber)).map(this::extractQtreeNodeDto).toList();
+            Set<UUID> qTreeNodeIdSet = queueTreeNodeList.stream().map(QueueTreeNode::getId).collect(Collectors.toSet());
+
+            List<ServiceProductCycleNodeLink> nodeLinksByQueueTreeNodeIds = findNodeLinksByQueueTreeNodeIds(session, qTreeNodeIdSet);
+
+            Set<UUID> serviceProductCycleIdSet = nodeLinksByQueueTreeNodeIds.stream().map(ServiceProductCycleNodeLink::getServiceProductCycle).map(ServiceProductCycle::getId).collect(Collectors.toSet());
+
+            List<ServiceProductCycle> serviceProductCyclesById = HibernateQuery.findServiceProductCyclesById(session, serviceProductCycleIdSet);
+
+            Map<QueueTreeNode, List<ServiceProductCycleNodeLink>> queueTreeNodeListMap = nodeLinksByQueueTreeNodeIds.stream().collect(Collectors.groupingBy(ServiceProductCycleNodeLink::getQueueTreeNode));
+
+
+
+            List<QueueTreeNodeDto> queueTreeNodeDtoList = queueTreeNodeListMap.entrySet().stream().sorted(Comparator.comparing(entry -> entry.getKey().getNodeNumber())).map(QueueTreeNodeDto::extractQtreeNodeDto).toList();
             buildMetricDto = new BuildMetricDto(
                     buildMetric.getId(),
                     buildMetric.getFinalState().toString(),
@@ -89,46 +95,17 @@ public class ScheduleService {
         return buildMetricDto;
     }
 
-    private QueueTreeNodeDto extractQtreeNodeDto(QueueTreeNode queueTreeNode) {
-        UUID id = queueTreeNode.getId();
-        Integer nodeNumber = queueTreeNode.getNodeNumber();
-        Integer degreeOfNesting = queueTreeNode.getDegreeOfNesting();
-        Integer taskSize = queueTreeNode.getTaskSize();
-        int batchSize = queueTreeNode.getServiceProductCycleNodeLinks().size();
-        int totalAllocationArea = taskSize * batchSize;
-        Integer failureCount = Optional.ofNullable(queueTreeNode.getFailureCount()).orElse(0);
-        Integer successCount = Optional.ofNullable(queueTreeNode.getSuccessCount()).orElse(0);
-        int netFailureCount = failureCount - successCount + 1;
-        Integer yearGroup = queueTreeNode.getServiceProductCycleNodeLinks().stream()
-                .map(ServiceProductCycleNodeLink::getServiceProductCycle)
-                .map(ServiceProductCycle::getServiceProductCycleSchema)
-                .map(ServiceProductCycleSchema::getKnowledgeLevel)
-                .map(KnowledgeLevel::getLevelOrdinal)
-                .findFirst().orElse(-1);
-
-        Map<KnowledgeDomain, List<ServiceProductCycleNodeLink>> collect = queueTreeNode.getServiceProductCycleNodeLinks().stream().collect(Collectors.groupingBy(serviceProductCycleNodeLink -> serviceProductCycleNodeLink.getServiceProductCycle().getServiceProductCycleSchema().getKnowledgeDomain()));
-        List<StringIntegerTuple> knowledgeDomainNameBandwidthMap = collect.entrySet().stream().map(knowledgeDomainListEntry ->
-                new StringIntegerTuple(
-                        knowledgeDomainListEntry.getKey().getName(),
-                        knowledgeDomainListEntry.getValue().stream().map(ServiceProductCycleNodeLink::getServiceProductCycle).map(ServiceProductCycle::getCategoryBandwidthRecord).distinct().mapToInt(KnowledgeDomainBandwidthToken::getValue).map(integer -> integer*taskSize).sum()
-                )
-        ).toList();
-
-        return new QueueTreeNodeDto(
-                id.toString(),
-                nodeNumber,
-                taskSize,
-                degreeOfNesting,
-                netFailureCount,
-                batchSize,
-                totalAllocationArea,
-                yearGroup,
-                knowledgeDomainNameBandwidthMap
-
-
-        );
+    private static List<ServiceProductCycleNodeLink> findNodeLinksByQueueTreeNodeIds(Session session, Set<UUID> qTreeNodeIdSet) {
+        RootGraph<ServiceProductCycleNodeLink> entityGraph = session.createEntityGraph(ServiceProductCycleNodeLink.class, ServiceProductCycleNodeLink.SERVICE_PRODUCT_CYCLE_NODE_LINK_GRAPH);
+        return session.createSelectionQuery("from ServiceProductCycleNodeLink spcnl " +
+                        "join QueueTreeNode qtn on spcnl.queueTreeNode = qtn " +
+                        "where qtn.id in :idSet", ServiceProductCycleNodeLink.class)
+                .setEntityGraph(entityGraph, GraphSemantic.FETCH)
+                .setParameter("idSet", qTreeNodeIdSet)
+                .getResultList();
     }
-/**
+
+    /**
  * Needs only one cycleSubspan ID, and the schedule ID.
  * TODO Modify Function to operation of a supplied set of ids, rather than fetching them internally.
  * */

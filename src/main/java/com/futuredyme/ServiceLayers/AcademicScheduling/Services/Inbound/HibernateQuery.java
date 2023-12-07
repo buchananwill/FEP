@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound;
 
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.QueueTreeNode;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PersonNameJoin;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRequirement;
@@ -325,6 +326,16 @@ public class HibernateQuery {
                         "join ServiceProductCycle spc on sp.serviceProductCycle = spc " +
                         "where spc.id in :idSet", ServiceProductDelivery.class)
                 .setParameter("idSet", serviceProductCycleIdSet)
+                .setEntityGraph(entityGraph, GraphSemantic.FETCH)
+                .getResultList();
+    }
+
+    public static List<QueueTreeNode> findQueueTreeNodesFromBuildMetricId(Session session, UUID buildMetricId) {
+        RootGraph<QueueTreeNode> entityGraph = session.createEntityGraph(QueueTreeNode.class, QueueTreeNode.QUEUE_TREE_NODE_GRAPH);
+        return session.createSelectionQuery("from QueueTreeNode qtn " +
+                        "join BuildMetric bm on qtn.buildMetric = bm " +
+                        "where bm.id = :id", QueueTreeNode.class)
+                .setParameter("id", buildMetricId)
                 .setEntityGraph(entityGraph, GraphSemantic.FETCH)
                 .getResultList();
     }

@@ -28,7 +28,8 @@ import java.util.stream.Stream;
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "schedule", subgraph = "schedule.subgraph"),
-                @NamedAttributeNode(value = "serviceProductCycleSchema", subgraph = "serviceProductCycleSchema.subgraph")
+                @NamedAttributeNode(value = "serviceProductCycleSchema", subgraph = "serviceProductCycleSchema.subgraph"),
+                @NamedAttributeNode(value = "categoryBandwidthRecord", subgraph = "categoryBandwidthRecord.subgraph")
         },
         subgraphs = {
                 @NamedSubgraph(
@@ -57,7 +58,8 @@ import java.util.stream.Stream;
                         name = "knowledgeDomain.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id"),
-                                @NamedAttributeNode(value = "name")
+                                @NamedAttributeNode(value = "name"),
+                                @NamedAttributeNode(value = "serviceCategory", subgraph = "serviceCategory.subgraph")
                         }
                 ),
                 @NamedSubgraph(
@@ -65,6 +67,20 @@ import java.util.stream.Stream;
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "levelOrdinal")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "categoryBandwidthRecord.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "value")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "serviceCategory.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "name")
                         }
                 )
         }

@@ -10,11 +10,32 @@ import jakarta.persistence.*;
 import java.util.*;
 import java.util.stream.Collectors;
 
+@NamedEntityGraph(
+        name = QueueTreeNode.QUEUE_TREE_NODE_GRAPH,
+        attributeNodes = {
+                @NamedAttributeNode(value = "id"),
+                @NamedAttributeNode(value = "nodeNumber"),
+                @NamedAttributeNode(value = "taskSize"),
+                @NamedAttributeNode(value = "degreeOfNesting"),
+                @NamedAttributeNode(value = "successCount"),
+                @NamedAttributeNode(value = "failureCount"),
+                @NamedAttributeNode(value = "buildMetric", subgraph = "buildMetric.subgraph"),
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "buildMetric.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id")
+                        }
+                )
+        }
+)
 @Entity
 @Table(name = AcademicConstants.QUEUETREENODE_TABLE_NAME, uniqueConstraints = {
         @UniqueConstraint(name = "uc_queuetreenode_node_number", columnNames = {"node_number", "build_metric_id"})
 })
 public class QueueTreeNode {
+    public static final String QUEUE_TREE_NODE_GRAPH = "QueueTreeNode.graph";
     @Id
     @Column(name = AcademicConstants.QUEUETREENODE_COLUMN_ID_NAME, nullable = false)
     private UUID id;

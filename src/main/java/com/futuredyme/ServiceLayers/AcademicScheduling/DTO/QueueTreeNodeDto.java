@@ -1,8 +1,16 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.DTO;
 
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.KnowledgeDomainBandwidthToken;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.QueueTreeNode;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.ServiceProductCycleNodeLink;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+
 import java.io.Serializable;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * DTO for {@link com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.QueueTreeNode}
@@ -30,6 +38,60 @@ public class QueueTreeNodeDto implements Serializable {
         this.totalAllocationArea = totalAllocationArea;
         this.yearGroup = yearGroup;
         this.subjectContactTimeUnits = subjectContactTimeUnits;
+    }
+
+    public static QueueTreeNodeDto extractQtreeNodeDto(Map.Entry<QueueTreeNode, List<ServiceProductCycleNodeLink>> queueTreeNodeMapListEntry) {
+        QueueTreeNode queueTreeNode = queueTreeNodeMapListEntry.getKey();
+        List<ServiceProductCycleNodeLink> cycleNodeLinks = queueTreeNodeMapListEntry.getValue();
+        UUID id = queueTreeNode.getId();
+        Integer nodeNumber = queueTreeNode.getNodeNumber();
+        Integer degreeOfNesting = queueTreeNode.getDegreeOfNesting();
+        Integer taskSize = queueTreeNode.getTaskSize();
+        int batchSize = cycleNodeLinks.size();
+        int totalAllocationArea = taskSize * batchSize;
+        Integer failureCount = Optional.ofNullable(queueTreeNode.getFailureCount()).orElse(0);
+        Integer successCount = Optional.ofNullable(queueTreeNode.getSuccessCount()).orElse(0);
+        int netFailureCount = failureCount - successCount + 1;
+        Integer yearGroup = cycleNodeLinks.stream()
+                .map(ServiceProductCycleNodeLink::getServiceProductCycle)
+                .map(ServiceProductCycle::getServiceProductCycleSchema)
+                .map(ServiceProductCycleSchema::getKnowledgeLevel)
+                .map(KnowledgeLevel::getLevelOrdinal)
+                .findFirst().orElse(-1);
+
+        Map<KnowledgeDomain, List<ServiceProductCycleNodeLink>> collect = cycleNodeLinks
+                .stream()
+                .collect(Collectors.groupingBy(serviceProductCycleNodeLink ->
+                        serviceProductCycleNodeLink
+                                .getServiceProductCycle()
+                                .getServiceProductCycleSchema()
+                                .getServiceProductType()
+                                .getKnowledgeDomain()
+                ));
+        List<StringIntegerTuple> knowledgeDomainNameBandwidthMap = collect.entrySet().stream().map(knowledgeDomainListEntry ->
+                new StringIntegerTuple(
+                        knowledgeDomainListEntry.getKey().getName(),
+                        knowledgeDomainListEntry.getValue().stream().map(ServiceProductCycleNodeLink::getServiceProductCycle)
+                                .map(ServiceProductCycle::getCategoryBandwidthRecord)
+                                .distinct()
+                                .mapToInt(KnowledgeDomainBandwidthToken::getValue)
+                                .map(integer -> integer*taskSize).sum()
+                )
+        ).toList();
+
+        return new QueueTreeNodeDto(
+                id.toString(),
+                nodeNumber,
+                taskSize,
+                degreeOfNesting,
+                netFailureCount,
+                batchSize,
+                totalAllocationArea,
+                yearGroup,
+                knowledgeDomainNameBandwidthMap
+
+
+        );
     }
 
     public Integer getBatchSize() {
