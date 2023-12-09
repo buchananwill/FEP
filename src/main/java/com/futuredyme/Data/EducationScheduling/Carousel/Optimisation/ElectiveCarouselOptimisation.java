@@ -1,6 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Carousel.Optimisation;
 
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
+import com.futuredyme.Data.EducationScheduling.Carousel.CarouselOption;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
@@ -95,6 +96,16 @@ public class ElectiveCarouselOptimisation {
         }
 
         persistEntityList(session, carousels);
+        session.flush();
+
+        List<ServiceProductCycleOrderItem> activeItems = serviceProductCycleOrders.stream().map(ServiceProductCycleOrder::getOrderItems)
+                .flatMap(List::stream)
+                .filter(ServiceProductCycleOrderItem::isActive)
+                .toList();
+
+        List<CarouselOption> carouselOptionList = activeItems.stream().map(ServiceProductCycleOrderItem::getCarouselOption).distinct().toList();
+
+        new CarouselBalancing(carouselOptionList, activeItems);
 
     }
 

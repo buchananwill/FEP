@@ -40,19 +40,19 @@ public class CartesianProduct<T> {
 
     private void incrementCounters() {
         int counter = 0;
-        incrementNextCounter(counter);
+        incrementCounter(counter);
     }
 
-    private void incrementNextCounter(int counter) {
-        int nextCounterValue = counters[counter];
-        int nextLimit = counterLimits.get(counter);
-        if (nextCounterValue + 1 == nextLimit) {
+    private void incrementCounter(int counter) {
+        int currentCounterValue = counters[counter];
+        int counterLimit = counterLimits.get(counter);
+        if (currentCounterValue + 1 == counterLimit) {
             if (counter == numberOfLists()-1) {
                 counters[counter] += 1;
                 return;
             }
             counters[counter] = 0;
-            incrementNextCounter(counter+1);
+            incrementCounter(counter+1);
         } else counters[counter] += 1;
     }
 }
