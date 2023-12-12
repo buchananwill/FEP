@@ -1,5 +1,7 @@
 package com.futuredyme.Data.HungarianAuction.Elements;
 
+import org.jetbrains.annotations.NotNull;
+
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -7,24 +9,12 @@ public class TaskBatch<T> {
 
     private static final int NO_NESTING = 0;
     private static final int BASE_TASK_SIZE = 1;
-    private final Set<TaskRequest<T>> tasks = new HashSet<>();
-
-    private final int degreeOfNesting;
-
     private static final AtomicInteger taskBatchCounter = new AtomicInteger();
-
+    private final Set<TaskRequest<T>> tasks = new HashSet<>();
+    private final int degreeOfNesting;
     private final int taskSize;
 
     private final int id;
-
-    public Set<Assignment<T>> getOutcomes() {
-        return outcomes;
-    }
-
-    public void setOutcome(Set<Assignment<T>> outcomes) {
-        this.outcomes = outcomes;
-    }
-
     private Set<Assignment<T>> outcomes;
 
     public TaskBatch(Collection<TaskRequest<T>> taskRequests) {
@@ -43,6 +33,14 @@ public class TaskBatch<T> {
         validateTaskRequests(taskRequests);
     }
 
+    private void validateTaskRequests(Collection<TaskRequest<T>> taskRequests) {
+        for (TaskRequest<T> tTaskRequest : taskRequests) {
+            if (tTaskRequest.getEntryTokenSize() != this.taskSize)
+                throw new IllegalArgumentException("Tasks must all have matching size: " + tTaskRequest + " not of size " + this.taskSize);
+            else tasks.add(tTaskRequest);
+        }
+    }
+
     public static <T> Comparator<TaskBatch<T>> getComparator() {
         Comparator<TaskBatch<T>> nesting = Comparator.comparing(TaskBatch::getDegreeOfNesting);
         Comparator<TaskBatch<T>> taskLength = Comparator.comparing(TaskBatch::getTaskSize);
@@ -58,16 +56,16 @@ public class TaskBatch<T> {
 
     }
 
-    private void validateTaskRequests(Collection<TaskRequest<T>> taskRequests) {
-        for (TaskRequest<T> tTaskRequest : taskRequests) {
-            if (tTaskRequest.getEntryTokenSize() != this.taskSize)
-                throw new IllegalArgumentException("Tasks must all have matching size: " + tTaskRequest + " not of size " + this.taskSize);
-            else tasks.add(tTaskRequest);
-        }
+    public int getDegreeOfNesting() {
+        return this.degreeOfNesting;
     }
 
     public int getTaskSize(){
         return this.taskSize;
+    }
+
+    public int getBatchSize() {
+        return tasks.size();
     }
 
     public int getTotalTaskBandwidth() {
@@ -77,12 +75,9 @@ public class TaskBatch<T> {
                 .sum();
     }
 
-    public int getMaxTaskBandwidth() {
-        return tasks.stream()
-                .map(TaskRequest::getTaskSource)
-                .mapToInt(TaskSource::getMaxTaskBandwidth)
-                .max()
-                .orElse(0);
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, degreeOfNesting, taskSize);
     }
 
     @Override
@@ -95,11 +90,6 @@ public class TaskBatch<T> {
     }
 
     @Override
-    public int hashCode() {
-        return Objects.hash(id, degreeOfNesting, taskSize);
-    }
-
-    @Override
     public String toString() {
         return "TaskBatch{" +
                 "; Nesting: " + degreeOfNesting +
@@ -109,15 +99,25 @@ public class TaskBatch<T> {
                 '}';
     }
 
+    @NotNull
+    public Set<Assignment<T>> getOutcomes() {
+        if (outcomes == null) return new HashSet<>();
+        return outcomes;
+    }
+
+    public void setOutcome(Set<Assignment<T>> outcomes) {
+        this.outcomes = outcomes;
+    }
+
+    public int getMaxTaskBandwidth() {
+        return tasks.stream()
+                .map(TaskRequest::getTaskSource)
+                .mapToInt(TaskSource::getMaxTaskBandwidth)
+                .max()
+                .orElse(0);
+    }
+
     public Set<TaskRequest<T>> getTasks() {
         return new HashSet<>(tasks);
-    }
-
-    public int getBatchSize() {
-        return tasks.size();
-    }
-
-    public int getDegreeOfNesting() {
-        return this.degreeOfNesting;
     }
 }

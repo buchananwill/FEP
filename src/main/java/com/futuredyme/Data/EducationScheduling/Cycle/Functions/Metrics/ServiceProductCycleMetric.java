@@ -7,11 +7,44 @@ import jakarta.persistence.*;
 
 import java.util.Objects;
 
+@NamedEntityGraph(
+        name = ServiceProductCycleMetric.SERVICE_PRODUCT_CYCLE_METRIC_GRAPH,
+        attributeNodes = {
+                @NamedAttributeNode(value = "id"),
+                @NamedAttributeNode(value = "serviceProductCycle", subgraph = "serviceProductCycle.subgraph"),
+                @NamedAttributeNode(value = "infinityCostCount"),
+                @NamedAttributeNode(value = "finiteCostCount"),
+                @NamedAttributeNode(value = "cycleSubspanGroup", subgraph = "cycleSubspanGroup.subgraph")
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "serviceProductCycle.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "serviceProductCycleSchema", subgraph = "serviceProductCycleSchema.subgraph")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "serviceProductCycleSchema.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "name")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "cycleSubspanGroup.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id")
+                        }
+                )
+        }
+)
 @Entity
 @Table(name = AcademicConstants.SERVICEPRODUCTCYCLEMETRIC_TABLE_NAME, uniqueConstraints = {
         @UniqueConstraint(name = "uc_serviceproductcyclemetric", columnNames = {"service_product_cycle_id", "cycle_subspan_group_id"})
 })
-public class ServiceProductCycleInfinityCount {
+public class ServiceProductCycleMetric {
+    public static final String SERVICE_PRODUCT_CYCLE_METRIC_GRAPH = "ServiceProductCycleMetric.graph";
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = AcademicConstants.SERVICEPRODUCTCYCLEMETRIC_COLUMN_ID_NAME, nullable = false)
@@ -34,10 +67,10 @@ public class ServiceProductCycleInfinityCount {
     @Column(name = AcademicConstants.SERVICEPRODUCTCYCLEINFINITYCOUNT_COLUMN_FINITECOSTCOUNT_NAME, nullable = false)
     private Integer finiteCostCount;
 
-    public ServiceProductCycleInfinityCount() {
+    public ServiceProductCycleMetric() {
     }
 
-    public ServiceProductCycleInfinityCount(ServiceProductCycle serviceProductCycle, CycleSubspanGroup cycleSubspanGroup, Integer finiteCount, Integer infinityCount) {
+    public ServiceProductCycleMetric(ServiceProductCycle serviceProductCycle, CycleSubspanGroup cycleSubspanGroup, Integer finiteCount, Integer infinityCount) {
         this.cycleSubspanGroup = cycleSubspanGroup;
         this.infinityCostCount = infinityCount;
         this.finiteCostCount = finiteCount;
@@ -48,7 +81,7 @@ public class ServiceProductCycleInfinityCount {
         return finiteCostCount;
     }
 
-    public ServiceProductCycleInfinityCount setFiniteCostCount(Integer finiteCostCount) {
+    public ServiceProductCycleMetric setFiniteCostCount(Integer finiteCostCount) {
         this.finiteCostCount = finiteCostCount;
         return this;
     }
@@ -57,7 +90,7 @@ public class ServiceProductCycleInfinityCount {
         return buildMetric;
     }
 
-    public ServiceProductCycleInfinityCount setBuildMetric(BuildMetric buildMetric) {
+    public ServiceProductCycleMetric setBuildMetric(BuildMetric buildMetric) {
         this.buildMetric = buildMetric;
         return this;
     }
@@ -66,7 +99,7 @@ public class ServiceProductCycleInfinityCount {
         return cycleSubspanGroup;
     }
 
-    public ServiceProductCycleInfinityCount setCycleSubspanGroup(CycleSubspanGroup cycleSubspanGroup) {
+    public ServiceProductCycleMetric setCycleSubspanGroup(CycleSubspanGroup cycleSubspanGroup) {
         this.cycleSubspanGroup = cycleSubspanGroup;
         return this;
     }
@@ -75,7 +108,7 @@ public class ServiceProductCycleInfinityCount {
         return infinityCostCount;
     }
 
-    public ServiceProductCycleInfinityCount setInfinityCostCount(Integer infinityCostCount) {
+    public ServiceProductCycleMetric setInfinityCostCount(Integer infinityCostCount) {
         this.infinityCostCount = infinityCostCount;
         return this;
     }
@@ -84,7 +117,7 @@ public class ServiceProductCycleInfinityCount {
         return id;
     }
 
-    public ServiceProductCycleInfinityCount setId(Integer id) {
+    public ServiceProductCycleMetric setId(Integer id) {
         this.id = id;
         return this;
     }
@@ -93,7 +126,7 @@ public class ServiceProductCycleInfinityCount {
         return serviceProductCycle;
     }
 
-    public ServiceProductCycleInfinityCount setServiceProductCycle(ServiceProductCycle serviceProductCycle) {
+    public ServiceProductCycleMetric setServiceProductCycle(ServiceProductCycle serviceProductCycle) {
         this.serviceProductCycle = serviceProductCycle;
         return this;
     }
@@ -101,7 +134,7 @@ public class ServiceProductCycleInfinityCount {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof ServiceProductCycleInfinityCount that)) return false;
+        if (!(o instanceof ServiceProductCycleMetric that)) return false;
         return Objects.equals(serviceProductCycle, that.getServiceProductCycle()) && Objects.equals(cycleSubspanGroup, that.getCycleSubspanGroup());
     }
 

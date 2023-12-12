@@ -3,6 +3,7 @@ package com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorkerGrouping;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.HungarianAuction.Elements.*;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
@@ -95,6 +96,7 @@ public class QueueTreeNode {
     }
 
     private static List<ServiceProductCycleNodeLink> extractNodeLinkLists(TaskRequest<CycleFactory> taskRequest, Map<TaskSource<CycleFactory>, WorkerGrouping<CycleFactory>> collect) {
+        if (collect.isEmpty()) return new ArrayList<>();
         TaskSource<CycleFactory> taskSource = taskRequest.getTaskSource();
         WorkerGrouping<CycleFactory> cycleFactoryWorkerGrouping = collect.get(taskSource);
         List<CycleFactory> nodeLinks = taskSource.getNodeLinks();
@@ -105,7 +107,7 @@ public class QueueTreeNode {
             WorkerGrouping<CycleFactory> optimalWorkerGrouping = domainProxy.getOptimalWorkerGrouping(taskRequest);
             if (optimalWorkerGrouping instanceof CycleFactoryWorkerGrouping factoryWorkerGrouping)
                 cycleSubspanGroup = factoryWorkerGrouping.getCycleSubspanGroup();
-        } else throw new IllegalArgumentException("Incorrect type of Working Grouping Supplied");
+        } else throw new IllegalArgumentException("Incorrect type of Worker Grouping Supplied");
         if (cycleSubspanGroup == null) throw new IllegalStateException("Unable to case Worker Grouping to appropriate type");
         List<ServiceProductCycleNodeLink> list = new ArrayList<>();
         for (CycleFactory cycleFactory : nodeLinks) {
@@ -196,5 +198,15 @@ public class QueueTreeNode {
 
     protected void setServiceProductCycleNodeLinks(Set<ServiceProductCycleNodeLink> serviceProductCycleNodeLinks) {
         this.serviceProductCycleNodeLinks = serviceProductCycleNodeLinks;
+    }
+
+    @PrePersist
+    public void prePersist() {
+        for (ServiceProductCycleNodeLink serviceProductCycleNodeLink : getServiceProductCycleNodeLinks()) {
+            ServiceProductCycle serviceProductCycle = serviceProductCycleNodeLink.getServiceProductCycle();
+            if (serviceProductCycle.getSchedule() == null) {
+                serviceProductCycle.setSchedule(this.getBuildMetric().getSchedule());
+            }
+        }
     }
 }

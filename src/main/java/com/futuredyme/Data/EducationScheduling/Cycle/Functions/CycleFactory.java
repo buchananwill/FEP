@@ -1,6 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.ServiceProductCycleInfinityCount;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.ServiceProductCycleMetric;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.ServiceProductCycleNodeLink;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
@@ -48,13 +48,13 @@ public class CycleFactory implements TaskSource<CycleFactory>, Observer {
     private boolean costConstraints = true;
     private boolean domainConstraint = true;
 
-    public List<ServiceProductCycleInfinityCount> getCycleSubspanGroupCostCounts() {
+    public List<ServiceProductCycleMetric> getCycleSubspanGroupCostCounts() {
         HashSet<CycleSubspanGroup> cycleSubspanGroups = new HashSet<>(cycleSubspanGroupInfinityCountMap.keySet());
         cycleSubspanGroups.addAll(cycleSubspanGroupFiniteCountMap.keySet());
         return cycleSubspanGroups.stream().map(cycleSubspanGroup -> {
             Integer finiteCount = Optional.ofNullable(cycleSubspanGroupFiniteCountMap.get(cycleSubspanGroup)).orElse(0);
             Integer infinityCount = Optional.ofNullable(cycleSubspanGroupInfinityCountMap.get(cycleSubspanGroup)).orElse(0);
-            return new ServiceProductCycleInfinityCount(this.serviceProductCycle, cycleSubspanGroup, finiteCount, infinityCount);
+            return new ServiceProductCycleMetric(this.serviceProductCycle, cycleSubspanGroup, finiteCount, infinityCount);
         }).toList();
 
     }

@@ -17,8 +17,6 @@ import com.futuredyme.Utils.StringUtils;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
-import org.hibernate.graph.GraphSemantic;
-import org.hibernate.graph.RootGraph;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 
@@ -59,51 +57,6 @@ public class ScheduleService {
         return responseList;
     }
 
-    public BuildMetricDto getBuildMetricDto(Integer scheduleId) {
-        BuildMetricDto buildMetricDto = null;
-        try (Session session = sessionFactory.openSession()) {
-            BuildMetric buildMetric = session.createSelectionQuery("from BuildMetric bm " +
-                            "join Schedule s on s = bm.schedule " +
-                            "where s.id = :id", BuildMetric.class)
-                    .setParameter("id", scheduleId)
-                    .uniqueResult();
-
-            List<QueueTreeNode> queueTreeNodeList = HibernateQuery.findQueueTreeNodesFromBuildMetricId(session, buildMetric.getId());
-
-            Set<UUID> qTreeNodeIdSet = queueTreeNodeList.stream().map(QueueTreeNode::getId).collect(Collectors.toSet());
-
-            List<ServiceProductCycleNodeLink> nodeLinksByQueueTreeNodeIds = findNodeLinksByQueueTreeNodeIds(session, qTreeNodeIdSet);
-
-            Set<UUID> serviceProductCycleIdSet = nodeLinksByQueueTreeNodeIds.stream().map(ServiceProductCycleNodeLink::getServiceProductCycle).map(ServiceProductCycle::getId).collect(Collectors.toSet());
-
-            List<ServiceProductCycle> serviceProductCyclesById = HibernateQuery.findServiceProductCyclesById(session, serviceProductCycleIdSet);
-
-            Map<QueueTreeNode, List<ServiceProductCycleNodeLink>> queueTreeNodeListMap = nodeLinksByQueueTreeNodeIds.stream().collect(Collectors.groupingBy(ServiceProductCycleNodeLink::getQueueTreeNode));
-
-
-
-            List<QueueTreeNodeDto> queueTreeNodeDtoList = queueTreeNodeListMap.entrySet().stream().sorted(Comparator.comparing(entry -> entry.getKey().getNodeNumber())).map(QueueTreeNodeDto::extractQtreeNodeDto).toList();
-            buildMetricDto = new BuildMetricDto(
-                    buildMetric.getId(),
-                    buildMetric.getFinalState().toString(),
-                    buildMetric.getTotalAllocationLoops(),
-                    scheduleId,
-                    queueTreeNodeDtoList
-            );
-
-        }
-        return buildMetricDto;
-    }
-
-    private static List<ServiceProductCycleNodeLink> findNodeLinksByQueueTreeNodeIds(Session session, Set<UUID> qTreeNodeIdSet) {
-        RootGraph<ServiceProductCycleNodeLink> entityGraph = session.createEntityGraph(ServiceProductCycleNodeLink.class, ServiceProductCycleNodeLink.SERVICE_PRODUCT_CYCLE_NODE_LINK_GRAPH);
-        return session.createSelectionQuery("from ServiceProductCycleNodeLink spcnl " +
-                        "join QueueTreeNode qtn on spcnl.queueTreeNode = qtn " +
-                        "where qtn.id in :idSet", ServiceProductCycleNodeLink.class)
-                .setEntityGraph(entityGraph, GraphSemantic.FETCH)
-                .setParameter("idSet", qTreeNodeIdSet)
-                .getResultList();
-    }
 
     /**
  * Needs only one cycleSubspan ID, and the schedule ID.

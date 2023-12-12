@@ -18,12 +18,12 @@ public class BuildMetric {
     @Column(name = "id", nullable = false)
     private UUID id;
 
-    @OneToOne(fetch = FetchType.LAZY, orphanRemoval = true)
+    @OneToOne(fetch = FetchType.LAZY, orphanRemoval = true, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "schedule_id")
     private Schedule schedule;
 
     @OneToMany(mappedBy = "buildMetric", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private Set<ServiceProductCycleInfinityCount> serviceProductCycleInfinityCounts = new HashSet<>();
+    private Set<ServiceProductCycleMetric> serviceProductCycleMetrics = new HashSet<>();
 
     @OneToMany(mappedBy = "buildMetric", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("nodeNumber")
@@ -88,12 +88,12 @@ public class BuildMetric {
         return this;
     }
 
-    public Set<ServiceProductCycleInfinityCount> getServiceProductCycleCosts() {
-        return serviceProductCycleInfinityCounts;
+    public Set<ServiceProductCycleMetric> getServiceProductCycleCosts() {
+        return serviceProductCycleMetrics;
     }
 
-    public BuildMetric setServiceProductCycleInfinityCounts(Set<ServiceProductCycleInfinityCount> serviceProductCycleInfinityCounts) {
-        this.serviceProductCycleInfinityCounts = serviceProductCycleInfinityCounts;
+    public BuildMetric setServiceProductCycleInfinityCounts(Set<ServiceProductCycleMetric> serviceProductCycleMetrics) {
+        this.serviceProductCycleMetrics = serviceProductCycleMetrics;
         return this;
     }
 
@@ -102,8 +102,8 @@ public class BuildMetric {
 
 
 
-    public void addServiceProductCycleInfinityCount(ServiceProductCycleInfinityCount serviceProductCycleInfinityCount) {
-        serviceProductCycleInfinityCount.setBuildMetric(this);
-        this.serviceProductCycleInfinityCounts.add(serviceProductCycleInfinityCount);
+    public void addServiceProductCycleInfinityCount(ServiceProductCycleMetric serviceProductCycleMetric) {
+        serviceProductCycleMetric.setBuildMetric(this);
+        this.serviceProductCycleMetrics.add(serviceProductCycleMetric);
     }
 }

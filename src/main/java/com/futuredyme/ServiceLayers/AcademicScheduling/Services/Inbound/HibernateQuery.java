@@ -1,6 +1,8 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.QueueTreeNode;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.ServiceProductCycleMetric;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.ServiceProductCycleNodeLink;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PersonNameJoin;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRequirement;
@@ -335,6 +337,26 @@ public class HibernateQuery {
                         "join BuildMetric bm on qtn.buildMetric = bm " +
                         "where bm.id = :id", QueueTreeNode.class)
                 .setParameter("id", buildMetricId)
+                .setEntityGraph(entityGraph, GraphSemantic.FETCH)
+                .getResultList();
+    }
+
+    public static List<ServiceProductCycleNodeLink> findNodeLinksByQueueTreeNodeIds(Session session, Set<UUID> qTreeNodeIdSet) {
+        RootGraph<ServiceProductCycleNodeLink> entityGraph = session.createEntityGraph(ServiceProductCycleNodeLink.class, ServiceProductCycleNodeLink.SERVICE_PRODUCT_CYCLE_NODE_LINK_GRAPH);
+        return session.createSelectionQuery("from ServiceProductCycleNodeLink spcnl " +
+                        "join QueueTreeNode qtn on spcnl.queueTreeNode = qtn " +
+                        "where qtn.id in :idSet", ServiceProductCycleNodeLink.class)
+                .setEntityGraph(entityGraph, GraphSemantic.FETCH)
+                .setParameter("idSet", qTreeNodeIdSet)
+                .getResultList();
+    }
+
+    public static List<ServiceProductCycleMetric> findServiceProductCycleMetricsByScheduleId(Integer scheduleId, Session session) {
+        RootGraph<ServiceProductCycleMetric> entityGraph = session.createEntityGraph(ServiceProductCycleMetric.class, ServiceProductCycleMetric.SERVICE_PRODUCT_CYCLE_METRIC_GRAPH);
+        return session.createSelectionQuery("from ServiceProductCycleMetric spcm " +
+                        "join Schedule s on spcm.buildMetric.schedule = s " +
+                        "where s.id = :id", ServiceProductCycleMetric.class)
+                .setParameter("id", scheduleId)
                 .setEntityGraph(entityGraph, GraphSemantic.FETCH)
                 .getResultList();
     }

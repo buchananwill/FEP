@@ -1,14 +1,20 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound;
 
 
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.BuildMetric;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.QueueTreeNode;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.ServiceProductCycleMetric;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.ServiceProductCycleNodeLink;
 import com.futuredyme.Data.EducationScheduling.School.BuildTimetableFromDatabase;
-import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.AllSubjectsContactTimeDTO;
-import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.NamedNumberRecord;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.*;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
+import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class CycleMetricsService {
@@ -18,6 +24,43 @@ public class CycleMetricsService {
     public CycleMetricsService(SessionFactory sessionFactory) {
         this.sessionFactory = sessionFactory;
     }
+
+
+    public BuildMetricDto getBuildMetricDto(Integer scheduleId) {
+        BuildMetricDto buildMetricDto = null;
+        try (Session session = sessionFactory.openSession()) {
+            BuildMetric buildMetric = session.createSelectionQuery("from BuildMetric bm " +
+                            "join Schedule s on s = bm.schedule " +
+                            "where s.id = :id", BuildMetric.class)
+                    .setParameter("id", scheduleId)
+                    .uniqueResult();
+
+            List<QueueTreeNode> queueTreeNodeList = HibernateQuery.findQueueTreeNodesFromBuildMetricId(session, buildMetric.getId());
+
+            Set<UUID> qTreeNodeIdSet = queueTreeNodeList.stream().map(QueueTreeNode::getId).collect(Collectors.toSet());
+
+            List<ServiceProductCycleNodeLink> nodeLinksByQueueTreeNodeIds = HibernateQuery.findNodeLinksByQueueTreeNodeIds(session, qTreeNodeIdSet);
+
+            Set<UUID> serviceProductCycleIdSet = nodeLinksByQueueTreeNodeIds.stream().map(ServiceProductCycleNodeLink::getServiceProductCycle).map(ServiceProductCycle::getId).collect(Collectors.toSet());
+
+            List<ServiceProductCycle> serviceProductCyclesById = HibernateQuery.findServiceProductCyclesById(session, serviceProductCycleIdSet);
+
+            Map<QueueTreeNode, List<ServiceProductCycleNodeLink>> queueTreeNodeListMap = nodeLinksByQueueTreeNodeIds.stream().collect(Collectors.groupingBy(ServiceProductCycleNodeLink::getQueueTreeNode));
+
+
+            List<QueueTreeNodeDto> queueTreeNodeDtoList = queueTreeNodeListMap.entrySet().stream().sorted(Comparator.comparing(entry -> entry.getKey().getNodeNumber())).map(QueueTreeNodeDto::extractQtreeNodeDto).toList();
+            buildMetricDto = new BuildMetricDto(
+                    buildMetric.getId(),
+                    buildMetric.getFinalState().toString(),
+                    buildMetric.getTotalAllocationLoops(),
+                    scheduleId,
+                    queueTreeNodeDtoList
+            );
+
+        }
+        return buildMetricDto;
+    }
+
 
     public AllSubjectsContactTimeDTO getAllSubjectsContactTimeDTO() {
         AllSubjectsContactTimeDTO responseObject = null;
@@ -48,6 +91,29 @@ public class CycleMetricsService {
         responseObject = preSchedulingAnalysis.getAllYearGroupBreakdowns();
 
         return responseObject ;
+    }
+
+    public List<NameIdStringTuple> getListOfLessonCycleMetricsWithInfinityCosts(Integer scheduleId) {
+        List<NameIdStringTuple> responseList = new ArrayList<>();
+        try (Session session = sessionFactory.openSession()) {
+
+            List<ServiceProductCycleMetric> serviceProductCycleMetrics = HibernateQuery.findServiceProductCycleMetricsByScheduleId(scheduleId, session);
+            Map<ServiceProductCycle, List<ServiceProductCycleMetric>> filteredCycleMetricsByServiceProductCycleId = serviceProductCycleMetrics.stream()
+                    .collect(Collectors.groupingBy(
+                            ServiceProductCycleMetric::getServiceProductCycle)
+                    )
+                    .entrySet().stream()
+                    .filter(uuidListEntry -> uuidListEntry.getValue().stream()
+                            .anyMatch(serviceProductCycleMetric -> serviceProductCycleMetric.getInfinityCostCount() > 0)
+                    )
+                    .collect(Collectors.toMap(
+                                    Map.Entry::getKey,
+                                    Map.Entry::getValue
+                            )
+                    );
+            filteredCycleMetricsByServiceProductCycleId.keySet().stream().map(key -> new NameIdStringTuple(key.getServiceProductCycleSchema().getName(), key.getId().toString())).forEach(responseList::add);
+        }
+        return responseList;
     }
 
 }
