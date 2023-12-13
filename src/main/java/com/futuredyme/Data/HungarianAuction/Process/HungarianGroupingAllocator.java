@@ -218,6 +218,10 @@ public class HungarianGroupingAllocator<T> {
     private boolean iterateSolution() {
         boolean outcome = false;
 
+        if (viability == AllocationViability.REAL_TASKS_ALLOCATED){
+            return outcome;
+        }
+
         // What is the condition I'm looking for??
         // 1. The last matrix provided a viable solution. ALWAYS TRUE HERE.
         // 2. That solution was later rejected. ALWAYS TRUE HERE.

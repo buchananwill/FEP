@@ -95,7 +95,12 @@ public class AllocationAuction<T> {
     public AuctionState findAlternativeAllocation() {
         currentResult = null;
         currentState = AuctionState.READY_TO_CALL;
+        if (hungarianGroupingAllocator != null && hungarianGroupingAllocator.getViability() == HungarianGroupingAllocator.AllocationViability.LIVE) {
         AuctionState nextResult = this.callAuction();
+        } else if (hungarianGroupingAllocator != null && hungarianGroupingAllocator.getViability() == HungarianGroupingAllocator.AllocationViability.REAL_TASKS_ALLOCATED) {
+            this.currentState = AuctionState.FAILURE;
+        }
+
 
         return this.currentState;
     }

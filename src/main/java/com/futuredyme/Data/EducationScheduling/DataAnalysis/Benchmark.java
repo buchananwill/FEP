@@ -13,10 +13,10 @@ import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 import com.futuredyme.Data.Tessellation.TessellationSolver;
 import com.futuredyme.Utils.CartesianProduct;
-import com.futuredyme.Utils.HashUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
-import java.time.LocalTime;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -24,89 +24,9 @@ import java.util.stream.Collectors;
 import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.*;
 
 public class Benchmark {
-    private static final Random rand = new Random();
     public static final int ARBITRARY_JUDD_CONTACT_TIME_LIMIT = 55;
 
-    public static void testCachedPhaseRetrieval(TimetableQuery timetableQuery) {
-        var allPeriods = timetableQuery.getAvailablePeriods(new HashSet<>()).toList();
-
-        LocalTime now;
-        LocalTime then;
-
-
-        var period1 = allPeriods.get(rand.nextInt(0, 69));
-        var period2 = allPeriods.get(rand.nextInt(0, 69));
-        System.out.println("Starting hash test...");
-        now = LocalTime.now();
-        int hash = HashUtils.orderInvariantHash(period1, period2);
-        then = LocalTime.now();
-        System.out.println("Hash test complete! Hash:" + hash);
-        Duration hashingTime = Duration.between(now, then);
-        System.out.println("Invariant Hashing Time in: " + hashingTime.toNanos() + "ns");
-
-        ArrayList<CycleSubspan> randomPeriods = new ArrayList<>();
-        ArrayList<Integer> randomSeeds = new ArrayList<>();
-
-        for (int i = 0; i < 100; i++) {
-            int seed = Math.abs(rand.nextInt(0, 1209600));
-            randomSeeds.add(seed);
-            CycleSubspan randomPeriod = timetableQuery.getIdealPeriod(seed);
-            randomPeriods.add(randomPeriod);
-        }
-
-        System.out.println("Starting phase cache bulk retrieval test...");
-        now = LocalTime.now();
-        for (int i = 0; i < 1000000; i++) {
-
-            timetableQuery.getPhaseDifference(randomPeriods.get(i % 70), randomPeriods.get(i % 70 + 1));
-
-        }
-        then = LocalTime.now();
-        System.out.println("Retrieval test complete! Phase: ");
-        Duration cacheRetrievalTime = Duration.between(now, then);
-        System.out.println("Phase retrieval time: " + cacheRetrievalTime.toNanos() / 1000000 + "ns per value");
-    }
-
-    public static void testRandomPhasePeriodDistribution(TimetableQuery timetableQuery) {
-
-        Map<Integer, CycleSubspan> seedsToPeriodsMap = randomSeedMap(timetableQuery);
-
-
-//
-//        System.out.println(seedsInWeek1);
-//        System.out.println("Random periods in week 1: " + numInWeek1);
-//
-//        System.out.println(seedsInWeek2);
-//        System.out.println("Random periods in week 2: " + numInWeek2);
-
-    }
-
-    private static Map<Integer, CycleSubspan> randomSeedMap(TimetableQuery timetableQuery) {
-        ArrayList<CycleSubspan> randomPeriods = new ArrayList<>();
-        ArrayList<Integer> randomSeeds = new ArrayList<>();
-
-        Map<Integer, CycleSubspan> map = new HashMap<>();
-
-        for (int i = 0; i < 100; i++) {
-            int seed = Math.abs(rand.nextInt(0, 1209600));
-            CycleSubspan period = timetableQuery.getIdealPeriod(seed);
-            map.put(seed, period);
-        }
-
-        return map;
-    }
-
-//    public static void tokenAuctionSeries(
-//            TimetableQuery queryEngine,
-//            int howManyToRun,
-//            LessonCycles cycleRegistry) {
-//        LocalTime then = LocalTime.now();
-//        RandomLessonCycles.generateViaTokenAuction(queryEngine, howManyToRun, cycleRegistry);
-//        LocalTime now = LocalTime.now();
-//        Duration timeForAllocations = Duration.between(then, now);
-//        long timePerAllocation = timeForAllocations.toNanos() / howManyToRun;
-//        System.out.println("Time taken per allocation = " + timePerAllocation + "ns");
-//    }
+    private static final Logger logger = LoggerFactory.getLogger(Benchmark.class);
 
 
     public static void benchmarkFacultySizeEfficiency(TimetableQuery queryEngine, ServiceProductCycleCache cycleRegistry) {
@@ -153,34 +73,34 @@ public class Benchmark {
                 tokenSet.add(knowledgeDomainBandwidthToken);
                 }
             }
-            System.out.println("Number of periods in " + cyclesList.size() + " " + key + " cycles: " + cyclesList.stream().mapToInt(ServiceProductCycle::getSize).sum());
+            logger.info("Number of periods in " + cyclesList.size() + " " + key + " cycles: " + cyclesList.stream().mapToInt(ServiceProductCycle::getSize).sum());
             List<CanTessellate<CycleFactory>> nextUntessellatedList = new ArrayList<>(cyclesList);
             TessellationSolver<CycleFactory> myFirstTessellator = new CycleBoxTessellatorV2(key, queryEngine);
-            System.out.println("Beginning Tessellation");
+            logger.info("Beginning Tessellation");
             if (myFirstTessellator.solve(nextUntessellatedList, ARBITRARY_JUDD_CONTACT_TIME_LIMIT)) {
                 Set<TessellationBox<CycleFactory>> boxTessellatorSet = myFirstTessellator.getTessellatedItems();
                 int numBoxes = boxTessellatorSet.size();
-                System.out.println("Number of boxes created: " + numBoxes);
+                logger.info("Number of boxes created: " + numBoxes);
                 Set<MultiLayerCycleBox> subjectCycleBoxSet = boxTessellatorSet
                         .stream()
                         .map(timetablePeriodTessellationBox -> (MultiLayerCycleBox) timetablePeriodTessellationBox)
                         .collect(Collectors.toSet());
                 int numOfPeriods = subjectCycleBoxSet.stream().map(MultiLayerCycleBox::getContents).mapToInt(set -> set.stream().mapToInt(CanTessellate::getSize).sum()).sum();
-                System.out.println("Number of periods in the box set: " + numOfPeriods);
-                System.out.println("Ratio periods per box: " + (numOfPeriods / numBoxes));
-                System.out.println(" ");
+                logger.info("Number of periods in the box set: " + numOfPeriods);
+                logger.info("Ratio periods per box: " + (numOfPeriods / numBoxes));
+                logger.info(" ");
                 masterTeacherBoxList.addAll(boxTessellatorSet);
             }
 
 
         }
-            System.out.println("Total faculty size: " + masterTeacherBoxList.size());
+            logger.info("Total faculty size: " + masterTeacherBoxList.size());
     }
 
     public static void peakConcurrencyPerDepartment(SubjectConcurrencySnapshot lessonCyclesSnapshot, TimetableQuery timetableQuery) {
         List<KnowledgeDomain> allSubjects = lessonCyclesSnapshot.getAllSubjects();
         Set<CycleSubspan> allPeriods = timetableQuery.getAllPeriods();
-        System.out.println("Max concurrency per subject:");
+        logger.info("Max concurrency per subject:");
         for (KnowledgeDomain knowledgeDomain : allSubjects) {
             boolean seen = false;
             Integer best = null;
@@ -192,7 +112,7 @@ public class Benchmark {
                 }
             }
             Integer maxConcurrency = seen ? best : 0;
-            System.out.println(knowledgeDomain + " - " + maxConcurrency);
+            logger.info(knowledgeDomain + " - " + maxConcurrency);
         }
     }
 

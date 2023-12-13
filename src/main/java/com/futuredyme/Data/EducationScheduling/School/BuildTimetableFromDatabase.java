@@ -35,6 +35,8 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.hibernate.query.criteria.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
@@ -50,6 +52,8 @@ import static com.futuredyme.Sandbox.JuddCourseCacheFromDatabase.getYearGroupInt
 @Component
 @Profile("build")
 public class BuildTimetableFromDatabase {
+
+    private static final Logger logger = LoggerFactory.getLogger(BuildTimetableFromDatabase.class);
 
     public static final Set<Integer> INCLUDE_THESE_YEAR_GROUPS = Set.of(7, 8, 9, 10, 11, 12, 13);
     private static final int DIFFICULT_ALLOCATION_COUNT_LIMIT = 10;
@@ -180,7 +184,7 @@ public class BuildTimetableFromDatabase {
 
 
 
-        printMetricsToConsole(courseCache, juddCycleFactoryBuilder);
+        logMetrics(courseCache, juddCycleFactoryBuilder);
 
 
         cycleFactoryRegistry = juddCycleFactoryBuilder.getCycleFactoryRegistry();
@@ -215,7 +219,7 @@ public class BuildTimetableFromDatabase {
 
     }
 
-    private static void printMetricsToConsole(CourseCache courseCache, CycleFactoryBuilder juddCycleFactoryBuilder) {
+    private static void logMetrics(CourseCache courseCache, CycleFactoryBuilder juddCycleFactoryBuilder) {
         Set<KnowledgeDomain> allSubjects = courseCache.getAllSubjects();
         Map<KnowledgeDomainBandwidthToken, List<CycleFactory>> bandwidthTokenToFactoryListMap = juddCycleFactoryBuilder.getCycleFactoryRegistry().getFactories().stream().collect(Collectors.groupingBy(CycleFactory::getCategoryBandwidthToken));
         Map<KnowledgeDomain, List<KnowledgeDomainBandwidthToken>> tokensByKnowledgeDomain = juddCycleFactoryBuilder.getCycleFactoryRegistry().getFactories().stream().map(CycleFactory::getCategoryBandwidthToken).collect(Collectors.groupingBy(KnowledgeDomainBandwidthToken::getKnowledgeDomain));
@@ -244,11 +248,11 @@ public class BuildTimetableFromDatabase {
             for (KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken : knowledgeDomainBandwidthTokens) {
                 totalThisDomain += tokenToIntegerMap.get(knowledgeDomainBandwidthToken);
             }
-            System.out.println(knowledgeDomain.getName() + " -- " + totalThisDomain + " -- requirements for venue period consumption.");
+            logger.info(knowledgeDomain.getName() + " -- " + totalThisDomain + " -- requirements for venue period consumption.");
             grandTotal += totalThisDomain;
         }
 
-        System.out.println("\n\nGrand total of period requirements over the two-week cycle: " + grandTotal + "\n\n");
+        logger.info("\n\nGrand total of period requirements over the two-week cycle: " + grandTotal + "\n\n");
 
     }
 
