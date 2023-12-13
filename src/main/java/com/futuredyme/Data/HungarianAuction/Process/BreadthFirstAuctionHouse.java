@@ -11,7 +11,7 @@ public class BreadthFirstAuctionHouse<T> extends AbstractAuctionHouse<T> {
 
 
     @Override
-    public AllocationAuction.AuctionState taskBatchAuction(WorkerPool<T> workerPool, TaskBatch<T> preMadeTaskBatch, boolean useDomainProxies) {
-        return processAuction(workerPool, preMadeTaskBatch);
+    public AllocationAuction.AuctionState createTaskBatchAuction(WorkerPool<T> workerPool, TaskBatch<T> preMadeTaskBatch, boolean useDomainProxies) {
+        return processNewAuction(workerPool, preMadeTaskBatch);
     }
 }

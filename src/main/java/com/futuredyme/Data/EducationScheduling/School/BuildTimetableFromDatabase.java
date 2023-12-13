@@ -189,7 +189,7 @@ public class BuildTimetableFromDatabase {
     private boolean doBuild() {
         PreComputedQueueProcessor preComputedQueueProcessor = new PreComputedQueueProcessor(taskQueueBuilder);
 
-        AllocationAuction.AuctionState auctionState = preComputedQueueProcessor.processTaskBatchQueue(1, 60_000);
+        AllocationAuction.AuctionState auctionState = preComputedQueueProcessor.processTaskBatchQueue(1, 20_000);
 
         buildMetric = preComputedQueueProcessor.getBuildMetric();
 

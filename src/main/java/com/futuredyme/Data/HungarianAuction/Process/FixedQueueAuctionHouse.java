@@ -15,7 +15,7 @@ public class FixedQueueAuctionHouse<T> extends AbstractAuctionHouse<T> {
 
 
     @Override
-    public AllocationAuction.AuctionState taskBatchAuction(WorkerPool<T> workerPool, TaskBatch<T> preMadeTaskBatch, boolean useDomainProxies) {
+    public AllocationAuction.AuctionState createTaskBatchAuction(WorkerPool<T> workerPool, TaskBatch<T> preMadeTaskBatch, boolean useDomainProxies) {
 //        System.out.println("Current successful auction count: " + this.successfulAuctions.size());
         int currentTokenSize = preMadeTaskBatch.getTaskSize();
         Set<WorkerDomain<T>> unusedDomainsInThisFactoryBatch = new HashSet<>();
@@ -33,6 +33,6 @@ public class FixedQueueAuctionHouse<T> extends AbstractAuctionHouse<T> {
             poolForThisAuction = workerPool;
         }
 
-        return processAuction(poolForThisAuction, preMadeTaskBatch);
+        return processNewAuction(poolForThisAuction, preMadeTaskBatch);
     }
 }

@@ -81,7 +81,7 @@ public abstract class AbstractAuctionHouse<T> implements AuctionHouse<T> {
 
     private void pushOntoFailedStack(AllocationAuction<T> failedAuction) {
         failedAuctions.push(failedAuction);
-        if (failedAuctions.size() > 100) failedAuctions.pollLast();
+        if (failedAuctions.size() > 5) failedAuctions.pollLast();
     }
 
     protected static <T> void undoAuction(AllocationAuction<T> successfulAuction) {
@@ -100,7 +100,7 @@ public abstract class AbstractAuctionHouse<T> implements AuctionHouse<T> {
         taskSource.recallWorkerGrouping(workerGrouping, assignment.task().getEntryToken());
     }
 
-    protected AllocationAuction.AuctionState processAuction(WorkerPool<T> workerPool, TaskBatch<T> tTaskBatch) {
+    protected AllocationAuction.AuctionState processNewAuction(WorkerPool<T> workerPool, TaskBatch<T> tTaskBatch) {
         AllocationAuction<T> auction = new AllocationAuction<>(workerPool, tTaskBatch);
         auction.validateState();
 
@@ -120,7 +120,7 @@ public abstract class AbstractAuctionHouse<T> implements AuctionHouse<T> {
             AllocationAuction<T> allocationAuction = successfulAuctions.poll();
             if (allocationAuction != null) {
                 undoAuction(allocationAuction);
-                failedAuctions.push(allocationAuction);
+                pushOntoFailedStack(allocationAuction);
             } else return;
         }
     }

@@ -59,6 +59,8 @@ public class HungarianGroupingAllocator<T> {
 
 //        * 1. Iterate through each task, asking the list of workerGrouping for their price. DONE
         computeBaseCosts();
+        removeSingleWorkerGroupingTasks();
+
         this.initialCostMatrix = computeCostMatrix();
 
         if (this.viability == AllocationViability.LIVE) {
@@ -86,6 +88,7 @@ public class HungarianGroupingAllocator<T> {
         removeSingleWorkerGroupingTasks();
         if (unassignedTasks.isEmpty()) {
             this.viability = AllocationViability.REAL_TASKS_ALLOCATED;
+            return new CostMatrixWorkerGroupings<>(new ArrayList<>(), new ArrayList<>());
         }
         addDoNothingTasks();
         List<WorkerGrouping<T>> workerGroupings = new ArrayList<>(this.unassignedWorkerGroupings);
@@ -170,10 +173,16 @@ public class HungarianGroupingAllocator<T> {
     public boolean applyAlgorithm() {
         boolean outcome = false;
 
+        // Check for whether we have any real tasks in the matrix.
+        if (viability == AllocationViability.LIVE) {
         if (solvedMatrices == 0 && failedAssignmentBranches.isEmpty()) {
             outcome = solveCostMatrix();
         } else {
             outcome = iterateSolution();
+        }
+            // If the matrix has landed with no real tasks.
+        } else if (viability == AllocationViability.REAL_TASKS_ALLOCATED) {
+            outcome = true;
         }
         if (outcome) {
             if (!uniqueViableAssignments.isEmpty()) {
@@ -187,7 +196,7 @@ public class HungarianGroupingAllocator<T> {
 //        Just in case there was something amiss with the proposed solution...
         if (confirmedAssignmentSet.isEmpty()) outcome = false;
         else solvedMatrices++;
-//        while (iterateSearch) { // I don't think this loop is needed because the iterateSolution() method doesn't return until it solves a matrix or runs out of matrices.
+
         return outcome;
     }
 

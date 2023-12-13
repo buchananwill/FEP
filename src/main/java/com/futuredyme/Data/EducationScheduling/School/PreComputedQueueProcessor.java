@@ -185,17 +185,11 @@ public class PreComputedQueueProcessor {
         WorkerPool<CycleFactory> cycleFactoryWorkerPool = getCycleFactoryWorkerPool(personMultiLayerCycleBox);
 
         // Holding the auction.
-        AllocationAuction.AuctionState auctionState = this.auctionHouse.taskBatchAuction(cycleFactoryWorkerPool, nextBatch, useDomainProxies);
+        AllocationAuction.AuctionState auctionState = this.auctionHouse.createTaskBatchAuction(cycleFactoryWorkerPool, nextBatch, useDomainProxies);
 
 
         // Here is where we handle a auction that failed.
-        if (auctionState != AllocationAuction.AuctionState.SUCCESS) {
-            return false;
-        }
-
-        personMultiLayerCycleBox.notifyFullStack();
-
-        return true;
+        return auctionState == AllocationAuction.AuctionState.SUCCESS;
     }
 
 

@@ -113,7 +113,7 @@ public class CycleMetricsService {
                                     Map.Entry::getValue
                             )
                     );
-            filteredCycleMetricsByServiceProductCycleId.keySet().stream().map(key -> new NameIdStringTuple(key.getServiceProductCycleSchema().getName(), key.getId().toString())).forEach(responseList::add);
+            filteredCycleMetricsByServiceProductCycleId.entrySet().stream().sorted(Comparator.comparingInt(entry -> entry.getValue().stream().mapToInt(sPCM -> (sPCM.getFiniteCostCount()-sPCM.getInfinityCostCount())).sum())).map(Map.Entry::getKey).map(key -> new NameIdStringTuple(key.getServiceProductCycleSchema().getName(), key.getId().toString())).forEach(responseList::add);
         }
         return responseList;
     }
