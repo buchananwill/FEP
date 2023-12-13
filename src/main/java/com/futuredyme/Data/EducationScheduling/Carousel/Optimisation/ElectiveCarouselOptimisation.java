@@ -7,6 +7,7 @@ import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleS
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.ElectiveService;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.StudentService;
 import org.hibernate.Session;
@@ -103,9 +104,27 @@ public class ElectiveCarouselOptimisation {
                 .filter(ServiceProductCycleOrderItem::isActive)
                 .toList();
 
-        List<CarouselOption> carouselOptionList = activeItems.stream().map(ServiceProductCycleOrderItem::getCarouselOption).distinct().toList();
+        Map<CarouselOption, List<ServiceProductCycleOrderItem>> activeItemsGroupedByCarouselOption = activeItems.stream().collect(Collectors.groupingBy(ServiceProductCycleOrderItem::getCarouselOption));
 
-        new CarouselBalancing(carouselOptionList, activeItems);
+        Map<ServiceProductCycleSchema, List<ServiceProductCycleOrderItem>> activeItemsGroupedBySchema = activeItems.stream().collect(Collectors.groupingBy(ServiceProductCycleOrderItem::getserviceProductCycleSchema));
+
+        // TODO Turn this hack into a user-triggered choice. We need Art and DT to be on the same Carousel for the Judd schema to work.
+        if (knowledgeLevel.getLevelOrdinal() >= 12) {
+            Map<Carousel, List<CarouselOption>> carouselListMap = activeItemsGroupedByCarouselOption.keySet().stream().collect(Collectors.groupingBy(CarouselOption::getCarousel));
+            Set<Map.Entry<Carousel, List<CarouselOption>>> carouselsWithArt = carouselListMap.entrySet().stream().filter(carouselListEntry -> carouselListEntry.getValue().stream().anyMatch(carouselOption -> carouselOption.getServiceProductCycleSchema().getKnowledgeDomain().getName().equals(AcademicConstants.ART))).collect(Collectors.toSet());
+            if (carouselsWithArt.stream().noneMatch(entry -> entry.getValue().stream().anyMatch(carouselOption -> carouselOption.getServiceProductCycleSchema().getKnowledgeDomain().getName().equals(AcademicConstants.DESIGN_AND_T)))) {
+                List<CarouselOption> sortedOptionsBySubscriberCount = activeItemsGroupedByCarouselOption.keySet().stream().sorted(Comparator.comparingInt(option -> activeItemsGroupedBySchema.get(option.getServiceProductCycleSchema()).size())).toList();
+                CarouselOption carouselOption1 = sortedOptionsBySubscriberCount.get(0);
+                CarouselOption carouselOption2 = sortedOptionsBySubscriberCount.get(1);
+                Carousel carousel1 = carouselOption1.getCarousel();
+                Carousel carousel2 = carouselOption2.getCarousel();
+                carouselOption1.setCarousel(carousel2);
+                carouselOption2.setCarousel(carousel1);
+            }
+        }
+
+
+        new CarouselBalancing(new ArrayList<>(activeItemsGroupedByCarouselOption.keySet()), activeItems);
 
     }
 

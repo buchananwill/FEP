@@ -17,4 +17,25 @@ public class LessonCycleMetricSummaryDTO {
         this.lessonCycleMetrics = lessonCycleMetrics;
         this.lessonCycleSummary = lessonCycleSummary;
     }
+
+    public String getId() {
+        return id;
+    }
+
+    public List<LessonCycleMetricDTO> getLessonCycleMetrics() {
+        return lessonCycleMetrics;
+    }
+
+    public String getLessonCycleSummary() {
+        return lessonCycleSummary;
+    }
+
+    @Override
+    public String toString() {
+        return "LessonCycleMetricSummaryDTO{" +
+                "id='" + id + '\'' +
+                ", lessonCycleMetrics=" + lessonCycleMetrics +
+                ", lessonCycleSummary='" + lessonCycleSummary + '\'' +
+                '}';
+    }
 }

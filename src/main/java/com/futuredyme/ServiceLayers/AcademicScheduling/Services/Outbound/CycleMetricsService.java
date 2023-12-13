@@ -11,6 +11,8 @@ import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.*;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
+import org.hibernate.graph.GraphSemantic;
+import org.hibernate.graph.RootGraph;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -116,4 +118,27 @@ public class CycleMetricsService {
         return responseList;
     }
 
+    public LessonCycleMetricSummaryDTO getLessonCycleBuildMetricSummary(String lessonCycleId) {
+        LessonCycleMetricSummaryDTO lessonCycleMetricSummaryDTO = null;
+
+        try (Session session = sessionFactory.openSession()) {
+            RootGraph<ServiceProductCycleMetric> entityGraph = session.createEntityGraph(ServiceProductCycleMetric.class, ServiceProductCycleMetric.SERVICE_PRODUCT_CYCLE_METRIC_GRAPH);
+            List<ServiceProductCycleMetric> serviceProductCycleMetrics = session.createSelectionQuery("from ServiceProductCycleMetric spcm " +
+                            "join ServiceProductCycle spc on spcm.serviceProductCycle = spc " +
+                            "where spc.id = :id", ServiceProductCycleMetric.class)
+                    .setParameter("id", UUID.fromString(lessonCycleId))
+                    .setEntityGraph(entityGraph, GraphSemantic.FETCH)
+                    .getResultList();
+            List<LessonCycleMetricDTO> lessonCycleMetricDTOList = serviceProductCycleMetrics.stream().map(LessonCycleMetricDTO::extract).toList();
+            String lessonCycleSchemaName = serviceProductCycleMetrics.get(0).getServiceProductCycle().getServiceProductCycleSchema().getName();
+            lessonCycleMetricSummaryDTO = new LessonCycleMetricSummaryDTO(
+                    lessonCycleId,
+                    lessonCycleMetricDTOList,
+                    lessonCycleSchemaName
+            );
+        } catch (Exception e) {
+            if (lessonCycleMetricSummaryDTO == null) System.out.println("WTF, mate?");
+        }
+        return lessonCycleMetricSummaryDTO;
+    }
 }

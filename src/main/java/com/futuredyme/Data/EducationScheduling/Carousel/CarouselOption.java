@@ -34,7 +34,6 @@ public class CarouselOption implements IntegerIdentifiable {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "serviceProductCycleSchema_id")
     private ServiceProductCycleSchema serviceProductCycleSchema;
-
     @OneToMany(mappedBy = "assignedCarouselOption")
     private Set<ServiceProductCycleOrderItem> subscribers = new HashSet<>();
 
@@ -61,6 +60,10 @@ public class CarouselOption implements IntegerIdentifiable {
 
     public Carousel getCarousel() {
         return carousel;
+    }
+
+    public void setCarousel(Carousel carousel) {
+        this.carousel = carousel;
     }
 
     public ServiceProductCycleSchema getServiceProductCycleSchema() {

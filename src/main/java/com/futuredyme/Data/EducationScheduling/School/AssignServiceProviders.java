@@ -175,7 +175,7 @@ public class AssignServiceProviders {
 
     @PostConstruct
     public void run() {
-        replaceProxiesWithPersons(1752);
+        replaceProxiesWithPersons(1);
     }
 
 }

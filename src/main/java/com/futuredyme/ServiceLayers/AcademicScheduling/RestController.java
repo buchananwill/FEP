@@ -131,5 +131,12 @@ public class RestController {
         return cycleMetricsService.getListOfLessonCycleMetricsWithInfinityCosts(scheduleId);
     }
 
+    @GetMapping(value = "/get-lesson-cycle-build-metric-summary", produces = MediaType.APPLICATION_JSON_VALUE)
+    public LessonCycleMetricSummaryDTO getLessonCycleBuildMetricSummary(@RequestParam(value = "lessonCycleId") String lessonCycleId) {
+        LessonCycleMetricSummaryDTO lessonCycleBuildMetricSummary = cycleMetricsService.getLessonCycleBuildMetricSummary(lessonCycleId);
+        System.out.println(lessonCycleBuildMetricSummary);
+        return lessonCycleBuildMetricSummary;
+    }
+
 
 }
