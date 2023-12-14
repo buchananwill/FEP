@@ -18,6 +18,9 @@ public class Cell<T> {
         id = getNextId();
     }
 
+
+
+
     private static int getNextId() {
         return cellIdCounter.getAndIncrement();
     }
@@ -27,6 +30,10 @@ public class Cell<T> {
         this.row = row;
         this.column = column;
         id = getNextId();
+    }
+
+    public Cell<T> copyCell() {
+        return new Cell<>(row, column, value);
     }
 
     public int getRow() {
@@ -47,14 +54,14 @@ public class Cell<T> {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(row, column);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof Cell<?> cell)) return false;
-        return id == cell.getId();
+        return getRow() == cell.getRow() && getColumn() == cell.getColumn();
     }
 
     public int getId() {

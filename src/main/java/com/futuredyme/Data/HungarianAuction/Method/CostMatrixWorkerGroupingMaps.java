@@ -23,13 +23,13 @@ public class CostMatrixWorkerGroupingMaps<T> implements CostMatrixWorkerGrouping
     public static final int NEGATIVE_SEARCH_RESULT = -1;
 
     private static final AtomicInteger matrixCounter = new AtomicInteger();
-    private static final double NO_ASSIGNMENTS_MADE = -1;
+    private static final double NO_ASSIGNMENT_MADE = -1;
     private final int id;
 
 
     private final List<List<Cell<Double>>> costsWorkerTaskCellTable;
 
-    private final Set<Cell<Double>> cellsInCostOrder = new TreeSet<>(getCellComparator());
+    private final Set<Cell<Double>> cellsInCostOrder = new TreeSet<>(getCellValueComparatorIgnoresId());
     private final List<WorkerGrouping<T>> workers;
     private final Map<WorkerGrouping<T>, Integer> workerIndexMap = new HashMap<>();
     private final List<TaskRequest<T>> tasks;
@@ -68,6 +68,7 @@ public class CostMatrixWorkerGroupingMaps<T> implements CostMatrixWorkerGrouping
 
         workers.forEach(this::addCostsToMatrix);
         id = matrixCounter.incrementAndGet();
+        if (cellsInCostOrder.size() != size*size) throw new IllegalStateException("Missing cells in Treeset " + this + this.cellsInCostOrder);
     }
 
     private void mapWorkerIndices(List<WorkerGrouping<T>> workerGroupings) {
@@ -91,7 +92,9 @@ public class CostMatrixWorkerGroupingMaps<T> implements CostMatrixWorkerGrouping
         for (int rowIndex = 0; rowIndex < size; rowIndex++) {
             List<Cell<Double>> costTaskList = new ArrayList<>(size);
             for (int columnIndex = 0; columnIndex < size; columnIndex++) {
-                costTaskList.add(new Cell<>(rowIndex, columnIndex, Double.POSITIVE_INFINITY));
+                Cell<Double> doubleCell = new Cell<>(rowIndex, columnIndex, Double.POSITIVE_INFINITY);
+                costTaskList.add(doubleCell);
+                cellsInCostOrder.add(doubleCell);
             }
             costsWorkerTaskCellTable.add(costTaskList);
         }
@@ -121,10 +124,12 @@ public class CostMatrixWorkerGroupingMaps<T> implements CostMatrixWorkerGrouping
             int size,
             Set<Cell<Double>> primedValueSet,
             Set<Cell<Double>> starredValueSet,
-            List<List<Cell<Double>>> costsWorkerTaskCellTable) {
+            List<List<Cell<Double>>> costsWorkerTaskCellTable,
+            Set<Cell<Double>> allCells) {
         this.id = matrixCounter.incrementAndGet();
         this.costsWorkerTaskCellTable = costsWorkerTaskCellTable;
-        costsWorkerTaskCellTable.stream().flatMap(List::stream).forEach(cellsInCostOrder::add);
+        this.cellsInCostOrder.addAll(allCells);
+//        costsWorkerTaskCellTable.stream().flatMap(List::stream).forEach(cellsInCostOrder::add);
         this.workers = workers;
         mapWorkerIndices(workers);
         this.tasks = tasks;
@@ -141,28 +146,44 @@ public class CostMatrixWorkerGroupingMaps<T> implements CostMatrixWorkerGrouping
 
     }
 
-    private Comparator<? super Cell<Double>> getCellComparator() {
+    private Comparator<? super Cell<Double>> getCellValueComparatorIgnoresId() {
+        Comparator<Cell<Double>> cellHashComparator = Comparator.comparingInt(Cell::hashCode);
         Comparator<Cell<Double>> valueComparator = Comparator.comparingDouble(Cell::getValue);
-        Comparator<Cell<Double>> idComparator = Comparator.comparingInt(Cell::getId);
-        return valueComparator.thenComparing(idComparator);
+        Comparator<Cell<Double>> rowComparator = Comparator.comparingInt(Cell::getRow);
+        Comparator<Cell<Double>> columnComparator = Comparator.comparingInt(Cell::getColumn);
+        return cellHashComparator
+                .thenComparing(valueComparator)
+                .thenComparing(rowComparator)
+                .thenComparing(columnComparator);
     }
 
     @Override
     public boolean checkRowsAndColumnsAreViable() {
-        return viableWorkerRows.size() == size && viableTaskColumns.size() == size;
+        int arraysToCheck = this.size * 2;
+        int[] viableDimensions = new int[arraysToCheck];
+        for (int row = 0; row < size; row++) {
+            for (int column = 0; column < size; column++) {
+                if (costsWorkerTaskCellTable.get(row).get(column).getValue() == Double.POSITIVE_INFINITY) {
+                    if (++viableDimensions[row] == size) return false;
+                    if (++viableDimensions[size + column] == size) return false;
+                }
+            }
+//        return viableWorkerRows.size() == size && viableTaskColumns.size() == size;
+        }
+        return true;
     }
-
 
     @Override
     public int getId() {
         return id;
     }
 
+    // TODO return more explicit error codes for not found indices.
     @Override
     public double getAssignmentCost(Assignment<T> assignment) {
         Integer workerIndex = workerIndexMap.get(assignment.workerGrouping());
         Integer taskIndex = taskIndexMap.get(assignment.task());
-        if (workerIndex == null || taskIndex == null) return -1D;
+        if (workerIndex == null || taskIndex == null) return -NO_ASSIGNMENT_MADE;
         return costsWorkerTaskCellTable.get(workerIndex).get(taskIndex).getValue();
     }
 
@@ -171,15 +192,18 @@ public class CostMatrixWorkerGroupingMaps<T> implements CostMatrixWorkerGrouping
 
 
         List<List<Cell<Double>>> clonedCostWorkerTaskTable = new ArrayList<>(size);
+        Set<Cell<Double>> allCells = new HashSet<>();
 
         for (int workerIndex = 0; workerIndex < size; workerIndex++) {
             List<Cell<Double>> cellArrayList = new ArrayList<>(size);
             clonedCostWorkerTaskTable.add(cellArrayList);
-
             for (int taskIndex = 0; taskIndex < size; taskIndex++) {
-                cellArrayList.add(new Cell<>(workerIndex, taskIndex, costsWorkerTaskCellTable.get(workerIndex).get(taskIndex).getValue()));
+                Cell<Double> copiedCell = costsWorkerTaskCellTable.get(workerIndex).get(taskIndex).copyCell();
+                cellArrayList.add(copiedCell);
+                allCells.add(copiedCell);
             }
         }
+
 
         Set<Cell<Double>> clonedStarredValueSet = new HashSet<>();
         for (Cell<Double> cell : starredCellSet) {
@@ -196,7 +220,8 @@ public class CostMatrixWorkerGroupingMaps<T> implements CostMatrixWorkerGrouping
                 this.size,
                 clonedPrimedValueSet,
                 clonedStarredValueSet,
-                clonedCostWorkerTaskTable
+                clonedCostWorkerTaskTable,
+                allCells
         );
     }
 
@@ -216,7 +241,7 @@ public class CostMatrixWorkerGroupingMaps<T> implements CostMatrixWorkerGrouping
         int task = 0;
 
         for (int outer = 0; outer < this.size; outer++) {
-            double lowestValueChecked = Double.MAX_VALUE;
+            double lowestValueChecked = Double.POSITIVE_INFINITY;
             if (normalisedAxis == Dimension.TASK) task = outer;
             else worker = outer;
             for (int inner = 0; inner < this.size; inner++) {
@@ -243,7 +268,7 @@ public class CostMatrixWorkerGroupingMaps<T> implements CostMatrixWorkerGrouping
         uncrossAllRowsAndColumns();
         starSingleZeroColumns();
 
-        if (countStarredValues() == size) {
+        if (starredCellSet.size() == size) {
             confirmStarredAssignments();
             return true;
         }
@@ -268,7 +293,7 @@ public class CostMatrixWorkerGroupingMaps<T> implements CostMatrixWorkerGrouping
                 unPrimeAllValues();
             }
         }
-        if (countStarredValues() == size) {
+        if (starredCellSet.size() == size) {
             confirmStarredAssignments();
             return true;
         }
@@ -481,7 +506,7 @@ public class CostMatrixWorkerGroupingMaps<T> implements CostMatrixWorkerGrouping
 
     @Override
     public double getSumOfAssignments() {
-        if (assignedTasks.isEmpty()) return NO_ASSIGNMENTS_MADE;
+        if (assignedTasks.isEmpty()) return NO_ASSIGNMENT_MADE;
         double sum = 0.0;
         for (Assignment<T> assignedTask : assignedTasks) {
             double trueAssignmentCost = getTrueAssignmentCost(assignedTask);
