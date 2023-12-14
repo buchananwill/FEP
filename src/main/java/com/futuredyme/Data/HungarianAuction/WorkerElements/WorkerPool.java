@@ -1,4 +1,4 @@
-package com.futuredyme.Data.HungarianAuction.Elements;
+package com.futuredyme.Data.HungarianAuction.WorkerElements;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;

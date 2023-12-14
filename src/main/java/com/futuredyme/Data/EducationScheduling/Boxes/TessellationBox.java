@@ -1,8 +1,8 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
-import com.futuredyme.Data.HungarianAuction.Elements.Worker;
-import com.futuredyme.Data.HungarianAuction.Elements.WorkerDomain;
-import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.Worker;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerDomain;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Data.Tessellation.*;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

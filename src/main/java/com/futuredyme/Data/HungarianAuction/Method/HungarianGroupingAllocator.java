@@ -1,6 +1,7 @@
-package com.futuredyme.Data.HungarianAuction.Process;
+package com.futuredyme.Data.HungarianAuction.Method;
 
-import com.futuredyme.Data.HungarianAuction.Elements.*;
+import com.futuredyme.Data.HungarianAuction.TaskElements.*;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Utils.BinSearchCombAdvanced;
 import org.jetbrains.annotations.NotNull;
 
@@ -88,7 +89,7 @@ public class HungarianGroupingAllocator<T> {
         removeSingleWorkerGroupingTasks();
         if (unassignedTasks.isEmpty()) {
             this.viability = AllocationViability.REAL_TASKS_ALLOCATED;
-            return new CostMatrixWorkerGroupings<>(new ArrayList<>(), new ArrayList<>());
+            return new CostMatrixWorkerGroupingMaps<>(new ArrayList<>(), new ArrayList<>());
         }
         addDoNothingTasks();
         List<WorkerGrouping<T>> workerGroupings = new ArrayList<>(this.unassignedWorkerGroupings);
@@ -97,7 +98,7 @@ public class HungarianGroupingAllocator<T> {
             this.viability = AllocationViability.UNKNOWN_ERROR;
             return null;
         }
-        CostMatrixWorkerGroupings<T> tCostMatrixWorkerGroupings = new CostMatrixWorkerGroupings<>(workerGroupings, taskOfferings1);
+        CostMatrixWorkerGroupings<T> tCostMatrixWorkerGroupings = new CostMatrixWorkerGroupingMaps<>(workerGroupings, taskOfferings1);
         tCostMatrixWorkerGroupings.computeMarginalTaskCosts();
         return tCostMatrixWorkerGroupings;
     }
@@ -305,7 +306,6 @@ public class HungarianGroupingAllocator<T> {
      * */
     private boolean createCombinatorial() {
         // ASSUMPTION: we have solved at least one matrix, and this is still the "active matrix".
-        // TODO replace this combinatorial framework with the BinarySearchCombinatorial, and the progressive elimination of assignments that are necessary for the matrix to remain viable.
         if (activeCostMatrix==null) {
             return false;
         }

@@ -1,9 +1,8 @@
-package com.futuredyme.Data.HungarianAuction.Process;
+package com.futuredyme.Data.HungarianAuction.Method;
 
-import com.futuredyme.Data.HungarianAuction.Elements.DoNothingTask;
-import com.futuredyme.Data.HungarianAuction.Elements.Assignment;
-import com.futuredyme.Data.HungarianAuction.Elements.TaskRequest;
-import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
+import com.futuredyme.Data.HungarianAuction.TaskElements.DoNothingTask;
+import com.futuredyme.Data.HungarianAuction.TaskElements.TaskRequest;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -18,7 +17,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * </li>
  * </ul>
  */
-public class CostMatrixWorkerGroupings<T> {
+public class CostMatrixWorkerGroupingArrays<T> implements CostMatrixWorkerGroupings<T> {
     public static final int NUMBER_OF_ARRAY_DIMENSIONS = 2;
     public static final int NEGATIVE_SEARCH_RESULT = -1;
     public static final int ROW_INDEX = 0;
@@ -38,7 +37,7 @@ public class CostMatrixWorkerGroupings<T> {
     private final int size;
     private final Set<Assignment<T>> assignedTasks = new HashSet<>();
 
-    public CostMatrixWorkerGroupings(List<WorkerGrouping<T>> workerGroupings, List<TaskRequest<T>> tasks) {
+    public CostMatrixWorkerGroupingArrays(List<WorkerGrouping<T>> workerGroupings, List<TaskRequest<T>> tasks) {
         if (workerGroupings.size() != tasks.size())
             throw new IllegalArgumentException(workerGroupings.size() + " worker groupings must equal " + tasks.size() + " tasks.");
 
@@ -79,7 +78,7 @@ public class CostMatrixWorkerGroupings<T> {
     }
 
 
-    private CostMatrixWorkerGroupings(double[][] costsWorkerTask, List<WorkerGrouping<T>> workers, List<TaskRequest<T>> tasks, boolean[] rowsCrossed, boolean[] columnsCrossed, boolean[][] starredValues, boolean[][] primedValues, int size) {
+    private CostMatrixWorkerGroupingArrays(double[][] costsWorkerTask, List<WorkerGrouping<T>> workers, List<TaskRequest<T>> tasks, boolean[] rowsCrossed, boolean[] columnsCrossed, boolean[][] starredValues, boolean[][] primedValues, int size) {
         this.id = matrixCounter.getAndIncrement();
         this.costsWorkerTask = costsWorkerTask;
         this.workers = workers;
@@ -91,6 +90,7 @@ public class CostMatrixWorkerGroupings<T> {
         this.size = size;
     }
 
+    @Override
     public boolean checkRowsAndColumnsAreViable() {
         int arraysToCheck = this.size * 2;
         int[] viableDimensions = new int[arraysToCheck];
@@ -108,10 +108,12 @@ public class CostMatrixWorkerGroupings<T> {
         return true;
     }
 
+    @Override
     public int getId() {
         return id;
     }
 
+    @Override
     public double getAssignmentCost(Assignment<T> assignment) {
         int workerIndex = workers.indexOf(assignment.workerGrouping());
         int taskIndex = tasks.indexOf(assignment.task());
@@ -119,6 +121,7 @@ public class CostMatrixWorkerGroupings<T> {
         return costsWorkerTask[workerIndex][taskIndex];
     }
 
+    @Override
     public CostMatrixWorkerGroupings<T> cloneMatrix() {
         double[][] clonedCostsWorkerTasks = new double[this.size][this.size];
         for (int i = 0; i < this.costsWorkerTask.length; i++) {
@@ -133,7 +136,7 @@ public class CostMatrixWorkerGroupings<T> {
             clonedPrimedValues[i] = this.primedValues[i].clone();
         }
 
-        return new CostMatrixWorkerGroupings<>(
+        return new CostMatrixWorkerGroupingArrays<>(
                 clonedCostsWorkerTasks,
                 this.workers,
                 this.tasks,
@@ -145,6 +148,7 @@ public class CostMatrixWorkerGroupings<T> {
         );
     }
 
+    @Override
     public void computeMarginalTaskCosts() {
 //        For each COLUMN and ROW:
 //              - find the minimum value
@@ -179,6 +183,7 @@ public class CostMatrixWorkerGroupings<T> {
 
     }
 
+    @Override
     public boolean applyMinimumCrossings() {
         uncrossAllRowsAndColumns();
         starSingleZeroColumns();
@@ -194,6 +199,7 @@ public class CostMatrixWorkerGroupings<T> {
             crossStarredColumns();
             boolean columnSwappingLoop = true;
             while (columnSwappingLoop) {
+                // Todo make this function more efficient
                 uncrossedZero = findUnCrossedZero();
                 if (uncrossedZero[ROW_INDEX] == NEGATIVE_SEARCH_RESULT) {
                     columnSwappingLoop = false;
@@ -355,6 +361,7 @@ public class CostMatrixWorkerGroupings<T> {
         return new int[]{NEGATIVE_SEARCH_RESULT, NEGATIVE_SEARCH_RESULT};
     }
 
+    @Override
     public boolean modifyCostsByLowestUncrossedValue() {
         double lowestUncrossedValue = Double.MAX_VALUE;
         for (int worker = 0; worker < this.size; worker++) {
@@ -381,10 +388,12 @@ public class CostMatrixWorkerGroupings<T> {
         return false;
     }
 
+    @Override
     public Set<Assignment<T>> getAssignments() {
         return Collections.unmodifiableSet(assignedTasks);
     }
 
+    @Override
     public void overrideAssignmentCost(Assignment<T> invalidAssignment, double cost) {
         int taskIndex = tasks.indexOf(invalidAssignment.task());
         int workerIndex = workers.indexOf(invalidAssignment.workerGrouping());
@@ -393,6 +402,7 @@ public class CostMatrixWorkerGroupings<T> {
         costsWorkerTask[workerIndex][taskIndex] = cost;
     }
 
+    @Override
     public double getSumOfAssignments() {
         if (assignedTasks.isEmpty()) return NO_ASSIGNMENTS_MADE;
         double sum = 0.0;

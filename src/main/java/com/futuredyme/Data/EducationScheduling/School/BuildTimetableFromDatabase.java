@@ -21,7 +21,7 @@ import com.futuredyme.Data.Generic.ServiceScheduling.Schema.DeliveryAllocation;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
-import com.futuredyme.Data.HungarianAuction.Process.AllocationAuction;
+import com.futuredyme.Data.HungarianAuction.Auction.AllocationAuction;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.AllSubjectsContactTimeDTO;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.NamedNumberRecord;

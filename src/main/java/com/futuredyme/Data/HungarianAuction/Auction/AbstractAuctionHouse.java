@@ -1,6 +1,11 @@
-package com.futuredyme.Data.HungarianAuction.Process;
+package com.futuredyme.Data.HungarianAuction.Auction;
 
-import com.futuredyme.Data.HungarianAuction.Elements.*;
+import com.futuredyme.Data.HungarianAuction.Method.Assignment;
+import com.futuredyme.Data.HungarianAuction.TaskElements.*;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.DomainProxy;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerDomain;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerPool;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -10,22 +15,7 @@ public abstract class AbstractAuctionHouse<T> implements AuctionHouse<T> {
     // Initialise auction queue and finished auction list.
     protected final Deque<AllocationAuction<T>> successfulAuctions = new ArrayDeque<>();
     protected final Deque<AllocationAuction<T>> failedAuctions = new ArrayDeque<>();
-    protected final List<AllocationAuction<T>> voidedAuctions = new ArrayList<>();
-    protected final List<List<AllocationAuction<T>>> auctionSeries = new ArrayList<>();
-    private int failureCount;
 
-
-    @Override
-    public boolean isKeepFailedAuctions() {
-        return keepFailedAuctions;
-    }
-
-    @Override
-    public void setKeepFailedAuctions(boolean keepFailedAuctions) {
-        this.keepFailedAuctions = keepFailedAuctions;
-    }
-
-    boolean keepFailedAuctions = false;
 
     @NotNull
     protected static <T> WorkerPool<T> createProxyPool(int currentTokenSize, Map<WorkerDomain<T>, Set<WorkerGrouping<T>>> availableWorkerGroupings) {

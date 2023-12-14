@@ -10,12 +10,14 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Functions.AllocationCostFun
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Data.HungarianAuction.Elements.*;
+import com.futuredyme.Data.HungarianAuction.TaskElements.*;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.Worker;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Data.Tessellation.Observer;
-import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import org.jetbrains.annotations.Nullable;
 

@@ -5,8 +5,8 @@ import com.futuredyme.Data.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryRegistryReadOnly;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Data.HungarianAuction.Elements.TaskBatch;
-import com.futuredyme.Data.HungarianAuction.Elements.TaskRequest;
+import com.futuredyme.Data.HungarianAuction.TaskElements.TaskBatch;
+import com.futuredyme.Data.HungarianAuction.TaskElements.TaskRequest;
 
 import java.util.*;
 

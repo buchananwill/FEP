@@ -1,6 +1,10 @@
-package com.futuredyme.Data.HungarianAuction.Process;
+package com.futuredyme.Data.HungarianAuction.Auction;
 
-import com.futuredyme.Data.HungarianAuction.Elements.*;
+import com.futuredyme.Data.HungarianAuction.Method.Assignment;
+import com.futuredyme.Data.HungarianAuction.Method.HungarianGroupingAllocator;
+import com.futuredyme.Data.HungarianAuction.TaskElements.*;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerPool;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;

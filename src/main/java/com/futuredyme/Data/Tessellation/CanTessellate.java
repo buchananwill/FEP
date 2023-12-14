@@ -1,6 +1,6 @@
 package com.futuredyme.Data.Tessellation;
 
-import com.futuredyme.Data.HungarianAuction.Elements.Worker;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.Worker;
 
 import java.util.Set;
 

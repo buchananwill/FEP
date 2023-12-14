@@ -1,6 +1,9 @@
-package com.futuredyme.Data.HungarianAuction.Process;
+package com.futuredyme.Data.HungarianAuction.Auction;
 
-import com.futuredyme.Data.HungarianAuction.Elements.*;
+import com.futuredyme.Data.HungarianAuction.TaskElements.*;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerDomain;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerPool;
 
 import java.util.HashSet;
 import java.util.Map;
@@ -15,7 +18,7 @@ public class FixedQueueAuctionHouse<T> extends AbstractAuctionHouse<T> {
 
 
     @Override
-    public AllocationAuction.AuctionState createTaskBatchAuction(WorkerPool<T> workerPool, TaskBatch<T> preMadeTaskBatch, boolean useDomainProxies) {
+    public AllocationAuction.AuctionState createNextAuction(WorkerPool<T> workerPool, TaskBatch<T> preMadeTaskBatch, boolean useDomainProxies) {
 //        System.out.println("Current successful auction count: " + this.successfulAuctions.size());
         int currentTokenSize = preMadeTaskBatch.getTaskSize();
         Set<WorkerDomain<T>> unusedDomainsInThisFactoryBatch = new HashSet<>();

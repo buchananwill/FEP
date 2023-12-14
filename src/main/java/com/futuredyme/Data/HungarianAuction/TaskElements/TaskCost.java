@@ -1,4 +1,4 @@
-package com.futuredyme.Data.HungarianAuction.Elements;
+package com.futuredyme.Data.HungarianAuction.TaskElements;
 
 public class TaskCost {
     private double sum = 0;

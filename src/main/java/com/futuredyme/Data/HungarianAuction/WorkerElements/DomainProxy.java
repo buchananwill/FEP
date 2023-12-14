@@ -1,9 +1,12 @@
-package com.futuredyme.Data.HungarianAuction.Elements;
+package com.futuredyme.Data.HungarianAuction.WorkerElements;
+
+import com.futuredyme.Data.HungarianAuction.TaskElements.TaskCost;
+import com.futuredyme.Data.HungarianAuction.TaskElements.TaskRequest;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class DomainProxy<T> implements WorkerGrouping<T>{
+public class DomainProxy<T> implements WorkerGrouping<T> {
     @Override
     public void setScarcityFactor(double scarcityFactor) {
 

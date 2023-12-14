@@ -7,7 +7,7 @@ import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
-import com.futuredyme.Data.HungarianAuction.Elements.EntryToken;
+import com.futuredyme.Data.HungarianAuction.TaskElements.EntryToken;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;

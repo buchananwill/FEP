@@ -1,20 +1,16 @@
-package com.futuredyme.Data.HungarianAuction.Process;
+package com.futuredyme.Data.HungarianAuction.Method;
 
-import com.futuredyme.Data.HungarianAuction.Elements.Assignment;
-import com.futuredyme.Data.HungarianAuction.Elements.TaskBatch;
-import com.futuredyme.Data.HungarianAuction.Elements.TaskRequest;
-import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
-import com.futuredyme.Data.HungarianAuction.Process.HungarianGroupingAllocator;
+import com.futuredyme.Data.HungarianAuction.TaskElements.TaskRequest;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Development.ReAssignmentManipulations.TestTask;
 import com.futuredyme.Development.ReAssignmentManipulations.TestWorker;
-import com.futuredyme.Utils.ExhuastiveIterativeCombinatorial;
 
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public class TestingTaskQueueComparator {
+public class TestingSafeFailureOfHungarianAllocator {
     public static void main(String[] args) {
 
         List<TestWorker> list1 = new ArrayList<>(Stream.generate(TestWorker::new).limit(5).toList());
@@ -33,27 +29,6 @@ public class TestingTaskQueueComparator {
             System.out.println(testTask);
         }
 
-        ExhuastiveIterativeCombinatorial<TaskRequest<Integer>> taskRequestExhuastiveIterativeCombinatorial = new ExhuastiveIterativeCombinatorial<>(new HashSet<>(taskList));
-        LinkedList<TaskBatch<Integer>> taskBatches = new LinkedList<>();
-
-        int taskSizeCycle = 0;
-        int nestingCycle = 0;
-
-        while (taskRequestExhuastiveIterativeCombinatorial.hasNextCombination()) {
-            taskSizeCycle = taskSizeCycle % 3;
-            taskSizeCycle++;
-            nestingCycle = nestingCycle % 2;
-            nestingCycle++;
-            taskBatches.add(new TaskBatch<>(taskRequestExhuastiveIterativeCombinatorial.getNextCombination(), nestingCycle, 1));
-        }
-
-        PriorityQueue<TaskBatch<Integer>> taskBatchPriorityQueue = new PriorityQueue<>(TaskBatch.getComparator());
-        taskBatchPriorityQueue.addAll(taskBatches);
-
-        while (!taskBatchPriorityQueue.isEmpty()) {
-            System.out.println(taskBatchPriorityQueue.poll());
-        }
-
         HungarianGroupingAllocator<Integer> initialAssignment = new HungarianGroupingAllocator<>(workerGroupings, taskList, 1);
 
         initialAssignment.applyAlgorithm();
@@ -69,7 +44,7 @@ public class TestingTaskQueueComparator {
         Assignment<Integer> assignmentToInvalidate = null;
 
         /* TODO! Turn this code into the algorithm that picks the next solution to try.
-         * */
+        * */
         HungarianGroupingAllocator<Integer> alternativeAssignment = new HungarianGroupingAllocator<>(workerGroupings, taskList, 1);
         alternativeAssignment.addUnviableAssignmentSet(assignedTasks);
         List<Double> assignmentCosts = new ArrayList<>();
@@ -86,18 +61,17 @@ public class TestingTaskQueueComparator {
                 assignmentCosts.add(sumOfAssignmentCosts);
                 alternativeAssignment.addUnviableAssignmentSet(reassignedTasks);
 
-                System.out.println("Leading to alternative cost: ");
-                System.out.println(sumOfAssignmentCosts);
-
-                System.out.println("Invalid assignment on the next round: ");
-                System.out.println(reassignedTasks);
+            } else {
+                HungarianGroupingAllocator.AllocationViability viability = alternativeAssignment.getViability();
+                System.out.println(viability);
             }
         }
 
-        assignmentCosts.forEach(System.out::println);
-
+      assignmentCosts.forEach(System.out::println);
 
 
 
     }
+
+
 }

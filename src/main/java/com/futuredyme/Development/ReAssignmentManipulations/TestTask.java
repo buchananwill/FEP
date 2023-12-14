@@ -1,6 +1,8 @@
 package com.futuredyme.Development.ReAssignmentManipulations;
 
-import com.futuredyme.Data.HungarianAuction.Elements.*;
+import com.futuredyme.Data.HungarianAuction.TaskElements.*;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerDomain;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
 
 import java.util.List;
 import java.util.Set;

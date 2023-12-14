@@ -1,4 +1,7 @@
-package com.futuredyme.Data.HungarianAuction.Elements;
+package com.futuredyme.Data.HungarianAuction.TaskElements;
+
+import com.futuredyme.Data.HungarianAuction.WorkerElements.Worker;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
 
 import java.util.Objects;
 import java.util.Set;

@@ -4,8 +4,13 @@ import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.BuildMetric;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.QueueTreeNode;
-import com.futuredyme.Data.HungarianAuction.Elements.*;
-import com.futuredyme.Data.HungarianAuction.Process.*;
+import com.futuredyme.Data.HungarianAuction.Auction.AllocationAuction;
+import com.futuredyme.Data.HungarianAuction.Auction.AuctionHouse;
+import com.futuredyme.Data.HungarianAuction.Auction.FixedQueueAuctionHouse;
+import com.futuredyme.Data.HungarianAuction.TaskElements.*;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.Worker;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerDomain;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerPool;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -185,7 +190,7 @@ public class PreComputedQueueProcessor {
         WorkerPool<CycleFactory> cycleFactoryWorkerPool = getCycleFactoryWorkerPool(personMultiLayerCycleBox);
 
         // Holding the auction.
-        AllocationAuction.AuctionState auctionState = this.auctionHouse.createTaskBatchAuction(cycleFactoryWorkerPool, nextBatch, useDomainProxies);
+        AllocationAuction.AuctionState auctionState = this.auctionHouse.createNextAuction(cycleFactoryWorkerPool, nextBatch, useDomainProxies);
 
 
         // Here is where we handle a auction that failed.

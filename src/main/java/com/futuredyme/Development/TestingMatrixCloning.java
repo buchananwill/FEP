@@ -1,6 +1,7 @@
 package com.futuredyme.Development;
 
-import com.futuredyme.Data.HungarianAuction.Process.CostMatrixWorkerGroupings;
+import com.futuredyme.Data.HungarianAuction.Method.CostMatrixWorkerGroupingArrays;
+import com.futuredyme.Data.HungarianAuction.Method.CostMatrixWorkerGroupings;
 import com.futuredyme.Development.ReAssignmentManipulations.AssignmentCostLists;
 
 public class TestingMatrixCloning {
@@ -8,7 +9,7 @@ public class TestingMatrixCloning {
 
 
 
-        CostMatrixWorkerGroupings<Integer> originalMatrix = AssignmentCostLists.getTestCostMatrix();
+        CostMatrixWorkerGroupingArrays<Integer> originalMatrix = AssignmentCostLists.getTestCostMatrix();
         CostMatrixWorkerGroupings<Integer> clonedMatrix = originalMatrix.cloneMatrix();
         System.out.println("Are the matrices equal?" + originalMatrix.equals(clonedMatrix));
 

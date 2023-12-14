@@ -1,7 +1,7 @@
 package com.futuredyme.Utils;
 
-import com.futuredyme.Data.HungarianAuction.Elements.Assignment;
-import com.futuredyme.Data.HungarianAuction.Process.CostMatrixWorkerGroupings;
+import com.futuredyme.Data.HungarianAuction.Method.Assignment;
+import com.futuredyme.Data.HungarianAuction.Method.CostMatrixWorkerGroupings;
 import com.futuredyme.Development.ReAssignmentManipulations.AssignmentCostLists;
 
 import java.util.ArrayList;

@@ -1,5 +1,6 @@
-package com.futuredyme.Data.HungarianAuction.Elements;
+package com.futuredyme.Data.HungarianAuction.TaskElements;
 
+import com.futuredyme.Data.HungarianAuction.Method.Assignment;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;

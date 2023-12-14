@@ -1,8 +1,9 @@
 package com.futuredyme.Development.ReAssignmentManipulations;
 
-import com.futuredyme.Data.HungarianAuction.Elements.TaskRequest;
-import com.futuredyme.Data.HungarianAuction.Elements.WorkerGrouping;
-import com.futuredyme.Data.HungarianAuction.Process.CostMatrixWorkerGroupings;
+import com.futuredyme.Data.HungarianAuction.Method.CostMatrixWorkerGroupingArrays;
+import com.futuredyme.Data.HungarianAuction.TaskElements.TaskRequest;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
+import com.futuredyme.Data.HungarianAuction.Method.CostMatrixWorkerGroupings;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -19,7 +20,7 @@ public class AssignmentCostLists {
             {10, 12, 5, 4.1, 11}
     };
 
-    public static CostMatrixWorkerGroupings<Integer> getTestCostMatrix() {
+    public static CostMatrixWorkerGroupingArrays<Integer> getTestCostMatrix() {
         List<TestWorker> list1 = new ArrayList<>(Stream.generate(TestWorker::new).limit(5).toList());
         List<TestTask> list2 = Stream.generate(TestTask::new).limit(5).toList();
 
@@ -40,7 +41,7 @@ public class AssignmentCostLists {
             integerTaskRequest.tenderGroupingCosts(new HashSet<>(workerGroupings));
         });
 
-        return new CostMatrixWorkerGroupings<>(workerGroupings, taskList);
+        return new CostMatrixWorkerGroupingArrays<>(workerGroupings, taskList);
     }
 
     public static void solveMatrix(CostMatrixWorkerGroupings<Integer> originalMatrix) {

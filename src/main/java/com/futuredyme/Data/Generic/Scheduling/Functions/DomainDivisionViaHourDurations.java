@@ -3,7 +3,7 @@ package com.futuredyme.Data.Generic.Scheduling.Functions;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorker;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
-import com.futuredyme.Data.HungarianAuction.Elements.WorkerDomain;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerDomain;
 
 import java.time.Duration;
 import java.util.*;

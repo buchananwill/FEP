@@ -1,11 +1,12 @@
-package com.futuredyme.Data.HungarianAuction.Elements;
+package com.futuredyme.Data.HungarianAuction.Auction;
 
+import com.futuredyme.Data.HungarianAuction.Method.Assignment;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicInteger;
 
 public class AuctionResult<T> {
 

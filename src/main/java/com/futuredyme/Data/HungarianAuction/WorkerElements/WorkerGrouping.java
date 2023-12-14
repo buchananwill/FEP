@@ -1,4 +1,7 @@
-package com.futuredyme.Data.HungarianAuction.Elements;
+package com.futuredyme.Data.HungarianAuction.WorkerElements;
+
+import com.futuredyme.Data.HungarianAuction.TaskElements.TaskCost;
+import com.futuredyme.Data.HungarianAuction.TaskElements.TaskRequest;
 
 import java.util.Set;
 
