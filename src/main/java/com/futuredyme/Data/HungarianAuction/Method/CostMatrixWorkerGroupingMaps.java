@@ -68,7 +68,8 @@ public class CostMatrixWorkerGroupingMaps<T> implements CostMatrixWorkerGrouping
 
         workers.forEach(this::addCostsToMatrix);
         id = matrixCounter.incrementAndGet();
-        if (cellsInCostOrder.size() != size*size) throw new IllegalStateException("Missing cells in Treeset " + this + this.cellsInCostOrder);
+        if (cellsInCostOrder.size() != size*size)
+            throw new IllegalStateException("Missing cells in TreeSet " + this + this.cellsInCostOrder);
     }
 
     private void mapWorkerIndices(List<WorkerGrouping<T>> workerGroupings) {
@@ -107,12 +108,13 @@ public class CostMatrixWorkerGroupingMaps<T> implements CostMatrixWorkerGrouping
             int taskIndex = taskIndexMap.get(task);
             double cost = task.getCost(workerGrouping);
             Cell<Double> doubleCell = costsWorkerTaskCellTable.get(workerIndex).get(taskIndex);
+            cellsInCostOrder.remove(doubleCell);
             doubleCell.setValue(cost);
             cellsInCostOrder.add(doubleCell);
-            if (cost != Double.POSITIVE_INFINITY) {
-                viableWorkerRows.add(workerIndex);
-                viableTaskColumns.add(taskIndex);
-            }
+//            if (cost != Double.POSITIVE_INFINITY) {
+//                viableWorkerRows.add(workerIndex);
+//                viableTaskColumns.add(taskIndex);
+//            }
         }
     }
 
@@ -136,9 +138,9 @@ public class CostMatrixWorkerGroupingMaps<T> implements CostMatrixWorkerGrouping
         mapTaskIndices(tasks);
 
 
-                this.rowsCrossedSet.addAll(rowsCrossedSet);
-                this.columnsCrossedSet.addAll(columnsCrossedSet);
-        this.primedCellSet.addAll(primedValueSet);
+        this.rowsCrossedSet.addAll(rowsCrossedSet);
+        this.columnsCrossedSet.addAll(columnsCrossedSet);
+//        this.primedCellSet.addAll(primedValueSet);
 
         this.starredCellSet.addAll(starredValueSet);
 
@@ -151,10 +153,10 @@ public class CostMatrixWorkerGroupingMaps<T> implements CostMatrixWorkerGrouping
         Comparator<Cell<Double>> valueComparator = Comparator.comparingDouble(Cell::getValue);
         Comparator<Cell<Double>> rowComparator = Comparator.comparingInt(Cell::getRow);
         Comparator<Cell<Double>> columnComparator = Comparator.comparingInt(Cell::getColumn);
-        return cellHashComparator
-                .thenComparing(valueComparator)
+        return valueComparator
                 .thenComparing(rowComparator)
-                .thenComparing(columnComparator);
+                .thenComparing(columnComparator)
+                .thenComparing(cellHashComparator);
     }
 
     @Override
@@ -230,30 +232,41 @@ public class CostMatrixWorkerGroupingMaps<T> implements CostMatrixWorkerGrouping
 //        For each COLUMN and ROW:
 //              - find the minimum value
 //              - subtract it from all the values
-        normaliseDimension(Dimension.TASK);
+        normaliseRows();
 
-        normaliseDimension(Dimension.WORKER);
+        normaliseColumns();
 
     }
 
-    private void normaliseDimension(Dimension normalisedAxis) {
-        int worker = 0;
-        int task = 0;
+    private void normaliseRows() {
 
-        for (int outer = 0; outer < this.size; outer++) {
+        for (int workerRow = 0; workerRow < this.size; workerRow++) {
             double lowestValueChecked = Double.POSITIVE_INFINITY;
-            if (normalisedAxis == Dimension.TASK) task = outer;
-            else worker = outer;
-            for (int inner = 0; inner < this.size; inner++) {
-                if (normalisedAxis == Dimension.TASK) worker = inner;
-                else task = inner;
-                double nextCellValue = costsWorkerTaskCellTable.get(worker).get(task).getValue();
+            for (int taskColumn = 0; taskColumn < this.size; taskColumn++) {
+                double nextCellValue = costsWorkerTaskCellTable.get(workerRow).get(taskColumn).getValue();
                 lowestValueChecked = Math.min(lowestValueChecked, nextCellValue);
             }
-            for (int inner = 0; inner < this.size; inner++) {
-                if (normalisedAxis == Dimension.TASK) worker = inner;
-                else task = inner;
-                Cell<Double> cell = costsWorkerTaskCellTable.get(worker).get(task);
+            for (int taskColumn = 0; taskColumn < this.size; taskColumn++) {
+                Cell<Double> cell = costsWorkerTaskCellTable.get(workerRow).get(taskColumn);
+                cellsInCostOrder.remove(cell);
+                Double value = cell.getValue();
+                cell.setValue(value - lowestValueChecked);
+                cellsInCostOrder.add(cell);
+            }
+        }
+
+    }
+
+    private void normaliseColumns() {
+
+        for (int taskColumn = 0; taskColumn < this.size; taskColumn++) {
+            double lowestValueChecked = Double.POSITIVE_INFINITY;
+            for (int workerRow = 0; workerRow < this.size; workerRow++) {
+                double nextCellValue = costsWorkerTaskCellTable.get(workerRow).get(taskColumn).getValue();
+                lowestValueChecked = Math.min(lowestValueChecked, nextCellValue);
+            }
+            for (int workerRow = 0; workerRow < this.size; workerRow++) {
+                Cell<Double> cell = costsWorkerTaskCellTable.get(workerRow).get(taskColumn);
                 cellsInCostOrder.remove(cell);
                 Double value = cell.getValue();
                 cell.setValue(value - lowestValueChecked);
@@ -266,6 +279,7 @@ public class CostMatrixWorkerGroupingMaps<T> implements CostMatrixWorkerGrouping
     @Override
     public boolean applyMinimumCrossings() {
         uncrossAllRowsAndColumns();
+        primedCellSet.clear();
         starSingleZeroColumns();
 
         if (starredCellSet.size() == size) {
@@ -284,7 +298,7 @@ public class CostMatrixWorkerGroupingMaps<T> implements CostMatrixWorkerGrouping
                     columnSwappingLoop = false;
                     coveringAllZeros = false;
                 } else
-                    columnSwappingLoop = swapColumnForRow(uncrossedZero);
+                    columnSwappingLoop = unCrossColumnAndCrossRow(uncrossedZero);
             }
             if (coveringAllZeros) {
                 Deque<Cell<Double>> primeStarWalk = findPrimeStarWalk(uncrossedZero);
@@ -303,6 +317,7 @@ public class CostMatrixWorkerGroupingMaps<T> implements CostMatrixWorkerGrouping
     private void starSingleZeroColumns() {
         Map<Integer, Cell<Double>> columnToPotentialStarredCellMap = new HashMap<>();
         Set<Integer> columnsWithMoreThanOneZero = new HashSet<>();
+
 
         for (Cell<Double> doubleCell : cellsInCostOrder) {
             Double value = doubleCell.getValue();
@@ -323,13 +338,14 @@ public class CostMatrixWorkerGroupingMaps<T> implements CostMatrixWorkerGrouping
         }
 
         if (!columnToPotentialStarredCellMap.isEmpty()) {
-            starredCellSet.addAll(columnToPotentialStarredCellMap.values());
+            for (Cell<Double> value : columnToPotentialStarredCellMap.values()) {
+                int rowOfPotentialStarredCell = value.getRow();
+                if (checkForStarInRow(rowOfPotentialStarredCell) == NEGATIVE_SEARCH_RESULT) {
+                    starredCellSet.add(value);
+                }
+            }
         }
 
-    }
-
-    private int countStarredValues() {
-        return starredCellSet.size();
     }
 
     private void confirmStarredAssignments() {
@@ -340,7 +356,6 @@ public class CostMatrixWorkerGroupingMaps<T> implements CostMatrixWorkerGrouping
             if (tTaskRequest instanceof DoNothingTask<T>) continue;
             WorkerGrouping<T> tWorkerGrouping = workers.get(workerRow);
             assignedTasks.add(new Assignment<>(tTaskRequest, tWorkerGrouping));
-
         }
     }
 
@@ -353,7 +368,8 @@ public class CostMatrixWorkerGroupingMaps<T> implements CostMatrixWorkerGrouping
     private Cell<Double> findUnCrossedZero() {
         for (Cell<Double> doubleCell : cellsInCostOrder) {
             Double value = doubleCell.getValue();
-            if (value > 0) return CELL_NOT_FOUND;
+            if (value > 0)
+                break;
             int workerRow = doubleCell.getRow();
             if (rowsCrossedSet.contains(workerRow)) continue;
             int taskColumn = doubleCell.getColumn();
@@ -365,7 +381,7 @@ public class CostMatrixWorkerGroupingMaps<T> implements CostMatrixWorkerGrouping
         return CELL_NOT_FOUND;
     }
 
-    private boolean swapColumnForRow(Cell<Double> primedZero) {
+    private boolean unCrossColumnAndCrossRow(Cell<Double> primedZero) {
         int row = primedZero.getRow();
         int column = checkForStarInRow(row);
         if (column != NEGATIVE_SEARCH_RESULT) {
@@ -377,18 +393,16 @@ public class CostMatrixWorkerGroupingMaps<T> implements CostMatrixWorkerGrouping
 
     private Deque<Cell<Double>> findPrimeStarWalk(Cell<Double> uncrossedZero) {
         Deque<Cell<Double>> walkList = new ArrayDeque<>();
-        walkList.push(uncrossedZero);
+        walkList.addFirst(uncrossedZero);
         boolean continuingWalk = true;
         while (continuingWalk) {
-            Cell<Double> primedZero = walkList.peek();
-            if (primedZero == null)
-                throw new IllegalArgumentException("Uncrossed zero cannot be null." + this);
+            Cell<Double> primedZero = walkList.getFirst();
             Cell<Double> nextStarredZero = findStarInColumn(primedZero);
             if (nextStarredZero.equals(CELL_NOT_FOUND)) continuingWalk = false;
             else {
-                walkList.push(nextStarredZero);
+                walkList.addFirst(nextStarredZero);
                 Cell<Double> nextPrimeZero = findPrimeInRow(nextStarredZero);
-                walkList.push(nextPrimeZero);
+                walkList.addFirst(nextPrimeZero);
             }
         }
         return walkList;
@@ -397,7 +411,7 @@ public class CostMatrixWorkerGroupingMaps<T> implements CostMatrixWorkerGrouping
     private void permutationPrimesAndStars(Deque<Cell<Double>> primeStarWalk) {
         boolean prime = true;
         while (!primeStarWalk.isEmpty()) {
-            Cell<Double> nextValue = primeStarWalk.poll();
+            Cell<Double> nextValue = primeStarWalk.pollFirst();
             if (prime) {
                 primedCellSet.remove(nextValue);
                 starredCellSet.add(nextValue);
@@ -428,8 +442,9 @@ public class CostMatrixWorkerGroupingMaps<T> implements CostMatrixWorkerGrouping
     }
 
     private Cell<Double> findPrimeInRow(Cell<Double> starredZero) {
+        int rowOfStarredZero = starredZero.getRow();
         for (Cell<Double> doubleCell : primedCellSet) {
-            if (doubleCell.getRow() == starredZero.getRow())
+            if (doubleCell.getRow() == rowOfStarredZero)
                 return doubleCell;
         }
         return CELL_NOT_FOUND;
@@ -439,27 +454,34 @@ public class CostMatrixWorkerGroupingMaps<T> implements CostMatrixWorkerGrouping
     public boolean modifyCostsByLowestUncrossedValue() {
         double lowestUncrossedValue = Double.POSITIVE_INFINITY;
         for (Cell<Double> doubleCell : cellsInCostOrder) {
-            if (columnsCrossedSet.contains(doubleCell.getColumn()) || rowsCrossedSet.contains(doubleCell.getRow()))
-                continue;
-            else if (doubleCell.getValue().equals(Double.POSITIVE_INFINITY))
-                break;
-            else {
+            if (!columnsCrossedSet.contains(doubleCell.getColumn()) && !rowsCrossedSet.contains(doubleCell.getRow())) {
                 lowestUncrossedValue = Math.min(lowestUncrossedValue, doubleCell.getValue());
+                if (lowestUncrossedValue == Double.NaN)
+                    throw new IllegalStateException("Where did that come from?");
                 break;
             }
         }
 
-        if (lowestUncrossedValue == Double.POSITIVE_INFINITY) return false;
+        if (lowestUncrossedValue == Double.POSITIVE_INFINITY)
+            return false;
 
-        for (Cell<Double> doubleCell : cellsInCostOrder) {
+        // TODO this could possible be more efficient by using set intersections instead of brute force iteration.
+        Deque<Cell<Double>> cells = new ArrayDeque<>(cellsInCostOrder);
+        while (!cells.isEmpty()) {
+            Cell<Double> doubleCell = cells.removeFirst();
             double doubleCellValue = doubleCell.getValue();
             if (doubleCellValue == Double.POSITIVE_INFINITY) continue;
             int crossingsCoefficient = -1;
             if (rowsCrossedSet.contains(doubleCell.getRow())) crossingsCoefficient += 1;
             if (columnsCrossedSet.contains(doubleCell.getColumn())) crossingsCoefficient += 1;
-            double modifiedValue = doubleCellValue + (crossingsCoefficient * lowestUncrossedValue);
-            doubleCell.setValue(modifiedValue);
+            if (crossingsCoefficient !=0 ) {
+                cellsInCostOrder.remove(doubleCell);
+                double modifiedValue = doubleCellValue + (crossingsCoefficient * lowestUncrossedValue);
+                doubleCell.setValue(modifiedValue);
+                cellsInCostOrder.add(doubleCell);
+            }
         }
+
 
         return true;
     }
@@ -475,9 +497,12 @@ public class CostMatrixWorkerGroupingMaps<T> implements CostMatrixWorkerGrouping
         Integer workerIndex = workerIndexMap.get(invalidAssignment.workerGrouping());
         if (taskIndex == null || workerIndex == null)
             return;
-        costsWorkerTaskCellTable.get(workerIndex).get(taskIndex).setValue(cost);
-        if (cost == Double.POSITIVE_INFINITY)
-            reComputeViability(workerIndex, taskIndex);
+        Cell<Double> doubleCell = costsWorkerTaskCellTable.get(workerIndex).get(taskIndex);
+        cellsInCostOrder.remove(doubleCell);
+        doubleCell.setValue(cost);
+        cellsInCostOrder.add(doubleCell);
+//        if (cost == Double.POSITIVE_INFINITY)
+//            reComputeViability(workerIndex, taskIndex);
     }
 
     private void reComputeViability(Integer workerIndex, Integer taskIndex) {
