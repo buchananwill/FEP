@@ -89,7 +89,7 @@ public class HungarianGroupingAllocator<T> {
         removeSingleWorkerGroupingTasks();
         if (unassignedTasks.isEmpty()) {
             this.viability = AllocationViability.REAL_TASKS_ALLOCATED;
-            return new CostMatrixWorkerGroupingArrays<>(new ArrayList<>(), new ArrayList<>());
+            return new CostMatrixWorkerGroupingTidy<>(new ArrayList<>(), new ArrayList<>());
         }
         addDoNothingTasks();
         List<WorkerGrouping<T>> workerGroupings = new ArrayList<>(this.unassignedWorkerGroupings);
@@ -98,7 +98,7 @@ public class HungarianGroupingAllocator<T> {
             this.viability = AllocationViability.UNKNOWN_ERROR;
             return null;
         }
-        CostMatrixWorkerGroupings<T> tCostMatrixWorkerGroupings = new CostMatrixWorkerGroupingArrays<>(workerGroupings, taskOfferings1);
+        CostMatrixWorkerGroupings<T> tCostMatrixWorkerGroupings = new CostMatrixWorkerGroupingTidy<>(workerGroupings, taskOfferings1);
         tCostMatrixWorkerGroupings.computeMarginalTaskCosts();
         return tCostMatrixWorkerGroupings;
     }
