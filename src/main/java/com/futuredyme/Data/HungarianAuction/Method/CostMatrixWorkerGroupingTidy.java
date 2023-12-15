@@ -26,6 +26,7 @@ public class CostMatrixWorkerGroupingTidy<T> implements CostMatrixWorkerGrouping
     private static final double NO_ASSIGNMENTS_MADE = -1;
     private final int id;
     private final double[][] costsWorkerTask;
+    private final List<int[]> zeroLocations = new ArrayList<>();
     private final List<WorkerGrouping<T>> workers;
     private final List<TaskRequest<T>> tasks;
     private final boolean[] rowsCrossed;
@@ -174,10 +175,21 @@ public class CostMatrixWorkerGroupingTidy<T> implements CostMatrixWorkerGrouping
 //        For each COLUMN and ROW:
 //              - find the minimum value
 //              - subtract it from all the values
+
+
         normaliseDimension(Dimension.TASK);
-
         normaliseDimension(Dimension.WORKER);
+        cacheZeroLocations();
+    }
 
+    private void cacheZeroLocations() {
+        for (int workerRow = 0; workerRow < size; workerRow++) {
+            for (int taskColumn = 0; taskColumn < size; taskColumn++) {
+                if (costsWorkerTask[workerRow][taskColumn] == 0) {
+                    zeroLocations.add(new int[]{workerRow, taskColumn});
+                }
+            }
+        }
     }
 
     /**
@@ -202,6 +214,7 @@ public class CostMatrixWorkerGroupingTidy<T> implements CostMatrixWorkerGrouping
                 else task = inner;
                 double absoluteValue = costsWorkerTask[worker][task];
                 costsWorkerTask[worker][task] = absoluteValue - lowestValueChecked;
+
             }
         }
 
@@ -214,6 +227,9 @@ public class CostMatrixWorkerGroupingTidy<T> implements CostMatrixWorkerGrouping
      * */
     @Override
     public boolean applyMinimumCrossings() {
+        if (zeroLocations.isEmpty()) {
+            cacheZeroLocations();
+        }
         uncrossAllRowsAndColumns();
         starSingleZeroColumns();
 
@@ -313,16 +329,25 @@ public class CostMatrixWorkerGroupingTidy<T> implements CostMatrixWorkerGrouping
      * Part of the Intersection between <b>Loop 1</b> and <b>Loop 2</b>.
      * */
     private int[] findUnCrossedZero() {
-        for (int worker = 0; worker < size; worker++) {
-            if (rowsCrossed[worker]) continue;
-            for (int task = 0; task < size; task++) {
-                if (columnsCrossed[task]) continue;
-                if (costsWorkerTask[worker][task] == 0) {
-                    primedValues[worker][task] = true;
-                    return new int[]{worker, task};
-                }
+        for (int[] zeroLocation : zeroLocations) {
+            int workerRow = zeroLocation[Dimension.WORKER.ordinal()];
+            int taskColumn = zeroLocation[Dimension.TASK.ordinal()];
+            if (!rowsCrossed[workerRow] && !columnsCrossed[taskColumn]) {
+                primedValues[workerRow][taskColumn] = true;
+                return zeroLocation;
             }
         }
+
+//        for (int worker = 0; worker < size; worker++) {
+//            if (rowsCrossed[worker]) continue;
+//            for (int task = 0; task < size; task++) {
+//                if (columnsCrossed[task]) continue;
+//                if (costsWorkerTask[worker][task] == 0) {
+//                    primedValues[worker][task] = true;
+//                    return new int[]{worker, task};
+//                }
+//            }
+//        }
         return new int[]{NEGATIVE_SEARCH_RESULT, NEGATIVE_SEARCH_RESULT};
     }
 
@@ -431,6 +456,7 @@ public class CostMatrixWorkerGroupingTidy<T> implements CostMatrixWorkerGrouping
      * */
     @Override
     public boolean modifyCostsByLowestUncrossedValue() {
+        zeroLocations.clear();
         double lowestUncrossedValue = Double.MAX_VALUE;
         for (int worker = 0; worker < this.size; worker++) {
             for (int task = 0; task < this.size; task++) {
@@ -449,6 +475,9 @@ public class CostMatrixWorkerGroupingTidy<T> implements CostMatrixWorkerGrouping
                 anyFiniteValuesUncrossed = anyFiniteValuesUncrossed || crossingsCoefficient != 0;
                 double modifiedValue = costsWorkerTask[worker][task] + (crossingsCoefficient * lowestUncrossedValue);
                 costsWorkerTask[worker][task] = modifiedValue;
+                if (modifiedValue == 0) {
+                    zeroLocations.add(new int[]{worker, task});
+                }
             }
         }
 
@@ -469,6 +498,7 @@ public class CostMatrixWorkerGroupingTidy<T> implements CostMatrixWorkerGrouping
      * */
     @Override
     public void overrideAssignmentCost(Assignment<T> invalidAssignment, double cost) {
+        zeroLocations.clear();
         int taskIndex = tasks.indexOf(invalidAssignment.task());
         int workerIndex = workers.indexOf(invalidAssignment.workerGrouping());
         if (taskIndex < 0 || workerIndex < 0)
