@@ -115,7 +115,7 @@ public class PreComputedQueueProcessor {
         int startingQueueSize = forwardsQueue.size();
         int multiUndo = multiUndoIncrement;
         while (!forwardsQueue.isEmpty()) {
-            if (++loopCounter >= 100) {
+            if (++loopCounter >= 20) {
                 System.out.println("Next batch: " + backwardsQueue.size());
                 loopCounter = 0;
             }
