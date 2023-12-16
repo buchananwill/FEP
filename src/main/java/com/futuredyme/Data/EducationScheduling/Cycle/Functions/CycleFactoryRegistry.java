@@ -1,5 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions;
 
+import com.futuredyme.Data.EducationScheduling.Carousel.CarouselOption;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
@@ -15,6 +16,15 @@ import java.util.stream.Collectors;
 public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
     private final Map<AbstractCycleBox, Set<CycleFactory>> cycleBoxFactoryMap = new ConcurrentHashMap<>();
     private final Map<CarouselCycleFactory, Set<CycleFactory>> carouselFactorySetMap = new ConcurrentHashMap<>();
+
+    @Override
+    public Map<CarouselOption, CycleFactory> getCarouselOptionCycleFactoryMap() {
+        return carouselOptionCycleFactoryMap;
+    }
+
+    private final Map<CarouselOption, CycleFactory> carouselOptionCycleFactoryMap = new HashMap<>();
+
+
 
     @Override
     public Set<CycleFactory> getFactories() {
@@ -55,6 +65,16 @@ public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
     }
 
     public void putCyclesOnCarousel(CarouselCycleFactory carouselCycleFactory) {
-        this.carouselFactorySetMap.put(carouselCycleFactory, carouselCycleFactory.getFactories());
+        Set<CycleFactory> factories = carouselCycleFactory.getFactories();
+        this.carouselFactorySetMap.put(carouselCycleFactory, factories);
+        Map<ServiceProductCycleSchema, CarouselOption> serviceProductCycleSchemaCarouselOptionMap = carouselCycleFactory.getCarousel().getOptions().stream().collect(Collectors.toMap(
+                CarouselOption::getServiceProductCycleSchema,
+                option -> option
+        ));
+        for (CycleFactory factory : factories) {
+            ServiceProductCycleSchema serviceProductCycleSchema = factory.getServiceProductCycleSchema();
+            CarouselOption carouselOption = serviceProductCycleSchemaCarouselOptionMap.get(serviceProductCycleSchema);
+            carouselOptionCycleFactoryMap.put(carouselOption, factory);
+        }
     }
 }

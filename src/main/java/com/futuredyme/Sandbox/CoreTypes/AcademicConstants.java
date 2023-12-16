@@ -84,6 +84,7 @@ public class AcademicConstants {
             HISTORY,
             LATIN,
             LEARNING_DEVELOPMENT,
+            MUSIC,
             MATHS,
             PE,
             PHILOSOPHY,

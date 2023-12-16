@@ -1,6 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServicePartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.HungarianAuction.WorkerElements.Worker;
@@ -20,9 +21,9 @@ public class CycleBoxCache implements CycleBoxRegistryReadOnly {
 
     private final Map<KnowledgeLevel, Set<MultiLayerCycleBox>> formGroupCycleBoxMap = new ConcurrentHashMap<>();
 
-    private final Map<UserPartyRole, SingleLayerCycleBox> personCycleBoxMap = new ConcurrentHashMap<UserPartyRole, SingleLayerCycleBox>();
+    private final Map<ServicePartyRole, SingleLayerCycleBox> personCycleBoxMap = new ConcurrentHashMap<ServicePartyRole, SingleLayerCycleBox>();
     @Override
-    public Map<UserPartyRole, SingleLayerCycleBox> getPersonBoxesMap() {
+    public Map<ServicePartyRole, SingleLayerCycleBox> getPersonBoxesMap() {
         return Collections.unmodifiableMap(personCycleBoxMap);
     }
 

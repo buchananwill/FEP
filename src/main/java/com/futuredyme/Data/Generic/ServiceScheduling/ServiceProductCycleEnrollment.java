@@ -10,16 +10,7 @@ import java.util.Objects;
 import java.util.Set;
 
 @Entity
-@Table(name = "service_product_cycle_enrollment", uniqueConstraints = {
-        @UniqueConstraint(
-                name = "uc_service_product_cycle_enrollment",
-                columnNames = {
-                        "service_product_cycle_id",
-                        "user_party_role_id",
-                        "from_date"
-                }
-        )
-}
+@Table(name = "service_product_cycle_enrollment"
 )
 public class ServiceProductCycleEnrollment implements LongIdentifiable {
     @OneToMany(mappedBy = "serviceProductCycleEnrollment", cascade = CascadeType.ALL, orphanRemoval = true)

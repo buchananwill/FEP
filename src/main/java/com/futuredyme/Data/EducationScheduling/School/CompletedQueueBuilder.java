@@ -36,12 +36,12 @@ public class CompletedQueueBuilder {
 
     private void buildFactoryList(List<MultiLayerCycleBox> multiLayerBoxList) {
         if (!multiLayerBoxList.isEmpty()) {
-            for (MultiLayerCycleBox intersectingBox : multiLayerBoxList
+            for (MultiLayerCycleBox multiLayerCycleBox : multiLayerBoxList
             ) {
-                List<? extends CycleFactory> intersectingFactories = cycleFactoryRegistry.getFactories(intersectingBox);
+                List<? extends CycleFactory> intersectingFactories = cycleFactoryRegistry.getFactories(multiLayerCycleBox);
 
                 if (intersectingFactories.isEmpty()) continue;
-                intersectingFactories.stream().map(CycleFactory::build).forEach(intersectingBox::add);
+                intersectingFactories.stream().map(CycleFactory::build).forEach(multiLayerCycleBox::add);
             }
         }
     }

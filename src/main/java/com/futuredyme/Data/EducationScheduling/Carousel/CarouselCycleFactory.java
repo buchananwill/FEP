@@ -30,6 +30,10 @@ import java.util.stream.Stream;
 // TODO Handle the case where no students have selected a certain elective.
 public class CarouselCycleFactory extends CycleFactory implements ResourceMonitor {
 
+    public Carousel getCarousel() {
+        return carousel;
+    }
+
     private Carousel carousel;
     private final Set<CycleFactory> cycleFactories;
     private final Map<ServiceProductType, CycleFactory> serviceProductTypeCycleFactoryMap = new HashMap<>();

@@ -2,6 +2,7 @@ package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServicePartyRole;
 import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Data.HungarianAuction.WorkerElements.Worker;
@@ -31,6 +32,12 @@ public abstract class AbstractCycleBox implements TessellationBox<CycleFactory>,
     protected MultiLayerCycleBox parentBox;
     protected String description;
     protected Set<WorkerDomain<CycleFactory>> domainsWithAvailabilityCache;
+
+    public ServicePartyRole getOwner() {
+        return owner;
+    }
+
+    protected ServicePartyRole owner;
 
 
     public AbstractCycleBox(@NotNull Set<WorkerDomain<CycleFactory>> workerDomains) {
@@ -136,6 +143,16 @@ public abstract class AbstractCycleBox implements TessellationBox<CycleFactory>,
         cyclesAtThisLevel.add(canTessellate);
         canTessellate.getShape().forEach(worker -> workerToOccupierMap.putIfAbsent(worker, canTessellate));
         return true;
+    }
+
+    public Set<CanTessellate<CycleFactory>> getCompletedCanTessellates() {
+        return workerToOccupierMap.values().stream().filter(CanTessellate::getCompletedStatus).collect(Collectors.toSet());
+    }
+
+    public Set<CanTessellate<CycleFactory>> getCompletedCanTessellatesIncludingParents() {
+        HashSet<CanTessellate<CycleFactory>> canTessellates = new HashSet<>(getCompletedCanTessellates());
+        if (parentBox != null) canTessellates.addAll(parentBox.getCompletedCanTessellatesIncludingParents());
+        return canTessellates;
     }
 
     @Override

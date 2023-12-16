@@ -102,7 +102,7 @@ public class ServiceProductCycle implements CanTessellate<CycleFactory>{
     private PartyProxy partyProxy = new PartyProxy();
     @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, mappedBy = "serviceProductCycle", fetch = FetchType.LAZY)
     private Set<ServiceProduct> serviceProducts = new HashSet<>();
-    @OneToMany(mappedBy = "serviceProductCycle", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "serviceProductCycle", fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private List<ServiceProductCycleEnrollment> serviceProductCycleEnrollments = new ArrayList<>();
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private ServiceProductCycleSchema serviceProductCycleSchema;

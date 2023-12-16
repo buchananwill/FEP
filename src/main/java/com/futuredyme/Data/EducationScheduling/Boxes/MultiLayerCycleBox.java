@@ -19,6 +19,10 @@ import java.util.Set;
 public class MultiLayerCycleBox extends AbstractCycleBox {
 
 
+    public Set<AbstractCycleBox> getChildBoxes() {
+        return childBoxes;
+    }
+
     protected final Set<AbstractCycleBox> childBoxes = new HashSet<>();
 
 

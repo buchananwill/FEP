@@ -1,6 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServicePartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerDomain;
@@ -20,8 +21,6 @@ import java.util.stream.Collectors;
 public class SingleLayerCycleBox extends AbstractCycleBox {
 
     Map<CanTessellate<CycleFactory>, CanTessellate<CycleFactory>> overrideMap = new HashMap<>();
-
-    private UserPartyRole owner;
 
     public SingleLayerCycleBox(Set<WorkerDomain<CycleFactory>> workerDomains) {
         super(workerDomains);
@@ -52,7 +51,7 @@ public class SingleLayerCycleBox extends AbstractCycleBox {
         return cyclesAtThisLevel.isEmpty() ? Set.of() : Collections.unmodifiableSet(cyclesAtThisLevel);
     }
 
-    public UserPartyRole getOwner() {
+    public ServicePartyRole getOwner() {
         return owner;
     }
 

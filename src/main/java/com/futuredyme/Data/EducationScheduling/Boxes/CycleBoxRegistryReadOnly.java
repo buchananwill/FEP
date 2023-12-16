@@ -1,5 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServicePartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import org.jetbrains.annotations.NotNull;
@@ -10,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 public interface CycleBoxRegistryReadOnly {
-    Map<UserPartyRole, SingleLayerCycleBox> getPersonBoxesMap();
+    Map<ServicePartyRole, SingleLayerCycleBox> getPersonBoxesMap();
 
     boolean containsAll(@NotNull Collection<AbstractCycleBox> tessellationBoxCollection);
 

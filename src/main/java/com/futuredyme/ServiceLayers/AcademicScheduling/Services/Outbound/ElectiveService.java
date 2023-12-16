@@ -12,6 +12,7 @@ import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.ElectiveDTO;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.ElectivePreferenceDTO;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.StudentDTO;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.YearGroupWithElectivesDTO;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
@@ -48,7 +49,7 @@ public class ElectiveService {
             List<StudentDTO> studentDTOList = StudentService.getStudentDTOs(yearGroup, session);
 
             Set<Integer> studentIdList = studentDTOList.stream().map(StudentDTO::id).collect(Collectors.toSet());
-            List<ServiceProductCycleOrderItem> electiveRankingsFromUserRoleIds = getServiceProductOrderItemsFromUserRoleIds(session, studentIdList);
+            List<ServiceProductCycleOrderItem> electiveRankingsFromUserRoleIds = HibernateQuery.findServiceProductOrderItemsFromUserRoleIds(session, studentIdList);
 
             Set<UUID> serviceProductCycleSchemaUuidSet = getSchemaUuidSet(electiveRankingsFromUserRoleIds);
 
@@ -80,19 +81,6 @@ public class ElectiveService {
             session.close();
         }
         return responseDTO;
-    }
-
-    public static List<ServiceProductCycleOrderItem> getServiceProductOrderItemsFromUserRoleIds(Session session, Set<Integer> userRoleIdSet) {
-
-
-        RootGraph<ServiceProductCycleOrderItem> entityGraph = session.createEntityGraph(ServiceProductCycleOrderItem.class, "ServiceProductCycleOrderItem.Graph");
-        List<ServiceProductCycleOrderItem> idSet = session.createSelectionQuery("from ServiceProductCycleOrderItem spcoi " +
-                        "inner join ServiceProductCycleOrder spco on spcoi.serviceProductCycleOrder = spco " +
-                        "where spco.serviceUser.id in :idSet", ServiceProductCycleOrderItem.class)
-                .setParameter("idSet", userRoleIdSet)
-                .setEntityGraph(entityGraph, GraphSemantic.FETCH)
-                .getResultList();
-        return idSet;
     }
 
     @NotNull

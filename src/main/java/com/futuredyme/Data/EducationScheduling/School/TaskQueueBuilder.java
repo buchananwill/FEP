@@ -50,8 +50,8 @@ public class TaskQueueBuilder {
                 .thenComparing(yearGroup.reversed()) // #2
                 .thenComparing(boxID) // #3
                 .thenComparing(taskLength.reversed())  // Largest task lengths first. #4
-                .thenComparing(size) // Batches with fewest tasks first, to keep the combinations suppressed. #5
                 .thenComparing(maxSingleTaskBandwidth.reversed()) // Biggest single bandwidth task.
+                .thenComparing(size) // Batches with fewest tasks first, to keep the combinations suppressed. #5
                 .thenComparing(totalBandwidth.reversed()) // Bigger bandwidth first. #6
                 .thenComparing(batchID)); // Tie breaker #7
     }

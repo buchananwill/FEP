@@ -1,40 +1,50 @@
 package com.futuredyme.Data.EducationScheduling.School;
 
+import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxBuilder;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxCache;
+import com.futuredyme.Data.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
+import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCycleFactory;
+import com.futuredyme.Data.EducationScheduling.Carousel.CarouselOption;
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCache;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.KnowledgeDomainBandwidthToken;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryBuilder;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryRegistryReadOnly;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.*;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.BuildMetric;
 import com.futuredyme.Data.EducationScheduling.DataAnalysis.Benchmark;
 import com.futuredyme.Data.EducationScheduling.DataAnalysis.ResourceMetrics;
+import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
+import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServicePartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRequirement;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
-import com.futuredyme.Data.Generic.Scheduling.Models.*;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
+import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanJoin;
+import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schedule;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.DeliveryAllocation;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycleEnrollment;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductEnrollment;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.HungarianAuction.Auction.AllocationAuction;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.Worker;
+import com.futuredyme.Data.Tessellation.CanTessellate;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
+import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
+import com.futuredyme.Sandbox.JuddFixedCycles;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.AllSubjectsContactTimeDTO;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.NamedNumberRecord;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.SubjectContactTimeDTO;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
-import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
-import com.futuredyme.Sandbox.JuddFixedCycles;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.AcademicDataService;
 import jakarta.annotation.PostConstruct;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
-import org.hibernate.query.criteria.*;
+import org.hibernate.query.criteria.HibernateCriteriaBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
@@ -47,7 +57,6 @@ import java.util.stream.Collectors;
 
 import static com.futuredyme.Data.EducationScheduling.DataAnalysis.ResourceMetrics.extractMapFromKnowledgeLevel;
 import static com.futuredyme.Data.EducationScheduling.DataAnalysis.ResourceMetrics.getStringIntegerMap;
-import static com.futuredyme.Sandbox.JuddCourseCacheFromDatabase.getYearGroupInt;
 
 @Component
 @Profile("build")
@@ -72,6 +81,7 @@ public class BuildTimetableFromDatabase {
     private TimetableQuery timetableQuery;
     private CourseCache courseCache;
     private BuildMetric buildMetric;
+    private Map<Carousel, List<ServiceProductCycleOrderItem>> carouselListMap;
 
     public BuildTimetableFromDatabase(SessionFactory sessionFactory) {
         this.sessionFactory = sessionFactory;
@@ -105,6 +115,8 @@ public class BuildTimetableFromDatabase {
             openSession.persist(buildMetric);
 
             if (successfulBuild) {
+                enrollStudents();
+                manuallyCheckProductEnrollments();
                 cycleRegistry.getAllLessonCycles().forEach(openSession::persist);
                 openSession.flush();
                 tx.commit();
@@ -116,6 +128,61 @@ public class BuildTimetableFromDatabase {
             e.printStackTrace();
         } finally {
             openSession.close();
+        }
+    }
+
+    private void manuallyCheckProductEnrollments() {
+        Map<Party, List<ServiceProductEnrollment>> collect = cycleRegistry.getAllLessonCycles().stream()
+                .map(ServiceProductCycle::getServiceProductCycleEnrollments)
+                .flatMap(List::stream)
+                .map(ServiceProductCycleEnrollment::getServiceProductEnrollments)
+                .flatMap(Set::stream)
+                .collect(Collectors.groupingBy(ServiceProductEnrollment::getParty));
+        for (List<ServiceProductEnrollment> value : collect.values()) {
+            Map<CycleSubspan, List<ServiceProductEnrollment>> cycleSubspanListMap = value.stream().collect(Collectors.groupingBy(ServiceProductEnrollment::getCycleSubspan));
+            List<List<ServiceProductEnrollment>> listOfViolations = cycleSubspanListMap.values().stream().filter(list -> list.size() > 1).toList();
+            if (!listOfViolations.isEmpty())
+                throw new IllegalStateException("Here it is!");
+        }
+    }
+
+    private void enrollStudents() {
+        Map<CarouselOption, CycleFactory> carouselOptionCycleFactoryMap = cycleFactoryRegistry.getCarouselOptionCycleFactoryMap();
+
+        for (KnowledgeLevel knowledgeLevel : knowledgeLevelSet) {
+            List<MultiLayerCycleBox> formGroupBoxes = cycleBoxCache.getFormGroupBoxes(knowledgeLevel);
+            for (MultiLayerCycleBox formGroupBox : formGroupBoxes) {
+                Set<AbstractCycleBox> childBoxes = formGroupBox.getChildBoxes();
+                for (AbstractCycleBox childBox : childBoxes) {
+                    ServicePartyRole owner = childBox.getOwner();
+                    if (owner instanceof UserPartyRole userPartyRole) {
+                        Set<CanTessellate<CycleFactory>> contentsIncludingParents = childBox.getCompletedCanTessellatesIncludingParents();
+
+                        for (CanTessellate<CycleFactory> canTessellate : contentsIncludingParents) {
+                            if (canTessellate instanceof ServiceProductCycle serviceProductCycle) {
+                                ServiceProductType serviceProductType = serviceProductCycle.getServiceProductCycleSchema().getServiceProductType();
+                                if (serviceProductType.getName().equals(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)) {
+                                    CarouselCycleFactory carouselFactory = cycleFactoryRegistry.getFactories().stream().filter(cycleFactory -> cycleFactory.getServiceProductCycleSchema().getServiceProductType().equals(serviceProductType)).map(cycleFactory -> {
+                                        if (cycleFactory instanceof CarouselCycleFactory carouselCycleFactory) return carouselCycleFactory;
+                                        else throw new IllegalStateException("Should be a carousel factory...");
+                                    }).filter(carouselCycleFactory -> carouselCycleFactory.build().equals(serviceProductCycle)).findFirst().orElseThrow();
+                                    Carousel carousel = carouselFactory.getCarousel();
+                                    Optional<ServiceProductCycleOrderItem> orderOptional = carouselListMap.get(carousel).stream().filter(serviceProductCycleOrderItem -> serviceProductCycleOrderItem.getServiceProductCycleOrder().getServiceUser().equals(userPartyRole)).findFirst();
+                                    if (orderOptional.isPresent()){
+                                        ServiceProductCycleOrderItem orderMatchedToUser = orderOptional.get();
+                                        CarouselOption carouselOption = orderMatchedToUser.getCarouselOption();
+                                        CycleFactory cycleFactory = carouselOptionCycleFactoryMap.get(carouselOption);
+                                        ServiceProductCycle productCycle = cycleFactory.build();
+                                        productCycle.addServiceUser(userPartyRole);
+                                    }
+                                } else {
+                                    serviceProductCycle.addServiceUser(userPartyRole);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -145,6 +212,10 @@ public class BuildTimetableFromDatabase {
         Set<UserPartyRole> userPartyRoles = new HashSet<>(studentRoleList);
 
         Set<ServiceRequirement> serviceRequirements = HibernateQuery.findServiceRequirements(openSession, userPartyRoles, knowledgeLevelSet);
+
+        List<ServiceProductCycleOrderItem> serviceProductOrderItemsFromUserRoleIds = HibernateQuery.findServiceProductOrderItemsFromUserRoleIds(openSession, userPartyRoles.stream().map(UserPartyRole::getId).collect(Collectors.toSet()));
+
+        carouselListMap = serviceProductOrderItemsFromUserRoleIds.stream().filter(ServiceProductCycleOrderItem::isActive).filter(ServiceProductCycleOrderItem::hasAssignedCarousel).collect(Collectors.groupingBy(ServiceProductCycleOrderItem::getAssignedCarousel));
 
         List<Carousel> carouselList = openSession.createSelectionQuery("from Carousel ", Carousel.class).getResultList();
 
@@ -193,7 +264,7 @@ public class BuildTimetableFromDatabase {
     private boolean doBuild() {
         PreComputedQueueProcessor preComputedQueueProcessor = new PreComputedQueueProcessor(taskQueueBuilder);
 
-        AllocationAuction.AuctionState auctionState = preComputedQueueProcessor.processTaskBatchQueue(1, 60_000);
+        AllocationAuction.AuctionState auctionState = preComputedQueueProcessor.processTaskBatchQueue(5, 20_000);
 
         buildMetric = preComputedQueueProcessor.getBuildMetric();
 

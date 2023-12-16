@@ -11,6 +11,7 @@ import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanJoin;
+import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.DeliveryAllocation;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProduct;
@@ -359,5 +360,18 @@ public class HibernateQuery {
                 .setParameter("id", scheduleId)
                 .setEntityGraph(entityGraph, GraphSemantic.FETCH)
                 .getResultList();
+    }
+
+    public static List<ServiceProductCycleOrderItem> findServiceProductOrderItemsFromUserRoleIds(Session session, Set<Integer> userRoleIdSet) {
+
+
+        RootGraph<ServiceProductCycleOrderItem> entityGraph = session.createEntityGraph(ServiceProductCycleOrderItem.class, "ServiceProductCycleOrderItem.Graph");
+        List<ServiceProductCycleOrderItem> idSet = session.createSelectionQuery("from ServiceProductCycleOrderItem spcoi " +
+                        "inner join ServiceProductCycleOrder spco on spcoi.serviceProductCycleOrder = spco " +
+                        "where spco.serviceUser.id in :idSet", ServiceProductCycleOrderItem.class)
+                .setParameter("idSet", userRoleIdSet)
+                .setEntityGraph(entityGraph, GraphSemantic.FETCH)
+                .getResultList();
+        return idSet;
     }
 }
