@@ -2,16 +2,15 @@ package com.futuredyme.Sandbox;
 
 import com.futuredyme.Data.EducationScheduling.School.CourseCache;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
-import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
+import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 
 import java.util.*;
 
 import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.MATHS;
-import static com.futuredyme.Sandbox.JuddCourseCacheFromDatabase.getYearGroupInt;
 
 public class RandomElectiveSubjects {
     private final CourseCache courseCache;
@@ -75,7 +74,32 @@ public class RandomElectiveSubjects {
         int yearGroupInt = knowledgeLevel.getLevelOrdinal();
 
         switch (yearGroupInt) {
-            case 9, 10, 11 -> {
+            case 9 -> {
+                List<ServiceProductCycleSchema> serviceProductCycleSchemaList = new ArrayList<>();
+                ServiceProductCycleSchema englishCourse = courseCache.getCourse(knowledgeLevel, AcademicConstants.ENGLISH);
+                addToOrder(howMany + 1, serviceProductCycleOrder, englishCourse);
+                for (ServiceProductCycleSchema course : optionalCourse) {
+                    String subjectName = course.getServiceProductType().getKnowledgeDomain().getName();
+                    if (!GCSEpools.containsKey(subjectName))
+                        continue;
+                    for (int i = 0; i < GCSEpools.get(subjectName); i++) {
+                        serviceProductCycleSchemaList.add(course);
+                    }
+                }
+                Set<ServiceProductCycleSchema> coursesToReturn = new HashSet<>();
+                Collections.shuffle(serviceProductCycleSchemaList);
+                while (coursesToReturn.size() < optionalCourse.size() && !serviceProductCycleSchemaList.isEmpty()) {
+                    ServiceProductCycleSchema nextServiceProductCycleSchema = serviceProductCycleSchemaList.remove(0);
+                    if (!coursesToReturn.contains(nextServiceProductCycleSchema)) {
+                        coursesToReturn.add(nextServiceProductCycleSchema);
+                        addToOrder(howMany + 1 /* English is now extra */, serviceProductCycleOrder, nextServiceProductCycleSchema);
+                    }
+                }
+
+                return serviceProductCycleOrder;
+            }
+
+            case 10, 11 -> {
                 List<ServiceProductCycleSchema> serviceProductCycleSchemaList = new ArrayList<>();
                 for (ServiceProductCycleSchema course : optionalCourse) {
                     String subjectName = course.getServiceProductType().getKnowledgeDomain().getName();

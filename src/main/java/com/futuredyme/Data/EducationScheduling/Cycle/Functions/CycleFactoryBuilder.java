@@ -66,9 +66,9 @@ public class CycleFactoryBuilder {
 
     @NotNull
     private Set<ServiceProductCycleSchema> getObligatoryCourses(KnowledgeLevel knowledgeLevel, AllocationType allocationType) {
-        Set<ServiceProductCycleSchema> obligatoryCours = courseCache.getObligatoryCourses(knowledgeLevel);
-        if (obligatoryCours !=null)
-                        return obligatoryCours.stream().filter(course -> course.getAllocationType().equals(allocationType)).collect(Collectors.toSet());
+        Set<ServiceProductCycleSchema> obligatoryCourses = courseCache.getObligatoryCourses(knowledgeLevel);
+        if (obligatoryCourses !=null)
+                        return obligatoryCourses.stream().filter(course -> course.getAllocationType().equals(allocationType)).collect(Collectors.toSet());
         else
             return new HashSet<>();
     }
