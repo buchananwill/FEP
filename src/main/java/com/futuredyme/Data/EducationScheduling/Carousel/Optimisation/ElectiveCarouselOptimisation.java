@@ -8,7 +8,7 @@ import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOr
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.ElectiveService;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.StudentService;
 import org.hibernate.Session;
 
@@ -76,7 +76,7 @@ public class ElectiveCarouselOptimisation {
 
         Set<Integer> idSet = yearGroupsByServiceProductTypeSet.stream().map(UserPartyRole::getId).collect(Collectors.toSet());
 
-        List<ServiceProductCycleOrder> serviceProductCycleOrders = ElectiveService.getServiceProductOrdersFromUserRoleIds(session, idSet);
+        List<ServiceProductCycleOrder> serviceProductCycleOrders = HibernateQuery.findServiceProductOrdersFromUserRoleIds(session, idSet);
         int activeElectiveCount = serviceProductCycleOrders.stream()
                 .mapToInt(order -> order.getListOfActiveElectives().size())
                 .max()

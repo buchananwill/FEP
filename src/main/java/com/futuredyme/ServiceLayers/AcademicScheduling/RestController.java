@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -69,7 +70,7 @@ public class RestController {
     }
 
     @PutMapping("/electives/option-block-assignments")
-    public Map<Integer, List<ElectivePreferenceDTO>> putUpdatedCarouselAssignments(@RequestBody List<ElectivePreferenceDTO> updatedCarouselAssignments) {
+    public List<ElectivePreferenceDTO> putUpdatedCarouselAssignments(@RequestBody List<ElectivePreferenceDTO> updatedCarouselAssignments) {
         return electiveService.putCarouselAssignments(updatedCarouselAssignments);
 
     }
@@ -95,7 +96,7 @@ public class RestController {
         return cycleMetricsService.getAllServiceProductCategoryContactTimeBreakdowns();
     }
 
-    // TODO Replace un-typed object and anonymous inner class with proper type definition.
+
     @GetMapping("/get-all-periods-in-cycle")
     public TabularDTO<String, PeriodDTO> getAllPeriodsInCycle() {
         return scheduleService.getAllPeriodsInCycle();
@@ -134,6 +135,15 @@ public class RestController {
     @GetMapping(value = "/get-lesson-cycle-build-metric-summary", produces = MediaType.APPLICATION_JSON_VALUE)
     public LessonCycleMetricSummaryDTO getLessonCycleBuildMetricSummary(@RequestParam(value = "lessonCycleId") String lessonCycleId) {
         return cycleMetricsService.getLessonCycleBuildMetricSummary(lessonCycleId);
+    }
+
+    @PutMapping(value = "/electives/put-carousel-option-student-rotation")
+    public List<ElectivePreferenceDTO> putCarouselOptionStudentRotation(@RequestBody OptionRotationDTO optionRotationDTO) {
+        System.out.println("Student ID List :" + optionRotationDTO.studentIdList());
+        System.out.println("Carousel Option List :" + optionRotationDTO.carouselOptionIdList());
+        System.out.println("Rotation direction :" + optionRotationDTO.rotationDirection());
+        return electiveService.rotationCarouselOptionEnrollments(optionRotationDTO);
+
     }
 
 

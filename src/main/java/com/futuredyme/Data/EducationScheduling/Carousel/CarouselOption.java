@@ -14,18 +14,41 @@ import java.util.Set;
         @UniqueConstraint(columnNames = {"carousel_id", "serviceProductCycleSchema_id"})
 })
 @NamedQueries({
-        @NamedQuery(name = "CarouselOption.findByIdSet", query = "select c from CarouselOption c where c.id in :idSet")
+        @NamedQuery(
+                name = "CarouselOption.findByIdSet",
+                query = "select c from CarouselOption c where c.id in :idSet"
+        ),
+        @NamedQuery(
+                name = CarouselOption.CAROUSEL_OPTION_FIND_BY_CAROUSEL_ID_SET,
+                query = "select co from CarouselOption co join Carousel c on c.id = co.carousel.id where c.id in :idSet"
+        )
 })
 @NamedEntityGraph(
-        name = "CarouselOption.graph",
+        name = CarouselOption.CAROUSEL_OPTION_GRAPH,
         attributeNodes = {
-                @NamedAttributeNode(value = "carousel"),
-                @NamedAttributeNode(value = "serviceProductCycleSchema"),
+                @NamedAttributeNode(value = "carousel", subgraph = "carousel.subgraph"),
+                @NamedAttributeNode(value = "serviceProductCycleSchema", subgraph = "serviceProductCycleSchema.subgraph"),
                 @NamedAttributeNode(value = "id")
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "serviceProductCycleSchema.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "carousel.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id")
+                        }
+                )
         }
 )
 public class CarouselOption implements IntegerIdentifiable {
 
+    public static final String CAROUSEL_OPTION_GRAPH = "CarouselOption.graph";
+    public static final String CAROUSEL_OPTION_FIND_BY_CAROUSEL_ID_SET = "CarouselOption.findByCarouselIdSet";
     @Id
     private Integer id;
     @ManyToOne(fetch = FetchType.LAZY)

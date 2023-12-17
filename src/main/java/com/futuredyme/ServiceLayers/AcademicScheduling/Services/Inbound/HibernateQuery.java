@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound;
 
+import com.futuredyme.Data.EducationScheduling.Carousel.CarouselOption;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.QueueTreeNode;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.ServiceProductCycleMetric;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.ServiceProductCycleNodeLink;
@@ -11,6 +12,7 @@ import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanJoin;
+import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.DeliveryAllocation;
@@ -373,5 +375,30 @@ public class HibernateQuery {
                 .setEntityGraph(entityGraph, GraphSemantic.FETCH)
                 .getResultList();
         return idSet;
+    }
+
+    public static List<ServiceProductCycleOrder> findServiceProductOrdersFromUserRoleIds(Session session, Set<Integer> idSet) {
+        RootGraph<ServiceProductCycleOrder> entityGraph = session.createEntityGraph(ServiceProductCycleOrder.class, "graph.serviceProductCycleOrder");
+        SelectionQuery<ServiceProductCycleOrder> selectionQuery = session.createSelectionQuery("from ServiceProductCycleOrder spco " +
+                "inner join UserPartyRole upr on upr = spco.serviceUser " +
+                "where upr.id in :serviceUserIdSet", ServiceProductCycleOrder.class);
+        selectionQuery.setParameter("serviceUserIdSet", idSet);
+        selectionQuery.setEntityGraph(entityGraph, GraphSemantic.FETCH);
+        List<ServiceProductCycleOrder> resultList = selectionQuery.getResultList();
+        return resultList;
+    }
+
+    public static List<CarouselOption> findCarouselOptionsByIdSet(Session session, Set<Integer> carouselOptionIdSet) {
+        return session.createNamedQuery("CarouselOption.findByIdSet", CarouselOption.class)
+                .setParameter("idSet", carouselOptionIdSet)
+                .getResultList();
+    }
+
+    public static List<CarouselOption> findCarouselOptionsByCarouselIdSet(Session session, Set<UUID> carouselIdSet) {
+        RootGraph<CarouselOption> entityGraph = session.createEntityGraph(CarouselOption.class, CarouselOption.CAROUSEL_OPTION_GRAPH);
+        return session.createNamedQuery(CarouselOption.CAROUSEL_OPTION_FIND_BY_CAROUSEL_ID_SET, CarouselOption.class)
+                .setEntityGraph(entityGraph, GraphSemantic.FETCH)
+                .setParameter("idSet", carouselIdSet)
+                .getResultList();
     }
 }

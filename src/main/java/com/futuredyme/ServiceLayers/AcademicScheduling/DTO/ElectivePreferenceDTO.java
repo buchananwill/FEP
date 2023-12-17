@@ -32,14 +32,14 @@ public final class ElectivePreferenceDTO {
     }
 
     public static ElectivePreferenceDTO extract(ServiceProductCycleOrderItem serviceProductCycleOrderItem) {
-        Integer extractedPartyId = serviceProductCycleOrderItem.getServiceProductCycleOrder().getServiceUser().getId();
+        Integer extractedUserId = serviceProductCycleOrderItem.getServiceProductCycleOrder().getServiceUser().getId();
         String courseUUID = serviceProductCycleOrderItem.getserviceProductCycleSchema().getId().toString();
         String electiveDescription = ElectiveDTO.getSubjectDescription(serviceProductCycleOrderItem.getserviceProductCycleSchema().getServiceProductType());
         Integer extractedPreferencePosition = serviceProductCycleOrderItem.getPreferencePosition();
 
         Integer assignedCarouselOption = serviceProductCycleOrderItem.hasAssignedCarousel() ? serviceProductCycleOrderItem.getCarouselOption().getId() : -1;
 
-        return new ElectivePreferenceDTO(extractedPartyId, electiveDescription, courseUUID, extractedPreferencePosition, assignedCarouselOption, serviceProductCycleOrderItem.isActive());
+        return new ElectivePreferenceDTO(extractedUserId, electiveDescription, courseUUID, extractedPreferencePosition, assignedCarouselOption, serviceProductCycleOrderItem.isActive());
     }
 
     public Integer getUserRoleId() {
