@@ -91,9 +91,14 @@ public class CarouselBalancing {
             Set<ServiceProductCycleSchema> serviceProductCycleSchemaSet1 = orderToSchemaSetMap.get(order1);
             Set<ServiceProductCycleSchema> serviceProductCycleSchemaSet2 = orderToSchemaSetMap.get(order2);
 
+            if (serviceProductCycleSchemaSet1 == null || serviceProductCycleSchemaSet2 == null)
+                throw new IllegalStateException("Why no schemas?");
+
             // Try comparing by number of fungible alternatives available.
             Set<Set<CarouselOption>> fungibleOptionSets1 = fungibleOptionSetMap.get(serviceProductCycleSchemaSet1);
             Set<Set<CarouselOption>> fungibleOptionSets2 = fungibleOptionSetMap.get(serviceProductCycleSchemaSet2);
+            if (fungibleOptionSets1 == null || fungibleOptionSets2 == null)
+                throw new IllegalStateException("Why no fungible options set?");
             int optionSetSizeComparison = fungibleOptionSets1.size() - fungibleOptionSets2.size();
             if (optionSetSizeComparison != 0) return optionSetSizeComparison;
 
@@ -121,7 +126,9 @@ public class CarouselBalancing {
     private void inputAndBalanceOrders(List<ServiceProductCycleOrder> serviceProductCycleOrders) {
         Comparator<Set<CarouselOption>> fungibleOptionComparator = getFungibleSetComparator();
 
+
         for (ServiceProductCycleOrder serviceProductCycleOrder : serviceProductCycleOrders) {
+
             List<ServiceProductCycleOrderItem> serviceProductCycleOrderItems = serviceProductCycleOrderListMap.get(serviceProductCycleOrder);
             Map<ServiceProductCycleSchema, ServiceProductCycleOrderItem> schemaOrderItemMap = serviceProductCycleOrderItems.stream()
                     .collect(Collectors.toMap(
