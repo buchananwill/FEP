@@ -143,6 +143,12 @@ public class RestController {
         System.out.println("Carousel Option List :" + optionRotationDTO.carouselOptionIdList());
         System.out.println("Rotation direction :" + optionRotationDTO.rotationDirection());
         return electiveService.rotationCarouselOptionEnrollments(optionRotationDTO);
+    }
+
+    @GetMapping(value = "/get-lesson-enrollments/{scheduleId}")
+    public List<LessonEnrollmentDTO> getLessonEnrollments(@PathVariable Integer scheduleId, @RequestParam Integer studentId) {
+        System.out.println("scheduleId: {"+scheduleId + "} \n studentId: {" + studentId + "}");
+        return scheduleService.getServiceProductEnrollments(scheduleId, studentId);
 
     }
 

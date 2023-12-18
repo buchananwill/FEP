@@ -7,13 +7,68 @@ import jakarta.persistence.*;
 
 import java.util.Objects;
 
+@SuppressWarnings("JpaEntityGraphsInspection")
 @Entity
 @Table(name = "service_product_enrollment", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_serviceproductenrollment", columnNames = {"schedule_version_id", "cycle_subspan_id", "party_id"})
+        @UniqueConstraint(name = "uc_serviceproductenrollment", columnNames = {"schedule_id", "cycle_subspan_id", "party_id"})
 })
+@NamedQuery(
+        name = ServiceProductEnrollment.FIND_BY_SCHEDULE_ID_AND_USER_PARTY_ROLE_ID,
+        query = "select spe from ServiceProductEnrollment spe " +
+                "join Schedule s on s = spe.schedule " +
+                "join UserPartyRole upr on upr = spe.userPartyRole " +
+                "where s.id = :scheduleId " +
+                "and upr.id = :userPartyRoleId"
+)
+@NamedEntityGraphs(
+        @NamedEntityGraph(
+                name = ServiceProductEnrollment.SCHEDULE_ID_USER_ROLE_ID_CYCLESUBSPAN_ID_SERVICE_PRODUCT_CYCLE_ID,
+                attributeNodes = {
+                        @NamedAttributeNode(value = "schedule", subgraph = "schedule.subgraph"),
+                        @NamedAttributeNode(value = "userPartyRole", subgraph = "userPartyRole.subgraph"),
+                        @NamedAttributeNode(value = "serviceProductCycleEnrollment", subgraph = "serviceProductCycleEnrollment.subgraph"),
+                        @NamedAttributeNode(value = "cycleSubspan", subgraph = "cycleSubspan.subgraph")
+                },
+                subgraphs = {
+                        @NamedSubgraph(
+                                name = "schedule.subgraph",
+                                attributeNodes = {
+                                        @NamedAttributeNode(value = "id")
+                                }
+                        ),
+                        @NamedSubgraph(
+                                name = "userPartyRole.subgraph",
+                                attributeNodes = {
+                                        @NamedAttributeNode(value = "id")
+                                }
+                        ),
+                        @NamedSubgraph(
+                                name = "serviceProductCycleEnrollment.subgraph",
+                                attributeNodes = {
+                                        @NamedAttributeNode(value = "id"),
+                                        @NamedAttributeNode(value = "serviceProductCycle", subgraph = "serviceProductCycle.subgraph")
+                                }
+                        ),
+                        @NamedSubgraph(
+                                name = "serviceProductCycle.subgraph",
+                                attributeNodes = {
+                                        @NamedAttributeNode(value = "id"),
+                                }
+                        ),
+                        @NamedSubgraph(
+                                name = "cycleSubspan.subgraph",
+                                attributeNodes = {
+                                        @NamedAttributeNode(value = "id")
+                                }
+                        )
+                }
+        )
+)
 public class ServiceProductEnrollment {
+    public static final String FIND_BY_SCHEDULE_ID_AND_USER_PARTY_ROLE_ID = "ServiceProductEnrollment.findByScheduleIdAndUserPartyRoleId";
+    public static final String SCHEDULE_ID_USER_ROLE_ID_CYCLESUBSPAN_ID_SERVICE_PRODUCT_CYCLE_ID = "ServiceProductEnrollment.graph";
     @ManyToOne(cascade = CascadeType.ALL, optional = false)
-    @JoinColumn(name = "schedule_version_id", nullable = false)
+    @JoinColumn(name = "schedule_id", nullable = false)
     private Schedule schedule;
 
     @Id

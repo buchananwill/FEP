@@ -6,11 +6,8 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.ServicePr
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanJoin;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schedule;
+import com.futuredyme.Data.Generic.ServiceScheduling.*;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.DeliveryAllocation;
-import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProduct;
-import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
-import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductDelivery;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.*;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
 import com.futuredyme.Utils.StringUtils;
@@ -293,6 +290,15 @@ public class ScheduleService {
             session.createSelectionQuery("from Schedule ", Schedule.class)
                     .getResultList()
                     .forEach(schedule -> responseList.add(schedule.getId()));
+        }
+        return responseList;
+    }
+
+    public List<LessonEnrollmentDTO> getServiceProductEnrollments(Integer scheduleId, Integer studentId) {
+        List<LessonEnrollmentDTO> responseList = new ArrayList<>();
+        try (Session session = sessionFactory.openSession()) {
+            List<ServiceProductEnrollment> serviceProductEnrollments = HibernateQuery.findServiceProductEnrollmentsByScheduleIdAndUserRoleId(session, scheduleId, studentId);
+            serviceProductEnrollments.stream().map(LessonEnrollmentDTO::extract).forEach(responseList::add);
         }
         return responseList;
     }

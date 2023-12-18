@@ -19,6 +19,7 @@ import com.futuredyme.Data.Generic.ServiceScheduling.Schema.DeliveryAllocation;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProduct;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductDelivery;
+import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductEnrollment;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
@@ -400,5 +401,18 @@ public class HibernateQuery {
                 .setEntityGraph(entityGraph, GraphSemantic.FETCH)
                 .setParameter("idSet", carouselIdSet)
                 .getResultList();
+    }
+
+    public static List<ServiceProductEnrollment> findServiceProductEnrollmentsByScheduleIdAndUserRoleId(Session session, Integer scheduleId, Integer studentId) {
+        System.out.println("Student Id: " + studentId);
+        System.out.println("Schedule Id: " + scheduleId);
+
+        RootGraph<ServiceProductEnrollment> entityGraph = session.createEntityGraph(ServiceProductEnrollment.class, ServiceProductEnrollment.SCHEDULE_ID_USER_ROLE_ID_CYCLESUBSPAN_ID_SERVICE_PRODUCT_CYCLE_ID);
+        return session.createNamedQuery(ServiceProductEnrollment.FIND_BY_SCHEDULE_ID_AND_USER_PARTY_ROLE_ID, ServiceProductEnrollment.class)
+                .setParameter("scheduleId", scheduleId)
+                .setParameter("userPartyRoleId", studentId)
+                .setEntityGraph(entityGraph, GraphSemantic.FETCH)
+                .getResultList();
+
     }
 }
