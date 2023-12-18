@@ -56,6 +56,7 @@ public class RestController {
     }
 
 
+
     @GetMapping("/schedules")
     public ScheduleInstance getSchedule(@RequestParam(value = "id", required = false) Integer id) {
         Integer instanceId = (id == null || id <=0 ) ? 1 : id;

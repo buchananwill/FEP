@@ -56,11 +56,13 @@ public class StudentService {
             tx = session.beginTransaction();
             List<PersonNameJoin> personNameJoinsByNameValue = HibernateQuery.getPersonNameJoinsByNameValue(session, nameValue);
             Map<Integer, List<PersonNameJoin>> partyIdToPnjListMap = personNameJoinsByNameValue.stream().collect(Collectors.groupingBy(personNameJoin -> personNameJoin.getPerson().getId()));
+            List<PersonNameJoin> firstAndLastNamesByPartyIds = HibernateQuery.findFirstAndLastNamesByPartyIds(session, partyIdToPnjListMap.keySet());
+            Map<Integer, List<PersonNameJoin>> firstAndLastNamesByPersonId = firstAndLastNamesByPartyIds.stream().collect(Collectors.groupingBy(personNameJoin -> personNameJoin.getPerson().getId()));
             List<UserPartyRole> userRolesByPartyIdSet = HibernateQuery.getUserRolesByPartyIdSet(session, partyIdToPnjListMap.keySet());
             List<UserPartyRole> studentRoles = userRolesByPartyIdSet.stream().filter(userRole -> userRole.getName().equals(PartyTypes.STUDENT_USER_ROLE_NAME)).toList();
             Map<Integer, List<PersonNameJoin>> userIdToPersonNameJoinListMap = studentRoles.stream().collect(Collectors.toMap(
                     UserPartyRole::getId,
-                    studentRole -> partyIdToPnjListMap.get(studentRole.getPartyAssignedToRole().getId())
+                    studentRole -> firstAndLastNamesByPersonId.get(studentRole.getPartyAssignedToRole().getId())
             ));
             Map<Integer, String> integerStringMap = extractUserIdToStringNameMap(userIdToPersonNameJoinListMap);
             Map<Integer, Integer> userIdToMaxKnowledgeLevelInt = getUserIdToMaxKnowledgeLevelInt(studentRoles, session);

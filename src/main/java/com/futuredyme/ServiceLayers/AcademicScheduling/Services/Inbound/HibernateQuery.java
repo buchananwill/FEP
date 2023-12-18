@@ -89,8 +89,8 @@ public class HibernateQuery {
     }
 
     public static String getDisplayNameFromList(List<PersonNameJoin> personNameJoins) {
-        personNameJoins.sort(Comparator.comparing(PersonNameJoin::getNameOrdinal));
-        StringBuilder stringBuilder = new StringBuilder(personNameJoins.get(0).getPersonName().toString());
+        List<PersonNameJoin> list = personNameJoins.stream().sorted(Comparator.comparing(PersonNameJoin::getNameOrdinal)).toList();
+        StringBuilder stringBuilder = new StringBuilder(list.get(0).getPersonName().toString());
         if (personNameJoins.size() > 1) {
             stringBuilder.append(",");
             for (int i = 1; i < personNameJoins.size(); i++) {
@@ -414,5 +414,23 @@ public class HibernateQuery {
                 .setEntityGraph(entityGraph, GraphSemantic.FETCH)
                 .getResultList();
 
+    }
+
+    public static List<PersonNameJoin> findFirstAndLastNamesByPartyIds(Session session, Set<Integer> integers) {
+        RootGraph<PersonNameJoin> entityGraph = session.createEntityGraph(PersonNameJoin.class, PersonNameJoin.GRAPH);
+        List<PersonNameJoin> personNameJoins = null;
+        try {
+            personNameJoins = session.createSelectionQuery("select p from PersonNameJoin p " +
+                            "join Person per on per = p.person " +
+                            "where per.id in :idSet " +
+                            "and p.nameOrdinal in :nameOrdinalSet", PersonNameJoin.class)
+                    .setEntityGraph(entityGraph, GraphSemantic.FETCH)
+                    .setParameter("idSet", integers)
+                    .setParameter("nameOrdinalSet", Set.of(0, 1))
+                    .getResultList();
+        } catch (Exception e) {
+            System.out.println(e.toString());
+        }
+        return personNameJoins;
     }
 }
