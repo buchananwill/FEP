@@ -29,28 +29,28 @@ import java.util.stream.Collectors;
  * </li>
  * </ul>
  */
-public class HungarianGroupingAllocator<T> {
+public class HungarianGroupingAllocator<T extends TaskSource<T, W>, W extends WorkerGrouping<T, W>> {
 
-    private final CostMatrixWorkerGroupings<T> initialCostMatrix;
-    private final List<WorkerGrouping<T>> workers;
-    private final List<TaskRequest<T>> taskRequests;
+    private final CostMatrixWorkerGroupings<T, W> initialCostMatrix;
+    private final List<WorkerGrouping<T,W>> workers;
+    private final List<TaskRequest<T,W>> taskRequests;
     private final int taskSize;
-    private final Set<WorkerGrouping<T>> unassignedWorkerGroupings = new HashSet<>();
-    private final Map<TaskRequest<T>, Set<WorkerGrouping<T>>> viableAssignmentMap = new HashMap<>();
-    private final Set<TaskRequest<T>> unassignedTasks = new HashSet<>();
-    private final Map<TaskRequest<T>, WorkerGrouping<T>> uniqueViableAssignments = new HashMap<>();
-    private final Set<Assignment<T>> confirmedAssignmentSet = new HashSet<>();
-    private final Set<Set<Assignment<T>>> failedAssignmentBranches;
-    private final Set<CostMatrixWorkerGroupings<T>> invalidMatrices = new TreeSet<>(Comparator.comparing(CostMatrixWorkerGroupings::getId));
+    private final Set<WorkerGrouping<T,W>> unassignedWorkerGroupings = new HashSet<>();
+    private final Map<TaskRequest<T,W>, Set<WorkerGrouping<T,W>>> viableAssignmentMap = new HashMap<>();
+    private final Set<TaskRequest<T,W>> unassignedTasks = new HashSet<>();
+    private final Map<TaskRequest<T,W>, WorkerGrouping<T,W>> uniqueViableAssignments = new HashMap<>();
+    private final Set<Assignment<T, W>> confirmedAssignmentSet = new HashSet<>();
+    private final Set<Set<Assignment<T, W>>> failedAssignmentBranches;
+    private final Set<CostMatrixWorkerGroupings<T, W>> invalidMatrices = new TreeSet<>(Comparator.comparing(CostMatrixWorkerGroupings::getId));
     int solvedMatrices = 0;
-    private CostMatrixWorkerGroupings<T> activeCostMatrix = null;
-    private BinSearchCombAdvanced<Assignment<T>> activeCombinatorial = null;
+    private CostMatrixWorkerGroupings<T, W> activeCostMatrix = null;
+    private BinSearchCombAdvanced<Assignment<T, W>> activeCombinatorial = null;
     private AllocationViability viability;
 
     private int doNothingTaskCount;
 
 
-    public HungarianGroupingAllocator(List<WorkerGrouping<T>> workers, List<TaskRequest<T>> taskRequests, int taskSize) {
+    public HungarianGroupingAllocator(List<WorkerGrouping<T,W>> workers, List<TaskRequest<T,W>> taskRequests, int taskSize) {
         this.workers = Collections.unmodifiableList(workers);
         this.taskRequests = Collections.unmodifiableList(taskRequests);
         this.taskSize = taskSize;
@@ -70,7 +70,7 @@ public class HungarianGroupingAllocator<T> {
     }
 
     private void computeBaseCosts() {
-        for (TaskRequest<T> taskRequest : unassignedTasks) {
+        for (TaskRequest<T,W> taskRequest : unassignedTasks) {
             taskRequest.tenderGroupingCosts(unassignedWorkerGroupings);
             this.mapViableAssignments(taskRequest);
         }
@@ -83,7 +83,7 @@ public class HungarianGroupingAllocator<T> {
 
     }
 
-    private CostMatrixWorkerGroupings<T> computeCostMatrix() {
+    private CostMatrixWorkerGroupings<T, W> computeCostMatrix() {
         //        * 6. If there are more workerGroupings than tasks, add additional tasks which will have a cost of zero. DONE.
 //        TODO needs to safely return a failure if there are more tasks than available workers.
         removeSingleWorkerGroupingTasks();
@@ -92,20 +92,20 @@ public class HungarianGroupingAllocator<T> {
             return new CostMatrixWorkerGroupingTidy<>(new ArrayList<>(), new ArrayList<>());
         }
         addDoNothingTasks();
-        List<WorkerGrouping<T>> workerGroupings = new ArrayList<>(this.unassignedWorkerGroupings);
-        List<TaskRequest<T>> taskOfferings1 = new ArrayList<>(this.unassignedTasks);
+        List<WorkerGrouping<T,W>> workerGroupings = new ArrayList<>(this.unassignedWorkerGroupings);
+        List<TaskRequest<T,W>> taskOfferings1 = new ArrayList<>(this.unassignedTasks);
         if (workerGroupings.size() != taskOfferings1.size()) {
             this.viability = AllocationViability.UNKNOWN_ERROR;
             return null;
         }
-        CostMatrixWorkerGroupings<T> tCostMatrixWorkerGroupings = new CostMatrixWorkerGroupingTidy<>(workerGroupings, taskOfferings1);
+        CostMatrixWorkerGroupings<T, W> tCostMatrixWorkerGroupings = new CostMatrixWorkerGroupingTidy<>(workerGroupings, taskOfferings1);
         tCostMatrixWorkerGroupings.computeMarginalTaskCosts();
         return tCostMatrixWorkerGroupings;
     }
 
-    private void mapViableAssignments(TaskRequest<T> taskRequest) {
-        Map<WorkerGrouping<T>, TaskCost> workerGroupingMap = taskRequest.getWorkerGroupingMap();
-        Set<WorkerGrouping<T>> workerGroupings = viableAssignmentMap.computeIfAbsent(taskRequest, k -> new HashSet<>());
+    private void mapViableAssignments(TaskRequest<T,W> taskRequest) {
+        Map<WorkerGrouping<T,W>, TaskCost> workerGroupingMap = taskRequest.getWorkerGroupingMap();
+        Set<WorkerGrouping<T,W>> workerGroupings = viableAssignmentMap.computeIfAbsent(taskRequest, k -> new HashSet<>());
         workerGroupingMap.entrySet()
                 .stream()
                 .filter(entry -> entry.getValue().getFinalValue() != Double.POSITIVE_INFINITY)
@@ -116,8 +116,8 @@ public class HungarianGroupingAllocator<T> {
         boolean checkForSingleWorkerGroupings = true;
         while (checkForSingleWorkerGroupings) {
             checkForSingleWorkerGroupings = false;
-            ArrayList<TaskRequest<T>> taskCache = new ArrayList<>(unassignedTasks);
-            for (TaskRequest<T> task : taskCache) {
+            ArrayList<TaskRequest<T,W>> taskCache = new ArrayList<>(unassignedTasks);
+            for (TaskRequest<T,W> task : taskCache) {
                 if (task.countAvailableWorkerGroupings() == 1) {
                     assignUniqueWorkerGroupingBid(task);
                     checkForSingleWorkerGroupings = true;
@@ -128,7 +128,7 @@ public class HungarianGroupingAllocator<T> {
 
     private void addDoNothingTasks() {
         doNothingTaskCount = unassignedWorkerGroupings.size() - unassignedTasks.size();
-        List<DoNothingTask<T>> extraTasks = new ArrayList<>();
+        List<DoNothingTask<T,W>> extraTasks = new ArrayList<>();
 
         for (int i = 0; i < doNothingTaskCount; i++) {
             extraTasks.add(new DoNothingTask<>(taskSize));
@@ -138,20 +138,20 @@ public class HungarianGroupingAllocator<T> {
 
     }
 
-    private void assignUniqueWorkerGroupingBid(TaskRequest<T> task) {
-        Map<WorkerGrouping<T>, TaskCost> workerMap = task.getWorkerGroupingMap();
-        WorkerGrouping<T> singleWorkerGrouping = workerMap.keySet().stream().findFirst().orElseThrow();
-        Assignment<T> tAssignment = new Assignment<>(task, singleWorkerGrouping);
+    private void assignUniqueWorkerGroupingBid(TaskRequest<T,W> task) {
+        Map<WorkerGrouping<T,W>, TaskCost> workerMap = task.getWorkerGroupingMap();
+        WorkerGrouping<T,W> singleWorkerGrouping = workerMap.keySet().stream().findFirst().orElseThrow();
+        Assignment<T, W> tAssignment = new Assignment<>(task, singleWorkerGrouping);
         assignTask(tAssignment);
         uniqueViableAssignments.put(task, singleWorkerGrouping);
     }
 
-    private void assignTask(Assignment<T> tAssignment) {
+    private void assignTask(Assignment<T, W> tAssignment) {
         confirmedAssignmentSet.add(tAssignment);
         unassignedTasks.remove(tAssignment.task());
         unassignedWorkerGroupings.remove(tAssignment.workerGrouping());
 
-        for (TaskRequest<T> taskRequest : unassignedTasks) {
+        for (TaskRequest<T,W> taskRequest : unassignedTasks) {
             taskRequest.removeWorkerGroupingOffer(tAssignment.workerGrouping());
         }
     }
@@ -203,10 +203,10 @@ public class HungarianGroupingAllocator<T> {
 
     private void confirmAssignments() {
 
-        Set<Assignment<T>> assignments = activeCostMatrix.getAssignments();
-        for (Assignment<T> assignment : assignments) {
-            TaskRequest<T> task = assignment.task();
-            WorkerGrouping<T> workerGrouping = assignment.workerGrouping();
+        Set<Assignment<T, W>> assignments = activeCostMatrix.getAssignments();
+        for (Assignment<T, W> assignment : assignments) {
+            TaskRequest<T,W> task = assignment.task();
+            WorkerGrouping<T,W> workerGrouping = assignment.workerGrouping();
             if (confirmedAssignmentSet.stream().noneMatch(assignmentAlreadyConfirmed -> assignmentAlreadyConfirmed.task().equals(task) || assignmentAlreadyConfirmed.workerGrouping().equals(workerGrouping))) {
                 confirmedAssignmentSet.add(assignment);
             } else {
@@ -229,7 +229,7 @@ public class HungarianGroupingAllocator<T> {
         // 3. The combinatorial has additional values to generate.
         if (this.activeCombinatorial != null && activeCombinatorial.hasNext()) {
             // What do we do?? add the combination to the failed branches.
-            Set<Assignment<T>> failedAssignmentBranch = this.activeCostMatrix.getAssignments();
+            Set<Assignment<T, W>> failedAssignmentBranch = this.activeCostMatrix.getAssignments();
             failedAssignmentBranches.add(failedAssignmentBranch);
         }
 
@@ -261,15 +261,15 @@ public class HungarianGroupingAllocator<T> {
                 }
                 resetActiveCostMatrix();
                 // 2. Add the assignments that have been exhausted.
-//                Set<Assignment<T>> nextAssignmentsToOverride = new HashSet<>(exhaustedAssignments); Trying without the exhausted assignments.
-                Set<Assignment<T>> nextCombination = this.activeCombinatorial.getNext();
+//                Set<Assignment<T,W>> nextAssignmentsToOverride = new HashSet<>(exhaustedAssignments); Trying without the exhausted assignments.
+                Set<Assignment<T,W>> nextCombination = this.activeCombinatorial.getNext();
                 if (nextCombination == null) {
 //                    iterateSearch = false;
                     return false;
                 } else if (nextCombination.isEmpty()) {
                     continue;
                 }
-                Set<Assignment<T>> nextAssignmentsToOverride = new HashSet<>(nextCombination);
+                Set<Assignment<T,W>> nextAssignmentsToOverride = new HashSet<>(nextCombination);
                 nextAssignmentsToOverride.forEach(assignment -> activeCostMatrix.overrideAssignmentCost(assignment, Double.POSITIVE_INFINITY));
                 activeCostMatrix.computeMarginalTaskCosts();
                 // It also has to still be a viable matrix.
@@ -314,7 +314,7 @@ public class HungarianGroupingAllocator<T> {
         if (activeCombinatorial != null) {
             assert !activeCombinatorial.hasNext();
 
-            Set<Assignment<T>> elementSet = activeCombinatorial.getElementSet();
+            Set<Assignment<T,W>> elementSet = activeCombinatorial.getElementSet();
 
             // We weren't able to make a viable branch using any of these,
             // so eliminate them permanently as they are otherwise the global optimum;
@@ -322,10 +322,10 @@ public class HungarianGroupingAllocator<T> {
 
             // Remove them from here as we don't need to check them anymore.
             failedAssignmentBranches.remove(elementSet);
-            List<Set<Assignment<T>>> branchSets = new ArrayList<>(failedAssignmentBranches);
-            for (Set<Assignment<T>> failedAssignmentBranch : branchSets) {
+            List<Set<Assignment<T,W>>> branchSets = new ArrayList<>(failedAssignmentBranches);
+            for (Set<Assignment<T,W>> failedAssignmentBranch : branchSets) {
                 failedAssignmentBranches.remove(failedAssignmentBranch);
-                Set<Assignment<T>> livePartsOfFailedBranch = new HashSet<>(failedAssignmentBranch);
+                Set<Assignment<T,W>> livePartsOfFailedBranch = new HashSet<>(failedAssignmentBranch);
                 livePartsOfFailedBranch.removeAll(elementSet);
                 if (!livePartsOfFailedBranch.isEmpty()) failedAssignmentBranches.add(livePartsOfFailedBranch);
             }
@@ -336,35 +336,35 @@ public class HungarianGroupingAllocator<T> {
         }
 
         // Get the assignments, then set the matrix to null as we know it didn't lead to a viable branch.
-        Set<Assignment<T>> mostRecentlySucceededAssignments = activeCostMatrix.getAssignments();
+        Set<Assignment<T,W>> mostRecentlySucceededAssignments = activeCostMatrix.getAssignments();
         if (mostRecentlySucceededAssignments.isEmpty()) return false;
         activeCostMatrix = null;
         this.failedAssignmentBranches.add(mostRecentlySucceededAssignments);
 
-        Comparator<TaskRequest<T>> viableAssignmentCountComparator = (task1, task2) -> {
+        Comparator<TaskRequest<T,W>> viableAssignmentCountComparator = (task1, task2) -> {
             int count1 = viableAssignmentMap.get(task1).size();
             int count2 = viableAssignmentMap.get(task2).size();
             if (count1!=count2) return count1 - count2;
             else return task1.hashCode() - task2.hashCode();
         };
 
-        Map<TaskRequest<T>, List<Assignment<T>>> viableAssignmentListMap = new TreeMap<>(viableAssignmentCountComparator);
-        List<Assignment<T>> assignmentListVoidOrder = new ArrayList<>();
+        Map<TaskRequest<T,W>, List<Assignment<T,W>>> viableAssignmentListMap = new TreeMap<>(viableAssignmentCountComparator);
+        List<Assignment<T,W>> assignmentListVoidOrder = new ArrayList<>();
         viableAssignmentMap.forEach((task, set) -> {
-            Set<Assignment<T>> assignmentSet = this.convertToHypotheticalAssignments(task, set);
-            TreeSet<Assignment<T>> assignmentTreeSet = putAssignmentsInRowColumnSumOrder(assignmentSet);
+            Set<Assignment<T,W>> assignmentSet = this.convertToHypotheticalAssignments(task, set);
+            TreeSet<Assignment<T,W>> assignmentTreeSet = putAssignmentsInRowColumnSumOrder(assignmentSet);
             viableAssignmentListMap.put(task, new LinkedList<>(assignmentTreeSet));
         });
 
 
         int numberOfTasks = viableAssignmentListMap.keySet().size();
-        Set<TaskRequest<T>> tasksWithNoMoreAssignments = new HashSet<>();
+        Set<TaskRequest<T,W>> tasksWithNoMoreAssignments = new HashSet<>();
         while (tasksWithNoMoreAssignments.size() < numberOfTasks) {
-            for (Map.Entry<TaskRequest<T>, List<Assignment<T>>> entry : viableAssignmentListMap.entrySet()) {
-                TaskRequest<T> task = entry.getKey();
-                List<Assignment<T>> assignmentList = entry.getValue();
+            for (Map.Entry<TaskRequest<T,W>, List<Assignment<T,W>>> entry : viableAssignmentListMap.entrySet()) {
+                TaskRequest<T,W> task = entry.getKey();
+                List<Assignment<T,W>> assignmentList = entry.getValue();
                 if (!assignmentList.isEmpty()) {
-                    Assignment<T> nextAssignment = assignmentList.remove(0);
+                    Assignment<T,W> nextAssignment = assignmentList.remove(0);
                     assignmentListVoidOrder.add(nextAssignment);
                 } else {
                     tasksWithNoMoreAssignments.add(task);
@@ -374,11 +374,11 @@ public class HungarianGroupingAllocator<T> {
 
         if (assignmentListVoidOrder.isEmpty()) return false;
 
-        Comparator<Assignment<T>> marginalCostLevel = getMarginalCostLevelComparator(initialCostMatrix);
-        Comparator<Assignment<T>> indexComparator = Comparator.comparingInt(assignmentListVoidOrder::indexOf);
+        Comparator<Assignment<T,W>> marginalCostLevel = getMarginalCostLevelComparator(initialCostMatrix);
+        Comparator<Assignment<T,W>> indexComparator = Comparator.comparingInt(assignmentListVoidOrder::indexOf);
 
 
-        TreeSet<Assignment<T>> assignmentTreeSet = new TreeSet<>(
+        TreeSet<Assignment<T,W>> assignmentTreeSet = new TreeSet<>(
                 marginalCostLevel.thenComparing(indexComparator)
         );
 
@@ -391,8 +391,8 @@ public class HungarianGroupingAllocator<T> {
         return true;
     }
 
-    private Comparator<Assignment<T>> getMarginalCostLevelComparator(CostMatrixWorkerGroupings<T> initialCostMatrix) {
-        Comparator<Assignment<T>> marginalCostComparator = (assignment1, assignment2) -> {
+    private Comparator<Assignment<T,W>> getMarginalCostLevelComparator(CostMatrixWorkerGroupings<T,W> initialCostMatrix) {
+        Comparator<Assignment<T,W>> marginalCostComparator = (assignment1, assignment2) -> {
             double assignmentCost1 = initialCostMatrix.getAssignmentCost(assignment1);
             double assignmentCost2 = initialCostMatrix.getAssignmentCost(assignment2);
             if (assignmentCost1 < 0)
@@ -405,8 +405,8 @@ public class HungarianGroupingAllocator<T> {
     }
 
     @NotNull
-    private static <T> Comparator<Assignment<T>> getRiskLevelComparator(Map<Assignment<T>, Integer> highRiskAssignmentMap) {
-        Comparator<Assignment<T>> assignmentRiskLevel = (assignment1, assignment2) -> {
+    private static <T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> Comparator<Assignment<T,W>> getRiskLevelComparator(Map<Assignment<T,W>, Integer> highRiskAssignmentMap) {
+        Comparator<Assignment<T,W>> assignmentRiskLevel = (assignment1, assignment2) -> {
             Integer risk1 = highRiskAssignmentMap.get(assignment1);
             Integer risk2 = highRiskAssignmentMap.get(assignment2);
             if (risk1 == null) {
@@ -420,16 +420,16 @@ public class HungarianGroupingAllocator<T> {
         return assignmentRiskLevel;
     }
 
-    private Set<Assignment<T>> convertToHypotheticalAssignments(TaskRequest<T> task, Set<WorkerGrouping<T>> set) {
+    private Set<Assignment<T,W>> convertToHypotheticalAssignments(TaskRequest<T,W> task, Set<WorkerGrouping<T,W>> set) {
         return set.stream().map(tWorkerGrouping -> new Assignment<>(task, tWorkerGrouping)).collect(Collectors.toSet());
     }
 
-    private TreeSet<Assignment<T>> putAssignmentsInRowColumnSumOrder(Set<Assignment<T>> unviableAssignmentSet) {
-        Comparator<Assignment<T>> assignmentComparator = getAssignmentComparator();
+    private TreeSet<Assignment<T,W>> putAssignmentsInRowColumnSumOrder(Set<Assignment<T,W>> unviableAssignmentSet) {
+        Comparator<Assignment<T,W>> assignmentComparator = getAssignmentComparator();
 
-        TreeSet<Assignment<T>> assignmentTreeSet = new TreeSet<>(assignmentComparator);
+        TreeSet<Assignment<T,W>> assignmentTreeSet = new TreeSet<>(assignmentComparator);
 
-        Set<Assignment<T>> actualTaskAssignments = unviableAssignmentSet.stream().filter(this::doNothingTaskFilter).collect(Collectors.toSet());
+        Set<Assignment<T,W>> actualTaskAssignments = unviableAssignmentSet.stream().filter(this::doNothingTaskFilter).collect(Collectors.toSet());
 
         assignmentTreeSet.addAll(actualTaskAssignments);
 
@@ -437,7 +437,7 @@ public class HungarianGroupingAllocator<T> {
     }
 
     @NotNull
-    private Comparator<Assignment<T>> getAssignmentComparator() {
+    private Comparator<Assignment<T,W>> getAssignmentComparator() {
         return (assignment1, assignment2) -> {
             double crossedSum1 = sumRowAndColumnForAssignment(assignment1);
             double crossedSum2 = sumRowAndColumnForAssignment(assignment2);
@@ -446,27 +446,27 @@ public class HungarianGroupingAllocator<T> {
         };
     }
 
-    private Assignment<T> findLowestRowColumnSum(CostMatrixWorkerGroupings<T> costMatrix) {
-        Set<Assignment<T>> costMatrixAssignments = costMatrix.getAssignments();
+    private Assignment<T,W> findLowestRowColumnSum(CostMatrixWorkerGroupings<T,W> costMatrix) {
+        Set<Assignment<T,W>> costMatrixAssignments = costMatrix.getAssignments();
         double bestSum = Double.MAX_VALUE;
-        Assignment<T> lowestSummedAssignment = null;
-        for (Assignment<T> currentAssignment : costMatrixAssignments) {
+        Assignment<T,W> lowestSummedAssignment = null;
+        for (Assignment<T,W> currentAssignment : costMatrixAssignments) {
             double currentSum = sumRowAndColumnForAssignment(currentAssignment);
             if (currentSum < bestSum) lowestSummedAssignment = currentAssignment;
         }
         return lowestSummedAssignment;
     }
 
-    public double sumRowAndColumnForAssignment(Assignment<T> assignment) {
+    public double sumRowAndColumnForAssignment(Assignment<T,W> assignment) {
         double sum = 0D;
-        TaskRequest<T> task = assignment.task();
-        WorkerGrouping<T> tWorkerGrouping = assignment.workerGrouping();
-        for (WorkerGrouping<T> worker : this.workers) {
+        TaskRequest<T,W> task = assignment.task();
+        WorkerGrouping<T,W> tWorkerGrouping = assignment.workerGrouping();
+        for (WorkerGrouping<T,W> worker : this.workers) {
             double cost = task.getCost(worker);
             if (cost < Double.POSITIVE_INFINITY)
                 sum += cost;
         }
-        for (TaskRequest<T> taskRequest : this.taskRequests) {
+        for (TaskRequest<T,W> taskRequest : this.taskRequests) {
             if (taskRequest == task) continue;
             double cost = taskRequest.getCost(tWorkerGrouping);
             if (cost < Double.POSITIVE_INFINITY)
@@ -476,18 +476,18 @@ public class HungarianGroupingAllocator<T> {
     }
 
     private boolean checkForUnviableAssignments() {
-        Set<Assignment<T>> assignments = new HashSet<>(activeCostMatrix.getAssignments());
+        Set<Assignment<T,W>> assignments = new HashSet<>(activeCostMatrix.getAssignments());
 
 
         return failedAssignmentBranches.contains(assignments);
 
     }
 
-    public Set<Assignment<T>> getAssignedTasks() {
+    public Set<Assignment<T,W>> getAssignedTasks() {
         return confirmedAssignmentSet.stream().filter(assignment -> !assignment.task().getClass().equals(DoNothingTask.class)).collect(Collectors.toUnmodifiableSet());
     }
 
-    protected void addUnviableAssignmentSet(Set<Assignment<T>> unviableSet) {
+    protected void addUnviableAssignmentSet(Set<Assignment<T,W>> unviableSet) {
         if (unviableSet.isEmpty())
             return;
         failedAssignmentBranches.add(unviableSet);
@@ -542,7 +542,7 @@ public class HungarianGroupingAllocator<T> {
         return viability;
     }
 
-    private boolean doNothingTaskFilter(Assignment<T> assignment) {
+    private boolean doNothingTaskFilter(Assignment<T,W> assignment) {
         boolean doNothing = assignment.task().getClass().equals(DoNothingTask.class);
         if (doNothing) {
             System.out.println("Removing do nothing!");
@@ -558,7 +558,7 @@ public class HungarianGroupingAllocator<T> {
         UNKNOWN_ERROR, LIVE
     }
 
-    private Comparator<Set<Assignment<T>>> getAssignmentSetComparator() {
+    private Comparator<Set<Assignment<T,W>>> getAssignmentSetComparator() {
         return (set1, set2) -> {
             int sizeComparison = set1.size() - set2.size();
             return sizeComparison != 0 ? sizeComparison : set1.hashCode() - set2.hashCode();

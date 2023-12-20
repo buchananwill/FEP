@@ -1,27 +1,29 @@
 package com.futuredyme.Data.HungarianAuction.WorkerElements;
 
+import com.futuredyme.Data.HungarianAuction.TaskElements.TaskSource;
+
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
-public class WorkerPool<T> {
+public class WorkerPool<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
     private final static AtomicInteger workerPoolCounter = new AtomicInteger(0);
 
     private final int id;
-    private final Set<Worker<T>> availableWorkers;
+    private final Set<Worker<T,W>> availableWorkers;
 
-    private final Set<WorkerGrouping<T>> validWorkerGroupings = new HashSet<>();
+    private final Set<WorkerGrouping<T,W>> validWorkerGroupings = new HashSet<>();
 
-    private final Set<Worker<T>> assignedWorkers;
-    private Set<WorkerDomain<T>> domains;
+    private final Set<Worker<T,W>> assignedWorkers;
+    private Set<WorkerDomain<T,W>> domains;
 
-    public WorkerPool(Set<? extends Worker<T>> availableWorkers) {
+    public WorkerPool(Set<? extends Worker<T,W>> availableWorkers) {
         this.availableWorkers = new HashSet<>(availableWorkers);
         assignedWorkers = new HashSet<>();
         id = workerPoolCounter.incrementAndGet();
     }
 
-    public boolean assignWorker(Worker<T> worker) {
+    public boolean assignWorker(Worker<T,W> worker) {
         if (availableWorkers.remove(worker)) {
             assignedWorkers.add(worker);
             return true;
@@ -36,18 +38,18 @@ public class WorkerPool<T> {
     }
 
 
-    public Set<WorkerGrouping<T>> getAvailableWorkerGroupings(int groupingSize) {
+    public Set<WorkerGrouping<T,W>> getAvailableWorkerGroupings(int groupingSize) {
 
-        HashSet<WorkerGrouping<T>> validWorkerGroupings = new HashSet<>(this.validWorkerGroupings.stream()
+        HashSet<WorkerGrouping<T,W>> validWorkerGroupings = new HashSet<>(this.validWorkerGroupings.stream()
                 .filter(tWorkerGrouping -> tWorkerGrouping.getSize() == groupingSize)
                 .toList()
         );
 
-        HashSet<WorkerGrouping<T>> availableWorkerGroupings = new HashSet<>();
+        HashSet<WorkerGrouping<T,W>> availableWorkerGroupings = new HashSet<>();
 
-        for (WorkerGrouping<T> grouping: validWorkerGroupings) {
+        for (WorkerGrouping<T,W> grouping: validWorkerGroupings) {
             boolean addThisGrouping = true;
-            for (Worker<T> worker:grouping.getWorkers()
+            for (Worker<T,W> worker:grouping.getWorkers()
                  ) {
                 if (!availableWorkers.contains(worker)) {
                     addThisGrouping = false;
@@ -60,21 +62,21 @@ public class WorkerPool<T> {
 
     }
 
-    public Map<WorkerDomain<T>, Set<WorkerGrouping<T>>> getAvailableWorkerGroupings(int groupingSize, int minimumDomainNumber, Set<WorkerDomain<T>> feasibleDomains) {
-        Set<WorkerGrouping<T>> availableWorkerGroupings = getAvailableWorkerGroupings(groupingSize);
+    public Map<WorkerDomain<T,W>, Set<WorkerGrouping<T,W>>> getAvailableWorkerGroupings(int groupingSize, int minimumDomainNumber, Set<WorkerDomain<T,W>> feasibleDomains) {
+        Set<WorkerGrouping<T,W>> availableWorkerGroupings = getAvailableWorkerGroupings(groupingSize);
 
         // Map feasible domains to their available workerGrouping.
-        Map<WorkerDomain<T>, Set<WorkerGrouping<T>>> availableWorkersByDomain = domains.stream().filter(feasibleDomains::contains)
+        Map<WorkerDomain<T,W>, Set<WorkerGrouping<T,W>>> availableWorkersByDomain = domains.stream().filter(feasibleDomains::contains)
                 .collect(Collectors.toMap(
                 domain -> domain,
                 domain -> {
-                    Set<WorkerGrouping<T>> workerSet = new HashSet<>(domain.getAllSubDomains());
+                    Set<WorkerGrouping<T,W>> workerSet = new HashSet<>(domain.getAllSubDomains());
                     workerSet.retainAll(availableWorkerGroupings);
                     return workerSet;
                 }
         ));
 
-        Map<WorkerDomain<T>, Set<WorkerGrouping<T>>> workerDomainSetMap = new HashMap<>();
+        Map<WorkerDomain<T,W>, Set<WorkerGrouping<T,W>>> workerDomainSetMap = new HashMap<>();
 
         while(workerDomainSetMap.size() < minimumDomainNumber) {
             int mostDomainAvailability = availableWorkersByDomain.values().stream().map(Set::size).max(Comparator.naturalOrder()).orElse(0);
@@ -82,10 +84,10 @@ public class WorkerPool<T> {
                 return null;
             }
 
-            Set<WorkerDomain<T>> workerDomains = new HashSet<>(availableWorkersByDomain.keySet());
-            for (WorkerDomain<T> domain: workerDomains
+            Set<WorkerDomain<T,W>> workerDomains = new HashSet<>(availableWorkersByDomain.keySet());
+            for (WorkerDomain<T,W> domain: workerDomains
                  ) {
-                Set<WorkerGrouping<T>> workerGroupings = availableWorkersByDomain.get(domain);
+                Set<WorkerGrouping<T,W>> workerGroupings = availableWorkersByDomain.get(domain);
                 if (workerGroupings.size()==mostDomainAvailability) {
                     workerDomainSetMap.put(domain, workerGroupings);
                     availableWorkersByDomain.remove(domain);
@@ -97,13 +99,13 @@ public class WorkerPool<T> {
 
     }
 
-    public void assignAll(List<WorkerGrouping<T>> assignedWorkers) {
+    public void assignAll(List<WorkerGrouping<T,W>> assignedWorkers) {
         assignedWorkers.stream()
                 .flatMap(workerGrouping -> workerGrouping.getWorkers().stream())
                 .forEach(this::assignWorker);
     }
 
-    public void unassignWorker(Worker<T> worker) {
+    public void unassignWorker(Worker<T,W> worker) {
         assignedWorkers.remove(worker);
         availableWorkers.add(worker);
     }
@@ -112,7 +114,7 @@ public class WorkerPool<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        WorkerPool<?> that = (WorkerPool<?>) o;
+        WorkerPool<?, ?> that = (WorkerPool<?, ?>) o;
         return id == that.getId();
     }
 
@@ -125,11 +127,11 @@ public class WorkerPool<T> {
         return Objects.hash(id);
     }
 
-    public boolean addValidWorkerGroupings(Set<WorkerGrouping<T>> lessonTimeWorkers) {
+    public boolean addValidWorkerGroupings(Set<WorkerGrouping<T,W>> lessonTimeWorkers) {
         return validWorkerGroupings.addAll(lessonTimeWorkers);
     }
 
-    public void setDomains(Set<WorkerDomain<T>> tessellationBoxDomains) {
+    public void setDomains(Set<WorkerDomain<T,W>> tessellationBoxDomains) {
         this.domains = tessellationBoxDomains;
         addValidWorkerGroupings(tessellationBoxDomains.stream()
                 .map(WorkerDomain::getAllSubDomains)

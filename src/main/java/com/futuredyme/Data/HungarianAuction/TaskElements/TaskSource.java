@@ -6,14 +6,14 @@ import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
 import java.util.List;
 import java.util.Set;
 
-public interface TaskSource<T> {
+public interface TaskSource<T extends TaskSource<T,W>, W extends WorkerGrouping<T, W>> {
 
-    TaskRequest<T> getLargestUnallocatedTask();
-    TaskRequest<T> getTaskOfSize(int size);
-    void receiveWorkerGrouping(WorkerGrouping<T> workerGrouping, EntryToken<T> entryToken);
-    void recallWorkerGrouping(WorkerGrouping<T> workerGrouping, EntryToken<T> entryToken);
+    TaskRequest<T, W> getLargestUnallocatedTask();
+    TaskRequest<T, W> getTaskOfSize(int size);
+    void receiveWorkerGrouping(WorkerGrouping<T, W> workerGrouping, EntryToken<T, W> entryToken);
+    void recallWorkerGrouping(WorkerGrouping<T, W> workerGrouping, EntryToken<T, W> entryToken);
 
-    List<EntryToken<T>> getUnfulfilledTokens();
+    List<EntryToken<T, W>> getUnfulfilledTokens();
 
     boolean hasTokensOfSize(int tokenSize);
 
@@ -26,10 +26,10 @@ public interface TaskSource<T> {
 
     int countTokensOfSize(int tokenSize);
 
-    Set<WorkerDomain<T>> getUnusedDomains();
+    Set<WorkerDomain<T, W>> getUnusedDomains();
 
 
-    void rebateToken(EntryToken<T> entryToken);
+    void rebateToken(EntryToken<T, W> entryToken);
 
     List<T> getNodeLinks();
 }

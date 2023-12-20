@@ -10,7 +10,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-public class CycleFactoryWorkerGrouping implements WorkerGrouping<CycleFactory> {
+public class CycleFactoryWorkerGrouping implements WorkerGrouping<CycleFactory, CycleFactoryWorkerGrouping> {
 
     private final CycleSubspanGroup cycleSubSpanGroup;
     private Double scarcityFactor = 1D;
@@ -20,7 +20,7 @@ public class CycleFactoryWorkerGrouping implements WorkerGrouping<CycleFactory> 
     }
 
     @Override
-    public Set<Worker<CycleFactory>> getWorkers() {
+    public Set<Worker<CycleFactory, CycleFactoryWorkerGrouping>> getWorkers() {
         return cycleSubSpanGroup.getCycleSubSpans().stream().map(CycleFactoryWorker::new).collect(Collectors.toSet());
     }
 
@@ -40,19 +40,19 @@ public class CycleFactoryWorkerGrouping implements WorkerGrouping<CycleFactory> 
     }
 
     @Override
-    public TaskCost calculateMaxWorkerCost(TaskRequest<CycleFactory> taskRequest) {
+    public TaskCost calculateMaxWorkerCost(TaskRequest<CycleFactory, CycleFactoryWorkerGrouping> taskRequest) {
         CycleFactory cycleFactory = (CycleFactory) taskRequest.getTaskSource();
         double cost = cycleFactory.offerFee(this.cycleSubSpanGroup);
         return new TaskCost(cost);
     }
 
     @Override
-    public TaskCost calculateMinWorkerCost(TaskRequest<CycleFactory> taskRequest) {
+    public TaskCost calculateMinWorkerCost(TaskRequest<CycleFactory, CycleFactoryWorkerGrouping> taskRequest) {
         return null;
     }
 
     @Override
-    public TaskCost calculateTotalCost(TaskRequest<CycleFactory> taskRequest) {
+    public TaskCost calculateTotalCost(TaskRequest<CycleFactory, CycleFactoryWorkerGrouping> taskRequest) {
         CycleFactory taskSource = (CycleFactory) taskRequest.getTaskSource();
         double fee = taskSource.offerFee(this.cycleSubSpanGroup);
         TaskCost taskCost = new TaskCost(fee);

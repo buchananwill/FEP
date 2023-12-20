@@ -2,11 +2,13 @@ package com.futuredyme.Data.EducationScheduling.Carousel;
 
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.HungarianAuction.TaskElements.EntryToken;
+import com.futuredyme.Data.HungarianAuction.TaskElements.TaskSource;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
 
 import java.util.HashMap;
 import java.util.Map;
 
-public class FlexibleEntryToken<T>  extends EntryToken<T>{
+public class FlexibleEntryToken<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>>  extends EntryToken<T, W>{
 
     public CycleSubspanGroup getOptimalGroup(CycleSubspanGroup cycleSubspanGroup) {
         return optimalGroupMap.get(cycleSubspanGroup);
@@ -14,18 +16,18 @@ public class FlexibleEntryToken<T>  extends EntryToken<T>{
 
     private Map<CycleSubspanGroup, CycleSubspanGroup> optimalGroupMap = new HashMap<>();
 
-    public EntryToken<T> getEntryToken() {
+    public EntryToken<T, W> getEntryToken() {
         return entryToken;
     }
 
-    private final EntryToken<T> entryToken;
+    private final EntryToken<T, W> entryToken;
 
 
     /**
      * With serial numbers - a traceable audit trail for the allocation process.
      *
      */
-    public FlexibleEntryToken(int sizeOfThisToken, EntryToken<T> undersizedEntryToken) {
+    public FlexibleEntryToken(int sizeOfThisToken, EntryToken<T, W> undersizedEntryToken) {
         super(sizeOfThisToken);
         this.entryToken = undersizedEntryToken;
     }

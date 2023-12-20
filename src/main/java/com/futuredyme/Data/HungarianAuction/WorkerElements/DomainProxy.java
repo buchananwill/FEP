@@ -2,11 +2,12 @@ package com.futuredyme.Data.HungarianAuction.WorkerElements;
 
 import com.futuredyme.Data.HungarianAuction.TaskElements.TaskCost;
 import com.futuredyme.Data.HungarianAuction.TaskElements.TaskRequest;
+import com.futuredyme.Data.HungarianAuction.TaskElements.TaskSource;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class DomainProxy<T> implements WorkerGrouping<T> {
+public class DomainProxy<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> implements WorkerGrouping<T, W> {
     @Override
     public void setScarcityFactor(double scarcityFactor) {
 
@@ -20,12 +21,12 @@ public class DomainProxy<T> implements WorkerGrouping<T> {
 
 
     private final int proxySize;
-    private final Set<WorkerGrouping<T>> proxySet;
-    Map<TaskRequest<T>, WorkerGrouping<T>> optimalWorkerMap = new HashMap<>();
-    Map<TaskRequest<T>, TaskCost> bestCostMap = new HashMap<>();
+    private final Set<WorkerGrouping<T,W>> proxySet;
+    Map<TaskRequest<T,W>, WorkerGrouping<T,W>> optimalWorkerMap = new HashMap<>();
+    Map<TaskRequest<T,W>, TaskCost> bestCostMap = new HashMap<>();
 
 
-    public DomainProxy(Set<WorkerGrouping<T>> proxySet, int proxySize) {
+    public DomainProxy(Set<WorkerGrouping<T,W>> proxySet, int proxySize) {
         this.proxySet = Set.copyOf(proxySet);
         this.proxySize = proxySize;
     }
@@ -33,7 +34,7 @@ public class DomainProxy<T> implements WorkerGrouping<T> {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof DomainProxy<?> that)) return false;
+        if (!(o instanceof DomainProxy<?, ?> that)) return false;
         return proxySize == that.getProxySize() && Objects.equals(proxySet, that.proxySet);
     }
 
@@ -47,7 +48,7 @@ public class DomainProxy<T> implements WorkerGrouping<T> {
     }
 
     @Override
-    public Set<Worker<T>> getWorkers() {
+    public Set<Worker<T,W>> getWorkers() {
         return proxySet.stream().map(WorkerGrouping::getWorkers).flatMap(Set::stream).collect(Collectors.toSet());
     }
 
@@ -57,19 +58,19 @@ public class DomainProxy<T> implements WorkerGrouping<T> {
     }
 
     @Override
-    public TaskCost calculateMaxWorkerCost(TaskRequest<T> taskRequest) {
+    public TaskCost calculateMaxWorkerCost(TaskRequest<T,W> taskRequest) {
         return null;
     }
 
     @Override
-    public TaskCost calculateMinWorkerCost(TaskRequest<T> taskRequest) {
+    public TaskCost calculateMinWorkerCost(TaskRequest<T,W> taskRequest) {
         return null;
     }
 
     @Override
-    public TaskCost calculateTotalCost(TaskRequest<T> taskRequest) {
+    public TaskCost calculateTotalCost(TaskRequest<T,W> taskRequest) {
         if (bestCostMap.containsKey(taskRequest)) return bestCostMap.get(taskRequest);
-        for (WorkerGrouping<T> workerG : proxySet) {
+        for (WorkerGrouping<T,W> workerG : proxySet) {
             TaskCost taskCost = workerG.calculateTotalCost(taskRequest);
             if (!optimalWorkerMap.containsKey(taskRequest)) {
                 bestCostMap.put(taskRequest, taskCost);
@@ -82,9 +83,10 @@ public class DomainProxy<T> implements WorkerGrouping<T> {
         return bestCostMap.get(taskRequest);
     }
 
-    public WorkerGrouping<T> getOptimalWorkerGrouping(TaskRequest<T> task) {
+    public WorkerGrouping<T,W> getOptimalWorkerGrouping(TaskRequest<T,W> task) {
         return optimalWorkerMap.get(task);
     }
+
 
     @Override
     public String toString() {

@@ -1,5 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.DataAnalysis;
 
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorkerGrouping;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.KnowledgeDomainBandwidthToken;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
@@ -40,7 +41,7 @@ public class Benchmark {
         );
 
 
-        ArrayList<TessellationBox<CycleFactory>> masterTeacherBoxList = new ArrayList<>();
+        ArrayList<TessellationBox<CycleFactory, CycleFactoryWorkerGrouping>> masterTeacherBoxList = new ArrayList<>();
 
         Map<KnowledgeDomain, Set<ServiceProductCycle>> groupedCycles = cycleRegistry.stream()
                 .collect(Collectors.groupingBy(ServiceProductCycle::getSubject, Collectors.toSet()
@@ -74,11 +75,11 @@ public class Benchmark {
                 }
             }
             logger.info("Number of periods in " + cyclesList.size() + " " + key + " cycles: " + cyclesList.stream().mapToInt(ServiceProductCycle::getSize).sum());
-            List<CanTessellate<CycleFactory>> nextUntessellatedList = new ArrayList<>(cyclesList);
-            TessellationSolver<CycleFactory> myFirstTessellator = new CycleBoxTessellatorV2(key, queryEngine);
+            List<CanTessellate<CycleFactory, CycleFactoryWorkerGrouping>> nextUntessellatedList = new ArrayList<>(cyclesList);
+            TessellationSolver<CycleFactory, CycleFactoryWorkerGrouping> myFirstTessellator = new CycleBoxTessellatorV2(key, queryEngine);
             logger.info("Beginning Tessellation");
             if (myFirstTessellator.solve(nextUntessellatedList, ARBITRARY_JUDD_CONTACT_TIME_LIMIT)) {
-                Set<TessellationBox<CycleFactory>> boxTessellatorSet = myFirstTessellator.getTessellatedItems();
+                Set<TessellationBox<CycleFactory, CycleFactoryWorkerGrouping>> boxTessellatorSet = myFirstTessellator.getTessellatedItems();
                 int numBoxes = boxTessellatorSet.size();
                 logger.info("Number of boxes created: " + numBoxes);
                 Set<MultiLayerCycleBox> subjectCycleBoxSet = boxTessellatorSet

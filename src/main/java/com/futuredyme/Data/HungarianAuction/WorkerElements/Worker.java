@@ -2,12 +2,13 @@ package com.futuredyme.Data.HungarianAuction.WorkerElements;
 
 import com.futuredyme.Data.HungarianAuction.TaskElements.TaskCost;
 import com.futuredyme.Data.HungarianAuction.TaskElements.TaskRequest;
+import com.futuredyme.Data.HungarianAuction.TaskElements.TaskSource;
 
-public interface Worker<T> extends Comparable<Worker<T>> {
+public interface Worker<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> extends Comparable<Worker<T, W>> {
 
     /**
      * Must return positive infinity if a worker is unable to carry out a task.
      */
-    TaskCost calculateBaseCost(TaskRequest<T> taskRequest);
+    TaskCost calculateBaseCost(TaskRequest<T, W> taskRequest);
 
 }

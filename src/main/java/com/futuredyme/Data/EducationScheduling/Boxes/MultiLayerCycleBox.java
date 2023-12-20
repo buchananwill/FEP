@@ -1,6 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorkerGrouping;
 import com.futuredyme.Data.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Data.Tessellation.CanTessellate;
@@ -26,7 +27,7 @@ public class MultiLayerCycleBox extends AbstractCycleBox {
     protected final Set<AbstractCycleBox> childBoxes = new HashSet<>();
 
 
-    public MultiLayerCycleBox(Set<WorkerDomain<CycleFactory>> workerDomains) {
+    public MultiLayerCycleBox(Set<WorkerDomain<CycleFactory, CycleFactoryWorkerGrouping>> workerDomains) {
         super(workerDomains);
     }
 
@@ -36,19 +37,19 @@ public class MultiLayerCycleBox extends AbstractCycleBox {
     }
 
     @Override
-    public boolean contains(CanTessellate<CycleFactory> iCanTessellate) {
-        Set<CanTessellate<CycleFactory>> contents = getContents();
+    public boolean contains(CanTessellate<CycleFactory, CycleFactoryWorkerGrouping> iCanTessellate) {
+        Set<CanTessellate<CycleFactory, CycleFactoryWorkerGrouping>> contents = getContents();
         return contents.contains(iCanTessellate);
     }
 
     @Override
-    public @NotNull Set<CanTessellate<CycleFactory>> getContents() {
+    public @NotNull Set<CanTessellate<CycleFactory, CycleFactoryWorkerGrouping>> getContents() {
         return Collections.unmodifiableSet(cyclesAtThisLevel);
     }
 
     @Override
-    public Set<Worker<CycleFactory>> getMappedWorkersIncludingChildren() {
-        Set<Worker<CycleFactory>> timetablePeriods = workerToOccupierMap.isEmpty() ?
+    public Set<Worker<CycleFactory, CycleFactoryWorkerGrouping>> getMappedWorkersIncludingChildren() {
+        Set<Worker<CycleFactory, CycleFactoryWorkerGrouping>> timetablePeriods = workerToOccupierMap.isEmpty() ?
                 new HashSet<>() : new HashSet<>(workerToOccupierMap.keySet());
         if (!childBoxes.isEmpty()) {
             childBoxes.stream()
@@ -59,8 +60,8 @@ public class MultiLayerCycleBox extends AbstractCycleBox {
     }
 
     @Override @NotNull
-    public Set<CanTessellate<CycleFactory>> getContentsIncludingChildren() {
-        Set<CanTessellate<CycleFactory>> allContentsIncludingChildren = cyclesAtThisLevel.isEmpty() ?
+    public Set<CanTessellate<CycleFactory, CycleFactoryWorkerGrouping>> getContentsIncludingChildren() {
+        Set<CanTessellate<CycleFactory, CycleFactoryWorkerGrouping>> allContentsIncludingChildren = cyclesAtThisLevel.isEmpty() ?
                 new HashSet<>() : new HashSet<>(cyclesAtThisLevel);
         if (!childBoxes.isEmpty()) childBoxes.stream()
                 .map(TessellationBox::getContentsIncludingChildren)
@@ -92,7 +93,7 @@ public class MultiLayerCycleBox extends AbstractCycleBox {
         }
         return boxAligned;
     }
-    public boolean unAlignBox(TessellationBox<CycleFactory> boxToUnAlign) {
+    public boolean unAlignBox(TessellationBox<CycleFactory, CycleFactoryWorkerGrouping> boxToUnAlign) {
         boolean process = childBoxes.remove(boxToUnAlign);
         if (process) {
             boxToUnAlign.clearParent();

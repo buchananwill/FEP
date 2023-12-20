@@ -24,20 +24,20 @@ import java.util.concurrent.atomic.AtomicInteger;
  * The actual allocation decision is deferred to the Hungarian Algorithm.
  */
 
-public class AllocationAuction<T> {
+public class AllocationAuction<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
 
     private static final AtomicInteger auctionCounter = new AtomicInteger(0);
     private final int id;
     private final int taskSize;
-    private final TaskBatch<T> taskBatch;
-    private final WorkerPool<T> workerPool;
-    private final List<Set<Assignment<T>>> unviableAssignmentSets = new ArrayList<>();
-    private HungarianGroupingAllocator<T> hungarianGroupingAllocator = null;
-    private AuctionResult<T> currentResult;
+    private final TaskBatch<T,W> taskBatch;
+    private final WorkerPool<T,W> workerPool;
+    private final List<Set<Assignment<T,W>>> unviableAssignmentSets = new ArrayList<>();
+    private HungarianGroupingAllocator<T,W> hungarianGroupingAllocator = null;
+    private AuctionResult<T,W> currentResult;
     private AuctionState currentState;
     private String failureMessage = "";
 
-    public AllocationAuction(WorkerPool<T> workerPool, @NotNull TaskBatch<T> taskBatch) {
+    public AllocationAuction(WorkerPool<T,W> workerPool, @NotNull TaskBatch<T,W> taskBatch) {
         this.taskBatch = taskBatch;
         taskBatch.getTasks().forEach(TaskRequest::resetAllCosts);
         this.workerPool = workerPool;
@@ -58,7 +58,7 @@ public class AllocationAuction<T> {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof AllocationAuction<?> that)) return false;
+        if (!(o instanceof AllocationAuction<?, ?> that)) return false;
         return id == that.getId();
     }
 
@@ -71,8 +71,8 @@ public class AllocationAuction<T> {
         return "AllocationAuction{" + "auctionId=" + id + ", taskBatch=" + taskBatch + '}';
     }
 
-    public void addUnviableAssignmentSet(Set<Assignment<T>> unviableAssignmentSet) {
-        Set<Set<Assignment<T>>> sets = new HashSet<>(unviableAssignmentSets);
+    public void addUnviableAssignmentSet(Set<Assignment<T,W>> unviableAssignmentSet) {
+        Set<Set<Assignment<T,W>>> sets = new HashSet<>(unviableAssignmentSets);
         if (sets.contains(unviableAssignmentSet)) return;
         unviableAssignmentSets.add(unviableAssignmentSet);
     }
@@ -158,10 +158,10 @@ public class AllocationAuction<T> {
     }
 
     private void initializeHungarianGroupingAllocator() {
-        List<WorkerGrouping<T>> workerList = new ArrayList<>(this.workerPool.getAvailableWorkerGroupings(taskSize));
+        List<WorkerGrouping<T,W>> workerList = new ArrayList<>(this.workerPool.getAvailableWorkerGroupings(taskSize));
 
         //  Use Hungarian Algorithm to Allocate tasks.
-        List<TaskRequest<T>> taskRequestList = new ArrayList<>(taskBatch.getTasks());
+        List<TaskRequest<T,W>> taskRequestList = new ArrayList<>(taskBatch.getTasks());
 
         this.hungarianGroupingAllocator = new HungarianGroupingAllocator<>(workerList, taskRequestList, taskSize);
 
@@ -171,19 +171,19 @@ public class AllocationAuction<T> {
         }
     }
 
-    public AuctionResult<T> getResult() {
+    public AuctionResult<T,W> getResult() {
         return this.currentResult;
     }
 
     public void rebateTaskSources() {
         taskBatch.getTasks().forEach(taskRequest -> {
-            TaskSource<T> taskSource = taskRequest.getTaskSource();
-            EntryToken<T> entryToken = taskRequest.getEntryToken();
+            TaskSource<T,W> taskSource = taskRequest.getTaskSource();
+            EntryToken<T,W> entryToken = taskRequest.getEntryToken();
             taskSource.rebateToken(entryToken);
         });
     }
 
-    public WorkerPool<T> getWorkerPool() {
+    public WorkerPool<T,W> getWorkerPool() {
         return this.workerPool;
     }
 

@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
-public class TestTask implements TaskSource<Integer> {
+public class TestTask implements TaskSource<TestTask, TestWorker> {
 
     private final static AtomicInteger taskSourceCounter = new AtomicInteger();
 
@@ -27,12 +27,12 @@ public class TestTask implements TaskSource<Integer> {
     }
 
     @Override
-    public void receiveWorkerGrouping(WorkerGrouping<Integer> workerGrouping, EntryToken<Integer> entryToken) {
+    public void receiveWorkerGrouping(WorkerGrouping<TestTask, TestWorker> workerGrouping, EntryToken<TestTask, TestWorker> entryToken) {
 
     }
 
     @Override
-    public List<EntryToken<Integer>> getUnfulfilledTokens() {
+    public List<EntryToken<TestTask, TestWorker>> getUnfulfilledTokens() {
         return null;
     }
 
@@ -43,12 +43,12 @@ public class TestTask implements TaskSource<Integer> {
     }
 
     @Override
-    public void recallWorkerGrouping(WorkerGrouping<Integer> workerGrouping, EntryToken<Integer> entryToken) {
+    public void recallWorkerGrouping(WorkerGrouping<TestTask, TestWorker> workerGrouping, EntryToken<TestTask, TestWorker> entryToken) {
 
     }
 
     @Override
-    public TaskRequest<Integer> getLargestUnallocatedTask() {
+    public TaskRequest<TestTask, TestWorker> getLargestUnallocatedTask() {
         return getTaskOfSize(1);
     }
 
@@ -73,22 +73,22 @@ public class TestTask implements TaskSource<Integer> {
     }
 
     @Override
-    public Set<WorkerDomain<Integer>> getUnusedDomains() {
+    public Set<WorkerDomain<TestTask, TestWorker>> getUnusedDomains() {
         return null;
     }
 
     @Override
-    public TaskRequest<Integer> getTaskOfSize(int size) {
+    public TaskRequest<TestTask, TestWorker> getTaskOfSize(int size) {
         return new TaskRequest<>(this, new EntryToken<>(1));
     }
 
     @Override
-    public void rebateToken(EntryToken<Integer> entryToken) {
+    public void rebateToken(EntryToken<TestTask, TestWorker> entryToken) {
 
     }
 
     @Override
-    public List<Integer> getNodeLinks() {
-        return List.of(id);
+    public List<TestTask> getNodeLinks() {
+        return List.of(this);
     }
 }

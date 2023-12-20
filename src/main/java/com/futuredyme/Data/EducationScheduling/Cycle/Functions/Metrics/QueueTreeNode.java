@@ -70,7 +70,7 @@ public class QueueTreeNode {
 
 
 
-    public QueueTreeNode(TaskBatch<CycleFactory> cycleFactoryTaskBatch, Integer nodeNumber, Integer successCount, Integer failureCount, BuildMetric buildMetric) {
+    public QueueTreeNode(TaskBatch<CycleFactory, CycleFactoryWorkerGrouping> cycleFactoryTaskBatch, Integer nodeNumber, Integer successCount, Integer failureCount, BuildMetric buildMetric) {
         this.id = UUID.randomUUID();
         this.nodeNumber = nodeNumber;
         this.successCount = successCount;
@@ -82,8 +82,8 @@ public class QueueTreeNode {
         generateNodeLinks(cycleFactoryTaskBatch);
     }
 
-    private void generateNodeLinks(TaskBatch<CycleFactory> cycleFactoryTaskBatch) {
-        Map<TaskSource<CycleFactory>, WorkerGrouping<CycleFactory>> collect = cycleFactoryTaskBatch.getOutcomes().stream().collect(Collectors.toMap(
+    private void generateNodeLinks(TaskBatch<CycleFactory, CycleFactoryWorkerGrouping> cycleFactoryTaskBatch) {
+        Map<TaskSource<CycleFactory, CycleFactoryWorkerGrouping>, WorkerGrouping<CycleFactory, CycleFactoryWorkerGrouping>> collect = cycleFactoryTaskBatch.getOutcomes().stream().collect(Collectors.toMap(
                 assignment -> assignment.task().getTaskSource(),
                 Assignment::workerGrouping
         ));
@@ -98,16 +98,16 @@ public class QueueTreeNode {
                 .forEach(serviceProductCycleNodeLinks::add);
     }
 
-    private static List<ServiceProductCycleNodeLink> extractNodeLinkLists(TaskRequest<CycleFactory> taskRequest, Map<TaskSource<CycleFactory>, WorkerGrouping<CycleFactory>> collect) {
+    private static List<ServiceProductCycleNodeLink> extractNodeLinkLists(TaskRequest<CycleFactory, CycleFactoryWorkerGrouping> taskRequest, Map<TaskSource<CycleFactory, CycleFactoryWorkerGrouping>, WorkerGrouping<CycleFactory, CycleFactoryWorkerGrouping>> collect) {
         if (collect.isEmpty()) return new ArrayList<>();
-        TaskSource<CycleFactory> taskSource = taskRequest.getTaskSource();
-        WorkerGrouping<CycleFactory> cycleFactoryWorkerGrouping = collect.get(taskSource);
+        TaskSource<CycleFactory, CycleFactoryWorkerGrouping> taskSource = taskRequest.getTaskSource();
+        WorkerGrouping<CycleFactory, CycleFactoryWorkerGrouping> cycleFactoryWorkerGrouping = collect.get(taskSource);
         List<CycleFactory> nodeLinks = taskSource.getNodeLinks();
         CycleSubspanGroup cycleSubspanGroup = null;
         if (cycleFactoryWorkerGrouping instanceof CycleFactoryWorkerGrouping factoryWorkerGrouping) {
             cycleSubspanGroup = factoryWorkerGrouping.getCycleSubspanGroup();
-        } else if (cycleFactoryWorkerGrouping instanceof DomainProxy<CycleFactory> domainProxy) {
-            WorkerGrouping<CycleFactory> optimalWorkerGrouping = domainProxy.getOptimalWorkerGrouping(taskRequest);
+        } else if (cycleFactoryWorkerGrouping instanceof DomainProxy<CycleFactory, CycleFactoryWorkerGrouping> domainProxy) {
+            WorkerGrouping<CycleFactory, CycleFactoryWorkerGrouping> optimalWorkerGrouping = domainProxy.getOptimalWorkerGrouping(taskRequest);
             if (optimalWorkerGrouping instanceof CycleFactoryWorkerGrouping factoryWorkerGrouping)
                 cycleSubspanGroup = factoryWorkerGrouping.getCycleSubspanGroup();
         } else throw new IllegalArgumentException("Incorrect type of Worker Grouping Supplied");

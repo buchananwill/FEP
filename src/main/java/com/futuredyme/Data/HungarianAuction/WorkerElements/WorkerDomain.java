@@ -2,6 +2,8 @@ package com.futuredyme.Data.HungarianAuction.WorkerElements;
 
 
 
+import com.futuredyme.Data.HungarianAuction.TaskElements.TaskSource;
+
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -9,30 +11,30 @@ import java.util.concurrent.atomic.AtomicInteger;
  * Use Domains in the WorkerPool to organise and limit the depth of allocation into any particular day.
  * U must stand for the CycleFactory, as in all the other instances. Change U to T?
  * */
-public class WorkerDomain<T> {
+public class WorkerDomain<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
     private static final AtomicInteger domainIDCounter = new AtomicInteger();
 
     private final int id;
 
 
 
-    Map<Worker<T>, Set<WorkerGrouping<T>>> unitToSubDomainMap = new HashMap<>();
+    Map<Worker<T,W>, Set<WorkerGrouping<T,W>>> unitToSubDomainMap = new HashMap<>();
 
 
-    private final Set<WorkerGrouping<T>> setOfWorkerGroupings = new HashSet<>();
+    private final Set<WorkerGrouping<T,W>> setOfWorkerGroupings = new HashSet<>();
 
-    private final Set<Worker<T>> unitsInThisDomain;
+    private final Set<Worker<T,W>> unitsInThisDomain;
 
 
-    public WorkerDomain(Set<Worker<T>> unitsInThisDomain) {
+    public WorkerDomain(Set<Worker<T,W>> unitsInThisDomain) {
         this.unitsInThisDomain = Set.copyOf(unitsInThisDomain);
         id = domainIDCounter.getAndIncrement();
     }
 
 
 
-    public boolean addSubDomain(WorkerGrouping<T> tWorkerGrouping) {
-        Set<Worker<T>> subDomainUnits = tWorkerGrouping.getWorkers();
+    public boolean addSubDomain(WorkerGrouping<T,W> tWorkerGrouping) {
+        Set<Worker<T,W>> subDomainUnits = tWorkerGrouping.getWorkers();
         if (unitsInThisDomain.containsAll(subDomainUnits)) {
             setOfWorkerGroupings.add(tWorkerGrouping);
             subDomainUnits.forEach(
@@ -43,18 +45,18 @@ public class WorkerDomain<T> {
         } else return false;
     }
 
-    public Set<Worker<T>> workersInThisDomain() {
+    public Set<Worker<T,W>> workersInThisDomain() {
         return unitsInThisDomain;
     }
 
-    public Set<WorkerGrouping<T>> getAllSubDomains() {
+    public Set<WorkerGrouping<T,W>> getAllSubDomains() {
         return new HashSet<>(setOfWorkerGroupings);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof WorkerDomain<?> domain)) return false;
+        if (!(o instanceof WorkerDomain<?, ?> domain)) return false;
         return id == domain.id;
     }
 

@@ -11,28 +11,28 @@ import org.jetbrains.annotations.NotNull;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public abstract class AbstractAuctionHouse<T> implements AuctionHouse<T> {
+public abstract class AbstractAuctionHouse<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> implements AuctionHouse<T,W> {
     // Initialise auction queue and finished auction list.
-    protected final Deque<AllocationAuction<T>> successfulAuctions = new ArrayDeque<>();
-    protected final Deque<AllocationAuction<T>> failedAuctions = new ArrayDeque<>();
+    protected final Deque<AllocationAuction<T,W>> successfulAuctions = new ArrayDeque<>();
+    protected final Deque<AllocationAuction<T,W>> failedAuctions = new ArrayDeque<>();
 
 
     @NotNull
-    protected static <T> WorkerPool<T> createProxyPool(int currentTokenSize, Map<WorkerDomain<T>, Set<WorkerGrouping<T>>> availableWorkerGroupings) {
-        WorkerPool<T> poolForThisAuction;
-        Set<DomainProxy<T>> domainProxies = availableWorkerGroupings.values().stream().map(workerGroupings -> new DomainProxy<>(workerGroupings, currentTokenSize)).collect(Collectors.toSet());
-        Set<WorkerGrouping<T>> workerGroupingSet = domainProxies.stream().map(domainProxy -> (WorkerGrouping<T>) domainProxy).collect(Collectors.toSet());
-        WorkerPool<T> proxyPool = new WorkerPool<>(domainProxies.stream().map(DomainProxy::getWorkers).flatMap(Set::stream).collect(Collectors.toSet()));
+    protected static <T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> WorkerPool<T, W> createProxyPool(int currentTokenSize, Map<WorkerDomain<T,W>, Set<WorkerGrouping<T,W>>> availableWorkerGroupings) {
+        WorkerPool<T,W> poolForThisAuction;
+        Set<DomainProxy<T,W>> domainProxies = availableWorkerGroupings.values().stream().map(workerGroupings -> new DomainProxy<>(workerGroupings, currentTokenSize)).collect(Collectors.toSet());
+        Set<WorkerGrouping<T,W>> workerGroupingSet = domainProxies.stream().map(domainProxy -> (WorkerGrouping<T,W>) domainProxy).collect(Collectors.toSet());
+        WorkerPool<T,W> proxyPool = new WorkerPool<>(domainProxies.stream().map(DomainProxy::getWorkers).flatMap(Set::stream).collect(Collectors.toSet()));
         proxyPool.addValidWorkerGroupings(workerGroupingSet);
         poolForThisAuction = proxyPool;
         return poolForThisAuction;
     }
 
 
-    protected void processSuccessfulAuction(AllocationAuction<T> auction) {
-        AuctionResult<T> result = auction.getResult();
-        Set<Assignment<T>> winningAssignmentSet = result.getAssignmentSet();
-        WorkerPool<T> workerPool = auction.getWorkerPool();
+    protected void processSuccessfulAuction(AllocationAuction<T,W> auction) {
+        AuctionResult<T,W> result = auction.getResult();
+        Set<Assignment<T,W>> winningAssignmentSet = result.getAssignmentSet();
+        WorkerPool<T,W> workerPool = auction.getWorkerPool();
 
 //        Assign the winning workerGroupings.
         winningAssignmentSet.forEach(assignment -> {
@@ -43,10 +43,10 @@ public abstract class AbstractAuctionHouse<T> implements AuctionHouse<T> {
         successfulAuctions.push(auction);
     }
 
-    protected static <T> void confirmAssignment(WorkerPool<T> workerPool, Assignment<T> assignment) {
-        WorkerGrouping<T> workerGrouping = assignment.workerGrouping();
-        TaskSource<T> taskSource = assignment.task().getTaskSource();
-        if (workerGrouping instanceof DomainProxy<T> domainProxy) {
+    protected static <T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> void confirmAssignment(WorkerPool<T,W> workerPool, Assignment<T,W> assignment) {
+        WorkerGrouping<T,W> workerGrouping = assignment.workerGrouping();
+        TaskSource<T,W> taskSource = assignment.task().getTaskSource();
+        if (workerGrouping instanceof DomainProxy<T,W> domainProxy) {
             workerGrouping = domainProxy.getOptimalWorkerGrouping(assignment.task());
         }
         taskSource.receiveWorkerGrouping(workerGrouping, assignment.task().getEntryToken());
@@ -58,7 +58,7 @@ public abstract class AbstractAuctionHouse<T> implements AuctionHouse<T> {
         if (successfulAuctions.isEmpty())
             return AllocationAuction.AuctionState.TREE_FAILURE;
 
-        AllocationAuction<T> lastSuccessfulAuction = successfulAuctions.poll();
+        AllocationAuction<T,W> lastSuccessfulAuction = successfulAuctions.poll();
         AbstractAuctionHouse.undoAuction(lastSuccessfulAuction);
         AllocationAuction.AuctionState stateAfterAlternativeSearch = lastSuccessfulAuction.findAlternativeAllocation();
         if (stateAfterAlternativeSearch == AllocationAuction.AuctionState.SUCCESS) {
@@ -69,29 +69,29 @@ public abstract class AbstractAuctionHouse<T> implements AuctionHouse<T> {
         return stateAfterAlternativeSearch;
     }
 
-    private void pushOntoFailedStack(AllocationAuction<T> failedAuction) {
+    private void pushOntoFailedStack(AllocationAuction<T,W> failedAuction) {
         failedAuctions.push(failedAuction);
         if (failedAuctions.size() > 5) failedAuctions.pollLast();
     }
 
-    protected static <T> void undoAuction(AllocationAuction<T> successfulAuction) {
-        Set<Assignment<T>> assignmentSet = successfulAuction.getResult().getAssignmentSet();
-        WorkerPool<T> workerPool = successfulAuction.getWorkerPool();
+    protected static <T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> void undoAuction(AllocationAuction<T,W> successfulAuction) {
+        Set<Assignment<T,W>> assignmentSet = successfulAuction.getResult().getAssignmentSet();
+        WorkerPool<T,W> workerPool = successfulAuction.getWorkerPool();
         assignmentSet.forEach(AbstractAuctionHouse::revokeAssignment);
         workerPool.resetWorkerAvailability();
     }
 
-    protected static <T> void revokeAssignment(Assignment<T> assignment) {
-        WorkerGrouping<T> workerGrouping = assignment.workerGrouping();
-        TaskSource<T> taskSource = assignment.task().getTaskSource();
-        if (workerGrouping instanceof DomainProxy<T> domainProxy) {
+    protected static <T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> void revokeAssignment(Assignment<T,W> assignment) {
+        WorkerGrouping<T,W> workerGrouping = assignment.workerGrouping();
+        TaskSource<T,W> taskSource = assignment.task().getTaskSource();
+        if (workerGrouping instanceof DomainProxy<T,W> domainProxy) {
             workerGrouping = domainProxy.getOptimalWorkerGrouping(assignment.task());
         }
         taskSource.recallWorkerGrouping(workerGrouping, assignment.task().getEntryToken());
     }
 
-    protected AllocationAuction.AuctionState processNewAuction(WorkerPool<T> workerPool, TaskBatch<T> tTaskBatch) {
-        AllocationAuction<T> auction = new AllocationAuction<>(workerPool, tTaskBatch);
+    protected AllocationAuction.AuctionState processNewAuction(WorkerPool<T,W> workerPool, TaskBatch<T,W> tTaskBatch) {
+        AllocationAuction<T,W> auction = new AllocationAuction<>(workerPool, tTaskBatch);
         auction.validateState();
 
         AllocationAuction.AuctionState auctionState = auction.callAuction();
@@ -107,7 +107,7 @@ public abstract class AbstractAuctionHouse<T> implements AuctionHouse<T> {
     @Override
     public void undoSomeAuctions(int howManyToUndo) {
         for (int i = 0; i < howManyToUndo; i++) {
-            AllocationAuction<T> allocationAuction = successfulAuctions.poll();
+            AllocationAuction<T,W> allocationAuction = successfulAuctions.poll();
             if (allocationAuction != null) {
                 undoAuction(allocationAuction);
                 pushOntoFailedStack(allocationAuction);

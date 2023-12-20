@@ -1,6 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorkerGrouping;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServicePartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
@@ -40,7 +41,7 @@ public class CycleBoxCache implements CycleBoxRegistryReadOnly {
         return Collections.unmodifiableSet(allBoxes);
     }
 
-    public boolean contains(TessellationBox<Worker<CycleFactory>> o) {
+    public boolean contains(TessellationBox<CycleFactory, CycleFactoryWorkerGrouping> o) {
         return allBoxes.contains(o);
     }
 

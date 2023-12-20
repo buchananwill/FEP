@@ -20,14 +20,14 @@ public class AssignmentCostLists {
             {10, 12, 5, 4.1, 11}
     };
 
-    public static CostMatrixWorkerGroupingArrays<Integer> getTestCostMatrix() {
+    public static CostMatrixWorkerGroupingArrays<TestTask, TestWorker> getTestCostMatrix() {
         List<TestWorker> list1 = new ArrayList<>(Stream.generate(TestWorker::new).limit(5).toList());
         List<TestTask> list2 = Stream.generate(TestTask::new).limit(5).toList();
 
-        List<WorkerGrouping<Integer>> workerGroupings = new ArrayList<>();
+        List<WorkerGrouping<TestTask, TestWorker>> workerGroupings = new ArrayList<>();
         list1.sort(Comparator.comparingInt(TestWorker::hashCode));
         list1.forEach(workerGroupings::add);
-        List<TaskRequest<Integer>> taskList = new ArrayList<>(list2.stream().map(TestTask::getLargestUnallocatedTask).toList());
+        List<TaskRequest<TestTask, TestWorker>> taskList = new ArrayList<>(list2.stream().map(TestTask::getLargestUnallocatedTask).toList());
 
         for (TestWorker testWorker : list1) {
             System.out.println(testWorker);
@@ -44,7 +44,7 @@ public class AssignmentCostLists {
         return new CostMatrixWorkerGroupingArrays<>(workerGroupings, taskList);
     }
 
-    public static void solveMatrix(CostMatrixWorkerGroupings<Integer> originalMatrix) {
+    public static void solveMatrix(CostMatrixWorkerGroupings<TestTask, TestWorker> originalMatrix) {
         boolean searchContinues = true;
         boolean minimumCrossingsAchieved = false;
         while(searchContinues) {

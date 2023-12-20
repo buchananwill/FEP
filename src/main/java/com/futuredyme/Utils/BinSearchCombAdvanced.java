@@ -3,10 +3,13 @@ package com.futuredyme.Utils;
 import com.futuredyme.Data.HungarianAuction.Method.Assignment;
 import com.futuredyme.Data.HungarianAuction.Method.CostMatrixWorkerGroupings;
 import com.futuredyme.Development.ReAssignmentManipulations.AssignmentCostLists;
+import com.futuredyme.Development.ReAssignmentManipulations.TestTask;
+import com.futuredyme.Development.ReAssignmentManipulations.TestWorker;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.TimerTask;
 
 /**
  * NOTE: This implementation skips over the case of choosing no elements.
@@ -21,12 +24,12 @@ public class BinSearchCombAdvanced<T> extends BinarySearchCombinatorial<T>{
 
     // Performing tests!
     public static void main(String[] args) {
-        CostMatrixWorkerGroupings<Integer> testCostMatrix = AssignmentCostLists.getTestCostMatrix();
+        CostMatrixWorkerGroupings<TestTask, TestWorker> testCostMatrix = AssignmentCostLists.getTestCostMatrix();
         AssignmentCostLists.solveMatrix(testCostMatrix);
-        Set<Assignment<Integer>> assignments = testCostMatrix.getAssignments();
-        BinSearchCombAdvanced<Assignment<Integer>> testCombinatorial = new BinSearchCombAdvanced<>(assignments);
+        Set<Assignment<TestTask, TestWorker>> assignments = testCostMatrix.getAssignments();
+        BinSearchCombAdvanced<Assignment<TestTask, TestWorker>> testCombinatorial = new BinSearchCombAdvanced<>(assignments);
 
-        ArrayList<Assignment<Integer>> assignmentsAsList = new ArrayList<>(assignments);
+        ArrayList<Assignment<TestTask, TestWorker>> assignmentsAsList = new ArrayList<>(assignments);
         assignmentsAsList.remove(0);
         assignmentsAsList.remove(0);
         assignmentsAsList.remove(0);

@@ -1,20 +1,22 @@
 package com.futuredyme.Data.Tessellation;
 
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
+import com.futuredyme.Data.HungarianAuction.TaskElements.TaskSource;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
-public abstract class TessellationBoxSolverV2<T> implements TessellationSolver<T>{
+public abstract class TessellationBoxSolverV2<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> implements TessellationSolver<T, W>{
 
-    protected final LinkedList<CanTessellate<T>> tessellationQueue = new LinkedList<>();
+    protected final LinkedList<CanTessellate<T,W>> tessellationQueue = new LinkedList<>();
 
-    protected final Map<TessellationBox<T>, Set<CanTessellate<T>>> tessellationBoxSetMap = new HashMap<>();
+    protected final Map<TessellationBox<T,W>, Set<CanTessellate<T,W>>> tessellationBoxSetMap = new HashMap<>();
 
-    protected final Map<CanTessellate<T>, Set<CanTessellate<T>>> tessellatableCompatibilityMap = new HashMap<>();
+    protected final Map<CanTessellate<T,W>, Set<CanTessellate<T,W>>> tessellatableCompatibilityMap = new HashMap<>();
 
-    protected final Map<CanTessellate<T>, TessellationBox<T>> tessellatableBoxCompatibilityMap = new HashMap<>();
+    protected final Map<CanTessellate<T,W>, TessellationBox<T,W>> tessellatableBoxCompatibilityMap = new HashMap<>();
 
     protected int tessellatedItemCounter;
 
@@ -25,15 +27,15 @@ public abstract class TessellationBoxSolverV2<T> implements TessellationSolver<T
     }
     @Override
     @NotNull
-    public Set<TessellationBox<T>> getTessellatedItems() {
-        HashSet<TessellationBox<T>> objects = new HashSet<>();
-        Set<TessellationBox<T>> tessellationBoxes = tessellationBoxSetMap.keySet();
+    public Set<TessellationBox<T,W>> getTessellatedItems() {
+        HashSet<TessellationBox<T,W>> objects = new HashSet<>();
+        Set<TessellationBox<T,W>> tessellationBoxes = tessellationBoxSetMap.keySet();
         if (!tessellationBoxes.isEmpty())
             objects.addAll(tessellationBoxes);
         return objects;
     };
 
-    public boolean solve(List<CanTessellate<T>> itemsToBeTessellated, int maxSizePerBox) {
+    public boolean solve(List<CanTessellate<T,W>> itemsToBeTessellated, int maxSizePerBox) {
         clearDataCaches();
 
         tessellationQueue.addAll(itemsToBeTessellated);
@@ -71,7 +73,7 @@ public abstract class TessellationBoxSolverV2<T> implements TessellationSolver<T
             updateBoxCompatibilityMap();
 
             // 1. Try to add the top member of the queue.
-            CanTessellate<T> canTessellate = tessellationQueue.poll();
+            CanTessellate<T,W> canTessellate = tessellationQueue.poll();
 
             boolean insertionSuccess = insertNextItem(canTessellate);
 
@@ -92,19 +94,19 @@ public abstract class TessellationBoxSolverV2<T> implements TessellationSolver<T
     }
 
     private void updateBoxCompatibilityMap() {
-        for (Set<CanTessellate<T>> tessellatableSet : tessellationBoxSetMap.values()) {
+        for (Set<CanTessellate<T,W>> tessellatableSet : tessellationBoxSetMap.values()) {
             tessellatableSet.clear();
         }
-        for (CanTessellate<T> tCanTessellate : tessellationQueue) {
-            for (TessellationBox<T> tTessellationBox : tessellationBoxSetMap.keySet()) {
+        for (CanTessellate<T,W> tCanTessellate : tessellationQueue) {
+            for (TessellationBox<T,W> tTessellationBox : tessellationBoxSetMap.keySet()) {
                 if (!tTessellationBox.excludes(tCanTessellate)) tessellationBoxSetMap.get(tTessellationBox).add(tCanTessellate);
             }
         }
     }
 
     private void createTessellatableCompatibilityMap() {
-        for (CanTessellate<T> tCanTessellate : tessellationQueue) {
-            Set<CanTessellate<T>> compatibilitySet = tessellationQueue.stream().filter(otherTessellatable -> !tCanTessellate.overlaps(otherTessellatable)).collect(Collectors.toSet());
+        for (CanTessellate<T,W> tCanTessellate : tessellationQueue) {
+            Set<CanTessellate<T,W>> compatibilitySet = tessellationQueue.stream().filter(otherTessellatable -> !tCanTessellate.overlaps(otherTessellatable)).collect(Collectors.toSet());
             tessellatableCompatibilityMap.put(tCanTessellate, compatibilitySet);
         }
     }
@@ -126,7 +128,7 @@ public abstract class TessellationBoxSolverV2<T> implements TessellationSolver<T
             throw new IllegalStateException("Periods have disappeared.");
     }
 
-    protected Comparator<CanTessellate<T>> getTessellatorComparator() {
+    protected Comparator<CanTessellate<T,W>> getTessellatorComparator() {
         return (o1, o2) -> {
             if (o1.equals(o2)) return 0;
             // Box compatibility count
@@ -145,8 +147,8 @@ public abstract class TessellationBoxSolverV2<T> implements TessellationSolver<T
         };
         }
 
-    protected boolean insertNextItem(CanTessellate<T> iCanTessellate) {
-        Optional<TessellationBox<T>> suitableBox = tessellationBoxSetMap.keySet().stream()
+    protected boolean insertNextItem(CanTessellate<T,W> iCanTessellate) {
+        Optional<TessellationBox<T,W>> suitableBox = tessellationBoxSetMap.keySet().stream()
                 .filter(tessellationBox -> !tessellationBox.excludes(iCanTessellate))
                 // Look for the compatible box with the least compatibility.
                 .min((tBox1, tBox2) -> tessellationBoxSetMap.get(tBox1).size() - tessellationBoxSetMap.get(tBox2).size());
@@ -154,7 +156,7 @@ public abstract class TessellationBoxSolverV2<T> implements TessellationSolver<T
 //        checkForMissingPeriods();
 
         if (suitableBox.isPresent()) {
-            TessellationBox<T> box = suitableBox.get();
+            TessellationBox<T,W> box = suitableBox.get();
             boolean tessellatorAdded = box.add(iCanTessellate);
             if (!tessellatorAdded) throw new IllegalStateException("Why didn't it add?");
             checkForMissingPeriods();
@@ -164,13 +166,13 @@ public abstract class TessellationBoxSolverV2<T> implements TessellationSolver<T
 
 
     private void addAnotherBox(){
-        List<CanTessellate<T>> itemNeededBox = new ArrayList<>();
-        List<CanTessellate<T>> itemDidNotNeedBox = new ArrayList<>();
+        List<CanTessellate<T,W>> itemNeededBox = new ArrayList<>();
+        List<CanTessellate<T,W>> itemDidNotNeedBox = new ArrayList<>();
         int startingQueueSize = tessellationQueue.size();
-        List<TessellationBox<T>> listOfNewBoxes = new ArrayList<>();
+        List<TessellationBox<T,W>> listOfNewBoxes = new ArrayList<>();
 
         for (int i = 0, tessellationQueueSize = tessellationQueue.size(); i < tessellationQueueSize; i++) {
-            CanTessellate<T> item = tessellationQueue.get(i);
+            CanTessellate<T,W> item = tessellationQueue.get(i);
             if (itemNeedsNewBox(item)) {
                 itemNeededBox.add(item);
                 listOfNewBoxes.add(createBox());
@@ -185,18 +187,18 @@ public abstract class TessellationBoxSolverV2<T> implements TessellationSolver<T
             throw new IllegalStateException("Why do they not match?");
     }
 
-    private void collectCompatibleTessellates(TessellationBox<T> box) {
-        Set<CanTessellate<T>> compatibleTessellationSet = tessellationBoxSetMap.get(box);
-        for (CanTessellate<T> tCanTessellate : tessellationQueue) {
+    private void collectCompatibleTessellates(TessellationBox<T,W> box) {
+        Set<CanTessellate<T,W>> compatibleTessellationSet = tessellationBoxSetMap.get(box);
+        for (CanTessellate<T,W> tCanTessellate : tessellationQueue) {
             if (!box.excludes(tCanTessellate)) compatibleTessellationSet.add(tCanTessellate);
         }
 
     }
 
 
-    private boolean itemNeedsNewBox(CanTessellate<T> iCanTessellate) {
+    private boolean itemNeedsNewBox(CanTessellate<T,W> iCanTessellate) {
        return tessellationBoxSetMap.keySet().stream().allMatch(tessellationBox -> tessellationBox.excludes(iCanTessellate));
     }
 
-    protected abstract TessellationBox<T> createBox();
+    protected abstract TessellationBox<T,W> createBox();
     }

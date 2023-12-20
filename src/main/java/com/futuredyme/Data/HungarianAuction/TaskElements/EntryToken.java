@@ -1,12 +1,14 @@
 package com.futuredyme.Data.HungarianAuction.TaskElements;
 
+import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
+
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Token of integer size to denote the means to enter an allocation auction.
  */
-public class EntryToken<T> {
+public class EntryToken<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
     private final int size;
 
     private static final AtomicInteger tokenCounter = new AtomicInteger();
@@ -30,7 +32,7 @@ public class EntryToken<T> {
     @Override
     public boolean equals(Object obj) {
         if (obj == this) return true;
-        if (obj instanceof EntryToken<?> otherToken)
+        if (obj instanceof EntryToken<?, ?> otherToken)
             return this.id == otherToken.getId();
         else return false;
     }

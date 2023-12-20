@@ -8,7 +8,7 @@ import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
-public class TestWorker implements WorkerGrouping<Integer> {
+public class TestWorker implements WorkerGrouping<TestTask, TestWorker> {
     @Override
     public void setScarcityFactor(double scarcityFactor) {
 
@@ -40,7 +40,7 @@ public class TestWorker implements WorkerGrouping<Integer> {
     }
 
     @Override
-    public Set<Worker<Integer>> getWorkers() {
+    public Set<Worker<TestTask, TestWorker>> getWorkers() {
         return null;
     }
 
@@ -50,17 +50,17 @@ public class TestWorker implements WorkerGrouping<Integer> {
     }
 
     @Override
-    public TaskCost calculateMaxWorkerCost(TaskRequest<Integer> taskRequest) {
+    public TaskCost calculateMaxWorkerCost(TaskRequest<TestTask, TestWorker> taskRequest) {
         return null;
     }
 
     @Override
-    public TaskCost calculateMinWorkerCost(TaskRequest<Integer> taskRequest) {
+    public TaskCost calculateMinWorkerCost(TaskRequest<TestTask, TestWorker> taskRequest) {
         return null;
     }
 
     @Override
-    public TaskCost calculateTotalCost(TaskRequest<Integer> taskRequest) {
+    public TaskCost calculateTotalCost(TaskRequest<TestTask, TestWorker> taskRequest) {
         int taskBandwidth = taskRequest.getTaskSource().getTotalTaskBandwidth();
         double v = AssignmentCostLists.COST_LIST_ARRAY[this.id][taskBandwidth];
         return new TaskCost(v);

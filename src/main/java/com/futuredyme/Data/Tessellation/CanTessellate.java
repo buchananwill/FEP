@@ -1,16 +1,18 @@
 package com.futuredyme.Data.Tessellation;
 
+import com.futuredyme.Data.HungarianAuction.TaskElements.TaskSource;
 import com.futuredyme.Data.HungarianAuction.WorkerElements.Worker;
+import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
 
 import java.util.Set;
 
-public interface CanTessellate<T> {
+public interface CanTessellate<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
     /**
      * Returns the shape of this item.
      *
      * @return A list representing the shape of this item.
      */
-    Set<Worker<T>> getShape();
+    Set<Worker<T,W>> getShape();
 
     /**
      * Returns the size of this item.
@@ -20,5 +22,5 @@ public interface CanTessellate<T> {
 
     boolean getCompletedStatus();
 
-    boolean overlaps(CanTessellate<T> otherTessellatable);
+    boolean overlaps(CanTessellate<T,W> otherTessellatable);
 }

@@ -14,22 +14,22 @@ import java.util.Set;
  * All auctions in the stack all called in LIFO order, as soon as the callRunningAuctions method is called.
  * */
 
-public class FixedQueueAuctionHouse<T> extends AbstractAuctionHouse<T> {
+public class FixedQueueAuctionHouse<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> extends AbstractAuctionHouse<T, W> {
 
 
     @Override
-    public AllocationAuction.AuctionState createNextAuction(WorkerPool<T> workerPool, TaskBatch<T> preMadeTaskBatch, boolean useDomainProxies) {
+    public AllocationAuction.AuctionState createNextAuction(WorkerPool<T,W> workerPool, TaskBatch<T,W> preMadeTaskBatch, boolean useDomainProxies) {
 //        System.out.println("Current successful auction count: " + this.successfulAuctions.size());
         int currentTokenSize = preMadeTaskBatch.getTaskSize();
-        Set<WorkerDomain<T>> unusedDomainsInThisFactoryBatch = new HashSet<>();
-        for (TaskRequest<T> tTaskRequest : preMadeTaskBatch.getTasks()) {
-            TaskSource<T> taskSource = tTaskRequest.getTaskSource();
-            Set<WorkerDomain<T>> unusedDomains = taskSource.getUnusedDomains();
+        Set<WorkerDomain<T,W>> unusedDomainsInThisFactoryBatch = new HashSet<>();
+        for (TaskRequest<T,W> tTaskRequest : preMadeTaskBatch.getTasks()) {
+            TaskSource<T,W> taskSource = tTaskRequest.getTaskSource();
+            Set<WorkerDomain<T,W>> unusedDomains = taskSource.getUnusedDomains();
             unusedDomainsInThisFactoryBatch.addAll(unusedDomains);
         }
-        WorkerPool<T> poolForThisAuction = null;
+        WorkerPool<T,W> poolForThisAuction = null;
 
-        Map<WorkerDomain<T>, Set<WorkerGrouping<T>>> availableWorkerGroupings = workerPool.getAvailableWorkerGroupings(currentTokenSize, preMadeTaskBatch.getBatchSize(), unusedDomainsInThisFactoryBatch);
+        Map<WorkerDomain<T,W>, Set<WorkerGrouping<T,W>>> availableWorkerGroupings = workerPool.getAvailableWorkerGroupings(currentTokenSize, preMadeTaskBatch.getBatchSize(), unusedDomainsInThisFactoryBatch);
         if (useDomainProxies && availableWorkerGroupings != null && preMadeTaskBatch.getBatchSize() != 1) {
             poolForThisAuction = createProxyPool(currentTokenSize, availableWorkerGroupings);
         } else {

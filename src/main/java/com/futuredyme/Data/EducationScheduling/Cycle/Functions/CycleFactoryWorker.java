@@ -8,7 +8,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class CycleFactoryWorker implements Worker<CycleFactory> {
+public class CycleFactoryWorker implements Worker<CycleFactory, CycleFactoryWorkerGrouping> {
 
     public CycleSubspan getCycleSubSpan() {
         return cycleSubSpan;
@@ -21,14 +21,14 @@ public class CycleFactoryWorker implements Worker<CycleFactory> {
     }
 
     @Override
-    public TaskCost calculateBaseCost(TaskRequest<CycleFactory> taskRequest) {
+    public TaskCost calculateBaseCost(TaskRequest<CycleFactory, CycleFactoryWorkerGrouping> taskRequest) {
         CycleFactory cycleFactory = (CycleFactory) taskRequest.getTaskSource();
         double cost = cycleFactory.offerFee(this.cycleSubSpan.getSingletonGroup());
         return new TaskCost(cost);
     }
 
     @Override
-    public int compareTo(@NotNull Worker<CycleFactory> other) {
+    public int compareTo(@NotNull Worker<CycleFactory, CycleFactoryWorkerGrouping> other) {
         if (this.equals(other)) return 0;
         if (other instanceof CycleFactoryWorker cycleFactoryWorker) {
             CycleSubspan otherSubSpan = cycleFactoryWorker.getCycleSubSpan();

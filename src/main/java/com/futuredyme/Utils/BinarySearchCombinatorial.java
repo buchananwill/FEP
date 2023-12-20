@@ -3,6 +3,8 @@ package com.futuredyme.Utils;
 import com.futuredyme.Data.HungarianAuction.Method.Assignment;
 import com.futuredyme.Data.HungarianAuction.Method.CostMatrixWorkerGroupings;
 import com.futuredyme.Development.ReAssignmentManipulations.AssignmentCostLists;
+import com.futuredyme.Development.ReAssignmentManipulations.TestTask;
+import com.futuredyme.Development.ReAssignmentManipulations.TestWorker;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -22,10 +24,10 @@ public class BinarySearchCombinatorial<T> {
 
     // Performing tests!
     public static void main(String[] args) {
-        CostMatrixWorkerGroupings<Integer> testCostMatrix = AssignmentCostLists.getTestCostMatrix();
+        CostMatrixWorkerGroupings<TestTask, TestWorker> testCostMatrix = AssignmentCostLists.getTestCostMatrix();
         AssignmentCostLists.solveMatrix(testCostMatrix);
-        Set<Assignment<Integer>> assignments = testCostMatrix.getAssignments();
-        BinarySearchCombinatorial<Assignment<Integer>> testCombinatorial = new BinarySearchCombinatorial<>(assignments);
+        Set<Assignment<TestTask, TestWorker>> assignments = testCostMatrix.getAssignments();
+        BinarySearchCombinatorial<Assignment<TestTask, TestWorker>> testCombinatorial = new BinarySearchCombinatorial<>(assignments);
 
         while (testCombinatorial.hasNext()) {
             System.out.println(testCombinatorial.getNext());

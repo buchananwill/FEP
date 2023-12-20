@@ -2,6 +2,7 @@ package com.futuredyme.Data.HungarianAuction.Method;
 
 import com.futuredyme.Data.HungarianAuction.TaskElements.DoNothingTask;
 import com.futuredyme.Data.HungarianAuction.TaskElements.TaskRequest;
+import com.futuredyme.Data.HungarianAuction.TaskElements.TaskSource;
 import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
 
 import java.util.*;
@@ -17,7 +18,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * </li>
  * </ul>
  */
-public class CostMatrixWorkerGroupingTidy<T> implements CostMatrixWorkerGroupings<T> {
+public class CostMatrixWorkerGroupingTidy<T extends TaskSource<T, W>, W extends WorkerGrouping<T, W>> implements CostMatrixWorkerGroupings<T, W> {
     public static final int NUMBER_OF_ARRAY_DIMENSIONS = 2;
     public static final int NEGATIVE_SEARCH_RESULT = -1;
     public static final int ROW_INDEX = 0;
@@ -27,8 +28,8 @@ public class CostMatrixWorkerGroupingTidy<T> implements CostMatrixWorkerGrouping
     private final int id;
     private final double[][] costsWorkerTask;
     private final List<int[]> zeroLocations = new ArrayList<>();
-    private final List<WorkerGrouping<T>> workers;
-    private final List<TaskRequest<T>> tasks;
+    private final List<WorkerGrouping<T,W>> workers;
+    private final List<TaskRequest<T,W>> tasks;
     private final boolean[] rowsCrossed;
     private final boolean[] columnsCrossed;
 
@@ -36,12 +37,12 @@ public class CostMatrixWorkerGroupingTidy<T> implements CostMatrixWorkerGrouping
     private final boolean[][] primedValues;
 
     private final int size;
-    private final Set<Assignment<T>> assignedTasks = new HashSet<>();
+    private final Set<Assignment<T,W>> assignedTasks = new HashSet<>();
 
     /**
      * Part of the <b>Init Matrix</b> process.
      * */
-    public CostMatrixWorkerGroupingTidy(List<WorkerGrouping<T>> workerGroupings, List<TaskRequest<T>> tasks) {
+    public CostMatrixWorkerGroupingTidy(List<WorkerGrouping<T,W>> workerGroupings, List<TaskRequest<T,W>> tasks) {
         if (workerGroupings.size() != tasks.size())
             throw new IllegalArgumentException(workerGroupings.size() + " worker groupings must equal " + tasks.size() + " tasks.");
 
@@ -75,8 +76,8 @@ public class CostMatrixWorkerGroupingTidy<T> implements CostMatrixWorkerGrouping
     /**
      * Part of the <b>Init Matrix</b> process.
      * */
-    private void addCostsToMatrix(WorkerGrouping<T> workerGrouping) {
-        for (TaskRequest<T> task :
+    private void addCostsToMatrix(WorkerGrouping<T,W> workerGrouping) {
+        for (TaskRequest<T,W> task :
                 tasks) {
             int workerIndex = workers.indexOf(workerGrouping);
             int taskIndex = tasks.indexOf(task);
@@ -88,7 +89,7 @@ public class CostMatrixWorkerGroupingTidy<T> implements CostMatrixWorkerGrouping
     /**
      * Part of the <b>Iterate Matrix</b> process.
      * */
-    private CostMatrixWorkerGroupingTidy(double[][] costsWorkerTask, List<WorkerGrouping<T>> workers, List<TaskRequest<T>> tasks, boolean[] rowsCrossed, boolean[] columnsCrossed, boolean[][] starredValues, boolean[][] primedValues, int size) {
+    private CostMatrixWorkerGroupingTidy(double[][] costsWorkerTask, List<WorkerGrouping<T,W>> workers, List<TaskRequest<T,W>> tasks, boolean[] rowsCrossed, boolean[] columnsCrossed, boolean[][] starredValues, boolean[][] primedValues, int size) {
         this.id = matrixCounter.getAndIncrement();
         this.costsWorkerTask = costsWorkerTask;
         this.workers = workers;
@@ -130,7 +131,7 @@ public class CostMatrixWorkerGroupingTidy<T> implements CostMatrixWorkerGrouping
      * Outcome retrieval
      * */
     @Override
-    public double getAssignmentCost(Assignment<T> assignment) {
+    public double getAssignmentCost(Assignment<T,W> assignment) {
         int workerIndex = workers.indexOf(assignment.workerGrouping());
         int taskIndex = tasks.indexOf(assignment.task());
         if (workerIndex < 0 || taskIndex < 0) return -1D;
@@ -141,7 +142,7 @@ public class CostMatrixWorkerGroupingTidy<T> implements CostMatrixWorkerGrouping
      * Part of the <b>Iterate Matrix</b> process.
      * */
     @Override
-    public CostMatrixWorkerGroupings<T> cloneMatrix() {
+    public CostMatrixWorkerGroupings<T,W> cloneMatrix() {
         double[][] clonedCostsWorkerTasks = new double[this.size][this.size];
         for (int i = 0; i < this.costsWorkerTask.length; i++) {
             clonedCostsWorkerTasks[i] = costsWorkerTask[i].clone();
@@ -305,9 +306,9 @@ public class CostMatrixWorkerGroupingTidy<T> implements CostMatrixWorkerGrouping
         for (int row = 0; row < size; row++) {
             for (int column = 0; column < size; column++) {
                 if (starredValues[row][column]) {
-                    TaskRequest<T> task = tasks.get(column);
-                    if (task instanceof DoNothingTask<T>) continue;
-                    WorkerGrouping<T> worker = workers.get(row);
+                    TaskRequest<T,W> task = tasks.get(column);
+                    if (task instanceof DoNothingTask<T,W>) continue;
+                    WorkerGrouping<T,W> worker = workers.get(row);
                     assignedTasks.add(new Assignment<>(task, worker));
                 }
             }
@@ -489,7 +490,7 @@ public class CostMatrixWorkerGroupingTidy<T> implements CostMatrixWorkerGrouping
      * Outcome retrieval
      * */
     @Override
-    public Set<Assignment<T>> getAssignments() {
+    public Set<Assignment<T,W>> getAssignments() {
         return Collections.unmodifiableSet(assignedTasks);
     }
 
@@ -497,7 +498,7 @@ public class CostMatrixWorkerGroupingTidy<T> implements CostMatrixWorkerGrouping
      * Part of the <b>Iterate Matrix</b> process.
      * */
     @Override
-    public void overrideAssignmentCost(Assignment<T> invalidAssignment, double cost) {
+    public void overrideAssignmentCost(Assignment<T,W> invalidAssignment, double cost) {
         zeroLocations.clear();
         int taskIndex = tasks.indexOf(invalidAssignment.task());
         int workerIndex = workers.indexOf(invalidAssignment.workerGrouping());
@@ -513,7 +514,7 @@ public class CostMatrixWorkerGroupingTidy<T> implements CostMatrixWorkerGrouping
     public double getSumOfAssignments() {
         if (assignedTasks.isEmpty()) return NO_ASSIGNMENTS_MADE;
         double sum = 0.0;
-        for (Assignment<T> assignedTask : assignedTasks) {
+        for (Assignment<T,W> assignedTask : assignedTasks) {
             double trueAssignmentCost = getTrueAssignmentCost(assignedTask);
             sum += trueAssignmentCost;
         }
@@ -523,7 +524,7 @@ public class CostMatrixWorkerGroupingTidy<T> implements CostMatrixWorkerGrouping
     /**
      * Part of the diagnostic method getSumOfAssignments()
      * */
-    private double getTrueAssignmentCost(Assignment<T> assignment) {
+    private double getTrueAssignmentCost(Assignment<T,W> assignment) {
 
         // TODO This line changed
         return assignment.task().getCost(assignment.workerGrouping());

@@ -3,6 +3,7 @@ package com.futuredyme.Data.Generic.ServiceScheduling;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorker;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorkerGrouping;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.KnowledgeDomainBandwidthToken;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyProxy;
 import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
@@ -89,7 +90,7 @@ import java.util.stream.Stream;
 @Table(
         name = "service_product_cycle"
 )
-public class ServiceProductCycle implements CanTessellate<CycleFactory>{
+public class ServiceProductCycle implements CanTessellate<CycleFactory, CycleFactoryWorkerGrouping>{
 
     public static final String SERVICE_PRODUCT_CYCLE_GRAPH = "serviceProductCycle.graph";
 
@@ -245,7 +246,7 @@ public class ServiceProductCycle implements CanTessellate<CycleFactory>{
     }
 
     @Override
-    public Set<Worker<CycleFactory>> getShape() {
+    public Set<Worker<CycleFactory, CycleFactoryWorkerGrouping>> getShape() {
         return getAllCycleSubspans().stream().map(CycleFactoryWorker::new).collect(Collectors.toCollection(TreeSet::new));
     }
 
@@ -260,7 +261,7 @@ public class ServiceProductCycle implements CanTessellate<CycleFactory>{
     }
 
     @Override
-    public boolean overlaps(CanTessellate<CycleFactory> otherTessellatable) {
+    public boolean overlaps(CanTessellate<CycleFactory, CycleFactoryWorkerGrouping> otherTessellatable) {
         return otherTessellatable.getShape().stream().anyMatch(this.getShape()::contains);
     }
 

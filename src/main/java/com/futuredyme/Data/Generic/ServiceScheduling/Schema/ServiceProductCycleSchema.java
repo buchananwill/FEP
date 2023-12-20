@@ -2,6 +2,7 @@ package com.futuredyme.Data.Generic.ServiceScheduling.Schema;
 
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorkerGrouping;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
@@ -157,8 +158,8 @@ public class ServiceProductCycleSchema {
 
     }
 
-    public List<EntryToken<CycleFactory>> getAllocationEntryTokens() {
-        return deliveryAllocations.stream().flatMap(deliveryAllocation -> Stream.generate(() -> new EntryToken<CycleFactory>(deliveryAllocation.getSize())).limit(deliveryAllocation.getCount())).toList();
+    public List<EntryToken<CycleFactory, CycleFactoryWorkerGrouping>> getAllocationEntryTokens() {
+        return deliveryAllocations.stream().flatMap(deliveryAllocation -> Stream.generate(() -> new EntryToken<CycleFactory, CycleFactoryWorkerGrouping>(deliveryAllocation.getSize())).limit(deliveryAllocation.getCount())).toList();
     }
 
     public void addDeliveryAllocations(List<Integer> lessonsTokens) {

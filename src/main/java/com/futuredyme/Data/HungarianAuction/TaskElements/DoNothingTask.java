@@ -7,7 +7,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
-public class DoNothingTask<T> extends TaskRequest<T> {
+public class DoNothingTask<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> extends TaskRequest<T, W> {
 
     private static final AtomicInteger doNothingTaskCounter = new AtomicInteger();
 
@@ -18,8 +18,8 @@ public class DoNothingTask<T> extends TaskRequest<T> {
     }
 
     @Override
-    public void tenderCosts(Set<Worker<T>> unassignedWorkers) {
-        for (Worker<T> worker:unassignedWorkers
+    public void tenderCosts(Set<Worker<T,W>> unassignedWorkers) {
+        for (Worker<T,W> worker:unassignedWorkers
         ) {
             TaskCost cost = new TaskCost(0);
             modifyValueSum(worker, cost.getFinalValue());
@@ -27,8 +27,8 @@ public class DoNothingTask<T> extends TaskRequest<T> {
     }
 
     @Override
-    public void tenderGroupingCosts(Set<WorkerGrouping<T>> unassignedWorkerGroupings) {
-        for (WorkerGrouping<T> worker: unassignedWorkerGroupings
+    public void tenderGroupingCosts(Set<WorkerGrouping<T,W>> unassignedWorkerGroupings) {
+        for (WorkerGrouping<T,W> worker: unassignedWorkerGroupings
         ) {
             TaskCost cost = new TaskCost(0);
             modifyValueSum(worker, cost.getFinalValue());
@@ -38,7 +38,7 @@ public class DoNothingTask<T> extends TaskRequest<T> {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof DoNothingTask<?> that)) return false;
+        if (!(o instanceof DoNothingTask<?, ?> that)) return false;
         return id == that.getId();
     }
 

@@ -2,6 +2,7 @@ package com.futuredyme.Data.EducationScheduling.School;
 
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorkerGrouping;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.BuildMetric;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.QueueTreeNode;
 import com.futuredyme.Data.HungarianAuction.Auction.AllocationAuction;
@@ -21,10 +22,10 @@ import java.util.*;
 
 public class PreComputedQueueProcessor {
     private static final Logger logger = LoggerFactory.getLogger(PreComputedQueueProcessor.class);
-    private final AuctionHouse<CycleFactory> auctionHouse = new FixedQueueAuctionHouse<>();
-    private final Deque<TaskBatch<CycleFactory>> forwardsQueue;
-    private final Deque<TaskBatch<CycleFactory>> backwardsQueue = new ArrayDeque<>();
-    private final Map<TaskBatch<CycleFactory>, MultiLayerCycleBox> batchToBoxMap;
+    private final AuctionHouse<CycleFactory, CycleFactoryWorkerGrouping> auctionHouse = new FixedQueueAuctionHouse<>();
+    private final Deque<TaskBatch<CycleFactory, CycleFactoryWorkerGrouping>> forwardsQueue;
+    private final Deque<TaskBatch<CycleFactory, CycleFactoryWorkerGrouping>> backwardsQueue = new ArrayDeque<>();
+    private final Map<TaskBatch<CycleFactory, CycleFactoryWorkerGrouping>, MultiLayerCycleBox> batchToBoxMap;
     private boolean useDomainProxies = true;
 
     private final List<Integer> queueProgress = new ArrayList<>();
@@ -83,7 +84,7 @@ public class PreComputedQueueProcessor {
     }
 
     private void logFinalQueueMetrics() {
-        Iterator<TaskBatch<CycleFactory>> taskBatchIterator;
+        Iterator<TaskBatch<CycleFactory, CycleFactoryWorkerGrouping>> taskBatchIterator;
         if (forwardsQueue.isEmpty()) {
             taskBatchIterator = backwardsQueue.descendingIterator();
         } else {
@@ -91,7 +92,7 @@ public class PreComputedQueueProcessor {
         }
         int nodeCount = 0;
         while (taskBatchIterator.hasNext()) {
-            TaskBatch<CycleFactory> next = taskBatchIterator.next();
+            TaskBatch<CycleFactory, CycleFactoryWorkerGrouping> next = taskBatchIterator.next();
             QueueTreeNode queueTreeNode = new QueueTreeNode(next, nodeCount, successMap.get(nodeCount), failureMap.get(nodeCount), buildMetric);
             buildMetric.getQueueTreeNodes().add(queueTreeNode);
             nodeCount++;
@@ -141,7 +142,7 @@ public class PreComputedQueueProcessor {
                 auctionHouse.undoSomeAuctions(undoTarget);
                 int undoCounter = 0;
                 while (!backwardsQueue.isEmpty() && undoCounter < undoTarget) {
-                    TaskBatch<CycleFactory> poll = backwardsQueue.poll();
+                    TaskBatch<CycleFactory, CycleFactoryWorkerGrouping> poll = backwardsQueue.poll();
                     batchToBoxMap.get(poll).notifyFullStack();
                     forwardsQueue.push(poll);
                     undoCounter++;
@@ -156,7 +157,7 @@ public class PreComputedQueueProcessor {
 
     private boolean resultOfProcessBackwards() {
         boolean processForwards = false;
-        TaskBatch<CycleFactory> previousBatch = backwardsQueue.poll();
+        TaskBatch<CycleFactory, CycleFactoryWorkerGrouping> previousBatch = backwardsQueue.poll();
         AllocationAuction.AuctionState auctionState = auctionHouse.branchFromLastSuccessfulAuction();
         if (auctionState == AllocationAuction.AuctionState.SUCCESS) {
             backwardsQueue.push(previousBatch);
@@ -170,7 +171,7 @@ public class PreComputedQueueProcessor {
 
     private boolean resultOfProcessForwards() {
         boolean processForwards;
-        TaskBatch<CycleFactory> nextBatch = forwardsQueue.poll();
+        TaskBatch<CycleFactory, CycleFactoryWorkerGrouping> nextBatch = forwardsQueue.poll();
         processForwards = allocateNextBatch(nextBatch);
         if (processForwards) {
             backwardsQueue.push(nextBatch);
@@ -182,12 +183,12 @@ public class PreComputedQueueProcessor {
     }
 
 
-    private boolean allocateNextBatch(TaskBatch<CycleFactory> nextBatch) {
+    private boolean allocateNextBatch(TaskBatch<CycleFactory, CycleFactoryWorkerGrouping> nextBatch) {
 
         MultiLayerCycleBox personMultiLayerCycleBox = batchToBoxMap.get(nextBatch);
 
         // 2. Workers
-        WorkerPool<CycleFactory> cycleFactoryWorkerPool = getCycleFactoryWorkerPool(personMultiLayerCycleBox);
+        WorkerPool<CycleFactory, CycleFactoryWorkerGrouping> cycleFactoryWorkerPool = getCycleFactoryWorkerPool(personMultiLayerCycleBox);
 
         // Holding the auction.
         AllocationAuction.AuctionState auctionState = this.auctionHouse.createNextAuction(cycleFactoryWorkerPool, nextBatch, useDomainProxies);
@@ -200,10 +201,10 @@ public class PreComputedQueueProcessor {
 
 
     @NotNull
-    private WorkerPool<CycleFactory> getCycleFactoryWorkerPool(TessellationBox<CycleFactory> tessellationBox) {
-        Set<Worker<CycleFactory>> unMappedWorkersFullHierarchy = tessellationBox.getUnMappedWorkersFullHierarchy();
-        Set<WorkerDomain<CycleFactory>> tessellationBoxDomains = tessellationBox.getDomains();
-        WorkerPool<CycleFactory> cycleFactoryWorkerPool = new WorkerPool<>(unMappedWorkersFullHierarchy);
+    private WorkerPool<CycleFactory, CycleFactoryWorkerGrouping> getCycleFactoryWorkerPool(TessellationBox<CycleFactory, CycleFactoryWorkerGrouping> tessellationBox) {
+        Set<Worker<CycleFactory, CycleFactoryWorkerGrouping>> unMappedWorkersFullHierarchy = tessellationBox.getUnMappedWorkersFullHierarchy();
+        Set<WorkerDomain<CycleFactory, CycleFactoryWorkerGrouping>> tessellationBoxDomains = tessellationBox.getDomains();
+        WorkerPool<CycleFactory, CycleFactoryWorkerGrouping> cycleFactoryWorkerPool = new WorkerPool<>(unMappedWorkersFullHierarchy);
         cycleFactoryWorkerPool.setDomains(tessellationBoxDomains);
         if (buildMetric.getTotalAllocationLoops() == 1 && cycleFactoryWorkerPool.countAvailableWorkers() == 0)
             throw new IllegalStateException("Why no workers?");

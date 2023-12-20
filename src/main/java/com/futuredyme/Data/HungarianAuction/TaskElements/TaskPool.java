@@ -1,9 +1,11 @@
 package com.futuredyme.Data.HungarianAuction.TaskElements;
 
+import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
+
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class TaskPool<T> {
+public class TaskPool<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
 
     /**
      * Initialise the TaskPool with all the tasks needed to complete an allocation auction series.
@@ -11,13 +13,13 @@ public class TaskPool<T> {
      * this architecture is superseding the old token entry system.
      * The TaskPool will then be ready to return the batches of tasks in priority order.
      * */
-    private final Set<TaskRequest<T>> taskRequests;
+    private final Set<TaskRequest<T,W>> taskRequests;
 
-    private final Queue<TaskBatch<T>> taskBatches = new PriorityQueue<>();
+    private final Queue<TaskBatch<T,W>> taskBatches = new PriorityQueue<>();
 
-    private final Map<Integer, List<List<TaskRequest<T>>>> nestedTaskOfferingListsMap = new HashMap<>();
+    private final Map<Integer, List<List<TaskRequest<T,W>>>> nestedTaskOfferingListsMap = new HashMap<>();
 
-    public TaskPool(Collection<TaskRequest<T>> taskRequests) {
+    public TaskPool(Collection<TaskRequest<T,W>> taskRequests) {
         this.taskRequests = new HashSet<>(taskRequests);
         sortTasksIntoNestedLists();
         nestedTaskOfferingListsMap.keySet().forEach(this::mapListOfListsToBatches);
@@ -31,10 +33,10 @@ public class TaskPool<T> {
     }
 
     private void sortTasksIntoNestedLists() {
-        for (TaskRequest<T> task : taskRequests) {
+        for (TaskRequest<T,W> task : taskRequests) {
             int taskSize = task.getEntryTokenSize();
-            TaskSource<T> source = task.getTaskSource();
-            List<List<TaskRequest<T>>> listOfLists = nestedTaskOfferingListsMap.computeIfAbsent(
+            TaskSource<T,W> source = task.getTaskSource();
+            List<List<TaskRequest<T,W>>> listOfLists = nestedTaskOfferingListsMap.computeIfAbsent(
                     taskSize,
                     k -> new ArrayList<>()
             );
@@ -44,10 +46,10 @@ public class TaskPool<T> {
         }
     }
 
-    private void addToFirstListWithoutThisSource(TaskSource<T> source, TaskRequest<T> task, List<List<TaskRequest<T>>> listOfLists) {
+    private void addToFirstListWithoutThisSource(TaskSource<T,W> source, TaskRequest<T,W> task, List<List<TaskRequest<T,W>>> listOfLists) {
         int howManySubLists = listOfLists.size();
         for (int subListIndex = 0; subListIndex < howManySubLists; subListIndex++) {
-            List<TaskRequest<T>> sublist = listOfLists.get(subListIndex);
+            List<TaskRequest<T,W>> sublist = listOfLists.get(subListIndex);
             if (sublistDoesNotContainSource(sublist, source)) {
                 sublist.add(task);
                 return;
@@ -56,7 +58,7 @@ public class TaskPool<T> {
         listOfLists.add(new ArrayList<>(List.of(task)));
     }
 
-    private boolean sublistDoesNotContainSource(List<TaskRequest<T>> sublist, TaskSource<T> source) {
+    private boolean sublistDoesNotContainSource(List<TaskRequest<T,W>> sublist, TaskSource<T,W> source) {
         return sublist.stream().noneMatch(task -> task.getTaskSource().equals(source));
     }
 
@@ -64,7 +66,7 @@ public class TaskPool<T> {
         return (!taskBatches.isEmpty());
     }
 
-    public TaskBatch<T> getNextTaskBatch() {
+    public TaskBatch<T,W> getNextTaskBatch() {
         return taskBatches.poll();
     }
 
@@ -72,7 +74,7 @@ public class TaskPool<T> {
         return nestedTaskOfferingListsMap.keySet();
     }
 
-    public Set<TaskSource<T>> getSources() {
+    public Set<TaskSource<T,W>> getSources() {
         return taskRequests.stream().map(TaskRequest::getTaskSource).collect(Collectors.toSet());
     }
 }
