@@ -175,14 +175,6 @@ public class AllocationAuction<T extends TaskSource<T,W>, W extends WorkerGroupi
         return this.currentResult;
     }
 
-    public void rebateTaskSources() {
-        taskBatch.getTasks().forEach(taskRequest -> {
-            TaskSource<T,W> taskSource = taskRequest.getTaskSource();
-            EntryToken<T,W> entryToken = taskRequest.getEntryToken();
-            taskSource.rebateToken(entryToken);
-        });
-    }
-
     public WorkerPool<T,W> getWorkerPool() {
         return this.workerPool;
     }

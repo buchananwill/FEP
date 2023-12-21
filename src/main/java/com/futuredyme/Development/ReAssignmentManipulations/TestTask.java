@@ -3,6 +3,7 @@ package com.futuredyme.Development.ReAssignmentManipulations;
 import com.futuredyme.Data.HungarianAuction.TaskElements.*;
 import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Set;
@@ -11,6 +12,11 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class TestTask implements TaskSource<TestTask, TestWorker> {
 
     private final static AtomicInteger taskSourceCounter = new AtomicInteger();
+
+    @Override
+    public TestTask unboxSource() {
+        return this;
+    }
 
     private final int id;
 
@@ -27,13 +33,8 @@ public class TestTask implements TaskSource<TestTask, TestWorker> {
     }
 
     @Override
-    public void receiveWorkerGrouping(WorkerGrouping<TestTask, TestWorker> workerGrouping, EntryToken<TestTask, TestWorker> entryToken) {
+    public void receiveWorkerGrouping(@NotNull WorkerGrouping<TestTask, TestWorker> workerGrouping, @NotNull TaskRequest<TestTask, TestWorker> taskRequest) {
 
-    }
-
-    @Override
-    public List<EntryToken<TestTask, TestWorker>> getUnfulfilledTokens() {
-        return null;
     }
 
 
@@ -43,7 +44,7 @@ public class TestTask implements TaskSource<TestTask, TestWorker> {
     }
 
     @Override
-    public void recallWorkerGrouping(WorkerGrouping<TestTask, TestWorker> workerGrouping, EntryToken<TestTask, TestWorker> entryToken) {
+    public void recallWorkerGrouping(@NotNull WorkerGrouping<TestTask, TestWorker> workerGrouping, @NotNull TaskRequest<TestTask, TestWorker> taskRequest) {
 
     }
 
@@ -80,11 +81,6 @@ public class TestTask implements TaskSource<TestTask, TestWorker> {
     @Override
     public TaskRequest<TestTask, TestWorker> getTaskOfSize(int size) {
         return new TaskRequest<>(this, new EntryToken<>(1));
-    }
-
-    @Override
-    public void rebateToken(EntryToken<TestTask, TestWorker> entryToken) {
-
     }
 
     @Override

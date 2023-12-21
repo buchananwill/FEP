@@ -1,7 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorkerGrouping;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleWorkerGrouping;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.HungarianAuction.Method.Assignment;
@@ -70,7 +70,7 @@ public class QueueTreeNode {
 
 
 
-    public QueueTreeNode(TaskBatch<CycleFactory, CycleFactoryWorkerGrouping> cycleFactoryTaskBatch, Integer nodeNumber, Integer successCount, Integer failureCount, BuildMetric buildMetric) {
+    public QueueTreeNode(TaskBatch<CycleFactory, CycleWorkerGrouping> cycleFactoryTaskBatch, Integer nodeNumber, Integer successCount, Integer failureCount, BuildMetric buildMetric) {
         this.id = UUID.randomUUID();
         this.nodeNumber = nodeNumber;
         this.successCount = successCount;
@@ -82,8 +82,8 @@ public class QueueTreeNode {
         generateNodeLinks(cycleFactoryTaskBatch);
     }
 
-    private void generateNodeLinks(TaskBatch<CycleFactory, CycleFactoryWorkerGrouping> cycleFactoryTaskBatch) {
-        Map<TaskSource<CycleFactory, CycleFactoryWorkerGrouping>, WorkerGrouping<CycleFactory, CycleFactoryWorkerGrouping>> collect = cycleFactoryTaskBatch.getOutcomes().stream().collect(Collectors.toMap(
+    private void generateNodeLinks(TaskBatch<CycleFactory, CycleWorkerGrouping> cycleFactoryTaskBatch) {
+        Map<TaskSource<CycleFactory, CycleWorkerGrouping>, WorkerGrouping<CycleFactory, CycleWorkerGrouping>> collect = cycleFactoryTaskBatch.getOutcomes().stream().collect(Collectors.toMap(
                 assignment -> assignment.task().getTaskSource(),
                 Assignment::workerGrouping
         ));
@@ -98,20 +98,14 @@ public class QueueTreeNode {
                 .forEach(serviceProductCycleNodeLinks::add);
     }
 
-    private static List<ServiceProductCycleNodeLink> extractNodeLinkLists(TaskRequest<CycleFactory, CycleFactoryWorkerGrouping> taskRequest, Map<TaskSource<CycleFactory, CycleFactoryWorkerGrouping>, WorkerGrouping<CycleFactory, CycleFactoryWorkerGrouping>> collect) {
+    private static List<ServiceProductCycleNodeLink> extractNodeLinkLists(TaskRequest<CycleFactory, CycleWorkerGrouping> taskRequest, Map<TaskSource<CycleFactory, CycleWorkerGrouping>, WorkerGrouping<CycleFactory, CycleWorkerGrouping>> collect) {
         if (collect.isEmpty()) return new ArrayList<>();
-        TaskSource<CycleFactory, CycleFactoryWorkerGrouping> taskSource = taskRequest.getTaskSource();
-        WorkerGrouping<CycleFactory, CycleFactoryWorkerGrouping> cycleFactoryWorkerGrouping = collect.get(taskSource);
+        TaskSource<CycleFactory, CycleWorkerGrouping> taskSource = taskRequest.getTaskSource();
+        WorkerGrouping<CycleFactory, CycleWorkerGrouping> cycleFactoryWorkerGrouping = collect.get(taskSource);
         List<CycleFactory> nodeLinks = taskSource.getNodeLinks();
-        CycleSubspanGroup cycleSubspanGroup = null;
-        if (cycleFactoryWorkerGrouping instanceof CycleFactoryWorkerGrouping factoryWorkerGrouping) {
-            cycleSubspanGroup = factoryWorkerGrouping.getCycleSubspanGroup();
-        } else if (cycleFactoryWorkerGrouping instanceof DomainProxy<CycleFactory, CycleFactoryWorkerGrouping> domainProxy) {
-            WorkerGrouping<CycleFactory, CycleFactoryWorkerGrouping> optimalWorkerGrouping = domainProxy.getOptimalWorkerGrouping(taskRequest);
-            if (optimalWorkerGrouping instanceof CycleFactoryWorkerGrouping factoryWorkerGrouping)
-                cycleSubspanGroup = factoryWorkerGrouping.getCycleSubspanGroup();
-        } else throw new IllegalArgumentException("Incorrect type of Worker Grouping Supplied");
-        if (cycleSubspanGroup == null) throw new IllegalStateException("Unable to case Worker Grouping to appropriate type");
+
+        CycleSubspanGroup cycleSubspanGroup =  cycleFactoryWorkerGrouping.unboxWorkerGrouping(taskRequest).getCycleSubspanGroup();
+
         List<ServiceProductCycleNodeLink> list = new ArrayList<>();
         for (CycleFactory cycleFactory : nodeLinks) {
             List<ServiceProductCycleNodeLink> productCycleNodeLinks = cycleFactory.getServiceProductCycleNodeLinks(cycleSubspanGroup);

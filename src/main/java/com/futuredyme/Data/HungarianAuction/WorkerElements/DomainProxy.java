@@ -18,7 +18,10 @@ public class DomainProxy<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W
         return proxySet.stream().map(WorkerGrouping::getScarcityFactor).max(Comparator.naturalOrder()).orElse(Double.POSITIVE_INFINITY);
     }
 
-
+    @Override
+    public W unboxWorkerGrouping(TaskRequest<T, W> taskRequest) {
+        return getOptimalWorkerGrouping(taskRequest).unboxWorkerGrouping(taskRequest);
+    }
 
     private final int proxySize;
     private final Set<WorkerGrouping<T,W>> proxySet;

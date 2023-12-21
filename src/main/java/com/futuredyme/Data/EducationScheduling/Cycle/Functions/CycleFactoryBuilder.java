@@ -54,8 +54,8 @@ public class CycleFactoryBuilder {
     }
 
     public List<CycleFactory> initObligatoryFactories(KnowledgeLevel knowledgeLevel, AbstractCycleBox box, AllocationType aType) {
-        Set<ServiceProductCycleSchema> cours = getObligatoryCourses(knowledgeLevel, aType);
-        List<CycleFactory> factoryList = convertCoursesToCycleFactories(cours);
+        Set<ServiceProductCycleSchema> courses = getObligatoryCourses(knowledgeLevel, aType);
+        List<CycleFactory> factoryList = convertCoursesToCycleFactories(courses);
         factoryList.forEach(factory -> {
                     factory.setBoxToConstrainCycle(box);
                 }
@@ -95,12 +95,12 @@ public class CycleFactoryBuilder {
     }
 
 
-    public void inputFixedCycles(KnowledgeLevel serviceProductGroup, TessellationBox<CycleFactory, CycleFactoryWorkerGrouping> academicLevelBox) {
+    public void inputFixedCycles(KnowledgeLevel serviceProductGroup, TessellationBox<CycleFactory, CycleWorkerGrouping> academicLevelBox) {
         Set<ServiceProductCycle> fixedServiceProductCycles = fixedCycles.getFixedCycles(serviceProductGroup);
         fixedServiceProductCycles.forEach(lessonCycle -> {
             academicLevelBox.add(lessonCycle);
             lessonCycle.getServiceProducts().forEach(lessonTime -> {
-                academicLevelBox.assignWorkerGrouping(new CycleFactoryWorkerGrouping(lessonTime.getCycleSubspanGroup()), lessonCycle);
+                academicLevelBox.assignWorkerGrouping(new CycleWorkerGrouping(lessonTime.getCycleSubspanGroup()), lessonCycle);
             });
         });
 

@@ -19,6 +19,7 @@ import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Data.Tessellation.Observer;
 import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -26,24 +27,22 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
-public class CycleFactory implements TaskSource<CycleFactory, CycleFactoryWorkerGrouping>, Observer {
+public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGrouping>, Observer {
 
     static private final Map<KnowledgeDomain, AtomicInteger> serviceProductBasisLessonCounterMap = new HashMap<>();
 
     protected final ServiceProductCycle serviceProductCycle;
-    protected final PriorityQueue<EntryToken<CycleFactory, CycleFactoryWorkerGrouping>> lessonAllocationTokens = new PriorityQueue<>((token1, token2) -> token2.size() - token1.size());
-    protected final List<EntryToken<CycleFactory, CycleFactoryWorkerGrouping>> pendingAllocationTokens = new LinkedList<>();
-    protected final List<EntryToken<CycleFactory, CycleFactoryWorkerGrouping>> completedAllocationTokens = new LinkedList<>();
+    protected final PriorityQueue<EntryToken<CycleFactory, CycleWorkerGrouping>> lessonAllocationTokens = new PriorityQueue<>((token1, token2) -> token2.size() - token1.size());
+    protected final Map<EntryToken<CycleFactory, CycleWorkerGrouping>, TaskRequest<CycleFactory, CycleWorkerGrouping>> pendingAllocationTokens = new LinkedHashMap<>();
+    protected final List<EntryToken<CycleFactory, CycleWorkerGrouping>> completedAllocationTokens = new LinkedList<>();
     private final ServiceProductCycleCache cyclesRegistry;
-    private final StringBuilder buildLog = new StringBuilder();
     private final ServiceProductCycleSchema serviceProductCycleSchema;
     private final Deque<CycleSubspan> idealPeriods = new ArrayDeque<>();
-    private final Set<WorkerDomain<CycleFactory, CycleFactoryWorkerGrouping>> unusedWorkerDomains = new HashSet<>();
-    private final Map<CycleSubspanGroup, Set<WorkerDomain<CycleFactory, CycleFactoryWorkerGrouping>>> usedDomainMap = new HashMap<>();
+    private final Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> unusedWorkerDomains = new HashSet<>();
+    private final Map<CycleSubspanGroup, Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>>> usedDomainMap = new HashMap<>();
     private final Deque<CycleSubspan> assignedIdealPeriods = new ArrayDeque<>();
     protected final TimetableQuery timetableQuery;
-    protected AbstractCycleBox boxToConstrainCycle;
-    private int logCounter = 0;
+    private AbstractCycleBox boxToConstrainCycle;
     private CycleAllocationCalculator allocationCostCalculator;
     private List<AllocationCostFunction> allocationCostFunctionList;
     private ResourceMonitor resourceMonitor;
@@ -67,7 +66,7 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleFactoryWorker
     public CycleFactory(ServiceProductCycleSchema serviceProductCycleSchema, ServiceProductCycleCache cyclesRegistry, TimetableQuery queryEngine) {
         this.serviceProductCycleSchema = serviceProductCycleSchema;
         this.cyclesRegistry = cyclesRegistry;
-        addToLog(serviceProductCycleSchema.toString());
+
         this.timetableQuery = queryEngine;
         this.serviceProductCycle = new ServiceProductCycle(serviceProductCycleSchema);
         cyclesRegistry.addEntry(this.serviceProductCycle);
@@ -76,21 +75,12 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleFactoryWorker
 
         // Initialise seed and rotate to dis-align cycles in the same subject.
         setRequiredLessons();
-        addToLog("Lesson Cycle ID: " + serviceProductCycle.getId());
 
-    }
 
-    private void addToLog(String string) {
-        logCounter++;
-        buildLog.append("Log #")
-                .append(logCounter)
-                .append(" -- ")
-                .append(string)
-                .append("\n");
     }
 
     private void setRequiredLessons() {
-        List<EntryToken<CycleFactory, CycleFactoryWorkerGrouping>> lessonsTokens = serviceProductCycleSchema.getAllocationEntryTokens();
+        List<EntryToken<CycleFactory, CycleWorkerGrouping>> lessonsTokens = serviceProductCycleSchema.getAllocationEntryTokens();
         lessonAllocationTokens.addAll(lessonsTokens);
         if (lessonAllocationTokens.isEmpty()) {
             throw new IllegalArgumentException("Required lessons must be at least 1");
@@ -100,8 +90,6 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleFactoryWorker
         if (totalAuctionTokenValue != serviceProductCycleSchema.getDeliveryAllocationsPerCycle())
             throw new IllegalStateException("Not enough tokens were generated to begin with!");
 
-        addToLog("Entry Tokens: " + lessonAllocationTokens);
-        addToLog("Total periods needed: " + lessonAllocationTokens.stream().mapToInt(EntryToken::size).sum());
 
         setProviderBandwidth(new KnowledgeDomainBandwidthToken(
                 UUID.randomUUID(),
@@ -136,11 +124,11 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleFactoryWorker
 
     @Override
     public void update() {
-        if (boxToConstrainCycle == null || (lessonAllocationTokens.isEmpty() && pendingAllocationTokens.isEmpty())) {
+        if (getBoxConstrainingCycle() == null || (lessonAllocationTokens.isEmpty() && pendingAllocationTokens.isEmpty())) {
             return;
         }
         @SchedulingLogic.SchedulingConstraint("Hard: LessonCycles must allocate within their constraining box.")
-        Set<WorkerDomain<CycleFactory, CycleFactoryWorkerGrouping>> domainsWithAvailability = boxToConstrainCycle.getDomainsWithAvailability();
+        Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> domainsWithAvailability = getBoxConstrainingCycle().getDomainsWithAvailability();
         unusedWorkerDomains.clear();
         unusedWorkerDomains.addAll(domainsWithAvailability);
         unusedWorkerDomains.removeAll(usedDomainMap.values().stream().flatMap(Set::stream).collect(Collectors.toSet()));
@@ -154,57 +142,45 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleFactoryWorker
     }
 
     @Override
-    public TaskRequest<CycleFactory, CycleFactoryWorkerGrouping> getLargestUnallocatedTask() {
-        CycleFactory cycleFactoryTask = this;
-        EntryToken<CycleFactory, CycleFactoryWorkerGrouping> nextAllocationToken = getLargestUnallocatedLessonToken();
-
-        return new TaskRequest<>(cycleFactoryTask, nextAllocationToken);
+    public TaskRequest<CycleFactory, CycleWorkerGrouping> getLargestUnallocatedTask() {
+        EntryToken<CycleFactory, CycleWorkerGrouping> nextAllocationToken = getLargestUnallocatedLessonToken();
+        return pendingAllocationTokens.get(nextAllocationToken);
     }
 
-    private EntryToken<CycleFactory, CycleFactoryWorkerGrouping> getLargestUnallocatedLessonToken() {
+    private EntryToken<CycleFactory, CycleWorkerGrouping> getLargestUnallocatedLessonToken() {
         if (lessonAllocationTokens.isEmpty()) throw new IllegalArgumentException("No more tokens available..." + this);
-        EntryToken<CycleFactory, CycleFactoryWorkerGrouping> nextLessonToken = lessonAllocationTokens.poll();
-        pendingAllocationTokens.add(nextLessonToken);
+        EntryToken<CycleFactory, CycleWorkerGrouping> nextLessonToken = lessonAllocationTokens.poll();
+        pendingAllocationTokens.put(nextLessonToken, new TaskRequest<>(this, nextLessonToken));
         return nextLessonToken;
     }
 
     @Override
-    public TaskRequest<CycleFactory, CycleFactoryWorkerGrouping> getTaskOfSize(int size) {
-        EntryToken<CycleFactory, CycleFactoryWorkerGrouping> factoryEntryToken = lessonAllocationTokens.stream().filter(token -> token.size() == size).findFirst().orElseThrow();
+    public TaskRequest<CycleFactory, CycleWorkerGrouping> getTaskOfSize(int size) {
+        EntryToken<CycleFactory, CycleWorkerGrouping> factoryEntryToken = lessonAllocationTokens.stream().filter(token -> token.size() == size).findFirst().orElseThrow();
         lessonAllocationTokens.remove(factoryEntryToken);
-        pendingAllocationTokens.add(factoryEntryToken);
-        return new TaskRequest<>(this, factoryEntryToken);
+        pendingAllocationTokens.put(factoryEntryToken, new TaskRequest<>(this, factoryEntryToken));
+        return pendingAllocationTokens.get(factoryEntryToken);
     }
 
     @Override
-    public void receiveWorkerGrouping(WorkerGrouping<CycleFactory, CycleFactoryWorkerGrouping> workerGrouping, EntryToken<CycleFactory, CycleFactoryWorkerGrouping> entryToken) {
-        Set<Worker<CycleFactory, CycleFactoryWorkerGrouping>> availableWorkers;
-        if (workerGrouping==null) return;
+    public void receiveWorkerGrouping(@NotNull WorkerGrouping<CycleFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<CycleFactory, CycleWorkerGrouping> taskRequest) {
+        EntryToken<CycleFactory, CycleWorkerGrouping> entryToken = taskRequest.getEntryToken();
+        Set<Worker<CycleFactory, CycleWorkerGrouping>> availableWorkers;
         if (boxToConstrainCycle != null) {
             availableWorkers = boxToConstrainCycle.getUnMappedWorkersThisLevel();
             if (availableWorkers.containsAll(workerGrouping.getWorkers())) {
                 boxToConstrainCycle.assignWorkerGrouping(workerGrouping, this.serviceProductCycle);
             }
         }
-        CycleSubspanGroup cycleSubSpanGroup = this.retrieveCycleSubspanGroup(workerGrouping);
+        CycleSubspanGroup cycleSubSpanGroup = workerGrouping.unboxWorkerGrouping(taskRequest).getCycleSubspanGroup();
         cyclesRegistry.addLessonToCycle(cycleSubSpanGroup, serviceProductCycle);
         removeDomainAvailability(cycleSubSpanGroup);
 
         // TODO SORT OUT FIXED CYCLE CREATION TO AVOID BACK DOOR BUGS.
-        if (entryToken != null) {
-            pendingAllocationTokens.remove(entryToken);
-            completedAllocationTokens.add(entryToken);
-        }
-//        addToLog("Lesson acquired: " + lessonTime);
-//        addToLog("Number of domains available: " + unusedWorkerDomains.size());
+        pendingAllocationTokens.remove(entryToken);
+        completedAllocationTokens.add(entryToken);
 
         decrementIdealPeriods();
-    }
-
-    private CycleSubspanGroup retrieveCycleSubspanGroup(WorkerGrouping<CycleFactory, CycleFactoryWorkerGrouping> workerGrouping) {
-        if (workerGrouping instanceof CycleFactoryWorkerGrouping)
-            return ((CycleFactoryWorkerGrouping) workerGrouping).getCycleSubspanGroup();
-        throw new IllegalArgumentException("Cannot handle workerGrouping not of type CycleFactoryWorkerGrouping");
     }
 
     @SchedulingLogic.SchedulingConstraint("One lesson per domain.")
@@ -213,7 +189,7 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleFactoryWorker
             return;
         }
         if (domainConstraint) {
-        Set<WorkerDomain<CycleFactory, CycleFactoryWorkerGrouping>> domainsUsed = boxToConstrainCycle.getDomains(new CycleFactoryWorkerGrouping(acquiredCycleSubspanGroup));
+        Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> domainsUsed = boxToConstrainCycle.getDomains(new CycleWorkerGrouping(acquiredCycleSubspanGroup));
             unusedWorkerDomains.removeAll(domainsUsed);
             usedDomainMap.put(acquiredCycleSubspanGroup, domainsUsed);
         }
@@ -227,24 +203,15 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleFactoryWorker
     }
 
     @Override
-    public void recallWorkerGrouping(WorkerGrouping<CycleFactory, CycleFactoryWorkerGrouping> workerGrouping, EntryToken<CycleFactory, CycleFactoryWorkerGrouping> entryToken) {
-        CycleSubspanGroup cycleSubSpanGroup = this.retrieveCycleSubspanGroup(workerGrouping);
+    public void recallWorkerGrouping(@NotNull WorkerGrouping<CycleFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<CycleFactory, CycleWorkerGrouping> taskRequest) {
+        CycleSubspanGroup cycleSubSpanGroup = workerGrouping.unboxWorkerGrouping(taskRequest).getCycleSubspanGroup();
         cyclesRegistry.removeLessonFromCycle(cycleSubSpanGroup, this.serviceProductCycle);
 
-        completedAllocationTokens.remove(entryToken);
-        pendingAllocationTokens.add(entryToken);
-        boxToConstrainCycle.assignWorkerGrouping(new CycleFactoryWorkerGrouping(cycleSubSpanGroup), null);
+        completedAllocationTokens.remove(taskRequest.getEntryToken());
+        pendingAllocationTokens.put(taskRequest.getEntryToken(), taskRequest);
+        boxToConstrainCycle.assignWorkerGrouping(new CycleWorkerGrouping(cycleSubSpanGroup), null);
         restoreDomainAvailability(cycleSubSpanGroup);
-//        addToLog("Lesson time recalled: " + workerGrouping); // REMOVED FOR SPEED
-//        addToLog("Number of domains available: " + unusedWorkerDomains.size()); // REMOVED FOR SPEED.
         incrementIdealPeriod();
-    }
-
-    @Override
-    public List<EntryToken<CycleFactory, CycleFactoryWorkerGrouping>> getUnfulfilledTokens() {
-        List<EntryToken<CycleFactory, CycleFactoryWorkerGrouping>> entryTokens = new ArrayList<>(lessonAllocationTokens);
-        entryTokens.addAll(pendingAllocationTokens);
-        return entryTokens;
     }
 
     @Override
@@ -275,15 +242,8 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleFactoryWorker
     }
 
     @Override
-    public Set<WorkerDomain<CycleFactory, CycleFactoryWorkerGrouping>> getUnusedDomains() {
+    public Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> getUnusedDomains() {
         return Collections.unmodifiableSet(unusedWorkerDomains);
-    }
-
-    @Override
-    public void rebateToken(EntryToken<CycleFactory, CycleFactoryWorkerGrouping> entryToken) {
-        lessonAllocationTokens.add(entryToken);
-        pendingAllocationTokens.remove(entryToken);
-        completedAllocationTokens.remove(entryToken);
     }
 
     @Override
@@ -296,7 +256,7 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleFactoryWorker
             return;
         }
         if (domainConstraint) {
-            Set<WorkerDomain<CycleFactory, CycleFactoryWorkerGrouping>> removedDomains = usedDomainMap.remove(recalledCycleSubspanGroup);
+            Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> removedDomains = usedDomainMap.remove(recalledCycleSubspanGroup);
             if (removedDomains==null) return;
             unusedWorkerDomains.addAll(removedDomains);
         }
@@ -312,7 +272,7 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleFactoryWorker
     @SchedulingLogic.SchedulingConstraint("Hard: Cannot build incomplete cycles.")
     public ServiceProductCycle build() {
         if (!this.serviceProductCycle.getCompletedStatus()) {
-            addToLog("Number of periods in this cycle: " + serviceProductCycle.stream().count());
+
             if (serviceProductCycleSchema.getDeliveryAllocationsPerCycle() != serviceProductCycle.getAllCycleSubspans().size())
                 throw new IllegalStateException(
                         "Cannot build " +
@@ -348,16 +308,15 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleFactoryWorker
     }
 
     @Nullable
-    public TessellationBox<CycleFactory, CycleFactoryWorkerGrouping> getBoxConstrainingCycle() {
+    public TessellationBox<CycleFactory, CycleWorkerGrouping> getBoxConstrainingCycle() {
         return boxToConstrainCycle;
     }
 
-    public CycleFactory setBoxToConstrainCycle(AbstractCycleBox boxToConstrainCycle) {
+    public void setBoxToConstrainCycle(AbstractCycleBox boxToConstrainCycle) {
         this.boxToConstrainCycle = boxToConstrainCycle;
         if (resourceMonitor != null) this.resourceMonitor.removeObserver(this);
         setResourceMonitor(boxToConstrainCycle);
         acquireDomains(boxToConstrainCycle);
-        return this;
     }
 
     public void setResourceMonitor(ResourceMonitor resourceMonitor) {
@@ -365,8 +324,8 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleFactoryWorker
         observe(resourceMonitor);
     }
 
-    private void acquireDomains(TessellationBox<CycleFactory, CycleFactoryWorkerGrouping> boxToConstrainCycle) {
-        Set<WorkerDomain<CycleFactory, CycleFactoryWorkerGrouping>> workerDomains = boxToConstrainCycle.getDomainsWithAvailability();
+    private void acquireDomains(TessellationBox<CycleFactory, CycleWorkerGrouping> boxToConstrainCycle) {
+        Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> workerDomains = boxToConstrainCycle.getDomainsWithAvailability();
         this.unusedWorkerDomains.addAll(workerDomains);
 
     }
@@ -396,7 +355,7 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleFactoryWorker
 @SchedulingLogic.SchedulingConstraint("Domain usage")
     private boolean lessonTimeIsFeasible(CycleSubspanGroup candidateTime) {
         return candidateTime.streamPeriods().allMatch(tP ->
-                unusedWorkerDomains.stream().anyMatch(domain -> domain.workersInThisDomain().contains(new CycleFactoryWorker(tP))));
+                unusedWorkerDomains.stream().anyMatch(domain -> domain.workersInThisDomain().contains(new CycleWorker(tP))));
     }
 
     public String getSubjectName() {
@@ -427,5 +386,14 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleFactoryWorker
         return new ArrayList<>(Collections.singleton(new ServiceProductCycleNodeLink(this.serviceProductCycle, cycleSubspanGroup)));
 
 
+    }
+
+    protected TaskRequest<CycleFactory, CycleWorkerGrouping> getTaskRequestFromToken(EntryToken<CycleFactory, CycleWorkerGrouping> cycleFactoryEntryToken) {
+        return pendingAllocationTokens.get(cycleFactoryEntryToken);
+    }
+
+    @Override
+    public CycleFactory unboxSource() {
+        return this;
     }
 }

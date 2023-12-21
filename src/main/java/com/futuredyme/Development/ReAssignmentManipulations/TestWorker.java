@@ -15,6 +15,11 @@ public class TestWorker implements WorkerGrouping<TestTask, TestWorker> {
     }
 
     @Override
+    public TestWorker unboxWorkerGrouping(TaskRequest<TestTask, TestWorker> taskRequest) {
+        return this;
+    }
+
+    @Override
     public double getScarcityFactor() {
         return 1;
     }

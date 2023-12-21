@@ -45,7 +45,7 @@ public class JuddPartyConstants {
         roomsPerSubjectMap.put(AcademicConstants.LEARNING_DEVELOPMENT, 10);
         roomsPerSubjectMap.put(AcademicConstants.MATHS, 7);
         roomsPerSubjectMap.put(AcademicConstants.MUSIC, 3);
-        roomsPerSubjectMap.put(AcademicConstants.PE, 8);
+        roomsPerSubjectMap.put(AcademicConstants.PE, 6);
         roomsPerSubjectMap.put(AcademicConstants.PHILOSOPHY, 2);
         roomsPerSubjectMap.put(AcademicConstants.PHYSICS, 5);
         roomsPerSubjectMap.put(AcademicConstants.RS, 4);

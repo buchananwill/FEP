@@ -1,8 +1,8 @@
 package com.futuredyme.Data.Generic.Scheduling.Functions;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorker;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorkerGrouping;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleWorker;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleWorkerGrouping;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerDomain;
 
@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
  * - A location that straddle two domains and blocks parts of each.
  */
 public class DomainDivisionViaHourDurations {
-    public static Set<WorkerDomain<CycleFactory, CycleFactoryWorkerGrouping>> calculateDomains(
+    public static Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> calculateDomains(
             TimetableQuery timetableQuery,
             Set<CycleSubspan> cycleSubspans,
             Duration minimumInterEventDuration) {
@@ -28,7 +28,7 @@ public class DomainDivisionViaHourDurations {
         // 2. Make a set containing the first TimetablePeriod.
         Deque<CycleSubspan> domainedPeriodDeque = new ArrayDeque<>();
 
-        Set<WorkerDomain<CycleFactory, CycleFactoryWorkerGrouping>> workerDomainSet = new HashSet<>();
+        Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> workerDomainSet = new HashSet<>();
         Set<CycleSubspan> currentSet = new HashSet<>();
 
         while (!periodPriorityQueue.isEmpty()) {
@@ -61,7 +61,7 @@ public class DomainDivisionViaHourDurations {
                     checkForwards = false;
                 }
             }
-            workerDomainSet.add(new WorkerDomain<>(currentSet.stream().map(CycleFactoryWorker::new).collect(Collectors.toSet())));
+            workerDomainSet.add(new WorkerDomain<>(currentSet.stream().map(CycleWorker::new).collect(Collectors.toSet())));
             currentSet = new HashSet<>();
         }
         // 7. Iterate 3-6.

@@ -8,7 +8,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class CycleFactoryWorker implements Worker<CycleFactory, CycleFactoryWorkerGrouping> {
+public class CycleWorker implements Worker<CycleFactory, CycleWorkerGrouping> {
 
     public CycleSubspan getCycleSubSpan() {
         return cycleSubSpan;
@@ -16,22 +16,22 @@ public class CycleFactoryWorker implements Worker<CycleFactory, CycleFactoryWork
 
     private final CycleSubspan cycleSubSpan;
 
-    public CycleFactoryWorker(CycleSubspan cycleSubSpan) {
+    public CycleWorker(CycleSubspan cycleSubSpan) {
         this.cycleSubSpan = cycleSubSpan;
     }
 
     @Override
-    public TaskCost calculateBaseCost(TaskRequest<CycleFactory, CycleFactoryWorkerGrouping> taskRequest) {
+    public TaskCost calculateBaseCost(TaskRequest<CycleFactory, CycleWorkerGrouping> taskRequest) {
         CycleFactory cycleFactory = (CycleFactory) taskRequest.getTaskSource();
         double cost = cycleFactory.offerFee(this.cycleSubSpan.getSingletonGroup());
         return new TaskCost(cost);
     }
 
     @Override
-    public int compareTo(@NotNull Worker<CycleFactory, CycleFactoryWorkerGrouping> other) {
+    public int compareTo(@NotNull Worker<CycleFactory, CycleWorkerGrouping> other) {
         if (this.equals(other)) return 0;
-        if (other instanceof CycleFactoryWorker cycleFactoryWorker) {
-            CycleSubspan otherSubSpan = cycleFactoryWorker.getCycleSubSpan();
+        if (other instanceof CycleWorker cycleWorker) {
+            CycleSubspan otherSubSpan = cycleWorker.getCycleSubSpan();
             if (cycleSubSpan.getZeroIndexedCycleDay() != otherSubSpan.getZeroIndexedCycleDay())
                 return cycleSubSpan.getZeroIndexedCycleDay() - otherSubSpan.getZeroIndexedCycleDay();
             else return cycleSubSpan.getTimeSpan().compareTo(otherSubSpan.getTimeSpan());
@@ -42,7 +42,7 @@ public class CycleFactoryWorker implements Worker<CycleFactory, CycleFactoryWork
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof CycleFactoryWorker that)) return false;
+        if (!(o instanceof CycleWorker that)) return false;
         return Objects.equals(cycleSubSpan, that.getCycleSubSpan());
     }
 

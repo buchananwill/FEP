@@ -49,7 +49,7 @@ public abstract class AbstractAuctionHouse<T extends TaskSource<T,W>, W extends 
         if (workerGrouping instanceof DomainProxy<T,W> domainProxy) {
             workerGrouping = domainProxy.getOptimalWorkerGrouping(assignment.task());
         }
-        taskSource.receiveWorkerGrouping(workerGrouping, assignment.task().getEntryToken());
+        taskSource.receiveWorkerGrouping(workerGrouping, assignment.task());
         workerPool.assignAll(List.of(workerGrouping));
     }
 
@@ -87,7 +87,7 @@ public abstract class AbstractAuctionHouse<T extends TaskSource<T,W>, W extends 
         if (workerGrouping instanceof DomainProxy<T,W> domainProxy) {
             workerGrouping = domainProxy.getOptimalWorkerGrouping(assignment.task());
         }
-        taskSource.recallWorkerGrouping(workerGrouping, assignment.task().getEntryToken());
+        taskSource.recallWorkerGrouping(workerGrouping, assignment.task());
     }
 
     protected AllocationAuction.AuctionState processNewAuction(WorkerPool<T,W> workerPool, TaskBatch<T,W> tTaskBatch) {

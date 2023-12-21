@@ -2,7 +2,7 @@ package com.futuredyme.Sandbox;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCache;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorkerGrouping;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleWorkerGrouping;
 import com.futuredyme.Data.EducationScheduling.School.CourseCache;
 import com.futuredyme.Data.EducationScheduling.School.FixedCycles;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
@@ -11,6 +11,8 @@ import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanJoin;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Data.HungarianAuction.TaskElements.EntryToken;
+import com.futuredyme.Data.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import org.jetbrains.annotations.NotNull;
 
@@ -122,7 +124,7 @@ public class JuddFixedCycles implements FixedCycles {
         if (firstPeriodFriday0.isPresent()) {
             formPeriodCycleSubspanGroup = firstPeriodFriday0.get();
             CycleFactory formPeriodFactory = new CycleFactory(formPeriod, cycleRegistry, timetableQuery);
-            formPeriodFactory.receiveWorkerGrouping(new CycleFactoryWorkerGrouping(formPeriodCycleSubspanGroup), null);
+            formPeriodFactory.receiveWorkerGrouping(new CycleWorkerGrouping(formPeriodCycleSubspanGroup), new TaskRequest<>(formPeriodFactory, new EntryToken<>(formPeriodCycleSubspanGroup.getSize())));
             return formPeriodFactory.build();
         } else throw new IllegalStateException("Optional " + firstPeriodFriday0 + " empty - couldn't create cycle.");
     }
@@ -138,7 +140,7 @@ public class JuddFixedCycles implements FixedCycles {
         validCombinedCycleTimeSpans.removeIf(cycleSubspanJoin -> cycleSubspanJoin.getCycleSubspan().getStartTime().isBefore(LocalTime.of(13, 0)));
         validCombinedCycleTimeSpans.removeIf(cycleSubspanJoin -> cycleSubspanJoin.getCycleSubspanGroup().getSize()!=2);
 
-        validCombinedCycleTimeSpans.stream().map(CycleSubspanJoin::getCycleSubspanGroup).distinct().forEach(combinedCycleSubSpan -> gamesFactory.receiveWorkerGrouping(new CycleFactoryWorkerGrouping(combinedCycleSubSpan), null));
+        validCombinedCycleTimeSpans.stream().map(CycleSubspanJoin::getCycleSubspanGroup).distinct().forEach(cycleSubspanGroup -> gamesFactory.receiveWorkerGrouping(new CycleWorkerGrouping(cycleSubspanGroup), new TaskRequest<>(gamesFactory, new EntryToken<>(cycleSubspanGroup.getSize()))));
 
 
         return gamesFactory.build();
@@ -161,7 +163,7 @@ public class JuddFixedCycles implements FixedCycles {
                     .sorted()
                     .findFirst()
                     .orElseThrow();
-            registrationFactory.receiveWorkerGrouping(new CycleFactoryWorkerGrouping(cycleSubSpanGroup), null);
+            registrationFactory.receiveWorkerGrouping(new CycleWorkerGrouping(cycleSubSpanGroup), new TaskRequest<>(registrationFactory, new EntryToken<>(cycleSubSpanGroup.getSize())));
         });
 
         return registrationFactory.build();

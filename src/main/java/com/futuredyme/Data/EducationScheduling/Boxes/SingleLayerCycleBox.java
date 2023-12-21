@@ -1,7 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorkerGrouping;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleWorkerGrouping;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServicePartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
@@ -21,24 +21,24 @@ import java.util.stream.Collectors;
  * */
 public class SingleLayerCycleBox extends AbstractCycleBox {
 
-    Map<CanTessellate<CycleFactory, CycleFactoryWorkerGrouping>, CanTessellate<CycleFactory, CycleFactoryWorkerGrouping>> overrideMap = new HashMap<>();
+    Map<CanTessellate<CycleFactory, CycleWorkerGrouping>, CanTessellate<CycleFactory, CycleWorkerGrouping>> overrideMap = new HashMap<>();
 
-    public SingleLayerCycleBox(Set<WorkerDomain<CycleFactory, CycleFactoryWorkerGrouping>> workerDomains) {
+    public SingleLayerCycleBox(Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> workerDomains) {
         super(workerDomains);
         setDescription("Box " + id);
     }
 
 
     @Override
-    public Set<WorkerDomain<CycleFactory, CycleFactoryWorkerGrouping>> getDomainsWithAvailability() {
-        HashSet<WorkerDomain<CycleFactory, CycleFactoryWorkerGrouping>> workerDomainAvailableHashSet = new HashSet<>();
-        HashSet<WorkerDomain<CycleFactory, CycleFactoryWorkerGrouping>> workerDomainHashSetUnchecked = new HashSet<>(this.workerDomains);
-        Deque<WorkerGrouping<CycleFactory, CycleFactoryWorkerGrouping>> workerGroupings = new ArrayDeque<>(getWorkerGroupings());
+    public Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> getDomainsWithAvailability() {
+        HashSet<WorkerDomain<CycleFactory, CycleWorkerGrouping>> workerDomainAvailableHashSet = new HashSet<>();
+        HashSet<WorkerDomain<CycleFactory, CycleWorkerGrouping>> workerDomainHashSetUnchecked = new HashSet<>(this.workerDomains);
+        Deque<WorkerGrouping<CycleFactory, CycleWorkerGrouping>> workerGroupings = new ArrayDeque<>(getWorkerGroupings());
         while (!workerDomainHashSetUnchecked.isEmpty() && !workerGroupings.isEmpty()) {
-            WorkerGrouping<CycleFactory, CycleFactoryWorkerGrouping> nextSubdomain = workerGroupings.poll();
+            WorkerGrouping<CycleFactory, CycleWorkerGrouping> nextSubdomain = workerGroupings.poll();
             if (nextSubdomain.getWorkers().stream().noneMatch(workerToOccupierMap::containsKey)) {
                 nextSubdomain.getWorkers().forEach(timetablePeriod -> {
-                    Set<WorkerDomain<CycleFactory, CycleFactoryWorkerGrouping>> workerDomainSet = workerToDomainSetMap.get(timetablePeriod);
+                    Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> workerDomainSet = workerToDomainSetMap.get(timetablePeriod);
                     workerDomainAvailableHashSet.addAll(workerDomainSet);
                     workerDomainHashSetUnchecked.removeAll(workerDomainSet);
                 });
@@ -48,7 +48,7 @@ public class SingleLayerCycleBox extends AbstractCycleBox {
     }
 
     @Override @NotNull
-    public Set<CanTessellate<CycleFactory, CycleFactoryWorkerGrouping>> getContentsIncludingChildren() {
+    public Set<CanTessellate<CycleFactory, CycleWorkerGrouping>> getContentsIncludingChildren() {
         return cyclesAtThisLevel.isEmpty() ? Set.of() : Collections.unmodifiableSet(cyclesAtThisLevel);
     }
 
@@ -63,17 +63,17 @@ public class SingleLayerCycleBox extends AbstractCycleBox {
     }
 
     @Override
-    public boolean add(CanTessellate<CycleFactory, CycleFactoryWorkerGrouping> canTessellate) {
+    public boolean add(CanTessellate<CycleFactory, CycleWorkerGrouping> canTessellate) {
 
         // Single Layer Cycle Box allows Tessellations to override existing entries, such as carousels.
         // This may call for a more nuanced architecture that separates the dynamic process of allocation, and the static outcome of enrollment.
         if (excludes(canTessellate)) {
-            Set<Worker<CycleFactory, CycleFactoryWorkerGrouping>> shape = canTessellate.getShape();
-            Map<CanTessellate<CycleFactory, CycleFactoryWorkerGrouping>, Set<Worker<CycleFactory, CycleFactoryWorkerGrouping>>> collect = getContentsIncludingParents().stream()
+            Set<Worker<CycleFactory, CycleWorkerGrouping>> shape = canTessellate.getShape();
+            Map<CanTessellate<CycleFactory, CycleWorkerGrouping>, Set<Worker<CycleFactory, CycleWorkerGrouping>>> collect = getContentsIncludingParents().stream()
                     .collect(Collectors.toMap(
                             Function.identity(),
                             CanTessellate::getShape));
-            Map<Worker<CycleFactory, CycleFactoryWorkerGrouping>, CanTessellate<CycleFactory, CycleFactoryWorkerGrouping>> workerToOverridenCycleMap = new HashMap<>();
+            Map<Worker<CycleFactory, CycleWorkerGrouping>, CanTessellate<CycleFactory, CycleWorkerGrouping>> workerToOverridenCycleMap = new HashMap<>();
             collect.forEach((cycle, workerSet) -> workerSet.forEach(nextWorker -> workerToOverridenCycleMap.put(nextWorker, cycle)));
             shape.stream().filter(workerToOverridenCycleMap::containsKey).forEach(worker -> overrideMap.put(canTessellate, workerToOverridenCycleMap.get(worker)));
             cyclesAtThisLevel.add(canTessellate);
@@ -83,7 +83,7 @@ public class SingleLayerCycleBox extends AbstractCycleBox {
     }
 
     @Override
-    public int compareTo(@NotNull TessellationBox<CycleFactory, CycleFactoryWorkerGrouping> otherTessellationBox) {
+    public int compareTo(@NotNull TessellationBox<CycleFactory, CycleWorkerGrouping> otherTessellationBox) {
         if (this.equals(otherTessellationBox)) return 0;
         /*
         if (otherTessellationBox instanceof SingleLayerCycleBox<P> personSingleLayerCycleBox && this.owner instanceof Person person) {

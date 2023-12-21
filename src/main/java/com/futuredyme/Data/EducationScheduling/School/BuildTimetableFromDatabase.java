@@ -30,7 +30,6 @@ import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomai
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Data.HungarianAuction.Auction.AllocationAuction;
-import com.futuredyme.Data.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
@@ -156,9 +155,9 @@ public class BuildTimetableFromDatabase {
                 for (AbstractCycleBox childBox : childBoxes) {
                     ServicePartyRole owner = childBox.getOwner();
                     if (owner instanceof UserPartyRole userPartyRole) {
-                        Set<CanTessellate<CycleFactory, CycleFactoryWorkerGrouping>> contentsIncludingParents = childBox.getCompletedCanTessellatesIncludingParents();
+                        Set<CanTessellate<CycleFactory, CycleWorkerGrouping>> contentsIncludingParents = childBox.getCompletedCanTessellatesIncludingParents();
 
-                        for (CanTessellate<CycleFactory, CycleFactoryWorkerGrouping> canTessellate : contentsIncludingParents) {
+                        for (CanTessellate<CycleFactory, CycleWorkerGrouping> canTessellate : contentsIncludingParents) {
                             if (canTessellate instanceof ServiceProductCycle serviceProductCycle) {
                                 ServiceProductType serviceProductType = serviceProductCycle.getServiceProductCycleSchema().getServiceProductType();
                                 if (serviceProductType.getName().equals(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)) {

@@ -18,6 +18,6 @@ public interface WorkerGrouping<T extends TaskSource<T,W>, W extends WorkerGroup
     TaskCost calculateMinWorkerCost(TaskRequest<T,W> taskRequest);
     TaskCost calculateTotalCost(TaskRequest<T,W> taskRequest);
 
-
+    W unboxWorkerGrouping(TaskRequest<T,W> taskRequest);
 
 }

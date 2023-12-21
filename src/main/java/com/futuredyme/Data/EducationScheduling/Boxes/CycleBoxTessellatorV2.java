@@ -2,7 +2,7 @@ package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleDomainFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryWorkerGrouping;
+import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleWorkerGrouping;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
@@ -13,7 +13,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.HashSet;
 import java.util.Set;
 
-public class CycleBoxTessellatorV2 extends TessellationBoxSolverV2<CycleFactory, CycleFactoryWorkerGrouping> {
+public class CycleBoxTessellatorV2 extends TessellationBoxSolverV2<CycleFactory, CycleWorkerGrouping> {
 
     private final KnowledgeDomain knowledgeDomain;
 
@@ -21,7 +21,7 @@ public class CycleBoxTessellatorV2 extends TessellationBoxSolverV2<CycleFactory,
 
     private final CycleDomainFactory domainFactory;
 
-    private final Set<WorkerDomain<CycleFactory, CycleFactoryWorkerGrouping>> workerDomainSet;
+    private final Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> workerDomainSet;
 
     public CycleBoxTessellatorV2(KnowledgeDomain knowledgeDomain, TimetableQuery queryEngine) {
         this.knowledgeDomain = knowledgeDomain;
@@ -31,7 +31,7 @@ public class CycleBoxTessellatorV2 extends TessellationBoxSolverV2<CycleFactory,
     }
 
     @Override
-    protected TessellationBox<CycleFactory, CycleFactoryWorkerGrouping> createBox() {
+    protected TessellationBox<CycleFactory, CycleWorkerGrouping> createBox() {
             MultiLayerCycleBox createdBox = new MultiLayerCycleBox(workerDomainSet);
             tessellationBoxSetMap.put(createdBox, new HashSet<>());
             return createdBox;
