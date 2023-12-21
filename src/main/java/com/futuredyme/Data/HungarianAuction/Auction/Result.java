@@ -9,14 +9,14 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Set;
 
-public class AuctionResult<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
+public class Result<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
 
     private final Set<Assignment<T,W>> assignmentSet;
 
     private final LocalTime timestamp;
 
 
-    public AuctionResult(@NotNull Set<Assignment<T,W>> assignedWorkerGroupingList) {
+    public Result(@NotNull Set<Assignment<T,W>> assignedWorkerGroupingList) {
         this.assignmentSet = Set.copyOf(assignedWorkerGroupingList);
         timestamp = LocalTime.now();
     }

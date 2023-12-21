@@ -13,8 +13,8 @@ import java.util.stream.Collectors;
 
 public abstract class AbstractAuctionHouse<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> implements AuctionHouse<T,W> {
     // Initialise auction queue and finished auction list.
-    protected final Deque<AllocationAuction<T,W>> successfulAuctions = new ArrayDeque<>();
-    protected final Deque<AllocationAuction<T,W>> failedAuctions = new ArrayDeque<>();
+    protected final Deque<Auction<T,W>> successfulAuctions = new ArrayDeque<>();
+    protected final Deque<Auction<T,W>> failedAuctions = new ArrayDeque<>();
 
 
     @NotNull
@@ -29,8 +29,8 @@ public abstract class AbstractAuctionHouse<T extends TaskSource<T,W>, W extends 
     }
 
 
-    protected void processSuccessfulAuction(AllocationAuction<T,W> auction) {
-        AuctionResult<T,W> result = auction.getResult();
+    protected void processSuccessfulAuction(Auction<T,W> auction) {
+        Result<T,W> result = auction.getResult();
         Set<Assignment<T,W>> winningAssignmentSet = result.getAssignmentSet();
         WorkerPool<T,W> workerPool = auction.getWorkerPool();
 
@@ -54,14 +54,14 @@ public abstract class AbstractAuctionHouse<T extends TaskSource<T,W>, W extends 
     }
 
     @Override
-    public AllocationAuction.AuctionState branchFromLastSuccessfulAuction() {
+    public Auction.AuctionState branchFromLastSuccessfulAuction() {
         if (successfulAuctions.isEmpty())
-            return AllocationAuction.AuctionState.TREE_FAILURE;
+            return Auction.AuctionState.TREE_FAILURE;
 
-        AllocationAuction<T,W> lastSuccessfulAuction = successfulAuctions.poll();
+        Auction<T,W> lastSuccessfulAuction = successfulAuctions.poll();
         AbstractAuctionHouse.undoAuction(lastSuccessfulAuction);
-        AllocationAuction.AuctionState stateAfterAlternativeSearch = lastSuccessfulAuction.findAlternativeAllocation();
-        if (stateAfterAlternativeSearch == AllocationAuction.AuctionState.SUCCESS) {
+        Auction.AuctionState stateAfterAlternativeSearch = lastSuccessfulAuction.findAlternativeAllocation();
+        if (stateAfterAlternativeSearch == Auction.AuctionState.SUCCESS) {
             processSuccessfulAuction(lastSuccessfulAuction);
         } else {
             pushOntoFailedStack(lastSuccessfulAuction);
@@ -69,12 +69,12 @@ public abstract class AbstractAuctionHouse<T extends TaskSource<T,W>, W extends 
         return stateAfterAlternativeSearch;
     }
 
-    private void pushOntoFailedStack(AllocationAuction<T,W> failedAuction) {
+    private void pushOntoFailedStack(Auction<T,W> failedAuction) {
         failedAuctions.push(failedAuction);
         if (failedAuctions.size() > 5) failedAuctions.pollLast();
     }
 
-    protected static <T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> void undoAuction(AllocationAuction<T,W> successfulAuction) {
+    protected static <T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> void undoAuction(Auction<T,W> successfulAuction) {
         Set<Assignment<T,W>> assignmentSet = successfulAuction.getResult().getAssignmentSet();
         WorkerPool<T,W> workerPool = successfulAuction.getWorkerPool();
         assignmentSet.forEach(AbstractAuctionHouse::revokeAssignment);
@@ -90,12 +90,12 @@ public abstract class AbstractAuctionHouse<T extends TaskSource<T,W>, W extends 
         taskSource.recallWorkerGrouping(workerGrouping, assignment.task());
     }
 
-    protected AllocationAuction.AuctionState processNewAuction(WorkerPool<T,W> workerPool, TaskBatch<T,W> tTaskBatch) {
-        AllocationAuction<T,W> auction = new AllocationAuction<>(workerPool, tTaskBatch);
+    protected Auction.AuctionState processNewAuction(WorkerPool<T,W> workerPool, TaskBatch<T,W> tTaskBatch) {
+        Auction<T,W> auction = new Auction<>(workerPool, tTaskBatch);
         auction.validateState();
 
-        AllocationAuction.AuctionState auctionState = auction.callAuction();
-        if (auctionState != AllocationAuction.AuctionState.SUCCESS) {
+        Auction.AuctionState auctionState = auction.callAuction();
+        if (auctionState != Auction.AuctionState.SUCCESS) {
             pushOntoFailedStack(auction);
             return auctionState;
         }
@@ -107,10 +107,10 @@ public abstract class AbstractAuctionHouse<T extends TaskSource<T,W>, W extends 
     @Override
     public void undoSomeAuctions(int howManyToUndo) {
         for (int i = 0; i < howManyToUndo; i++) {
-            AllocationAuction<T,W> allocationAuction = successfulAuctions.poll();
-            if (allocationAuction != null) {
-                undoAuction(allocationAuction);
-                pushOntoFailedStack(allocationAuction);
+            Auction<T,W> auction = successfulAuctions.poll();
+            if (auction != null) {
+                undoAuction(auction);
+                pushOntoFailedStack(auction);
             } else return;
         }
     }

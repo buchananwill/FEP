@@ -1,7 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics;
 
 import com.futuredyme.Data.Generic.ServiceScheduling.Schedule;
-import com.futuredyme.Data.HungarianAuction.Auction.AllocationAuction;
+import com.futuredyme.Data.HungarianAuction.Auction.Auction;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
 
@@ -31,7 +31,7 @@ public class BuildMetric {
 
     @Enumerated(EnumType.STRING)
     @Column(name = AcademicConstants.BUILDMETRIC_COLUMN_FINALSTATE_NAME, nullable = false)
-    private AllocationAuction.AuctionState finalState;
+    private Auction.AuctionState finalState;
 
     @Column(name = AcademicConstants.BUILDMETRIC_COLUMN_TOTALAUCTIONS_NAME, nullable = false)
     private Integer totalAllocationLoops = 0;
@@ -48,11 +48,11 @@ public class BuildMetric {
         this.id = id;
     }
 
-    public AllocationAuction.AuctionState getFinalState() {
+    public Auction.AuctionState getFinalState() {
         return finalState;
     }
 
-    public BuildMetric setFinalState(AllocationAuction.AuctionState finalState) {
+    public BuildMetric setFinalState(Auction.AuctionState finalState) {
         this.finalState = finalState;
         return this;
     }

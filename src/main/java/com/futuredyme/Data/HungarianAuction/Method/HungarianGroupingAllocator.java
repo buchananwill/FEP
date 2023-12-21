@@ -41,7 +41,6 @@ public class HungarianGroupingAllocator<T extends TaskSource<T, W>, W extends Wo
     private final Map<TaskRequest<T,W>, WorkerGrouping<T,W>> uniqueViableAssignments = new HashMap<>();
     private final Set<Assignment<T, W>> confirmedAssignmentSet = new HashSet<>();
     private final Set<Set<Assignment<T, W>>> failedAssignmentBranches;
-    private final Set<CostMatrixWorkerGroupings<T, W>> invalidMatrices = new TreeSet<>(Comparator.comparing(CostMatrixWorkerGroupings::getId));
     int solvedMatrices = 0;
     private CostMatrixWorkerGroupings<T, W> activeCostMatrix = null;
     private BinSearchCombAdvanced<Assignment<T, W>> activeCombinatorial = null;

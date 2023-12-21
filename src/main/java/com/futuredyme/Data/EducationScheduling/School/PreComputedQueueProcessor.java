@@ -5,7 +5,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleWorkerGrouping;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.BuildMetric;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.QueueTreeNode;
-import com.futuredyme.Data.HungarianAuction.Auction.AllocationAuction;
+import com.futuredyme.Data.HungarianAuction.Auction.Auction;
 import com.futuredyme.Data.HungarianAuction.Auction.AuctionHouse;
 import com.futuredyme.Data.HungarianAuction.Auction.FixedQueueAuctionHouse;
 import com.futuredyme.Data.HungarianAuction.TaskElements.*;
@@ -56,14 +56,14 @@ public class PreComputedQueueProcessor {
      * 5. If auctions contain only a single entrant, or if the remaining periods are clustered on too few days, proxies are not used.
      */
 
-    public AllocationAuction.AuctionState processTaskBatchQueue(int multiUndoIncrement, int timeOutInMs) {
-        AllocationAuction.AuctionState taskQueueResult = getTaskQueueResult(multiUndoIncrement, timeOutInMs);
+    public Auction.AuctionState processTaskBatchQueue(int multiUndoIncrement, int timeOutInMs) {
+        Auction.AuctionState taskQueueResult = getTaskQueueResult(multiUndoIncrement, timeOutInMs);
         extractBuildMetrics(taskQueueResult);
         logFinalQueueMetrics();
         return taskQueueResult;
     }
 
-    private void extractBuildMetrics(AllocationAuction.AuctionState taskQueueResult) {
+    private void extractBuildMetrics(Auction.AuctionState taskQueueResult) {
         buildMetric.setFinalState(taskQueueResult);
         Integer previousNode = null;
         for (Integer node : queueProgress) {
@@ -76,7 +76,7 @@ public class PreComputedQueueProcessor {
             }
             previousNode = node;
         }
-        if (taskQueueResult.equals(AllocationAuction.AuctionState.SUCCESS)) {
+        if (taskQueueResult.equals(Auction.AuctionState.SUCCESS)) {
             successMap.put(previousNode, 1);
         }
 
@@ -110,7 +110,7 @@ public class PreComputedQueueProcessor {
 
 
     @NotNull
-    private AllocationAuction.AuctionState getTaskQueueResult(int multiUndoIncrement, int timeOutInMs) {
+    private Auction.AuctionState getTaskQueueResult(int multiUndoIncrement, int timeOutInMs) {
         LocalTime start = LocalTime.now();
         boolean processForwards = true;
         int startingQueueSize = forwardsQueue.size();
@@ -125,7 +125,7 @@ public class PreComputedQueueProcessor {
             buildMetric.incrementTotalAllocationLoops();
             if (!processForwards && backwardsQueue.isEmpty()) {
                 if (!useDomainProxies) {
-                    return AllocationAuction.AuctionState.TREE_FAILURE;
+                    return Auction.AuctionState.TREE_FAILURE;
                 } else {
                     useDomainProxies = false;
                     processForwards = true;
@@ -152,14 +152,14 @@ public class PreComputedQueueProcessor {
         }
 
 
-        return AllocationAuction.AuctionState.SUCCESS;
+        return Auction.AuctionState.SUCCESS;
     }
 
     private boolean resultOfProcessBackwards() {
         boolean processForwards = false;
         TaskBatch<CycleFactory, CycleWorkerGrouping> previousBatch = backwardsQueue.poll();
-        AllocationAuction.AuctionState auctionState = auctionHouse.branchFromLastSuccessfulAuction();
-        if (auctionState == AllocationAuction.AuctionState.SUCCESS) {
+        Auction.AuctionState auctionState = auctionHouse.branchFromLastSuccessfulAuction();
+        if (auctionState == Auction.AuctionState.SUCCESS) {
             backwardsQueue.push(previousBatch);
             processForwards = true;
         } else {
@@ -191,11 +191,11 @@ public class PreComputedQueueProcessor {
         WorkerPool<CycleFactory, CycleWorkerGrouping> cycleFactoryWorkerPool = getCycleFactoryWorkerPool(personMultiLayerCycleBox);
 
         // Holding the auction.
-        AllocationAuction.AuctionState auctionState = this.auctionHouse.createNextAuction(cycleFactoryWorkerPool, nextBatch, useDomainProxies);
+        Auction.AuctionState auctionState = this.auctionHouse.createNextAuction(cycleFactoryWorkerPool, nextBatch, useDomainProxies);
 
 
         // Here is where we handle a auction that failed.
-        return auctionState == AllocationAuction.AuctionState.SUCCESS;
+        return auctionState == Auction.AuctionState.SUCCESS;
     }
 
 

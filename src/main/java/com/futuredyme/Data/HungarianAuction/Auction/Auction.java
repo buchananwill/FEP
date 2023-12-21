@@ -24,30 +24,24 @@ import java.util.concurrent.atomic.AtomicInteger;
  * The actual allocation decision is deferred to the Hungarian Algorithm.
  */
 
-public class AllocationAuction<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
+public class Auction<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
 
     private static final AtomicInteger auctionCounter = new AtomicInteger(0);
     private final int id;
     private final int taskSize;
     private final TaskBatch<T,W> taskBatch;
     private final WorkerPool<T,W> workerPool;
-    private final List<Set<Assignment<T,W>>> unviableAssignmentSets = new ArrayList<>();
     private HungarianGroupingAllocator<T,W> hungarianGroupingAllocator = null;
-    private AuctionResult<T,W> currentResult;
+    private Result<T,W> currentResult;
     private AuctionState currentState;
-    private String failureMessage = "";
 
-    public AllocationAuction(WorkerPool<T,W> workerPool, @NotNull TaskBatch<T,W> taskBatch) {
+    public Auction(WorkerPool<T,W> workerPool, @NotNull TaskBatch<T,W> taskBatch) {
         this.taskBatch = taskBatch;
         taskBatch.getTasks().forEach(TaskRequest::resetAllCosts);
         this.workerPool = workerPool;
         this.currentState = AuctionState.INITIALISED;
         this.id = auctionCounter.incrementAndGet();
         this.taskSize = taskBatch.getTaskSize();
-    }
-
-    public String getFailureMessage() {
-        return failureMessage;
     }
 
     @Override
@@ -58,7 +52,7 @@ public class AllocationAuction<T extends TaskSource<T,W>, W extends WorkerGroupi
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof AllocationAuction<?, ?> that)) return false;
+        if (!(o instanceof Auction<?, ?> that)) return false;
         return id == that.getId();
     }
 
@@ -71,17 +65,11 @@ public class AllocationAuction<T extends TaskSource<T,W>, W extends WorkerGroupi
         return "AllocationAuction{" + "auctionId=" + id + ", taskBatch=" + taskBatch + '}';
     }
 
-    public void addUnviableAssignmentSet(Set<Assignment<T,W>> unviableAssignmentSet) {
-        Set<Set<Assignment<T,W>>> sets = new HashSet<>(unviableAssignmentSets);
-        if (sets.contains(unviableAssignmentSet)) return;
-        unviableAssignmentSets.add(unviableAssignmentSet);
-    }
-
     public void validateState() {
         currentState = AuctionState.VALIDATING_TASKS;
 
         if (taskBatch.getBatchSize() > workerPool.countAvailableWorkerGroupings(taskSize)) {
-            failureMessage = "%s: Number of buyers (%d) cannot exceed number of lots (%d).".formatted(this, taskBatch.getBatchSize(), workerPool.countAvailableWorkerGroupings(taskSize));
+            "%s: Number of buyers (%d) cannot exceed number of lots (%d).".formatted(this, taskBatch.getBatchSize(), workerPool.countAvailableWorkerGroupings(taskSize));
             setStateFailed();
             return;
         }
@@ -136,7 +124,7 @@ public class AllocationAuction<T extends TaskSource<T,W>, W extends WorkerGroupi
 
         boolean attempt = this.hungarianGroupingAllocator.applyAlgorithm();
         if (attempt) {
-            this.currentResult = new AuctionResult<>(this.hungarianGroupingAllocator.getAssignedTasks());
+            this.currentResult = new Result<>(this.hungarianGroupingAllocator.getAssignedTasks());
             if (this.currentResult.getAssignmentSet().size() == taskBatch.getBatchSize()) {
                 this.currentState = AuctionState.SUCCESS;
                 taskBatch.setOutcome(currentResult.getAssignmentSet());
@@ -171,7 +159,7 @@ public class AllocationAuction<T extends TaskSource<T,W>, W extends WorkerGroupi
         }
     }
 
-    public AuctionResult<T,W> getResult() {
+    public Result<T,W> getResult() {
         return this.currentResult;
     }
 

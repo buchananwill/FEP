@@ -29,7 +29,7 @@ import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductEnrollment;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
-import com.futuredyme.Data.HungarianAuction.Auction.AllocationAuction;
+import com.futuredyme.Data.HungarianAuction.Auction.Auction;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
@@ -263,14 +263,14 @@ public class BuildTimetableFromDatabase {
     private boolean doBuild() {
         PreComputedQueueProcessor preComputedQueueProcessor = new PreComputedQueueProcessor(taskQueueBuilder);
 
-        AllocationAuction.AuctionState auctionState = preComputedQueueProcessor.processTaskBatchQueue(5, 60_000);
+        Auction.AuctionState auctionState = preComputedQueueProcessor.processTaskBatchQueue(5, 60_000);
 
         buildMetric = preComputedQueueProcessor.getBuildMetric();
 
         buildMetric.setSchedule(schedule);
 
 
-        if (auctionState == AllocationAuction.AuctionState.SUCCESS) {
+        if (auctionState == Auction.AuctionState.SUCCESS) {
             CompletedQueueBuilder completedQueueBuilder = new CompletedQueueBuilder(cycleBoxCache, cycleFactoryRegistry);
             this.knowledgeLevelSet
                     .stream()
