@@ -26,11 +26,6 @@ public class Result<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
         return assignmentSet;
     }
 
-    public List<WorkerGrouping<T,W>> getAssignedWorkers() {
-        return this.assignmentSet.stream().map(Assignment::workerGrouping).toList();
-
-    }
-
 
     public LocalTime getTimestamp() {
         return timestamp;
