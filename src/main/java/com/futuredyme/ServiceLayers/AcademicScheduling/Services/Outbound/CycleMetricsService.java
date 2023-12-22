@@ -1,10 +1,10 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound;
 
 
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.BuildMetric;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.QueueTreeNode;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.ServiceProductCycleMetric;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.ServiceProductCycleNodeLink;
+import com.futuredyme.Data.EducationScheduling.Cycle.Metrics.BuildMetric;
+import com.futuredyme.Data.EducationScheduling.Cycle.Metrics.QueueTreeNode;
+import com.futuredyme.Data.EducationScheduling.Cycle.Metrics.ServiceProductCycleMetric;
+import com.futuredyme.Data.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
 import com.futuredyme.Data.EducationScheduling.School.BuildTimetableFromDatabase;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.*;

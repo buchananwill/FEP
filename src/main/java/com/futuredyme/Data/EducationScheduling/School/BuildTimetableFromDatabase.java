@@ -1,5 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.School;
 
+import com.futuredyme.Algorithms.QueueTree.PreComputedQueueProcessor;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxBuilder;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxCache;
@@ -7,9 +8,10 @@ import com.futuredyme.Data.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselCycleFactory;
 import com.futuredyme.Data.EducationScheduling.Carousel.CarouselOption;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCache;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.*;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.BuildMetric;
+import com.futuredyme.Data.EducationScheduling.Cycle.*;
+import com.futuredyme.Data.EducationScheduling.Cycle.ServiceProductCycleCache;
+import com.futuredyme.Data.EducationScheduling.Cycle.Metrics.BuildMetric;
+import com.futuredyme.Data.EducationScheduling.Cycle.Metrics.CycleBuildMetricExtractor;
 import com.futuredyme.Data.EducationScheduling.DataAnalysis.Benchmark;
 import com.futuredyme.Data.EducationScheduling.DataAnalysis.ResourceMetrics;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
@@ -30,7 +32,7 @@ import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomai
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
 import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
-import com.futuredyme.Data.Tessellation.CanTessellate;
+import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
 import com.futuredyme.Sandbox.JuddFixedCycles;
@@ -261,7 +263,8 @@ public class BuildTimetableFromDatabase {
     }
 
     private boolean doBuild() {
-        PreComputedQueueProcessor preComputedQueueProcessor = new PreComputedQueueProcessor(taskQueueBuilder);
+        CycleBuildMetricExtractor cycleBuildMetricExtractor = new CycleBuildMetricExtractor();
+        PreComputedQueueProcessor<CycleFactory, CycleWorkerGrouping, BuildMetric> preComputedQueueProcessor = new PreComputedQueueProcessor<>(taskQueueBuilder, cycleBuildMetricExtractor);
 
         Auction.AuctionState auctionState = preComputedQueueProcessor.processTaskBatchQueue(5, 60_000);
 

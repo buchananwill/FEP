@@ -1,11 +1,12 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleWorkerGrouping;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
-import com.futuredyme.Data.Tessellation.CanTessellate;
+import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 
+import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collections;
@@ -17,7 +18,7 @@ import java.util.Set;
  * (This is the majority of LessonCycles.)
  * Examples: FormGroupBox (unless students are exactly aligned in their attendance), YearGroupCycleBox
  */
-public class MultiLayerCycleBox extends AbstractCycleBox {
+public class MultiLayerCycleBox extends AbstractCycleBox implements TessellationBox<CycleFactory, CycleWorkerGrouping> {
 
 
     public Set<AbstractCycleBox> getChildBoxes() {
@@ -29,11 +30,6 @@ public class MultiLayerCycleBox extends AbstractCycleBox {
 
     public MultiLayerCycleBox(Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> workerDomains) {
         super(workerDomains);
-    }
-
-    @Override
-    public int countBoxIntersections() {
-        return childBoxes.size();
     }
 
     @Override

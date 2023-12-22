@@ -1,8 +1,8 @@
 package com.futuredyme.Data.Generic.ServiceScheduling.Schema;
 
 
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleWorkerGrouping;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.Data.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.Generic.Scheduling.EntityGraphNames;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;

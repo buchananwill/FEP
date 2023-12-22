@@ -1,6 +1,6 @@
 package com.futuredyme.Data.EducationScheduling.Carousel;
 
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.KnowledgeDomainBandwidthToken;
+import com.futuredyme.Data.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
 import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;

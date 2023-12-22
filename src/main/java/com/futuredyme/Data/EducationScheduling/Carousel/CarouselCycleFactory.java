@@ -1,17 +1,17 @@
 package com.futuredyme.Data.EducationScheduling.Carousel;
 
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleWorkerGrouping;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.KnowledgeDomainBandwidthToken;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics.ServiceProductCycleNodeLink;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleWorkerGrouping;
+import com.futuredyme.Data.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
+import com.futuredyme.Data.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanJoin;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.EducationScheduling.Boxes.AbstractCycleBox;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleAllocationCalculator;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleAllocationCalculator;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCache;
-import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
+import com.futuredyme.Data.EducationScheduling.Cycle.ServiceProductCycleCache;
+import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskBatch;
@@ -19,7 +19,7 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
-import com.futuredyme.Data.Tessellation.Observer;
+import com.futuredyme.Algorithms.Tessellation.Observer;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalTime;

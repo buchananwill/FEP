@@ -1,8 +1,8 @@
 package com.futuredyme.Data.EducationScheduling;
 
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxCache;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryRegistry;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCache;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryRegistry;
+import com.futuredyme.Data.EducationScheduling.Cycle.ServiceProductCycleCache;
 import com.futuredyme.Data.EducationScheduling.School.CourseCache;
 import com.futuredyme.Data.Generic.PersonCache;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;

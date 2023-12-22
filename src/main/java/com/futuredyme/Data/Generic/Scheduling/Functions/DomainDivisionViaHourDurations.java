@@ -1,8 +1,8 @@
 package com.futuredyme.Data.Generic.Scheduling.Functions;
 
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleWorker;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleWorkerGrouping;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleWorker;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 

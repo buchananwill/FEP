@@ -1,18 +1,19 @@
 package com.futuredyme.Data.EducationScheduling.DataAnalysis;
 
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleWorkerGrouping;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.KnowledgeDomainBandwidthToken;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleWorkerGrouping;
+import com.futuredyme.Data.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.Data.ServiceProductCycleCache;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.SubjectConcurrencySnapshot;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.ServiceProductCycleCache;
+import com.futuredyme.Data.EducationScheduling.Cycle.SubjectConcurrencySnapshot;
 import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
-import com.futuredyme.Data.Tessellation.CanTessellate;
-import com.futuredyme.Data.Tessellation.TessellationSolver;
+import com.futuredyme.Algorithms.Tessellation.CanTessellate;
+import com.futuredyme.Algorithms.Tessellation.TessellationBox;
+import com.futuredyme.Algorithms.Tessellation.TessellationSolver;
 import com.futuredyme.Utils.CartesianProduct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -76,7 +77,7 @@ public class Benchmark {
             }
             logger.info("Number of periods in " + cyclesList.size() + " " + key + " cycles: " + cyclesList.stream().mapToInt(ServiceProductCycle::getSize).sum());
             List<CanTessellate<CycleFactory, CycleWorkerGrouping>> nextUntessellatedList = new ArrayList<>(cyclesList);
-            TessellationSolver<CycleFactory, CycleWorkerGrouping> myFirstTessellator = new CycleBoxTessellatorV2(key, queryEngine);
+            TessellationSolver<CycleFactory, CycleWorkerGrouping> myFirstTessellator = new CycleBoxTessellator(queryEngine);
             logger.info("Beginning Tessellation");
             if (myFirstTessellator.solve(nextUntessellatedList, ARBITRARY_JUDD_CONTACT_TIME_LIMIT)) {
                 Set<TessellationBox<CycleFactory, CycleWorkerGrouping>> boxTessellatorSet = myFirstTessellator.getTessellatedItems();

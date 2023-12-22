@@ -1,7 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleDomainFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleDomainFactory;
 
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;

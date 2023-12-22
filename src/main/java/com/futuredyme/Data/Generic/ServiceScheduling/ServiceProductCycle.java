@@ -1,10 +1,10 @@
 package com.futuredyme.Data.Generic.ServiceScheduling;
 
 
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleWorker;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleWorkerGrouping;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.KnowledgeDomainBandwidthToken;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleWorker;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleWorkerGrouping;
+import com.futuredyme.Data.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
 import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyProxy;
 import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
@@ -15,7 +15,7 @@ import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
-import com.futuredyme.Data.Tessellation.CanTessellate;
+import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
@@ -195,12 +195,14 @@ public class ServiceProductCycle implements CanTessellate<CycleFactory, CycleWor
             this.schedule.getServiceProductCycles().remove(this);
         }
         this.schedule = schedule;
-        Set<ServiceProduct> updatedServiceProducts = new HashSet<>();
-        serviceProducts.forEach(serviceProduct -> {
-            serviceProduct.setSchedule(schedule);
-            updatedServiceProducts.add(serviceProduct);
-        });
-        this.setServiceProducts(updatedServiceProducts);
+        if (!serviceProducts.isEmpty()){
+            Set<ServiceProduct> updatedServiceProducts = new HashSet<>();
+            serviceProducts.forEach(serviceProduct -> {
+                serviceProduct.setSchedule(schedule);
+                updatedServiceProducts.add(serviceProduct);
+            });
+            this.setServiceProducts(updatedServiceProducts);
+        }
     }
 
     public KnowledgeDomainBandwidthToken getKnowledgeDomainBandwidthToken() {

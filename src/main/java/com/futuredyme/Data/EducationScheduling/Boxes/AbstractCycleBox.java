@@ -1,14 +1,13 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleWorkerGrouping;
-import com.futuredyme.Data.EducationScheduling.School.ResourceMonitor;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServicePartyRole;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
-import com.futuredyme.Data.Tessellation.Observer;
-import com.futuredyme.Data.Tessellation.*;
+import com.futuredyme.Algorithms.Tessellation.Observer;
+import com.futuredyme.Algorithms.Tessellation.*;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -20,7 +19,7 @@ import java.util.stream.Collectors;
  * Examples: FormGroupBox (unless students are exactly aligned in their attendance), YearGroupCycleBox <br/>
  * <b>Needs an observer pattern method to ring fence allocations that aren't urgent but are constrained.</b>
  */
-public abstract class AbstractCycleBox implements TessellationBox<CycleFactory, CycleWorkerGrouping>, ResourceMonitor {
+public abstract class AbstractCycleBox implements TessellationBox<CycleFactory, CycleWorkerGrouping> {
 
     protected static final AtomicInteger containerCount = new AtomicInteger();
     protected final int id;
@@ -123,18 +122,13 @@ public abstract class AbstractCycleBox implements TessellationBox<CycleFactory, 
 
     @Override
     public boolean excludes(CanTessellate<CycleFactory, CycleWorkerGrouping> iCanTessellate) {
-//        if (!(iCanTessellate instanceof LessonCycle)) return true;
+
         Set<Worker<CycleFactory, CycleWorkerGrouping>> occupied = new HashSet<>(getMappedWorkersIncludingChildren());
         occupied.addAll(getMappedWorkersIncludingParents());
         List<Worker<CycleFactory, CycleWorkerGrouping>> overlappingWorkers = iCanTessellate.getShape().stream()
                 .filter(occupied::contains)
                 .toList();
-        if (overlappingWorkers.isEmpty()) return false;
-
-//        return !overlappingWorkers.stream()
-//                .filter(workerToOccupierMap::containsKey)
-//                .allMatch(timetablePeriod -> workerToOccupierMap.get(timetablePeriod).equals(iCanTessellate));
-        return true;
+        return !overlappingWorkers.isEmpty();
 
     }
 
@@ -190,11 +184,6 @@ public abstract class AbstractCycleBox implements TessellationBox<CycleFactory, 
     }
 
     @Override
-    public @NotNull Set<WorkerGrouping<CycleFactory, CycleWorkerGrouping>> getWorkerGroupings(int workerGroupingSize) {
-        return getWorkerGroupings().stream().filter(subD -> subD.getSize() == workerGroupingSize).collect(Collectors.toSet());
-    }
-
-    @Override
     public Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> getDomains(WorkerGrouping<CycleFactory, CycleWorkerGrouping> workerGrouping) {
         return workerGrouping.getWorkers().stream().map(workerToDomainSetMap::get).flatMap(Set::stream).collect(Collectors.toSet());
     }
@@ -235,13 +224,6 @@ public abstract class AbstractCycleBox implements TessellationBox<CycleFactory, 
         HashSet<Worker<CycleFactory, CycleWorkerGrouping>> timetablePeriods = new HashSet<>(workerToDomainSetMap.keySet());
         timetablePeriods.removeAll(workerToOccupierMap.keySet());
         return timetablePeriods;
-    }
-
-    @Override
-    public Set<Worker<CycleFactory, CycleWorkerGrouping>> getUnMappedWorkersIncludingParents() {
-        HashSet<Worker<CycleFactory, CycleWorkerGrouping>> unmappedPeriods = new HashSet<>(getUnMappedWorkersThisLevel());
-        if (parentBox != null) unmappedPeriods.removeAll(parentBox.getMappedWorkersIncludingParents());
-        return unmappedPeriods;
     }
 
     @Override
@@ -340,6 +322,7 @@ public abstract class AbstractCycleBox implements TessellationBox<CycleFactory, 
         else return this.parentBox.getDegreeOfNesting() + 1;
     }
 
+    @Override
     public int getId() {
         return this.id;
     }

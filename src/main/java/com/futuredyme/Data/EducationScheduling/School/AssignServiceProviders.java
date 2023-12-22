@@ -1,11 +1,11 @@
 package com.futuredyme.Data.EducationScheduling.School;
 
-import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxTessellatorV2;
+import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxTessellator;
 import com.futuredyme.Data.EducationScheduling.Boxes.MultiLayerCycleBox;
-import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleWorkerGrouping;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.KnowledgeDomainBandwidthToken;
+import com.futuredyme.Algorithms.Tessellation.TessellationBox;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleWorkerGrouping;
+import com.futuredyme.Data.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanJoin;
@@ -14,8 +14,8 @@ import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductDelivery;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
-import com.futuredyme.Data.Tessellation.CanTessellate;
-import com.futuredyme.Data.Tessellation.TessellationSolver;
+import com.futuredyme.Algorithms.Tessellation.CanTessellate;
+import com.futuredyme.Algorithms.Tessellation.TessellationSolver;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
 import jakarta.annotation.PostConstruct;
 import org.hibernate.Session;
@@ -108,7 +108,7 @@ public class AssignServiceProviders {
                 }
                 System.out.println("Number of periods in " + cyclesList.size() + " " + key + " cycles: " + cyclesList.stream().mapToInt(ServiceProductCycle::getSize).sum());
                 List<CanTessellate<CycleFactory, CycleWorkerGrouping>> nextUntessellatedList = new ArrayList<>(cyclesList);
-                TessellationSolver<CycleFactory, CycleWorkerGrouping> myFirstTessellator = new CycleBoxTessellatorV2(key, timetableQuery);
+                TessellationSolver<CycleFactory, CycleWorkerGrouping> myFirstTessellator = new CycleBoxTessellator(timetableQuery);
                 System.out.println("Beginning Tessellation");
                 if (myFirstTessellator.solve(nextUntessellatedList, ARBITRARY_JUDD_CONTACT_TIME_LIMIT)) {
                     Set<TessellationBox<CycleFactory, CycleWorkerGrouping>> boxTessellatorSet = myFirstTessellator.getTessellatedItems();

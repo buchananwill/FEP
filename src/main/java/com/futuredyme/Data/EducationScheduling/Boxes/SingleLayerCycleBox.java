@@ -1,14 +1,14 @@
 package com.futuredyme.Data.EducationScheduling.Boxes;
 
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleWorkerGrouping;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServicePartyRole;
 import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
-import com.futuredyme.Data.Tessellation.*;
+import com.futuredyme.Algorithms.Tessellation.*;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -125,11 +125,6 @@ public class SingleLayerCycleBox extends AbstractCycleBox {
 //        }
 //
 //        return "\n CycleSet{" + cyclesAsString + '}';
-    }
-
-    @Override
-    public int countBoxIntersections() {
-        return 1;
     }
 
     public void addAll(Collection<ServiceProductCycle> serviceProductCycles) {

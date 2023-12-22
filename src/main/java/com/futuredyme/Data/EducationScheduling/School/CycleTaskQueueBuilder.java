@@ -1,10 +1,12 @@
 package com.futuredyme.Data.EducationScheduling.School;
 
+import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.Data.EducationScheduling.Boxes.CycleBoxRegistryReadOnly;
 import com.futuredyme.Data.EducationScheduling.Boxes.MultiLayerCycleBox;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactoryRegistryReadOnly;
-import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleWorkerGrouping;
+import com.futuredyme.Algorithms.Tessellation.TessellationBox;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleFactoryRegistryReadOnly;
+import com.futuredyme.Data.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskBatch;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
@@ -13,13 +15,13 @@ import java.util.*;
 
 import static com.futuredyme.Sandbox.JuddCourseCacheFromDatabase.getYearGroupInt;
 
-public class CycleTaskQueueBuilder implements TaskQueueBuilder {
+public class CycleTaskQueueBuilder implements TaskQueueBuilder<CycleFactory, CycleWorkerGrouping> {
     private static final int ZERO_TOKEN_SIZE = 0;
     private static final int LONG_ALLOCATION_LIMIT = 8;
     private final CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly;
     private final CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly;
     private final Set<TaskBatch<CycleFactory, CycleWorkerGrouping>> taskBatchSortedSet;
-    private final Map<TaskBatch<CycleFactory, CycleWorkerGrouping>, MultiLayerCycleBox> taskBatchMultiLayerCycleBoxMap = new HashMap<>();
+    private final Map<TaskBatch<CycleFactory, CycleWorkerGrouping>, TessellationBox<CycleFactory, CycleWorkerGrouping>> taskBatchMultiLayerCycleBoxMap = new HashMap<>();
     private final Map<TaskBatch<CycleFactory, CycleWorkerGrouping>, KnowledgeLevel> taskBatchYearGroupMap = new HashMap<>();
 
 
@@ -34,8 +36,8 @@ public class CycleTaskQueueBuilder implements TaskQueueBuilder {
             return knowledgeLevel.getLevelOrdinal() - knowledgeLevel2.getLevelOrdinal();
         };
         Comparator<TaskBatch<CycleFactory, CycleWorkerGrouping>> boxID = (batch1, batch2) -> {
-            MultiLayerCycleBox box1 = taskBatchMultiLayerCycleBoxMap.get(batch1);
-            MultiLayerCycleBox box2 = taskBatchMultiLayerCycleBoxMap.get(batch2);
+            TessellationBox<CycleFactory, CycleWorkerGrouping> box1 = taskBatchMultiLayerCycleBoxMap.get(batch1);
+            TessellationBox<CycleFactory, CycleWorkerGrouping> box2 = taskBatchMultiLayerCycleBoxMap.get(batch2);
             if (box1!=null && box2 != null)
                 return box1.getId() - box2.getId();
             else return 0;
@@ -108,12 +110,8 @@ public class CycleTaskQueueBuilder implements TaskQueueBuilder {
 
     }
 
-    public MultiLayerCycleBox getBoxForBatch(TaskBatch<CycleFactory, CycleWorkerGrouping> taskBatch) {
-        return taskBatchMultiLayerCycleBoxMap.get(taskBatch);
-    }
-
     @Override
-    public Map<TaskBatch<CycleFactory, CycleWorkerGrouping>, MultiLayerCycleBox> getBatchToBoxMap() {
+    public Map<TaskBatch<CycleFactory, CycleWorkerGrouping>, TessellationBox<CycleFactory, CycleWorkerGrouping>> getBatchToBoxMap() {
         return  taskBatchMultiLayerCycleBoxMap;
     }
 
