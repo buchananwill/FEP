@@ -18,7 +18,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * </li>
  * </ul>
  */
-public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, W>> implements CostMatrixWorkerGroupings<T, W> {
+public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, W>> implements CostMatrixInterface<T, W> {
     public static final int NUMBER_OF_ARRAY_DIMENSIONS = 2;
     public static final int NEGATIVE_SEARCH_RESULT = -1;
 
@@ -27,8 +27,6 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
     public static final int COLUMN_INDEX = 1;
     private static final AtomicInteger matrixCounter = new AtomicInteger();
     private static final double NO_ASSIGNMENTS_MADE = -1;
-    public static final int ROW = 0;
-    public static final int COLUMN = 1;
     private final int id;
     private final double[][] costsWorkerTask;
     private final List<int[]> zeroLocations = new ArrayList<>();
@@ -42,7 +40,6 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
 
     private final int size;
     private final Set<Assignment<T,W>> assignedTasks = new HashSet<>();
-    private boolean logNormalised;
 
     /**
      * Part of the <b>Init Matrix</b> process.
@@ -142,7 +139,7 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
      * Part of the <b>Iterate Matrix</b> process.
      * */
     @Override
-    public CostMatrixWorkerGroupings<T,W> cloneMatrix() {
+    public CostMatrixInterface<T,W> cloneMatrix() {
         double[][] clonedCostsWorkerTasks = new double[this.size][this.size];
         for (int i = 0; i < this.costsWorkerTask.length; i++) {
             clonedCostsWorkerTasks[i] = costsWorkerTask[i].clone();
@@ -180,23 +177,7 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
 
         normaliseDimension(Dimension.TASK);
         normaliseDimension(Dimension.WORKER);
-//        if (!logNormalised) normaliseLog();
         cacheZeroLocations();
-    }
-
-    /**
-     * <h4>@Initialization</h4>
-     * Seems to have reduced the computation percentage of the "SolveCostMatrix" method in CostMatrixSolver from 87% to 82%. Allows the time out trigger to be checked more frequently when tackling large matrices.<br>
-     * However, may reduce the ability of the overlapDelta function to optimise the packing.
-     * */
-    private void normaliseLog() {
-        for (int workerRow = 0; workerRow < size; workerRow++) {
-            for (int taskColumn = 0; taskColumn < size; taskColumn++) {
-                double unNormalisedCost = costsWorkerTask[workerRow][taskColumn];
-                costsWorkerTask[workerRow][taskColumn] = Math.log(unNormalisedCost +1);
-            }
-        }
-        logNormalised = true;
     }
 
     /**
@@ -368,16 +349,6 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
             }
         }
 
-//        for (int worker = 0; worker < size; worker++) {
-//            if (rowsCrossed[worker]) continue;
-//            for (int task = 0; task < size; task++) {
-//                if (columnsCrossed[task]) continue;
-//                if (costsWorkerTask[worker][task] == 0) {
-//                    primedValues[worker][task] = true;
-//                    return new int[]{worker, task};
-//                }
-//            }
-//        }
         return new int[]{NEGATIVE_SEARCH_RESULT, NEGATIVE_SEARCH_RESULT};
     }
 

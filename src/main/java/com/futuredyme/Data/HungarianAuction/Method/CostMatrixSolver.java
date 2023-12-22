@@ -6,7 +6,6 @@ import com.futuredyme.Data.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Data.HungarianAuction.TaskElements.TaskSource;
 import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Utils.BinSearchCombAdvanced;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -35,12 +34,13 @@ import java.util.stream.Collectors;
  */
 public class CostMatrixSolver<T extends TaskSource<T, W>, W extends WorkerGrouping<T, W>> {
 
-    private final CostMatrixWorkerGroupings<T, W> templateCostMatrix;
+    private final CostMatrixInterface<T, W> templateCostMatrix;
     private final List<WorkerGrouping<T, W>> workers;
     private final List<TaskRequest<T, W>> taskRequests;
     private final int taskSize;
     private final Set<WorkerGrouping<T, W>> unassignedWorkerGroupings = new HashSet<>();
     private final Map<TaskRequest<T, W>, Set<WorkerGrouping<T, W>>> viableAssignmentMap = new HashMap<>();
+
     private final Set<TaskRequest<T, W>> unassignedTasks = new HashSet<>();
     private final Map<TaskRequest<T, W>, WorkerGrouping<T, W>> uniqueViableAssignments = new HashMap<>();
 
@@ -50,7 +50,7 @@ public class CostMatrixSolver<T extends TaskSource<T, W>, W extends WorkerGroupi
     private final Set<Assignment<T, W>> confirmedAssignmentSet = new HashSet<>();
     private final Set<Set<Assignment<T, W>>> failedAssignmentBranches;
     int solvedMatrices = 0;
-    private CostMatrixWorkerGroupings<T, W> activeCostMatrix = null;
+    private CostMatrixInterface<T, W> activeCostMatrix = null;
     private BinSearchCombAdvanced<Assignment<T, W>> activeCombinatorial = null;
     private Viability viability;
 
@@ -116,7 +116,7 @@ public class CostMatrixSolver<T extends TaskSource<T, W>, W extends WorkerGroupi
      * <h4>@Initialization</h4>
      * Computes an initial matrix from which solutions are derived.
      */
-    private CostMatrixWorkerGroupings<T, W> computeCostMatrix() {
+    private CostMatrixInterface<T, W> computeCostMatrix() {
 
         // Simplify the problem by removing any tasks with only a single viable worker assignment.
         removeSingleWorkerGroupingTasks();
@@ -137,7 +137,7 @@ public class CostMatrixSolver<T extends TaskSource<T, W>, W extends WorkerGroupi
         }
 
         // Initialise the Matrix
-        CostMatrixWorkerGroupings<T, W> costMatrix = new CostMatrix<>(workerGroupings, taskRequestList);
+        CostMatrixInterface<T, W> costMatrix = new CostMatrix<>(workerGroupings, taskRequestList);
         costMatrix.computeMarginalTaskCosts();
         return costMatrix;
     }
@@ -360,10 +360,7 @@ public class CostMatrixSolver<T extends TaskSource<T, W>, W extends WorkerGroupi
 
     private boolean checkForUnviableAssignments() {
         Set<Assignment<T, W>> assignments = new HashSet<>(activeCostMatrix.getAssignments());
-
-
         return failedAssignmentBranches.contains(assignments);
-
     }
 
     /**
@@ -380,7 +377,7 @@ public class CostMatrixSolver<T extends TaskSource<T, W>, W extends WorkerGroupi
     }
 
     /**
-     * <h4>Iteration</h4>
+     * <h4>Iterating</h4>
      */
     private void resetActiveCostMatrix() {
         confirmedAssignmentSet.clear();
@@ -409,27 +406,7 @@ public class CostMatrixSolver<T extends TaskSource<T, W>, W extends WorkerGroupi
 
         // Only true if we're here after exhausting the active combinatorial.
         if (activeCombinatorial != null) {
-            assert !activeCombinatorial.hasNext();
-
-            Set<Assignment<T, W>> elementSet = activeCombinatorial.getElementSet();
-
-            // We weren't able to make a viable branch using any of these,
-            // so eliminate them permanently as they are otherwise the global optimum;
-            elementSet.forEach(this::permanentlyEliminateAssignment);
-
-            // Remove them from here as we don't need to check them anymore.
-            failedAssignmentBranches.remove(elementSet);
-            List<Set<Assignment<T, W>>> branchSets = new ArrayList<>(failedAssignmentBranches);
-            for (Set<Assignment<T, W>> failedAssignmentBranch : branchSets) {
-                failedAssignmentBranches.remove(failedAssignmentBranch);
-                Set<Assignment<T, W>> livePartsOfFailedBranch = new HashSet<>(failedAssignmentBranch);
-                livePartsOfFailedBranch.removeAll(elementSet);
-                if (!livePartsOfFailedBranch.isEmpty()) failedAssignmentBranches.add(livePartsOfFailedBranch);
-            }
-
-
-            // Check we haven't now made the base matrix unviable. Doing so means we need to backtrack further.
-            if (!templateCostMatrix.checkRowsAndColumnsAreViable()) return false;
+            if (!cleanUpLastCombinatorial()) return false;
         }
 
         // Get the assignments, then set the matrix to null as we know it didn't lead to a viable branch.
@@ -437,56 +414,61 @@ public class CostMatrixSolver<T extends TaskSource<T, W>, W extends WorkerGroupi
         if (mostRecentlySucceededAssignments == null) return false;
         activeCostMatrix = null;
 
-        Comparator<TaskRequest<T, W>> viableAssignmentCountComparator = (task1, task2) -> {
-            int count1 = viableAssignmentMap.get(task1).size();
-            int count2 = viableAssignmentMap.get(task2).size();
-            if (count1 != count2) return count1 - count2;
-            else return task1.hashCode() - task2.hashCode();
-        };
 
-        Map<TaskRequest<T, W>, List<Assignment<T, W>>> viableAssignmentListMap = new TreeMap<>(viableAssignmentCountComparator);
-        List<Assignment<T, W>> assignmentListVoidOrder = new ArrayList<>();
-        viableAssignmentMap.forEach((task, set) -> {
-            Set<Assignment<T, W>> assignmentSet = this.convertToHypotheticalAssignments(task, set);
-            TreeSet<Assignment<T, W>> assignmentTreeSet = putAssignmentsInRowColumnSumOrder(assignmentSet);
-            viableAssignmentListMap.put(task, new LinkedList<>(assignmentTreeSet));
-        });
+        // Prepare a ranking for the remaining viable assignments, which creates a progressively less optimal outcome by excluding them in larger combinations.
+        Comparator<Assignment<T, W>> viableSetSizeAndCrossSumComparator = new VoidOrderComparatorBuilder<T, W>()
+                .setTaskRequests(this.taskRequests)
+                .setWorkerGroupings(this.workers)
+                .setViableAssignmentMap(this.viableAssignmentMap)
+                .build();
 
+        if (viableSetSizeAndCrossSumComparator == null) return false;
 
-        int numberOfTasks = viableAssignmentListMap.keySet().size();
-        Set<TaskRequest<T, W>> tasksWithNoMoreAssignments = new HashSet<>();
-        while (tasksWithNoMoreAssignments.size() < numberOfTasks) {
-            for (Map.Entry<TaskRequest<T, W>, List<Assignment<T, W>>> entry : viableAssignmentListMap.entrySet()) {
-                TaskRequest<T, W> task = entry.getKey();
-                List<Assignment<T, W>> assignmentList = entry.getValue();
-                if (!assignmentList.isEmpty()) {
-                    Assignment<T, W> nextAssignment = assignmentList.remove(0);
-                    assignmentListVoidOrder.add(nextAssignment);
-                } else {
-                    tasksWithNoMoreAssignments.add(task);
-                }
-            }
-        }
+        // Create a comparator on the marginal cost, and tie-breaker on the complex ranking order generated above.
+        Comparator<Assignment<T, W>> marginalCostComparator = new MarginalCostComparatorBuilder<>(templateCostMatrix).build();
 
-        if (assignmentListVoidOrder.isEmpty()) return false;
+        // Create the tree.
+        TreeSet<Assignment<T, W>> assignmentTreeSet = new TreeSet<>(marginalCostComparator.thenComparing(viableSetSizeAndCrossSumComparator));
 
-        Comparator<Assignment<T, W>> marginalCostLevel = getMarginalCostLevelComparator(templateCostMatrix);
-        Comparator<Assignment<T, W>> indexComparator = Comparator.comparingInt(assignmentListVoidOrder::indexOf);
-
-
-        TreeSet<Assignment<T, W>> assignmentTreeSet = new TreeSet<>(
-                marginalCostLevel.thenComparing(indexComparator)
-        );
-
-        // Add each assignment from the most recently successful assignment set, using the comparator below to determine the order.
+        // Add the assignments from the most recently successful assignment set.
         assignmentTreeSet.addAll(mostRecentlySucceededAssignments);
 
+        // Seed a new combinatorial with this TreeSet
         this.activeCombinatorial = new BinSearchCombAdvanced<>(assignmentTreeSet);
-
 
         return true;
     }
 
+    /**
+     * <h4>Iterating</h4>
+     * */
+    private boolean cleanUpLastCombinatorial() {
+        assert !activeCombinatorial.hasNext();
+
+        Set<Assignment<T, W>> elementSet = activeCombinatorial.getElementSet();
+
+        // We weren't able to make a viable branch using any of these,
+        // so eliminate them permanently as they are otherwise the global optimum;
+        elementSet.forEach(this::permanentlyEliminateAssignment);
+
+        // Remove them from here as we don't need to check them anymore.
+        failedAssignmentBranches.remove(elementSet);
+        List<Set<Assignment<T, W>>> branchSets = new ArrayList<>(failedAssignmentBranches);
+        for (Set<Assignment<T, W>> failedAssignmentBranch : branchSets) {
+            failedAssignmentBranches.remove(failedAssignmentBranch);
+            Set<Assignment<T, W>> livePartsOfFailedBranch = new HashSet<>(failedAssignmentBranch);
+            livePartsOfFailedBranch.removeAll(elementSet);
+            if (!livePartsOfFailedBranch.isEmpty()) failedAssignmentBranches.add(livePartsOfFailedBranch);
+        }
+
+
+        // Check we haven't now made the base matrix unviable. Doing so means we need to backtrack further.
+        return templateCostMatrix.checkRowsAndColumnsAreViable();
+    }
+
+    /**
+     * <h4>Iterating</h4>
+     * */
     @Nullable
     private Set<Assignment<T, W>> cacheAssignmentsFromActiveMatrix() {
         Set<Assignment<T, W>> mostRecentlySucceededAssignments = activeCostMatrix.getAssignments();
@@ -495,40 +477,19 @@ public class CostMatrixSolver<T extends TaskSource<T, W>, W extends WorkerGroupi
         return mostRecentlySucceededAssignments;
     }
 
+    /**
+     * <h4>Iterating</h4>
+     * */
     private void permanentlyEliminateAssignment(Assignment<T, W> assignment) {
         templateCostMatrix.overrideAssignmentCost(assignment, Double.POSITIVE_INFINITY);
         removeAssignmentFromViableMap(assignment);
     }
 
-    private Set<Assignment<T, W>> convertToHypotheticalAssignments(TaskRequest<T, W> task, Set<WorkerGrouping<T, W>> set) {
-        return set.stream().map(tWorkerGrouping -> new Assignment<>(task, tWorkerGrouping)).collect(Collectors.toSet());
-    }
-
-    private TreeSet<Assignment<T, W>> putAssignmentsInRowColumnSumOrder(Set<Assignment<T, W>> unviableAssignmentSet) {
-        Comparator<Assignment<T, W>> assignmentComparator = getAssignmentComparator();
-
-        TreeSet<Assignment<T, W>> assignmentTreeSet = new TreeSet<>(assignmentComparator);
-
-        Set<Assignment<T, W>> actualTaskAssignments = unviableAssignmentSet.stream().filter(this::doNothingTaskFilter).collect(Collectors.toSet());
-
-        assignmentTreeSet.addAll(actualTaskAssignments);
-
-        return assignmentTreeSet;
-    }
-
-    private Comparator<Assignment<T, W>> getMarginalCostLevelComparator(CostMatrixWorkerGroupings<T, W> initialCostMatrix) {
-        return (assignment1, assignment2) -> {
-            double assignmentCost1 = initialCostMatrix.getAssignmentCost(assignment1);
-            double assignmentCost2 = initialCostMatrix.getAssignmentCost(assignment2);
-            if (assignmentCost1 < 0)
-                assignmentCost1 = assignment1.task().getCost(assignment1.workerGrouping());
-            if (assignmentCost2 < 0)
-                assignmentCost2 = assignment1.task().getCost(assignment2.workerGrouping());
-            return Double.compare(assignmentCost1, assignmentCost2);
-        };
-    }
-
-    // Called after assignment is overridden to infinity in the initialCostMatrix.
+    /**
+     * <h4>Iterating</h4>
+     * Is called after assignment is overridden to infinity in the initialCostMatrix. <br>
+     * Avoids considering the assignment in future matrices.
+     * */
     private void removeAssignmentFromViableMap(Assignment<T, W> assignment) {
         TaskRequest<T, W> task = assignment.task();
         WorkerGrouping<T, W> workerGrouping = assignment.workerGrouping();
@@ -536,17 +497,7 @@ public class CostMatrixSolver<T extends TaskSource<T, W>, W extends WorkerGroupi
         workerGroupings.remove(workerGrouping);
     }
 
-    @NotNull
-    private Comparator<Assignment<T, W>> getAssignmentComparator() {
-        return (assignment1, assignment2) -> {
-            double crossedSum1 = getSumOfRowAndColumnForAssignment(assignment1);
-            double crossedSum2 = getSumOfRowAndColumnForAssignment(assignment2);
-            if (crossedSum1 == crossedSum2) return assignment1.hashCode() - assignment2.hashCode();
-            else return Double.compare(crossedSum1, crossedSum2);
-        };
-    }
-
-    private boolean doNothingTaskFilter(Assignment<T, W> assignment) {
+    public static <T extends TaskSource<T, W>, W extends WorkerGrouping<T, W>> boolean doNothingTaskFilter(Assignment<T, W> assignment) {
         boolean doNothing = assignment.task().getClass().equals(DoNothingTask.class);
         if (doNothing) {
             System.out.println("Removing do nothing!");
@@ -554,23 +505,7 @@ public class CostMatrixSolver<T extends TaskSource<T, W>, W extends WorkerGroupi
         return !doNothing;
     }
 
-    public double getSumOfRowAndColumnForAssignment(Assignment<T, W> assignment) {
-        double sum = 0D;
-        TaskRequest<T, W> task = assignment.task();
-        WorkerGrouping<T, W> tWorkerGrouping = assignment.workerGrouping();
-        for (WorkerGrouping<T, W> worker : this.workers) {
-            double cost = task.getCost(worker);
-            if (cost < Double.POSITIVE_INFINITY)
-                sum += cost;
-        }
-        for (TaskRequest<T, W> taskRequest : this.taskRequests) {
-            if (taskRequest == task) continue;
-            double cost = taskRequest.getCost(tWorkerGrouping);
-            if (cost < Double.POSITIVE_INFINITY)
-                sum += cost;
-        }
-        return sum;
-    }
+
 
     public Set<Assignment<T, W>> getAssignedTasks() {
         return confirmedAssignmentSet.stream().filter(assignment -> !assignment.task().getClass().equals(DoNothingTask.class)).collect(Collectors.toUnmodifiableSet());

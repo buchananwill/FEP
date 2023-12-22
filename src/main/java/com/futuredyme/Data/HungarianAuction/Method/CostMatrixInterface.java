@@ -5,14 +5,14 @@ import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
 
 import java.util.Set;
 
-public interface CostMatrixWorkerGroupings<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
+public interface CostMatrixInterface<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
     boolean checkRowsAndColumnsAreViable();
 
     int getId();
 
     double getAssignmentCost(Assignment<T, W> assignment);
 
-    CostMatrixWorkerGroupings<T, W> cloneMatrix();
+    CostMatrixInterface<T, W> cloneMatrix();
 
     void computeMarginalTaskCosts();
 

@@ -35,11 +35,6 @@ public class TestingSafeFailureOfHungarianAllocator {
 
         Set<Assignment<TestTask, TestWorker>> assignedTasks = initialAssignment.getAssignedTasks();
 
-        Map.Entry<Assignment<TestTask, TestWorker>, Double> assignmentDoubleEntry = assignedTasks.stream().collect(Collectors.toMap(
-                Function.identity(),
-                initialAssignment::getSumOfRowAndColumnForAssignment
-        )).entrySet().stream().min(Map.Entry.comparingByValue()).orElseThrow();
-
         CostMatrixSolver<TestTask, TestWorker> secondBestSolution = null;
         Assignment<TestTask, TestWorker> assignmentToInvalidate = null;
 

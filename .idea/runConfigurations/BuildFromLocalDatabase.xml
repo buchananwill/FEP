@@ -12,6 +12,7 @@
     </envs>
     <module name="FutureEducationParadigm.main" />
     <option name="SPRING_BOOT_MAIN_CLASS" value="com.futuredyme.TimetableBuilderApp" />
+    <option name="VM_PARAMETERS" value="-enableassertions" />
     <method v="2">
       <option name="Make" enabled="true" />
     </method>

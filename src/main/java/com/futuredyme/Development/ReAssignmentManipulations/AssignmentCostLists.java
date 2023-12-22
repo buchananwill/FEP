@@ -1,7 +1,7 @@
 package com.futuredyme.Development.ReAssignmentManipulations;
 
 import com.futuredyme.Data.HungarianAuction.Method.CostMatrix;
-import com.futuredyme.Data.HungarianAuction.Method.CostMatrixWorkerGroupings;
+import com.futuredyme.Data.HungarianAuction.Method.CostMatrixInterface;
 import com.futuredyme.Data.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
 
@@ -44,7 +44,7 @@ public class AssignmentCostLists {
         return new CostMatrix<>(workerGroupings, taskList);
     }
 
-    public static void solveMatrix(CostMatrixWorkerGroupings<TestTask, TestWorker> originalMatrix) {
+    public static void solveMatrix(CostMatrixInterface<TestTask, TestWorker> originalMatrix) {
         boolean searchContinues = true;
         boolean minimumCrossingsAchieved = false;
         while(searchContinues) {
