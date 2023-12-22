@@ -1,12 +1,16 @@
 package com.futuredyme.Data.HungarianAuction.Auction;
 
 import com.futuredyme.Data.HungarianAuction.Method.CostMatrixSolver;
-import com.futuredyme.Data.HungarianAuction.TaskElements.*;
+import com.futuredyme.Data.HungarianAuction.TaskElements.TaskBatch;
+import com.futuredyme.Data.HungarianAuction.TaskElements.TaskRequest;
+import com.futuredyme.Data.HungarianAuction.TaskElements.TaskSource;
 import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerPool;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -19,7 +23,6 @@ import java.util.concurrent.atomic.AtomicInteger;
  * Ranking of the allocations in some algorithms.
  * </li>
  * </ol>
- * The CompareTo method is its core feature.
  * The actual allocation decision is deferred to the Hungarian Algorithm.
  */
 
@@ -34,13 +37,16 @@ public class Auction<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
     private Result<T,W> currentResult;
     private AuctionState currentState;
 
-    public Auction(WorkerPool<T,W> workerPool, @NotNull TaskBatch<T,W> taskBatch) {
-        this.taskBatch = taskBatch;
+    public Auction(@NotNull WorkerPool<T, W> workerPool, @NotNull TaskBatch<T, W> taskBatch) {
+        // This auction has no prior memory, but the batch may have been processed before on a different branch.
         taskBatch.getTasks().forEach(TaskRequest::resetAllCosts);
+
+        // Initialize fields.
+        this.taskBatch = taskBatch;
+        this.taskSize = taskBatch.getTaskSize();
         this.workerPool = workerPool;
         this.currentState = AuctionState.INITIALISED;
         this.id = auctionCounter.incrementAndGet();
-        this.taskSize = taskBatch.getTaskSize();
     }
 
     @Override
@@ -64,53 +70,34 @@ public class Auction<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
         return "AllocationAuction{" + "auctionId=" + id + ", taskBatch=" + taskBatch + '}';
     }
 
-    public void validateState() {
-        currentState = AuctionState.VALIDATING_TASKS;
-
+    public AuctionState validateState() {
         if (taskBatch.getBatchSize() > workerPool.countAvailableWorkerGroupings(taskSize)) {
-            "%s: Number of buyers (%d) cannot exceed number of lots (%d).".formatted(this, taskBatch.getBatchSize(), workerPool.countAvailableWorkerGroupings(taskSize));
             setStateFailed();
-            return;
         }
 
 //        If no buyers, end the auction.
         if (taskBatch.getBatchSize() == 0) {
             currentState = AuctionState.COMPLETE_NULL;
         } else currentState = AuctionState.READY_TO_CALL;
+        return this.currentState;
     }
 
     private void setStateFailed() {
         currentState = AuctionState.FAILURE;
     }
 
-    public AuctionState findAlternativeAllocation() {
-        currentResult = null;
-        currentState = AuctionState.READY_TO_CALL;
-        if (costMatrixSolver != null && costMatrixSolver.getViability() == CostMatrixSolver.Viability.LIVE) {
-        AuctionState nextResult = this.callAuction();
-        } else if (costMatrixSolver != null && costMatrixSolver.getViability() == CostMatrixSolver.Viability.REAL_TASKS_ALLOCATED) {
-            this.currentState = AuctionState.FAILURE;
-        }
-
-
-        return this.currentState;
-    }
-
+    /**
+     * <h4>Calling the Auction can occur:</h4>
+     * <ol>
+     *     <li>From outside the class, after it is first instantiated.</li>
+     *     <li>From within the class, when an alternative branch is requested.</li>
+     * </ol>
+     * */
     public AuctionState callAuction() {
-        setEntryTokensLive(true);
+        if (getCurrentState() == AuctionState.FAILURE || getCurrentState() == AuctionState.COMPLETE_NULL)
+            return getCurrentState();
 
-        switch (currentState) {
-            case READY_TO_CALL -> {
-                break;
-            }
-            case FAILURE, COMPLETE_NULL -> {
-                setEntryTokensLive(false);
-                return getCurrentState();
-            }
-            default -> {
-                // other logic needed to handle different states?
-            }
-        }
+        setEntryTokensLive(true);
 
 
         if (costMatrixSolver == null) {
@@ -136,6 +123,17 @@ public class Auction<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
         return this.currentState;
     }
 
+    public AuctionState findAlternativeAllocation() {
+        currentResult = null;
+        currentState = AuctionState.READY_TO_CALL;
+        if (costMatrixSolver != null && costMatrixSolver.getViability() == CostMatrixSolver.Viability.LIVE) {
+            this.callAuction();
+        } else if (costMatrixSolver != null && costMatrixSolver.getViability() == CostMatrixSolver.Viability.REAL_TASKS_ALLOCATED) {
+            this.currentState = AuctionState.FAILURE;
+        }
+        return this.currentState;
+    }
+
     private void setEntryTokensLive(boolean state) {
         taskBatch.getTasks().stream().map(TaskRequest::getEntryToken).forEach(entryToken -> entryToken.setAuctionIsLive(state));
     }
@@ -152,9 +150,11 @@ public class Auction<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
 
         this.costMatrixSolver = new CostMatrixSolver<>(workerList, taskRequestList, taskSize);
 
-        if (this.costMatrixSolver.getViability() == CostMatrixSolver.Viability.BASE_COSTS_CONTAINED_INFINITY_COLUMN || this.costMatrixSolver.getViability() == CostMatrixSolver.Viability.UNKNOWN_ERROR) {
+        CostMatrixSolver.Viability viability = this.costMatrixSolver.getViability();
+
+        if (viability == CostMatrixSolver.Viability.BASE_COSTS_CONTAINED_INFINITY_COLUMN
+                || viability == CostMatrixSolver.Viability.UNKNOWN_ERROR) {
             setStateFailed();
-            return;
         }
     }
 
@@ -167,7 +167,9 @@ public class Auction<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
     }
 
     public enum AuctionState {
-        INITIALISED, VALIDATING_TASKS, READY_TO_CALL, SUCCESS, // Normal state sequence.
+        INITIALISED,
+        READY_TO_CALL,
+        SUCCESS, // Normal state sequence.
         FAILURE, // E.g. not enough workerGroupings, one or more tasks have no valid workerGroupings.
         TREE_FAILURE, // When we reach the root of an Allocation Tree without finding a viable path to completion.
         COMPLETE_NULL, // No tasks in the batch provided.

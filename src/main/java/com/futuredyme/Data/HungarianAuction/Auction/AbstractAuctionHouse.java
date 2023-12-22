@@ -92,9 +92,12 @@ public abstract class AbstractAuctionHouse<T extends TaskSource<T,W>, W extends 
 
     protected Auction.AuctionState processNewAuction(WorkerPool<T,W> workerPool, TaskBatch<T,W> tTaskBatch) {
         Auction<T,W> auction = new Auction<>(workerPool, tTaskBatch);
-        auction.validateState();
+        Auction.AuctionState auctionState = auction.validateState();
 
-        Auction.AuctionState auctionState = auction.callAuction();
+        if (auctionState == Auction.AuctionState.READY_TO_CALL) {
+            auctionState = auction.callAuction();
+        }
+
         if (auctionState != Auction.AuctionState.SUCCESS) {
             pushOntoFailedStack(auction);
             return auctionState;
