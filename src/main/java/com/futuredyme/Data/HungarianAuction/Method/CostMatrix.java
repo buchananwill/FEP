@@ -11,20 +11,24 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * <ul>
  * <li>
- *      Designed to have no memory.
+ *      Has a single internal state: no parallel or historic data..
  * </li>
  * <li>
  *      Carries out one set of assignment decisions on the basis of the supplied data.
  * </li>
  * </ul>
  */
-public class CostMatrixWorkerGroupingTidy<T extends TaskSource<T, W>, W extends WorkerGrouping<T, W>> implements CostMatrixWorkerGroupings<T, W> {
+public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, W>> implements CostMatrixWorkerGroupings<T, W> {
     public static final int NUMBER_OF_ARRAY_DIMENSIONS = 2;
     public static final int NEGATIVE_SEARCH_RESULT = -1;
+
+    public static final int[] NEGATIVE_SEARCH_LOCATION = new int[]{NEGATIVE_SEARCH_RESULT, NEGATIVE_SEARCH_RESULT};
     public static final int ROW_INDEX = 0;
     public static final int COLUMN_INDEX = 1;
     private static final AtomicInteger matrixCounter = new AtomicInteger();
     private static final double NO_ASSIGNMENTS_MADE = -1;
+    public static final int ROW = 0;
+    public static final int COLUMN = 1;
     private final int id;
     private final double[][] costsWorkerTask;
     private final List<int[]> zeroLocations = new ArrayList<>();
@@ -38,11 +42,12 @@ public class CostMatrixWorkerGroupingTidy<T extends TaskSource<T, W>, W extends 
 
     private final int size;
     private final Set<Assignment<T,W>> assignedTasks = new HashSet<>();
+    private boolean logNormalised;
 
     /**
      * Part of the <b>Init Matrix</b> process.
      * */
-    public CostMatrixWorkerGroupingTidy(List<WorkerGrouping<T,W>> workerGroupings, List<TaskRequest<T,W>> tasks) {
+    public CostMatrix(List<WorkerGrouping<T, W>> workerGroupings, List<TaskRequest<T, W>> tasks) {
         if (workerGroupings.size() != tasks.size())
             throw new IllegalArgumentException(workerGroupings.size() + " worker groupings must equal " + tasks.size() + " tasks.");
 
@@ -56,9 +61,6 @@ public class CostMatrixWorkerGroupingTidy<T extends TaskSource<T, W>, W extends 
         columnsCrossed = new boolean[size];
         starredValues = new boolean[size][size];
         primedValues = new boolean[size][size];
-
-        // This line commented out.
-//        uncrossAllRowsAndColumns();
 
         for (int array = 0; array < size; array++) {
             double[] row = costsWorkerTask[array];
@@ -82,14 +84,14 @@ public class CostMatrixWorkerGroupingTidy<T extends TaskSource<T, W>, W extends 
             int workerIndex = workers.indexOf(workerGrouping);
             int taskIndex = tasks.indexOf(task);
             double cost = task.getCost(workerGrouping);
-            costsWorkerTask[workerIndex][taskIndex] = cost;
+            costsWorkerTask[workerIndex][taskIndex] = cost; // INITIALIZATION
         }
     }
 
     /**
      * Part of the <b>Iterate Matrix</b> process.
      * */
-    private CostMatrixWorkerGroupingTidy(double[][] costsWorkerTask, List<WorkerGrouping<T,W>> workers, List<TaskRequest<T,W>> tasks, boolean[] rowsCrossed, boolean[] columnsCrossed, boolean[][] starredValues, boolean[][] primedValues, int size) {
+    private CostMatrix(double[][] costsWorkerTask, List<WorkerGrouping<T, W>> workers, List<TaskRequest<T, W>> tasks, boolean[] rowsCrossed, boolean[] columnsCrossed, boolean[][] starredValues, boolean[][] primedValues, int size) {
         this.id = matrixCounter.getAndIncrement();
         this.costsWorkerTask = costsWorkerTask;
         this.workers = workers;
@@ -116,9 +118,7 @@ public class CostMatrixWorkerGroupingTidy<T extends TaskSource<T, W>, W extends 
                 }
             }
         }
-//        for (int anyCount : viableDimensions) {
-//            if (anyCount == size) return false;
-//        }
+
         return true;
     }
 
@@ -156,7 +156,7 @@ public class CostMatrixWorkerGroupingTidy<T extends TaskSource<T, W>, W extends 
             clonedPrimedValues[i] = this.primedValues[i].clone();
         }
 
-        return new CostMatrixWorkerGroupingTidy<>(
+        return new CostMatrix<>(
                 clonedCostsWorkerTasks,
                 this.workers,
                 this.tasks,
@@ -180,9 +180,28 @@ public class CostMatrixWorkerGroupingTidy<T extends TaskSource<T, W>, W extends 
 
         normaliseDimension(Dimension.TASK);
         normaliseDimension(Dimension.WORKER);
+//        if (!logNormalised) normaliseLog();
         cacheZeroLocations();
     }
 
+    /**
+     * <h4>@Initialization</h4>
+     * Seems to have reduced the computation percentage of the "SolveCostMatrix" method in CostMatrixSolver from 87% to 82%. Allows the time out trigger to be checked more frequently when tackling large matrices.<br>
+     * However, may reduce the ability of the overlapDelta function to optimise the packing.
+     * */
+    private void normaliseLog() {
+        for (int workerRow = 0; workerRow < size; workerRow++) {
+            for (int taskColumn = 0; taskColumn < size; taskColumn++) {
+                double unNormalisedCost = costsWorkerTask[workerRow][taskColumn];
+                costsWorkerTask[workerRow][taskColumn] = Math.log(unNormalisedCost +1);
+            }
+        }
+        logNormalised = true;
+    }
+
+    /**
+     * Part of <b>Loop 2</b>
+     * */
     private void cacheZeroLocations() {
         for (int workerRow = 0; workerRow < size; workerRow++) {
             for (int taskColumn = 0; taskColumn < size; taskColumn++) {
@@ -214,7 +233,7 @@ public class CostMatrixWorkerGroupingTidy<T extends TaskSource<T, W>, W extends 
                 if (normalisedAxis == Dimension.TASK) worker = inner;
                 else task = inner;
                 double absoluteValue = costsWorkerTask[worker][task];
-                costsWorkerTask[worker][task] = absoluteValue - lowestValueChecked;
+                costsWorkerTask[worker][task] = absoluteValue - lowestValueChecked; // MODIFICATION
 
             }
         }
@@ -268,23 +287,33 @@ public class CostMatrixWorkerGroupingTidy<T extends TaskSource<T, W>, W extends 
     }
 
     /**
-     * Part of <b>Loop 1</b>.
+     * <h3>Part of <b>Loop 1</b>.</h3>
+     * <p style="padding: 4px">Limiting search space to the cached zero values provides a marginal performance gain.</p>
+     * <p style="padding: 4px">The original method can be found in previous versions.</p>
      * */
     private void starSingleZeroColumns() {
+        int[][] ints = new int[this.size][];
 
-        for (int task = 0; task < this.size; task++) {
-            int countZeros = 0;
-            int workerIndex = 0;
-            for (int worker = 0; worker < this.size; worker++) {
-                if (costsWorkerTask[worker][task] == 0D) {
-                    countZeros++;
-                    workerIndex = worker;
-                }
+        zeroLocations.forEach(zero -> {
+            int columnIndex = zero[COLUMN_INDEX];
+            if (ints[columnIndex] == null) {
+                ints[columnIndex] = zero;
+            } else if (ints[columnIndex] == NEGATIVE_SEARCH_LOCATION) {
+
+            } else {
+                ints[columnIndex] = NEGATIVE_SEARCH_LOCATION;
             }
-            if (countZeros == 1 && (checkForStarInRow(workerIndex) == NEGATIVE_SEARCH_RESULT)) {
-                starredValues[workerIndex][task] = true;
+        });
+        for (int[] rowColumnIndex : ints) {
+            if (rowColumnIndex == NEGATIVE_SEARCH_LOCATION) continue;
+            if (rowColumnIndex == null) continue;
+            int rowIndex = rowColumnIndex[ROW_INDEX];
+            int columnIndex = rowColumnIndex[COLUMN_INDEX];
+            if (checkForStarInRow(rowIndex) == NEGATIVE_SEARCH_RESULT) {
+                starredValues[rowIndex][columnIndex] = true;
             }
         }
+
     }
 
     /**
@@ -475,7 +504,7 @@ public class CostMatrixWorkerGroupingTidy<T extends TaskSource<T, W>, W extends 
                 if (columnsCrossed[task]) crossingsCoefficient += 1;
                 anyFiniteValuesUncrossed = anyFiniteValuesUncrossed || crossingsCoefficient != 0;
                 double modifiedValue = costsWorkerTask[worker][task] + (crossingsCoefficient * lowestUncrossedValue);
-                costsWorkerTask[worker][task] = modifiedValue;
+                costsWorkerTask[worker][task] = modifiedValue; // MODIFICATION
                 if (modifiedValue == 0) {
                     zeroLocations.add(new int[]{worker, task});
                 }
@@ -504,7 +533,7 @@ public class CostMatrixWorkerGroupingTidy<T extends TaskSource<T, W>, W extends 
         int workerIndex = workers.indexOf(invalidAssignment.workerGrouping());
         if (taskIndex < 0 || workerIndex < 0)
             return;
-        costsWorkerTask[workerIndex][taskIndex] = cost;
+        costsWorkerTask[workerIndex][taskIndex] = cost; // MODIFICATION
     }
 
     /**

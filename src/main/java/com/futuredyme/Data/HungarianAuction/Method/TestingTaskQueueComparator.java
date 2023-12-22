@@ -52,7 +52,7 @@ public class TestingTaskQueueComparator {
             System.out.println(taskBatchPriorityQueue.poll());
         }
 
-        HungarianGroupingAllocator<TestTask ,TestWorker> initialAssignment = new HungarianGroupingAllocator<>(workerGroupings, taskList, 1);
+        CostMatrixSolver<TestTask ,TestWorker> initialAssignment = new CostMatrixSolver<>(workerGroupings, taskList, 1);
 
         initialAssignment.applyAlgorithm();
 
@@ -60,15 +60,15 @@ public class TestingTaskQueueComparator {
 
         Map.Entry<Assignment<TestTask ,TestWorker>, Double> assignmentDoubleEntry = assignedTasks.stream().collect(Collectors.toMap(
                 Function.identity(),
-                initialAssignment::sumRowAndColumnForAssignment
+                initialAssignment::getSumOfRowAndColumnForAssignment
         )).entrySet().stream().min(Map.Entry.comparingByValue()).orElseThrow();
 
-        HungarianGroupingAllocator<TestTask ,TestWorker> secondBestSolution = null;
+        CostMatrixSolver<TestTask ,TestWorker> secondBestSolution = null;
         Assignment<TestTask ,TestWorker> assignmentToInvalidate = null;
 
         /* TODO! Turn this code into the algorithm that picks the next solution to try.
          * */
-        HungarianGroupingAllocator<TestTask ,TestWorker> alternativeAssignment = new HungarianGroupingAllocator<>(workerGroupings, taskList, 1);
+        CostMatrixSolver<TestTask ,TestWorker> alternativeAssignment = new CostMatrixSolver<>(workerGroupings, taskList, 1);
         alternativeAssignment.addUnviableAssignmentSet(assignedTasks);
         List<Double> assignmentCosts = new ArrayList<>();
         assignmentCosts.add(initialAssignment.getSumOfAssignmentCosts());

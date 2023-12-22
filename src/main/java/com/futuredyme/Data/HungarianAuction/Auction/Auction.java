@@ -1,7 +1,6 @@
 package com.futuredyme.Data.HungarianAuction.Auction;
 
-import com.futuredyme.Data.HungarianAuction.Method.Assignment;
-import com.futuredyme.Data.HungarianAuction.Method.HungarianGroupingAllocator;
+import com.futuredyme.Data.HungarianAuction.Method.CostMatrixSolver;
 import com.futuredyme.Data.HungarianAuction.TaskElements.*;
 import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerPool;
@@ -31,7 +30,7 @@ public class Auction<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
     private final int taskSize;
     private final TaskBatch<T,W> taskBatch;
     private final WorkerPool<T,W> workerPool;
-    private HungarianGroupingAllocator<T,W> hungarianGroupingAllocator = null;
+    private CostMatrixSolver<T,W> costMatrixSolver = null;
     private Result<T,W> currentResult;
     private AuctionState currentState;
 
@@ -87,9 +86,9 @@ public class Auction<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
     public AuctionState findAlternativeAllocation() {
         currentResult = null;
         currentState = AuctionState.READY_TO_CALL;
-        if (hungarianGroupingAllocator != null && hungarianGroupingAllocator.getViability() == HungarianGroupingAllocator.AllocationViability.LIVE) {
+        if (costMatrixSolver != null && costMatrixSolver.getViability() == CostMatrixSolver.Viability.LIVE) {
         AuctionState nextResult = this.callAuction();
-        } else if (hungarianGroupingAllocator != null && hungarianGroupingAllocator.getViability() == HungarianGroupingAllocator.AllocationViability.REAL_TASKS_ALLOCATED) {
+        } else if (costMatrixSolver != null && costMatrixSolver.getViability() == CostMatrixSolver.Viability.REAL_TASKS_ALLOCATED) {
             this.currentState = AuctionState.FAILURE;
         }
 
@@ -114,7 +113,7 @@ public class Auction<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
         }
 
 
-        if (hungarianGroupingAllocator == null) {
+        if (costMatrixSolver == null) {
             initializeHungarianGroupingAllocator();
             if (this.currentState == AuctionState.FAILURE) {
                 setEntryTokensLive(false);
@@ -122,9 +121,9 @@ public class Auction<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
             }
         }
 
-        boolean attempt = this.hungarianGroupingAllocator.applyAlgorithm();
+        boolean attempt = this.costMatrixSolver.applyAlgorithm();
         if (attempt) {
-            this.currentResult = new Result<>(this.hungarianGroupingAllocator.getAssignedTasks());
+            this.currentResult = new Result<>(this.costMatrixSolver.getAssignedTasks());
             if (this.currentResult.getAssignmentSet().size() == taskBatch.getBatchSize()) {
                 this.currentState = AuctionState.SUCCESS;
                 taskBatch.setOutcome(currentResult.getAssignmentSet());
@@ -151,9 +150,9 @@ public class Auction<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
         //  Use Hungarian Algorithm to Allocate tasks.
         List<TaskRequest<T,W>> taskRequestList = new ArrayList<>(taskBatch.getTasks());
 
-        this.hungarianGroupingAllocator = new HungarianGroupingAllocator<>(workerList, taskRequestList, taskSize);
+        this.costMatrixSolver = new CostMatrixSolver<>(workerList, taskRequestList, taskSize);
 
-        if (this.hungarianGroupingAllocator.getViability() == HungarianGroupingAllocator.AllocationViability.BASE_COSTS_CONTAINED_INFINITY_COLUMN || this.hungarianGroupingAllocator.getViability() == HungarianGroupingAllocator.AllocationViability.UNKNOWN_ERROR) {
+        if (this.costMatrixSolver.getViability() == CostMatrixSolver.Viability.BASE_COSTS_CONTAINED_INFINITY_COLUMN || this.costMatrixSolver.getViability() == CostMatrixSolver.Viability.UNKNOWN_ERROR) {
             setStateFailed();
             return;
         }

@@ -21,7 +21,6 @@ import java.time.LocalTime;
 import java.util.*;
 
 public class PreComputedQueueProcessor {
-    private static final Logger logger = LoggerFactory.getLogger(PreComputedQueueProcessor.class);
     private final AuctionHouse<CycleFactory, CycleWorkerGrouping> auctionHouse = new FixedQueueAuctionHouse<>();
     private final Deque<TaskBatch<CycleFactory, CycleWorkerGrouping>> forwardsQueue;
     private final Deque<TaskBatch<CycleFactory, CycleWorkerGrouping>> backwardsQueue = new ArrayDeque<>();
