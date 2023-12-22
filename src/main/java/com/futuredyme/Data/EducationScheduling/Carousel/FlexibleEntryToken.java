@@ -1,10 +1,10 @@
 package com.futuredyme.Data.EducationScheduling.Carousel;
 
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
-import com.futuredyme.Data.HungarianAuction.TaskElements.EntryToken;
-import com.futuredyme.Data.HungarianAuction.TaskElements.TaskRequest;
-import com.futuredyme.Data.HungarianAuction.TaskElements.TaskSource;
-import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
+import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 
 import java.util.HashMap;
 import java.util.Map;

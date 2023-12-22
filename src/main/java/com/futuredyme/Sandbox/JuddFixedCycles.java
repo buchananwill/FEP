@@ -11,8 +11,8 @@ import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanJoin;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Data.HungarianAuction.TaskElements.EntryToken;
-import com.futuredyme.Data.HungarianAuction.TaskElements.TaskRequest;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import org.jetbrains.annotations.NotNull;
 

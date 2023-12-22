@@ -1,9 +1,9 @@
 package com.futuredyme.Development.ReAssignmentManipulations;
 
-import com.futuredyme.Data.HungarianAuction.Method.CostMatrix;
-import com.futuredyme.Data.HungarianAuction.Method.CostMatrixInterface;
-import com.futuredyme.Data.HungarianAuction.TaskElements.TaskRequest;
-import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
+import com.futuredyme.Algorithms.HungarianAuction.Method.CostMatrix;
+import com.futuredyme.Algorithms.HungarianAuction.Method.CostMatrixInterface;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
+import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 
 import java.util.ArrayList;
 import java.util.Comparator;

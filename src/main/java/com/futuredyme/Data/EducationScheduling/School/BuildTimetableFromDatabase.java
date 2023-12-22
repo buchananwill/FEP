@@ -29,7 +29,7 @@ import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductEnrollment;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ServiceProductType;
-import com.futuredyme.Data.HungarianAuction.Auction.Auction;
+import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Data.Tessellation.CanTessellate;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
@@ -76,7 +76,7 @@ public class BuildTimetableFromDatabase {
     private ServiceProductCycleCache cycleRegistry;
 
     private Set<KnowledgeLevel> knowledgeLevelSet;
-    private TaskQueueBuilder taskQueueBuilder;
+    private CycleTaskQueueBuilder taskQueueBuilder;
     private TimetableQuery timetableQuery;
     private CourseCache courseCache;
     private BuildMetric buildMetric;
@@ -246,7 +246,7 @@ public class BuildTimetableFromDatabase {
         /*
          * Here we can switch on and off different year groups from the allocation process.
          **/
-        taskQueueBuilder = new TaskQueueBuilder(cycleBoxCache, juddCycleFactoryBuilder.getCycleFactoryRegistry());
+        taskQueueBuilder = new CycleTaskQueueBuilder(cycleBoxCache, juddCycleFactoryBuilder.getCycleFactoryRegistry());
         for (KnowledgeLevel knowledgeLevel : this.knowledgeLevelSet) {
             groundworks.initializeAcademicLevel(knowledgeLevel);
             taskQueueBuilder.addAcademicLevel(knowledgeLevel);

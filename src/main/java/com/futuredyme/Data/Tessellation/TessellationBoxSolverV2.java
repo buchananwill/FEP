@@ -1,8 +1,8 @@
 package com.futuredyme.Data.Tessellation;
 
 import com.futuredyme.Data.EducationScheduling.Boxes.TessellationBox;
-import com.futuredyme.Data.HungarianAuction.TaskElements.TaskSource;
-import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
+import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;

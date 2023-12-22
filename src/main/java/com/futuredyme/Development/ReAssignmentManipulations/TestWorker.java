@@ -1,9 +1,9 @@
 package com.futuredyme.Development.ReAssignmentManipulations;
 
-import com.futuredyme.Data.HungarianAuction.TaskElements.TaskCost;
-import com.futuredyme.Data.HungarianAuction.TaskElements.TaskRequest;
-import com.futuredyme.Data.HungarianAuction.WorkerElements.Worker;
-import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskCost;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
+import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
+import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;

@@ -4,10 +4,9 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleWorkerGrouping;
 import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
-import com.futuredyme.Data.HungarianAuction.Method.Assignment;
-import com.futuredyme.Data.HungarianAuction.TaskElements.*;
-import com.futuredyme.Data.HungarianAuction.WorkerElements.DomainProxy;
-import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
+import com.futuredyme.Algorithms.HungarianAuction.Method.Assignment;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.*;
+import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
 

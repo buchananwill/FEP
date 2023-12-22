@@ -4,7 +4,7 @@ import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleDomainFactor
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleFactory;
 import com.futuredyme.Data.EducationScheduling.Cycle.Functions.CycleWorkerGrouping;
 import com.futuredyme.Data.Generic.Scheduling.Functions.TimetableQuery;
-import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerDomain;
+import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Tessellation.TessellationBoxSolverV2;
 

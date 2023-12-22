@@ -1,7 +1,7 @@
 package com.futuredyme.Data.EducationScheduling.Cycle.Functions.Metrics;
 
 import com.futuredyme.Data.Generic.ServiceScheduling.Schedule;
-import com.futuredyme.Data.HungarianAuction.Auction.Auction;
+import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
 

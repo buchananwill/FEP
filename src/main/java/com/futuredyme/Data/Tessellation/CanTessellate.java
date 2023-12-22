@@ -1,8 +1,8 @@
 package com.futuredyme.Data.Tessellation;
 
-import com.futuredyme.Data.HungarianAuction.TaskElements.TaskSource;
-import com.futuredyme.Data.HungarianAuction.WorkerElements.Worker;
-import com.futuredyme.Data.HungarianAuction.WorkerElements.WorkerGrouping;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
+import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
+import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 
 import java.util.Set;
 
