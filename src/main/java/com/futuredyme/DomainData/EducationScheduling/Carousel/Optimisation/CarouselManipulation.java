@@ -2,8 +2,8 @@ package com.futuredyme.DomainData.EducationScheduling.Carousel.Optimisation;
 
 import com.futuredyme.GenericData.CarouselScheduling.Carousel;
 import com.futuredyme.GenericData.CarouselScheduling.CarouselOption;
-import com.futuredyme.GenericData.Order.ServiceProductCycleOrder;
-import com.futuredyme.GenericData.Order.ServiceProductCycleOrderItem;
+import com.futuredyme.GenericData.CarouselScheduling.CarouselOrder;
+import com.futuredyme.GenericData.CarouselScheduling.CarouselOrderItem;
 import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
 import com.futuredyme.Utils.CartesianProduct;
 import org.jetbrains.annotations.NotNull;
@@ -11,7 +11,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class CarouselBalancing {
+public class CarouselManipulation {
 
 
     // Find all the Carousel Options that have only a single parallel class.
@@ -22,18 +22,18 @@ public class CarouselBalancing {
 
     private final Map<ServiceProductCycleSchema, Integer> individualSchemaPopularityMap = new HashMap<>();
 
-    private final Map<ServiceProductCycleOrder, Set<ServiceProductCycleSchema>> orderToSchemaSetMap = new HashMap<>();
+    private final Map<CarouselOrder, Set<ServiceProductCycleSchema>> orderToSchemaSetMap = new HashMap<>();
 
     private final Map<Set<ServiceProductCycleSchema>, Integer> schemaCombinationPopularityMap = new HashMap<>();
-    private final Map<CarouselOption, Set<ServiceProductCycleOrderItem>> balancedCarouselOptionMap = new HashMap<>();
+    private final Map<CarouselOption, Set<CarouselOrderItem>> balancedCarouselOptionMap = new HashMap<>();
     private final Map<Set<ServiceProductCycleSchema>, Set<Set<CarouselOption>>> fungibleOptionSetMap = new HashMap<>();
-    private final Map<ServiceProductCycleOrder, List<ServiceProductCycleOrderItem>> serviceProductCycleOrderListMap;
+    private final Map<CarouselOrder, List<CarouselOrderItem>> serviceProductCycleOrderListMap;
 
-    public CarouselBalancing(List<CarouselOption> carouselOptionList, List<ServiceProductCycleOrderItem> activeOrderList) {
+    public CarouselManipulation(List<CarouselOption> carouselOptionList, List<CarouselOrderItem> activeOrderList) {
         carouselOptionList.forEach(carouselOption -> carouselOptionHashMap.computeIfAbsent(carouselOption.getCarousel(), k-> new HashSet<>()).add(carouselOption));
         compileFungibleOptionSetMap();
 
-        serviceProductCycleOrderListMap = activeOrderList.stream().collect(Collectors.groupingBy(ServiceProductCycleOrderItem::getServiceProductCycleOrder));
+        serviceProductCycleOrderListMap = activeOrderList.stream().collect(Collectors.groupingBy(CarouselOrderItem::getServiceProductCycleOrder));
 
         serviceProductCycleOrderListMap.forEach((key, value) -> {
             Set<ServiceProductCycleSchema> serviceProductCycleSchemas = mapOrderToSchemaSet(key);
@@ -42,23 +42,29 @@ public class CarouselBalancing {
             serviceProductCycleSchemas.forEach(schema -> individualSchemaPopularityMap.merge(schema, 1, Integer::sum));
         });
 
-        Comparator<ServiceProductCycleOrder> orderComparator = getServiceProductCycleOrderComparator();
 
-        List<ServiceProductCycleOrder> serviceProductCycleOrders = new ArrayList<>(serviceProductCycleOrderListMap.keySet());
-        serviceProductCycleOrders.sort(orderComparator);
 
-        inputAndBalanceOrders(serviceProductCycleOrders);
-
-        updateCarouselOptionAssignments();
+        balanceCarousels();
 
     }
 
+    public void balanceCarousels() {
+        Comparator<CarouselOrder> orderComparator = getCarouselBalancingComparator();
+
+        List<CarouselOrder> carouselOrders = new ArrayList<>(serviceProductCycleOrderListMap.keySet());
+        carouselOrders.sort(orderComparator);
+
+        inputAndBalanceOrders(carouselOrders);
+
+        updateCarouselOptionAssignments();
+    }
+
     private void updateCarouselOptionAssignments() {
-        for (Map.Entry<CarouselOption, Set<ServiceProductCycleOrderItem>> entry : balancedCarouselOptionMap.entrySet()) {
+        for (Map.Entry<CarouselOption, Set<CarouselOrderItem>> entry : balancedCarouselOptionMap.entrySet()) {
             CarouselOption option = entry.getKey();
-            Set<ServiceProductCycleOrderItem> orderItemSet = entry.getValue();
-            for (ServiceProductCycleOrderItem serviceProductCycleOrderItem : orderItemSet) {
-                serviceProductCycleOrderItem.setCarouselOption(option);
+            Set<CarouselOrderItem> orderItemSet = entry.getValue();
+            for (CarouselOrderItem carouselOrderItem : orderItemSet) {
+                carouselOrderItem.setCarouselOption(option);
             }
         }
     }
@@ -79,42 +85,66 @@ public class CarouselBalancing {
         }
     }
 
-    private Set<ServiceProductCycleSchema> mapOrderToSchemaSet(ServiceProductCycleOrder order) {
-        return serviceProductCycleOrderListMap.get(order).stream().map(ServiceProductCycleOrderItem::getserviceProductCycleSchema).collect(Collectors.toSet());
+    private Set<ServiceProductCycleSchema> mapOrderToSchemaSet(CarouselOrder order) {
+        return serviceProductCycleOrderListMap.get(order).stream().map(CarouselOrderItem::getserviceProductCycleSchema).collect(Collectors.toSet());
     }
 
+
+
     @NotNull
-    private Comparator<ServiceProductCycleOrder> getServiceProductCycleOrderComparator() {
+    private Comparator<CarouselOrder> getCarouselBalancingComparator() {
+
         return (order1, order2) -> {
             if (order1.equals(order2)) return 0;
-
             Set<ServiceProductCycleSchema> serviceProductCycleSchemaSet1 = orderToSchemaSetMap.get(order1);
             Set<ServiceProductCycleSchema> serviceProductCycleSchemaSet2 = orderToSchemaSetMap.get(order2);
 
             if (serviceProductCycleSchemaSet1 == null || serviceProductCycleSchemaSet2 == null)
                 throw new IllegalStateException("Why no schemas?");
 
-            // Try comparing by number of fungible alternatives available.
-            Set<Set<CarouselOption>> fungibleOptionSets1 = fungibleOptionSetMap.get(serviceProductCycleSchemaSet1);
-            Set<Set<CarouselOption>> fungibleOptionSets2 = fungibleOptionSetMap.get(serviceProductCycleSchemaSet2);
-            if (fungibleOptionSets1 == null || fungibleOptionSets2 == null)
-                throw new IllegalStateException("Why no fungible options set?");
-            int optionSetSizeComparison = fungibleOptionSets1.size() - fungibleOptionSets2.size();
-            if (optionSetSizeComparison != 0) return optionSetSizeComparison;
+            Comparator<Set<ServiceProductCycleSchema>> optionSetSizeComparison = getOptionSetSizeComparison();
 
             // Then try comparing by the popularity of each combination.
-            Integer popularCombinationCount1 = schemaCombinationPopularityMap.get(serviceProductCycleSchemaSet1);
-            Integer popularCombinationCount2 = schemaCombinationPopularityMap.get(serviceProductCycleSchemaSet2);
-            int popularityComparison = popularCombinationCount1 - popularCombinationCount2;
-            if (popularityComparison != 0) return popularityComparison;
+            Comparator<Set<ServiceProductCycleSchema>> comparatorOnCombinationPopularity = getComparatorOnCombinationPopularity();
 
             // Then try comparing individual schemas
-            Integer highestPopularityFromSet1 = serviceProductCycleSchemaSet1.stream().map(individualSchemaPopularityMap::get).max(Comparator.naturalOrder()).orElse(0);
-            Integer highestPopularityFromSet2 = serviceProductCycleSchemaSet2.stream().map(individualSchemaPopularityMap::get).max(Comparator.naturalOrder()).orElse(0);
-            int popularityDifference = highestPopularityFromSet1 - highestPopularityFromSet2;
-            if (popularityDifference != 0) return popularityDifference;
+            Comparator<Set<ServiceProductCycleSchema>> comparatorOnHighestPopularitySchema = getComparatorOnHighestPopularitySchema();
 
+            int compare = optionSetSizeComparison
+                    .thenComparing(comparatorOnCombinationPopularity)
+                    .thenComparing(comparatorOnHighestPopularitySchema)
+                    .compare(serviceProductCycleSchemaSet1, serviceProductCycleSchemaSet2);
+
+            if (compare != 0) return compare;
             return order1.hashCode() - order2.hashCode();
+        };
+    }
+
+    private Comparator<Set<ServiceProductCycleSchema>> getComparatorOnCombinationPopularity() {
+        return (schemaSet1, schemaSet2) -> {
+
+            Integer popularCombinationCount1 = schemaCombinationPopularityMap.get(schemaSet1);
+            Integer popularCombinationCount2 = schemaCombinationPopularityMap.get(schemaSet2);
+            return popularCombinationCount1 - popularCombinationCount2;
+        };
+    }
+
+    private Comparator<Set<ServiceProductCycleSchema>> getComparatorOnHighestPopularitySchema() {
+        return (schemaSet1, schemaSet2) -> {
+            Integer highestPopularityFromSet1 = schemaSet1.stream().map(individualSchemaPopularityMap::get).max(Comparator.naturalOrder()).orElse(0);
+            Integer highestPopularityFromSet2 = schemaSet2.stream().map(individualSchemaPopularityMap::get).max(Comparator.naturalOrder()).orElse(0);
+            return highestPopularityFromSet1 - highestPopularityFromSet2;
+        };
+    }
+
+    private Comparator<Set<ServiceProductCycleSchema>> getOptionSetSizeComparison() {
+        return (schemaSet1, schemaSet2) -> {
+            // Try comparing by number of fungible alternatives available.
+            Set<Set<CarouselOption>> fungibleOptionSets1 = fungibleOptionSetMap.get(schemaSet1);
+            Set<Set<CarouselOption>> fungibleOptionSets2 = fungibleOptionSetMap.get(schemaSet2);
+            if (fungibleOptionSets1 == null || fungibleOptionSets2 == null)
+                throw new IllegalStateException("Why no fungible options set?");
+            return fungibleOptionSets1.size() - fungibleOptionSets2.size();
         };
     }
 
@@ -123,19 +153,19 @@ public class CarouselBalancing {
      * Once a breakpoint is crossed, it's better to fill the mostly empty class until that class is as full as the others.
      * If two classes are the same distance from the breakpoint, better to fill the nth class in the less busy Option.
      */
-    private void inputAndBalanceOrders(List<ServiceProductCycleOrder> serviceProductCycleOrders) {
+    private void inputAndBalanceOrders(List<CarouselOrder> carouselOrders) {
         Comparator<Set<CarouselOption>> fungibleOptionComparator = getFungibleSetComparator();
 
 
-        for (ServiceProductCycleOrder serviceProductCycleOrder : serviceProductCycleOrders) {
+        for (CarouselOrder carouselOrder : carouselOrders) {
 
-            List<ServiceProductCycleOrderItem> serviceProductCycleOrderItems = serviceProductCycleOrderListMap.get(serviceProductCycleOrder);
-            Map<ServiceProductCycleSchema, ServiceProductCycleOrderItem> schemaOrderItemMap = serviceProductCycleOrderItems.stream()
+            List<CarouselOrderItem> carouselOrderItems = serviceProductCycleOrderListMap.get(carouselOrder);
+            Map<ServiceProductCycleSchema, CarouselOrderItem> schemaOrderItemMap = carouselOrderItems.stream()
                     .collect(Collectors.toMap(
-                            ServiceProductCycleOrderItem::getserviceProductCycleSchema,
+                            CarouselOrderItem::getserviceProductCycleSchema,
                             item -> item
                     ));
-            Set<ServiceProductCycleSchema> serviceProductCycleSchemas = orderToSchemaSetMap.get(serviceProductCycleOrder);
+            Set<ServiceProductCycleSchema> serviceProductCycleSchemas = orderToSchemaSetMap.get(carouselOrder);
             Set<Set<CarouselOption>> sets = fungibleOptionSetMap.get(serviceProductCycleSchemas);
             if (sets.isEmpty()) throw new IllegalStateException("Should be sets. Why no sets?");
             Set<CarouselOption> carouselOptionSet;
@@ -147,8 +177,8 @@ public class CarouselBalancing {
                 carouselOptionSet = setArrayList.get(0);
             }
             for (CarouselOption carouselOption : carouselOptionSet) {
-                ServiceProductCycleOrderItem serviceProductCycleOrderItem = schemaOrderItemMap.get(carouselOption.getServiceProductCycleSchema());
-                balancedCarouselOptionMap.computeIfAbsent(carouselOption, k -> new HashSet<>()).add(serviceProductCycleOrderItem);
+                CarouselOrderItem carouselOrderItem = schemaOrderItemMap.get(carouselOption.getServiceProductCycleSchema());
+                balancedCarouselOptionMap.computeIfAbsent(carouselOption, k -> new HashSet<>()).add(carouselOrderItem);
             }
         }
     }
@@ -179,6 +209,16 @@ public class CarouselBalancing {
             if (maxCrossedBreakpointsDifference != 0) return maxCrossedBreakpointsDifference;
 
             else return Integer.compare(set1.hashCode(), set2.hashCode());
+        };
+    }
+
+    @NotNull
+    private Comparator<ServiceProductCycleSchema> getIndividualSchemaPopularityComparator() {
+        return (schema1, schema2) -> {
+            if (schema1.equals(schema2)) return 0;
+            Integer popularity1 = individualSchemaPopularityMap.get(schema1);
+            Integer popularity2 = individualSchemaPopularityMap.get(schema2);
+            return popularity1 - popularity2;
         };
     }
 

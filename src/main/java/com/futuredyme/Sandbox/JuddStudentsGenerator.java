@@ -10,7 +10,7 @@ import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.PartyRoleRe
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderPartyRole;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceRequirement;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
-import com.futuredyme.GenericData.Order.ServiceProductCycleOrder;
+import com.futuredyme.GenericData.CarouselScheduling.CarouselOrder;
 import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.GenericData.Services.ServiceProductType;
@@ -105,7 +105,7 @@ public class JuddStudentsGenerator {
             // Random Year Subject choices.
             RandomElectiveSubjects randomElectiveSubjects = new RandomElectiveSubjects(juddCourses);
 
-            Map<UserPartyRole, ServiceProductCycleOrder> personElectiveRankingMap = new HashMap<>();
+            Map<UserPartyRole, CarouselOrder> personElectiveRankingMap = new HashMap<>();
             /*Map<UserPartyRole, List<ServiceProductCycleSchema>> year9Electives = Utils.randomiseElectives(new ArrayList<>(this.getStudentsInCohort(9)), randomElectiveSubjects, yearGroupServiceCategoryMap.get(9), 5, personElectiveRankingMap);
             for (int i = 10; i < 14; i++) {
                 List<UserPartyRole> userPartyRoleList = new ArrayList<>(this.getStudentsInCohort(i));
@@ -120,10 +120,10 @@ public class JuddStudentsGenerator {
 
             }
 
-            ArrayList<ServiceProductCycleOrder> serviceProductCycleOrders = new ArrayList<>(personElectiveRankingMap.values());
+            ArrayList<CarouselOrder> carouselOrders = new ArrayList<>(personElectiveRankingMap.values());
 
 
-            persistEntityList(openSession, serviceProductCycleOrders);
+            persistEntityList(openSession, carouselOrders);
             persistEntityList(openSession, allStudents);
             persistEntityList(openSession, this.relationshipList);
             persistEntityList(openSession, yearGroupCohortMap.values().stream().toList());

@@ -12,8 +12,8 @@ import com.futuredyme.GenericData.Scheduling.EntityGraphNames;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanJoin;
-import com.futuredyme.GenericData.Order.ServiceProductCycleOrder;
-import com.futuredyme.GenericData.Order.ServiceProductCycleOrderItem;
+import com.futuredyme.GenericData.CarouselScheduling.CarouselOrder;
+import com.futuredyme.GenericData.CarouselScheduling.CarouselOrderItem;
 import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
 import com.futuredyme.GenericData.Schema.DeliveryAllocation;
 import com.futuredyme.GenericData.ServiceScheduling.ServiceProduct;
@@ -365,27 +365,27 @@ public class HibernateQuery {
                 .getResultList();
     }
 
-    public static List<ServiceProductCycleOrderItem> findServiceProductOrderItemsFromUserRoleIds(Session session, Set<Integer> userRoleIdSet) {
+    public static List<CarouselOrderItem> findServiceProductOrderItemsFromUserRoleIds(Session session, Set<Integer> userRoleIdSet) {
 
 
-        RootGraph<ServiceProductCycleOrderItem> entityGraph = session.createEntityGraph(ServiceProductCycleOrderItem.class, "ServiceProductCycleOrderItem.Graph");
-        List<ServiceProductCycleOrderItem> idSet = session.createSelectionQuery("from ServiceProductCycleOrderItem spcoi " +
-                        "inner join ServiceProductCycleOrder spco on spcoi.serviceProductCycleOrder = spco " +
-                        "where spco.serviceUser.id in :idSet", ServiceProductCycleOrderItem.class)
+        RootGraph<CarouselOrderItem> entityGraph = session.createEntityGraph(CarouselOrderItem.class, "ServiceProductCycleOrderItem.Graph");
+        List<CarouselOrderItem> idSet = session.createSelectionQuery("from CarouselOrderItem spcoi " +
+                        "inner join CarouselOrder spco on spcoi.carouselOrder = spco " +
+                        "where spco.serviceUser.id in :idSet", CarouselOrderItem.class)
                 .setParameter("idSet", userRoleIdSet)
                 .setEntityGraph(entityGraph, GraphSemantic.FETCH)
                 .getResultList();
         return idSet;
     }
 
-    public static List<ServiceProductCycleOrder> findServiceProductOrdersFromUserRoleIds(Session session, Set<Integer> idSet) {
-        RootGraph<ServiceProductCycleOrder> entityGraph = session.createEntityGraph(ServiceProductCycleOrder.class, "graph.serviceProductCycleOrder");
-        SelectionQuery<ServiceProductCycleOrder> selectionQuery = session.createSelectionQuery("from ServiceProductCycleOrder spco " +
+    public static List<CarouselOrder> findServiceProductOrdersFromUserRoleIds(Session session, Set<Integer> idSet) {
+        RootGraph<CarouselOrder> entityGraph = session.createEntityGraph(CarouselOrder.class, "graph.serviceProductCycleOrder");
+        SelectionQuery<CarouselOrder> selectionQuery = session.createSelectionQuery("from CarouselOrder spco " +
                 "inner join UserPartyRole upr on upr = spco.serviceUser " +
-                "where upr.id in :serviceUserIdSet", ServiceProductCycleOrder.class);
+                "where upr.id in :serviceUserIdSet", CarouselOrder.class);
         selectionQuery.setParameter("serviceUserIdSet", idSet);
         selectionQuery.setEntityGraph(entityGraph, GraphSemantic.FETCH);
-        List<ServiceProductCycleOrder> resultList = selectionQuery.getResultList();
+        List<CarouselOrder> resultList = selectionQuery.getResultList();
         return resultList;
     }
 

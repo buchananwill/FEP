@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.DTO;
 
-import com.futuredyme.GenericData.Order.ServiceProductCycleOrderItem;
+import com.futuredyme.GenericData.CarouselScheduling.CarouselOrderItem;
 
 import java.util.Objects;
 
@@ -31,15 +31,15 @@ public final class ElectivePreferenceDTO {
         this.active = active;
     }
 
-    public static ElectivePreferenceDTO extract(ServiceProductCycleOrderItem serviceProductCycleOrderItem) {
-        Integer extractedUserId = serviceProductCycleOrderItem.getServiceProductCycleOrder().getServiceUser().getId();
-        String courseUUID = serviceProductCycleOrderItem.getserviceProductCycleSchema().getId().toString();
-        String electiveDescription = ElectiveDTO.getSubjectDescription(serviceProductCycleOrderItem.getserviceProductCycleSchema().getServiceProductType());
-        Integer extractedPreferencePosition = serviceProductCycleOrderItem.getPreferencePosition();
+    public static ElectivePreferenceDTO extract(CarouselOrderItem carouselOrderItem) {
+        Integer extractedUserId = carouselOrderItem.getServiceProductCycleOrder().getServiceUser().getId();
+        String courseUUID = carouselOrderItem.getserviceProductCycleSchema().getId().toString();
+        String electiveDescription = ElectiveDTO.getSubjectDescription(carouselOrderItem.getserviceProductCycleSchema().getServiceProductType());
+        Integer extractedPreferencePosition = carouselOrderItem.getPreferencePosition();
 
-        Integer assignedCarouselOption = serviceProductCycleOrderItem.hasAssignedCarousel() ? serviceProductCycleOrderItem.getCarouselOption().getId() : -1;
+        Integer assignedCarouselOption = carouselOrderItem.hasAssignedCarousel() ? carouselOrderItem.getCarouselOption().getId() : -1;
 
-        return new ElectivePreferenceDTO(extractedUserId, electiveDescription, courseUUID, extractedPreferencePosition, assignedCarouselOption, serviceProductCycleOrderItem.isActive());
+        return new ElectivePreferenceDTO(extractedUserId, electiveDescription, courseUUID, extractedPreferencePosition, assignedCarouselOption, carouselOrderItem.isActive());
     }
 
     public Integer getUserRoleId() {

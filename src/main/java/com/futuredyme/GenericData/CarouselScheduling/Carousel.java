@@ -3,7 +3,6 @@ package com.futuredyme.GenericData.CarouselScheduling;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
 import com.futuredyme.GenericData.Interfaces.Nameable;
 import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
-import com.futuredyme.GenericData.Order.ServiceProductCycleOrderItem;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.GenericData.Services.ServiceProductType;
@@ -53,8 +52,22 @@ public class Carousel implements Comparable<Carousel>, Nameable {
     /** Carousel Ordinal is one-indexed
      * */
     private Integer carouselOrdinal;
+
+    @ManyToOne(cascade = CascadeType.ALL, optional = false)
+    @JoinColumn(name = "carousel_group_id", nullable = false)
+    private CarouselGroup carouselGroup;
+
     @ManyToOne(fetch = FetchType.LAZY)
     private KnowledgeLevel knowledgeLevel;
+
+    public CarouselGroup getCarouselGroup() {
+        return carouselGroup;
+    }
+
+    public void setCarouselGroup(CarouselGroup carouselGroup) {
+        this.carouselGroup = carouselGroup;
+    }
+
     protected Carousel() {
     }
 
@@ -91,7 +104,7 @@ public class Carousel implements Comparable<Carousel>, Nameable {
         return carouselOptions.stream().map(CarouselOption::getServiceProductCycleSchema).collect(Collectors.toSet());
     }
 
-    public Set<ServiceProductCycleOrderItem> getSubscribers() {
+    public Set<CarouselOrderItem> getSubscribers() {
         return carouselOptions.stream().map(CarouselOption::getSubscribers).flatMap(Set::stream).collect(Collectors.toSet());
     }
 
@@ -107,10 +120,10 @@ public class Carousel implements Comparable<Carousel>, Nameable {
         return new KnowledgeDomainBandwidthToken(UUID.randomUUID(), knowledgeDomain, this.knowledgeLevel, totalBandwidth);
     }
 
-    public Set<ServiceProductCycleOrderItem> getSubscribersByCourse(ServiceProductCycleSchema serviceProductCycleSchema) {
+    public Set<CarouselOrderItem> getSubscribersByCourse(ServiceProductCycleSchema serviceProductCycleSchema) {
         return carouselOptions.stream()
                 .filter(carouselOption -> carouselOption.getServiceProductCycleSchema().equals(serviceProductCycleSchema))
-                .flatMap(carouselOption -> carouselOption.getSubscribers().stream().filter(ServiceProductCycleOrderItem::isActive))
+                .flatMap(carouselOption -> carouselOption.getSubscribers().stream().filter(CarouselOrderItem::isActive))
                 .collect(Collectors.toSet());
     }
 

@@ -1,7 +1,5 @@
-package com.futuredyme.GenericData.Order;
+package com.futuredyme.GenericData.CarouselScheduling;
 
-import com.futuredyme.GenericData.CarouselScheduling.Carousel;
-import com.futuredyme.GenericData.CarouselScheduling.CarouselOption;
 import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
 import jakarta.persistence.*;
 
@@ -13,7 +11,7 @@ import java.util.Objects;
 @NamedEntityGraph(
         name = "ServiceProductCycleOrderItem.Graph",
         attributeNodes = {
-                @NamedAttributeNode(value = "serviceProductCycleOrder", subgraph = "serviceProductCycleOrder.subgraph"),
+                @NamedAttributeNode(value = "carouselOrder", subgraph = "serviceProductCycleOrder.subgraph"),
                 @NamedAttributeNode(value = "serviceProductCycleSchema", subgraph = "serviceProduceCycleSchema.subgraph"),
                 @NamedAttributeNode(value = "preferencePosition"),
                 @NamedAttributeNode(value = "active"),
@@ -45,23 +43,23 @@ import java.util.Objects;
 )
 
 @Entity
-@Table(name = "service_product_cycle_order_items", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_serviceproductcycleorderitem", columnNames = {"service_product_cycle_order_id", "service_product_cycle_schema_id"})
+@Table(name = "carousel_order_item", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_carouselorderitem", columnNames = {"carousel_order_id", "service_product_cycle_schema_id"})
 })
 @NamedQueries({
-        @NamedQuery(name = "ServiceProductCycleOrderItem.findByServiceProductCycleOrder_ServiceUser_Id", query = "select s from ServiceProductCycleOrderItem s where s.serviceProductCycleOrder.serviceUser.id in :idSet")
+        @NamedQuery(name = "CarouselOrderItem.findByServiceProductCycleOrder_ServiceUser_Id", query = "select s from CarouselOrderItem s where s.carouselOrder.serviceUser.id in :idSet")
 })
 
 
-public class ServiceProductCycleOrderItem {
+public class CarouselOrderItem {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
     private Integer id;
 
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    @JoinColumn(name = "service_product_cycle_order_id")
-    private ServiceProductCycleOrder serviceProductCycleOrder;
+    @JoinColumn(name = "carousel_order_id")
+    private CarouselOrder carouselOrder;
 
 
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
@@ -84,13 +82,13 @@ public class ServiceProductCycleOrderItem {
         this.id = id;
     }
 
-    public ServiceProductCycleOrderItem() {
+    public CarouselOrderItem() {
     }
 
-    public ServiceProductCycleOrderItem(ServiceProductCycleSchema serviceProductCycleSchema, ServiceProductCycleOrder serviceProductCycleOrder) {
+    public CarouselOrderItem(ServiceProductCycleSchema serviceProductCycleSchema, CarouselOrder carouselOrder) {
         setCourse(serviceProductCycleSchema);
-        setServiceProductCycleOrder(serviceProductCycleOrder);
-        serviceProductCycleOrder.getOrderItems().add(this);
+        setServiceProductCycleOrder(carouselOrder);
+        carouselOrder.getOrderItems().add(this);
         setActive(true);
     }
 
@@ -114,12 +112,12 @@ public class ServiceProductCycleOrderItem {
         return assignedCarouselOption != null;
     }
 
-    public ServiceProductCycleOrder getServiceProductCycleOrder() {
-        return serviceProductCycleOrder;
+    public CarouselOrder getServiceProductCycleOrder() {
+        return carouselOrder;
     }
 
-    public void setServiceProductCycleOrder(ServiceProductCycleOrder serviceProductCycleOrder) {
-        this.serviceProductCycleOrder = serviceProductCycleOrder;
+    public void setServiceProductCycleOrder(CarouselOrder carouselOrder) {
+        this.carouselOrder = carouselOrder;
     }
 
     public ServiceProductCycleSchema getserviceProductCycleSchema() {
@@ -149,12 +147,12 @@ public class ServiceProductCycleOrderItem {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof ServiceProductCycleOrderItem that)) return false;
-        return Objects.equals(serviceProductCycleOrder, that.getServiceProductCycleOrder()) && Objects.equals(serviceProductCycleSchema, that.getserviceProductCycleSchema());
+        if (!(o instanceof CarouselOrderItem that)) return false;
+        return Objects.equals(carouselOrder, that.getServiceProductCycleOrder()) && Objects.equals(serviceProductCycleSchema, that.getserviceProductCycleSchema());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(serviceProductCycleOrder, serviceProductCycleSchema);
+        return Objects.hash(carouselOrder, serviceProductCycleSchema);
     }
 }

@@ -3,22 +3,22 @@ package com.futuredyme.Sandbox;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
 import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
-import com.futuredyme.GenericData.Order.ServiceProductCycleOrderItem;
-import com.futuredyme.GenericData.Order.ServiceProductCycleOrder;
+import com.futuredyme.GenericData.CarouselScheduling.CarouselOrderItem;
+import com.futuredyme.GenericData.CarouselScheduling.CarouselOrder;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 
 import java.util.*;
 import java.util.stream.Stream;
 
 public class Utils {
-    public static Map<UserPartyRole, List<ServiceProductCycleSchema>> randomiseElectives(List<UserPartyRole> userPartyRoleList, RandomElectiveSubjects randomElectiveSubjects, KnowledgeLevel knowledgeLevel, int howMany, Map<UserPartyRole, ServiceProductCycleOrder> personElectiveRankingMap) {
+    public static Map<UserPartyRole, List<ServiceProductCycleSchema>> randomiseElectives(List<UserPartyRole> userPartyRoleList, RandomElectiveSubjects randomElectiveSubjects, KnowledgeLevel knowledgeLevel, int howMany, Map<UserPartyRole, CarouselOrder> personElectiveRankingMap) {
         Map<UserPartyRole, List<ServiceProductCycleSchema>> map = new HashMap<>();
 
         for (UserPartyRole userPartyRole : userPartyRoleList) {
-            ServiceProductCycleOrder serviceProductCycleOrder = randomElectiveSubjects.getControlledRandomElectives(howMany, knowledgeLevel, userPartyRole);
-            serviceProductCycleOrder.setServiceUser(userPartyRole);
-            personElectiveRankingMap.put(userPartyRole, serviceProductCycleOrder);
-            List<ServiceProductCycleSchema> cycleSchemas = serviceProductCycleOrder.getListOfActiveElectives().stream().map(ServiceProductCycleOrderItem::getserviceProductCycleSchema).toList();
+            CarouselOrder carouselOrder = randomElectiveSubjects.getControlledRandomElectives(howMany, knowledgeLevel, userPartyRole);
+            carouselOrder.setServiceUser(userPartyRole);
+            personElectiveRankingMap.put(userPartyRole, carouselOrder);
+            List<ServiceProductCycleSchema> cycleSchemas = carouselOrder.getListOfActiveElectives().stream().map(CarouselOrderItem::getserviceProductCycleSchema).toList();
 
             map.put(userPartyRole, cycleSchemas);
         }

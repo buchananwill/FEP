@@ -1,8 +1,7 @@
 package com.futuredyme.ServiceLayers;
 
 
-import com.futuredyme.GenericData.CarouselScheduling.Carousel;
-import com.futuredyme.GenericData.CarouselScheduling.CarouselOption;
+import com.futuredyme.GenericData.CarouselScheduling.*;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.BuildMetric;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.QueueTreeNode;
@@ -18,8 +17,6 @@ import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.Hierarchica
 import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.HierarchicalPartyRoleRelationshipType;
 import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.*;
-import com.futuredyme.GenericData.Order.ServiceProductCycleOrder;
-import com.futuredyme.GenericData.Order.ServiceProductCycleOrderItem;
 import com.futuredyme.GenericData.Scheduling.Models.*;
 import com.futuredyme.GenericData.Schema.DeliveryAllocation;
 import com.futuredyme.GenericData.Schema.DeliveryAllocationSize;
@@ -67,10 +64,11 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(AssetRoleType.class)
                 .addAnnotatedClass(BuildMetric.class)
                 .addAnnotatedClass(QueueTreeNode.class)
-                .addAnnotatedClass(ServiceProductCycleMetric.class)
-                .addAnnotatedClass(ServiceProductCycleNodeLink.class)
                 .addAnnotatedClass(ConsumptionUnit.class)
                 .addAnnotatedClass(Carousel.class)
+                .addAnnotatedClass(CarouselGroup.class)
+                .addAnnotatedClass(CarouselOrder.class)
+                .addAnnotatedClass(CarouselOrderItem.class)
                 .addAnnotatedClass(CarouselOption.class)
                 .addAnnotatedClass(KnowledgeDomainBandwidthToken.class)
                 .addAnnotatedClass(CycleSubspan.class)
@@ -103,9 +101,8 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(ServiceCategory.class)
                 .addAnnotatedClass(ServiceProductCycle.class)
                 .addAnnotatedClass(ServiceProductCycleEnrollment.class)
-
-                .addAnnotatedClass(ServiceProductCycleOrder.class)
-                .addAnnotatedClass(ServiceProductCycleOrderItem.class)
+                .addAnnotatedClass(ServiceProductCycleMetric.class)
+                .addAnnotatedClass(ServiceProductCycleNodeLink.class)
                 .addAnnotatedClass(ServiceProductEnrollment.class)
                 .addAnnotatedClass(ServiceProduct.class)
                 .addAnnotatedClass(ServiceProductCycleSchema.class)

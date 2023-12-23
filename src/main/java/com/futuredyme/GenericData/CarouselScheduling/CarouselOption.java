@@ -1,7 +1,6 @@
 package com.futuredyme.GenericData.CarouselScheduling;
 
 import com.futuredyme.GenericData.Interfaces.IntegerIdentifiable;
-import com.futuredyme.GenericData.Order.ServiceProductCycleOrderItem;
 import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
 import jakarta.persistence.*;
 
@@ -58,7 +57,7 @@ public class CarouselOption implements IntegerIdentifiable {
     @JoinColumn(name = "serviceProductCycleSchema_id")
     private ServiceProductCycleSchema serviceProductCycleSchema;
     @OneToMany(mappedBy = "assignedCarouselOption")
-    private Set<ServiceProductCycleOrderItem> subscribers = new HashSet<>();
+    private Set<CarouselOrderItem> subscribers = new HashSet<>();
 
     public CarouselOption(Carousel carousel, ServiceProductCycleSchema serviceProductCycleSchema) {
         this.carousel = carousel;
@@ -98,7 +97,7 @@ public class CarouselOption implements IntegerIdentifiable {
         return id;
     }
 
-    public Set<ServiceProductCycleOrderItem> getSubscribers() {
+    public Set<CarouselOrderItem> getSubscribers() {
         return subscribers;
     }
 }

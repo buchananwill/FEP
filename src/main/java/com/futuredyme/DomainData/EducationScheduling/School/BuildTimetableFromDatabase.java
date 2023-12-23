@@ -21,7 +21,7 @@ import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.GenericData.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanJoin;
-import com.futuredyme.GenericData.Order.ServiceProductCycleOrderItem;
+import com.futuredyme.GenericData.CarouselScheduling.CarouselOrderItem;
 import com.futuredyme.GenericData.ServiceScheduling.Schedule;
 import com.futuredyme.GenericData.Schema.DeliveryAllocation;
 import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
@@ -82,7 +82,7 @@ public class BuildTimetableFromDatabase {
     private TimetableQuery timetableQuery;
     private CourseCache courseCache;
     private BuildMetric buildMetric;
-    private Map<Carousel, List<ServiceProductCycleOrderItem>> carouselListMap;
+    private Map<Carousel, List<CarouselOrderItem>> carouselListMap;
 
     public BuildTimetableFromDatabase(SessionFactory sessionFactory) {
         this.sessionFactory = sessionFactory;
@@ -168,9 +168,9 @@ public class BuildTimetableFromDatabase {
                                         else throw new IllegalStateException("Should be a carousel factory...");
                                     }).filter(carouselCycleFactory -> carouselCycleFactory.build().equals(serviceProductCycle)).findFirst().orElseThrow();
                                     Carousel carousel = carouselFactory.getCarousel();
-                                    Optional<ServiceProductCycleOrderItem> orderOptional = carouselListMap.get(carousel).stream().filter(serviceProductCycleOrderItem -> serviceProductCycleOrderItem.getServiceProductCycleOrder().getServiceUser().equals(userPartyRole)).findFirst();
+                                    Optional<CarouselOrderItem> orderOptional = carouselListMap.get(carousel).stream().filter(serviceProductCycleOrderItem -> serviceProductCycleOrderItem.getServiceProductCycleOrder().getServiceUser().equals(userPartyRole)).findFirst();
                                     if (orderOptional.isPresent()){
-                                        ServiceProductCycleOrderItem orderMatchedToUser = orderOptional.get();
+                                        CarouselOrderItem orderMatchedToUser = orderOptional.get();
                                         CarouselOption carouselOption = orderMatchedToUser.getCarouselOption();
                                         CycleFactory cycleFactory = carouselOptionCycleFactoryMap.get(carouselOption);
                                         ServiceProductCycle productCycle = cycleFactory.build();
@@ -214,9 +214,9 @@ public class BuildTimetableFromDatabase {
 
         Set<ServiceRequirement> serviceRequirements = HibernateQuery.findServiceRequirements(openSession, userPartyRoles, knowledgeLevelSet);
 
-        List<ServiceProductCycleOrderItem> serviceProductOrderItemsFromUserRoleIds = HibernateQuery.findServiceProductOrderItemsFromUserRoleIds(openSession, userPartyRoles.stream().map(UserPartyRole::getId).collect(Collectors.toSet()));
+        List<CarouselOrderItem> serviceProductOrderItemsFromUserRoleIds = HibernateQuery.findServiceProductOrderItemsFromUserRoleIds(openSession, userPartyRoles.stream().map(UserPartyRole::getId).collect(Collectors.toSet()));
 
-        carouselListMap = serviceProductOrderItemsFromUserRoleIds.stream().filter(ServiceProductCycleOrderItem::isActive).filter(ServiceProductCycleOrderItem::hasAssignedCarousel).collect(Collectors.groupingBy(ServiceProductCycleOrderItem::getAssignedCarousel));
+        carouselListMap = serviceProductOrderItemsFromUserRoleIds.stream().filter(CarouselOrderItem::isActive).filter(CarouselOrderItem::hasAssignedCarousel).collect(Collectors.groupingBy(CarouselOrderItem::getAssignedCarousel));
 
         List<Carousel> carouselList = openSession.createSelectionQuery("from Carousel ", Carousel.class).getResultList();
 

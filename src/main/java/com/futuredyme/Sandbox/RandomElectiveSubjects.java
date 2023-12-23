@@ -2,8 +2,8 @@ package com.futuredyme.Sandbox;
 
 import com.futuredyme.DomainData.EducationScheduling.School.CourseCache;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
-import com.futuredyme.GenericData.Order.ServiceProductCycleOrder;
-import com.futuredyme.GenericData.Order.ServiceProductCycleOrderItem;
+import com.futuredyme.GenericData.CarouselScheduling.CarouselOrder;
+import com.futuredyme.GenericData.CarouselScheduling.CarouselOrderItem;
 import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
@@ -64,10 +64,10 @@ public class RandomElectiveSubjects {
 
     }
 
-    public ServiceProductCycleOrder getControlledRandomElectives(int howMany, KnowledgeLevel knowledgeLevel, UserPartyRole userPartyRole) {
+    public CarouselOrder getControlledRandomElectives(int howMany, KnowledgeLevel knowledgeLevel, UserPartyRole userPartyRole) {
 
-        ServiceProductCycleOrder serviceProductCycleOrder = new ServiceProductCycleOrder(userPartyRole);
-        List<ServiceProductCycleOrderItem> serviceProductCycleOrderItems = serviceProductCycleOrder.getOrderItems();
+        CarouselOrder carouselOrder = new CarouselOrder(userPartyRole);
+        List<CarouselOrderItem> carouselOrderItems = carouselOrder.getOrderItems();
 
         Set<ServiceProductCycleSchema> optionalCourse = courseCache.getOptionalCourses(knowledgeLevel);
 
@@ -77,7 +77,7 @@ public class RandomElectiveSubjects {
             case 9 -> {
                 List<ServiceProductCycleSchema> serviceProductCycleSchemaList = new ArrayList<>();
                 ServiceProductCycleSchema englishCourse = courseCache.getCourse(knowledgeLevel, AcademicConstants.ENGLISH);
-                addToOrder(howMany + 1, serviceProductCycleOrder, englishCourse);
+                addToOrder(howMany + 1, carouselOrder, englishCourse);
                 for (ServiceProductCycleSchema course : optionalCourse) {
                     String subjectName = course.getServiceProductType().getKnowledgeDomain().getName();
                     if (!GCSEpools.containsKey(subjectName))
@@ -92,11 +92,11 @@ public class RandomElectiveSubjects {
                     ServiceProductCycleSchema nextServiceProductCycleSchema = serviceProductCycleSchemaList.remove(0);
                     if (!coursesToReturn.contains(nextServiceProductCycleSchema)) {
                         coursesToReturn.add(nextServiceProductCycleSchema);
-                        addToOrder(howMany + 1 /* English is now extra */, serviceProductCycleOrder, nextServiceProductCycleSchema);
+                        addToOrder(howMany + 1 /* English is now extra */, carouselOrder, nextServiceProductCycleSchema);
                     }
                 }
 
-                return serviceProductCycleOrder;
+                return carouselOrder;
             }
 
             case 10, 11 -> {
@@ -115,11 +115,11 @@ public class RandomElectiveSubjects {
                     ServiceProductCycleSchema nextServiceProductCycleSchema = serviceProductCycleSchemaList.remove(0);
                     if (!coursesToReturn.contains(nextServiceProductCycleSchema)) {
                         coursesToReturn.add(nextServiceProductCycleSchema);
-                        addToOrder(howMany, serviceProductCycleOrder, nextServiceProductCycleSchema);
+                        addToOrder(howMany, carouselOrder, nextServiceProductCycleSchema);
                     }
                 }
 
-                return serviceProductCycleOrder;
+                return carouselOrder;
             }
             case 12, 13 -> {
                 // Build a weighted list of every course;
@@ -174,9 +174,9 @@ public class RandomElectiveSubjects {
                     }
                 }
                 // Make sure we have only one of: Maths, both Further Maths options, or neither.
-                coursesToReturn.forEach(course -> addToOrder(howMany, serviceProductCycleOrder, course));
+                coursesToReturn.forEach(course -> addToOrder(howMany, carouselOrder, course));
 
-                return serviceProductCycleOrder;
+                return carouselOrder;
             }
             default -> throw new IllegalArgumentException("Year group not supported for electives.");
         }
@@ -201,11 +201,11 @@ public class RandomElectiveSubjects {
         coursesToReturn.add(fMaths);
     }
 
-    private static void addToOrder(int howMany, ServiceProductCycleOrder serviceProductCycleOrder, ServiceProductCycleSchema nextServiceProductCycleSchema) {
-        ServiceProductCycleOrderItem serviceProductCycleOrderItem = new ServiceProductCycleOrderItem(nextServiceProductCycleSchema, serviceProductCycleOrder);
+    private static void addToOrder(int howMany, CarouselOrder carouselOrder, ServiceProductCycleSchema nextServiceProductCycleSchema) {
+        CarouselOrderItem carouselOrderItem = new CarouselOrderItem(nextServiceProductCycleSchema, carouselOrder);
 
-        if (serviceProductCycleOrder.getOrderItems().size() > howMany) {
-            serviceProductCycleOrderItem.setActive(false);
+        if (carouselOrder.getOrderItems().size() > howMany) {
+            carouselOrderItem.setActive(false);
         }
     }
 
