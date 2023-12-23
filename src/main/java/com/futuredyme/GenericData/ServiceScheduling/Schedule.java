@@ -3,10 +3,7 @@ package com.futuredyme.GenericData.ServiceScheduling;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @Entity
 public class Schedule {
@@ -59,6 +56,19 @@ public class Schedule {
 
     public void setServiceProductEnrollments(List<ServiceProductEnrollment> serviceProductEnrollments) {
         this.serviceProductEnrollments = serviceProductEnrollments;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Schedule schedule)) return false;
+        if (id != null && schedule.getId() != null) return id.equals(schedule.getId());
+        else return Objects.equals(creationDateTime, schedule.getCreationDateTime());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(creationDateTime);
     }
 
     public Boolean isActive() {
