@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.DTO;
 
-import com.futuredyme.Data.Generic.Services.ServiceProductType;
+import com.futuredyme.GenericData.Services.ServiceProductType;
 import com.futuredyme.Utils.StringUtils;
 import org.jetbrains.annotations.NotNull;
 

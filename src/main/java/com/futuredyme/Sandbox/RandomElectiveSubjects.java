@@ -1,11 +1,11 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.EducationScheduling.School.CourseCache;
-import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
-import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
-import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.DomainData.EducationScheduling.School.CourseCache;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.GenericData.Order.ServiceProductCycleOrder;
+import com.futuredyme.GenericData.Order.ServiceProductCycleOrderItem;
+import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
+import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 
 import java.util.*;

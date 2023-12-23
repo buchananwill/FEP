@@ -1,12 +1,12 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound;
 
-import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
-import com.futuredyme.Data.EducationScheduling.Carousel.CarouselOption;
-import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
-import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
-import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.DomainData.EducationScheduling.Carousel.Carousel;
+import com.futuredyme.DomainData.EducationScheduling.Carousel.CarouselOption;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.GenericData.Order.ServiceProductCycleOrder;
+import com.futuredyme.GenericData.Order.ServiceProductCycleOrderItem;
+import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
+import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.*;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;

@@ -1,19 +1,19 @@
 package com.futuredyme.Sandbox;
 
 
-import com.futuredyme.Data.EducationScheduling.School.CourseCache;
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroupType;
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
-import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
-import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
-import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Data.Generic.Services.ServiceProductType;
+import com.futuredyme.DomainData.EducationScheduling.School.CourseCache;
+import com.futuredyme.GenericData.PhysicalEntities.Party.PartyGroup;
+import com.futuredyme.GenericData.PhysicalEntities.Party.PartyGroupType;
+import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
+import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
+import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.GenericData.Services.ServiceProductType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
-import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceCompetency;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceCompetency;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.AcademicDataService;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -23,7 +23,7 @@ import org.springframework.stereotype.Component;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.Data.Generic.PhysicalEntities.TestPersistence.persistEntityList;
+import static com.futuredyme.GenericData.PhysicalEntities.TestPersistence.persistEntityList;
 
 
 @Component

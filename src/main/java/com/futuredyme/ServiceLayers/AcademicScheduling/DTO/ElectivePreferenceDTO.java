@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.DTO;
 
-import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
+import com.futuredyme.GenericData.Order.ServiceProductCycleOrderItem;
 
 import java.util.Objects;
 

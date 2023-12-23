@@ -1,37 +1,38 @@
 package com.futuredyme.ServiceLayers;
 
 
-import com.futuredyme.Data.EducationScheduling.Carousel.Carousel;
-import com.futuredyme.Data.EducationScheduling.Carousel.CarouselOption;
-import com.futuredyme.Data.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
-import com.futuredyme.Data.EducationScheduling.Cycle.Metrics.BuildMetric;
-import com.futuredyme.Data.EducationScheduling.Cycle.Metrics.QueueTreeNode;
-import com.futuredyme.Data.EducationScheduling.Cycle.Metrics.ServiceProductCycleMetric;
-import com.futuredyme.Data.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
-import com.futuredyme.Data.Generic.ServiceScheduling.*;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.DeliveryAllocation;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.DeliveryAllocationSize;
-import com.futuredyme.Data.Generic.Services.*;
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.*;
-import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.HierarchicalPartyRelationship;
-import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.HierarchicalPartyRelationshipType;
-import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.PartyRelationship;
-import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.PartyRelationshipType;
-import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.*;
-import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.HierarchicalPartyRoleRelationship;
-import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.HierarchicalPartyRoleRelationshipType;
-import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
-import com.futuredyme.Data.Generic.PhysicalEntities.Roles.*;
-import com.futuredyme.Data.Generic.Scheduling.Models.*;
-import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItemKey;
-import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrder;
-import com.futuredyme.Data.Generic.ServiceScheduling.Order.ServiceProductCycleOrderItem;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.DeliveryValidationType;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.InteractionBasedValidation;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.OutcomeBasedValidation;
+import com.futuredyme.DomainData.EducationScheduling.Carousel.Carousel;
+import com.futuredyme.DomainData.EducationScheduling.Carousel.CarouselOption;
+import com.futuredyme.DomainData.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
+import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.BuildMetric;
+import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.QueueTreeNode;
+import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleMetric;
+import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
+import com.futuredyme.GenericData.PhysicalEntities.Party.*;
+import com.futuredyme.GenericData.PhysicalEntities.PartyRelationships.HierarchicalPartyRelationship;
+import com.futuredyme.GenericData.PhysicalEntities.PartyRelationships.HierarchicalPartyRelationshipType;
+import com.futuredyme.GenericData.PhysicalEntities.PartyRelationships.PartyRelationship;
+import com.futuredyme.GenericData.PhysicalEntities.PartyRelationships.PartyRelationshipType;
+import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.*;
+import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.HierarchicalPartyRoleRelationship;
+import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.HierarchicalPartyRoleRelationshipType;
+import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.*;
+import com.futuredyme.GenericData.Order.ServiceProductCycleOrder;
+import com.futuredyme.GenericData.Order.ServiceProductCycleOrderItem;
+import com.futuredyme.GenericData.Scheduling.Models.*;
+import com.futuredyme.GenericData.Schema.DeliveryAllocation;
+import com.futuredyme.GenericData.Schema.DeliveryAllocationSize;
+import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
+import com.futuredyme.GenericData.ServiceScheduling.*;
+import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.GenericData.Services.ProductTypeAttributes.Validation.DeliveryValidationType;
+import com.futuredyme.GenericData.Services.ProductTypeAttributes.Validation.InteractionBasedValidation;
+import com.futuredyme.GenericData.Services.ProductTypeAttributes.Validation.OutcomeBasedValidation;
+import com.futuredyme.GenericData.Services.ServiceCategory;
+import com.futuredyme.GenericData.Services.ServiceProductType;
+import com.futuredyme.GenericData.Services.ServiceProductTypeClosure;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.cfg.Configuration;
@@ -102,7 +103,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(ServiceCategory.class)
                 .addAnnotatedClass(ServiceProductCycle.class)
                 .addAnnotatedClass(ServiceProductCycleEnrollment.class)
-                .addAnnotatedClass(ServiceProductCycleOrderItemKey.class)
+
                 .addAnnotatedClass(ServiceProductCycleOrder.class)
                 .addAnnotatedClass(ServiceProductCycleOrderItem.class)
                 .addAnnotatedClass(ServiceProductEnrollment.class)
@@ -117,7 +118,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(DeliveryAllocationSize.class)
                 .addAnnotatedClass(TimeDivision.class)
                 .addAnnotatedClass(TimeSpan.class)
-//                .addAnnotatedClass(TimeSpanKey.class)
+
                 .addAnnotatedClass(UserPartyRole.class)
                 .addAnnotatedClass(Utilization.class)
                 .addAnnotatedClass(UtilizationType.class)

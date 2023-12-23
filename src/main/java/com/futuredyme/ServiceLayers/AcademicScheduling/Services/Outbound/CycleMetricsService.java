@@ -1,12 +1,12 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound;
 
 
-import com.futuredyme.Data.EducationScheduling.Cycle.Metrics.BuildMetric;
-import com.futuredyme.Data.EducationScheduling.Cycle.Metrics.QueueTreeNode;
-import com.futuredyme.Data.EducationScheduling.Cycle.Metrics.ServiceProductCycleMetric;
-import com.futuredyme.Data.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
-import com.futuredyme.Data.EducationScheduling.School.BuildTimetableFromDatabase;
-import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.BuildMetric;
+import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.QueueTreeNode;
+import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleMetric;
+import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
+import com.futuredyme.DomainData.EducationScheduling.School.BuildTimetableFromDatabase;
+import com.futuredyme.GenericData.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.*;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
 import org.hibernate.Session;

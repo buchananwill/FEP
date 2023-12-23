@@ -1,0 +1,157 @@
+package com.futuredyme.DomainData.EducationScheduling.Carousel;
+
+import com.futuredyme.DomainData.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
+import com.futuredyme.GenericData.Interfaces.Nameable;
+import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
+import com.futuredyme.GenericData.Order.ServiceProductCycleOrderItem;
+import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.GenericData.Services.ServiceProductType;
+import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
+import jakarta.persistence.*;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+
+@Entity
+@Table(name = "carousel")
+@NamedQueries({
+        @NamedQuery(name = "Carousel.findByIdSetOrderByCarouselOrdinalAsc", query = "select c from Carousel c where c.id in :idSet order by c.carouselOrdinal")
+})
+
+@NamedEntityGraph(
+        name = "graph.carouselWithAssociatedOptions",
+        attributeNodes = {
+                @NamedAttributeNode(value = "id"),
+                @NamedAttributeNode(value = "name"),
+                @NamedAttributeNode(value = "carouselOrdinal"),
+                @NamedAttributeNode(value = "knowledgeLevel"),
+                @NamedAttributeNode(value = "carouselOptions", subgraph = "subgraph.carouselOptions")
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "subgraph.carouselOptions",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "carousel"),
+                                @NamedAttributeNode(value = "serviceProductCycleSchema"),
+                        }
+                )
+        }
+)
+
+public class Carousel implements Comparable<Carousel>, Nameable {
+    @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY, mappedBy = "carousel")
+    Set<CarouselOption> carouselOptions = new HashSet<>();
+
+    @Id
+    private UUID id;
+    private String name;
+
+    /** Carousel Ordinal is one-indexed
+     * */
+    private Integer carouselOrdinal;
+    @ManyToOne(fetch = FetchType.LAZY)
+    private KnowledgeLevel knowledgeLevel;
+    protected Carousel() {
+    }
+
+    public Carousel(KnowledgeLevel knowledgeDomain) {
+        this.setKnowledgeLevel(knowledgeDomain);
+        this.id = UUID.randomUUID();
+    }
+
+    public KnowledgeLevel getKnowledgeLevel() {
+        return knowledgeLevel;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Carousel carousel)) return false;
+        return Objects.equals(id, carousel.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
+
+    private void setKnowledgeLevel(KnowledgeLevel knowledgeLevel) {
+        this.knowledgeLevel = knowledgeLevel;
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public Set<ServiceProductCycleSchema> getCarouselCourses() {
+        return carouselOptions.stream().map(CarouselOption::getServiceProductCycleSchema).collect(Collectors.toSet());
+    }
+
+    public Set<ServiceProductCycleOrderItem> getSubscribers() {
+        return carouselOptions.stream().map(CarouselOption::getSubscribers).flatMap(Set::stream).collect(Collectors.toSet());
+    }
+
+    public KnowledgeDomainBandwidthToken getBandwidthPerServiceProductCategory(KnowledgeDomain knowledgeDomain) {
+        int bandwidthBreakPoint = AcademicConstants.ELECTIVES_TUTOR_GROUP_SIZE;
+        List<ServiceProductCycleSchema> cycleSchemas = carouselOptions.stream().map(CarouselOption::getServiceProductCycleSchema).filter(serviceProductCycleSchema -> serviceProductCycleSchema.getServiceProductType().getKnowledgeDomain().equals(knowledgeDomain)).toList();
+        int totalBandwidth = 0;
+        for (ServiceProductCycleSchema cycleSchema : cycleSchemas) {
+            int subscribersThisCycleSchema = getSubscribersByCourse(cycleSchema).size();
+            int localBandwidth = (int) Math.ceil((double) subscribersThisCycleSchema / bandwidthBreakPoint);
+            totalBandwidth += localBandwidth;
+        }
+        return new KnowledgeDomainBandwidthToken(UUID.randomUUID(), knowledgeDomain, this.knowledgeLevel, totalBandwidth);
+    }
+
+    public Set<ServiceProductCycleOrderItem> getSubscribersByCourse(ServiceProductCycleSchema serviceProductCycleSchema) {
+        return carouselOptions.stream()
+                .filter(carouselOption -> carouselOption.getServiceProductCycleSchema().equals(serviceProductCycleSchema))
+                .flatMap(carouselOption -> carouselOption.getSubscribers().stream().filter(ServiceProductCycleOrderItem::isActive))
+                .collect(Collectors.toSet());
+    }
+
+    @Override
+    public int compareTo(@NotNull Carousel o) {
+        if (this.equals(o)) return 0;
+        if (this.knowledgeLevel.equals(o.knowledgeLevel))
+            return carouselOrdinal - o.getCarouselOrdinal();
+        else return knowledgeLevel.getId().compareTo(o.getKnowledgeLevel().getId());
+    }
+
+    public Integer getCarouselOrdinal() {
+        return carouselOrdinal;
+    }
+
+    public void setCarouselOrdinal(Integer carouselOrdinal) {
+        this.carouselOrdinal = carouselOrdinal;
+    }
+
+    @Override
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void addAll(List<ServiceProductCycleSchema> list) {
+        Set<CarouselOption> carouselOptions1 = carouselOptions;
+        for (ServiceProductCycleSchema schema : list) {
+            CarouselOption carouselOption = new CarouselOption(this, schema);
+            carouselOptions1.add(carouselOption);
+        }
+    }
+
+    public CarouselOption getOption(ServiceProductType serviceProductType) {
+        return carouselOptions.stream().filter(carouselOption -> carouselOption.getServiceProductCycleSchema().getServiceProductType().equals(serviceProductType)).findFirst().orElseThrow();
+    }
+
+    public Set<CarouselOption> getOptions() {
+        return carouselOptions;
+    }
+}

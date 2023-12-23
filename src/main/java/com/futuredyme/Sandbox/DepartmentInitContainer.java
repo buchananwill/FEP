@@ -1,9 +1,9 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
-import com.futuredyme.Data.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
-import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Party.PartyGroup;
+import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
+import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderPartyRole;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,13 +1,12 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
-import com.futuredyme.Data.EducationScheduling.School.CourseCache;
-import com.futuredyme.Data.Generic.Services.*;
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroup;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
+import com.futuredyme.DomainData.EducationScheduling.School.CourseCache;
+import com.futuredyme.GenericData.Services.*;
+import com.futuredyme.GenericData.PhysicalEntities.Party.PartyGroup;
+import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
-import com.futuredyme.Sandbox.CoreTypes.JuddPartyConstants;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.StudentService;
 

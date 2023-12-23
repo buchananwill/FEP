@@ -1,14 +1,14 @@
 package com.futuredyme.Sandbox.CoreTypes;
 
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.PartyGroupType;
-import com.futuredyme.Data.Generic.PhysicalEntities.PartyRelationships.PartyRelationshipType;
-import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetGroupType;
-import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetType;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.InteractionBasedValidation;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
-import com.futuredyme.Data.Generic.Services.ServiceProductType;
+import com.futuredyme.GenericData.PhysicalEntities.Party.PartyGroupType;
+import com.futuredyme.GenericData.PhysicalEntities.PartyRelationships.PartyRelationshipType;
+import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.AssetGroupType;
+import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.AssetType;
+import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.GenericData.Services.ProductTypeAttributes.Validation.InteractionBasedValidation;
+import com.futuredyme.GenericData.Services.ServiceCategory;
+import com.futuredyme.GenericData.Services.ServiceProductType;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;

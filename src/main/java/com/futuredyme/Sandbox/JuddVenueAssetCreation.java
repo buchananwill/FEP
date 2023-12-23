@@ -1,9 +1,9 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.Asset;
-import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetGroup;
-import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetGroupType;
-import com.futuredyme.Data.Generic.PhysicalEntities.PhysicalAssets.AssetType;
+import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.Asset;
+import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.AssetGroup;
+import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.AssetGroupType;
+import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.AssetType;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.PremisesService;
 import org.hibernate.Session;
@@ -16,7 +16,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static com.futuredyme.Data.Generic.PhysicalEntities.TestPersistence.persistEntityList;
+import static com.futuredyme.GenericData.PhysicalEntities.TestPersistence.persistEntityList;
 
 @Component
 public class JuddVenueAssetCreation {

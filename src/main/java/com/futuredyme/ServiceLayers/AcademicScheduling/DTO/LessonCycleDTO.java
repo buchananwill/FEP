@@ -1,12 +1,10 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.DTO;
 
-import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ProviderPartyRole;
-import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.DeliveryAllocation;
-import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProduct;
-import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
-import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductDelivery;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderPartyRole;
+import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
+import com.futuredyme.GenericData.Schema.DeliveryAllocation;
+import com.futuredyme.GenericData.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.GenericData.ServiceScheduling.ServiceProductDelivery;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;

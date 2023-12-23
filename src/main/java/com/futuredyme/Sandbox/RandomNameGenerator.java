@@ -1,10 +1,8 @@
 package com.futuredyme.Sandbox;
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.PersonName;
-import com.futuredyme.Utils.CartesianProduct;
+import com.futuredyme.GenericData.PhysicalEntities.Party.PersonName;
 import org.hibernate.Session;
 
 import java.util.*;
-import java.util.stream.Stream;
 
 public class RandomNameGenerator {
     private static final List<String> FIRST_NAMES = Arrays.asList(

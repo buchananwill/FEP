@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.DTO;
 
-import com.futuredyme.Data.EducationScheduling.Cycle.Metrics.ServiceProductCycleMetric;
-import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
+import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleMetric;
+import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
 
 import java.util.List;
 

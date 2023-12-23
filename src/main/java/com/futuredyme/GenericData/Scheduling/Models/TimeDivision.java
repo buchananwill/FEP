@@ -1,0 +1,72 @@
+package com.futuredyme.GenericData.Scheduling.Models;
+
+import jakarta.persistence.*;
+import org.jetbrains.annotations.NotNull;
+
+import java.time.LocalTime;
+import java.util.Map;
+import java.util.Objects;
+import java.util.TreeMap;
+
+/**
+ * TimeDivisions are essentially a LocalTime,
+ * but their purpose is to normalise the creation of TimeSpans, and CycleTimeSpans.
+ * By enumerating and therefore limiting the options available for demarcating TimeSpans,
+ * we avoid arbitrarily small variations in the beginnings and endings of TimeSpans.
+ * */
+
+@Entity
+@Table(
+        name = "time_division",
+        uniqueConstraints = {
+                @UniqueConstraint(name = "uc_time_division_instant", columnNames = {"instant"})
+        }
+)
+public class TimeDivision implements Comparable<TimeDivision> {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    private LocalTime instant;
+
+    protected TimeDivision() {
+    }
+
+    @Override
+    public int compareTo(@NotNull TimeDivision o) {
+        return this.instant.compareTo(o.getInstant());
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public static class Factory {
+        public static TimeDivision getTimeDivision(LocalTime instant) {
+            TimeDivision timeDivision = instanceMap.computeIfAbsent(instant, k -> new TimeDivision());
+            timeDivision.instant = instant;
+            return timeDivision;
+        }
+    }
+
+    public LocalTime getInstant() {
+        return instant;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof TimeDivision that)) return false;
+        if (id != null && that.getId() != null) return id.equals(that.getId());
+        else return Objects.equals(instant, that.getInstant());
+    }
+
+    @Override
+    public int hashCode() {
+        if (id != null) return Objects.hash(id);
+        else return Objects.hash(instant);
+    }
+
+    private static Map<LocalTime, TimeDivision> instanceMap = new TreeMap<>();
+}

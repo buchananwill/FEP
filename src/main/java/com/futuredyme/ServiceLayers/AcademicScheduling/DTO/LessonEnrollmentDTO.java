@@ -1,7 +1,6 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.DTO;
 
-import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductEnrollment;
-import jakarta.persistence.criteria.CriteriaBuilder;
+import com.futuredyme.GenericData.ServiceScheduling.ServiceProductEnrollment;
 
 public record LessonEnrollmentDTO(Long id, String lessonCycleId, Integer periodId, Integer userRoleId) {
     public static LessonEnrollmentDTO extract(ServiceProductEnrollment serviceProductEnrollment) {

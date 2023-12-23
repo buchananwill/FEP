@@ -1,11 +1,11 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound;
 
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.Party;
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.Person;
-import com.futuredyme.Data.Generic.PhysicalEntities.Party.PersonNameJoin;
-import com.futuredyme.Data.Generic.PhysicalEntities.Roles.ServiceRequirement;
-import com.futuredyme.Data.Generic.PhysicalEntities.Roles.UserPartyRole;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
+import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
+import com.futuredyme.GenericData.PhysicalEntities.Party.PersonNameJoin;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceRequirement;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;

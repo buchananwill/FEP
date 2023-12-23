@@ -1,19 +1,19 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.DTO;
 
-import com.futuredyme.Data.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
-import com.futuredyme.Data.EducationScheduling.Cycle.Metrics.QueueTreeNode;
-import com.futuredyme.Data.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.ServiceProductCycleSchema;
-import com.futuredyme.Data.Generic.ServiceScheduling.ServiceProductCycle;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.DomainData.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
+import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.QueueTreeNode;
+import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
+import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
+import com.futuredyme.GenericData.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 
 import java.io.Serializable;
 import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * DTO for {@link com.futuredyme.Data.EducationScheduling.Cycle.Metrics.QueueTreeNode}
+ * DTO for {@link com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.QueueTreeNode}
  */
 public class QueueTreeNodeDto implements Serializable {
     private final String id;

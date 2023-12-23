@@ -1,9 +1,9 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspanGroup;
-import com.futuredyme.Data.Generic.Scheduling.Models.TimeSpan;
-import com.futuredyme.Data.Generic.Scheduling.Models.Cycle;
-import com.futuredyme.Data.Generic.Scheduling.Models.CycleSubspan;
+import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanGroup;
+import com.futuredyme.GenericData.Scheduling.Models.TimeSpan;
+import com.futuredyme.GenericData.Scheduling.Models.Cycle;
+import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
 import org.hibernate.SessionFactory;
 import org.springframework.stereotype.Component;
 
