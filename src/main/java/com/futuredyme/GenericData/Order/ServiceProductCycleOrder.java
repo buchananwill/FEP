@@ -1,6 +1,6 @@
 package com.futuredyme.GenericData.Order;
 
-import com.futuredyme.DomainData.EducationScheduling.Carousel.Carousel;
+import com.futuredyme.GenericData.CarouselScheduling.Carousel;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;

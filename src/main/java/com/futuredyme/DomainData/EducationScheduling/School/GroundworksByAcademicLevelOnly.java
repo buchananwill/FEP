@@ -1,6 +1,6 @@
 package com.futuredyme.DomainData.EducationScheduling.School;
 
-import com.futuredyme.DomainData.EducationScheduling.Carousel.Carousel;
+import com.futuredyme.GenericData.CarouselScheduling.Carousel;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceRequirement;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.DomainData.EducationScheduling.Boxes.*;

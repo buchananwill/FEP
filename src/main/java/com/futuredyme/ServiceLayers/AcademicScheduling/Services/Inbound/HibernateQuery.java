@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound;
 
-import com.futuredyme.DomainData.EducationScheduling.Carousel.CarouselOption;
+import com.futuredyme.GenericData.CarouselScheduling.CarouselOption;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.QueueTreeNode;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleMetric;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;

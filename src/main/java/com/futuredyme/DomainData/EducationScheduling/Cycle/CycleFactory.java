@@ -23,12 +23,13 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGrouping>, Observer {
 
-    static private final Map<KnowledgeDomain, AtomicInteger> serviceProductBasisLessonCounterMap = new HashMap<>();
+    static private final ConcurrentHashMap<KnowledgeDomain, AtomicInteger> serviceProductBasisLessonCounterMap = new ConcurrentHashMap<>();
 
     protected final ServiceProductCycle serviceProductCycle;
     protected final PriorityQueue<EntryToken<CycleFactory, CycleWorkerGrouping>> lessonAllocationTokens = new PriorityQueue<>((token1, token2) -> token2.size() - token1.size());

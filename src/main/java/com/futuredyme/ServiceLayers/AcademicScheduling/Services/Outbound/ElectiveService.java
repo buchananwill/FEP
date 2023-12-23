@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound;
 
-import com.futuredyme.DomainData.EducationScheduling.Carousel.Carousel;
-import com.futuredyme.DomainData.EducationScheduling.Carousel.CarouselOption;
+import com.futuredyme.GenericData.CarouselScheduling.Carousel;
+import com.futuredyme.GenericData.CarouselScheduling.CarouselOption;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.GenericData.Order.ServiceProductCycleOrder;
 import com.futuredyme.GenericData.Order.ServiceProductCycleOrderItem;

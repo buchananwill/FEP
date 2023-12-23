@@ -1,4 +1,4 @@
-package com.futuredyme.DomainData.EducationScheduling.Carousel;
+package com.futuredyme.GenericData.CarouselScheduling;
 
 import com.futuredyme.GenericData.Interfaces.IntegerIdentifiable;
 import com.futuredyme.GenericData.Order.ServiceProductCycleOrderItem;

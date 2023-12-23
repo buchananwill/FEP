@@ -1,4 +1,4 @@
-package com.futuredyme.DomainData.EducationScheduling.Carousel;
+package com.futuredyme.GenericData.CarouselScheduling;
 
 import com.futuredyme.DomainData.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
 import com.futuredyme.GenericData.Interfaces.Nameable;

@@ -3,6 +3,7 @@ package com.futuredyme.DomainData.EducationScheduling.Carousel;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
+import com.futuredyme.GenericData.CarouselScheduling.Carousel;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanJoin;
 import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;

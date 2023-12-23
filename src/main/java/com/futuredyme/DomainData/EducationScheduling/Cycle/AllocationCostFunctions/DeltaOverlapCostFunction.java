@@ -7,6 +7,7 @@ import com.futuredyme.Development.Annotations.SchedulingLogic;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Compiles a list of the lessonCycles that already share the same subject and at least one TimetablePeriod.
  * Compiles a second list for the same criteria with respect to a candidate lessonTime for the owning CycleFactory.
@@ -14,10 +15,10 @@ import java.util.*;
  * */
 public class DeltaOverlapCostFunction extends AllocationCostFunction {
 
-    private static final Map<Integer, Double> exponentialLookUpTable = new HashMap<>();
+    private static final ConcurrentHashMap<Integer, Double> exponentialLookUpTable = new ConcurrentHashMap<>();
 
     @SchedulingLogic.Assumption("All Knowledge domains use the same scale factor.")
-    private static final Map<Double, Double> scaleFactorLookUpTable = new HashMap<>();
+    private static final ConcurrentHashMap<Double, Double> scaleFactorLookUpTable = new ConcurrentHashMap<>();
 
     private final ServiceProductCycle serviceProductCycle;
     private final SubjectConcurrencySnapshot subjectConcurrencySnapshot;

@@ -1,7 +1,7 @@
 package com.futuredyme.GenericData.Order;
 
-import com.futuredyme.DomainData.EducationScheduling.Carousel.Carousel;
-import com.futuredyme.DomainData.EducationScheduling.Carousel.CarouselOption;
+import com.futuredyme.GenericData.CarouselScheduling.Carousel;
+import com.futuredyme.GenericData.CarouselScheduling.CarouselOption;
 import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
 import jakarta.persistence.*;
 

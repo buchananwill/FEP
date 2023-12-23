@@ -1,6 +1,6 @@
 package com.futuredyme.DomainData.EducationScheduling.Cycle;
 
-import com.futuredyme.DomainData.EducationScheduling.Carousel.Carousel;
+import com.futuredyme.GenericData.CarouselScheduling.Carousel;
 import com.futuredyme.GenericData.ServiceScheduling.Schedule;
 import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
 import com.futuredyme.DomainData.EducationScheduling.AllocationData;
