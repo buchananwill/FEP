@@ -109,22 +109,28 @@ public class ElectiveCarouselOptimisation {
         Map<ServiceProductCycleSchema, List<CarouselOrderItem>> activeItemsGroupedBySchema = activeItems.stream().collect(Collectors.groupingBy(CarouselOrderItem::getserviceProductCycleSchema));
 
         // TODO Turn this hack into a user-triggered choice. We need Art and DT to be on the same Carousel for the Judd schema to work.
-        if (knowledgeLevel.getLevelOrdinal() >= 12) {
-            Map<Carousel, List<CarouselOption>> carouselListMap = activeItemsGroupedByCarouselOption.keySet().stream().collect(Collectors.groupingBy(CarouselOption::getCarousel));
-            Set<Map.Entry<Carousel, List<CarouselOption>>> carouselsWithArt = carouselListMap.entrySet().stream().filter(carouselListEntry -> carouselListEntry.getValue().stream().anyMatch(carouselOption -> carouselOption.getServiceProductCycleSchema().getKnowledgeDomain().getName().equals(AcademicConstants.ART))).collect(Collectors.toSet());
-            if (carouselsWithArt.stream().noneMatch(entry -> entry.getValue().stream().anyMatch(carouselOption -> carouselOption.getServiceProductCycleSchema().getKnowledgeDomain().getName().equals(AcademicConstants.DESIGN_AND_T)))) {
-                List<CarouselOption> sortedOptionsBySubscriberCount = activeItemsGroupedByCarouselOption.keySet().stream().sorted(Comparator.comparingInt(option -> activeItemsGroupedBySchema.get(option.getServiceProductCycleSchema()).size())).toList();
-                CarouselOption carouselOption1 = sortedOptionsBySubscriberCount.get(0);
-                CarouselOption carouselOption2 = sortedOptionsBySubscriberCount.get(1);
-                Carousel carousel1 = carouselOption1.getCarousel();
-                Carousel carousel2 = carouselOption2.getCarousel();
-                carouselOption1.setCarousel(carousel2);
-                carouselOption2.setCarousel(carousel1);
-            }
+//        if (knowledgeLevel.getLevelOrdinal() >= 12) {
+//            Map<Carousel, List<CarouselOption>> carouselListMap = activeItemsGroupedByCarouselOption.keySet().stream().collect(Collectors.groupingBy(CarouselOption::getCarousel));
+//            Set<Map.Entry<Carousel, List<CarouselOption>>> carouselsWithArt = carouselListMap.entrySet().stream().filter(carouselListEntry -> carouselListEntry.getValue().stream().anyMatch(carouselOption -> carouselOption.getServiceProductCycleSchema().getKnowledgeDomain().getName().equals(AcademicConstants.ART))).collect(Collectors.toSet());
+//            if (carouselsWithArt.stream().noneMatch(entry -> entry.getValue().stream().anyMatch(carouselOption -> carouselOption.getServiceProductCycleSchema().getKnowledgeDomain().getName().equals(AcademicConstants.DESIGN_AND_T)))) {
+//                List<CarouselOption> sortedOptionsBySubscriberCount = activeItemsGroupedByCarouselOption.keySet().stream().sorted(Comparator.comparingInt(option -> activeItemsGroupedBySchema.get(option.getServiceProductCycleSchema()).size())).toList();
+//                CarouselOption carouselOption1 = sortedOptionsBySubscriberCount.get(0);
+//                CarouselOption carouselOption2 = sortedOptionsBySubscriberCount.get(1);
+//                Carousel carousel1 = carouselOption1.getCarousel();
+//                Carousel carousel2 = carouselOption2.getCarousel();
+//                carouselOption1.setCarousel(carousel2);
+//                carouselOption2.setCarousel(carousel1);
+//            }
+//        }
+
+
+        CarouselManipulation carouselManipulation = new CarouselManipulation(new ArrayList<>(activeItemsGroupedByCarouselOption.keySet()), activeItems);
+
+        if (knowledgeLevel.getLevelOrdinal() == 9) {
+            carouselManipulation.splitCarousels(session, 2);
+        } else {
+            carouselManipulation.balanceCarousels();
         }
-
-
-        new CarouselManipulation(new ArrayList<>(activeItemsGroupedByCarouselOption.keySet()), activeItems);
 
     }
 

@@ -366,8 +366,6 @@ public class HibernateQuery {
     }
 
     public static List<CarouselOrderItem> findServiceProductOrderItemsFromUserRoleIds(Session session, Set<Integer> userRoleIdSet) {
-
-
         RootGraph<CarouselOrderItem> entityGraph = session.createEntityGraph(CarouselOrderItem.class, "ServiceProductCycleOrderItem.Graph");
         List<CarouselOrderItem> idSet = session.createSelectionQuery("from CarouselOrderItem spcoi " +
                         "inner join CarouselOrder spco on spcoi.carouselOrder = spco " +

@@ -50,7 +50,7 @@ public class CarouselOption implements IntegerIdentifiable {
     public static final String CAROUSEL_OPTION_FIND_BY_CAROUSEL_ID_SET = "CarouselOption.findByCarouselIdSet";
     @Id
     private Integer id;
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "carousel_id")
     private Carousel carousel;
     @ManyToOne(fetch = FetchType.LAZY)
@@ -99,5 +99,10 @@ public class CarouselOption implements IntegerIdentifiable {
 
     public Set<CarouselOrderItem> getSubscribers() {
         return subscribers;
+    }
+
+    public void copyToCarousel(Carousel copiedCarousel) {
+        CarouselOption copiedCarouselOption = new CarouselOption(copiedCarousel, this.getServiceProductCycleSchema());
+        copiedCarousel.getOptions().add(copiedCarouselOption);
     }
 }

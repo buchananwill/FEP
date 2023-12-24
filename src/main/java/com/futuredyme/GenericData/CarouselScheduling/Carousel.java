@@ -42,7 +42,7 @@ import java.util.stream.Collectors;
 )
 
 public class Carousel implements Comparable<Carousel>, Nameable {
-    @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY, mappedBy = "carousel")
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "carousel", orphanRemoval = true)
     Set<CarouselOption> carouselOptions = new HashSet<>();
 
     @Id
@@ -53,7 +53,7 @@ public class Carousel implements Comparable<Carousel>, Nameable {
      * */
     private Integer carouselOrdinal;
 
-    @ManyToOne(cascade = CascadeType.ALL, optional = false)
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "carousel_group_id", nullable = false)
     private CarouselGroup carouselGroup;
 
@@ -65,7 +65,12 @@ public class Carousel implements Comparable<Carousel>, Nameable {
     }
 
     public void setCarouselGroup(CarouselGroup carouselGroup) {
+        if (this.carouselGroup != null) {
+            this.carouselGroup.getCarousels().remove(this);
+        }
         this.carouselGroup = carouselGroup;
+        carouselGroup.getCarousels().add(this);
+
     }
 
     protected Carousel() {
@@ -166,5 +171,14 @@ public class Carousel implements Comparable<Carousel>, Nameable {
 
     public Set<CarouselOption> getOptions() {
         return carouselOptions;
+    }
+
+    public void copyToCarouselGroup(CarouselGroup carouselGroup) {
+        Carousel copiedCarousel = new Carousel(this.getKnowledgeLevel());
+        copiedCarousel.setCarouselGroup(carouselGroup);
+        copiedCarousel.setCarouselOrdinal(this.getCarouselOrdinal());
+        copiedCarousel.setName(this.getName());
+        this.getOptions().forEach(carouselOption -> carouselOption.copyToCarousel(copiedCarousel));
+
     }
 }
