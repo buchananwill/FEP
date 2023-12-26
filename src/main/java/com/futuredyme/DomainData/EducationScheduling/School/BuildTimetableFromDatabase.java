@@ -168,7 +168,7 @@ public class BuildTimetableFromDatabase {
                                         else throw new IllegalStateException("Should be a carousel factory...");
                                     }).filter(carouselCycleFactory -> carouselCycleFactory.build().equals(serviceProductCycle)).findFirst().orElseThrow();
                                     Carousel carousel = carouselFactory.getCarousel();
-                                    Optional<CarouselOrderItem> orderOptional = carouselListMap.get(carousel).stream().filter(serviceProductCycleOrderItem -> serviceProductCycleOrderItem.getServiceProductCycleOrder().getServiceUser().equals(userPartyRole)).findFirst();
+                                    Optional<CarouselOrderItem> orderOptional = carouselListMap.get(carousel).stream().filter(serviceProductCycleOrderItem -> serviceProductCycleOrderItem.getCarouselOrder().getUserPartyRole().equals(userPartyRole)).findFirst();
                                     if (orderOptional.isPresent()){
                                         CarouselOrderItem orderMatchedToUser = orderOptional.get();
                                         CarouselOption carouselOption = orderMatchedToUser.getCarouselOption();

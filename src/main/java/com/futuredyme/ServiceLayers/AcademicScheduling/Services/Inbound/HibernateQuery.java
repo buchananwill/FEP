@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound;
 
+import com.futuredyme.GenericData.CarouselScheduling.CarouselGroup;
 import com.futuredyme.GenericData.CarouselScheduling.CarouselOption;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.QueueTreeNode;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleMetric;
@@ -430,5 +431,33 @@ public class HibernateQuery {
             System.out.println(e.toString());
         }
         return personNameJoins;
+    }
+
+    public static List<CarouselGroup> findAllCarouselGroups(Session session) {
+        RootGraph<CarouselGroup> entityGraph = session.createEntityGraph(CarouselGroup.class, CarouselGroup.GRAPH);
+        return session.createSelectionQuery("from CarouselGroup", CarouselGroup.class)
+                .setEntityGraph(entityGraph, GraphSemantic.FETCH)
+                .getResultList();
+    }
+
+    public static List<CarouselOrderItem> findCarouselOrderItemsByCarouselGroupId(Session session, String carouselGroupId) {
+        RootGraph<CarouselOrderItem> entityGraph = session.createEntityGraph(CarouselOrderItem.class, CarouselOrderItem.GRAPH);
+        return session.createSelectionQuery("from CarouselOrderItem coi " +
+                "join CarouselOption co on co.id = coi.assignedCarouselOption.id " +
+                "join Carousel c on c.id = co.carousel.id " +
+                "join CarouselGroup cg on cg.id = c.carouselGroup.id " +
+                "where cg.id = :carouselGroupId", CarouselOrderItem.class)
+                .setEntityGraph(entityGraph, GraphSemantic.FETCH)
+                .setParameter("carouselGroupId", UUID.fromString(carouselGroupId))
+                .getResultList();
+    }
+
+    public static List<UserPartyRole> findUserPartyRolesByIdSet(Session session, Set<Integer> userPartyRoleIds) {
+        RootGraph<UserPartyRole> entityGraph = session.createEntityGraph(UserPartyRole.class, EntityGraphNames.USER_PARTY_ROLE);
+        return session.createSelectionQuery("from UserPartyRole upr " +
+                "where upr.id in :idSet", UserPartyRole.class)
+                .setParameter("idSet", userPartyRoleIds)
+                .setEntityGraph(entityGraph, GraphSemantic.FETCH)
+                .getResultList();
     }
 }

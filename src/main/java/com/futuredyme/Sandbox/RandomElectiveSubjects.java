@@ -76,8 +76,8 @@ public class RandomElectiveSubjects {
         switch (yearGroupInt) {
             case 9 -> {
                 List<ServiceProductCycleSchema> serviceProductCycleSchemaList = new ArrayList<>();
-                ServiceProductCycleSchema englishCourse = courseCache.getCourse(knowledgeLevel, AcademicConstants.ENGLISH);
-                addToOrder(howMany + 1, carouselOrder, englishCourse);
+//                ServiceProductCycleSchema englishCourse = courseCache.getCourse(knowledgeLevel, AcademicConstants.ENGLISH);
+//                addToOrder(howMany + 1, carouselOrder, englishCourse);
                 for (ServiceProductCycleSchema course : optionalCourse) {
                     String subjectName = course.getServiceProductType().getKnowledgeDomain().getName();
                     if (!GCSEpools.containsKey(subjectName))
@@ -92,7 +92,7 @@ public class RandomElectiveSubjects {
                     ServiceProductCycleSchema nextServiceProductCycleSchema = serviceProductCycleSchemaList.remove(0);
                     if (!coursesToReturn.contains(nextServiceProductCycleSchema)) {
                         coursesToReturn.add(nextServiceProductCycleSchema);
-                        addToOrder(howMany + 1 /* English is now extra */, carouselOrder, nextServiceProductCycleSchema);
+                        addToOrder(howMany /* English is now extra */, carouselOrder, nextServiceProductCycleSchema);
                     }
                 }
 

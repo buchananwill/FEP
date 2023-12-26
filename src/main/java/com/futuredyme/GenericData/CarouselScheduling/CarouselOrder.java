@@ -78,7 +78,7 @@ public class CarouselOrder {
         this.id = electiveRankingId;
     }
 
-    public UserPartyRole getServiceUser() {
+    public UserPartyRole getUserPartyRole() {
         return serviceUser;
     }
 

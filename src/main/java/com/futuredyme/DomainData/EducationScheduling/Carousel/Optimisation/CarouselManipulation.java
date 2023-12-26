@@ -30,7 +30,7 @@ public class CarouselManipulation {
     public CarouselManipulation(List<CarouselOption> carouselOptionList, List<CarouselOrderItem> activeOrderList) {
         carouselOptionList.forEach(carouselOption -> carouselOptionHashMap.computeIfAbsent(carouselOption.getCarousel(), k-> new HashSet<>()).add(carouselOption));
 
-        serviceProductCycleOrderListMap = activeOrderList.stream().collect(Collectors.groupingBy(CarouselOrderItem::getServiceProductCycleOrder));
+        serviceProductCycleOrderListMap = activeOrderList.stream().collect(Collectors.groupingBy(CarouselOrderItem::getCarouselOrder));
 
         serviceProductCycleOrderListMap.forEach((key, value) -> {
             Set<ServiceProductCycleSchema> serviceProductCycleSchemas = mapOrderToSchemaSet(key);
@@ -99,9 +99,11 @@ public class CarouselManipulation {
     }
 
     private void compileSplitFungibleSets(int howMany) {
+        String currentName = carouselOptionHashMap.keySet().stream().findFirst().orElseThrow().getCarouselGroup().getName();
         List<CarouselGroup> carouselGroups = new ArrayList<>();
         for (int i = 0; i < howMany; i++) {
             carouselGroups.add(new CarouselGroup(UUID.randomUUID()));
+            carouselGroups.get(i).setName(currentName + "." + i);
         }
         for (Carousel carousel : carouselOptionHashMap.keySet()) {
             carouselGroups.forEach(carousel::copyToCarouselGroup);

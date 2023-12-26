@@ -3,7 +3,7 @@ package com.futuredyme.ServiceLayers.AcademicScheduling.DTO;
 import java.util.List;
 
 public record YearGroupWithElectivesDTO(
-        Integer yearGroupRankInt,
+        String id,
         Integer carouselRows,
         Integer carouselColumns,
         List<StudentDTO> studentDTOList,

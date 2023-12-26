@@ -6,9 +6,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 
 @org.springframework.web.bind.annotation.RestController
@@ -63,11 +61,16 @@ public class RestController {
         return scheduleService.getScheduleInstance(instanceId);
     }
 
+    @GetMapping("/carousel-groups")
+    public List<CarouselGroupDto> getCarouselGroupList() {
+        return electiveService.getCarouselGroupList();
+    }
 
-    @GetMapping("/electives-yeargroup-with-all-students/{yearGroupIntRank}")
-    public YearGroupWithElectivesDTO getElectivesYearGroupWithAllStudents(@PathVariable Integer yearGroupIntRank) {
-        System.out.println("Request logged" + yearGroupIntRank);
-        return electiveService.getYearGroupWithElectives(yearGroupIntRank);
+
+    @GetMapping("/electives-yeargroup-with-all-students/{carouselGroupId}")
+    public YearGroupWithElectivesDTO getElectivesYearGroupWithAllStudents(@PathVariable String carouselGroupId) {
+        System.out.println("Request logged" + carouselGroupId);
+        return electiveService.getYearGroupWithElectives(carouselGroupId);
     }
 
     @PutMapping("/electives/option-block-assignments")

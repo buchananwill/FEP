@@ -6,15 +6,34 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 
+@NamedEntityGraph(
+        name = CarouselGroup.GRAPH,
+        attributeNodes = {
+                @NamedAttributeNode(value = "id"),
+                @NamedAttributeNode(value = "name")
+        }
+)
 @Entity
 @Table(name = "carousel_group")
 public class CarouselGroup {
+    public static final String GRAPH = "CarouselGroup.graph";
     @Id
     @Column(name = "id", nullable = false)
     private UUID id;
 
-    @OneToMany(mappedBy = "carouselGroup", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Column(name = "name", unique = true)
+    private String name;
+
+    @OneToMany(mappedBy = "carouselGroup", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<Carousel> carousels = new LinkedHashSet<>();
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
 
     public CarouselGroup(UUID uuid) {
         setId(uuid);

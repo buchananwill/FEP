@@ -154,8 +154,8 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
     private Set<ServiceProductCycleSchema> obligatoryGCSECourses(KnowledgeLevel serviceProductGroup) {
         Set<ServiceProductCycleSchema> obligatoryCourses = new HashSet<>();
         List<String> subjectNames;
-        if (serviceProductGroup.getLevelOrdinal() == 9) subjectNames = List.of(AcademicConstants.MATHS, AcademicConstants.PE, AcademicConstants.RS, AcademicConstants.BIOLOGY, AcademicConstants.CHEMISTRY, AcademicConstants.PHYSICS);
-        else subjectNames = List.of(ENGLISH, AcademicConstants.MATHS, AcademicConstants.PE, AcademicConstants.RS, AcademicConstants.BIOLOGY, AcademicConstants.CHEMISTRY, AcademicConstants.PHYSICS);
+//        if (serviceProductGroup.getLevelOrdinal() == 9) subjectNames = List.of(AcademicConstants.MATHS, AcademicConstants.PE, AcademicConstants.RS, AcademicConstants.BIOLOGY, AcademicConstants.CHEMISTRY, AcademicConstants.PHYSICS);
+        subjectNames = List.of(ENGLISH, AcademicConstants.MATHS, AcademicConstants.PE, AcademicConstants.RS, AcademicConstants.BIOLOGY, AcademicConstants.CHEMISTRY, AcademicConstants.PHYSICS);
         subjectNames.forEach(subjectName -> obligatoryCourses.add(yearSubjectCourseMap.get(serviceProductGroup).get(subjectName)));
         obligatoryCourses.removeIf(Objects::isNull);
         obligatoryCourses.removeIf(course -> course.getServiceProductType().getKnowledgeDomain().getName().equals(AcademicConstants.GAMES));

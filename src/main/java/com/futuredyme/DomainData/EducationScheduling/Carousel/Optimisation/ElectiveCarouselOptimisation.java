@@ -42,6 +42,7 @@ public class ElectiveCarouselOptimisation {
 
     public static List<Carousel> assignElectivesToCarousel(LeanCarouselOptionMatrix<ServiceProductCycleSchema> matrix, List<CarouselOrder> carouselOrderList, KnowledgeLevel knowledgeLevel) {
         CarouselGroup carouselGroup = new CarouselGroup(UUID.randomUUID());
+        carouselGroup.setName("Year " + knowledgeLevel.getLevelOrdinal());
         List<Carousel> carouselList = matrix.getFullGroupingsList().stream().map(list -> list.stream()
                         .map(CarouselElement::getMappedElement).toList())
                 .map(list -> {
