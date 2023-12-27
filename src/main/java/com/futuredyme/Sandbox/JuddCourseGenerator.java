@@ -297,15 +297,21 @@ public class JuddCourseGenerator implements CourseCache {
 
     private void createCarouselCourse(ServiceProductType carouselServiceProductType) {
         KnowledgeLevel knowledgeLevel = carouselServiceProductType.getKnowledgeLevel();
+        boolean useIntersectingAllocation =false;
         int tutorGroupSize = AcademicConstants.ELECTIVES_TUTOR_GROUP_SIZE;
-        if (knowledgeLevel.getLevelOrdinal().equals(AcademicConstants.YEAR_9))
+        if (knowledgeLevel.getLevelOrdinal().equals(AcademicConstants.YEAR_9)) {
             tutorGroupSize = AcademicConstants.LOWER_SCHOOL_TUTOR_GROUP_SIZE;
+            useIntersectingAllocation = true;
+        }
         List<Integer> carouselLessonAllocation = this.getCarouselLessonAllocation(knowledgeLevel);
         if (!carouselLessonAllocation.isEmpty()) {
             ServiceProductCycleSchema carouselCourse = new CarouselCourseBuilder(carouselServiceProductType)
                     .setStudentTeacherRatio(tutorGroupSize)
                     .setLessonTokens(carouselLessonAllocation)
                     .getCourse();
+            if (useIntersectingAllocation) {
+                carouselCourse.setAllocationType(AllocationType.INTERSECTING_COURSES);
+            }
             carouselMap.add(carouselCourse);
         }
     }

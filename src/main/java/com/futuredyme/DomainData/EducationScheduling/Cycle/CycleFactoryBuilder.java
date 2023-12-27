@@ -108,22 +108,17 @@ public class CycleFactoryBuilder {
 /**
  * Parameter 'carousels' must not be empty. All carousels must currently be of the same ServiceProductGroup.
  * */
-    public void initCarouselFactories(@NotNull List<Carousel> carousels) {
+    public void initCarouselFactories(@NotNull List<Carousel> carousels, MultiLayerCycleBox boxForCarousels) {
 
         if (carousels.isEmpty()) throw new IllegalArgumentException("No carousels in list.");
-
-
-        KnowledgeLevel knowledgeLevel = carousels.get(0).getKnowledgeLevel();
 
         List<CarouselCycleFactory> carouselCycleFactoryList = carousels.stream().filter(Objects::nonNull).map(this::createCarouselFactory).filter(Objects::nonNull).toList();
 
         if (carouselCycleFactoryList.isEmpty()) return;
 
-        MultiLayerCycleBox academicLevelBox = cycleBoxRegistryReadOnly.getYearGroupBox(knowledgeLevel);
+        carouselCycleFactoryList.forEach(carouselFactory -> carouselFactory.setBoxToConstrainCycle(boxForCarousels));
 
-        carouselCycleFactoryList.forEach(carouselFactory -> carouselFactory.setBoxToConstrainCycle(academicLevelBox));
-
-        cycleFactoryRegistry.putBoxWithCycleFactories(academicLevelBox,  carouselCycleFactoryList.stream().map(carouselFactory -> (CycleFactory) carouselFactory).toList());
+        cycleFactoryRegistry.putBoxWithCycleFactories(boxForCarousels,  carouselCycleFactoryList.stream().map(carouselFactory -> (CycleFactory) carouselFactory).toList());
 
         carouselCycleFactoryList.forEach(cycleFactoryRegistry::putCyclesOnCarousel);
 
@@ -143,27 +138,11 @@ public class CycleFactoryBuilder {
         return carouselCycleFactory;
     }
 
-    public int computeNumberOfIntersectingBoxes(KnowledgeLevel serviceProductGroup, List<MultiLayerCycleBox> formGroupBoxes) {
-        // Check if there are any intersecting courses.
-        HashMap<MultiLayerCycleBox, List<CycleFactory>> boxToFactoriesMap = new HashMap<>();
-        Set<ServiceProductCycleSchema> intersectingCours = getObligatoryCourses(serviceProductGroup, AllocationType.INTERSECTING_COURSES);
-        if (intersectingCours.isEmpty()) return 0;
-
-        // Calculate how many boxes are needed at this level.
-        int numberOfIndependentBoxes = formGroupBoxes.size();
-        List<Integer> permittedIntersectionFactors = courseCache.getPermittedIntersectionFactors(serviceProductGroup);
-        int highestIntersectionFactor = permittedIntersectionFactors.stream()
-                .filter(integer -> (numberOfIndependentBoxes % integer == 0))
-                .max(Comparator.naturalOrder())
-                .orElse(1);
-        return numberOfIndependentBoxes / highestIntersectionFactor;
-    }
-
 
     public void createIntersectingFactories(KnowledgeLevel serviceProductGroup, List<MultiLayerCycleBox> intersectedCycleBoxList) {
-        Set<ServiceProductCycleSchema> intersectingCours = getObligatoryCourses(serviceProductGroup, AllocationType.INTERSECTING_COURSES);
+        Set<ServiceProductCycleSchema> intersectingCourses = getObligatoryCourses(serviceProductGroup, AllocationType.INTERSECTING_COURSES);
         intersectedCycleBoxList.forEach(intersectingCycleBox -> {
-        List<CycleFactory> cycleFactories = convertCoursesToCycleFactories(intersectingCours);
+        List<CycleFactory> cycleFactories = convertCoursesToCycleFactories(intersectingCourses);
         cycleFactories.forEach(cycleFactory -> cycleFactory.setBoxToConstrainCycle(intersectingCycleBox));
             cycleFactoryRegistry.putBoxWithCycleFactories(intersectingCycleBox, cycleFactories);
         });

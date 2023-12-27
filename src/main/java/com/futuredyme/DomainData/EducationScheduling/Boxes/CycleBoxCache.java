@@ -86,8 +86,8 @@ public class CycleBoxCache implements CycleBoxRegistryReadOnly {
         yearGroupCycleBoxMap.put(yearGroupProductCategory, yearGroupBox);
     }
 
-    public void putIntersectingBoxes(KnowledgeLevel yearGroupProductCategory, List<MultiLayerCycleBox> intersectedCycleBoxList) {
-        intersectingCycleBoxMap.computeIfAbsent(yearGroupProductCategory, k -> new HashSet<>()).addAll(intersectedCycleBoxList);
+    public void putIntersectingBox(KnowledgeLevel yearGroupProductCategory, MultiLayerCycleBox intersectedCycleBox) {
+        intersectingCycleBoxMap.computeIfAbsent(yearGroupProductCategory, k -> new HashSet<>()).add(intersectedCycleBox);
     }
 
     @Override

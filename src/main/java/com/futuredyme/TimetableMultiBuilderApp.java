@@ -1,0 +1,23 @@
+package com.futuredyme;
+
+import com.futuredyme.ServiceLayers.Beans.TerminateBean;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.context.annotation.Profile;
+
+@SpringBootApplication
+@Profile("multiThreadBuild")
+public class TimetableMultiBuilderApp {
+    public static void main(String[] args) {
+        SpringApplication applicationContext = new  SpringApplication(TimetableMultiBuilderApp.class);
+
+
+        ConfigurableApplicationContext runningApp = applicationContext.run(args);
+
+        runningApp.getBean(TerminateBean.class);
+
+        runningApp.close();
+
+    }
+}

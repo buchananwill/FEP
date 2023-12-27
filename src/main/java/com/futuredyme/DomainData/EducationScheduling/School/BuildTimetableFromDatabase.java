@@ -116,8 +116,8 @@ public class BuildTimetableFromDatabase {
             openSession.persist(buildMetric);
 
             if (successfulBuild) {
-                enrollStudents();
-                manuallyCheckProductEnrollments();
+//                enrollStudents();
+//                manuallyCheckProductEnrollments();
                 cycleRegistry.getAllLessonCycles().forEach(openSession::persist);
                 openSession.flush();
                 tx.commit();

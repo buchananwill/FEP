@@ -49,8 +49,8 @@ public class CycleTaskQueueBuilder implements TaskQueueBuilder<CycleFactory, Cyc
         Comparator<TaskBatch<CycleFactory, CycleWorkerGrouping>> batchID = Comparator.comparing(TaskBatch::hashCode);
 
         taskBatchSortedSet = new TreeSet<>(
-                nesting // Least nesting first - i.e. the root of the allocation tree. #1
-                .thenComparing(yearGroup.reversed()) // #2
+                yearGroup.reversed() // Least nesting first - i.e. the root of the allocation tree. #1
+                .thenComparing(nesting) // #2
                 .thenComparing(boxID) // #3
                 .thenComparing(taskLength.reversed())  // Largest task lengths first. #4
                 .thenComparing(maxSingleTaskBandwidth.reversed()) // Biggest single bandwidth task.

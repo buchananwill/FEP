@@ -28,26 +28,51 @@ public class JuddPartyConstants {
     }
 
     public static void compileRoomsPerSubjectMap(Map<String, Integer> roomsPerSubjectMap) {
-        roomsPerSubjectMap.put(AcademicConstants.ART, 3);
-        roomsPerSubjectMap.put(AcademicConstants.BIOLOGY, 5);
-        roomsPerSubjectMap.put(AcademicConstants.CHEMISTRY, 5);
-        roomsPerSubjectMap.put(AcademicConstants.CLASSICAL_CIV, 2);
-        roomsPerSubjectMap.put(AcademicConstants.COMPUTING, 4);
-        roomsPerSubjectMap.put(AcademicConstants.DESIGN_AND_T, 4);
-        roomsPerSubjectMap.put(AcademicConstants.ECONOMICS, 3);
-        roomsPerSubjectMap.put(AcademicConstants.ENGLISH, 6);
-        roomsPerSubjectMap.put(AcademicConstants.FRENCH, 3);
-        roomsPerSubjectMap.put(AcademicConstants.GEOGRAPHY, 6);
-        roomsPerSubjectMap.put(AcademicConstants.GERMAN, 4);
-        roomsPerSubjectMap.put(AcademicConstants.GP, 2);
-        roomsPerSubjectMap.put(AcademicConstants.HISTORY, 6);
-        roomsPerSubjectMap.put(AcademicConstants.LATIN, 3);
-        roomsPerSubjectMap.put(AcademicConstants.LEARNING_DEVELOPMENT, 10);
-        roomsPerSubjectMap.put(AcademicConstants.MATHS, 7);
-        roomsPerSubjectMap.put(AcademicConstants.MUSIC, 3);
-        roomsPerSubjectMap.put(AcademicConstants.PE, 5);
-        roomsPerSubjectMap.put(AcademicConstants.PHILOSOPHY, 2);
-        roomsPerSubjectMap.put(AcademicConstants.PHYSICS, 5);
-        roomsPerSubjectMap.put(AcademicConstants.RS, 4);
+        roomsPerSubjectMap.put(AcademicConstants.ART, 3); // 3
+        roomsPerSubjectMap.put(AcademicConstants.BIOLOGY, 5); // 5
+        roomsPerSubjectMap.put(AcademicConstants.CHEMISTRY, 5); // 5
+        roomsPerSubjectMap.put(AcademicConstants.CLASSICAL_CIV, 2); // 2
+        roomsPerSubjectMap.put(AcademicConstants.COMPUTING, 3); // 4
+        roomsPerSubjectMap.put(AcademicConstants.DESIGN_AND_T, 3); // 4
+        roomsPerSubjectMap.put(AcademicConstants.ECONOMICS, 2); // 3
+        roomsPerSubjectMap.put(AcademicConstants.ENGLISH, 6); // 6
+        roomsPerSubjectMap.put(AcademicConstants.FRENCH, 3); // 3
+        roomsPerSubjectMap.put(AcademicConstants.GEOGRAPHY, 5); // 6
+        roomsPerSubjectMap.put(AcademicConstants.GERMAN, 3); // 4
+        roomsPerSubjectMap.put(AcademicConstants.GP, 2); // 2
+        roomsPerSubjectMap.put(AcademicConstants.HISTORY, 4); // 6
+        roomsPerSubjectMap.put(AcademicConstants.LATIN, 3); // 3
+        roomsPerSubjectMap.put(AcademicConstants.LEARNING_DEVELOPMENT, 10); // 10
+        roomsPerSubjectMap.put(AcademicConstants.MATHS, 7); // 7
+        roomsPerSubjectMap.put(AcademicConstants.MUSIC, 3); // 3
+        roomsPerSubjectMap.put(AcademicConstants.PE, 5); // 5
+        roomsPerSubjectMap.put(AcademicConstants.PHILOSOPHY, 2); // 2
+        roomsPerSubjectMap.put(AcademicConstants.PHYSICS, 5); // 5
+        roomsPerSubjectMap.put(AcademicConstants.RS, 3); // 4
     }
+
+    /*
+    *
+Here is a list of departments and how many rooms they have.  If a room is too small for a KS3 class I have put it in as 0.5 but smaller KS4 groups can fit in them.
+
+Art                                      2.5
+Biology                               4.5
+Chemistry                           5
+Computing                          3
+DT                                       3 + food tech for years 7 and 8
+Economics/Politics              2.5
+English                                5
+French                                 2 + 0.5 shared with German
+German                               2 + 0.5 shared with French
+Geography                          3.5
+History                                 4
+Latin/Classics                      2.5
+Maths                                   6.5
+Music                                   1 + L21 + various rooms for 6th form
+PE (academic)                     1
+Physics                                5
+PSHE                                   1
+RS/Philiosophy                    3
+    *
+    * */
 }

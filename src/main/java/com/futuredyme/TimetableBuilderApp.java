@@ -7,7 +7,7 @@ import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Profile;
 
 @SpringBootApplication
-@Profile("multiThreadBuild")
+@Profile("build")
 public class TimetableBuilderApp {
     public static void main(String[] args) {
         SpringApplication applicationContext = new  SpringApplication(TimetableBuilderApp.class);

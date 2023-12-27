@@ -100,6 +100,10 @@ public class ServiceCategory implements IntegerIdentifiable {
         return id;
     }
 
+    protected void setId(Integer id) {
+        this.id = id;
+    }
+
     @PrePersist
     public void setGenericName() {
         if (name.isEmpty()) name = "unnamed service category";

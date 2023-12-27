@@ -60,32 +60,30 @@ public class CycleBoxBuilder {
         return new SingleLayerCycleBox(domainFactory.createDomains(STANDARD_DOMAIN_SIZE));
     }
 
-    public List<MultiLayerCycleBox> createIntersectingCyclesBoxes(KnowledgeLevel knowledgeLevel, int numberOfIntersectingBoxes) {
-        if (numberOfIntersectingBoxes==0) return new ArrayList<>();
+    public MultiLayerCycleBox createIntersectingCyclesBox(KnowledgeLevel knowledgeLevel, List<MultiLayerCycleBox> formGroupBoxes) {
         MultiLayerCycleBox yearGroupBox = cycleBoxCache.getYearGroupBox(knowledgeLevel);
-        List<MultiLayerCycleBox> formGroupBoxes = cycleBoxCache.getFormGroupBoxes(knowledgeLevel);
+
 
 
         if (formGroupBoxes.isEmpty() || yearGroupBox==null) throw new IllegalArgumentException("Cannot make intersecting boxes without formGroupBoxes: " + knowledgeLevel);
 
         LinkedList<MultiLayerCycleBox> formGroupBoxesLinkedList = new LinkedList<>(formGroupBoxes);
-        int formGroupsPerSection = formGroupBoxes.size() / numberOfIntersectingBoxes;
-        List<MultiLayerCycleBox> intersectedCycleBoxList = new ArrayList<>();
+
+
 
         // Divide the form group boxes amongst the intersecting ones.
-        for (int i = 0; i < numberOfIntersectingBoxes; i++) {
+
             MultiLayerCycleBox intersectingCycleBox = new MultiLayerCycleBox(domainFactory.createDomains(STANDARD_DOMAIN_SIZE));
             yearGroupBox.alignBox(intersectingCycleBox);
-            for (int j = 0; j < formGroupsPerSection; j++) {
-                if (formGroupBoxesLinkedList.isEmpty()) break;
-                intersectingCycleBox.alignBox(formGroupBoxesLinkedList.poll());
-            }
-            intersectedCycleBoxList.add(intersectingCycleBox);
+        for (MultiLayerCycleBox multiLayerCycleBox : formGroupBoxesLinkedList) {
+                intersectingCycleBox.alignBox(multiLayerCycleBox);
+
         }
-        cycleBoxCache.putIntersectingBoxes(knowledgeLevel, intersectedCycleBoxList);
-        return intersectedCycleBoxList;
+        cycleBoxCache.putIntersectingBox(knowledgeLevel, intersectingCycleBox);
+        return intersectingCycleBox;
 
     }
+
 
     public MultiLayerCycleBox createYearGroupBox(KnowledgeLevel knowledgeLevel) {
         MultiLayerCycleBox yearGroupBox = new MultiLayerCycleBox(domainFactory.createDomains(STANDARD_DOMAIN_SIZE));

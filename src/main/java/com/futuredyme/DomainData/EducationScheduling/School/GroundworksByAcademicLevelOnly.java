@@ -1,17 +1,17 @@
 package com.futuredyme.DomainData.EducationScheduling.School;
 
-import com.futuredyme.GenericData.CarouselScheduling.Carousel;
+import com.futuredyme.GenericData.CarouselScheduling.*;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceRequirement;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.DomainData.EducationScheduling.Boxes.*;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleFactoryBuilder;
 import com.futuredyme.GenericData.ServiceScheduling.Schedule;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Development.TimerLogger;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class GroundworksByAcademicLevelOnly implements Groundworks {
     private final CycleFactoryBuilder cycleFactoryBuilder;
@@ -47,40 +47,52 @@ public class GroundworksByAcademicLevelOnly implements Groundworks {
         List<UserPartyRole> usersToAllocate = new ArrayList<>();
 
         serviceRequirements.stream().filter(serviceRequirement -> serviceRequirement.getKnowledgeLevel().equals(knowledgeLevel)).distinct().map(ServiceRequirement::getUserPartyRole).forEach(usersToAllocate::add);
+            MultiLayerCycleBox yearGroupBox = generateYearGroupBox(knowledgeLevel);
 
-//        for (UserPartyRole userPartyRole : userPartyRoleList) {
-//            if (userPartyRole.getServiceRequirements().stream().anyMatch(serviceRequirement -> serviceRequirement.getKnowledgeLevel().equals(knowledgeLevel)))
-//                usersToAllocate.add(userPartyRole);
-//        }
-        List<Carousel> carousels = carouselList.stream().filter(carousel -> carousel.getKnowledgeLevel().equals(knowledgeLevel)).sorted().toList();
+        Map<CarouselGroup, List<Carousel>> carousels = carouselList.stream().filter(carousel -> carousel.getKnowledgeLevel().equals(knowledgeLevel)).collect(Collectors.groupingBy(Carousel::getCarouselGroup));
 
-        TimerLogger timerLogger = new TimerLogger();
-        timerLogger.log("Beginning year group allocation: " + knowledgeLevel.toString());
+        List<MultiLayerCycleBox> formGroupBoxes = new ArrayList<>();
+        if (!carousels.isEmpty()) {
+            Map<CarouselGroup, Set<UserPartyRole>> carouselGroupUserSetMap = carousels.entrySet().stream().collect(Collectors.toMap(
+                    Map.Entry::getKey,
+                    entry -> entry.getValue().stream()
+                            .map(Carousel::getOptions)
+                            .flatMap(Collection::stream)
+                            .map(CarouselOption::getSubscribers)
+                            .flatMap(Collection::stream)
+                            .map(CarouselOrderItem::getCarouselOrder)
+                            .map(CarouselOrder::getUserPartyRole)
+                            .collect(Collectors.toSet()))
+            );
 
-        List<MultiLayerCycleBox> formGroupBoxes = cycleBoxBuilder.createFormGroupCycleBoxes(knowledgeLevel, usersToAllocate, AcademicConstants.LOWER_SCHOOL_TUTOR_GROUP_SIZE);
-        timerLogger.log("Make the form boxes first.");
+            carouselGroupUserSetMap.forEach((key, value) -> {
+                if (knowledgeLevel.getLevelOrdinal() == 9) {
+                    List<MultiLayerCycleBox> lambdaFormGroupBoxes = cycleBoxBuilder.createFormGroupCycleBoxes(knowledgeLevel, value.stream().toList(), AcademicConstants.LOWER_SCHOOL_TUTOR_GROUP_SIZE +2);
+                    // Generate intersecting boxes. Inserts into hierarchy between form and year.
+                    MultiLayerCycleBox intersectingCyclesBox = cycleBoxBuilder.createIntersectingCyclesBox(knowledgeLevel, lambdaFormGroupBoxes);
+                    cycleFactoryBuilder.initCarouselFactories(carousels.get(key), intersectingCyclesBox);
+                    formGroupBoxes.addAll(lambdaFormGroupBoxes);
+                } else {
+                    List<MultiLayerCycleBox> lambdaFormGroupBoxes = cycleBoxBuilder.createFormGroupCycleBoxes(knowledgeLevel, value.stream().toList(), AcademicConstants.LOWER_SCHOOL_TUTOR_GROUP_SIZE);
+                    lambdaFormGroupBoxes.forEach(yearGroupBox::alignBox);
+                    cycleFactoryBuilder.initCarouselFactories(carousels.get(key), yearGroupBox);
+                    formGroupBoxes.addAll(lambdaFormGroupBoxes);
+            }
 
-        MultiLayerCycleBox academicLevelCycleBox = generateYearGroupBox(knowledgeLevel);
-        formGroupBoxes.forEach(academicLevelCycleBox::alignBox);
-        timerLogger.log("Make the Highest Level Box Next.");
-
-        // Generate intersecting boxes. Inserts into hierarchy between form and year.
-        generateIntersectingBoxes(formGroupBoxes, knowledgeLevel);
-        timerLogger.log("Generate partially intersecting cycles and boxes.");
+            });
+        } else {
+            List<MultiLayerCycleBox> formGroupCycleBoxes = cycleBoxBuilder.createFormGroupCycleBoxes(knowledgeLevel, usersToAllocate, AcademicConstants.LOWER_SCHOOL_TUTOR_GROUP_SIZE);
+            formGroupBoxes.addAll(formGroupCycleBoxes);
+            formGroupBoxes.forEach(yearGroupBox::alignBox);
+        }
 
         // Initialise the lowest level factories next.
         initFormGroupCycleFactories(knowledgeLevel, formGroupBoxes);
-        timerLogger.log("Initialise the lowest level factories next.");
 
-        // Initialise the intersecting factories if needed.
-        initIntersectingFactories(knowledgeLevel);
-        timerLogger.log("Initialise the intersecting factories next.");
 
-        // Initialise the academicLevel cycles.
-        initYearGroupFactories(knowledgeLevel, carousels);
-        timerLogger.log("Initialise the academicLevel cycle factories last.");
+        // Initialise the year group cycles.
+        initYearGroupFactories(knowledgeLevel);
 
-//        timerLogger.printLog();
 
      }
 
@@ -93,11 +105,6 @@ public class GroundworksByAcademicLevelOnly implements Groundworks {
         return academicLevelBox;
     }
 
-    private void generateIntersectingBoxes(List<MultiLayerCycleBox> formGroupBoxes, KnowledgeLevel knowledgeLevel) {
-        int numberOfIntersectingBoxes = cycleFactoryBuilder.computeNumberOfIntersectingBoxes(knowledgeLevel, formGroupBoxes);
-        cycleBoxBuilder.createIntersectingCyclesBoxes(knowledgeLevel, numberOfIntersectingBoxes);
-    }
-
     private void initFormGroupCycleFactories(KnowledgeLevel yearGroupProductCategory, List<MultiLayerCycleBox> formGroupBoxes) {
         for (MultiLayerCycleBox formGroupBox : formGroupBoxes) {
             // Init the independent factories.
@@ -106,19 +113,11 @@ public class GroundworksByAcademicLevelOnly implements Groundworks {
 
     }
 
-    private void initIntersectingFactories(KnowledgeLevel knowledgeLevel) {
-        List<MultiLayerCycleBox> intersectingCycleBoxList = cycleBoxRegistryReadOnly.getIntersectingBoxes(knowledgeLevel);
-        if (intersectingCycleBoxList.isEmpty()) return;
-        cycleFactoryBuilder.createIntersectingFactories(knowledgeLevel, intersectingCycleBoxList);
-    }
-
-    private void initYearGroupFactories(KnowledgeLevel knowledgeLevel, List<Carousel> electiveChoices) {
+    private void initYearGroupFactories(KnowledgeLevel knowledgeLevel) {
         MultiLayerCycleBox academicLevelCycleBox = cycleBoxRegistryReadOnly.getYearGroupBox(knowledgeLevel);
         cycleFactoryBuilder.inputFixedCycles(knowledgeLevel, academicLevelCycleBox);
         cycleFactoryBuilder.initObligatoryFactories(knowledgeLevel, academicLevelCycleBox, AllocationType.YEAR_GROUP);
-        if (!electiveChoices.isEmpty()) {
-            cycleFactoryBuilder.initCarouselFactories(electiveChoices);
-        }
+
 
 
     }
