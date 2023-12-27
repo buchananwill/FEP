@@ -94,12 +94,12 @@ public class CycleFactoryBuilder {
     }
 
 
-    public void inputFixedCycles(KnowledgeLevel serviceProductGroup, TessellationBox<CycleFactory, CycleWorkerGrouping> academicLevelBox) {
-        Set<ServiceProductCycle> fixedServiceProductCycles = fixedCycles.getFixedCycles(serviceProductGroup);
+    public void inputFixedCycles(KnowledgeLevel knowledgeLevel, TessellationBox<CycleFactory, CycleWorkerGrouping> tessellationBox) {
+        Set<ServiceProductCycle> fixedServiceProductCycles = fixedCycles.getFixedCycles(knowledgeLevel);
         fixedServiceProductCycles.forEach(lessonCycle -> {
-            academicLevelBox.add(lessonCycle);
+            tessellationBox.add(lessonCycle);
             lessonCycle.getServiceProducts().forEach(lessonTime -> {
-                academicLevelBox.assignWorkerGrouping(new CycleWorkerGrouping(lessonTime.getCycleSubspanGroup()), lessonCycle);
+                tessellationBox.assignWorkerGrouping(new CycleWorkerGrouping(lessonTime.getCycleSubspanGroup()), lessonCycle);
             });
         });
 

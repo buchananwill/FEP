@@ -66,7 +66,7 @@ public class GroundworksByAcademicLevelOnly implements Groundworks {
             );
 
             carouselGroupUserSetMap.forEach((key, value) -> {
-                if (knowledgeLevel.getLevelOrdinal() == 9) {
+                if (carouselGroupUserSetMap.keySet().size() > 1) {
                     List<MultiLayerCycleBox> lambdaFormGroupBoxes = cycleBoxBuilder.createFormGroupCycleBoxes(knowledgeLevel, value.stream().toList(), AcademicConstants.LOWER_SCHOOL_TUTOR_GROUP_SIZE +2);
                     // Generate intersecting boxes. Inserts into hierarchy between form and year.
                     MultiLayerCycleBox intersectingCyclesBox = cycleBoxBuilder.createIntersectingCyclesBox(knowledgeLevel, lambdaFormGroupBoxes);
@@ -115,9 +115,10 @@ public class GroundworksByAcademicLevelOnly implements Groundworks {
 
     private void initYearGroupFactories(KnowledgeLevel knowledgeLevel) {
         MultiLayerCycleBox academicLevelCycleBox = cycleBoxRegistryReadOnly.getYearGroupBox(knowledgeLevel);
+        if (academicLevelCycleBox == null) return;
         cycleFactoryBuilder.inputFixedCycles(knowledgeLevel, academicLevelCycleBox);
         cycleFactoryBuilder.initObligatoryFactories(knowledgeLevel, academicLevelCycleBox, AllocationType.YEAR_GROUP);
-
+        academicLevelCycleBox.notifyFullStack();
 
 
     }

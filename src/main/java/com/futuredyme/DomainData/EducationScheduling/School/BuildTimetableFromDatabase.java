@@ -143,6 +143,7 @@ public class BuildTimetableFromDatabase {
                 .flatMap(List::stream)
                 .map(ServiceProductCycleEnrollment::getServiceProductEnrollments)
                 .flatMap(Set::stream)
+                .filter(serviceProductEnrollment -> serviceProductEnrollment.getSchedule().equals(this.schedule))
                 .collect(Collectors.groupingBy(ServiceProductEnrollment::getParty));
         for (List<ServiceProductEnrollment> value : collect.values()) {
             Map<CycleSubspan, List<ServiceProductEnrollment>> cycleSubspanListMap = value.stream().collect(Collectors.groupingBy(ServiceProductEnrollment::getCycleSubspan));

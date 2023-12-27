@@ -76,13 +76,13 @@ public class CycleSubspanGroup implements Comparable<CycleSubspanGroup> {
         List<CycleSubspan> timetablePeriods1 = getCycleSubspansList();
         List<CycleSubspan> timetablePeriods2 = otherCycleSubspanGroup.getCycleSubspansList();
 
-        CycleSubspan period_1_from_combi_1 = timetablePeriods1.get(0);
-        CycleSubspan period_1_from_combi_2 = timetablePeriods2.get(0);
-        CycleSubspan period_n_from_combi_1 = timetablePeriods1.get(timetablePeriods1.size() - 1);
-        CycleSubspan period_n_from_combi_2 = timetablePeriods2.get(timetablePeriods2.size() - 1);
+        CycleSubspan subspan_1_from_group_1 = timetablePeriods1.get(0);
+        CycleSubspan subspan_1_from_group_2 = timetablePeriods2.get(0);
+        CycleSubspan subspan_n_from_group_1 = timetablePeriods1.get(timetablePeriods1.size() - 1);
+        CycleSubspan subspan_n_from_group_2 = timetablePeriods2.get(timetablePeriods2.size() - 1);
 
-        int compareFirstPeriods = period_1_from_combi_1.compareTo(period_1_from_combi_2);
-        int compareLastPeriods = period_n_from_combi_1.compareTo(period_n_from_combi_2);
+        int compareFirstPeriods = subspan_1_from_group_1.compareTo(subspan_1_from_group_2);
+        int compareLastPeriods = subspan_n_from_group_1.compareTo(subspan_n_from_group_2);
         if (compareFirstPeriods == 0 && compareLastPeriods == 0) return 0;
         if (compareFirstPeriods != 0) return compareFirstPeriods;
         return compareLastPeriods;
