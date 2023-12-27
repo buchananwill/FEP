@@ -37,7 +37,7 @@ public class JuddPartyConstants {
         roomsPerSubjectMap.put(AcademicConstants.ECONOMICS, 2); // 3
         roomsPerSubjectMap.put(AcademicConstants.ENGLISH, 6); // 6
         roomsPerSubjectMap.put(AcademicConstants.FRENCH, 3); // 3
-        roomsPerSubjectMap.put(AcademicConstants.GEOGRAPHY, 5); // 6
+        roomsPerSubjectMap.put(AcademicConstants.GEOGRAPHY, 4); // 6
         roomsPerSubjectMap.put(AcademicConstants.GERMAN, 3); // 4
         roomsPerSubjectMap.put(AcademicConstants.GP, 2); // 2
         roomsPerSubjectMap.put(AcademicConstants.HISTORY, 4); // 6

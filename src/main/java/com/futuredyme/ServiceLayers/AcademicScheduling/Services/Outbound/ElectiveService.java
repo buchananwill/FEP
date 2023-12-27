@@ -68,12 +68,13 @@ public class ElectiveService {
 
             List<Carousel> carouselList = getCarousels(session, orderItemsGroupedByCarousel.keySet().stream().map(Carousel::getId).collect(Collectors.toSet()));
 
+            String carouselGroupName = carouselList.stream().map(Carousel::getCarouselGroup).findFirst().map(CarouselGroup::getName).orElse("No Name");
 
             List<ElectiveDTO> electiveDTOs = createElectiveDTOFlatList(idMap, carouselList, orderItemsGroupedByCarousel);
             List<ElectivePreferenceDTO> electivePreferenceDTOList = getElectivePreferenceDTOList(electiveRankingsFromUserRoleIds);
             List<Integer> rowsAndColumns = getRowsAndColumns(carouselList);
 
-            responseDTO = new YearGroupWithElectivesDTO(carouselGroupId, rowsAndColumns.get(0), rowsAndColumns.get(1), studentDTOList, electiveDTOs, electivePreferenceDTOList);
+            responseDTO = new YearGroupWithElectivesDTO(carouselGroupName, carouselGroupId, rowsAndColumns.get(0), rowsAndColumns.get(1), studentDTOList, electiveDTOs, electivePreferenceDTOList);
             tx.commit();
         } catch (Exception e) {
             e.printStackTrace();
