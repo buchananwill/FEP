@@ -357,7 +357,7 @@ public class HibernateQuery {
     }
 
     public static List<ServiceProductCycleMetric> findServiceProductCycleMetricsByScheduleId(Integer scheduleId, Session session) {
-        RootGraph<ServiceProductCycleMetric> entityGraph = session.createEntityGraph(ServiceProductCycleMetric.class, ServiceProductCycleMetric.SERVICE_PRODUCT_CYCLE_METRIC_GRAPH);
+        RootGraph<ServiceProductCycleMetric> entityGraph = session.createEntityGraph(ServiceProductCycleMetric.class, ServiceProductCycleMetric.GRAPH);
         return session.createSelectionQuery("from ServiceProductCycleMetric spcm " +
                         "join Schedule s on spcm.buildMetric.schedule = s " +
                         "where s.id = :id", ServiceProductCycleMetric.class)

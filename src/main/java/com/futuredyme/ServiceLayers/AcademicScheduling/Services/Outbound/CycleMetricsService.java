@@ -6,6 +6,9 @@ import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.QueueTreeNode
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleMetric;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
 import com.futuredyme.DomainData.EducationScheduling.School.BuildTimetableFromDatabase;
+import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
+import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanGroup;
+import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanJoin;
 import com.futuredyme.GenericData.ServiceScheduling.ServiceProductCycle;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.*;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
@@ -122,14 +125,21 @@ public class CycleMetricsService {
         LessonCycleMetricSummaryDTO lessonCycleMetricSummaryDTO = null;
 
         try (Session session = sessionFactory.openSession()) {
-            RootGraph<ServiceProductCycleMetric> entityGraph = session.createEntityGraph(ServiceProductCycleMetric.class, ServiceProductCycleMetric.SERVICE_PRODUCT_CYCLE_METRIC_GRAPH);
+            RootGraph<ServiceProductCycleMetric> entityGraph = session.createEntityGraph(ServiceProductCycleMetric.class, ServiceProductCycleMetric.GRAPH);
             List<ServiceProductCycleMetric> serviceProductCycleMetrics = session.createSelectionQuery("from ServiceProductCycleMetric spcm " +
                             "join ServiceProductCycle spc on spcm.serviceProductCycle = spc " +
                             "where spc.id = :id", ServiceProductCycleMetric.class)
                     .setParameter("id", UUID.fromString(lessonCycleId))
                     .setEntityGraph(entityGraph, GraphSemantic.FETCH)
                     .getResultList();
-            List<LessonCycleMetricDTO> lessonCycleMetricDTOList = serviceProductCycleMetrics.stream().map(LessonCycleMetricDTO::extract).toList();
+            Set<Integer> cycleSubspanGroupIdSet = serviceProductCycleMetrics.stream().map(ServiceProductCycleMetric::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
+            List<CycleSubspanJoin> cycleSubspanJoinsByGroupIds = HibernateQuery.findCycleSubspanJoinsByGroupIds(session, cycleSubspanGroupIdSet);
+            Map<CycleSubspanGroup, List<CycleSubspan>> cycleSubspanGroupListMap = new HashMap<>();
+            cycleSubspanJoinsByGroupIds.stream().distinct().forEach(cycleSubspanJoin -> {
+                cycleSubspanGroupListMap.computeIfAbsent(cycleSubspanJoin.getCycleSubspanGroup(), k -> new ArrayList<>()).add(cycleSubspanJoin.getCycleSubspan());
+            });
+            LessonCycleMetricDTO.Convertor convertor = new LessonCycleMetricDTO.Convertor(cycleSubspanGroupListMap);
+            List<LessonCycleMetricDTO> lessonCycleMetricDTOList = serviceProductCycleMetrics.stream().map(convertor::convert).toList();
             String lessonCycleSchemaName = serviceProductCycleMetrics.get(0).getServiceProductCycle().getServiceProductCycleSchema().getName();
             lessonCycleMetricSummaryDTO = new LessonCycleMetricSummaryDTO(
                     lessonCycleId,

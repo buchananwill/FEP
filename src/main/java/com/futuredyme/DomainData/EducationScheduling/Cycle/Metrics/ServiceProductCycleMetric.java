@@ -8,7 +8,7 @@ import jakarta.persistence.*;
 import java.util.Objects;
 
 @NamedEntityGraph(
-        name = ServiceProductCycleMetric.SERVICE_PRODUCT_CYCLE_METRIC_GRAPH,
+        name = ServiceProductCycleMetric.GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "serviceProductCycle", subgraph = "serviceProductCycle.subgraph"),
@@ -44,7 +44,7 @@ import java.util.Objects;
         @UniqueConstraint(name = "uc_serviceproductcyclemetric", columnNames = {"service_product_cycle_id", "cycle_subspan_group_id"})
 })
 public class ServiceProductCycleMetric {
-    public static final String SERVICE_PRODUCT_CYCLE_METRIC_GRAPH = "ServiceProductCycleMetric.graph";
+    public static final String GRAPH = "ServiceProductCycleMetric.graph";
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = AcademicConstants.SERVICEPRODUCTCYCLEMETRIC_COLUMN_ID_NAME, nullable = false)
