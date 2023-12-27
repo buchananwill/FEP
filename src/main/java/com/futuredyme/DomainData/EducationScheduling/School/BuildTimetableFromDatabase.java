@@ -7,6 +7,7 @@ import com.futuredyme.DomainData.EducationScheduling.Boxes.CycleBoxCache;
 import com.futuredyme.DomainData.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.GenericData.CarouselScheduling.Carousel;
 import com.futuredyme.DomainData.EducationScheduling.Carousel.CarouselCycleFactory;
+import com.futuredyme.GenericData.CarouselScheduling.CarouselGroup;
 import com.futuredyme.GenericData.CarouselScheduling.CarouselOption;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.*;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.ServiceProductCycleCache;
@@ -84,6 +85,10 @@ public class BuildTimetableFromDatabase {
     private BuildMetric buildMetric;
     private Map<Carousel, List<CarouselOrderItem>> carouselListMap;
 
+    private Map<UserPartyRole, CarouselGroup> userPartyRoleCarouselGroupMap;
+
+    private Map<CarouselGroup, List<Carousel>> carouselGroupListMap;
+
     public BuildTimetableFromDatabase(SessionFactory sessionFactory) {
         this.sessionFactory = sessionFactory;
 
@@ -116,8 +121,8 @@ public class BuildTimetableFromDatabase {
             openSession.persist(buildMetric);
 
             if (successfulBuild) {
-//                enrollStudents();
-//                manuallyCheckProductEnrollments();
+                enrollStudents();
+                manuallyCheckProductEnrollments();
                 cycleRegistry.getAllLessonCycles().forEach(openSession::persist);
                 openSession.flush();
                 tx.commit();
@@ -214,9 +219,17 @@ public class BuildTimetableFromDatabase {
 
         Set<ServiceRequirement> serviceRequirements = HibernateQuery.findServiceRequirements(openSession, userPartyRoles, knowledgeLevelSet);
 
-        List<CarouselOrderItem> serviceProductOrderItemsFromUserRoleIds = HibernateQuery.findServiceProductOrderItemsFromUserRoleIds(openSession, userPartyRoles.stream().map(UserPartyRole::getId).collect(Collectors.toSet()));
+        List<CarouselOrderItem> carouselOrderItemsFromUserRoleIds = HibernateQuery.findServiceProductOrderItemsFromUserRoleIds(openSession, userPartyRoles.stream().map(UserPartyRole::getId).collect(Collectors.toSet())).stream().filter(CarouselOrderItem::isActive).toList();
 
-        carouselListMap = serviceProductOrderItemsFromUserRoleIds.stream().filter(CarouselOrderItem::isActive).filter(CarouselOrderItem::hasAssignedCarousel).collect(Collectors.groupingBy(CarouselOrderItem::getAssignedCarousel));
+        userPartyRoleCarouselGroupMap = new HashMap<>();
+
+        for (CarouselOrderItem carouselOrderItemsFromUserRoleId : carouselOrderItemsFromUserRoleIds) {
+            userPartyRoleCarouselGroupMap.putIfAbsent(carouselOrderItemsFromUserRoleId.getCarouselOrder().getUserPartyRole(), carouselOrderItemsFromUserRoleId.getCarouselOption().getCarousel().getCarouselGroup());
+        }
+
+        carouselListMap = carouselOrderItemsFromUserRoleIds.stream().filter(CarouselOrderItem::isActive).filter(CarouselOrderItem::hasAssignedCarousel).collect(Collectors.groupingBy(CarouselOrderItem::getAssignedCarousel));
+
+        this.carouselGroupListMap = carouselListMap.keySet().stream().collect(Collectors.groupingBy(Carousel::getCarouselGroup));
 
         List<Carousel> carouselList = openSession.createSelectionQuery("from Carousel ", Carousel.class).getResultList();
 

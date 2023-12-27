@@ -106,9 +106,8 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
      * The Java runtime identity of a ServiceProduct is derived from its CycleSubspanGroup. This must only be changed in a single database round-trip transaction.
      * */
     public void setCycleSubSpanGroup(CycleSubspanGroup cycleSubSpanGroup) {
-        if (!this.serviceProductDeliveries.isEmpty()) throw new IllegalStateException("Service Product Deliveries must be cleared before changing Provider Party.");
+        assert this.serviceProductDeliveries.isEmpty();
         this.cycleSubSpanGroup = cycleSubSpanGroup;
-
     }
 
     public Party getProviderParty() {
@@ -124,7 +123,7 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
     }
 
     public void setProviderPartyRole(ProviderPartyRole providerPartyRole) {
-        if (!this.serviceProductDeliveries.isEmpty()) throw new IllegalStateException("Service Product Deliveries must be cleared before changing Provider Party.");
+        assert this.serviceProductDeliveries.isEmpty();
         this.providerPartyRole = providerPartyRole;
         setProviderParty(providerPartyRole.getPartyAssignedToRole());
        generateDeliveries();
@@ -133,13 +132,14 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
     /**
      * Deliveries must be cleared first.
      */
-
     public List<ServiceProductDelivery> generateDeliveries() {
-        if (this.providerPartyRole == null || this.cycleSubSpanGroup == null || this.schedule == null || !serviceProductDeliveries.isEmpty()) throw new IllegalStateException("Must have schedule version to generate deliveries.");
+        assert this.providerPartyRole != null && this.cycleSubSpanGroup != null && this.schedule != null && serviceProductDeliveries.isEmpty();
+        List<ServiceProductDelivery> serviceProductDeliveryList = new ArrayList<>();
         cycleSubSpanGroup.getCycleSubSpans()
                 .stream()
                 .map(cycleSubspan -> new ServiceProductDelivery(this, cycleSubspan))
-                .forEach(serviceProductDeliveries::add);
+                .forEach(serviceProductDeliveryList::add);
+        setServiceProductDeliveries(serviceProductDeliveryList);
         return new ArrayList<>(serviceProductDeliveries);
     }
 
@@ -154,7 +154,13 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
 
     @Override
     public int compareTo(@NotNull ServiceProduct o) {
-        return cycleSubSpanGroup.compareTo(o.getCycleSubspanGroup());
+            int cycleSubspanGroupComparison = this.getCycleSubspanGroup().compareTo(o.getCycleSubspanGroup());
+        if (o.getServiceProductCycle().equals(this.getServiceProductCycle()))
+            return cycleSubspanGroupComparison;
+        else {
+            if (cycleSubspanGroupComparison != 0) return cycleSubspanGroupComparison;
+            else return getServiceProductCycle().hashCode() - o.getServiceProductCycle().hashCode();
+        }
     }
 
     public CycleSubspanGroup getCycleSubspanGroup() {

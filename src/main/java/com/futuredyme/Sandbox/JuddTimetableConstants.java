@@ -97,8 +97,13 @@ public class JuddTimetableConstants {
 
            }
            if (period == 0) {
-               hour = 9;
-               minute = 40;
+               hour = 10;
+               minute = 10;
+               startTime = LocalTime.of(hour, minute);
+           }
+           if (period == 2) {
+               hour = 11;
+               minute = 15;
                startTime = LocalTime.of(hour, minute);
            }
 
@@ -127,12 +132,17 @@ public class JuddTimetableConstants {
             }
             if (period == 1) {
                 hour = 11;
-                minute = 20;
+                minute = 15;
                 endTime = LocalTime.of(hour, minute);
 
             }
             if (period == 0) {
                 hour = 10;
+                minute = 25;
+                endTime = LocalTime.of(hour, minute);
+            }
+            if (period == 2) {
+                hour = 12;
                 minute = 10;
                 endTime = LocalTime.of(hour, minute);
             }
