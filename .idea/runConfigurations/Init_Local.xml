@@ -1,11 +1,11 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="Init Local" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
     <option name="ACTIVE_PROFILES" value="init" />
-    <option name="ALTERNATIVE_JRE_PATH" value="17" />
+    <option name="ALTERNATIVE_JRE_PATH" value="BUNDLED" />
     <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="true" />
     <envs>
       <env name="cors.allowedOrigins" value="http://localhost:3000" />
-      <env name="DB_PASSWORD" value="pbl1mbl3S" />
+      <env name="DB_PASSWORD" value="pbl!mbl3S" />
       <env name="DB_URL" value="jdbc:postgresql://localhost:5432/future_education_paradigm" />
       <env name="DB_USERNAME" value="postgres" />
       <env name="JWT_SECRET" value="andthemeekshallinherittheearth" />
