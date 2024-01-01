@@ -1,6 +1,7 @@
 package com.futuredyme.DomainData.EducationScheduling.School;
 
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
+import com.futuredyme.Algorithms.QueueTree.WorkerPoolManager;
 import com.futuredyme.DomainData.EducationScheduling.Boxes.CycleBoxRegistryReadOnly;
 import com.futuredyme.DomainData.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
@@ -111,8 +112,8 @@ public class CycleTaskQueueBuilder implements TaskQueueBuilder<CycleFactory, Cyc
     }
 
     @Override
-    public Map<TaskBatch<CycleFactory, CycleWorkerGrouping>, TessellationBox<CycleFactory, CycleWorkerGrouping>> getBatchToBoxMap() {
-        return  taskBatchMultiLayerCycleBoxMap;
+    public WorkerPoolManager<CycleFactory, CycleWorkerGrouping> getBatchToBoxMap() {
+        return new CycleFactoryWorkerPoolManager(taskBatchMultiLayerCycleBoxMap);
     }
 
 
