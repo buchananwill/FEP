@@ -1,24 +1,21 @@
 package com.futuredyme.DomainData.EducationScheduling.School;
 
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskBatch;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.Algorithms.QueueTree.WorkerPoolManager;
+import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.DomainData.EducationScheduling.Boxes.CycleBoxRegistryReadOnly;
 import com.futuredyme.DomainData.EducationScheduling.Boxes.MultiLayerCycleBox;
-import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleFactoryRegistryReadOnly;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskBatch;
-import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 
 import java.util.*;
 
-import static com.futuredyme.Sandbox.JuddCourseCacheFromDatabase.getYearGroupInt;
-
 public class CycleTaskQueueBuilder implements TaskQueueBuilder<CycleFactory, CycleWorkerGrouping> {
     private static final int ZERO_TOKEN_SIZE = 0;
-    private static final int LONG_ALLOCATION_LIMIT = 8;
     private final CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly;
     private final CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly;
     private final Set<TaskBatch<CycleFactory, CycleWorkerGrouping>> taskBatchSortedSet;
@@ -88,7 +85,7 @@ public class CycleTaskQueueBuilder implements TaskQueueBuilder<CycleFactory, Cyc
             if (currentTokenSize == ZERO_TOKEN_SIZE) {
                 return;
             }
-            ;
+
 
             // Acquiring data to set up a new auction.
             List<? extends CycleFactory> factoriesMatchingThisTokenSize = factoriesForBox.stream()
