@@ -1,6 +1,5 @@
 package com.futuredyme.Algorithms.HungarianAuction.TaskElements;
 
-import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 
 import java.util.Objects;
@@ -15,15 +14,6 @@ public class DoNothingTask<T extends TaskSource<T,W>, W extends WorkerGrouping<T
     public DoNothingTask(int taskSize) {
         super(null, new EntryToken<>(taskSize));
         this.id = doNothingTaskCounter.incrementAndGet();
-    }
-
-    @Override
-    public void tenderCosts(Set<Worker<T,W>> unassignedWorkers) {
-        for (Worker<T,W> worker:unassignedWorkers
-        ) {
-            TaskCost cost = new TaskCost(0);
-            modifyValueSum(worker, cost.getFinalValue());
-        }
     }
 
     @Override
