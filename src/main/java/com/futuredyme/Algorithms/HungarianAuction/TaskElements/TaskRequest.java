@@ -1,6 +1,5 @@
 package com.futuredyme.Algorithms.HungarianAuction.TaskElements;
 
-import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 
 import java.util.*;
@@ -89,12 +88,8 @@ public class TaskRequest<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W
         return Collections.unmodifiableMap(new HashMap<>(mapWorkerGroupingTaskCost));
     }
 
-    public boolean removeWorkerGroupingOffer(WorkerGrouping<T,W> tWorker) {
-        return (mapWorkerGroupingTaskCost.remove(tWorker)!=null);
-    }
-
-    public boolean noFiniteCostOffered() {
-        return mapWorkerGroupingTaskCost.values().stream().allMatch(taskCost -> taskCost.getFinalValue()==Double.POSITIVE_INFINITY);
+    public void removeWorkerGroupingOffer(WorkerGrouping<T,W> tWorker) {
+        mapWorkerGroupingTaskCost.remove(tWorker);
     }
 
     public EntryToken<T,W> getEntryToken() {
