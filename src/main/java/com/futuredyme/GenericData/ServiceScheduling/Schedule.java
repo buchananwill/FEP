@@ -92,14 +92,6 @@ public class Schedule {
         this.fromDate = fromDate;
     }
 
-    public Set<ServiceProductSeries> getServiceProductCycles() {
-        return serviceProductSeries;
-    }
-
-    public void setServiceProductCycles(Set<ServiceProductSeries> serviceProductSeries) {
-        this.serviceProductSeries = serviceProductSeries;
-    }
-
     public LocalDateTime getCreationDateTime() {
         return creationDateTime;
     }
