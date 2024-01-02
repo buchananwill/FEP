@@ -56,17 +56,16 @@ public class ServiceProductSeriesEnrollment implements LongIdentifiable {
 
     protected void setUserPartyRole(UserPartyRole userPartyRole) {
         this.userPartyRole = userPartyRole;
-        serviceProductSeries.getServiceProducts().forEach(serviceProduct -> {
-                    serviceProduct.getCycleSubspanGroup().getCycleSubSpans().forEach(cycleSubspan -> serviceProductEnrollments.add(
-                                    new ServiceProductEnrollment(
-                                            this,
-                                            userPartyRole,
-                                            cycleSubspan,
-                                            serviceProduct.getSchedule()
-                                    )
-                            )
-                    );
-                }
+        serviceProductSeries.getServiceProducts().forEach(serviceProduct ->
+                        serviceProduct.getCycleSubspanGroup().getCycleSubSpans().forEach(cycleSubspan -> serviceProductEnrollments.add(
+                                new ServiceProductEnrollment(
+                                        this,
+                                        userPartyRole,
+                                        cycleSubspan,
+                                        serviceProduct.getSchedule()
+                                )
+                )
+        )
         );
     }
 

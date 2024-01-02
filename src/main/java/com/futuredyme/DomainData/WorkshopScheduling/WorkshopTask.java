@@ -3,7 +3,6 @@ package com.futuredyme.DomainData.WorkshopScheduling;
 
 import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.Asset;
 import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
-import com.futuredyme.GenericData.Services.ServiceProductType;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
