@@ -1,6 +1,6 @@
 package com.futuredyme.GenericData.CarouselScheduling;
 
-import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
+import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
 import jakarta.persistence.*;
 
 import java.util.Objects;
@@ -12,7 +12,7 @@ import java.util.Objects;
         name = CarouselOrderItem.GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "carouselOrder", subgraph = "carouselOrder.subgraph"),
-                @NamedAttributeNode(value = "serviceProductCycleSchema", subgraph = "serviceProduceCycleSchema.subgraph"),
+                @NamedAttributeNode(value = "serviceProductSeriesSchema", subgraph = "serviceProduceCycleSchema.subgraph"),
                 @NamedAttributeNode(value = "preferencePosition"),
                 @NamedAttributeNode(value = "active"),
                 @NamedAttributeNode(value = "assignedCarouselOption", subgraph = "assignedCarouselOption.subgraph")
@@ -84,7 +84,7 @@ public class CarouselOrderItem {
 
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "service_product_cycle_schema_id")
-    private ServiceProductCycleSchema serviceProductCycleSchema;
+    private ServiceProductSeriesSchema serviceProductSeriesSchema;
 
     /**
      * Preference Position is one-indexed.
@@ -105,8 +105,8 @@ public class CarouselOrderItem {
     public CarouselOrderItem() {
     }
 
-    public CarouselOrderItem(ServiceProductCycleSchema serviceProductCycleSchema, CarouselOrder carouselOrder) {
-        setCourse(serviceProductCycleSchema);
+    public CarouselOrderItem(ServiceProductSeriesSchema serviceProductSeriesSchema, CarouselOrder carouselOrder) {
+        setCourse(serviceProductSeriesSchema);
         setServiceProductCycleOrder(carouselOrder);
         carouselOrder.getOrderItems().add(this);
         setActive(true);
@@ -117,7 +117,7 @@ public class CarouselOrderItem {
     }
 
     public void setAssignedCarousel(Carousel assignedCarousel) {
-        this.assignedCarouselOption = assignedCarousel.getOption(serviceProductCycleSchema.getServiceProductType());
+        this.assignedCarouselOption = assignedCarousel.getOption(serviceProductSeriesSchema.getServiceProductType());
     }
 
     public boolean isActive() {
@@ -140,12 +140,12 @@ public class CarouselOrderItem {
         this.carouselOrder = carouselOrder;
     }
 
-    public ServiceProductCycleSchema getserviceProductCycleSchema() {
-        return serviceProductCycleSchema;
+    public ServiceProductSeriesSchema getserviceProductCycleSchema() {
+        return serviceProductSeriesSchema;
     }
 
-    public void setCourse(ServiceProductCycleSchema serviceProductCycleSchema) {
-        this.serviceProductCycleSchema = serviceProductCycleSchema;
+    public void setCourse(ServiceProductSeriesSchema serviceProductSeriesSchema) {
+        this.serviceProductSeriesSchema = serviceProductSeriesSchema;
     }
 
     public int getPreferencePosition() {
@@ -168,11 +168,11 @@ public class CarouselOrderItem {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof CarouselOrderItem that)) return false;
-        return Objects.equals(carouselOrder, that.getCarouselOrder()) && Objects.equals(serviceProductCycleSchema, that.getserviceProductCycleSchema());
+        return Objects.equals(carouselOrder, that.getCarouselOrder()) && Objects.equals(serviceProductSeriesSchema, that.getserviceProductCycleSchema());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(carouselOrder, serviceProductCycleSchema);
+        return Objects.hash(carouselOrder, serviceProductSeriesSchema);
     }
 }

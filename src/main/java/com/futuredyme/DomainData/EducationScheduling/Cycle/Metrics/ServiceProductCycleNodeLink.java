@@ -1,7 +1,7 @@
 package com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics;
 
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanGroup;
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
 
@@ -12,7 +12,7 @@ import java.util.Objects;
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "queueTreeNode"),
-                @NamedAttributeNode(value = "serviceProductCycle", subgraph = "serviceProductCycle.subgraph"),
+                @NamedAttributeNode(value = "serviceProductSeries", subgraph = "serviceProductCycle.subgraph"),
         },
         subgraphs = {
                 @NamedSubgraph(
@@ -40,7 +40,7 @@ public class ServiceProductCycleNodeLink {
 
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "service_product_cycle_id", nullable = false)
-    private ServiceProductCycle serviceProductCycle;
+    private ServiceProductSeries serviceProductSeries;
 
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "outcome_id")
@@ -49,10 +49,10 @@ public class ServiceProductCycleNodeLink {
     @Column(name = AcademicConstants.SERVICEPRODUCTCYCLENODELINK_COLUMN_SERVICEPRODUCTCYCLETOSTRING_NAME)
     private String serviceProductCycleToString;
 
-    public ServiceProductCycleNodeLink(ServiceProductCycle serviceProductCycle, CycleSubspanGroup cycleSubspanGroup) {
-        this.serviceProductCycle = serviceProductCycle;
+    public ServiceProductCycleNodeLink(ServiceProductSeries serviceProductSeries, CycleSubspanGroup cycleSubspanGroup) {
+        this.serviceProductSeries = serviceProductSeries;
         this.outcome = cycleSubspanGroup;
-        this.serviceProductCycleToString = serviceProductCycle.toString();
+        this.serviceProductCycleToString = serviceProductSeries.toString();
     }
 
     public ServiceProductCycleNodeLink() {
@@ -78,26 +78,26 @@ public class ServiceProductCycleNodeLink {
 
     @Override
     public int hashCode() {
-        return Objects.hash(queueTreeNode, serviceProductCycle);
+        return Objects.hash(queueTreeNode, serviceProductSeries);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ServiceProductCycleNodeLink that)) return false;
-        return Objects.equals(queueTreeNode, that.getQueueTreeNode()) && Objects.equals(serviceProductCycle, that.getServiceProductCycle());
+        return Objects.equals(queueTreeNode, that.getQueueTreeNode()) && Objects.equals(serviceProductSeries, that.getServiceProductCycle());
     }
 
     public QueueTreeNode getQueueTreeNode() {
         return queueTreeNode;
     }
 
-    public ServiceProductCycle getServiceProductCycle() {
-        return serviceProductCycle;
+    public ServiceProductSeries getServiceProductCycle() {
+        return serviceProductSeries;
     }
 
-    protected ServiceProductCycleNodeLink setServiceProductCycle(ServiceProductCycle serviceProductCycle) {
-        this.serviceProductCycle = serviceProductCycle;
+    protected ServiceProductCycleNodeLink setServiceProductCycle(ServiceProductSeries serviceProductSeries) {
+        this.serviceProductSeries = serviceProductSeries;
         return this;
     }
 

@@ -25,9 +25,9 @@ import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanJoin;
 import com.futuredyme.GenericData.CarouselScheduling.CarouselOrderItem;
 import com.futuredyme.GenericData.ServiceScheduling.Schedule;
 import com.futuredyme.GenericData.Schema.DeliveryAllocation;
-import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProductCycle;
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProductCycleEnrollment;
+import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
+import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeriesEnrollment;
 import com.futuredyme.GenericData.ServiceScheduling.ServiceProductEnrollment;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
@@ -139,9 +139,9 @@ public class BuildTimetableFromDatabase {
 
     private void manuallyCheckProductEnrollments() {
         Map<Party, List<ServiceProductEnrollment>> collect = cycleRegistry.getAllLessonCycles().stream()
-                .map(ServiceProductCycle::getServiceProductCycleEnrollments)
+                .map(ServiceProductSeries::getServiceProductCycleEnrollments)
                 .flatMap(List::stream)
-                .map(ServiceProductCycleEnrollment::getServiceProductEnrollments)
+                .map(ServiceProductSeriesEnrollment::getServiceProductEnrollments)
                 .flatMap(Set::stream)
                 .filter(serviceProductEnrollment -> serviceProductEnrollment.getSchedule().equals(this.schedule))
                 .collect(Collectors.groupingBy(ServiceProductEnrollment::getParty));
@@ -166,24 +166,25 @@ public class BuildTimetableFromDatabase {
                         Set<CanTessellate<CycleFactory, CycleWorkerGrouping>> contentsIncludingParents = childBox.getCompletedCanTessellatesIncludingParents();
 
                         for (CanTessellate<CycleFactory, CycleWorkerGrouping> canTessellate : contentsIncludingParents) {
-                            if (canTessellate instanceof ServiceProductCycle serviceProductCycle) {
-                                ServiceProductType serviceProductType = serviceProductCycle.getServiceProductCycleSchema().getServiceProductType();
+                            if (canTessellate instanceof CycleTessellatable cycleTessellatable) {
+                                ServiceProductSeries serviceProductSeries = cycleTessellatable.getServiceProductSeries();
+                                ServiceProductType serviceProductType = serviceProductSeries.getServiceProductCycleSchema().getServiceProductType();
                                 if (serviceProductType.getName().equals(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)) {
                                     CarouselCycleFactory carouselFactory = cycleFactoryRegistry.getFactories().stream().filter(cycleFactory -> cycleFactory.getServiceProductCycleSchema().getServiceProductType().equals(serviceProductType)).map(cycleFactory -> {
                                         if (cycleFactory instanceof CarouselCycleFactory carouselCycleFactory) return carouselCycleFactory;
                                         else throw new IllegalStateException("Should be a carousel factory...");
-                                    }).filter(carouselCycleFactory -> carouselCycleFactory.build().equals(serviceProductCycle)).findFirst().orElseThrow();
+                                    }).filter(carouselCycleFactory -> carouselCycleFactory.build().equals(serviceProductSeries)).findFirst().orElseThrow();
                                     Carousel carousel = carouselFactory.getCarousel();
                                     Optional<CarouselOrderItem> orderOptional = carouselListMap.get(carousel).stream().filter(serviceProductCycleOrderItem -> serviceProductCycleOrderItem.getCarouselOrder().getUserPartyRole().equals(userPartyRole)).findFirst();
                                     if (orderOptional.isPresent()){
                                         CarouselOrderItem orderMatchedToUser = orderOptional.get();
                                         CarouselOption carouselOption = orderMatchedToUser.getCarouselOption();
                                         CycleFactory cycleFactory = carouselOptionCycleFactoryMap.get(carouselOption);
-                                        ServiceProductCycle productCycle = cycleFactory.build();
+                                        ServiceProductSeries productCycle = cycleFactory.build();
                                         productCycle.addServiceUser(userPartyRole);
                                     }
                                 } else {
-                                    serviceProductCycle.addServiceUser(userPartyRole);
+                                    serviceProductSeries.addServiceUser(userPartyRole);
                                 }
                             }
                         }
@@ -212,7 +213,7 @@ public class BuildTimetableFromDatabase {
 
         Set<ServiceProductType> subjectProductTypeSet = serviceProductTypesByYearGroupProductType.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
 
-        Map<ServiceProductType, Set<ServiceProductCycleSchema>> serviceProductSchemasByServiceProductType = HibernateQuery.findServiceProductSchemasByServiceProductType(openSession, subjectProductTypeSet);
+        Map<ServiceProductType, Set<ServiceProductSeriesSchema>> serviceProductSchemasByServiceProductType = HibernateQuery.findServiceProductSchemasByServiceProductType(openSession, subjectProductTypeSet);
 
         List<UserPartyRole> studentRoleList = HibernateQuery.getStudentRoles(openSession);
 

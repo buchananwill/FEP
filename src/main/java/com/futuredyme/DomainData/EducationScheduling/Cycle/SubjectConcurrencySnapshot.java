@@ -1,6 +1,6 @@
 package com.futuredyme.DomainData.EducationScheduling.Cycle;
 
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
@@ -13,7 +13,7 @@ public interface SubjectConcurrencySnapshot {
 
     int getConcurrency(KnowledgeDomain subject, CycleSubspan cycleSubSpan);
 
-    Set<ServiceProductCycle> getCycleOverlaps(KnowledgeDomain subject, CycleSubspanGroup cycleSubSpanGroup);
+    Set<ServiceProductSeries> getCycleOverlaps(KnowledgeDomain subject, CycleSubspanGroup cycleSubSpanGroup);
 
     List<KnowledgeDomain> getAllSubjects();
 }

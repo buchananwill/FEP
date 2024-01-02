@@ -4,7 +4,7 @@ import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ServicePartyRole;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
@@ -127,7 +127,7 @@ public class SingleLayerCycleBox extends AbstractCycleBox {
 //        return "\n CycleSet{" + cyclesAsString + '}';
     }
 
-    public void addAll(Collection<ServiceProductCycle> serviceProductCycles) {
-        serviceProductCycles.forEach(this::add);
+    public void addAll(Collection<ServiceProductSeries> serviceProductSeries) {
+        serviceProductSeries.forEach(this::add);
     }
 }

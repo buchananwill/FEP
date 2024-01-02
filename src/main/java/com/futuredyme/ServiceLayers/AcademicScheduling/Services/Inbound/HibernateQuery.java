@@ -15,10 +15,10 @@ import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanJoin;
 import com.futuredyme.GenericData.CarouselScheduling.CarouselOrder;
 import com.futuredyme.GenericData.CarouselScheduling.CarouselOrderItem;
-import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
+import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.GenericData.Schema.DeliveryAllocation;
 import com.futuredyme.GenericData.ServiceScheduling.ServiceProduct;
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
 import com.futuredyme.GenericData.ServiceScheduling.ServiceProductDelivery;
 import com.futuredyme.GenericData.ServiceScheduling.ServiceProductEnrollment;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
@@ -131,11 +131,11 @@ public class HibernateQuery {
 
     }
 
-    public static Map<ServiceProductType, Set<ServiceProductCycleSchema>> findServiceProductSchemasByServiceProductType(Session openSession, Set<ServiceProductType> subjectProductTypeSet) {
-        Map<ServiceProductType, Set<ServiceProductCycleSchema>> productTypeSetMap = new HashMap<>();
+    public static Map<ServiceProductType, Set<ServiceProductSeriesSchema>> findServiceProductSchemasByServiceProductType(Session openSession, Set<ServiceProductType> subjectProductTypeSet) {
+        Map<ServiceProductType, Set<ServiceProductSeriesSchema>> productTypeSetMap = new HashMap<>();
 
-        RootGraph<ServiceProductCycleSchema> cycleSchemaRootGraph = openSession.createEntityGraph(ServiceProductCycleSchema.class, EntityGraphNames.SERVICE_PRODUCT_CYCLE_SCHEMA);
-        Query<ServiceProductCycleSchema> namedQuery = openSession.createNamedQuery("ServiceProductCycleSchema.findByServiceProductType", ServiceProductCycleSchema.class);
+        RootGraph<ServiceProductSeriesSchema> cycleSchemaRootGraph = openSession.createEntityGraph(ServiceProductSeriesSchema.class, EntityGraphNames.SERVICE_PRODUCT_SERIES_SCHEMA);
+        Query<ServiceProductSeriesSchema> namedQuery = openSession.createNamedQuery("ServiceProductCycleSchema.findByServiceProductType", ServiceProductSeriesSchema.class);
         namedQuery.setParameter("serviceProductTypeSet", subjectProductTypeSet);
         namedQuery.setEntityGraph(cycleSchemaRootGraph, GraphSemantic.FETCH);
         namedQuery.getResultList()
@@ -165,12 +165,12 @@ public class HibernateQuery {
                 .getResultStream().collect(Collectors.toSet());
     }
 
-    public static List<ServiceProductCycle> findServiceProductCyclesByScheduleId(Session session, Integer scheduleId) {
-        RootGraph<ServiceProductCycle> entityGraph = session.createEntityGraph(ServiceProductCycle.class, ServiceProductCycle.SERVICE_PRODUCT_CYCLE_GRAPH);
+    public static List<ServiceProductSeries> findServiceProductCyclesByScheduleId(Session session, Integer scheduleId) {
+        RootGraph<ServiceProductSeries> entityGraph = session.createEntityGraph(ServiceProductSeries.class, ServiceProductSeries.SERVICE_PRODUCT_CYCLE_GRAPH);
 
-        return session.createSelectionQuery("from ServiceProductCycle spc " +
+        return session.createSelectionQuery("from ServiceProductSeries spc " +
                         "join Schedule s on spc.schedule = s " +
-                "where s.id = :id", ServiceProductCycle.class)
+                "where s.id = :id", ServiceProductSeries.class)
                 .setParameter("id", scheduleId)
                 .setEntityGraph(entityGraph, GraphSemantic.FETCH)
                 .getResultList();
@@ -243,10 +243,10 @@ public class HibernateQuery {
                 .getResultList();
     }
 
-    public static List<ServiceProductCycle> findServiceProductCyclesById(Session session, Set<UUID> serviceProductCycleIds) {
-        RootGraph<ServiceProductCycle> entityGraph = session.createEntityGraph(ServiceProductCycle.class, ServiceProductCycle.SERVICE_PRODUCT_CYCLE_GRAPH);
-        return session.createSelectionQuery("from ServiceProductCycle spc " +
-                "where spc.id in :idSet", ServiceProductCycle.class)
+    public static List<ServiceProductSeries> findServiceProductCyclesById(Session session, Set<UUID> serviceProductCycleIds) {
+        RootGraph<ServiceProductSeries> entityGraph = session.createEntityGraph(ServiceProductSeries.class, ServiceProductSeries.SERVICE_PRODUCT_CYCLE_GRAPH);
+        return session.createSelectionQuery("from ServiceProductSeries spc " +
+                "where spc.id in :idSet", ServiceProductSeries.class)
                 .setParameter("idSet", serviceProductCycleIds)
                 .setEntityGraph(entityGraph, GraphSemantic.FETCH)
                 .getResultList();
@@ -255,7 +255,7 @@ public class HibernateQuery {
     public static Map<UUID, List<DeliveryAllocation>> findDeliveryAllocationsByServiceProductCycleSchemaIds(Session session, Set<UUID> serviceProductCycleSchemaIds) {
         RootGraph<DeliveryAllocation> entityGraph = session.createEntityGraph(DeliveryAllocation.class, DeliveryAllocation.SPAN_ALLOCATION_GRAPH);
         List<DeliveryAllocation> deliveryAllocationList = session.createSelectionQuery("from DeliveryAllocation sa " +
-                        "join ServiceProductCycleSchema spcs on sa.serviceProductCycleSchema.id = spcs.id " +
+                        "join ServiceProductSeriesSchema spcs on sa.serviceProductCycleSchema.id = spcs.id " +
                         "where spcs.id in :idSet", DeliveryAllocation.class)
                 .setEntityGraph(entityGraph, GraphSemantic.FETCH)
                 .setParameter("idSet", serviceProductCycleSchemaIds)
@@ -329,7 +329,7 @@ public class HibernateQuery {
         RootGraph<ServiceProductDelivery> entityGraph = session.createEntityGraph(ServiceProductDelivery.class, ServiceProductDelivery.SERVICE_PRODUCT_DELIVERY_GRAPH);
         return session.createSelectionQuery("from ServiceProductDelivery spd " +
                         "join ServiceProduct sp on spd.serviceProduct = sp " +
-                        "join ServiceProductCycle spc on sp.serviceProductCycle = spc " +
+                        "join ServiceProductSeries spc on sp.serviceProductCycle = spc " +
                         "where spc.id in :idSet", ServiceProductDelivery.class)
                 .setParameter("idSet", serviceProductCycleIdSet)
                 .setEntityGraph(entityGraph, GraphSemantic.FETCH)

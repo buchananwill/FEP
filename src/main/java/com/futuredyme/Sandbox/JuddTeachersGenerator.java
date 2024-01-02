@@ -8,7 +8,7 @@ import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
 import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderPartyRole;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
-import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
+import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.GenericData.Services.ServiceProductType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
@@ -37,8 +37,8 @@ public class JuddTeachersGenerator {
 
         try (Session session = sessionFactory.openSession()) {
             Transaction transaction = session.beginTransaction();
-            List<ServiceProductCycleSchema> serviceProductCycleSchemaList = session.createSelectionQuery("from ServiceProductCycleSchema ", ServiceProductCycleSchema.class).getResultList();
-            CourseCache courseCache = new JuddCourseCacheFromDatabase(serviceProductCycleSchemaList);
+            List<ServiceProductSeriesSchema> serviceProductSeriesSchemaList = session.createSelectionQuery("from ServiceProductSeriesSchema ", ServiceProductSeriesSchema.class).getResultList();
+            CourseCache courseCache = new JuddCourseCacheFromDatabase(serviceProductSeriesSchemaList);
             division = AcademicDataService.getUniquelyNamedEntityByName(session, PartyTypes.ORGANISATION_DIVISION_GROUP_TYPE_NAME, PartyGroupType.class);
             department = AcademicDataService.getUniquelyNamedEntityByName(session, PartyTypes.DEPARTMENT_TYPE_NAME, PartyGroupType.class);
 
@@ -147,13 +147,13 @@ public class JuddTeachersGenerator {
         allTeachers.putAll(TEACHER_NUMBERS_2);
         allTeachers.putAll(TEACHER_NUMBERS_3);
 
-        Set<ServiceProductCycleSchema> allCourses = courseCache.getAllCourses();
+        Set<ServiceProductSeriesSchema> allCourses = courseCache.getAllCourses();
 
-        Map<KnowledgeDomain, List<ServiceProductCycleSchema>> knowledgeDomainListMap = allCourses.stream().collect(Collectors.groupingBy(serviceProductCycleSchema -> serviceProductCycleSchema.getServiceProductType().getKnowledgeDomain()));
+        Map<KnowledgeDomain, List<ServiceProductSeriesSchema>> knowledgeDomainListMap = allCourses.stream().collect(Collectors.groupingBy(serviceProductCycleSchema -> serviceProductCycleSchema.getServiceProductType().getKnowledgeDomain()));
 
-        Map<List<ServiceProductCycleSchema>, Set<ServiceProductType>> listSetMap = knowledgeDomainListMap.values().stream().collect(Collectors.toMap(
+        Map<List<ServiceProductSeriesSchema>, Set<ServiceProductType>> listSetMap = knowledgeDomainListMap.values().stream().collect(Collectors.toMap(
                 list -> list,
-                list -> list.stream().map(ServiceProductCycleSchema::getServiceProductType).collect(Collectors.toSet())
+                list -> list.stream().map(ServiceProductSeriesSchema::getServiceProductType).collect(Collectors.toSet())
         ));
         List<DepartmentInitContainer> responseList = new ArrayList<>();
 

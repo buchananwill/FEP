@@ -20,7 +20,7 @@ import com.futuredyme.GenericData.PhysicalEntities.Roles.*;
 import com.futuredyme.GenericData.Scheduling.Models.*;
 import com.futuredyme.GenericData.Schema.DeliveryAllocation;
 import com.futuredyme.GenericData.Schema.DeliveryAllocationSize;
-import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
+import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.GenericData.ServiceScheduling.*;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
@@ -99,13 +99,13 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(ServicePartyRole.class)
                 .addAnnotatedClass(ServiceProduct.class)
                 .addAnnotatedClass(ServiceCategory.class)
-                .addAnnotatedClass(ServiceProductCycle.class)
-                .addAnnotatedClass(ServiceProductCycleEnrollment.class)
+                .addAnnotatedClass(ServiceProductSeries.class)
+                .addAnnotatedClass(ServiceProductSeriesEnrollment.class)
                 .addAnnotatedClass(ServiceProductCycleMetric.class)
                 .addAnnotatedClass(ServiceProductCycleNodeLink.class)
                 .addAnnotatedClass(ServiceProductEnrollment.class)
                 .addAnnotatedClass(ServiceProduct.class)
-                .addAnnotatedClass(ServiceProductCycleSchema.class)
+                .addAnnotatedClass(ServiceProductSeriesSchema.class)
                 .addAnnotatedClass(ServiceProductDelivery.class)
                 .addAnnotatedClass(ServiceProductType.class)
                 .addAnnotatedClass(ServiceProductTypeClosure.class)

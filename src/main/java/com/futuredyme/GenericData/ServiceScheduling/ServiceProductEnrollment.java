@@ -26,7 +26,7 @@ import java.util.Objects;
                 attributeNodes = {
                         @NamedAttributeNode(value = "schedule", subgraph = "schedule.subgraph"),
                         @NamedAttributeNode(value = "userPartyRole", subgraph = "userPartyRole.subgraph"),
-                        @NamedAttributeNode(value = "serviceProductCycleEnrollment", subgraph = "serviceProductCycleEnrollment.subgraph"),
+                        @NamedAttributeNode(value = "serviceProductSeriesEnrollment", subgraph = "serviceProductCycleEnrollment.subgraph"),
                         @NamedAttributeNode(value = "cycleSubspan", subgraph = "cycleSubspan.subgraph")
                 },
                 subgraphs = {
@@ -78,7 +78,7 @@ public class ServiceProductEnrollment {
 
     @ManyToOne(cascade = CascadeType.ALL, optional = false)
     @JoinColumn(name = "service_product_cycle_enrollment_id", nullable = false)
-    private ServiceProductCycleEnrollment serviceProductCycleEnrollment;
+    private ServiceProductSeriesEnrollment serviceProductSeriesEnrollment;
 
     @ManyToOne(cascade = CascadeType.ALL, optional = false)
     @JoinColumn(name = "cycle_subspan_id", nullable = false)
@@ -92,13 +92,13 @@ public class ServiceProductEnrollment {
     @JoinColumn(name = "party_id", nullable = false)
     private Party party;
 
-    public ServiceProductCycleEnrollment getServiceProductCycleEnrollment() {
-        return serviceProductCycleEnrollment;
+    public ServiceProductSeriesEnrollment getServiceProductCycleEnrollment() {
+        return serviceProductSeriesEnrollment;
     }
 
-    public void setServiceProductCycleEnrollment(ServiceProductCycleEnrollment serviceProductCycleEnrollment) {
-        this.serviceProductCycleEnrollment = serviceProductCycleEnrollment;
-        this.setSchedule(serviceProductCycleEnrollment.getServiceProductCycle().getSchedule());
+    public void setServiceProductCycleEnrollment(ServiceProductSeriesEnrollment serviceProductSeriesEnrollment) {
+        this.serviceProductSeriesEnrollment = serviceProductSeriesEnrollment;
+        this.setSchedule(serviceProductSeriesEnrollment.getServiceProductCycle().getSchedule());
     }
 
     public Party getParty() {
@@ -113,19 +113,19 @@ public class ServiceProductEnrollment {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ServiceProductEnrollment that)) return false;
-        return Objects.equals(schedule, that.getSchedule()) && Objects.equals(serviceProductCycleEnrollment, that.getServiceProductCycleEnrollment()) && Objects.equals(cycleSubspan, that.getCycleSubspan()) && Objects.equals(userPartyRole, that.getUserPartyRole());
+        return Objects.equals(schedule, that.getSchedule()) && Objects.equals(serviceProductSeriesEnrollment, that.getServiceProductCycleEnrollment()) && Objects.equals(cycleSubspan, that.getCycleSubspan()) && Objects.equals(userPartyRole, that.getUserPartyRole());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(schedule, serviceProductCycleEnrollment, cycleSubspan, userPartyRole);
+        return Objects.hash(schedule, serviceProductSeriesEnrollment, cycleSubspan, userPartyRole);
     }
 
     public ServiceProductEnrollment() {
     }
 
-    public ServiceProductEnrollment(ServiceProductCycleEnrollment serviceProductCycleEnrollment, UserPartyRole userPartyRole, CycleSubspan cycleSubspan) {
-        setServiceProductCycleEnrollment(serviceProductCycleEnrollment);
+    public ServiceProductEnrollment(ServiceProductSeriesEnrollment serviceProductSeriesEnrollment, UserPartyRole userPartyRole, CycleSubspan cycleSubspan) {
+        setServiceProductCycleEnrollment(serviceProductSeriesEnrollment);
         setUserPartyRole(userPartyRole);
         setCycleSubspan(cycleSubspan);
     }

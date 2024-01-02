@@ -3,7 +3,7 @@ package com.futuredyme.ServiceLayers.AcademicScheduling.DTO;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderPartyRole;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
 import com.futuredyme.GenericData.Schema.DeliveryAllocation;
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
 import com.futuredyme.GenericData.ServiceScheduling.ServiceProductDelivery;
 import org.jetbrains.annotations.NotNull;
 
@@ -22,10 +22,10 @@ public record LessonCycleDTO(
         String subject,
         String id) {
 
-    public static LessonCycleDTO extractLessonCycleDTOWithMaps(ServiceProductCycle serviceProductCycle, Map<ServiceProductCycle, List<ServiceProductDelivery>> serviceProductCycleListMap, Map<ServiceProductCycle, UUID> serviceProductCycleToSchemaUUIDMap, Map<UUID, List<DeliveryAllocation>> deliveryAllocationsByServiceProductCycleSchemaIds) {
-        UUID schemaUUID = serviceProductCycleToSchemaUUIDMap.get(serviceProductCycle);
+    public static LessonCycleDTO extractLessonCycleDTOWithMaps(ServiceProductSeries serviceProductSeries, Map<ServiceProductSeries, List<ServiceProductDelivery>> serviceProductCycleListMap, Map<ServiceProductSeries, UUID> serviceProductCycleToSchemaUUIDMap, Map<UUID, List<DeliveryAllocation>> deliveryAllocationsByServiceProductCycleSchemaIds) {
+        UUID schemaUUID = serviceProductCycleToSchemaUUIDMap.get(serviceProductSeries);
         List<DeliveryAllocation> deliveryAllocations = deliveryAllocationsByServiceProductCycleSchemaIds.get(schemaUUID);
-        List<ServiceProductDelivery> serviceProductDeliveries = serviceProductCycleListMap.get(serviceProductCycle);
+        List<ServiceProductDelivery> serviceProductDeliveries = serviceProductCycleListMap.get(serviceProductSeries);
         Map<Integer, String> periodIdToVenuAssignmentUuidMap = serviceProductDeliveries.stream().map(ServiceProductDelivery::getCycleSubspan).map(CycleSubspan::getId)
                 .collect(Collectors.toMap(
                         key -> key,
@@ -33,11 +33,11 @@ public record LessonCycleDTO(
                 ));
         Integer requiredNumberOfPeriods = deliveryAllocations.stream().map(deliveryAllocation -> (deliveryAllocation.getSize() * deliveryAllocation.getCount())).reduce(Integer::sum).orElse(0);
 
-        String cycleName = ElectiveDTO.getSubjectDescription(serviceProductCycle.getServiceProductCycleSchema().getServiceProductType()) +
+        String cycleName = ElectiveDTO.getSubjectDescription(serviceProductSeries.getServiceProductCycleSchema().getServiceProductType()) +
                 ", Year " +
-                serviceProductCycle.getServiceProductCycleSchema().getKnowledgeLevel().getLevelOrdinal();
-        UUID id = serviceProductCycle.getId();
-        @NotNull String knowledgeDomain = serviceProductCycle.getServiceProductCycleSchema().getKnowledgeDomain().getName();
+                serviceProductSeries.getServiceProductCycleSchema().getKnowledgeLevel().getLevelOrdinal();
+        UUID id = serviceProductSeries.getId();
+        @NotNull String knowledgeDomain = serviceProductSeries.getServiceProductCycleSchema().getKnowledgeDomain().getName();
         List<Integer> list = serviceProductDeliveries.stream().map(ServiceProductDelivery::getProviderPartyRole).map(ProviderPartyRole::getId).toList();
         return new LessonCycleDTO(periodIdToVenuAssignmentUuidMap, new ArrayList<>(), list, requiredNumberOfPeriods, cycleName, knowledgeDomain, id.toString() );
     }

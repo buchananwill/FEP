@@ -3,8 +3,8 @@ package com.futuredyme.ServiceLayers.AcademicScheduling.DTO;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.QueueTreeNode;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
-import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 
@@ -54,8 +54,8 @@ public class QueueTreeNodeDto implements Serializable {
         int netFailureCount = failureCount - successCount + 1;
         Integer yearGroup = cycleNodeLinks.stream()
                 .map(ServiceProductCycleNodeLink::getServiceProductCycle)
-                .map(ServiceProductCycle::getServiceProductCycleSchema)
-                .map(ServiceProductCycleSchema::getKnowledgeLevel)
+                .map(ServiceProductSeries::getServiceProductCycleSchema)
+                .map(ServiceProductSeriesSchema::getKnowledgeLevel)
                 .map(KnowledgeLevel::getLevelOrdinal)
                 .findFirst().orElse(-1);
 
@@ -72,7 +72,7 @@ public class QueueTreeNodeDto implements Serializable {
                 new StringIntegerTuple(
                         knowledgeDomainListEntry.getKey().getName(),
                         knowledgeDomainListEntry.getValue().stream().map(ServiceProductCycleNodeLink::getServiceProductCycle)
-                                .map(ServiceProductCycle::getKnowledgeDomainBandwidthToken)
+                                .map(ServiceProductSeries::getKnowledgeDomainBandwidthToken)
                                 .distinct()
                                 .mapToInt(KnowledgeDomainBandwidthToken::getValue)
                                 .map(integer -> integer*taskSize).sum()

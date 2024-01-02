@@ -1,7 +1,7 @@
 package com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics;
 
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanGroup;
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
 
@@ -11,7 +11,7 @@ import java.util.Objects;
         name = ServiceProductCycleMetric.GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "serviceProductCycle", subgraph = "serviceProductCycle.subgraph"),
+                @NamedAttributeNode(value = "serviceProductSeries", subgraph = "serviceProductCycle.subgraph"),
                 @NamedAttributeNode(value = "infinityCostCount"),
                 @NamedAttributeNode(value = "finiteCostCount"),
                 @NamedAttributeNode(value = "cycleSubspanGroup", subgraph = "cycleSubspanGroup.subgraph")
@@ -51,7 +51,7 @@ public class ServiceProductCycleMetric {
     private Integer id;
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.PERSIST}, optional = false)
     @JoinColumn(name = "service_product_cycle_id", nullable = false)
-    private ServiceProductCycle serviceProductCycle;
+    private ServiceProductSeries serviceProductSeries;
 
     @Column(name = AcademicConstants.SERVICEPRODUCTCYCLEMETRIC_COLUMN_INFINITYCOSTCOUNT_NAME)
     private Integer infinityCostCount;
@@ -70,11 +70,11 @@ public class ServiceProductCycleMetric {
     public ServiceProductCycleMetric() {
     }
 
-    public ServiceProductCycleMetric(ServiceProductCycle serviceProductCycle, CycleSubspanGroup cycleSubspanGroup, Integer finiteCount, Integer infinityCount) {
+    public ServiceProductCycleMetric(ServiceProductSeries serviceProductSeries, CycleSubspanGroup cycleSubspanGroup, Integer finiteCount, Integer infinityCount) {
         this.cycleSubspanGroup = cycleSubspanGroup;
         this.infinityCostCount = infinityCount;
         this.finiteCostCount = finiteCount;
-        this.serviceProductCycle = serviceProductCycle;
+        this.serviceProductSeries = serviceProductSeries;
     }
 
     public Integer getFiniteCostCount() {
@@ -122,12 +122,12 @@ public class ServiceProductCycleMetric {
         return this;
     }
 
-    public ServiceProductCycle getServiceProductCycle() {
-        return serviceProductCycle;
+    public ServiceProductSeries getServiceProductCycle() {
+        return serviceProductSeries;
     }
 
-    public ServiceProductCycleMetric setServiceProductCycle(ServiceProductCycle serviceProductCycle) {
-        this.serviceProductCycle = serviceProductCycle;
+    public ServiceProductCycleMetric setServiceProductCycle(ServiceProductSeries serviceProductSeries) {
+        this.serviceProductSeries = serviceProductSeries;
         return this;
     }
 
@@ -135,11 +135,11 @@ public class ServiceProductCycleMetric {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ServiceProductCycleMetric that)) return false;
-        return Objects.equals(serviceProductCycle, that.getServiceProductCycle()) && Objects.equals(cycleSubspanGroup, that.getCycleSubspanGroup());
+        return Objects.equals(serviceProductSeries, that.getServiceProductCycle()) && Objects.equals(cycleSubspanGroup, that.getCycleSubspanGroup());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(serviceProductCycle, cycleSubspanGroup);
+        return Objects.hash(serviceProductSeries, cycleSubspanGroup);
     }
 }

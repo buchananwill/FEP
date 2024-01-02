@@ -8,8 +8,8 @@ import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleFactoryRegistryReadOnly;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceRequirement;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
-import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 
 import java.util.*;
@@ -22,9 +22,9 @@ public class EnrollStudentsHandler {
     private final CycleBoxCache cycleBoxRegistryReadOnly;
     private final CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly;
     private final ServiceProductCycleCache serviceProductCycleCache;
-    private final Map<UserPartyRole, List<ServiceProductCycleSchema>> personToElectivesMap;
+    private final Map<UserPartyRole, List<ServiceProductSeriesSchema>> personToElectivesMap;
 
-    public EnrollStudentsHandler(CycleBoxCache cycleBoxRegistryReadOnly, CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly, ServiceProductCycleCache serviceProductCycleCache, Map<UserPartyRole, List<ServiceProductCycleSchema>> personToElectivesMap) {
+    public EnrollStudentsHandler(CycleBoxCache cycleBoxRegistryReadOnly, CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly, ServiceProductCycleCache serviceProductCycleCache, Map<UserPartyRole, List<ServiceProductSeriesSchema>> personToElectivesMap) {
         this.cycleBoxRegistryReadOnly = cycleBoxRegistryReadOnly;
         this.cycleFactoryRegistryReadOnly = cycleFactoryRegistryReadOnly;
         this.serviceProductCycleCache = serviceProductCycleCache;
@@ -43,14 +43,14 @@ public class EnrollStudentsHandler {
             nextParent = nextParent.getParent();
         }
         Set<? extends CycleFactory> collect = new HashSet<>(cycleBoxHierarchy.stream().map(cycleFactoryRegistryReadOnly::getFactories).flatMap(List::stream).toList());
-        personSingleLayerCycleBox.getContentsIncludingParents().stream().map(cycleFactoryCanTessellate -> (ServiceProductCycle) cycleFactoryCanTessellate).forEach(lessonCycle -> serviceProductCycleCache.enrollPersonInCycle(userPartyRole, lessonCycle));
-        Map<Boolean, List<ServiceProductCycle>> isCarouselCycleMap = collect.stream().map(CycleFactory::build).collect(Collectors.groupingBy(lessonCycle -> lessonCycle.getServiceProductCycleSchema().getServiceProductType().getServiceCategory().getName().equals(CAROUSEL_SERVICE_PRODUCT_TYPE)));
-        List<ServiceProductCycle> serviceProductCycles = isCarouselCycleMap.get(false);
-        List<ServiceProductCycle> carouselCycles = isCarouselCycleMap.get(true);
+        personSingleLayerCycleBox.getContentsIncludingParents().stream().map(cycleFactoryCanTessellate -> (ServiceProductSeries) cycleFactoryCanTessellate).forEach(lessonCycle -> serviceProductCycleCache.enrollPersonInCycle(userPartyRole, lessonCycle));
+        Map<Boolean, List<ServiceProductSeries>> isCarouselCycleMap = collect.stream().map(CycleFactory::build).collect(Collectors.groupingBy(lessonCycle -> lessonCycle.getServiceProductCycleSchema().getServiceProductType().getServiceCategory().getName().equals(CAROUSEL_SERVICE_PRODUCT_TYPE)));
+        List<ServiceProductSeries> serviceProductSeries = isCarouselCycleMap.get(false);
+        List<ServiceProductSeries> carouselCycles = isCarouselCycleMap.get(true);
 
-        if (serviceProductCycles != null) {
-            for (ServiceProductCycle serviceProductCycle : serviceProductCycles) {
-                serviceProductCycleCache.enrollPersonInCycle(userPartyRole, serviceProductCycle);
+        if (serviceProductSeries != null) {
+            for (ServiceProductSeries serviceProductSeries : serviceProductSeries) {
+                serviceProductCycleCache.enrollPersonInCycle(userPartyRole, serviceProductSeries);
             }
         }
         if (carouselCycles != null) {
@@ -59,13 +59,13 @@ public class EnrollStudentsHandler {
     }
 
     // TODO Move this data call to the registry, not the builder.
-    private void enrollPersonInCarouselCycles(List<ServiceProductCycle> serviceProductCycleList, UserPartyRole userRole) {
-        if (serviceProductCycleList == null || serviceProductCycleList.isEmpty())
+    private void enrollPersonInCarouselCycles(List<ServiceProductSeries> serviceProductSeriesList, UserPartyRole userRole) {
+        if (serviceProductSeriesList == null || serviceProductSeriesList.isEmpty())
             return;
-        Set<ServiceProductCycleSchema> electiveServiceProductCycleSchemaSet = new HashSet<>(personToElectivesMap.get(userRole));
-        if (electiveServiceProductCycleSchemaSet.isEmpty()) return;
+        Set<ServiceProductSeriesSchema> electiveServiceProductSeriesSchemaSet = new HashSet<>(personToElectivesMap.get(userRole));
+        if (electiveServiceProductSeriesSchemaSet.isEmpty()) return;
         KnowledgeLevel currentServiceProductGroup = userRole.getServiceRequirements().stream().map(ServiceRequirement::getKnowledgeLevel).max(Comparator.comparing(KnowledgeLevel::getLevelOrdinal)).orElseThrow();
-        List<ServiceProductCycle> cyclesFromCarousel = cycleFactoryRegistryReadOnly.getCyclesFromCarousel(currentServiceProductGroup, electiveServiceProductCycleSchemaSet);
+        List<ServiceProductSeries> cyclesFromCarousel = cycleFactoryRegistryReadOnly.getCyclesFromCarousel(currentServiceProductGroup, electiveServiceProductSeriesSchemaSet);
         cyclesFromCarousel.forEach(lessonCycleFromCarousel -> {
             if (!lessonCycleFromCarousel.hasEnrolledUser(userRole))
                 serviceProductCycleCache.enrollPersonInCycle(userRole, lessonCycleFromCarousel);

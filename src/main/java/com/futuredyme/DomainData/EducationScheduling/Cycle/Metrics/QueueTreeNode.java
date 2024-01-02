@@ -3,7 +3,7 @@ package com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanGroup;
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
 import com.futuredyme.Algorithms.HungarianAuction.Method.Assignment;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.*;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
@@ -199,9 +199,9 @@ public class QueueTreeNode {
     @PrePersist
     public void prePersist() {
         for (ServiceProductCycleNodeLink serviceProductCycleNodeLink : getServiceProductCycleNodeLinks()) {
-            ServiceProductCycle serviceProductCycle = serviceProductCycleNodeLink.getServiceProductCycle();
-            if (serviceProductCycle.getSchedule() == null) {
-                serviceProductCycle.setSchedule(this.getBuildMetric().getSchedule());
+            ServiceProductSeries serviceProductSeries = serviceProductCycleNodeLink.getServiceProductCycle();
+            if (serviceProductSeries.getSchedule() == null) {
+                serviceProductSeries.setSchedule(this.getBuildMetric().getSchedule());
             }
         }
     }

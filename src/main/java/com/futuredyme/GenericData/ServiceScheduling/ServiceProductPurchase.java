@@ -22,7 +22,7 @@ import java.util.Objects;
                 attributeNodes = {
                         @NamedAttributeNode(value = "schedule", subgraph = "schedule.subgraph"),
                         @NamedAttributeNode(value = "userPartyRole", subgraph = "userPartyRole.subgraph"),
-                        @NamedAttributeNode(value = "serviceProductCyclePurchase", subgraph = "serviceProductCyclePurchase.subgraph"),
+                        @NamedAttributeNode(value = "serviceProductSeriesPurchase", subgraph = "serviceProductCyclePurchase.subgraph"),
                         @NamedAttributeNode(value = "cycleSubspan", subgraph = "cycleSubspan.subgraph")
                 },
                 subgraphs = {
@@ -78,7 +78,7 @@ public class ServiceProductPurchase {
 
     @ManyToOne(cascade = CascadeType.ALL, optional = false)
     @JoinColumn(name = "service_product_cycle_purchase_id", nullable = false)
-    private ServiceProductCyclePurchase serviceProductCyclePurchase;
+    private ServiceProductSeriesPurchase serviceProductSeriesPurchase;
 
     @ManyToOne(cascade = CascadeType.ALL, optional = false)
     @JoinColumn(name = "cycle_subspan_id", nullable = false)
@@ -88,12 +88,12 @@ public class ServiceProductPurchase {
     @JoinColumn(name = "user_party_role_id", nullable = false)
     private UserPartyRole userPartyRole;
 
-    public ServiceProductCyclePurchase getServiceProductCyclePurchase() {
-        return serviceProductCyclePurchase;
+    public ServiceProductSeriesPurchase getServiceProductCyclePurchase() {
+        return serviceProductSeriesPurchase;
     }
 
-    public void setServiceProductCyclePurchase(ServiceProductCyclePurchase serviceProductCyclePurchase) {
-        this.serviceProductCyclePurchase = serviceProductCyclePurchase;
+    public void setServiceProductCyclePurchase(ServiceProductSeriesPurchase serviceProductSeriesPurchase) {
+        this.serviceProductSeriesPurchase = serviceProductSeriesPurchase;
     }
 
 
@@ -102,19 +102,19 @@ public class ServiceProductPurchase {
         if (this == o) return true;
         if (!(o instanceof ServiceProductPurchase that)) return false;
         return Objects.equals(schedule, that.getSchedule())
-                && Objects.equals(serviceProductCyclePurchase, that.getServiceProductCyclePurchase())
+                && Objects.equals(serviceProductSeriesPurchase, that.getServiceProductCyclePurchase())
                 && Objects.equals(cycleSubspan, that.getCycleSubspan());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(schedule, serviceProductCyclePurchase, cycleSubspan);
+        return Objects.hash(schedule, serviceProductSeriesPurchase, cycleSubspan);
     }
 
     public ServiceProductPurchase() {
     }
 
-    public ServiceProductPurchase(ServiceProductCyclePurchase serviceProductCycleEnrollment, UserPartyRole userPartyRole, CycleSubspan cycleSubspan) {
+    public ServiceProductPurchase(ServiceProductSeriesPurchase serviceProductCycleEnrollment, UserPartyRole userPartyRole, CycleSubspan cycleSubspan) {
         setServiceProductCyclePurchase(serviceProductCycleEnrollment);
         setUserPartyRole(userPartyRole);
         setCycleSubspan(cycleSubspan);

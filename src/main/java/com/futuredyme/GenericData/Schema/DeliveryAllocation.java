@@ -10,7 +10,7 @@ import java.util.Map;
         name = DeliveryAllocation.SPAN_ALLOCATION_GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "serviceProductCycleSchema", subgraph = "serviceProductCycleSchema.subgraph"),
+                @NamedAttributeNode(value = "serviceProductSeriesSchema", subgraph = "serviceProductCycleSchema.subgraph"),
                 @NamedAttributeNode(value = "deliveryAllocationSize", subgraph = "deliveryAllocationSize.subgraph"),
                 @NamedAttributeNode(value = "count")
         },
@@ -40,7 +40,7 @@ public class DeliveryAllocation {
     @GeneratedValue
     private Integer id;
     @ManyToOne(fetch = FetchType.LAZY)
-    private ServiceProductCycleSchema serviceProductCycleSchema;
+    private ServiceProductSeriesSchema serviceProductSeriesSchema;
     @Basic
     private DeliveryAllocationSize deliveryAllocationSize;
     @Basic
@@ -73,12 +73,12 @@ public class DeliveryAllocation {
     }
 
 
-    public ServiceProductCycleSchema getServiceProductCycleSchema() {
-        return serviceProductCycleSchema;
+    public ServiceProductSeriesSchema getServiceProductCycleSchema() {
+        return serviceProductSeriesSchema;
     }
 
-    public void setCourse(ServiceProductCycleSchema serviceProductCycleSchema) {
-        this.serviceProductCycleSchema = serviceProductCycleSchema;
+    public void setCourse(ServiceProductSeriesSchema serviceProductSeriesSchema) {
+        this.serviceProductSeriesSchema = serviceProductSeriesSchema;
     }
 
     public DeliveryAllocationSize getDeliveryAllocationSize() {

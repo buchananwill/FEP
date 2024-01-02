@@ -2,7 +2,7 @@ package com.futuredyme.GenericData.CarouselScheduling;
 
 import com.futuredyme.DomainData.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
 import com.futuredyme.GenericData.Interfaces.Nameable;
-import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
+import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.GenericData.Services.ServiceProductType;
@@ -105,7 +105,7 @@ public class Carousel implements Comparable<Carousel>, Nameable {
         return id;
     }
 
-    public Set<ServiceProductCycleSchema> getCarouselCourses() {
+    public Set<ServiceProductSeriesSchema> getCarouselCourses() {
         return carouselOptions.stream().map(CarouselOption::getServiceProductCycleSchema).collect(Collectors.toSet());
     }
 
@@ -115,9 +115,9 @@ public class Carousel implements Comparable<Carousel>, Nameable {
 
     public KnowledgeDomainBandwidthToken getBandwidthPerServiceProductCategory(KnowledgeDomain knowledgeDomain) {
         int bandwidthBreakPoint = AcademicConstants.ELECTIVES_TUTOR_GROUP_SIZE;
-        List<ServiceProductCycleSchema> cycleSchemas = carouselOptions.stream().map(CarouselOption::getServiceProductCycleSchema).filter(serviceProductCycleSchema -> serviceProductCycleSchema.getServiceProductType().getKnowledgeDomain().equals(knowledgeDomain)).toList();
+        List<ServiceProductSeriesSchema> cycleSchemas = carouselOptions.stream().map(CarouselOption::getServiceProductCycleSchema).filter(serviceProductCycleSchema -> serviceProductCycleSchema.getServiceProductType().getKnowledgeDomain().equals(knowledgeDomain)).toList();
         int totalBandwidth = 0;
-        for (ServiceProductCycleSchema cycleSchema : cycleSchemas) {
+        for (ServiceProductSeriesSchema cycleSchema : cycleSchemas) {
             int subscribersThisCycleSchema = getSubscribersByCourse(cycleSchema).size();
             int localBandwidth = (int) Math.ceil((double) subscribersThisCycleSchema / bandwidthBreakPoint);
             totalBandwidth += localBandwidth;
@@ -125,9 +125,9 @@ public class Carousel implements Comparable<Carousel>, Nameable {
         return new KnowledgeDomainBandwidthToken(UUID.randomUUID(), knowledgeDomain, this.knowledgeLevel, totalBandwidth);
     }
 
-    public Set<CarouselOrderItem> getSubscribersByCourse(ServiceProductCycleSchema serviceProductCycleSchema) {
+    public Set<CarouselOrderItem> getSubscribersByCourse(ServiceProductSeriesSchema serviceProductSeriesSchema) {
         return carouselOptions.stream()
-                .filter(carouselOption -> carouselOption.getServiceProductCycleSchema().equals(serviceProductCycleSchema))
+                .filter(carouselOption -> carouselOption.getServiceProductCycleSchema().equals(serviceProductSeriesSchema))
                 .flatMap(carouselOption -> carouselOption.getSubscribers().stream().filter(CarouselOrderItem::isActive))
                 .collect(Collectors.toSet());
     }
@@ -157,9 +157,9 @@ public class Carousel implements Comparable<Carousel>, Nameable {
         this.name = name;
     }
 
-    public void addAll(List<ServiceProductCycleSchema> list) {
+    public void addAll(List<ServiceProductSeriesSchema> list) {
         Set<CarouselOption> carouselOptions1 = carouselOptions;
-        for (ServiceProductCycleSchema schema : list) {
+        for (ServiceProductSeriesSchema schema : list) {
             CarouselOption carouselOption = new CarouselOption(this, schema);
             carouselOptions1.add(carouselOption);
         }

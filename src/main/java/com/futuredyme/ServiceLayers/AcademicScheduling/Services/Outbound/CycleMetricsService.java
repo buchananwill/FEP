@@ -9,7 +9,7 @@ import com.futuredyme.DomainData.EducationScheduling.School.BuildTimetableFromDa
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanJoin;
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.*;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
 import org.hibernate.Session;
@@ -46,9 +46,9 @@ public class CycleMetricsService {
 
             List<ServiceProductCycleNodeLink> nodeLinksByQueueTreeNodeIds = HibernateQuery.findNodeLinksByQueueTreeNodeIds(session, qTreeNodeIdSet);
 
-            Set<UUID> serviceProductCycleIdSet = nodeLinksByQueueTreeNodeIds.stream().map(ServiceProductCycleNodeLink::getServiceProductCycle).map(ServiceProductCycle::getId).collect(Collectors.toSet());
+            Set<UUID> serviceProductCycleIdSet = nodeLinksByQueueTreeNodeIds.stream().map(ServiceProductCycleNodeLink::getServiceProductCycle).map(ServiceProductSeries::getId).collect(Collectors.toSet());
 
-            List<ServiceProductCycle> serviceProductCyclesById = HibernateQuery.findServiceProductCyclesById(session, serviceProductCycleIdSet);
+            List<ServiceProductSeries> serviceProductCyclesById = HibernateQuery.findServiceProductCyclesById(session, serviceProductCycleIdSet);
 
             Map<QueueTreeNode, List<ServiceProductCycleNodeLink>> queueTreeNodeListMap = nodeLinksByQueueTreeNodeIds.stream().collect(Collectors.groupingBy(ServiceProductCycleNodeLink::getQueueTreeNode));
 
@@ -103,7 +103,7 @@ public class CycleMetricsService {
         try (Session session = sessionFactory.openSession()) {
 
             List<ServiceProductCycleMetric> serviceProductCycleMetrics = HibernateQuery.findServiceProductCycleMetricsByScheduleId(scheduleId, session);
-            Map<ServiceProductCycle, List<ServiceProductCycleMetric>> filteredCycleMetricsByServiceProductCycleId = serviceProductCycleMetrics.stream()
+            Map<ServiceProductSeries, List<ServiceProductCycleMetric>> filteredCycleMetricsByServiceProductCycleId = serviceProductCycleMetrics.stream()
                     .collect(Collectors.groupingBy(
                             ServiceProductCycleMetric::getServiceProductCycle)
                     )
@@ -127,7 +127,7 @@ public class CycleMetricsService {
         try (Session session = sessionFactory.openSession()) {
             RootGraph<ServiceProductCycleMetric> entityGraph = session.createEntityGraph(ServiceProductCycleMetric.class, ServiceProductCycleMetric.GRAPH);
             List<ServiceProductCycleMetric> serviceProductCycleMetrics = session.createSelectionQuery("from ServiceProductCycleMetric spcm " +
-                            "join ServiceProductCycle spc on spcm.serviceProductCycle = spc " +
+                            "join ServiceProductSeries spc on spcm.serviceProductCycle = spc " +
                             "where spc.id = :id", ServiceProductCycleMetric.class)
                     .setParameter("id", UUID.fromString(lessonCycleId))
                     .setEntityGraph(entityGraph, GraphSemantic.FETCH)

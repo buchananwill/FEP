@@ -1,9 +1,9 @@
 package com.futuredyme.DomainData.EducationScheduling.Cycle;
 
 import com.futuredyme.GenericData.CarouselScheduling.CarouselOption;
-import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
+import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.DomainData.EducationScheduling.Boxes.AbstractCycleBox;
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 
@@ -20,5 +20,5 @@ public interface CycleFactoryRegistryReadOnly {
 
     Set<CycleFactory> getFactories(KnowledgeDomain knowledgeDomain);
 
-    List<ServiceProductCycle> getCyclesFromCarousel(KnowledgeLevel currentServiceProductGroup, Set<ServiceProductCycleSchema> electives);
+    List<ServiceProductSeries> getCyclesFromCarousel(KnowledgeLevel currentServiceProductGroup, Set<ServiceProductSeriesSchema> electives);
 }

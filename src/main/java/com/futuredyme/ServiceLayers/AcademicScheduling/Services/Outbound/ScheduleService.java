@@ -33,11 +33,11 @@ public class ScheduleService {
         sessionFactory.inTransaction(session -> {
             List<ServiceProductDelivery> serviceProductDeliveriesByScheduleId = HibernateQuery.findServiceProductDeliveriesByScheduleId(session, scheduleId);
 
-            Map<ServiceProductCycle, List<ServiceProductDelivery>> serviceProductCycleListMap = serviceProductDeliveriesByScheduleId.stream().collect(Collectors.groupingBy(serviceProductDelivery -> serviceProductDelivery.getServiceProduct().getServiceProductCycle()));
+            Map<ServiceProductSeries, List<ServiceProductDelivery>> serviceProductCycleListMap = serviceProductDeliveriesByScheduleId.stream().collect(Collectors.groupingBy(serviceProductDelivery -> serviceProductDelivery.getServiceProduct().getServiceProductCycle()));
 
-            List<ServiceProductCycle> serviceProductCyclesById = HibernateQuery.findServiceProductCyclesById(session, serviceProductCycleListMap.keySet().stream().map(ServiceProductCycle::getId).collect(Collectors.toSet()));
+            List<ServiceProductSeries> serviceProductCyclesById = HibernateQuery.findServiceProductCyclesById(session, serviceProductCycleListMap.keySet().stream().map(ServiceProductSeries::getId).collect(Collectors.toSet()));
 
-            Map<ServiceProductCycle, UUID> serviceProductCycleToSchemaUUIDMap = serviceProductCyclesById.stream().collect(Collectors.toMap(
+            Map<ServiceProductSeries, UUID> serviceProductCycleToSchemaUUIDMap = serviceProductCyclesById.stream().collect(Collectors.toMap(
                     item -> item,
                     item -> item.getServiceProductCycleSchema().getId()
             ));
@@ -119,10 +119,10 @@ public class ScheduleService {
             replaceAllDeliveries(serviceProductList2, firstCycleSubspanGroup);
 
             // Retrieve the data for the Service Product Cycles.
-            Set<UUID> serviceProductCycleIdSet = serviceProducts.stream().map(ServiceProduct::getServiceProductCycle).map(ServiceProductCycle::getId).collect(Collectors.toSet());
-            List<ServiceProductCycle> serviceProductCyclesById = HibernateQuery.findServiceProductCyclesById(session, serviceProductCycleIdSet);
-            Map<ServiceProductCycle, List<ServiceProductDelivery>> serviceProductCycleListMap = HibernateQuery.findServiceProductDeliveriesByServiceProductCycleIdSet(session, serviceProductCycleIdSet).stream().collect(Collectors.groupingBy(spd -> spd.getServiceProduct().getServiceProductCycle()));
-            Map<ServiceProductCycle, UUID> serviceProductCycleToSchemaIdMap = serviceProductCycleListMap.keySet().stream().collect(Collectors.toMap(
+            Set<UUID> serviceProductCycleIdSet = serviceProducts.stream().map(ServiceProduct::getServiceProductCycle).map(ServiceProductSeries::getId).collect(Collectors.toSet());
+            List<ServiceProductSeries> serviceProductCyclesById = HibernateQuery.findServiceProductCyclesById(session, serviceProductCycleIdSet);
+            Map<ServiceProductSeries, List<ServiceProductDelivery>> serviceProductCycleListMap = HibernateQuery.findServiceProductDeliveriesByServiceProductCycleIdSet(session, serviceProductCycleIdSet).stream().collect(Collectors.groupingBy(spd -> spd.getServiceProduct().getServiceProductCycle()));
+            Map<ServiceProductSeries, UUID> serviceProductCycleToSchemaIdMap = serviceProductCycleListMap.keySet().stream().collect(Collectors.toMap(
                     Function.identity(),
                     serviceProductCycle -> serviceProductCycle.getServiceProductCycleSchema().getId()
             ));
@@ -221,7 +221,7 @@ public class ScheduleService {
         try {
             List<String> cellContentList = session.createSelectionQuery(
                             "select sptn " +
-                                    " from ServiceProductCycle as spc " +
+                                    " from ServiceProductSeries as spc " +
                                     "join spc.serviceProducts as sp " +
                                     "join spc.serviceProductCycleSchema as spcs " +
                                     "join spcs.serviceProductType.name as sptn " +

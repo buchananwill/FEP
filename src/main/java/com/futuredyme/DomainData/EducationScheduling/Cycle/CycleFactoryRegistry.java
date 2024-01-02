@@ -2,10 +2,10 @@ package com.futuredyme.DomainData.EducationScheduling.Cycle;
 
 import com.futuredyme.GenericData.CarouselScheduling.CarouselOption;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
+import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.DomainData.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.DomainData.EducationScheduling.Carousel.CarouselCycleFactory;
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 
 
@@ -56,7 +56,7 @@ public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
 
     // TODO Fix this method which won't actually work by isn't being called at the moment.
     @Override
-    public List<ServiceProductCycle> getCyclesFromCarousel(KnowledgeLevel knowledgeLevel, Set<ServiceProductCycleSchema> electives) {
+    public List<ServiceProductSeries> getCyclesFromCarousel(KnowledgeLevel knowledgeLevel, Set<ServiceProductSeriesSchema> electives) {
         return getFactories().stream()
                 .filter(cycleFactory -> cycleFactory.getServiceProductCycleSchema().getKnowledgeLevel().equals(knowledgeLevel))
                 .filter(cycleFactory -> electives.contains(cycleFactory.getServiceProductCycleSchema()))
@@ -67,13 +67,13 @@ public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
     public void putCyclesOnCarousel(CarouselCycleFactory carouselCycleFactory) {
         Set<CycleFactory> factories = carouselCycleFactory.getFactories();
         this.carouselFactorySetMap.put(carouselCycleFactory, factories);
-        Map<ServiceProductCycleSchema, CarouselOption> serviceProductCycleSchemaCarouselOptionMap = carouselCycleFactory.getCarousel().getOptions().stream().collect(Collectors.toMap(
+        Map<ServiceProductSeriesSchema, CarouselOption> serviceProductCycleSchemaCarouselOptionMap = carouselCycleFactory.getCarousel().getOptions().stream().collect(Collectors.toMap(
                 CarouselOption::getServiceProductCycleSchema,
                 option -> option
         ));
         for (CycleFactory factory : factories) {
-            ServiceProductCycleSchema serviceProductCycleSchema = factory.getServiceProductCycleSchema();
-            CarouselOption carouselOption = serviceProductCycleSchemaCarouselOptionMap.get(serviceProductCycleSchema);
+            ServiceProductSeriesSchema serviceProductSeriesSchema = factory.getServiceProductCycleSchema();
+            CarouselOption carouselOption = serviceProductCycleSchemaCarouselOptionMap.get(serviceProductSeriesSchema);
             carouselOptionCycleFactoryMap.put(carouselOption, factory);
         }
     }

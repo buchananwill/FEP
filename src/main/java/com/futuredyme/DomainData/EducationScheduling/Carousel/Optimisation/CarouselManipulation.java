@@ -1,7 +1,7 @@
 package com.futuredyme.DomainData.EducationScheduling.Carousel.Optimisation;
 
 import com.futuredyme.GenericData.CarouselScheduling.*;
-import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
+import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.Utils.CartesianProduct;
 import org.hibernate.Session;
 import org.jetbrains.annotations.NotNull;
@@ -18,13 +18,13 @@ public class CarouselManipulation {
 
     private final Map<Carousel, Set<CarouselOption>> carouselOptionHashMap = new HashMap<>();
 
-    private final Map<ServiceProductCycleSchema, Integer> individualSchemaPopularityMap = new HashMap<>();
+    private final Map<ServiceProductSeriesSchema, Integer> individualSchemaPopularityMap = new HashMap<>();
 
-    private final Map<CarouselOrder, Set<ServiceProductCycleSchema>> orderToSchemaSetMap = new HashMap<>();
+    private final Map<CarouselOrder, Set<ServiceProductSeriesSchema>> orderToSchemaSetMap = new HashMap<>();
 
-    private final Map<Set<ServiceProductCycleSchema>, Integer> schemaCombinationPopularityMap = new HashMap<>();
+    private final Map<Set<ServiceProductSeriesSchema>, Integer> schemaCombinationPopularityMap = new HashMap<>();
     private final Map<CarouselOption, Set<CarouselOrderItem>> balancedCarouselOptionMap = new HashMap<>();
-    private final Map<Set<ServiceProductCycleSchema>, Set<Set<CarouselOption>>> fungibleOptionSetMap = new HashMap<>();
+    private final Map<Set<ServiceProductSeriesSchema>, Set<Set<CarouselOption>>> fungibleOptionSetMap = new HashMap<>();
     private final Map<CarouselOrder, List<CarouselOrderItem>> serviceProductCycleOrderListMap;
 
     public CarouselManipulation(List<CarouselOption> carouselOptionList, List<CarouselOrderItem> activeOrderList) {
@@ -33,10 +33,10 @@ public class CarouselManipulation {
         serviceProductCycleOrderListMap = activeOrderList.stream().collect(Collectors.groupingBy(CarouselOrderItem::getCarouselOrder));
 
         serviceProductCycleOrderListMap.forEach((key, value) -> {
-            Set<ServiceProductCycleSchema> serviceProductCycleSchemas = mapOrderToSchemaSet(key);
-            orderToSchemaSetMap.put(key, serviceProductCycleSchemas);
-            schemaCombinationPopularityMap.merge(serviceProductCycleSchemas, 1, Integer::sum);
-            serviceProductCycleSchemas.forEach(schema -> individualSchemaPopularityMap.merge(schema, 1, Integer::sum));
+            Set<ServiceProductSeriesSchema> serviceProductSeriesSchemas = mapOrderToSchemaSet(key);
+            orderToSchemaSetMap.put(key, serviceProductSeriesSchemas);
+            schemaCombinationPopularityMap.merge(serviceProductSeriesSchemas, 1, Integer::sum);
+            serviceProductSeriesSchemas.forEach(schema -> individualSchemaPopularityMap.merge(schema, 1, Integer::sum));
         });
 
 
@@ -79,10 +79,10 @@ public class CarouselManipulation {
     private Comparator<CarouselOrder> getCarouselSplittingComparator() {
         return (order1, order2) -> {
             Comparator<CarouselOrder> carouselBalancingComparator = getCarouselBalancingComparator();
-            Set<ServiceProductCycleSchema> schemaSet1 = orderToSchemaSetMap.get(order1);
-            Set<ServiceProductCycleSchema> schemaSet2 = orderToSchemaSetMap.get(order2);
+            Set<ServiceProductSeriesSchema> schemaSet1 = orderToSchemaSetMap.get(order1);
+            Set<ServiceProductSeriesSchema> schemaSet2 = orderToSchemaSetMap.get(order2);
 
-            Comparator<Set<ServiceProductCycleSchema>> comparatorOnLowestPopularitySchema = getComparatorOnLowestPopularitySchema();
+            Comparator<Set<ServiceProductSeriesSchema>> comparatorOnLowestPopularitySchema = getComparatorOnLowestPopularitySchema();
             int compare = comparatorOnLowestPopularitySchema.compare(schemaSet1, schemaSet2);
             if (compare != 0) return compare;
             else return carouselBalancingComparator.compare(order1, order2);
@@ -90,7 +90,7 @@ public class CarouselManipulation {
         };
     }
 
-    private Comparator<Set<ServiceProductCycleSchema>> getComparatorOnLowestPopularitySchema() {
+    private Comparator<Set<ServiceProductSeriesSchema>> getComparatorOnLowestPopularitySchema() {
         return (schemaSet1, schemaSet2) -> {
             int lowestPopularity1 = schemaSet1.stream().mapToInt(individualSchemaPopularityMap::get).min().orElse(0);
             int lowestPopularity2 = schemaSet2.stream().mapToInt(individualSchemaPopularityMap::get).min().orElse(0);
@@ -140,12 +140,12 @@ public class CarouselManipulation {
         while (carouselOptionCartesianProduct.hasNextList()) {
             Set<CarouselOption> carouselOptionsSet = carouselOptionCartesianProduct.getNextList().stream().filter(Objects::nonNull).collect(Collectors.toSet());
             if (carouselOptionsSet.isEmpty()) continue;
-            Set<ServiceProductCycleSchema> serviceProductCycleSchemaSet = carouselOptionsSet.stream().map(CarouselOption::getServiceProductCycleSchema).collect(Collectors.toSet());
-            fungibleOptionSetMap.computeIfAbsent(serviceProductCycleSchemaSet, k -> new HashSet<>()).add(carouselOptionsSet);
+            Set<ServiceProductSeriesSchema> serviceProductSeriesSchemaSet = carouselOptionsSet.stream().map(CarouselOption::getServiceProductCycleSchema).collect(Collectors.toSet());
+            fungibleOptionSetMap.computeIfAbsent(serviceProductSeriesSchemaSet, k -> new HashSet<>()).add(carouselOptionsSet);
         }
     }
 
-    private Set<ServiceProductCycleSchema> mapOrderToSchemaSet(CarouselOrder order) {
+    private Set<ServiceProductSeriesSchema> mapOrderToSchemaSet(CarouselOrder order) {
         return serviceProductCycleOrderListMap.get(order).stream().map(CarouselOrderItem::getserviceProductCycleSchema).collect(Collectors.toSet());
     }
 
@@ -156,31 +156,31 @@ public class CarouselManipulation {
 
         return (order1, order2) -> {
             if (order1.equals(order2)) return 0;
-            Set<ServiceProductCycleSchema> serviceProductCycleSchemaSet1 = orderToSchemaSetMap.get(order1);
-            Set<ServiceProductCycleSchema> serviceProductCycleSchemaSet2 = orderToSchemaSetMap.get(order2);
+            Set<ServiceProductSeriesSchema> serviceProductSeriesSchemaSet1 = orderToSchemaSetMap.get(order1);
+            Set<ServiceProductSeriesSchema> serviceProductSeriesSchemaSet2 = orderToSchemaSetMap.get(order2);
 
-            if (serviceProductCycleSchemaSet1 == null || serviceProductCycleSchemaSet2 == null)
+            if (serviceProductSeriesSchemaSet1 == null || serviceProductSeriesSchemaSet2 == null)
                 throw new IllegalStateException("Why no schemas?");
 
-            Comparator<Set<ServiceProductCycleSchema>> countFungibleAlternativesComparison = getOptionSetSizeComparison();
+            Comparator<Set<ServiceProductSeriesSchema>> countFungibleAlternativesComparison = getOptionSetSizeComparison();
 
             // Then try comparing by the popularity of each combination.
-            Comparator<Set<ServiceProductCycleSchema>> comparatorOnCombinationPopularity = getComparatorOnCombinationPopularity();
+            Comparator<Set<ServiceProductSeriesSchema>> comparatorOnCombinationPopularity = getComparatorOnCombinationPopularity();
 
             // Then try comparing individual schemas
-            Comparator<Set<ServiceProductCycleSchema>> comparatorOnHighestPopularitySchema = getComparatorOnHighestPopularitySchema();
+            Comparator<Set<ServiceProductSeriesSchema>> comparatorOnHighestPopularitySchema = getComparatorOnHighestPopularitySchema();
 
             int compare = countFungibleAlternativesComparison
                     .thenComparing(comparatorOnCombinationPopularity)
                     .thenComparing(comparatorOnHighestPopularitySchema)
-                    .compare(serviceProductCycleSchemaSet1, serviceProductCycleSchemaSet2);
+                    .compare(serviceProductSeriesSchemaSet1, serviceProductSeriesSchemaSet2);
 
             if (compare != 0) return compare;
             return order1.hashCode() - order2.hashCode();
         };
     }
 
-    private Comparator<Set<ServiceProductCycleSchema>> getComparatorOnCombinationPopularity() {
+    private Comparator<Set<ServiceProductSeriesSchema>> getComparatorOnCombinationPopularity() {
         return (schemaSet1, schemaSet2) -> {
 
             Integer popularCombinationCount1 = schemaCombinationPopularityMap.get(schemaSet1);
@@ -189,7 +189,7 @@ public class CarouselManipulation {
         };
     }
 
-    private Comparator<Set<ServiceProductCycleSchema>> getComparatorOnHighestPopularitySchema() {
+    private Comparator<Set<ServiceProductSeriesSchema>> getComparatorOnHighestPopularitySchema() {
         return (schemaSet1, schemaSet2) -> {
             Integer highestPopularityFromSet1 = schemaSet1.stream().map(individualSchemaPopularityMap::get).max(Comparator.naturalOrder()).orElse(0);
             Integer highestPopularityFromSet2 = schemaSet2.stream().map(individualSchemaPopularityMap::get).max(Comparator.naturalOrder()).orElse(0);
@@ -197,7 +197,7 @@ public class CarouselManipulation {
         };
     }
 
-    private Comparator<Set<ServiceProductCycleSchema>> getOptionSetSizeComparison() {
+    private Comparator<Set<ServiceProductSeriesSchema>> getOptionSetSizeComparison() {
         return (schemaSet1, schemaSet2) -> {
             // Comparing by number of fungible alternatives available.
             Set<Set<CarouselOption>> fungibleOptionSets1 = fungibleOptionSetMap.get(schemaSet1);
@@ -220,13 +220,13 @@ public class CarouselManipulation {
         for (CarouselOrder carouselOrder : carouselOrders) {
 
             List<CarouselOrderItem> carouselOrderItems = serviceProductCycleOrderListMap.get(carouselOrder);
-            Map<ServiceProductCycleSchema, CarouselOrderItem> schemaOrderItemMap = carouselOrderItems.stream()
+            Map<ServiceProductSeriesSchema, CarouselOrderItem> schemaOrderItemMap = carouselOrderItems.stream()
                     .collect(Collectors.toMap(
                             CarouselOrderItem::getserviceProductCycleSchema,
                             item -> item
                     ));
-            Set<ServiceProductCycleSchema> serviceProductCycleSchemas = orderToSchemaSetMap.get(carouselOrder);
-            Set<Set<CarouselOption>> sets = fungibleOptionSetMap.get(serviceProductCycleSchemas);
+            Set<ServiceProductSeriesSchema> serviceProductSeriesSchemas = orderToSchemaSetMap.get(carouselOrder);
+            Set<Set<CarouselOption>> sets = fungibleOptionSetMap.get(serviceProductSeriesSchemas);
             if (sets.isEmpty()) throw new IllegalStateException("Should be sets. Why no sets?");
             Set<CarouselOption> carouselOptionSet;
             if (sets.size() == 1) {
@@ -273,7 +273,7 @@ public class CarouselManipulation {
     }
 
     @NotNull
-    private Comparator<ServiceProductCycleSchema> getIndividualSchemaPopularityComparator() {
+    private Comparator<ServiceProductSeriesSchema> getIndividualSchemaPopularityComparator() {
         return (schema1, schema2) -> {
             if (schema1.equals(schema2)) return 0;
             Integer popularity1 = individualSchemaPopularityMap.get(schema1);

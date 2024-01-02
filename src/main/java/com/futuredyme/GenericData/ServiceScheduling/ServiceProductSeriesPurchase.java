@@ -14,8 +14,8 @@ import java.util.Set;
         @UniqueConstraint(name = "uc_serviceproductcyclepurchase", columnNames = {"service_product_cycle_id"})
 })
 
-public class ServiceProductCyclePurchase implements LongIdentifiable {
-    @OneToMany(mappedBy = "serviceProductCyclePurchase", cascade = CascadeType.ALL, orphanRemoval = true)
+public class ServiceProductSeriesPurchase implements LongIdentifiable {
+    @OneToMany(mappedBy = "serviceProductSeriesPurchase", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ServiceProductPurchase> serviceProductPurchases = new LinkedHashSet<>();
     @Id
     @GeneratedValue
@@ -25,31 +25,31 @@ public class ServiceProductCyclePurchase implements LongIdentifiable {
     private UserPartyRole userPartyRole;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "service_product_cycle_id")
-    private ServiceProductCycle serviceProductCycle;
+    private ServiceProductSeries serviceProductSeries;
     @Column(name = "thru_date")
     private LocalDate thruDate;
     @Column(name = "from_date")
     private LocalDate fromDate;
 
-    public ServiceProductCyclePurchase(UserPartyRole userPartyRole, ServiceProductCycle serviceProductCycle, LocalDate fromDate) {
+    public ServiceProductSeriesPurchase(UserPartyRole userPartyRole, ServiceProductSeries serviceProductSeries, LocalDate fromDate) {
         this.fromDate = fromDate;
-        this.serviceProductCycle = serviceProductCycle;
+        this.serviceProductSeries = serviceProductSeries;
         setUserPartyRole(userPartyRole);
     }
 
-    public ServiceProductCyclePurchase() {
+    public ServiceProductSeriesPurchase() {
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(userPartyRole, serviceProductCycle, fromDate);
+        return Objects.hash(userPartyRole, serviceProductSeries, fromDate);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof ServiceProductCyclePurchase that)) return false;
-        return Objects.equals(userPartyRole, that.getUserPartyRole()) && Objects.equals(serviceProductCycle, that.getServiceProductCycle()) && Objects.equals(fromDate, that.getFromDate());
+        if (!(o instanceof ServiceProductSeriesPurchase that)) return false;
+        return Objects.equals(userPartyRole, that.getUserPartyRole()) && Objects.equals(serviceProductSeries, that.getServiceProductCycle()) && Objects.equals(fromDate, that.getFromDate());
     }
 
     public UserPartyRole getUserPartyRole() {
@@ -58,7 +58,7 @@ public class ServiceProductCyclePurchase implements LongIdentifiable {
 
     protected void setUserPartyRole(UserPartyRole userPartyRole) {
         this.userPartyRole = userPartyRole;
-        serviceProductCycle.getServiceProducts().forEach(serviceProduct -> {
+        serviceProductSeries.getServiceProducts().forEach(serviceProduct -> {
                     serviceProduct.getCycleSubspanGroup().getCycleSubSpans().forEach(cycleSubspan -> serviceProductPurchases.add(
                                     new ServiceProductPurchase(
                                             this,
@@ -71,12 +71,12 @@ public class ServiceProductCyclePurchase implements LongIdentifiable {
         );
     }
 
-    public ServiceProductCycle getServiceProductCycle() {
-        return serviceProductCycle;
+    public ServiceProductSeries getServiceProductCycle() {
+        return serviceProductSeries;
     }
 
-    public void setServiceProductCycle(ServiceProductCycle serviceProductCycle) {
-        this.serviceProductCycle = serviceProductCycle;
+    public void setServiceProductCycle(ServiceProductSeries serviceProductSeries) {
+        this.serviceProductSeries = serviceProductSeries;
     }
 
     public LocalDate getFromDate() {

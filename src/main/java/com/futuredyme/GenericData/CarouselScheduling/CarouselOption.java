@@ -1,7 +1,7 @@
 package com.futuredyme.GenericData.CarouselScheduling;
 
 import com.futuredyme.GenericData.Interfaces.IntegerIdentifiable;
-import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
+import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
 import jakarta.persistence.*;
 
 import java.util.HashSet;
@@ -26,7 +26,7 @@ import java.util.Set;
         name = CarouselOption.CAROUSEL_OPTION_GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "carousel", subgraph = "carousel.subgraph"),
-                @NamedAttributeNode(value = "serviceProductCycleSchema", subgraph = "serviceProductCycleSchema.subgraph"),
+                @NamedAttributeNode(value = "serviceProductSeriesSchema", subgraph = "serviceProductCycleSchema.subgraph"),
                 @NamedAttributeNode(value = "id")
         },
         subgraphs = {
@@ -55,14 +55,14 @@ public class CarouselOption implements IntegerIdentifiable {
     private Carousel carousel;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "serviceProductCycleSchema_id")
-    private ServiceProductCycleSchema serviceProductCycleSchema;
+    private ServiceProductSeriesSchema serviceProductSeriesSchema;
     @OneToMany(mappedBy = "assignedCarouselOption")
     private Set<CarouselOrderItem> subscribers = new HashSet<>();
 
-    public CarouselOption(Carousel carousel, ServiceProductCycleSchema serviceProductCycleSchema) {
+    public CarouselOption(Carousel carousel, ServiceProductSeriesSchema serviceProductSeriesSchema) {
         this.carousel = carousel;
-        this.serviceProductCycleSchema = serviceProductCycleSchema;
-        this.id =  Objects.hash(carousel, serviceProductCycleSchema);
+        this.serviceProductSeriesSchema = serviceProductSeriesSchema;
+        this.id =  Objects.hash(carousel, serviceProductSeriesSchema);
     }
 
     protected CarouselOption() {
@@ -70,14 +70,14 @@ public class CarouselOption implements IntegerIdentifiable {
 
     @Override
     public int hashCode() {
-        return Objects.hash(carousel, serviceProductCycleSchema);
+        return Objects.hash(carousel, serviceProductSeriesSchema);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof CarouselOption that)) return false;
-        return Objects.equals(carousel, that.getCarousel()) && Objects.equals(serviceProductCycleSchema, that.getServiceProductCycleSchema());
+        return Objects.equals(carousel, that.getCarousel()) && Objects.equals(serviceProductSeriesSchema, that.getServiceProductCycleSchema());
     }
 
     public Carousel getCarousel() {
@@ -88,8 +88,8 @@ public class CarouselOption implements IntegerIdentifiable {
         this.carousel = carousel;
     }
 
-    public ServiceProductCycleSchema getServiceProductCycleSchema() {
-        return serviceProductCycleSchema;
+    public ServiceProductSeriesSchema getServiceProductCycleSchema() {
+        return serviceProductSeriesSchema;
     }
 
     @Override

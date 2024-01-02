@@ -25,7 +25,7 @@ public class Schedule {
     private Boolean active = false;
 
     @OneToMany(mappedBy = "schedule",cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private Set<ServiceProductCycle> serviceProductCycles = new LinkedHashSet<>();
+    private Set<ServiceProductSeries> serviceProductSeries = new LinkedHashSet<>();
 
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<ServiceProductEnrollment> serviceProductEnrollments = new ArrayList<>();
@@ -95,12 +95,12 @@ public class Schedule {
         this.fromDate = fromDate;
     }
 
-    public Set<ServiceProductCycle> getServiceProductCycles() {
-        return serviceProductCycles;
+    public Set<ServiceProductSeries> getServiceProductCycles() {
+        return serviceProductSeries;
     }
 
-    public void setServiceProductCycles(Set<ServiceProductCycle> serviceProductCycles) {
-        this.serviceProductCycles = serviceProductCycles;
+    public void setServiceProductCycles(Set<ServiceProductSeries> serviceProductSeries) {
+        this.serviceProductSeries = serviceProductSeries;
     }
 
     public LocalDateTime getCreationDateTime() {

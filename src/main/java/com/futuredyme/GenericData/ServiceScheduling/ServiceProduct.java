@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
         name = ServiceProduct.SERVICE_PRODUCT_GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "serviceProductCycle", subgraph = "serviceProductCycle.subgraph"),
+                @NamedAttributeNode(value = "serviceProductSeries", subgraph = "serviceProductCycle.subgraph"),
                 @NamedAttributeNode(value = "providerPartyRole", subgraph = "providerPartyRole.subgraph"),
                 @NamedAttributeNode(value = "providerParty", subgraph = "providerParty.subgraph")
         },
@@ -67,7 +67,7 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
     @JoinColumn(
             name = "service_product_cycle_id"
     )
-    private ServiceProductCycle serviceProductCycle;
+    private ServiceProductSeries serviceProductSeries;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cycle_subspan_group_id")
     private CycleSubspanGroup cycleSubSpanGroup;
@@ -78,8 +78,8 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
     private List<ServiceProductDelivery> serviceProductDeliveries = new ArrayList<>();
     protected ServiceProduct() {
     }
-    public ServiceProduct(CycleSubspanGroup cycleSubSpanGroup, ProviderPartyRole providerPartyRole, ServiceProductCycle serviceProductCycle) {
-        this.serviceProductCycle = serviceProductCycle;
+    public ServiceProduct(CycleSubspanGroup cycleSubSpanGroup, ProviderPartyRole providerPartyRole, ServiceProductSeries serviceProductSeries) {
+        this.serviceProductSeries = serviceProductSeries;
         this.providerPartyRole = providerPartyRole;
         this.providerParty = providerPartyRole.getPartyAssignedToRole();
         this.cycleSubSpanGroup = cycleSubSpanGroup;
@@ -169,23 +169,23 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
 
     @Override
     public int hashCode() {
-        return Objects.hash(cycleSubSpanGroup, serviceProductCycle);
+        return Objects.hash(cycleSubSpanGroup, serviceProductSeries);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ServiceProduct that)) return false;
-        return cycleSubSpanGroup.equals(that.getCycleSubspanGroup()) && serviceProductCycle.equals(that.getServiceProductCycle());
+        return cycleSubSpanGroup.equals(that.getCycleSubspanGroup()) && serviceProductSeries.equals(that.getServiceProductCycle());
     }
 
-    public ServiceProductCycle getServiceProductCycle() {
-        return serviceProductCycle;
+    public ServiceProductSeries getServiceProductCycle() {
+        return serviceProductSeries;
     }
 
-    protected void setServiceProductCycle(ServiceProductCycle serviceProductCycle) {
-        this.serviceProductCycle = serviceProductCycle;
-        setSchedule(serviceProductCycle.getSchedule());
+    protected void setServiceProductCycle(ServiceProductSeries serviceProductSeries) {
+        this.serviceProductSeries = serviceProductSeries;
+        setSchedule(serviceProductSeries.getSchedule());
     }
 
     public List<ServiceProductDelivery> getServiceProductDeliveries() {

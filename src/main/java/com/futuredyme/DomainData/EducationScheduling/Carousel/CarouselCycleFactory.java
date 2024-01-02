@@ -6,11 +6,11 @@ import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProduc
 import com.futuredyme.GenericData.CarouselScheduling.Carousel;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanJoin;
-import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
+import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.DomainData.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleAllocationCalculator;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleFactory;
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.ServiceProductCycleCache;
 import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
@@ -42,8 +42,8 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
     private final TreeSet<TaskBatch<CycleFactory, CycleWorkerGrouping>> taskBatchTreeSet;
     private final Deque<TaskBatch<CycleFactory, CycleWorkerGrouping>> taskBatchBackwardsQueue = new ArrayDeque<>();
     private Deque<TaskBatch<CycleFactory, CycleWorkerGrouping>> taskBatchForwardsQueue = null;
-    public CarouselCycleFactory(ServiceProductCycleSchema carouselServiceProductCycleSchema, Carousel carousel, ServiceProductCycleCache cycleCache, TimetableQuery queryEngine) {
-        super(carouselServiceProductCycleSchema, cycleCache, queryEngine);
+    public CarouselCycleFactory(ServiceProductSeriesSchema carouselServiceProductSeriesSchema, Carousel carousel, ServiceProductCycleCache cycleCache, TimetableQuery queryEngine) {
+        super(carouselServiceProductSeriesSchema, cycleCache, queryEngine);
         this.cycleFactories = extractSchemasOnCarousel(carousel)
                 .filter(Objects::nonNull)
                 .map(serviceProductCycleSchema -> new CycleFactory(serviceProductCycleSchema, cycleCache, queryEngine))
@@ -55,7 +55,7 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
         updateFactoryBandwidthFromSubscribersPerCategory();
     }
 
-    private Stream<ServiceProductCycleSchema> extractSchemasOnCarousel(Carousel carousel) {
+    private Stream<ServiceProductSeriesSchema> extractSchemasOnCarousel(Carousel carousel) {
         return carousel.getCarouselCourses().stream()
                         .filter(serviceProductCycleSchema -> carousel.getSubscribers().stream()
                                 .anyMatch(serviceProductCycleOrderItem -> serviceProductCycleOrderItem.isActive() && serviceProductCycleOrderItem
@@ -279,25 +279,25 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
     }
 
     @Override
-    public ServiceProductCycle build() {
-        if (!this.serviceProductCycle.getCompletedStatus()) {
+    public ServiceProductSeries build() {
+        if (!this.serviceProductSeries.getCompletedStatus()) {
             buildCarouselCycles();
         }
 
-        this.serviceProductCycle.setCompletedStatus(true);
+        this.serviceProductSeries.setCompletedStatus(true);
 
-        return this.serviceProductCycle;
+        return this.serviceProductSeries;
     }
 
-    public List<ServiceProductCycle> buildCarouselCycles() {
+    public List<ServiceProductSeries> buildCarouselCycles() {
         return cycleFactories.stream().map(CycleFactory::build).toList();
     }
 
     @Override
     public String toString() {
         return "CarouselFactory{" +
-                serviceProductCycle.getId() +
-                "; " + this.serviceProductCycle.getServiceProductCycleSchema().getKnowledgeLevel().toString() +
+                serviceProductSeries.getId() +
+                "; " + this.serviceProductSeries.getServiceProductCycleSchema().getKnowledgeLevel().toString() +
                 "}";
     }
 

@@ -2,14 +2,14 @@ package com.futuredyme.DomainData.EducationScheduling.Cycle;
 
 import com.futuredyme.GenericData.CarouselScheduling.Carousel;
 import com.futuredyme.GenericData.ServiceScheduling.Schedule;
-import com.futuredyme.GenericData.Schema.ServiceProductCycleSchema;
+import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.DomainData.EducationScheduling.AllocationData;
 import com.futuredyme.DomainData.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.DomainData.EducationScheduling.Boxes.CycleBoxRegistryReadOnly;
 import com.futuredyme.DomainData.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.DomainData.EducationScheduling.Carousel.CarouselCycleFactory;
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProductCycle;
+import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
 import com.futuredyme.DomainData.EducationScheduling.School.AllocationType;
 import com.futuredyme.DomainData.EducationScheduling.School.CourseCache;
 import com.futuredyme.DomainData.EducationScheduling.School.FixedCycles;
@@ -53,7 +53,7 @@ public class CycleFactoryBuilder {
     }
 
     public List<CycleFactory> initObligatoryFactories(KnowledgeLevel knowledgeLevel, AbstractCycleBox box, AllocationType aType) {
-        Set<ServiceProductCycleSchema> courses = getObligatoryCourses(knowledgeLevel, aType);
+        Set<ServiceProductSeriesSchema> courses = getObligatoryCourses(knowledgeLevel, aType);
         List<CycleFactory> factoryList = convertCoursesToCycleFactories(courses);
         factoryList.forEach(factory -> {
                     factory.setBoxToConstrainCycle(box);
@@ -64,8 +64,8 @@ public class CycleFactoryBuilder {
     }
 
     @NotNull
-    private Set<ServiceProductCycleSchema> getObligatoryCourses(KnowledgeLevel knowledgeLevel, AllocationType allocationType) {
-        Set<ServiceProductCycleSchema> obligatoryCourses = courseCache.getObligatoryCourses(knowledgeLevel);
+    private Set<ServiceProductSeriesSchema> getObligatoryCourses(KnowledgeLevel knowledgeLevel, AllocationType allocationType) {
+        Set<ServiceProductSeriesSchema> obligatoryCourses = courseCache.getObligatoryCourses(knowledgeLevel);
         if (obligatoryCourses !=null)
                         return obligatoryCourses.stream().filter(course -> course.getAllocationType().equals(allocationType)).collect(Collectors.toSet());
         else
@@ -73,7 +73,7 @@ public class CycleFactoryBuilder {
     }
 
     @NotNull
-    private List<CycleFactory> convertCoursesToCycleFactories(Set<ServiceProductCycleSchema> cours) {
+    private List<CycleFactory> convertCoursesToCycleFactories(Set<ServiceProductSeriesSchema> cours) {
         List<CycleFactory> cycleFactoryList = cours.stream().filter(Objects::nonNull).map(course -> new CycleFactory(course, cycleRegistry, queryEngine)).toList();
         cycleFactoryList.forEach(cycleFactory -> {
             cycleFactory.setAllocationCostCalculator(allocationCalculator);
@@ -95,11 +95,11 @@ public class CycleFactoryBuilder {
 
 
     public void inputFixedCycles(KnowledgeLevel knowledgeLevel, TessellationBox<CycleFactory, CycleWorkerGrouping> tessellationBox) {
-        Set<ServiceProductCycle> fixedServiceProductCycles = fixedCycles.getFixedCycles(knowledgeLevel);
-        fixedServiceProductCycles.forEach(lessonCycle -> {
-            tessellationBox.add(lessonCycle);
+        Set<ServiceProductSeries> fixedServiceProductSeries = fixedCycles.getFixedCycles(knowledgeLevel);
+        fixedServiceProductSeries.forEach(lessonCycle -> {
+            tessellationBox.add(new CycleTessellatable(lessonCycle));
             lessonCycle.getServiceProducts().forEach(lessonTime -> {
-                tessellationBox.assignWorkerGrouping(new CycleWorkerGrouping(lessonTime.getCycleSubspanGroup()), lessonCycle);
+                tessellationBox.assignWorkerGrouping(new CycleWorkerGrouping(lessonTime.getCycleSubspanGroup()), new CycleTessellatable(lessonCycle));
             });
         });
 
@@ -128,11 +128,11 @@ public class CycleFactoryBuilder {
 
         KnowledgeLevel knowledgeLevel = carousel.getKnowledgeLevel();
 
-        ServiceProductCycleSchema carouselServiceProductCycleSchema = courseCache.getCourse(knowledgeLevel, CAROUSEL_SERVICE_PRODUCT_TYPE);
+        ServiceProductSeriesSchema carouselServiceProductSeriesSchema = courseCache.getCourse(knowledgeLevel, CAROUSEL_SERVICE_PRODUCT_TYPE);
 
-        if (carouselServiceProductCycleSchema == null) return null;
+        if (carouselServiceProductSeriesSchema == null) return null;
 
-        CarouselCycleFactory carouselCycleFactory = new CarouselCycleFactory(carouselServiceProductCycleSchema, carousel, cycleRegistry, queryEngine);
+        CarouselCycleFactory carouselCycleFactory = new CarouselCycleFactory(carouselServiceProductSeriesSchema, carousel, cycleRegistry, queryEngine);
         carouselCycleFactory.setAllocationCostCalculator(this.allocationCalculator);
         this.setConstraintsActive(carouselCycleFactory);
         return carouselCycleFactory;
@@ -140,7 +140,7 @@ public class CycleFactoryBuilder {
 
 
     public void createIntersectingFactories(KnowledgeLevel serviceProductGroup, List<MultiLayerCycleBox> intersectedCycleBoxList) {
-        Set<ServiceProductCycleSchema> intersectingCourses = getObligatoryCourses(serviceProductGroup, AllocationType.INTERSECTING_COURSES);
+        Set<ServiceProductSeriesSchema> intersectingCourses = getObligatoryCourses(serviceProductGroup, AllocationType.INTERSECTING_COURSES);
         intersectedCycleBoxList.forEach(intersectingCycleBox -> {
         List<CycleFactory> cycleFactories = convertCoursesToCycleFactories(intersectingCourses);
         cycleFactories.forEach(cycleFactory -> cycleFactory.setBoxToConstrainCycle(intersectingCycleBox));
