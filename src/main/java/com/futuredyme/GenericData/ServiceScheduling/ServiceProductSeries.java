@@ -242,10 +242,6 @@ public class ServiceProductSeries {
     }
 
 
-    public Set<Worker<CycleFactory, CycleWorkerGrouping>> getShape() {
-        return getAllCycleSubspans().stream().map(CycleWorker::new).collect(Collectors.toCollection(TreeSet::new));
-    }
-
     public int getSize() {
         return getAllCycleSubspans().size();
     }
@@ -255,10 +251,6 @@ public class ServiceProductSeries {
         return this.completedStatus;
     }
 
-
-    public boolean overlaps(CanTessellate<CycleFactory, CycleWorkerGrouping> otherTessellatable) {
-        return otherTessellatable.getShape().stream().anyMatch(this.getShape()::contains);
-    }
 
     public void setCompletedStatus(boolean buildStatus) {
         this.completedStatus = buildStatus;
