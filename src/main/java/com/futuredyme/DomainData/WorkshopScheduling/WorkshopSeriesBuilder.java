@@ -1,0 +1,121 @@
+package com.futuredyme.DomainData.WorkshopScheduling;
+
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
+import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
+import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
+import com.futuredyme.DomainData.EducationScheduling.Cycle.EntryTokenManager;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderPartyRole;
+import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanGroup;
+import com.futuredyme.GenericData.Schema.DeliveryAllocation;
+import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.GenericData.ServiceScheduling.Schedule;
+import com.futuredyme.GenericData.ServiceScheduling.ServiceProduct;
+import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
+
+/**
+ * Corresponds to single product output, e.g. a finished bike.
+ * This product may comprise a series of tasks which can be separately scheduled and executed.
+ * */
+public class WorkshopSeriesBuilder implements TaskSource<WorkshopSeriesBuilder, WorkshopTime> {
+
+    private final ServiceProductSeries serviceProductSeries;
+
+    private final WorkshopTask workshopTask;
+
+    Map<WorkerGrouping<WorkshopSeriesBuilder, WorkshopTime>, ServiceProduct> workerGroupingServiceProductMap = new HashMap<>();
+
+    private final EntryTokenManager<WorkshopSeriesBuilder, WorkshopTime> tokenManager = new EntryTokenManager<>(this);
+
+    public WorkshopSeriesBuilder(WorkshopTask workshopTask) {
+        this.workshopTask = workshopTask;
+        ServiceProductSeriesSchema serviceProductSeriesSchema = workshopTask.getServiceProductSeriesSchema();
+        serviceProductSeries = new ServiceProductSeries(serviceProductSeriesSchema);
+        List<DeliveryAllocation> deliveryAllocations = serviceProductSeriesSchema.getDeliveryAllocations();
+        List<EntryToken<WorkshopSeriesBuilder, WorkshopTime>> entryTokenList = deliveryAllocations.stream().flatMap(deliveryAllocation -> Stream.generate(() -> new EntryToken<WorkshopSeriesBuilder, WorkshopTime>(deliveryAllocation.getSize())).limit(deliveryAllocation.getCount())).toList();
+        tokenManager.addAll(entryTokenList);
+    }
+
+    public ServiceProductSeries build() {
+        if (!serviceProductSeries.getCompletedStatus()) throw new IllegalStateException("Attempting to build incomplete ServiceProductSeries: " + serviceProductSeries);
+        return serviceProductSeries;
+    }
+
+    @Override
+    public TaskRequest<WorkshopSeriesBuilder, WorkshopTime> getLargestUnallocatedTask() {
+        return tokenManager.getLargestUnallocatedTask();
+    }
+
+    @Override
+    public TaskRequest<WorkshopSeriesBuilder, WorkshopTime> getTaskOfSize(int size) {
+        return tokenManager.getTaskOfSize(size);
+    }
+
+    @Override
+    public void receiveWorkerGrouping(@NotNull WorkerGrouping<WorkshopSeriesBuilder, WorkshopTime> workerGrouping, @NotNull TaskRequest<WorkshopSeriesBuilder, WorkshopTime> taskRequest) {
+        WorkshopTime workshopTime = workerGrouping.unboxWorkerGrouping(taskRequest);
+        CycleSubspanGroup cycleSubspanGroup = workshopTime.getCycleSubspanGroup();
+        Schedule schedule = workshopTime.getSchedule();
+        ProviderPartyRole providerPartyRole = workshopTime.getProviderPartyRole();
+        ServiceProduct serviceProduct = new ServiceProduct(cycleSubspanGroup, providerPartyRole, this.serviceProductSeries);
+        serviceProduct.setSchedule(schedule);
+        serviceProductSeries.getServiceProducts().add(serviceProduct);
+        workerGroupingServiceProductMap.put(workerGrouping, serviceProduct);
+        tokenManager.setTokenCompleted(taskRequest.getEntryToken());
+    }
+
+    @Override
+    public void recallWorkerGrouping(@NotNull WorkerGrouping<WorkshopSeriesBuilder, WorkshopTime> workerGrouping, @NotNull TaskRequest<WorkshopSeriesBuilder, WorkshopTime> taskRequest) {
+        ServiceProduct serviceProduct = workerGroupingServiceProductMap.get(workerGrouping);
+        serviceProductSeries.getServiceProducts().remove(serviceProduct);
+        tokenManager.undoCompletedToken(taskRequest);
+    }
+
+    @Override
+    public WorkshopSeriesBuilder unboxSource() {
+        return this;
+    }
+
+    @Override
+    public boolean hasTokensOfSize(int tokenSize) {
+        return tokenManager.hasTokensOfSize(tokenSize);
+    }
+
+    @Override
+    public int getTotalTaskBandwidth() {
+        return 0;
+    }
+
+    @Override
+    public int getMaxTaskBandwidth() {
+        return 0;
+    }
+
+    @Override
+    public int getMaxUnallocatedTokenSize() {
+        return tokenManager.getMaxUnallocatedTokenSize();
+    }
+
+    @Override
+    public int countTokensOfSize(int tokenSize) {
+        return tokenManager.countTokensOfSize(tokenSize);
+    }
+
+    @Override
+    public Set<WorkerDomain<WorkshopSeriesBuilder, WorkshopTime>> getUnusedDomains() {
+        return null;
+    }
+
+    @Override
+    public List<WorkshopSeriesBuilder> getNodeLinks() {
+        return null;
+    }
+}

@@ -1,5 +1,6 @@
 package com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets;
 
+import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
 import jakarta.persistence.*;
 
 import java.util.Objects;
@@ -17,6 +18,18 @@ public class Asset {
 
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private AssetType assetType;
+
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
+    @JoinColumn(name = "owner_id", nullable = false)
+    private Party owner;
+
+    public Party getOwner() {
+        return owner;
+    }
+
+    public void setOwner(Party owner) {
+        this.owner = owner;
+    }
 
     public Asset() {
     }
