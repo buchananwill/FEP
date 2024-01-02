@@ -200,8 +200,8 @@ public class QueueTreeNode {
     public void prePersist() {
         for (ServiceProductCycleNodeLink serviceProductCycleNodeLink : getServiceProductCycleNodeLinks()) {
             ServiceProductSeries serviceProductSeries = serviceProductCycleNodeLink.getServiceProductCycle();
-            if (serviceProductSeries.getSchedule() == null) {
-                serviceProductSeries.setSchedule(this.getBuildMetric().getSchedule());
+            if (serviceProductSeries.getScheduleList().isEmpty()) {
+                serviceProductSeries.setScheduleAllProducts(this.getBuildMetric().getSchedule());
             }
         }
     }

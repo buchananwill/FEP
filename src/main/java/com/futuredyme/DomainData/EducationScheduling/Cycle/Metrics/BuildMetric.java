@@ -81,7 +81,7 @@ public class BuildMetric implements GenericBuildMetric<CycleFactory, CycleWorker
         this.schedule = schedule;
         if (finalState == Auction.AuctionState.TREE_FAILURE) {
             for (ServiceProductCycleMetric serviceProductCycleMetric : serviceProductCycleMetrics) {
-                serviceProductCycleMetric.getServiceProductCycle().setSchedule(schedule);
+                serviceProductCycleMetric.getServiceProductCycle().setScheduleAllProducts(schedule);
             }
         }
         return this;

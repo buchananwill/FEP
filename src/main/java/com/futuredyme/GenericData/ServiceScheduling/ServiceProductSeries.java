@@ -17,30 +17,25 @@ import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import jakarta.persistence.*;
+import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDate;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 
 @NamedEntityGraph(
-        name = ServiceProductSeries.SERVICE_PRODUCT_CYCLE_GRAPH,
+        name = ServiceProductSeries.GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "schedule", subgraph = "schedule.subgraph"),
-                @NamedAttributeNode(value = "serviceProductSeriesSchema", subgraph = "serviceProductCycleSchema.subgraph"),
+                @NamedAttributeNode(value = "serviceProductSeriesSchema", subgraph = "serviceProductSeriesSchema.subgraph"),
                 @NamedAttributeNode(value = "knowledgeDomainBandwidthToken", subgraph = "categoryBandwidthRecord.subgraph")
         },
         subgraphs = {
                 @NamedSubgraph(
-                        name = "schedule.subgraph",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "id")
-                        }
-                ),
-                @NamedSubgraph(
-                        name = "serviceProductCycleSchema.subgraph",
+                        name = "serviceProductSeriesSchema.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "serviceProductType", subgraph = "serviceProductType.subgraph")
@@ -92,13 +87,11 @@ import java.util.stream.Stream;
 )
 public class ServiceProductSeries {
 
-    public static final String SERVICE_PRODUCT_CYCLE_GRAPH = "serviceProductCycle.graph";
+    public static final String GRAPH = "serviceProductCycle.graph";
 
     @Id
     UUID id;
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false, fetch = FetchType.LAZY)
-    @JoinColumn(name = "schedule_id", nullable = false)
-    private Schedule schedule;
+
     @OneToOne(cascade = {CascadeType.ALL}, fetch = FetchType.LAZY)
     private PartyProxy partyProxy = new PartyProxy();
     @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, mappedBy = "serviceProductSeries", fetch = FetchType.LAZY)
@@ -115,7 +108,7 @@ public class ServiceProductSeries {
 
     public ServiceProductSeries(ServiceProductSeriesSchema serviceProductSeriesSchema) {
         if (serviceProductSeriesSchema == null) {
-            throw new IllegalArgumentException("Course must be provided.");
+            throw new IllegalArgumentException("Schema must be provided.");
         }
         this.serviceProductSeriesSchema = serviceProductSeriesSchema;
         this.id = UUID.randomUUID();
@@ -166,12 +159,20 @@ public class ServiceProductSeries {
     public ServiceProductSeries deepCopyThisCycle() {
         ServiceProductSeries copiedCycle = new ServiceProductSeries(this.getServiceProductCycleSchema());
         this.serviceProducts.stream()
-                .map(serviceProduct -> new ServiceProduct(serviceProduct.getCycleSubSpanGroup(), copiedCycle.providerPartyRoleProxy, copiedCycle))
-                .forEach(copiedCycle.serviceProducts::add);
-        copiedCycle.setSchedule(this.getSchedule());
+                .map(copyServiceProduct(copiedCycle))
+                .forEach(copiedCycle.getServiceProducts()::add);
         copiedCycle.setKnowledgeDomainBandwidthToken(this.getKnowledgeDomainBandwidthToken());
         copiedCycle.setCompletedStatus(this.completedStatus);
         return copiedCycle;
+    }
+
+    @NotNull
+    private static Function<ServiceProduct, ServiceProduct> copyServiceProduct(ServiceProductSeries copiedCycle) {
+        return serviceProduct -> {
+            ServiceProduct copiedServiceProduct = new ServiceProduct(serviceProduct.getCycleSubSpanGroup(), copiedCycle.providerPartyRoleProxy, copiedCycle);
+            copiedServiceProduct.setSchedule(serviceProduct.getSchedule());
+            return copiedServiceProduct;
+        };
     }
 
     public ServiceProductSeriesSchema getServiceProductCycleSchema() {
@@ -182,15 +183,12 @@ public class ServiceProductSeries {
         this.serviceProductSeriesSchema = serviceProductSeriesSchema;
     }
 
-    public Schedule getSchedule() {
-        return schedule;
+    public List<Schedule> getScheduleList() {
+        return serviceProducts.stream().map(ServiceProduct::getSchedule).toList();
     }
 
-    public void setSchedule(Schedule schedule) {
-        if (this.schedule != null) {
-            this.schedule.getServiceProductCycles().remove(this);
-        }
-        this.schedule = schedule;
+    public void setScheduleAllProducts(Schedule schedule) {
+
         if (!serviceProducts.isEmpty()){
             Set<ServiceProduct> updatedServiceProducts = new HashSet<>();
             serviceProducts.forEach(serviceProduct -> {

@@ -295,7 +295,7 @@ public class BuildTimetableFromDatabase {
                     .filter(knowledgeLevel -> INCLUDE_THESE_YEAR_GROUPS.contains(knowledgeLevel.getLevelOrdinal()))
                     .forEach(completedQueueBuilder::buildCompletedCycles);
 
-            cycleRegistry.getAllLessonCycles().forEach(serviceProductCycle -> serviceProductCycle.setSchedule(this.schedule));
+            cycleRegistry.getAllLessonCycles().forEach(serviceProductCycle -> serviceProductCycle.setScheduleAllProducts(this.schedule));
 
             Benchmark.benchmarkFacultySizeEfficiency(timetableQuery, cycleRegistry);
             Benchmark.peakConcurrencyPerDepartment(cycleRegistry.getRegistrySnapshot(), timetableQuery);

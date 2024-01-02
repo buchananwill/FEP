@@ -1,14 +1,14 @@
 package com.futuredyme.DomainData.EducationScheduling.Boxes;
 
+import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
+import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
+import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
+import com.futuredyme.Algorithms.Tessellation.CanTessellate;
+import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ServicePartyRole;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
-import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
-import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
-import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
-import com.futuredyme.Algorithms.Tessellation.*;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -118,16 +118,7 @@ public class SingleLayerCycleBox extends AbstractCycleBox {
     @Override
     public String toString() {
         return getDescription();
-//        String cyclesAsString = "";
-//
-//        for (LessonCycle cycle : lessonCycles) {
-//            cyclesAsString = cyclesAsString.concat("\n " + cycle);
-//        }
-//
-//        return "\n CycleSet{" + cyclesAsString + '}';
+
     }
 
-    public void addAll(Collection<ServiceProductSeries> serviceProductSeries) {
-        serviceProductSeries.forEach(this::add);
-    }
 }

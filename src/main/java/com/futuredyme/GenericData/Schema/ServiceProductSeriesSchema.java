@@ -4,7 +4,6 @@ package com.futuredyme.GenericData.Schema;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.DomainData.EducationScheduling.School.AllocationType;
-import com.futuredyme.GenericData.Scheduling.EntityGraphNames;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.GenericData.Services.ServiceProductType;
@@ -18,7 +17,7 @@ import java.util.UUID;
 import java.util.stream.Stream;
 
 @NamedEntityGraph(
-        name = EntityGraphNames.SERVICE_PRODUCT_SERIES_SCHEMA,
+        name = ServiceProductSeriesSchema.GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "lessonBandwidth"),
                 @NamedAttributeNode(value = "allocationType"),
@@ -81,6 +80,7 @@ import java.util.stream.Stream;
 public class ServiceProductSeriesSchema {
 
 
+    public static final String GRAPH = "serviceProductCycleSchema";
     @Id
     private UUID id;
     private String name;

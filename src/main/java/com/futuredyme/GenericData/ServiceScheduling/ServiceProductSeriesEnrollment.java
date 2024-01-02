@@ -61,7 +61,8 @@ public class ServiceProductSeriesEnrollment implements LongIdentifiable {
                                     new ServiceProductEnrollment(
                                             this,
                                             userPartyRole,
-                                            cycleSubspan
+                                            cycleSubspan,
+                                            serviceProduct.getSchedule()
                                     )
                             )
                     );

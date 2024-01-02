@@ -96,9 +96,8 @@ public class ServiceProductEnrollment {
         return serviceProductSeriesEnrollment;
     }
 
-    public void setServiceProductCycleEnrollment(ServiceProductSeriesEnrollment serviceProductSeriesEnrollment) {
+    public void setServiceProductSeriesEnrollment(ServiceProductSeriesEnrollment serviceProductSeriesEnrollment) {
         this.serviceProductSeriesEnrollment = serviceProductSeriesEnrollment;
-        this.setSchedule(serviceProductSeriesEnrollment.getServiceProductCycle().getSchedule());
     }
 
     public Party getParty() {
@@ -121,13 +120,17 @@ public class ServiceProductEnrollment {
         return Objects.hash(schedule, serviceProductSeriesEnrollment, cycleSubspan, userPartyRole);
     }
 
-    public ServiceProductEnrollment() {
-    }
-
-    public ServiceProductEnrollment(ServiceProductSeriesEnrollment serviceProductSeriesEnrollment, UserPartyRole userPartyRole, CycleSubspan cycleSubspan) {
-        setServiceProductCycleEnrollment(serviceProductSeriesEnrollment);
+    public ServiceProductEnrollment(ServiceProductSeriesEnrollment serviceProductSeriesEnrollment, UserPartyRole userPartyRole, CycleSubspan cycleSubspan, Schedule schedule) {
+        setServiceProductSeriesEnrollment(serviceProductSeriesEnrollment);
         setUserPartyRole(userPartyRole);
         setCycleSubspan(cycleSubspan);
+        setSchedule(schedule);
+    }
+
+    /**
+     * Hibernate ONLY.
+     * */
+    protected ServiceProductEnrollment() {
     }
 
     public Schedule getSchedule() {

@@ -134,7 +134,7 @@ public class HibernateQuery {
     public static Map<ServiceProductType, Set<ServiceProductSeriesSchema>> findServiceProductSchemasByServiceProductType(Session openSession, Set<ServiceProductType> subjectProductTypeSet) {
         Map<ServiceProductType, Set<ServiceProductSeriesSchema>> productTypeSetMap = new HashMap<>();
 
-        RootGraph<ServiceProductSeriesSchema> cycleSchemaRootGraph = openSession.createEntityGraph(ServiceProductSeriesSchema.class, EntityGraphNames.SERVICE_PRODUCT_SERIES_SCHEMA);
+        RootGraph<ServiceProductSeriesSchema> cycleSchemaRootGraph = openSession.createEntityGraph(ServiceProductSeriesSchema.class, ServiceProductSeriesSchema.GRAPH);
         Query<ServiceProductSeriesSchema> namedQuery = openSession.createNamedQuery("ServiceProductCycleSchema.findByServiceProductType", ServiceProductSeriesSchema.class);
         namedQuery.setParameter("serviceProductTypeSet", subjectProductTypeSet);
         namedQuery.setEntityGraph(cycleSchemaRootGraph, GraphSemantic.FETCH);
@@ -166,7 +166,7 @@ public class HibernateQuery {
     }
 
     public static List<ServiceProductSeries> findServiceProductCyclesByScheduleId(Session session, Integer scheduleId) {
-        RootGraph<ServiceProductSeries> entityGraph = session.createEntityGraph(ServiceProductSeries.class, ServiceProductSeries.SERVICE_PRODUCT_CYCLE_GRAPH);
+        RootGraph<ServiceProductSeries> entityGraph = session.createEntityGraph(ServiceProductSeries.class, ServiceProductSeries.GRAPH);
 
         return session.createSelectionQuery("from ServiceProductSeries spc " +
                         "join Schedule s on spc.schedule = s " +
@@ -244,7 +244,7 @@ public class HibernateQuery {
     }
 
     public static List<ServiceProductSeries> findServiceProductCyclesById(Session session, Set<UUID> serviceProductCycleIds) {
-        RootGraph<ServiceProductSeries> entityGraph = session.createEntityGraph(ServiceProductSeries.class, ServiceProductSeries.SERVICE_PRODUCT_CYCLE_GRAPH);
+        RootGraph<ServiceProductSeries> entityGraph = session.createEntityGraph(ServiceProductSeries.class, ServiceProductSeries.GRAPH);
         return session.createSelectionQuery("from ServiceProductSeries spc " +
                 "where spc.id in :idSet", ServiceProductSeries.class)
                 .setParameter("idSet", serviceProductCycleIds)

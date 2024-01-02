@@ -319,9 +319,9 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
         int entryTokenSize = cycleSubSpanGroup.getSize();
 
         // Entry token is set to live when in use by an auction.
-        EntryToken<CycleFactory, CycleWorkerGrouping> cycleFactoryEntryToken = findLiveEntryToken();
+        EntryToken<CycleFactory, CycleWorkerGrouping> cycleFactoryEntryToken = tokenManager.findLiveEntryToken();
 
-        TaskRequest<CycleFactory, CycleWorkerGrouping> taskRequestFromToken = getTaskRequestFromToken(cycleFactoryEntryToken);
+        TaskRequest<CycleFactory, CycleWorkerGrouping> taskRequestFromToken = tokenManager.getTaskRequestFromToken(cycleFactoryEntryToken);
 
         if (entryTokenSize!=cycleFactoryEntryToken.size()) throw new IllegalArgumentException("Wrong entry token retrieved");
 
@@ -406,13 +406,6 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
 
     private void initTaskBatchForwardsQueue() {
         taskBatchForwardsQueue= new ArrayDeque<>(taskBatchTreeSet);
-    }
-
-    private EntryToken<CycleFactory, CycleWorkerGrouping> findLiveEntryToken() {
-        List<EntryToken<CycleFactory, CycleWorkerGrouping>> list = pendingAllocationTokens.keySet().stream().filter(EntryToken::isAuctionIsLive).toList();
-        if (list.size() != 1)
-            throw new IllegalStateException("Exactly one entry token must be active to call this method: " + list.size());
-        else return list.get(0);
     }
 
     public Set<CycleFactory> getFactories() {

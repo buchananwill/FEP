@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
                         name = "serviceProductCycle.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id"),
-                                @NamedAttributeNode(value = "serviceProductCycleSchema", subgraph = "serviceProductCycleSchema.subgraph")
+                                @NamedAttributeNode(value = "serviceProductSeriesSchema", subgraph = "serviceProductCycleSchema.subgraph")
                         }
                 ),
                 @NamedSubgraph(
@@ -183,9 +183,8 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
         return serviceProductSeries;
     }
 
-    protected void setServiceProductCycle(ServiceProductSeries serviceProductSeries) {
+    protected void setServiceProductSeries(ServiceProductSeries serviceProductSeries) {
         this.serviceProductSeries = serviceProductSeries;
-        setSchedule(serviceProductSeries.getSchedule());
     }
 
     public List<ServiceProductDelivery> getServiceProductDeliveries() {
@@ -198,7 +197,7 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
 
     @PrePersist
     private void validateAttributes() {
-        if (!getSchedule().equals(getServiceProductCycle().getSchedule())) throw new IllegalStateException("Schedule version must match across ServiceProduct and ServiceProductCycle");
+
         if (!this.providerParty.equals(this.providerPartyRole.getPartyAssignedToRole())) throw new IllegalStateException("Provider Role must match Party Id assigned to that role.");
     }
 

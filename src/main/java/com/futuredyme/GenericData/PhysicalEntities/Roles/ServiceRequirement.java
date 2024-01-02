@@ -44,7 +44,7 @@ import java.util.Objects;
 public class ServiceRequirement {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
-    @Column(name = AcademicConstants.SERVICEREQUIREMENT_COLUMN_ID_NAME, nullable = false)
+    @Column(name = "id", nullable = false)
     private Long id;
 
 

@@ -24,9 +24,6 @@ public class Schedule {
     @Column(name = "active", nullable = false)
     private Boolean active = false;
 
-    @OneToMany(mappedBy = "schedule",cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private Set<ServiceProductSeries> serviceProductSeries = new LinkedHashSet<>();
-
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<ServiceProductEnrollment> serviceProductEnrollments = new ArrayList<>();
 

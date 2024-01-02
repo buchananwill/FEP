@@ -110,7 +110,7 @@ public class AssignServiceProviders {
                 System.out.println("Number of periods in " + cyclesList.size() + " " + key + " cycles: " + cyclesList.stream().mapToInt(ServiceProductSeries::getSize).sum());
                 List<CanTessellate<CycleFactory, CycleWorkerGrouping>> nextUntessellatedList = new ArrayList<>();
                         cyclesList.stream()
-                        .map(serviceProductSeries -> new CycleTessellatable(serviceProductSeries))
+                        .map(CycleTessellatable::new)
                         .forEach(nextUntessellatedList::add);
                 TessellationSolver<CycleFactory, CycleWorkerGrouping> myFirstTessellator = new CycleBoxTessellator(timetableQuery);
                 System.out.println("Beginning Tessellation");
