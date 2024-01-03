@@ -1,4 +1,4 @@
-package com.futuredyme.Sandbox;
+package com.futuredyme.Sandbox.JuddGenerators;
 
 import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.Asset;
 import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.AssetGroup;

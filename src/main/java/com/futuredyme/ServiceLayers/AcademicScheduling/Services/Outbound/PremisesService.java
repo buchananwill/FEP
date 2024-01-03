@@ -5,7 +5,7 @@ import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.AssetGroupType
 import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.AssetType;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.ClassRoomDTO;
-import com.futuredyme.Sandbox.JuddVenueAssetCreation;
+import com.futuredyme.Sandbox.JuddGenerators.JuddVenueAssetCreation;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.springframework.stereotype.Service;

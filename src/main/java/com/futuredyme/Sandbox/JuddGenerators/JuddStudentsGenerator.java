@@ -1,4 +1,4 @@
-package com.futuredyme.Sandbox;
+package com.futuredyme.Sandbox.JuddGenerators;
 
 import com.futuredyme.DomainData.EducationScheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
 import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
@@ -16,6 +16,10 @@ import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.GenericData.Services.ServiceProductType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
+import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
+import com.futuredyme.Sandbox.RandomElectiveSubjects;
+import com.futuredyme.Sandbox.RandomNameGenerator;
+import com.futuredyme.Sandbox.Utils;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.AcademicDataService;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.StudentService;
 import org.hibernate.Session;

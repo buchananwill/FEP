@@ -4,6 +4,7 @@ import com.futuredyme.DomainData.EducationScheduling.Boxes.CycleBoxCache;
 import com.futuredyme.DomainData.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleFactoryRegistryReadOnly;
+import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleTessellatable;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 
 import java.util.List;
@@ -23,7 +24,7 @@ public class CompletedQueueBuilder {
         List<? extends CycleFactory> academicLevelFactories = cycleFactoryRegistry.getFactories(academicLevelBox);
 
         if (academicLevelBox != null && !academicLevelFactories.isEmpty()) {
-            academicLevelFactories.stream().map(CycleFactory::build).forEach(academicLevelBox::add);
+            academicLevelFactories.stream().map(CycleFactory::build).map(CycleTessellatable::new).forEach(academicLevelBox::add);
         }
 
         List<MultiLayerCycleBox> intersectingBoxList = cycleBoxCache.getIntersectingBoxes(serviceProductGroup);
@@ -41,7 +42,7 @@ public class CompletedQueueBuilder {
                 List<? extends CycleFactory> intersectingFactories = cycleFactoryRegistry.getFactories(multiLayerCycleBox);
 
                 if (intersectingFactories.isEmpty()) continue;
-                intersectingFactories.stream().map(CycleFactory::build).forEach(multiLayerCycleBox::add);
+                intersectingFactories.stream().map(CycleFactory::build).map(CycleTessellatable::new).forEach(multiLayerCycleBox::add);
             }
         }
     }

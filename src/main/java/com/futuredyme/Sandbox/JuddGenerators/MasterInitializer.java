@@ -1,4 +1,4 @@
-package com.futuredyme.Sandbox;
+package com.futuredyme.Sandbox.JuddGenerators;
 
 import com.futuredyme.Sandbox.CoreTypes.InitializeTypes;
 import jakarta.annotation.PostConstruct;

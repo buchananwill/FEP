@@ -1,4 +1,4 @@
-package com.futuredyme.Sandbox;
+package com.futuredyme.Sandbox.JuddGenerators;
 
 import com.futuredyme.GenericData.PhysicalEntities.Party.PartyGroup;
 import com.futuredyme.GenericData.PhysicalEntities.Party.Person;

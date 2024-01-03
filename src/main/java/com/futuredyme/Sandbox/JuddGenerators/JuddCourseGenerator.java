@@ -1,4 +1,4 @@
-package com.futuredyme.Sandbox;
+package com.futuredyme.Sandbox.JuddGenerators;
 
 import com.futuredyme.DomainData.EducationScheduling.Carousel.CarouselCourseBuilder;
 import com.futuredyme.GenericData.Services.*;
