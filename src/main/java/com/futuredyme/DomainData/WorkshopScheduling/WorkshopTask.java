@@ -2,6 +2,7 @@ package com.futuredyme.DomainData.WorkshopScheduling;
 
 
 import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.Asset;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
 import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
 import jakarta.persistence.*;
 
@@ -24,6 +25,18 @@ public class WorkshopTask {
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "target_asset_id", nullable = false)
     private Asset targetAsset;
+
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
+    @JoinColumn(name = "commissioning_role_id", nullable = false)
+    private UserPartyRole commissioningRole;
+
+    public UserPartyRole getCommissioningRole() {
+        return commissioningRole;
+    }
+
+    public void setCommissioningRole(UserPartyRole commissioningRole) {
+        this.commissioningRole = commissioningRole;
+    }
 
     public ServiceProductSeriesSchema getServiceProductSeriesSchema() {
         return serviceProductSeriesSchema;
