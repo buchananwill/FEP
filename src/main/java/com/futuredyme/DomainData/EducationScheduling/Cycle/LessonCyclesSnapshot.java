@@ -12,20 +12,20 @@ import java.util.stream.Collectors;
 
 public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
 
-    private final Set<ServiceProductSeries> serviceProductCyclesSnapshot;
+    private final Set<ServiceProductSeries> serviceProductSeriessSnapshot;
     private final Map<KnowledgeDomain, Map<CycleSubspan, Set<ServiceProductSeries>>> exclusionCacheSnapshot;
     private final Map<KnowledgeDomain, Map<CycleSubspanGroup, Set<ServiceProductSeries>>> lessonTimeCycleOverlapCache = new HashMap<>();
 
     public LessonCyclesSnapshot(
-            Set<ServiceProductSeries> serviceProductCyclesSnapshot,
+            Set<ServiceProductSeries> serviceProductSeriessSnapshot,
             HashMap<KnowledgeDomain, Map<CycleSubspan, Set<ServiceProductSeries>>> exclusionCacheSnapshot
     ) {
-        this.serviceProductCyclesSnapshot = serviceProductCyclesSnapshot;
+        this.serviceProductSeriessSnapshot = serviceProductSeriessSnapshot;
         this.exclusionCacheSnapshot = exclusionCacheSnapshot;
     }
 
     public boolean contains(ServiceProductSeries serviceProductSeries) {
-        return serviceProductCyclesSnapshot.contains(serviceProductSeries);
+        return serviceProductSeriessSnapshot.contains(serviceProductSeries);
     }
 
 
@@ -55,7 +55,7 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
 
     @Override
     public List<KnowledgeDomain> getAllSubjects() {
-        return serviceProductCyclesSnapshot.stream()
+        return serviceProductSeriessSnapshot.stream()
                 .map(ServiceProductSeries::getServiceProductCycleSchema)
                 .map(ServiceProductSeriesSchema::getServiceProductType)
                 .map(ServiceProductType::getKnowledgeDomain)
@@ -66,7 +66,7 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
     @Override
     public int getConcurrency(KnowledgeDomain subject, CycleSubspan cycleSubSpan) {
         Set<KnowledgeDomainBandwidthToken> tokenSet = new HashSet<>();
-        for (ServiceProductSeries lessonCycle : serviceProductCyclesSnapshot) {
+        for (ServiceProductSeries lessonCycle : serviceProductSeriessSnapshot) {
             if (lessonCycle.getSubject().equals(subject)) {
                 if (lessonCycle.stream().anyMatch(timetablePeriod2 -> timetablePeriod2.equals(cycleSubSpan))) {
                     tokenSet.add(lessonCycle.getKnowledgeDomainBandwidthToken());

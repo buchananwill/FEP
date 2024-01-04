@@ -38,7 +38,7 @@ import java.util.*;
         }
 )
 @Entity
-@Table(name = "user_party_role")
+@Table(name = "user_role")
 public class UserRole implements PartyRole<UserRole> {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

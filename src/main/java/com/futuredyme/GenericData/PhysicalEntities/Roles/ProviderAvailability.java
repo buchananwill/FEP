@@ -4,6 +4,7 @@ import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
 import jakarta.persistence.*;
 
 @Entity
+@Table(name = "provider_availability")
 public class ProviderAvailability {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)

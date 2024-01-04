@@ -14,13 +14,13 @@ import java.util.stream.Collectors;
         name = ServiceProduct.SERVICE_PRODUCT_GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "serviceProductSeries", subgraph = "serviceProductCycle.subgraph"),
+                @NamedAttributeNode(value = "serviceProductSeries", subgraph = "serviceProductSeries.subgraph"),
                 @NamedAttributeNode(value = "providerRole", subgraph = "providerPartyRole.subgraph"),
                 @NamedAttributeNode(value = "providerParty", subgraph = "providerParty.subgraph")
         },
         subgraphs = {
                 @NamedSubgraph(
-                        name = "serviceProductCycle.subgraph",
+                        name = "serviceProductSeries.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "serviceProductSeriesSchema", subgraph = "serviceProductSeriesSchema.subgraph")

@@ -90,8 +90,8 @@ public class ElectiveCarouselOptimisation {
         carousels = assignElectivesToCarousel(courseLeanCarouselOptionMatrix, carouselOrders, knowledgeLevel);
 
         if (knowledgeLevel.getLevelOrdinal() > 11) {
-            carouselOrders.forEach(serviceProductCycleOrder -> {
-                List<CarouselOrderItem> listOfActiveElectives = serviceProductCycleOrder.getListOfActiveElectives();
+            carouselOrders.forEach(serviceProductSeriesOrder -> {
+                List<CarouselOrderItem> listOfActiveElectives = serviceProductSeriesOrder.getListOfActiveElectives();
                 listOfActiveElectives.get(listOfActiveElectives.size()-1).setActive(false);
             });
         }

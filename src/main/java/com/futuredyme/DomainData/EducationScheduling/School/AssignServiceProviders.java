@@ -59,11 +59,11 @@ public class AssignServiceProviders {
 
             TimetableQuery timetableQuery = new TimetableQuery(cycleSubspanJoins);
 
-            List<ServiceProductSeries> serviceProductCyclesByScheduleId = HibernateQuery.findServiceProductCyclesByScheduleId(session, scheduleId);
+            List<ServiceProductSeries> serviceProductSeriessByScheduleId = HibernateQuery.findServiceProductCyclesByScheduleId(session, scheduleId);
 
-            Map<KnowledgeDomain, List<ServiceProductSeries>> cyclesGroupedByKnowledgeDomain = serviceProductCyclesByScheduleId.stream().collect(Collectors.groupingBy(serviceProductCycle -> serviceProductCycle.getServiceProductCycleSchema().getKnowledgeDomain()));
+            Map<KnowledgeDomain, List<ServiceProductSeries>> cyclesGroupedByKnowledgeDomain = serviceProductSeriessByScheduleId.stream().collect(Collectors.groupingBy(serviceProductSeries -> serviceProductSeries.getServiceProductCycleSchema().getKnowledgeDomain()));
 
-            Set<Integer> serviceProductTypeIdSet = serviceProductCyclesByScheduleId.stream().map(ServiceProductSeries::getServiceProductCycleSchema).map(ServiceProductSeriesSchema::getServiceProductType).map(ServiceProductType::getId).collect(Collectors.toSet());
+            Set<Integer> serviceProductTypeIdSet = serviceProductSeriessByScheduleId.stream().map(ServiceProductSeries::getServiceProductCycleSchema).map(ServiceProductSeriesSchema::getServiceProductType).map(ServiceProductType::getId).collect(Collectors.toSet());
 
             List<ServiceProductType> serviceProductTypesByIdSet = HibernateQuery.findServiceProductTypesByIdSet(session, serviceProductTypeIdSet);
 
@@ -143,7 +143,7 @@ public class AssignServiceProviders {
                                 .stream()
                                 .map(cycleFactoryCanTessellate -> (CycleTessellatable) cycleFactoryCanTessellate)
                                 .map(CycleTessellatable::getServiceProductSeries)
-                                .forEach(serviceProductCycle -> serviceProductCycle.getServiceProducts().forEach(serviceProduct -> {
+                                .forEach(serviceProductSeries -> serviceProductSeries.getServiceProducts().forEach(serviceProduct -> {
                                     clearanceList.addAll(serviceProduct.clearDeliveries());
                                 }));
                     }
@@ -158,7 +158,7 @@ public class AssignServiceProviders {
                                 .getContents()
                                 .stream()
                                 .map(cycleFactoryCanTessellate -> (ServiceProductSeries) cycleFactoryCanTessellate)
-                                .forEach(serviceProductCycle -> serviceProductCycle.getServiceProducts().forEach(serviceProduct -> {
+                                .forEach(serviceProductSeries -> serviceProductSeries.getServiceProducts().forEach(serviceProduct -> {
                                     serviceProduct.setProviderPartyRole(poll);
                                 }));
                     }
@@ -169,8 +169,8 @@ public class AssignServiceProviders {
 //            for (TessellationBox<CycleFactory, CycleFactoryWorkerGrouping> cycleFactoryTessellationBox : masterTeacherBoxList) {
 //                Set<CanTessellate<CycleFactory, CycleFactoryWorkerGrouping>> set = cycleFactoryTessellationBox.getContents();
 //                for (CanTessellate<CycleFactory, CycleFactoryWorkerGrouping> cycleFactoryCanTessellate : set) {
-//                    if (cycleFactoryCanTessellate instanceof ServiceProductCycle serviceProductCycle)
-//                        session.persist(serviceProductCycle);
+//                    if (cycleFactoryCanTessellate instanceof ServiceProductCycle serviceProductSeries)
+//                        session.persist(serviceProductSeries);
 //                }
 //            }
             session.flush();

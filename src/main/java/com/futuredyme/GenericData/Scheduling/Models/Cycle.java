@@ -76,7 +76,7 @@ public class Cycle implements CycleModel {
         cycleSubspans.add(period);
     }
 
-    public void addValidLessonTimeSize(int validLessonTimeSize) {
+    public void addValidSubspanGroupSize(int validLessonTimeSize) {
         validCycleSubspanGroupSizes.add(validLessonTimeSize);
     }
 

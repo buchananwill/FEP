@@ -22,10 +22,10 @@ public record LessonCycleDTO(
         String subject,
         String id) {
 
-    public static LessonCycleDTO extractLessonCycleDTOWithMaps(ServiceProductSeries serviceProductSeries, Map<ServiceProductSeries, List<ServiceProductDelivery>> serviceProductCycleListMap, Map<ServiceProductSeries, UUID> serviceProductCycleToSchemaUUIDMap, Map<UUID, List<DeliveryAllocation>> deliveryAllocationsByServiceProductCycleSchemaIds) {
-        UUID schemaUUID = serviceProductCycleToSchemaUUIDMap.get(serviceProductSeries);
+    public static LessonCycleDTO extractLessonCycleDTOWithMaps(ServiceProductSeries serviceProductSeries, Map<ServiceProductSeries, List<ServiceProductDelivery>> serviceProductSeriesListMap, Map<ServiceProductSeries, UUID> serviceProductSeriesToSchemaUUIDMap, Map<UUID, List<DeliveryAllocation>> deliveryAllocationsByServiceProductCycleSchemaIds) {
+        UUID schemaUUID = serviceProductSeriesToSchemaUUIDMap.get(serviceProductSeries);
         List<DeliveryAllocation> deliveryAllocations = deliveryAllocationsByServiceProductCycleSchemaIds.get(schemaUUID);
-        List<ServiceProductDelivery> serviceProductDeliveries = serviceProductCycleListMap.get(serviceProductSeries);
+        List<ServiceProductDelivery> serviceProductDeliveries = serviceProductSeriesListMap.get(serviceProductSeries);
         Map<Integer, String> periodIdToVenuAssignmentUuidMap = serviceProductDeliveries.stream().map(ServiceProductDelivery::getCycleSubspan).map(CycleSubspan::getId)
                 .collect(Collectors.toMap(
                         key -> key,

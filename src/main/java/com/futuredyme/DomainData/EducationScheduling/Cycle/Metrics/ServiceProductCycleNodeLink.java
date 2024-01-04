@@ -12,11 +12,11 @@ import java.util.Objects;
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "queueTreeNode"),
-                @NamedAttributeNode(value = "serviceProductSeries", subgraph = "serviceProductCycle.subgraph"),
+                @NamedAttributeNode(value = "serviceProductSeries", subgraph = "serviceProductSeries.subgraph"),
         },
         subgraphs = {
                 @NamedSubgraph(
-                        name = "serviceProductCycle.subgraph",
+                        name = "serviceProductSeries.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id")
                         }
@@ -47,23 +47,23 @@ public class ServiceProductCycleNodeLink {
     private CycleSubspanGroup outcome;
 
     @Column(name = AcademicConstants.SERVICEPRODUCTCYCLENODELINK_COLUMN_SERVICEPRODUCTCYCLETOSTRING_NAME)
-    private String serviceProductCycleToString;
+    private String serviceProductSeriesToString;
 
     public ServiceProductCycleNodeLink(ServiceProductSeries serviceProductSeries, CycleSubspanGroup cycleSubspanGroup) {
         this.serviceProductSeries = serviceProductSeries;
         this.outcome = cycleSubspanGroup;
-        this.serviceProductCycleToString = serviceProductSeries.toString();
+        this.serviceProductSeriesToString = serviceProductSeries.toString();
     }
 
     public ServiceProductCycleNodeLink() {
     }
 
     public String getServiceProductCycleToString() {
-        return serviceProductCycleToString;
+        return serviceProductSeriesToString;
     }
 
-    public ServiceProductCycleNodeLink setServiceProductCycleToString(String serviceProductCycleToString) {
-        this.serviceProductCycleToString = serviceProductCycleToString;
+    public ServiceProductCycleNodeLink setServiceProductCycleToString(String serviceProductSeriesToString) {
+        this.serviceProductSeriesToString = serviceProductSeriesToString;
         return this;
     }
 

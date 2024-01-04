@@ -33,18 +33,18 @@ public class ScheduleService {
         sessionFactory.inTransaction(session -> {
             List<ServiceProductDelivery> serviceProductDeliveriesByScheduleId = HibernateQuery.findServiceProductDeliveriesByScheduleId(session, scheduleId);
 
-            Map<ServiceProductSeries, List<ServiceProductDelivery>> serviceProductCycleListMap = serviceProductDeliveriesByScheduleId.stream().collect(Collectors.groupingBy(serviceProductDelivery -> serviceProductDelivery.getServiceProduct().getServiceProductCycle()));
+            Map<ServiceProductSeries, List<ServiceProductDelivery>> serviceProductSeriesListMap = serviceProductDeliveriesByScheduleId.stream().collect(Collectors.groupingBy(serviceProductDelivery -> serviceProductDelivery.getServiceProduct().getServiceProductCycle()));
 
-            List<ServiceProductSeries> serviceProductCyclesById = HibernateQuery.findServiceProductCyclesById(session, serviceProductCycleListMap.keySet().stream().map(ServiceProductSeries::getId).collect(Collectors.toSet()));
+            List<ServiceProductSeries> serviceProductSeriessById = HibernateQuery.findServiceProductCyclesById(session, serviceProductSeriesListMap.keySet().stream().map(ServiceProductSeries::getId).collect(Collectors.toSet()));
 
-            Map<ServiceProductSeries, UUID> serviceProductCycleToSchemaUUIDMap = serviceProductCyclesById.stream().collect(Collectors.toMap(
+            Map<ServiceProductSeries, UUID> serviceProductSeriesToSchemaUUIDMap = serviceProductSeriessById.stream().collect(Collectors.toMap(
                     item -> item,
                     item -> item.getServiceProductCycleSchema().getId()
             ));
 
-            Map<UUID, List<DeliveryAllocation>> deliveryAllocationsByServiceProductCycleSchemaIds = HibernateQuery.findDeliveryAllocationsByServiceProductCycleSchemaIds(session, new HashSet<>(serviceProductCycleToSchemaUUIDMap.values()));
+            Map<UUID, List<DeliveryAllocation>> deliveryAllocationsByServiceProductCycleSchemaIds = HibernateQuery.findDeliveryAllocationsByServiceProductCycleSchemaIds(session, new HashSet<>(serviceProductSeriesToSchemaUUIDMap.values()));
 
-            serviceProductCyclesById.stream().map(serviceProductCycle -> LessonCycleDTO.extractLessonCycleDTOWithMaps(serviceProductCycle, serviceProductCycleListMap, serviceProductCycleToSchemaUUIDMap, deliveryAllocationsByServiceProductCycleSchemaIds)).forEach(responseList::add);
+            serviceProductSeriessById.stream().map(serviceProductSeries -> LessonCycleDTO.extractLessonCycleDTOWithMaps(serviceProductSeries, serviceProductSeriesListMap, serviceProductSeriesToSchemaUUIDMap, deliveryAllocationsByServiceProductCycleSchemaIds)).forEach(responseList::add);
 
         });
         responseList.sort(Comparator.comparing(LessonCycleDTO::name));
@@ -119,17 +119,17 @@ public class ScheduleService {
             replaceAllDeliveries(serviceProductList2, firstCycleSubspanGroup);
 
             // Retrieve the data for the Service Product Cycles.
-            Set<UUID> serviceProductCycleIdSet = serviceProducts.stream().map(ServiceProduct::getServiceProductCycle).map(ServiceProductSeries::getId).collect(Collectors.toSet());
-            List<ServiceProductSeries> serviceProductCyclesById = HibernateQuery.findServiceProductCyclesById(session, serviceProductCycleIdSet);
-            Map<ServiceProductSeries, List<ServiceProductDelivery>> serviceProductCycleListMap = HibernateQuery.findServiceProductDeliveriesByServiceProductCycleIdSet(session, serviceProductCycleIdSet).stream().collect(Collectors.groupingBy(spd -> spd.getServiceProduct().getServiceProductCycle()));
-            Map<ServiceProductSeries, UUID> serviceProductCycleToSchemaIdMap = serviceProductCycleListMap.keySet().stream().collect(Collectors.toMap(
+            Set<UUID> serviceProductSeriesIdSet = serviceProducts.stream().map(ServiceProduct::getServiceProductCycle).map(ServiceProductSeries::getId).collect(Collectors.toSet());
+            List<ServiceProductSeries> serviceProductSeriessById = HibernateQuery.findServiceProductCyclesById(session, serviceProductSeriesIdSet);
+            Map<ServiceProductSeries, List<ServiceProductDelivery>> serviceProductSeriesListMap = HibernateQuery.findServiceProductDeliveriesByServiceProductCycleIdSet(session, serviceProductSeriesIdSet).stream().collect(Collectors.groupingBy(spd -> spd.getServiceProduct().getServiceProductCycle()));
+            Map<ServiceProductSeries, UUID> serviceProductSeriesToSchemaIdMap = serviceProductSeriesListMap.keySet().stream().collect(Collectors.toMap(
                     Function.identity(),
-                    serviceProductCycle -> serviceProductCycle.getServiceProductCycleSchema().getId()
+                    serviceProductSeries -> serviceProductSeries.getServiceProductCycleSchema().getId()
             ));
-            Map<UUID, List<DeliveryAllocation>> deliveryAllocationsByServiceProductCycleSchemaIds = HibernateQuery.findDeliveryAllocationsByServiceProductCycleSchemaIds(session, new HashSet<>(serviceProductCycleToSchemaIdMap.values()));
+            Map<UUID, List<DeliveryAllocation>> deliveryAllocationsByServiceProductCycleSchemaIds = HibernateQuery.findDeliveryAllocationsByServiceProductCycleSchemaIds(session, new HashSet<>(serviceProductSeriesToSchemaIdMap.values()));
 
             // Map the data to the LessonCycleDTOs
-            serviceProductCyclesById.stream().map(serviceProductCycle -> LessonCycleDTO.extractLessonCycleDTOWithMaps(serviceProductCycle, serviceProductCycleListMap, serviceProductCycleToSchemaIdMap, deliveryAllocationsByServiceProductCycleSchemaIds)).forEach(updatedLessonCycles::add);
+            serviceProductSeriessById.stream().map(serviceProductSeries -> LessonCycleDTO.extractLessonCycleDTOWithMaps(serviceProductSeries, serviceProductSeriesListMap, serviceProductSeriesToSchemaIdMap, deliveryAllocationsByServiceProductCycleSchemaIds)).forEach(updatedLessonCycles::add);
 
             session.flush();
             returnCode = 201;
@@ -228,7 +228,7 @@ public class ScheduleService {
                                     "join sp.cycleSubSpanGroup as csg " +
                                     "join CycleSubspanJoin as csj on csj.cycleSubspanGroup = csg " +
                                     "join csj.cycleSubspan as css " +
-                                    "join spc.serviceProductCycleEnrollments as esur " +
+                                    "join spc.serviceProductSeriesEnrollments as esur " +
                                     "where esur.userPartyRole.id = :id " +
                                     "order by css.id", String.class)
                     .setParameter("id", userRoleId)

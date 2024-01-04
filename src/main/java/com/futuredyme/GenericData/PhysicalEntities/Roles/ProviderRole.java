@@ -14,7 +14,7 @@ import java.util.*;
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "knowledgeDomain", subgraph = "knowledgeDomain.subgraph"),
-                @NamedAttributeNode(value = "partyAssignedToRole", subgraph = "partyAssignedTolRole.subgraph")
+                @NamedAttributeNode(value = "party", subgraph = "partyAssignedTolRole.subgraph")
         },
         subgraphs = {
                 @NamedSubgraph(
@@ -33,7 +33,7 @@ import java.util.*;
         }
 )
 @Entity
-@Table(name = "provider_party_role")
+@Table(name = "provider_role")
 public class ProviderRole implements PartyRole<ProviderRole> {
 
     @Override
@@ -59,11 +59,12 @@ public class ProviderRole implements PartyRole<ProviderRole> {
     @Basic
     private LocalDateTime thruDate;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
-    private Party partyAssignedToRole;
+    @JoinColumn(name = "party_id")
+    private Party party;
 
-    public ProviderRole(KnowledgeDomain knowledgeDomain, Party partyAssignedToRole) {
+    public ProviderRole(KnowledgeDomain knowledgeDomain, Party party) {
         setKnowledgeDomain(knowledgeDomain);
-        setPartyAssignedToRole(partyAssignedToRole);
+        setParty(party);
         setStartDate(LocalDateTime.now());
 
     }
@@ -106,8 +107,8 @@ public class ProviderRole implements PartyRole<ProviderRole> {
         return this;
     }
 
-    public ProviderRole setPartyAssignedToRole(Party partyAssignedToRole) {
-        this.partyAssignedToRole = partyAssignedToRole;
+    public ProviderRole setParty(Party party) {
+        this.party = party;
         return this;
     }
 
@@ -153,6 +154,6 @@ public class ProviderRole implements PartyRole<ProviderRole> {
 
     @Override
     public Party getParty() {
-        return this.partyAssignedToRole;
+        return this.party;
     }
 }

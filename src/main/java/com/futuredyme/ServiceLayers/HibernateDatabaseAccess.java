@@ -95,6 +95,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(PersonName.class)
                 .addAnnotatedClass(PersonNameJoin.class)
                 .addAnnotatedClass(ProviderRole.class)
+                .addAnnotatedClass(ProviderAvailability.class)
                 .addAnnotatedClass(Schedule.class)
                 .addAnnotatedClass(PartyRole.class)
                 .addAnnotatedClass(ServiceProduct.class)

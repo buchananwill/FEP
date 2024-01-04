@@ -62,7 +62,7 @@ public class QueueTreeNode {
     @JoinColumn(name = "build_metric_id", nullable = false)
     private BuildMetric buildMetric;
     @OneToMany(mappedBy = "queueTreeNode", cascade = {CascadeType.ALL})
-    private Set<ServiceProductCycleNodeLink> serviceProductCycleNodeLinks = new HashSet<>();
+    private Set<ServiceProductCycleNodeLink> serviceProductSeriesNodeLinks = new HashSet<>();
 
     public QueueTreeNode() {
     }
@@ -93,8 +93,8 @@ public class QueueTreeNode {
                 })
                 .flatMap(List::stream)
                 .distinct()
-                .map(serviceProductCycleNodeLinkFromStream -> serviceProductCycleNodeLinkFromStream.setQueueTreeNode(this))
-                .forEach(serviceProductCycleNodeLinks::add);
+                .map(serviceProductSeriesNodeLinkFromStream -> serviceProductSeriesNodeLinkFromStream.setQueueTreeNode(this))
+                .forEach(serviceProductSeriesNodeLinks::add);
     }
 
     private static List<ServiceProductCycleNodeLink> extractNodeLinkLists(TaskRequest<CycleFactory, CycleWorkerGrouping> taskRequest, Map<TaskSource<CycleFactory, CycleWorkerGrouping>, WorkerGrouping<CycleFactory, CycleWorkerGrouping>> collect) {
@@ -189,17 +189,17 @@ public class QueueTreeNode {
     }
 
     public Set<ServiceProductCycleNodeLink> getServiceProductCycleNodeLinks() {
-        return serviceProductCycleNodeLinks;
+        return serviceProductSeriesNodeLinks;
     }
 
-    protected void setServiceProductCycleNodeLinks(Set<ServiceProductCycleNodeLink> serviceProductCycleNodeLinks) {
-        this.serviceProductCycleNodeLinks = serviceProductCycleNodeLinks;
+    protected void setServiceProductCycleNodeLinks(Set<ServiceProductCycleNodeLink> serviceProductSeriesNodeLinks) {
+        this.serviceProductSeriesNodeLinks = serviceProductSeriesNodeLinks;
     }
 
     @PrePersist
     public void prePersist() {
-        for (ServiceProductCycleNodeLink serviceProductCycleNodeLink : getServiceProductCycleNodeLinks()) {
-            ServiceProductSeries serviceProductSeries = serviceProductCycleNodeLink.getServiceProductCycle();
+        for (ServiceProductCycleNodeLink serviceProductSeriesNodeLink : getServiceProductCycleNodeLinks()) {
+            ServiceProductSeries serviceProductSeries = serviceProductSeriesNodeLink.getServiceProductCycle();
             if (serviceProductSeries.getScheduleList().isEmpty()) {
                 serviceProductSeries.setScheduleAllProducts(this.getBuildMetric().getSchedule());
             }

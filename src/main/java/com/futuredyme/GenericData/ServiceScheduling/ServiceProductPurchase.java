@@ -22,7 +22,7 @@ import java.util.Objects;
                 attributeNodes = {
                         @NamedAttributeNode(value = "schedule", subgraph = "schedule.subgraph"),
                         @NamedAttributeNode(value = "userRole", subgraph = "userPartyRole.subgraph"),
-                        @NamedAttributeNode(value = "serviceProductSeriesPurchase", subgraph = "serviceProductCyclePurchase.subgraph"),
+                        @NamedAttributeNode(value = "serviceProductSeriesPurchase", subgraph = "serviceProductSeriesPurchase.subgraph"),
                         @NamedAttributeNode(value = "cycleSubspan", subgraph = "cycleSubspan.subgraph")
                 },
                 subgraphs = {
@@ -39,14 +39,14 @@ import java.util.Objects;
                                 }
                         ),
                         @NamedSubgraph(
-                                name = "serviceProductCyclePurchase.subgraph",
+                                name = "serviceProductSeriesPurchase.subgraph",
                                 attributeNodes = {
                                         @NamedAttributeNode(value = "id"),
-                                        @NamedAttributeNode(value = "serviceProductCycle", subgraph = "serviceProductCycle.subgraph")
+                                        @NamedAttributeNode(value = "serviceProductSeries", subgraph = "serviceProductSeries.subgraph")
                                 }
                         ),
                         @NamedSubgraph(
-                                name = "serviceProductCycle.subgraph",
+                                name = "serviceProductSeries.subgraph",
                                 attributeNodes = {
                                         @NamedAttributeNode(value = "id"),
                                 }
@@ -114,8 +114,8 @@ public class ServiceProductPurchase {
     public ServiceProductPurchase() {
     }
 
-    public ServiceProductPurchase(ServiceProductSeriesPurchase serviceProductCycleEnrollment, UserRole userRole, CycleSubspan cycleSubspan) {
-        setServiceProductCyclePurchase(serviceProductCycleEnrollment);
+    public ServiceProductPurchase(ServiceProductSeriesPurchase serviceProductSeriesEnrollment, UserRole userRole, CycleSubspan cycleSubspan) {
+        setServiceProductCyclePurchase(serviceProductSeriesEnrollment);
         setUserPartyRole(userRole);
         setCycleSubspan(cycleSubspan);
     }

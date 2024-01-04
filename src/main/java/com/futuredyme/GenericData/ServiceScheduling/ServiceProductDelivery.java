@@ -46,7 +46,7 @@ import java.util.Objects;
                         name = "serviceProduct.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode("id"),
-                                @NamedAttributeNode(value = "serviceProductCycle", subgraph = "serviceProductCycle.subgraph")
+                                @NamedAttributeNode(value = "serviceProductSeries", subgraph = "serviceProductSeries.subgraph")
                         }
                 ),
                 @NamedSubgraph(
@@ -56,7 +56,7 @@ import java.util.Objects;
                         }
                 ),
                 @NamedSubgraph(
-                        name = "serviceProductCycle.subgraph",
+                        name = "serviceProductSeries.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode("id")
                         }

@@ -25,14 +25,14 @@ public class CarouselManipulation {
     private final Map<Set<ServiceProductSeriesSchema>, Integer> schemaCombinationPopularityMap = new HashMap<>();
     private final Map<CarouselOption, Set<CarouselOrderItem>> balancedCarouselOptionMap = new HashMap<>();
     private final Map<Set<ServiceProductSeriesSchema>, Set<Set<CarouselOption>>> fungibleOptionSetMap = new HashMap<>();
-    private final Map<CarouselOrder, List<CarouselOrderItem>> serviceProductCycleOrderListMap;
+    private final Map<CarouselOrder, List<CarouselOrderItem>> serviceProductSeriesOrderListMap;
 
     public CarouselManipulation(List<CarouselOption> carouselOptionList, List<CarouselOrderItem> activeOrderList) {
         carouselOptionList.forEach(carouselOption -> carouselOptionHashMap.computeIfAbsent(carouselOption.getCarousel(), k-> new HashSet<>()).add(carouselOption));
 
-        serviceProductCycleOrderListMap = activeOrderList.stream().collect(Collectors.groupingBy(CarouselOrderItem::getCarouselOrder));
+        serviceProductSeriesOrderListMap = activeOrderList.stream().collect(Collectors.groupingBy(CarouselOrderItem::getCarouselOrder));
 
-        serviceProductCycleOrderListMap.forEach((key, value) -> {
+        serviceProductSeriesOrderListMap.forEach((key, value) -> {
             Set<ServiceProductSeriesSchema> serviceProductSeriesSchemas = mapOrderToSchemaSet(key);
             orderToSchemaSetMap.put(key, serviceProductSeriesSchemas);
             schemaCombinationPopularityMap.merge(serviceProductSeriesSchemas, 1, Integer::sum);
@@ -49,7 +49,7 @@ public class CarouselManipulation {
         compileFungibleOptionSetMap(this.carouselOptionHashMap);
         Comparator<CarouselOrder> orderComparator = getCarouselBalancingComparator();
 
-        List<CarouselOrder> carouselOrders = new ArrayList<>(serviceProductCycleOrderListMap.keySet());
+        List<CarouselOrder> carouselOrders = new ArrayList<>(serviceProductSeriesOrderListMap.keySet());
         carouselOrders.sort(orderComparator);
 
         inputAndBalanceOrders(carouselOrders);
@@ -67,7 +67,7 @@ public class CarouselManipulation {
 
         Comparator<CarouselOrder> carouselSplittingComparator = getCarouselSplittingComparator();
 
-        List<CarouselOrder> carouselOrders = new ArrayList<>(serviceProductCycleOrderListMap.keySet());
+        List<CarouselOrder> carouselOrders = new ArrayList<>(serviceProductSeriesOrderListMap.keySet());
         carouselOrders.sort(carouselSplittingComparator);
 
         inputAndBalanceOrders(carouselOrders);
@@ -146,7 +146,7 @@ public class CarouselManipulation {
     }
 
     private Set<ServiceProductSeriesSchema> mapOrderToSchemaSet(CarouselOrder order) {
-        return serviceProductCycleOrderListMap.get(order).stream().map(CarouselOrderItem::getserviceProductSeriesSchema).collect(Collectors.toSet());
+        return serviceProductSeriesOrderListMap.get(order).stream().map(CarouselOrderItem::getserviceProductSeriesSchema).collect(Collectors.toSet());
     }
 
 
@@ -219,7 +219,7 @@ public class CarouselManipulation {
 
         for (CarouselOrder carouselOrder : carouselOrders) {
 
-            List<CarouselOrderItem> carouselOrderItems = serviceProductCycleOrderListMap.get(carouselOrder);
+            List<CarouselOrderItem> carouselOrderItems = serviceProductSeriesOrderListMap.get(carouselOrder);
             Map<ServiceProductSeriesSchema, CarouselOrderItem> schemaOrderItemMap = carouselOrderItems.stream()
                     .collect(Collectors.toMap(
                             CarouselOrderItem::getserviceProductSeriesSchema,

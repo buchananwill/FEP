@@ -27,11 +27,11 @@ public class CycleSubspanGroup implements Comparable<CycleSubspanGroup> {
     @Id
     private Integer id; // Generated from the constituent subspans at the moment of this object's instantiation.
 
-    public CycleSubspanGroup(List<CycleSubspan> periods) {
-        ArrayList<CycleSubspan> cycleSubspans = new ArrayList<>(periods);
+    public CycleSubspanGroup(List<CycleSubspan> cycleSubspanList) {
+        ArrayList<CycleSubspan> cycleSubspans = new ArrayList<>(cycleSubspanList);
         cycleSubspans.sort(Comparator.naturalOrder());
         this.id =  Objects.hash(cycleSubspans);
-        periods.forEach(this::addCycleSubspanJoin);
+        cycleSubspanList.forEach(this::addCycleSubspanJoin);
 
     }
 

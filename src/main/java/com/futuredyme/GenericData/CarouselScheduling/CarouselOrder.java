@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
         @NamedQuery(name = "CarouselOrder.findByServiceUserId", query = "select s from CarouselOrder s where s.serviceUser.id in :serviceUserIdSet")
 })
 @NamedEntityGraph(
-        name = "graph.serviceProductCycleOrder",
+        name = "graph.serviceProductSeriesOrder",
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "carouselOrderItems", subgraph = "subgraph.carouselOrderItems"),

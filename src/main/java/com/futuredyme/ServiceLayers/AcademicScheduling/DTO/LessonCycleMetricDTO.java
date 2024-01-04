@@ -49,13 +49,13 @@ public class LessonCycleMetricDTO {
         return finiteCostCount;
     }
 
-    public static LessonCycleMetricDTO extract(ServiceProductCycleMetric serviceProductCycleMetric) {
+    public static LessonCycleMetricDTO extract(ServiceProductCycleMetric serviceProductSeriesMetric) {
         return new LessonCycleMetricDTO(
-                serviceProductCycleMetric.getId(),
-                serviceProductCycleMetric.getServiceProductCycle().getId().toString(),
-                serviceProductCycleMetric.getCycleSubspanGroup().getCycleSubspansList().stream().map(CycleSubspan::getId).toList(),
-                serviceProductCycleMetric.getInfinityCostCount(),
-                serviceProductCycleMetric.getFiniteCostCount()
+                serviceProductSeriesMetric.getId(),
+                serviceProductSeriesMetric.getServiceProductCycle().getId().toString(),
+                serviceProductSeriesMetric.getCycleSubspanGroup().getCycleSubspansList().stream().map(CycleSubspan::getId).toList(),
+                serviceProductSeriesMetric.getInfinityCostCount(),
+                serviceProductSeriesMetric.getFiniteCostCount()
         );
     }
 
@@ -67,15 +67,15 @@ public class LessonCycleMetricDTO {
             this.cycleSubspanGroupListMap = cycleSubspanGroupListMap;
         }
 
-        public LessonCycleMetricDTO convert(ServiceProductCycleMetric serviceProductCycleMetric) {
-            CycleSubspanGroup cycleSubspanGroup = serviceProductCycleMetric.getCycleSubspanGroup();
+        public LessonCycleMetricDTO convert(ServiceProductCycleMetric serviceProductSeriesMetric) {
+            CycleSubspanGroup cycleSubspanGroup = serviceProductSeriesMetric.getCycleSubspanGroup();
             List<Integer> cycleSubspanIdList = cycleSubspanGroupListMap.get(cycleSubspanGroup).stream().map(CycleSubspan::getId).toList();
             return new LessonCycleMetricDTO(
-                    serviceProductCycleMetric.getId(),
-                    serviceProductCycleMetric.getServiceProductCycle().getId().toString(),
+                    serviceProductSeriesMetric.getId(),
+                    serviceProductSeriesMetric.getServiceProductCycle().getId().toString(),
                     cycleSubspanIdList,
-                    serviceProductCycleMetric.getInfinityCostCount(),
-                    serviceProductCycleMetric.getFiniteCostCount()
+                    serviceProductSeriesMetric.getInfinityCostCount(),
+                    serviceProductSeriesMetric.getFiniteCostCount()
             );
         }
     }

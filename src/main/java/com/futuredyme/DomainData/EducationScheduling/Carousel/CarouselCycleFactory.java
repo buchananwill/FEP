@@ -58,7 +58,7 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
     private Stream<ServiceProductSeriesSchema> extractSchemasOnCarousel(Carousel carousel) {
         return carousel.getCarouselCourses().stream()
                         .filter(serviceProductSeriesSchema -> carousel.getSubscribers().stream()
-                                .anyMatch(serviceProductCycleOrderItem -> serviceProductCycleOrderItem.isActive() && serviceProductCycleOrderItem
+                                .anyMatch(serviceProductSeriesOrderItem -> serviceProductSeriesOrderItem.isActive() && serviceProductSeriesOrderItem
                                         .getserviceProductSeriesSchema().equals(serviceProductSeriesSchema)));
 
     }
@@ -394,9 +394,9 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
 
     @Override
     public List<ServiceProductCycleNodeLink> getServiceProductCycleNodeLinks(CycleSubspanGroup cycleSubspanGroup) {
-        List<ServiceProductCycleNodeLink> serviceProductCycleNodeLinks = super.getServiceProductCycleNodeLinks(cycleSubspanGroup);
-        cycleFactories.stream().map(cycleFactory -> cycleFactory.getServiceProductCycleNodeLinks(cycleSubspanGroup)).forEach(serviceProductCycleNodeLinks::addAll);
-        return serviceProductCycleNodeLinks;
+        List<ServiceProductCycleNodeLink> serviceProductSeriesNodeLinks = super.getServiceProductCycleNodeLinks(cycleSubspanGroup);
+        cycleFactories.stream().map(cycleFactory -> cycleFactory.getServiceProductCycleNodeLinks(cycleSubspanGroup)).forEach(serviceProductSeriesNodeLinks::addAll);
+        return serviceProductSeriesNodeLinks;
     }
 
     @Override

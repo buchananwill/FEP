@@ -82,7 +82,7 @@ import java.util.stream.Stream;
 )
 public class ServiceProductSeries {
 
-    public static final String GRAPH = "serviceProductCycle.graph";
+    public static final String GRAPH = "serviceProductSeries.graph";
 
     @Id
     UUID id;
@@ -282,7 +282,7 @@ public class ServiceProductSeries {
     }
 
     public boolean hasEnrolledUser(UserRole person) {
-        return serviceProductSeriesEnrollments.stream().anyMatch(serviceProductCycleEnrollment -> serviceProductCycleEnrollment.getUserPartyRole().equals(person));
+        return serviceProductSeriesEnrollments.stream().anyMatch(serviceProductSeriesEnrollment -> serviceProductSeriesEnrollment.getUserPartyRole().equals(person));
     }
 
     public void addServiceUser(UserRole serviceUser) {

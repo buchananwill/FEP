@@ -11,7 +11,7 @@ import java.util.Objects;
 import java.util.Set;
 
 @NamedEntityGraph(
-        name = CycleSubspan.CYCLE_SUBSPANS_AND_TIME_SPANS_AND_PARENT_CYCLE,
+        name = CycleSubspan.GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "timeSpan", subgraph = "timeSpan.subgraph"),
@@ -35,14 +35,14 @@ import java.util.Set;
 @Table(name = "cycle_subspan")
 public class CycleSubspan implements Comparable<CycleSubspan> {
 
-    public static final String CYCLE_SUBSPANS_AND_TIME_SPANS_AND_PARENT_CYCLE = "cycleSubspansAndTimeSpansAndParentCycle";
+    public static final String GRAPH = "cycleSubspansAndTimeSpansAndParentCycle";
     @Basic
     @Id
     private Integer id; // persistence ID - generated from content of the object at inception.
     @ManyToOne (cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     @NotNull
     private TimeSpan timeSpan;
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "cycle_id")
     private Cycle parentCycle;
     @Basic

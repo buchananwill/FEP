@@ -243,11 +243,11 @@ public class HibernateQuery {
                 .getResultList();
     }
 
-    public static List<ServiceProductSeries> findServiceProductCyclesById(Session session, Set<UUID> serviceProductCycleIds) {
+    public static List<ServiceProductSeries> findServiceProductCyclesById(Session session, Set<UUID> serviceProductSeriesIds) {
         RootGraph<ServiceProductSeries> entityGraph = session.createEntityGraph(ServiceProductSeries.class, ServiceProductSeries.GRAPH);
         return session.createSelectionQuery("from ServiceProductSeries spc " +
                 "where spc.id in :idSet", ServiceProductSeries.class)
-                .setParameter("idSet", serviceProductCycleIds)
+                .setParameter("idSet", serviceProductSeriesIds)
                 .setEntityGraph(entityGraph, GraphSemantic.FETCH)
                 .getResultList();
     }
@@ -285,7 +285,7 @@ public class HibernateQuery {
     }
 
     public static CycleSubspan findCycleSubspanById(Session session, long firstPeriod) {
-        RootGraph<CycleSubspan> entityGraph = session.createEntityGraph(CycleSubspan.class, CycleSubspan.CYCLE_SUBSPANS_AND_TIME_SPANS_AND_PARENT_CYCLE);
+        RootGraph<CycleSubspan> entityGraph = session.createEntityGraph(CycleSubspan.class, CycleSubspan.GRAPH);
 
         return session.createSelectionQuery("from CycleSubspan css " +
                         "where css.id = :id1", CycleSubspan.class)
@@ -325,13 +325,13 @@ public class HibernateQuery {
                 .getResultList();
     }
 
-    public static List<ServiceProductDelivery> findServiceProductDeliveriesByServiceProductCycleIdSet(Session session, Set<UUID> serviceProductCycleIdSet) {
+    public static List<ServiceProductDelivery> findServiceProductDeliveriesByServiceProductCycleIdSet(Session session, Set<UUID> serviceProductSeriesIdSet) {
         RootGraph<ServiceProductDelivery> entityGraph = session.createEntityGraph(ServiceProductDelivery.class, ServiceProductDelivery.SERVICE_PRODUCT_DELIVERY_GRAPH);
         return session.createSelectionQuery("from ServiceProductDelivery spd " +
                         "join ServiceProduct sp on spd.serviceProduct = sp " +
-                        "join ServiceProductSeries spc on sp.serviceProductCycle = spc " +
+                        "join ServiceProductSeries spc on sp.serviceProductSeries = spc " +
                         "where spc.id in :idSet", ServiceProductDelivery.class)
-                .setParameter("idSet", serviceProductCycleIdSet)
+                .setParameter("idSet", serviceProductSeriesIdSet)
                 .setEntityGraph(entityGraph, GraphSemantic.FETCH)
                 .getResultList();
     }
@@ -378,7 +378,7 @@ public class HibernateQuery {
     }
 
     public static List<CarouselOrder> findServiceProductOrdersFromUserRoleIds(Session session, Set<Integer> idSet) {
-        RootGraph<CarouselOrder> entityGraph = session.createEntityGraph(CarouselOrder.class, "graph.serviceProductCycleOrder");
+        RootGraph<CarouselOrder> entityGraph = session.createEntityGraph(CarouselOrder.class, "graph.serviceProductSeriesOrder");
         SelectionQuery<CarouselOrder> selectionQuery = session.createSelectionQuery("from CarouselOrder spco " +
                 "inner join UserRole upr on upr = spco.serviceUser " +
                 "where upr.id in :serviceUserIdSet", CarouselOrder.class);

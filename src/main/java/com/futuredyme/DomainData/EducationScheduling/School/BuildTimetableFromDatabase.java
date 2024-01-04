@@ -175,7 +175,7 @@ public class BuildTimetableFromDatabase {
                                         else throw new IllegalStateException("Should be a carousel factory...");
                                     }).filter(carouselCycleFactory -> carouselCycleFactory.build().equals(serviceProductSeries)).findFirst().orElseThrow();
                                     Carousel carousel = carouselFactory.getCarousel();
-                                    Optional<CarouselOrderItem> orderOptional = carouselListMap.get(carousel).stream().filter(serviceProductCycleOrderItem -> serviceProductCycleOrderItem.getCarouselOrder().getUserPartyRole().equals(userRole)).findFirst();
+                                    Optional<CarouselOrderItem> orderOptional = carouselListMap.get(carousel).stream().filter(serviceProductSeriesOrderItem -> serviceProductSeriesOrderItem.getCarouselOrder().getUserPartyRole().equals(userRole)).findFirst();
                                     if (orderOptional.isPresent()){
                                         CarouselOrderItem orderMatchedToUser = orderOptional.get();
                                         CarouselOption carouselOption = orderMatchedToUser.getCarouselOption();
@@ -295,7 +295,7 @@ public class BuildTimetableFromDatabase {
                     .filter(knowledgeLevel -> INCLUDE_THESE_YEAR_GROUPS.contains(knowledgeLevel.getLevelOrdinal()))
                     .forEach(completedQueueBuilder::buildCompletedCycles);
 
-            cycleRegistry.getAllLessonCycles().forEach(serviceProductCycle -> serviceProductCycle.setScheduleAllProducts(this.schedule));
+            cycleRegistry.getAllLessonCycles().forEach(serviceProductSeries -> serviceProductSeries.setScheduleAllProducts(this.schedule));
 
             Benchmark.benchmarkFacultySizeEfficiency(timetableQuery, cycleRegistry);
             Benchmark.peakConcurrencyPerDepartment(cycleRegistry.getRegistrySnapshot(), timetableQuery);

@@ -26,7 +26,7 @@ import java.util.Objects;
                 attributeNodes = {
                         @NamedAttributeNode(value = "schedule", subgraph = "schedule.subgraph"),
                         @NamedAttributeNode(value = "userRole", subgraph = "userPartyRole.subgraph"),
-                        @NamedAttributeNode(value = "serviceProductSeriesEnrollment", subgraph = "serviceProductCycleEnrollment.subgraph"),
+                        @NamedAttributeNode(value = "serviceProductSeriesEnrollment", subgraph = "serviceProductSeriesEnrollment.subgraph"),
                         @NamedAttributeNode(value = "cycleSubspan", subgraph = "cycleSubspan.subgraph")
                 },
                 subgraphs = {
@@ -43,14 +43,14 @@ import java.util.Objects;
                                 }
                         ),
                         @NamedSubgraph(
-                                name = "serviceProductCycleEnrollment.subgraph",
+                                name = "serviceProductSeriesEnrollment.subgraph",
                                 attributeNodes = {
                                         @NamedAttributeNode(value = "id"),
-                                        @NamedAttributeNode(value = "serviceProductCycle", subgraph = "serviceProductCycle.subgraph")
+                                        @NamedAttributeNode(value = "serviceProductSeries", subgraph = "serviceProductSeries.subgraph")
                                 }
                         ),
                         @NamedSubgraph(
-                                name = "serviceProductCycle.subgraph",
+                                name = "serviceProductSeries.subgraph",
                                 attributeNodes = {
                                         @NamedAttributeNode(value = "id"),
                                 }

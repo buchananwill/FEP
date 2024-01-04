@@ -61,8 +61,8 @@ public class QueueTreeNodeDto implements Serializable {
 
         Map<KnowledgeDomain, List<ServiceProductCycleNodeLink>> collect = cycleNodeLinks
                 .stream()
-                .collect(Collectors.groupingBy(serviceProductCycleNodeLink ->
-                        serviceProductCycleNodeLink
+                .collect(Collectors.groupingBy(serviceProductSeriesNodeLink ->
+                        serviceProductSeriesNodeLink
                                 .getServiceProductCycle()
                                 .getServiceProductCycleSchema()
                                 .getServiceProductType()

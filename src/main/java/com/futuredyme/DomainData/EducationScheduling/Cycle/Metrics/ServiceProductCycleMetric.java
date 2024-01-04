@@ -11,14 +11,14 @@ import java.util.Objects;
         name = ServiceProductCycleMetric.GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "serviceProductSeries", subgraph = "serviceProductCycle.subgraph"),
+                @NamedAttributeNode(value = "serviceProductSeries", subgraph = "serviceProductSeries.subgraph"),
                 @NamedAttributeNode(value = "infinityCostCount"),
                 @NamedAttributeNode(value = "finiteCostCount"),
                 @NamedAttributeNode(value = "cycleSubspanGroup", subgraph = "cycleSubspanGroup.subgraph")
         },
         subgraphs = {
                 @NamedSubgraph(
-                        name = "serviceProductCycle.subgraph",
+                        name = "serviceProductSeries.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "serviceProductSeriesSchema", subgraph = "serviceProductSeriesSchema.subgraph")

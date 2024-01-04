@@ -123,9 +123,9 @@ public class ElectiveService {
                 responseMap.put(optionId, nextElectiveDTO);
                 intermediateList.add(nextElectiveDTO);
             }
-            orderItemsGroupedByCarousel.get(carousel).forEach(serviceProductCycleOrderItem -> {
-                Integer id = serviceProductCycleOrderItem.getCarouselOption().getId();
-                responseMap.get(id).addSubscriber(serviceProductCycleOrderItem.getCarouselOrder().getUserPartyRole().getId());
+            orderItemsGroupedByCarousel.get(carousel).forEach(serviceProductSeriesOrderItem -> {
+                Integer id = serviceProductSeriesOrderItem.getCarouselOption().getId();
+                responseMap.get(id).addSubscriber(serviceProductSeriesOrderItem.getCarouselOrder().getUserPartyRole().getId());
             });
             intermediateList.sort(ElectiveService::sortDtoListBySubscriberNumber);
             for (int i = 0; i < intermediateList.size(); i++) {
@@ -169,7 +169,7 @@ public class ElectiveService {
 
             // Order Items have a composite key so we need a nested map of service user ID, then schema UUID.
             Map<Integer, Map<Integer, CarouselOrderItem>> userRoleIdPreferencePositionMap = electiveRankingsFromPartyIds.stream().collect(Collectors.toMap(
-                    serviceProductCycleOrder -> serviceProductCycleOrder.getUserPartyRole().getId(),
+                    serviceProductSeriesOrder -> serviceProductSeriesOrder.getUserPartyRole().getId(),
                     electiveRanking -> electiveRanking.getOrderItems().stream().collect(Collectors.toMap(
                             CarouselOrderItem::getPreferencePosition,
                             Function.identity()
