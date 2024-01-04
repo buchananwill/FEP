@@ -35,7 +35,7 @@ import java.util.stream.Collectors;
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "carousel"),
-                                @NamedAttributeNode(value = "serviceProductCycleSchema"),
+                                @NamedAttributeNode(value = "serviceProductSeriesSchema"),
                         }
                 )
         }
@@ -115,7 +115,7 @@ public class Carousel implements Comparable<Carousel>, Nameable {
 
     public KnowledgeDomainBandwidthToken getBandwidthPerServiceProductCategory(KnowledgeDomain knowledgeDomain) {
         int bandwidthBreakPoint = AcademicConstants.ELECTIVES_TUTOR_GROUP_SIZE;
-        List<ServiceProductSeriesSchema> cycleSchemas = carouselOptions.stream().map(CarouselOption::getServiceProductCycleSchema).filter(serviceProductCycleSchema -> serviceProductCycleSchema.getServiceProductType().getKnowledgeDomain().equals(knowledgeDomain)).toList();
+        List<ServiceProductSeriesSchema> cycleSchemas = carouselOptions.stream().map(CarouselOption::getServiceProductCycleSchema).filter(serviceProductSeriesSchema -> serviceProductSeriesSchema.getServiceProductType().getKnowledgeDomain().equals(knowledgeDomain)).toList();
         int totalBandwidth = 0;
         for (ServiceProductSeriesSchema cycleSchema : cycleSchemas) {
             int subscribersThisCycleSchema = getSubscribersByCourse(cycleSchema).size();

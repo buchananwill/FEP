@@ -10,13 +10,13 @@ import java.util.Map;
         name = DeliveryAllocation.SPAN_ALLOCATION_GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "serviceProductSeriesSchema", subgraph = "serviceProductCycleSchema.subgraph"),
+                @NamedAttributeNode(value = "serviceProductSeriesSchema", subgraph = "serviceProductSeriesSchema.subgraph"),
                 @NamedAttributeNode(value = "deliveryAllocationSize", subgraph = "deliveryAllocationSize.subgraph"),
                 @NamedAttributeNode(value = "count")
         },
         subgraphs = {
                 @NamedSubgraph(
-                        name = "serviceProductCycleSchema.subgraph",
+                        name = "serviceProductSeriesSchema.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id")
                         }

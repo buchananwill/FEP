@@ -50,13 +50,13 @@ public class ElectiveService {
 //            Set<Integer> studentIdList = studentDTOList.stream().map(StudentDTO::id).collect(Collectors.toSet());
             List<CarouselOrderItem> electiveRankingsFromUserRoleIds = HibernateQuery.findServiceProductOrderItemsFromUserRoleIds(session, userPartyRoleIds);
 
-            Set<UUID> serviceProductCycleSchemaUuidSet = getSchemaUuidSet(electiveRankingsFromUserRoleIds);
+            Set<UUID> serviceProductSeriesSchemaUuidSet = getSchemaUuidSet(electiveRankingsFromUserRoleIds);
 
             RootGraph<ServiceProductSeriesSchema> cycleSchemaRootGraph = session.createEntityGraph(ServiceProductSeriesSchema.class, "ServiceProductCycleSchemaAndServiceProductType");
 
             Map<UUID, ServiceProductSeriesSchema> idMap = session.createNamedQuery("ServiceProductCycleSchema.findByIdSet", ServiceProductSeriesSchema.class)
                     .setEntityGraph(cycleSchemaRootGraph, GraphSemantic.FETCH)
-                    .setParameter("idSet", serviceProductCycleSchemaUuidSet)
+                    .setParameter("idSet", serviceProductSeriesSchemaUuidSet)
                     .stream().collect(Collectors.toMap(
                             ServiceProductSeriesSchema::getId,
                             schema -> schema
@@ -86,7 +86,7 @@ public class ElectiveService {
     @NotNull
     private static Set<UUID> getSchemaUuidSet(List<CarouselOrderItem> electiveRankingsFromUserRoleIds) {
         return electiveRankingsFromUserRoleIds.stream()
-                .map(CarouselOrderItem::getserviceProductCycleSchema)
+                .map(CarouselOrderItem::getserviceProductSeriesSchema)
                 .map(ServiceProductSeriesSchema::getId)
                 .collect(Collectors.toSet());
     }

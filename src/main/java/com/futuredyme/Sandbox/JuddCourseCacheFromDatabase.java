@@ -66,7 +66,7 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
 
     private Map<KnowledgeLevel, Map<String, ServiceProductSeriesSchema>> getAcademicLevelMapMap(List<ServiceProductSeriesSchema> serviceProductSeriesSchemaList) {
         Map<KnowledgeLevel, Map<String, ServiceProductSeriesSchema>> yearSubjectCourseMap;
-        Map<KnowledgeLevel, List<ServiceProductSeriesSchema>> intermediaryMap = serviceProductSeriesSchemaList.stream().collect(Collectors.groupingBy(serviceProductCycleSchema -> serviceProductCycleSchema.getServiceProductType().getKnowledgeLevel()));
+        Map<KnowledgeLevel, List<ServiceProductSeriesSchema>> intermediaryMap = serviceProductSeriesSchemaList.stream().collect(Collectors.groupingBy(serviceProductSeriesSchema -> serviceProductSeriesSchema.getServiceProductType().getKnowledgeLevel()));
         yearSubjectCourseMap = intermediaryMap.entrySet().stream()
                 .collect(Collectors.toMap(
                         Map.Entry::getKey,
@@ -168,8 +168,8 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
     }
 
     private Set<ServiceProductSeriesSchema> obligatoryYear13Courses(KnowledgeLevel knowledgeLevel) {
-//        ServiceProductCycleSchema serviceProductCycleSchema = yearSubjectCourseMap.get(knowledgeLevel).get(AcademicConstants.FORM_PERIOD);
-//        if (serviceProductCycleSchema == null) return new HashSet<>();
+//        ServiceProductCycleSchema serviceProductSeriesSchema = yearSubjectCourseMap.get(knowledgeLevel).get(AcademicConstants.FORM_PERIOD);
+//        if (serviceProductSeriesSchema == null) return new HashSet<>();
         return new HashSet<>();
     }
 

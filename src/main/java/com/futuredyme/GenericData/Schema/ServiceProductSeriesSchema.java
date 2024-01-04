@@ -80,7 +80,7 @@ import java.util.stream.Stream;
 public class ServiceProductSeriesSchema {
 
 
-    public static final String GRAPH = "serviceProductCycleSchema";
+    public static final String GRAPH = "serviceProductSeriesSchema";
     @Id
     private UUID id;
     private String name;

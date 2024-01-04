@@ -21,11 +21,11 @@ import java.util.Objects;
                         name = "serviceProductCycle.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id"),
-                                @NamedAttributeNode(value = "serviceProductCycleSchema", subgraph = "serviceProductCycleSchema.subgraph")
+                                @NamedAttributeNode(value = "serviceProductSeriesSchema", subgraph = "serviceProductSeriesSchema.subgraph")
                         }
                 ),
                 @NamedSubgraph(
-                        name = "serviceProductCycleSchema.subgraph",
+                        name = "serviceProductSeriesSchema.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "name")

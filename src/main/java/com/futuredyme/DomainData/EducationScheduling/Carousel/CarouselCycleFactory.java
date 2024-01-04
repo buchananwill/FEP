@@ -46,7 +46,7 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
         super(carouselServiceProductSeriesSchema, cycleCache, queryEngine);
         this.cycleFactories = extractSchemasOnCarousel(carousel)
                 .filter(Objects::nonNull)
-                .map(serviceProductCycleSchema -> new CycleFactory(serviceProductCycleSchema, cycleCache, queryEngine))
+                .map(serviceProductSeriesSchema -> new CycleFactory(serviceProductSeriesSchema, cycleCache, queryEngine))
                 .collect(Collectors.toSet());
         taskBatchTreeSet = new TreeSet<>(TaskBatch.getComparator());
         this.carousel = carousel;
@@ -57,9 +57,9 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
 
     private Stream<ServiceProductSeriesSchema> extractSchemasOnCarousel(Carousel carousel) {
         return carousel.getCarouselCourses().stream()
-                        .filter(serviceProductCycleSchema -> carousel.getSubscribers().stream()
+                        .filter(serviceProductSeriesSchema -> carousel.getSubscribers().stream()
                                 .anyMatch(serviceProductCycleOrderItem -> serviceProductCycleOrderItem.isActive() && serviceProductCycleOrderItem
-                                        .getserviceProductCycleSchema().equals(serviceProductCycleSchema)));
+                                        .getserviceProductSeriesSchema().equals(serviceProductSeriesSchema)));
 
     }
 

@@ -146,7 +146,7 @@ public class CarouselManipulation {
     }
 
     private Set<ServiceProductSeriesSchema> mapOrderToSchemaSet(CarouselOrder order) {
-        return serviceProductCycleOrderListMap.get(order).stream().map(CarouselOrderItem::getserviceProductCycleSchema).collect(Collectors.toSet());
+        return serviceProductCycleOrderListMap.get(order).stream().map(CarouselOrderItem::getserviceProductSeriesSchema).collect(Collectors.toSet());
     }
 
 
@@ -222,7 +222,7 @@ public class CarouselManipulation {
             List<CarouselOrderItem> carouselOrderItems = serviceProductCycleOrderListMap.get(carouselOrder);
             Map<ServiceProductSeriesSchema, CarouselOrderItem> schemaOrderItemMap = carouselOrderItems.stream()
                     .collect(Collectors.toMap(
-                            CarouselOrderItem::getserviceProductCycleSchema,
+                            CarouselOrderItem::getserviceProductSeriesSchema,
                             item -> item
                     ));
             Set<ServiceProductSeriesSchema> serviceProductSeriesSchemas = orderToSchemaSetMap.get(carouselOrder);

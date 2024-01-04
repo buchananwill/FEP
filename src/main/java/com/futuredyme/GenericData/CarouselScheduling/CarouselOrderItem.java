@@ -35,7 +35,7 @@ import java.util.Objects;
                         name = "assignedCarouselOption.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "carousel", subgraph = "carousel.subgraph"),
-                                @NamedAttributeNode(value = "serviceProductCycleSchema"),
+                                @NamedAttributeNode(value = "serviceProductSeriesSchema"),
                                 @NamedAttributeNode(value = "id")
                         }
                 ),
@@ -140,7 +140,7 @@ public class CarouselOrderItem {
         this.carouselOrder = carouselOrder;
     }
 
-    public ServiceProductSeriesSchema getserviceProductCycleSchema() {
+    public ServiceProductSeriesSchema getserviceProductSeriesSchema() {
         return serviceProductSeriesSchema;
     }
 
@@ -168,7 +168,7 @@ public class CarouselOrderItem {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof CarouselOrderItem that)) return false;
-        return Objects.equals(carouselOrder, that.getCarouselOrder()) && Objects.equals(serviceProductSeriesSchema, that.getserviceProductCycleSchema());
+        return Objects.equals(carouselOrder, that.getCarouselOrder()) && Objects.equals(serviceProductSeriesSchema, that.getserviceProductSeriesSchema());
     }
 
     @Override

@@ -153,7 +153,7 @@ public class RmMechanicGenerator {
 
         Set<ServiceProductSeriesSchema> allCourses = courseCache.getAllCourses();
 
-        Map<KnowledgeDomain, List<ServiceProductSeriesSchema>> knowledgeDomainListMap = allCourses.stream().collect(Collectors.groupingBy(serviceProductCycleSchema -> serviceProductCycleSchema.getServiceProductType().getKnowledgeDomain()));
+        Map<KnowledgeDomain, List<ServiceProductSeriesSchema>> knowledgeDomainListMap = allCourses.stream().collect(Collectors.groupingBy(serviceProductSeriesSchema -> serviceProductSeriesSchema.getServiceProductType().getKnowledgeDomain()));
 
         Map<List<ServiceProductSeriesSchema>, Set<ServiceProductType>> listSetMap = knowledgeDomainListMap.values().stream().collect(Collectors.toMap(
                 list -> list,

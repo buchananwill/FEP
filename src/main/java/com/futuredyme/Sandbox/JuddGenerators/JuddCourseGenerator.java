@@ -484,7 +484,7 @@ public class JuddCourseGenerator implements CourseCache {
 
     private Set<ServiceProductSeriesSchema> obligatoryGCSECourses(Integer levelOrdinal) {
         List<String> subjectNames = List.of(AcademicConstants.ENGLISH, AcademicConstants.MATHS, AcademicConstants.PE, AcademicConstants.RS, AcademicConstants.BIOLOGY, AcademicConstants.CHEMISTRY, AcademicConstants.PHYSICS);
-        Set<ServiceProductSeriesSchema> obligatoryCourses = new HashSet<>(yearSubjectCourseMap.get(levelOrdinal).values().stream().filter(serviceProductCycleSchema -> subjectNames.stream().anyMatch(name -> serviceProductCycleSchema.getName().contains(name))).toList());
+        Set<ServiceProductSeriesSchema> obligatoryCourses = new HashSet<>(yearSubjectCourseMap.get(levelOrdinal).values().stream().filter(serviceProductSeriesSchema -> subjectNames.stream().anyMatch(name -> serviceProductSeriesSchema.getName().contains(name))).toList());
         obligatoryCourses.removeIf(course -> course.getServiceProductType().getKnowledgeDomain().equals(nameToSubjectMap.get(AcademicConstants.GAMES)));
         obligatoryCourses.removeIf(course -> course.getServiceProductType().getKnowledgeDomain().equals(nameToSubjectMap.get(AcademicConstants.REGISTRATION)));
         return obligatoryCourses;
@@ -496,7 +496,7 @@ public class JuddCourseGenerator implements CourseCache {
 
     private Set<ServiceProductSeriesSchema> obligatoryYear13Courses() {
 
-        return yearSubjectCourseMap.get(AcademicConstants.YEAR_13).values().stream().filter(serviceProductCycleSchema -> serviceProductCycleSchema.getName().contains(AcademicConstants.FORM_PERIOD)).collect(Collectors.toSet());
+        return yearSubjectCourseMap.get(AcademicConstants.YEAR_13).values().stream().filter(serviceProductSeriesSchema -> serviceProductSeriesSchema.getName().contains(AcademicConstants.FORM_PERIOD)).collect(Collectors.toSet());
     }
 
     @Override

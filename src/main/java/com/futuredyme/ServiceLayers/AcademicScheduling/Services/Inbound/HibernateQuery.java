@@ -139,8 +139,8 @@ public class HibernateQuery {
         namedQuery.setParameter("serviceProductTypeSet", subjectProductTypeSet);
         namedQuery.setEntityGraph(cycleSchemaRootGraph, GraphSemantic.FETCH);
         namedQuery.getResultList()
-                .forEach(serviceProductCycleSchema -> {
-                    productTypeSetMap.computeIfAbsent(serviceProductCycleSchema.getServiceProductType(), k -> new HashSet<>()).add(serviceProductCycleSchema);
+                .forEach(serviceProductSeriesSchema -> {
+                    productTypeSetMap.computeIfAbsent(serviceProductSeriesSchema.getServiceProductType(), k -> new HashSet<>()).add(serviceProductSeriesSchema);
                 });
 
         return productTypeSetMap;
@@ -252,13 +252,13 @@ public class HibernateQuery {
                 .getResultList();
     }
 
-    public static Map<UUID, List<DeliveryAllocation>> findDeliveryAllocationsByServiceProductCycleSchemaIds(Session session, Set<UUID> serviceProductCycleSchemaIds) {
+    public static Map<UUID, List<DeliveryAllocation>> findDeliveryAllocationsByServiceProductCycleSchemaIds(Session session, Set<UUID> serviceProductSeriesSchemaIds) {
         RootGraph<DeliveryAllocation> entityGraph = session.createEntityGraph(DeliveryAllocation.class, DeliveryAllocation.SPAN_ALLOCATION_GRAPH);
         List<DeliveryAllocation> deliveryAllocationList = session.createSelectionQuery("from DeliveryAllocation sa " +
-                        "join ServiceProductSeriesSchema spcs on sa.serviceProductCycleSchema.id = spcs.id " +
+                        "join ServiceProductSeriesSchema spcs on sa.serviceProductSeriesSchema.id = spcs.id " +
                         "where spcs.id in :idSet", DeliveryAllocation.class)
                 .setEntityGraph(entityGraph, GraphSemantic.FETCH)
-                .setParameter("idSet", serviceProductCycleSchemaIds)
+                .setParameter("idSet", serviceProductSeriesSchemaIds)
                 .getResultList();
 
         return deliveryAllocationList.stream().distinct().collect(Collectors.groupingBy(deliveryAllocation -> deliveryAllocation.getServiceProductCycleSchema().getId()));

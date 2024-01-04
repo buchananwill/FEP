@@ -18,7 +18,7 @@ public class Utils {
             CarouselOrder carouselOrder = randomElectiveSubjects.getControlledRandomElectives(howMany, knowledgeLevel, userRole);
             carouselOrder.setServiceUser(userRole);
             personElectiveRankingMap.put(userRole, carouselOrder);
-            List<ServiceProductSeriesSchema> cycleSchemas = carouselOrder.getListOfActiveElectives().stream().map(CarouselOrderItem::getserviceProductCycleSchema).toList();
+            List<ServiceProductSeriesSchema> cycleSchemas = carouselOrder.getListOfActiveElectives().stream().map(CarouselOrderItem::getserviceProductSeriesSchema).toList();
 
             map.put(userRole, cycleSchemas);
         }

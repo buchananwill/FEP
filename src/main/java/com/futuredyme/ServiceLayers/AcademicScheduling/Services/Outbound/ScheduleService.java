@@ -223,7 +223,7 @@ public class ScheduleService {
                             "select sptn " +
                                     " from ServiceProductSeries as spc " +
                                     "join spc.serviceProducts as sp " +
-                                    "join spc.serviceProductCycleSchema as spcs " +
+                                    "join spc.serviceProductSeriesSchema as spcs " +
                                     "join spcs.serviceProductType.name as sptn " +
                                     "join sp.cycleSubSpanGroup as csg " +
                                     "join CycleSubspanJoin as csj on csj.cycleSubspanGroup = csg " +

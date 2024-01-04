@@ -10,7 +10,7 @@ import java.util.Set;
 
 @Entity
 @Table(name = "carousel_option", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"carousel_id", "serviceProductCycleSchema_id"})
+        @UniqueConstraint(columnNames = {"carousel_id", "serviceProductSeriesSchema_id"})
 })
 @NamedQueries({
         @NamedQuery(
@@ -26,12 +26,12 @@ import java.util.Set;
         name = CarouselOption.CAROUSEL_OPTION_GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "carousel", subgraph = "carousel.subgraph"),
-                @NamedAttributeNode(value = "serviceProductSeriesSchema", subgraph = "serviceProductCycleSchema.subgraph"),
+                @NamedAttributeNode(value = "serviceProductSeriesSchema", subgraph = "serviceProductSeriesSchema.subgraph"),
                 @NamedAttributeNode(value = "id")
         },
         subgraphs = {
                 @NamedSubgraph(
-                        name = "serviceProductCycleSchema.subgraph",
+                        name = "serviceProductSeriesSchema.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id")
                         }
@@ -54,7 +54,7 @@ public class CarouselOption implements IntegerIdentifiable {
     @JoinColumn(name = "carousel_id")
     private Carousel carousel;
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "serviceProductCycleSchema_id")
+    @JoinColumn(name = "serviceProductSeriesSchema_id")
     private ServiceProductSeriesSchema serviceProductSeriesSchema;
     @OneToMany(mappedBy = "assignedCarouselOption")
     private Set<CarouselOrderItem> subscribers = new HashSet<>();

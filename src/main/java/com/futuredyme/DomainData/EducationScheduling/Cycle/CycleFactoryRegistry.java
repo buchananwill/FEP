@@ -67,13 +67,13 @@ public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
     public void putCyclesOnCarousel(CarouselCycleFactory carouselCycleFactory) {
         Set<CycleFactory> factories = carouselCycleFactory.getFactories();
         this.carouselFactorySetMap.put(carouselCycleFactory, factories);
-        Map<ServiceProductSeriesSchema, CarouselOption> serviceProductCycleSchemaCarouselOptionMap = carouselCycleFactory.getCarousel().getOptions().stream().collect(Collectors.toMap(
+        Map<ServiceProductSeriesSchema, CarouselOption> serviceProductSeriesSchemaCarouselOptionMap = carouselCycleFactory.getCarousel().getOptions().stream().collect(Collectors.toMap(
                 CarouselOption::getServiceProductCycleSchema,
                 option -> option
         ));
         for (CycleFactory factory : factories) {
             ServiceProductSeriesSchema serviceProductSeriesSchema = factory.getServiceProductCycleSchema();
-            CarouselOption carouselOption = serviceProductCycleSchemaCarouselOptionMap.get(serviceProductSeriesSchema);
+            CarouselOption carouselOption = serviceProductSeriesSchemaCarouselOptionMap.get(serviceProductSeriesSchema);
             carouselOptionCycleFactoryMap.put(carouselOption, factory);
         }
     }

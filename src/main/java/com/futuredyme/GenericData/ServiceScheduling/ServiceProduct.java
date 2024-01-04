@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
                         name = "serviceProductCycle.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id"),
-                                @NamedAttributeNode(value = "serviceProductSeriesSchema", subgraph = "serviceProductCycleSchema.subgraph")
+                                @NamedAttributeNode(value = "serviceProductSeriesSchema", subgraph = "serviceProductSeriesSchema.subgraph")
                         }
                 ),
                 @NamedSubgraph(
@@ -39,7 +39,7 @@ import java.util.stream.Collectors;
                         }
                 ),
                 @NamedSubgraph(
-                        name = "serviceProductCycleSchema.subgraph",
+                        name = "serviceProductSeriesSchema.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id")
                         }

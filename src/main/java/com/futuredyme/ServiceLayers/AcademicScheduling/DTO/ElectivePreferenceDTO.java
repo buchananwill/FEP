@@ -33,8 +33,8 @@ public final class ElectivePreferenceDTO {
 
     public static ElectivePreferenceDTO extract(CarouselOrderItem carouselOrderItem) {
         Integer extractedUserId = carouselOrderItem.getCarouselOrder().getUserPartyRole().getId();
-        String courseUUID = carouselOrderItem.getserviceProductCycleSchema().getId().toString();
-        String electiveDescription = ElectiveDTO.getSubjectDescription(carouselOrderItem.getserviceProductCycleSchema().getServiceProductType());
+        String courseUUID = carouselOrderItem.getserviceProductSeriesSchema().getId().toString();
+        String electiveDescription = ElectiveDTO.getSubjectDescription(carouselOrderItem.getserviceProductSeriesSchema().getServiceProductType());
         Integer extractedPreferencePosition = carouselOrderItem.getPreferencePosition();
 
         Integer assignedCarouselOption = carouselOrderItem.hasAssignedCarousel() ? carouselOrderItem.getCarouselOption().getId() : -1;
