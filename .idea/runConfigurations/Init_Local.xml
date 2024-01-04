@@ -6,7 +6,7 @@
     <envs>
       <env name="cors.allowedOrigins" value="http://localhost:3000" />
       <env name="DB_PASSWORD" value="pbl!mbl3S" />
-      <env name="DB_URL" value="jdbc:postgresql://localhost:5432/future_education_paradigm" />
+      <env name="DB_URL" value="jdbc:postgresql://localhost:5432/mechanic_workshop_scheduler" />
       <env name="DB_USERNAME" value="postgres" />
       <env name="JWT_SECRET" value="andthemeekshallinherittheearth" />
     </envs>
