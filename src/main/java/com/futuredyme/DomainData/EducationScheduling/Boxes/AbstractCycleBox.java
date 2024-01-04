@@ -2,7 +2,7 @@ package com.futuredyme.DomainData.EducationScheduling.Boxes;
 
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleWorkerGrouping;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ServicePartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.PartyRole;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
@@ -33,11 +33,11 @@ public abstract class AbstractCycleBox implements TessellationBox<CycleFactory, 
     protected String description;
     protected Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> domainsWithAvailabilityCache;
 
-    public ServicePartyRole getOwner() {
+    public PartyRole getOwner() {
         return owner;
     }
 
-    protected ServicePartyRole owner;
+    protected PartyRole owner;
 
 
     public AbstractCycleBox(@NotNull Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> workerDomains) {

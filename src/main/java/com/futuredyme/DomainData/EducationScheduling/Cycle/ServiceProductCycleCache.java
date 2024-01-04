@@ -1,6 +1,6 @@
 package com.futuredyme.DomainData.EducationScheduling.Cycle;
 
-import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.DomainData.EducationScheduling.Filters;
@@ -30,7 +30,7 @@ public class ServiceProductCycleCache {
         return getAllLessonCycles().stream();
     }
 
-    public synchronized void enrollPersonInCycle(UserPartyRole serviceUser, ServiceProductSeries serviceProductSeries) {
+    public synchronized void enrollPersonInCycle(UserRole serviceUser, ServiceProductSeries serviceProductSeries) {
         serviceProductSeries.addServiceUser(serviceUser);
 
     }

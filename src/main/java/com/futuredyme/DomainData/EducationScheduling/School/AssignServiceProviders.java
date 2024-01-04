@@ -7,7 +7,7 @@ import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleTessellatable;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
 import com.futuredyme.GenericData.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanJoin;
 import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
@@ -70,9 +70,9 @@ public class AssignServiceProviders {
             Set<Integer> knowledgeDomainIdSet = serviceProductTypesByIdSet.stream().map(ServiceProductType::getKnowledgeDomain).map(KnowledgeDomain::getId).collect(Collectors.toSet());
 
             // No government and politics teachers for some reason??
-            List<ProviderPartyRole> servicePersonProvidersByKnowledgeDomainIdSet = HibernateQuery.findServicePersonProvidersByKnowledgeDomainIdSet(session, knowledgeDomainIdSet);
+            List<ProviderRole> servicePersonProvidersByKnowledgeDomainIdSet = HibernateQuery.findServicePersonProvidersByKnowledgeDomainIdSet(session, knowledgeDomainIdSet);
 
-            Map<KnowledgeDomain, List<ProviderPartyRole>> collect = servicePersonProvidersByKnowledgeDomainIdSet.stream().collect(Collectors.groupingBy(ProviderPartyRole::getKnowledgeDomain));
+            Map<KnowledgeDomain, List<ProviderRole>> collect = servicePersonProvidersByKnowledgeDomainIdSet.stream().collect(Collectors.groupingBy(ProviderRole::getKnowledgeDomain));
 
             // Copy over the code from the benchmark concurrency, but use deep copy instead of shallow copy for the cycles.
 
@@ -81,10 +81,10 @@ public class AssignServiceProviders {
             for (KnowledgeDomain key : cyclesGroupedByKnowledgeDomain.keySet()) {
                 System.out.println("Key= " + key);
                 if (nonAssignedSubjects.contains(key.getName())) continue;
-                List<ProviderPartyRole> providerPartyRoles = collect.get(key);
-                if (providerPartyRoles ==null || providerPartyRoles.isEmpty()) continue;
+                List<ProviderRole> providerRoles = collect.get(key);
+                if (providerRoles ==null || providerRoles.isEmpty()) continue;
 
-                Deque<ProviderPartyRole> providerPartyRoleDeque = new ArrayDeque<>(providerPartyRoles);
+                Deque<ProviderRole> providerRoleDeque = new ArrayDeque<>(providerRoles);
 
                 List<ServiceProductSeries> nextSubjectSet = cyclesGroupedByKnowledgeDomain.get(key);
 
@@ -133,7 +133,7 @@ public class AssignServiceProviders {
                     tessellationBoxes.addAll(boxTessellatorSet);
                     List<TessellationBox<CycleFactory, CycleWorkerGrouping>> tessellationBoxArrayList = new ArrayList<>(tessellationBoxes);
                     List<ServiceProductDelivery> clearanceList = new ArrayList<>();
-                    for (int i = 0; i < providerPartyRoleDeque.size(); i++) {
+                    for (int i = 0; i < providerRoleDeque.size(); i++) {
                         if (i >= tessellationBoxArrayList.size()) break;
                         TessellationBox<CycleFactory, CycleWorkerGrouping> cycleFactoryTessellationBox = tessellationBoxArrayList.get(i);
                         if (cycleFactoryTessellationBox == null) continue;
@@ -149,8 +149,8 @@ public class AssignServiceProviders {
                     }
                     clearanceList.forEach(session::remove);
                     session.flush();
-                    while (!providerPartyRoleDeque.isEmpty() && !tessellationBoxes.isEmpty()) {
-                        ProviderPartyRole poll = providerPartyRoleDeque.poll();
+                    while (!providerRoleDeque.isEmpty() && !tessellationBoxes.isEmpty()) {
+                        ProviderRole poll = providerRoleDeque.poll();
                         TessellationBox<CycleFactory, CycleWorkerGrouping> cycleFactoryTessellationBox = tessellationBoxes.poll();
                         if (cycleFactoryTessellationBox == null) continue;
                         if (cycleFactoryTessellationBox.getContents().isEmpty()) continue;

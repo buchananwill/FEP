@@ -2,7 +2,7 @@ package com.futuredyme.ServiceLayers.AcademicScheduling.DTO;
 
 import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceRequirement;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.StudentService;
 
@@ -15,16 +15,16 @@ public record StudentDTO(Integer id, String name, int yearGroup) {
         return new StudentDTO(party_id, subjectName, yearGroup);
     }
 
-    public static StudentDTO extractFromUserPartyRole(UserPartyRole userPartyRole) {
-        Person apply = StudentService.convertPartyToPersonOrNull().apply(userPartyRole.getPartyAssignedToRole());
+    public static StudentDTO extractFromUserPartyRole(UserRole userRole) {
+        Person apply = StudentService.convertPartyToPersonOrNull().apply(userRole.getParty());
         String personalAndFamilyNames = apply.getPersonalAndFamilyNames();
-        Integer partyRoleId = userPartyRole.getId();
-        int yearGroupInt = userPartyRole.getServiceRequirements().stream().map(ServiceRequirement::getKnowledgeLevel).mapToInt(KnowledgeLevel::getLevelOrdinal).max().orElse(0);
+        Integer partyRoleId = userRole.getId();
+        int yearGroupInt = userRole.getServiceRequirements().stream().map(ServiceRequirement::getKnowledgeLevel).mapToInt(KnowledgeLevel::getLevelOrdinal).max().orElse(0);
         return new StudentDTO(partyRoleId, personalAndFamilyNames, yearGroupInt);
 
     }
 
-    public static StudentDTO extractFromUserRoleAndName(UserPartyRole studentRole, String studentName, Integer studentYear) {
+    public static StudentDTO extractFromUserRoleAndName(UserRole studentRole, String studentName, Integer studentYear) {
         int userRoleId = studentRole.getId();
         return new StudentDTO(userRoleId, studentName, studentYear);
     }

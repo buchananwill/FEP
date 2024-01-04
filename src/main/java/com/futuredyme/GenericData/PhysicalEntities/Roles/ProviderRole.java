@@ -34,7 +34,12 @@ import java.util.*;
 )
 @Entity
 @Table(name = "provider_party_role")
-public class ProviderPartyRole extends ServicePartyRole {
+public class ProviderRole implements PartyRole<ProviderRole> {
+
+    @Override
+    public ProviderRole getRoleType() {
+        return this;
+    }
 
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "knowledge_domain_id", nullable = false)
@@ -42,24 +47,35 @@ public class ProviderPartyRole extends ServicePartyRole {
 
     @OneToMany(mappedBy = "fromPartyRole")
     private Collection<PartyRoleRelationship> partyRoleRelationships = new HashSet<>();
-    @OneToMany(mappedBy = "providerPartyRole", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "providerRole", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ServiceCompetency> serviceCompetencies = new LinkedHashSet<>();
+    @Id
+    @GeneratedValue
+    private Integer id;
+    @Basic(fetch = FetchType.EAGER)
+    private String name = "";
+    @Basic
+    private LocalDateTime startDate;
+    @Basic
+    private LocalDateTime thruDate;
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
+    private Party partyAssignedToRole;
 
-    public ProviderPartyRole(KnowledgeDomain knowledgeDomain, Party partyAssignedToRole) {
+    public ProviderRole(KnowledgeDomain knowledgeDomain, Party partyAssignedToRole) {
         setKnowledgeDomain(knowledgeDomain);
         setPartyAssignedToRole(partyAssignedToRole);
         setStartDate(LocalDateTime.now());
 
     }
 
-    protected ProviderPartyRole() {
+    protected ProviderRole() {
     }
 
     public Set<ServiceCompetency> getServiceCompetencies() {
         return serviceCompetencies;
     }
 
-    protected ProviderPartyRole setServiceCompetencies(Set<ServiceCompetency> serviceCompetencies) {
+    protected ProviderRole setServiceCompetencies(Set<ServiceCompetency> serviceCompetencies) {
         this.serviceCompetencies = serviceCompetencies;
         return this;
     }
@@ -72,7 +88,7 @@ public class ProviderPartyRole extends ServicePartyRole {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof ProviderPartyRole that)) return false;
+        if (!(o instanceof ProviderRole that)) return false;
         return Objects.equals(knowledgeDomain, that.getKnowledgeDomain()) && Objects.equals(getStartDate(), that.getStartDate());
     }
 
@@ -80,20 +96,18 @@ public class ProviderPartyRole extends ServicePartyRole {
         return knowledgeDomain;
     }
 
-    protected ProviderPartyRole setKnowledgeDomain(KnowledgeDomain knowledgeDomain) {
+    protected ProviderRole setKnowledgeDomain(KnowledgeDomain knowledgeDomain) {
         this.knowledgeDomain = knowledgeDomain;
         return this;
     }
 
-    @Override
-    public ProviderPartyRole setName(String name) {
+    public ProviderRole setName(String name) {
         this.name = name;
         return this;
     }
 
-    @Override
-    public ProviderPartyRole setPartyAssignedToRole(Party partyAssignedToRole) {
-        super.setPartyAssignedToRole(partyAssignedToRole);
+    public ProviderRole setPartyAssignedToRole(Party partyAssignedToRole) {
+        this.partyAssignedToRole = partyAssignedToRole;
         return this;
     }
 
@@ -103,5 +117,42 @@ public class ProviderPartyRole extends ServicePartyRole {
 
     protected void setPartyRoleRelationships(Collection<PartyRoleRelationship> partyRoleRelationships) {
         this.partyRoleRelationships = partyRoleRelationships;
+    }
+
+    @Override
+    public LocalDateTime getStartDate() {
+        return this.startDate;
+    }
+
+    public void setStartDate(LocalDateTime startDate) {
+        this.startDate = startDate;
+    }
+
+    @Override
+    public LocalDateTime getThruDate() {
+        return this.thruDate;
+    }
+
+    public void setThruDate(LocalDateTime thruDate) {
+        this.thruDate = thruDate;
+    }
+
+    @Override
+    public Integer getId() {
+        return id;
+    }
+
+    protected void setId(Integer id) {
+        this.id = id;
+    }
+
+    @Override
+    public String getName() {
+        return this.name;
+    }
+
+    @Override
+    public Party getParty() {
+        return this.partyAssignedToRole;
     }
 }

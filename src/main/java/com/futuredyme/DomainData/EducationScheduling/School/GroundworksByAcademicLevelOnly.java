@@ -2,7 +2,7 @@ package com.futuredyme.DomainData.EducationScheduling.School;
 
 import com.futuredyme.GenericData.CarouselScheduling.*;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceRequirement;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import com.futuredyme.DomainData.EducationScheduling.Boxes.*;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleFactoryBuilder;
 import com.futuredyme.GenericData.ServiceScheduling.Schedule;
@@ -17,7 +17,7 @@ public class GroundworksByAcademicLevelOnly implements Groundworks {
     private final CycleFactoryBuilder cycleFactoryBuilder;
     private final CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly;
     private final CycleBoxBuilder cycleBoxBuilder;
-    private final List<UserPartyRole> userPartyRoleList;
+    private final List<UserRole> userRoleList;
     private final List<Carousel> carouselList;
 
     private final Set<ServiceRequirement> serviceRequirements;
@@ -26,7 +26,7 @@ public class GroundworksByAcademicLevelOnly implements Groundworks {
         this.cycleFactoryBuilder = builder.getCycleFactoryBuilder();
         this.cycleBoxBuilder = builder.getCycleBoxBuilder();
         this.cycleBoxRegistryReadOnly = cycleBoxBuilder.getCycleBoxReadQueries();
-        this.userPartyRoleList = builder.getUserPartyRoleList();
+        this.userRoleList = builder.getUserPartyRoleList();
         this.carouselList = builder.getCarouselList();
         this.serviceRequirements = builder.getServiceRequirements();
     }
@@ -44,7 +44,7 @@ public class GroundworksByAcademicLevelOnly implements Groundworks {
     
     @Override
     public void initializeAcademicLevel(KnowledgeLevel knowledgeLevel) {
-        List<UserPartyRole> usersToAllocate = new ArrayList<>();
+        List<UserRole> usersToAllocate = new ArrayList<>();
 
         serviceRequirements.stream().filter(serviceRequirement -> serviceRequirement.getKnowledgeLevel().equals(knowledgeLevel)).distinct().map(ServiceRequirement::getUserPartyRole).forEach(usersToAllocate::add);
             MultiLayerCycleBox yearGroupBox = generateYearGroupBox(knowledgeLevel);
@@ -53,7 +53,7 @@ public class GroundworksByAcademicLevelOnly implements Groundworks {
 
         List<MultiLayerCycleBox> formGroupBoxes = new ArrayList<>();
         if (!carousels.isEmpty()) {
-            Map<CarouselGroup, Set<UserPartyRole>> carouselGroupUserSetMap = carousels.entrySet().stream().collect(Collectors.toMap(
+            Map<CarouselGroup, Set<UserRole>> carouselGroupUserSetMap = carousels.entrySet().stream().collect(Collectors.toMap(
                     Map.Entry::getKey,
                     entry -> entry.getValue().stream()
                             .map(Carousel::getOptions)
@@ -126,7 +126,7 @@ public class GroundworksByAcademicLevelOnly implements Groundworks {
     public static class Builder {
 
         private Set<ServiceRequirement> serviceRequirements = null;
-        private List<UserPartyRole> userPartyRoleList;
+        private List<UserRole> userRoleList;
         private List<Carousel> carouselList;
         private CycleBoxBuilder cycleBoxBuilder = null;
         private CycleFactoryBuilder cycleFactoryBuilder = null;
@@ -135,8 +135,8 @@ public class GroundworksByAcademicLevelOnly implements Groundworks {
 
         }
 
-        private List<UserPartyRole> getUserPartyRoleList() {
-            return userPartyRoleList;
+        private List<UserRole> getUserPartyRoleList() {
+            return userRoleList;
         }
 
         private List<Carousel> getCarouselList() {
@@ -179,8 +179,8 @@ public class GroundworksByAcademicLevelOnly implements Groundworks {
             return new GroundworksByAcademicLevelOnly(this);
         }
 
-        public Builder setUserList(List<UserPartyRole> personCache) {
-            this.userPartyRoleList = personCache;
+        public Builder setUserList(List<UserRole> personCache) {
+            this.userRoleList = personCache;
             return this;
         }
 

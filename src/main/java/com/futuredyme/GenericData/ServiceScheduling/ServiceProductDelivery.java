@@ -2,7 +2,7 @@ package com.futuredyme.GenericData.ServiceScheduling;
 
 
 import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
 import jakarta.persistence.*;
 
@@ -13,7 +13,7 @@ import java.util.Objects;
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "schedule", subgraph = "schedule.subgraph"),
                 @NamedAttributeNode(value = "cycleSubspan", subgraph = "cycleSubspan.subgraph"),
-                @NamedAttributeNode(value = "providerPartyRole", subgraph = "providerPartyRole.subgraph"),
+                @NamedAttributeNode(value = "providerRole", subgraph = "providerPartyRole.subgraph"),
                 @NamedAttributeNode(value = "serviceProduct", subgraph = "serviceProduct.subgraph"),
                 @NamedAttributeNode(value = "party", subgraph = "party.subgraph")
         },
@@ -83,7 +83,7 @@ public class ServiceProductDelivery {
     private CycleSubspan cycleSubspan;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "provider_party_role_id")
-    private ProviderPartyRole providerPartyRole;
+    private ProviderRole providerRole;
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "party_id", nullable = false)
     private Party party;
@@ -94,21 +94,21 @@ public class ServiceProductDelivery {
     public ServiceProductDelivery(ServiceProduct serviceProduct, CycleSubspan cycleSubspan) {
         this.serviceProduct = serviceProduct;
         this.cycleSubspan = cycleSubspan;
-        this.providerPartyRole = serviceProduct.getProviderPartyRole();
+        this.providerRole = serviceProduct.getProviderPartyRole();
         setSchedule(serviceProduct.getSchedule());
         setParty(serviceProduct.getProviderParty());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(schedule, serviceProduct, cycleSubspan, providerPartyRole);
+        return Objects.hash(schedule, serviceProduct, cycleSubspan, providerRole);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ServiceProductDelivery that)) return false;
-        return Objects.equals(schedule, that.getSchedule()) && Objects.equals(serviceProduct, that.getServiceProduct()) && Objects.equals(cycleSubspan, that.getCycleSubspan()) && Objects.equals(providerPartyRole, that.getProviderPartyRole());
+        return Objects.equals(schedule, that.getSchedule()) && Objects.equals(serviceProduct, that.getServiceProduct()) && Objects.equals(cycleSubspan, that.getCycleSubspan()) && Objects.equals(providerRole, that.getProviderPartyRole());
     }
 
     public Schedule getSchedule() {
@@ -130,12 +130,12 @@ public class ServiceProductDelivery {
         this.party = party;
     }
 
-    public ProviderPartyRole getProviderPartyRole() {
-        return providerPartyRole;
+    public ProviderRole getProviderPartyRole() {
+        return providerRole;
     }
 
-    protected void setProviderPartyRole(ProviderPartyRole providerPartyRole) {
-        this.providerPartyRole = providerPartyRole;
+    protected void setProviderPartyRole(ProviderRole providerRole) {
+        this.providerRole = providerRole;
     }
 
     public CycleSubspan getCycleSubspan() {

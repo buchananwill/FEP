@@ -4,9 +4,9 @@ package com.futuredyme.GenericData.ServiceScheduling;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
 import com.futuredyme.GenericData.PhysicalEntities.Party.PartyProxy;
 import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceCompetency;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
@@ -99,7 +99,7 @@ public class ServiceProductSeries {
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken;
     @OneToOne(cascade = {CascadeType.ALL}, fetch = FetchType.LAZY)
-    private ProviderPartyRole providerPartyRoleProxy;
+    private ProviderRole providerRoleProxy;
 
     public ServiceProductSeries(ServiceProductSeriesSchema serviceProductSeriesSchema) {
         if (serviceProductSeriesSchema == null) {
@@ -109,8 +109,8 @@ public class ServiceProductSeries {
         this.id = UUID.randomUUID();
         this.partyProxy.setDateOfBirth(LocalDate.now());
         this.partyProxy.setName("Proxy " + serviceProductSeriesSchema.getServiceProductType().getName());
-        providerPartyRoleProxy = new ProviderPartyRole(serviceProductSeriesSchema.getServiceProductType().getKnowledgeDomain(), partyProxy).setName("Provider " + partyProxy.getName());
-        providerPartyRoleProxy.getServiceCompetencies().add(new ServiceCompetency(providerPartyRoleProxy, serviceProductSeriesSchema.getKnowledgeLevel()));
+        providerRoleProxy = new ProviderRole(serviceProductSeriesSchema.getServiceProductType().getKnowledgeDomain(), partyProxy).setName("Provider " + partyProxy.getName());
+        providerRoleProxy.getServiceCompetencies().add(new ServiceCompetency(providerRoleProxy, serviceProductSeriesSchema.getKnowledgeLevel()));
     }
     protected ServiceProductSeries() {
         // for Hibernate
@@ -132,12 +132,12 @@ public class ServiceProductSeries {
         this.partyProxy = partyProxy;
     }
 
-    public ProviderPartyRole getProviderPartyRoleProxy() {
-        return providerPartyRoleProxy;
+    public ProviderRole getProviderPartyRoleProxy() {
+        return providerRoleProxy;
     }
 
-    protected void setProviderPartyRoleProxy(ProviderPartyRole providerPartyRoleProxy) {
-        this.providerPartyRoleProxy = providerPartyRoleProxy;
+    protected void setProviderPartyRoleProxy(ProviderRole providerRoleProxy) {
+        this.providerRoleProxy = providerRoleProxy;
     }
 
     /**
@@ -164,7 +164,7 @@ public class ServiceProductSeries {
     @NotNull
     private static Function<ServiceProduct, ServiceProduct> copyServiceProduct(ServiceProductSeries copiedCycle) {
         return serviceProduct -> {
-            ServiceProduct copiedServiceProduct = new ServiceProduct(serviceProduct.getCycleSubSpanGroup(), copiedCycle.providerPartyRoleProxy, copiedCycle);
+            ServiceProduct copiedServiceProduct = new ServiceProduct(serviceProduct.getCycleSubSpanGroup(), copiedCycle.providerRoleProxy, copiedCycle);
             copiedServiceProduct.setSchedule(serviceProduct.getSchedule());
             return copiedServiceProduct;
         };
@@ -221,7 +221,7 @@ public class ServiceProductSeries {
     public boolean addProduct(CycleSubspanGroup cycleSubSpanGroup) {
         Set<CycleSubspan> allPeriodsCurrent = getAllCycleSubspans();
         if (cycleSubSpanGroup.streamPeriods().anyMatch(allPeriodsCurrent::contains)) return false;
-        this.serviceProducts.add(new ServiceProduct(cycleSubSpanGroup, providerPartyRoleProxy, this));
+        this.serviceProducts.add(new ServiceProduct(cycleSubSpanGroup, providerRoleProxy, this));
         return true;
     }
 
@@ -281,11 +281,11 @@ public class ServiceProductSeries {
         return "LessonCycle{" + serviceProductSeriesSchema + getId();
     }
 
-    public boolean hasEnrolledUser(UserPartyRole person) {
+    public boolean hasEnrolledUser(UserRole person) {
         return serviceProductSeriesEnrollments.stream().anyMatch(serviceProductCycleEnrollment -> serviceProductCycleEnrollment.getUserPartyRole().equals(person));
     }
 
-    public void addServiceUser(UserPartyRole serviceUser) {
+    public void addServiceUser(UserRole serviceUser) {
         serviceProducts.stream()
                 .map(ServiceProduct::getProviderPartyRole)
                 .distinct()

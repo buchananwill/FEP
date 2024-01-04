@@ -2,7 +2,7 @@ package com.futuredyme.GenericData.Services;
 
 
 import com.futuredyme.GenericData.Interfaces.IntegerIdentifiable;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 import jakarta.persistence.*;
@@ -28,14 +28,14 @@ public class ServiceCategory implements IntegerIdentifiable {
     private Collection<ServiceProductType> serviceProductTypes = new HashSet<>();
 
     @OneToMany(mappedBy = "serviceCategory", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<UserPartyRole> userPartyRoles = new LinkedHashSet<>();
+    private Set<UserRole> userRoles = new LinkedHashSet<>();
 
-    public Set<UserPartyRole> getUserPartyRoles() {
-        return userPartyRoles;
+    public Set<UserRole> getUserPartyRoles() {
+        return userRoles;
     }
 
-    public ServiceCategory setUserPartyRoles(Set<UserPartyRole> userPartyRoles) {
-        this.userPartyRoles = userPartyRoles;
+    public ServiceCategory setUserPartyRoles(Set<UserRole> userRoles) {
+        this.userRoles = userRoles;
         return this;
     }
 

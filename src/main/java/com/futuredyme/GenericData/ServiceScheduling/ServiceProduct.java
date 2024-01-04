@@ -1,7 +1,7 @@
 package com.futuredyme.GenericData.ServiceScheduling;
 
 import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanGroup;
 import jakarta.persistence.*;
@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "serviceProductSeries", subgraph = "serviceProductCycle.subgraph"),
-                @NamedAttributeNode(value = "providerPartyRole", subgraph = "providerPartyRole.subgraph"),
+                @NamedAttributeNode(value = "providerRole", subgraph = "providerPartyRole.subgraph"),
                 @NamedAttributeNode(value = "providerParty", subgraph = "providerParty.subgraph")
         },
         subgraphs = {
@@ -73,15 +73,15 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
     private CycleSubspanGroup cycleSubSpanGroup;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "provider_party_role_id")
-    private ProviderPartyRole providerPartyRole;
+    private ProviderRole providerRole;
     @OneToMany(mappedBy = "serviceProduct", cascade = {CascadeType.ALL})
     private List<ServiceProductDelivery> serviceProductDeliveries = new ArrayList<>();
     protected ServiceProduct() {
     }
-    public ServiceProduct(CycleSubspanGroup cycleSubSpanGroup, ProviderPartyRole providerPartyRole, ServiceProductSeries serviceProductSeries) {
+    public ServiceProduct(CycleSubspanGroup cycleSubSpanGroup, ProviderRole providerRole, ServiceProductSeries serviceProductSeries) {
         this.serviceProductSeries = serviceProductSeries;
-        this.providerPartyRole = providerPartyRole;
-        this.providerParty = providerPartyRole.getPartyAssignedToRole();
+        this.providerRole = providerRole;
+        this.providerParty = providerRole.getParty();
         this.cycleSubSpanGroup = cycleSubSpanGroup;
     }
 
@@ -118,14 +118,14 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
         this.providerParty = providerParty;
     }
 
-    public ProviderPartyRole getProviderPartyRole() {
-        return providerPartyRole;
+    public ProviderRole getProviderPartyRole() {
+        return providerRole;
     }
 
-    public void setProviderPartyRole(ProviderPartyRole providerPartyRole) {
+    public void setProviderPartyRole(ProviderRole providerRole) {
         assert this.serviceProductDeliveries.isEmpty();
-        this.providerPartyRole = providerPartyRole;
-        setProviderParty(providerPartyRole.getPartyAssignedToRole());
+        this.providerRole = providerRole;
+        setProviderParty(providerRole.getParty());
        generateDeliveries();
     }
 
@@ -133,7 +133,7 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
      * Deliveries must be cleared first.
      */
     public List<ServiceProductDelivery> generateDeliveries() {
-        assert this.providerPartyRole != null && this.cycleSubSpanGroup != null && this.schedule != null && serviceProductDeliveries.isEmpty();
+        assert this.providerRole != null && this.cycleSubSpanGroup != null && this.schedule != null && serviceProductDeliveries.isEmpty();
         List<ServiceProductDelivery> serviceProductDeliveryList = new ArrayList<>();
         cycleSubSpanGroup.getCycleSubSpans()
                 .stream()
@@ -198,7 +198,7 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
     @PrePersist
     private void validateAttributes() {
 
-        if (!this.providerParty.equals(this.providerPartyRole.getPartyAssignedToRole())) throw new IllegalStateException("Provider Role must match Party Id assigned to that role.");
+        if (!this.providerParty.equals(this.providerRole.getParty())) throw new IllegalStateException("Provider Role must match Party Id assigned to that role.");
     }
 
     public Schedule getSchedule() {

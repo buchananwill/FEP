@@ -2,7 +2,7 @@ package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound;
 
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.CarouselGroupDto;
 import com.futuredyme.GenericData.CarouselScheduling.*;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.*;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
@@ -37,15 +37,15 @@ public class ElectiveService {
 
             List<CarouselOrderItem> carouselOrderItemsByCarouselGroupId = HibernateQuery.findCarouselOrderItemsByCarouselGroupId(session, carouselGroupId);
 
-            Set<Integer> userPartyRoleIds = carouselOrderItemsByCarouselGroupId.stream().map(CarouselOrderItem::getCarouselOrder).map(CarouselOrder::getUserPartyRole).map(UserPartyRole::getId).collect(Collectors.toSet());
+            Set<Integer> userPartyRoleIds = carouselOrderItemsByCarouselGroupId.stream().map(CarouselOrderItem::getCarouselOrder).map(CarouselOrder::getUserPartyRole).map(UserRole::getId).collect(Collectors.toSet());
 
 //            KnowledgeLevel knowledgeLevel = AcademicDataService.getKnowledgeLevel(carouselGroupId, session);
 
 //            List<UserPartyRole> userPartyRoles = StudentService.getUserPartyRolesByKnowledgeLevel(session, knowledgeLevel).stream().filter(role -> role.getName().equals(PartyTypes.STUDENT_USER_ROLE_NAME)).toList();
             ;
-            List<UserPartyRole> userPartyRoles = HibernateQuery.findUserPartyRolesByIdSet(session, userPartyRoleIds);
+            List<UserRole> userRoles = HibernateQuery.findUserPartyRolesByIdSet(session, userPartyRoleIds);
 
-            List<StudentDTO> studentDTOList = StudentService.getStudentDTOs(userPartyRoles, session);
+            List<StudentDTO> studentDTOList = StudentService.getStudentDTOs(userRoles, session);
 
 //            Set<Integer> studentIdList = studentDTOList.stream().map(StudentDTO::id).collect(Collectors.toSet());
             List<CarouselOrderItem> electiveRankingsFromUserRoleIds = HibernateQuery.findServiceProductOrderItemsFromUserRoleIds(session, userPartyRoleIds);

@@ -11,7 +11,7 @@ import java.util.Objects;
         attributeNodes = {
                 @NamedAttributeNode(value = "knowledgeLevel", subgraph = "knowledgeLevel.subgraph"),
                 @NamedAttributeNode(value = "knowledgeDomain", subgraph = "knowledgeDomain.subgraph"),
-                @NamedAttributeNode(value = "userPartyRole", subgraph = "userPartyRole.subgraph")
+                @NamedAttributeNode(value = "userRole", subgraph = "userPartyRole.subgraph")
         },
         subgraphs = {
                 @NamedSubgraph(
@@ -56,12 +56,12 @@ public class ServiceRequirement {
     private KnowledgeDomain knowledgeDomain;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_party_role_id", nullable = false)
-    private UserPartyRole userPartyRole;
+    private UserRole userRole;
 
-    public ServiceRequirement(KnowledgeLevel knowledgeLevel, KnowledgeDomain knowledgeDomain, UserPartyRole userPartyRole) {
+    public ServiceRequirement(KnowledgeLevel knowledgeLevel, KnowledgeDomain knowledgeDomain, UserRole userRole) {
         this.knowledgeLevel = knowledgeLevel;
         this.knowledgeDomain = knowledgeDomain;
-        this.userPartyRole = userPartyRole;
+        this.userRole = userRole;
     }
 
     protected ServiceRequirement() {
@@ -73,14 +73,14 @@ public class ServiceRequirement {
 
     @Override
     public int hashCode() {
-        return Objects.hash(knowledgeLevel, knowledgeDomain, userPartyRole);
+        return Objects.hash(knowledgeLevel, knowledgeDomain, userRole);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ServiceRequirement that)) return false;
-        return Objects.equals(knowledgeLevel, that.getKnowledgeLevel()) && Objects.equals(knowledgeDomain, that.getKnowledgeDomain()) && Objects.equals(userPartyRole, that.getUserPartyRole());
+        return Objects.equals(knowledgeLevel, that.getKnowledgeLevel()) && Objects.equals(knowledgeDomain, that.getKnowledgeDomain()) && Objects.equals(userRole, that.getUserPartyRole());
     }
 
     public KnowledgeLevel getKnowledgeLevel() {
@@ -91,12 +91,12 @@ public class ServiceRequirement {
         return knowledgeDomain;
     }
 
-    public UserPartyRole getUserPartyRole() {
-        return userPartyRole;
+    public UserRole getUserPartyRole() {
+        return userRole;
     }
 
-    protected ServiceRequirement setUserPartyRole(UserPartyRole userPartyRole) {
-        this.userPartyRole = userPartyRole;
+    protected ServiceRequirement setUserPartyRole(UserRole userRole) {
+        this.userRole = userRole;
         return this;
     }
 

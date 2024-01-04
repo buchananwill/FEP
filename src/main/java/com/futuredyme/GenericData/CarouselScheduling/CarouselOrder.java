@@ -1,6 +1,6 @@
 package com.futuredyme.GenericData.CarouselScheduling;
 
-import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
 
@@ -54,7 +54,7 @@ public class CarouselOrder {
 
     @OneToOne
     @JoinColumn(name = "service_user_id")
-    private UserPartyRole serviceUser;
+    private UserRole serviceUser;
 
     /**
      * Available exclusively for Hibernate.
@@ -65,7 +65,7 @@ public class CarouselOrder {
     /**
      * All native code instances must use this constructor to ensure UUID is set.
      * */
-    public CarouselOrder(@NotNull UserPartyRole serviceUser) {
+    public CarouselOrder(@NotNull UserRole serviceUser) {
         setId(UUID.randomUUID());
         this.serviceUser = serviceUser;
     }
@@ -78,11 +78,11 @@ public class CarouselOrder {
         this.id = electiveRankingId;
     }
 
-    public UserPartyRole getUserPartyRole() {
+    public UserRole getUserPartyRole() {
         return serviceUser;
     }
 
-    public void setServiceUser(UserPartyRole serviceUser) {
+    public void setServiceUser(UserRole serviceUser) {
         this.serviceUser = serviceUser;
     }
 

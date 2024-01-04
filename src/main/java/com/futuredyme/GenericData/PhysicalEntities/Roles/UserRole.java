@@ -16,7 +16,7 @@ import java.util.*;
         name = EntityGraphNames.USER_PARTY_ROLE,
         attributeNodes = {
                 @NamedAttributeNode(value = "serviceCategory", subgraph = "serviceCategory.subgraph"),
-                @NamedAttributeNode(value = "partyAssignedToRole", subgraph = "partyAssignedToRole.subgraph"),
+                @NamedAttributeNode(value = "party", subgraph = "party.subgraph"),
         },
         subgraphs = {
                 @NamedSubgraph(
@@ -28,7 +28,7 @@ import java.util.*;
                         }
                 ),
                 @NamedSubgraph(
-                        name = "partyAssignedToRole.subgraph",
+                        name = "party.subgraph",
                         type = Party.class,
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id")
@@ -39,24 +39,40 @@ import java.util.*;
 )
 @Entity
 @Table(name = "user_party_role")
-public class UserPartyRole extends ServicePartyRole {
-
+public class UserRole implements PartyRole<UserRole> {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "service_category_id", nullable = false)
     private ServiceCategory serviceCategory;
     @OneToMany(mappedBy = "toPartyRole")
     private Collection<PartyRoleRelationship> partyRoleRelationships = new HashSet<>();
-    @OneToMany(mappedBy = "userPartyRole", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "userRole", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ServiceRequirement> serviceRequirements = new LinkedHashSet<>();
-    public UserPartyRole(ServiceCategory serviceCategory, Party partyAssignedToRole) {
+
+    @Id
+    @GeneratedValue
+    private Integer id;
+    @Basic(fetch = FetchType.EAGER)
+    private String name = "";
+    @Basic
+    private LocalDateTime startDate;
+    @Basic
+    private LocalDateTime thruDate;
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
+    private Party party;
+    public UserRole(ServiceCategory serviceCategory, Party party) {
         setServiceCategory(serviceCategory);
-        setPartyAssignedToRole(partyAssignedToRole);
+        setParty(party);
         setStartDate(LocalDateTime.now());
 
     }
 
-    protected UserPartyRole() {
+    protected UserRole() {
+    }
+
+    @Override
+    public UserRole getRoleType() {
+        return this;
     }
 
     public Collection<PartyRoleRelationship> getPartyRoleRelationships() {
@@ -71,48 +87,67 @@ public class UserPartyRole extends ServicePartyRole {
         return serviceRequirements;
     }
 
-    protected UserPartyRole setServiceRequirements(Set<ServiceRequirement> serviceRequirements) {
+    protected UserRole setServiceRequirements(Set<ServiceRequirement> serviceRequirements) {
         this.serviceRequirements = serviceRequirements;
         return this;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(serviceCategory, getPartyAssignedToRole(), getStartDate());
+        return Objects.hash(serviceCategory, getParty(), getStartDate());
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof UserPartyRole that)) return false;
-        return Objects.equals(serviceCategory, that.getServiceCategory()) && Objects.equals(getPartyAssignedToRole(), that.getPartyAssignedToRole()) && Objects.equals(getStartDate(), that.getStartDate());
+        if (!(o instanceof UserRole that)) return false;
+        return Objects.equals(serviceCategory, that.getServiceCategory()) && Objects.equals(getParty(), that.getParty()) && Objects.equals(getStartDate(), that.getStartDate());
     }
 
     public ServiceCategory getServiceCategory() {
         return serviceCategory;
     }
 
-    protected UserPartyRole setServiceCategory(ServiceCategory serviceCategory) {
+    protected UserRole setServiceCategory(ServiceCategory serviceCategory) {
         this.serviceCategory = serviceCategory;
         return this;
     }
 
-    @Override
     public Integer getId() {
-        return super.getId();
+        return id;
     }
 
-    @Override
-    public UserPartyRole setName(String name) {
-        super.setName(name);
+    protected UserRole setParty(Party partyAssignedToRole) {
+        this.party = partyAssignedToRole;
         return this;
     }
 
-    @Override
-    public UserPartyRole setPartyAssignedToRole(Party partyAssignedToRole) {
-        super.setPartyAssignedToRole(partyAssignedToRole);
+    public LocalDateTime getStartDate() {
+        return this.startDate;
+    }
+
+    public void setStartDate(LocalDateTime startDate) {
+        this.startDate = startDate;
+    }
+
+    public LocalDateTime getThruDate() {
+        return this.thruDate;
+    }
+
+    public void setThruDate(LocalDateTime thruDate) {
+        this.thruDate = thruDate;
+    }
+
+    public String getName() {
+        return this.name;
+    }
+
+    public UserRole setName(String name) {
+        this.name = name;
         return this;
     }
 
-
+    public Party getParty() {
+        return this.party;
+    }
 }

@@ -11,7 +11,7 @@ public class ProviderAvailability {
     private Long id;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "provider_party_role_id", nullable = false)
-    private ProviderPartyRole providerPartyRole;
+    private ProviderRole providerRole;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "cycle_subspan_id", nullable = false)
     private CycleSubspan cycleSubspan;
@@ -22,8 +22,8 @@ public class ProviderAvailability {
     protected ProviderAvailability() {
     }
 
-    public ProviderAvailability(ProviderPartyRole providerPartyRole, CycleSubspan cycleSubspan) {
-        this.providerPartyRole = providerPartyRole;
+    public ProviderAvailability(ProviderRole providerRole, CycleSubspan cycleSubspan) {
+        this.providerRole = providerRole;
         this.cycleSubspan = cycleSubspan;
     }
 
@@ -31,8 +31,8 @@ public class ProviderAvailability {
         return id;
     }
 
-    public ProviderPartyRole getProviderPartyRole() {
-        return providerPartyRole;
+    public ProviderRole getProviderPartyRole() {
+        return providerRole;
     }
 
     public CycleSubspan getCycleSubspan() {
@@ -40,14 +40,14 @@ public class ProviderAvailability {
     }
 
     public static class Factory {
-        private final ProviderPartyRole providerPartyRole;
+        private final ProviderRole providerRole;
 
-        public Factory(ProviderPartyRole providerPartyRole) {
-            this.providerPartyRole = providerPartyRole;
+        public Factory(ProviderRole providerRole) {
+            this.providerRole = providerRole;
         }
 
         public ProviderAvailability create(CycleSubspan cycleSubspan) {
-            return new ProviderAvailability(providerPartyRole, cycleSubspan);
+            return new ProviderAvailability(providerRole, cycleSubspan);
         }
 
 

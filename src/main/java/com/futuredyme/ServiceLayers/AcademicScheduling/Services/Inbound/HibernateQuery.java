@@ -6,9 +6,9 @@ import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.QueueTreeNode
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleMetric;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
 import com.futuredyme.GenericData.PhysicalEntities.Party.PersonNameJoin;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceRequirement;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import com.futuredyme.GenericData.Scheduling.EntityGraphNames;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanGroup;
@@ -35,32 +35,32 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class HibernateQuery {
-    public static List<UserPartyRole> getStudentRoles(Session openSession) {
-        return openSession.createSelectionQuery("select upr from UserPartyRole upr " +
-                        "where upr.name = :name ", UserPartyRole.class)
+    public static List<UserRole> getStudentRoles(Session openSession) {
+        return openSession.createSelectionQuery("select upr from UserRole upr " +
+                        "where upr.name = :name ", UserRole.class)
                 .setParameter("name", PartyTypes.STUDENT_USER_ROLE_NAME)
                 .setEntityGraph(getUserPartyRoleGraph(openSession), GraphSemantic.FETCH)
                 .getResultList();
     }
 
-    public static List<UserPartyRole> getUserRolesByPartyIdSet(Session session, Set<Integer> idSet) {
-        RootGraph<UserPartyRole> entityGraph = session.createEntityGraph(UserPartyRole.class, EntityGraphNames.USER_PARTY_ROLE);
-        return session.createSelectionQuery("select upr from UserPartyRole upr " +
+    public static List<UserRole> getUserRolesByPartyIdSet(Session session, Set<Integer> idSet) {
+        RootGraph<UserRole> entityGraph = session.createEntityGraph(UserRole.class, EntityGraphNames.USER_PARTY_ROLE);
+        return session.createSelectionQuery("select upr from UserRole upr " +
                 "join Person p on p = upr.partyAssignedToRole " +
-                "where p.id in :idSet", UserPartyRole.class)
+                "where p.id in :idSet", UserRole.class)
                 .setParameter("idSet", idSet)
                 .setEntityGraph(entityGraph, GraphSemantic.FETCH)
                 .getResultList();
     }
 
-    public static SelectionQuery<UserPartyRole> addUserRoleEntityGraph(SelectionQuery<UserPartyRole> selectionQuery, Session session) {
-        RootGraph<UserPartyRole> userPartyRoleGraph = getUserPartyRoleGraph(session);
+    public static SelectionQuery<UserRole> addUserRoleEntityGraph(SelectionQuery<UserRole> selectionQuery, Session session) {
+        RootGraph<UserRole> userPartyRoleGraph = getUserPartyRoleGraph(session);
         return selectionQuery.setEntityGraph(userPartyRoleGraph, GraphSemantic.FETCH);
 
     }
 
-    private static RootGraph<UserPartyRole> getUserPartyRoleGraph(Session openSession) {
-        return openSession.createEntityGraph(UserPartyRole.class, "userPartyRole");
+    private static RootGraph<UserRole> getUserPartyRoleGraph(Session openSession) {
+        return openSession.createEntityGraph(UserRole.class, "userPartyRole");
     }
 
     public static List<PersonNameJoin> getPersonNameJoinsByNameValue(Session session, String nameValue) {
@@ -146,16 +146,16 @@ public class HibernateQuery {
         return productTypeSetMap;
     }
 
-    public static Set<ServiceRequirement> findServiceRequirements(Session openSession, Set<UserPartyRole> userPartyRoles, Set<KnowledgeLevel> knowledgeLevelSet) {
+    public static Set<ServiceRequirement> findServiceRequirements(Session openSession, Set<UserRole> userRoles, Set<KnowledgeLevel> knowledgeLevelSet) {
         return openSession.createSelectionQuery("select sr from ServiceRequirement sr " +
                 "where sr.userPartyRole in :userPartyRoles " +
                 "and sr.knowledgeLevel in :knowledgeLevelSet", ServiceRequirement.class)
-                .setParameter("userPartyRoles", userPartyRoles)
+                .setParameter("userPartyRoles", userRoles)
                 .setParameter("knowledgeLevelSet", knowledgeLevelSet)
                 .getResultStream().collect(Collectors.toSet());
     }
 
-    public static Set<ServiceRequirement> findServiceRequirements(Session session, List<UserPartyRole> studentRoles) {
+    public static Set<ServiceRequirement> findServiceRequirements(Session session, List<UserRole> studentRoles) {
         RootGraph<ServiceRequirement> serviceRequirementRootGraph = session.createEntityGraph(ServiceRequirement.class, "serviceRequirement.graph");
 
         return session.createSelectionQuery("select sr from ServiceRequirement sr " +
@@ -186,12 +186,12 @@ public class HibernateQuery {
                 .getResultList();
     }
 
-    public static List<ProviderPartyRole> findServicePersonProvidersByKnowledgeDomainIdSet(Session session, Set<Integer> knowledgeDomainIdSet) {
-        RootGraph<ProviderPartyRole> entityGraph = session.createEntityGraph(ProviderPartyRole.class, "providerPartyRole.subgraph");
-        return session.createSelectionQuery("select ppr from ProviderPartyRole ppr " +
+    public static List<ProviderRole> findServicePersonProvidersByKnowledgeDomainIdSet(Session session, Set<Integer> knowledgeDomainIdSet) {
+        RootGraph<ProviderRole> entityGraph = session.createEntityGraph(ProviderRole.class, "providerPartyRole.subgraph");
+        return session.createSelectionQuery("select ppr from ProviderRole ppr " +
                 "join KnowledgeDomain kd on ppr.knowledgeDomain = kd " +
                 "inner join Person p on p = ppr.partyAssignedToRole " +
-                "where kd.id in :idSet", ProviderPartyRole.class)
+                "where kd.id in :idSet", ProviderRole.class)
                 .setEntityGraph(entityGraph, GraphSemantic.FETCH)
                 .setParameter("idSet", knowledgeDomainIdSet)
                 .getResultList();
@@ -380,7 +380,7 @@ public class HibernateQuery {
     public static List<CarouselOrder> findServiceProductOrdersFromUserRoleIds(Session session, Set<Integer> idSet) {
         RootGraph<CarouselOrder> entityGraph = session.createEntityGraph(CarouselOrder.class, "graph.serviceProductCycleOrder");
         SelectionQuery<CarouselOrder> selectionQuery = session.createSelectionQuery("from CarouselOrder spco " +
-                "inner join UserPartyRole upr on upr = spco.serviceUser " +
+                "inner join UserRole upr on upr = spco.serviceUser " +
                 "where upr.id in :serviceUserIdSet", CarouselOrder.class);
         selectionQuery.setParameter("serviceUserIdSet", idSet);
         selectionQuery.setEntityGraph(entityGraph, GraphSemantic.FETCH);
@@ -452,10 +452,10 @@ public class HibernateQuery {
                 .getResultList();
     }
 
-    public static List<UserPartyRole> findUserPartyRolesByIdSet(Session session, Set<Integer> userPartyRoleIds) {
-        RootGraph<UserPartyRole> entityGraph = session.createEntityGraph(UserPartyRole.class, EntityGraphNames.USER_PARTY_ROLE);
-        return session.createSelectionQuery("from UserPartyRole upr " +
-                "where upr.id in :idSet", UserPartyRole.class)
+    public static List<UserRole> findUserPartyRolesByIdSet(Session session, Set<Integer> userPartyRoleIds) {
+        RootGraph<UserRole> entityGraph = session.createEntityGraph(UserRole.class, EntityGraphNames.USER_PARTY_ROLE);
+        return session.createSelectionQuery("from UserRole upr " +
+                "where upr.id in :idSet", UserRole.class)
                 .setParameter("idSet", userPartyRoleIds)
                 .setEntityGraph(entityGraph, GraphSemantic.FETCH)
                 .getResultList();

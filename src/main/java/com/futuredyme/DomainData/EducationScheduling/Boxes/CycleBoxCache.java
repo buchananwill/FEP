@@ -2,8 +2,8 @@ package com.futuredyme.DomainData.EducationScheduling.Boxes;
 
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleWorkerGrouping;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ServicePartyRole;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.PartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import org.jetbrains.annotations.NotNull;
@@ -22,9 +22,9 @@ public class CycleBoxCache implements CycleBoxRegistryReadOnly {
 
     private final Map<KnowledgeLevel, Set<MultiLayerCycleBox>> formGroupCycleBoxMap = new ConcurrentHashMap<>();
 
-    private final Map<ServicePartyRole, SingleLayerCycleBox> personCycleBoxMap = new ConcurrentHashMap<ServicePartyRole, SingleLayerCycleBox>();
+    private final Map<PartyRole, SingleLayerCycleBox> personCycleBoxMap = new ConcurrentHashMap<PartyRole, SingleLayerCycleBox>();
     @Override
-    public Map<ServicePartyRole, SingleLayerCycleBox> getPersonBoxesMap() {
+    public Map<PartyRole, SingleLayerCycleBox> getPersonBoxesMap() {
         return Collections.unmodifiableMap(personCycleBoxMap);
     }
 
@@ -57,7 +57,7 @@ public class CycleBoxCache implements CycleBoxRegistryReadOnly {
 
 
     @Nullable
-    public SingleLayerCycleBox getPersonBox(UserPartyRole person) {
+    public SingleLayerCycleBox getPersonBox(UserRole person) {
         return personCycleBoxMap.get(person);
     }
 

@@ -1,7 +1,7 @@
 package com.futuredyme.GenericData.ServiceScheduling;
 
 import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
 import jakarta.persistence.*;
 
@@ -16,7 +16,7 @@ import java.util.Objects;
         name = ServiceProductEnrollment.FIND_BY_SCHEDULE_ID_AND_USER_PARTY_ROLE_ID,
         query = "select spe from ServiceProductEnrollment spe " +
                 "join Schedule s on s = spe.schedule " +
-                "join UserPartyRole upr on upr = spe.userPartyRole " +
+                "join UserRole upr on upr = spe.userRole " +
                 "where s.id = :scheduleId " +
                 "and upr.id = :userPartyRoleId"
 )
@@ -25,7 +25,7 @@ import java.util.Objects;
                 name = ServiceProductEnrollment.SCHEDULE_ID_USER_ROLE_ID_CYCLESUBSPAN_ID_SERVICE_PRODUCT_CYCLE_ID,
                 attributeNodes = {
                         @NamedAttributeNode(value = "schedule", subgraph = "schedule.subgraph"),
-                        @NamedAttributeNode(value = "userPartyRole", subgraph = "userPartyRole.subgraph"),
+                        @NamedAttributeNode(value = "userRole", subgraph = "userPartyRole.subgraph"),
                         @NamedAttributeNode(value = "serviceProductSeriesEnrollment", subgraph = "serviceProductCycleEnrollment.subgraph"),
                         @NamedAttributeNode(value = "cycleSubspan", subgraph = "cycleSubspan.subgraph")
                 },
@@ -86,7 +86,7 @@ public class ServiceProductEnrollment {
 
     @ManyToOne(cascade = CascadeType.ALL, optional = false)
     @JoinColumn(name = "user_party_role_id", nullable = false)
-    private UserPartyRole userPartyRole;
+    private UserRole userRole;
 
     @ManyToOne(cascade = CascadeType.ALL, optional = false)
     @JoinColumn(name = "party_id", nullable = false)
@@ -112,17 +112,17 @@ public class ServiceProductEnrollment {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ServiceProductEnrollment that)) return false;
-        return Objects.equals(schedule, that.getSchedule()) && Objects.equals(serviceProductSeriesEnrollment, that.getServiceProductCycleEnrollment()) && Objects.equals(cycleSubspan, that.getCycleSubspan()) && Objects.equals(userPartyRole, that.getUserPartyRole());
+        return Objects.equals(schedule, that.getSchedule()) && Objects.equals(serviceProductSeriesEnrollment, that.getServiceProductCycleEnrollment()) && Objects.equals(cycleSubspan, that.getCycleSubspan()) && Objects.equals(userRole, that.getUserPartyRole());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(schedule, serviceProductSeriesEnrollment, cycleSubspan, userPartyRole);
+        return Objects.hash(schedule, serviceProductSeriesEnrollment, cycleSubspan, userRole);
     }
 
-    public ServiceProductEnrollment(ServiceProductSeriesEnrollment serviceProductSeriesEnrollment, UserPartyRole userPartyRole, CycleSubspan cycleSubspan, Schedule schedule) {
+    public ServiceProductEnrollment(ServiceProductSeriesEnrollment serviceProductSeriesEnrollment, UserRole userRole, CycleSubspan cycleSubspan, Schedule schedule) {
         setServiceProductSeriesEnrollment(serviceProductSeriesEnrollment);
-        setUserPartyRole(userPartyRole);
+        setUserPartyRole(userRole);
         setCycleSubspan(cycleSubspan);
         setSchedule(schedule);
     }
@@ -152,13 +152,13 @@ public class ServiceProductEnrollment {
         this.cycleSubspan = cycleSubspan;
     }
 
-    public UserPartyRole getUserPartyRole() {
-        return userPartyRole;
+    public UserRole getUserPartyRole() {
+        return userRole;
     }
 
-    protected void setUserPartyRole(UserPartyRole userPartyRole) {
-        this.userPartyRole = userPartyRole;
-        setParty(userPartyRole.getPartyAssignedToRole());
+    protected void setUserPartyRole(UserRole userRole) {
+        this.userRole = userRole;
+        setParty(userRole.getParty());
     }
 
     public Long getId() {

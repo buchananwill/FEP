@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound;
 
 import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.GenericData.Services.ServiceProductType;
@@ -49,13 +49,13 @@ public class AcademicDataService {
     }
 
 
-    public static List<ProviderPartyRole> getPersonProvidersForCategory(Session openSession, KnowledgeDomain key) {
-        return openSession.createSelectionQuery("from ProviderPartyRole ppr " +
+    public static List<ProviderRole> getPersonProvidersForCategory(Session openSession, KnowledgeDomain key) {
+        return openSession.createSelectionQuery("from ProviderRole ppr " +
                         "join fetch ppr.partyAssignedToRole " +
-                "where ppr.knowledgeDomain = :categoryKey", ProviderPartyRole.class)
+                "where ppr.knowledgeDomain = :categoryKey", ProviderRole.class)
                 .setParameter("categoryKey", key)
                 .getResultList()
-                .stream().filter(ppr -> ppr.getPartyAssignedToRole() instanceof Person).toList();
+                .stream().filter(ppr -> ppr.getParty() instanceof Person).toList();
     }
 
     public static KnowledgeLevel getKnowledgeLevel(Integer yearGroupRankInt, Session session) {

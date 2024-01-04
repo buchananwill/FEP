@@ -13,7 +13,7 @@ public class ServiceCompetency {
     private Long id;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "provider_party_role_id", nullable = false)
-    private ProviderPartyRole providerPartyRole;
+    private ProviderRole providerRole;
     @Column(name = AcademicConstants.SERVICECOMPETENCY_COLUMN_COMPETENCYRATING_NAME, nullable = false)
     private Float competencyRating = 1F;
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
@@ -23,8 +23,8 @@ public class ServiceCompetency {
     protected ServiceCompetency() {
     }
 
-    public ServiceCompetency(ProviderPartyRole providerPartyRole, KnowledgeLevel knowledgeLevel) {
-        this.providerPartyRole = providerPartyRole;
+    public ServiceCompetency(ProviderRole providerRole, KnowledgeLevel knowledgeLevel) {
+        this.providerRole = providerRole;
         this.knowledgeLevel = knowledgeLevel;
     }
 
@@ -55,12 +55,12 @@ public class ServiceCompetency {
         return this;
     }
 
-    public ProviderPartyRole getProviderPartyRole() {
-        return providerPartyRole;
+    public ProviderRole getProviderPartyRole() {
+        return providerRole;
     }
 
-    public ServiceCompetency setProviderPartyRole(ProviderPartyRole providerPartyRole) {
-        this.providerPartyRole = providerPartyRole;
+    public ServiceCompetency setProviderPartyRole(ProviderRole providerRole) {
+        this.providerRole = providerRole;
         return this;
     }
 

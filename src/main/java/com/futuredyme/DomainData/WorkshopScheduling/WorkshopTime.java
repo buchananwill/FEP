@@ -4,7 +4,7 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskCost;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.GenericData.ServiceScheduling.Schedule;
 
@@ -14,13 +14,13 @@ public class WorkshopTime implements WorkerGrouping<WorkshopSeriesBuilder, Works
 
     private final Schedule schedule;
 
-    private final ProviderPartyRole providerPartyRole;
+    private final ProviderRole providerRole;
 
     private final CycleSubspanGroup cycleSubspanGroup;
 
-    public WorkshopTime(Schedule schedule, ProviderPartyRole providerPartyRole, CycleSubspanGroup cycleSubspanGroup) {
+    public WorkshopTime(Schedule schedule, ProviderRole providerRole, CycleSubspanGroup cycleSubspanGroup) {
         this.schedule = schedule;
-        this.providerPartyRole = providerPartyRole;
+        this.providerRole = providerRole;
         this.cycleSubspanGroup = cycleSubspanGroup;
     }
 
@@ -28,8 +28,8 @@ public class WorkshopTime implements WorkerGrouping<WorkshopSeriesBuilder, Works
         return schedule;
     }
 
-    public ProviderPartyRole getProviderPartyRole() {
-        return providerPartyRole;
+    public ProviderRole getProviderPartyRole() {
+        return providerRole;
     }
 
     public CycleSubspanGroup getCycleSubspanGroup() {

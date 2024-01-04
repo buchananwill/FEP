@@ -7,8 +7,8 @@ import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleWorkerGrouping;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ServicePartyRole;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.PartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -52,13 +52,13 @@ public class SingleLayerCycleBox extends AbstractCycleBox {
         return cyclesAtThisLevel.isEmpty() ? Set.of() : Collections.unmodifiableSet(cyclesAtThisLevel);
     }
 
-    public ServicePartyRole getOwner() {
+    public PartyRole getOwner() {
         return owner;
     }
 
-    public SingleLayerCycleBox setOwner(UserPartyRole owner) {
+    public SingleLayerCycleBox setOwner(UserRole owner) {
         this.owner = owner;
-        setDescription("Single Layer Box: " + owner.getPartyAssignedToRole().getId());
+        setDescription("Single Layer Box: " + owner.getParty().getId());
         return this;
     }
 

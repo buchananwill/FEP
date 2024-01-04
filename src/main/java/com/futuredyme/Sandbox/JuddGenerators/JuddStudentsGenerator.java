@@ -7,9 +7,9 @@ import com.futuredyme.GenericData.PhysicalEntities.Party.PartyGroupType;
 import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
 import com.futuredyme.GenericData.PhysicalEntities.PartyRelationships.PartyRelationshipType;
 import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceRequirement;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import com.futuredyme.GenericData.CarouselScheduling.CarouselOrder;
 import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
@@ -40,10 +40,10 @@ public class JuddStudentsGenerator {
 
     private final Map<KnowledgeLevel, ServiceProductType> knowledgeLevelServiceProductTypeHashMap = new HashMap<>();
     private final Map<Integer, PartyGroup> yearGroupCohortMap = new HashMap<>();
-    private final Map<Integer, List<ProviderPartyRole>> formGroupMap = new HashMap<>();
+    private final Map<Integer, List<ProviderRole>> formGroupMap = new HashMap<>();
     private final List<PartyRoleRelationship> relationshipList = new ArrayList<>();
 
-    private final List<UserPartyRole> allStudents = new ArrayList<>();
+    private final List<UserRole> allStudents = new ArrayList<>();
     private PartyGroupType studentGroupType;
     private int currentYearGroupInit = 0;
 
@@ -83,7 +83,7 @@ public class JuddStudentsGenerator {
             Map<Integer, KnowledgeLevel> yearGroupServiceCategoryMap = this.yearGroupServiceCategoryMap;
             JuddCourseCacheFromDatabase juddCourses = new JuddCourseCacheFromDatabase(serviceProductSeriesSchemaList);
             Map<Integer, PartyGroup> yearGroupCohortMap = this.yearGroupCohortMap;
-            List<UserPartyRole> allStudents = this.allStudents;
+            List<UserRole> allStudents = this.allStudents;
 
             for (int i = 7; i < 14; i++) {
 
@@ -99,9 +99,9 @@ public class JuddStudentsGenerator {
                 List<Person> studentPersons = Utils.generatePersons(studentCount, randomNameGenerator);
                 persistEntityList(openSession, studentPersons);
                 studentPersons.forEach(this::addStudentToCohort);
-                List<UserPartyRole> userPartyRoleList = studentPersons.stream().map(this::registerStudent).toList();
-                this.generateFormGroups(userPartyRoleList);
-                allStudents.addAll(userPartyRoleList);
+                List<UserRole> userRoleList = studentPersons.stream().map(this::registerStudent).toList();
+                this.generateFormGroups(userRoleList);
+                allStudents.addAll(userRoleList);
             }
 
             persistEntityList(openSession, allStudents);
@@ -109,7 +109,7 @@ public class JuddStudentsGenerator {
             // Random Year Subject choices.
             RandomElectiveSubjects randomElectiveSubjects = new RandomElectiveSubjects(juddCourses);
 
-            Map<UserPartyRole, CarouselOrder> personElectiveRankingMap = new HashMap<>();
+            Map<UserRole, CarouselOrder> personElectiveRankingMap = new HashMap<>();
             /*Map<UserPartyRole, List<ServiceProductCycleSchema>> year9Electives = Utils.randomiseElectives(new ArrayList<>(this.getStudentsInCohort(9)), randomElectiveSubjects, yearGroupServiceCategoryMap.get(9), 5, personElectiveRankingMap);
             for (int i = 10; i < 14; i++) {
                 List<UserPartyRole> userPartyRoleList = new ArrayList<>(this.getStudentsInCohort(i));
@@ -118,9 +118,9 @@ public class JuddStudentsGenerator {
             }*/
 
             for (int i = 9; i < 14; i++) {
-                List<UserPartyRole> userPartyRoleList = new ArrayList<>(this.getStudentsInCohort(i));
+                List<UserRole> userRoleList = new ArrayList<>(this.getStudentsInCohort(i));
                 int howMany = i == 10 || i == 11 ? 4 : 5;
-                Map<UserPartyRole, List<ServiceProductSeriesSchema>> nextElectives = Utils.randomiseElectives(userPartyRoleList, randomElectiveSubjects, yearGroupServiceCategoryMap.get(i), howMany, personElectiveRankingMap);
+                Map<UserRole, List<ServiceProductSeriesSchema>> nextElectives = Utils.randomiseElectives(userRoleList, randomElectiveSubjects, yearGroupServiceCategoryMap.get(i), howMany, personElectiveRankingMap);
 
             }
 
@@ -151,23 +151,23 @@ public class JuddStudentsGenerator {
         this.yearGroupCohortMap.get(this.currentYearGroupInit).addGroupMember(person);
     }
 
-    private UserPartyRole registerStudent(Person person) {
+    private UserRole registerStudent(Person person) {
         KnowledgeLevel knowledgeLevel = this.yearGroupServiceCategoryMap.get(this.currentYearGroupInit);
         ServiceProductType serviceProductType = knowledgeLevelServiceProductTypeHashMap.get(knowledgeLevel);
-        UserPartyRole userPartyRole = new UserPartyRole(serviceProductType.getServiceCategory(), person)
+        UserRole userRole = new UserRole(serviceProductType.getServiceCategory(), person)
                 .setName(PartyTypes.STUDENT_USER_ROLE_NAME);
-        userPartyRole.getServiceRequirements().add(new ServiceRequirement(knowledgeLevel, serviceProductType.getKnowledgeDomain(), userPartyRole));
+        userRole.getServiceRequirements().add(new ServiceRequirement(knowledgeLevel, serviceProductType.getKnowledgeDomain(), userRole));
 
-        return userPartyRole;
+        return userRole;
 
     }
 
-    private void generateFormGroups(List<UserPartyRole> userPartyRoleList) {
+    private void generateFormGroups(List<UserRole> userRoleList) {
         int formGroupSizeCounter = 0;
-        ProviderPartyRole currentFormGroup = null;
-        List<ProviderPartyRole> formGroupRoleList = new ArrayList<>();
+        ProviderRole currentFormGroup = null;
+        List<ProviderRole> formGroupRoleList = new ArrayList<>();
         List<PartyRoleRelationship> relationshipList = this.relationshipList;
-        for (UserPartyRole userPartyRole : userPartyRoleList) {
+        for (UserRole userRole : userRoleList) {
             if (currentFormGroup == null || formGroupSizeCounter >= 30) {
                 currentFormGroup = getNextFormGroup();
                 formGroupRoleList.add(currentFormGroup);
@@ -178,7 +178,7 @@ public class JuddStudentsGenerator {
             if (serviceProductType == null) {
                 System.out.println("Halt, who goes there!");
             }
-            PartyRoleRelationship partyRoleRelationship = new PartyRoleRelationship(serviceProductType, currentFormGroup, userPartyRole);
+            PartyRoleRelationship partyRoleRelationship = new PartyRoleRelationship(serviceProductType, currentFormGroup, userRole);
             relationshipList.add(partyRoleRelationship);
             formGroupSizeCounter++;
         }
@@ -186,15 +186,15 @@ public class JuddStudentsGenerator {
 
     }
 
-    private List<UserPartyRole> getStudentsInCohort(int cohortInt) {
+    private List<UserRole> getStudentsInCohort(int cohortInt) {
         Set<Party> personsInCohort = new HashSet<>(getPersonsInCohort(cohortInt));
-        return allStudents.stream().filter(userPartyRole -> personsInCohort.contains(userPartyRole.getPartyAssignedToRole())).toList();
+        return allStudents.stream().filter(userPartyRole -> personsInCohort.contains(userPartyRole.getParty())).toList();
     }
 
-    private ProviderPartyRole getNextFormGroup() {
+    private ProviderRole getNextFormGroup() {
         KnowledgeLevel knowledgeLevel = yearGroupServiceCategoryMap.get(currentYearGroupInit);
         ServiceProductType serviceProductType = knowledgeLevelServiceProductTypeHashMap.get(knowledgeLevel);
-        return new ProviderPartyRole(serviceProductType.getKnowledgeDomain(), new PartyGroup("Form Group").setPartyGroupType(studentGroupType));
+        return new ProviderRole(serviceProductType.getKnowledgeDomain(), new PartyGroup("Form Group").setPartyGroupType(studentGroupType));
     }
 
     private Set<Person> getPersonsInCohort(int cohortYearGroupInt) {

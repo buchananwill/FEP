@@ -94,9 +94,9 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(Person.class)
                 .addAnnotatedClass(PersonName.class)
                 .addAnnotatedClass(PersonNameJoin.class)
-                .addAnnotatedClass(ProviderPartyRole.class)
+                .addAnnotatedClass(ProviderRole.class)
                 .addAnnotatedClass(Schedule.class)
-                .addAnnotatedClass(ServicePartyRole.class)
+                .addAnnotatedClass(PartyRole.class)
                 .addAnnotatedClass(ServiceProduct.class)
                 .addAnnotatedClass(ServiceCategory.class)
                 .addAnnotatedClass(ServiceProductSeries.class)
@@ -116,7 +116,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(TimeDivision.class)
                 .addAnnotatedClass(TimeSpan.class)
 
-                .addAnnotatedClass(UserPartyRole.class)
+                .addAnnotatedClass(UserRole.class)
                 .addAnnotatedClass(Utilization.class)
                 .addAnnotatedClass(UtilizationType.class)
                 // PostgreSQL

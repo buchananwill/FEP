@@ -1,7 +1,7 @@
 package com.futuredyme.DomainData.EducationScheduling.Boxes;
 
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ServicePartyRole;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.PartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -11,11 +11,11 @@ import java.util.List;
 import java.util.Map;
 
 public interface CycleBoxRegistryReadOnly {
-    Map<ServicePartyRole, SingleLayerCycleBox> getPersonBoxesMap();
+    Map<PartyRole, SingleLayerCycleBox> getPersonBoxesMap();
 
     boolean containsAll(@NotNull Collection<AbstractCycleBox> tessellationBoxCollection);
 
-    @Nullable SingleLayerCycleBox getPersonBox(UserPartyRole person);
+    @Nullable SingleLayerCycleBox getPersonBox(UserRole person);
 
     List<MultiLayerCycleBox> getFormGroupBoxes(KnowledgeLevel knowledgeLevel);
 

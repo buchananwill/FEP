@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.DTO;
 
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
 import com.futuredyme.GenericData.Schema.DeliveryAllocation;
 import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
@@ -38,7 +38,7 @@ public record LessonCycleDTO(
                 serviceProductSeries.getServiceProductCycleSchema().getKnowledgeLevel().getLevelOrdinal();
         UUID id = serviceProductSeries.getId();
         @NotNull String knowledgeDomain = serviceProductSeries.getServiceProductCycleSchema().getKnowledgeDomain().getName();
-        List<Integer> list = serviceProductDeliveries.stream().map(ServiceProductDelivery::getProviderPartyRole).map(ProviderPartyRole::getId).toList();
+        List<Integer> list = serviceProductDeliveries.stream().map(ServiceProductDelivery::getProviderPartyRole).map(ProviderRole::getId).toList();
         return new LessonCycleDTO(periodIdToVenuAssignmentUuidMap, new ArrayList<>(), list, requiredNumberOfPeriods, cycleName, knowledgeDomain, id.toString() );
     }
 }

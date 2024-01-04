@@ -1,6 +1,6 @@
 package com.futuredyme.DomainData.EducationScheduling.Boxes;
 
-import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleDomainFactory;
 
 import com.futuredyme.GenericData.Scheduling.Functions.TimetableQuery;
@@ -21,7 +21,7 @@ public class CycleBoxBuilder {
         this.cycleBoxCache = cycleBoxCache;
     }
 
-    public List<MultiLayerCycleBox> createFormGroupCycleBoxes(KnowledgeLevel yearGroupProductCategory, List<UserPartyRole> persons, int formGroupSize) {
+    public List<MultiLayerCycleBox> createFormGroupCycleBoxes(KnowledgeLevel yearGroupProductCategory, List<UserRole> persons, int formGroupSize) {
         int numberOfIndependentBoxes = computeNumberOfBoxesNeeded(formGroupSize, persons);
         List<SingleLayerCycleBox> list = persons.stream()
                 .map(this::createPersonBox)
@@ -45,14 +45,14 @@ public class CycleBoxBuilder {
         return formGroupBoxes;
     }
 
-    private int computeNumberOfBoxesNeeded(int boxCapacity, List<UserPartyRole> persons) {
+    private int computeNumberOfBoxesNeeded(int boxCapacity, List<UserRole> persons) {
         int numberOfPersons = persons.size();
         int integerDivision = numberOfPersons / boxCapacity;
         return numberOfPersons % boxCapacity == 0 ?
                 integerDivision : integerDivision +1;
     }
 
-    private SingleLayerCycleBox createPersonBox(UserPartyRole studentUser) {
+    private SingleLayerCycleBox createPersonBox(UserRole studentUser) {
         return (SingleLayerCycleBox) initSingleLayerCycleBox().setOwner(studentUser).setDescription(studentUser.getName() + " - " + studentUser.getServiceCategory().getName());
     }
 

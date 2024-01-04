@@ -16,9 +16,9 @@ import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.CycleBuildMet
 import com.futuredyme.DomainData.EducationScheduling.DataAnalysis.Benchmark;
 import com.futuredyme.DomainData.EducationScheduling.DataAnalysis.ResourceMetrics;
 import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ServicePartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.PartyRole;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceRequirement;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import com.futuredyme.GenericData.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanJoin;
@@ -85,7 +85,7 @@ public class BuildTimetableFromDatabase {
     private BuildMetric buildMetric;
     private Map<Carousel, List<CarouselOrderItem>> carouselListMap;
 
-    private Map<UserPartyRole, CarouselGroup> userPartyRoleCarouselGroupMap;
+    private Map<UserRole, CarouselGroup> userPartyRoleCarouselGroupMap;
 
     private Map<CarouselGroup, List<Carousel>> carouselGroupListMap;
 
@@ -161,8 +161,8 @@ public class BuildTimetableFromDatabase {
             for (MultiLayerCycleBox formGroupBox : formGroupBoxes) {
                 Set<AbstractCycleBox> childBoxes = formGroupBox.getChildBoxes();
                 for (AbstractCycleBox childBox : childBoxes) {
-                    ServicePartyRole owner = childBox.getOwner();
-                    if (owner instanceof UserPartyRole userPartyRole) {
+                    PartyRole owner = childBox.getOwner();
+                    if (owner instanceof UserRole userRole) {
                         Set<CanTessellate<CycleFactory, CycleWorkerGrouping>> contentsIncludingParents = childBox.getCompletedCanTessellatesIncludingParents();
 
                         for (CanTessellate<CycleFactory, CycleWorkerGrouping> canTessellate : contentsIncludingParents) {
@@ -175,16 +175,16 @@ public class BuildTimetableFromDatabase {
                                         else throw new IllegalStateException("Should be a carousel factory...");
                                     }).filter(carouselCycleFactory -> carouselCycleFactory.build().equals(serviceProductSeries)).findFirst().orElseThrow();
                                     Carousel carousel = carouselFactory.getCarousel();
-                                    Optional<CarouselOrderItem> orderOptional = carouselListMap.get(carousel).stream().filter(serviceProductCycleOrderItem -> serviceProductCycleOrderItem.getCarouselOrder().getUserPartyRole().equals(userPartyRole)).findFirst();
+                                    Optional<CarouselOrderItem> orderOptional = carouselListMap.get(carousel).stream().filter(serviceProductCycleOrderItem -> serviceProductCycleOrderItem.getCarouselOrder().getUserPartyRole().equals(userRole)).findFirst();
                                     if (orderOptional.isPresent()){
                                         CarouselOrderItem orderMatchedToUser = orderOptional.get();
                                         CarouselOption carouselOption = orderMatchedToUser.getCarouselOption();
                                         CycleFactory cycleFactory = carouselOptionCycleFactoryMap.get(carouselOption);
                                         ServiceProductSeries productCycle = cycleFactory.build();
-                                        productCycle.addServiceUser(userPartyRole);
+                                        productCycle.addServiceUser(userRole);
                                     }
                                 } else {
-                                    serviceProductSeries.addServiceUser(userPartyRole);
+                                    serviceProductSeries.addServiceUser(userRole);
                                 }
                             }
                         }
@@ -215,13 +215,13 @@ public class BuildTimetableFromDatabase {
 
         Map<ServiceProductType, Set<ServiceProductSeriesSchema>> serviceProductSchemasByServiceProductType = HibernateQuery.findServiceProductSchemasByServiceProductType(openSession, subjectProductTypeSet);
 
-        List<UserPartyRole> studentRoleList = HibernateQuery.getStudentRoles(openSession);
+        List<UserRole> studentRoleList = HibernateQuery.getStudentRoles(openSession);
 
-        Set<UserPartyRole> userPartyRoles = new HashSet<>(studentRoleList);
+        Set<UserRole> userRoles = new HashSet<>(studentRoleList);
 
-        Set<ServiceRequirement> serviceRequirements = HibernateQuery.findServiceRequirements(openSession, userPartyRoles, knowledgeLevelSet);
+        Set<ServiceRequirement> serviceRequirements = HibernateQuery.findServiceRequirements(openSession, userRoles, knowledgeLevelSet);
 
-        List<CarouselOrderItem> carouselOrderItemsFromUserRoleIds = HibernateQuery.findServiceProductOrderItemsFromUserRoleIds(openSession, userPartyRoles.stream().map(UserPartyRole::getId).collect(Collectors.toSet())).stream().filter(CarouselOrderItem::isActive).toList();
+        List<CarouselOrderItem> carouselOrderItemsFromUserRoleIds = HibernateQuery.findServiceProductOrderItemsFromUserRoleIds(openSession, userRoles.stream().map(UserRole::getId).collect(Collectors.toSet())).stream().filter(CarouselOrderItem::isActive).toList();
 
         userPartyRoleCarouselGroupMap = new HashMap<>();
 

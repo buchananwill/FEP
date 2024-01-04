@@ -1,9 +1,9 @@
 package com.futuredyme.GenericData.PhysicalEntities.RoleRelationships;
 
 
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ServicePartyRole;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderPartyRole;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.PartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import com.futuredyme.GenericData.Services.ServiceProductType;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
@@ -26,10 +26,10 @@ public class PartyRoleRelationship {
     private ServiceProductType serviceProductType;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "from_party_role")
-    private ProviderPartyRole fromPartyRole;
+    private ProviderRole fromPartyRole;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "to_party_role")
-    private UserPartyRole toPartyRole;
+    private UserRole toPartyRole;
 
     public LocalDateTime getFromDate() {
         return fromDate;
@@ -50,7 +50,7 @@ public class PartyRoleRelationship {
     LocalDateTime fromDate;
     LocalDateTime thruDate;
 
-    public PartyRoleRelationship(@NotNull ServiceProductType serviceProductType,@NotNull ProviderPartyRole provider,@NotNull UserPartyRole user) {
+    public PartyRoleRelationship(@NotNull ServiceProductType serviceProductType, @NotNull ProviderRole provider, @NotNull UserRole user) {
         this.serviceProductType = serviceProductType;
         this.name = serviceProductType.getName();
         this.fromPartyRole = provider;
@@ -63,21 +63,21 @@ public class PartyRoleRelationship {
     public PartyRoleRelationship() {
     }
 
-    public ServicePartyRole getFromPartyRole() {
+    public PartyRole getFromPartyRole() {
         return fromPartyRole;
     }
 
-    public PartyRoleRelationship setFromPartyRole(ProviderPartyRole fromPartyRole) {
+    public PartyRoleRelationship setFromPartyRole(ProviderRole fromPartyRole) {
         this.fromPartyRole = fromPartyRole;
         return this;
     }
 
-    public ServicePartyRole getToPartyRole() {
+    public PartyRole getToPartyRole() {
         return toPartyRole;
     }
 
-    public PartyRoleRelationship setToPartyRole(UserPartyRole userPartyRole) {
-        this.toPartyRole = userPartyRole;
+    public PartyRoleRelationship setToPartyRole(UserRole userRole) {
+        this.toPartyRole = userRole;
         return this;
     }
 

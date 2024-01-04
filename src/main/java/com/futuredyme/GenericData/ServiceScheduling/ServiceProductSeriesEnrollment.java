@@ -1,7 +1,7 @@
 package com.futuredyme.GenericData.ServiceScheduling;
 
 import com.futuredyme.GenericData.Interfaces.LongIdentifiable;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
@@ -20,7 +20,7 @@ public class ServiceProductSeriesEnrollment implements LongIdentifiable {
     private Long id;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "user_party_role_id", nullable = false)
-    private UserPartyRole userPartyRole;
+    private UserRole userRole;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "service_product_cycle_id")
     private ServiceProductSeries serviceProductSeries;
@@ -29,10 +29,10 @@ public class ServiceProductSeriesEnrollment implements LongIdentifiable {
     @Column(name = "from_date")
     private LocalDate fromDate;
 
-    public ServiceProductSeriesEnrollment(UserPartyRole userPartyRole, ServiceProductSeries serviceProductSeries, LocalDate fromDate) {
+    public ServiceProductSeriesEnrollment(UserRole userRole, ServiceProductSeries serviceProductSeries, LocalDate fromDate) {
         this.fromDate = fromDate;
         this.serviceProductSeries = serviceProductSeries;
-        setUserPartyRole(userPartyRole);
+        setUserPartyRole(userRole);
     }
 
     public ServiceProductSeriesEnrollment() {
@@ -40,27 +40,27 @@ public class ServiceProductSeriesEnrollment implements LongIdentifiable {
 
     @Override
     public int hashCode() {
-        return Objects.hash(userPartyRole, serviceProductSeries, fromDate);
+        return Objects.hash(userRole, serviceProductSeries, fromDate);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ServiceProductSeriesEnrollment that)) return false;
-        return Objects.equals(userPartyRole, that.getUserPartyRole()) && Objects.equals(serviceProductSeries, that.getServiceProductCycle()) && Objects.equals(fromDate, that.getFromDate());
+        return Objects.equals(userRole, that.getUserPartyRole()) && Objects.equals(serviceProductSeries, that.getServiceProductCycle()) && Objects.equals(fromDate, that.getFromDate());
     }
 
-    public UserPartyRole getUserPartyRole() {
-        return userPartyRole;
+    public UserRole getUserPartyRole() {
+        return userRole;
     }
 
-    protected void setUserPartyRole(UserPartyRole userPartyRole) {
-        this.userPartyRole = userPartyRole;
+    protected void setUserPartyRole(UserRole userRole) {
+        this.userRole = userRole;
         serviceProductSeries.getServiceProducts().forEach(serviceProduct ->
                         serviceProduct.getCycleSubspanGroup().getCycleSubSpans().forEach(cycleSubspan -> serviceProductEnrollments.add(
                                 new ServiceProductEnrollment(
                                         this,
-                                        userPartyRole,
+                                        userRole,
                                         cycleSubspan,
                                         serviceProduct.getSchedule()
                                 )

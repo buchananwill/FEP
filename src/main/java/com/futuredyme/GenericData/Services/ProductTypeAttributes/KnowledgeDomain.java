@@ -1,7 +1,7 @@
 package com.futuredyme.GenericData.Services.ProductTypeAttributes;
 
 import com.futuredyme.GenericData.Interfaces.IntegerIdentifiable;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
 import com.futuredyme.GenericData.Services.ServiceCategory;
 import com.futuredyme.GenericData.Services.ServiceProductType;
 import jakarta.persistence.*;
@@ -44,7 +44,7 @@ public class KnowledgeDomain implements IntegerIdentifiable {
     private ServiceCategory serviceCategory;
 
     @OneToMany(mappedBy = "knowledgeDomain", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<ProviderPartyRole> providerPartyRoles = new LinkedHashSet<>();
+    private Set<ProviderRole> providerRoles = new LinkedHashSet<>();
 
 
     public KnowledgeDomain(String name, ServiceCategory serviceCategory) {
@@ -103,12 +103,12 @@ public class KnowledgeDomain implements IntegerIdentifiable {
     @OneToMany(mappedBy = "knowledgeDomain")
     private Collection<ServiceProductType> serviceProductTypes = new HashSet<>();
 
-    public Set<ProviderPartyRole> getProviderPartyRoles() {
-        return providerPartyRoles;
+    public Set<ProviderRole> getProviderPartyRoles() {
+        return providerRoles;
     }
 
-    public KnowledgeDomain setProviderPartyRoles(Set<ProviderPartyRole> providerPartyRoles) {
-        this.providerPartyRoles = providerPartyRoles;
+    public KnowledgeDomain setProviderPartyRoles(Set<ProviderRole> providerRoles) {
+        this.providerRoles = providerRoles;
         return this;
     }
 

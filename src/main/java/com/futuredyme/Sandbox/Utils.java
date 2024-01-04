@@ -1,6 +1,6 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.GenericData.PhysicalEntities.Roles.UserPartyRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
 import com.futuredyme.GenericData.CarouselScheduling.CarouselOrderItem;
@@ -11,16 +11,16 @@ import java.util.*;
 import java.util.stream.Stream;
 
 public class Utils {
-    public static Map<UserPartyRole, List<ServiceProductSeriesSchema>> randomiseElectives(List<UserPartyRole> userPartyRoleList, RandomElectiveSubjects randomElectiveSubjects, KnowledgeLevel knowledgeLevel, int howMany, Map<UserPartyRole, CarouselOrder> personElectiveRankingMap) {
-        Map<UserPartyRole, List<ServiceProductSeriesSchema>> map = new HashMap<>();
+    public static Map<UserRole, List<ServiceProductSeriesSchema>> randomiseElectives(List<UserRole> userRoleList, RandomElectiveSubjects randomElectiveSubjects, KnowledgeLevel knowledgeLevel, int howMany, Map<UserRole, CarouselOrder> personElectiveRankingMap) {
+        Map<UserRole, List<ServiceProductSeriesSchema>> map = new HashMap<>();
 
-        for (UserPartyRole userPartyRole : userPartyRoleList) {
-            CarouselOrder carouselOrder = randomElectiveSubjects.getControlledRandomElectives(howMany, knowledgeLevel, userPartyRole);
-            carouselOrder.setServiceUser(userPartyRole);
-            personElectiveRankingMap.put(userPartyRole, carouselOrder);
+        for (UserRole userRole : userRoleList) {
+            CarouselOrder carouselOrder = randomElectiveSubjects.getControlledRandomElectives(howMany, knowledgeLevel, userRole);
+            carouselOrder.setServiceUser(userRole);
+            personElectiveRankingMap.put(userRole, carouselOrder);
             List<ServiceProductSeriesSchema> cycleSchemas = carouselOrder.getListOfActiveElectives().stream().map(CarouselOrderItem::getserviceProductCycleSchema).toList();
 
-            map.put(userPartyRole, cycleSchemas);
+            map.put(userRole, cycleSchemas);
         }
 
         return map;
