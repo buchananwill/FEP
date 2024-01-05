@@ -1,31 +1,41 @@
 package com.futuredyme.GenericData.PhysicalEntities.Roles;
 
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.GenericData.Services.ServiceProductType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = AcademicConstants.SERVICECOMPETENCY_TABLE_NAME)
+@Table(name = AcademicConstants.SERVICECOMPETENCY_TABLE_NAME, uniqueConstraints = {
+        @UniqueConstraint(name = "uc_servicecompetency", columnNames = {"provider_role_id", "service_product_type_id"})
+})
 public class ServiceCompetency {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = AcademicConstants.SERVICECOMPETENCY_COLUMN_ID_NAME, nullable = false)
     private Long id;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "provider_party_role_id", nullable = false)
+    @JoinColumn(name = "provider_role_id", nullable = false)
     private ProviderRole providerRole;
     @Column(name = AcademicConstants.SERVICECOMPETENCY_COLUMN_COMPETENCYRATING_NAME, nullable = false)
     private Float competencyRating = 1F;
-    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
-    @JoinColumn(name = "knowledge_level_id", nullable = false)
-    private KnowledgeLevel knowledgeLevel;
+
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
+    @JoinColumn(name = "service_product_type_id", nullable = false)
+    private ServiceProductType serviceProductType;
+
+    public ServiceProductType getServiceProductType() {
+        return serviceProductType;
+    }
+
+    public void setServiceProductType(ServiceProductType serviceProductType) {
+        this.serviceProductType = serviceProductType;
+    }
 
     protected ServiceCompetency() {
     }
 
-    public ServiceCompetency(ProviderRole providerRole, KnowledgeLevel knowledgeLevel) {
+    public ServiceCompetency(ProviderRole providerRole) {
         this.providerRole = providerRole;
-        this.knowledgeLevel = knowledgeLevel;
     }
 
     public Long getId() {
@@ -34,15 +44,6 @@ public class ServiceCompetency {
 
     public ServiceCompetency setId(Long id) {
         this.id = id;
-        return this;
-    }
-
-    public KnowledgeLevel getKnowledgeLevel() {
-        return knowledgeLevel;
-    }
-
-    public ServiceCompetency setKnowledgeLevel(KnowledgeLevel knowledgeLevel) {
-        this.knowledgeLevel = knowledgeLevel;
         return this;
     }
 
@@ -55,7 +56,7 @@ public class ServiceCompetency {
         return this;
     }
 
-    public ProviderRole getProviderPartyRole() {
+    public ProviderRole getProviderRole() {
         return providerRole;
     }
 

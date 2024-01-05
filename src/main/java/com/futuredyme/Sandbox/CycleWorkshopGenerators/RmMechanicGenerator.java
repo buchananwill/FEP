@@ -1,42 +1,24 @@
 package com.futuredyme.Sandbox.CycleWorkshopGenerators;
 
 
-import com.futuredyme.DomainData.EducationScheduling.School.CourseCache;
-import com.futuredyme.GenericData.PhysicalEntities.Party.PartyGroup;
-import com.futuredyme.GenericData.PhysicalEntities.Party.PartyGroupType;
 import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
-import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderAvailability;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceCompetency;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
-import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.GenericData.Services.ServiceCategory;
-import com.futuredyme.GenericData.Services.ServiceProductType;
-import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
-import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
-import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
-import com.futuredyme.Sandbox.JuddGenerators.DepartmentInitContainer;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.AcademicDataService;
 import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.Transaction;
 import org.hibernate.graph.GraphSemantic;
 import org.hibernate.graph.RootGraph;
-import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalTime;
 import java.util.*;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
-
-import static com.futuredyme.GenericData.PhysicalEntities.TestPersistence.persistEntityList;
 
 
 @Component
@@ -45,6 +27,8 @@ public class RmMechanicGenerator implements Consumer<Session> {
 
     @Override
     public void accept(Session session) {
+        Random random = new Random();
+
         RandomNameGenerator randomNameGenerator = new RandomNameGenerator(session);
         List<Person> people = Utils.generatePersons(10, randomNameGenerator);
         people.forEach(session::persist);
@@ -72,6 +56,7 @@ public class RmMechanicGenerator implements Consumer<Session> {
             }
             providerAvailabilities.forEach(session::persist);
         }
+        providerRoles.stream().map(pr -> new ServiceCompetency(pr).setCompetencyRating(random.nextFloat(1, 10))).forEach(session::persist);
 
     }
 

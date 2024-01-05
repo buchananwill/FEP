@@ -11,7 +11,6 @@ import com.futuredyme.Algorithms.Tessellation.*;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 /**
@@ -19,10 +18,8 @@ import java.util.stream.Collectors;
  * Examples: FormGroupBox (unless students are exactly aligned in their attendance), YearGroupCycleBox <br/>
  * <b>Needs an observer pattern method to ring fence allocations that aren't urgent but are constrained.</b>
  */
-public abstract class AbstractCycleBox implements TessellationBox<CycleFactory, CycleWorkerGrouping> {
+public abstract class AbstractCycleBox extends AbstractBox<CycleFactory, CycleWorkerGrouping> {
 
-    protected static final AtomicInteger containerCount = new AtomicInteger();
-    protected final int id;
     protected final Map<Worker<CycleFactory, CycleWorkerGrouping>, Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>>> workerToDomainSetMap = new HashMap<>();
     protected final Map<Worker<CycleFactory, CycleWorkerGrouping>, CanTessellate<CycleFactory, CycleWorkerGrouping>> workerToOccupierMap = new HashMap<>();
     protected Set<Worker<CycleFactory, CycleWorkerGrouping>> unMappedWorkersCache =null;
@@ -30,18 +27,17 @@ public abstract class AbstractCycleBox implements TessellationBox<CycleFactory, 
     protected Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> workerDomains;
     protected List<Observer> observers = new ArrayList<>();
     protected MultiLayerCycleBox parentBox;
-    protected String description;
     protected Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> domainsWithAvailabilityCache;
 
-    public PartyRole getOwner() {
+    public PartyRole<?> getOwner() {
         return owner;
     }
 
-    protected PartyRole owner;
+    protected PartyRole<?> owner;
 
 
     public AbstractCycleBox(@NotNull Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> workerDomains) {
-        id = containerCount.incrementAndGet();
+        super();
         this.workerDomains = workerDomains;
         performUnitToDomainMapping();
 
@@ -292,15 +288,6 @@ public abstract class AbstractCycleBox implements TessellationBox<CycleFactory, 
         return this.parentBox;
     }
 
-    public String getDescription() {
-        return description;
-    }
-
-
-    public AbstractCycleBox setDescription(String description) {
-        this.description = description;
-        return this;
-    }
 
     @Override
     public int compareTo(@NotNull TessellationBox<CycleFactory, CycleWorkerGrouping> otherTessellationBox) {
@@ -323,7 +310,8 @@ public abstract class AbstractCycleBox implements TessellationBox<CycleFactory, 
     }
 
     @Override
-    public int getId() {
-        return this.id;
+    public AbstractCycleBox setDescription(String description) {
+        this.description = description;
+        return this;
     }
 }

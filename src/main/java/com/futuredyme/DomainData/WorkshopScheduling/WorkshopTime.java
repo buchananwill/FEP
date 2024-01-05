@@ -5,6 +5,7 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceCompetency;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.GenericData.ServiceScheduling.Schedule;
 
@@ -14,13 +15,13 @@ public class WorkshopTime implements WorkerGrouping<WorkshopSeriesBuilder, Works
 
     private final Schedule schedule;
 
-    private final ProviderRole providerRole;
+    private final ServiceCompetency serviceCompetency;
 
     private final CycleSubspanGroup cycleSubspanGroup;
 
-    public WorkshopTime(Schedule schedule, ProviderRole providerRole, CycleSubspanGroup cycleSubspanGroup) {
+    public WorkshopTime(Schedule schedule, ServiceCompetency serviceCompetency, CycleSubspanGroup cycleSubspanGroup) {
         this.schedule = schedule;
-        this.providerRole = providerRole;
+        this.serviceCompetency = serviceCompetency;
         this.cycleSubspanGroup = cycleSubspanGroup;
     }
 
@@ -28,9 +29,7 @@ public class WorkshopTime implements WorkerGrouping<WorkshopSeriesBuilder, Works
         return schedule;
     }
 
-    public ProviderRole getProviderPartyRole() {
-        return providerRole;
-    }
+
 
     public CycleSubspanGroup getCycleSubspanGroup() {
         return cycleSubspanGroup;
@@ -74,5 +73,9 @@ public class WorkshopTime implements WorkerGrouping<WorkshopSeriesBuilder, Works
     @Override
     public WorkshopTime unboxWorkerGrouping(TaskRequest<WorkshopSeriesBuilder, WorkshopTime> taskRequest) {
         return null;
+    }
+
+    public ServiceCompetency getServiceCompetency() {
+        return serviceCompetency;
     }
 }

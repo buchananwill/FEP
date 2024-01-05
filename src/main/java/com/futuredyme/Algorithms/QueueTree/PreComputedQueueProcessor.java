@@ -21,22 +21,27 @@ public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends Work
     private final Deque<TaskBatch<T,W>> forwardsQueue;
     private final Deque<TaskBatch<T,W>> backwardsQueue = new ArrayDeque<>();
     private final WorkerPoolManager<T, W> workerPoolManager;
-    private boolean useDomainProxies = true;
     private final List<Integer> queueProgress = new ArrayList<>();
-    public B getBuildMetric() {
-        return buildMetricExtractor.getBuildMetric();
-    }
     private final BuildMetricExtractor<T,W, B> buildMetricExtractor;
-
-
+    private boolean useDomainProxies = true;
     private int loopCounter = 0;
-
-
     public PreComputedQueueProcessor(TaskQueueBuilder<T,W> taskQueueBuilder, BuildMetricExtractor<T, W, B> buildMetricExtractor) {
         this.forwardsQueue = taskQueueBuilder.getTaskBatchForwardsDeque();
         this.workerPoolManager = taskQueueBuilder.getBatchToBoxMap();
 
         this.buildMetricExtractor = buildMetricExtractor;
+    }
+
+    public boolean isUseDomainProxies() {
+        return useDomainProxies;
+    }
+
+    public void setUseDomainProxies(boolean useDomainProxies) {
+        this.useDomainProxies = useDomainProxies;
+    }
+
+    public B getBuildMetric() {
+        return buildMetricExtractor.getBuildMetric();
     }
 
     /**

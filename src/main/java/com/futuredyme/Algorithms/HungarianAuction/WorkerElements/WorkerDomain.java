@@ -7,9 +7,8 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/** Refactor the WorkerDomain to refer to Worker or type U, rather than U itself being the worker.
- * Use Domains in the WorkerPool to organise and limit the depth of allocation into any particular day.
- * U must stand for the CycleFactory, as in all the other instances. Change U to T?
+/**
+ * Use Domains in the WorkerPool to organise and limit the depth of allocation into any particular dimension, e.g. day.
  * */
 public class WorkerDomain<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
     private static final AtomicInteger domainIDCounter = new AtomicInteger();
@@ -18,7 +17,7 @@ public class WorkerDomain<T extends TaskSource<T,W>, W extends WorkerGrouping<T,
 
 
 
-    Map<Worker<T,W>, Set<WorkerGrouping<T,W>>> unitToSubDomainMap = new HashMap<>();
+    Map<Worker<T,W>, Set<WorkerGrouping<T,W>>> unitToWorkerGroupingMap = new HashMap<>();
 
 
     private final Set<WorkerGrouping<T,W>> setOfWorkerGroupings = new HashSet<>();
@@ -38,7 +37,7 @@ public class WorkerDomain<T extends TaskSource<T,W>, W extends WorkerGrouping<T,
         if (unitsInThisDomain.containsAll(subDomainUnits)) {
             setOfWorkerGroupings.add(tWorkerGrouping);
             subDomainUnits.forEach(
-                    unit -> unitToSubDomainMap.computeIfAbsent(unit, k -> new HashSet<>())
+                    unit -> unitToWorkerGroupingMap.computeIfAbsent(unit, k -> new HashSet<>())
                             .add(tWorkerGrouping)
             );
             return true;

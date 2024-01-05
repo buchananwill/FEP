@@ -25,7 +25,7 @@ public class SingleLayerCycleBox extends AbstractCycleBox {
 
     public SingleLayerCycleBox(Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> workerDomains) {
         super(workerDomains);
-        setDescription("Box " + id);
+        setDescription("Box " + getId());
     }
 
 
@@ -112,7 +112,7 @@ public class SingleLayerCycleBox extends AbstractCycleBox {
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (!(obj instanceof SingleLayerCycleBox otherCycleSet)) return false;
-        return id == otherCycleSet.getId();
+        return getId() == otherCycleSet.getId();
     }
 
     @Override

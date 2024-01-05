@@ -131,7 +131,7 @@ public class JuddTeachersGenerator {
                 ).toList();
 
         providerRoleList.forEach(providerPartyRole -> providerPartyRole.getServiceCompetencies().add(
-                new ServiceCompetency(providerPartyRole, serviceProductType.getKnowledgeLevel() )
+                new ServiceCompetency(providerPartyRole)
         ));
 
         responseObject.getEmploymentRelationships().addAll(principleEmployerRelationships);

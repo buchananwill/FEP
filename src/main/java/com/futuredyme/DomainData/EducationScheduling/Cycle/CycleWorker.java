@@ -27,17 +27,7 @@ public class CycleWorker implements Worker<CycleFactory, CycleWorkerGrouping> {
         return new TaskCost(cost);
     }
 
-    @Override
-    public int compareTo(@NotNull Worker<CycleFactory, CycleWorkerGrouping> other) {
-        if (this.equals(other)) return 0;
-        if (other instanceof CycleWorker cycleWorker) {
-            CycleSubspan otherSubSpan = cycleWorker.getCycleSubSpan();
-            if (cycleSubSpan.getZeroIndexedCycleDay() != otherSubSpan.getZeroIndexedCycleDay())
-                return cycleSubSpan.getZeroIndexedCycleDay() - otherSubSpan.getZeroIndexedCycleDay();
-            else return cycleSubSpan.getTimeSpan().compareTo(otherSubSpan.getTimeSpan());
-        }
-        else throw new IllegalArgumentException("Comparisons to other Worker implementations not supported.");
-    }
+
 
     @Override
     public boolean equals(Object o) {

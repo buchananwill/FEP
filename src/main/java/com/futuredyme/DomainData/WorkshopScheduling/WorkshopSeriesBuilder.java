@@ -13,6 +13,7 @@ import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.GenericData.ServiceScheduling.Schedule;
 import com.futuredyme.GenericData.ServiceScheduling.ServiceProduct;
 import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
+import com.futuredyme.GenericData.Services.ServiceProductType;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
@@ -27,6 +28,13 @@ import java.util.stream.Stream;
  * */
 public class WorkshopSeriesBuilder implements TaskSource<WorkshopSeriesBuilder, WorkshopTime> {
 
+    private final WorkshopWorkerPoolManager workshopWorkerPoolManager;
+
+    public ServiceProductType getServiceProductType() {
+        return serviceProductSeries.getServiceProductCycleSchema().getServiceProductType();
+    }
+
+
     private final ServiceProductSeries serviceProductSeries;
 
     private final WorkshopTask workshopTask;
@@ -35,7 +43,8 @@ public class WorkshopSeriesBuilder implements TaskSource<WorkshopSeriesBuilder, 
 
     private final EntryTokenManager<WorkshopSeriesBuilder, WorkshopTime> tokenManager = new EntryTokenManager<>(this);
 
-    public WorkshopSeriesBuilder(WorkshopTask workshopTask) {
+    public WorkshopSeriesBuilder(WorkshopWorkerPoolManager workshopWorkerPoolManager, WorkshopTask workshopTask) {
+        this.workshopWorkerPoolManager = workshopWorkerPoolManager;
         this.workshopTask = workshopTask;
         ServiceProductSeriesSchema serviceProductSeriesSchema = workshopTask.getServiceProductSeriesSchema();
         serviceProductSeries = new ServiceProductSeries(serviceProductSeriesSchema);
@@ -64,12 +73,13 @@ public class WorkshopSeriesBuilder implements TaskSource<WorkshopSeriesBuilder, 
         WorkshopTime workshopTime = workerGrouping.unboxWorkerGrouping(taskRequest);
         CycleSubspanGroup cycleSubspanGroup = workshopTime.getCycleSubspanGroup();
         Schedule schedule = workshopTime.getSchedule();
-        ProviderRole providerRole = workshopTime.getProviderPartyRole();
+        ProviderRole providerRole = workshopTime.getServiceCompetency().getProviderRole();
         ServiceProduct serviceProduct = new ServiceProduct(cycleSubspanGroup, providerRole, this.serviceProductSeries);
         serviceProduct.setSchedule(schedule);
         serviceProductSeries.getServiceProducts().add(serviceProduct);
         workerGroupingServiceProductMap.put(workerGrouping, serviceProduct);
         tokenManager.setTokenCompleted(taskRequest.getEntryToken());
+        workshopWorkerPoolManager.removeWorkshopTimeFromPool(workshopTime);
     }
 
     @Override
@@ -77,6 +87,7 @@ public class WorkshopSeriesBuilder implements TaskSource<WorkshopSeriesBuilder, 
         ServiceProduct serviceProduct = workerGroupingServiceProductMap.get(workerGrouping);
         serviceProductSeries.getServiceProducts().remove(serviceProduct);
         tokenManager.undoCompletedToken(taskRequest);
+        workshopWorkerPoolManager.returnWorkshopTimeToPool(workerGrouping.unboxWorkerGrouping(taskRequest));
     }
 
     @Override
