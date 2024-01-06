@@ -36,7 +36,6 @@ public class CycleFactoryBuilder {
     private final CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly;
     private boolean defaultConstraintSetting;
 
-    private Schedule schedule = new Schedule();
     private Map<String, Boolean> specificConstraintSettings = new HashMap<>();
 
 

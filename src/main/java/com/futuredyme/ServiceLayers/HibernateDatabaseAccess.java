@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers;
 
 
 import com.futuredyme.DomainData.WorkshopScheduling.ScheduleEvent;
+import com.futuredyme.DomainData.WorkshopScheduling.ScheduleEventAttendance;
 import com.futuredyme.DomainData.WorkshopScheduling.WorkshopTask;
 import com.futuredyme.GenericData.CarouselScheduling.*;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
@@ -115,6 +116,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(ServiceCompetency.class)
                 .addAnnotatedClass(Schedule.class)
                 .addAnnotatedClass(ScheduleEvent.class)
+                .addAnnotatedClass(ScheduleEventAttendance.class)
                 .addAnnotatedClass(DeliveryAllocation.class)
                 .addAnnotatedClass(DeliveryAllocationSize.class)
                 .addAnnotatedClass(TimeDivision.class)

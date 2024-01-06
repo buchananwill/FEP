@@ -83,14 +83,14 @@ public class ProviderRole implements PartyRole<ProviderRole> {
 
     @Override
     public int hashCode() {
-        return Objects.hash(knowledgeDomain, getStartDate());
+        return Objects.hash(knowledgeDomain, getStartDate(), party);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ProviderRole that)) return false;
-        return Objects.equals(knowledgeDomain, that.getKnowledgeDomain()) && Objects.equals(getStartDate(), that.getStartDate());
+        return Objects.equals(knowledgeDomain, that.getKnowledgeDomain()) && Objects.equals(getStartDate(), that.getStartDate()) && Objects.equals(party, that.getParty());
     }
 
     public KnowledgeDomain getKnowledgeDomain() {

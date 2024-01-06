@@ -52,7 +52,8 @@ public class FixedQueueAuctionHouse<T extends TaskSource<T,W>, W extends WorkerG
         for (TaskRequest<T,W> tTaskRequest : preMadeTaskBatch.getTasks()) {
             TaskSource<T,W> taskSource = tTaskRequest.getTaskSource();
             Set<WorkerDomain<T,W>> unusedDomains = taskSource.getUnusedDomains();
-            unusedDomainsInThisFactoryBatch.addAll(unusedDomains);
+            // TODO add an option to ignore domains entirely?
+            if (unusedDomains != null) unusedDomainsInThisFactoryBatch.addAll(unusedDomains);
         }
         WorkerPool<T,W> poolForThisAuction = null;
 

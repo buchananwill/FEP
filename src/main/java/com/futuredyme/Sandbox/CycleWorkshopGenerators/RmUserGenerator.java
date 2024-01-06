@@ -56,6 +56,7 @@ public class RmUserGenerator implements Consumer<Session> {
                 userRole -> userRole
         ));
         LocalDateTime twoWeeksFromNow = LocalDateTime.now().plusHours(24 * 14);
+        LocalDateTime fourWeeksFromNow = LocalDateTime.now().plusHours(24 * 28);
         AssetType bicyle = new AssetType("Bicyle", true, false, null);
         List<Asset> assetList = userRoles.stream().map(
                 userRole -> new Asset(
@@ -68,5 +69,9 @@ public class RmUserGenerator implements Consumer<Session> {
                 .map(asset -> new WorkshopTask(twoWeeksFromNow, bronzeBikeService, asset, partyUserRoleMap.get(asset.getOwner())))
                 .toList();
         workshopTaskList.forEach(session::persist);
+        List<WorkshopTask> workshopTaskList2 = assetList.stream()
+                .map(asset -> new WorkshopTask(fourWeeksFromNow, bronzeBikeService, asset, partyUserRoleMap.get(asset.getOwner())))
+                .toList();
+        workshopTaskList2.forEach(session::persist);
     }
 }

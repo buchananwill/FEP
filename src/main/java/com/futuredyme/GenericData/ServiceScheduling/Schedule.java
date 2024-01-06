@@ -35,6 +35,11 @@ public class Schedule {
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ScheduleEvent> scheduleEvents = new LinkedHashSet<>();
 
+    public Schedule(LocalDateTime creationDateTime, LocalDateTime scheduleStartDateTime) {
+        this.creationDateTime = creationDateTime;
+        this.fromDate = scheduleStartDateTime;
+    }
+
     public Set<ScheduleEvent> getScheduleEvents() {
         return scheduleEvents;
     }
@@ -43,6 +48,9 @@ public class Schedule {
         this.scheduleEvents = scheduleEvents;
     }
 
+    /**
+     * HIBERNATE ONLY
+     * */
     public Schedule() {
     }
 

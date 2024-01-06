@@ -118,6 +118,9 @@ public class ServiceProductSeries {
         // for Hibernate
     }
 
+    /**
+     * Returns a new TreeSet containing the current service products. Cannot be used to modify the ServiceProductSeries.
+     * */
     public Set<ServiceProduct> getServiceProducts() {
         return new TreeSet<>(serviceProducts);
     }
@@ -225,6 +228,10 @@ public class ServiceProductSeries {
         if (cycleSubSpanGroup.streamPeriods().anyMatch(allPeriodsCurrent::contains)) return false;
         this.serviceProducts.add(new ServiceProduct(cycleSubSpanGroup, providerRoleProxy, this));
         return true;
+    }
+
+    public void addProduct(ServiceProduct serviceProduct) {
+        this.serviceProducts.add(serviceProduct);
     }
 
     public Set<CycleSubspan> getAllCycleSubspans() {

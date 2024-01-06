@@ -155,7 +155,7 @@ public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>{
     @Override
     public int compareTo(@NotNull CycleSubspanJoin o) {
         if (o.equals(this)) return 0;
-        if (o.getCycleSubspanGroup().equals(this.cycleSubspanGroup)) return o.getCycleSubspan().compareTo(this.cycleSubspan);
-        else return (o.getCycleSubspanGroup().compareTo(this.cycleSubspanGroup));
+        if (o.getCycleSubspanGroup().equals(this.cycleSubspanGroup)) return this.getCycleSubspan().compareTo(o.getCycleSubspan());
+        else return (this.cycleSubspanGroup.compareTo(o.getCycleSubspanGroup()));
     }
 }

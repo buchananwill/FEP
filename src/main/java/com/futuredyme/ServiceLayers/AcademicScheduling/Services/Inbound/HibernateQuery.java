@@ -1,12 +1,15 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound;
 
+import com.futuredyme.DomainData.WorkshopScheduling.WorkshopTask;
 import com.futuredyme.GenericData.CarouselScheduling.CarouselGroup;
 import com.futuredyme.GenericData.CarouselScheduling.CarouselOption;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.QueueTreeNode;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleMetric;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
+import com.futuredyme.GenericData.PhysicalEntities.Party.PartyProxy;
 import com.futuredyme.GenericData.PhysicalEntities.Party.PersonNameJoin;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceCompetency;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceRequirement;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import com.futuredyme.GenericData.Scheduling.EntityGraphNames;
@@ -466,5 +469,19 @@ public class HibernateQuery {
         Query<T> query = session.createQuery(queryString, requestedClass);
         query.setParameter("entityName", entityName);
         return query.uniqueResult();
+    }
+
+    public static List<WorkshopTask> findAllOpenWorkshopTasks(Session session) {
+        return session.createSelectionQuery("from WorkshopTask wt ", WorkshopTask.class)
+                .getResultList();
+    }
+
+    public static List<ServiceCompetency> findServiceCompetenciesByServiceProductTypes(Session session, Set<ServiceProductType> serviceProductTypes) {
+        return session.createSelectionQuery("from ServiceCompetency sc " +
+                        "where sc.serviceProductType in :serviceProductTypes " +
+                        "and sc.providerRole.party.class != :partyProxy", ServiceCompetency.class)
+                .setParameter("serviceProductTypes", serviceProductTypes)
+                .setParameter("partyProxy", PartyProxy.class)
+                .getResultList();
     }
 }

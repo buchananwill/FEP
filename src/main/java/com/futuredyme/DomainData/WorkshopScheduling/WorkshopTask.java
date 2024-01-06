@@ -9,6 +9,7 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
+@Table(name = "workshop_task")
 public class WorkshopTask {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)

@@ -16,10 +16,7 @@ import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
 import com.futuredyme.GenericData.Services.ServiceProductType;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Stream;
 
 /**
@@ -33,6 +30,8 @@ public class WorkshopSeriesBuilder implements TaskSource<WorkshopSeriesBuilder, 
     public ServiceProductType getServiceProductType() {
         return serviceProductSeries.getServiceProductCycleSchema().getServiceProductType();
     }
+
+    private final Map<ServiceProduct, ScheduleEvent> productScheduleEventMap = new HashMap<>();
 
 
     private final ServiceProductSeries serviceProductSeries;
@@ -76,10 +75,14 @@ public class WorkshopSeriesBuilder implements TaskSource<WorkshopSeriesBuilder, 
         ProviderRole providerRole = workshopTime.getServiceCompetency().getProviderRole();
         ServiceProduct serviceProduct = new ServiceProduct(cycleSubspanGroup, providerRole, this.serviceProductSeries);
         serviceProduct.setSchedule(schedule);
-        serviceProductSeries.getServiceProducts().add(serviceProduct);
+        serviceProductSeries.addProduct(serviceProduct);
         workerGroupingServiceProductMap.put(workerGrouping, serviceProduct);
         tokenManager.setTokenCompleted(taskRequest.getEntryToken());
         workshopWorkerPoolManager.removeWorkshopTimeFromPool(workshopTime);
+        if (tokenManager.hasNoUnusedTokens() && tokenManager.hasNoPendingTokens()) {
+            this.serviceProductSeries.setCompletedStatus(true);
+        }
+        productScheduleEventMap.put(serviceProduct, workshopTime.getScheduleEvent());
     }
 
     @Override
@@ -87,7 +90,10 @@ public class WorkshopSeriesBuilder implements TaskSource<WorkshopSeriesBuilder, 
         ServiceProduct serviceProduct = workerGroupingServiceProductMap.get(workerGrouping);
         serviceProductSeries.getServiceProducts().remove(serviceProduct);
         tokenManager.undoCompletedToken(taskRequest);
-        workshopWorkerPoolManager.returnWorkshopTimeToPool(workerGrouping.unboxWorkerGrouping(taskRequest));
+        WorkshopTime workshopTime = workerGrouping.unboxWorkerGrouping(taskRequest);
+        workshopWorkerPoolManager.returnWorkshopTimeToPool(workshopTime);
+        this.serviceProductSeries.setCompletedStatus(false);
+        productScheduleEventMap.remove(serviceProduct);
     }
 
     @Override
@@ -132,5 +138,9 @@ public class WorkshopSeriesBuilder implements TaskSource<WorkshopSeriesBuilder, 
 
     public WorkshopTask getWorkshopTask() {
         return workshopTask;
+    }
+
+    public Collection<ScheduleEvent> getScheduleEvents() {
+        return productScheduleEventMap.values();
     }
 }

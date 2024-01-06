@@ -87,12 +87,16 @@ public class WorkshopTaskQueueBuilder implements TaskQueueBuilder<WorkshopSeries
     @Override
     public Deque<TaskBatch<WorkshopSeriesBuilder, WorkshopTime>> getTaskBatchForwardsDeque() {
         Deque<TaskBatch<WorkshopSeriesBuilder, WorkshopTime>> responseDeque = new ArrayDeque<>();
-        taskRequestList.stream().map(tr -> new TaskBatch<>(List.of(tr))).forEach(responseDeque::addLast);
+        taskRequestList.stream().map(tr -> new TaskBatch<>(List.of(tr), 0, tr.getEntryTokenSize())).forEach(responseDeque::addLast);
         return responseDeque;
     }
 
     @Override
     public WorkerPoolManager<WorkshopSeriesBuilder, WorkshopTime> getWorkerPoolManager() {
         return this.workshopWorkerPoolManager;
+    }
+
+    public List<WorkshopSeriesBuilder> getWorkshopSeriesBuilderList() {
+        return workshopSeriesBuilderList;
     }
 }
