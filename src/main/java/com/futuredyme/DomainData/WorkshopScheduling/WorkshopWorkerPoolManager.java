@@ -1,6 +1,5 @@
 package com.futuredyme.DomainData.WorkshopScheduling;
 
-import com.futuredyme.Algorithms.HungarianAuction.Method.Assignment;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskBatch;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
@@ -18,6 +17,7 @@ import com.futuredyme.GenericData.ServiceScheduling.Schedule;
 import com.futuredyme.GenericData.Services.ServiceProductType;
 import org.jetbrains.annotations.Nullable;
 
+import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -38,7 +38,7 @@ import java.util.stream.Collectors;
  * */
 public class WorkshopWorkerPoolManager implements WorkerPoolManager<WorkshopSeriesBuilder, WorkshopTime> {
 
-    private final Map<ServiceProductType, ServiceCompetency> productTypeServiceCompetencyMap;
+    private final Map<ServiceProductType, Set<ServiceCompetency>> productTypeServiceCompetencyMap;
     private final Map<ProviderRole, List<ProviderAvailability>> providerAvailabilityMap;
 
     private final TimetableQuery timetableQuery;
@@ -47,13 +47,67 @@ public class WorkshopWorkerPoolManager implements WorkerPoolManager<WorkshopSeri
 
     private final Map<Schedule, Map<ProviderRole, Set<CycleSubspan>>> scheduleAvailabilityMap = new TreeMap<>(getScheduleComparator());
 
-    public WorkshopWorkerPoolManager(Map<ServiceProductType, ServiceCompetency> productTypeServiceCompetencyMap, Map<ProviderRole, List<ProviderAvailability>> providerAvailabilityMap, TimetableQuery timetableQuery, LocalDateTime firstScheduleStartDateTime) {
+    private final Map<LocalDateTime, Map<WorkshopTypeSize, Integer>> workshopTypeSizeTimeCache = new HashMap<>();
+
+    public WorkshopWorkerPoolManager(
+            Map<ServiceProductType, Set<ServiceCompetency>> productTypeServiceCompetencyMap,
+            Map<ProviderRole, List<ProviderAvailability>> providerAvailabilityMap,
+            TimetableQuery timetableQuery,
+            // TODO make sure the startDateTime aligns with the start of the cycle.
+            LocalDateTime firstScheduleStartDateTime
+    ) {
         this.productTypeServiceCompetencyMap = productTypeServiceCompetencyMap;
         this.providerAvailabilityMap = providerAvailabilityMap;
         this.timetableQuery = timetableQuery;
+        DayOfWeek cycleStartDay = timetableQuery.getCycleStartDay();
+        if (!firstScheduleStartDateTime.getDayOfWeek().equals(cycleStartDay)) {
+            throw new IllegalArgumentException("Schedule start must align with Cycle start.");
+        }
         Schedule firstSchedule = new Schedule(firstScheduleStartDateTime);
         compileScheduleAvailability(firstSchedule);
-        
+    }
+
+    public void compileSchedulesAvailabilityUntil(LocalDateTime dateToEncompass) {
+        ArrayList<Schedule> scheduleArrayList = new ArrayList<>(scheduleAvailabilityMap.keySet());
+        while (true) {
+            Schedule latestSchedule = scheduleArrayList.get(scheduleArrayList.size() - 1);
+            LocalDateTime scheduleFinish = latestSchedule.getFromDate().plusSeconds(timetableQuery.getCycleLengthInSeconds());
+            if (scheduleFinish.isBefore(dateToEncompass)) {
+                Schedule nextSchedule = new Schedule(scheduleFinish);
+                scheduleArrayList.add(nextSchedule);
+                compileScheduleAvailability(nextSchedule);
+            } else {
+                return;
+            }
+        }
+    }
+
+    public int calculateTypeSizeTime(LocalDateTime dueDate, WorkshopTypeSize typeSize) {
+        Map<WorkshopTypeSize, Integer> workshopTypeSizeIntegerMap = workshopTypeSizeTimeCache.computeIfAbsent(dueDate, k -> new HashMap<>());
+        if (workshopTypeSizeIntegerMap.containsKey(typeSize)) return workshopTypeSizeIntegerMap.get(typeSize);
+        Set<WorkshopTime> workshopTimes = new HashSet<>();
+        Set<ServiceCompetency> serviceCompetencies = productTypeServiceCompetencyMap.get(typeSize.serviceProductType());
+        for (Map.Entry<Schedule, Map<ProviderRole, Set<CycleSubspan>>> scheduleMapEntry : scheduleAvailabilityMap.entrySet()) {
+            Schedule key = scheduleMapEntry.getKey();
+            if (key.getFromDate().isAfter(dueDate)) break;
+            Map<ProviderRole, Set<CycleSubspan>> value = scheduleMapEntry.getValue();
+            Set<CycleSubspanGroup> cycleSubspanGroups = new TreeSet<>(timetableQuery.getAllCycleSubspanGroups());
+            for (ServiceCompetency serviceCompetency : serviceCompetencies) {
+                Set<CycleSubspan> cycleSubspans = new HashSet<>(value.get(serviceCompetency.getProviderRole()));
+                for (CycleSubspanGroup cycleSubspanGroup : cycleSubspanGroups) {
+                    if (cycleSubspans.containsAll(cycleSubspanGroup.getCycleSubSpans())) {
+                        WorkshopTime workshopTime = new WorkshopTime(key, serviceCompetency, cycleSubspanGroup);
+                        if (workshopTime.getScheduleEvent().getEventEnd().isBefore(dueDate)) {
+                            cycleSubspans.removeAll(cycleSubspanGroup.getCycleSubSpans());
+                            workshopTimes.add(workshopTime);
+                        }
+                    }
+                }
+            }
+        }
+        int sizeTime = workshopTimes.size();
+        workshopTypeSizeIntegerMap.put(typeSize, sizeTime);
+        return sizeTime;
     }
 
     private void compileScheduleAvailability(Schedule schedule) {
@@ -69,7 +123,7 @@ public class WorkshopWorkerPoolManager implements WorkerPoolManager<WorkshopSeri
     @Override
     public WorkerPool<WorkshopSeriesBuilder, WorkshopTime> getWorkerPool(TaskBatch<WorkshopSeriesBuilder, WorkshopTime> taskBatch) {
         Set<TaskRequest<WorkshopSeriesBuilder, WorkshopTime>> tasks = taskBatch.getTasks();
-        List<ServiceCompetency> serviceCompetencyList = tasks.stream().map(TaskRequest::getTaskSource).map(TaskSource::unboxSource).map(WorkshopSeriesBuilder::getServiceProductType).distinct().map(productTypeServiceCompetencyMap::get).toList();
+        List<ServiceCompetency> serviceCompetencyList = tasks.stream().map(TaskRequest::getTaskSource).map(TaskSource::unboxSource).map(WorkshopSeriesBuilder::getServiceProductType).distinct().map(productTypeServiceCompetencyMap::get).flatMap(Set::stream).toList();
 
         int taskSize = taskBatch.getTaskSize();
 
@@ -139,7 +193,7 @@ public class WorkshopWorkerPoolManager implements WorkerPoolManager<WorkshopSeri
 
     @Override
     public void notifyWorkerPoolSource(TaskBatch<WorkshopSeriesBuilder, WorkshopTime> taskBatch) {
-        
+        clearTypeSizeTimeCache();
     }
 
     public void removeWorkshopTimeFromPool(WorkshopTime workshopTime) {
@@ -147,6 +201,11 @@ public class WorkshopWorkerPoolManager implements WorkerPoolManager<WorkshopSeri
         ProviderRole providerRole = workshopTime.getServiceCompetency().getProviderRole();
         Set<CycleSubspan> cycleSubSpans = workshopTime.getCycleSubspanGroup().getCycleSubSpans();
         scheduleAvailabilityMap.get(schedule).get(providerRole).removeAll(cycleSubSpans);
+        clearTypeSizeTimeCache();
+    }
+
+    private void clearTypeSizeTimeCache() {
+        workshopTypeSizeTimeCache.clear();
     }
 
     public void returnWorkshopTimeToPool(WorkshopTime workshopTime) {
@@ -154,5 +213,6 @@ public class WorkshopWorkerPoolManager implements WorkerPoolManager<WorkshopSeri
         ProviderRole providerRole = workshopTime.getServiceCompetency().getProviderRole();
         Set<CycleSubspan> cycleSubSpans = workshopTime.getCycleSubspanGroup().getCycleSubSpans();
         scheduleAvailabilityMap.get(schedule).get(providerRole).addAll(cycleSubSpans);
+        clearTypeSizeTimeCache();
     }
 }

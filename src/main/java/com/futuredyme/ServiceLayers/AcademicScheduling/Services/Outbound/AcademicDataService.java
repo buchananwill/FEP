@@ -10,7 +10,6 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.graph.GraphSemantic;
 import org.hibernate.graph.RootGraph;
-import org.hibernate.query.Query;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 
@@ -39,13 +38,6 @@ public class AcademicDataService {
                         "where spt.name = :serviceProductTypeName" , ServiceProductType.class)
                 .setParameter("serviceProductTypeName", serviceProductTypeName)
                 .uniqueResult();
-    }
-
-    public static <T> T getUniquelyNamedEntityByName(Session session, String entityName, Class<T> requestedClass) {
-        String queryString = "from " + requestedClass.getName() + " as entity where entity.name = :entityName";
-        Query<T> query = session.createQuery(queryString, requestedClass);
-        query.setParameter("entityName", entityName);
-        return query.uniqueResult();
     }
 
 

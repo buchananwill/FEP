@@ -109,7 +109,7 @@ public class CycleTaskQueueBuilder implements TaskQueueBuilder<CycleFactory, Cyc
     }
 
     @Override
-    public WorkerPoolManager<CycleFactory, CycleWorkerGrouping> getBatchToBoxMap() {
+    public WorkerPoolManager<CycleFactory, CycleWorkerGrouping> getWorkerPoolManager() {
         return new CycleFactoryWorkerPoolManager(taskBatchMultiLayerCycleBoxMap);
     }
 

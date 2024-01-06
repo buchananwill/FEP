@@ -1,6 +1,8 @@
 package com.futuredyme.ServiceLayers;
 
 
+import com.futuredyme.DomainData.WorkshopScheduling.ScheduleEvent;
+import com.futuredyme.DomainData.WorkshopScheduling.WorkshopTask;
 import com.futuredyme.GenericData.CarouselScheduling.*;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.BuildMetric;
@@ -96,7 +98,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(PersonNameJoin.class)
                 .addAnnotatedClass(ProviderRole.class)
                 .addAnnotatedClass(ProviderAvailability.class)
-                .addAnnotatedClass(Schedule.class)
                 .addAnnotatedClass(PartyRole.class)
                 .addAnnotatedClass(ServiceProduct.class)
                 .addAnnotatedClass(ServiceCategory.class)
@@ -112,6 +113,8 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(ServiceProductTypeClosure.class)
                 .addAnnotatedClass(ServiceRequirement.class)
                 .addAnnotatedClass(ServiceCompetency.class)
+                .addAnnotatedClass(Schedule.class)
+                .addAnnotatedClass(ScheduleEvent.class)
                 .addAnnotatedClass(DeliveryAllocation.class)
                 .addAnnotatedClass(DeliveryAllocationSize.class)
                 .addAnnotatedClass(TimeDivision.class)
@@ -120,6 +123,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(UserRole.class)
                 .addAnnotatedClass(Utilization.class)
                 .addAnnotatedClass(UtilizationType.class)
+                .addAnnotatedClass(WorkshopTask.class)
                 // PostgreSQL
                 .setProperty("hibernate.connection.url", DATABASE_URL)
                 // Credentials

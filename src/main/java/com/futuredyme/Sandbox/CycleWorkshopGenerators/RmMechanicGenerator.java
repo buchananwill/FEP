@@ -1,14 +1,20 @@
 package com.futuredyme.Sandbox.CycleWorkshopGenerators;
 
 
+import com.futuredyme.DomainData.EducationScheduling.School.AllocationType;
 import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderAvailability;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceCompetency;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
+import com.futuredyme.GenericData.Schema.Builder;
+import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.GenericData.Services.ProductTypeAttributes.Validation.DeliveryValidationType;
+import com.futuredyme.GenericData.Services.ProductTypeAttributes.Validation.OutcomeBasedValidation;
 import com.futuredyme.GenericData.Services.ServiceCategory;
+import com.futuredyme.GenericData.Services.ServiceProductType;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
 import org.hibernate.Session;
@@ -25,18 +31,22 @@ import java.util.function.Consumer;
 public class RmMechanicGenerator implements Consumer<Session> {
 
 
+    public static final String BRONZE_BICYCLE_SERVICE = "Bronze Bicycle Service";
+
     @Override
     public void accept(Session session) {
         Random random = new Random();
 
-        RandomNameGenerator randomNameGenerator = new RandomNameGenerator(session);
+        RandomNameGenerator randomNameGenerator = new RandomNameGenerator();
         List<Person> people = Utils.generatePersons(10, randomNameGenerator);
         people.forEach(session::persist);
-        ServiceCategory bikeServices = session.createSelectionQuery("from ServiceCategory sc " +
-                        "where sc.name = :bikeServices", ServiceCategory.class)
-                .setParameter("bikeServices", "Bicycles")
-                .getSingleResult();
+        ServiceCategory bikeServices = new ServiceCategory.Builder()
+                .setName("Bicycles")
+                .setKnowledgeDomainDescriptor("Expertise Type")
+                .setKnowledgeLevelDescriptor("Mastery")
+                .build();
         session.persist(bikeServices);
+
         KnowledgeDomain pedalBikes = new KnowledgeDomain("Pedal Bikes", bikeServices);
         KnowledgeLevel bronze = new KnowledgeLevel("Bronze", bikeServices, 1);
         session.persist(pedalBikes);
@@ -56,7 +66,37 @@ public class RmMechanicGenerator implements Consumer<Session> {
             }
             providerAvailabilities.forEach(session::persist);
         }
-        providerRoles.stream().map(pr -> new ServiceCompetency(pr).setCompetencyRating(random.nextFloat(1, 10))).forEach(session::persist);
+
+        OutcomeBasedValidation completedService = new OutcomeBasedValidation();
+        completedService.setName("Completed Service");
+
+
+        ServiceProductType bronzeBicycleService = new ServiceProductType.Builder()
+                .setName(BRONZE_BICYCLE_SERVICE)
+                .setDeliveryValidationType(completedService)
+                .setKnowledgeDomain(pedalBikes)
+                .setKnowledgeLevel(bronze)
+                .setServiceCategory(bikeServices)
+                .build();
+
+        providerRoles.stream().map(
+                        pr -> new ServiceCompetency(pr)
+                                .setCompetencyRating(random.nextFloat(1, 10))
+                                .setServiceProductType(bronzeBicycleService)
+                )
+                .forEach(session::persist);
+
+        ServiceProductSeriesSchema bronzeServiceSchema = new Builder(bronzeBicycleService)
+                .setAllocationType(AllocationType.INDEPENDENT)
+                .setLessonBandwidth(1)
+                .setLessonTokens(List.of(3))
+                .setTeachersPerStudentBox(1F)
+                .build();
+
+        bronzeServiceSchema.setName(BRONZE_BICYCLE_SERVICE);
+
+        session.persist(bronzeServiceSchema);
+
 
     }
 

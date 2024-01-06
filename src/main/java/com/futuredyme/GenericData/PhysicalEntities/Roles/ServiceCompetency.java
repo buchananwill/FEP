@@ -27,8 +27,9 @@ public class ServiceCompetency {
         return serviceProductType;
     }
 
-    public void setServiceProductType(ServiceProductType serviceProductType) {
+    public ServiceCompetency setServiceProductType(ServiceProductType serviceProductType) {
         this.serviceProductType = serviceProductType;
+        return this;
     }
 
     protected ServiceCompetency() {

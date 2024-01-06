@@ -1,11 +1,17 @@
 package com.futuredyme.Sandbox.CycleWorkshopGenerators;
 
+import com.futuredyme.DomainData.WorkshopScheduling.WorkshopTask;
+import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
 import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
 
+import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.Asset;
+import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.AssetType;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
+import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.GenericData.Services.ServiceCategory;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
 import jdk.jshell.execution.Util;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -13,8 +19,13 @@ import org.hibernate.Transaction;
 import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
+
+import static com.futuredyme.Sandbox.CycleWorkshopGenerators.RmMechanicGenerator.BRONZE_BICYCLE_SERVICE;
 
 @Component
 public class RmUserGenerator implements Consumer<Session> {
@@ -29,15 +40,33 @@ public class RmUserGenerator implements Consumer<Session> {
 
     @Override
     public void accept(Session session) {
-        RandomNameGenerator randomNameGenerator = new RandomNameGenerator();
+        RandomNameGenerator randomNameGenerator = new RandomNameGenerator(session);
         List<Person> people = Utils.generatePersons(10, randomNameGenerator);
         people.forEach(session::persist);
-        ServiceCategory serviceCategory = new ServiceCategory.Builder()
-                .setName("Bicycles")
-                .setKnowledgeDomainDescriptor("Expertise Type")
-                .setKnowledgeLevelDescriptor("Mastery")
-                .build();
-        session.persist(serviceCategory);
-        people.stream().map(person -> new UserRole(serviceCategory, person).setName("Customer - " + person.getPersonalAndFamilyNames())).forEach(session::persist);
+        ServiceCategory bikeServices = session.createSelectionQuery("from ServiceCategory sc " +
+                        "where sc.name = :bikeServices", ServiceCategory.class)
+                .setParameter("bikeServices", "Bicycles")
+                .getSingleResult();
+        ServiceProductSeriesSchema bronzeBikeService = HibernateQuery.getUniquelyNamedEntityByName(session, BRONZE_BICYCLE_SERVICE, ServiceProductSeriesSchema.class);
+
+        List<UserRole> userRoles = people.stream().map(person -> new UserRole(bikeServices, person).setName("Customer - " + person.getPersonalAndFamilyNames())).toList();
+        userRoles.forEach(session::persist);
+        Map<Party, UserRole> partyUserRoleMap = userRoles.stream().collect(Collectors.toMap(
+                UserRole::getParty,
+                userRole -> userRole
+        ));
+        LocalDateTime twoWeeksFromNow = LocalDateTime.now().plusHours(24 * 14);
+        AssetType bicyle = new AssetType("Bicyle", true, false, null);
+        List<Asset> assetList = userRoles.stream().map(
+                userRole -> new Asset(
+                        userRole.getParty().getName() + " - bicycle",
+                        bicyle,
+                        userRole.getParty())
+        ).toList();
+        assetList.forEach(session::persist);
+        List<WorkshopTask> workshopTaskList = assetList.stream()
+                .map(asset -> new WorkshopTask(twoWeeksFromNow, bronzeBikeService, asset, partyUserRoleMap.get(asset.getOwner())))
+                .toList();
+        workshopTaskList.forEach(session::persist);
     }
 }

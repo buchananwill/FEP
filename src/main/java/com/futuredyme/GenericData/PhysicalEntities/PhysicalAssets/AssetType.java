@@ -1,5 +1,6 @@
 package com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets;
 
+import jakarta.annotation.Nullable;
 import jakarta.persistence.*;
 
 import java.util.HashSet;
@@ -39,11 +40,11 @@ public class AssetType {
     public AssetType() {
     }
 
-    public AssetType(String name, Boolean isMoveable, Boolean isConsumable, AssetType parentType) {
+    public AssetType(String name, Boolean isMoveable, Boolean isConsumable, @Nullable AssetType parentType) {
         this.name = name;
         this.isMoveable = isMoveable;
         this.isConsumable = isConsumable;
-        this.parentType = parentType;
+        this.parentType = parentType == null ? this : parentType;
     }
 
     public String getName() {

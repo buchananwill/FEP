@@ -34,9 +34,10 @@ public class Asset {
     public Asset() {
     }
 
-    public Asset(String name, AssetType assetType) {
+    public Asset(String name, AssetType assetType, Party owner) {
         this.name = name;
         this.assetType = assetType;
+        this.owner = owner;
     }
 
     public Asset(String name) {

@@ -110,7 +110,9 @@ public class ServiceProductSeries {
         this.partyProxy.setDateOfBirth(LocalDate.now());
         this.partyProxy.setName("Proxy " + serviceProductSeriesSchema.getServiceProductType().getName());
         providerRoleProxy = new ProviderRole(serviceProductSeriesSchema.getServiceProductType().getKnowledgeDomain(), partyProxy).setName("Provider " + partyProxy.getName());
-        providerRoleProxy.getServiceCompetencies().add(new ServiceCompetency(providerRoleProxy, serviceProductSeriesSchema.getKnowledgeLevel()));
+        ServiceCompetency serviceCompetency = new ServiceCompetency(providerRoleProxy);
+        serviceCompetency.setServiceProductType(serviceProductSeriesSchema.getServiceProductType());
+        providerRoleProxy.getServiceCompetencies().add(serviceCompetency);
     }
     protected ServiceProductSeries() {
         // for Hibernate

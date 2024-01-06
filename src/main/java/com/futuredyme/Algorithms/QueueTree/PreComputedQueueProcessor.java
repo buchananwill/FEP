@@ -27,7 +27,7 @@ public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends Work
     private int loopCounter = 0;
     public PreComputedQueueProcessor(TaskQueueBuilder<T,W> taskQueueBuilder, BuildMetricExtractor<T, W, B> buildMetricExtractor) {
         this.forwardsQueue = taskQueueBuilder.getTaskBatchForwardsDeque();
-        this.workerPoolManager = taskQueueBuilder.getBatchToBoxMap();
+        this.workerPoolManager = taskQueueBuilder.getWorkerPoolManager();
 
         this.buildMetricExtractor = buildMetricExtractor;
     }

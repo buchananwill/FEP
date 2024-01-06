@@ -83,7 +83,7 @@ public class ServiceProductType {
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private KnowledgeLevel knowledgeLevel;
 
-    @ManyToOne
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private DeliveryValidationType deliveryValidationType;
 
     @OneToMany(mappedBy = "ancestor", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)

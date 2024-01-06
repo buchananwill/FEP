@@ -71,6 +71,11 @@ public class Cycle implements CycleModel {
     public Cycle() {
     }
 
+    @Override
+    public DayOfWeek getCycleStartDay() {
+        return cycleDayZero;
+    }
+
     public void addCycleSubspan(CycleSubspan period) {
         if (!period.getParentCycle().equals(this)) throw new IllegalArgumentException("Can only accept periods with this as parent.");
         cycleSubspans.add(period);

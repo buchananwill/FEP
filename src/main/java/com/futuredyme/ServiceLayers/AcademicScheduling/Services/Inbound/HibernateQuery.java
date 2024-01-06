@@ -460,4 +460,11 @@ public class HibernateQuery {
                 .setEntityGraph(entityGraph, GraphSemantic.FETCH)
                 .getResultList();
     }
+
+    public static <T> T getUniquelyNamedEntityByName(Session session, String entityName, Class<T> requestedClass) {
+        String queryString = "from " + requestedClass.getName() + " as entity where entity.name = :entityName";
+        Query<T> query = session.createQuery(queryString, requestedClass);
+        query.setParameter("entityName", entityName);
+        return query.uniqueResult();
+    }
 }

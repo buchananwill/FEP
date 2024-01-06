@@ -102,12 +102,12 @@ public class WorkshopSeriesBuilder implements TaskSource<WorkshopSeriesBuilder, 
 
     @Override
     public int getTotalTaskBandwidth() {
-        return 0;
+        return 1;
     }
 
     @Override
     public int getMaxTaskBandwidth() {
-        return 0;
+        return 1;
     }
 
     @Override
@@ -128,5 +128,9 @@ public class WorkshopSeriesBuilder implements TaskSource<WorkshopSeriesBuilder, 
     @Override
     public List<WorkshopSeriesBuilder> getNodeLinks() {
         return null;
+    }
+
+    public WorkshopTask getWorkshopTask() {
+        return workshopTask;
     }
 }

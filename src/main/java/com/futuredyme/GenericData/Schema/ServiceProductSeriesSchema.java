@@ -104,7 +104,10 @@ public class ServiceProductSeriesSchema {
         setId(UUID.randomUUID());
     }
 
-    public ServiceProductSeriesSchema() {
+    /**
+     * Constructor for Hibernate
+     * */
+    protected ServiceProductSeriesSchema() {
     }
 
     /**

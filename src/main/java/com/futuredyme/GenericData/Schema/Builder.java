@@ -27,8 +27,9 @@ public class Builder {
         return this;
     }
 
-    public void setLessonBandwidth(int lessonBandwidth) {
+    public Builder setLessonBandwidth(int lessonBandwidth) {
         serviceProductSeriesSchema.setLessonBandwidth(lessonBandwidth);
+        return this;
     }
 
     public ServiceProductSeriesSchema build() {

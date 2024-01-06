@@ -1,5 +1,6 @@
 package com.futuredyme.GenericData.ServiceScheduling;
 
+import com.futuredyme.DomainData.WorkshopScheduling.ScheduleEvent;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -30,6 +31,17 @@ public class Schedule {
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
 
     private List<ServiceProductDelivery> serviceProductDeliveries = new ArrayList<>();
+
+    @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<ScheduleEvent> scheduleEvents = new LinkedHashSet<>();
+
+    public Set<ScheduleEvent> getScheduleEvents() {
+        return scheduleEvents;
+    }
+
+    public void setScheduleEvents(Set<ScheduleEvent> scheduleEvents) {
+        this.scheduleEvents = scheduleEvents;
+    }
 
     public Schedule() {
     }

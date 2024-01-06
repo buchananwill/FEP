@@ -6,6 +6,7 @@ import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanJoin;
 import com.futuredyme.Utils.CartesianProduct;
 import com.futuredyme.Utils.Collatz;
 
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -26,8 +27,10 @@ public class TimetableQuery {
 
     private final Map<CycleSubspan, Map<CycleSubspan, Double>> absPhaseDifferenceCache = new HashMap<>();
     private final List<CycleSubspan> periodSeedList = new ArrayList<>();
+    private final CycleModel cycle;
 
     public TimetableQuery(CycleModel timetable) {
+        this.cycle = timetable;
         this.cycleSubspanGroups = timetable.getValidCycleSubspanGroups();
         this.cycleSubspans = new HashSet<>(timetable.getCycleSubSpans());
         this.cycleLengthInSeconds = timetable.getCycleLengthInSeconds();
@@ -41,7 +44,7 @@ public class TimetableQuery {
         this.cycleSubspanGroups = cycleSubspanJoinList.stream().map(CycleSubspanJoin::getCycleSubspanGroup).collect(Collectors.toSet());
         this.cycleSubspans = cycleSubspanJoinList.stream().map(CycleSubspanJoin::getCycleSubspan).collect(Collectors.toSet());
         this.cycleLengthInSeconds = cycleSubspans.stream().findFirst().orElseThrow().getParentCycle().getCycleLengthInSeconds();
-
+        this.cycle = this.cycleSubspans.stream().findFirst().orElseThrow().getParentCycle();
 
         cachePhaseDifferenceValues();
         cacheSeedSequence();
@@ -218,5 +221,9 @@ public class TimetableQuery {
 
     public Set<CycleSubspanJoin> getCycleSubspanJoins() {
         return this.cycleSubspanJoinSet;
+    }
+
+    public DayOfWeek getCycleStartDay() {
+        return this.cycle.getCycleStartDay();
     }
 }

@@ -36,9 +36,9 @@ public class MasterInitializer {
 
     @PostConstruct
     public void init() {
-        runInit(rmUserGenerator);
         runInit(rmCycleGenerator);
         runInit(rmMechanicGenerator);
+        runInit(rmUserGenerator);
 //        this.initializeTypes.run();
 //        this.juddTimetableConstants.run();
 //        this.juddCoursePresets.run();
@@ -55,7 +55,7 @@ public class MasterInitializer {
             session.flush();
             tx.commit();
         } catch (Exception e) {
-
+            System.out.println(e);
         }
 
     }

@@ -27,15 +27,25 @@ public class WorkshopTask {
     private Asset targetAsset;
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
-    @JoinColumn(name = "commissioning_role_id", nullable = false)
-    private UserRole commissioningRole;
+    @JoinColumn(name = "commissioning_user_id", nullable = false)
+    private UserRole commissioningUser;
 
-    public UserRole getCommissioningRole() {
-        return commissioningRole;
+    public WorkshopTask() {
     }
 
-    public void setCommissioningRole(UserRole commissioningRole) {
-        this.commissioningRole = commissioningRole;
+    public WorkshopTask(LocalDateTime dueDate, ServiceProductSeriesSchema serviceProductSeriesSchema, Asset targetAsset, UserRole commissioningUser) {
+        this.dueDate = dueDate;
+        this.serviceProductSeriesSchema = serviceProductSeriesSchema;
+        this.targetAsset = targetAsset;
+        this.commissioningUser = commissioningUser;
+    }
+
+    public UserRole getCommissioningUser() {
+        return commissioningUser;
+    }
+
+    public void setCommissioningUser(UserRole commissioningUser) {
+        this.commissioningUser = commissioningUser;
     }
 
     public ServiceProductSeriesSchema getServiceProductSeriesSchema() {

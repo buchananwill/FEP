@@ -148,4 +148,8 @@ public class CycleSubspanGroup implements Comparable<CycleSubspanGroup> {
             throw new IllegalStateException("Group missing joins: has no day of the week.");
         return cycleSubspanJoins.stream().findFirst().get().getCycleSubspan().getDayOfWeek();
     }
+
+    public Cycle getParentCycle() {
+        return cycleSubspanJoins.stream().findFirst().orElseThrow().getCycleSubspan().getParentCycle();
+    }
 }
