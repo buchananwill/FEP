@@ -5,6 +5,13 @@ import org.hibernate.Session;
 import java.util.*;
 
 public class RandomNameGenerator {
+
+    public static void accept(Session session) {
+        List<String> names = new ArrayList<>(FIRST_NAMES);
+        names.addAll(LAST_NAMES);
+        names.stream().map(PersonName::new).forEach(session::persist);
+    }
+
     private static final List<String> FIRST_NAMES = Arrays.asList(
             "Mohammed", "Juan", "Olivia", "Sofia", "Ethan", "Emma", "Satoshi", "Aiden", "Fatima",
             "Chloe", "Arjun", "Isabella", "Levi", "Mia", "Jing", "Alexander", "Aaliyah", "Liam",

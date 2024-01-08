@@ -56,9 +56,7 @@ public class ScheduleEvent {
 
 
     public ScheduleEvent(Schedule schedule, CycleSubspanGroup cycleSubspanGroup) {
-        if (cycleSubspanGroup.getSize() == 3) {
-            System.out.println("Hello");
-        }
+
         this.id = UUID.randomUUID();
         this.schedule = schedule;
         LocalDateTime fromDate = schedule.getFromDate();

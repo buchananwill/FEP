@@ -12,20 +12,18 @@ import com.futuredyme.GenericData.Services.ServiceCategory;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
-import jdk.jshell.execution.Util;
 import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.Transaction;
 import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.Sandbox.CycleWorkshopGenerators.RmMechanicGenerator.BRONZE_BICYCLE_SERVICE;
+import static com.futuredyme.Sandbox.CycleWorkshopGenerators.WorkshopConstants.BRONZE_BICYCLE_SERVICE;
 
 @Component
 public class RmUserGenerator implements Consumer<Session> {
@@ -41,12 +39,16 @@ public class RmUserGenerator implements Consumer<Session> {
     @Override
     public void accept(Session session) {
         RandomNameGenerator randomNameGenerator = new RandomNameGenerator(session);
+        Random random = new Random();
         List<Person> people = Utils.generatePersons(10, randomNameGenerator);
         people.forEach(session::persist);
         ServiceCategory bikeServices = session.createSelectionQuery("from ServiceCategory sc " +
                         "where sc.name = :bikeServices", ServiceCategory.class)
                 .setParameter("bikeServices", "Bicycles")
                 .getSingleResult();
+        List<ServiceProductSeriesSchema> allServiceProductSeriesSchemas = HibernateQuery.findAllServiceProductSeriesSchemas(session);
+
+        int numberOfSchemas = allServiceProductSeriesSchemas.size();
         ServiceProductSeriesSchema bronzeBikeService = HibernateQuery.getUniquelyNamedEntityByName(session, BRONZE_BICYCLE_SERVICE, ServiceProductSeriesSchema.class);
 
         List<UserRole> userRoles = people.stream().map(person -> new UserRole(bikeServices, person).setName("Customer - " + person.getPersonalAndFamilyNames())).toList();
@@ -66,11 +68,11 @@ public class RmUserGenerator implements Consumer<Session> {
         ).toList();
         assetList.forEach(session::persist);
         List<WorkshopTask> workshopTaskList = assetList.stream()
-                .map(asset -> new WorkshopTask(twoWeeksFromNow, bronzeBikeService, asset, partyUserRoleMap.get(asset.getOwner())))
+                .map(asset -> new WorkshopTask(twoWeeksFromNow, allServiceProductSeriesSchemas.get(random.nextInt(0, numberOfSchemas)), asset, partyUserRoleMap.get(asset.getOwner())))
                 .toList();
         workshopTaskList.forEach(session::persist);
         List<WorkshopTask> workshopTaskList2 = assetList.stream()
-                .map(asset -> new WorkshopTask(fourWeeksFromNow, bronzeBikeService, asset, partyUserRoleMap.get(asset.getOwner())))
+                .map(asset -> new WorkshopTask(fourWeeksFromNow, allServiceProductSeriesSchemas.get(random.nextInt(0, numberOfSchemas)), asset, partyUserRoleMap.get(asset.getOwner())))
                 .toList();
         workshopTaskList2.forEach(session::persist);
     }

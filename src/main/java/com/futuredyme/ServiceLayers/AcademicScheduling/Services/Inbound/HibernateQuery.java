@@ -484,4 +484,11 @@ public class HibernateQuery {
                 .setParameter("partyProxy", PartyProxy.class)
                 .getResultList();
     }
+
+    public static List<ServiceProductSeriesSchema> findAllServiceProductSeriesSchemas(Session session) {
+        RootGraph<ServiceProductSeriesSchema> entityGraph = session.createEntityGraph(ServiceProductSeriesSchema.class, ServiceProductSeriesSchema.GRAPH);
+        return session.createSelectionQuery("from ServiceProductSeriesSchema ", ServiceProductSeriesSchema.class)
+                .setEntityGraph(entityGraph, GraphSemantic.FETCH)
+                .getResultList();
+    }
 }

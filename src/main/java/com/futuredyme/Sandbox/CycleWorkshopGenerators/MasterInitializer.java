@@ -1,7 +1,6 @@
 package com.futuredyme.Sandbox.CycleWorkshopGenerators;
 
-import com.futuredyme.Sandbox.CoreTypes.InitializeTypes;
-import com.futuredyme.Sandbox.JuddGenerators.*;
+import com.futuredyme.Sandbox.RandomNameGenerator;
 import jakarta.annotation.PostConstruct;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -9,7 +8,6 @@ import org.hibernate.Transaction;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
-import java.util.concurrent.ScheduledFuture;
 import java.util.function.Consumer;
 
 
@@ -17,7 +15,7 @@ import java.util.function.Consumer;
 @Profile("init")
 public class MasterInitializer {
 
-    private final RmMechanicGenerator rmMechanicGenerator;
+    private final RmWorkshopGenerator rmWorkshopGenerator;
 
     private final RmUserGenerator rmUserGenerator;
 
@@ -27,8 +25,8 @@ public class MasterInitializer {
 
 
 
-    public MasterInitializer(RmMechanicGenerator rmMechanicGenerator, RmUserGenerator rmUserGenerator, RmCycleGenerator rmCycleGenerator, SessionFactory sessionFactory) {
-        this.rmMechanicGenerator = rmMechanicGenerator;
+    public MasterInitializer(RmWorkshopGenerator rmWorkshopGenerator, RmUserGenerator rmUserGenerator, RmCycleGenerator rmCycleGenerator, SessionFactory sessionFactory) {
+        this.rmWorkshopGenerator = rmWorkshopGenerator;
         this.rmUserGenerator = rmUserGenerator;
         this.rmCycleGenerator = rmCycleGenerator;
         this.sessionFactory = sessionFactory;
@@ -36,8 +34,9 @@ public class MasterInitializer {
 
     @PostConstruct
     public void init() {
+        runInit(RandomNameGenerator::accept);
         runInit(rmCycleGenerator);
-        runInit(rmMechanicGenerator);
+        runInit(rmWorkshopGenerator);
         runInit(rmUserGenerator);
 //        this.initializeTypes.run();
 //        this.juddTimetableConstants.run();
