@@ -11,7 +11,7 @@ import java.util.List;
 
 @org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api/academic")
-@Profile("update")
+@Profile("update-academic")
 public class RestController {
 
 

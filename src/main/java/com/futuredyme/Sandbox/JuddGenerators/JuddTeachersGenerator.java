@@ -2,8 +2,8 @@ package com.futuredyme.Sandbox.JuddGenerators;
 
 
 import com.futuredyme.DomainData.EducationScheduling.School.CourseCache;
-import com.futuredyme.GenericData.PhysicalEntities.Party.PartyGroup;
-import com.futuredyme.GenericData.PhysicalEntities.Party.PartyGroupType;
+import com.futuredyme.GenericData.PhysicalEntities.Party.Organization;
+import com.futuredyme.GenericData.PhysicalEntities.Party.OrganizationType;
 import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
 import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
@@ -33,8 +33,8 @@ import static com.futuredyme.GenericData.PhysicalEntities.TestPersistence.persis
 public class JuddTeachersGenerator {
 
     private final SessionFactory sessionFactory;
-    private PartyGroupType division;
-    private PartyGroupType department;
+    private OrganizationType division;
+    private OrganizationType department;
 
     public void run() {
 
@@ -42,11 +42,11 @@ public class JuddTeachersGenerator {
             Transaction transaction = session.beginTransaction();
             List<ServiceProductSeriesSchema> serviceProductSeriesSchemaList = session.createSelectionQuery("from ServiceProductSeriesSchema ", ServiceProductSeriesSchema.class).getResultList();
             CourseCache courseCache = new JuddCourseCacheFromDatabase(serviceProductSeriesSchemaList);
-            division = HibernateQuery.getUniquelyNamedEntityByName(session, PartyTypes.ORGANISATION_DIVISION_GROUP_TYPE_NAME, PartyGroupType.class);
-            department = HibernateQuery.getUniquelyNamedEntityByName(session, PartyTypes.DEPARTMENT_TYPE_NAME, PartyGroupType.class);
+            division = HibernateQuery.getUniquelyNamedEntityByName(session, PartyTypes.ORGANISATION_DIVISION_GROUP_TYPE_NAME, OrganizationType.class);
+            department = HibernateQuery.getUniquelyNamedEntityByName(session, PartyTypes.DEPARTMENT_TYPE_NAME, OrganizationType.class);
 
             List<DepartmentInitContainer> juddPresetDepartments = this.getJuddPresetDepartments(courseCache, session);
-            PartyGroup juddFaculty = new PartyGroup().setPartyGroupType(this.division).setName(PartyTypes.FACULTY_GROUP_NAME);
+            Organization juddFaculty = new Organization().setPartyGroupType(this.division).setName(PartyTypes.FACULTY_GROUP_NAME);
 
             juddPresetDepartments.forEach(departmentInitContainer -> {
                 persistEntityList(session, departmentInitContainer.getEmploymentRelationships());
@@ -102,7 +102,7 @@ public class JuddTeachersGenerator {
     }
 
     private DepartmentInitContainer getRandomTeachers(int howMany, KnowledgeDomain knowledgeDomain, Set<ServiceProductType> serviceProductTypeSet) {
-        PartyGroup department = new PartyGroup()
+        Organization department = new Organization()
                 .setPartyGroupType(this.department)
                 .setName(knowledgeDomain.getName() + " " + PartyTypes.DEPARTMENT_TYPE_NAME);
 

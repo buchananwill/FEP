@@ -1,6 +1,6 @@
 package com.futuredyme.Sandbox.CoreTypes;
 
-import com.futuredyme.GenericData.PhysicalEntities.Party.PartyGroupType;
+import com.futuredyme.GenericData.PhysicalEntities.Party.OrganizationType;
 import com.futuredyme.GenericData.PhysicalEntities.PartyRelationships.PartyRelationshipType;
 import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.AssetGroupType;
 import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.AssetType;
@@ -26,11 +26,11 @@ public class InitializeTypes {
 
 
     // Party Types
-    private static final PartyGroupType DIVISION = new PartyGroupType(PartyTypes.ORGANISATION_DIVISION_GROUP_TYPE_NAME);
-    private static final PartyGroupType DEPARTMENT = new PartyGroupType(PartyTypes.DEPARTMENT_TYPE_NAME);
-    private static final PartyGroupType STUDENT_GROUP = new PartyGroupType(PartyTypes.STUDENT_USER_ROLE_NAME);
-    private static final PartyGroupType YEAR_GROUP = new PartyGroupType(PartyTypes.YEAR_GROUP_TYPE_NAME, STUDENT_GROUP);
-    private static final PartyGroupType YEAR_GROUP_COHORT = new PartyGroupType(PartyTypes.YEAR_GROUP_COHORT_TYPE_NAME, STUDENT_GROUP);
+    private static final OrganizationType DIVISION = new OrganizationType(PartyTypes.ORGANISATION_DIVISION_GROUP_TYPE_NAME);
+    private static final OrganizationType DEPARTMENT = new OrganizationType(PartyTypes.DEPARTMENT_TYPE_NAME);
+    private static final OrganizationType STUDENT_GROUP = new OrganizationType(PartyTypes.STUDENT_USER_ROLE_NAME);
+    private static final OrganizationType YEAR_GROUP = new OrganizationType(PartyTypes.YEAR_GROUP_TYPE_NAME, STUDENT_GROUP);
+    private static final OrganizationType YEAR_GROUP_COHORT = new OrganizationType(PartyTypes.YEAR_GROUP_COHORT_TYPE_NAME, STUDENT_GROUP);
 
     // Relationship Types
     private static final PartyRelationshipType MEMBERSHIP = new PartyRelationshipType(PartyTypes.MEMBERSHIP_RELATIONSHIP_TYPE_NAME);

@@ -2,7 +2,6 @@ package com.futuredyme.GenericData.PhysicalEntities.Roles;
 
 import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
 import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
-import com.futuredyme.GenericData.Scheduling.EntityGraphNames;
 import com.futuredyme.GenericData.Services.ServiceCategory;
 
 import jakarta.persistence.*;
@@ -13,34 +12,26 @@ import java.util.*;
 
 
 @NamedEntityGraph(
-        name = EntityGraphNames.USER_PARTY_ROLE,
+        name = UserRole.USER_PARTY_ROLE,
         attributeNodes = {
                 @NamedAttributeNode(value = "serviceCategory", subgraph = "serviceCategory.subgraph"),
-                @NamedAttributeNode(value = "party", subgraph = "party.subgraph"),
+                @NamedAttributeNode(value = "party"),
         },
         subgraphs = {
                 @NamedSubgraph(
                         name = "serviceCategory.subgraph",
-                        type = ServiceCategory.class,
                         attributeNodes = {
-                                @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "name"),
                         }
                 ),
-                @NamedSubgraph(
-                        name = "party.subgraph",
-                        type = Party.class,
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "id")
-                        }
 
-                )
         }
 )
 @Entity
 @Table(name = "user_role")
-public class UserRole implements PartyRole<UserRole> {
+public class UserRole extends Role implements PartyRole<UserRole> {
 
+    public static final String USER_PARTY_ROLE = "userPartyRole";
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "service_category_id", nullable = false)
     private ServiceCategory serviceCategory;
@@ -49,15 +40,7 @@ public class UserRole implements PartyRole<UserRole> {
     @OneToMany(mappedBy = "userRole", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ServiceRequirement> serviceRequirements = new LinkedHashSet<>();
 
-    @Id
-    @GeneratedValue
-    private Integer id;
-    @Basic(fetch = FetchType.EAGER)
-    private String name = "";
-    @Basic
-    private LocalDateTime startDate;
-    @Basic
-    private LocalDateTime thruDate;
+
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     private Party party;
     public UserRole(ServiceCategory serviceCategory, Party party) {
@@ -113,34 +96,11 @@ public class UserRole implements PartyRole<UserRole> {
         return this;
     }
 
-    public Integer getId() {
-        return id;
-    }
-
     protected UserRole setParty(Party partyAssignedToRole) {
         this.party = partyAssignedToRole;
         return this;
     }
 
-    public LocalDateTime getStartDate() {
-        return this.startDate;
-    }
-
-    public void setStartDate(LocalDateTime startDate) {
-        this.startDate = startDate;
-    }
-
-    public LocalDateTime getThruDate() {
-        return this.thruDate;
-    }
-
-    public void setThruDate(LocalDateTime thruDate) {
-        this.thruDate = thruDate;
-    }
-
-    public String getName() {
-        return this.name;
-    }
 
     public UserRole setName(String name) {
         this.name = name;

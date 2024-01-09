@@ -14,7 +14,6 @@ public interface PartyRole<T> {
 
     T getRoleType();
 
-
     LocalDateTime getStartDate();
 
     LocalDateTime getThruDate();

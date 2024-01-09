@@ -3,7 +3,7 @@ package com.futuredyme.Sandbox;
 import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.DomainData.EducationScheduling.School.CourseCache;
 import com.futuredyme.GenericData.Services.*;
-import com.futuredyme.GenericData.PhysicalEntities.Party.PartyGroup;
+import com.futuredyme.GenericData.PhysicalEntities.Party.Organization;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
@@ -99,12 +99,12 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
         return -1;
     }
 
-    public static int getYearGroupInt(PartyGroup partyGroup) {
+    public static int getYearGroupInt(Organization organization) {
         for (int i = 7; i < 14; i++) {
             int convertedYearGroupIntToEntryYear = StudentService.convertYearGroupIntToEntryYear(i);
-            boolean contains = partyGroup.getName().contains(String.valueOf(convertedYearGroupIntToEntryYear));
+            boolean contains = organization.getName().contains(String.valueOf(convertedYearGroupIntToEntryYear));
             if (contains) return i;
-            if (partyGroup.getName().contains(String.valueOf(i)) && !partyGroup.getPartyGroupType().getName().equals(PartyTypes.YEAR_GROUP_COHORT_TYPE_NAME)) return i;
+            if (organization.getName().contains(String.valueOf(i)) && !organization.getPartyGroupType().getName().equals(PartyTypes.YEAR_GROUP_COHORT_TYPE_NAME)) return i;
         }
         return -1;
     }

@@ -9,9 +9,9 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Entity
-@Table(name = "party_group")
+@Table(name = "organization")
 @Inheritance(strategy = InheritanceType.JOINED)
-public class PartyGroup extends Party {
+public class Organization extends Party {
 
     @Transient
     private PartyRelationshipType membershipRelationshipType = null;
@@ -23,23 +23,23 @@ public class PartyGroup extends Party {
 
     // Todo: replace this with a OneToMany "PartyGroupCharacteristics" collection, with the intersection entity providing a common table, or table_per_class for various characteristics of groups.
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
-    private PartyGroupType partyGroupType;
-    public PartyGroup() {
+    private OrganizationType organizationType;
+    public Organization() {
     }
 
     /**
      * Use this constructor if the "membership" type already exists in the database.
      * */
-    public PartyGroup(@NotNull PartyRelationshipType membershipRelationshipType, String name, PartyGroupType partyGroupType) {
+    public Organization(@NotNull PartyRelationshipType membershipRelationshipType, String name, OrganizationType organizationType) {
         this.membershipRelationshipType = membershipRelationshipType;
         this.name = name;
-        this.partyGroupType = partyGroupType;
+        this.organizationType = organizationType;
     }
 
     /**
      * Use this constructor in a database initialisation scenario.
      * */
-    public PartyGroup(String name) {
+    public Organization(String name) {
         this.name = name;
     }
 
@@ -47,12 +47,12 @@ public class PartyGroup extends Party {
         return partyRelationships;
     }
 
-    public PartyGroupType getPartyGroupType() {
-        return partyGroupType;
+    public OrganizationType getPartyGroupType() {
+        return organizationType;
     }
 
-    public PartyGroup setPartyGroupType(PartyGroupType partyGroupType) {
-        this.partyGroupType = partyGroupType;
+    public Organization setPartyGroupType(OrganizationType organizationType) {
+        this.organizationType = organizationType;
         return this;
     }
 
@@ -74,7 +74,7 @@ public class PartyGroup extends Party {
     public Set<Party> getMembersIncludingChildren() {
         Set<Party> parties = new HashSet<>(getMembersOfGroup());
         getMembersOfGroup().forEach(party -> {
-            if (party instanceof PartyGroup childGroup) {
+            if (party instanceof Organization childGroup) {
                 parties.addAll(childGroup.getMembersIncludingChildren());
             }
         });
@@ -113,7 +113,7 @@ public class PartyGroup extends Party {
         return name;
     }
     
-    public PartyGroup setName(String name) {
+    public Organization setName(String name) {
         this.name = name;
         return this;
     }

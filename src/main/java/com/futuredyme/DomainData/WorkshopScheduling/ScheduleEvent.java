@@ -13,6 +13,7 @@ import java.util.*;
 
 @Entity
 @Table(name = "schedule_event")
+@Inheritance(strategy = InheritanceType.JOINED)
 public class ScheduleEvent {
     @Id
     @Column(name = "id", nullable = false)
@@ -29,8 +30,20 @@ public class ScheduleEvent {
     @Column(name = "event_start", nullable = false)
     private LocalDateTime eventStart;
 
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.REMOVE}, optional = false)
+    @JoinColumn(name = "event_reason_id", nullable = false)
+    private EventReason eventReason;
+
     @OneToMany(mappedBy = "scheduleEvent", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ScheduleEventAttendance> scheduleEventAttendances = new LinkedHashSet<>();
+
+    public EventReason getEventReason() {
+        return eventReason;
+    }
+
+    public void setEventReason(EventReason eventReason) {
+        this.eventReason = eventReason;
+    }
 
     public Set<ScheduleEventAttendance> getScheduleEventAttendances() {
         return scheduleEventAttendances;

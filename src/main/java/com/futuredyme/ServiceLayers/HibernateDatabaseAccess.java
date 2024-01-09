@@ -6,9 +6,7 @@ import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.BuildMetric;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.QueueTreeNode;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleMetric;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
-import com.futuredyme.DomainData.WorkshopScheduling.ScheduleEvent;
-import com.futuredyme.DomainData.WorkshopScheduling.ScheduleEventAttendance;
-import com.futuredyme.DomainData.WorkshopScheduling.WorkshopTask;
+import com.futuredyme.DomainData.WorkshopScheduling.*;
 import com.futuredyme.GenericData.CarouselScheduling.*;
 import com.futuredyme.GenericData.PhysicalEntities.Party.*;
 import com.futuredyme.GenericData.PhysicalEntities.PartyRelationships.HierarchicalPartyRelationship;
@@ -66,6 +64,8 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(AssetRole.class)
                 .addAnnotatedClass(AssetRoleType.class)
                 .addAnnotatedClass(BuildMetric.class)
+                .addAnnotatedClass(EventReason.class)
+                .addAnnotatedClass(ScheduleWorkshopTime.class)
                 .addAnnotatedClass(QueueTreeNode.class)
                 .addAnnotatedClass(ConsumptionUnit.class)
                 .addAnnotatedClass(Carousel.class)
@@ -88,8 +88,8 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(KnowledgeLevel.class)
                 .addAnnotatedClass(OutcomeBasedValidation.class)
                 .addAnnotatedClass(Party.class)
-                .addAnnotatedClass(PartyGroup.class)
-                .addAnnotatedClass(PartyGroupType.class)
+                .addAnnotatedClass(Organization.class)
+                .addAnnotatedClass(OrganizationType.class)
                 .addAnnotatedClass(PartyProxy.class)
                 .addAnnotatedClass(PartyRelationship.class)
                 .addAnnotatedClass(PartyRelationshipType.class)
@@ -100,6 +100,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(ProviderRole.class)
                 .addAnnotatedClass(ProviderAvailability.class)
                 .addAnnotatedClass(PartyRole.class)
+                .addAnnotatedClass(Role.class)
                 .addAnnotatedClass(ServiceProduct.class)
                 .addAnnotatedClass(ServiceCategory.class)
                 .addAnnotatedClass(ServiceProductSeries.class)
@@ -131,7 +132,7 @@ public class HibernateDatabaseAccess {
                 .setProperty("hibernate.connection.username", DATABASE_USERNAME)
                 .setProperty("hibernate.connection.password", DATABASE_PASSWORD)
                 // SQL statement logging
-                .setProperty(AvailableSettings.SHOW_SQL, TRUE.toString())
+//                .setProperty(AvailableSettings.SHOW_SQL, TRUE.toString())
                 .setProperty(AvailableSettings.FORMAT_SQL, TRUE.toString())
                 .setProperty(AvailableSettings.HIGHLIGHT_SQL, TRUE.toString());
         // Automatic schema export

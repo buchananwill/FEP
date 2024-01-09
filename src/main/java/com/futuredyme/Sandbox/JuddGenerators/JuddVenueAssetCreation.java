@@ -1,7 +1,6 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
-import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
-import com.futuredyme.GenericData.PhysicalEntities.Party.PartyGroup;
+import com.futuredyme.GenericData.PhysicalEntities.Party.Organization;
 import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.Asset;
 import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.AssetGroup;
 import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.AssetGroupType;
@@ -33,7 +32,7 @@ public class JuddVenueAssetCreation {
     private  AssetGroupType building;
     private  AssetGroupType campus;
 
-        private PartyGroup theSchool;
+        private Organization theSchool;
 
     public void run() {
 
@@ -50,7 +49,7 @@ public class JuddVenueAssetCreation {
         this.campus = PremisesService.getAssetGroupType(session, AssetTypes.CAMPUS_ASSET_GROUP_TYPE_NAME);
         this.floor = PremisesService.getAssetGroupType(session, AssetTypes.FLOOR_OF_BUILDING_ASSET_TYPE_NAME);
 
-            theSchool = new PartyGroup();
+            theSchool = new Organization();
             theSchool.setName("The Judd School");
             session.persist(theSchool);
 

@@ -7,14 +7,21 @@ import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "workshop_task")
-public class WorkshopTask {
-    @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE)
-    @Column(name = "id", nullable = false)
-    private Long id;
+@DiscriminatorValue("T")
+public class WorkshopTask extends EventReason implements ReasonInterface<WorkshopTask> {
+
+    @OneToMany(mappedBy = "workshopTask", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<ScheduleWorkshopTime> scheduleWorkshopTimes = new LinkedHashSet<>();
+
+    @Override
+    public WorkshopTask getReason() {
+        return this;
+    }
 
     @Column(name = "due_date", nullable = false)
     private LocalDateTime dueDate;
@@ -30,6 +37,14 @@ public class WorkshopTask {
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "commissioning_user_id", nullable = false)
     private UserRole commissioningUser;
+
+    public Set<ScheduleWorkshopTime> getScheduleWorkshopTimes() {
+        return scheduleWorkshopTimes;
+    }
+
+    public void setScheduleWorkshopTimes(Set<ScheduleWorkshopTime> scheduleWorkshopTimes) {
+        this.scheduleWorkshopTimes = scheduleWorkshopTimes;
+    }
 
     public WorkshopTask() {
     }
@@ -71,10 +86,6 @@ public class WorkshopTask {
 
     public void setDueDate(LocalDateTime dueDate) {
         this.dueDate = dueDate;
-    }
-
-    public Long getId() {
-        return id;
     }
 
     protected void setId(Long id) {

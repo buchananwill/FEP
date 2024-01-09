@@ -7,39 +7,39 @@ import java.util.*;
 
 @Entity
 @Table(name = "party_group_type")
-public class PartyGroupType {
+public class OrganizationType {
     
     @Column(unique = true)
     String name = "";
-    @OneToMany(mappedBy = "partyGroupType", fetch = FetchType.LAZY)
-    Set<PartyGroup> partyGroupsOfType = new HashSet<>();
+    @OneToMany(mappedBy = "organizationType", fetch = FetchType.LAZY)
+    Set<Organization> partyGroupsOfType = new HashSet<>();
     @Id
     @GeneratedValue
     private Integer id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    private PartyGroupType parentType;
+    private OrganizationType parentType;
 
     @OneToMany(fetch = FetchType.LAZY)
-    private List<PartyGroupType> childTypes = new ArrayList<>();
+    private List<OrganizationType> childTypes = new ArrayList<>();
 
-    public PartyGroupType() {
+    public OrganizationType() {
     }
 
-    public PartyGroupType(String name) {
+    public OrganizationType(String name) {
         this.name = name;
     }
 
-    public PartyGroupType(String name, PartyGroupType parentType) {
+    public OrganizationType(String name, OrganizationType parentType) {
         this.name = name;
         this.parentType = parentType;
     }
 
-    public Set<PartyGroup> getPartyGroupsOfType() {
+    public Set<Organization> getPartyGroupsOfType() {
         return partyGroupsOfType;
     }
 
-    public void setPartyGroupsOfType(Set<PartyGroup> partyGroupsOfType) {
+    public void setPartyGroupsOfType(Set<Organization> partyGroupsOfType) {
         this.partyGroupsOfType = partyGroupsOfType;
     }
 
@@ -65,7 +65,7 @@ public class PartyGroupType {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof PartyGroupType that)) return false;
+        if (!(o instanceof OrganizationType that)) return false;
         return Objects.equals(name, that.getName());
     }
 
@@ -81,11 +81,11 @@ public class PartyGroupType {
                 '}';
     }
 
-    public PartyGroupType getParentType() {
+    public OrganizationType getParentType() {
         return parentType;
     }
 
-    public List<PartyGroupType> getChildTypes() {
+    public List<OrganizationType> getChildTypes() {
         return childTypes;
     }
 }

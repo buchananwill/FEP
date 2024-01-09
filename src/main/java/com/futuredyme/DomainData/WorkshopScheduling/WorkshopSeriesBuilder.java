@@ -82,7 +82,9 @@ public class WorkshopSeriesBuilder implements TaskSource<WorkshopSeriesBuilder, 
         if (tokenManager.hasNoUnusedTokens() && tokenManager.hasNoPendingTokens()) {
             this.serviceProductSeries.setCompletedStatus(true);
         }
-        productScheduleEventMap.put(serviceProduct, workshopTime.getScheduleEvent());
+        ScheduleWorkshopTime scheduleWorkshopTime = workshopTime.getScheduleWorkshopTime();
+        scheduleWorkshopTime.setWorkshopTask(this.workshopTask);
+        productScheduleEventMap.put(serviceProduct, scheduleWorkshopTime);
     }
 
     @Override

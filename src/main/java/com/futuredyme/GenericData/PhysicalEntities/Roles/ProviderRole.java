@@ -12,29 +12,21 @@ import java.util.*;
 @NamedEntityGraph(
         name = "providerPartyRole.subgraph",
         attributeNodes = {
-                @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "knowledgeDomain", subgraph = "knowledgeDomain.subgraph"),
-                @NamedAttributeNode(value = "party", subgraph = "partyAssignedTolRole.subgraph")
+                @NamedAttributeNode(value = "party")
         },
         subgraphs = {
                 @NamedSubgraph(
                         name = "knowledgeDomain.subgraph",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "name"),
                         }
                 ),
-                @NamedSubgraph(
-                        name = "partyAssignedTolRole.subgraph",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "id")
-                        }
-                )
         }
 )
 @Entity
 @Table(name = "provider_role")
-public class ProviderRole implements PartyRole<ProviderRole> {
+public class ProviderRole extends Role implements PartyRole<ProviderRole> {
 
     @Override
     public ProviderRole getRoleType() {
@@ -49,15 +41,6 @@ public class ProviderRole implements PartyRole<ProviderRole> {
     private Collection<PartyRoleRelationship> partyRoleRelationships = new HashSet<>();
     @OneToMany(mappedBy = "providerRole", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ServiceCompetency> serviceCompetencies = new LinkedHashSet<>();
-    @Id
-    @GeneratedValue
-    private Integer id;
-    @Basic(fetch = FetchType.EAGER)
-    private String name = "";
-    @Basic
-    private LocalDateTime startDate;
-    @Basic
-    private LocalDateTime thruDate;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     @JoinColumn(name = "party_id")
     private Party party;
@@ -112,6 +95,7 @@ public class ProviderRole implements PartyRole<ProviderRole> {
         return this;
     }
 
+    @Override
     public Collection<PartyRoleRelationship> getPartyRoleRelationships() {
         return partyRoleRelationships;
     }
@@ -120,36 +104,8 @@ public class ProviderRole implements PartyRole<ProviderRole> {
         this.partyRoleRelationships = partyRoleRelationships;
     }
 
-    @Override
-    public LocalDateTime getStartDate() {
-        return this.startDate;
-    }
-
-    public void setStartDate(LocalDateTime startDate) {
-        this.startDate = startDate;
-    }
-
-    @Override
-    public LocalDateTime getThruDate() {
-        return this.thruDate;
-    }
-
-    public void setThruDate(LocalDateTime thruDate) {
-        this.thruDate = thruDate;
-    }
-
-    @Override
-    public Integer getId() {
-        return id;
-    }
-
     protected void setId(Integer id) {
         this.id = id;
-    }
-
-    @Override
-    public String getName() {
-        return this.name;
     }
 
     @Override

@@ -1,0 +1,50 @@
+package com.futuredyme.GenericData.PhysicalEntities.Roles;
+
+import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
+import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
+import jakarta.persistence.*;
+
+import java.time.LocalDateTime;
+import java.util.Collection;
+
+@Entity
+@Inheritance(strategy = InheritanceType.JOINED)
+public abstract class Role {
+    @Id
+    @GeneratedValue
+    protected Integer id;
+    @Basic(fetch = FetchType.EAGER)
+    protected String name = "";
+    @Basic
+    private LocalDateTime startDate;
+    @Basic
+    private LocalDateTime thruDate;
+
+    public abstract Collection<PartyRoleRelationship> getPartyRoleRelationships();
+
+    public LocalDateTime getStartDate() {
+        return this.startDate;
+    }
+
+    public void setStartDate(LocalDateTime startDate) {
+        this.startDate = startDate;
+    }
+
+    public LocalDateTime getThruDate() {
+        return this.thruDate;
+    }
+
+    public void setThruDate(LocalDateTime thruDate) {
+        this.thruDate = thruDate;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public String getName() {
+        return this.name;
+    }
+
+    public abstract Party getParty();
+}
