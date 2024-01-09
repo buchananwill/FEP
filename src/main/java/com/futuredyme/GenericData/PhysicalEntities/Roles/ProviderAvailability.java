@@ -1,10 +1,13 @@
 package com.futuredyme.GenericData.PhysicalEntities.Roles;
 
+import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "provider_availability")
+@Table(name = "provider_availability", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_provideravailability", columnNames = {"party_id", "cycle_subspan_id"})
+})
 public class ProviderAvailability {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
@@ -13,9 +16,22 @@ public class ProviderAvailability {
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "provider_party_role_id", nullable = false)
     private ProviderRole providerRole;
+
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
+    @JoinColumn(name = "party_id", nullable = false)
+    private Party party;
+
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "cycle_subspan_id", nullable = false)
     private CycleSubspan cycleSubspan;
+
+    public Party getParty() {
+        return party;
+    }
+
+    public void setParty(Party party) {
+        this.party = party;
+    }
 
     /**
      * Hibernate ONLY
@@ -26,6 +42,7 @@ public class ProviderAvailability {
     public ProviderAvailability(ProviderRole providerRole, CycleSubspan cycleSubspan) {
         this.providerRole = providerRole;
         this.cycleSubspan = cycleSubspan;
+        this.party = providerRole.getParty();
     }
 
     public Long getId() {
@@ -38,20 +55,6 @@ public class ProviderAvailability {
 
     public CycleSubspan getCycleSubspan() {
         return cycleSubspan;
-    }
-
-    public static class Factory {
-        private final ProviderRole providerRole;
-
-        public Factory(ProviderRole providerRole) {
-            this.providerRole = providerRole;
-        }
-
-        public ProviderAvailability create(CycleSubspan cycleSubspan) {
-            return new ProviderAvailability(providerRole, cycleSubspan);
-        }
-
-
     }
 
 }

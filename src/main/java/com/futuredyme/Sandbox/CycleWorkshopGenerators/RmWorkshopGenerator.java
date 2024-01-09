@@ -2,6 +2,7 @@ package com.futuredyme.Sandbox.CycleWorkshopGenerators;
 
 
 import com.futuredyme.DomainData.EducationScheduling.School.AllocationType;
+import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
 import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderAvailability;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
@@ -34,12 +35,6 @@ import static com.futuredyme.Sandbox.CycleWorkshopGenerators.WorkshopConstants.B
 public class RmWorkshopGenerator implements Consumer<Session> {
 
 
-    public static final String SILVER = "Silver";
-    public static final String SILVER_BICYCLE_SERVICE = "Silver Bicycle Service";
-    public static final String GOLD_BICYCLE_SERVICE = "Gold Bicycle Service";
-    public static final String COMPLETED_SERVICE = "Completed Service";
-    public static final String ELECTRIC_BIKES = "Electric Bikes";
-    public static final String GOLD = "Gold";
     private final Map<KnowledgeLevel, ServiceProductType> bikeServiceTypes = new HashMap<>();
     private final Map<KnowledgeLevel, ServiceProductType> eBikeServiceTypes = new HashMap<>();
     private KnowledgeDomain pedalBikes;
@@ -77,6 +72,18 @@ public class RmWorkshopGenerator implements Consumer<Session> {
                 }
                 nextInt = nextInt - 3;
             }
+            if (pr.getKnowledgeDomain().equals(electricBikes)) {
+                nextInt = random.nextInt(1,10);
+                for (ServiceProductType value : this.bikeServiceTypes.values()) {
+                    if (nextInt > 0) {
+                        ServiceCompetency serviceCompetency = new ServiceCompetency(pr)
+                                .setCompetencyRating(random.nextFloat(1, 10))
+                                .setServiceProductType(value);
+                        session.persist(serviceCompetency);
+                    }
+                    nextInt = nextInt - 3;
+                }
+            }
         }
 
     }
@@ -86,20 +93,20 @@ public class RmWorkshopGenerator implements Consumer<Session> {
 
         pedalBikes = new KnowledgeDomain(WorkshopConstants.PEDAL_BIKES, bikeServices);
         session.persist(pedalBikes);
-        electricBikes = new KnowledgeDomain(ELECTRIC_BIKES, bikeServices);
+        electricBikes = new KnowledgeDomain(WorkshopConstants.ELECTRIC_BIKES, bikeServices);
         session.persist(electricBikes);
 
         bronze = new KnowledgeLevel(WorkshopConstants.BRONZE, bikeServices, 1);
         session.persist(bronze);
-        silver = new KnowledgeLevel(SILVER, bikeServices, 2);
+        silver = new KnowledgeLevel(WorkshopConstants.SILVER, bikeServices, 2);
         session.persist(silver);
-        gold = new KnowledgeLevel(GOLD, bikeServices, 3);
+        gold = new KnowledgeLevel(WorkshopConstants.GOLD, bikeServices, 3);
         session.persist(gold);
 
         knowledgeLevelStringMap = Map.of(
                 bronze, BRONZE_BICYCLE_SERVICE,
-                silver, SILVER_BICYCLE_SERVICE,
-                gold, GOLD_BICYCLE_SERVICE
+                silver, WorkshopConstants.SILVER_BICYCLE_SERVICE,
+                gold, WorkshopConstants.GOLD_BICYCLE_SERVICE
         );
     }
 
@@ -112,7 +119,12 @@ public class RmWorkshopGenerator implements Consumer<Session> {
         List<ProviderRole> providerRoles = people.stream()
                 .map(person -> new ProviderRole(pedalBikes, person).setName("Mechanic - " + person.getPersonalAndFamilyNames()))
                 .collect(Collectors.toCollection(ArrayList::new));
-        providerRoles.add(new ProviderRole(electricBikes, people.get(0)).setName("eBike Mechanic - " + people.get(0).getPersonalAndFamilyNames()));
+        Party party = providerRoles.get(providerRoles.size() - 1).getParty();
+        providerRoles.remove(providerRoles.size()-1);
+        ProviderRole providerRoleEBikes = new ProviderRole(electricBikes, party).setName("eBike Mechanic - " + party.getName());
+        providerRoles.add(providerRoleEBikes);
+
+
         providerRoles.forEach(session::persist);
         RootGraph<CycleSubspan> entityGraph = session.createEntityGraph(CycleSubspan.class, CycleSubspan.GRAPH);
         List<CycleSubspan> cycleSubspans = session.createSelectionQuery("from CycleSubspan cs ", CycleSubspan.class)
@@ -131,7 +143,7 @@ public class RmWorkshopGenerator implements Consumer<Session> {
 
     private void initServiceTypes(Session session, KnowledgeDomain knowledgeDomain) {
         OutcomeBasedValidation completedService = new OutcomeBasedValidation();
-        completedService.setName(COMPLETED_SERVICE);
+        completedService.setName(WorkshopConstants.COMPLETED_SERVICE);
 
 
         ServiceProductType.Builder builder = new ServiceProductType.Builder()
@@ -163,7 +175,7 @@ public class RmWorkshopGenerator implements Consumer<Session> {
         int index = 0;
         for (ServiceProductType serviceProductType : serviceProductTypes) {
             String schemaName = knowledgeLevelStringMap.get(serviceProductType.getKnowledgeLevel());
-            schemaName = serviceProductType.getKnowledgeDomain().equals(electricBikes) ? schemaName + " - " + ELECTRIC_BIKES
+            schemaName = serviceProductType.getKnowledgeDomain().equals(electricBikes) ? schemaName + " - " + WorkshopConstants.ELECTRIC_BIKES
                     : schemaName;
             ServiceProductSeriesSchema schema = new Builder(serviceProductType)
                     .setAllocationType(AllocationType.INDEPENDENT)
