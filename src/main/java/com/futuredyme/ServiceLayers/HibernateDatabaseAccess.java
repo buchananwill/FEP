@@ -1,15 +1,15 @@
 package com.futuredyme.ServiceLayers;
 
 
-import com.futuredyme.DomainData.WorkshopScheduling.ScheduleEvent;
-import com.futuredyme.DomainData.WorkshopScheduling.ScheduleEventAttendance;
-import com.futuredyme.DomainData.WorkshopScheduling.WorkshopTask;
-import com.futuredyme.GenericData.CarouselScheduling.*;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.BuildMetric;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.QueueTreeNode;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleMetric;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
+import com.futuredyme.DomainData.WorkshopScheduling.ScheduleEvent;
+import com.futuredyme.DomainData.WorkshopScheduling.ScheduleEventAttendance;
+import com.futuredyme.DomainData.WorkshopScheduling.WorkshopTask;
+import com.futuredyme.GenericData.CarouselScheduling.*;
 import com.futuredyme.GenericData.PhysicalEntities.Party.*;
 import com.futuredyme.GenericData.PhysicalEntities.PartyRelationships.HierarchicalPartyRelationship;
 import com.futuredyme.GenericData.PhysicalEntities.PartyRelationships.HierarchicalPartyRelationshipType;
@@ -33,7 +33,6 @@ import com.futuredyme.GenericData.Services.ProductTypeAttributes.Validation.Outc
 import com.futuredyme.GenericData.Services.ServiceCategory;
 import com.futuredyme.GenericData.Services.ServiceProductType;
 import com.futuredyme.GenericData.Services.ServiceProductTypeClosure;
-import com.futuredyme.Inheritance.*;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.cfg.Configuration;
@@ -126,15 +125,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(Utilization.class)
                 .addAnnotatedClass(UtilizationType.class)
                 .addAnnotatedClass(WorkshopTask.class)
-                .addAnnotatedClass(ReferencingEachSubEntity.class)
-                .addAnnotatedClass(ReferencingEitherSubEntity.class)
-                .addAnnotatedClass(ReferencingEntityDouble.class)
-                .addAnnotatedClass(ReferencingEntityString.class)
-                .addAnnotatedClass(ReferencingSuperEntity.class)
-                .addAnnotatedClass(SubEntityWithDouble.class)
-                .addAnnotatedClass(SubEntityWithString.class)
-                .addAnnotatedClass(SuperEntity.class)
-                .addAnnotatedClass(NestedEntity.class)
                 // PostgreSQL
                 .setProperty("hibernate.connection.url", DATABASE_URL)
                 // Credentials
