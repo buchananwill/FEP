@@ -33,6 +33,7 @@ import com.futuredyme.GenericData.Services.ProductTypeAttributes.Validation.Outc
 import com.futuredyme.GenericData.Services.ServiceCategory;
 import com.futuredyme.GenericData.Services.ServiceProductType;
 import com.futuredyme.GenericData.Services.ServiceProductTypeClosure;
+import com.futuredyme.Inheritance.*;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.cfg.Configuration;
@@ -121,11 +122,19 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(DeliveryAllocationSize.class)
                 .addAnnotatedClass(TimeDivision.class)
                 .addAnnotatedClass(TimeSpan.class)
-
                 .addAnnotatedClass(UserRole.class)
                 .addAnnotatedClass(Utilization.class)
                 .addAnnotatedClass(UtilizationType.class)
                 .addAnnotatedClass(WorkshopTask.class)
+                .addAnnotatedClass(ReferencingEachSubEntity.class)
+                .addAnnotatedClass(ReferencingEitherSubEntity.class)
+                .addAnnotatedClass(ReferencingEntityDouble.class)
+                .addAnnotatedClass(ReferencingEntityString.class)
+                .addAnnotatedClass(ReferencingSuperEntity.class)
+                .addAnnotatedClass(SubEntityWithDouble.class)
+                .addAnnotatedClass(SubEntityWithString.class)
+                .addAnnotatedClass(SuperEntity.class)
+                .addAnnotatedClass(NestedEntity.class)
                 // PostgreSQL
                 .setProperty("hibernate.connection.url", DATABASE_URL)
                 // Credentials

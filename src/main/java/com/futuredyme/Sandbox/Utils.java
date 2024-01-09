@@ -52,4 +52,11 @@ public class Utils {
         return fullName.split(" ");
 
     }
+
+    public static List<String> stringCsvToList(String csv) {
+        return Arrays.stream(csv.split(","))
+                .map(String::trim)
+                .toList();
+    }
+
 }
