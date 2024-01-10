@@ -5,6 +5,7 @@ import com.futuredyme.DomainData.WorkshopScheduling.Logical.ReasonInterface;
 import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.Asset;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.GenericData.ServiceScheduling.EventReason;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -18,26 +19,79 @@ public class WorkshopTask extends EventReason implements ReasonInterface<Worksho
 
     @OneToMany(mappedBy = "workshopTask", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ScheduleWorkshopTime> scheduleWorkshopTimes = new LinkedHashSet<>();
+    @Column(name = "due_date", nullable = false)
+    private LocalDateTime dueDate;
+    @ManyToOne
+    @JoinColumn(name = "service_product_series_schema_id")
+    private ServiceProductSeriesSchema serviceProductSeriesSchema;
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
+    @JoinColumn(name = "target_asset_id", nullable = false)
+    private Asset targetAsset;
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
+    @JoinColumn(name = "commissioning_user_id", nullable = false)
+    private UserRole commissioningUser;
+
+    @Column(name = "created_date", nullable = false)
+    private LocalDateTime createdDate;
+
+    @Column(name = "completed_date")
+    private LocalDateTime completedDate;
+
+    @Column(name = "purchase_order_number")
+    private Long purchaseOrderNumber;
+
+    @Lob
+    @Basic(fetch = FetchType.LAZY)
+    @Column(name = "notes")
+    private String notes;
+
+    public WorkshopTask() {
+    }
+
+    public WorkshopTask(LocalDateTime dueDate, ServiceProductSeriesSchema serviceProductSeriesSchema, Asset targetAsset, UserRole commissioningUser) {
+        this.dueDate = dueDate;
+        this.createdDate = LocalDateTime.now();
+        this.serviceProductSeriesSchema = serviceProductSeriesSchema;
+        this.targetAsset = targetAsset;
+        this.commissioningUser = commissioningUser;
+    }
+
+    public Long getPurchaseOrderNumber() {
+        return purchaseOrderNumber;
+    }
+
+    public void setPurchaseOrderNumber(Long purchaseOrderNumber) {
+        this.purchaseOrderNumber = purchaseOrderNumber;
+    }
+
+    public String getNotes() {
+        return notes;
+    }
+
+    public void setNotes(String notes) {
+        this.notes = notes;
+    }
+
+    public LocalDateTime getCompletedDate() {
+        return completedDate;
+    }
+
+    public void setCompletedDate(LocalDateTime completedDate) {
+        this.completedDate = completedDate;
+    }
+
+    public LocalDateTime getCreatedDate() {
+        return createdDate;
+    }
+
+    public void setCreatedDate(LocalDateTime createdDate) {
+        this.createdDate = createdDate;
+    }
 
     @Override
     public WorkshopTask getReason() {
         return this;
     }
-
-    @Column(name = "due_date", nullable = false)
-    private LocalDateTime dueDate;
-
-    @ManyToOne
-    @JoinColumn(name = "service_product_series_schema_id")
-    private ServiceProductSeriesSchema serviceProductSeriesSchema;
-
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
-    @JoinColumn(name = "target_asset_id", nullable = false)
-    private Asset targetAsset;
-
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
-    @JoinColumn(name = "commissioning_user_id", nullable = false)
-    private UserRole commissioningUser;
 
     public Set<ScheduleWorkshopTime> getScheduleWorkshopTimes() {
         return scheduleWorkshopTimes;
@@ -45,16 +99,6 @@ public class WorkshopTask extends EventReason implements ReasonInterface<Worksho
 
     public void setScheduleWorkshopTimes(Set<ScheduleWorkshopTime> scheduleWorkshopTimes) {
         this.scheduleWorkshopTimes = scheduleWorkshopTimes;
-    }
-
-    public WorkshopTask() {
-    }
-
-    public WorkshopTask(LocalDateTime dueDate, ServiceProductSeriesSchema serviceProductSeriesSchema, Asset targetAsset, UserRole commissioningUser) {
-        this.dueDate = dueDate;
-        this.serviceProductSeriesSchema = serviceProductSeriesSchema;
-        this.targetAsset = targetAsset;
-        this.commissioningUser = commissioningUser;
     }
 
     public UserRole getCommissioningUser() {

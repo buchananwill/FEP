@@ -1,10 +1,9 @@
-package com.futuredyme.DomainData.WorkshopScheduling.Entities;
+package com.futuredyme.GenericData.ServiceScheduling;
 
 import com.futuredyme.GenericData.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanJoin;
-import com.futuredyme.GenericData.ServiceScheduling.Schedule;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -22,6 +21,10 @@ public class ScheduleEvent {
     @Column(name = "name")
     private String name;
 
+    @Lob
+    @Column(name = "description")
+    private String description;
+
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "schedule_id", nullable = false)
     private Schedule schedule;
@@ -34,8 +37,28 @@ public class ScheduleEvent {
     @JoinColumn(name = "event_reason_id", nullable = false)
     private EventReason eventReason;
 
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
+    @JoinColumn(name = "calendar_id", nullable = false)
+    private Calendar calendar;
+
     @OneToMany(mappedBy = "scheduleEvent", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ScheduleEventAttendance> scheduleEventAttendances = new LinkedHashSet<>();
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public Calendar getCalendar() {
+        return calendar;
+    }
+
+    public void setCalendar(Calendar calendar) {
+        this.calendar = calendar;
+    }
 
     public EventReason getEventReason() {
         return eventReason;

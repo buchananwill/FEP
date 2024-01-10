@@ -4,7 +4,7 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskCost;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
-import com.futuredyme.DomainData.WorkshopScheduling.Entities.ScheduleEventAttendance;
+import com.futuredyme.GenericData.ServiceScheduling.ScheduleEventAttendance;
 import com.futuredyme.DomainData.WorkshopScheduling.Entities.ScheduleWorkshopTime;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderAvailability;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceCompetency;

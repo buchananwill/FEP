@@ -2,6 +2,7 @@ package com.futuredyme.DomainData.WorkshopScheduling.Entities;
 
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanGroup;
 import com.futuredyme.GenericData.ServiceScheduling.Schedule;
+import com.futuredyme.GenericData.ServiceScheduling.ScheduleEvent;
 import jakarta.persistence.*;
 
 @Entity

@@ -74,6 +74,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(CarouselOrderItem.class)
                 .addAnnotatedClass(CarouselOption.class)
                 .addAnnotatedClass(KnowledgeDomainBandwidthToken.class)
+                .addAnnotatedClass(Calendar.class)
                 .addAnnotatedClass(CycleSubspan.class)
                 .addAnnotatedClass(CycleSubspanGroup.class)
                 .addAnnotatedClass(CycleSubspanJoin.class)

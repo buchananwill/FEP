@@ -2,6 +2,7 @@ package com.futuredyme.GenericData.PhysicalEntities.Roles;
 
 import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
 import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
+import com.futuredyme.GenericData.ServiceScheduling.Calendar;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -19,6 +20,18 @@ public abstract class Role {
     private LocalDateTime startDate;
     @Basic
     private LocalDateTime thruDate;
+
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "default_calendar_id", unique = true)
+    private Calendar defaultCalendar;
+
+    public Calendar getDefaultCalendar() {
+        return defaultCalendar;
+    }
+
+    protected void setDefaultCalendar(Calendar defaultCalendar) {
+        this.defaultCalendar = defaultCalendar;
+    }
 
     public abstract Collection<PartyRoleRelationship> getPartyRoleRelationships();
 

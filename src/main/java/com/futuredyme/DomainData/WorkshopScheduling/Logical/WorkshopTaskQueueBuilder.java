@@ -42,19 +42,27 @@ public class WorkshopTaskQueueBuilder implements TaskQueueBuilder<WorkshopSeries
             workshopTypeSizeTaskRequestSetMap.computeIfAbsent(workshopTypeSize, k -> new HashSet<>()).add(taskRequest);
         }
 
-        taskRequestList.sort(getWorkshopTimeRemainingComparator());
+        taskRequestList.sort(getTaskQueueComparator());
 
 
     }
 
 
 
-    private Comparator<TaskRequest<WorkshopSeriesBuilder, WorkshopTime>> getWorkshopTimeRemainingComparator() {
+    private Comparator<TaskRequest<WorkshopSeriesBuilder, WorkshopTime>> getTaskQueueComparator() {
         return (request1, request2) -> {
-            WorkshopTypeSize workshopTypeSize1 = getWorkshopTypeSize(request1);
-            WorkshopTypeSize workshopTypeSize2 = getWorkshopTypeSize(request2);
             LocalDateTime dueDate1 = request1.getTaskSource().unboxSource().getWorkshopTask().getDueDate();
             LocalDateTime dueDate2 = request2.getTaskSource().unboxSource().getWorkshopTask().getDueDate();
+
+            int dueDateComparison = dueDate1.compareTo(dueDate2);
+            LocalDateTime oneWeekAway = LocalDateTime.now().plusDays(7);
+
+            // If the due date for either is close, return the soonest task as priority.
+            if (dueDate1.isBefore(oneWeekAway) || dueDate2.isBefore(oneWeekAway))
+                return dueDateComparison;
+
+            WorkshopTypeSize workshopTypeSize1 = getWorkshopTypeSize(request1);
+            WorkshopTypeSize workshopTypeSize2 = getWorkshopTypeSize(request2);
 
             int typeSizeTime1 = workshopWorkerPoolManager.calculateTypeSizeTime(dueDate1, workshopTypeSize1);
             int typeSizeTime2 = workshopWorkerPoolManager.calculateTypeSizeTime(dueDate2, workshopTypeSize2);
@@ -65,8 +73,10 @@ public class WorkshopTaskQueueBuilder implements TaskQueueBuilder<WorkshopSeries
             double ratio1 = (double) typeSizeTime1 / numberOfTypeSizeNeeded1;
             double ratio2 = (double) typeSizeTime2 / numberOfTypeSizeNeeded2;
 
+            // Start with the work rate comparison.
             if (ratio1 != ratio2) return ratio1 - ratio2 < 0 ? -1 : 1;
-            if (!dueDate1.equals(dueDate2)) return dueDate1.compareTo(dueDate2);
+            // Then revert to the due date.
+            if (!dueDate1.equals(dueDate2)) return dueDateComparison;
             // Return the bigger task if we reach this comparison
             int taskSize1 = workshopTypeSize1.taskSize();
             int taskSize2 = workshopTypeSize2.taskSize();

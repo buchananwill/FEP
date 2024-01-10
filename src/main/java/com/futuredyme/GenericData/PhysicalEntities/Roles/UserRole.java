@@ -2,6 +2,7 @@ package com.futuredyme.GenericData.PhysicalEntities.Roles;
 
 import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
 import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
+import com.futuredyme.GenericData.ServiceScheduling.Calendar;
 import com.futuredyme.GenericData.Services.ServiceCategory;
 
 import jakarta.persistence.*;
@@ -47,7 +48,7 @@ public class UserRole extends Role implements PartyRole<UserRole> {
         setServiceCategory(serviceCategory);
         setParty(party);
         setStartDate(LocalDateTime.now());
-
+        setDefaultCalendar(new Calendar(this));
     }
 
     protected UserRole() {

@@ -2,7 +2,7 @@ package com.futuredyme.DomainData.WorkshopScheduling.Logical;
 
 import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Algorithms.QueueTree.PreComputedQueueProcessor;
-import com.futuredyme.DomainData.WorkshopScheduling.Entities.ScheduleEvent;
+import com.futuredyme.GenericData.ServiceScheduling.ScheduleEvent;
 import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkshopTask;
 import com.futuredyme.GenericData.PhysicalEntities.Party.PartyProxy;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderAvailability;

@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Services;
 
-import com.futuredyme.DomainData.WorkshopScheduling.Entities.ScheduleEvent;
+import com.futuredyme.GenericData.ServiceScheduling.ScheduleEvent;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.ScheduleEventDto;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
 import org.hibernate.Session;

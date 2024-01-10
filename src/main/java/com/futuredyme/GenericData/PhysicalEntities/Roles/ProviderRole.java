@@ -2,6 +2,7 @@ package com.futuredyme.GenericData.PhysicalEntities.Roles;
 
 import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
 import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
+import com.futuredyme.GenericData.ServiceScheduling.Calendar;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
 import jakarta.persistence.*;
 
@@ -49,6 +50,7 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole> {
         setKnowledgeDomain(knowledgeDomain);
         setParty(party);
         setStartDate(LocalDateTime.now());
+        setDefaultCalendar(new Calendar(this));
 
     }
 

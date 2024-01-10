@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 
-import com.futuredyme.DomainData.WorkshopScheduling.Entities.ScheduleEvent;
+import com.futuredyme.GenericData.ServiceScheduling.ScheduleEvent;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -12,6 +12,7 @@ import java.util.UUID;
 public record ScheduleEventDto(
         UUID id,
         String name,
+        String description,
         LocalDateTime eventEnd,
 
         LocalDateTime eventStart,
@@ -26,11 +27,13 @@ public record ScheduleEventDto(
         LocalDateTime eventEnd = scheduleEvent.getEventEnd();
         LocalDateTime eventStart = scheduleEvent.getEventStart();
         String name = scheduleEvent.getName();
+        String eventDescription = scheduleEvent.getDescription();
         UUID id = scheduleEvent.getId();
 
         return new ScheduleEventDto(
                 id,
                 name,
+                eventDescription,
                 eventEnd,
                 eventStart,
                 scheduleId,

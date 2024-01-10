@@ -57,8 +57,8 @@ public class RmWorkshopGenerator implements Consumer<Session> {
         initServiceTypes(session, electricBikes);
 
 
-        initSchemas(session, bikeServiceTypes.values());
-        initSchemas(session, eBikeServiceTypes.values());
+        initSchemas(session, bikeServiceTypes.values().stream().sorted(Comparator.comparingInt(spt -> spt.getKnowledgeLevel().getLevelOrdinal())).toList());
+        initSchemas(session, eBikeServiceTypes.values().stream().sorted(Comparator.comparingInt(spt -> spt.getKnowledgeLevel().getLevelOrdinal())).toList());
 
         for (ProviderRole pr : providerRoles) {
             Collection<ServiceProductType> bikeServiceTypes = pr.getKnowledgeDomain().equals(electricBikes) ? this.eBikeServiceTypes.values() : this.bikeServiceTypes.values();
