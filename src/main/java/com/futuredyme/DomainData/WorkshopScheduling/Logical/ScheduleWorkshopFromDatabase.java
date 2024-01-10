@@ -1,7 +1,9 @@
-package com.futuredyme.DomainData.WorkshopScheduling;
+package com.futuredyme.DomainData.WorkshopScheduling.Logical;
 
 import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Algorithms.QueueTree.PreComputedQueueProcessor;
+import com.futuredyme.DomainData.WorkshopScheduling.Entities.ScheduleEvent;
+import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkshopTask;
 import com.futuredyme.GenericData.PhysicalEntities.Party.PartyProxy;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderAvailability;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
@@ -14,7 +16,6 @@ import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
 import com.futuredyme.GenericData.Services.ServiceProductType;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
 import jakarta.annotation.PostConstruct;
-import org.hibernate.HibernateException;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
@@ -27,7 +28,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @Component
 @Profile("build-schedules")

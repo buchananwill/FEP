@@ -1,16 +1,14 @@
-package com.futuredyme.DomainData.WorkshopScheduling;
+package com.futuredyme.DomainData.WorkshopScheduling.Logical;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskBatch;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
-import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.Algorithms.QueueTree.WorkerPoolManager;
-import com.futuredyme.GenericData.Services.ServiceProductType;
+import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkshopTask;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class WorkshopTaskQueueBuilder implements TaskQueueBuilder<WorkshopSeriesBuilder, WorkshopTime> {
 

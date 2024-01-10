@@ -1,6 +1,6 @@
-package com.futuredyme.DomainData.WorkshopScheduling;
+package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 
-import jakarta.persistence.criteria.CriteriaBuilder;
+import com.futuredyme.DomainData.WorkshopScheduling.Entities.ScheduleEvent;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;

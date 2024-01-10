@@ -1,6 +1,6 @@
 package com.futuredyme.GenericData.ServiceScheduling;
 
-import com.futuredyme.DomainData.WorkshopScheduling.ScheduleEvent;
+import com.futuredyme.DomainData.WorkshopScheduling.Entities.ScheduleEvent;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;

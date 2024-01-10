@@ -1,5 +1,6 @@
-package com.futuredyme.DomainData.WorkshopScheduling;
+package com.futuredyme.DomainData.WorkshopScheduling.Entities;
 
+import com.futuredyme.DomainData.WorkshopScheduling.Entities.ScheduleEvent;
 import jakarta.persistence.*;
 
 import java.util.LinkedHashSet;

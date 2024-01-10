@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound;
 
-import com.futuredyme.DomainData.WorkshopScheduling.ScheduleEvent;
-import com.futuredyme.DomainData.WorkshopScheduling.WorkshopTask;
+import com.futuredyme.DomainData.WorkshopScheduling.Entities.ScheduleEvent;
+import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkshopTask;
 import com.futuredyme.GenericData.CarouselScheduling.CarouselGroup;
 import com.futuredyme.GenericData.CarouselScheduling.CarouselOption;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.QueueTreeNode;

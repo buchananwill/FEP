@@ -1,6 +1,6 @@
 package com.futuredyme.Sandbox.CycleWorkshopGenerators;
 
-import com.futuredyme.DomainData.WorkshopScheduling.WorkshopTask;
+import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkshopTask;
 import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
 import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
 

@@ -6,7 +6,7 @@ import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.BuildMetric;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.QueueTreeNode;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleMetric;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
-import com.futuredyme.DomainData.WorkshopScheduling.*;
+import com.futuredyme.DomainData.WorkshopScheduling.Entities.*;
 import com.futuredyme.GenericData.CarouselScheduling.*;
 import com.futuredyme.GenericData.PhysicalEntities.Party.*;
 import com.futuredyme.GenericData.PhysicalEntities.PartyRelationships.HierarchicalPartyRelationship;

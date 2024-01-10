@@ -1,10 +1,9 @@
-package com.futuredyme.DomainData.WorkshopScheduling;
+package com.futuredyme.DomainData.WorkshopScheduling.Logical;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskCost;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderAvailability;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 

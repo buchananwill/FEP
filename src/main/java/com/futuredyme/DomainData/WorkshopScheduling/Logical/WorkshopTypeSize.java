@@ -1,4 +1,4 @@
-package com.futuredyme.DomainData.WorkshopScheduling;
+package com.futuredyme.DomainData.WorkshopScheduling.Logical;
 
 import com.futuredyme.GenericData.Services.ServiceProductType;
 

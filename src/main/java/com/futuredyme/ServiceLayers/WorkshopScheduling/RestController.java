@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling;
 
-import com.futuredyme.DomainData.WorkshopScheduling.ScheduleEventDto;
+import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.ScheduleEventDto;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.*;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.*;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Services.EventsService;

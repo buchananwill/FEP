@@ -1,4 +1,4 @@
-package com.futuredyme.DomainData.WorkshopScheduling;
+package com.futuredyme.DomainData.WorkshopScheduling.Entities;
 
 import com.futuredyme.GenericData.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
