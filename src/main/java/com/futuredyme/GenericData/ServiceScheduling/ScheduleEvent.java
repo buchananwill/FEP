@@ -33,6 +33,12 @@ public class ScheduleEvent {
     @Column(name = "event_start", nullable = false)
     private LocalDateTime eventStart;
 
+    @OneToOne(fetch = FetchType.EAGER, cascade = {CascadeType.ALL})
+    private EventBoundaryStart eventBoundaryStart;
+
+    @OneToOne(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    private EventBoundaryEnd eventBoundaryEnd;
+
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.REMOVE}, optional = false)
     @JoinColumn(name = "event_reason_id", nullable = false)
     private EventReason eventReason;
@@ -43,6 +49,32 @@ public class ScheduleEvent {
 
     @OneToMany(mappedBy = "scheduleEvent", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ScheduleEventAttendance> scheduleEventAttendances = new LinkedHashSet<>();
+
+    public ScheduleEvent(Schedule schedule, CycleSubspanGroup cycleSubspanGroup) {
+
+        this.id = UUID.randomUUID();
+        this.schedule = schedule;
+        LocalDateTime fromDate = schedule.getFromDate();
+        ArrayList<CycleSubspanJoin> cycleSubspanJoins = new ArrayList<>(cycleSubspanGroup.getCycleSubspanJoins());
+        cycleSubspanJoins.sort(Comparator.naturalOrder());
+        Integer size = cycleSubspanGroup.getSize();
+        CycleSubspan firstSubspan = cycleSubspanJoins.get(0).getCycleSubspan();
+        CycleSubspan lastSubspan = cycleSubspanJoins.get(size - 1).getCycleSubspan();
+        int daysOffsetInSeconds = firstSubspan.getZeroIndexedCycleDay() * TimetableQuery.SECONDS_IN_A_DAY;
+        LocalDateTime dayStart = fromDate.plusSeconds(daysOffsetInSeconds);
+        LocalTime startTime = firstSubspan.getStartTime();
+        LocalTime endTime = lastSubspan.getEndTime();
+        LocalDateTime eventStartTime = dayStart.plusHours(startTime.getHour()).plusMinutes(startTime.getMinute());
+        LocalDateTime eventEndTime = dayStart.plusHours(endTime.getHour()).plusMinutes(endTime.getMinute());
+        setEventStart(eventStartTime);
+        setEventEnd(eventEndTime);
+    }
+
+    /**
+     * For Hibernate
+     * */
+    protected ScheduleEvent() {
+    }
 
     public String getDescription() {
         return description;
@@ -84,33 +116,6 @@ public class ScheduleEvent {
         this.name = name;
     }
 
-    /**
-     * For Hibernate
-     * */
-    protected ScheduleEvent() {
-    }
-
-
-    public ScheduleEvent(Schedule schedule, CycleSubspanGroup cycleSubspanGroup) {
-
-        this.id = UUID.randomUUID();
-        this.schedule = schedule;
-        LocalDateTime fromDate = schedule.getFromDate();
-        ArrayList<CycleSubspanJoin> cycleSubspanJoins = new ArrayList<>(cycleSubspanGroup.getCycleSubspanJoins());
-        cycleSubspanJoins.sort(Comparator.naturalOrder());
-        Integer size = cycleSubspanGroup.getSize();
-        CycleSubspan firstSubspan = cycleSubspanJoins.get(0).getCycleSubspan();
-        CycleSubspan lastSubspan = cycleSubspanJoins.get(size - 1).getCycleSubspan();
-        int daysOffsetInSeconds = firstSubspan.getZeroIndexedCycleDay() * TimetableQuery.SECONDS_IN_A_DAY;
-        LocalDateTime dayStart = fromDate.plusSeconds(daysOffsetInSeconds);
-        LocalTime startTime = firstSubspan.getStartTime();
-        LocalTime endTime = lastSubspan.getEndTime();
-        LocalDateTime eventStartTime = dayStart.plusHours(startTime.getHour()).plusMinutes(startTime.getMinute());
-        LocalDateTime eventEndTime = dayStart.plusHours(endTime.getHour()).plusMinutes(endTime.getMinute());
-        this.eventStart = eventStartTime;
-        this.eventEnd = eventEndTime;
-    }
-
     public UUID getId() {
         return id;
     }
@@ -125,6 +130,32 @@ public class ScheduleEvent {
 
     public void setEventEnd(LocalDateTime eventEnd) {
         this.eventEnd = eventEnd;
+        setEventBoundaryEnd(new EventBoundaryEnd(this, eventEnd));
+    }
+
+    @PrePersist
+    public void validateBoundaries() {
+        EventBoundary startEventBoundary = getEventBoundaryStart();
+        EventBoundary endEventBoundary = getEventBoundaryEnd();
+        if (startEventBoundary.getInstant().isAfter(endEventBoundary.getInstant()))
+            throw new IllegalStateException("Event start must be before event end.");
+
+    }
+
+    public EventBoundary getEventBoundaryStart() {
+        return eventBoundaryStart;
+    }
+
+    public EventBoundary getEventBoundaryEnd() {
+        return eventBoundaryEnd;
+    }
+
+    private void setEventBoundaryEnd(EventBoundaryEnd eventBoundaryEnd) {
+        this.eventBoundaryEnd = eventBoundaryEnd;
+    }
+
+    private void setEventBoundaryStart(EventBoundaryStart eventBoundaryStart) {
+        this.eventBoundaryStart = eventBoundaryStart;
     }
 
     public LocalDateTime getEventStart() {
@@ -133,5 +164,6 @@ public class ScheduleEvent {
 
     public void setEventStart(LocalDateTime eventStart) {
         this.eventStart = eventStart;
+        setEventBoundaryStart(new EventBoundaryStart(this, eventStart));
     }
 }
