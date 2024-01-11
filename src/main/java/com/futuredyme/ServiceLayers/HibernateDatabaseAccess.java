@@ -83,6 +83,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(EventBoundary.class)
                 .addAnnotatedClass(EventBoundaryStart.class)
                 .addAnnotatedClass(EventBoundaryEnd.class)
+                .addAnnotatedClass(EventOverlap.class)
                 .addAnnotatedClass(HierarchicalPartyRelationship.class)
                 .addAnnotatedClass(HierarchicalPartyRelationshipType.class)
                 .addAnnotatedClass(HierarchicalPartyRoleRelationship.class)

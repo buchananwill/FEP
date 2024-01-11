@@ -25,6 +25,9 @@ public class ScheduleEvent {
     @Column(name = "description")
     private String description;
 
+    @Column(name = "creation_time", nullable = false)
+    private LocalDateTime creationTime;
+
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "schedule_id", nullable = false)
     private Schedule schedule;
@@ -46,8 +49,12 @@ public class ScheduleEvent {
     @OneToMany(mappedBy = "scheduleEvent", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ScheduleEventAttendance> scheduleEventAttendances = new LinkedHashSet<>();
 
-    public ScheduleEvent(Schedule schedule, CycleSubspanGroup cycleSubspanGroup) {
+    public LocalDateTime getCreationTime() {
+        return creationTime;
+    }
 
+    public ScheduleEvent(Schedule schedule, CycleSubspanGroup cycleSubspanGroup) {
+        this.creationTime = LocalDateTime.now();
         this.id = UUID.randomUUID();
         this.schedule = schedule;
         LocalDateTime fromDate = schedule.getFromDate();
@@ -121,7 +128,7 @@ public class ScheduleEvent {
     }
 
     public LocalDateTime getEventEnd() {
-        return getEventBoundaryStart().getInstant();
+        return getEventBoundaryEnd().getInstant();
     }
 
     public void setEventEnd(LocalDateTime eventEnd) {
@@ -137,11 +144,11 @@ public class ScheduleEvent {
 
     }
 
-    public EventBoundary getEventBoundaryStart() {
+    public EventBoundaryStart getEventBoundaryStart() {
         return eventBoundaryStart;
     }
 
-    public EventBoundary getEventBoundaryEnd() {
+    public EventBoundaryEnd getEventBoundaryEnd() {
         return eventBoundaryEnd;
     }
 
@@ -159,5 +166,9 @@ public class ScheduleEvent {
 
     public void setEventStart(LocalDateTime eventStart) {
         setEventBoundaryStart(new EventBoundaryStart(this, eventStart));
+    }
+
+    public List<EventBoundary> getEventBoundaries() {
+        return List.of(eventBoundaryStart, eventBoundaryEnd);
     }
 }

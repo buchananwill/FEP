@@ -3,9 +3,13 @@ package com.futuredyme.GenericData.ServiceScheduling;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 import java.util.UUID;
 
 @Entity
+@Table(name = "EventBoundary", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_eventboundary_position", columnNames = {"position", "schedule_event_id"})
+})
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @DiscriminatorColumn(name = "position", discriminatorType = DiscriminatorType.CHAR)
 @DiscriminatorValue(value = "A")
@@ -42,6 +46,17 @@ public abstract class EventBoundary {
         setInstant(instant);
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof EventBoundary that)) return false;
+        return Objects.equals(id, that.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
 
     public abstract boolean isStart();
 

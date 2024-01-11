@@ -1,8 +1,9 @@
 package com.futuredyme.DomainData.WorkshopScheduling.Logical;
 
 import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
+import com.futuredyme.Algorithms.HungarianAuction.Combinatorials.ExhaustiveNumericalCombinatorial;
 import com.futuredyme.Algorithms.QueueTree.PreComputedQueueProcessor;
-import com.futuredyme.GenericData.ServiceScheduling.ScheduleEvent;
+import com.futuredyme.GenericData.ServiceScheduling.*;
 import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkshopTask;
 import com.futuredyme.GenericData.PhysicalEntities.Party.PartyProxy;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderAvailability;
@@ -11,8 +12,6 @@ import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceCompetency;
 import com.futuredyme.GenericData.Scheduling.Functions.TimetableQuery;
 import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanJoin;
 import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProduct;
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
 import com.futuredyme.GenericData.Services.ServiceProductType;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
 import jakarta.annotation.PostConstruct;
@@ -23,10 +22,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Component
@@ -39,7 +35,6 @@ public class ScheduleWorkshopFromDatabase {
     LocalDateTime startTime = LocalDateTime.of(2024, 1, 8, 0, 0);
     private WorkshopTaskQueueBuilder workshopTaskQueueBuilder;
     private WorkshopBuildMetricExtractor workshopBuildMetricExtractor;
-
     public ScheduleWorkshopFromDatabase(SessionFactory sessionFactory) {
         this.sessionFactory = sessionFactory;
     }
@@ -78,7 +73,58 @@ public class ScheduleWorkshopFromDatabase {
             scheduleEvents.forEach(session::persist);
             Set<ServiceProduct> serviceProducts = list.stream().map(ServiceProductSeries::getServiceProducts).flatMap(Set::stream).collect(Collectors.toSet());
             serviceProducts.forEach(session::persist);
+            Set<EventOverlap> eventOverlaps = computeOverlaps(scheduleEvents);
+            eventOverlaps.forEach(session::persist);
         }
+    }
+
+    private Set<EventOverlap> computeOverlaps(List<ScheduleEvent> scheduleEvents) {
+        Comparator<EventBoundary> eventBoundaryComparator = (boundary1, boundary2) -> {
+            // Equality case
+            if (boundary1.equals(boundary2)) return 0;
+
+            boolean boundary1isStart = boundary1.isStart();
+            boolean boundary2isStart = boundary2.isStart();
+
+            // Same event case
+            if (boundary1.getScheduleEvent().equals(boundary2.getScheduleEvent())) {
+                return boundary1isStart ? - 1 : 1;
+            }
+
+            LocalDateTime instant1 = boundary1.getInstant();
+            LocalDateTime instant2 = boundary2.getInstant();
+
+            // General case of earlier boundary comes first.
+            if (!instant1.equals(instant2)) {
+                return instant1.compareTo(instant2);
+            }
+
+            // Tie break with the event that was created first if they exactly overlap.
+            if (boundary1isStart==boundary2isStart) {
+                return boundary1.getScheduleEvent().getCreationTime().compareTo(boundary2.getScheduleEvent().getCreationTime());
+            }
+
+            // Otherwise return the boundary which is an end, so events can exactly abut.
+            return boundary2isStart ? -1 : 1;
+        };
+        List<EventBoundary> eventBoundaryList = new ArrayList<>();
+        scheduleEvents.stream().map(ScheduleEvent::getEventBoundaries).forEach(eventBoundaryList::addAll);
+        eventBoundaryList.sort(eventBoundaryComparator);
+        Set<ScheduleEvent> activeEvents = new HashSet<>();
+        Set<EventOverlap> overlaps = new HashSet<>();
+
+        for (EventBoundary eventBoundary : eventBoundaryList) {
+            if (!eventBoundary.isStart())
+                activeEvents.remove(eventBoundary.getScheduleEvent());
+            if (activeEvents.size() > 1) {
+                ScheduleEvent overlappingEvent = eventBoundary.getScheduleEvent();
+                for (ScheduleEvent activeEvent : activeEvents) {
+                    overlaps.add(new EventOverlap(activeEvent, overlappingEvent));
+                }
+            }
+            activeEvents.add(eventBoundary.getScheduleEvent());
+        }
+        return overlaps;
     }
 
     private void prepareBuild(Session session) {
