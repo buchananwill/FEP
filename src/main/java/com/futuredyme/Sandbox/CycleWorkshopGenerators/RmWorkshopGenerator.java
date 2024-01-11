@@ -56,14 +56,18 @@ public class RmWorkshopGenerator implements Consumer<Session> {
         initServiceTypes(session, pedalBikes);
         initServiceTypes(session, electricBikes);
 
+        Comparator<ServiceProductType> knowledgeLevel = Comparator.comparing(type -> type.getKnowledgeLevel().getLevelOrdinal());
 
-        initSchemas(session, bikeServiceTypes.values().stream().sorted(Comparator.comparingInt(spt -> spt.getKnowledgeLevel().getLevelOrdinal())).toList());
-        initSchemas(session, eBikeServiceTypes.values().stream().sorted(Comparator.comparingInt(spt -> spt.getKnowledgeLevel().getLevelOrdinal())).toList());
+        List<ServiceProductType> serviceProductTypeList = bikeServiceTypes.values().stream().sorted(knowledgeLevel).toList();
+        List<ServiceProductType> ebikeSortedList = eBikeServiceTypes.values().stream().sorted(knowledgeLevel).toList();
+
+        initSchemas(session, serviceProductTypeList);
+        initSchemas(session, ebikeSortedList);
 
         for (ProviderRole pr : providerRoles) {
-            Collection<ServiceProductType> bikeServiceTypes = pr.getKnowledgeDomain().equals(electricBikes) ? this.eBikeServiceTypes.values() : this.bikeServiceTypes.values();
+
             int nextInt = random.nextInt(1, 10);
-            for (ServiceProductType value : bikeServiceTypes) {
+            for (ServiceProductType value : serviceProductTypeList) {
                 if (nextInt > 0 || pr.getKnowledgeDomain().equals(electricBikes)) {
                     ServiceCompetency serviceCompetency = new ServiceCompetency(pr)
                             .setCompetencyRating(random.nextFloat(1, 10))
@@ -73,15 +77,14 @@ public class RmWorkshopGenerator implements Consumer<Session> {
                 nextInt = nextInt - 3;
             }
             if (pr.getKnowledgeDomain().equals(electricBikes)) {
-                nextInt = random.nextInt(1,10);
-                for (ServiceProductType value : this.bikeServiceTypes.values()) {
-                    if (nextInt > 0) {
+                
+                for (ServiceProductType value : ebikeSortedList) {
+
                         ServiceCompetency serviceCompetency = new ServiceCompetency(pr)
                                 .setCompetencyRating(random.nextFloat(1, 10))
                                 .setServiceProductType(value);
                         session.persist(serviceCompetency);
-                    }
-                    nextInt = nextInt - 3;
+
                 }
             }
         }
@@ -117,11 +120,11 @@ public class RmWorkshopGenerator implements Consumer<Session> {
         people.forEach(session::persist);
 
         List<ProviderRole> providerRoles = people.stream()
-                .map(person -> new ProviderRole(pedalBikes, person).setName("Mechanic - " + person.getPersonalAndFamilyNames()))
+                .map(person -> new ProviderRole(pedalBikes, person).setName(WorkshopConstants.MECHANIC))
                 .collect(Collectors.toCollection(ArrayList::new));
         Party party = providerRoles.get(providerRoles.size() - 1).getParty();
         providerRoles.remove(providerRoles.size()-1);
-        ProviderRole providerRoleEBikes = new ProviderRole(electricBikes, party).setName("eBike Mechanic - " + party.getName());
+        ProviderRole providerRoleEBikes = new ProviderRole(electricBikes, party).setName(WorkshopConstants.MECHANIC);
         providerRoles.add(providerRoleEBikes);
 
 

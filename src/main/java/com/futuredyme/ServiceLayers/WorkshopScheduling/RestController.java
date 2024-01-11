@@ -1,9 +1,12 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling;
 
+import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.MechanicDto;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.ScheduleEventDto;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.*;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.*;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Services.EventsService;
+import com.futuredyme.ServiceLayers.WorkshopScheduling.Services.MechanicsService;
+import com.futuredyme.ServiceProductTypeDto;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
@@ -17,10 +20,13 @@ import java.util.List;
 public class RestController {
 
 
+    private final WorkshopService workshopService;
 
-    public RestController(StudentService studentService, ScheduleService scheduleService, ElectiveService electiveService, EventsService eventsService, AuthenticationService authenticationService, PremisesService premisesService, AcademicDataService academicDataService, CycleMetricsService cycleMetricsService) {
+    public RestController(StudentService studentService, ScheduleService scheduleService, ElectiveService electiveService, WorkshopService workshopService, MechanicsService mechanicsService, EventsService eventsService, AuthenticationService authenticationService, PremisesService premisesService, AcademicDataService academicDataService, CycleMetricsService cycleMetricsService) {
         this.studentService = studentService;
         this.scheduleService = scheduleService;
+        this.workshopService = workshopService;
+        this.mechanicsService = mechanicsService;
         this.eventsService = eventsService;
 
         this.authenticationService = authenticationService;
@@ -33,6 +39,7 @@ public class RestController {
 
     private final ScheduleService scheduleService;
 
+    private final MechanicsService mechanicsService;
 
     private final EventsService eventsService;
     private final AuthenticationService authenticationService;
@@ -63,6 +70,16 @@ public class RestController {
             return eventsService.getAllScheduleEvents();
         else
             return eventsService.getAllEventsByPartyId(partyId);
+    }
+
+    @GetMapping(value = "/mechanics")
+    public List<MechanicDto> getAllMechanics() {
+        return mechanicsService.getAllMechanics();
+    }
+
+    @GetMapping(value = "/service-product-types")
+    public List<ServiceProductTypeDto> getAllServiceProductTypes() {
+        return workshopService.getAllServiceProductTypes();
     }
 
 

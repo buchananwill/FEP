@@ -31,4 +31,5 @@ public class EventsService {
             return scheduleEventsByPartyId.stream().map(ScheduleEventDto::extract).toList();
         }
     }
+
 }

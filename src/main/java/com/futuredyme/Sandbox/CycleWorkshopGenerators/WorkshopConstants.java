@@ -13,4 +13,5 @@ public class WorkshopConstants {
     public static final String COMPLETED_SERVICE = "Completed Service";
     public static final String ELECTRIC_BIKES = "Electric Bikes";
     public static final String GOLD = "Gold";
+    public static final String MECHANIC = "Mechanic";
 }

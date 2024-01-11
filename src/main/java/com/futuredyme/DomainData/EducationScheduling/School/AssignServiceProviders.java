@@ -70,7 +70,7 @@ public class AssignServiceProviders {
             Set<Integer> knowledgeDomainIdSet = serviceProductTypesByIdSet.stream().map(ServiceProductType::getKnowledgeDomain).map(KnowledgeDomain::getId).collect(Collectors.toSet());
 
             // No government and politics teachers for some reason??
-            List<ProviderRole> servicePersonProvidersByKnowledgeDomainIdSet = HibernateQuery.findServicePersonProvidersByKnowledgeDomainIdSet(session, knowledgeDomainIdSet);
+            List<ProviderRole> servicePersonProvidersByKnowledgeDomainIdSet = HibernateQuery.findPersonProvidersByKnowledgeDomainIdSet(session, knowledgeDomainIdSet);
 
             Map<KnowledgeDomain, List<ProviderRole>> collect = servicePersonProvidersByKnowledgeDomainIdSet.stream().collect(Collectors.groupingBy(ProviderRole::getKnowledgeDomain));
 

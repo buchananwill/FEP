@@ -190,7 +190,7 @@ public class HibernateQuery {
                 .getResultList();
     }
 
-    public static List<ProviderRole> findServicePersonProvidersByKnowledgeDomainIdSet(Session session, Set<Integer> knowledgeDomainIdSet) {
+    public static List<ProviderRole> findPersonProvidersByKnowledgeDomainIdSet(Session session, Set<Integer> knowledgeDomainIdSet) {
         RootGraph<ProviderRole> entityGraph = session.createEntityGraph(ProviderRole.class, "providerPartyRole.subgraph");
         return session.createSelectionQuery("select ppr from ProviderRole ppr " +
                 "join KnowledgeDomain kd on ppr.knowledgeDomain = kd " +
@@ -503,6 +503,18 @@ public class HibernateQuery {
                         "join ScheduleEventAttendance sea on sea.scheduleEvent = se " +
                         "where sea.party.id = :partyId", ScheduleEvent.class)
                 .setParameter("partyId", partyId)
+                .getResultList();
+    }
+
+    public static List<ProviderRole> findProviderRolesByName(Session session, String name) {
+        return session.createSelectionQuery("from ProviderRole pr " +
+                "where pr.name = :name", ProviderRole.class)
+                .setParameter("name", name)
+                .getResultList();
+    }
+
+    public static List<ServiceProductType> findAllServiceProductTypes(Session session) {
+        return session.createSelectionQuery("from ServiceProductType ", ServiceProductType.class)
                 .getResultList();
     }
 }
