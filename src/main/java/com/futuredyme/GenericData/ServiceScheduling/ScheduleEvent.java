@@ -28,10 +28,6 @@ public class ScheduleEvent {
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "schedule_id", nullable = false)
     private Schedule schedule;
-    @Column(name = "event_end", nullable = false)
-    private LocalDateTime eventEnd;
-    @Column(name = "event_start", nullable = false)
-    private LocalDateTime eventStart;
 
     @OneToOne(fetch = FetchType.EAGER, cascade = {CascadeType.ALL})
     private EventBoundaryStart eventBoundaryStart;
@@ -125,11 +121,10 @@ public class ScheduleEvent {
     }
 
     public LocalDateTime getEventEnd() {
-        return eventEnd;
+        return getEventBoundaryStart().getInstant();
     }
 
     public void setEventEnd(LocalDateTime eventEnd) {
-        this.eventEnd = eventEnd;
         setEventBoundaryEnd(new EventBoundaryEnd(this, eventEnd));
     }
 
@@ -159,11 +154,10 @@ public class ScheduleEvent {
     }
 
     public LocalDateTime getEventStart() {
-        return eventStart;
+        return getEventBoundaryStart().getInstant();
     }
 
     public void setEventStart(LocalDateTime eventStart) {
-        this.eventStart = eventStart;
         setEventBoundaryStart(new EventBoundaryStart(this, eventStart));
     }
 }
