@@ -4,9 +4,11 @@ import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.MechanicDto;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.ScheduleEventDto;
 import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.*;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.*;
+import com.futuredyme.ServiceLayers.WorkshopScheduling.Services.CustomerService;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Services.EventsService;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Services.MechanicsService;
 import com.futuredyme.ServiceProductTypeDto;
+import com.futuredyme.UserRoleDto;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
@@ -22,8 +24,8 @@ public class RestController {
 
     private final WorkshopService workshopService;
 
-    public RestController(StudentService studentService, ScheduleService scheduleService, ElectiveService electiveService, WorkshopService workshopService, MechanicsService mechanicsService, EventsService eventsService, AuthenticationService authenticationService, PremisesService premisesService, AcademicDataService academicDataService, CycleMetricsService cycleMetricsService) {
-        this.studentService = studentService;
+    public RestController(CustomerService customerService, ScheduleService scheduleService, ElectiveService electiveService, WorkshopService workshopService, MechanicsService mechanicsService, EventsService eventsService, AuthenticationService authenticationService, PremisesService premisesService, AcademicDataService academicDataService, CycleMetricsService cycleMetricsService) {
+        this.customerService = customerService;
         this.scheduleService = scheduleService;
         this.workshopService = workshopService;
         this.mechanicsService = mechanicsService;
@@ -35,7 +37,7 @@ public class RestController {
         this.cycleMetricsService = cycleMetricsService;
     }
 
-    private final StudentService studentService;
+    private final CustomerService customerService;
 
     private final ScheduleService scheduleService;
 
@@ -52,13 +54,13 @@ public class RestController {
 
 
 
-    @GetMapping(value = "/students", produces = MediaType.APPLICATION_JSON_VALUE)
-    public List<StudentDTO> getStudents(@RequestParam(value = "q", required = false) String q) {
+    @GetMapping(value = "/customers", produces = MediaType.APPLICATION_JSON_VALUE)
+    public List<UserRoleDto> getStudents(@RequestParam(value = "q", required = false) String q) {
         System.out.println("Param: " + q);
         if (q != null && !q.isEmpty()) {
-            return studentService.getStudentsByFirstOrLastName(q);
+            return customerService.getStudentsByFirstOrLastName(q);
         } else {
-            return studentService.getStudents();
+            return customerService.getCustomers();
         }
 
     }

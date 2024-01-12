@@ -23,10 +23,13 @@ import java.util.Random;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
+import static com.futuredyme.Sandbox.CycleWorkshopGenerators.WorkshopConstants.BICYCLES;
 import static com.futuredyme.Sandbox.CycleWorkshopGenerators.WorkshopConstants.BRONZE_BICYCLE_SERVICE;
 
 @Component
 public class RmUserGenerator implements Consumer<Session> {
+
+
 
     @Bean
     public static RmUserGenerator getRmUserGenerator() {
@@ -44,14 +47,14 @@ public class RmUserGenerator implements Consumer<Session> {
         people.forEach(session::persist);
         ServiceCategory bikeServices = session.createSelectionQuery("from ServiceCategory sc " +
                         "where sc.name = :bikeServices", ServiceCategory.class)
-                .setParameter("bikeServices", "Bicycles")
+                .setParameter("bikeServices", BICYCLES)
                 .getSingleResult();
         List<ServiceProductSeriesSchema> allServiceProductSeriesSchemas = HibernateQuery.findAllServiceProductSeriesSchemas(session);
 
         int numberOfSchemas = allServiceProductSeriesSchemas.size();
         ServiceProductSeriesSchema bronzeBikeService = HibernateQuery.getUniquelyNamedEntityByName(session, BRONZE_BICYCLE_SERVICE, ServiceProductSeriesSchema.class);
 
-        List<UserRole> userRoles = people.stream().map(person -> new UserRole(bikeServices, person).setName("Customer - " + person.getPersonalAndFamilyNames())).toList();
+        List<UserRole> userRoles = people.stream().map(person -> new UserRole(bikeServices, person).setName(WorkshopConstants.CUSTOMER)).toList();
         userRoles.forEach(session::persist);
         Map<Party, UserRole> partyUserRoleMap = userRoles.stream().collect(Collectors.toMap(
                 UserRole::getParty,
@@ -59,7 +62,7 @@ public class RmUserGenerator implements Consumer<Session> {
         ));
         LocalDateTime twoWeeksFromNow = LocalDateTime.now().plusHours(24 * 14);
         LocalDateTime fourWeeksFromNow = LocalDateTime.now().plusHours(24 * 28);
-        AssetType bicyle = new AssetType("Bicyle", true, false, null);
+        AssetType bicyle = new AssetType(WorkshopConstants.BICYCLE, true, false, null);
         List<Asset> assetList = userRoles.stream().map(
                 userRole -> new Asset(
                         userRole.getParty().getName() + " - bicycle",
