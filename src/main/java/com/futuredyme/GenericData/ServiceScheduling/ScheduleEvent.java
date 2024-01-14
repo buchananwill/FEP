@@ -1,9 +1,9 @@
 package com.futuredyme.GenericData.ServiceScheduling;
 
-import com.futuredyme.GenericData.Scheduling.Functions.TimetableQuery;
-import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
-import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanGroup;
-import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanJoin;
+import com.futuredyme.GenericData.Timetables.Functions.TimetableQuery;
+import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
+import com.futuredyme.GenericData.Timetables.Models.CycleSubspanGroup;
+import com.futuredyme.GenericData.Timetables.Models.CycleSubspanJoin;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;

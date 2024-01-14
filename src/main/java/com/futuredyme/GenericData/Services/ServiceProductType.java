@@ -1,7 +1,6 @@
 package com.futuredyme.GenericData.Services;
 
 import com.futuredyme.GenericData.PhysicalEntities.CircularHierarchyException;
-import com.futuredyme.GenericData.Scheduling.EntityGraphNames;
 import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
@@ -16,7 +15,7 @@ import java.util.stream.Collectors;
 
 
 @NamedEntityGraph(
-        name = EntityGraphNames.SERVICE_PRODUCT_TYPE,
+        name = ServiceProductType.SERVICE_PRODUCT_TYPE,
         attributeNodes = {
                 @NamedAttributeNode(value = "name"),
                 @NamedAttributeNode(value = "serviceCategory",subgraph = "serviceCategory.subgraph"),
@@ -64,6 +63,7 @@ import java.util.stream.Collectors;
 @Table(name = "service_product_type")
 public class ServiceProductType {
 
+    public static final String SERVICE_PRODUCT_TYPE = "serviceProductType";
     @Basic
     String name;
 

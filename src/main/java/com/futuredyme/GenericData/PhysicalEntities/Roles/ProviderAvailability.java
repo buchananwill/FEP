@@ -1,7 +1,7 @@
 package com.futuredyme.GenericData.PhysicalEntities.Roles;
 
 import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
-import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
+import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
 import jakarta.persistence.*;
 
 @Entity

@@ -19,9 +19,9 @@ import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.PartyRole;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceRequirement;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
-import com.futuredyme.GenericData.Scheduling.Functions.TimetableQuery;
-import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
-import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanJoin;
+import com.futuredyme.GenericData.Timetables.Functions.TimetableQuery;
+import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
+import com.futuredyme.GenericData.Timetables.Models.CycleSubspanJoin;
 import com.futuredyme.GenericData.CarouselScheduling.CarouselOrderItem;
 import com.futuredyme.GenericData.ServiceScheduling.Schedule;
 import com.futuredyme.GenericData.Schema.DeliveryAllocation;
@@ -37,11 +37,11 @@ import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
 import com.futuredyme.Sandbox.JuddFixedCycles;
-import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.AllSubjectsContactTimeDTO;
-import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.NamedNumberRecord;
-import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.SubjectContactTimeDTO;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.AcademicDataService;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.AllSubjectsContactTimeDTO;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.NamedNumberRecord;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.SubjectContactTimeDTO;
+import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.AcademicDataService;
 import jakarta.annotation.PostConstruct;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -215,7 +215,7 @@ public class BuildTimetableFromDatabase {
 
         Map<ServiceProductType, Set<ServiceProductSeriesSchema>> serviceProductSchemasByServiceProductType = HibernateQuery.findServiceProductSchemasByServiceProductType(openSession, subjectProductTypeSet);
 
-        List<UserRole> studentRoleList = HibernateQuery.getStudentRoles(openSession);
+        List<UserRole> studentRoleList = HibernateQuery.findStudentRoles(openSession);
 
         Set<UserRole> userRoles = new HashSet<>(studentRoleList);
 

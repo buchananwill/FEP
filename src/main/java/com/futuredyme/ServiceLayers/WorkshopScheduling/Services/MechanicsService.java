@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Services;
 
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
+import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.MechanicDto;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;

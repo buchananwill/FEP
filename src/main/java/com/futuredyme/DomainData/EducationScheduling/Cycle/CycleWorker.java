@@ -1,10 +1,9 @@
 package com.futuredyme.DomainData.EducationScheduling.Cycle;
 
-import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
+import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskCost;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 

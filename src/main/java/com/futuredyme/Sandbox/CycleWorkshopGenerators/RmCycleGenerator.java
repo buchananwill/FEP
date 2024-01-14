@@ -1,10 +1,8 @@
 package com.futuredyme.Sandbox.CycleWorkshopGenerators;
 
-import com.futuredyme.GenericData.Scheduling.Models.Cycle;
+import com.futuredyme.GenericData.Timetables.Models.Cycle;
 import com.futuredyme.Sandbox.CycleModelGenerator;
 import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.Transaction;
 import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Component;
 

@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling;
 
 import com.futuredyme.GenericData.Services.ServiceProductType;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
+import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
 import com.futuredyme.ServiceProductTypeDto;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;

@@ -18,7 +18,7 @@ import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.Hierarchica
 import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.HierarchicalPartyRoleRelationshipType;
 import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.*;
-import com.futuredyme.GenericData.Scheduling.Models.*;
+import com.futuredyme.GenericData.Timetables.Models.*;
 import com.futuredyme.GenericData.Schema.DeliveryAllocation;
 import com.futuredyme.GenericData.Schema.DeliveryAllocationSize;
 import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;

@@ -2,7 +2,7 @@ package com.futuredyme.ServiceLayers.WorkshopScheduling.Services;
 
 import com.futuredyme.GenericData.ServiceScheduling.ScheduleEvent;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.ScheduleEventDto;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
+import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.springframework.stereotype.Service;

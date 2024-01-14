@@ -6,8 +6,8 @@ import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain
 import com.futuredyme.DomainData.EducationScheduling.Filters;
 
 import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
-import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanGroup;
-import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
+import com.futuredyme.GenericData.Timetables.Models.CycleSubspanGroup;
+import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;

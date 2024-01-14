@@ -4,8 +4,8 @@ import com.futuredyme.GenericData.CarouselScheduling.*;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.StudentService;
+import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.StudentService;
 import org.hibernate.Session;
 
 import java.util.*;

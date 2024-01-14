@@ -8,7 +8,7 @@ import com.futuredyme.GenericData.ServiceScheduling.ScheduleEventAttendance;
 import com.futuredyme.DomainData.WorkshopScheduling.Entities.ScheduleWorkshopTime;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderAvailability;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceCompetency;
-import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanGroup;
+import com.futuredyme.GenericData.Timetables.Models.CycleSubspanGroup;
 import com.futuredyme.GenericData.ServiceScheduling.Schedule;
 
 import java.time.ZoneOffset;

@@ -7,10 +7,10 @@ import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceRequirement;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
-import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
 import com.futuredyme.Sandbox.CycleWorkshopGenerators.WorkshopConstants;
-import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.StudentDTO;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.StudentDTO;
+import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
+import com.futuredyme.ServiceLayers.Inbound.Utils;
 import com.futuredyme.UserRoleDto;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -24,8 +24,8 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery.addUserRoleEntityGraph;
-import static com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery.getDisplayNameFromList;
+import static com.futuredyme.ServiceLayers.Inbound.Utils.getUserRoleEntityGraph;
+import static com.futuredyme.ServiceLayers.Inbound.Utils.getDisplayNameFromList;
 
 @Service
 public class CustomerService {
@@ -41,7 +41,7 @@ public class CustomerService {
         Transaction tx = null;
         try (Session session = sessionFactory.openSession()) {
             tx = session.beginTransaction();
-            List<UserRole> customerRoles = HibernateQuery.getUserRolesByName(session, WorkshopConstants.CUSTOMER);
+            List<UserRole> customerRoles = HibernateQuery.findUserRolesByName(session, WorkshopConstants.CUSTOMER);
             customerRoles.stream().map(UserRoleDto::new).forEach(customerDtoList::add);
         } catch (Exception e) {
             System.out.println(e);
@@ -54,11 +54,11 @@ public class CustomerService {
         Transaction tx = null;
         try (Session session = sessionFactory.openSession()) {
             tx = session.beginTransaction();
-            List<PersonNameJoin> personNameJoinsByNameValue = HibernateQuery.getPersonNameJoinsByNameValue(session, nameValue);
+            List<PersonNameJoin> personNameJoinsByNameValue = HibernateQuery.findPersonNameJoinsByNameValue(session, nameValue);
             Map<Integer, List<PersonNameJoin>> partyIdToPnjListMap = personNameJoinsByNameValue.stream().collect(Collectors.groupingBy(personNameJoin -> personNameJoin.getPerson().getId()));
             List<PersonNameJoin> firstAndLastNamesByPartyIds = HibernateQuery.findFirstAndLastNamesByPartyIds(session, partyIdToPnjListMap.keySet());
             Map<Integer, List<PersonNameJoin>> firstAndLastNamesByPersonId = firstAndLastNamesByPartyIds.stream().collect(Collectors.groupingBy(personNameJoin -> personNameJoin.getPerson().getId()));
-            List<UserRole> userRolesByPartyIdSet = HibernateQuery.getUserRolesByPartyIdSet(session, partyIdToPnjListMap.keySet());
+            List<UserRole> userRolesByPartyIdSet = HibernateQuery.findUserRolesByPartyIdSet(session, partyIdToPnjListMap.keySet());
             List<UserRole> customerRoles = userRolesByPartyIdSet.stream().filter(userRole -> userRole.getName().equals(WorkshopConstants.CUSTOMER)).toList();
             Map<Integer, List<PersonNameJoin>> userIdToPersonNameJoinListMap = customerRoles.stream().collect(Collectors.toMap(
                     UserRole::getId,
@@ -81,7 +81,7 @@ public class CustomerService {
                 UserRole::getId,
                 role -> role.getParty().getId()
         ));
-        Map<Integer, List<PersonNameJoin>> partyIdToNameMap = HibernateQuery.getPartyIdToNameMap(session, roleIdPartyIdMap);
+        Map<Integer, List<PersonNameJoin>> partyIdToNameMap = Utils.getPartyIdToNameMap(session, roleIdPartyIdMap);
 
         Map<Integer, List<PersonNameJoin>> userIdToPersonNameListMap = studentRoles.stream().collect(Collectors.toMap(
                 UserRole::getId,
@@ -135,7 +135,7 @@ public class CustomerService {
                 .setParameter("knowledgeLevel", knowledgeLevel);
 
 
-        return addUserRoleEntityGraph(userPartyRoles, session).getResultList();
+        return getUserRoleEntityGraph(userPartyRoles, session).getResultList();
     }
 
     public static int convertYearGroupIntToEntryYear(Integer yearGroupRankInt) {

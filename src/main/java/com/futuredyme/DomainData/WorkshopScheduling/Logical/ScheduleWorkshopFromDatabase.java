@@ -1,7 +1,6 @@
 package com.futuredyme.DomainData.WorkshopScheduling.Logical;
 
 import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
-import com.futuredyme.Algorithms.HungarianAuction.Combinatorials.ExhaustiveNumericalCombinatorial;
 import com.futuredyme.Algorithms.QueueTree.PreComputedQueueProcessor;
 import com.futuredyme.GenericData.ServiceScheduling.*;
 import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkshopTask;
@@ -9,11 +8,11 @@ import com.futuredyme.GenericData.PhysicalEntities.Party.PartyProxy;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderAvailability;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceCompetency;
-import com.futuredyme.GenericData.Scheduling.Functions.TimetableQuery;
-import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanJoin;
+import com.futuredyme.GenericData.Timetables.Functions.TimetableQuery;
+import com.futuredyme.GenericData.Timetables.Models.CycleSubspanJoin;
 import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.GenericData.Services.ServiceProductType;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
+import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
 import jakarta.annotation.PostConstruct;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;

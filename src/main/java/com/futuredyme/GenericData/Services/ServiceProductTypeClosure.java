@@ -1,6 +1,5 @@
 package com.futuredyme.GenericData.Services;
 
-import com.futuredyme.GenericData.Scheduling.EntityGraphNames;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
@@ -8,7 +7,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Objects;
 
 @NamedEntityGraph(
-        name = EntityGraphNames.SERVICE_PRODUCT_TYPE_CLOSURE,
+        name = ServiceProductTypeClosure.SERVICE_PRODUCT_TYPE_CLOSURE,
         attributeNodes = {
                 @NamedAttributeNode(value = "ancestor"),
                 @NamedAttributeNode(value = "descendant", subgraph = "descendant.subgraph"),
@@ -44,6 +43,7 @@ import java.util.Objects;
 )
 @Entity
 public class ServiceProductTypeClosure {
+    public static final String SERVICE_PRODUCT_TYPE_CLOSURE = "serviceProductTypeClosure";
     @Id
     @GeneratedValue
     private Integer id;

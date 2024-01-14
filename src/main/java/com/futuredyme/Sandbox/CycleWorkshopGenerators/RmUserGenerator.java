@@ -11,7 +11,7 @@ import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.GenericData.Services.ServiceCategory;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Inbound.HibernateQuery;
+import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
 import org.hibernate.Session;
 import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Component;
@@ -52,7 +52,7 @@ public class RmUserGenerator implements Consumer<Session> {
         List<ServiceProductSeriesSchema> allServiceProductSeriesSchemas = HibernateQuery.findAllServiceProductSeriesSchemas(session);
 
         int numberOfSchemas = allServiceProductSeriesSchemas.size();
-        ServiceProductSeriesSchema bronzeBikeService = HibernateQuery.getUniquelyNamedEntityByName(session, BRONZE_BICYCLE_SERVICE, ServiceProductSeriesSchema.class);
+        ServiceProductSeriesSchema bronzeBikeService = HibernateQuery.findUniquelyNamedEntityByName(session, BRONZE_BICYCLE_SERVICE, ServiceProductSeriesSchema.class);
 
         List<UserRole> userRoles = people.stream().map(person -> new UserRole(bikeServices, person).setName(WorkshopConstants.CUSTOMER)).toList();
         userRoles.forEach(session::persist);

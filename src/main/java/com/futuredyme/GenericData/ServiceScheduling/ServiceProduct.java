@@ -2,8 +2,8 @@ package com.futuredyme.GenericData.ServiceScheduling;
 
 import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
-import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
-import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanGroup;
+import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
+import com.futuredyme.GenericData.Timetables.Models.CycleSubspanGroup;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
 

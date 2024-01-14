@@ -1,6 +1,7 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling;
 
-import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.*;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.*;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.*;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.*;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.MediaType;

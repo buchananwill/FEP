@@ -8,7 +8,7 @@ import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.StudentService;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.StudentService;
 
 import java.util.*;
 import java.util.stream.Collectors;

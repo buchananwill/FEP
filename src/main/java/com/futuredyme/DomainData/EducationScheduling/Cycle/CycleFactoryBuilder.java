@@ -1,7 +1,6 @@
 package com.futuredyme.DomainData.EducationScheduling.Cycle;
 
 import com.futuredyme.GenericData.CarouselScheduling.Carousel;
-import com.futuredyme.GenericData.ServiceScheduling.Schedule;
 import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.DomainData.EducationScheduling.AllocationData;
 import com.futuredyme.DomainData.EducationScheduling.Boxes.AbstractCycleBox;
@@ -13,7 +12,7 @@ import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
 import com.futuredyme.DomainData.EducationScheduling.School.AllocationType;
 import com.futuredyme.DomainData.EducationScheduling.School.CourseCache;
 import com.futuredyme.DomainData.EducationScheduling.School.FixedCycles;
-import com.futuredyme.GenericData.Scheduling.Functions.TimetableQuery;
+import com.futuredyme.GenericData.Timetables.Functions.TimetableQuery;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 import org.jetbrains.annotations.NotNull;
 

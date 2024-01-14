@@ -3,7 +3,7 @@ package com.futuredyme.GenericData.ServiceScheduling;
 
 import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
-import com.futuredyme.GenericData.Scheduling.Models.CycleSubspan;
+import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
 import jakarta.persistence.*;
 
 import java.util.Objects;

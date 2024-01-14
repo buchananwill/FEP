@@ -2,7 +2,7 @@ package com.futuredyme.DomainData.EducationScheduling.Cycle.AllocationCostFuncti
 
 import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.SubjectConcurrencySnapshot;
-import com.futuredyme.GenericData.Scheduling.Models.CycleSubspanGroup;
+import com.futuredyme.GenericData.Timetables.Models.CycleSubspanGroup;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import org.jetbrains.annotations.NotNull;
 
