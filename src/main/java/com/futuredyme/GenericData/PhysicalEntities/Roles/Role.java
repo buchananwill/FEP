@@ -2,7 +2,7 @@ package com.futuredyme.GenericData.PhysicalEntities.Roles;
 
 import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
 import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
-import com.futuredyme.GenericData.ServiceScheduling.Calendar;
+import com.futuredyme.GenericData.Calendar.Calendar;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;

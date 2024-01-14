@@ -11,7 +11,7 @@ import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceRequirement;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import com.futuredyme.GenericData.CarouselScheduling.CarouselOrder;
-import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.GenericData.ServiceScheduling.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.GenericData.Services.ServiceProductType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;

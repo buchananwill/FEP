@@ -1,5 +1,6 @@
 package com.futuredyme.GenericData.ServiceScheduling;
 
+import com.futuredyme.GenericData.Calendar.Schedule;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
 import jakarta.persistence.*;

@@ -3,7 +3,7 @@ package com.futuredyme.ServiceLayers.AcademicScheduling.Dto;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.QueueTreeNode;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
-import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.GenericData.ServiceScheduling.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;

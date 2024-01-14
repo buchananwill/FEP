@@ -2,6 +2,9 @@ package com.futuredyme.DomainData.WorkshopScheduling.Logical;
 
 import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Algorithms.QueueTree.PreComputedQueueProcessor;
+import com.futuredyme.GenericData.Calendar.EventBoundary;
+import com.futuredyme.GenericData.Calendar.EventOverlap;
+import com.futuredyme.GenericData.Calendar.ScheduleEvent;
 import com.futuredyme.GenericData.ServiceScheduling.*;
 import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkshopTask;
 import com.futuredyme.GenericData.PhysicalEntities.Party.PartyProxy;
@@ -10,7 +13,7 @@ import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceCompetency;
 import com.futuredyme.GenericData.Timetables.Functions.TimetableQuery;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspanJoin;
-import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.GenericData.ServiceScheduling.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.GenericData.Services.ServiceProductType;
 import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
 import jakarta.annotation.PostConstruct;

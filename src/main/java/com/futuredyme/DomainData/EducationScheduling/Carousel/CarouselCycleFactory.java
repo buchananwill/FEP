@@ -6,7 +6,7 @@ import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProduc
 import com.futuredyme.GenericData.CarouselScheduling.Carousel;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspanJoin;
-import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.GenericData.ServiceScheduling.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.DomainData.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleAllocationCalculator;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleFactory;

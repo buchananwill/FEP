@@ -4,8 +4,8 @@ package com.futuredyme.DomainData.WorkshopScheduling.Entities;
 import com.futuredyme.DomainData.WorkshopScheduling.Logical.ReasonInterface;
 import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.Asset;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
-import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
-import com.futuredyme.GenericData.ServiceScheduling.EventReason;
+import com.futuredyme.GenericData.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.GenericData.Calendar.EventReason;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;

@@ -1,4 +1,4 @@
-package com.futuredyme.GenericData.ServiceScheduling;
+package com.futuredyme.GenericData.Calendar;
 
 import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
 import jakarta.persistence.*;

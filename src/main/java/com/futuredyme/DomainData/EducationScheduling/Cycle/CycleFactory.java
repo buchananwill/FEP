@@ -2,8 +2,8 @@ package com.futuredyme.DomainData.EducationScheduling.Cycle;
 
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleMetric;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
-import com.futuredyme.GenericData.Schema.DeliveryAllocation;
-import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.GenericData.ServiceScheduling.Schema.DeliveryAllocation;
+import com.futuredyme.GenericData.ServiceScheduling.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.DomainData.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.AllocationCostFunctions.AllocationCostFunction;

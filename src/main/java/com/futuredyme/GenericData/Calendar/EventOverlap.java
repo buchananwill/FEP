@@ -1,9 +1,8 @@
-package com.futuredyme.GenericData.ServiceScheduling;
+package com.futuredyme.GenericData.Calendar;
 
 import jakarta.persistence.*;
 
 import java.util.Objects;
-import java.util.UUID;
 
 @Entity
 @Table(name = "event_overlap")

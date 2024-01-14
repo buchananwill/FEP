@@ -1,6 +1,7 @@
 package com.futuredyme.GenericData.ServiceScheduling;
 
 
+import com.futuredyme.GenericData.Calendar.Schedule;
 import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;

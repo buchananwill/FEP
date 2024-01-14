@@ -5,7 +5,7 @@ import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceRequirement;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import com.futuredyme.DomainData.EducationScheduling.Boxes.*;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleFactoryBuilder;
-import com.futuredyme.GenericData.ServiceScheduling.Schedule;
+import com.futuredyme.GenericData.Calendar.Schedule;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import org.jetbrains.annotations.NotNull;

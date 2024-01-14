@@ -1,6 +1,6 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.GenericData.ServiceScheduling.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.DomainData.EducationScheduling.School.CourseCache;
 import com.futuredyme.GenericData.Services.*;
 import com.futuredyme.GenericData.PhysicalEntities.Party.Organization;

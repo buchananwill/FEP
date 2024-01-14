@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.Inbound;
 
-import com.futuredyme.GenericData.ServiceScheduling.ScheduleEvent;
+import com.futuredyme.GenericData.Calendar.ScheduleEvent;
 import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkshopTask;
 import com.futuredyme.GenericData.CarouselScheduling.CarouselGroup;
 import com.futuredyme.GenericData.CarouselScheduling.CarouselOption;
@@ -18,8 +18,8 @@ import com.futuredyme.GenericData.Timetables.Models.CycleSubspanGroup;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspanJoin;
 import com.futuredyme.GenericData.CarouselScheduling.CarouselOrder;
 import com.futuredyme.GenericData.CarouselScheduling.CarouselOrderItem;
-import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
-import com.futuredyme.GenericData.Schema.DeliveryAllocation;
+import com.futuredyme.GenericData.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.GenericData.ServiceScheduling.Schema.DeliveryAllocation;
 import com.futuredyme.GenericData.ServiceScheduling.ServiceProduct;
 import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
 import com.futuredyme.GenericData.ServiceScheduling.ServiceProductDelivery;

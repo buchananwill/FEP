@@ -2,6 +2,7 @@ package com.futuredyme.GenericData.ServiceScheduling;
 
 
 import com.futuredyme.DomainData.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
+import com.futuredyme.GenericData.Calendar.Schedule;
 import com.futuredyme.GenericData.PhysicalEntities.Party.PartyProxy;
 import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
@@ -9,7 +10,7 @@ import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceCompetency;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspanGroup;
-import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.GenericData.ServiceScheduling.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;

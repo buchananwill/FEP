@@ -1,6 +1,5 @@
-package com.futuredyme.GenericData.ServiceScheduling;
+package com.futuredyme.GenericData.Calendar;
 
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.Role;
 import jakarta.persistence.*;
 

@@ -1,7 +1,7 @@
 package com.futuredyme.DomainData.EducationScheduling.Cycle;
 
 import com.futuredyme.GenericData.CarouselScheduling.CarouselOption;
-import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.GenericData.ServiceScheduling.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.DomainData.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;

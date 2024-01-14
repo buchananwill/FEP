@@ -1,7 +1,7 @@
 package com.futuredyme.GenericData.Services;
 
 import com.futuredyme.GenericData.PhysicalEntities.CircularHierarchyException;
-import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.GenericData.ServiceScheduling.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.Validation.DeliveryValidationType;

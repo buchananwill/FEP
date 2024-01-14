@@ -1,5 +1,7 @@
-package com.futuredyme.GenericData.ServiceScheduling;
+package com.futuredyme.GenericData.Calendar;
 
+import com.futuredyme.GenericData.ServiceScheduling.ServiceProductDelivery;
+import com.futuredyme.GenericData.ServiceScheduling.ServiceProductEnrollment;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;

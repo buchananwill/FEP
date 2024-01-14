@@ -7,6 +7,7 @@ import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.QueueTreeNode
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleMetric;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
 import com.futuredyme.DomainData.WorkshopScheduling.Entities.*;
+import com.futuredyme.GenericData.Calendar.*;
 import com.futuredyme.GenericData.CarouselScheduling.*;
 import com.futuredyme.GenericData.PhysicalEntities.Party.*;
 import com.futuredyme.GenericData.PhysicalEntities.PartyRelationships.HierarchicalPartyRelationship;
@@ -19,9 +20,9 @@ import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.Hierarchica
 import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.*;
 import com.futuredyme.GenericData.Timetables.Models.*;
-import com.futuredyme.GenericData.Schema.DeliveryAllocation;
-import com.futuredyme.GenericData.Schema.DeliveryAllocationSize;
-import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.GenericData.ServiceScheduling.Schema.DeliveryAllocation;
+import com.futuredyme.GenericData.ServiceScheduling.Schema.DeliveryAllocationSize;
+import com.futuredyme.GenericData.ServiceScheduling.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.GenericData.ServiceScheduling.*;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;

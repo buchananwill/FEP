@@ -1,4 +1,4 @@
-package com.futuredyme.GenericData.Schema;
+package com.futuredyme.GenericData.ServiceScheduling.Schema;
 
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.GenericData.Services.ServiceProductType;

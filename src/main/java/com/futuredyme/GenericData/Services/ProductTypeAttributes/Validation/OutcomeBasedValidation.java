@@ -1,19 +1,26 @@
 package com.futuredyme.GenericData.Services.ProductTypeAttributes.Validation;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.NamedAttributeNode;
-import jakarta.persistence.NamedEntityGraph;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 @NamedEntityGraph(
         name = "OutcomeBasedValidation.graph",
         attributeNodes = {
-                @NamedAttributeNode(value = "id")
+
         }
 )
 @Entity
 @Table(name = "outcome_based_validation")
 public class OutcomeBasedValidation extends DeliveryValidationType {
+    @Column(name = "success")
+    private Boolean success;
+
+    public Boolean getSuccess() {
+        return success;
+    }
+
+    public void setSuccess(Boolean success) {
+        this.success = success;
+    }
 
     @Override
     public Integer getId() {

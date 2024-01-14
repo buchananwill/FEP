@@ -10,7 +10,7 @@ import com.futuredyme.DomainData.EducationScheduling.Cycle.KnowledgeDomainBandwi
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
 import com.futuredyme.GenericData.Timetables.Functions.TimetableQuery;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspanJoin;
-import com.futuredyme.GenericData.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.GenericData.ServiceScheduling.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
 import com.futuredyme.GenericData.ServiceScheduling.ServiceProductDelivery;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;

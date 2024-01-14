@@ -1,4 +1,4 @@
-package com.futuredyme.GenericData.ServiceScheduling;
+package com.futuredyme.GenericData.Calendar;
 
 import com.futuredyme.GenericData.Timetables.Functions.TimetableQuery;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;

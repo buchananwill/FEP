@@ -14,7 +14,7 @@ import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceCompetency;
 import com.futuredyme.GenericData.Timetables.Functions.TimetableQuery;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspanGroup;
-import com.futuredyme.GenericData.ServiceScheduling.Schedule;
+import com.futuredyme.GenericData.Calendar.Schedule;
 import com.futuredyme.GenericData.Services.ServiceProductType;
 import org.jetbrains.annotations.Nullable;
 

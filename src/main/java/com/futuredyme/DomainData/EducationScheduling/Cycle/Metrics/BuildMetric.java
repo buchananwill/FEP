@@ -3,7 +3,7 @@ package com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.Algorithms.QueueTree.GenericBuildMetric;
-import com.futuredyme.GenericData.ServiceScheduling.Schedule;
+import com.futuredyme.GenericData.Calendar.Schedule;
 import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
