@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.WorkshopScheduling.Services;
+package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 
 import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
 import com.futuredyme.GenericData.PhysicalEntities.Party.Person;

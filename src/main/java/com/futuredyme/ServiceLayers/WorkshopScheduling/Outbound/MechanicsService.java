@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.WorkshopScheduling.Services;
+package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
 import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;

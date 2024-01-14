@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.WorkshopScheduling.Services;
+package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 
 import com.futuredyme.GenericData.ServiceScheduling.ScheduleEvent;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.ScheduleEventDto;
