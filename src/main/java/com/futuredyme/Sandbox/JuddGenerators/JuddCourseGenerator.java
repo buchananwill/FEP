@@ -344,7 +344,7 @@ public class JuddCourseGenerator implements CourseCache {
 
 
         if (totalAllocation == null) return false;
-        else builder.setLessonTokens(totalAllocation);
+        else builder.setDeliveryAllocation(totalAllocation);
 
         setAllocationType(builder, level, name);
 
@@ -365,10 +365,10 @@ public class JuddCourseGenerator implements CourseCache {
 
         String academicSubject = serviceProductType.getName();
         if (academicSubject.equals(AcademicConstants.MATHS) && (level >= 7 && level <= 11)) {
-            builder.setLessonBandwidth(6);
+            builder.setProviderBandwidth(6);
         } else if (academicSubject.equals(AcademicConstants.DESIGN_AND_T) && (level == 7 || level == 8)) {
-            builder.setLessonBandwidth(2);
-        } else builder.setLessonBandwidth(1);
+            builder.setProviderBandwidth(2);
+        } else builder.setProviderBandwidth(1);
     }
 
 

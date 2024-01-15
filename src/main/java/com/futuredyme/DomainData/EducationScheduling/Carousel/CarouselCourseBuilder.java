@@ -19,12 +19,12 @@ public class CarouselCourseBuilder {
     }
 
     public CarouselCourseBuilder setStudentTeacherRatio(float studentTeacherRatio) {
-        builder.setTeachersPerStudentBox(studentTeacherRatio);
+        builder.setUserToProviderRatio(studentTeacherRatio);
         return this;
     }
 
     public CarouselCourseBuilder setLessonTokens(List<Integer> lessonTokenList) {
-        builder.setLessonTokens(lessonTokenList);
+        builder.setDeliveryAllocation(lessonTokenList);
         return this;
     }
 

@@ -202,7 +202,7 @@ public class ServiceProductSeriesSchema {
         return this.lessonBandwidth;
     }
 
-    public void setLessonBandwidth(int lessonBandwidth) {
+    public void setProviderBandwidth(int lessonBandwidth) {
         this.lessonBandwidth = lessonBandwidth;
     }
 

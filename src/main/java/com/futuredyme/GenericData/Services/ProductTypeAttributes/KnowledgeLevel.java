@@ -64,6 +64,11 @@ public class KnowledgeLevel implements IntegerIdentifiable {
         serviceCategory.getKnowledgeLevels().add(this);
     }
 
+    public KnowledgeLevel(Integer levelOrdinal, ServiceCategory serviceCategory) {
+        this.levelOrdinal = levelOrdinal;
+        this.serviceCategory = serviceCategory;
+    }
+
     protected KnowledgeLevel() {
     }
 

@@ -24,7 +24,7 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import static com.futuredyme.Sandbox.CycleWorkshopGenerators.WorkshopConstants.BICYCLES;
-import static com.futuredyme.Sandbox.CycleWorkshopGenerators.WorkshopConstants.BRONZE_BICYCLE_SERVICE;
+import static com.futuredyme.Sandbox.CycleWorkshopGenerators.WorkshopConstants.BRONZE_SERVICE;
 
 @Component
 public class RmUserGenerator implements Consumer<Session> {
@@ -52,7 +52,7 @@ public class RmUserGenerator implements Consumer<Session> {
         List<ServiceProductSeriesSchema> allServiceProductSeriesSchemas = HibernateQuery.findAllServiceProductSeriesSchemas(session);
 
         int numberOfSchemas = allServiceProductSeriesSchemas.size();
-        ServiceProductSeriesSchema bronzeBikeService = HibernateQuery.findUniquelyNamedEntityByName(session, BRONZE_BICYCLE_SERVICE, ServiceProductSeriesSchema.class);
+        ServiceProductSeriesSchema bronzeBikeService = HibernateQuery.findUniquelyNamedEntityByName(session, BRONZE_SERVICE, ServiceProductSeriesSchema.class);
 
         List<UserRole> userRoles = people.stream().map(person -> new UserRole(bikeServices, person).setName(WorkshopConstants.CUSTOMER)).toList();
         userRoles.forEach(session::persist);

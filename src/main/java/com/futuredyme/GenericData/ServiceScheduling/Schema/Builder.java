@@ -17,18 +17,18 @@ public class Builder {
         this.serviceProductSeriesSchema.setId(UUID.randomUUID());
     }
 
-    public Builder setLessonTokens(List<Integer> tokens) {
+    public Builder setDeliveryAllocation(List<Integer> tokens) {
         this.serviceProductSeriesSchema.addDeliveryAllocations(tokens);
         return this;
     }
 
-    public Builder setTeachersPerStudentBox(float studentsPerTeacher) {
+    public Builder setUserToProviderRatio(float studentsPerTeacher) {
         serviceProductSeriesSchema.setUserToProviderRatio(studentsPerTeacher);
         return this;
     }
 
-    public Builder setLessonBandwidth(int lessonBandwidth) {
-        serviceProductSeriesSchema.setLessonBandwidth(lessonBandwidth);
+    public Builder setProviderBandwidth(int lessonBandwidth) {
+        serviceProductSeriesSchema.setProviderBandwidth(lessonBandwidth);
         return this;
     }
 

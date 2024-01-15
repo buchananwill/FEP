@@ -33,7 +33,7 @@ public class Person extends Party {
         this.personNameJoins = personNameJoins;
     }
 
-    public Person() {
+    protected Person() {
     }
 
     public String getName() {

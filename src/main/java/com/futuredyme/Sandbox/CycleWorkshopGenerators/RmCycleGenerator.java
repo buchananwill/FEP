@@ -23,10 +23,10 @@ public class RmCycleGenerator implements Consumer<Session> {
     }
 
     public void accept(Session session) {
-        LocalTime startTime = LocalTime.of(7, 0);
-        LocalTime endTime = LocalTime.of(19, 0);
+        LocalTime startTime = LocalTime.of(9, 0);
+        LocalTime endTime = LocalTime.of(17, 30);
         CycleModelGenerator cycleModelGenerator = new CycleModelGenerator(startTime, endTime, 15, 7, DayOfWeek.MONDAY);
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 6; i++) {
             cycleModelGenerator.addDay(i, startTime, endTime);
         }
         cycleModelGenerator.addCycleSubspanGroupSizes(List.of(1, 2, 3, 4, 6, 8, 12, 16));

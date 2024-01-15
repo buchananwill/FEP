@@ -23,27 +23,26 @@ import org.hibernate.graph.RootGraph;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Component;
 
+
+import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.Sandbox.CycleWorkshopGenerators.WorkshopConstants.BRONZE_BICYCLE_SERVICE;
+import static com.futuredyme.Sandbox.CycleWorkshopGenerators.WorkshopConstants.*;
+import static com.futuredyme.Sandbox.CycleWorkshopGenerators.MechanicData.*;
 
 
 @Component
 public class RmWorkshopGenerator implements Consumer<Session> {
 
 
-    private final Map<KnowledgeLevel, ServiceProductType> bikeServiceTypes = new HashMap<>();
-    private final Map<KnowledgeLevel, ServiceProductType> eBikeServiceTypes = new HashMap<>();
     private KnowledgeDomain pedalBikes;
     private ServiceCategory bikeServices;
-    private KnowledgeLevel bronze;
-    private KnowledgeLevel silver;
-    private KnowledgeLevel gold;
     private KnowledgeDomain electricBikes;
-    private Map<KnowledgeLevel, String> knowledgeLevelStringMap;
+    private KnowledgeLevel knowledgeLevelQualified;
+    private List<ServiceProductType> serviceProductTypes;
 
     @Override
     public void accept(Session session) {
@@ -51,43 +50,15 @@ public class RmWorkshopGenerator implements Consumer<Session> {
 
         initWorkshopContext(session);
 
+        initServiceTypes(session);
+
+
         List<ProviderRole> providerRoles = initProviderRoles(session);
 
-        initServiceTypes(session, pedalBikes);
-        initServiceTypes(session, electricBikes);
+        initSchemas(session);
 
-        Comparator<ServiceProductType> knowledgeLevel = Comparator.comparing(type -> type.getKnowledgeLevel().getLevelOrdinal());
 
-        List<ServiceProductType> serviceProductTypeList = bikeServiceTypes.values().stream().sorted(knowledgeLevel).toList();
-        List<ServiceProductType> ebikeSortedList = eBikeServiceTypes.values().stream().sorted(knowledgeLevel).toList();
 
-        initSchemas(session, serviceProductTypeList);
-        initSchemas(session, ebikeSortedList);
-
-        for (ProviderRole pr : providerRoles) {
-
-            int nextInt = random.nextInt(1, 10);
-            for (ServiceProductType value : serviceProductTypeList) {
-                if (nextInt > 0 || pr.getKnowledgeDomain().equals(electricBikes)) {
-                    ServiceCompetency serviceCompetency = new ServiceCompetency(pr)
-                            .setCompetencyRating(random.nextFloat(1, 10))
-                            .setServiceProductType(value);
-                    session.persist(serviceCompetency);
-                }
-                nextInt = nextInt - 3;
-            }
-            if (pr.getKnowledgeDomain().equals(electricBikes)) {
-                
-                for (ServiceProductType value : ebikeSortedList) {
-
-                        ServiceCompetency serviceCompetency = new ServiceCompetency(pr)
-                                .setCompetencyRating(random.nextFloat(1, 10))
-                                .setServiceProductType(value);
-                        session.persist(serviceCompetency);
-
-                }
-            }
-        }
 
     }
 
@@ -99,29 +70,39 @@ public class RmWorkshopGenerator implements Consumer<Session> {
         electricBikes = new KnowledgeDomain(WorkshopConstants.ELECTRIC_BIKES, bikeServices);
         session.persist(electricBikes);
 
-        bronze = new KnowledgeLevel(WorkshopConstants.BRONZE, bikeServices, 1);
-        session.persist(bronze);
-        silver = new KnowledgeLevel(WorkshopConstants.SILVER, bikeServices, 2);
-        session.persist(silver);
-        gold = new KnowledgeLevel(WorkshopConstants.GOLD, bikeServices, 3);
-        session.persist(gold);
+        knowledgeLevelQualified = new KnowledgeLevel(QUALIFIED, bikeServices, 1);
+        new KnowledgeLevel(TRAINEE, bikeServices, 0);
 
-        knowledgeLevelStringMap = Map.of(
-                bronze, BRONZE_BICYCLE_SERVICE,
-                silver, WorkshopConstants.SILVER_BICYCLE_SERVICE,
-                gold, WorkshopConstants.GOLD_BICYCLE_SERVICE
-        );
+
+
     }
 
     @NotNull
     private List<ProviderRole> initProviderRoles(Session session) {
-        RandomNameGenerator randomNameGenerator = new RandomNameGenerator(session);
-        List<Person> people = Utils.generatePersons(10, randomNameGenerator);
-        people.forEach(session::persist);
+        List<ProviderRole> providerRoles = new ArrayList<>();
 
-        List<ProviderRole> providerRoles = people.stream()
-                .map(person -> new ProviderRole(pedalBikes, person).setName(WorkshopConstants.MECHANIC))
-                .collect(Collectors.toCollection(ArrayList::new));
+        for (int i = 0; i < 6; i++) {
+            Person newPerson = getNewPerson(session, NAMES_LIST.get(i));
+            KnowledgeDomain knowledgeDomain = i == 1 ? electricBikes : pedalBikes;
+            ProviderRole providerRole = new ProviderRole(pedalBikes, newPerson).setName(MECHANIC);
+            providerRoles.add(providerRole);
+            List<ServiceCompetency> serviceCompetencies = new ArrayList<>();
+            int skillIndex = 0;
+            List<Integer> integers = SKILLS_LIST.get(i);
+            for (ServiceProductType serviceProductType : serviceProductTypes) {
+                serviceCompetencies.add(
+                        new ServiceCompetency(providerRole)
+                                .setServiceProductType(serviceProductType)
+                                .setCompetencyRating((float) integers.get(skillIndex))
+                );
+            }
+            serviceCompetencies.forEach(session::persist);
+        }
+
+
+
+
+
         Party party = providerRoles.get(providerRoles.size() - 1).getParty();
         providerRoles.remove(providerRoles.size()-1);
         ProviderRole providerRoleEBikes = new ProviderRole(electricBikes, party).setName(WorkshopConstants.MECHANIC);
@@ -133,58 +114,65 @@ public class RmWorkshopGenerator implements Consumer<Session> {
         List<CycleSubspan> cycleSubspans = session.createSelectionQuery("from CycleSubspan cs ", CycleSubspan.class)
                 .setEntityGraph(entityGraph, GraphSemantic.FETCH)
                 .getResultList();
-        List<CycleSubspan> list = cycleSubspans.stream().filter(cycleSubspan -> cycleSubspan.getStartTime().isAfter(LocalTime.of(7, 55)) && cycleSubspan.getEndTime().isBefore(LocalTime.of(17, 5))).toList();
+        List<CycleSubspan> list = cycleSubspans.stream().filter(cycleSubspan -> cycleSubspan.getStartTime().isAfter(LocalTime.of(8, 55)) && cycleSubspan.getEndTime().isBefore(LocalTime.of(17, 35))).toList();
+        Map<DayOfWeek, List<CycleSubspan>> cycleSubspansGroupedByDay = list.stream().collect(Collectors.groupingBy(CycleSubspan::getDayOfWeek));
+        List<List<CycleSubspan>> lists = new ArrayList<>(cycleSubspansGroupedByDay.values());
+        lists.sort(Comparator.comparing(list1 -> list1.get(0)));
+        int providerIndex = 0;
         for (ProviderRole providerRole : providerRoles) {
+            List<Boolean> booleans = AVAILABILITY_LIST.get(providerIndex);
             List<ProviderAvailability> providerAvailabilities = new ArrayList<>();
-            for (CycleSubspan cycleSubspan : list) {
-                providerAvailabilities.add(new ProviderAvailability(providerRole, cycleSubspan));
+            int dayIndex = 0;
+            for (List<CycleSubspan> dayList : lists) {
+                if (booleans.get(dayIndex)) {
+                    for (CycleSubspan cycleSubspan : dayList) {
+                        providerAvailabilities.add(new ProviderAvailability(providerRole, cycleSubspan));
+                    }
+                }
             }
             providerAvailabilities.forEach(session::persist);
+            providerIndex++;
         }
         return providerRoles;
     }
 
-    private void initServiceTypes(Session session, KnowledgeDomain knowledgeDomain) {
+    private void initServiceTypes(Session session) {
         OutcomeBasedValidation completedService = new OutcomeBasedValidation();
         completedService.setName(WorkshopConstants.COMPLETED_SERVICE);
-
+        serviceProductTypes = new ArrayList<>();
 
         ServiceProductType.Builder builder = new ServiceProductType.Builder()
                 .setDeliveryValidationType(completedService)
-                .setKnowledgeDomain(knowledgeDomain)
-                .setServiceCategory(bikeServices);
+                .setKnowledgeDomain(pedalBikes)
+                .setServiceCategory(bikeServices)
+                .setKnowledgeLevel(knowledgeLevelQualified);
 
-
-
-        knowledgeLevelStringMap.forEach((kl, string) -> {
-            ServiceProductType serviceType = builder
-                    .setName(string)
-                    .setKnowledgeLevel(kl)
+        List<String> pedalBikeStuff = List.of(BRONZE_SERVICE, SILVER_SERVICE, GOLD_SERVICE, GOLD_MTB_SERVICE, WHEEL_BUILD, WHEEL_TRUING, SHOOT_AND_LIST, BIKE_BUILD_NEW, BIKE_FITTING, BIKE_PACKING, R_BIKE_BUILD);
+        for (String string : pedalBikeStuff) {
+            ServiceProductType serviceProductType = builder.setName(string)
                     .build();
-            if (knowledgeDomain.equals(pedalBikes)) {
-                bikeServiceTypes.put(kl, serviceType);
-            } else {
-                eBikeServiceTypes.put(kl, serviceType);
-            }
-            session.persist(serviceType);
-        });
+            serviceProductTypes.add(serviceProductType);
+        }
+        ServiceProductType eBikeMaintenance = builder.setKnowledgeDomain(electricBikes)
+                .setName(EBIKE_MAINTENANCE)
+                .build();
+        serviceProductTypes.add(eBikeMaintenance);
+        serviceProductTypes.forEach(session::persist);
 
 
     }
 
     @NotNull
-    private void initSchemas(Session session, Collection<ServiceProductType> serviceProductTypes) {
-        List<Integer> integerList = List.of(3, 8, 12);
+    private void initSchemas(Session session) {
+        List<Integer> integerList = List.of(3, 8, 12, 12, 4, 2, 16, 8, 4, 16, 6);
         int index = 0;
         for (ServiceProductType serviceProductType : serviceProductTypes) {
-            String schemaName = knowledgeLevelStringMap.get(serviceProductType.getKnowledgeLevel());
-            schemaName = serviceProductType.getKnowledgeDomain().equals(electricBikes) ? schemaName + " - " + WorkshopConstants.ELECTRIC_BIKES
-                    : schemaName;
+            String schemaName = serviceProductType.getName();
             ServiceProductSeriesSchema schema = new Builder(serviceProductType)
                     .setAllocationType(AllocationType.INDEPENDENT)
-                    .setLessonBandwidth(1)
-                    .setTeachersPerStudentBox(1F)
-                    .setLessonTokens(List.of(integerList.get(index)))
+                    .setProviderBandwidth(1)
+                    .setUserToProviderRatio(1F)
+                    .setDeliveryAllocation(List.of(integerList.get(index)))
                     .build();
             schema.setName(schemaName);
             index++;
@@ -201,6 +189,13 @@ public class RmWorkshopGenerator implements Consumer<Session> {
                 .build();
         session.persist(bikeServices);
         return bikeServices;
+    }
+
+    private Person getNewPerson(Session session, String nameString) {
+        String[] strings = Utils.splitNames(nameString);
+        Person person = new Person(strings[0], strings[1]);
+        session.persist(person);
+        return person;
     }
 
 }
