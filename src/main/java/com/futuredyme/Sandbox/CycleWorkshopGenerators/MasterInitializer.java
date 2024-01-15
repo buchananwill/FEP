@@ -37,7 +37,7 @@ public class MasterInitializer {
         runInit(RandomNameGenerator::accept);
         runInit(rmCycleGenerator);
         runInit(rmWorkshopGenerator);
-        runInit(rmUserGenerator);
+//        runInit(rmUserGenerator);
 //        this.initializeTypes.run();
 //        this.juddTimetableConstants.run();
 //        this.juddCoursePresets.run();

@@ -14,12 +14,12 @@ public class MechanicData {
     public static final String IAN_STEPHENS = "Ian Stephens";
 
     // SKills
-    public static final List<Integer> KAMERON_VALLELEY_SKILLS = List.of(5, 5, 4, 0, 4, 0, 5, 3, 4, 3, 4);
-    public static final List<Integer> TOM_DIXON_SKILLS = List.of(5, 5, 3, 4, 4, 0, 1, 0, 5, 5, 5);
-    public static final List<Integer> CHRIS_HOGBEN_SKILLS =  List.of(5, 5, 4, 0, 4, 0, 4, 5, 3, 4, 2);
-    public static final List<Integer> TOM_STANLEY_SKILLS =  List.of(5, 5, 5, 0, 4, 0, 2, 4, 3, 3, 4);
-    public static final List<Integer> PHIL_BEER_SKILLS =  List.of(5, 5, 4, 5, 5, 0, 3, 0, 2, 3, 0);
-    public static final List<Integer> IAN_STEPHENS_SKILLS =  List.of(0, 0, 0, 0, 0, 5, 0, 0, 0, 1, 0);
+    public static final List<Integer> KAMERON_VALLELEY_SKILLS = List.of(5, 5, 5, 4, 0, 4, 0, 5, 3, 4, 3, 4);
+    public static final List<Integer> TOM_DIXON_SKILLS = List.of(5,5, 5, 3, 4, 4, 0, 1, 0, 5, 5, 5);
+    public static final List<Integer> CHRIS_HOGBEN_SKILLS =  List.of(5,5, 5, 4, 0, 4, 0, 4, 5, 3, 4, 2);
+    public static final List<Integer> TOM_STANLEY_SKILLS =  List.of(5,5, 5, 5, 0, 4, 0, 2, 4, 3, 3, 4);
+    public static final List<Integer> PHIL_BEER_SKILLS =  List.of(5,5, 5, 4, 5, 5, 0, 3, 0, 2, 3, 0);
+    public static final List<Integer> IAN_STEPHENS_SKILLS =  List.of(0,0, 0, 0, 0, 0, 5, 0, 0, 0, 1, 0);
 
     // Availability
 

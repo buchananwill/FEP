@@ -84,7 +84,7 @@ public class RmWorkshopGenerator implements Consumer<Session> {
         for (int i = 0; i < 6; i++) {
             Person newPerson = getNewPerson(session, NAMES_LIST.get(i));
             KnowledgeDomain knowledgeDomain = i == 1 ? electricBikes : pedalBikes;
-            ProviderRole providerRole = new ProviderRole(pedalBikes, newPerson).setName(MECHANIC);
+            ProviderRole providerRole = new ProviderRole(knowledgeDomain, newPerson).setName(MECHANIC);
             providerRoles.add(providerRole);
             List<ServiceCompetency> serviceCompetencies = new ArrayList<>();
             int skillIndex = 0;
@@ -95,18 +95,11 @@ public class RmWorkshopGenerator implements Consumer<Session> {
                                 .setServiceProductType(serviceProductType)
                                 .setCompetencyRating((float) integers.get(skillIndex))
                 );
+                skillIndex++;
             }
             serviceCompetencies.forEach(session::persist);
         }
 
-
-
-
-
-        Party party = providerRoles.get(providerRoles.size() - 1).getParty();
-        providerRoles.remove(providerRoles.size()-1);
-        ProviderRole providerRoleEBikes = new ProviderRole(electricBikes, party).setName(WorkshopConstants.MECHANIC);
-        providerRoles.add(providerRoleEBikes);
 
 
         providerRoles.forEach(session::persist);
@@ -147,7 +140,19 @@ public class RmWorkshopGenerator implements Consumer<Session> {
                 .setServiceCategory(bikeServices)
                 .setKnowledgeLevel(knowledgeLevelQualified);
 
-        List<String> pedalBikeStuff = List.of(BRONZE_SERVICE, SILVER_SERVICE, GOLD_SERVICE, GOLD_MTB_SERVICE, WHEEL_BUILD, WHEEL_TRUING, SHOOT_AND_LIST, BIKE_BUILD_NEW, BIKE_FITTING, BIKE_PACKING, R_BIKE_BUILD);
+        List<String> pedalBikeStuff = List.of(
+                BRONZE_SERVICE,
+                SILVER_SERVICE,
+                GOLD_SERVICE,
+                GOLD_MTB_SERVICE,
+                WHEEL_BUILD,
+                WHEEL_TRUING,
+                SHOOT_AND_LIST,
+                BIKE_BUILD_NEW,
+                BIKE_FITTING,
+                BIKE_PACKING,
+                R_BIKE_BUILD
+        );
         for (String string : pedalBikeStuff) {
             ServiceProductType serviceProductType = builder.setName(string)
                     .build();
@@ -164,7 +169,7 @@ public class RmWorkshopGenerator implements Consumer<Session> {
 
     @NotNull
     private void initSchemas(Session session) {
-        List<Integer> integerList = List.of(3, 8, 12, 12, 4, 2, 16, 8, 4, 16, 6);
+        List<Integer> integerList = List.of(3, 8, 12, 12, 4, 2, 4, 16, 8, 4, 16, 8);
         int index = 0;
         for (ServiceProductType serviceProductType : serviceProductTypes) {
             String schemaName = serviceProductType.getName();
