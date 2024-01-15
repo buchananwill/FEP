@@ -366,9 +366,10 @@ public class JuddCourseGenerator implements CourseCache {
         String academicSubject = serviceProductType.getName();
         if (academicSubject.equals(AcademicConstants.MATHS) && (level >= 7 && level <= 11)) {
             builder.setLessonBandwidth(6);
-        } else if (academicSubject.equals(AcademicConstants.DESIGN_AND_T) && (level == 7 || level == 8)) {
-            builder.setLessonBandwidth(2);
-        } else builder.setLessonBandwidth(1);
+//        } else if (academicSubject.equals(AcademicConstants.DESIGN_AND_T) && (level == 7 || level == 8)) {
+//            builder.setLessonBandwidth(2);
+        }
+        else builder.setLessonBandwidth(1);
     }
 
 
