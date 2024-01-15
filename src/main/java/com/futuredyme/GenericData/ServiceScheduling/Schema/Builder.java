@@ -13,7 +13,7 @@ public class Builder {
 
     public Builder(ServiceProductType serviceType) {
         this.serviceProductSeriesSchema = new ServiceProductSeriesSchema(serviceType);
-        this.serviceProductSeriesSchema.setStudentToTeacherRatio(DEFAULT_STUDENTS_PER_TEACHER);
+        this.serviceProductSeriesSchema.setUserToProviderRatio(DEFAULT_STUDENTS_PER_TEACHER);
         this.serviceProductSeriesSchema.setId(UUID.randomUUID());
     }
 
@@ -23,7 +23,7 @@ public class Builder {
     }
 
     public Builder setTeachersPerStudentBox(float studentsPerTeacher) {
-        serviceProductSeriesSchema.setStudentToTeacherRatio(studentsPerTeacher);
+        serviceProductSeriesSchema.setUserToProviderRatio(studentsPerTeacher);
         return this;
     }
 
@@ -39,13 +39,10 @@ public class Builder {
         if (this.serviceProductSeriesSchema.getDeliveryAllocationsPerCycle() < 1) {
             throw new IllegalArgumentException("Period allocation must be at least one before building a Course");
         }
-        int maxStudentsPerCycle;
         if (serviceProductSeriesSchema.getAllocationType() == AllocationType.INDEPENDENT) {
-            maxStudentsPerCycle = 300;
         } else {
-            maxStudentsPerCycle = 300;
         }
-        serviceProductSeriesSchema.setMaximumPersonsPerCycle(maxStudentsPerCycle);
+
 
         serviceProductSeriesSchema.setName(
                 serviceProductSeriesSchema.getServiceProductType().getName() + " " + serviceProductSeriesSchema.getDeliveryAllocationsPerCycle() + " periods per cycle as: " + serviceProductSeriesSchema.getDeliveryAllocations());

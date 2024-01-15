@@ -93,7 +93,7 @@ public class JuddCourseGenerator implements CourseCache {
             for (KnowledgeLevel knowledgeLevel : knowledgeLevelSet) {
                 if (knowledgeLevel.getLevelOrdinal() > 9) {
                     for (ServiceProductSeriesSchema optionalCourse : getOptionalCourses(knowledgeLevel)) {
-                        optionalCourse.setStudentToTeacherRatio(AcademicConstants.ELECTIVES_TUTOR_GROUP_SIZE);
+                        optionalCourse.setUserToProviderRatio(AcademicConstants.ELECTIVES_TUTOR_GROUP_SIZE);
                     }
                 }
             }

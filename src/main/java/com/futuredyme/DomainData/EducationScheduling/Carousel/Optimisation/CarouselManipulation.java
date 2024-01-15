@@ -285,13 +285,13 @@ public class CarouselManipulation {
     // Two-pence seaside arcade machine test
     private int calculateBreakPointDistance(CarouselOption carouselOption) {
         int currentOrderCount = Optional.ofNullable(balancedCarouselOptionMap.get(carouselOption)).map(Set::size).orElse(0);
-        int breakPoint = (int) carouselOption.getServiceProductCycleSchema().getStudentToTeacherRatio();
+        int breakPoint = (int) carouselOption.getServiceProductCycleSchema().getUserToProviderRatio();
         return breakPoint - (currentOrderCount % breakPoint);
     }
 
     private int calculateBreakpointsCrossed(CarouselOption carouselOption) {
         int size = Optional.ofNullable(balancedCarouselOptionMap.get(carouselOption)).map(Set::size).orElse(0);
-        float breakPoint = carouselOption.getServiceProductCycleSchema().getStudentToTeacherRatio();
+        float breakPoint = carouselOption.getServiceProductCycleSchema().getUserToProviderRatio();
         return (int) Math.ceil(size / breakPoint);
     }
 

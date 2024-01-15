@@ -21,8 +21,7 @@ import java.util.stream.Stream;
         attributeNodes = {
                 @NamedAttributeNode(value = "lessonBandwidth"),
                 @NamedAttributeNode(value = "allocationType"),
-                @NamedAttributeNode(value = "studentToTeacherRatio"),
-                @NamedAttributeNode(value = "maximumPersonsPerCycle"),
+                @NamedAttributeNode(value = "userToProviderRatio"),
                 @NamedAttributeNode(value = "serviceProductType", subgraph = "serviceProductType.subgraph"),
                 @NamedAttributeNode(value = "deliveryAllocations", subgraph = "subgraph.deliveryAllocations")
         },
@@ -90,8 +89,7 @@ public class ServiceProductSeriesSchema {
     private List<DeliveryAllocation> deliveryAllocations = new ArrayList<>();
     private int lessonBandwidth = 1;
     private AllocationType allocationType = AllocationType.INDEPENDENT;
-    private float studentToTeacherRatio;
-    private int maximumPersonsPerCycle;
+    private float userToProviderRatio;
 
     /**
      * Constructor for use by application logic, via Builder.
@@ -192,20 +190,12 @@ public class ServiceProductSeriesSchema {
         return "Course{" + serviceProductType + ", allocationTokens=" + deliveryAllocations + '}';
     }
 
-    public float getStudentToTeacherRatio() {
-        return studentToTeacherRatio;
+    public float getUserToProviderRatio() {
+        return userToProviderRatio;
     }
 
-    public void setStudentToTeacherRatio(float personToTeacherRatio) {
-        this.studentToTeacherRatio = personToTeacherRatio;
-    }
-
-    public int getMaximumPersonsPerCycle() {
-        return maximumPersonsPerCycle;
-    }
-
-    public void setMaximumPersonsPerCycle(int maximumPersonsPerCycle) {
-        this.maximumPersonsPerCycle = maximumPersonsPerCycle;
+    public void setUserToProviderRatio(float personToTeacherRatio) {
+        this.userToProviderRatio = personToTeacherRatio;
     }
 
     public int getDefaultSchemaBandwidth() {
