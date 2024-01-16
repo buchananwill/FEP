@@ -109,11 +109,14 @@ public class WorkshopWorkerPoolManager implements WorkerPoolManager<WorkshopSeri
             Schedule key = scheduleMapEntry.getKey();
             if (key.getFromDate().isAfter(dueDate)) break;
             Map<ProviderRole, Set<CycleSubspan>> value = scheduleMapEntry.getValue();
+
             Set<CycleSubspanGroup> cycleSubspanGroups = new TreeSet<>(timetableQuery.getAllCycleSubspanGroups());
             for (ServiceCompetency serviceCompetency : serviceCompetencies) {
                 ProviderRole providerRole = serviceCompetency.getProviderRole();
+                Set<CycleSubspan> cycleSubspanSet = value.get(providerRole);
+                if (cycleSubspanSet == null ) continue;
                 Map<CycleSubspan, ProviderAvailability> cycleSubspanProviderAvailabilityMap = providerAvailabilityMapMap.get(providerRole);
-                Set<CycleSubspan> cycleSubspans = new HashSet<>(value.get(providerRole));
+                Set<CycleSubspan> cycleSubspans = new HashSet<>(cycleSubspanSet);
                 for (CycleSubspanGroup cycleSubspanGroup : cycleSubspanGroups) {
                     Set<CycleSubspan> cycleSubSpans = cycleSubspanGroup.getCycleSubSpans();
                     if (cycleSubspans.containsAll(cycleSubSpans)) {
@@ -172,7 +175,9 @@ public class WorkshopWorkerPoolManager implements WorkerPoolManager<WorkshopSeri
     }
 
     private WorkshopTime getEarliestWorkshopTime(ServiceCompetency serviceCompetency, List<CycleSubspanGroup> cycleSubspanGroups) {
-        Set<CycleSubspan> cycleSubspans = providerAvailabilityMap.get(serviceCompetency.getProviderRole()).stream().map(ProviderAvailability::getCycleSubspan).collect(Collectors.toSet());
+        List<ProviderAvailability> providerAvailabilities = providerAvailabilityMap.get(serviceCompetency.getProviderRole());
+        if (providerAvailabilities == null) return null;
+        Set<CycleSubspan> cycleSubspans = providerAvailabilities.stream().map(ProviderAvailability::getCycleSubspan).collect(Collectors.toSet());
         boolean potentialWorkshopTimeMatch = cycleSubspanGroups.stream().anyMatch(cycleSubspanGroup -> cycleSubspans.containsAll(cycleSubspanGroup.getCycleSubSpans()));
         if (!potentialWorkshopTimeMatch) return null;
         ProviderRole providerRole = serviceCompetency.getProviderRole();

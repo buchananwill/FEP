@@ -75,8 +75,8 @@ public class ScheduleWorkshopFromDatabase {
             scheduleEvents.forEach(session::persist);
             Set<ServiceProduct> serviceProducts = list.stream().map(ServiceProductSeries::getServiceProducts).flatMap(Set::stream).collect(Collectors.toSet());
             serviceProducts.forEach(session::persist);
-            Set<EventOverlap> eventOverlaps = computeOverlaps(scheduleEvents);
-            eventOverlaps.forEach(session::persist);
+//            Set<EventOverlap> eventOverlaps = computeOverlaps(scheduleEvents);
+//            eventOverlaps.forEach(session::persist);
         }
     }
 

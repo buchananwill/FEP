@@ -43,7 +43,7 @@ public class RmUserGenerator implements Consumer<Session> {
     public void accept(Session session) {
         RandomNameGenerator randomNameGenerator = new RandomNameGenerator(session);
         Random random = new Random();
-        List<Person> people = Utils.generatePersons(10, randomNameGenerator);
+        List<Person> people = Utils.generatePersons(100, randomNameGenerator);
         people.forEach(session::persist);
         ServiceCategory bikeServices = session.createSelectionQuery("from ServiceCategory sc " +
                         "where sc.name = :bikeServices", ServiceCategory.class)
@@ -52,7 +52,6 @@ public class RmUserGenerator implements Consumer<Session> {
         List<ServiceProductSeriesSchema> allServiceProductSeriesSchemas = HibernateQuery.findAllServiceProductSeriesSchemas(session);
 
         int numberOfSchemas = allServiceProductSeriesSchemas.size();
-        ServiceProductSeriesSchema bronzeBikeService = HibernateQuery.findUniquelyNamedEntityByName(session, BRONZE_SERVICE, ServiceProductSeriesSchema.class);
 
         List<UserRole> userRoles = people.stream().map(person -> new UserRole(bikeServices, person).setName(WorkshopConstants.CUSTOMER)).toList();
         userRoles.forEach(session::persist);
@@ -60,7 +59,7 @@ public class RmUserGenerator implements Consumer<Session> {
                 UserRole::getParty,
                 userRole -> userRole
         ));
-        LocalDateTime twoWeeksFromNow = LocalDateTime.now().plusHours(24 * 14);
+//        LocalDateTime twoWeeksFromNow = LocalDateTime.now().plusHours(24 * 14);
         LocalDateTime fourWeeksFromNow = LocalDateTime.now().plusHours(24 * 28);
         AssetType bicyle = new AssetType(WorkshopConstants.BICYCLE, true, false, null);
         List<Asset> assetList = userRoles.stream().map(
@@ -71,12 +70,12 @@ public class RmUserGenerator implements Consumer<Session> {
         ).toList();
         assetList.forEach(session::persist);
         List<WorkshopTask> workshopTaskList = assetList.stream()
-                .map(asset -> new WorkshopTask(twoWeeksFromNow, allServiceProductSeriesSchemas.get(random.nextInt(0, numberOfSchemas)), asset, partyUserRoleMap.get(asset.getOwner())))
-                .toList();
-        workshopTaskList.forEach(session::persist);
-        List<WorkshopTask> workshopTaskList2 = assetList.stream()
                 .map(asset -> new WorkshopTask(fourWeeksFromNow, allServiceProductSeriesSchemas.get(random.nextInt(0, numberOfSchemas)), asset, partyUserRoleMap.get(asset.getOwner())))
                 .toList();
-        workshopTaskList2.forEach(session::persist);
+        workshopTaskList.forEach(session::persist);
+//        List<WorkshopTask> workshopTaskList2 = assetList.stream()
+//                .map(asset -> new WorkshopTask(fourWeeksFromNow, allServiceProductSeriesSchemas.get(random.nextInt(0, numberOfSchemas)), asset, partyUserRoleMap.get(asset.getOwner())))
+//                .toList();
+//        workshopTaskList2.forEach(session::persist);
     }
 }

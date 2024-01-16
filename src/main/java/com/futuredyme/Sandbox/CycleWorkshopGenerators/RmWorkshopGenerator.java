@@ -122,7 +122,15 @@ public class RmWorkshopGenerator implements Consumer<Session> {
                         providerAvailabilities.add(new ProviderAvailability(providerRole, cycleSubspan));
                     }
                 }
+                dayIndex++;
             }
+            providerAvailabilities.sort((avail1, avail2) -> {
+                if (avail1.equals(avail2)) return 0;
+                ProviderRole providerPartyRole = avail1.getProviderPartyRole();
+                ProviderRole providerPartyRole1 = avail2.getProviderPartyRole();
+                if (!providerPartyRole.equals(providerPartyRole1)) return providerPartyRole.getId().compareTo(providerPartyRole1.getId());
+                else return avail1.getCycleSubspan().compareTo(avail2.getCycleSubspan());
+            });
             providerAvailabilities.forEach(session::persist);
             providerIndex++;
         }

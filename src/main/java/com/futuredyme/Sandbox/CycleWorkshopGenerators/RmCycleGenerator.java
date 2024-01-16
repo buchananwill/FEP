@@ -1,6 +1,7 @@
 package com.futuredyme.Sandbox.CycleWorkshopGenerators;
 
 import com.futuredyme.GenericData.Timetables.Models.Cycle;
+import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
 import com.futuredyme.Sandbox.CycleModelGenerator;
 import org.hibernate.Session;
 import org.springframework.context.annotation.Bean;
@@ -31,7 +32,8 @@ public class RmCycleGenerator implements Consumer<Session> {
         }
         cycleModelGenerator.addCycleSubspanGroupSizes(List.of(1, 2, 3, 4, 6, 8, 12, 16));
         Cycle generatedCycle = cycleModelGenerator.getCycle();
-        generatedCycle.getCycleSubSpans().stream().sorted().forEach(session::persist);
+        List<CycleSubspan> list = generatedCycle.getCycleSubSpans().stream().sorted().toList();
+        list.forEach(session::persist);
 
     }
 }

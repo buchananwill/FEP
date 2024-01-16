@@ -97,7 +97,7 @@ public class CycleSubspanGroup implements Comparable<CycleSubspanGroup> {
     }
 
     public Stream<CycleSubspan> streamPeriods() {
-        return cycleSubspanJoins.stream().map(CycleSubspanJoin::getCycleSubspan);
+        return cycleSubspanJoins.stream().sorted().map(CycleSubspanJoin::getCycleSubspan);
     }
 
     public void setId(Integer combinedCycleTimeSpanId) {

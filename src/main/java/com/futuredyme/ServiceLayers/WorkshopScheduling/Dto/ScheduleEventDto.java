@@ -18,8 +18,10 @@ public record ScheduleEventDto(
         LocalDateTime eventStart,
         Integer scheduleId,
         Long eventReasonId,
-        String eventReasonType
-) implements Serializable {
+        String eventReasonType,
+
+        UUID calendarId,
+        Integer ownerRoleId) implements Serializable {
     public static ScheduleEventDto extract(ScheduleEvent scheduleEvent) {
         Long eventReasonId = scheduleEvent.getEventReason().getId();
         String eventReasonType = scheduleEvent.getEventReason().getClass().toString();
@@ -29,6 +31,9 @@ public record ScheduleEventDto(
         String name = scheduleEvent.getName();
         String eventDescription = scheduleEvent.getDescription();
         UUID id = scheduleEvent.getId();
+        UUID calendarId = scheduleEvent.getCalendar().getId();
+        Integer ownerRoleId = scheduleEvent.getCalendar().getOwnerRole().getId();
+
 
         return new ScheduleEventDto(
                 id,
@@ -38,7 +43,9 @@ public record ScheduleEventDto(
                 eventStart,
                 scheduleId,
                 eventReasonId,
-                eventReasonType
+                eventReasonType,
+                calendarId,
+                ownerRoleId
         );
     }
 }

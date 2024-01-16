@@ -8,10 +8,7 @@ import com.futuredyme.GenericData.Timetables.Models.TimeSpan;
 import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -36,10 +33,10 @@ public class CycleModelGenerator {
             cycleModelGenerator.addDay(i, startTime, endTime);
         }
         Cycle generatedCycle = cycleModelGenerator.getCycle();
-        generatedCycle.getCycleSubSpans().forEach(System.out::println);
+        generatedCycle.getCycleSubSpans().stream().sorted().forEach(System.out::println);
     }
 
-    public static Function<List<CycleSubspan>, Boolean> getContinuousLessonCalculator(Cycle cycle){
+    public static Function<List<CycleSubspan>, Boolean> getContinuousLessonCalculator(Cycle cycle, Set<LocalTime> exceptionExclusions){
         BiFunction<CycleSubspan, CycleSubspan, Duration> shortestDurationCalculator = getShortestDurationCalculator(cycle);
         return (cycleTimeSpanList -> {
             Duration epsilon = Duration.ofSeconds(1);
@@ -52,8 +49,7 @@ public class CycleModelGenerator {
                         )
                 ) return false;
                 if (cycleTimeSpanList.size()>1) {
-                    if (period1.getStartTime().equals(LocalTime.of(9, 40))) return false;
-                    if (period1.getStartTime().equals(LocalTime.of(10, 25))) return false;
+                    if (exceptionExclusions.contains(period1.getStartTime())) return false;
                 }
             }
             return true;
@@ -112,7 +108,7 @@ public class CycleModelGenerator {
     }
 
     public void addCycleSubspanGroupSizes(List<Integer> integers) {
-        Function<List<CycleSubspan>, Boolean> continuousGroupCalculator = CycleModelGenerator.getContinuousLessonCalculator(this.cycle);
+        Function<List<CycleSubspan>, Boolean> continuousGroupCalculator = CycleModelGenerator.getContinuousLessonCalculator(this.cycle, new HashSet<>());
 
 
         Set<CycleSubspanGroup> validCycleSubspanGroups = integers.stream()

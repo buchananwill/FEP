@@ -80,7 +80,9 @@ public class WorkshopTime implements WorkerGrouping<WorkshopSeriesBuilder, Works
 
     @Override
     public TaskCost calculateTotalCost(TaskRequest<WorkshopSeriesBuilder, WorkshopTime> taskRequest) {
-        return new TaskCost(this.scheduleWorkshopTime.getEventEnd().toEpochSecond(ZoneOffset.ofHours(0)));
+        TaskCost taskCost = new TaskCost(this.scheduleWorkshopTime.getEventEnd().toEpochSecond(ZoneOffset.ofHours(0)));
+        taskCost.modifyProduct(1 / (getServiceCompetency().getCompetencyRating()));
+        return taskCost;
     }
 
     @Override

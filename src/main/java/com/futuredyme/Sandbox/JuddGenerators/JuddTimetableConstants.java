@@ -177,7 +177,12 @@ public class JuddTimetableConstants {
         juddCycle.addValidSubspanGroupSize(1);
         juddCycle.addValidSubspanGroupSize(2);
 
-        Function<List<CycleSubspan>, Boolean> continuousLessonCalculator = CycleModelGenerator.getContinuousLessonCalculator(juddCycle);
+        Set<LocalTime> exceptionTimes = Set.of(
+                LocalTime.of(9, 40),
+                LocalTime.of(10, 25)
+        );
+
+        Function<List<CycleSubspan>, Boolean> continuousLessonCalculator = CycleModelGenerator.getContinuousLessonCalculator(juddCycle, exceptionTimes);
 
 
         Set<CycleSubspanGroup> validCycleSubspanGroups = juddCycle.getValidCycleSubspanGroupSizes().stream()

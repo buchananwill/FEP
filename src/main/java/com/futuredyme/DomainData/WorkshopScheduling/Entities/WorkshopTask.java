@@ -37,8 +37,8 @@ public class WorkshopTask extends EventReason implements ReasonInterface<Worksho
     @Column(name = "completed_date")
     private LocalDateTime completedDate;
 
-    @Column(name = "purchase_order_number")
-    private Long purchaseOrderNumber;
+    @Column(name = "customer_order_number")
+    private Long customerOrderNumber;
 
     @Lob
     @Basic(fetch = FetchType.LAZY)
@@ -56,12 +56,12 @@ public class WorkshopTask extends EventReason implements ReasonInterface<Worksho
         this.commissioningUser = commissioningUser;
     }
 
-    public Long getPurchaseOrderNumber() {
-        return purchaseOrderNumber;
+    public Long getCustomerOrderNumber() {
+        return customerOrderNumber;
     }
 
-    public void setPurchaseOrderNumber(Long purchaseOrderNumber) {
-        this.purchaseOrderNumber = purchaseOrderNumber;
+    public void setCustomerOrderNumber(Long customerOrderNumber) {
+        this.customerOrderNumber = customerOrderNumber;
     }
 
     public String getNotes() {
