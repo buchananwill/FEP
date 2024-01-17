@@ -6,6 +6,7 @@ import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceCompetency;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.ServiceCompetencyDto;
 
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -29,7 +30,7 @@ public record MechanicDto(
         Integer partyId = party.getId();
         Integer knowledgeDomainId = providerRole.getKnowledgeDomain().getId();
         String knowledgeDomainName = providerRole.getKnowledgeDomain().getName();
-        List<ServiceCompetencyDto> list = providerRole.getServiceCompetencies().stream().map(ServiceCompetencyDto::new).toList();
+        List<ServiceCompetencyDto> list = providerRole.getServiceCompetencies().stream().map(ServiceCompetencyDto::new).sorted(Comparator.comparing(ServiceCompetencyDto::serviceProductTypeId)).toList();
         return new MechanicDto(
                 providerRoleName,
                 providerId,
