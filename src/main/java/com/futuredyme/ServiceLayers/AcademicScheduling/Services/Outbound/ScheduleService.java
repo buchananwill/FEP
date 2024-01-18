@@ -30,7 +30,10 @@ public class ScheduleService {
 
     public List<LessonCycleDTO> getAllLessonCycles(Integer scheduleId) {
         List<LessonCycleDTO> responseList = new ArrayList<>();
-        sessionFactory.inTransaction(session -> {
+
+        try (Session session = sessionFactory.openSession()) {
+            Transaction transaction = session.beginTransaction();
+
             List<ServiceProductDelivery> serviceProductDeliveriesByScheduleId = HibernateQuery.findServiceProductDeliveriesByScheduleId(session, scheduleId);
 
             Map<ServiceProductCycle, List<ServiceProductDelivery>> serviceProductCycleListMap = serviceProductDeliveriesByScheduleId.stream().collect(Collectors.groupingBy(serviceProductDelivery -> serviceProductDelivery.getServiceProduct().getServiceProductCycle()));
@@ -45,8 +48,8 @@ public class ScheduleService {
             Map<UUID, List<DeliveryAllocation>> deliveryAllocationsByServiceProductCycleSchemaIds = HibernateQuery.findDeliveryAllocationsByServiceProductCycleSchemaIds(session, new HashSet<>(serviceProductCycleToSchemaUUIDMap.values()));
 
             serviceProductCyclesById.stream().map(serviceProductCycle -> LessonCycleDTO.extractLessonCycleDTOWithMaps(serviceProductCycle, serviceProductCycleListMap, serviceProductCycleToSchemaUUIDMap, deliveryAllocationsByServiceProductCycleSchemaIds)).forEach(responseList::add);
-
-        });
+            transaction.commit();
+        };
         responseList.sort(Comparator.comparing(LessonCycleDTO::name));
         return responseList;
     }

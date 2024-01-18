@@ -345,6 +345,7 @@ public class BuildTimetableFromDatabase {
 
     public AllSubjectsContactTimeDTO getFullSchoolSummary() {
         try (Session session = sessionFactory.openSession()) {
+            Transaction transaction = session.beginTransaction();
             prepareBuild(session);
             Set<KnowledgeDomain> allSubjects = courseCache.getAllSubjects();
 
@@ -369,7 +370,7 @@ public class BuildTimetableFromDatabase {
                     responseList.add(new SubjectContactTimeDTO(key.getName(), periods, teachers, perTeacher));
                 }
             }
-
+            transaction.commit();
             return new AllSubjectsContactTimeDTO(responseList);
         }
     }

@@ -8,6 +8,7 @@ import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.ClassRoomDTO;
 import com.futuredyme.Sandbox.JuddVenueAssetCreation;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -28,8 +29,9 @@ public class PremisesService {
 
     public List<ClassRoomDTO> getClassRooms() {
         List<ClassRoomDTO> responseList = new ArrayList<>();
+        try (Session session = sessionFactory.openSession()) {
+            Transaction transaction = session.beginTransaction();
 
-        sessionFactory.inTransaction(session -> {
             AssetType classroom = getAssetType(session, AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME);
 
             AssetType premises = getAssetType(session, AssetTypes.PREMISES_ASSET_TYPE_NAME);
@@ -65,7 +67,8 @@ public class PremisesService {
                     });
             responseList.addAll(idToDTOMap.values());
             responseList.sort(Comparator.comparing(ClassRoomDTO::getBuilding).thenComparing(ClassRoomDTO::getName));
-        });
+            transaction.commit();
+        };
         return responseList;
     }
 
