@@ -21,6 +21,7 @@ import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.Student
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
@@ -29,6 +30,7 @@ import java.util.stream.Collectors;
 import static com.futuredyme.GenericData.PhysicalEntities.TestPersistence.persistEntityList;
 
 @Component
+@Profile("init")
 public class JuddStudentsGenerator {
 
     private final SessionFactory sessionFactory;

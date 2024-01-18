@@ -12,6 +12,7 @@ import com.futuredyme.GenericData.Services.ServiceProductType;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -20,6 +21,7 @@ import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.*;
 
 
 @Component
+@Profile("init")
 public class InitializeTypes {
 
     private final SessionFactory sessionFactory;

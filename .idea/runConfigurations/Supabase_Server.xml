@@ -5,8 +5,10 @@
     <envs>
       <env name="cors.allowedOrigins" value="http://localhost:3000" />
       <env name="DB_PASSWORD" value="j7Q%zcufE3hHMnF" />
-      <env name="DB_URL" value="jdbc:postgresql://db.huuxdnfroxnqfpjqhemd.supabase.co:5432/postgres" />
-      <env name="DB_USERNAME" value="postgres" />
+      <env name="DB_PASSWORD_SUFFIX" value="@aws-0-eu-west-2.pooler.supabase.com:6543/postgres" />
+      <env name="DB_TYPE" value="" />
+      <env name="DB_URL" value="jdbc:postgresql://aws-0-eu-west-2.pooler.supabase.com:6543/postgres" />
+      <env name="DB_USERNAME" value="postgres.huuxdnfroxnqfpjqhemd" />
       <env name="JWT_SECRET" value="andthemeekshallinherittheearth" />
     </envs>
     <module name="FutureEducationParadigm.main" />

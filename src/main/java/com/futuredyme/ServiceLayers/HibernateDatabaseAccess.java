@@ -43,6 +43,10 @@ public class HibernateDatabaseAccess {
     private static final String DATABASE_USERNAME = System.getenv("DB_USERNAME");
     private static final String DATABASE_PASSWORD = System.getenv("DB_PASSWORD");
 
+    private static final String DB_TYPE = System.getenv("DB_TYPE");
+    private static final String DB_PASSWORD_SUFFIX = System.getenv("DB_PASSWORD_SUFFIX");
+
+
     public static SessionFactory getUpdateSessionFactory() {
         return HibernateDatabaseAccess.getSessionFactory()
                 .setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.ACTION_UPDATE)
@@ -52,6 +56,10 @@ public class HibernateDatabaseAccess {
 
 
     public static Configuration getSessionFactory() {
+        String db_connection_url = DB_TYPE.equals("Supabase") ?
+                DATABASE_URL + DATABASE_PASSWORD + DB_PASSWORD_SUFFIX :
+                DATABASE_URL;
+
         return new Configuration()
                 // Add the annotated classes here
 
@@ -120,7 +128,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(Utilization.class)
                 .addAnnotatedClass(UtilizationType.class)
                 // PostgreSQL
-                .setProperty("hibernate.connection.url", DATABASE_URL)
+                .setProperty("hibernate.connection.url", db_connection_url)
                 // Credentials
                 .setProperty("hibernate.connection.username", DATABASE_USERNAME)
                 .setProperty("hibernate.connection.password", DATABASE_PASSWORD)
