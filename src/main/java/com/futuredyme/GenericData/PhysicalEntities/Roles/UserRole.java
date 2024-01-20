@@ -104,7 +104,7 @@ public class UserRole extends Role implements PartyRole<UserRole> {
 
 
     public UserRole setName(String name) {
-        this.name = name;
+        super.setName(name);
         return this;
     }
 

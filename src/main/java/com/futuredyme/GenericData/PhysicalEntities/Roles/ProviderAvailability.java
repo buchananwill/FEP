@@ -49,7 +49,7 @@ public class ProviderAvailability {
         return id;
     }
 
-    public ProviderRole getProviderPartyRole() {
+    public ProviderRole getProviderRole() {
         return providerRole;
     }
 

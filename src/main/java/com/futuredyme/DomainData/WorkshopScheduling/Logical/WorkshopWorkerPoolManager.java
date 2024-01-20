@@ -139,7 +139,7 @@ public class WorkshopWorkerPoolManager implements WorkerPoolManager<WorkshopSeri
         Map<ProviderRole, Set<CycleSubspan>> providerRoleSetMap = scheduleAvailabilityMap.computeIfAbsent(schedule, k -> new HashMap<>());
         for (List<ProviderAvailability> value : providerAvailabilityMap.values()) {
             for (ProviderAvailability providerAvailability : value) {
-                Set<CycleSubspan> cycleSubspans = providerRoleSetMap.computeIfAbsent(providerAvailability.getProviderPartyRole(), k -> new HashSet<>());
+                Set<CycleSubspan> cycleSubspans = providerRoleSetMap.computeIfAbsent(providerAvailability.getProviderRole(), k -> new HashSet<>());
                 cycleSubspans.add(providerAvailability.getCycleSubspan());
             }
         }

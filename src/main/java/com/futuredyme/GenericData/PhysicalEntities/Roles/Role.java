@@ -13,9 +13,10 @@ import java.util.Collection;
 public abstract class Role {
     @Id
     @GeneratedValue
-    protected Integer id;
+    private Integer id;
+
     @Basic(fetch = FetchType.EAGER)
-    protected String name = "";
+    private String name = "";
     @Basic
     private LocalDateTime startDate;
     @Basic
@@ -60,4 +61,13 @@ public abstract class Role {
     }
 
     public abstract Party getParty();
+
+    protected Role setName(String name) {
+        this.name = name;
+        return this;
+    }
+
+    protected void setId(Integer id) {
+        this.id = id;
+    }
 }

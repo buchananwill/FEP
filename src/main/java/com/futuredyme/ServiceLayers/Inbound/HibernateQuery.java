@@ -9,10 +9,7 @@ import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProduc
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
 import com.futuredyme.GenericData.PhysicalEntities.Party.PartyProxy;
 import com.futuredyme.GenericData.PhysicalEntities.Party.PersonNameJoin;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceCompetency;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceRequirement;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.*;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspanGroup;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspanJoin;
@@ -482,5 +479,50 @@ public class HibernateQuery {
                 "where ur.name = :name", UserRole.class)
                 .setParameter("name", userRoleName)
                 .getResultList();
+    }
+
+    public static List<ProviderAvailability> findProviderAvailabilitiesFromProviderRoleSet(Session session, Set<ProviderRole> providerRoleSet) {
+        return session.createSelectionQuery("from ProviderAvailability pa " +
+                        "where pa.providerRole in :providerRole", ProviderAvailability.class)
+                .setParameter("providerRole", providerRoleSet)
+                .getResultList();
+    }
+
+
+    public static List<ProviderAvailability> findProviderAvailabilitiesFromProviderRoleId(Session session, Integer providerRoleId) {
+        return session.createSelectionQuery("from ProviderAvailability pa " +
+                        "where pa.providerRole.id = :id", ProviderAvailability.class)
+                .setParameter("id", providerRoleId)
+                .getResultList();
+    }
+
+    public static List<CycleSubspan> findAllCycleSubspans(Session session, Integer cycleId) {
+        return session.createSelectionQuery("from CycleSubspan cs " +
+                        "join Cycle c on cs.parentCycle = c " +
+                        "where c.id = :cycleId", CycleSubspan.class)
+                .setParameter("cycleId", cycleId)
+                .getResultList();
+    }
+
+    public static List<ProviderAvailability> findProviderAvailabilitiesFromProviderRoleIdSet(Session session, Set<Integer> integers) {
+        return session.createSelectionQuery("from ProviderAvailability pr " +
+                "where providerRole.id in :idSet", ProviderAvailability.class)
+                .setParameter("idSet", integers)
+                .getResultList();
+    }
+
+    public static List<ProviderRole> findProviderRolesFromIdSet(Session session, Set<Integer> integers) {
+        return session.createSelectionQuery("from ProviderRole pr " +
+                "where pr.id in :idSet", ProviderRole.class)
+                .setParameter("idSet", integers)
+                .getResultList();
+    }
+
+    public static List<CycleSubspan> findCycleSubspansByIdSet(Session session, Set<Integer> cycleSubspanIdSet) {
+        return session.createSelectionQuery("from CycleSubspan cs " +
+                "where cs.id in :idSet", CycleSubspan.class)
+                .setParameter("idSet", cycleSubspanIdSet)
+                .getResultList();
+
     }
 }

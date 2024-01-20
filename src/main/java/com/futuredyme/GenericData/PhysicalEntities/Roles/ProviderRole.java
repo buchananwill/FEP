@@ -88,7 +88,7 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole> {
     }
 
     public ProviderRole setName(String name) {
-        this.name = name;
+        super.setName(name);
         return this;
     }
 
@@ -107,7 +107,7 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole> {
     }
 
     protected void setId(Integer id) {
-        this.id = id;
+        super.setId(id);
     }
 
     @Override

@@ -2,7 +2,6 @@ package com.futuredyme.Sandbox.CycleWorkshopGenerators;
 
 
 import com.futuredyme.DomainData.EducationScheduling.School.AllocationType;
-import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
 import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderAvailability;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
@@ -15,7 +14,6 @@ import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.Validation.OutcomeBasedValidation;
 import com.futuredyme.GenericData.Services.ServiceCategory;
 import com.futuredyme.GenericData.Services.ServiceProductType;
-import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
 import org.hibernate.Session;
 import org.hibernate.graph.GraphSemantic;
@@ -126,8 +124,8 @@ public class RmWorkshopGenerator implements Consumer<Session> {
             }
             providerAvailabilities.sort((avail1, avail2) -> {
                 if (avail1.equals(avail2)) return 0;
-                ProviderRole providerPartyRole = avail1.getProviderPartyRole();
-                ProviderRole providerPartyRole1 = avail2.getProviderPartyRole();
+                ProviderRole providerPartyRole = avail1.getProviderRole();
+                ProviderRole providerPartyRole1 = avail2.getProviderRole();
                 if (!providerPartyRole.equals(providerPartyRole1)) return providerPartyRole.getId().compareTo(providerPartyRole1.getId());
                 else return avail1.getCycleSubspan().compareTo(avail2.getCycleSubspan());
             });

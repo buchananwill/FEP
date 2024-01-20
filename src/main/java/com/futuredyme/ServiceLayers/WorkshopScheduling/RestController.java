@@ -1,12 +1,15 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling;
 
+import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.ProviderAvailabilityDto;
+import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.CycleDto;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.*;
-import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.MechanicDto;
+import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.ProviderRoleDto;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.ScheduleEventDto;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.*;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound.CustomerService;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound.EventsService;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound.MechanicsService;
+import com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound.WorkshopService;
 import com.futuredyme.ServiceProductTypeDto;
 import com.futuredyme.UserRoleDto;
 import org.springframework.context.annotation.Profile;
@@ -17,7 +20,7 @@ import java.util.List;
 
 
 @org.springframework.web.bind.annotation.RestController
-@RequestMapping("/api/academic")
+@RequestMapping("/api/workshop")
 @Profile("update-workshop")
 public class RestController {
 
@@ -55,7 +58,7 @@ public class RestController {
 
 
     @GetMapping(value = "/customers", produces = MediaType.APPLICATION_JSON_VALUE)
-    public List<UserRoleDto> getStudents(@RequestParam(value = "q", required = false) String q) {
+    public List<UserRoleDto> getCustomers(@RequestParam(value = "q", required = false) String q) {
         System.out.println("Param: " + q);
         if (q != null && !q.isEmpty()) {
             return customerService.getStudentsByFirstOrLastName(q);
@@ -75,13 +78,28 @@ public class RestController {
     }
 
     @GetMapping(value = "/mechanics")
-    public List<MechanicDto> getAllMechanics() {
+    public List<ProviderRoleDto> getAllMechanics() {
         return mechanicsService.getAllMechanics();
+    }
+
+    @GetMapping(value = "/mechanics/{mechanicId}/availability")
+    public List<ProviderAvailabilityDto> getProviderAvailability(@PathVariable Integer mechanicId) {
+        return mechanicsService.getProviderAvailability(mechanicId);
+    }
+
+    @GetMapping(value = "/cycleSubspans")
+    public CycleDto getAllCycleSubspans() {
+        return workshopService.getAllCycleSubspans(1);
     }
 
     @GetMapping(value = "/service-product-types")
     public List<ServiceProductTypeDto> getAllServiceProductTypes() {
         return workshopService.getAllServiceProductTypes();
+    }
+
+    @PostMapping(value = "/mechanics/availabilities")
+    public Integer putProviderAvailabilities(@RequestBody List<ProviderAvailabilityDto> providerAvailabilityDtoList) {
+        return mechanicsService.putProviderAvailabilities(providerAvailabilityDtoList);
     }
 
 

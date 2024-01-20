@@ -43,7 +43,7 @@ public class AcademicDataService {
 
     public static List<ProviderRole> getPersonProvidersForCategory(Session openSession, KnowledgeDomain key) {
         return openSession.createSelectionQuery("from ProviderRole ppr " +
-                        "join fetch ppr.partyAssignedToRole " +
+                        "join fetch ppr.party " +
                 "where ppr.knowledgeDomain = :categoryKey", ProviderRole.class)
                 .setParameter("categoryKey", key)
                 .getResultList()

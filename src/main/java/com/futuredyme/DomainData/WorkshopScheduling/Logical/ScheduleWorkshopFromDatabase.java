@@ -136,11 +136,8 @@ public class ScheduleWorkshopFromDatabase {
         Set<ServiceProductType> serviceProductTypes = allOpenWorkshopTasks.stream().map(WorkshopTask::getServiceProductSeriesSchema).map(ServiceProductSeriesSchema::getServiceProductType).collect(Collectors.toSet());
         List<ServiceCompetency> serviceCompetencyList = HibernateQuery.findServiceCompetenciesByServiceProductTypes(session, serviceProductTypes).stream().filter(serviceCompetency -> !(serviceCompetency.getProviderRole().getParty() instanceof PartyProxy partyProxy)).toList();
         Set<ProviderRole> providerRoleSet = serviceCompetencyList.stream().map(ServiceCompetency::getProviderRole).collect(Collectors.toSet());
-        List<ProviderAvailability> providerAvailabilityList = session.createSelectionQuery("from ProviderAvailability pa " +
-                        "where pa.providerRole in :providerRole", ProviderAvailability.class)
-                .setParameter("providerRole", providerRoleSet)
-                .getResultList();
-        Map<ProviderRole, List<ProviderAvailability>> providerRoleAvailabilityMap = providerAvailabilityList.stream().collect(Collectors.groupingBy(ProviderAvailability::getProviderPartyRole));
+        List<ProviderAvailability> providerAvailabilityList = HibernateQuery.findProviderAvailabilitiesFromProviderRoleSet(session, providerRoleSet);
+        Map<ProviderRole, List<ProviderAvailability>> providerRoleAvailabilityMap = providerAvailabilityList.stream().collect(Collectors.groupingBy(ProviderAvailability::getProviderRole));
         Map<ServiceProductType, List<ServiceCompetency>> productTypeListMap = serviceCompetencyList.stream().collect(Collectors.groupingBy(ServiceCompetency::getServiceProductType));
         WorkshopWorkerPoolManager workshopWorkerPoolManager = new WorkshopWorkerPoolManager(productTypeListMap, providerRoleAvailabilityMap, timetableQuery, startTime);
         List<WorkshopSeriesBuilder> workshopSeriesBuilderList = allOpenWorkshopTasks.stream().map(workshopTask -> new WorkshopSeriesBuilder(workshopWorkerPoolManager, workshopTask)).toList();
