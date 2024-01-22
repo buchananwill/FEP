@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 
+import com.futuredyme.GenericData.PhysicalEntities.Roles.AvailabilityCode;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderAvailability;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.Role;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
@@ -54,7 +55,7 @@ public class MechanicsService {
                         role -> role
                 ));
 
-                Set<Integer> cycleSubspanIdSet = providerAvailabilityDtoList.stream().map(ProviderAvailabilityDto::cycleSubspanId).collect(Collectors.toSet());
+                Set<Integer> cycleSubspanIdSet = providerAvailabilityDtoList.stream().map(providerAvailabilityDto -> providerAvailabilityDto.cycleSubspanDto().id()).collect(Collectors.toSet());
                 Map<Integer, CycleSubspan> idToCycleSubspanMap = HibernateQuery.findCycleSubspansByIdSet(session, cycleSubspanIdSet).stream().collect(Collectors.toMap(
                         CycleSubspan::getId,
                         cs -> cs
@@ -77,23 +78,25 @@ public class MechanicsService {
 
 
                     for (ProviderAvailabilityDto providerAvailabilityDto : providerAvailabilityDtos) {
-                        Integer cycleSubspanId = providerAvailabilityDto.cycleSubspanId();
+                        Integer cycleSubspanId = providerAvailabilityDto.cycleSubspanDto().id();
                         if (!cycleSubspanIdToAvailabilityMap.containsKey(cycleSubspanId)) {
                             CycleSubspan cycleSubspan = idToCycleSubspanMap.get(cycleSubspanId);
                             toPersist.add(new ProviderAvailability(
                                     providerRole,
-                                    cycleSubspan
+                                    cycleSubspan,
+                                    AvailabilityCode.values()[providerAvailabilityDto.availabilityCode()]
                             ));
                             change = true;
                         } else {
-                            staleAvailabilities.remove(cycleSubspanIdToAvailabilityMap.get(cycleSubspanId));
+                            ProviderAvailability providerAvailability = cycleSubspanIdToAvailabilityMap.get(cycleSubspanId);
+                            boolean nextChange = providerAvailability.setAvailabilityCode(AvailabilityCode.values()[providerAvailabilityDto.availabilityCode()]);
+                            change = change || nextChange;
                         }
                     }
 
-                    change = change || toRemove.addAll(staleAvailabilities);
+
 
                 }
-                toRemove.forEach(session::remove);
                 toPersist.forEach(session::persist);
                 session.flush();
                 tx.commit();

@@ -24,14 +24,8 @@ public class ProviderAvailability {
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "cycle_subspan_id", nullable = false)
     private CycleSubspan cycleSubspan;
-
-    public Party getParty() {
-        return party;
-    }
-
-    public void setParty(Party party) {
-        this.party = party;
-    }
+    @Enumerated(EnumType.ORDINAL)
+    private AvailabilityCode availabilityCode;
 
     /**
      * Hibernate ONLY
@@ -39,10 +33,32 @@ public class ProviderAvailability {
     protected ProviderAvailability() {
     }
 
-    public ProviderAvailability(ProviderRole providerRole, CycleSubspan cycleSubspan) {
+    public ProviderAvailability(ProviderRole providerRole, CycleSubspan cycleSubspan, AvailabilityCode availabilityCode) {
         this.providerRole = providerRole;
         this.cycleSubspan = cycleSubspan;
+        this.availabilityCode = availabilityCode;
         this.party = providerRole.getParty();
+    }
+
+    public AvailabilityCode getAvailabilityCode() {
+        return availabilityCode;
+    }
+
+    public boolean setAvailabilityCode(AvailabilityCode availabilityCode) {
+
+        if (this.availabilityCode != availabilityCode) {
+            this.availabilityCode = availabilityCode;
+            return true;
+        }
+        return false;
+    }
+
+    public Party getParty() {
+        return party;
+    }
+
+    public void setParty(Party party) {
+        this.party = party;
     }
 
     public Long getId() {

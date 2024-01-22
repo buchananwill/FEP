@@ -3,6 +3,7 @@ package com.futuredyme.Sandbox.CycleWorkshopGenerators;
 
 import com.futuredyme.DomainData.EducationScheduling.School.AllocationType;
 import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.AvailabilityCode;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderAvailability;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceCompetency;
@@ -106,19 +107,26 @@ public class RmWorkshopGenerator implements Consumer<Session> {
                 .setEntityGraph(entityGraph, GraphSemantic.FETCH)
                 .getResultList();
         List<CycleSubspan> list = cycleSubspans.stream().filter(cycleSubspan -> cycleSubspan.getStartTime().isAfter(LocalTime.of(8, 55)) && cycleSubspan.getEndTime().isBefore(LocalTime.of(17, 35))).toList();
-        Map<DayOfWeek, List<CycleSubspan>> cycleSubspansGroupedByDay = list.stream().collect(Collectors.groupingBy(CycleSubspan::getDayOfWeek));
-        List<List<CycleSubspan>> lists = new ArrayList<>(cycleSubspansGroupedByDay.values());
-        lists.sort(Comparator.comparing(list1 -> list1.get(0)));
+        Map<DayOfWeek, LinkedHashSet<CycleSubspan>> cycleSubspansGroupedByDay = new HashMap<>();
+        list.forEach(cycleSubspan -> {
+            Set<CycleSubspan> cycleSubspanSet = cycleSubspansGroupedByDay.computeIfAbsent(cycleSubspan.getDayOfWeek(), k -> new LinkedHashSet<>());
+            cycleSubspanSet.add(cycleSubspan);
+        });
+        List<LinkedHashSet<CycleSubspan>> lists = new ArrayList<>(cycleSubspansGroupedByDay.values());
+
+        lists.sort(Comparator.comparing(list1 -> list1.stream().findFirst().orElseThrow()));
         int providerIndex = 0;
         for (ProviderRole providerRole : providerRoles) {
+            HashSet<CycleSubspan> allCycleSubspans = new HashSet<>(list);
             List<Boolean> booleans = AVAILABILITY_LIST.get(providerIndex);
             List<ProviderAvailability> providerAvailabilities = new ArrayList<>();
             int dayIndex = 0;
-            for (List<CycleSubspan> dayList : lists) {
+            for (LinkedHashSet<CycleSubspan> dayList : lists) {
                 if (booleans.get(dayIndex)) {
                     for (CycleSubspan cycleSubspan : dayList) {
-                        providerAvailabilities.add(new ProviderAvailability(providerRole, cycleSubspan));
+                        providerAvailabilities.add(new ProviderAvailability(providerRole, cycleSubspan, AvailabilityCode.TRUE));
                     }
+                    allCycleSubspans.removeAll(dayList);
                 }
                 dayIndex++;
             }
@@ -129,6 +137,7 @@ public class RmWorkshopGenerator implements Consumer<Session> {
                 if (!providerPartyRole.equals(providerPartyRole1)) return providerPartyRole.getId().compareTo(providerPartyRole1.getId());
                 else return avail1.getCycleSubspan().compareTo(avail2.getCycleSubspan());
             });
+            allCycleSubspans.stream().map(cycleSubspan ->  new ProviderAvailability(providerRole, cycleSubspan, AvailabilityCode.FALSE)).forEach(providerAvailabilities::add);
             providerAvailabilities.forEach(session::persist);
             providerIndex++;
         }

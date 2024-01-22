@@ -97,7 +97,7 @@ public class RestController {
         return workshopService.getAllServiceProductTypes();
     }
 
-    @PostMapping(value = "/mechanics/availabilities")
+    @PutMapping(value = "/mechanics/availabilities")
     public Integer putProviderAvailabilities(@RequestBody List<ProviderAvailabilityDto> providerAvailabilityDtoList) {
         return mechanicsService.putProviderAvailabilities(providerAvailabilityDtoList);
     }
