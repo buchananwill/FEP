@@ -525,4 +525,11 @@ public class HibernateQuery {
                 .getResultList();
 
     }
+
+    public static List<ServiceCompetency> findServiceCompetenciesByIdSet(Session session, Set<Long> idSet) {
+        return session.createSelectionQuery("from ServiceCompetency sc " +
+                "where sc.id in :idSet", ServiceCompetency.class)
+                .setParameter("idSet", idSet)
+                .getResultList();
+    }
 }

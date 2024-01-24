@@ -102,6 +102,16 @@ public class RestController {
         return mechanicsService.putProviderAvailabilities(providerAvailabilityDtoList);
     }
 
+    @PatchMapping(value = "/mechanics")
+    public Integer putProviderRoles(@RequestBody List<ProviderRoleDto> providerRoleDtos) {
+        return mechanicsService.patchProviderRoles(providerRoleDtos);
+    }
+
+    @PostMapping(value = "/mechanics")
+    public ProviderRoleDto createMechanic(@RequestBody ProviderRoleDto providerRoleDto) {
+        return null;
+    }
+
 
 
     @GetMapping("/schedules")
