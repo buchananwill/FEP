@@ -33,6 +33,8 @@ public abstract class Party implements Nameable, IntegerIdentifiable {
         return Objects.hash(id);
     }
 
+    public abstract String getPartyType();
+
 
     @Override
     public boolean equals(Object o) {

@@ -1,5 +1,7 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 
+import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkshopTask;
+import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkshopTaskDto;
 import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
 import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
 import com.futuredyme.GenericData.PhysicalEntities.Party.PersonNameJoin;
@@ -10,6 +12,7 @@ import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CycleWorkshopGenerators.WorkshopConstants;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.StudentDTO;
 import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
+import com.futuredyme.ServiceLayers.Inbound.SessionManager;
 import com.futuredyme.ServiceLayers.Inbound.Utils;
 import com.futuredyme.UserRoleDto;
 import org.hibernate.Session;
@@ -21,6 +24,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.*;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -130,7 +134,7 @@ public class CustomerService {
     public static List<UserRole> getUserPartyRolesByKnowledgeLevel(Session session, KnowledgeLevel knowledgeLevel) {
 
         SelectionQuery<UserRole> userPartyRoles = session.createSelectionQuery("from UserRole upr " +
-                        "join ServiceRequirement sr on sr.userPartyRole = upr " +
+                        "join ServiceRequirement sr on sr.userRole = upr " +
                         "where sr.knowledgeLevel = :knowledgeLevel", UserRole.class)
                 .setParameter("knowledgeLevel", knowledgeLevel);
 
@@ -149,4 +153,39 @@ public class CustomerService {
             else return null;
         };
     }
+
+    public UserRoleDto getCustomerById(Integer id) {
+        try (Session session = sessionFactory.openSession()) {
+            Transaction transaction = session.beginTransaction();
+            try {
+                List<UserRole> userPartyRolesByIdSet = HibernateQuery.findUserPartyRolesByIdSet(session, Set.of(id));
+                UserRole userRole = userPartyRolesByIdSet.get(0);
+                return new UserRoleDto(userRole);
+            } catch (Exception e) {
+                if (transaction.isActive()) {
+                    transaction.rollback();
+                }
+                throw new RuntimeException(e);
+            }
+        }
+    }
+
+    public List<WorkshopTaskDto> getWorkshopTasks(Integer userRoleId) {
+        SessionManager<Integer, List<WorkshopTaskDto>> sessionManager = new SessionManager<>(sessionFactory);
+
+        BiFunction<Integer, Session, List<WorkshopTaskDto>> retrievalFunction = (inputId, session) -> {
+            List<WorkshopTask> workshopTaskList = session.createSelectionQuery("from WorkshopTask wt " +
+                            "join UserRole ur on wt.commissioningUser.id = ur.id " +
+                            "where ur.id = :id", WorkshopTask.class)
+                    .setParameter("id", userRoleId)
+                    .getResultList();
+            return workshopTaskList.stream().map(WorkshopTaskDto::extract).toList();
+        };
+
+        return sessionManager.get(userRoleId, retrievalFunction);
+
+    }
+
+
+
 }

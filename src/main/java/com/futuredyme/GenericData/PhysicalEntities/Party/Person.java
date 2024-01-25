@@ -10,6 +10,13 @@ import java.util.List;
 @Inheritance(strategy = InheritanceType.JOINED)
 public class Person extends Party {
 
+    public static final String PERSON = "Person";
+
+    @Override
+    public String getPartyType() {
+        return PERSON;
+    }
+
     @OneToMany(
             mappedBy = "person", orphanRemoval = true, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @OrderBy("nameOrdinal")

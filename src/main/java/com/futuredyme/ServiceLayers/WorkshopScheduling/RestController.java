@@ -1,10 +1,8 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling;
 
-import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.ProviderAvailabilityDto;
-import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.CycleDto;
+import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkshopTaskDto;
+import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.*;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.*;
-import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.ProviderRoleDto;
-import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.ScheduleEventDto;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.*;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound.CustomerService;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound.EventsService;
@@ -68,6 +66,16 @@ public class RestController {
 
     }
 
+    @GetMapping(value = "/customers/{id}")
+    public UserRoleDto getCustomer(@PathVariable Integer id) {
+        return customerService.getCustomerById(id);
+    }
+
+    @GetMapping(value = "/customers/{id}/workshop_tasks")
+    public List<WorkshopTaskDto> getWorkshopTasks(@PathVariable Integer id){
+        return customerService.getWorkshopTasks(id);
+    }
+
 
     @GetMapping(value = "/events")
     public List<ScheduleEventDto> getAllEvents(@RequestParam(value = "partyId", required = false) Integer partyId) {
@@ -98,18 +106,18 @@ public class RestController {
     }
 
     @PutMapping(value = "/mechanics/availabilities")
-    public Integer putProviderAvailabilities(@RequestBody List<ProviderAvailabilityDto> providerAvailabilityDtoList) {
+    public List<ProviderAvailabilityDto> putProviderAvailabilities(@RequestBody List<ProviderAvailabilityDto> providerAvailabilityDtoList) {
         return mechanicsService.putProviderAvailabilities(providerAvailabilityDtoList);
     }
 
     @PatchMapping(value = "/mechanics")
-    public Integer putProviderRoles(@RequestBody List<ProviderRoleDto> providerRoleDtos) {
+    public List<ProviderRoleDto> putProviderRoles(@RequestBody List<ProviderRoleDto> providerRoleDtos) {
         return mechanicsService.patchProviderRoles(providerRoleDtos);
     }
 
     @PostMapping(value = "/mechanics")
-    public ProviderRoleDto createMechanic(@RequestBody ProviderRoleDto providerRoleDto) {
-        return null;
+    public ProviderRoleDto createMechanic(@RequestBody NewProviderRoleDto providerRoleDto) {
+        return mechanicsService.createMechanic(providerRoleDto);
     }
 
 

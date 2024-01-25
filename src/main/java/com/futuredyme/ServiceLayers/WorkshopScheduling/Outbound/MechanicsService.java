@@ -1,8 +1,13 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 
+import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.*;
+import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.GenericData.Services.ServiceProductType;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
+import com.futuredyme.Sandbox.CycleWorkshopGenerators.WorkshopConstants;
 import com.futuredyme.ServiceCompetencyDto;
+import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.NewProviderRoleDto;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.ProviderAvailabilityDto;
 import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.ProviderRoleDto;
@@ -40,7 +45,7 @@ public class MechanicsService {
         }
     }
 
-    public Integer putProviderAvailabilities(List<ProviderAvailabilityDto> providerAvailabilityDtoList) {
+    public List<ProviderAvailabilityDto> putProviderAvailabilities(List<ProviderAvailabilityDto> providerAvailabilityDtoList) {
         try {
             Transaction tx = null;
             Session session = sessionFactory.openSession();
@@ -99,7 +104,7 @@ public class MechanicsService {
                 toPersist.forEach(session::persist);
                 session.flush();
                 tx.commit();
-                return change ? 201 : 200;
+                return providerAvailabilityDtoList;
             } catch (Exception e) {
                 if (tx != null && tx.isActive())
                     tx.rollback();
@@ -110,10 +115,10 @@ public class MechanicsService {
         } catch (Exception e) {
             System.out.println(e);
         }
-        return 400;
+        return new ArrayList<>();
     }
 
-    public Integer patchProviderRoles(List<ProviderRoleDto> providerRoleDtos) {
+    public List<ProviderRoleDto> patchProviderRoles(List<ProviderRoleDto> providerRoleDtos) {
         try (Session session = sessionFactory.openSession()) {
             Transaction transaction = session.beginTransaction();
             try {
@@ -141,18 +146,18 @@ public class MechanicsService {
                 }
                 session.flush();
                 transaction.commit();
-                return 200;
+                return providerRoleMap.values().stream().map(ProviderRoleDto::extract).toList();
 
             } catch (Exception e) {
                 if (transaction.isActive()) {
                     transaction.rollback();
-                    return 400;
+                    return providerRoleDtos;
                 }
             }
 
         }
 
-                    return 500;
+                    return providerRoleDtos;
     }
 
 
@@ -164,5 +169,42 @@ public class MechanicsService {
         if (!providerRoleDto.partyName().equals(providerRole.getParty().getName())) {
             System.out.println("Need to update name");
         }
+    }
+
+    public ProviderRoleDto createMechanic(NewProviderRoleDto providerRoleDto) {
+        try (Session session = sessionFactory.openSession()) {
+            Transaction transaction = session.beginTransaction();
+            try {
+                Party party = null;
+
+                if (providerRoleDto.partyId() != null) {
+                Integer partyId = Math.toIntExact((providerRoleDto.partyId()));
+                    party = HibernateQuery.findPartyById(session, partyId);
+                    if (party == null) throw new IllegalArgumentException("Party not found by Id");
+                } else {
+                    party = HibernateQuery.createNewPerson(session, providerRoleDto.firstName(), providerRoleDto.lastName());
+                }
+
+                KnowledgeDomain knowledgeDomain = null;
+                knowledgeDomain = HibernateQuery.findKnowledgeDomainById(session, providerRoleDto.knowledgeDomain().id());
+                ProviderRole providerRole = new ProviderRole(knowledgeDomain, party)
+                        .setName(WorkshopConstants.MECHANIC);
+                session.persist(providerRole);
+                List<ServiceProductType> allServiceProductTypes = HibernateQuery.findAllServiceProductTypes(session);
+                List<ServiceCompetency> serviceCompetencyList = allServiceProductTypes.stream().map(spt -> new ServiceCompetency(providerRole).setCompetencyRating(0F).setServiceProductType(spt)).toList();
+                providerRole.getServiceCompetencies().addAll(serviceCompetencyList);
+                serviceCompetencyList.forEach(session::persist);
+                HibernateQuery.findAllCycleSubspans(session, 1).stream().map(cs -> new ProviderAvailability(providerRole, cs, AvailabilityCode.FALSE)).forEach(session::persist);
+
+                session.flush();
+                transaction.commit();
+                return ProviderRoleDto.extract(providerRole);
+            } catch (Exception e) {
+                if (transaction.isActive()) {
+                    transaction.rollback();
+                }
+            }
+        }
+        return null;
     }
 }

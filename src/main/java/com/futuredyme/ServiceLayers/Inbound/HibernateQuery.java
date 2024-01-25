@@ -7,9 +7,9 @@ import com.futuredyme.GenericData.CarouselScheduling.CarouselOption;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.QueueTreeNode;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleMetric;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
-import com.futuredyme.GenericData.PhysicalEntities.Party.PartyProxy;
-import com.futuredyme.GenericData.PhysicalEntities.Party.PersonNameJoin;
+import com.futuredyme.GenericData.PhysicalEntities.Party.*;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.*;
+import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspanGroup;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspanJoin;
@@ -531,5 +531,36 @@ public class HibernateQuery {
                 "where sc.id in :idSet", ServiceCompetency.class)
                 .setParameter("idSet", idSet)
                 .getResultList();
+    }
+
+    public static Party findPartyById(Session session, Integer partyId) {
+        return session.createSelectionQuery("from Party p " +
+                "where p.id = :partyId", Party.class)
+                .setParameter("partyId", partyId)
+                .uniqueResult();
+    }
+
+    public static Person createNewPerson(Session session, String firstName, String lastName) {
+        PersonName firstNameEntity = getPersonNameEntity(session, firstName);
+        PersonName lastNameEntity = getPersonNameEntity(session, lastName);
+        Person person = new Person(firstNameEntity, lastNameEntity);
+        session.persist(person);
+        return person;
+    }
+
+    private static PersonName getPersonNameEntity(Session session, String name) {
+        PersonName personName = session.createSelectionQuery("from PersonName pn " +
+                        "where pn.value = :value", PersonName.class)
+                .setParameter("value", name)
+                .uniqueResult();
+        return personName == null ?  new PersonName(name) : personName;
+    }
+
+    public static KnowledgeDomain findKnowledgeDomainById(Session session, Long id) {
+        int intExact = Math.toIntExact(id); // hack because TODO I'm going to move over to longs but haven't yet
+        return session.createSelectionQuery("from KnowledgeDomain kd " +
+                "where kd.id = :id", KnowledgeDomain.class)
+                .setParameter("id", intExact)
+                .uniqueResult();
     }
 }

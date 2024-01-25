@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
 @Inheritance(strategy = InheritanceType.JOINED)
 public class Organization extends Party {
 
+    public static final String ORGANIZATION = "Organization";
     @Transient
     private PartyRelationshipType membershipRelationshipType = null;
     @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY, mappedBy = "toParty")
@@ -20,6 +21,11 @@ public class Organization extends Party {
 
     // Todo: include in group characteristic join list?
     private String name;
+
+    @Override
+    public String getPartyType() {
+        return ORGANIZATION;
+    }
 
     // Todo: replace this with a OneToMany "PartyGroupCharacteristics" collection, with the intersection entity providing a common table, or table_per_class for various characteristics of groups.
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
