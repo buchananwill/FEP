@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 
+import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkshopTaskDto;
 import com.futuredyme.GenericData.Services.ServiceProductType;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.CycleDto;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
@@ -14,6 +15,8 @@ import java.time.DayOfWeek;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 
 @Service
 public class WorkshopService {
@@ -44,4 +47,6 @@ public class WorkshopService {
             )).orElse(new CycleDto(cycleId, new ArrayList<>(), 0, DayOfWeek.MONDAY));
         }
     }
+
+
 }

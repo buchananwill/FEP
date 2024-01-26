@@ -76,6 +76,11 @@ public class RestController {
         return customerService.getWorkshopTasks(id);
     }
 
+    @GetMapping(value = "/workshop_tasks/{id}")
+    public WorkshopTaskDto getWorkshopTask(@PathVariable Long id) {
+        return customerService.getWorkshopTask(id);
+    }
+
 
     @GetMapping(value = "/events")
     public List<ScheduleEventDto> getAllEvents(@RequestParam(value = "partyId", required = false) Integer partyId) {

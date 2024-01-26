@@ -6,10 +6,11 @@ import org.hibernate.Transaction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.function.BiFunction;
+import java.util.List;
+import java.util.function.Function;
 
 
-public class SessionManager<I, O> {
+public class SessionManager<O> {
 
     private static final Logger logger = LoggerFactory.getLogger(SessionManager.class);
     private final SessionFactory sessionFactory;
@@ -18,12 +19,30 @@ public class SessionManager<I, O> {
         this.sessionFactory = sessionFactory;
     }
 
-    public O get(I input, BiFunction<I, Session, O> function) {
+    public List<O> getList(Function<Session, List<O>> function) {
         try (Session session = sessionFactory.openSession()) {
             Transaction transaction = session.beginTransaction();
             try {
 
-                O applied = function.apply(input, session);
+                List<O> applied = function.apply(session);
+                transaction.commit();
+                return applied;
+            } catch (Exception e) {
+                if (transaction.isActive()) {
+                    transaction.rollback();
+                    logger.error(e.getMessage());
+                }
+            }
+        }
+        return null;
+    }
+
+    public O get(Function<Session, O> function) {
+        try (Session session = sessionFactory.openSession()) {
+            Transaction transaction = session.beginTransaction();
+            try {
+
+                O applied = function.apply(session);
                 transaction.commit();
                 return applied;
             } catch (Exception e) {

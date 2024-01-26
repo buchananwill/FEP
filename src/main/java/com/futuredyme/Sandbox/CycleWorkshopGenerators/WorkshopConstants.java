@@ -43,6 +43,7 @@ public class WorkshopConstants {
     public static final String MECHANIC = "Mechanic";
     public static final String CUSTOMER = "Customer";
     public static final String BICYCLE = "Bicycle";
+    public static final String E_BICYCLE = "Electric Bicycle";
 
     public static final String QUALIFIED = "Qualified";
 
