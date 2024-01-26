@@ -80,6 +80,10 @@ public class RestController {
     public WorkshopTaskDto getWorkshopTask(@PathVariable Long id) {
         return customerService.getWorkshopTask(id);
     }
+    @PatchMapping(value = "/workshop_tasks")
+    public WorkshopTaskDto getWorkshopTask(@RequestBody WorkshopTaskDto workshopTaskDto) {
+        return customerService.patchWorkshopTask(workshopTaskDto);
+    }
 
 
     @GetMapping(value = "/events")

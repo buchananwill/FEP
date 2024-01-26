@@ -563,4 +563,11 @@ public class HibernateQuery {
                 .setParameter("id", intExact)
                 .uniqueResult();
     }
+
+    public static WorkshopTask findWorkshopTaskById(Long id, Session session) {
+        return session.createSelectionQuery("from WorkshopTask wt " +
+                        "where wt.id = :id", WorkshopTask.class)
+                .setParameter("id", id)
+                .uniqueResult();
+    }
 }

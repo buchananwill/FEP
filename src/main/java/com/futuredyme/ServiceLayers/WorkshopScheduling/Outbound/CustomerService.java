@@ -23,6 +23,7 @@ import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -189,13 +190,24 @@ public class CustomerService {
 
     public WorkshopTaskDto getWorkshopTask(Long id) {
         Function<Session, WorkshopTaskDto> retrievalFunction = (session) -> {
-            WorkshopTask workshopTask = session.createSelectionQuery("from WorkshopTask wt " +
-                            "where wt.id = :id", WorkshopTask.class)
-                    .setParameter("id", id)
-                    .uniqueResult();
+            WorkshopTask workshopTask = HibernateQuery.findWorkshopTaskById(id, session);
             return WorkshopTaskDto.extract(workshopTask);
         };
 
         return workShopTaskDtoSessionManager.get(retrievalFunction);
+    }
+
+    public WorkshopTaskDto patchWorkshopTask(WorkshopTaskDto workshopTaskDto) {
+        Function<Session, WorkshopTaskDto> patchFunction = (session) -> {
+            WorkshopTask workshopTaskById = HibernateQuery.findWorkshopTaskById(workshopTaskDto.id(), session);
+            LocalDateTime completed = workshopTaskDto.completedDate();
+            LocalDateTime due = workshopTaskDto.dueDate();
+            String notes = workshopTaskDto.notes();
+            workshopTaskById.setCompletedDate(completed);
+            workshopTaskById.setDueDate(due);
+            workshopTaskById.setNotes(notes);
+            return workshopTaskDto;
+        };
+        return workShopTaskDtoSessionManager.get(patchFunction);
     }
 }
