@@ -87,7 +87,7 @@ public class WorkshopSeriesBuilder implements TaskSource<WorkshopSeriesBuilder, 
         }
         ScheduleWorkshopTime scheduleWorkshopTime = workshopTime.getScheduleWorkshopTime();
         scheduleWorkshopTime.setWorkshopTask(this.workshopTask);
-        scheduleWorkshopTime.setCalendar(providerRole.getDefaultCalendar());
+        scheduleWorkshopTime.setCalendar(providerRole.getPrimaryCalendar());
         scheduleWorkshopTime.setName("Workshop Job");
         scheduleWorkshopTime.setDescription(workshopTask.getServiceProductSeriesSchema().getName());
         productScheduleEventMap.put(serviceProduct, scheduleWorkshopTime);

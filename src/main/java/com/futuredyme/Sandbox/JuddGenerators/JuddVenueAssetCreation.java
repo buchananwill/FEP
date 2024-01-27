@@ -1,10 +1,10 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
 import com.futuredyme.GenericData.PhysicalEntities.Party.Organization;
-import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.Asset;
-import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.AssetGroup;
-import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.AssetGroupType;
-import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.AssetType;
+import com.futuredyme.GenericData.PhysicalEntities.Resources.Asset;
+import com.futuredyme.GenericData.PhysicalEntities.Resources.AssetGroup;
+import com.futuredyme.GenericData.PhysicalEntities.Resources.AssetGroupType;
+import com.futuredyme.GenericData.PhysicalEntities.Resources.AssetType;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.PremisesService;
 import org.hibernate.Session;

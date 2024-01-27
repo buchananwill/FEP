@@ -48,7 +48,7 @@ public class UserRole extends Role implements PartyRole<UserRole> {
         setServiceCategory(serviceCategory);
         setParty(party);
         setStartDate(LocalDateTime.now());
-        setDefaultCalendar(new Calendar(this));
+        setPrimaryCalendar(new Calendar(this));
     }
 
     protected UserRole() {

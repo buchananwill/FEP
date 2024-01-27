@@ -2,7 +2,7 @@ package com.futuredyme.DomainData.WorkshopScheduling.Entities;
 
 
 import com.futuredyme.DomainData.WorkshopScheduling.Logical.ReasonInterface;
-import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.Asset;
+import com.futuredyme.GenericData.PhysicalEntities.Resources.Asset;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import com.futuredyme.GenericData.ServiceScheduling.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.GenericData.Calendar.EventReason;

@@ -4,8 +4,8 @@ import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkshopTask;
 import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
 import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
 
-import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.Asset;
-import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.AssetType;
+import com.futuredyme.GenericData.PhysicalEntities.Resources.Asset;
+import com.futuredyme.GenericData.PhysicalEntities.Resources.AssetType;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import com.futuredyme.GenericData.ServiceScheduling.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
@@ -14,7 +14,6 @@ import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
 import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
 import org.hibernate.Session;
-import org.springframework.boot.autoconfigure.kafka.KafkaProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Component;
 
@@ -28,7 +27,6 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import static com.futuredyme.Sandbox.CycleWorkshopGenerators.WorkshopConstants.BICYCLES;
-import static com.futuredyme.Sandbox.CycleWorkshopGenerators.WorkshopConstants.BRONZE_SERVICE;
 
 @Component
 public class RmUserGenerator implements Consumer<Session> {

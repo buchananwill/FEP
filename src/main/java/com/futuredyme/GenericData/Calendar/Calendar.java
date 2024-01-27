@@ -15,7 +15,7 @@ public class Calendar {
     private UUID id;
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
-    @JoinColumn(name = "owner_role_id", nullable = false)
+    @JoinColumn(name = "owner_role_id", nullable = true)
     private Role ownerRole;
 
     @OneToMany(mappedBy = "calendar", cascade = CascadeType.ALL, orphanRemoval = true)

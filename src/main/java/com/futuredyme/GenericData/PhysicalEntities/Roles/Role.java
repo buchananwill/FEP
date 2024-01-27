@@ -23,15 +23,15 @@ public abstract class Role {
     private LocalDateTime thruDate;
 
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "default_calendar_id", unique = true)
-    private Calendar defaultCalendar;
+    @JoinColumn(name = "primary_calendar_id", unique = true)
+    private Calendar primaryCalendar;
 
-    public Calendar getDefaultCalendar() {
-        return defaultCalendar;
+    public Calendar getPrimaryCalendar() {
+        return primaryCalendar;
     }
 
-    protected void setDefaultCalendar(Calendar defaultCalendar) {
-        this.defaultCalendar = defaultCalendar;
+    protected void setPrimaryCalendar(Calendar primaryCalendar) {
+        this.primaryCalendar = primaryCalendar;
     }
 
     public abstract Collection<PartyRoleRelationship> getPartyRoleRelationships();

@@ -1,8 +1,8 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Outbound;
 
-import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.AssetGroup;
-import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.AssetGroupType;
-import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.AssetType;
+import com.futuredyme.GenericData.PhysicalEntities.Resources.AssetGroup;
+import com.futuredyme.GenericData.PhysicalEntities.Resources.AssetGroupType;
+import com.futuredyme.GenericData.PhysicalEntities.Resources.AssetType;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.ClassRoomDTO;
 import com.futuredyme.Sandbox.JuddGenerators.JuddVenueAssetCreation;

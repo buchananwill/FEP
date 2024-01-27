@@ -1,4 +1,4 @@
-package com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets;
+package com.futuredyme.GenericData.PhysicalEntities.Resources;
 
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
