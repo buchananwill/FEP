@@ -18,7 +18,7 @@ public interface PartyRole<T> {
 
     LocalDateTime getThruDate();
 
-    Integer getId();
+    Long getId();
 
     String getName();
 

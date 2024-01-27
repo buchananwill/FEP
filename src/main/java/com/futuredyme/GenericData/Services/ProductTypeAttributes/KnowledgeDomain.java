@@ -35,7 +35,7 @@ public class KnowledgeDomain implements IntegerIdentifiable {
     @Id
     @GeneratedValue
     @Column(name = "id")
-    private Integer id;
+    private Long id;
 
 
 
@@ -56,11 +56,11 @@ public class KnowledgeDomain implements IntegerIdentifiable {
     protected KnowledgeDomain() {
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(Integer subjectId) {
+    public void setId(Long subjectId) {
         this.id = subjectId;
     }
 

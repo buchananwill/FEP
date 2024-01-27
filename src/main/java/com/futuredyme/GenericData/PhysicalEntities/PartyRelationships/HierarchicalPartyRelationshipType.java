@@ -17,7 +17,7 @@ public class HierarchicalPartyRelationshipType {
     @Id
     @GeneratedValue
     @Column(name = "id")
-    private Integer id;
+    private Long id;
     @ManyToOne(fetch = FetchType.LAZY)
     private HierarchicalPartyRelationshipType parentType;
     @OneToMany(mappedBy = "parentType", fetch = FetchType.LAZY)
@@ -64,7 +64,7 @@ public class HierarchicalPartyRelationshipType {
         return this;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 

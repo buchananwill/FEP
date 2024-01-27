@@ -12,7 +12,7 @@ public class Schedule {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
-    private Integer id;
+    private Long id;
 
     @Column(name = "creation_date_time", nullable = false, unique = true)
     private LocalDateTime creationDateTime;
@@ -121,11 +121,11 @@ public class Schedule {
         this.creationDateTime = creationDateTime;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
-    protected void setId(Integer id) {
+    protected void setId(Long id) {
         this.id = id;
     }
 }

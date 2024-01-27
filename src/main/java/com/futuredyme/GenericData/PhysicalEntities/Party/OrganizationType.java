@@ -6,16 +6,17 @@ import jakarta.persistence.*;
 import java.util.*;
 
 @Entity
-@Table(name = "party_group_type")
+
+@Table(name = "organization_type")
 public class OrganizationType {
     
     @Column(unique = true)
     String name = "";
     @OneToMany(mappedBy = "organizationType", fetch = FetchType.LAZY)
-    Set<Organization> partyGroupsOfType = new HashSet<>();
+    Set<Organization> organizationSet = new HashSet<>();
     @Id
     @GeneratedValue
-    private Integer id;
+    private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     private OrganizationType parentType;
@@ -35,15 +36,15 @@ public class OrganizationType {
         this.parentType = parentType;
     }
 
-    public Set<Organization> getPartyGroupsOfType() {
-        return partyGroupsOfType;
+    public Set<Organization> getOrganizationSet() {
+        return organizationSet;
     }
 
-    public void setPartyGroupsOfType(Set<Organization> partyGroupsOfType) {
-        this.partyGroupsOfType = partyGroupsOfType;
+    public void setOrganizationSet(Set<Organization> organizationSet) {
+        this.organizationSet = organizationSet;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 

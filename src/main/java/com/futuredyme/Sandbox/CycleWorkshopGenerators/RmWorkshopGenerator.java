@@ -104,7 +104,7 @@ public class RmWorkshopGenerator implements Consumer<Session> {
         providerRoles.forEach(session::persist);
         RootGraph<CycleSubspan> entityGraph = session.createEntityGraph(CycleSubspan.class, CycleSubspan.GRAPH);
         List<CycleSubspan> cycleSubspans = session.createSelectionQuery("from CycleSubspan cs ", CycleSubspan.class)
-                .setEntityGraph(entityGraph, GraphSemantic.FETCH)
+                .setEntityGraph(entityGraph, GraphSemantic.LOAD)
                 .getResultList();
         List<CycleSubspan> list = cycleSubspans.stream().filter(cycleSubspan -> cycleSubspan.getStartTime().isAfter(LocalTime.of(8, 55)) && cycleSubspan.getEndTime().isBefore(LocalTime.of(17, 35))).toList();
         Map<DayOfWeek, LinkedHashSet<CycleSubspan>> cycleSubspansGroupedByDay = new HashMap<>();

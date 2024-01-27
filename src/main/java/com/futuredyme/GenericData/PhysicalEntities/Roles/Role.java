@@ -13,7 +13,7 @@ import java.util.Collection;
 public abstract class Role {
     @Id
     @GeneratedValue
-    private Integer id;
+    private Long id;
 
     @Basic(fetch = FetchType.EAGER)
     private String name = "";
@@ -52,7 +52,7 @@ public abstract class Role {
         this.thruDate = thruDate;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
@@ -67,7 +67,7 @@ public abstract class Role {
         return this;
     }
 
-    protected void setId(Integer id) {
+    protected void setId(Long id) {
         this.id = id;
     }
 }

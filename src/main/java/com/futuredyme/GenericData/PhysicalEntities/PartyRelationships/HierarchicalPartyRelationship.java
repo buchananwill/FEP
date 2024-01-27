@@ -24,7 +24,7 @@ public class HierarchicalPartyRelationship {
     @Id
     @GeneratedValue
     @Column(name = "id")
-    private Integer id;
+    private Long id;
     private String name;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     @JoinColumn(name = "hierarchical_party_relationship_type")
@@ -122,7 +122,7 @@ public class HierarchicalPartyRelationship {
         return this;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 

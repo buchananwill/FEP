@@ -130,7 +130,7 @@ public class CycleMetricsService {
                             "join ServiceProductSeries spc on spcm.serviceProductSeries = spc " +
                             "where spc.id = :id", ServiceProductCycleMetric.class)
                     .setParameter("id", UUID.fromString(lessonCycleId))
-                    .setEntityGraph(entityGraph, GraphSemantic.FETCH)
+                    .setEntityGraph(entityGraph, GraphSemantic.LOAD)
                     .getResultList();
             Set<Integer> cycleSubspanGroupIdSet = serviceProductSeriesMetrics.stream().map(ServiceProductCycleMetric::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
             List<CycleSubspanJoin> cycleSubspanJoinsByGroupIds = HibernateQuery.findCycleSubspanJoinsByGroupIds(session, cycleSubspanGroupIdSet);

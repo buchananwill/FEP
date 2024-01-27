@@ -38,7 +38,7 @@ public class DeliveryAllocation {
     private static Map<Integer, DeliveryAllocationSize> deliveryAllocationSizeMap = new HashMap<>();
     @Id
     @GeneratedValue
-    private Integer id;
+    private Long id;
     @ManyToOne(fetch = FetchType.LAZY)
     private ServiceProductSeriesSchema serviceProductSeriesSchema;
     @Basic
@@ -68,7 +68,7 @@ public class DeliveryAllocation {
         this.count = count;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 

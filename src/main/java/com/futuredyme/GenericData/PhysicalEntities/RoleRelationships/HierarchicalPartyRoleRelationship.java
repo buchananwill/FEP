@@ -24,7 +24,7 @@ public class HierarchicalPartyRoleRelationship {
     @Id
     @GeneratedValue
     @Column(name = "id")
-    private Integer id;
+    private Long id;
     private String name;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "hierarchical_party_role_relationship_type")
@@ -122,12 +122,12 @@ public class HierarchicalPartyRoleRelationship {
         return this;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(Integer subjectId) {
-        this.id = subjectId;
+    public void setId(Long id) {
+        this.id = id;
 
     }
 

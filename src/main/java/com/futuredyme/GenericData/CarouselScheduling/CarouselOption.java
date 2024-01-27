@@ -44,12 +44,12 @@ import java.util.Set;
                 )
         }
 )
-public class CarouselOption implements IntegerIdentifiable {
+public class CarouselOption {
 
     public static final String CAROUSEL_OPTION_GRAPH = "CarouselOption.graph";
     public static final String CAROUSEL_OPTION_FIND_BY_CAROUSEL_ID_SET = "CarouselOption.findByCarouselIdSet";
     @Id
-    private Integer id;
+    private Long id;
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "carousel_id")
     private Carousel carousel;
@@ -62,7 +62,7 @@ public class CarouselOption implements IntegerIdentifiable {
     public CarouselOption(Carousel carousel, ServiceProductSeriesSchema serviceProductSeriesSchema) {
         this.carousel = carousel;
         this.serviceProductSeriesSchema = serviceProductSeriesSchema;
-        this.id =  Objects.hash(carousel, serviceProductSeriesSchema);
+        this.id =  (long) Objects.hash(carousel, serviceProductSeriesSchema);
     }
 
     protected CarouselOption() {
@@ -92,8 +92,8 @@ public class CarouselOption implements IntegerIdentifiable {
         return serviceProductSeriesSchema;
     }
 
-    @Override
-    public Integer getId() {
+
+    public Long getId() {
         return id;
     }
 

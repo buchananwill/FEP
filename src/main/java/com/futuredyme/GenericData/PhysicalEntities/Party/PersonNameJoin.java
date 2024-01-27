@@ -11,7 +11,7 @@ import java.util.Objects;
         name = PersonNameJoin.GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "person", subgraph = "person.subgraph"),
+                @NamedAttributeNode(value = "person"),
                 @NamedAttributeNode(value = "personName", subgraph = "subgraph.personName"),
                 @NamedAttributeNode(value = "nameOrdinal")
         },
@@ -19,14 +19,7 @@ import java.util.Objects;
                 @NamedSubgraph(
                         name = "subgraph.personName",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "value")
-                        }
-                ),
-                @NamedSubgraph(
-                        name = "person.subgraph",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "id")
                         }
                 )
 
@@ -48,7 +41,7 @@ public class PersonNameJoin {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
-    private Integer id;
+    private Long id;
 
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.REMOVE})
     @JoinColumn(name = "person_id")
@@ -107,11 +100,11 @@ public class PersonNameJoin {
         this.person = person;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(Integer id) {
+    public void setId(Long id) {
         this.id = id;
     }
 }

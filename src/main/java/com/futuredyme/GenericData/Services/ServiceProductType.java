@@ -67,13 +67,13 @@ public class ServiceProductType {
     @Basic
     String name;
 
-    protected void setId(Integer id) {
+    protected void setId(Long id) {
         this.id = id;
     }
 
     @Id
     @GeneratedValue
-    private Integer id;
+    private Long id;
     @ManyToOne(optional = false)
     private ServiceCategory serviceCategory;
 
@@ -149,7 +149,7 @@ public class ServiceProductType {
         return serviceProductTypeClosuresAsDescendant;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 

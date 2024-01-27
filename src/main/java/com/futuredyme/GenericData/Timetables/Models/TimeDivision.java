@@ -26,7 +26,7 @@ public class TimeDivision implements Comparable<TimeDivision> {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    private Long id;
 
     private LocalTime instant;
 
@@ -38,7 +38,7 @@ public class TimeDivision implements Comparable<TimeDivision> {
         return this.instant.compareTo(o.getInstant());
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
@@ -64,8 +64,8 @@ public class TimeDivision implements Comparable<TimeDivision> {
 
     @Override
     public int hashCode() {
-        if (id != null) return Objects.hash(id);
-        else return Objects.hash(instant);
+
+         return Objects.hash(instant);
     }
 
     private static Map<LocalTime, TimeDivision> instanceMap = new TreeMap<>();

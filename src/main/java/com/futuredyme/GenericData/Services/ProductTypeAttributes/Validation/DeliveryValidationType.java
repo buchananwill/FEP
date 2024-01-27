@@ -18,7 +18,7 @@ public abstract class DeliveryValidationType {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
-    private Integer id;
+    private Long id;
 
     @OneToMany(mappedBy = "deliveryValidationType", orphanRemoval = true)
     private Set<ServiceProductType> serviceProductTypes = new LinkedHashSet<>();
@@ -43,11 +43,11 @@ public abstract class DeliveryValidationType {
         return Objects.hash(name);
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
-    protected void setId(Integer id) {
+    protected void setId(Long id) {
         this.id = id;
     }
 

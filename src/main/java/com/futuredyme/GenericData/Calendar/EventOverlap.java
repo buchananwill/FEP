@@ -9,7 +9,7 @@ import java.util.Objects;
 public class EventOverlap {
     @Id
     @Column(name = "id", nullable = false)
-    private Integer id;
+    private Long id;
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE},optional = false)
     @JoinColumn(name = "preceding_event_id", nullable = false)
@@ -22,7 +22,7 @@ public class EventOverlap {
     public EventOverlap(ScheduleEvent precedingEvent, ScheduleEvent overlappingEvent) {
         this.precedingEvent = precedingEvent;
         this.overlappingEvent = overlappingEvent;
-        this.id = Objects.hash(precedingEvent, overlappingEvent);
+        this.id = (long) Objects.hash(precedingEvent, overlappingEvent);
     }
 
     public EventOverlap() {
@@ -30,7 +30,7 @@ public class EventOverlap {
 
     @Override
     public int hashCode() {
-        return id;
+        return Objects.hash(id);
     }
 
     @Override
@@ -40,7 +40,7 @@ public class EventOverlap {
         return Objects.equals(id, that.getId());
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 

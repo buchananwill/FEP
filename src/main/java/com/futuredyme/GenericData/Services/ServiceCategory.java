@@ -2,6 +2,7 @@ package com.futuredyme.GenericData.Services;
 
 
 import com.futuredyme.GenericData.Interfaces.IntegerIdentifiable;
+import com.futuredyme.GenericData.Interfaces.LongIdentifiable;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
@@ -11,13 +12,19 @@ import java.util.*;
 
 @Entity
 @Table(name = "service_category")
-public class ServiceCategory implements IntegerIdentifiable {
+public class ServiceCategory implements LongIdentifiable {
 
     @Column(unique = true)
     String name;
+
+    @Override
+    public Long getId() {
+        return id;
+    }
+
     @Id
     @GeneratedValue
-    private Integer id;
+    private Long id;
     private String knowledgeDomainDescriptor;
     @OneToMany(mappedBy = "serviceCategory", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private Collection<KnowledgeDomain> knowledgeDomains = new HashSet<>();
@@ -96,13 +103,8 @@ public class ServiceCategory implements IntegerIdentifiable {
     public void setServiceProductCategoryInstances(Set<KnowledgeDomain> conceptualAssetsOfType) {
     }
 
-    public Integer getId() {
-        return id;
-    }
 
-    protected void setId(Integer id) {
-        this.id = id;
-    }
+
 
     @PrePersist
     public void setGenericName() {

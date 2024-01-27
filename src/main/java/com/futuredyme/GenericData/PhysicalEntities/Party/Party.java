@@ -24,7 +24,7 @@ public abstract class Party implements Nameable, IntegerIdentifiable {
         this.dateOfBirth = dateOfBirth;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 

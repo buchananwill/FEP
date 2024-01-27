@@ -16,7 +16,7 @@ public class HierarchicalPartyRoleRelationshipType {
     private HierarchicalPartyRoleRelationshipType parentType;
     @Id
     @GeneratedValue
-    private Integer id;
+    private Long id;
     @OneToMany(mappedBy = "parentType")
     private List<HierarchicalPartyRoleRelationshipType> childTypeSet = new ArrayList<>();
 
@@ -61,11 +61,11 @@ public class HierarchicalPartyRoleRelationshipType {
         return this;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
-    private HierarchicalPartyRoleRelationshipType setId(Integer conceptualAssetTypeId) {
+    private HierarchicalPartyRoleRelationshipType setId(Long conceptualAssetTypeId) {
         this.id = conceptualAssetTypeId;
         return this;
     }

@@ -44,9 +44,14 @@ import java.util.Objects;
 @Entity
 public class ServiceProductTypeClosure {
     public static final String SERVICE_PRODUCT_TYPE_CLOSURE = "serviceProductTypeClosure";
+
+    public Long getId() {
+        return id;
+    }
+
     @Id
     @GeneratedValue
-    private Integer id;
+    private Long id;
 
     @ManyToOne
     @JoinColumn(name = "ancestor")

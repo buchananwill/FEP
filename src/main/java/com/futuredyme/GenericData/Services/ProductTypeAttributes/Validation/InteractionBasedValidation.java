@@ -20,7 +20,7 @@ public class InteractionBasedValidation extends DeliveryValidationType {
 
     @Id
     @Override
-    public Integer getId() {
+    public Long getId() {
         return super.getId();
     }
 

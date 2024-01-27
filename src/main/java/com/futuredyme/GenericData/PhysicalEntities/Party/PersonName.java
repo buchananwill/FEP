@@ -11,7 +11,7 @@ public class PersonName implements Comparable<PersonName>{
 
     @Id
     @GeneratedValue
-    private Integer id;
+    private Long id;
 
     private String value;
 

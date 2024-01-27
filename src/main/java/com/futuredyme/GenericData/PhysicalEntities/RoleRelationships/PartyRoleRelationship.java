@@ -19,7 +19,7 @@ public class PartyRoleRelationship {
     @Id
     @GeneratedValue
     @Column(name = "party_role_relationship_id")
-    private Integer id;
+    private Long id;
     private String name;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "service_product_type")
@@ -91,7 +91,7 @@ public class PartyRoleRelationship {
 
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 

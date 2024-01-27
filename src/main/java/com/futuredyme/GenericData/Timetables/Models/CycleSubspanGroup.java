@@ -25,12 +25,12 @@ public class CycleSubspanGroup implements Comparable<CycleSubspanGroup> {
     @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY, mappedBy = "cycleSubspanGroup")
     private Set<CycleSubspanJoin> cycleSubspanJoins = new HashSet<>();
     @Id
-    private Integer id; // Generated from the constituent subspans at the moment of this object's instantiation.
+    private Long id; // Generated from the constituent subspans at the moment of this object's instantiation.
 
     public CycleSubspanGroup(List<CycleSubspan> cycleSubspanList) {
         ArrayList<CycleSubspan> cycleSubspans = new ArrayList<>(cycleSubspanList);
         cycleSubspans.sort(Comparator.naturalOrder());
-        this.id =  Objects.hash(cycleSubspans);
+        this.id =  (long) Objects.hash(cycleSubspans);
         cycleSubspanList.forEach(this::addCycleSubspanJoin);
 
     }
@@ -92,7 +92,7 @@ public class CycleSubspanGroup implements Comparable<CycleSubspanGroup> {
         return this.streamPeriods().toList();
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
@@ -100,7 +100,7 @@ public class CycleSubspanGroup implements Comparable<CycleSubspanGroup> {
         return cycleSubspanJoins.stream().sorted().map(CycleSubspanJoin::getCycleSubspan);
     }
 
-    public void setId(Integer combinedCycleTimeSpanId) {
+    public void setId(Long combinedCycleTimeSpanId) {
         this.id = combinedCycleTimeSpanId;
     }
 

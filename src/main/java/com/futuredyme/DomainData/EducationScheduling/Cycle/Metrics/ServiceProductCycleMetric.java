@@ -48,7 +48,7 @@ public class ServiceProductCycleMetric {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = AcademicConstants.SERVICEPRODUCTCYCLEMETRIC_COLUMN_ID_NAME, nullable = false)
-    private Integer id;
+    private Long id;
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.PERSIST}, optional = false)
     @JoinColumn(name = "service_product_cycle_id", nullable = false)
     private ServiceProductSeries serviceProductSeries;
@@ -113,11 +113,11 @@ public class ServiceProductCycleMetric {
         return this;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
-    public ServiceProductCycleMetric setId(Integer id) {
+    public ServiceProductCycleMetric setId(Long id) {
         this.id = id;
         return this;
     }

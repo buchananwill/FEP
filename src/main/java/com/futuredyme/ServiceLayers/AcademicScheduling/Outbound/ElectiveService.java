@@ -55,7 +55,7 @@ public class ElectiveService {
             RootGraph<ServiceProductSeriesSchema> cycleSchemaRootGraph = session.createEntityGraph(ServiceProductSeriesSchema.class, "ServiceProductCycleSchemaAndServiceProductType");
 
             Map<UUID, ServiceProductSeriesSchema> idMap = session.createNamedQuery("ServiceProductCycleSchema.findByIdSet", ServiceProductSeriesSchema.class)
-                    .setEntityGraph(cycleSchemaRootGraph, GraphSemantic.FETCH)
+                    .setEntityGraph(cycleSchemaRootGraph, GraphSemantic.LOAD)
                     .setParameter("idSet", serviceProductSeriesSchemaUuidSet)
                     .stream().collect(Collectors.toMap(
                             ServiceProductSeriesSchema::getId,
@@ -102,7 +102,7 @@ public class ElectiveService {
         RootGraph<Carousel> entityGraph = session.createEntityGraph(Carousel.class, "graph.carouselWithAssociatedOptions");
         List<Carousel> carouselList = session.createNamedQuery("Carousel.findByIdSetOrderByCarouselOrdinalAsc", Carousel.class)
                 .setParameter("idSet", carouselIdSet)
-                .setEntityGraph(entityGraph, GraphSemantic.FETCH)
+                .setEntityGraph(entityGraph, GraphSemantic.LOAD)
                 .getResultList();
 
         return carouselList;

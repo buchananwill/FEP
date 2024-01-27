@@ -16,7 +16,7 @@ public class PartyRelationshipType {
     Set<PartyRelationship> partyRelationships = new HashSet<>();
     @Id
     @GeneratedValue
-    private Integer id;
+    private Long id;
     @ManyToOne(fetch = FetchType.LAZY)
     private PartyRelationshipType parentType;
     @OneToMany(mappedBy = "parentType", fetch = FetchType.LAZY)
@@ -56,7 +56,7 @@ public class PartyRelationshipType {
         return this;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 

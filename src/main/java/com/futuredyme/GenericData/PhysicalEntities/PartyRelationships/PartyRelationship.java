@@ -14,7 +14,7 @@ public class PartyRelationship {
     @Id
     @GeneratedValue
     @Column(name = "id")
-    private Integer id;
+    private Long id;
     private String name;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     @JoinColumn(name = "party_relationship_type")
@@ -67,11 +67,11 @@ public class PartyRelationship {
 
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(Integer subjectId) {
+    public void setId(Long subjectId) {
         this.id = subjectId;
     }
 

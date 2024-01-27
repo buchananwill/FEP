@@ -34,13 +34,13 @@ import java.util.Set;
         @UniqueConstraint(columnNames = {"name"}),
         @UniqueConstraint(name = "uc_knowledgelevel", columnNames = {"level_ordinal", "service_category_id"})
 })
-public class KnowledgeLevel implements IntegerIdentifiable {
+public class KnowledgeLevel {
     @Basic(fetch = FetchType.EAGER)
     String name;
     @Id
     @GeneratedValue
     @Column(name = "id")
-    private Integer id;
+    private Long id;
     @Column(
             name = "level_ordinal",
             unique = true,
@@ -92,11 +92,11 @@ public class KnowledgeLevel implements IntegerIdentifiable {
         this.serviceCategory = serviceCategory;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(Integer subjectId) {
+    public void setId(Long subjectId) {
         this.id = subjectId;
     }
 

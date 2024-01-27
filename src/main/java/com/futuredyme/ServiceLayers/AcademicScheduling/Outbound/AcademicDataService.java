@@ -55,7 +55,7 @@ public class AcademicDataService {
         return session.createSelectionQuery("from KnowledgeLevel kl " +
                         "where kl.levelOrdinal = :levelOrdinal", KnowledgeLevel.class)
                 .setParameter("levelOrdinal", yearGroupRankInt)
-                .setEntityGraph(serviceCategoryAndType, GraphSemantic.FETCH)
+                .setEntityGraph(serviceCategoryAndType, GraphSemantic.LOAD)
                 .uniqueResult();
     }
 
