@@ -4,7 +4,7 @@ import com.futuredyme.GenericData.PhysicalEntities.Resources.Resource;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "work_process_1")
+@Table(name = "work_process")
 public class WorkProcess {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
