@@ -140,12 +140,12 @@ public class RestController {
 
 
 
-    @PostMapping("/class-rooms")
+    @GetMapping("/class-rooms")
     public List<ClassRoomDTO> getClassRooms() {
         return premisesService.getClassRooms();
     }
 
-        @GetMapping("/all-subjects-contact-time")
+    @GetMapping("/all-subjects-contact-time")
     public AllSubjectsContactTimeDTO getAllSubjectsContactTime() {
         return cycleMetricsService.getAllSubjectsContactTimeDTO();
 
