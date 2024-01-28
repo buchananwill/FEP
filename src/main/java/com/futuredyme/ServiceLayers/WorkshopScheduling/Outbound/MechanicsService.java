@@ -1,10 +1,11 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 
-import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.*;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.GenericData.Services.ServiceProductType;
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
+import com.futuredyme.Generic.Data.Party.Party;
+import com.futuredyme.Generic.Data.Roles.Role;
+import com.futuredyme.Generic.PhysicalEntities.Roles.*;
+import com.futuredyme.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Generic.Services.ServiceProductType;
+import com.futuredyme.Generic.Timetables.Models.CycleSubspan;
 import com.futuredyme.Sandbox.CycleWorkshopGenerators.WorkshopConstants;
 import com.futuredyme.ServiceCompetencyDto;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.NewProviderRoleDto;
@@ -31,7 +32,7 @@ public class MechanicsService {
 
     public List<ProviderRoleDto> getAllMechanics() {
         try (Session session = sessionFactory.openSession()) {
-            List<ProviderRole> providerRoleList = HibernateQuery.findProviderRolesByName(session, "Mechanic");
+            List<Role> providerRoleList = HibernateQuery.findProviderRolesByName(session, "Mechanic");
             List<ProviderRoleDto> list = providerRoleList.stream().map(ProviderRoleDto::extract).toList();
             return list;
         }
@@ -53,8 +54,8 @@ public class MechanicsService {
                 tx = session.beginTransaction();
                 boolean change = false;
                 Map<Integer, List<ProviderAvailabilityDto>> roleIdDtoListMap = providerAvailabilityDtoList.stream().collect(Collectors.groupingBy(ProviderAvailabilityDto::providerRoleId));
-                List<ProviderRole> providerRolesFromIdSet = HibernateQuery.findProviderRolesFromIdSet(session, roleIdDtoListMap.keySet());
-                Map<Integer, ProviderRole> idToRoleMap = providerRolesFromIdSet.stream().collect(Collectors.toMap(
+                List<Role> providerRolesFromIdSet = HibernateQuery.findProviderRolesFromIdSet(session, roleIdDtoListMap.keySet());
+                Map<Integer, Role> idToRoleMap = providerRolesFromIdSet.stream().collect(Collectors.toMap(
                         Role::getId,
                         role -> role
                 ));
@@ -69,7 +70,7 @@ public class MechanicsService {
                 List<ProviderAvailability> toRemove = new ArrayList<>();
                 List<ProviderAvailability> toPersist = new ArrayList<>();
                 for (Integer integer : roleIdDtoListMap.keySet()) {
-                    ProviderRole providerRole = idToRoleMap.get(integer);
+                    Role providerRole = idToRoleMap.get(integer);
                     List<ProviderAvailability> providerAvailabilities = providerRoleListMap.get(integer);
                     if (providerAvailabilities == null)
                         providerAvailabilities = new ArrayList<>();
@@ -123,7 +124,7 @@ public class MechanicsService {
             Transaction transaction = session.beginTransaction();
             try {
                 Set<Integer> integerSet = providerRoleDtos.stream().map(ProviderRoleDto::id).collect(Collectors.toSet());
-                Map<Integer, ProviderRole> providerRoleMap = HibernateQuery.findProviderRolesFromIdSet(session, integerSet).stream().collect(Collectors.toMap(
+                Map<Integer, Role> providerRoleMap = HibernateQuery.findProviderRolesFromIdSet(session, integerSet).stream().collect(Collectors.toMap(
                         Role::getId,
                         Function.identity()
                 ));
@@ -135,7 +136,7 @@ public class MechanicsService {
                                 serviceCompetency -> serviceCompetency
                         ));
                 for (ProviderRoleDto providerRoleDto : providerRoleDtos) {
-                    ProviderRole providerRole = providerRoleMap.get(providerRoleDto.id());
+                    Role providerRole = providerRoleMap.get(providerRoleDto.id());
                     this.updateProviderRole(providerRole, providerRoleDto);
                     List<ServiceCompetencyDto> serviceCompetencyDtos = providerRoleDto.serviceCompetencyDtoList();
                     for (ServiceCompetencyDto serviceCompetencyDto : serviceCompetencyDtos) {
@@ -162,7 +163,7 @@ public class MechanicsService {
 
 
 
-    private void updateProviderRole(ProviderRole providerRole, ProviderRoleDto providerRoleDto) {
+    private void updateProviderRole(Role providerRole, ProviderRoleDto providerRoleDto) {
         if (!providerRoleDto.knowledgeDomainId().equals(providerRole.getKnowledgeDomain().getId())) {
             System.out.println("Need to update knowledge domain");
         }
@@ -187,7 +188,7 @@ public class MechanicsService {
 
                 KnowledgeDomain knowledgeDomain = null;
                 knowledgeDomain = HibernateQuery.findKnowledgeDomainById(session, providerRoleDto.knowledgeDomain().id());
-                ProviderRole providerRole = new ProviderRole(knowledgeDomain, party)
+                Role providerRole = new ProviderRole(knowledgeDomain, party)
                         .setName(WorkshopConstants.MECHANIC);
                 session.persist(providerRole);
                 List<ServiceProductType> allServiceProductTypes = HibernateQuery.findAllServiceProductTypes(session);

@@ -1,8 +1,7 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.AvailabilityCode;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderAvailability;
+import com.futuredyme.Generic.PhysicalEntities.Roles.ProviderAvailability;
 
 import java.io.Serializable;
 

@@ -1,9 +1,8 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 
-import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkshopTaskDto;
-import com.futuredyme.GenericData.Services.ServiceProductType;
+import com.futuredyme.Generic.Services.ServiceProductType;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.CycleDto;
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
+import com.futuredyme.Generic.Timetables.Models.CycleSubspan;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.CycleSubspanDto;
 import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
 import com.futuredyme.ServiceProductTypeDto;
@@ -15,8 +14,6 @@ import java.time.DayOfWeek;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.BiFunction;
-import java.util.function.Function;
 
 @Service
 public class WorkshopService {

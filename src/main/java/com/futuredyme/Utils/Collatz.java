@@ -1,6 +1,6 @@
 package com.futuredyme.Utils;
 
-import com.futuredyme.GenericData.Timetables.Functions.TimetableQuery;
+import com.futuredyme.Generic.Timetables.Functions.TimetableQuery;
 
 import java.util.ArrayList;
 import java.util.List;

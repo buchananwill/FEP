@@ -1,5 +1,5 @@
 package com.futuredyme.Sandbox;
-import com.futuredyme.GenericData.PhysicalEntities.Party.PersonName;
+import com.futuredyme.Generic.Data.Party.PersonName;
 import org.hibernate.Session;
 
 import java.util.*;

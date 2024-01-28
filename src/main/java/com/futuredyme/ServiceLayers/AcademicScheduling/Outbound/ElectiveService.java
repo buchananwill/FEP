@@ -1,9 +1,9 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Outbound;
 
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.CarouselGroupDto;
-import com.futuredyme.GenericData.CarouselScheduling.*;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
-import com.futuredyme.GenericData.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.Generic.CarouselScheduling.*;
+import com.futuredyme.Generic.Data.Roles.UserRole;
+import com.futuredyme.Generic.ServiceScheduling.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.*;
 import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
 import org.hibernate.Session;

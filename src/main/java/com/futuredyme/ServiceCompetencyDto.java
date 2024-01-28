@@ -1,11 +1,11 @@
 package com.futuredyme;
 
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceCompetency;
+import com.futuredyme.Generic.PhysicalEntities.Roles.ServiceCompetency;
 
 import java.io.Serializable;
 
 /**
- * DTO for {@link com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceCompetency}
+ * DTO for {@link com.futuredyme.Generic.PhysicalEntities.Roles.ServiceCompetency}
  */
 public record ServiceCompetencyDto(
         Long id,

@@ -1,16 +1,16 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.DomainData.EducationScheduling.Cycle.ServiceProductCycleCache;
-import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleFactory;
-import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleWorkerGrouping;
-import com.futuredyme.DomainData.EducationScheduling.School.CourseCache;
-import com.futuredyme.DomainData.EducationScheduling.School.FixedCycles;
-import com.futuredyme.GenericData.Timetables.Functions.TimetableQuery;
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspanGroup;
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspanJoin;
-import com.futuredyme.GenericData.ServiceScheduling.Schema.ServiceProductSeriesSchema;
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Domain.EducationScheduling.Cycle.ServiceProductCycleCache;
+import com.futuredyme.Domain.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.Domain.EducationScheduling.Cycle.CycleWorkerGrouping;
+import com.futuredyme.Domain.EducationScheduling.School.CourseCache;
+import com.futuredyme.Domain.EducationScheduling.School.FixedCycles;
+import com.futuredyme.Generic.Timetables.Functions.TimetableQuery;
+import com.futuredyme.Generic.Timetables.Models.CycleSubspanGroup;
+import com.futuredyme.Generic.Timetables.Models.CycleSubspanJoin;
+import com.futuredyme.Generic.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.Generic.ServiceScheduling.ServiceProductSeries;
+import com.futuredyme.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;

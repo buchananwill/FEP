@@ -1,0 +1,113 @@
+package com.futuredyme.Generic.Data.Roles;
+
+import com.futuredyme.Generic.Data.Party.Party;
+import com.futuredyme.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
+import com.futuredyme.Generic.Calendar.Calendar;
+import com.futuredyme.Generic.PhysicalEntities.Roles.PartyRole;
+import com.futuredyme.Generic.PhysicalEntities.Roles.ServiceRequirement;
+import com.futuredyme.Generic.Services.ServiceCategory;
+
+import jakarta.persistence.*;
+
+
+import java.time.LocalDateTime;
+import java.util.*;
+
+
+@NamedEntityGraph(
+        name = UserRole.USER_PARTY_ROLE,
+        attributeNodes = {
+                @NamedAttributeNode(value = "serviceCategory", subgraph = "serviceCategory.subgraph"),
+                @NamedAttributeNode(value = "party"),
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "serviceCategory.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "name"),
+                        }
+                ),
+
+        }
+)
+@Entity
+@Table(name = "user_role")
+public class UserRole extends Role {
+
+    public static final String USER_PARTY_ROLE = "userPartyRole";
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "service_category_id", nullable = false)
+    private ServiceCategory serviceCategory;
+    @OneToMany(mappedBy = "toPartyRole")
+    private Collection<PartyRoleRelationship> partyRoleRelationships = new HashSet<>();
+    @OneToMany(mappedBy = "userRole", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<ServiceRequirement> serviceRequirements = new LinkedHashSet<>();
+
+
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
+    private Party party;
+    public UserRole(ServiceCategory serviceCategory, Party party) {
+        setServiceCategory(serviceCategory);
+        setParty(party);
+        setStartDate(LocalDateTime.now());
+        setPrimaryCalendar(new Calendar(this));
+    }
+
+    protected UserRole() {
+    }
+
+
+
+    public Collection<PartyRoleRelationship> getPartyRoleRelationships() {
+        return partyRoleRelationships;
+    }
+
+    public void setPartyRoleRelationships(Collection<PartyRoleRelationship> partyRoleRelationships) {
+        this.partyRoleRelationships = partyRoleRelationships;
+    }
+
+    public Set<ServiceRequirement> getServiceRequirements() {
+        return serviceRequirements;
+    }
+
+    protected UserRole setServiceRequirements(Set<ServiceRequirement> serviceRequirements) {
+        this.serviceRequirements = serviceRequirements;
+        return this;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(serviceCategory, getParty(), getStartDate());
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof UserRole that)) return false;
+        return Objects.equals(serviceCategory, that.getServiceCategory()) && Objects.equals(getParty(), that.getParty()) && Objects.equals(getStartDate(), that.getStartDate());
+    }
+
+    public ServiceCategory getServiceCategory() {
+        return serviceCategory;
+    }
+
+    protected UserRole setServiceCategory(ServiceCategory serviceCategory) {
+        this.serviceCategory = serviceCategory;
+        return this;
+    }
+
+    protected UserRole setParty(Party partyAssignedToRole) {
+        this.party = partyAssignedToRole;
+        return this;
+    }
+
+
+    public UserRole setName(String name) {
+        super.setName(name);
+        return this;
+    }
+
+    public Party getParty() {
+        return this.party;
+    }
+}

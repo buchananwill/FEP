@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 
-import com.futuredyme.GenericData.Calendar.ScheduleEvent;
+import com.futuredyme.Generic.Calendar.ScheduleEvent;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;

@@ -1,20 +1,20 @@
 package com.futuredyme.Sandbox.CycleWorkshopGenerators;
 
 
-import com.futuredyme.DomainData.EducationScheduling.School.AllocationType;
-import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.AvailabilityCode;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderAvailability;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceCompetency;
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
-import com.futuredyme.GenericData.ServiceScheduling.Schema.Builder;
-import com.futuredyme.GenericData.ServiceScheduling.Schema.ServiceProductSeriesSchema;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.Validation.OutcomeBasedValidation;
-import com.futuredyme.GenericData.Services.ServiceCategory;
-import com.futuredyme.GenericData.Services.ServiceProductType;
+import com.futuredyme.Domain.EducationScheduling.School.AllocationType;
+import com.futuredyme.Generic.Data.Party.Person;
+import com.futuredyme.Generic.Data.Roles.Role;
+import com.futuredyme.Generic.PhysicalEntities.Roles.AvailabilityCode;
+import com.futuredyme.Generic.PhysicalEntities.Roles.ProviderAvailability;
+import com.futuredyme.Generic.PhysicalEntities.Roles.ServiceCompetency;
+import com.futuredyme.Generic.Timetables.Models.CycleSubspan;
+import com.futuredyme.Generic.ServiceScheduling.Schema.Builder;
+import com.futuredyme.Generic.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Generic.Services.ProductTypeAttributes.Validation.OutcomeBasedValidation;
+import com.futuredyme.Generic.Services.ServiceCategory;
+import com.futuredyme.Generic.Services.ServiceProductType;
 import com.futuredyme.Sandbox.Utils;
 import org.hibernate.Session;
 import org.hibernate.graph.GraphSemantic;
@@ -27,7 +27,6 @@ import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.*;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 import static com.futuredyme.Sandbox.CycleWorkshopGenerators.WorkshopConstants.*;
 import static com.futuredyme.Sandbox.CycleWorkshopGenerators.MechanicData.*;
@@ -52,7 +51,7 @@ public class RmWorkshopGenerator implements Consumer<Session> {
         initServiceTypes(session);
 
 
-        List<ProviderRole> providerRoles = initProviderRoles(session);
+        List<Role> providerRoles = initProviderRoles(session);
 
         initSchemas(session);
 
@@ -76,14 +75,13 @@ public class RmWorkshopGenerator implements Consumer<Session> {
 
     }
 
-    @NotNull
-    private List<ProviderRole> initProviderRoles(Session session) {
-        List<ProviderRole> providerRoles = new ArrayList<>();
+    private @NotNull List<Role> initProviderRoles(Session session) {
+        List<Role> providerRoles = new ArrayList<>();
 
         for (int i = 0; i < 6; i++) {
             Person newPerson = getNewPerson(session, NAMES_LIST.get(i));
             KnowledgeDomain knowledgeDomain = i == 1 ? electricBikes : pedalBikes;
-            ProviderRole providerRole = new ProviderRole(knowledgeDomain, newPerson).setName(MECHANIC);
+            Role providerRole = new Role(knowledgeDomain, newPerson).setName(MECHANIC);
             providerRoles.add(providerRole);
             List<ServiceCompetency> serviceCompetencies = new ArrayList<>();
             int skillIndex = 0;
@@ -116,7 +114,7 @@ public class RmWorkshopGenerator implements Consumer<Session> {
 
         lists.sort(Comparator.comparing(list1 -> list1.stream().findFirst().orElseThrow()));
         int providerIndex = 0;
-        for (ProviderRole providerRole : providerRoles) {
+        for (Role providerRole : providerRoles) {
             HashSet<CycleSubspan> allCycleSubspans = new HashSet<>(list);
             List<Boolean> booleans = AVAILABILITY_LIST.get(providerIndex);
             List<ProviderAvailability> providerAvailabilities = new ArrayList<>();
@@ -132,8 +130,8 @@ public class RmWorkshopGenerator implements Consumer<Session> {
             }
             providerAvailabilities.sort((avail1, avail2) -> {
                 if (avail1.equals(avail2)) return 0;
-                ProviderRole providerPartyRole = avail1.getProviderRole();
-                ProviderRole providerPartyRole1 = avail2.getProviderRole();
+                Role providerPartyRole = avail1.getProviderRole();
+                Role providerPartyRole1 = avail2.getProviderRole();
                 if (!providerPartyRole.equals(providerPartyRole1)) return providerPartyRole.getId().compareTo(providerPartyRole1.getId());
                 else return avail1.getCycleSubspan().compareTo(avail2.getCycleSubspan());
             });

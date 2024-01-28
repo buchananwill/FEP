@@ -6,7 +6,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * DTO for {@link com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.BuildMetric}
+ * DTO for {@link com.futuredyme.Domain.EducationScheduling.Cycle.Metrics.BuildMetric}
  */
 public class BuildMetricDto implements Serializable {
     private final UUID id;

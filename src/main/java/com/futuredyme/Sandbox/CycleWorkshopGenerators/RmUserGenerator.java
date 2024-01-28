@@ -1,15 +1,15 @@
 package com.futuredyme.Sandbox.CycleWorkshopGenerators;
 
-import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkshopTask;
-import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
-import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
+import com.futuredyme.Domain.WorkshopScheduling.Entities.WorkshopTask;
+import com.futuredyme.Generic.Data.Party.Party;
+import com.futuredyme.Generic.Data.Party.Person;
 
-import com.futuredyme.GenericData.PhysicalEntities.Resources.Asset;
-import com.futuredyme.GenericData.PhysicalEntities.Resources.AssetType;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
-import com.futuredyme.GenericData.ServiceScheduling.Schema.ServiceProductSeriesSchema;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.GenericData.Services.ServiceCategory;
+import com.futuredyme.Generic.Data.Resources.Asset;
+import com.futuredyme.Generic.MetaData.Types.AssetType;
+import com.futuredyme.Generic.Data.Roles.UserRole;
+import com.futuredyme.Generic.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Generic.Services.ServiceCategory;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
 import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
@@ -68,8 +68,8 @@ public class RmUserGenerator implements Consumer<Session> {
         ));
 //        LocalDateTime twoWeeksFromNow = LocalDateTime.now().plusHours(24 * 14);
         LocalDateTime fourWeeksFromNow = LocalDateTime.now().plusHours(24 * 28);
-        AssetType bicycle = new AssetType(WorkshopConstants.BICYCLE, true, false, null);
-        AssetType eBicycle = new AssetType(WorkshopConstants.E_BICYCLE, true, false, null);
+        AssetType bicycle = new AssetType(WorkshopConstants.BICYCLE, true, null);
+        AssetType eBicycle = new AssetType(WorkshopConstants.E_BICYCLE, true, null);
         Supplier<AssetType> randomAssetType = () -> {
             Integer nextInt = random.nextInt(0, 10);
             if (nextInt == 0) return eBicycle;

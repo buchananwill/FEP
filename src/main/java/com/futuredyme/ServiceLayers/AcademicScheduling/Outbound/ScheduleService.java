@@ -1,11 +1,11 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Outbound;
 
-import com.futuredyme.GenericData.Calendar.Schedule;
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspanGroup;
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspanJoin;
-import com.futuredyme.GenericData.ServiceScheduling.*;
-import com.futuredyme.GenericData.ServiceScheduling.Schema.DeliveryAllocation;
+import com.futuredyme.Generic.Calendar.Schedule;
+import com.futuredyme.Generic.Timetables.Models.CycleSubspan;
+import com.futuredyme.Generic.Timetables.Models.CycleSubspanGroup;
+import com.futuredyme.Generic.Timetables.Models.CycleSubspanJoin;
+import com.futuredyme.Generic.ServiceScheduling.*;
+import com.futuredyme.Generic.ServiceScheduling.Schema.DeliveryAllocation;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.*;
 import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
 import com.futuredyme.Utils.StringUtils;
@@ -72,12 +72,12 @@ public class ScheduleService {
             // Get the joins with the first period involved
             List<CycleSubspanJoin> firstListOfJoins = HibernateQuery.findCycleSubspanJoinsBySubspanId(session, firstPeriod);
 
-            Set<Integer> cycleSubspanGroupIdSet = firstListOfJoins.stream().map(CycleSubspanJoin::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
+            Set<Long> cycleSubspanGroupIdSet = firstListOfJoins.stream().map(CycleSubspanJoin::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
 
             // Get all the groups from these joins
             List<CycleSubspanGroup> cycleSubspanGroupsByIds = HibernateQuery.findCycleSubspanGroupsByIds(session, cycleSubspanGroupIdSet);
 
-            Set<Integer> groupIdSet = cycleSubspanGroupsByIds.stream().map(CycleSubspanGroup::getId).collect(Collectors.toSet());
+            Set<Long> groupIdSet = cycleSubspanGroupsByIds.stream().map(CycleSubspanGroup::getId).collect(Collectors.toSet());
 
             // Get all the joins pertaining to any of these groups
             List<CycleSubspanJoin> cycleSubspanJoinsByGroupIds = HibernateQuery.findCycleSubspanJoinsByGroupIds(session, groupIdSet);
@@ -97,7 +97,7 @@ public class ScheduleService {
             // Find second singleton group
             CycleSubspan secondCycleSubspan = cycleSubspans.get(0).equals(firstCycleSubspan) ? cycleSubspans.get(1) : cycleSubspans.get(0);
             List<CycleSubspanJoin> secondListOfJoins = HibernateQuery.findCycleSubspanJoinsBySubspanId(session, secondCycleSubspan.getId());
-            Set<Integer> secondGroupIdSet = secondListOfJoins.stream().map(CycleSubspanJoin::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
+            Set<Long> secondGroupIdSet = secondListOfJoins.stream().map(CycleSubspanJoin::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
             List<CycleSubspanJoin> secondCompleteJoinsList = HibernateQuery.findCycleSubspanJoinsByGroupIds(session, secondGroupIdSet);
             Map<CycleSubspanGroup, List<CycleSubspanJoin>> secondGroupListMap = secondCompleteJoinsList.stream().collect(Collectors.groupingBy(CycleSubspanJoin::getCycleSubspanGroup));
             CycleSubspanGroup secondCycleSubspanGroup = secondGroupListMap.entrySet().stream().filter(entry -> entry.getValue().size() == 1).findFirst().orElseThrow().getKey();
@@ -147,8 +147,8 @@ public class ScheduleService {
     }
 
     @NotNull
-    private static Map<Integer, List<CycleSubspanJoin>> getCycleSubspanGroupIdListMap(List<CycleSubspanJoin> cycleSubspanJoinList) {
-        Map<Integer, List<CycleSubspanJoin>> groupIdToJoinsMap = cycleSubspanJoinList.stream().collect(Collectors.groupingBy(csj -> csj.getCycleSubspanGroup().getId()));
+    private static Map<Long, List<CycleSubspanJoin>> getCycleSubspanGroupIdListMap(List<CycleSubspanJoin> cycleSubspanJoinList) {
+        Map<Long, List<CycleSubspanJoin>> groupIdToJoinsMap = cycleSubspanJoinList.stream().collect(Collectors.groupingBy(csj -> csj.getCycleSubspanGroup().getId()));
         return groupIdToJoinsMap;
     }
 
@@ -230,7 +230,7 @@ public class ScheduleService {
                                     "join CycleSubspanJoin as csj on csj.cycleSubspanGroup = csg " +
                                     "join csj.cycleSubspan as css " +
                                     "join spc.serviceProductSeriesEnrollments as esur " +
-                                    "where esur.userPartyRole.id = :id " +
+                                    "where esur.userRole.id = :id " +
                                     "order by css.id", String.class)
                     .setParameter("id", userRoleId)
                     .getResultList();
@@ -282,8 +282,8 @@ public class ScheduleService {
         return scheduleCells;
     }
 
-    public List<Integer> getListOfScheduleIds() {
-        List<Integer> responseList = new ArrayList<>();
+    public List<Long> getListOfScheduleIds() {
+        List<Long> responseList = new ArrayList<>();
         try (Session session = sessionFactory.openSession()) {
             session.createSelectionQuery("from Schedule ", Schedule.class)
                     .getResultList()

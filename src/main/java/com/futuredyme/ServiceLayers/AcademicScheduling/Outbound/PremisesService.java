@@ -1,11 +1,10 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Outbound;
 
-import com.futuredyme.GenericData.PhysicalEntities.Resources.AssetGroup;
-import com.futuredyme.GenericData.PhysicalEntities.Resources.AssetGroupType;
-import com.futuredyme.GenericData.PhysicalEntities.Resources.AssetType;
+import com.futuredyme.Generic.Data.Resources.Asset;
+import com.futuredyme.Generic.MetaData.Types.AssetType;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.ClassRoomDTO;
 import com.futuredyme.Sandbox.JuddGenerators.JuddVenueAssetCreation;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.ClassRoomDTO;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.springframework.stereotype.Service;
@@ -35,55 +34,33 @@ public class PremisesService {
             AssetType premises = getAssetType(session, AssetTypes.PREMISES_ASSET_TYPE_NAME);
 
 
-            AssetGroupType building = getAssetGroupType(session, AssetTypes.BUILDING_ASSET_TYPE_NAME);
+            AssetType building = getAssetType(session, AssetTypes.BUILDING_ASSET_TYPE_NAME);
 
-            AssetGroupType floor = getAssetGroupType(session, AssetTypes.FLOOR_OF_BUILDING_ASSET_TYPE_NAME);
+            AssetType floor = getAssetType(session, AssetTypes.FLOOR_OF_BUILDING_ASSET_TYPE_NAME);
 
-            AssetGroup schoolPremises = getAssetGroup(session, JuddVenueAssetCreation.THE_JUDD_SCHOOL);
+            Asset schoolPremises = getAsset(session, JuddVenueAssetCreation.THE_JUDD_SCHOOL);
 
-            Map<String, ClassRoomDTO> idToDTOMap = schoolPremises.getFlattenedAssetSet().stream()
+            Map<Long, ClassRoomDTO> idToDTOMap = schoolPremises.getFlattenedAssetSet().stream()
                     .filter(asset -> asset.getAssetType().equals(classroom))
                     .map(asset -> new ClassRoomDTO(asset.getId(), asset.getName()))
                     .collect(Collectors.toMap(
-                            ClassRoomDTO::getUuid,
+                            ClassRoomDTO::getId,
                             Function.identity()
                     ));
-            schoolPremises.getFlattenedAssetSet().stream()
-                    .filter(asset -> asset.getAssetType().equals(premises))
-                    .forEach(asset -> {
-                        if (asset instanceof AssetGroup assetGroup) {
-                            AssetGroupType groupType = assetGroup.getAssetGroupType();
-                            if (groupType.equals(building)) {
-                                assetGroup.getFlattenedAssetSet().stream().filter(asset1 -> asset1.getAssetType().equals(classroom))
-                                        .forEach(asset1 -> idToDTOMap.get(asset1.getId().toString()).setBuilding(assetGroup.getName()));
-                            }
-                            if (groupType.equals(floor)) {
-                                assetGroup.getFlattenedAssetSet().stream().filter(asset1 -> asset1.getAssetType().equals(classroom))
-                                        .forEach(asset1 -> idToDTOMap.get(asset1.getId().toString()).setFloor(assetGroup.getName()));
-                            }
-                        }
-                    });
+
             responseList.addAll(idToDTOMap.values());
             responseList.sort(Comparator.comparing(ClassRoomDTO::getBuilding).thenComparing(ClassRoomDTO::getName));
         });
         return responseList;
     }
 
-    public static AssetGroup getAssetGroup(Session session, String assetGroupName) {
-        AssetGroup assetGroup = session.createSelectionQuery("from AssetGroup ag " +
-                        "where ag.name = :name", AssetGroup.class)
-                .setParameter("name", assetGroupName)
+    public static Asset getAsset(Session session, String name) {
+        return session.createSelectionQuery("from Asset a " +
+                "where a.name = :name", Asset.class)
+                .setParameter("name", name)
                 .uniqueResult();
-        return assetGroup;
     }
 
-    public static AssetGroupType getAssetGroupType(Session session, String assetGroupTypeName) {
-        AssetGroupType assetGroupType = session.createSelectionQuery("from AssetGroupType agt " +
-                "where agt.name = :assetGroupType", AssetGroupType.class)
-                .setParameter("assetGroupType", assetGroupTypeName)
-                .uniqueResult();
-        return assetGroupType;
-    }
 
     public static AssetType getAssetType(Session session, String assetTypeName) {
         return session.createSelectionQuery("from AssetType at " +

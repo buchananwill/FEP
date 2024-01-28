@@ -1,28 +1,30 @@
 package com.futuredyme.ServiceLayers.Inbound;
 
-import com.futuredyme.GenericData.Calendar.ScheduleEvent;
-import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkshopTask;
-import com.futuredyme.GenericData.CarouselScheduling.CarouselGroup;
-import com.futuredyme.GenericData.CarouselScheduling.CarouselOption;
-import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.QueueTreeNode;
-import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleMetric;
-import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
-import com.futuredyme.GenericData.PhysicalEntities.Party.*;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.*;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspanGroup;
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspanJoin;
-import com.futuredyme.GenericData.CarouselScheduling.CarouselOrder;
-import com.futuredyme.GenericData.CarouselScheduling.CarouselOrderItem;
-import com.futuredyme.GenericData.ServiceScheduling.Schema.ServiceProductSeriesSchema;
-import com.futuredyme.GenericData.ServiceScheduling.Schema.DeliveryAllocation;
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProduct;
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProductDelivery;
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProductEnrollment;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.GenericData.Services.ServiceProductType;
+import com.futuredyme.Generic.Calendar.ScheduleEvent;
+import com.futuredyme.Domain.WorkshopScheduling.Entities.WorkshopTask;
+import com.futuredyme.Generic.CarouselScheduling.CarouselGroup;
+import com.futuredyme.Generic.CarouselScheduling.CarouselOption;
+import com.futuredyme.Domain.EducationScheduling.Cycle.Metrics.QueueTreeNode;
+import com.futuredyme.Domain.EducationScheduling.Cycle.Metrics.ServiceProductCycleMetric;
+import com.futuredyme.Domain.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
+import com.futuredyme.Generic.Data.Party.*;
+import com.futuredyme.Generic.Data.Roles.Role;
+import com.futuredyme.Generic.Data.Roles.UserRole;
+import com.futuredyme.Generic.PhysicalEntities.Roles.*;
+import com.futuredyme.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Generic.Timetables.Models.CycleSubspan;
+import com.futuredyme.Generic.Timetables.Models.CycleSubspanGroup;
+import com.futuredyme.Generic.Timetables.Models.CycleSubspanJoin;
+import com.futuredyme.Generic.CarouselScheduling.CarouselOrder;
+import com.futuredyme.Generic.CarouselScheduling.CarouselOrderItem;
+import com.futuredyme.Generic.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.Generic.ServiceScheduling.Schema.DeliveryAllocation;
+import com.futuredyme.Generic.ServiceScheduling.ServiceProduct;
+import com.futuredyme.Generic.ServiceScheduling.ServiceProductSeries;
+import com.futuredyme.Generic.ServiceScheduling.ServiceProductDelivery;
+import com.futuredyme.Generic.ServiceScheduling.ServiceProductEnrollment;
+import com.futuredyme.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Generic.Services.ServiceProductType;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
 import org.hibernate.Session;
 import org.hibernate.graph.GraphSemantic;
@@ -137,7 +139,7 @@ public class HibernateQuery {
 
     }
 
-    public static List<ServiceProductType> findServiceProductTypesByIdSet(Session session, Set<Integer> serviceProductTypeIdSet) {
+    public static List<ServiceProductType> findServiceProductTypesByIdSet(Session session, Set<Long> serviceProductTypeIdSet) {
         RootGraph<ServiceProductType> productTypeRootGraph = session.createEntityGraph(ServiceProductType.class, ServiceProductType.SERVICE_PRODUCT_TYPE);
         return session.createSelectionQuery("select spt from ServiceProductType spt " +
                 "where spt.id in :idSet", ServiceProductType.class)
@@ -146,13 +148,12 @@ public class HibernateQuery {
                 .getResultList();
     }
 
-    public static List<ProviderRole> findPersonProvidersByKnowledgeDomainIdSet(Session session, Set<Integer> knowledgeDomainIdSet) {
-        RootGraph<ProviderRole> entityGraph = session.createEntityGraph(ProviderRole.class, "providerPartyRole.subgraph");
-        return session.createSelectionQuery("select ppr from ProviderRole ppr " +
-                "join KnowledgeDomain kd on ppr.knowledgeDomain = kd " +
-                "inner join Person p on p = ppr.party " +
-                "where kd.id in :idSet", ProviderRole.class)
-                .setEntityGraph(entityGraph, GraphSemantic.LOAD)
+    public static List<Role> findPersonProvidersByKnowledgeDomainIdSet(Session session, Set<Long> knowledgeDomainIdSet) {
+
+        return session.createSelectionQuery("select pr from Role pr " +
+                "join KnowledgeDomain kd on pr.knowledgeDomain = kd " +
+                "inner join Person p on p = pr.party " +
+                "where kd.id in :idSet", Role.class)
                 .setParameter("idSet", knowledgeDomainIdSet)
                 .getResultList();
     }
@@ -168,7 +169,7 @@ public class HibernateQuery {
                 .setEntityGraph(cycleSubspanJoinsGraph, GraphSemantic.LOAD)
                 .getResultList();
 
-        Set<Integer> csgIds = fromCycleSubspanJoin.stream().map(CycleSubspanJoin::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
+        Set<Long> csgIds = fromCycleSubspanJoin.stream().map(CycleSubspanJoin::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
 
         // Caching the CycleSubspanGroups, because Hibernate is a dumb-ass.
         findCycleSubspanGroupsByIds(openSession, csgIds);
@@ -176,7 +177,7 @@ public class HibernateQuery {
         return fromCycleSubspanJoin;
     }
 
-    public static List<CycleSubspanGroup> findCycleSubspanGroupsByIds(Session openSession, Set<Integer> csgIds) {
+    public static List<CycleSubspanGroup> findCycleSubspanGroupsByIds(Session openSession, Set<Long> csgIds) {
         RootGraph<CycleSubspanGroup> entityGraph = openSession.createEntityGraph(CycleSubspanGroup.class, CycleSubspanGroup.CYCLE_SUBSPAN_GROUP);
         return openSession.createSelectionQuery("from CycleSubspanGroup csg " +
                 "where csg.id in :cycleSubspanGroups", CycleSubspanGroup.class)
@@ -224,7 +225,7 @@ public class HibernateQuery {
         return deliveryAllocationList.stream().distinct().collect(Collectors.groupingBy(deliveryAllocation -> deliveryAllocation.getServiceProductCycleSchema().getId()));
     }
 
-    public static List<CycleSubspanJoin> findCycleSubspanJoinsBySubspanId(Session session, Integer cycleSubspanId) {
+    public static List<CycleSubspanJoin> findCycleSubspanJoinsBySubspanId(Session session, Long cycleSubspanId) {
         RootGraph<CycleSubspanJoin> cycleSubspanJoinRootGraph = session.createEntityGraph(CycleSubspanJoin.class, CycleSubspanJoin.CYCLE_SUBSPAN_JOIN_WITH_GROUPS_AND_SPANS_ID_ONLY);
         return session.createSelectionQuery("from CycleSubspanJoin csj " +
                         "join CycleSubspan cs on cs.id = csj.cycleSubspan.id " +
@@ -234,7 +235,7 @@ public class HibernateQuery {
                 .getResultList();
     }
 
-    public static List<CycleSubspanJoin> findCycleSubspanJoinsByGroupIds(Session session, Set<Integer> cycleSubspanId) {
+    public static List<CycleSubspanJoin> findCycleSubspanJoinsByGroupIds(Session session, Set<Long> cycleSubspanId) {
         RootGraph<CycleSubspanJoin> cycleSubspanJoinRootGraph = session.createEntityGraph(CycleSubspanJoin.class, CycleSubspanJoin.CYCLE_SUBSPAN_JOIN_WITH_GROUPS_AND_SPANS_ID_ONLY);
         return session.createSelectionQuery("from CycleSubspanJoin csj " +
                         "join CycleSubspanGroup csg on csg.id = csj.cycleSubspanGroup.id " +
@@ -436,7 +437,7 @@ public class HibernateQuery {
     public static List<ServiceCompetency> findServiceCompetenciesByServiceProductTypes(Session session, Set<ServiceProductType> serviceProductTypes) {
         return session.createSelectionQuery("from ServiceCompetency sc " +
                         "where sc.serviceProductType in :serviceProductTypes " +
-                        "and sc.providerRole.party.class != :partyProxy", ServiceCompetency.class)
+                        "and sc.role.party.class != :partyProxy", ServiceCompetency.class)
                 .setParameter("serviceProductTypes", serviceProductTypes)
                 .setParameter("partyProxy", PartyProxy.class)
                 .getResultList();
@@ -462,9 +463,9 @@ public class HibernateQuery {
                 .getResultList();
     }
 
-    public static List<ProviderRole> findProviderRolesByName(Session session, String name) {
-        return session.createSelectionQuery("from ProviderRole pr " +
-                "where pr.name = :name", ProviderRole.class)
+    public static List<Role> findProviderRolesByName(Session session, String name) {
+        return session.createSelectionQuery("from Role pr " +
+                "where pr.name = :name", Role.class)
                 .setParameter("name", name)
                 .getResultList();
     }
@@ -481,7 +482,7 @@ public class HibernateQuery {
                 .getResultList();
     }
 
-    public static List<ProviderAvailability> findProviderAvailabilitiesFromProviderRoleSet(Session session, Set<ProviderRole> providerRoleSet) {
+    public static List<ProviderAvailability> findProviderAvailabilitiesFromProviderRoleSet(Session session, Set<Role> providerRoleSet) {
         return session.createSelectionQuery("from ProviderAvailability pa " +
                         "where pa.providerRole in :providerRole", ProviderAvailability.class)
                 .setParameter("providerRole", providerRoleSet)
@@ -511,9 +512,9 @@ public class HibernateQuery {
                 .getResultList();
     }
 
-    public static List<ProviderRole> findProviderRolesFromIdSet(Session session, Set<Integer> integers) {
-        return session.createSelectionQuery("from ProviderRole pr " +
-                "where pr.id in :idSet", ProviderRole.class)
+    public static List<Role> findProviderRolesFromIdSet(Session session, Set<Integer> integers) {
+        return session.createSelectionQuery("from Role pr " +
+                "where pr.id in :idSet", Role.class)
                 .setParameter("idSet", integers)
                 .getResultList();
     }

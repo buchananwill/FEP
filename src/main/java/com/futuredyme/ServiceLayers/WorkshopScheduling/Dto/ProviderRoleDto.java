@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 
-import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
+import com.futuredyme.Generic.Data.Party.Party;
+import com.futuredyme.Generic.Data.Roles.Role;
 import com.futuredyme.ServiceCompetencyDto;
 
 import java.util.Comparator;
@@ -20,7 +20,7 @@ public record ProviderRoleDto(
         List<ServiceCompetencyDto> serviceCompetencyDtoList
 ) {
 
-    public static ProviderRoleDto extract(ProviderRole providerRole) {
+    public static ProviderRoleDto extract(Role providerRole) {
         Integer providerId = providerRole.getId();
         String providerRoleName = providerRole.getName();
         Party party = providerRole.getParty();

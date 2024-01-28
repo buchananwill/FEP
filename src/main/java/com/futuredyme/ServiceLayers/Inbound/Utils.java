@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.Inbound;
 
-import com.futuredyme.GenericData.PhysicalEntities.Party.PersonNameJoin;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
+import com.futuredyme.Generic.Data.Party.PersonNameJoin;
+import com.futuredyme.Generic.Data.Roles.UserRole;
 import org.hibernate.Session;
 import org.hibernate.graph.GraphSemantic;
 import org.hibernate.graph.RootGraph;

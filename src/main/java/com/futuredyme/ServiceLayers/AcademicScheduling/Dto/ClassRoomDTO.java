@@ -2,22 +2,22 @@ package com.futuredyme.ServiceLayers.AcademicScheduling.Dto;
 
 public class ClassRoomDTO {
 
-    String uuid;
+    Long id;
     private String name;
     private String floor;
     private String building;
 
-    public ClassRoomDTO(Integer uuid, String name) {
+    public ClassRoomDTO(Long id, String name) {
         this.name = name;
-        this.uuid = uuid.toString();
+        this.id = id;
     }
 
-    public String getUuid() {
-        return uuid;
+    public Long getId() {
+        return id;
     }
 
-    public void setUuid(String uuid) {
-        this.uuid = uuid;
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getName() {

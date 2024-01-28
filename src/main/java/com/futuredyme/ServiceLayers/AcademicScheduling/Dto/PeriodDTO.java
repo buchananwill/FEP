@@ -22,7 +22,7 @@ public class PeriodDTO {
     private Integer dayOfCycle;
     private Integer cycleLengthInDays;
     private String cycleId;
-    public PeriodDTO(Integer periodId) {
+    public PeriodDTO(Long periodId) {
         this.periodId = periodId;
     }
 

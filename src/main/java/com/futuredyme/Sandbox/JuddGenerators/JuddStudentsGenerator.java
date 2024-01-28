@@ -1,19 +1,19 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
-import com.futuredyme.DomainData.EducationScheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
-import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
-import com.futuredyme.GenericData.PhysicalEntities.Party.Organization;
-import com.futuredyme.GenericData.PhysicalEntities.Party.OrganizationType;
-import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
-import com.futuredyme.GenericData.PhysicalEntities.PartyRelationships.PartyRelationshipType;
-import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceRequirement;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
-import com.futuredyme.GenericData.CarouselScheduling.CarouselOrder;
-import com.futuredyme.GenericData.ServiceScheduling.Schema.ServiceProductSeriesSchema;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.GenericData.Services.ServiceProductType;
+import com.futuredyme.Domain.EducationScheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
+import com.futuredyme.Generic.Data.Party.Party;
+import com.futuredyme.Generic.Data.Party.Organization;
+import com.futuredyme.Generic.Data.Roles.Role;
+import com.futuredyme.Generic.MetaData.Types.OrganizationType;
+import com.futuredyme.Generic.Data.Party.Person;
+import com.futuredyme.Generic.MetaData.Types.PartyRelationshipType;
+import com.futuredyme.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
+import com.futuredyme.Generic.PhysicalEntities.Roles.ServiceRequirement;
+import com.futuredyme.Generic.Data.Roles.UserRole;
+import com.futuredyme.Generic.CarouselScheduling.CarouselOrder;
+import com.futuredyme.Generic.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Generic.Services.ServiceProductType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
 import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
@@ -30,7 +30,7 @@ import org.springframework.stereotype.Component;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.GenericData.PhysicalEntities.TestPersistence.persistEntityList;
+import static com.futuredyme.Generic.PhysicalEntities.TestPersistence.persistEntityList;
 
 @Component
 public class JuddStudentsGenerator {
@@ -40,7 +40,7 @@ public class JuddStudentsGenerator {
 
     private final Map<KnowledgeLevel, ServiceProductType> knowledgeLevelServiceProductTypeHashMap = new HashMap<>();
     private final Map<Integer, Organization> yearGroupCohortMap = new HashMap<>();
-    private final Map<Integer, List<ProviderRole>> formGroupMap = new HashMap<>();
+    private final Map<Integer, List<Role>> formGroupMap = new HashMap<>();
     private final List<PartyRoleRelationship> relationshipList = new ArrayList<>();
 
     private final List<UserRole> allStudents = new ArrayList<>();
@@ -164,8 +164,8 @@ public class JuddStudentsGenerator {
 
     private void generateFormGroups(List<UserRole> userRoleList) {
         int formGroupSizeCounter = 0;
-        ProviderRole currentFormGroup = null;
-        List<ProviderRole> formGroupRoleList = new ArrayList<>();
+        Role currentFormGroup = null;
+        List<Role> formGroupRoleList = new ArrayList<>();
         List<PartyRoleRelationship> relationshipList = this.relationshipList;
         for (UserRole userRole : userRoleList) {
             if (currentFormGroup == null || formGroupSizeCounter >= 30) {
@@ -191,7 +191,7 @@ public class JuddStudentsGenerator {
         return allStudents.stream().filter(userPartyRole -> personsInCohort.contains(userPartyRole.getParty())).toList();
     }
 
-    private ProviderRole getNextFormGroup() {
+    private Role getNextFormGroup() {
         KnowledgeLevel knowledgeLevel = yearGroupServiceCategoryMap.get(currentYearGroupInit);
         ServiceProductType serviceProductType = knowledgeLevelServiceProductTypeHashMap.get(knowledgeLevel);
         return new ProviderRole(serviceProductType.getKnowledgeDomain(), new Organization("Form Group").setPartyGroupType(studentGroupType));

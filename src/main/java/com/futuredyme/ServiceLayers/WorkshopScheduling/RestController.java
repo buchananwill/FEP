@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling;
 
-import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkshopTaskDto;
+import com.futuredyme.Domain.WorkshopScheduling.Entities.WorkshopTaskDto;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.*;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.*;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.*;
@@ -187,7 +187,7 @@ public class RestController {
     }
 
     @GetMapping("/get-list-of-schedule-ids")
-    public List<Integer> getListOfScheduleIds() {
+    public List<Long> getListOfScheduleIds() {
         return scheduleService.getListOfScheduleIds();
     }
 

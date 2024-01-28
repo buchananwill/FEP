@@ -128,7 +128,7 @@ public class RestController {
     }
 
     @GetMapping("/get-list-of-schedule-ids")
-    public List<Integer> getListOfScheduleIds() {
+    public List<Long> getListOfScheduleIds() {
         return scheduleService.getListOfScheduleIds();
     }
 

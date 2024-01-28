@@ -1,15 +1,15 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
-import com.futuredyme.DomainData.EducationScheduling.Carousel.CarouselCourseBuilder;
-import com.futuredyme.GenericData.Services.*;
-import com.futuredyme.GenericData.PhysicalEntities.TestPersistence;
-import com.futuredyme.GenericData.ServiceScheduling.Schema.Builder;
-import com.futuredyme.GenericData.ServiceScheduling.Schema.ServiceProductSeriesSchema;
-import com.futuredyme.DomainData.EducationScheduling.School.AllocationType;
-import com.futuredyme.DomainData.EducationScheduling.School.CourseCache;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.Validation.InteractionBasedValidation;
+import com.futuredyme.Domain.EducationScheduling.Carousel.CarouselCourseBuilder;
+import com.futuredyme.Generic.Services.*;
+import com.futuredyme.Generic.PhysicalEntities.TestPersistence;
+import com.futuredyme.Generic.ServiceScheduling.Schema.Builder;
+import com.futuredyme.Generic.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.Domain.EducationScheduling.School.AllocationType;
+import com.futuredyme.Domain.EducationScheduling.School.CourseCache;
+import com.futuredyme.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Generic.Services.ProductTypeAttributes.Validation.InteractionBasedValidation;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.JuddPartyConstants;
 import com.futuredyme.Sandbox.CoreTypes.ServiceConstants;

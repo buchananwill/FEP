@@ -1,9 +1,9 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
-import com.futuredyme.GenericData.PhysicalEntities.Party.Organization;
-import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
-import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
+import com.futuredyme.Generic.Data.Party.Organization;
+import com.futuredyme.Generic.Data.Party.Person;
+import com.futuredyme.Generic.Data.Roles.Role;
+import com.futuredyme.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,7 +20,7 @@ public class DepartmentInitContainer {
 //        1. Provider (Teacher)
 //        2. Provider (Subject Department)
 //        3. Provider (Employer)
-    private final List<ProviderRole> partyRoles = new ArrayList<>();
+    private final List<Role> partyRoles = new ArrayList<Role>();
 
     //     List of PartyRoleRelationships
 //        1. DirectionalRelationship (Employer)
@@ -43,7 +43,7 @@ public class DepartmentInitContainer {
         return employmentRelationships;
     }
 
-    public List<ProviderRole> getPartyRoles() {
+    public List<Role> getPartyRoles() {
         return partyRoles;
     }
 }

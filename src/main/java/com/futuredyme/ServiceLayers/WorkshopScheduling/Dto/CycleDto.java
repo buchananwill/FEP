@@ -1,13 +1,11 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.futuredyme.GenericData.Timetables.Models.Cycle;
-import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.CycleSubspanDto;
+import com.futuredyme.Generic.Timetables.Models.Cycle;
 
 import java.io.Serializable;
 import java.time.DayOfWeek;
 import java.util.List;
-import java.util.Set;
 
 /**
  * DTO for {@link Cycle}

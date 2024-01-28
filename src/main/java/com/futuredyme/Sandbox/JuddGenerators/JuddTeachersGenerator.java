@@ -1,19 +1,19 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
 
-import com.futuredyme.DomainData.EducationScheduling.School.CourseCache;
-import com.futuredyme.GenericData.PhysicalEntities.Party.Organization;
-import com.futuredyme.GenericData.PhysicalEntities.Party.OrganizationType;
-import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
-import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
-import com.futuredyme.GenericData.ServiceScheduling.Schema.ServiceProductSeriesSchema;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.GenericData.Services.ServiceProductType;
+import com.futuredyme.Domain.EducationScheduling.School.CourseCache;
+import com.futuredyme.Generic.Data.Party.Organization;
+import com.futuredyme.Generic.Data.Roles.Role;
+import com.futuredyme.Generic.MetaData.Types.OrganizationType;
+import com.futuredyme.Generic.Data.Party.Person;
+import com.futuredyme.Generic.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
+import com.futuredyme.Generic.Data.Roles.UserRole;
+import com.futuredyme.Generic.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Generic.Services.ServiceProductType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceCompetency;
+import com.futuredyme.Generic.PhysicalEntities.Roles.ServiceCompetency;
 import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
@@ -26,7 +26,7 @@ import org.springframework.stereotype.Component;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.GenericData.PhysicalEntities.TestPersistence.persistEntityList;
+import static com.futuredyme.Generic.PhysicalEntities.TestPersistence.persistEntityList;
 
 
 @Component
@@ -108,14 +108,14 @@ public class JuddTeachersGenerator {
 
         DepartmentInitContainer responseObject = new DepartmentInitContainer(department);
 
-        ProviderRole departmentTeachingProvider = new ProviderRole(knowledgeDomain, department).setName(knowledgeDomain.getName() + " " + PartyTypes.DEPARTMENT_TYPE_NAME + " as Teaching Provider");
+        Role departmentTeachingProvider = new ProviderRole(knowledgeDomain, department).setName(knowledgeDomain.getName() + " " + PartyTypes.DEPARTMENT_TYPE_NAME + " as Teaching Provider");
             UserRole departmentEmployer = new UserRole(knowledgeDomain.getServiceCategory(), department)
                     .setName(department.getName() + " as employer");
 
         List<Person> people = Utils.generatePersons(howMany, randomNameGenerator);
         department.getMembersOfGroup().addAll(people);
         responseObject.getTeachers().addAll(people);
-            List<ProviderRole> providerRoleList = people.stream().map(person -> new ProviderRole(knowledgeDomain, person)
+            List<Role> providerRoleList = people.stream().map(person -> new ProviderRole(knowledgeDomain, person)
                 .setName(PartyTypes.TEACHER_PROVIDER_ROLE_NAME))
                 .toList();
 
@@ -135,7 +135,7 @@ public class JuddTeachersGenerator {
         ));
 
         responseObject.getEmploymentRelationships().addAll(principleEmployerRelationships);
-        List<ProviderRole> partyRoles = responseObject.getPartyRoles();
+        List<Role> partyRoles = responseObject.getPartyRoles();
         partyRoles.add(departmentTeachingProvider);
         partyRoles.addAll(providerRoleList);
         }

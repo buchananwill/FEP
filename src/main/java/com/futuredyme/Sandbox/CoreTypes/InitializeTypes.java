@@ -1,14 +1,13 @@
 package com.futuredyme.Sandbox.CoreTypes;
 
-import com.futuredyme.GenericData.PhysicalEntities.Party.OrganizationType;
-import com.futuredyme.GenericData.PhysicalEntities.PartyRelationships.PartyRelationshipType;
-import com.futuredyme.GenericData.PhysicalEntities.Resources.AssetGroupType;
-import com.futuredyme.GenericData.PhysicalEntities.Resources.AssetType;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.Validation.InteractionBasedValidation;
-import com.futuredyme.GenericData.Services.ServiceCategory;
-import com.futuredyme.GenericData.Services.ServiceProductType;
+import com.futuredyme.Generic.MetaData.Types.AssetType;
+import com.futuredyme.Generic.MetaData.Types.OrganizationType;
+import com.futuredyme.Generic.MetaData.Types.PartyRelationshipType;
+import com.futuredyme.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Generic.Services.ProductTypeAttributes.Validation.InteractionBasedValidation;
+import com.futuredyme.Generic.Services.ServiceCategory;
+import com.futuredyme.Generic.Services.ServiceProductType;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
@@ -37,13 +36,13 @@ public class InitializeTypes {
     private static final PartyRelationshipType YEAR_GROUP_MEMBERSHIP = new PartyRelationshipType(PartyTypes.YEAR_GROUP_MEMBERSHIP_TYPE_NAME).setParentType(MEMBERSHIP);
 
     // Asset Type
-    private static final AssetType PREMISES = new AssetType(AssetTypes.PREMISES_ASSET_TYPE_NAME, false, false, null);
-    private static final AssetType LEARNING_SPACE = new AssetType(AssetTypes.LEARNING_SPACE_ASSET_TYPE_NAME, false, false, PREMISES);
-    private static final AssetType CLASS_ROOM = new AssetType(AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME, false, false, LEARNING_SPACE);
+    private static final AssetType PREMISES = new AssetType(AssetTypes.PREMISES_ASSET_TYPE_NAME, false, null);
+    private static final AssetType LEARNING_SPACE = new AssetType(AssetTypes.LEARNING_SPACE_ASSET_TYPE_NAME, false, PREMISES);
+    private static final AssetType CLASS_ROOM = new AssetType(AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME, false, LEARNING_SPACE);
     // AssetGroupType
-    private static final AssetGroupType BUILDING = new AssetGroupType(AssetTypes.BUILDING_ASSET_TYPE_NAME);
-    private static final AssetGroupType FLOOR = new AssetGroupType(AssetTypes.FLOOR_OF_BUILDING_ASSET_TYPE_NAME);
-    private static final AssetGroupType CAMPUS = new AssetGroupType(AssetTypes.CAMPUS_ASSET_GROUP_TYPE_NAME);
+    private static final AssetType BUILDING = new AssetType(AssetTypes.BUILDING_ASSET_TYPE_NAME, false, PREMISES);
+    private static final AssetType FLOOR = new AssetType(AssetTypes.FLOOR_OF_BUILDING_ASSET_TYPE_NAME, false, PREMISES);
+    private static final AssetType CAMPUS = new AssetType(AssetTypes.CAMPUS_ASSET_TYPE_NAME, false, PREMISES);
 
 
     public InitializeTypes(SessionFactory sessionFactory) {

@@ -1,10 +1,10 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Outbound;
 
-import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.GenericData.Services.ServiceProductType;
+import com.futuredyme.Generic.Data.Party.Person;
+import com.futuredyme.Generic.Data.Roles.Role;
+import com.futuredyme.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Generic.Services.ServiceProductType;
 
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -41,7 +41,7 @@ public class AcademicDataService {
     }
 
 
-    public static List<ProviderRole> getPersonProvidersForCategory(Session openSession, KnowledgeDomain key) {
+    public static List<Role> getPersonProvidersForCategory(Session openSession, KnowledgeDomain key) {
         return openSession.createSelectionQuery("from ProviderRole ppr " +
                         "join fetch ppr.party " +
                 "where ppr.knowledgeDomain = :categoryKey", ProviderRole.class)
