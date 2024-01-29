@@ -30,4 +30,14 @@ public abstract class EventReason {
     public Long getId() {
         return id;
     }
+
+    /**
+     * <h4>Must return values as follows:</h4>
+     * <ul>
+     *      <li><strong>1:</strong> success</li>
+     *      <li><strong>0:</strong> not yet validated</li>
+     *      <li><strong>-1:</strong> failure</li>
+     * </ul>
+     * */
+    public abstract Float getNormalisedOutcomeMeasure();
 }

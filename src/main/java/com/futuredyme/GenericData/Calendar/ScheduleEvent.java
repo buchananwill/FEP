@@ -42,6 +42,8 @@ public class ScheduleEvent {
     @JoinColumn(name = "event_reason_id", nullable = false)
     private EventReason eventReason;
 
+
+
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "calendar_id", nullable = false)
     private Calendar calendar;
@@ -171,4 +173,6 @@ public class ScheduleEvent {
     public List<EventBoundary> getEventBoundaries() {
         return List.of(eventBoundaryStart, eventBoundaryEnd);
     }
+
+
 }

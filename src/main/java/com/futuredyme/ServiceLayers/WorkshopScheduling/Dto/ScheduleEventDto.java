@@ -20,11 +20,14 @@ public record ScheduleEventDto(
         Long eventReasonId,
         String eventReasonType,
 
+        Float normalizedEventOutcome,
         UUID calendarId,
-        Integer ownerRoleId) implements Serializable {
+        Integer ownerRoleId
+        ) implements Serializable {
     public static ScheduleEventDto extract(ScheduleEvent scheduleEvent) {
         Long eventReasonId = scheduleEvent.getEventReason().getId();
         String eventReasonType = scheduleEvent.getEventReason().getClass().toString();
+        Float normalisedOutcomeMeasure = scheduleEvent.getEventReason().getNormalisedOutcomeMeasure();
         Integer scheduleId = scheduleEvent.getSchedule().getId();
         LocalDateTime eventEnd = scheduleEvent.getEventEnd();
         LocalDateTime eventStart = scheduleEvent.getEventStart();
@@ -44,6 +47,7 @@ public record ScheduleEventDto(
                 scheduleId,
                 eventReasonId,
                 eventReasonType,
+                normalisedOutcomeMeasure,
                 calendarId,
                 ownerRoleId
         );

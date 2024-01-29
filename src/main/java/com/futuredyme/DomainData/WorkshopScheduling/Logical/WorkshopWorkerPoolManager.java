@@ -122,7 +122,7 @@ public class WorkshopWorkerPoolManager implements WorkerPoolManager<WorkshopSeri
                     if (cycleSubspans.containsAll(cycleSubSpans)) {
                         List<ProviderAvailability> list = cycleSubSpans.stream().map(cycleSubspanProviderAvailabilityMap::get).toList();
                         WorkshopTime workshopTime = new WorkshopTime(key, serviceCompetency, cycleSubspanGroup, list);
-                        if (workshopTime.getScheduleWorkshopTime().getEventEnd().isBefore(dueDate)) {
+                        if (workshopTime.getScheduleEvent().getEventEnd().isBefore(dueDate)) {
                             cycleSubspans.removeAll(cycleSubSpans);
                             workshopTimes.add(workshopTime);
                         }

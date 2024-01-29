@@ -66,7 +66,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(AssetRoleType.class)
                 .addAnnotatedClass(BuildMetric.class)
                 .addAnnotatedClass(EventReason.class)
-                .addAnnotatedClass(ScheduleWorkshopTime.class)
                 .addAnnotatedClass(QueueTreeNode.class)
                 .addAnnotatedClass(ConsumptionUnit.class)
                 .addAnnotatedClass(Carousel.class)

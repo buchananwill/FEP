@@ -34,7 +34,7 @@ public class ScheduleWorkshopFromDatabase {
 
     private TimetableQuery timetableQuery;
 
-    LocalDateTime startTime = LocalDateTime.of(2024, 1, 8, 0, 0);
+    LocalDateTime startTime = LocalDateTime.now().minusDays(LocalDateTime.now().getDayOfWeek().getValue()-1).minusHours(LocalDateTime.now().getHour()).minusMinutes(LocalDateTime.now().getMinute());
     private WorkshopTaskQueueBuilder workshopTaskQueueBuilder;
     private WorkshopBuildMetricExtractor workshopBuildMetricExtractor;
     public ScheduleWorkshopFromDatabase(SessionFactory sessionFactory) {

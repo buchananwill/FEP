@@ -17,8 +17,6 @@ import java.util.Set;
 @DiscriminatorValue("T")
 public class WorkshopTask extends EventReason implements ReasonInterface<WorkshopTask> {
 
-    @OneToMany(mappedBy = "workshopTask", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<ScheduleWorkshopTime> scheduleWorkshopTimes = new LinkedHashSet<>();
     @Column(name = "due_date", nullable = false)
     private LocalDateTime dueDate;
     @ManyToOne
@@ -46,6 +44,12 @@ public class WorkshopTask extends EventReason implements ReasonInterface<Worksho
     private String notes;
 
     public WorkshopTask() {
+    }
+
+
+    @Override
+    public Float getNormalisedOutcomeMeasure() {
+        return completedDate != null ? 1F : 0F;
     }
 
     public WorkshopTask(LocalDateTime dueDate, ServiceProductSeriesSchema serviceProductSeriesSchema, Asset targetAsset, UserRole commissioningUser) {
@@ -91,14 +95,6 @@ public class WorkshopTask extends EventReason implements ReasonInterface<Worksho
     @Override
     public WorkshopTask getReason() {
         return this;
-    }
-
-    public Set<ScheduleWorkshopTime> getScheduleWorkshopTimes() {
-        return scheduleWorkshopTimes;
-    }
-
-    public void setScheduleWorkshopTimes(Set<ScheduleWorkshopTime> scheduleWorkshopTimes) {
-        this.scheduleWorkshopTimes = scheduleWorkshopTimes;
     }
 
     public UserRole getCommissioningUser() {
