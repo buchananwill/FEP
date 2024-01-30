@@ -1,5 +1,5 @@
 plugins {
-    id("org.springframework.boot") version "3.1.5"
+    id("org.springframework.boot") version "3.2.2"
     id("java")
     id("org.hibernate.orm") version "6.4.0.CR1"
 }
@@ -20,7 +20,8 @@ dependencies {
     implementation("org.postgresql:postgresql:42.6.0")
     implementation("org.apache.logging.log4j:log4j-core:3.0.0-alpha1")
     implementation("org.hibernate.validator:hibernate-validator:8.0.1.Final")
-    implementation("org.springframework.boot:spring-boot-starter-web:3.1.2")
+    implementation("org.springframework.boot:spring-boot-starter-web")
+    implementation( "org.apache.httpcomponents.client5:httpclient5")
     implementation("io.jsonwebtoken:jjwt-root:0.11.5")
     implementation("io.jsonwebtoken:jjwt-api:0.11.5")
     implementation("io.jsonwebtoken:jjwt-impl:0.11.5")
@@ -31,13 +32,14 @@ dependencies {
     implementation("io.jsonwebtoken:jjwt:0.9.1")
     implementation("org.hibernate.orm:hibernate-core:6.3.0.CR1")
 
+
     testImplementation(platform("org.junit:junit-bom:5.9.2"))
     testImplementation("org.junit.jupiter:junit-jupiter:5.9.2")
 }
 
 springBoot {
     buildInfo()
-    mainClass.set("com.futuredyme.MyApplication")
+    mainClass.set("com.futuredyme.WorkshopServer")
 }
 
 
