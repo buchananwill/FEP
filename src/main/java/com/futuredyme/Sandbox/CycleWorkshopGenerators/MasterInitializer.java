@@ -7,10 +7,12 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 
@@ -39,24 +41,28 @@ public class MasterInitializer {
 
     @PostConstruct
     public void init() {
-        System.out.println(citrusLimeAPI);
-        System.out.println(citrusLimeAPI.options().retrieve());
-        CustomerOrderDto body = citrusLimeAPI.get()
-                .accept(MediaType.APPLICATION_JSON)
-                .retrieve()
-                .body(CustomerOrderDto.class);
 
 
-//        runInit(RandomNameGenerator::accept);
-//        runInit(rmCycleGenerator);
-//        runInit(rmWorkshopGenerator);
-//        runInit(rmUserGenerator);
+//        getCustomerOrders();
+
+        runInit(RandomNameGenerator::accept);
+        runInit(rmCycleGenerator);
+        runInit(rmWorkshopGenerator);
+        runInit(rmUserGenerator);
 //        this.initializeTypes.run();
 //        this.juddTimetableConstants.run();
 //        this.juddCoursePresets.run();
 //        this.juddTeachersGenerator.run();
 //        this.juddVenueAssetCreation.run();
 //        this.juddStudentsGenerator.run();
+    }
+
+    private void getCustomerOrders() {
+        List<CustomerOrderDto> body = citrusLimeAPI.get()
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {
+                });
     }
 
     public void runInit(Consumer<Session> initConsumer) {

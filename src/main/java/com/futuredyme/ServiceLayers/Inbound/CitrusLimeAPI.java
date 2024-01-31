@@ -17,12 +17,12 @@ import java.util.Map;
 public class CitrusLimeAPI {
 
     private static final String PAGING = "pagingParameterModel";
-    private static final String CITRUS_LIME_API_URL = "https://cloudposapi.citruslime.com/api/CustomerOrder?"+ PAGING + ".pageNumber=" + "34" + "&" + PAGING + ".pageSize=" + "400";
+    private static final String CITRUS_LIME_API_URL = "https://cloudposapi.citruslime.com/api/CustomerOrder";
 
     private static final String REQUEST_BIN = "https://entqdmne4jlgk.x.pipedream.net/CustomerOrder?";
-    public static final String ACCEPT = "accept: ";
+    public static final String ACCEPT = "accept";
     private static final String TYPE = "application/json";
-    public static final String AUTHORIZATION = "Authorization: ";
+    public static final String AUTHORIZATION = "Authorization";
     private static final String CREDENTIALS = System.getenv("CL_API_KEY");
 
 
