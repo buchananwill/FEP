@@ -15,6 +15,9 @@ public abstract class Role {
     @GeneratedValue
     private Integer id;
 
+    @Column(name = "color_id", length = 6)
+    private String colorId;
+
     @Basic(fetch = FetchType.EAGER)
     private String name = "";
     @Basic
@@ -25,6 +28,14 @@ public abstract class Role {
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "default_calendar_id", unique = true)
     private Calendar defaultCalendar;
+
+    public String getColorId() {
+        return colorId;
+    }
+
+    public void setColorId(String colorId) {
+        this.colorId = colorId;
+    }
 
     public Calendar getDefaultCalendar() {
         return defaultCalendar;

@@ -10,7 +10,7 @@ import java.util.Objects;
         @UniqueConstraint(name = "uc_scheduleeventattendance", columnNames = {"party_id", "schedule_event_id"})
 })
 
-public class ScheduleEventAttendance {
+public class EventAttendance {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -22,36 +22,36 @@ public class ScheduleEventAttendance {
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "schedule_event_id", nullable = false)
-    private ScheduleEvent scheduleEvent;
+    private Event event;
 
-    public ScheduleEventAttendance(ScheduleEvent scheduleEvent, Party party) {
-        this.scheduleEvent = scheduleEvent;
+    public EventAttendance(Event event, Party party) {
+        this.event = event;
         this.party = party;
-        scheduleEvent.getScheduleEventAttendances().add(this);
+        event.getScheduleEventAttendances().add(this);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        ScheduleEventAttendance that = (ScheduleEventAttendance) o;
-        return Objects.equals(party, that.getParty()) && Objects.equals(scheduleEvent, that.getScheduleEvent());
+        EventAttendance that = (EventAttendance) o;
+        return Objects.equals(party, that.getParty()) && Objects.equals(event, that.getScheduleEvent());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(party, scheduleEvent);
+        return Objects.hash(party, event);
     }
 
-    public ScheduleEventAttendance() {
+    public EventAttendance() {
     }
 
-    public ScheduleEvent getScheduleEvent() {
-        return scheduleEvent;
+    public Event getScheduleEvent() {
+        return event;
     }
 
-    public void setScheduleEvent(ScheduleEvent scheduleEvent) {
-        this.scheduleEvent = scheduleEvent;
+    public void setScheduleEvent(Event event) {
+        this.event = event;
     }
 
     public Party getParty() {

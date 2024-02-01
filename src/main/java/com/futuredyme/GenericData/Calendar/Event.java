@@ -11,12 +11,14 @@ import java.time.LocalTime;
 import java.util.*;
 
 @Entity
-@Table(name = "schedule_event")
+@Table(name = "event")
 @Inheritance(strategy = InheritanceType.JOINED)
-public class ScheduleEvent {
+public class Event {
     @Id
     @Column(name = "id", nullable = false)
     private UUID id;
+
+
 
     @Column(name = "name")
     private String name;
@@ -28,8 +30,11 @@ public class ScheduleEvent {
     @Column(name = "creation_time", nullable = false)
     private LocalDateTime creationTime;
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
-    @JoinColumn(name = "schedule_id", nullable = false)
+    /**
+     * If present: identifies which automated schedule generated this Event.
+     * */
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinColumn(name = "schedule_id")
     private Schedule schedule;
 
     @OneToOne(fetch = FetchType.EAGER, cascade = {CascadeType.ALL})
@@ -38,24 +43,26 @@ public class ScheduleEvent {
     @OneToOne(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private EventBoundaryEnd eventBoundaryEnd;
 
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.REMOVE}, optional = false)
-    @JoinColumn(name = "event_reason_id", nullable = false)
+    /**
+     * If present: identifies a task or process that required this event.
+     * */
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.REMOVE})
+    @JoinColumn(name = "event_reason_id")
     private EventReason eventReason;
-
 
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "calendar_id", nullable = false)
     private Calendar calendar;
 
-    @OneToMany(mappedBy = "scheduleEvent", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<ScheduleEventAttendance> scheduleEventAttendances = new LinkedHashSet<>();
+    @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<EventAttendance> eventAttendances = new LinkedHashSet<>();
 
     public LocalDateTime getCreationTime() {
         return creationTime;
     }
 
-    public ScheduleEvent(Schedule schedule, CycleSubspanGroup cycleSubspanGroup) {
+    public Event(Schedule schedule, CycleSubspanGroup cycleSubspanGroup) {
         this.creationTime = LocalDateTime.now();
         this.id = UUID.randomUUID();
         this.schedule = schedule;
@@ -78,7 +85,7 @@ public class ScheduleEvent {
     /**
      * For Hibernate
      * */
-    protected ScheduleEvent() {
+    protected Event() {
     }
 
     public String getDescription() {
@@ -105,12 +112,12 @@ public class ScheduleEvent {
         this.eventReason = eventReason;
     }
 
-    public Set<ScheduleEventAttendance> getScheduleEventAttendances() {
-        return scheduleEventAttendances;
+    public Set<EventAttendance> getScheduleEventAttendances() {
+        return eventAttendances;
     }
 
-    public void setScheduleEventAttendances(Set<ScheduleEventAttendance> scheduleEventAttendances) {
-        this.scheduleEventAttendances = scheduleEventAttendances;
+    public void setScheduleEventAttendances(Set<EventAttendance> eventAttendances) {
+        this.eventAttendances = eventAttendances;
     }
 
     public String getName() {

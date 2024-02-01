@@ -13,13 +13,13 @@ public class EventOverlap {
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE},optional = false)
     @JoinColumn(name = "preceding_event_id", nullable = false)
-    private ScheduleEvent precedingEvent;
+    private Event precedingEvent;
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "overlapping_event_id", nullable = false)
-    private ScheduleEvent overlappingEvent;
+    private Event overlappingEvent;
 
-    public EventOverlap(ScheduleEvent precedingEvent, ScheduleEvent overlappingEvent) {
+    public EventOverlap(Event precedingEvent, Event overlappingEvent) {
         this.precedingEvent = precedingEvent;
         this.overlappingEvent = overlappingEvent;
         this.id = Objects.hash(precedingEvent, overlappingEvent);
@@ -44,11 +44,11 @@ public class EventOverlap {
         return id;
     }
 
-    public ScheduleEvent getOverlappingEvent() {
+    public Event getOverlappingEvent() {
         return overlappingEvent;
     }
 
-    public void setOverlappingEvent(ScheduleEvent overlappingEvent) {
+    public void setOverlappingEvent(Event overlappingEvent) {
         this.overlappingEvent = overlappingEvent;
     }
 
@@ -60,11 +60,11 @@ public class EventOverlap {
         return precedingEvent.getEventBoundaryEnd();
     }
 
-    public ScheduleEvent getPrecedingEvent() {
+    public Event getPrecedingEvent() {
         return precedingEvent;
     }
 
-    public void setPrecedingEvent(ScheduleEvent precedingEvent) {
+    public void setPrecedingEvent(Event precedingEvent) {
         this.precedingEvent = precedingEvent;
     }
 

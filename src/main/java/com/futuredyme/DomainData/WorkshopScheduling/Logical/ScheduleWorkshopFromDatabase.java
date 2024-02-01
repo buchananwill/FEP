@@ -4,7 +4,7 @@ import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Algorithms.QueueTree.PreComputedQueueProcessor;
 import com.futuredyme.GenericData.Calendar.EventBoundary;
 import com.futuredyme.GenericData.Calendar.EventOverlap;
-import com.futuredyme.GenericData.Calendar.ScheduleEvent;
+import com.futuredyme.GenericData.Calendar.Event;
 import com.futuredyme.GenericData.ServiceScheduling.*;
 import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkshopTask;
 import com.futuredyme.GenericData.PhysicalEntities.Party.PartyProxy;
@@ -71,8 +71,8 @@ public class ScheduleWorkshopFromDatabase {
             List<ServiceProductSeries> list = workshopSeriesBuilderList.stream()
                     .map(WorkshopSeriesBuilder::build).toList();
                     list.forEach(session::persist);
-            List<ScheduleEvent> scheduleEvents = workshopSeriesBuilderList.stream().map(WorkshopSeriesBuilder::getScheduleEvents).flatMap(Collection::stream).toList();
-            scheduleEvents.forEach(session::persist);
+            List<Event> events = workshopSeriesBuilderList.stream().map(WorkshopSeriesBuilder::getScheduleEvents).flatMap(Collection::stream).toList();
+            events.forEach(session::persist);
             Set<ServiceProduct> serviceProducts = list.stream().map(ServiceProductSeries::getServiceProducts).flatMap(Set::stream).collect(Collectors.toSet());
             serviceProducts.forEach(session::persist);
 //            Set<EventOverlap> eventOverlaps = computeOverlaps(scheduleEvents);
@@ -80,7 +80,7 @@ public class ScheduleWorkshopFromDatabase {
         }
     }
 
-    private Set<EventOverlap> computeOverlaps(List<ScheduleEvent> scheduleEvents) {
+    private Set<EventOverlap> computeOverlaps(List<Event> events) {
         Comparator<EventBoundary> eventBoundaryComparator = (boundary1, boundary2) -> {
             // Equality case
             if (boundary1.equals(boundary2)) return 0;
@@ -110,17 +110,17 @@ public class ScheduleWorkshopFromDatabase {
             return boundary2isStart ? -1 : 1;
         };
         List<EventBoundary> eventBoundaryList = new ArrayList<>();
-        scheduleEvents.stream().map(ScheduleEvent::getEventBoundaries).forEach(eventBoundaryList::addAll);
+        events.stream().map(Event::getEventBoundaries).forEach(eventBoundaryList::addAll);
         eventBoundaryList.sort(eventBoundaryComparator);
-        Set<ScheduleEvent> activeEvents = new HashSet<>();
+        Set<Event> activeEvents = new HashSet<>();
         Set<EventOverlap> overlaps = new HashSet<>();
 
         for (EventBoundary eventBoundary : eventBoundaryList) {
             if (!eventBoundary.isStart())
                 activeEvents.remove(eventBoundary.getScheduleEvent());
             if (activeEvents.size() > 1) {
-                ScheduleEvent overlappingEvent = eventBoundary.getScheduleEvent();
-                for (ScheduleEvent activeEvent : activeEvents) {
+                Event overlappingEvent = eventBoundary.getScheduleEvent();
+                for (Event activeEvent : activeEvents) {
                     overlaps.add(new EventOverlap(activeEvent, overlappingEvent));
                 }
             }

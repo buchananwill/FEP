@@ -2,7 +2,7 @@ package com.futuredyme.DomainData.WorkshopScheduling.Entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.futuredyme.GenericData.ServiceScheduling.Schema.DeliveryAllocation;
-import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.ScheduleEventDto;
+import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.EventDto;
 import com.futuredyme.ServiceProductTypeDto;
 
 import java.io.Serializable;
@@ -16,7 +16,7 @@ import java.util.UUID;
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record WorkshopTaskDto(Long id,
-                              List<ScheduleEventDto> scheduleEvents,
+                              List<EventDto> events,
                               LocalDateTime dueDate,
                               UUID serviceProductSeriesSchemaId,
                               String serviceProductSeriesSchemaName,
@@ -31,7 +31,7 @@ public record WorkshopTaskDto(Long id,
     public static WorkshopTaskDto extract(WorkshopTask workshopTask) {
         return new WorkshopTaskDto(
                 workshopTask.getId(),
-                workshopTask.getScheduleEvents().stream().map(ScheduleEventDto::extract).sorted(Comparator.comparing(ScheduleEventDto::eventStart)).toList(),
+                workshopTask.getEvents().stream().map(EventDto::extract).sorted(Comparator.comparing(EventDto::eventStart)).toList(),
                 workshopTask.getDueDate(),
                 workshopTask.getServiceProductSeriesSchema().getId(),
                 workshopTask.getServiceProductSeriesSchema().getName(),

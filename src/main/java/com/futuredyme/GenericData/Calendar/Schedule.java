@@ -34,19 +34,19 @@ public class Schedule {
     private List<ServiceProductDelivery> serviceProductDeliveries = new ArrayList<>();
 
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<ScheduleEvent> scheduleEvents = new LinkedHashSet<>();
+    private Set<Event> events = new LinkedHashSet<>();
 
     public Schedule(LocalDateTime creationDateTime, LocalDateTime scheduleStartDateTime) {
         this.creationDateTime = creationDateTime;
         this.fromDate = scheduleStartDateTime;
     }
 
-    public Set<ScheduleEvent> getScheduleEvents() {
-        return scheduleEvents;
+    public Set<Event> getScheduleEvents() {
+        return events;
     }
 
-    public void setScheduleEvents(Set<ScheduleEvent> scheduleEvents) {
-        this.scheduleEvents = scheduleEvents;
+    public void setScheduleEvents(Set<Event> events) {
+        this.events = events;
     }
 
     /**

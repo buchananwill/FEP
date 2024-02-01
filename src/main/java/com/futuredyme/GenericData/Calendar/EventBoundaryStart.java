@@ -18,7 +18,7 @@ public class EventBoundaryStart extends EventBoundary {
         super();
     }
 
-    public EventBoundaryStart(ScheduleEvent scheduleEvent, LocalDateTime instant) {
-        super(scheduleEvent, instant);
+    public EventBoundaryStart(Event event, LocalDateTime instant) {
+        super(event, instant);
     }
 }

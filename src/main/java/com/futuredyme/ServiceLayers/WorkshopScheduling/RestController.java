@@ -87,7 +87,7 @@ public class RestController {
 
 
     @GetMapping(value = "/events")
-    public List<ScheduleEventDto> getAllEvents(@RequestParam(value = "partyId", required = false) Integer partyId) {
+    public List<EventDto> getAllEvents(@RequestParam(value = "partyId", required = false) Integer partyId) {
         if (partyId == null )
             return eventsService.getAllScheduleEvents();
         else

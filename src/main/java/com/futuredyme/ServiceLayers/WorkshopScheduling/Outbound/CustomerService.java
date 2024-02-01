@@ -206,7 +206,7 @@ public class CustomerService {
             workshopTaskById.setCompletedDate(completed);
             workshopTaskById.setDueDate(due);
             workshopTaskById.setNotes(notes);
-            return workshopTaskDto;
+            return WorkshopTaskDto.extract(workshopTaskById);
         };
         return workShopTaskDtoSessionManager.get(patchFunction);
     }

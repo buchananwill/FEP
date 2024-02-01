@@ -19,7 +19,7 @@ public class Calendar {
     private Role ownerRole;
 
     @OneToMany(mappedBy = "calendar", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<ScheduleEvent> scheduleEvents = new LinkedHashSet<>();
+    private Set<Event> events = new LinkedHashSet<>();
 
 
     protected Calendar() {
@@ -30,12 +30,12 @@ public class Calendar {
         this.ownerRole = role;
     }
 
-    public Set<ScheduleEvent> getScheduleEvents() {
-        return scheduleEvents;
+    public Set<Event> getScheduleEvents() {
+        return events;
     }
 
-    public void setScheduleEvents(Set<ScheduleEvent> scheduleEvents) {
-        this.scheduleEvents = scheduleEvents;
+    public void setScheduleEvents(Set<Event> events) {
+        this.events = events;
     }
 
     public Role getOwnerRole() {

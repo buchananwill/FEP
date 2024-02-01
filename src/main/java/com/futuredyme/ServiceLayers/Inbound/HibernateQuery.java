@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.Inbound;
 
-import com.futuredyme.GenericData.Calendar.ScheduleEvent;
+import com.futuredyme.GenericData.Calendar.Event;
 import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkshopTask;
 import com.futuredyme.GenericData.CarouselScheduling.CarouselGroup;
 import com.futuredyme.GenericData.CarouselScheduling.CarouselOption;
@@ -449,15 +449,15 @@ public class HibernateQuery {
                 .getResultList();
     }
 
-    public static List<ScheduleEvent> findAllScheduleEvents(Session session) {
-        return session.createSelectionQuery("from ScheduleEvent ", ScheduleEvent.class)
+    public static List<Event> findAllScheduleEvents(Session session) {
+        return session.createSelectionQuery("from Event ", Event.class)
                 .getResultList();
     }
 
-    public static List<ScheduleEvent> findScheduleEventsByPartyId(Session session, Integer partyId) {
-        return session.createSelectionQuery("from ScheduleEvent se " +
-                        "join ScheduleEventAttendance sea on sea.scheduleEvent = se " +
-                        "where sea.party.id = :partyId", ScheduleEvent.class)
+    public static List<Event> findScheduleEventsByPartyId(Session session, Integer partyId) {
+        return session.createSelectionQuery("from Event e " +
+                        "join EventAttendance ea on ea.event = e " +
+                        "where ea.party.id = :partyId", Event.class)
                 .setParameter("partyId", partyId)
                 .getResultList();
     }

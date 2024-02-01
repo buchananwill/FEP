@@ -11,8 +11,8 @@ public class EventBoundaryEnd extends EventBoundary {
     protected EventBoundaryEnd() {
     }
 
-    public EventBoundaryEnd(ScheduleEvent scheduleEvent, LocalDateTime instant) {
-        super(scheduleEvent, instant);
+    public EventBoundaryEnd(Event event, LocalDateTime instant) {
+        super(event, instant);
     }
 
     @Override

@@ -6,7 +6,7 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.EntryTokenManager;
-import com.futuredyme.GenericData.Calendar.ScheduleEvent;
+import com.futuredyme.GenericData.Calendar.Event;
 import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkshopTask;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspanGroup;
@@ -33,7 +33,7 @@ public class WorkshopSeriesBuilder implements TaskSource<WorkshopSeriesBuilder, 
         return serviceProductSeries.getServiceProductCycleSchema().getServiceProductType();
     }
 
-    private final Map<ServiceProduct, ScheduleEvent> productScheduleEventMap = new HashMap<>();
+    private final Map<ServiceProduct, Event> productScheduleEventMap = new HashMap<>();
 
 
     private final ServiceProductSeries serviceProductSeries;
@@ -84,7 +84,7 @@ public class WorkshopSeriesBuilder implements TaskSource<WorkshopSeriesBuilder, 
         if (tokenManager.hasNoUnusedTokens() && tokenManager.hasNoPendingTokens()) {
             this.serviceProductSeries.setCompletedStatus(true);
         }
-        ScheduleEvent scheduleWorkshopTime = workshopTime.getScheduleEvent();
+        Event scheduleWorkshopTime = workshopTime.getScheduleEvent();
         scheduleWorkshopTime.setEventReason(this.workshopTask);
         scheduleWorkshopTime.setCalendar(providerRole.getDefaultCalendar());
         scheduleWorkshopTime.setName("Workshop Job");
@@ -147,7 +147,7 @@ public class WorkshopSeriesBuilder implements TaskSource<WorkshopSeriesBuilder, 
         return workshopTask;
     }
 
-    public Collection<ScheduleEvent> getScheduleEvents() {
+    public Collection<Event> getScheduleEvents() {
         return productScheduleEventMap.values();
     }
 }

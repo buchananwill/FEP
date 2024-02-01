@@ -17,14 +17,14 @@ public abstract class EventReason {
     protected Long id;
 
     @OneToMany(mappedBy = "eventReason", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<ScheduleEvent> scheduleEvents = new LinkedHashSet<>();
+    private Set<Event> events = new LinkedHashSet<>();
 
-    public Set<ScheduleEvent> getScheduleEvents() {
-        return scheduleEvents;
+    public Set<Event> getEvents() {
+        return events;
     }
 
-    public void setScheduleEvents(Set<ScheduleEvent> scheduleEvents) {
-        this.scheduleEvents = scheduleEvents;
+    public void setScheduleEvents(Set<Event> events) {
+        this.events = events;
     }
 
     public Long getId() {

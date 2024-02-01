@@ -20,7 +20,7 @@ public abstract class EventBoundary {
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "schedule_event_id", nullable = false)
-    private ScheduleEvent scheduleEvent;
+    private Event event;
 
     @Column(name = "instant", nullable = false)
     private LocalDateTime instant;
@@ -33,16 +33,16 @@ public abstract class EventBoundary {
         this.id = id;
     }
 
-    public ScheduleEvent getScheduleEvent() {
-        return scheduleEvent;
+    public Event getScheduleEvent() {
+        return event;
     }
 
     protected EventBoundary() {
     }
 
-    public EventBoundary(ScheduleEvent scheduleEvent, LocalDateTime instant) {
+    public EventBoundary(Event event, LocalDateTime instant) {
         this.id = UUID.randomUUID();
-        this.scheduleEvent = scheduleEvent;
+        this.event = event;
         setInstant(instant);
     }
 

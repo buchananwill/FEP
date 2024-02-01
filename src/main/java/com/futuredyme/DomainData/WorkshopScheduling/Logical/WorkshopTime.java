@@ -4,8 +4,8 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskCost;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
-import com.futuredyme.GenericData.Calendar.ScheduleEvent;
-import com.futuredyme.GenericData.Calendar.ScheduleEventAttendance;
+import com.futuredyme.GenericData.Calendar.Event;
+import com.futuredyme.GenericData.Calendar.EventAttendance;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderAvailability;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceCompetency;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspanGroup;
@@ -24,16 +24,16 @@ public class WorkshopTime implements WorkerGrouping<WorkshopSeriesBuilder, Works
 
     private final CycleSubspanGroup cycleSubspanGroup;
 
-    private final ScheduleEvent scheduleEvent;
+    private final Event event;
     private final Set<Worker<WorkshopSeriesBuilder, WorkshopTime>> workerSet = new HashSet<>();
-    private final ScheduleEventAttendance scheduleEventAttendance;
+    private final EventAttendance eventAttendance;
 
     public WorkshopTime(Schedule schedule, ServiceCompetency serviceCompetency, CycleSubspanGroup cycleSubspanGroup, List<ProviderAvailability> providerAvailabilityList) {
         this.schedule = schedule;
         this.serviceCompetency = serviceCompetency;
         this.cycleSubspanGroup = cycleSubspanGroup;
-        scheduleEvent = new ScheduleEvent(schedule, cycleSubspanGroup);
-        scheduleEventAttendance = new ScheduleEventAttendance(scheduleEvent, serviceCompetency.getProviderRole().getParty());
+        event = new Event(schedule, cycleSubspanGroup);
+        eventAttendance = new EventAttendance(event, serviceCompetency.getProviderRole().getParty());
         providerAvailabilityList.stream().map(WorkshopTimeUnit::new).forEach(workerSet::add);
     }
 
@@ -70,17 +70,17 @@ public class WorkshopTime implements WorkerGrouping<WorkshopSeriesBuilder, Works
 
     @Override
     public TaskCost calculateMaxWorkerCost(TaskRequest<WorkshopSeriesBuilder, WorkshopTime> taskRequest) {
-        return new TaskCost(this.scheduleEvent.getEventEnd().toEpochSecond(ZoneOffset.ofHours(0)));
+        return new TaskCost(this.event.getEventEnd().toEpochSecond(ZoneOffset.ofHours(0)));
     }
 
     @Override
     public TaskCost calculateMinWorkerCost(TaskRequest<WorkshopSeriesBuilder, WorkshopTime> taskRequest) {
-        return new TaskCost(this.scheduleEvent.getEventEnd().toEpochSecond(ZoneOffset.ofHours(0)));
+        return new TaskCost(this.event.getEventEnd().toEpochSecond(ZoneOffset.ofHours(0)));
     }
 
     @Override
     public TaskCost calculateTotalCost(TaskRequest<WorkshopSeriesBuilder, WorkshopTime> taskRequest) {
-        TaskCost taskCost = new TaskCost(this.scheduleEvent.getEventEnd().toEpochSecond(ZoneOffset.ofHours(0)));
+        TaskCost taskCost = new TaskCost(this.event.getEventEnd().toEpochSecond(ZoneOffset.ofHours(0)));
         taskCost.modifyProduct(1 / (getServiceCompetency().getCompetencyRating()));
         return taskCost;
     }
@@ -94,11 +94,11 @@ public class WorkshopTime implements WorkerGrouping<WorkshopSeriesBuilder, Works
         return serviceCompetency;
     }
 
-    public ScheduleEvent getScheduleEvent() {
-        return scheduleEvent;
+    public Event getScheduleEvent() {
+        return event;
     }
 
-    public ScheduleEventAttendance getScheduleEventAttendance() {
-        return scheduleEventAttendance;
+    public EventAttendance getScheduleEventAttendance() {
+        return eventAttendance;
     }
 }
