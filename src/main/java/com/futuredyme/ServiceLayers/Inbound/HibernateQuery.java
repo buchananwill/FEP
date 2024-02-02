@@ -570,4 +570,11 @@ public class HibernateQuery {
                 .setParameter("id", id)
                 .uniqueResult();
     }
+
+    public static Event findScheduleEventById(Session session, UUID id) {
+        return session.createSelectionQuery("from Event e " +
+                "where e.id = :id", Event.class)
+                .setParameter("id", id)
+                .uniqueResult();
+    }
 }

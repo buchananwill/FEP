@@ -1,14 +1,19 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 
+import com.futuredyme.GenericData.Calendar.Calendar;
 import com.futuredyme.GenericData.Calendar.Event;
+import com.futuredyme.GenericData.Calendar.EventBoundary;
+import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
+import com.futuredyme.ServiceLayers.Inbound.SessionManager;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.EventDto;
 import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.springframework.stereotype.Service;
 
-import java.util.Comparator;
-import java.util.List;
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.function.Function;
 
 @Service
 public class EventsService {
@@ -33,4 +38,30 @@ public class EventsService {
         }
     }
 
+    public EventDto patchEvent(EventDto eventDto) {
+        Function<Session, EventDto> patchFunction = (session -> {
+            Event scheduleEventById = HibernateQuery.findScheduleEventById(session, eventDto.id());
+            LocalDateTime dtoEventEnd = eventDto.eventEnd();
+            LocalDateTime dtoEventStart = eventDto.eventStart();
+            LocalDateTime eventStart = scheduleEventById.getEventStart();
+            LocalDateTime eventEnd = scheduleEventById.getEventEnd();
+
+
+            if (!eventEnd.equals(dtoEventEnd)) {
+                scheduleEventById.setEventEnd(dtoEventEnd);
+            }
+            if (!eventStart.equals(dtoEventStart)) {
+                scheduleEventById.setEventStart(dtoEventStart);
+            }
+
+            List<ProviderRole> providerRolesFromIdSet = HibernateQuery.findProviderRolesFromIdSet(session, Set.of(eventDto.ownerRoleId()));
+            if (providerRolesFromIdSet.size() != 1) throw new NoSuchElementException();
+            ProviderRole providerRole = providerRolesFromIdSet.get(0);
+            Calendar defaultCalendar = providerRole.getDefaultCalendar();
+            scheduleEventById.setCalendar(defaultCalendar);
+            return EventDto.extract(scheduleEventById);
+        });
+        SessionManager<EventDto> eventDtoSessionManager = new SessionManager<>(sessionFactory);
+        return eventDtoSessionManager.get(patchFunction);
+    }
 }

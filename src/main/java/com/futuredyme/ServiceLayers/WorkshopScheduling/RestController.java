@@ -94,6 +94,11 @@ public class RestController {
             return eventsService.getAllEventsByPartyId(partyId);
     }
 
+    @PatchMapping(value = "/events")
+    public EventDto patchEvent(@RequestBody EventDto event) {
+        return eventsService.patchEvent(event);
+    }
+
     @GetMapping(value = "/mechanics")
     public List<ProviderRoleDto> getAllMechanics() {
         return mechanicsService.getAllMechanics();

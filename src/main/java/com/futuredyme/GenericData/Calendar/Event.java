@@ -141,7 +141,11 @@ public class Event {
     }
 
     public void setEventEnd(LocalDateTime eventEnd) {
-        setEventBoundaryEnd(new EventBoundaryEnd(this, eventEnd));
+        if (this.eventBoundaryEnd == null) {
+            setEventBoundaryEnd(new EventBoundaryEnd(this, eventEnd));
+        } else {
+            getEventBoundaryEnd().setInstant(eventEnd);
+        }
     }
 
     @PrePersist
@@ -174,7 +178,11 @@ public class Event {
     }
 
     public void setEventStart(LocalDateTime eventStart) {
-        setEventBoundaryStart(new EventBoundaryStart(this, eventStart));
+        if (getEventBoundaryStart() == null)
+            setEventBoundaryStart(new EventBoundaryStart(this, eventStart));
+        else {
+            getEventBoundaryStart().setInstant(eventStart);
+        }
     }
 
     public List<EventBoundary> getEventBoundaries() {
