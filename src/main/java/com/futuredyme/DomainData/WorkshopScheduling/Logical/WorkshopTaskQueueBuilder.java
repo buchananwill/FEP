@@ -4,7 +4,7 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskBatch;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.Algorithms.QueueTree.WorkerPoolManager;
-import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkshopTask;
+import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkTask;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDateTime;
@@ -26,7 +26,7 @@ public class WorkshopTaskQueueBuilder implements TaskQueueBuilder<WorkshopSeries
     public WorkshopTaskQueueBuilder(LocalDateTime scheduleStartTime, List<WorkshopSeriesBuilder> workshopSeriesBuilderList, WorkshopWorkerPoolManager workshopWorkerPoolManager) {
         this.scheduleStartTime = scheduleStartTime;
         this.workshopSeriesBuilderList = workshopSeriesBuilderList;
-        latestDueDate = workshopSeriesBuilderList.stream().map(WorkshopSeriesBuilder::getWorkshopTask).map(WorkshopTask::getDueDate).max(Comparator.naturalOrder()).orElseThrow();
+        latestDueDate = workshopSeriesBuilderList.stream().map(WorkshopSeriesBuilder::getWorkshopTask).map(WorkTask::getDueDate).max(Comparator.naturalOrder()).orElseThrow();
         this.workshopWorkerPoolManager = workshopWorkerPoolManager;
         workshopWorkerPoolManager.compileSchedulesAvailabilityUntil(latestDueDate);
         taskRequestList = new ArrayList<>();

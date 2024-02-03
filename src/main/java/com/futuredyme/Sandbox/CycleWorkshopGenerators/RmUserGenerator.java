@@ -1,6 +1,6 @@
 package com.futuredyme.Sandbox.CycleWorkshopGenerators;
 
-import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkshopTask;
+import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkTask;
 import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
 import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
 
@@ -14,7 +14,6 @@ import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
 import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
 import org.hibernate.Session;
-import org.springframework.boot.autoconfigure.kafka.KafkaProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
@@ -29,7 +28,6 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import static com.futuredyme.Sandbox.CycleWorkshopGenerators.WorkshopConstants.BICYCLES;
-import static com.futuredyme.Sandbox.CycleWorkshopGenerators.WorkshopConstants.BRONZE_SERVICE;
 
 @Component
 @Profile("init")
@@ -101,13 +99,13 @@ public class RmUserGenerator implements Consumer<Session> {
             return serviceProductSeriesSchemas.get(nextInt);
         };
         assetList.forEach(session::persist);
-        List<WorkshopTask> workshopTaskList = assetList.stream()
-                .map(asset -> new WorkshopTask(fourWeeksFromNow, schemaSupplier.apply(asset), asset, partyUserRoleMap.get(asset.getOwner())))
+        List<WorkTask> workTaskList = assetList.stream()
+                .map(asset -> new WorkTask(fourWeeksFromNow, schemaSupplier.apply(asset), asset, partyUserRoleMap.get(asset.getOwner())))
                 .toList();
 
 
 
-        workshopTaskList.forEach(session::persist);
+        workTaskList.forEach(session::persist);
 //        List<WorkshopTask> workshopTaskList2 = assetList.stream()
 //                .map(asset -> new WorkshopTask(fourWeeksFromNow, allServiceProductSeriesSchemas.get(random.nextInt(0, numberOfSchemas)), asset, partyUserRoleMap.get(asset.getOwner())))
 //                .toList();

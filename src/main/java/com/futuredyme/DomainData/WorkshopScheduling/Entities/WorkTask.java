@@ -7,19 +7,16 @@ import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import com.futuredyme.GenericData.ServiceScheduling.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.GenericData.Calendar.EventReason;
 import jakarta.persistence.*;
-import org.hibernate.envers.AuditTable;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
 import java.time.LocalDateTime;
-import java.util.LinkedHashSet;
-import java.util.Set;
 
 @Entity
 @Table(name = "workshop_task")
 @DiscriminatorValue("T")
 @Audited
-public class WorkshopTask extends EventReason implements ReasonInterface<WorkshopTask> {
+public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
 
     @Column(name = "due_date", nullable = false)
     private LocalDateTime dueDate;
@@ -50,7 +47,7 @@ public class WorkshopTask extends EventReason implements ReasonInterface<Worksho
     @Column(name = "notes")
     private String notes;
 
-    public WorkshopTask() {
+    public WorkTask() {
     }
 
 
@@ -59,7 +56,7 @@ public class WorkshopTask extends EventReason implements ReasonInterface<Worksho
         return completedDate != null ? 1F : 0F;
     }
 
-    public WorkshopTask(LocalDateTime dueDate, ServiceProductSeriesSchema serviceProductSeriesSchema, Asset targetAsset, UserRole commissioningUser) {
+    public WorkTask(LocalDateTime dueDate, ServiceProductSeriesSchema serviceProductSeriesSchema, Asset targetAsset, UserRole commissioningUser) {
         this.dueDate = dueDate;
         this.createdDate = LocalDateTime.now();
         this.serviceProductSeriesSchema = serviceProductSeriesSchema;
@@ -100,7 +97,7 @@ public class WorkshopTask extends EventReason implements ReasonInterface<Worksho
     }
 
     @Override
-    public WorkshopTask getReason() {
+    public WorkTask getReason() {
         return this;
     }
 

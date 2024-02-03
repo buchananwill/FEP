@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.Inbound;
 
 import com.futuredyme.GenericData.Calendar.Event;
-import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkshopTask;
+import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkTask;
 import com.futuredyme.GenericData.CarouselScheduling.CarouselGroup;
 import com.futuredyme.GenericData.CarouselScheduling.CarouselOption;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.QueueTreeNode;
@@ -428,8 +428,8 @@ public class HibernateQuery {
         return query.uniqueResult();
     }
 
-    public static List<WorkshopTask> findAllOpenWorkshopTasks(Session session) {
-        return session.createSelectionQuery("from WorkshopTask wt ", WorkshopTask.class)
+    public static List<WorkTask> findAllOpenWorkshopTasks(Session session) {
+        return session.createSelectionQuery("from WorkTask wt ", WorkTask.class)
                 .getResultList();
     }
 
@@ -564,9 +564,9 @@ public class HibernateQuery {
                 .uniqueResult();
     }
 
-    public static WorkshopTask findWorkshopTaskById(Long id, Session session) {
-        return session.createSelectionQuery("from WorkshopTask wt " +
-                        "where wt.id = :id", WorkshopTask.class)
+    public static WorkTask findWorkshopTaskById(Long id, Session session) {
+        return session.createSelectionQuery("from WorkTask wt " +
+                        "where wt.id = :id", WorkTask.class)
                 .setParameter("id", id)
                 .uniqueResult();
     }

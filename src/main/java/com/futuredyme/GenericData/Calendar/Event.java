@@ -167,9 +167,5 @@ public class Event {
       this.eventStart = eventStart;
     }
 
-    public List<EventBoundary> getEventBoundaries() {
-        return List.of(new EventBoundaryStart(this, eventStart), new EventBoundaryEnd(this, eventEnd));
-    }
-
 
 }

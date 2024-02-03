@@ -1,7 +1,6 @@
-package com.futuredyme.GenericData.Calendar;
+package com.futuredyme.Development.Overlaps;
 
-import jakarta.persistence.*;
-import org.hibernate.envers.Audited;
+import com.futuredyme.GenericData.Calendar.Event;
 
 import java.time.LocalDateTime;
 import java.util.Objects;

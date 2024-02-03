@@ -7,7 +7,7 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.EntryTokenManager;
 import com.futuredyme.GenericData.Calendar.Event;
-import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkshopTask;
+import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkTask;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspanGroup;
 import com.futuredyme.GenericData.ServiceScheduling.Schema.DeliveryAllocation;
@@ -38,16 +38,16 @@ public class WorkshopSeriesBuilder implements TaskSource<WorkshopSeriesBuilder, 
 
     private final ServiceProductSeries serviceProductSeries;
 
-    private final WorkshopTask workshopTask;
+    private final WorkTask workTask;
 
     Map<WorkerGrouping<WorkshopSeriesBuilder, WorkshopTime>, ServiceProduct> workerGroupingServiceProductMap = new HashMap<>();
 
     private final EntryTokenManager<WorkshopSeriesBuilder, WorkshopTime> tokenManager = new EntryTokenManager<>(this);
 
-    public WorkshopSeriesBuilder(WorkshopWorkerPoolManager workshopWorkerPoolManager, WorkshopTask workshopTask) {
+    public WorkshopSeriesBuilder(WorkshopWorkerPoolManager workshopWorkerPoolManager, WorkTask workTask) {
         this.workshopWorkerPoolManager = workshopWorkerPoolManager;
-        this.workshopTask = workshopTask;
-        ServiceProductSeriesSchema serviceProductSeriesSchema = workshopTask.getServiceProductSeriesSchema();
+        this.workTask = workTask;
+        ServiceProductSeriesSchema serviceProductSeriesSchema = workTask.getServiceProductSeriesSchema();
         serviceProductSeries = new ServiceProductSeries(serviceProductSeriesSchema);
         List<DeliveryAllocation> deliveryAllocations = serviceProductSeriesSchema.getDeliveryAllocations();
         List<EntryToken<WorkshopSeriesBuilder, WorkshopTime>> entryTokenList = deliveryAllocations.stream().flatMap(deliveryAllocation -> Stream.generate(() -> new EntryToken<WorkshopSeriesBuilder, WorkshopTime>(deliveryAllocation.getSize())).limit(deliveryAllocation.getCount())).toList();
@@ -85,10 +85,10 @@ public class WorkshopSeriesBuilder implements TaskSource<WorkshopSeriesBuilder, 
             this.serviceProductSeries.setCompletedStatus(true);
         }
         Event scheduleWorkshopTime = workshopTime.getScheduleEvent();
-        scheduleWorkshopTime.setEventReason(this.workshopTask);
+        scheduleWorkshopTime.setEventReason(this.workTask);
         scheduleWorkshopTime.setCalendar(providerRole.getDefaultCalendar());
         scheduleWorkshopTime.setName("Workshop Job");
-        scheduleWorkshopTime.setDescription(workshopTask.getServiceProductSeriesSchema().getName());
+        scheduleWorkshopTime.setDescription(workTask.getServiceProductSeriesSchema().getName());
         productScheduleEventMap.put(serviceProduct, scheduleWorkshopTime);
     }
 
@@ -143,8 +143,8 @@ public class WorkshopSeriesBuilder implements TaskSource<WorkshopSeriesBuilder, 
         return null;
     }
 
-    public WorkshopTask getWorkshopTask() {
-        return workshopTask;
+    public WorkTask getWorkshopTask() {
+        return workTask;
     }
 
     public Collection<Event> getScheduleEvents() {

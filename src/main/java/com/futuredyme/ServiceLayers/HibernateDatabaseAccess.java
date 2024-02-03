@@ -37,8 +37,6 @@ import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.cfg.Configuration;
 import org.hibernate.tool.schema.Action;
 
-import static java.lang.Boolean.TRUE;
-
 public class HibernateDatabaseAccess {
 
     private static final String DATABASE_URL = System.getenv("DB_URL");
@@ -127,7 +125,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(UserRole.class)
                 .addAnnotatedClass(Utilization.class)
                 .addAnnotatedClass(UtilizationType.class)
-                .addAnnotatedClass(WorkshopTask.class)
+                .addAnnotatedClass(WorkTask.class)
                 // PostgreSQL
                 .setProperty("hibernate.connection.url", DATABASE_URL)
                 // Credentials

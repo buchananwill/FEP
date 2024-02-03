@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * DTO for {@link WorkshopTask}
+ * DTO for {@link WorkTask}
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record WorkshopTaskDto(Long id,
@@ -28,21 +28,21 @@ public record WorkshopTaskDto(Long id,
                               LocalDateTime completedDate,
                               Long customerOrderNumber,
                               String notes) implements Serializable {
-    public static WorkshopTaskDto extract(WorkshopTask workshopTask) {
+    public static WorkshopTaskDto extract(WorkTask workTask) {
         return new WorkshopTaskDto(
-                workshopTask.getId(),
-                workshopTask.getEvents().stream().map(EventDto::extract).sorted(Comparator.comparing(EventDto::eventStart)).toList(),
-                workshopTask.getDueDate(),
-                workshopTask.getServiceProductSeriesSchema().getId(),
-                workshopTask.getServiceProductSeriesSchema().getName(),
-                new ServiceProductTypeDto(workshopTask.getServiceProductSeriesSchema().getServiceProductType()),
-                        workshopTask.getServiceProductSeriesSchema().getDeliveryAllocations().stream().map(DeliveryAllocationDto::extract).toList(),
-                workshopTask.getTargetAsset().getId(),
-                workshopTask.getTargetAsset().getName(),
-                workshopTask.getTargetAsset().getAssetType().getName(),
-                workshopTask.getCompletedDate(),
-                workshopTask.getCustomerOrderNumber(),
-                workshopTask.getNotes()
+                workTask.getId(),
+                workTask.getEvents().stream().map(EventDto::extract).sorted(Comparator.comparing(EventDto::eventStart)).toList(),
+                workTask.getDueDate(),
+                workTask.getServiceProductSeriesSchema().getId(),
+                workTask.getServiceProductSeriesSchema().getName(),
+                new ServiceProductTypeDto(workTask.getServiceProductSeriesSchema().getServiceProductType()),
+                        workTask.getServiceProductSeriesSchema().getDeliveryAllocations().stream().map(DeliveryAllocationDto::extract).toList(),
+                workTask.getTargetAsset().getId(),
+                workTask.getTargetAsset().getName(),
+                workTask.getTargetAsset().getAssetType().getName(),
+                workTask.getCompletedDate(),
+                workTask.getCustomerOrderNumber(),
+                workTask.getNotes()
 
         );
     }
