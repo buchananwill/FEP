@@ -1,6 +1,6 @@
 package com.futuredyme.DomainData.EducationScheduling.Cycle;
 
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspanGroup;
+import com.futuredyme.Generic.Data.Models.CycleSubspanGroup;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskCost;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;

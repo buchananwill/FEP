@@ -2,7 +2,7 @@ package com.futuredyme.DomainData.EducationScheduling.Boxes;
 
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleWorkerGrouping;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.PartyRole;
+import com.futuredyme.Generic.Data.Roles.PartyRole;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;

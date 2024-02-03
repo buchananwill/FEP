@@ -1,10 +1,10 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
-import com.futuredyme.GenericData.PhysicalEntities.Party.Organization;
-import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.Asset;
-import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.AssetGroup;
-import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.AssetGroupType;
-import com.futuredyme.GenericData.PhysicalEntities.PhysicalAssets.AssetType;
+import com.futuredyme.Generic.Data.Party.Organization;
+import com.futuredyme.Generic.Data.PhysicalAssets.Asset;
+import com.futuredyme.Generic.Data.PhysicalAssets.AssetGroup;
+import com.futuredyme.Generic.Data.PhysicalAssets.AssetGroupType;
+import com.futuredyme.Generic.Data.PhysicalAssets.AssetType;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.PremisesService;
 import org.hibernate.Session;
@@ -18,7 +18,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static com.futuredyme.GenericData.PhysicalEntities.TestPersistence.persistEntityList;
+import static com.futuredyme.Generic.PhysicalEntities.TestPersistence.persistEntityList;
 
 @Component
 @Profile("init")

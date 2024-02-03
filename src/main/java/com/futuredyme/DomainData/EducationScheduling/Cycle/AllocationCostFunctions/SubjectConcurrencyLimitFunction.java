@@ -1,8 +1,8 @@
 package com.futuredyme.DomainData.EducationScheduling.Cycle.AllocationCostFunctions;
 
 import com.futuredyme.DomainData.EducationScheduling.Cycle.SubjectConcurrencySnapshot;
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspanGroup;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Generic.Data.Models.CycleSubspanGroup;
+import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 
 public class SubjectConcurrencyLimitFunction extends AllocationCostFunction{

@@ -5,7 +5,7 @@ import com.futuredyme.DomainData.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleFactoryRegistryReadOnly;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleTessellatable;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
 
 import java.util.List;
 

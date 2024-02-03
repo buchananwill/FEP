@@ -1,8 +1,8 @@
 package com.futuredyme.DomainData.EducationScheduling.Cycle.AllocationCostFunctions;
 
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleFactory;
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspanGroup;
-import com.futuredyme.GenericData.Timetables.Functions.TimetableQuery;
+import com.futuredyme.Generic.Data.Models.CycleSubspanGroup;
+import com.futuredyme.Generic.Timetables.Functions.TimetableQuery;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 
 /** Calculates how far a candidate lesson time diverges from the ideal next allocation for this CycleFactory.

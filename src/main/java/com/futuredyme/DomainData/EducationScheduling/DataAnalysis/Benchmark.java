@@ -1,12 +1,12 @@
 package com.futuredyme.DomainData.EducationScheduling.DataAnalysis;
 
 import com.futuredyme.DomainData.EducationScheduling.Cycle.*;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.DomainData.EducationScheduling.Boxes.*;
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
-import com.futuredyme.GenericData.Timetables.Models.Cycle;
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
-import com.futuredyme.GenericData.Timetables.Functions.TimetableQuery;
+import com.futuredyme.Generic.Data.ServiceScheduling.ServiceProductSeries;
+import com.futuredyme.Generic.Data.Models.Cycle;
+import com.futuredyme.Generic.Data.Models.CycleSubspan;
+import com.futuredyme.Generic.Timetables.Functions.TimetableQuery;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.Algorithms.Tessellation.TessellationSolver;

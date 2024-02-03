@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Dto;
 
-import com.futuredyme.GenericData.CarouselScheduling.CarouselOrderItem;
+import com.futuredyme.Generic.Data.CarouselScheduling.CarouselOrderItem;
 
 import java.util.Objects;
 

@@ -1,8 +1,8 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 
-import com.futuredyme.GenericData.Services.ServiceProductType;
+import com.futuredyme.Generic.Data.Services.ServiceProductType;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.CycleDto;
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
+import com.futuredyme.Generic.Data.Models.CycleSubspan;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.CycleSubspanDto;
 import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
 import com.futuredyme.ServiceLayers.ServiceProductTypeDto;

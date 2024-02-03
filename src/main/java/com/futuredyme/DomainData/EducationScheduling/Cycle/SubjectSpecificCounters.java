@@ -1,5 +1,5 @@
 package com.futuredyme.DomainData.EducationScheduling.Cycle;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
 
 import java.util.ArrayList;
 import java.util.List;

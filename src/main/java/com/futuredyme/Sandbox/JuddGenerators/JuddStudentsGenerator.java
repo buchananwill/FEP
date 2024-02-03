@@ -1,19 +1,19 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
 import com.futuredyme.DomainData.EducationScheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
-import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
-import com.futuredyme.GenericData.PhysicalEntities.Party.Organization;
-import com.futuredyme.GenericData.PhysicalEntities.Party.OrganizationType;
-import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
-import com.futuredyme.GenericData.PhysicalEntities.PartyRelationships.PartyRelationshipType;
-import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceRequirement;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
-import com.futuredyme.GenericData.CarouselScheduling.CarouselOrder;
-import com.futuredyme.GenericData.ServiceScheduling.Schema.ServiceProductSeriesSchema;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.GenericData.Services.ServiceProductType;
+import com.futuredyme.Generic.Data.Party.Party;
+import com.futuredyme.Generic.Data.Party.Organization;
+import com.futuredyme.Generic.Data.Party.OrganizationType;
+import com.futuredyme.Generic.Data.Party.Person;
+import com.futuredyme.Generic.MetaData.PartyRelationships.PartyRelationshipType;
+import com.futuredyme.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
+import com.futuredyme.Generic.Data.Roles.ProviderRole;
+import com.futuredyme.Generic.Data.Roles.ServiceRequirement;
+import com.futuredyme.Generic.Data.Roles.UserRole;
+import com.futuredyme.Generic.Data.CarouselScheduling.CarouselOrder;
+import com.futuredyme.Generic.Data.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Generic.Data.Services.ServiceProductType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
 import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
@@ -31,7 +31,7 @@ import org.springframework.stereotype.Component;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.GenericData.PhysicalEntities.TestPersistence.persistEntityList;
+import static com.futuredyme.Generic.PhysicalEntities.TestPersistence.persistEntityList;
 
 @Component
 @Profile("init")

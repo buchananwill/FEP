@@ -1,9 +1,9 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspanGroup;
-import com.futuredyme.GenericData.Timetables.Models.TimeSpan;
-import com.futuredyme.GenericData.Timetables.Models.Cycle;
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
+import com.futuredyme.Generic.Data.Models.CycleSubspanGroup;
+import com.futuredyme.Generic.Data.Models.TimeSpan;
+import com.futuredyme.Generic.Data.Models.Cycle;
+import com.futuredyme.Generic.Data.Models.CycleSubspan;
 import com.futuredyme.Sandbox.CycleModelGenerator;
 import org.hibernate.SessionFactory;
 import org.springframework.context.annotation.Profile;

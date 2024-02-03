@@ -1,11 +1,11 @@
 package com.futuredyme.DomainData.EducationScheduling.Cycle;
 
-import com.futuredyme.GenericData.CarouselScheduling.CarouselOption;
-import com.futuredyme.GenericData.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.Generic.Data.CarouselScheduling.CarouselOption;
+import com.futuredyme.Generic.Data.ServiceScheduling.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.DomainData.EducationScheduling.Boxes.AbstractCycleBox;
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Generic.Data.ServiceScheduling.ServiceProductSeries;
+import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
 
 import java.util.List;
 import java.util.Map;

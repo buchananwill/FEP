@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Dto;
 
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProductEnrollment;
+import com.futuredyme.Generic.Data.ServiceScheduling.ServiceProductEnrollment;
 
 public record LessonEnrollmentDTO(Long id, String lessonCycleId, Integer periodId, Integer userRoleId) {
     public static LessonEnrollmentDTO extract(ServiceProductEnrollment serviceProductEnrollment) {

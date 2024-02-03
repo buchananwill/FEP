@@ -2,7 +2,7 @@ package com.futuredyme.DomainData.EducationScheduling.DataAnalysis;
 
 import com.futuredyme.DomainData.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleFactory;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import org.jetbrains.annotations.NotNull;
 

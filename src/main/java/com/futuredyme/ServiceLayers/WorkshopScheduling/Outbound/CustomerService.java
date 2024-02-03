@@ -1,13 +1,13 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 
-import com.futuredyme.GenericData.WorkScheduling.WorkTask;
+import com.futuredyme.Generic.Data.WorkScheduling.WorkTask;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.WorKTaskDto;
-import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
-import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
-import com.futuredyme.GenericData.PhysicalEntities.Party.PersonNameJoin;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceRequirement;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Generic.Data.Party.Party;
+import com.futuredyme.Generic.Data.Party.Person;
+import com.futuredyme.Generic.Data.Party.PersonNameJoin;
+import com.futuredyme.Generic.Data.Roles.ServiceRequirement;
+import com.futuredyme.Generic.Data.Roles.UserRole;
+import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CycleWorkshopGenerators.WorkshopConstants;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.StudentDTO;

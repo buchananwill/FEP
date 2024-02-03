@@ -4,12 +4,12 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskCost;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
-import com.futuredyme.GenericData.Calendar.Event;
-import com.futuredyme.GenericData.Calendar.EventAttendance;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderAvailability;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceCompetency;
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspanGroup;
-import com.futuredyme.GenericData.Calendar.Schedule;
+import com.futuredyme.Generic.Data.Calendar.Event;
+import com.futuredyme.Generic.Data.Calendar.EventAttendance;
+import com.futuredyme.Generic.Data.Roles.ProviderAvailability;
+import com.futuredyme.Generic.Data.Roles.ServiceCompetency;
+import com.futuredyme.Generic.Data.Models.CycleSubspanGroup;
+import com.futuredyme.Generic.Data.Calendar.Schedule;
 
 import java.time.ZoneOffset;
 import java.util.HashSet;

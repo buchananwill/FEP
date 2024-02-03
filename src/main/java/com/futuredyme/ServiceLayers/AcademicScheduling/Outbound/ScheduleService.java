@@ -1,11 +1,11 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Outbound;
 
-import com.futuredyme.GenericData.Calendar.Schedule;
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspanGroup;
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspanJoin;
-import com.futuredyme.GenericData.ServiceScheduling.*;
-import com.futuredyme.GenericData.ServiceScheduling.Schema.DeliveryAllocation;
+import com.futuredyme.Generic.Data.Calendar.Schedule;
+import com.futuredyme.Generic.Data.Models.CycleSubspan;
+import com.futuredyme.Generic.Data.Models.CycleSubspanGroup;
+import com.futuredyme.Generic.Data.Models.CycleSubspanJoin;
+import com.futuredyme.Generic.Data.ServiceScheduling.*;
+import com.futuredyme.Generic.Data.ServiceScheduling.Schema.DeliveryAllocation;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.*;
 import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
 import com.futuredyme.Utils.StringUtils;

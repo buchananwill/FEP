@@ -6,10 +6,10 @@ import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.QueueTreeNode
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleMetric;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
 import com.futuredyme.DomainData.EducationScheduling.School.BuildTimetableFromDatabase;
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspanGroup;
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspanJoin;
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
+import com.futuredyme.Generic.Data.Models.CycleSubspan;
+import com.futuredyme.Generic.Data.Models.CycleSubspanGroup;
+import com.futuredyme.Generic.Data.Models.CycleSubspanJoin;
+import com.futuredyme.Generic.Data.ServiceScheduling.ServiceProductSeries;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.*;
 import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
 import org.hibernate.Session;

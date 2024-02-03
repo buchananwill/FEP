@@ -1,10 +1,10 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 
-import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.*;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.GenericData.Services.ServiceProductType;
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
+import com.futuredyme.Generic.Data.Party.Party;
+import com.futuredyme.Generic.Data.Roles.*;
+import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Generic.Data.Services.ServiceProductType;
+import com.futuredyme.Generic.Data.Models.CycleSubspan;
 import com.futuredyme.Sandbox.CycleWorkshopGenerators.WorkshopConstants;
 import com.futuredyme.ServiceLayers.ServiceCompetencyDto;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.NewProviderRoleDto;

@@ -1,6 +1,6 @@
 package com.futuredyme.Development.Overlaps;
 
-import com.futuredyme.GenericData.Calendar.Event;
+import com.futuredyme.Generic.Data.Calendar.Event;
 
 import java.time.LocalDateTime;
 import java.util.*;

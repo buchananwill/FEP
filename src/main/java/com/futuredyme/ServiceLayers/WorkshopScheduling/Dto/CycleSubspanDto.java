@@ -1,11 +1,10 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
+import com.futuredyme.Generic.Data.Models.CycleSubspan;
 import jakarta.validation.constraints.PositiveOrZero;
 
 import java.io.Serializable;
-import java.time.DayOfWeek;
 import java.time.LocalTime;
 
 /**

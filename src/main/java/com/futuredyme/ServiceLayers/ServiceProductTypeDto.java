@@ -1,16 +1,12 @@
 package com.futuredyme.ServiceLayers;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.Validation.DeliveryValidationType;
-import com.futuredyme.GenericData.Services.ServiceCategory;
-import com.futuredyme.GenericData.Services.ServiceProductType;
+import com.futuredyme.Generic.Data.Services.ServiceProductType;
 
 import java.io.Serializable;
 
 /**
- * DTO for {@link com.futuredyme.GenericData.Services.ServiceProductType}
+ * DTO for {@link com.futuredyme.Generic.Data.Services.ServiceProductType}
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record ServiceProductTypeDto(String name,

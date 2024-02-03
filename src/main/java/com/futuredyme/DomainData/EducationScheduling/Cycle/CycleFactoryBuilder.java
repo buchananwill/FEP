@@ -1,19 +1,19 @@
 package com.futuredyme.DomainData.EducationScheduling.Cycle;
 
-import com.futuredyme.GenericData.CarouselScheduling.Carousel;
-import com.futuredyme.GenericData.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.Generic.Data.CarouselScheduling.Carousel;
+import com.futuredyme.Generic.Data.ServiceScheduling.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.DomainData.EducationScheduling.AllocationData;
 import com.futuredyme.DomainData.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.DomainData.EducationScheduling.Boxes.CycleBoxRegistryReadOnly;
 import com.futuredyme.DomainData.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.DomainData.EducationScheduling.Carousel.CarouselCycleFactory;
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
+import com.futuredyme.Generic.Data.ServiceScheduling.ServiceProductSeries;
 import com.futuredyme.DomainData.EducationScheduling.School.AllocationType;
 import com.futuredyme.DomainData.EducationScheduling.School.CourseCache;
 import com.futuredyme.DomainData.EducationScheduling.School.FixedCycles;
-import com.futuredyme.GenericData.Timetables.Functions.TimetableQuery;
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Generic.Timetables.Functions.TimetableQuery;
+import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;

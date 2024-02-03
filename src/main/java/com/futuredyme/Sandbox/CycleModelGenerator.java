@@ -1,9 +1,9 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.GenericData.Timetables.Models.Cycle;
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspanGroup;
-import com.futuredyme.GenericData.Timetables.Models.TimeSpan;
+import com.futuredyme.Generic.Data.Models.Cycle;
+import com.futuredyme.Generic.Data.Models.CycleSubspan;
+import com.futuredyme.Generic.Data.Models.CycleSubspanGroup;
+import com.futuredyme.Generic.Data.Models.TimeSpan;
 
 import java.time.DayOfWeek;
 import java.time.Duration;

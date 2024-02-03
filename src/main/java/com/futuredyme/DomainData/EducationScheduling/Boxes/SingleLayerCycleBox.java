@@ -7,8 +7,8 @@ import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleWorkerGrouping;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.PartyRole;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
+import com.futuredyme.Generic.Data.Roles.PartyRole;
+import com.futuredyme.Generic.Data.Roles.UserRole;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;

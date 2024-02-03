@@ -1,10 +1,10 @@
 package com.futuredyme.DomainData.EducationScheduling.Cycle;
 
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
-import com.futuredyme.GenericData.Timetables.Functions.DomainDivisionViaHourDurations;
-import com.futuredyme.GenericData.Timetables.Functions.TimetableQuery;
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspanGroup;
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
+import com.futuredyme.Generic.Timetables.Functions.DomainDivisionViaHourDurations;
+import com.futuredyme.Generic.Timetables.Functions.TimetableQuery;
+import com.futuredyme.Generic.Data.Models.CycleSubspanGroup;
+import com.futuredyme.Generic.Data.Models.CycleSubspan;
 
 
 import java.time.Duration;

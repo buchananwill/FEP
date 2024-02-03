@@ -1,8 +1,8 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.futuredyme.GenericData.ServiceScheduling.Schema.DeliveryAllocation;
-import com.futuredyme.GenericData.WorkScheduling.WorkTask;
+import com.futuredyme.Generic.Data.ServiceScheduling.Schema.DeliveryAllocation;
+import com.futuredyme.Generic.Data.WorkScheduling.WorkTask;
 import com.futuredyme.ServiceLayers.ServiceProductTypeDto;
 
 import java.io.Serializable;
@@ -48,7 +48,7 @@ public record WorKTaskDto(Long id,
     }
 
     /**
-     * DTO for {@link com.futuredyme.GenericData.ServiceScheduling.Schema.DeliveryAllocation}
+     * DTO for {@link com.futuredyme.Generic.Data.ServiceScheduling.Schema.DeliveryAllocation}
      */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record DeliveryAllocationDto(Integer deliveryAllocationSize, Integer count) implements Serializable {

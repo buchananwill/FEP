@@ -1,6 +1,6 @@
 package com.futuredyme.DomainData.EducationScheduling.School;
 
-import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
 
 public interface Groundworks {
 

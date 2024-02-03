@@ -1,7 +1,7 @@
 package com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics;
 
-import com.futuredyme.GenericData.Timetables.Models.CycleSubspanGroup;
-import com.futuredyme.GenericData.ServiceScheduling.ServiceProductSeries;
+import com.futuredyme.Generic.Data.Models.CycleSubspanGroup;
+import com.futuredyme.Generic.Data.ServiceScheduling.ServiceProductSeries;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
 

@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 
-import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
-import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
+import com.futuredyme.Generic.Data.Party.Party;
+import com.futuredyme.Generic.Data.Roles.ProviderRole;
 import com.futuredyme.ServiceLayers.ServiceCompetencyDto;
 
 import java.util.Comparator;
