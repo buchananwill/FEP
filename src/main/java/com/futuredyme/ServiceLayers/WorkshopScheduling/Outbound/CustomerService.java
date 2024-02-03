@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 
-import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkTask;
-import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkshopTaskDto;
+import com.futuredyme.GenericData.WorkScheduling.WorkTask;
+import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.WorKTaskDto;
 import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
 import com.futuredyme.GenericData.PhysicalEntities.Party.Person;
 import com.futuredyme.GenericData.PhysicalEntities.Party.PersonNameJoin;
@@ -36,7 +36,7 @@ public class CustomerService {
 
     private final SessionFactory sessionFactory;
 
-    private final SessionManager<WorkshopTaskDto> workShopTaskDtoSessionManager;
+    private final SessionManager<WorKTaskDto> workShopTaskDtoSessionManager;
 
     public CustomerService(SessionFactory sessionFactory) {
         this.sessionFactory = sessionFactory;
@@ -173,14 +173,14 @@ public class CustomerService {
         }
     }
 
-    public List<WorkshopTaskDto> getWorkshopTasks(Integer userRoleId) {
-        Function<Session, List<WorkshopTaskDto>> retrievalFunction = (session) -> {
+    public List<WorKTaskDto> getWorkshopTasks(Integer userRoleId) {
+        Function<Session, List<WorKTaskDto>> retrievalFunction = (session) -> {
             List<WorkTask> workTaskList = session.createSelectionQuery("from WorkTask wt " +
                             "join UserRole ur on wt.commissioningUser.id = ur.id " +
                             "where ur.id = :id", WorkTask.class)
                     .setParameter("id", userRoleId)
                     .getResultList();
-            return workTaskList.stream().map(WorkshopTaskDto::extract).toList();
+            return workTaskList.stream().map(WorKTaskDto::extract).toList();
         };
 
         return workShopTaskDtoSessionManager.getList(retrievalFunction);
@@ -188,25 +188,25 @@ public class CustomerService {
     }
 
 
-    public WorkshopTaskDto getWorkshopTask(Long id) {
-        Function<Session, WorkshopTaskDto> retrievalFunction = (session) -> {
+    public WorKTaskDto getWorkshopTask(Long id) {
+        Function<Session, WorKTaskDto> retrievalFunction = (session) -> {
             WorkTask workTask = HibernateQuery.findWorkshopTaskById(id, session);
-            return WorkshopTaskDto.extract(workTask);
+            return WorKTaskDto.extract(workTask);
         };
 
         return workShopTaskDtoSessionManager.get(retrievalFunction);
     }
 
-    public WorkshopTaskDto patchWorkshopTask(WorkshopTaskDto workshopTaskDto) {
-        Function<Session, WorkshopTaskDto> patchFunction = (session) -> {
-            WorkTask workTaskById = HibernateQuery.findWorkshopTaskById(workshopTaskDto.id(), session);
-            LocalDateTime completed = workshopTaskDto.completedDate();
-            LocalDateTime due = workshopTaskDto.dueDate();
-            String notes = workshopTaskDto.notes();
+    public WorKTaskDto patchWorkshopTask(WorKTaskDto worKTaskDto) {
+        Function<Session, WorKTaskDto> patchFunction = (session) -> {
+            WorkTask workTaskById = HibernateQuery.findWorkshopTaskById(worKTaskDto.id(), session);
+            LocalDateTime completed = worKTaskDto.completedDate();
+            LocalDateTime due = worKTaskDto.dueDate();
+            String notes = worKTaskDto.notes();
             workTaskById.setCompletedDate(completed);
             workTaskById.setDueDate(due);
             workTaskById.setNotes(notes);
-            return WorkshopTaskDto.extract(workTaskById);
+            return WorKTaskDto.extract(workTaskById);
         };
         return workShopTaskDtoSessionManager.get(patchFunction);
     }

@@ -6,7 +6,6 @@ import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.BuildMetric;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.QueueTreeNode;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleMetric;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
-import com.futuredyme.DomainData.WorkshopScheduling.Entities.*;
 import com.futuredyme.GenericData.Calendar.*;
 import com.futuredyme.GenericData.CarouselScheduling.*;
 import com.futuredyme.GenericData.PhysicalEntities.Party.*;
@@ -32,6 +31,7 @@ import com.futuredyme.GenericData.Services.ProductTypeAttributes.Validation.Outc
 import com.futuredyme.GenericData.Services.ServiceCategory;
 import com.futuredyme.GenericData.Services.ServiceProductType;
 import com.futuredyme.GenericData.Services.ServiceProductTypeClosure;
+import com.futuredyme.GenericData.WorkScheduling.WorkTask;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.cfg.Configuration;

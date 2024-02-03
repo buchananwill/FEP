@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling;
 
-import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkshopTaskDto;
+import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.WorKTaskDto;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.*;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.*;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.*;
@@ -72,17 +72,17 @@ public class RestController {
     }
 
     @GetMapping(value = "/customers/{id}/workshop_tasks")
-    public List<WorkshopTaskDto> getWorkshopTasks(@PathVariable Integer id){
+    public List<WorKTaskDto> getWorkshopTasks(@PathVariable Integer id){
         return customerService.getWorkshopTasks(id);
     }
 
     @GetMapping(value = "/workshop_tasks/{id}")
-    public WorkshopTaskDto getWorkshopTask(@PathVariable Long id) {
+    public WorKTaskDto getWorkshopTask(@PathVariable Long id) {
         return customerService.getWorkshopTask(id);
     }
     @PatchMapping(value = "/workshop_tasks")
-    public WorkshopTaskDto getWorkshopTask(@RequestBody WorkshopTaskDto workshopTaskDto) {
-        return customerService.patchWorkshopTask(workshopTaskDto);
+    public WorKTaskDto getWorkshopTask(@RequestBody WorKTaskDto worKTaskDto) {
+        return customerService.patchWorkshopTask(worKTaskDto);
     }
 
 

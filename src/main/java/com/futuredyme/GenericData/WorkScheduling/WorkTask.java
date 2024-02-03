@@ -1,4 +1,4 @@
-package com.futuredyme.DomainData.WorkshopScheduling.Entities;
+package com.futuredyme.GenericData.WorkScheduling;
 
 
 import com.futuredyme.DomainData.WorkshopScheduling.Logical.ReasonInterface;
@@ -13,10 +13,12 @@ import org.hibernate.envers.RelationTargetAuditMode;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "workshop_task")
+@Table(name = "work_task")
 @DiscriminatorValue("T")
 @Audited
 public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
+
+
 
     @Column(name = "due_date", nullable = false)
     private LocalDateTime dueDate;

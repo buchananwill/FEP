@@ -7,7 +7,7 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.EntryTokenManager;
 import com.futuredyme.GenericData.Calendar.Event;
-import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkTask;
+import com.futuredyme.GenericData.WorkScheduling.WorkTask;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspanGroup;
 import com.futuredyme.GenericData.ServiceScheduling.Schema.DeliveryAllocation;

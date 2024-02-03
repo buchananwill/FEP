@@ -1,8 +1,8 @@
-package com.futuredyme.DomainData.WorkshopScheduling.Entities;
+package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.futuredyme.GenericData.ServiceScheduling.Schema.DeliveryAllocation;
-import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.EventDto;
+import com.futuredyme.GenericData.WorkScheduling.WorkTask;
 import com.futuredyme.ServiceLayers.ServiceProductTypeDto;
 
 import java.io.Serializable;
@@ -15,21 +15,21 @@ import java.util.UUID;
  * DTO for {@link WorkTask}
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record WorkshopTaskDto(Long id,
-                              List<EventDto> events,
-                              LocalDateTime dueDate,
-                              UUID serviceProductSeriesSchemaId,
-                              String serviceProductSeriesSchemaName,
-                              ServiceProductTypeDto serviceProductSeriesSchemaServiceProductType,
-                              List<DeliveryAllocationDto> serviceProductSeriesSchemaDeliveryAllocations,
-                              Integer targetAssetId,
-                              String targetAssetName,
-                              String targetAssetAssetTypeName,
-                              LocalDateTime completedDate,
-                              Long customerOrderNumber,
-                              String notes) implements Serializable {
-    public static WorkshopTaskDto extract(WorkTask workTask) {
-        return new WorkshopTaskDto(
+public record WorKTaskDto(Long id,
+                          List<EventDto> events,
+                          LocalDateTime dueDate,
+                          UUID serviceProductSeriesSchemaId,
+                          String serviceProductSeriesSchemaName,
+                          ServiceProductTypeDto serviceProductSeriesSchemaServiceProductType,
+                          List<DeliveryAllocationDto> serviceProductSeriesSchemaDeliveryAllocations,
+                          Integer targetAssetId,
+                          String targetAssetName,
+                          String targetAssetAssetTypeName,
+                          LocalDateTime completedDate,
+                          Long customerOrderNumber,
+                          String notes) implements Serializable {
+    public static WorKTaskDto extract(WorkTask workTask) {
+        return new WorKTaskDto(
                 workTask.getId(),
                 workTask.getEvents().stream().map(EventDto::extract).sorted(Comparator.comparing(EventDto::eventStart)).toList(),
                 workTask.getDueDate(),

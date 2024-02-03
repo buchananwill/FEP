@@ -4,7 +4,7 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskBatch;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.Algorithms.QueueTree.WorkerPoolManager;
-import com.futuredyme.DomainData.WorkshopScheduling.Entities.WorkTask;
+import com.futuredyme.GenericData.WorkScheduling.WorkTask;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDateTime;
