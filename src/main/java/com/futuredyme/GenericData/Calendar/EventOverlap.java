@@ -1,22 +1,13 @@
 package com.futuredyme.GenericData.Calendar;
 
-import jakarta.persistence.*;
-
+import java.time.LocalDateTime;
 import java.util.Objects;
 
-@Entity
-@Table(name = "event_overlap")
 public class EventOverlap {
-    @Id
-    @Column(name = "id", nullable = false)
     private Integer id;
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE},optional = false)
-    @JoinColumn(name = "preceding_event_id", nullable = false)
     private Event precedingEvent;
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
-    @JoinColumn(name = "overlapping_event_id", nullable = false)
     private Event overlappingEvent;
 
     public EventOverlap(Event precedingEvent, Event overlappingEvent) {
@@ -52,12 +43,12 @@ public class EventOverlap {
         this.overlappingEvent = overlappingEvent;
     }
 
-    public EventBoundaryStart getOverlapStart() {
-        return overlappingEvent.getEventBoundaryStart();
+    public LocalDateTime getOverlapStart() {
+        return overlappingEvent.getEventStart();
     }
 
-    public EventBoundaryEnd getOverlapEnd() {
-        return precedingEvent.getEventBoundaryEnd();
+    public LocalDateTime getOverlapEnd() {
+        return precedingEvent.getEventEnd();
     }
 
     public Event getPrecedingEvent() {

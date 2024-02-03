@@ -571,7 +571,7 @@ public class HibernateQuery {
                 .uniqueResult();
     }
 
-    public static Event findScheduleEventById(Session session, UUID id) {
+    public static Event findEventById(Session session, UUID id) {
         return session.createSelectionQuery("from Event e " +
                 "where e.id = :id", Event.class)
                 .setParameter("id", id)

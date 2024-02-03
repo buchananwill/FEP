@@ -1,4 +1,4 @@
-package com.futuredyme;
+package com.futuredyme.ServiceLayers;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;

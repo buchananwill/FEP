@@ -14,15 +14,11 @@ import java.util.*;
 
 @Entity
 @Table(name = "event")
-@Inheritance(strategy = InheritanceType.JOINED)
 @Audited
 public class Event {
     @Id
     @Column(name = "id", nullable = false)
     private UUID id;
-
-
-
     @Column(name = "name")
     private String name;
 
@@ -41,11 +37,11 @@ public class Event {
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private Schedule schedule;
 
-    @OneToOne(fetch = FetchType.EAGER, cascade = {CascadeType.ALL})
-    private EventBoundaryStart eventBoundaryStart;
 
-    @OneToOne(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
-    private EventBoundaryEnd eventBoundaryEnd;
+    private LocalDateTime eventStart;
+
+
+    private LocalDateTime eventEnd;
 
     /**
      * If present: identifies a task or process that required this event.
@@ -61,10 +57,6 @@ public class Event {
 
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<EventAttendance> eventAttendances = new LinkedHashSet<>();
-
-    public LocalDateTime getCreationTime() {
-        return creationTime;
-    }
 
     public Event(Schedule schedule, CycleSubspanGroup cycleSubspanGroup) {
         this.creationTime = LocalDateTime.now();
@@ -92,6 +84,10 @@ public class Event {
     protected Event() {
     }
 
+    public LocalDateTime getCreationTime() {
+        return creationTime;
+    }
+
     public String getDescription() {
         return description;
     }
@@ -116,7 +112,7 @@ public class Event {
         this.eventReason = eventReason;
     }
 
-    public Set<EventAttendance> getScheduleEventAttendances() {
+    public Set<EventAttendance> getEventAttendances() {
         return eventAttendances;
     }
 
@@ -140,57 +136,39 @@ public class Event {
         return schedule;
     }
 
-    public LocalDateTime getEventEnd() {
-        return getEventBoundaryEnd().getInstant();
-    }
 
-    public void setEventEnd(LocalDateTime eventEnd) {
-        if (this.eventBoundaryEnd == null) {
-            setEventBoundaryEnd(new EventBoundaryEnd(this, eventEnd));
-        } else {
-            getEventBoundaryEnd().setInstant(eventEnd);
-        }
-    }
+
 
     @PrePersist
     public void validateBoundaries() {
-        EventBoundary startEventBoundary = getEventBoundaryStart();
-        EventBoundary endEventBoundary = getEventBoundaryEnd();
-        if (startEventBoundary.getInstant().isAfter(endEventBoundary.getInstant()))
+
+        if (this.getEventStart().isAfter(this.getEventEnd()))
             throw new IllegalStateException("Event start must be before event end.");
 
     }
 
-    public EventBoundaryStart getEventBoundaryStart() {
-        return eventBoundaryStart;
-    }
-
-    public EventBoundaryEnd getEventBoundaryEnd() {
-        return eventBoundaryEnd;
-    }
-
-    private void setEventBoundaryEnd(EventBoundaryEnd eventBoundaryEnd) {
-        this.eventBoundaryEnd = eventBoundaryEnd;
-    }
-
-    private void setEventBoundaryStart(EventBoundaryStart eventBoundaryStart) {
-        this.eventBoundaryStart = eventBoundaryStart;
-    }
-
     public LocalDateTime getEventStart() {
-        return getEventBoundaryStart().getInstant();
+        return eventStart;
     }
+
+    public LocalDateTime getEventEnd() {
+        return eventEnd;
+    }
+
+    public void setEventEnd(LocalDateTime end) {
+        this.eventEnd = end;
+    }
+
+
+
+
 
     public void setEventStart(LocalDateTime eventStart) {
-        if (getEventBoundaryStart() == null)
-            setEventBoundaryStart(new EventBoundaryStart(this, eventStart));
-        else {
-            getEventBoundaryStart().setInstant(eventStart);
-        }
+      this.eventStart = eventStart;
     }
 
     public List<EventBoundary> getEventBoundaries() {
-        return List.of(eventBoundaryStart, eventBoundaryEnd);
+        return List.of(new EventBoundaryStart(this, eventStart), new EventBoundaryEnd(this, eventEnd));
     }
 
 

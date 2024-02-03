@@ -68,10 +68,18 @@ public class MasterInitializer {
     public void runInit(Consumer<Session> initConsumer) {
         Transaction tx = null;
         try (Session session = sessionFactory.openSession()) {
-            tx = session.beginTransaction();
-            initConsumer.accept(session);
-            session.flush();
-            tx.commit();
+
+            try {
+                tx = session.beginTransaction();
+                initConsumer.accept(session);
+                session.flush();
+                tx.commit();
+            } catch (Exception e) {
+                if (tx != null && tx.isActive()) {
+                    tx.rollback();
+                }
+                throw new RuntimeException(e);
+            }
         } catch (Exception e) {
             System.out.println(e);
         }

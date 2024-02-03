@@ -14,7 +14,7 @@ import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.StudentDTO;
 import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
 import com.futuredyme.ServiceLayers.Inbound.SessionManager;
 import com.futuredyme.ServiceLayers.Inbound.Utils;
-import com.futuredyme.UserRoleDto;
+import com.futuredyme.ServiceLayers.UserRoleDto;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;

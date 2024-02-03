@@ -1,4 +1,4 @@
-package com.futuredyme;
+package com.futuredyme.ServiceLayers;
 
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ServiceCompetency;
 

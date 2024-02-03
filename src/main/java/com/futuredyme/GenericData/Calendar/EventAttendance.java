@@ -7,8 +7,8 @@ import org.hibernate.envers.Audited;
 import java.util.Objects;
 
 @Entity
-@Table(name = "schedule_event_attendance", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_scheduleeventattendance", columnNames = {"party_id", "schedule_event_id"})
+@Table(name = "event_attendance", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_event_attendance", columnNames = {"party_id", "event_id"})
 })
 @Audited
 public class EventAttendance {
@@ -22,13 +22,13 @@ public class EventAttendance {
     private Party party;
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
-    @JoinColumn(name = "schedule_event_id", nullable = false)
+    @JoinColumn(name = "event_id", nullable = false)
     private Event event;
 
     public EventAttendance(Event event, Party party) {
         this.event = event;
         this.party = party;
-        event.getScheduleEventAttendances().add(this);
+        event.getEventAttendances().add(this);
     }
 
     @Override

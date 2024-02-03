@@ -7,24 +7,12 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.UUID;
 
-@Entity
-@Table(name = "EventBoundary", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_eventboundary_position", columnNames = {"position", "schedule_event_id"})
-})
-@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-@DiscriminatorColumn(name = "position", discriminatorType = DiscriminatorType.CHAR)
-@DiscriminatorValue(value = "A")
-@Audited
+
 public abstract class EventBoundary {
-    @Id
-    @Column(name = "id", nullable = false)
     private UUID id;
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
-    @JoinColumn(name = "schedule_event_id", nullable = false)
     private Event event;
 
-    @Column(name = "instant", nullable = false)
     private LocalDateTime instant;
 
     public UUID getId() {

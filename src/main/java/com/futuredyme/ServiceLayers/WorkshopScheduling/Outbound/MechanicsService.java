@@ -6,7 +6,7 @@ import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain
 import com.futuredyme.GenericData.Services.ServiceProductType;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
 import com.futuredyme.Sandbox.CycleWorkshopGenerators.WorkshopConstants;
-import com.futuredyme.ServiceCompetencyDto;
+import com.futuredyme.ServiceLayers.ServiceCompetencyDto;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.NewProviderRoleDto;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.ProviderAvailabilityDto;
 import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;

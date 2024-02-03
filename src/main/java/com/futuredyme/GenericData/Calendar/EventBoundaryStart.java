@@ -6,9 +6,7 @@ import org.hibernate.envers.Audited;
 
 import java.time.LocalDateTime;
 
-@Entity
-@DiscriminatorValue("S")
-@Audited
+
 public class EventBoundaryStart extends EventBoundary {
 
     @Override

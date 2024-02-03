@@ -41,26 +41,26 @@ public class EventsService {
 
     public EventDto patchEvent(EventDto eventDto) {
         Function<Session, EventDto> patchFunction = (session -> {
-            Event scheduleEventById = HibernateQuery.findScheduleEventById(session, eventDto.id());
+            Event eventById = HibernateQuery.findEventById(session, eventDto.id());
             LocalDateTime dtoEventEnd = eventDto.eventEnd();
             LocalDateTime dtoEventStart = eventDto.eventStart();
-            LocalDateTime eventStart = scheduleEventById.getEventStart();
-            LocalDateTime eventEnd = scheduleEventById.getEventEnd();
+            LocalDateTime eventStart = eventById.getEventStart();
+            LocalDateTime eventEnd = eventById.getEventEnd();
 
 
             if (!eventEnd.equals(dtoEventEnd)) {
-                scheduleEventById.setEventEnd(dtoEventEnd);
+                eventById.setEventEnd(dtoEventEnd);
             }
             if (!eventStart.equals(dtoEventStart)) {
-                scheduleEventById.setEventStart(dtoEventStart);
+                eventById.setEventStart(dtoEventStart);
             }
 
             List<ProviderRole> providerRolesFromIdSet = HibernateQuery.findProviderRolesFromIdSet(session, Set.of(eventDto.ownerRoleId()));
             if (providerRolesFromIdSet.size() != 1) throw new NoSuchElementException();
             ProviderRole providerRole = providerRolesFromIdSet.get(0);
             Calendar defaultCalendar = providerRole.getDefaultCalendar();
-            scheduleEventById.setCalendar(defaultCalendar);
-            return EventDto.extract(scheduleEventById);
+            eventById.setCalendar(defaultCalendar);
+            return EventDto.extract(eventById);
         });
         SessionManager<EventDto> eventDtoSessionManager = new SessionManager<>(sessionFactory);
         return eventDtoSessionManager.get(patchFunction);

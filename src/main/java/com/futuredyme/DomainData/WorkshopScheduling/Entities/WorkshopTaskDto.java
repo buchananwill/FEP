@@ -3,7 +3,7 @@ package com.futuredyme.DomainData.WorkshopScheduling.Entities;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.futuredyme.GenericData.ServiceScheduling.Schema.DeliveryAllocation;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.EventDto;
-import com.futuredyme.ServiceProductTypeDto;
+import com.futuredyme.ServiceLayers.ServiceProductTypeDto;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
