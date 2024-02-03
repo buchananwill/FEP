@@ -1,8 +1,5 @@
 package com.futuredyme.GenericData.Calendar;
 
-import com.futuredyme.Development.Boundaries.EventBoundary;
-import com.futuredyme.Development.Boundaries.EventBoundaryEnd;
-import com.futuredyme.Development.Boundaries.EventBoundaryStart;
 import com.futuredyme.GenericData.Timetables.Functions.TimetableQuery;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspanGroup;
@@ -45,10 +42,10 @@ public class Event {
     private Schedule schedule;
 
     @OneToOne(fetch = FetchType.EAGER, cascade = {CascadeType.ALL})
-    private LocalDateTime start;
+    private EventBoundaryStart eventBoundaryStart;
 
     @OneToOne(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
-    private LocalDateTime end;
+    private EventBoundaryEnd eventBoundaryEnd;
 
     /**
      * If present: identifies a task or process that required this event.
@@ -85,8 +82,8 @@ public class Event {
         LocalTime endTime = lastSubspan.getEndTime();
         LocalDateTime eventStartTime = dayStart.plusHours(startTime.getHour()).plusMinutes(startTime.getMinute());
         LocalDateTime eventEndTime = dayStart.plusHours(endTime.getHour()).plusMinutes(endTime.getMinute());
-        setStart(eventStartTime);
-        setEnd(eventEndTime);
+        setEventStart(eventStartTime);
+        setEventEnd(eventEndTime);
     }
 
     /**
@@ -143,41 +140,57 @@ public class Event {
         return schedule;
     }
 
-    public LocalDateTime getEnd() {
-        return getEnd();
+    public LocalDateTime getEventEnd() {
+        return getEventBoundaryEnd().getInstant();
     }
 
-    public void setEnd(LocalDateTime end) {
-        this.end = end;
+    public void setEventEnd(LocalDateTime eventEnd) {
+        if (this.eventBoundaryEnd == null) {
+            setEventBoundaryEnd(new EventBoundaryEnd(this, eventEnd));
+        } else {
+            getEventBoundaryEnd().setInstant(eventEnd);
+        }
     }
 
     @PrePersist
     public void validateBoundaries() {
-        LocalDateTime startEventBoundary = getStart();
-        LocalDateTime endEventBoundary = getEnd();
-        if (startEventBoundary.isAfter(endEventBoundary))
+        EventBoundary startEventBoundary = getEventBoundaryStart();
+        EventBoundary endEventBoundary = getEventBoundaryEnd();
+        if (startEventBoundary.getInstant().isAfter(endEventBoundary.getInstant()))
             throw new IllegalStateException("Event start must be before event end.");
 
     }
 
-    public LocalDateTime getStart() {
-        return start;
+    public EventBoundaryStart getEventBoundaryStart() {
+        return eventBoundaryStart;
     }
 
-
-
-
-
-    private void setStart(LocalDateTime start) {
-        this.start = start;
+    public EventBoundaryEnd getEventBoundaryEnd() {
+        return eventBoundaryEnd;
     }
 
+    private void setEventBoundaryEnd(EventBoundaryEnd eventBoundaryEnd) {
+        this.eventBoundaryEnd = eventBoundaryEnd;
+    }
 
+    private void setEventBoundaryStart(EventBoundaryStart eventBoundaryStart) {
+        this.eventBoundaryStart = eventBoundaryStart;
+    }
 
+    public LocalDateTime getEventStart() {
+        return getEventBoundaryStart().getInstant();
+    }
 
+    public void setEventStart(LocalDateTime eventStart) {
+        if (getEventBoundaryStart() == null)
+            setEventBoundaryStart(new EventBoundaryStart(this, eventStart));
+        else {
+            getEventBoundaryStart().setInstant(eventStart);
+        }
+    }
 
     public List<EventBoundary> getEventBoundaries() {
-        return List.of(new EventBoundaryStart(this, start), new EventBoundaryEnd(this, end));
+        return List.of(eventBoundaryStart, eventBoundaryEnd);
     }
 
 

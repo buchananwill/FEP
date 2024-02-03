@@ -31,7 +31,7 @@ public record WorkshopTaskDto(Long id,
     public static WorkshopTaskDto extract(WorkshopTask workshopTask) {
         return new WorkshopTaskDto(
                 workshopTask.getId(),
-                workshopTask.getEvents().stream().map(EventDto::extract).sorted(Comparator.comparing(EventDto::start)).toList(),
+                workshopTask.getEvents().stream().map(EventDto::extract).sorted(Comparator.comparing(EventDto::eventStart)).toList(),
                 workshopTask.getDueDate(),
                 workshopTask.getServiceProductSeriesSchema().getId(),
                 workshopTask.getServiceProductSeriesSchema().getName(),
