@@ -4,12 +4,14 @@ import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
 import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.GenericData.Calendar.Calendar;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
 
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
+@Audited
 public abstract class Role {
     @Id
     @GeneratedValue

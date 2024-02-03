@@ -454,7 +454,7 @@ public class HibernateQuery {
                 .getResultList();
     }
 
-    public static List<Event> findScheduleEventsByPartyId(Session session, Integer partyId) {
+    public static List<Event> findEventsByPartyId(Session session, Integer partyId) {
         return session.createSelectionQuery("from Event e " +
                         "join EventAttendance ea on ea.event = e " +
                         "where ea.party.id = :partyId", Event.class)

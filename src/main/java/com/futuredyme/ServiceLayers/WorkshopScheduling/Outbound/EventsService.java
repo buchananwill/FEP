@@ -2,7 +2,6 @@ package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 
 import com.futuredyme.GenericData.Calendar.Calendar;
 import com.futuredyme.GenericData.Calendar.Event;
-import com.futuredyme.GenericData.Calendar.EventBoundary;
 import com.futuredyme.GenericData.PhysicalEntities.Roles.ProviderRole;
 import com.futuredyme.ServiceLayers.Inbound.SessionManager;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.EventDto;
@@ -32,10 +31,12 @@ public class EventsService {
     }
 
     public List<EventDto> getAllEventsByPartyId(Integer partyId) {
-        try (Session session = sessionFactory.openSession()) {
-            List<Event> eventsByPartyId = HibernateQuery.findScheduleEventsByPartyId(session, partyId);
+        Function<Session, List<EventDto>> getEventList = (session -> {
+            List<Event> eventsByPartyId = HibernateQuery.findEventsByPartyId(session, partyId);
             return eventsByPartyId.stream().map(EventDto::extract).sorted(Comparator.comparing(EventDto::eventStart)).toList();
-        }
+        });
+        SessionManager<EventDto> sessionManager = new SessionManager<>(sessionFactory);
+        return sessionManager.getList(getEventList);
     }
 
     public EventDto patchEvent(EventDto eventDto) {

@@ -1,6 +1,9 @@
 package com.futuredyme.GenericData.Calendar;
 
+
+
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -10,6 +13,7 @@ import java.util.Set;
 @Inheritance(strategy = InheritanceType.JOINED)
 @DiscriminatorColumn(name = "reason", discriminatorType = DiscriminatorType.CHAR)
 @DiscriminatorValue("A")
+@Audited
 public abstract class EventReason {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)

@@ -5,6 +5,8 @@ import com.futuredyme.GenericData.PhysicalEntities.RoleRelationships.PartyRoleRe
 import com.futuredyme.GenericData.Calendar.Calendar;
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -27,6 +29,7 @@ import java.util.*;
 )
 @Entity
 @Table(name = "provider_role")
+@Audited
 public class ProviderRole extends Role implements PartyRole<ProviderRole> {
 
     @Override
@@ -36,6 +39,7 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole> {
 
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "knowledge_domain_id", nullable = false)
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private KnowledgeDomain knowledgeDomain;
 
     @OneToMany(mappedBy = "fromPartyRole")

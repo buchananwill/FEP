@@ -2,6 +2,7 @@ package com.futuredyme.GenericData.Calendar;
 
 import com.futuredyme.GenericData.PhysicalEntities.Roles.Role;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -9,6 +10,7 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "calendar")
+@Audited
 public class Calendar {
     @Id
     @Column(name = "id", nullable = false)

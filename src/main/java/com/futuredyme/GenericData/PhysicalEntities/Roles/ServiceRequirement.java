@@ -4,6 +4,8 @@ import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeDomain
 import com.futuredyme.GenericData.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
 
 import java.util.Objects;
 @NamedEntityGraph(
@@ -41,6 +43,7 @@ import java.util.Objects;
 @Table(name = AcademicConstants.SERVICEREQUIREMENT_TABLE_NAME, uniqueConstraints = {
         @UniqueConstraint(name = "uc_servicerequirement", columnNames = {"knowledge_level_id", "knowledge_domain_id", "user_party_role_id"})
 })
+@Audited
 public class ServiceRequirement {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
@@ -50,9 +53,11 @@ public class ServiceRequirement {
 
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "knowledge_level_id", nullable = false)
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private KnowledgeLevel knowledgeLevel;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "knowledge_domain_id", nullable = false)
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private KnowledgeDomain knowledgeDomain;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_party_role_id", nullable = false)

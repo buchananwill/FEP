@@ -5,6 +5,8 @@ import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspanGroup;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspanJoin;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -13,6 +15,7 @@ import java.util.*;
 @Entity
 @Table(name = "event")
 @Inheritance(strategy = InheritanceType.JOINED)
+@Audited
 public class Event {
     @Id
     @Column(name = "id", nullable = false)
@@ -35,6 +38,7 @@ public class Event {
      * */
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "schedule_id")
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private Schedule schedule;
 
     @OneToOne(fetch = FetchType.EAGER, cascade = {CascadeType.ALL})

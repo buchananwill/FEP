@@ -6,6 +6,8 @@ import com.futuredyme.GenericData.Calendar.Calendar;
 import com.futuredyme.GenericData.Services.ServiceCategory;
 
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
 
 
 import java.time.LocalDateTime;
@@ -30,15 +32,19 @@ import java.util.*;
 )
 @Entity
 @Table(name = "user_role")
+@Audited
 public class UserRole extends Role implements PartyRole<UserRole> {
 
     public static final String USER_PARTY_ROLE = "userPartyRole";
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "service_category_id", nullable = false)
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private ServiceCategory serviceCategory;
     @OneToMany(mappedBy = "toPartyRole")
+
     private Collection<PartyRoleRelationship> partyRoleRelationships = new HashSet<>();
     @OneToMany(mappedBy = "userRole", cascade = CascadeType.ALL, orphanRemoval = true)
+
     private Set<ServiceRequirement> serviceRequirements = new LinkedHashSet<>();
 
 
@@ -65,6 +71,20 @@ public class UserRole extends Role implements PartyRole<UserRole> {
 
     public void setPartyRoleRelationships(Collection<PartyRoleRelationship> partyRoleRelationships) {
         this.partyRoleRelationships = partyRoleRelationships;
+    }
+
+    public Party getParty() {
+        return this.party;
+    }
+
+    protected UserRole setParty(Party partyAssignedToRole) {
+        this.party = partyAssignedToRole;
+        return this;
+    }
+
+    public UserRole setName(String name) {
+        super.setName(name);
+        return this;
     }
 
     public Set<ServiceRequirement> getServiceRequirements() {
@@ -95,20 +115,5 @@ public class UserRole extends Role implements PartyRole<UserRole> {
     protected UserRole setServiceCategory(ServiceCategory serviceCategory) {
         this.serviceCategory = serviceCategory;
         return this;
-    }
-
-    protected UserRole setParty(Party partyAssignedToRole) {
-        this.party = partyAssignedToRole;
-        return this;
-    }
-
-
-    public UserRole setName(String name) {
-        super.setName(name);
-        return this;
-    }
-
-    public Party getParty() {
-        return this.party;
     }
 }

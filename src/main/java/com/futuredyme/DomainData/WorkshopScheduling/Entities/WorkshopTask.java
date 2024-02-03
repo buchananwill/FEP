@@ -7,6 +7,9 @@ import com.futuredyme.GenericData.PhysicalEntities.Roles.UserRole;
 import com.futuredyme.GenericData.ServiceScheduling.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.GenericData.Calendar.EventReason;
 import jakarta.persistence.*;
+import org.hibernate.envers.AuditTable;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
 
 import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
@@ -15,18 +18,22 @@ import java.util.Set;
 @Entity
 @Table(name = "workshop_task")
 @DiscriminatorValue("T")
+@Audited
 public class WorkshopTask extends EventReason implements ReasonInterface<WorkshopTask> {
 
     @Column(name = "due_date", nullable = false)
     private LocalDateTime dueDate;
     @ManyToOne
     @JoinColumn(name = "service_product_series_schema_id")
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private ServiceProductSeriesSchema serviceProductSeriesSchema;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "target_asset_id", nullable = false)
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private Asset targetAsset;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "commissioning_user_id", nullable = false)
+
     private UserRole commissioningUser;
 
     @Column(name = "created_date", nullable = false)

@@ -1,6 +1,7 @@
 package com.futuredyme.GenericData.Calendar;
 
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 import java.time.LocalDateTime;
 import java.util.Objects;
@@ -13,6 +14,7 @@ import java.util.UUID;
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @DiscriminatorColumn(name = "position", discriminatorType = DiscriminatorType.CHAR)
 @DiscriminatorValue(value = "A")
+@Audited
 public abstract class EventBoundary {
     @Id
     @Column(name = "id", nullable = false)

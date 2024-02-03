@@ -3,11 +3,14 @@ package com.futuredyme.GenericData.PhysicalEntities.Roles;
 import com.futuredyme.GenericData.Services.ServiceProductType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
 
 @Entity
 @Table(name = AcademicConstants.SERVICECOMPETENCY_TABLE_NAME, uniqueConstraints = {
         @UniqueConstraint(name = "uc_servicecompetency", columnNames = {"provider_role_id", "service_product_type_id"})
 })
+@Audited
 public class ServiceCompetency {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
@@ -21,7 +24,15 @@ public class ServiceCompetency {
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "service_product_type_id", nullable = false)
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private ServiceProductType serviceProductType;
+
+    protected ServiceCompetency() {
+    }
+
+    public ServiceCompetency(ProviderRole providerRole) {
+        this.providerRole = providerRole;
+    }
 
     public ServiceProductType getServiceProductType() {
         return serviceProductType;
@@ -30,13 +41,6 @@ public class ServiceCompetency {
     public ServiceCompetency setServiceProductType(ServiceProductType serviceProductType) {
         this.serviceProductType = serviceProductType;
         return this;
-    }
-
-    protected ServiceCompetency() {
-    }
-
-    public ServiceCompetency(ProviderRole providerRole) {
-        this.providerRole = providerRole;
     }
 
     public Long getId() {

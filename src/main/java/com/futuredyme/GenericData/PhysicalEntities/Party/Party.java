@@ -3,6 +3,7 @@ package com.futuredyme.GenericData.PhysicalEntities.Party;
 import com.futuredyme.GenericData.Interfaces.IntegerIdentifiable;
 import com.futuredyme.GenericData.Interfaces.Nameable;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 import java.time.LocalDate;
 import java.util.Objects;
@@ -10,6 +11,7 @@ import java.util.Objects;
 
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
+@Audited
 public abstract class Party implements Nameable, IntegerIdentifiable {
     @Id
     @GeneratedValue

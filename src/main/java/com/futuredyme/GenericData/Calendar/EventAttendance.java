@@ -2,6 +2,7 @@ package com.futuredyme.GenericData.Calendar;
 
 import com.futuredyme.GenericData.PhysicalEntities.Party.Party;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 import java.util.Objects;
 
@@ -9,7 +10,7 @@ import java.util.Objects;
 @Table(name = "schedule_event_attendance", uniqueConstraints = {
         @UniqueConstraint(name = "uc_scheduleeventattendance", columnNames = {"party_id", "schedule_event_id"})
 })
-
+@Audited
 public class EventAttendance {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
