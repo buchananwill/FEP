@@ -13,9 +13,9 @@ public record EventDto(
         UUID id,
         String name,
         String description,
-        LocalDateTime eventEnd,
+        LocalDateTime end,
 
-        LocalDateTime eventStart,
+        LocalDateTime start,
         Integer scheduleId,
         Long eventReasonId,
         String eventReasonType,
@@ -29,8 +29,8 @@ public record EventDto(
         String eventReasonType = event.getEventReason().getClass().toString();
         Float normalisedOutcomeMeasure = event.getEventReason().getNormalisedOutcomeMeasure();
         Integer scheduleId = event.getSchedule().getId();
-        LocalDateTime eventEnd = event.getEventEnd();
-        LocalDateTime eventStart = event.getEventStart();
+        LocalDateTime eventEnd = event.getEnd();
+        LocalDateTime eventStart = event.getStart();
         String name = event.getName();
         String eventDescription = event.getDescription();
         UUID id = event.getId();

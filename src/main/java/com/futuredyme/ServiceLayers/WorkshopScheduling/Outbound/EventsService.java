@@ -26,14 +26,14 @@ public class EventsService {
     public List<EventDto> getAllScheduleEvents() {
         try (Session session = sessionFactory.openSession()) {
             List<Event> allEvents = HibernateQuery.findAllScheduleEvents(session);
-            return allEvents.stream().map(EventDto::extract).sorted(Comparator.comparing(EventDto::eventStart)).toList();
+            return allEvents.stream().map(EventDto::extract).sorted(Comparator.comparing(EventDto::start)).toList();
         }
     }
 
     public List<EventDto> getAllEventsByPartyId(Integer partyId) {
         Function<Session, List<EventDto>> getEventList = (session -> {
             List<Event> eventsByPartyId = HibernateQuery.findEventsByPartyId(session, partyId);
-            return eventsByPartyId.stream().map(EventDto::extract).sorted(Comparator.comparing(EventDto::eventStart)).toList();
+            return eventsByPartyId.stream().map(EventDto::extract).sorted(Comparator.comparing(EventDto::start)).toList();
         });
         SessionManager<EventDto> sessionManager = new SessionManager<>(sessionFactory);
         return sessionManager.getList(getEventList);
@@ -42,17 +42,17 @@ public class EventsService {
     public EventDto patchEvent(EventDto eventDto) {
         Function<Session, EventDto> patchFunction = (session -> {
             Event scheduleEventById = HibernateQuery.findScheduleEventById(session, eventDto.id());
-            LocalDateTime dtoEventEnd = eventDto.eventEnd();
-            LocalDateTime dtoEventStart = eventDto.eventStart();
-            LocalDateTime eventStart = scheduleEventById.getEventStart();
-            LocalDateTime eventEnd = scheduleEventById.getEventEnd();
+            LocalDateTime dtoEventEnd = eventDto.end();
+            LocalDateTime dtoEventStart = eventDto.start();
+            LocalDateTime eventStart = scheduleEventById.getStart();
+            LocalDateTime eventEnd = scheduleEventById.getEnd();
 
 
             if (!eventEnd.equals(dtoEventEnd)) {
-                scheduleEventById.setEventEnd(dtoEventEnd);
+                scheduleEventById.setEnd(dtoEventEnd);
             }
             if (!eventStart.equals(dtoEventStart)) {
-                scheduleEventById.setEventStart(dtoEventStart);
+                scheduleEventById.setStart(dtoEventStart);
             }
 
             List<ProviderRole> providerRolesFromIdSet = HibernateQuery.findProviderRolesFromIdSet(session, Set.of(eventDto.ownerRoleId()));

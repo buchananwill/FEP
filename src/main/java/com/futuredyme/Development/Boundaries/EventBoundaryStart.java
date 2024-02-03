@@ -1,14 +1,10 @@
-package com.futuredyme.GenericData.Calendar;
+package com.futuredyme.Development.Boundaries;
 
-import jakarta.persistence.DiscriminatorValue;
-import jakarta.persistence.Entity;
-import org.hibernate.envers.Audited;
+import com.futuredyme.GenericData.Calendar.Event;
 
 import java.time.LocalDateTime;
 
-@Entity
-@DiscriminatorValue("S")
-@Audited
+
 public class EventBoundaryStart extends EventBoundary {
 
     @Override

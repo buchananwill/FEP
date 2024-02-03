@@ -1,6 +1,10 @@
 package com.futuredyme.ServiceLayers;
 
 
+import com.futuredyme.Development.Boundaries.EventBoundary;
+import com.futuredyme.Development.Boundaries.EventBoundaryEnd;
+import com.futuredyme.Development.Boundaries.EventBoundaryStart;
+import com.futuredyme.Development.Boundaries.EventOverlap;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.BuildMetric;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.QueueTreeNode;
@@ -36,8 +40,6 @@ import org.hibernate.SessionFactory;
 import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.cfg.Configuration;
 import org.hibernate.tool.schema.Action;
-
-import static java.lang.Boolean.TRUE;
 
 public class HibernateDatabaseAccess {
 
