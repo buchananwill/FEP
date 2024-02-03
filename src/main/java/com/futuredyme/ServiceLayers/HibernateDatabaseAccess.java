@@ -135,11 +135,11 @@ public class HibernateDatabaseAccess {
                 .setProperty("hibernate.connection.url", DATABASE_URL)
                 // Credentials
                 .setProperty("hibernate.connection.username", DATABASE_USERNAME)
-                .setProperty("hibernate.connection.password", DATABASE_PASSWORD)
+                .setProperty("hibernate.connection.password", DATABASE_PASSWORD);
                 // SQL statement logging
 //                .setProperty(AvailableSettings.SHOW_SQL, TRUE.toString())
-                .setProperty(AvailableSettings.FORMAT_SQL, TRUE.toString())
-                .setProperty(AvailableSettings.HIGHLIGHT_SQL, TRUE.toString());
+//                .setProperty(AvailableSettings.FORMAT_SQL, TRUE.toString())
+//                .setProperty(AvailableSettings.HIGHLIGHT_SQL, TRUE.toString());
         // Automatic schema export
 
 

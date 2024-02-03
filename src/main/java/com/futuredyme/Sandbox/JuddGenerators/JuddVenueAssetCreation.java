@@ -11,6 +11,7 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
@@ -20,6 +21,7 @@ import java.util.stream.Stream;
 import static com.futuredyme.GenericData.PhysicalEntities.TestPersistence.persistEntityList;
 
 @Component
+@Profile("init")
 public class JuddVenueAssetCreation {
 
     private final SessionFactory sessionFactory;

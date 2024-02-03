@@ -6,6 +6,7 @@ import com.futuredyme.GenericData.Timetables.Models.Cycle;
 import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
 import com.futuredyme.Sandbox.CycleModelGenerator;
 import org.hibernate.SessionFactory;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.time.DayOfWeek;
@@ -16,6 +17,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 @Component
+@Profile("init")
 public class JuddTimetableConstants {
 
     private final SessionFactory sessionFactory;

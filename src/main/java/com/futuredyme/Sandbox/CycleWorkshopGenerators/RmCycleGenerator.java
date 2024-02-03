@@ -5,6 +5,7 @@ import com.futuredyme.GenericData.Timetables.Models.CycleSubspan;
 import com.futuredyme.Sandbox.CycleModelGenerator;
 import org.hibernate.Session;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.time.DayOfWeek;
@@ -13,6 +14,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 @Component
+@Profile("init")
 public class RmCycleGenerator implements Consumer<Session> {
 
     @Bean

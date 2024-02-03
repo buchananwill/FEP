@@ -20,6 +20,7 @@ import org.hibernate.Session;
 import org.hibernate.graph.GraphSemantic;
 import org.hibernate.graph.RootGraph;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 
@@ -34,6 +35,7 @@ import static com.futuredyme.Sandbox.CycleWorkshopGenerators.MechanicData.*;
 
 
 @Component
+@Profile("init")
 public class RmWorkshopGenerator implements Consumer<Session> {
 
 

@@ -17,6 +17,7 @@ import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
@@ -24,6 +25,7 @@ import java.util.stream.Collectors;
 
 
 @Component
+@Profile("init")
 public class JuddCourseGenerator implements CourseCache {
 
     private final SessionFactory sessionFactory;
