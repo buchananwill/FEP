@@ -7,10 +7,10 @@ import com.futuredyme.Generic.Data.Party.Person;
 import com.futuredyme.Generic.Data.PhysicalAssets.Asset;
 import com.futuredyme.Generic.Data.PhysicalAssets.AssetType;
 import com.futuredyme.Generic.Data.Roles.UserRole;
-import com.futuredyme.Generic.Data.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Generic.Data.Services.ServiceCategory;
-import com.futuredyme.Generic.Data.WorkScheduling.WorkTaskType;
+import com.futuredyme.Generic.MetaData.Types.WorkTaskType;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
 import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
@@ -54,14 +54,14 @@ public class RmUserGenerator implements Consumer<Session> {
                         "where sc.name = :bikeServices", ServiceCategory.class)
                 .setParameter("bikeServices", BICYCLES)
                 .getSingleResult();
-        List<ServiceProductSeriesSchema> allServiceProductSeriesSchemas = HibernateQuery.findAllServiceProductSeriesSchemas(session);
+        List<WorkProjectSeriesSchema> allWorkProjectSeriesSchemas = HibernateQuery.findAllServiceProductSeriesSchemas(session);
 
-        Map<KnowledgeDomain, List<ServiceProductSeriesSchema>> collect = allServiceProductSeriesSchemas.stream().collect(Collectors.groupingBy(spss -> spss.getServiceProductType().getKnowledgeDomain()));
+        Map<KnowledgeDomain, List<WorkProjectSeriesSchema>> collect = allWorkProjectSeriesSchemas.stream().collect(Collectors.groupingBy(spss -> spss.getServiceProductType().getKnowledgeDomain()));
 
         KnowledgeDomain bikes = HibernateQuery.findKnowledgeDomainById(session, 1L);
         KnowledgeDomain eBikes = HibernateQuery.findKnowledgeDomainById(session, 2L);
 
-        int numberOfSchemas = allServiceProductSeriesSchemas.size();
+        int numberOfSchemas = allWorkProjectSeriesSchemas.size();
 
         List<UserRole> userRoles = people.stream().map(person -> new UserRole(bikeServices, person).setName(WorkshopConstants.CUSTOMER)).toList();
         userRoles.forEach(session::persist);
@@ -88,16 +88,16 @@ public class RmUserGenerator implements Consumer<Session> {
                 }
         ).toList();
 
-        Function<Asset, ServiceProductSeriesSchema> schemaSupplier = (asset) -> {
+        Function<Asset, WorkProjectSeriesSchema> schemaSupplier = (asset) -> {
             AssetType assetType = asset.getAssetType();
             KnowledgeDomain knowledgeDomain;
             if (assetType.equals(bicycle))
                 knowledgeDomain = bikes;
             else knowledgeDomain = eBikes;
-            List<ServiceProductSeriesSchema> serviceProductSeriesSchemas = collect.get(knowledgeDomain);
-            if (serviceProductSeriesSchemas == null) throw new IllegalArgumentException("Couldn't find any schemas.");
-            int nextInt = random.nextInt(0, serviceProductSeriesSchemas.size());
-            return serviceProductSeriesSchemas.get(nextInt);
+            List<WorkProjectSeriesSchema> workProjectSeriesSchemas = collect.get(knowledgeDomain);
+            if (workProjectSeriesSchemas == null) throw new IllegalArgumentException("Couldn't find any schemas.");
+            int nextInt = random.nextInt(0, workProjectSeriesSchemas.size());
+            return workProjectSeriesSchemas.get(nextInt);
         };
 
         WorkTaskType workshopJob = new WorkTaskType("Workshop Job");

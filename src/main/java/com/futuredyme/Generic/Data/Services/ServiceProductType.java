@@ -1,7 +1,7 @@
 package com.futuredyme.Generic.Data.Services;
 
 import com.futuredyme.Generic.PhysicalEntities.CircularHierarchyException;
-import com.futuredyme.Generic.Data.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.Validation.DeliveryValidationType;
@@ -91,7 +91,7 @@ public class ServiceProductType {
     @OneToMany(mappedBy = "descendant", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private Set<ServiceProductTypeClosure> serviceProductTypeClosuresAsDescendant = new HashSet<>();
     @OneToMany(mappedBy = "serviceProductType")
-    private Collection<ServiceProductSeriesSchema> serviceProductSeriesSchemas = new HashSet<>();
+    private Collection<WorkProjectSeriesSchema> workProjectSeriesSchemas = new HashSet<>();
 
     private ServiceProductType(Builder builder) {
         this.serviceCategory = builder.getServiceCategory();
@@ -153,12 +153,12 @@ public class ServiceProductType {
         return id;
     }
 
-    public Collection<ServiceProductSeriesSchema> getServiceProductCycleSchemas() {
-        return serviceProductSeriesSchemas;
+    public Collection<WorkProjectSeriesSchema> getServiceProductCycleSchemas() {
+        return workProjectSeriesSchemas;
     }
 
-    public void setServiceProductCycleSchemas(Collection<ServiceProductSeriesSchema> serviceProductSeriesSchemas) {
-        this.serviceProductSeriesSchemas = serviceProductSeriesSchemas;
+    public void setServiceProductCycleSchemas(Collection<WorkProjectSeriesSchema> workProjectSeriesSchemas) {
+        this.workProjectSeriesSchemas = workProjectSeriesSchemas;
     }
 
     public static class Builder {

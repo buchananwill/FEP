@@ -8,8 +8,8 @@ import com.futuredyme.DomainData.EducationScheduling.School.FixedCycles;
 import com.futuredyme.Generic.Timetables.Functions.TimetableQuery;
 import com.futuredyme.Generic.Data.Models.CycleSubspanGroup;
 import com.futuredyme.Generic.Data.Models.CycleSubspanJoin;
-import com.futuredyme.Generic.Data.ServiceScheduling.Schema.ServiceProductSeriesSchema;
-import com.futuredyme.Generic.Data.ServiceScheduling.ServiceProductSeries;
+import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Generic.Data.ServiceScheduling.WorkProjectSeries;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
@@ -26,7 +26,7 @@ public class JuddFixedCycles implements FixedCycles {
 
     private final TimetableQuery timetableQuery;
 
-    private final Map<KnowledgeLevel, Set<ServiceProductSeries>> fixedCycleMap = new HashMap<>();
+    private final Map<KnowledgeLevel, Set<WorkProjectSeries>> fixedCycleMap = new HashMap<>();
 
     public JuddFixedCycles(CourseCache courseDatabase, TimetableQuery juddCycle, ServiceProductCycleCache cycleRegistry) {
         this.courseDatabase = courseDatabase;
@@ -36,7 +36,7 @@ public class JuddFixedCycles implements FixedCycles {
         compileFixedPeriods();
     }
 
-    public Set<ServiceProductSeries> getFixedCycles(KnowledgeLevel knowledgeLevel) {
+    public Set<WorkProjectSeries> getFixedCycles(KnowledgeLevel knowledgeLevel) {
 
 
         return new HashSet<>(fixedCycleMap.get(knowledgeLevel));
@@ -46,17 +46,17 @@ public class JuddFixedCycles implements FixedCycles {
 
         for (int i = 7; i < 14; i++) {
             KnowledgeLevel knowledgeLevel = courseDatabase.getKnowledgeLevel(i);
-            Set<ServiceProductSeries> serviceProductSeries = getServiceProductCycles(knowledgeLevel);
+            Set<WorkProjectSeries> workProjectSeries = getServiceProductCycles(knowledgeLevel);
             fixedCycleMap.put(
                     knowledgeLevel,
-                    serviceProductSeries
+                    workProjectSeries
             );
         }
 
     }
 
     @NotNull
-    private Set<ServiceProductSeries> getServiceProductCycles(KnowledgeLevel knowledgeLevel) {
+    private Set<WorkProjectSeries> getServiceProductCycles(KnowledgeLevel knowledgeLevel) {
         Integer levelOrdinal = knowledgeLevel.getLevelOrdinal();
         switch (levelOrdinal) {
             case 7 -> {
@@ -111,8 +111,8 @@ public class JuddFixedCycles implements FixedCycles {
 
     }
 
-    private ServiceProductSeries formPeriodCycle(KnowledgeLevel knowledgeLevel, DayOfWeek dayOfWeek, int weekNumber) {
-        ServiceProductSeriesSchema formPeriod = courseDatabase.getCourse(knowledgeLevel, AcademicConstants.FORM_PERIOD);
+    private WorkProjectSeries formPeriodCycle(KnowledgeLevel knowledgeLevel, DayOfWeek dayOfWeek, int weekNumber) {
+        WorkProjectSeriesSchema formPeriod = courseDatabase.getCourse(knowledgeLevel, AcademicConstants.FORM_PERIOD);
         Optional<CycleSubspanGroup> firstPeriodFriday0 = timetableQuery.getCycleSubspanJoins().stream()
                 .filter(tP -> matchDayOfWeek(dayOfWeek, tP))
                 .filter(tp -> (tp.getCycleSubspan().getZeroIndexedCycleDay() / 7) == weekNumber)
@@ -130,8 +130,8 @@ public class JuddFixedCycles implements FixedCycles {
     }
 
 
-    private ServiceProductSeries gamesFixedCycle(KnowledgeLevel knowledgeLevel, DayOfWeek dayOfWeek, List<Integer> weekNumbers) {
-        ServiceProductSeriesSchema games = courseDatabase.getCourse(knowledgeLevel, AcademicConstants.GAMES);
+    private WorkProjectSeries gamesFixedCycle(KnowledgeLevel knowledgeLevel, DayOfWeek dayOfWeek, List<Integer> weekNumbers) {
+        WorkProjectSeriesSchema games = courseDatabase.getCourse(knowledgeLevel, AcademicConstants.GAMES);
         CycleFactory gamesFactory = new CycleFactory(games, cycleRegistry, timetableQuery);
 
         Set<CycleSubspanJoin> validCombinedCycleTimeSpans = new HashSet<>(timetableQuery.getCycleSubspanJoins());
@@ -150,8 +150,8 @@ public class JuddFixedCycles implements FixedCycles {
         return cycleSubspanJoin.getCycleSubspan().getDayOfWeek().equals(dayOfWeek);
     }
 
-    private ServiceProductSeries registrationFixedCycle(KnowledgeLevel knowledgeLevel, List<Integer> weekNumbers) {
-        ServiceProductSeriesSchema registration = courseDatabase.getCourse(knowledgeLevel, AcademicConstants.REGISTRATION);
+    private WorkProjectSeries registrationFixedCycle(KnowledgeLevel knowledgeLevel, List<Integer> weekNumbers) {
+        WorkProjectSeriesSchema registration = courseDatabase.getCourse(knowledgeLevel, AcademicConstants.REGISTRATION);
         CycleFactory registrationFactory = new CycleFactory(registration, cycleRegistry, timetableQuery);
 
         weekNumbers.forEach(integer -> {

@@ -1,14 +1,14 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Dto;
 
-import com.futuredyme.Generic.Data.ServiceScheduling.ServiceProductEnrollment;
+import com.futuredyme.Generic.Data.ServiceScheduling.WorkTaskSeriesUnitEnrollment;
 
 public record LessonEnrollmentDTO(Long id, String lessonCycleId, Integer periodId, Integer userRoleId) {
-    public static LessonEnrollmentDTO extract(ServiceProductEnrollment serviceProductEnrollment) {
+    public static LessonEnrollmentDTO extract(WorkTaskSeriesUnitEnrollment workTaskSeriesUnitEnrollment) {
         return new LessonEnrollmentDTO(
-                serviceProductEnrollment.getId(),
-                serviceProductEnrollment.getServiceProductCycleEnrollment().getServiceProductCycle().getId().toString(),
-                serviceProductEnrollment.getCycleSubspan().getId(),
-                serviceProductEnrollment.getUserPartyRole().getId()
+                workTaskSeriesUnitEnrollment.getId(),
+                workTaskSeriesUnitEnrollment.getServiceProductCycleEnrollment().getServiceProductCycle().getId().toString(),
+                workTaskSeriesUnitEnrollment.getCycleSubspan().getId(),
+                workTaskSeriesUnitEnrollment.getUserPartyRole().getId()
         );
     }
 }

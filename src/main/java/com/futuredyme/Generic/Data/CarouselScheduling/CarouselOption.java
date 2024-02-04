@@ -1,7 +1,7 @@
 package com.futuredyme.Generic.Data.CarouselScheduling;
 
 import com.futuredyme.Generic.Interfaces.IntegerIdentifiable;
-import com.futuredyme.Generic.Data.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import jakarta.persistence.*;
 
 import java.util.HashSet;
@@ -10,7 +10,7 @@ import java.util.Set;
 
 @Entity
 @Table(name = "carousel_option", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"carousel_id", "serviceProductSeriesSchema_id"})
+        @UniqueConstraint(columnNames = {"carousel_id", "workProjectSeriesSchema_id"})
 })
 @NamedQueries({
         @NamedQuery(
@@ -26,12 +26,12 @@ import java.util.Set;
         name = CarouselOption.CAROUSEL_OPTION_GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "carousel", subgraph = "carousel.subgraph"),
-                @NamedAttributeNode(value = "serviceProductSeriesSchema", subgraph = "serviceProductSeriesSchema.subgraph"),
+                @NamedAttributeNode(value = "workProjectSeriesSchema", subgraph = "workProjectSeriesSchema.subgraph"),
                 @NamedAttributeNode(value = "id")
         },
         subgraphs = {
                 @NamedSubgraph(
-                        name = "serviceProductSeriesSchema.subgraph",
+                        name = "workProjectSeriesSchema.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id")
                         }
@@ -54,15 +54,15 @@ public class CarouselOption implements IntegerIdentifiable {
     @JoinColumn(name = "carousel_id")
     private Carousel carousel;
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "serviceProductSeriesSchema_id")
-    private ServiceProductSeriesSchema serviceProductSeriesSchema;
+    @JoinColumn(name = "workProjectSeriesSchema_id")
+    private WorkProjectSeriesSchema workProjectSeriesSchema;
     @OneToMany(mappedBy = "assignedCarouselOption")
     private Set<CarouselOrderItem> subscribers = new HashSet<>();
 
-    public CarouselOption(Carousel carousel, ServiceProductSeriesSchema serviceProductSeriesSchema) {
+    public CarouselOption(Carousel carousel, WorkProjectSeriesSchema workProjectSeriesSchema) {
         this.carousel = carousel;
-        this.serviceProductSeriesSchema = serviceProductSeriesSchema;
-        this.id =  Objects.hash(carousel, serviceProductSeriesSchema);
+        this.workProjectSeriesSchema = workProjectSeriesSchema;
+        this.id =  Objects.hash(carousel, workProjectSeriesSchema);
     }
 
     protected CarouselOption() {
@@ -70,14 +70,14 @@ public class CarouselOption implements IntegerIdentifiable {
 
     @Override
     public int hashCode() {
-        return Objects.hash(carousel, serviceProductSeriesSchema);
+        return Objects.hash(carousel, workProjectSeriesSchema);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof CarouselOption that)) return false;
-        return Objects.equals(carousel, that.getCarousel()) && Objects.equals(serviceProductSeriesSchema, that.getServiceProductCycleSchema());
+        return Objects.equals(carousel, that.getCarousel()) && Objects.equals(workProjectSeriesSchema, that.getServiceProductCycleSchema());
     }
 
     public Carousel getCarousel() {
@@ -88,8 +88,8 @@ public class CarouselOption implements IntegerIdentifiable {
         this.carousel = carousel;
     }
 
-    public ServiceProductSeriesSchema getServiceProductCycleSchema() {
-        return serviceProductSeriesSchema;
+    public WorkProjectSeriesSchema getServiceProductCycleSchema() {
+        return workProjectSeriesSchema;
     }
 
     @Override

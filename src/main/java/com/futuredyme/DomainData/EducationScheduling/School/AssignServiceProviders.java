@@ -10,9 +10,9 @@ import com.futuredyme.DomainData.EducationScheduling.Cycle.KnowledgeDomainBandwi
 import com.futuredyme.Generic.Data.Roles.ProviderRole;
 import com.futuredyme.Generic.Timetables.Functions.TimetableQuery;
 import com.futuredyme.Generic.Data.Models.CycleSubspanJoin;
-import com.futuredyme.Generic.Data.ServiceScheduling.Schema.ServiceProductSeriesSchema;
-import com.futuredyme.Generic.Data.ServiceScheduling.ServiceProductSeries;
-import com.futuredyme.Generic.Data.ServiceScheduling.ServiceProductDelivery;
+import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Generic.Data.ServiceScheduling.WorkProjectSeries;
+import com.futuredyme.Generic.Data.ServiceScheduling.WorkTaskSeriesUnit;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Generic.Data.Services.ServiceProductType;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
@@ -59,11 +59,11 @@ public class AssignServiceProviders {
 
             TimetableQuery timetableQuery = new TimetableQuery(cycleSubspanJoins);
 
-            List<ServiceProductSeries> serviceProductSeriessByScheduleId = HibernateQuery.findServiceProductCyclesByScheduleId(session, scheduleId);
+            List<WorkProjectSeries> workProjectSeriessByScheduleId = HibernateQuery.findServiceProductCyclesByScheduleId(session, scheduleId);
 
-            Map<KnowledgeDomain, List<ServiceProductSeries>> cyclesGroupedByKnowledgeDomain = serviceProductSeriessByScheduleId.stream().collect(Collectors.groupingBy(serviceProductSeries -> serviceProductSeries.getServiceProductCycleSchema().getKnowledgeDomain()));
+            Map<KnowledgeDomain, List<WorkProjectSeries>> cyclesGroupedByKnowledgeDomain = workProjectSeriessByScheduleId.stream().collect(Collectors.groupingBy(serviceProductSeries -> serviceProductSeries.getServiceProductCycleSchema().getKnowledgeDomain()));
 
-            Set<Integer> serviceProductTypeIdSet = serviceProductSeriessByScheduleId.stream().map(ServiceProductSeries::getServiceProductCycleSchema).map(ServiceProductSeriesSchema::getServiceProductType).map(ServiceProductType::getId).collect(Collectors.toSet());
+            Set<Integer> serviceProductTypeIdSet = workProjectSeriessByScheduleId.stream().map(WorkProjectSeries::getServiceProductCycleSchema).map(WorkProjectSeriesSchema::getServiceProductType).map(ServiceProductType::getId).collect(Collectors.toSet());
 
             List<ServiceProductType> serviceProductTypesByIdSet = HibernateQuery.findServiceProductTypesByIdSet(session, serviceProductTypeIdSet);
 
@@ -86,28 +86,28 @@ public class AssignServiceProviders {
 
                 Deque<ProviderRole> providerRoleDeque = new ArrayDeque<>(providerRoles);
 
-                List<ServiceProductSeries> nextSubjectSet = cyclesGroupedByKnowledgeDomain.get(key);
+                List<WorkProjectSeries> nextSubjectSet = cyclesGroupedByKnowledgeDomain.get(key);
 
                 if (nextSubjectSet == null || nextSubjectSet.isEmpty()) continue;
 
                 Set<KnowledgeDomainBandwidthToken> tokenSet = new HashSet<>();
 
-                List<ServiceProductSeries> cyclesList = new ArrayList<>(nextSubjectSet);
-                List<ServiceProductSeries> serviceProductSeriesList = nextSubjectSet.stream()
+                List<WorkProjectSeries> cyclesList = new ArrayList<>(nextSubjectSet);
+                List<WorkProjectSeries> workProjectSeriesList = nextSubjectSet.stream()
                         .filter(lessonCycle -> lessonCycle.getKnowledgeDomainBandwidthToken().getValue() > 0)
                         .toList();
-                for (ServiceProductSeries serviceProductSeries : serviceProductSeriesList
+                for (WorkProjectSeries workProjectSeries : workProjectSeriesList
                 ) {
-                    KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken = serviceProductSeries.getKnowledgeDomainBandwidthToken();
+                    KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken = workProjectSeries.getKnowledgeDomainBandwidthToken();
                     if (!tokenSet.contains(knowledgeDomainBandwidthToken)) {
                         float requiredTeachersNumber = knowledgeDomainBandwidthToken.getValue();
                         for (int teacher = 1; teacher < requiredTeachersNumber; teacher++) {
-                            cyclesList.add(serviceProductSeries.deepCopyThisCycle());
+                            cyclesList.add(workProjectSeries.deepCopyThisCycle());
                         }
                         tokenSet.add(knowledgeDomainBandwidthToken);
                     }
                 }
-                System.out.println("Number of periods in " + cyclesList.size() + " " + key + " cycles: " + cyclesList.stream().mapToInt(ServiceProductSeries::getSize).sum());
+                System.out.println("Number of periods in " + cyclesList.size() + " " + key + " cycles: " + cyclesList.stream().mapToInt(WorkProjectSeries::getSize).sum());
                 List<CanTessellate<CycleFactory, CycleWorkerGrouping>> nextUntessellatedList = new ArrayList<>();
                         cyclesList.stream()
                         .map(CycleTessellatable::new)
@@ -132,7 +132,7 @@ public class AssignServiceProviders {
                     ArrayDeque<TessellationBox<CycleFactory, CycleWorkerGrouping>> tessellationBoxes = new ArrayDeque<>();
                     tessellationBoxes.addAll(boxTessellatorSet);
                     List<TessellationBox<CycleFactory, CycleWorkerGrouping>> tessellationBoxArrayList = new ArrayList<>(tessellationBoxes);
-                    List<ServiceProductDelivery> clearanceList = new ArrayList<>();
+                    List<WorkTaskSeriesUnit> clearanceList = new ArrayList<>();
                     for (int i = 0; i < providerRoleDeque.size(); i++) {
                         if (i >= tessellationBoxArrayList.size()) break;
                         TessellationBox<CycleFactory, CycleWorkerGrouping> cycleFactoryTessellationBox = tessellationBoxArrayList.get(i);
@@ -157,7 +157,7 @@ public class AssignServiceProviders {
                         cycleFactoryTessellationBox
                                 .getContents()
                                 .stream()
-                                .map(cycleFactoryCanTessellate -> (ServiceProductSeries) cycleFactoryCanTessellate)
+                                .map(cycleFactoryCanTessellate -> (WorkProjectSeries) cycleFactoryCanTessellate)
                                 .forEach(serviceProductSeries -> serviceProductSeries.getServiceProducts().forEach(serviceProduct -> {
                                     serviceProduct.setProviderPartyRole(poll);
                                 }));

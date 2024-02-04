@@ -1,7 +1,7 @@
 package com.futuredyme.Generic.Data.Calendar;
 
-import com.futuredyme.Generic.Data.ServiceScheduling.ServiceProductDelivery;
-import com.futuredyme.Generic.Data.ServiceScheduling.ServiceProductEnrollment;
+import com.futuredyme.Generic.Data.ServiceScheduling.WorkTaskSeriesUnit;
+import com.futuredyme.Generic.Data.ServiceScheduling.WorkTaskSeriesUnitEnrollment;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -27,11 +27,11 @@ public class Schedule {
     private Boolean active = false;
 
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private List<ServiceProductEnrollment> serviceProductEnrollments = new ArrayList<>();
+    private List<WorkTaskSeriesUnitEnrollment> workTaskSeriesUnitEnrollments = new ArrayList<>();
 
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
 
-    private List<ServiceProductDelivery> serviceProductDeliveries = new ArrayList<>();
+    private List<WorkTaskSeriesUnit> serviceProductDeliveries = new ArrayList<>();
 
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<Event> events = new LinkedHashSet<>();
@@ -60,20 +60,20 @@ public class Schedule {
     }
 
 
-    public List<ServiceProductDelivery> getServiceProductDeliveries() {
+    public List<WorkTaskSeriesUnit> getServiceProductDeliveries() {
         return serviceProductDeliveries;
     }
 
-    public void setServiceProductDeliveries(List<ServiceProductDelivery> serviceProductDeliveries) {
+    public void setServiceProductDeliveries(List<WorkTaskSeriesUnit> serviceProductDeliveries) {
         this.serviceProductDeliveries = serviceProductDeliveries;
     }
 
-    public List<ServiceProductEnrollment> getServiceProductEnrollments() {
-        return serviceProductEnrollments;
+    public List<WorkTaskSeriesUnitEnrollment> getServiceProductEnrollments() {
+        return workTaskSeriesUnitEnrollments;
     }
 
-    public void setServiceProductEnrollments(List<ServiceProductEnrollment> serviceProductEnrollments) {
-        this.serviceProductEnrollments = serviceProductEnrollments;
+    public void setServiceProductEnrollments(List<WorkTaskSeriesUnitEnrollment> workTaskSeriesUnitEnrollments) {
+        this.workTaskSeriesUnitEnrollments = workTaskSeriesUnitEnrollments;
     }
 
     @Override

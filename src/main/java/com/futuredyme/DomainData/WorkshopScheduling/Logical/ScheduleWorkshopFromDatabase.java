@@ -8,9 +8,9 @@ import com.futuredyme.Generic.Data.Party.PartyProxy;
 import com.futuredyme.Generic.Data.Roles.ProviderAvailability;
 import com.futuredyme.Generic.Data.Roles.ProviderRole;
 import com.futuredyme.Generic.Data.Roles.ServiceCompetency;
-import com.futuredyme.Generic.Data.ServiceScheduling.Schema.ServiceProductSeriesSchema;
-import com.futuredyme.Generic.Data.ServiceScheduling.ServiceProduct;
-import com.futuredyme.Generic.Data.ServiceScheduling.ServiceProductSeries;
+import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Generic.Data.ServiceScheduling.WorkTaskSeries;
+import com.futuredyme.Generic.Data.ServiceScheduling.WorkProjectSeries;
 import com.futuredyme.Generic.Data.Services.ServiceProductType;
 import com.futuredyme.Generic.Timetables.Functions.TimetableQuery;
 import com.futuredyme.Generic.Data.Models.CycleSubspanJoin;
@@ -70,13 +70,13 @@ public class ScheduleWorkshopFromDatabase {
         Auction.AuctionState auctionState = workshopBuidQueueProcessor.processTaskBatchQueue(1, 60_000);
         if (auctionState.equals(Auction.AuctionState.SUCCESS)) {
             List<WorkshopSeriesBuilder> workshopSeriesBuilderList = workshopTaskQueueBuilder.getWorkshopSeriesBuilderList();
-            List<ServiceProductSeries> list = workshopSeriesBuilderList.stream()
+            List<WorkProjectSeries> list = workshopSeriesBuilderList.stream()
                     .map(WorkshopSeriesBuilder::build).toList();
                     list.forEach(session::persist);
             List<Event> events = workshopSeriesBuilderList.stream().map(WorkshopSeriesBuilder::getScheduleEvents).flatMap(Collection::stream).toList();
             events.forEach(session::persist);
-            Set<ServiceProduct> serviceProducts = list.stream().map(ServiceProductSeries::getServiceProducts).flatMap(Set::stream).collect(Collectors.toSet());
-            serviceProducts.forEach(session::persist);
+            Set<WorkTaskSeries> workTaskSeries = list.stream().map(WorkProjectSeries::getServiceProducts).flatMap(Set::stream).collect(Collectors.toSet());
+            workTaskSeries.forEach(session::persist);
 
         }
     }
@@ -87,7 +87,7 @@ public class ScheduleWorkshopFromDatabase {
         List<CycleSubspanJoin> allCycleSubspanJoins = HibernateQuery.findAllCycleSubspanJoins(session);
         timetableQuery = new TimetableQuery(allCycleSubspanJoins);
         List<WorkTask> allOpenWorkTasks = HibernateQuery.findAllOpenWorkshopTasks(session);
-        Set<ServiceProductType> serviceProductTypes = allOpenWorkTasks.stream().map(WorkTask::getServiceProductSeriesSchema).map(ServiceProductSeriesSchema::getServiceProductType).collect(Collectors.toSet());
+        Set<ServiceProductType> serviceProductTypes = allOpenWorkTasks.stream().map(WorkTask::getServiceProductSeriesSchema).map(WorkProjectSeriesSchema::getServiceProductType).collect(Collectors.toSet());
         List<ServiceCompetency> serviceCompetencyList = HibernateQuery.findServiceCompetenciesByServiceProductTypes(session, serviceProductTypes).stream().filter(serviceCompetency -> !(serviceCompetency.getProviderRole().getParty() instanceof PartyProxy partyProxy)).toList();
         Set<ProviderRole> providerRoleSet = serviceCompetencyList.stream().map(ServiceCompetency::getProviderRole).collect(Collectors.toSet());
         List<ProviderAvailability> providerAvailabilityList = HibernateQuery.findProviderAvailabilitiesFromProviderRoleSet(session, providerRoleSet);

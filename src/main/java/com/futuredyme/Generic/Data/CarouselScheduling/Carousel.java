@@ -2,7 +2,7 @@ package com.futuredyme.Generic.Data.CarouselScheduling;
 
 import com.futuredyme.DomainData.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
 import com.futuredyme.Generic.Interfaces.Nameable;
-import com.futuredyme.Generic.Data.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Generic.Data.Services.ServiceProductType;
@@ -35,7 +35,7 @@ import java.util.stream.Collectors;
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "carousel"),
-                                @NamedAttributeNode(value = "serviceProductSeriesSchema"),
+                                @NamedAttributeNode(value = "workProjectSeriesSchema"),
                         }
                 )
         }
@@ -105,7 +105,7 @@ public class Carousel implements Comparable<Carousel>, Nameable {
         return id;
     }
 
-    public Set<ServiceProductSeriesSchema> getCarouselCourses() {
+    public Set<WorkProjectSeriesSchema> getCarouselCourses() {
         return carouselOptions.stream().map(CarouselOption::getServiceProductCycleSchema).collect(Collectors.toSet());
     }
 
@@ -115,9 +115,9 @@ public class Carousel implements Comparable<Carousel>, Nameable {
 
     public KnowledgeDomainBandwidthToken getBandwidthPerServiceProductCategory(KnowledgeDomain knowledgeDomain) {
         int bandwidthBreakPoint = AcademicConstants.ELECTIVES_TUTOR_GROUP_SIZE;
-        List<ServiceProductSeriesSchema> cycleSchemas = carouselOptions.stream().map(CarouselOption::getServiceProductCycleSchema).filter(serviceProductSeriesSchema -> serviceProductSeriesSchema.getServiceProductType().getKnowledgeDomain().equals(knowledgeDomain)).toList();
+        List<WorkProjectSeriesSchema> cycleSchemas = carouselOptions.stream().map(CarouselOption::getServiceProductCycleSchema).filter(serviceProductSeriesSchema -> serviceProductSeriesSchema.getServiceProductType().getKnowledgeDomain().equals(knowledgeDomain)).toList();
         int totalBandwidth = 0;
-        for (ServiceProductSeriesSchema cycleSchema : cycleSchemas) {
+        for (WorkProjectSeriesSchema cycleSchema : cycleSchemas) {
             int subscribersThisCycleSchema = getSubscribersByCourse(cycleSchema).size();
             int localBandwidth = (int) Math.ceil((double) subscribersThisCycleSchema / bandwidthBreakPoint);
             totalBandwidth += localBandwidth;
@@ -125,9 +125,9 @@ public class Carousel implements Comparable<Carousel>, Nameable {
         return new KnowledgeDomainBandwidthToken(UUID.randomUUID(), knowledgeDomain, this.knowledgeLevel, totalBandwidth);
     }
 
-    public Set<CarouselOrderItem> getSubscribersByCourse(ServiceProductSeriesSchema serviceProductSeriesSchema) {
+    public Set<CarouselOrderItem> getSubscribersByCourse(WorkProjectSeriesSchema workProjectSeriesSchema) {
         return carouselOptions.stream()
-                .filter(carouselOption -> carouselOption.getServiceProductCycleSchema().equals(serviceProductSeriesSchema))
+                .filter(carouselOption -> carouselOption.getServiceProductCycleSchema().equals(workProjectSeriesSchema))
                 .flatMap(carouselOption -> carouselOption.getSubscribers().stream().filter(CarouselOrderItem::isActive))
                 .collect(Collectors.toSet());
     }
@@ -157,9 +157,9 @@ public class Carousel implements Comparable<Carousel>, Nameable {
         this.name = name;
     }
 
-    public void addAll(List<ServiceProductSeriesSchema> list) {
+    public void addAll(List<WorkProjectSeriesSchema> list) {
         Set<CarouselOption> carouselOptions1 = carouselOptions;
-        for (ServiceProductSeriesSchema schema : list) {
+        for (WorkProjectSeriesSchema schema : list) {
             CarouselOption carouselOption = new CarouselOption(this, schema);
             carouselOptions1.add(carouselOption);
         }

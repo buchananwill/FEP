@@ -32,20 +32,20 @@ public class ScheduleService {
     public List<LessonCycleDTO> getAllLessonCycles(Integer scheduleId) {
         List<LessonCycleDTO> responseList = new ArrayList<>();
         sessionFactory.inTransaction(session -> {
-            List<ServiceProductDelivery> serviceProductDeliveriesByScheduleId = HibernateQuery.findServiceProductDeliveriesByScheduleId(session, scheduleId);
+            List<WorkTaskSeriesUnit> serviceProductDeliveriesByScheduleId = HibernateQuery.findServiceProductDeliveriesByScheduleId(session, scheduleId);
 
-            Map<ServiceProductSeries, List<ServiceProductDelivery>> serviceProductSeriesListMap = serviceProductDeliveriesByScheduleId.stream().collect(Collectors.groupingBy(serviceProductDelivery -> serviceProductDelivery.getServiceProduct().getServiceProductCycle()));
+            Map<WorkProjectSeries, List<WorkTaskSeriesUnit>> serviceProductSeriesListMap = serviceProductDeliveriesByScheduleId.stream().collect(Collectors.groupingBy(serviceProductDelivery -> serviceProductDelivery.getServiceProduct().getServiceProductCycle()));
 
-            List<ServiceProductSeries> serviceProductSeriessById = HibernateQuery.findServiceProductCyclesById(session, serviceProductSeriesListMap.keySet().stream().map(ServiceProductSeries::getId).collect(Collectors.toSet()));
+            List<WorkProjectSeries> workProjectSeriessById = HibernateQuery.findServiceProductCyclesById(session, serviceProductSeriesListMap.keySet().stream().map(WorkProjectSeries::getId).collect(Collectors.toSet()));
 
-            Map<ServiceProductSeries, UUID> serviceProductSeriesToSchemaUUIDMap = serviceProductSeriessById.stream().collect(Collectors.toMap(
+            Map<WorkProjectSeries, UUID> serviceProductSeriesToSchemaUUIDMap = workProjectSeriessById.stream().collect(Collectors.toMap(
                     item -> item,
                     item -> item.getServiceProductCycleSchema().getId()
             ));
 
             Map<UUID, List<DeliveryAllocation>> deliveryAllocationsByServiceProductCycleSchemaIds = HibernateQuery.findDeliveryAllocationsByServiceProductCycleSchemaIds(session, new HashSet<>(serviceProductSeriesToSchemaUUIDMap.values()));
 
-            serviceProductSeriessById.stream().map(serviceProductSeries -> LessonCycleDTO.extractLessonCycleDTOWithMaps(serviceProductSeries, serviceProductSeriesListMap, serviceProductSeriesToSchemaUUIDMap, deliveryAllocationsByServiceProductCycleSchemaIds)).forEach(responseList::add);
+            workProjectSeriessById.stream().map(serviceProductSeries -> LessonCycleDTO.extractLessonCycleDTOWithMaps(serviceProductSeries, serviceProductSeriesListMap, serviceProductSeriesToSchemaUUIDMap, deliveryAllocationsByServiceProductCycleSchemaIds)).forEach(responseList::add);
 
         });
         responseList.sort(Comparator.comparing(LessonCycleDTO::name));
@@ -103,34 +103,34 @@ public class ScheduleService {
             CycleSubspanGroup secondCycleSubspanGroup = secondGroupListMap.entrySet().stream().filter(entry -> entry.getValue().size() == 1).findFirst().orElseThrow().getKey();
 
 
-            List<ServiceProduct> serviceProductList1 = HibernateQuery.findServiceProductsFromCycleSubspanGroupAndScheduleId(session, firstCycleSubspanGroup, scheduleId);
-            List<ServiceProduct> serviceProductList2 = HibernateQuery.findServiceProductsFromCycleSubspanGroupAndScheduleId(session, secondCycleSubspanGroup, scheduleId);
+            List<WorkTaskSeries> workTaskSeriesList1 = HibernateQuery.findServiceProductsFromCycleSubspanGroupAndScheduleId(session, firstCycleSubspanGroup, scheduleId);
+            List<WorkTaskSeries> workTaskSeriesList2 = HibernateQuery.findServiceProductsFromCycleSubspanGroupAndScheduleId(session, secondCycleSubspanGroup, scheduleId);
 
-            List<ServiceProduct> serviceProducts = new ArrayList<>(serviceProductList1);
-            serviceProducts.addAll(serviceProductList2);
-            Set<Long> serviceProductIdSet = serviceProducts.stream().map(ServiceProduct::getId).collect(Collectors.toSet());
+            List<WorkTaskSeries> workTaskSeries = new ArrayList<>(workTaskSeriesList1);
+            workTaskSeries.addAll(workTaskSeriesList2);
+            Set<Long> serviceProductIdSet = workTaskSeries.stream().map(WorkTaskSeries::getId).collect(Collectors.toSet());
 
             // Find and remove the deliveries.
-            List<ServiceProductDelivery> serviceProductDeliveriesByServiceProductIds = HibernateQuery.findServiceProductDeliveriesByServiceProductIds(session, serviceProductIdSet);
+            List<WorkTaskSeriesUnit> serviceProductDeliveriesByServiceProductIds = HibernateQuery.findServiceProductDeliveriesByServiceProductIds(session, serviceProductIdSet);
             serviceProductDeliveriesByServiceProductIds.forEach(session::remove);
             session.flush();
 
             // Replace the new deliveries.
-            replaceAllDeliveries(serviceProductList1, secondCycleSubspanGroup);
-            replaceAllDeliveries(serviceProductList2, firstCycleSubspanGroup);
+            replaceAllDeliveries(workTaskSeriesList1, secondCycleSubspanGroup);
+            replaceAllDeliveries(workTaskSeriesList2, firstCycleSubspanGroup);
 
             // Retrieve the data for the Service Product Cycles.
-            Set<UUID> serviceProductSeriesIdSet = serviceProducts.stream().map(ServiceProduct::getServiceProductCycle).map(ServiceProductSeries::getId).collect(Collectors.toSet());
-            List<ServiceProductSeries> serviceProductSeriessById = HibernateQuery.findServiceProductCyclesById(session, serviceProductSeriesIdSet);
-            Map<ServiceProductSeries, List<ServiceProductDelivery>> serviceProductSeriesListMap = HibernateQuery.findServiceProductDeliveriesByServiceProductCycleIdSet(session, serviceProductSeriesIdSet).stream().collect(Collectors.groupingBy(spd -> spd.getServiceProduct().getServiceProductCycle()));
-            Map<ServiceProductSeries, UUID> serviceProductSeriesToSchemaIdMap = serviceProductSeriesListMap.keySet().stream().collect(Collectors.toMap(
+            Set<UUID> serviceProductSeriesIdSet = workTaskSeries.stream().map(WorkTaskSeries::getServiceProductCycle).map(WorkProjectSeries::getId).collect(Collectors.toSet());
+            List<WorkProjectSeries> workProjectSeriessById = HibernateQuery.findServiceProductCyclesById(session, serviceProductSeriesIdSet);
+            Map<WorkProjectSeries, List<WorkTaskSeriesUnit>> serviceProductSeriesListMap = HibernateQuery.findServiceProductDeliveriesByServiceProductCycleIdSet(session, serviceProductSeriesIdSet).stream().collect(Collectors.groupingBy(spd -> spd.getServiceProduct().getServiceProductCycle()));
+            Map<WorkProjectSeries, UUID> serviceProductSeriesToSchemaIdMap = serviceProductSeriesListMap.keySet().stream().collect(Collectors.toMap(
                     Function.identity(),
                     serviceProductSeries -> serviceProductSeries.getServiceProductCycleSchema().getId()
             ));
             Map<UUID, List<DeliveryAllocation>> deliveryAllocationsByServiceProductCycleSchemaIds = HibernateQuery.findDeliveryAllocationsByServiceProductCycleSchemaIds(session, new HashSet<>(serviceProductSeriesToSchemaIdMap.values()));
 
             // Map the data to the LessonCycleDTOs
-            serviceProductSeriessById.stream().map(serviceProductSeries -> LessonCycleDTO.extractLessonCycleDTOWithMaps(serviceProductSeries, serviceProductSeriesListMap, serviceProductSeriesToSchemaIdMap, deliveryAllocationsByServiceProductCycleSchemaIds)).forEach(updatedLessonCycles::add);
+            workProjectSeriessById.stream().map(serviceProductSeries -> LessonCycleDTO.extractLessonCycleDTOWithMaps(serviceProductSeries, serviceProductSeriesListMap, serviceProductSeriesToSchemaIdMap, deliveryAllocationsByServiceProductCycleSchemaIds)).forEach(updatedLessonCycles::add);
 
             session.flush();
             returnCode = 201;
@@ -152,17 +152,17 @@ public class ScheduleService {
         return groupIdToJoinsMap;
     }
 
-    private static List<ServiceProductDelivery> replaceAllDeliveries(List<ServiceProduct> serviceProductList, CycleSubspanGroup cycleSubspanGroup) {
-        List<ServiceProductDelivery> updatedDeliveries = new ArrayList<>();
-        for (ServiceProduct serviceProduct : serviceProductList) {
-            serviceProduct.setCycleSubSpanGroup(cycleSubspanGroup);
-            updatedDeliveries.addAll(serviceProduct.generateDeliveries());
+    private static List<WorkTaskSeriesUnit> replaceAllDeliveries(List<WorkTaskSeries> workTaskSeriesList, CycleSubspanGroup cycleSubspanGroup) {
+        List<WorkTaskSeriesUnit> updatedDeliveries = new ArrayList<>();
+        for (WorkTaskSeries workTaskSeries : workTaskSeriesList) {
+            workTaskSeries.setCycleSubSpanGroup(cycleSubspanGroup);
+            updatedDeliveries.addAll(workTaskSeries.generateDeliveries());
         }
         return updatedDeliveries;
     }
 
-    private void clearAllDeliveries(List<ServiceProduct> serviceProductList, Session session) {
-        serviceProductList.stream().map(ServiceProduct::clearDeliveries).flatMap(Set::stream).forEach(session::remove);
+    private void clearAllDeliveries(List<WorkTaskSeries> workTaskSeriesList, Session session) {
+        workTaskSeriesList.stream().map(WorkTaskSeries::clearDeliveries).flatMap(Set::stream).forEach(session::remove);
         session.flush();
     }
 
@@ -222,7 +222,7 @@ public class ScheduleService {
         try {
             List<String> cellContentList = session.createSelectionQuery(
                             "select sptn " +
-                                    " from ServiceProductSeries as spc " +
+                                    " from WorkProjectSeries as spc " +
                                     "join spc.serviceProducts as sp " +
                                     "join spc.serviceProductSeriesSchema as spcs " +
                                     "join spcs.serviceProductType.name as sptn " +
@@ -295,8 +295,8 @@ public class ScheduleService {
     public List<LessonEnrollmentDTO> getServiceProductEnrollments(Integer scheduleId, Integer studentId) {
         List<LessonEnrollmentDTO> responseList = new ArrayList<>();
         try (Session session = sessionFactory.openSession()) {
-            List<ServiceProductEnrollment> serviceProductEnrollments = HibernateQuery.findServiceProductEnrollmentsByScheduleIdAndUserRoleId(session, scheduleId, studentId);
-            serviceProductEnrollments.stream().map(LessonEnrollmentDTO::extract).forEach(responseList::add);
+            List<WorkTaskSeriesUnitEnrollment> workTaskSeriesUnitEnrollments = HibernateQuery.findServiceProductEnrollmentsByScheduleIdAndUserRoleId(session, scheduleId, studentId);
+            workTaskSeriesUnitEnrollments.stream().map(LessonEnrollmentDTO::extract).forEach(responseList::add);
         }
         return responseList;
     }

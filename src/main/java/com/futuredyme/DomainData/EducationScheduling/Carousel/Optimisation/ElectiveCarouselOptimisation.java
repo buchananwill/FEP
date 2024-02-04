@@ -2,7 +2,7 @@ package com.futuredyme.DomainData.EducationScheduling.Carousel.Optimisation;
 
 import com.futuredyme.Generic.Data.CarouselScheduling.*;
 import com.futuredyme.Generic.Data.Roles.UserRole;
-import com.futuredyme.Generic.Data.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.StudentService;
@@ -14,12 +14,12 @@ import java.util.stream.Collectors;
 import static com.futuredyme.Generic.PhysicalEntities.TestPersistence.persistEntityList;
 
 public class ElectiveCarouselOptimisation {
-    public static LeanCarouselOptionMatrix<ServiceProductSeriesSchema> convertElectiveRankingsToMatrix(List<CarouselOrder> carouselOrderList, Integer electiveCarouselLength) {
-        List<List<ServiceProductSeriesSchema>> courseElectiveList = carouselOrderList.stream()
+    public static LeanCarouselOptionMatrix<WorkProjectSeriesSchema> convertElectiveRankingsToMatrix(List<CarouselOrder> carouselOrderList, Integer electiveCarouselLength) {
+        List<List<WorkProjectSeriesSchema>> courseElectiveList = carouselOrderList.stream()
                 .map(ElectiveCarouselOptimisation::convertElectiveRankingToCourseList)
                 .toList();
 
-        Map<ServiceProductSeriesSchema, CarouselElement<ServiceProductSeriesSchema>> courseCarouselElementMap = courseElectiveList.stream()
+        Map<WorkProjectSeriesSchema, CarouselElement<WorkProjectSeriesSchema>> courseCarouselElementMap = courseElectiveList.stream()
                 .flatMap(List::stream)
                 .distinct()
                 .collect(Collectors.toMap(
@@ -27,19 +27,19 @@ public class ElectiveCarouselOptimisation {
                         CarouselElement::new
                 ));
 
-        List<LinkedHashSet<CarouselElement<ServiceProductSeriesSchema>>> carouselElementSetList = courseElectiveList.stream().map(courses -> courses.stream().map(courseCarouselElementMap::get).collect(Collectors.toCollection(LinkedHashSet::new))).toList();
+        List<LinkedHashSet<CarouselElement<WorkProjectSeriesSchema>>> carouselElementSetList = courseElectiveList.stream().map(courses -> courses.stream().map(courseCarouselElementMap::get).collect(Collectors.toCollection(LinkedHashSet::new))).toList();
 
         return new LeanCarouselOptionMatrix<>(new HashSet<>(courseCarouselElementMap.values()), electiveCarouselLength, carouselElementSetList);
     }
 
-    private static List<ServiceProductSeriesSchema> convertElectiveRankingToCourseList(CarouselOrder carouselOrder) {
+    private static List<WorkProjectSeriesSchema> convertElectiveRankingToCourseList(CarouselOrder carouselOrder) {
         return carouselOrder.getOrderItems().stream()
                 .filter(CarouselOrderItem::isActive)
                 .map(CarouselOrderItem::getserviceProductSeriesSchema).toList();
 
     }
 
-    public static List<Carousel> assignElectivesToCarousel(LeanCarouselOptionMatrix<ServiceProductSeriesSchema> matrix, List<CarouselOrder> carouselOrderList, KnowledgeLevel knowledgeLevel) {
+    public static List<Carousel> assignElectivesToCarousel(LeanCarouselOptionMatrix<WorkProjectSeriesSchema> matrix, List<CarouselOrder> carouselOrderList, KnowledgeLevel knowledgeLevel) {
         CarouselGroup carouselGroup = new CarouselGroup(UUID.randomUUID());
         carouselGroup.setName("Year " + knowledgeLevel.getLevelOrdinal());
         List<Carousel> carouselList = matrix.getFullGroupingsList().stream().map(list -> list.stream()
@@ -52,14 +52,14 @@ public class ElectiveCarouselOptimisation {
                 })
                 .toList();
 
-        Map<Set<ServiceProductSeriesSchema>, List<ServiceProductSeriesSchema>> carouselElementSequenceMap = matrix.getElementSequenceMap();
+        Map<Set<WorkProjectSeriesSchema>, List<WorkProjectSeriesSchema>> carouselElementSequenceMap = matrix.getElementSequenceMap();
 
         carouselOrderList.forEach(electiveRanking -> {
-            Set<ServiceProductSeriesSchema> serviceProductSeriesSchemaSet = new HashSet<>(convertElectiveRankingToCourseList(electiveRanking));
+            Set<WorkProjectSeriesSchema> workProjectSeriesSchemaSet = new HashSet<>(convertElectiveRankingToCourseList(electiveRanking));
             List<CarouselOrderItem> listOfActiveCarouselOrderItems = electiveRanking.getListOfActiveElectives();
-            Map<ServiceProductSeriesSchema, CarouselOrderItem> courseElectiveMap = new HashMap<>();
+            Map<WorkProjectSeriesSchema, CarouselOrderItem> courseElectiveMap = new HashMap<>();
             listOfActiveCarouselOrderItems.forEach(elective -> courseElectiveMap.put(elective.getserviceProductSeriesSchema(), elective));
-            List<ServiceProductSeriesSchema> course = carouselElementSequenceMap.get(serviceProductSeriesSchemaSet);
+            List<WorkProjectSeriesSchema> course = carouselElementSequenceMap.get(workProjectSeriesSchemaSet);
             for (int i = 0; i < carouselList.size(); i++) {
                 Carousel carousel = carouselList.get(i);
                 carousel.setCarouselOrdinal(i+1);
@@ -81,7 +81,7 @@ public class ElectiveCarouselOptimisation {
                 .mapToInt(order -> order.getListOfActiveElectives().size())
                 .max()
                 .orElse(0);
-        LeanCarouselOptionMatrix<ServiceProductSeriesSchema> courseLeanCarouselOptionMatrix = convertElectiveRankingsToMatrix(carouselOrders, activeElectiveCount);
+        LeanCarouselOptionMatrix<WorkProjectSeriesSchema> courseLeanCarouselOptionMatrix = convertElectiveRankingsToMatrix(carouselOrders, activeElectiveCount);
         List<Carousel> carousels;
 
 
@@ -106,7 +106,7 @@ public class ElectiveCarouselOptimisation {
 
         Map<CarouselOption, List<CarouselOrderItem>> activeItemsGroupedByCarouselOption = activeItems.stream().collect(Collectors.groupingBy(CarouselOrderItem::getCarouselOption));
 
-        Map<ServiceProductSeriesSchema, List<CarouselOrderItem>> activeItemsGroupedBySchema = activeItems.stream().collect(Collectors.groupingBy(CarouselOrderItem::getserviceProductSeriesSchema));
+        Map<WorkProjectSeriesSchema, List<CarouselOrderItem>> activeItemsGroupedBySchema = activeItems.stream().collect(Collectors.groupingBy(CarouselOrderItem::getserviceProductSeriesSchema));
 
         // TODO Turn this hack into a user-triggered choice. We need Art and DT to be on the same Carousel for the Judd schema to work.
 //        if (knowledgeLevel.getLevelOrdinal() >= 12) {

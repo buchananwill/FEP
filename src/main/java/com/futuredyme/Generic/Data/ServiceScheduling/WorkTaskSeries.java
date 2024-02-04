@@ -12,19 +12,19 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @NamedEntityGraph(
-        name = ServiceProduct.SERVICE_PRODUCT_GRAPH,
+        name = WorkTaskSeries.SERVICE_PRODUCT_GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "serviceProductSeries", subgraph = "serviceProductSeries.subgraph"),
+                @NamedAttributeNode(value = "workProjectSeries", subgraph = "workProjectSeries.subgraph"),
                 @NamedAttributeNode(value = "providerRole", subgraph = "providerPartyRole.subgraph"),
                 @NamedAttributeNode(value = "providerParty", subgraph = "providerParty.subgraph")
         },
         subgraphs = {
                 @NamedSubgraph(
-                        name = "serviceProductSeries.subgraph",
+                        name = "workProjectSeries.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id"),
-                                @NamedAttributeNode(value = "serviceProductSeriesSchema", subgraph = "serviceProductSeriesSchema.subgraph")
+                                @NamedAttributeNode(value = "workProjectSeriesSchema", subgraph = "workProjectSeriesSchema.subgraph")
                         }
                 ),
                 @NamedSubgraph(
@@ -40,7 +40,7 @@ import java.util.stream.Collectors;
                         }
                 ),
                 @NamedSubgraph(
-                        name = "serviceProductSeriesSchema.subgraph",
+                        name = "workProjectSeriesSchema.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id")
                         }
@@ -50,9 +50,9 @@ import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "service_product", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"service_product_cycle_id", "cycle_subspan_group_id", "schedule_version_id"})
+        @UniqueConstraint(columnNames = {"work_project_series_id", "cycle_subspan_group_id", "schedule_version_id"})
 })
-public class ServiceProduct implements Comparable<ServiceProduct> {
+public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
 
     public static final String SERVICE_PRODUCT_GRAPH = "ServiceProduct.graph";
     @ManyToOne(fetch = FetchType.LAZY)
@@ -66,21 +66,21 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
     private Schedule schedule;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(
-            name = "service_product_cycle_id"
+            name = "work_project_series_id"
     )
-    private ServiceProductSeries serviceProductSeries;
+    private WorkProjectSeries workProjectSeries;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cycle_subspan_group_id")
     private CycleSubspanGroup cycleSubSpanGroup;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "provider_party_role_id")
     private ProviderRole providerRole;
-    @OneToMany(mappedBy = "serviceProduct", cascade = {CascadeType.ALL})
-    private List<ServiceProductDelivery> serviceProductDeliveries = new ArrayList<>();
-    protected ServiceProduct() {
+    @OneToMany(mappedBy = "workTaskSeries", cascade = {CascadeType.ALL})
+    private List<WorkTaskSeriesUnit> serviceProductDeliveries = new ArrayList<>();
+    protected WorkTaskSeries() {
     }
-    public ServiceProduct(CycleSubspanGroup cycleSubSpanGroup, ProviderRole providerRole, ServiceProductSeries serviceProductSeries) {
-        this.serviceProductSeries = serviceProductSeries;
+    public WorkTaskSeries(CycleSubspanGroup cycleSubSpanGroup, ProviderRole providerRole, WorkProjectSeries workProjectSeries) {
+        this.workProjectSeries = workProjectSeries;
         this.providerRole = providerRole;
         this.providerParty = providerRole.getParty();
         this.cycleSubSpanGroup = cycleSubSpanGroup;
@@ -133,19 +133,19 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
     /**
      * Deliveries must be cleared first.
      */
-    public List<ServiceProductDelivery> generateDeliveries() {
+    public List<WorkTaskSeriesUnit> generateDeliveries() {
         assert this.providerRole != null && this.cycleSubSpanGroup != null && this.schedule != null && serviceProductDeliveries.isEmpty();
-        List<ServiceProductDelivery> serviceProductDeliveryList = new ArrayList<>();
+        List<WorkTaskSeriesUnit> workTaskSeriesUnitList = new ArrayList<>();
         cycleSubSpanGroup.getCycleSubSpans()
                 .stream()
-                .map(cycleSubspan -> new ServiceProductDelivery(this, cycleSubspan))
-                .forEach(serviceProductDeliveryList::add);
-        setServiceProductDeliveries(serviceProductDeliveryList);
+                .map(cycleSubspan -> new WorkTaskSeriesUnit(this, cycleSubspan))
+                .forEach(workTaskSeriesUnitList::add);
+        setServiceProductDeliveries(workTaskSeriesUnitList);
         return new ArrayList<>(serviceProductDeliveries);
     }
 
-    public Set<ServiceProductDelivery> clearDeliveries() {
-        HashSet<ServiceProductDelivery> staleDeliveries = new HashSet<>();
+    public Set<WorkTaskSeriesUnit> clearDeliveries() {
+        HashSet<WorkTaskSeriesUnit> staleDeliveries = new HashSet<>();
         if (!serviceProductDeliveries.isEmpty()) {
             staleDeliveries.addAll(serviceProductDeliveries);
             serviceProductDeliveries.clear();
@@ -154,7 +154,7 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
     }
 
     @Override
-    public int compareTo(@NotNull ServiceProduct o) {
+    public int compareTo(@NotNull WorkTaskSeries o) {
             int cycleSubspanGroupComparison = this.getCycleSubspanGroup().compareTo(o.getCycleSubspanGroup());
         if (o.getServiceProductCycle().equals(this.getServiceProductCycle()))
             return cycleSubspanGroupComparison;
@@ -170,29 +170,29 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
 
     @Override
     public int hashCode() {
-        return Objects.hash(cycleSubSpanGroup, serviceProductSeries);
+        return Objects.hash(cycleSubSpanGroup, workProjectSeries);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof ServiceProduct that)) return false;
-        return cycleSubSpanGroup.equals(that.getCycleSubspanGroup()) && serviceProductSeries.equals(that.getServiceProductCycle());
+        if (!(o instanceof WorkTaskSeries that)) return false;
+        return cycleSubSpanGroup.equals(that.getCycleSubspanGroup()) && workProjectSeries.equals(that.getServiceProductCycle());
     }
 
-    public ServiceProductSeries getServiceProductCycle() {
-        return serviceProductSeries;
+    public WorkProjectSeries getServiceProductCycle() {
+        return workProjectSeries;
     }
 
-    protected void setServiceProductSeries(ServiceProductSeries serviceProductSeries) {
-        this.serviceProductSeries = serviceProductSeries;
+    protected void setServiceProductSeries(WorkProjectSeries workProjectSeries) {
+        this.workProjectSeries = workProjectSeries;
     }
 
-    public List<ServiceProductDelivery> getServiceProductDeliveries() {
+    public List<WorkTaskSeriesUnit> getServiceProductDeliveries() {
         return serviceProductDeliveries;
     }
 
-    protected void setServiceProductDeliveries(List<ServiceProductDelivery> serviceProductDeliveries) {
+    protected void setServiceProductDeliveries(List<WorkTaskSeriesUnit> serviceProductDeliveries) {
         this.serviceProductDeliveries = serviceProductDeliveries;
     }
 
@@ -207,7 +207,7 @@ public class ServiceProduct implements Comparable<ServiceProduct> {
     }
 
     public Set<CycleSubspan> getCycleSubspans() {
-        if (!serviceProductDeliveries.isEmpty()) return serviceProductDeliveries.stream().map(ServiceProductDelivery::getCycleSubspan).collect(Collectors.toCollection(TreeSet::new));
+        if (!serviceProductDeliveries.isEmpty()) return serviceProductDeliveries.stream().map(WorkTaskSeriesUnit::getCycleSubspan).collect(Collectors.toCollection(TreeSet::new));
         else return cycleSubSpanGroup.getCycleSubSpans();
     }
 }

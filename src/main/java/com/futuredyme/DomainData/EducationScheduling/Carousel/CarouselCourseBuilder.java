@@ -1,7 +1,7 @@
 package com.futuredyme.DomainData.EducationScheduling.Carousel;
 
 import com.futuredyme.Generic.Data.ServiceScheduling.Schema.Builder;
-import com.futuredyme.Generic.Data.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Generic.Data.Services.ServiceProductType;
 import com.futuredyme.DomainData.EducationScheduling.School.AllocationType;
 
@@ -28,7 +28,7 @@ public class CarouselCourseBuilder {
         return this;
     }
 
-    public ServiceProductSeriesSchema getCourse(){
+    public WorkProjectSeriesSchema getCourse(){
         return builder.build();
     }
 

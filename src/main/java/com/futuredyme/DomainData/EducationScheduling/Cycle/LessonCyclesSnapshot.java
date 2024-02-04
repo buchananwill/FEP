@@ -1,9 +1,9 @@
 package com.futuredyme.DomainData.EducationScheduling.Cycle;
 
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Generic.Data.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Generic.Data.Services.ServiceProductType;
-import com.futuredyme.Generic.Data.ServiceScheduling.ServiceProductSeries;
+import com.futuredyme.Generic.Data.ServiceScheduling.WorkProjectSeries;
 import com.futuredyme.Generic.Data.Models.CycleSubspanGroup;
 import com.futuredyme.Generic.Data.Models.CycleSubspan;
 
@@ -12,20 +12,20 @@ import java.util.stream.Collectors;
 
 public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
 
-    private final Set<ServiceProductSeries> serviceProductSeriessSnapshot;
-    private final Map<KnowledgeDomain, Map<CycleSubspan, Set<ServiceProductSeries>>> exclusionCacheSnapshot;
-    private final Map<KnowledgeDomain, Map<CycleSubspanGroup, Set<ServiceProductSeries>>> lessonTimeCycleOverlapCache = new HashMap<>();
+    private final Set<WorkProjectSeries> workProjectSeriessSnapshot;
+    private final Map<KnowledgeDomain, Map<CycleSubspan, Set<WorkProjectSeries>>> exclusionCacheSnapshot;
+    private final Map<KnowledgeDomain, Map<CycleSubspanGroup, Set<WorkProjectSeries>>> lessonTimeCycleOverlapCache = new HashMap<>();
 
     public LessonCyclesSnapshot(
-            Set<ServiceProductSeries> serviceProductSeriessSnapshot,
-            HashMap<KnowledgeDomain, Map<CycleSubspan, Set<ServiceProductSeries>>> exclusionCacheSnapshot
+            Set<WorkProjectSeries> workProjectSeriessSnapshot,
+            HashMap<KnowledgeDomain, Map<CycleSubspan, Set<WorkProjectSeries>>> exclusionCacheSnapshot
     ) {
-        this.serviceProductSeriessSnapshot = serviceProductSeriessSnapshot;
+        this.workProjectSeriessSnapshot = workProjectSeriessSnapshot;
         this.exclusionCacheSnapshot = exclusionCacheSnapshot;
     }
 
-    public boolean contains(ServiceProductSeries serviceProductSeries) {
-        return serviceProductSeriessSnapshot.contains(serviceProductSeries);
+    public boolean contains(WorkProjectSeries workProjectSeries) {
+        return workProjectSeriessSnapshot.contains(workProjectSeries);
     }
 
 
@@ -38,13 +38,13 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
     }
 
 @Override
-    public Set<ServiceProductSeries> getCycleOverlaps(KnowledgeDomain subject, CycleSubspanGroup cycleSubSpanGroup) {
-    Map<CycleSubspanGroup, Set<ServiceProductSeries>> subjectSpecificLessonTimeOverlaps = lessonTimeCycleOverlapCache.computeIfAbsent(subject, k -> new HashMap<>());
+    public Set<WorkProjectSeries> getCycleOverlaps(KnowledgeDomain subject, CycleSubspanGroup cycleSubSpanGroup) {
+    Map<CycleSubspanGroup, Set<WorkProjectSeries>> subjectSpecificLessonTimeOverlaps = lessonTimeCycleOverlapCache.computeIfAbsent(subject, k -> new HashMap<>());
     return subjectSpecificLessonTimeOverlaps.computeIfAbsent(cycleSubSpanGroup, k -> this.buildNewOverlapCache(subject, cycleSubSpanGroup));
     }
 
-    private Set<ServiceProductSeries> buildNewOverlapCache(KnowledgeDomain subject, CycleSubspanGroup cycleSubSpanGroup) {
-        Map<CycleSubspan, Set<ServiceProductSeries>> subjectExclusionCache = exclusionCacheSnapshot.computeIfAbsent(subject, k -> new HashMap<>());
+    private Set<WorkProjectSeries> buildNewOverlapCache(KnowledgeDomain subject, CycleSubspanGroup cycleSubSpanGroup) {
+        Map<CycleSubspan, Set<WorkProjectSeries>> subjectExclusionCache = exclusionCacheSnapshot.computeIfAbsent(subject, k -> new HashMap<>());
 
         return cycleSubSpanGroup.streamPeriods()
                 .map(timetablePeriod -> subjectExclusionCache.computeIfAbsent(timetablePeriod, k-> new HashSet<>()))
@@ -55,9 +55,9 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
 
     @Override
     public List<KnowledgeDomain> getAllSubjects() {
-        return serviceProductSeriessSnapshot.stream()
-                .map(ServiceProductSeries::getServiceProductCycleSchema)
-                .map(ServiceProductSeriesSchema::getServiceProductType)
+        return workProjectSeriessSnapshot.stream()
+                .map(WorkProjectSeries::getServiceProductCycleSchema)
+                .map(WorkProjectSeriesSchema::getServiceProductType)
                 .map(ServiceProductType::getKnowledgeDomain)
                 .collect(Collectors.toSet())
                 .stream().toList();
@@ -66,7 +66,7 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
     @Override
     public int getConcurrency(KnowledgeDomain subject, CycleSubspan cycleSubSpan) {
         Set<KnowledgeDomainBandwidthToken> tokenSet = new HashSet<>();
-        for (ServiceProductSeries lessonCycle : serviceProductSeriessSnapshot) {
+        for (WorkProjectSeries lessonCycle : workProjectSeriessSnapshot) {
             if (lessonCycle.getSubject().equals(subject)) {
                 if (lessonCycle.stream().anyMatch(timetablePeriod2 -> timetablePeriod2.equals(cycleSubSpan))) {
                     tokenSet.add(lessonCycle.getKnowledgeDomainBandwidthToken());

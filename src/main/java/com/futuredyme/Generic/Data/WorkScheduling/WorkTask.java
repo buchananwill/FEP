@@ -5,10 +5,10 @@ import com.futuredyme.DomainData.WorkshopScheduling.Logical.ReasonInterface;
 import com.futuredyme.Generic.Data.PhysicalAssets.Asset;
 import com.futuredyme.Generic.Data.Roles.Role;
 import com.futuredyme.Generic.Data.Roles.UserRole;
-import com.futuredyme.Generic.Data.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Generic.Data.Calendar.EventReason;
 import com.futuredyme.Generic.MetaData.Enums.AbstractionLevel;
-import com.futuredyme.Generic.MetaData.Types.WorkProjectType;
+import com.futuredyme.Generic.MetaData.Types.WorkTaskType;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
@@ -28,7 +28,7 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "service_product_series_schema_id")
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
-    private ServiceProductSeriesSchema serviceProductSeriesSchema;
+    private WorkProjectSeriesSchema workProjectSeriesSchema;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "target_asset_id", nullable = false)
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
@@ -65,11 +65,11 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
     public WorkTask() {
     }
 
-    public WorkTask(LocalDateTime dueDate, ServiceProductSeriesSchema serviceProductSeriesSchema, Asset targetAsset, UserRole creator, WorkTaskType workTaskType) {
+    public WorkTask(LocalDateTime dueDate, WorkProjectSeriesSchema workProjectSeriesSchema, Asset targetAsset, UserRole creator, WorkTaskType workTaskType) {
         this.workTaskType = workTaskType;
         this.dueDate = dueDate;
         this.createdDate = LocalDateTime.now();
-        this.serviceProductSeriesSchema = serviceProductSeriesSchema;
+        this.workProjectSeriesSchema = workProjectSeriesSchema;
         this.targetAsset = targetAsset;
         this.creator = creator;
     }
@@ -167,12 +167,12 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
         this.creator = creator;
     }
 
-    public ServiceProductSeriesSchema getServiceProductSeriesSchema() {
-        return serviceProductSeriesSchema;
+    public WorkProjectSeriesSchema getServiceProductSeriesSchema() {
+        return workProjectSeriesSchema;
     }
 
-    public void setServiceProductSeriesSchema(ServiceProductSeriesSchema serviceProductSeriesSchema) {
-        this.serviceProductSeriesSchema = serviceProductSeriesSchema;
+    public void setServiceProductSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
+        this.workProjectSeriesSchema = workProjectSeriesSchema;
     }
 
     public Asset getTargetAsset() {

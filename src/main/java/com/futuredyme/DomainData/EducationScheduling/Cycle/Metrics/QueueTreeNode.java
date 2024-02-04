@@ -3,7 +3,7 @@ package com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.Generic.Data.Models.CycleSubspanGroup;
-import com.futuredyme.Generic.Data.ServiceScheduling.ServiceProductSeries;
+import com.futuredyme.Generic.Data.ServiceScheduling.WorkProjectSeries;
 import com.futuredyme.Algorithms.HungarianAuction.Method.Assignment;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.*;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
@@ -62,7 +62,7 @@ public class QueueTreeNode {
     @JoinColumn(name = "build_metric_id", nullable = false)
     private BuildMetric buildMetric;
     @OneToMany(mappedBy = "queueTreeNode", cascade = {CascadeType.ALL})
-    private Set<ServiceProductCycleNodeLink> serviceProductSeriesNodeLinks = new HashSet<>();
+    private Set<WorkProjectSeriesNodeLink> serviceProductSeriesNodeLinks = new HashSet<>();
 
     public QueueTreeNode() {
     }
@@ -97,7 +97,7 @@ public class QueueTreeNode {
                 .forEach(serviceProductSeriesNodeLinks::add);
     }
 
-    private static List<ServiceProductCycleNodeLink> extractNodeLinkLists(TaskRequest<CycleFactory, CycleWorkerGrouping> taskRequest, Map<TaskSource<CycleFactory, CycleWorkerGrouping>, WorkerGrouping<CycleFactory, CycleWorkerGrouping>> collect) {
+    private static List<WorkProjectSeriesNodeLink> extractNodeLinkLists(TaskRequest<CycleFactory, CycleWorkerGrouping> taskRequest, Map<TaskSource<CycleFactory, CycleWorkerGrouping>, WorkerGrouping<CycleFactory, CycleWorkerGrouping>> collect) {
         if (collect.isEmpty()) return new ArrayList<>();
         TaskSource<CycleFactory, CycleWorkerGrouping> taskSource = taskRequest.getTaskSource();
         WorkerGrouping<CycleFactory, CycleWorkerGrouping> cycleFactoryWorkerGrouping = collect.get(taskSource);
@@ -105,9 +105,9 @@ public class QueueTreeNode {
 
         CycleSubspanGroup cycleSubspanGroup =  cycleFactoryWorkerGrouping.unboxWorkerGrouping(taskRequest).getCycleSubspanGroup();
 
-        List<ServiceProductCycleNodeLink> list = new ArrayList<>();
+        List<WorkProjectSeriesNodeLink> list = new ArrayList<>();
         for (CycleFactory cycleFactory : nodeLinks) {
-            List<ServiceProductCycleNodeLink> productCycleNodeLinks = cycleFactory.getServiceProductCycleNodeLinks(cycleSubspanGroup);
+            List<WorkProjectSeriesNodeLink> productCycleNodeLinks = cycleFactory.getServiceProductCycleNodeLinks(cycleSubspanGroup);
             list.addAll(productCycleNodeLinks);
         }
         return list;
@@ -188,20 +188,20 @@ public class QueueTreeNode {
         return this;
     }
 
-    public Set<ServiceProductCycleNodeLink> getServiceProductCycleNodeLinks() {
+    public Set<WorkProjectSeriesNodeLink> getServiceProductCycleNodeLinks() {
         return serviceProductSeriesNodeLinks;
     }
 
-    protected void setServiceProductCycleNodeLinks(Set<ServiceProductCycleNodeLink> serviceProductSeriesNodeLinks) {
+    protected void setServiceProductCycleNodeLinks(Set<WorkProjectSeriesNodeLink> serviceProductSeriesNodeLinks) {
         this.serviceProductSeriesNodeLinks = serviceProductSeriesNodeLinks;
     }
 
     @PrePersist
     public void prePersist() {
-        for (ServiceProductCycleNodeLink serviceProductSeriesNodeLink : getServiceProductCycleNodeLinks()) {
-            ServiceProductSeries serviceProductSeries = serviceProductSeriesNodeLink.getServiceProductCycle();
-            if (serviceProductSeries.getScheduleList().isEmpty()) {
-                serviceProductSeries.setScheduleAllProducts(this.getBuildMetric().getSchedule());
+        for (WorkProjectSeriesNodeLink serviceProductSeriesNodeLink : getServiceProductCycleNodeLinks()) {
+            WorkProjectSeries workProjectSeries = serviceProductSeriesNodeLink.getServiceProductCycle();
+            if (workProjectSeries.getScheduleList().isEmpty()) {
+                workProjectSeries.setScheduleAllProducts(this.getBuildMetric().getSchedule());
             }
         }
     }

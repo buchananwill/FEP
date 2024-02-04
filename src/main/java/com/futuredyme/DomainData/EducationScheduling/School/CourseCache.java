@@ -1,7 +1,7 @@
 package com.futuredyme.DomainData.EducationScheduling.School;
 
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Generic.Data.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
 
 import java.util.List;
@@ -9,13 +9,13 @@ import java.util.Set;
 
 public interface CourseCache {
 
-    ServiceProductSeriesSchema getCourse(KnowledgeLevel knowledgeLevel, String subjectName);
+    WorkProjectSeriesSchema getCourse(KnowledgeLevel knowledgeLevel, String subjectName);
 
-    Set<ServiceProductSeriesSchema> getObligatoryCourses(KnowledgeLevel knowledgeLevel);
+    Set<WorkProjectSeriesSchema> getObligatoryCourses(KnowledgeLevel knowledgeLevel);
 
     int getTeachersPerSubject(KnowledgeDomain subject);
 
-    Set<ServiceProductSeriesSchema> getOptionalCourses(KnowledgeLevel knowledgeLevel);
+    Set<WorkProjectSeriesSchema> getOptionalCourses(KnowledgeLevel knowledgeLevel);
 
     int getIndependentTutorGroupSize(KnowledgeLevel yearGroupProductCategory);
 
@@ -25,12 +25,12 @@ public interface CourseCache {
 
     List<Integer> getCarouselLessonAllocation(KnowledgeLevel yearGroupProductCategory);
 
-    int getBandwidthLimit(ServiceProductSeriesSchema serviceProductSeriesSchema);
+    int getBandwidthLimit(WorkProjectSeriesSchema workProjectSeriesSchema);
 
     Set<KnowledgeDomain> getAllSubjects();
 
     KnowledgeLevel getKnowledgeLevel(int academicLevelValue);
 
-    Set<ServiceProductSeriesSchema> getAllCourses();
+    Set<WorkProjectSeriesSchema> getAllCourses();
 
 }

@@ -4,7 +4,7 @@ import com.futuredyme.DomainData.EducationScheduling.School.CourseCache;
 import com.futuredyme.Generic.Data.Roles.UserRole;
 import com.futuredyme.Generic.Data.CarouselScheduling.CarouselOrder;
 import com.futuredyme.Generic.Data.CarouselScheduling.CarouselOrderItem;
-import com.futuredyme.Generic.Data.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 
@@ -69,30 +69,30 @@ public class RandomElectiveSubjects {
         CarouselOrder carouselOrder = new CarouselOrder(userRole);
         List<CarouselOrderItem> carouselOrderItems = carouselOrder.getOrderItems();
 
-        Set<ServiceProductSeriesSchema> optionalCourse = courseCache.getOptionalCourses(knowledgeLevel);
+        Set<WorkProjectSeriesSchema> optionalCourse = courseCache.getOptionalCourses(knowledgeLevel);
 
         int yearGroupInt = knowledgeLevel.getLevelOrdinal();
 
         switch (yearGroupInt) {
             case 9 -> {
-                List<ServiceProductSeriesSchema> serviceProductSeriesSchemaList = new ArrayList<>();
+                List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = new ArrayList<>();
 //                ServiceProductCycleSchema englishCourse = courseCache.getCourse(knowledgeLevel, AcademicConstants.ENGLISH);
 //                addToOrder(howMany + 1, carouselOrder, englishCourse);
-                for (ServiceProductSeriesSchema course : optionalCourse) {
+                for (WorkProjectSeriesSchema course : optionalCourse) {
                     String subjectName = course.getServiceProductType().getKnowledgeDomain().getName();
                     if (!GCSEpools.containsKey(subjectName))
                         continue;
                     for (int i = 0; i < GCSEpools.get(subjectName); i++) {
-                        serviceProductSeriesSchemaList.add(course);
+                        workProjectSeriesSchemaList.add(course);
                     }
                 }
-                Set<ServiceProductSeriesSchema> coursesToReturn = new HashSet<>();
-                Collections.shuffle(serviceProductSeriesSchemaList);
-                while (coursesToReturn.size() < optionalCourse.size() && !serviceProductSeriesSchemaList.isEmpty()) {
-                    ServiceProductSeriesSchema nextServiceProductSeriesSchema = serviceProductSeriesSchemaList.remove(0);
-                    if (!coursesToReturn.contains(nextServiceProductSeriesSchema)) {
-                        coursesToReturn.add(nextServiceProductSeriesSchema);
-                        addToOrder(howMany /* English is now extra */, carouselOrder, nextServiceProductSeriesSchema);
+                Set<WorkProjectSeriesSchema> coursesToReturn = new HashSet<>();
+                Collections.shuffle(workProjectSeriesSchemaList);
+                while (coursesToReturn.size() < optionalCourse.size() && !workProjectSeriesSchemaList.isEmpty()) {
+                    WorkProjectSeriesSchema nextWorkProjectSeriesSchema = workProjectSeriesSchemaList.remove(0);
+                    if (!coursesToReturn.contains(nextWorkProjectSeriesSchema)) {
+                        coursesToReturn.add(nextWorkProjectSeriesSchema);
+                        addToOrder(howMany /* English is now extra */, carouselOrder, nextWorkProjectSeriesSchema);
                     }
                 }
 
@@ -100,22 +100,22 @@ public class RandomElectiveSubjects {
             }
 
             case 10, 11 -> {
-                List<ServiceProductSeriesSchema> serviceProductSeriesSchemaList = new ArrayList<>();
-                for (ServiceProductSeriesSchema course : optionalCourse) {
+                List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = new ArrayList<>();
+                for (WorkProjectSeriesSchema course : optionalCourse) {
                     String subjectName = course.getServiceProductType().getKnowledgeDomain().getName();
                     if (!GCSEpools.containsKey(subjectName))
                         continue;
                     for (int i = 0; i < GCSEpools.get(subjectName); i++) {
-                        serviceProductSeriesSchemaList.add(course);
+                        workProjectSeriesSchemaList.add(course);
                     }
                 }
-                Set<ServiceProductSeriesSchema> coursesToReturn = new HashSet<>();
-                Collections.shuffle(serviceProductSeriesSchemaList);
-                while (coursesToReturn.size() < optionalCourse.size() && !serviceProductSeriesSchemaList.isEmpty()) {
-                    ServiceProductSeriesSchema nextServiceProductSeriesSchema = serviceProductSeriesSchemaList.remove(0);
-                    if (!coursesToReturn.contains(nextServiceProductSeriesSchema)) {
-                        coursesToReturn.add(nextServiceProductSeriesSchema);
-                        addToOrder(howMany, carouselOrder, nextServiceProductSeriesSchema);
+                Set<WorkProjectSeriesSchema> coursesToReturn = new HashSet<>();
+                Collections.shuffle(workProjectSeriesSchemaList);
+                while (coursesToReturn.size() < optionalCourse.size() && !workProjectSeriesSchemaList.isEmpty()) {
+                    WorkProjectSeriesSchema nextWorkProjectSeriesSchema = workProjectSeriesSchemaList.remove(0);
+                    if (!coursesToReturn.contains(nextWorkProjectSeriesSchema)) {
+                        coursesToReturn.add(nextWorkProjectSeriesSchema);
+                        addToOrder(howMany, carouselOrder, nextWorkProjectSeriesSchema);
                     }
                 }
 
@@ -123,7 +123,7 @@ public class RandomElectiveSubjects {
             }
             case 12, 13 -> {
                 // Build a weighted list of every course;
-                List<ServiceProductSeriesSchema> serviceProductSeriesSchemaList = new ArrayList<>();
+                List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = new ArrayList<>();
                 optionalCourse.forEach(course -> {
                             Map<String, Integer> mapContainingCourse = null;
                             String subjectName = course.getServiceProductType().getKnowledgeDomain().getName();
@@ -133,41 +133,41 @@ public class RandomElectiveSubjects {
                             if (mapContainingCourse != null) {
                                 if (subjectName.equalsIgnoreCase("maths")) subjectName = checkWhichKindOfMaths(course);
                                 for (int i = 0; i < mapContainingCourse.get(subjectName); i++) {
-                                    serviceProductSeriesSchemaList.add(course);
+                                    workProjectSeriesSchemaList.add(course);
                                 }
                             }
                         }
                 );
 
                 // Churn through the list until we get enough courses in our set.
-                Set<ServiceProductSeriesSchema> coursesToReturn = new LinkedHashSet<>();
-                Collections.shuffle(serviceProductSeriesSchemaList);
-                while (coursesToReturn.size() < optionalCourse.size() && !serviceProductSeriesSchemaList.isEmpty()) {
-                    ServiceProductSeriesSchema nextServiceProductSeriesSchema = serviceProductSeriesSchemaList.remove(0);
-                    String courseName = nextServiceProductSeriesSchema.getName();
-                    String domainName = nextServiceProductSeriesSchema.getKnowledgeDomain().getName();
-                    if (coursesToReturn.contains(nextServiceProductSeriesSchema)) continue;
-                    coursesToReturn.add(nextServiceProductSeriesSchema);
+                Set<WorkProjectSeriesSchema> coursesToReturn = new LinkedHashSet<>();
+                Collections.shuffle(workProjectSeriesSchemaList);
+                while (coursesToReturn.size() < optionalCourse.size() && !workProjectSeriesSchemaList.isEmpty()) {
+                    WorkProjectSeriesSchema nextWorkProjectSeriesSchema = workProjectSeriesSchemaList.remove(0);
+                    String courseName = nextWorkProjectSeriesSchema.getName();
+                    String domainName = nextWorkProjectSeriesSchema.getKnowledgeDomain().getName();
+                    if (coursesToReturn.contains(nextWorkProjectSeriesSchema)) continue;
+                    coursesToReturn.add(nextWorkProjectSeriesSchema);
                     if (domainName.equals(MATHS) && !courseName.contains("Further")) {
-                        serviceProductSeriesSchemaList.removeIf(course -> {
+                        workProjectSeriesSchemaList.removeIf(course -> {
                             String otherKnowledgeDomain = course.getKnowledgeDomain().getName();
                             return otherKnowledgeDomain.equals(MATHS);
                         });
                     } else if (domainName.equals(MATHS) && courseName.contains("Maths 1")) {
-                        serviceProductSeriesSchemaList.removeIf(course -> {
+                        workProjectSeriesSchemaList.removeIf(course -> {
                             String courseDescription = course.getName();
                             return courseDescription.contains(" " + MATHS) && !courseDescription.contains("Further");
                         });
-                        ServiceProductSeriesSchema fMaths2 = serviceProductSeriesSchemaList.stream().filter(course ->
+                        WorkProjectSeriesSchema fMaths2 = workProjectSeriesSchemaList.stream().filter(course ->
                                         course.getName().contains(AcademicConstants.FURTHER_MATHS_2))
                                 .findFirst().orElseThrow();
                         replaceNonFMathsSubject(howMany, coursesToReturn, fMaths2);
                     } else if (domainName.equals(MATHS) && courseName.contains("Maths 2")) {
-                        serviceProductSeriesSchemaList.removeIf(course -> {
+                        workProjectSeriesSchemaList.removeIf(course -> {
                             String otherCourseName = course.getName();
                             return otherCourseName.contains(" " + MATHS) && !otherCourseName.contains("Further");
                         });
-                        ServiceProductSeriesSchema fMaths1 = serviceProductSeriesSchemaList.stream().filter(course ->
+                        WorkProjectSeriesSchema fMaths1 = workProjectSeriesSchemaList.stream().filter(course ->
                                         course.getName().contains(AcademicConstants.FURTHER_MATHS_1))
                                 .findFirst().orElseThrow();
                         replaceNonFMathsSubject(howMany, coursesToReturn, fMaths1);
@@ -182,17 +182,17 @@ public class RandomElectiveSubjects {
         }
     }
 
-    private String checkWhichKindOfMaths(ServiceProductSeriesSchema serviceProductSeriesSchema) {
-        if (serviceProductSeriesSchema.getName().toLowerCase().contains("further maths 1"))
+    private String checkWhichKindOfMaths(WorkProjectSeriesSchema workProjectSeriesSchema) {
+        if (workProjectSeriesSchema.getName().toLowerCase().contains("further maths 1"))
             return AcademicConstants.FURTHER_MATHS_1;
-        if (serviceProductSeriesSchema.getName().toLowerCase().contains("further maths 2"))
+        if (workProjectSeriesSchema.getName().toLowerCase().contains("further maths 2"))
             return AcademicConstants.FURTHER_MATHS_2;
         else return MATHS;
     }
 
-    private void replaceNonFMathsSubject(int howMany, Set<ServiceProductSeriesSchema> coursesToReturn, ServiceProductSeriesSchema fMaths) {
+    private void replaceNonFMathsSubject(int howMany, Set<WorkProjectSeriesSchema> coursesToReturn, WorkProjectSeriesSchema fMaths) {
         if (coursesToReturn.size() <= howMany) {
-            Optional<ServiceProductSeriesSchema> courseNotMaths = coursesToReturn.stream().filter(course -> {
+            Optional<WorkProjectSeriesSchema> courseNotMaths = coursesToReturn.stream().filter(course -> {
                 String courseDescription = course.getName();
                 return !courseDescription.contains(AcademicConstants.FURTHER_MATHS_1) && !courseDescription.contains(AcademicConstants.FURTHER_MATHS_2);
             }).findFirst();
@@ -201,8 +201,8 @@ public class RandomElectiveSubjects {
         coursesToReturn.add(fMaths);
     }
 
-    private static void addToOrder(int howMany, CarouselOrder carouselOrder, ServiceProductSeriesSchema nextServiceProductSeriesSchema) {
-        CarouselOrderItem carouselOrderItem = new CarouselOrderItem(nextServiceProductSeriesSchema, carouselOrder);
+    private static void addToOrder(int howMany, CarouselOrder carouselOrder, WorkProjectSeriesSchema nextWorkProjectSeriesSchema) {
+        CarouselOrderItem carouselOrderItem = new CarouselOrderItem(nextWorkProjectSeriesSchema, carouselOrder);
 
         if (carouselOrder.getOrderItems().size() > howMany) {
             carouselOrderItem.setActive(false);

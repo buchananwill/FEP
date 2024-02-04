@@ -9,7 +9,7 @@ import com.futuredyme.Generic.Data.Roles.ProviderRole;
 import com.futuredyme.Generic.Data.Roles.ServiceCompetency;
 import com.futuredyme.Generic.Data.Models.CycleSubspan;
 import com.futuredyme.Generic.Data.ServiceScheduling.Schema.Builder;
-import com.futuredyme.Generic.Data.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.Validation.OutcomeBasedValidation;
@@ -189,7 +189,7 @@ public class RmWorkshopGenerator implements Consumer<Session> {
         int index = 0;
         for (ServiceProductType serviceProductType : serviceProductTypes) {
             String schemaName = serviceProductType.getName();
-            ServiceProductSeriesSchema schema = new Builder(serviceProductType)
+            WorkProjectSeriesSchema schema = new Builder(serviceProductType)
                     .setAllocationType(AllocationType.INDEPENDENT)
                     .setProviderBandwidth(1)
                     .setUserToProviderRatio(1F)

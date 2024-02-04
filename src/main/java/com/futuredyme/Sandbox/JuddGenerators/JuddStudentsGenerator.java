@@ -11,7 +11,7 @@ import com.futuredyme.Generic.Data.Roles.ProviderRole;
 import com.futuredyme.Generic.Data.Roles.ServiceRequirement;
 import com.futuredyme.Generic.Data.Roles.UserRole;
 import com.futuredyme.Generic.Data.CarouselScheduling.CarouselOrder;
-import com.futuredyme.Generic.Data.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Generic.Data.Services.ServiceProductType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
@@ -71,7 +71,7 @@ public class JuddStudentsGenerator {
                     .getResultList()
                     .forEach(serviceProductType -> knowledgeLevelServiceProductTypeHashMap.put(serviceProductType.getKnowledgeLevel(), serviceProductType));
 
-            List<ServiceProductSeriesSchema> serviceProductSeriesSchemaList = openSession.createSelectionQuery("from ServiceProductSeriesSchema ", ServiceProductSeriesSchema.class).getResultList();
+            List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = openSession.createSelectionQuery("from WorkProjectSeriesSchema ", WorkProjectSeriesSchema.class).getResultList();
 
 
 
@@ -83,7 +83,7 @@ public class JuddStudentsGenerator {
             int numberOfSixthFormPerYear = 280;
 
             Map<Integer, KnowledgeLevel> yearGroupServiceCategoryMap = this.yearGroupServiceCategoryMap;
-            JuddCourseCacheFromDatabase juddCourses = new JuddCourseCacheFromDatabase(serviceProductSeriesSchemaList);
+            JuddCourseCacheFromDatabase juddCourses = new JuddCourseCacheFromDatabase(workProjectSeriesSchemaList);
             Map<Integer, Organization> yearGroupCohortMap = this.yearGroupCohortMap;
             List<UserRole> allStudents = this.allStudents;
 
@@ -122,7 +122,7 @@ public class JuddStudentsGenerator {
             for (int i = 9; i < 14; i++) {
                 List<UserRole> userRoleList = new ArrayList<>(this.getStudentsInCohort(i));
                 int howMany = i == 10 || i == 11 ? 4 : 5;
-                Map<UserRole, List<ServiceProductSeriesSchema>> nextElectives = Utils.randomiseElectives(userRoleList, randomElectiveSubjects, yearGroupServiceCategoryMap.get(i), howMany, personElectiveRankingMap);
+                Map<UserRole, List<WorkProjectSeriesSchema>> nextElectives = Utils.randomiseElectives(userRoleList, randomElectiveSubjects, yearGroupServiceCategoryMap.get(i), howMany, personElectiveRankingMap);
 
             }
 

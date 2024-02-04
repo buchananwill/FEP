@@ -1,6 +1,6 @@
 package com.futuredyme.DomainData.EducationScheduling.Cycle;
 
-import com.futuredyme.Generic.Data.ServiceScheduling.ServiceProductSeries;
+import com.futuredyme.Generic.Data.ServiceScheduling.WorkProjectSeries;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
@@ -23,7 +23,7 @@ public class KnowledgeDomainBandwidthToken {
     private KnowledgeLevel knowledgeLevel;
     private Integer value;
     @OneToMany(mappedBy = "knowledgeDomainBandwidthToken", fetch = FetchType.LAZY)
-    private Collection<ServiceProductSeries> serviceProductSeries;
+    private Collection<WorkProjectSeries> workProjectSeries;
 
     public KnowledgeDomainBandwidthToken(UUID id, KnowledgeDomain knowledgeDomain, KnowledgeLevel knowledgeLevel, Integer value) {
         this.id = id;
@@ -89,11 +89,11 @@ public class KnowledgeDomainBandwidthToken {
 //                "value=" + value + ']';
     }
 
-    public Collection<ServiceProductSeries> getServiceProductCycles() {
-        return serviceProductSeries;
+    public Collection<WorkProjectSeries> getServiceProductCycles() {
+        return workProjectSeries;
     }
 
-    public void setServiceProductCycles(Collection<ServiceProductSeries> serviceProductSeries) {
-        this.serviceProductSeries = serviceProductSeries;
+    public void setServiceProductCycles(Collection<WorkProjectSeries> workProjectSeries) {
+        this.workProjectSeries = workProjectSeries;
     }
 }

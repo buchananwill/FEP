@@ -4,13 +4,13 @@ package com.futuredyme.ServiceLayers;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.BuildMetric;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.QueueTreeNode;
-import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleMetric;
-import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
+import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.WorkProjectSeriesMetric;
+import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Generic.Data.Calendar.*;
 import com.futuredyme.Generic.Data.CarouselScheduling.*;
 import com.futuredyme.Generic.Data.Party.*;
 import com.futuredyme.Generic.Data.WorkScheduling.WorkProject;
-import com.futuredyme.Generic.Data.WorkScheduling.WorkTaskType;
+import com.futuredyme.Generic.MetaData.Types.WorkTaskType;
 import com.futuredyme.Generic.MetaData.PartyRelationships.HierarchicalPartyRelationship;
 import com.futuredyme.Generic.MetaData.PartyRelationships.HierarchicalPartyRelationshipType;
 import com.futuredyme.Generic.MetaData.PartyRelationships.PartyRelationship;
@@ -23,7 +23,7 @@ import com.futuredyme.Generic.Data.Roles.*;
 import com.futuredyme.Generic.Data.Models.*;
 import com.futuredyme.Generic.Data.ServiceScheduling.Schema.DeliveryAllocation;
 import com.futuredyme.Generic.Data.ServiceScheduling.Schema.DeliveryAllocationSize;
-import com.futuredyme.Generic.Data.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Generic.Data.ServiceScheduling.*;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
@@ -107,16 +107,18 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(ProviderAvailability.class)
                 .addAnnotatedClass(PartyRole.class)
                 .addAnnotatedClass(Role.class)
-                .addAnnotatedClass(ServiceProduct.class)
+                .addAnnotatedClass(WorkTaskSeries.class)
                 .addAnnotatedClass(ServiceCategory.class)
-                .addAnnotatedClass(ServiceProductSeries.class)
-                .addAnnotatedClass(ServiceProductSeriesEnrollment.class)
-                .addAnnotatedClass(ServiceProductCycleMetric.class)
-                .addAnnotatedClass(ServiceProductCycleNodeLink.class)
-                .addAnnotatedClass(ServiceProductEnrollment.class)
-                .addAnnotatedClass(ServiceProduct.class)
-                .addAnnotatedClass(ServiceProductSeriesSchema.class)
-                .addAnnotatedClass(ServiceProductDelivery.class)
+                .addAnnotatedClass(WorkProjectSeries.class)
+                .addAnnotatedClass(WorkProjectSeriesEnrollment.class)
+                .addAnnotatedClass(WorkProjectSeriesMetric.class)
+                .addAnnotatedClass(WorkProjectSeriesNodeLink.class)
+                .addAnnotatedClass(WorkTaskSeriesUnitEnrollment.class)
+                .addAnnotatedClass(WorkTaskSeries.class)
+                .addAnnotatedClass(WorkProjectSeriesSchema.class)
+                .addAnnotatedClass(WorkTaskSeriesUnit.class)
+                .addAnnotatedClass(WorkTaskSeriesUnitPurchase.class)
+                .addAnnotatedClass(WorkProjectSeriesPurchase.class)
                 .addAnnotatedClass(ServiceProductType.class)
                 .addAnnotatedClass(ServiceProductTypeClosure.class)
                 .addAnnotatedClass(ServiceRequirement.class)

@@ -17,7 +17,7 @@ import java.util.UUID;
 import java.util.stream.Stream;
 
 @NamedEntityGraph(
-        name = ServiceProductSeriesSchema.GRAPH,
+        name = WorkProjectSeriesSchema.GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "lessonBandwidth"),
                 @NamedAttributeNode(value = "allocationType"),
@@ -30,7 +30,7 @@ import java.util.stream.Stream;
                         name = "subgraph.deliveryAllocations",
                         type = DeliveryAllocation.class,
                         attributeNodes = {
-                                @NamedAttributeNode(value = "serviceProductSeriesSchema"),
+                                @NamedAttributeNode(value = "workProjectSeriesSchema"),
                                 @NamedAttributeNode(value = "deliveryAllocationSize"),
                                 @NamedAttributeNode(value = "count")
                         }
@@ -71,21 +71,21 @@ import java.util.stream.Stream;
 )
 
 @Entity
-@Table(name = "service_product_series_schema")
+@Table(name = "work_project_series_schema")
 @NamedQueries({
-        @NamedQuery(name = "ServiceProductCycleSchema.findByIdSet", query = "select s from ServiceProductSeriesSchema s where s.id in :idSet"),
-        @NamedQuery(name = "ServiceProductCycleSchema.findByServiceProductType", query = "select s from ServiceProductSeriesSchema s where s.serviceProductType in :serviceProductTypeSet")
+        @NamedQuery(name = "ServiceProductCycleSchema.findByIdSet", query = "select s from WorkProjectSeriesSchema s where s.id in :idSet"),
+        @NamedQuery(name = "ServiceProductCycleSchema.findByServiceProductType", query = "select s from WorkProjectSeriesSchema s where s.serviceProductType in :serviceProductTypeSet")
 })
-public class ServiceProductSeriesSchema {
+public class WorkProjectSeriesSchema {
 
 
-    public static final String GRAPH = "serviceProductSeriesSchema";
+    public static final String GRAPH = "workProjectSeriesSchema";
     @Id
     private UUID id;
     private String name;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     private ServiceProductType serviceProductType;
-    @OneToMany(mappedBy = "serviceProductSeriesSchema", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     private List<DeliveryAllocation> deliveryAllocations = new ArrayList<>();
     private int lessonBandwidth = 1;
     private AllocationType allocationType = AllocationType.INDEPENDENT;
@@ -94,7 +94,7 @@ public class ServiceProductSeriesSchema {
     /**
      * Constructor for use by application logic, via Builder.
      */
-    protected ServiceProductSeriesSchema(ServiceProductType serviceProductType) {
+    protected WorkProjectSeriesSchema(ServiceProductType serviceProductType) {
         if (serviceProductType == null) {
             throw new IllegalArgumentException("Service Product Type must be provided.");
         }
@@ -105,7 +105,7 @@ public class ServiceProductSeriesSchema {
     /**
      * Constructor for Hibernate
      * */
-    protected ServiceProductSeriesSchema() {
+    protected WorkProjectSeriesSchema() {
     }
 
     /**
@@ -181,8 +181,8 @@ public class ServiceProductSeriesSchema {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof ServiceProductSeriesSchema serviceProductSeriesSchema)) return false;
-        return Objects.equals(id, serviceProductSeriesSchema.getId());
+        if (!(o instanceof WorkProjectSeriesSchema workProjectSeriesSchema)) return false;
+        return Objects.equals(id, workProjectSeriesSchema.getId());
     }
 
     @Override

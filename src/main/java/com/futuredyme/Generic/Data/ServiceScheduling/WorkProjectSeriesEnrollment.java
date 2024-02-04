@@ -10,11 +10,11 @@ import java.util.Objects;
 import java.util.Set;
 
 @Entity
-@Table(name = "service_product_cycle_enrollment"
+@Table(name = "work_project_series_enrollment"
 )
-public class ServiceProductSeriesEnrollment implements LongIdentifiable {
-    @OneToMany(mappedBy = "serviceProductSeriesEnrollment", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<ServiceProductEnrollment> serviceProductEnrollments = new LinkedHashSet<>();
+public class WorkProjectSeriesEnrollment implements LongIdentifiable {
+    @OneToMany(mappedBy = "workProjectSeriesEnrollment", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<WorkTaskSeriesUnitEnrollment> workTaskSeriesUnitEnrollments = new LinkedHashSet<>();
     @Id
     @GeneratedValue
     private Long id;
@@ -22,32 +22,32 @@ public class ServiceProductSeriesEnrollment implements LongIdentifiable {
     @JoinColumn(name = "user_party_role_id", nullable = false)
     private UserRole userRole;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    @JoinColumn(name = "service_product_cycle_id")
-    private ServiceProductSeries serviceProductSeries;
+    @JoinColumn(name = "work_project_series_id")
+    private WorkProjectSeries workProjectSeries;
     @Column(name = "thru_date")
     private LocalDate thruDate;
     @Column(name = "from_date")
     private LocalDate fromDate;
 
-    public ServiceProductSeriesEnrollment(UserRole userRole, ServiceProductSeries serviceProductSeries, LocalDate fromDate) {
+    public WorkProjectSeriesEnrollment(UserRole userRole, WorkProjectSeries workProjectSeries, LocalDate fromDate) {
         this.fromDate = fromDate;
-        this.serviceProductSeries = serviceProductSeries;
+        this.workProjectSeries = workProjectSeries;
         setUserPartyRole(userRole);
     }
 
-    public ServiceProductSeriesEnrollment() {
+    public WorkProjectSeriesEnrollment() {
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(userRole, serviceProductSeries, fromDate);
+        return Objects.hash(userRole, workProjectSeries, fromDate);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof ServiceProductSeriesEnrollment that)) return false;
-        return Objects.equals(userRole, that.getUserPartyRole()) && Objects.equals(serviceProductSeries, that.getServiceProductCycle()) && Objects.equals(fromDate, that.getFromDate());
+        if (!(o instanceof WorkProjectSeriesEnrollment that)) return false;
+        return Objects.equals(userRole, that.getUserPartyRole()) && Objects.equals(workProjectSeries, that.getServiceProductCycle()) && Objects.equals(fromDate, that.getFromDate());
     }
 
     public UserRole getUserPartyRole() {
@@ -56,9 +56,9 @@ public class ServiceProductSeriesEnrollment implements LongIdentifiable {
 
     protected void setUserPartyRole(UserRole userRole) {
         this.userRole = userRole;
-        serviceProductSeries.getServiceProducts().forEach(serviceProduct ->
-                        serviceProduct.getCycleSubspanGroup().getCycleSubSpans().forEach(cycleSubspan -> serviceProductEnrollments.add(
-                                new ServiceProductEnrollment(
+        workProjectSeries.getServiceProducts().forEach(serviceProduct ->
+                        serviceProduct.getCycleSubspanGroup().getCycleSubSpans().forEach(cycleSubspan -> workTaskSeriesUnitEnrollments.add(
+                                new WorkTaskSeriesUnitEnrollment(
                                         this,
                                         userRole,
                                         cycleSubspan,
@@ -69,12 +69,12 @@ public class ServiceProductSeriesEnrollment implements LongIdentifiable {
         );
     }
 
-    public ServiceProductSeries getServiceProductCycle() {
-        return serviceProductSeries;
+    public WorkProjectSeries getServiceProductCycle() {
+        return workProjectSeries;
     }
 
-    public void setServiceProductCycle(ServiceProductSeries serviceProductSeries) {
-        this.serviceProductSeries = serviceProductSeries;
+    public void setServiceProductCycle(WorkProjectSeries workProjectSeries) {
+        this.workProjectSeries = workProjectSeries;
     }
 
     public LocalDate getFromDate() {
@@ -85,12 +85,12 @@ public class ServiceProductSeriesEnrollment implements LongIdentifiable {
         this.fromDate = fromDate;
     }
 
-    public Set<ServiceProductEnrollment> getServiceProductEnrollments() {
-        return serviceProductEnrollments;
+    public Set<WorkTaskSeriesUnitEnrollment> getServiceProductEnrollments() {
+        return workTaskSeriesUnitEnrollments;
     }
 
-    public void setServiceProductEnrollments(Set<ServiceProductEnrollment> serviceProductEnrollments) {
-        this.serviceProductEnrollments = serviceProductEnrollments;
+    public void setServiceProductEnrollments(Set<WorkTaskSeriesUnitEnrollment> workTaskSeriesUnitEnrollments) {
+        this.workTaskSeriesUnitEnrollments = workTaskSeriesUnitEnrollments;
     }
 
     public LocalDate getThruDate() {

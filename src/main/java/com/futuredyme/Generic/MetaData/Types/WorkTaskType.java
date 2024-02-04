@@ -1,5 +1,6 @@
-package com.futuredyme.Generic.Data.WorkScheduling;
+package com.futuredyme.Generic.MetaData.Types;
 
+import com.futuredyme.Generic.Data.WorkScheduling.WorkTask;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 

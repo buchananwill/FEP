@@ -9,59 +9,59 @@ import java.util.UUID;
 
 public class Builder {
     private static final int DEFAULT_STUDENTS_PER_TEACHER = 30;
-    private final ServiceProductSeriesSchema serviceProductSeriesSchema;
+    private final WorkProjectSeriesSchema workProjectSeriesSchema;
 
     public Builder(ServiceProductType serviceType) {
-        this.serviceProductSeriesSchema = new ServiceProductSeriesSchema(serviceType);
-        this.serviceProductSeriesSchema.setUserToProviderRatio(DEFAULT_STUDENTS_PER_TEACHER);
-        this.serviceProductSeriesSchema.setId(UUID.randomUUID());
+        this.workProjectSeriesSchema = new WorkProjectSeriesSchema(serviceType);
+        this.workProjectSeriesSchema.setUserToProviderRatio(DEFAULT_STUDENTS_PER_TEACHER);
+        this.workProjectSeriesSchema.setId(UUID.randomUUID());
     }
 
     public Builder setDeliveryAllocation(List<Integer> tokens) {
-        this.serviceProductSeriesSchema.addDeliveryAllocations(tokens);
+        this.workProjectSeriesSchema.addDeliveryAllocations(tokens);
         return this;
     }
 
     public Builder setUserToProviderRatio(float studentsPerTeacher) {
-        serviceProductSeriesSchema.setUserToProviderRatio(studentsPerTeacher);
+        workProjectSeriesSchema.setUserToProviderRatio(studentsPerTeacher);
         return this;
     }
 
     public Builder setProviderBandwidth(int lessonBandwidth) {
-        serviceProductSeriesSchema.setProviderBandwidth(lessonBandwidth);
+        workProjectSeriesSchema.setProviderBandwidth(lessonBandwidth);
         return this;
     }
 
-    public ServiceProductSeriesSchema build() {
-        if (this.serviceProductSeriesSchema.getServiceProductType() == null) {
+    public WorkProjectSeriesSchema build() {
+        if (this.workProjectSeriesSchema.getServiceProductType() == null) {
             throw new IllegalArgumentException("Curriculum must be set before building a Course");
         }
-        if (this.serviceProductSeriesSchema.getDeliveryAllocationsPerCycle() < 1) {
+        if (this.workProjectSeriesSchema.getDeliveryAllocationsPerCycle() < 1) {
             throw new IllegalArgumentException("Period allocation must be at least one before building a Course");
         }
-        if (serviceProductSeriesSchema.getAllocationType() == AllocationType.INDEPENDENT) {
+        if (workProjectSeriesSchema.getAllocationType() == AllocationType.INDEPENDENT) {
         } else {
         }
 
 
-        serviceProductSeriesSchema.setName(
-                serviceProductSeriesSchema.getServiceProductType().getName() + " " + serviceProductSeriesSchema.getDeliveryAllocationsPerCycle() + " periods per cycle as: " + serviceProductSeriesSchema.getDeliveryAllocations());
+        workProjectSeriesSchema.setName(
+                workProjectSeriesSchema.getServiceProductType().getName() + " " + workProjectSeriesSchema.getDeliveryAllocationsPerCycle() + " periods per cycle as: " + workProjectSeriesSchema.getDeliveryAllocations());
 
-        return this.serviceProductSeriesSchema;
+        return this.workProjectSeriesSchema;
     }
 
 
     public ServiceProductType getServiceProductType() {
-        return serviceProductSeriesSchema.getServiceProductType();
+        return workProjectSeriesSchema.getServiceProductType();
     }
 
     public Builder setAllocationType(AllocationType allocationType) {
-        serviceProductSeriesSchema.setAllocationType(allocationType);
+        workProjectSeriesSchema.setAllocationType(allocationType);
         return this;
     }
 
     public KnowledgeLevel getKnowledgeLevel() {
-        return this.serviceProductSeriesSchema.getKnowledgeLevel();
+        return this.workProjectSeriesSchema.getKnowledgeLevel();
     }
 
 }

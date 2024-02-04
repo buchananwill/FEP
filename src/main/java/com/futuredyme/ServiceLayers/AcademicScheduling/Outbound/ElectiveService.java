@@ -3,7 +3,7 @@ package com.futuredyme.ServiceLayers.AcademicScheduling.Outbound;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.CarouselGroupDto;
 import com.futuredyme.Generic.Data.CarouselScheduling.*;
 import com.futuredyme.Generic.Data.Roles.UserRole;
-import com.futuredyme.Generic.Data.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.*;
 import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
 import org.hibernate.Session;
@@ -52,13 +52,13 @@ public class ElectiveService {
 
             Set<UUID> serviceProductSeriesSchemaUuidSet = getSchemaUuidSet(electiveRankingsFromUserRoleIds);
 
-            RootGraph<ServiceProductSeriesSchema> cycleSchemaRootGraph = session.createEntityGraph(ServiceProductSeriesSchema.class, "ServiceProductCycleSchemaAndServiceProductType");
+            RootGraph<WorkProjectSeriesSchema> cycleSchemaRootGraph = session.createEntityGraph(WorkProjectSeriesSchema.class, "ServiceProductCycleSchemaAndServiceProductType");
 
-            Map<UUID, ServiceProductSeriesSchema> idMap = session.createNamedQuery("ServiceProductCycleSchema.findByIdSet", ServiceProductSeriesSchema.class)
+            Map<UUID, WorkProjectSeriesSchema> idMap = session.createNamedQuery("ServiceProductCycleSchema.findByIdSet", WorkProjectSeriesSchema.class)
                     .setEntityGraph(cycleSchemaRootGraph, GraphSemantic.FETCH)
                     .setParameter("idSet", serviceProductSeriesSchemaUuidSet)
                     .stream().collect(Collectors.toMap(
-                            ServiceProductSeriesSchema::getId,
+                            WorkProjectSeriesSchema::getId,
                             schema -> schema
                     ));
 
@@ -87,7 +87,7 @@ public class ElectiveService {
     private static Set<UUID> getSchemaUuidSet(List<CarouselOrderItem> electiveRankingsFromUserRoleIds) {
         return electiveRankingsFromUserRoleIds.stream()
                 .map(CarouselOrderItem::getserviceProductSeriesSchema)
-                .map(ServiceProductSeriesSchema::getId)
+                .map(WorkProjectSeriesSchema::getId)
                 .collect(Collectors.toSet());
     }
 
@@ -110,7 +110,7 @@ public class ElectiveService {
 
     }
 
-    private List<ElectiveDTO> createElectiveDTOFlatList(Map<UUID, ServiceProductSeriesSchema> idMap, List<Carousel> carouselList, Map<Carousel, List<CarouselOrderItem>> orderItemsGroupedByCarousel) {
+    private List<ElectiveDTO> createElectiveDTOFlatList(Map<UUID, WorkProjectSeriesSchema> idMap, List<Carousel> carouselList, Map<Carousel, List<CarouselOrderItem>> orderItemsGroupedByCarousel) {
         Map<Integer, ElectiveDTO> responseMap = new HashMap<>();
         for (Carousel carousel : carouselList) {
             List<ElectiveDTO> intermediateList = new ArrayList<>();

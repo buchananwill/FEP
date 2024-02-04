@@ -2,15 +2,15 @@ package com.futuredyme.DomainData.EducationScheduling.Carousel;
 
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
-import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
+import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Generic.Data.CarouselScheduling.Carousel;
 import com.futuredyme.Generic.Data.Models.CycleSubspan;
 import com.futuredyme.Generic.Data.Models.CycleSubspanJoin;
-import com.futuredyme.Generic.Data.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.DomainData.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleAllocationCalculator;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleFactory;
-import com.futuredyme.Generic.Data.ServiceScheduling.ServiceProductSeries;
+import com.futuredyme.Generic.Data.ServiceScheduling.WorkProjectSeries;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.ServiceProductCycleCache;
 import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
@@ -42,8 +42,8 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
     private final TreeSet<TaskBatch<CycleFactory, CycleWorkerGrouping>> taskBatchTreeSet;
     private final Deque<TaskBatch<CycleFactory, CycleWorkerGrouping>> taskBatchBackwardsQueue = new ArrayDeque<>();
     private Deque<TaskBatch<CycleFactory, CycleWorkerGrouping>> taskBatchForwardsQueue = null;
-    public CarouselCycleFactory(ServiceProductSeriesSchema carouselServiceProductSeriesSchema, Carousel carousel, ServiceProductCycleCache cycleCache, TimetableQuery queryEngine) {
-        super(carouselServiceProductSeriesSchema, cycleCache, queryEngine);
+    public CarouselCycleFactory(WorkProjectSeriesSchema carouselWorkProjectSeriesSchema, Carousel carousel, ServiceProductCycleCache cycleCache, TimetableQuery queryEngine) {
+        super(carouselWorkProjectSeriesSchema, cycleCache, queryEngine);
         this.cycleFactories = extractSchemasOnCarousel(carousel)
                 .filter(Objects::nonNull)
                 .map(serviceProductSeriesSchema -> new CycleFactory(serviceProductSeriesSchema, cycleCache, queryEngine))
@@ -55,7 +55,7 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
         updateFactoryBandwidthFromSubscribersPerCategory();
     }
 
-    private Stream<ServiceProductSeriesSchema> extractSchemasOnCarousel(Carousel carousel) {
+    private Stream<WorkProjectSeriesSchema> extractSchemasOnCarousel(Carousel carousel) {
         return carousel.getCarouselCourses().stream()
                         .filter(serviceProductSeriesSchema -> carousel.getSubscribers().stream()
                                 .anyMatch(serviceProductSeriesOrderItem -> serviceProductSeriesOrderItem.isActive() && serviceProductSeriesOrderItem
@@ -279,25 +279,25 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
     }
 
     @Override
-    public ServiceProductSeries build() {
-        if (!this.serviceProductSeries.getCompletedStatus()) {
+    public WorkProjectSeries build() {
+        if (!this.workProjectSeries.getCompletedStatus()) {
             buildCarouselCycles();
         }
 
-        this.serviceProductSeries.setCompletedStatus(true);
+        this.workProjectSeries.setCompletedStatus(true);
 
-        return this.serviceProductSeries;
+        return this.workProjectSeries;
     }
 
-    public List<ServiceProductSeries> buildCarouselCycles() {
+    public List<WorkProjectSeries> buildCarouselCycles() {
         return cycleFactories.stream().map(CycleFactory::build).toList();
     }
 
     @Override
     public String toString() {
         return "CarouselFactory{" +
-                serviceProductSeries.getId() +
-                "; " + this.serviceProductSeries.getServiceProductCycleSchema().getKnowledgeLevel().toString() +
+                workProjectSeries.getId() +
+                "; " + this.workProjectSeries.getServiceProductCycleSchema().getKnowledgeLevel().toString() +
                 "}";
     }
 
@@ -393,8 +393,8 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
     }
 
     @Override
-    public List<ServiceProductCycleNodeLink> getServiceProductCycleNodeLinks(CycleSubspanGroup cycleSubspanGroup) {
-        List<ServiceProductCycleNodeLink> serviceProductSeriesNodeLinks = super.getServiceProductCycleNodeLinks(cycleSubspanGroup);
+    public List<WorkProjectSeriesNodeLink> getServiceProductCycleNodeLinks(CycleSubspanGroup cycleSubspanGroup) {
+        List<WorkProjectSeriesNodeLink> serviceProductSeriesNodeLinks = super.getServiceProductCycleNodeLinks(cycleSubspanGroup);
         cycleFactories.stream().map(cycleFactory -> cycleFactory.getServiceProductCycleNodeLinks(cycleSubspanGroup)).forEach(serviceProductSeriesNodeLinks::addAll);
         return serviceProductSeriesNodeLinks;
     }

@@ -3,7 +3,7 @@ package com.futuredyme.DomainData.EducationScheduling.DataAnalysis;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.*;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.DomainData.EducationScheduling.Boxes.*;
-import com.futuredyme.Generic.Data.ServiceScheduling.ServiceProductSeries;
+import com.futuredyme.Generic.Data.ServiceScheduling.WorkProjectSeries;
 import com.futuredyme.Generic.Data.Models.Cycle;
 import com.futuredyme.Generic.Data.Models.CycleSubspan;
 import com.futuredyme.Generic.Timetables.Functions.TimetableQuery;
@@ -40,8 +40,8 @@ public class Benchmark {
 
         ArrayList<TessellationBox<CycleFactory, CycleWorkerGrouping>> masterTeacherBoxList = new ArrayList<>();
 
-        Map<KnowledgeDomain, Set<ServiceProductSeries>> groupedCycles = cycleRegistry.stream()
-                .collect(Collectors.groupingBy(ServiceProductSeries::getSubject, Collectors.toSet()
+        Map<KnowledgeDomain, Set<WorkProjectSeries>> groupedCycles = cycleRegistry.stream()
+                .collect(Collectors.groupingBy(WorkProjectSeries::getSubject, Collectors.toSet()
                         )
                 );
 
@@ -52,26 +52,26 @@ public class Benchmark {
 
             if (nonBenchmarkedSubjects.contains(key.getName())) continue;
 
-            Set<ServiceProductSeries> nextSubjectSet = groupedCycles.get(key);
+            Set<WorkProjectSeries> nextSubjectSet = groupedCycles.get(key);
 
             Set<KnowledgeDomainBandwidthToken> tokenSet = new HashSet<>();
 
-            List<ServiceProductSeries> cyclesList = new ArrayList<>(nextSubjectSet);
-            List<ServiceProductSeries> serviceProductSeriesSet = nextSubjectSet.stream()
+            List<WorkProjectSeries> cyclesList = new ArrayList<>(nextSubjectSet);
+            List<WorkProjectSeries> workProjectSeriesSet = nextSubjectSet.stream()
                     .filter(lessonCycle -> lessonCycle.getKnowledgeDomainBandwidthToken().getValue() > 0)
                     .toList();
-            for (ServiceProductSeries serviceProductSeries : serviceProductSeriesSet
+            for (WorkProjectSeries workProjectSeries : workProjectSeriesSet
             ) {
-                KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken = serviceProductSeries.getKnowledgeDomainBandwidthToken();
+                KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken = workProjectSeries.getKnowledgeDomainBandwidthToken();
                 if (!tokenSet.contains(knowledgeDomainBandwidthToken)) {
                 float requiredTeachersNumber = knowledgeDomainBandwidthToken.getValue();
                 for (int teacher = 1; teacher < requiredTeachersNumber; teacher++) {
-                    cyclesList.add(serviceProductSeries.shallowCopyThisCycle());
+                    cyclesList.add(workProjectSeries.shallowCopyThisCycle());
                 }
                 tokenSet.add(knowledgeDomainBandwidthToken);
                 }
             }
-            logger.info("Number of periods in " + cyclesList.size() + " " + key + " cycles: " + cyclesList.stream().mapToInt(ServiceProductSeries::getSize).sum());
+            logger.info("Number of periods in " + cyclesList.size() + " " + key + " cycles: " + cyclesList.stream().mapToInt(WorkProjectSeries::getSize).sum());
             List<CanTessellate<CycleFactory, CycleWorkerGrouping>> nextUntessellatedList = new ArrayList<>();
             cyclesList.stream().map(CycleTessellatable::new).forEach(nextUntessellatedList::add);
             TessellationSolver<CycleFactory, CycleWorkerGrouping> myFirstTessellator = new CycleBoxTessellator(queryEngine);

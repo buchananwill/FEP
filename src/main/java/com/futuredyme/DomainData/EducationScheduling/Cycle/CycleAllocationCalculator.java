@@ -54,10 +54,10 @@ public class CycleAllocationCalculator implements AllocationCostCalculator{
 
 
         PhaseCostFunction phaseCostFunction = new PhaseCostFunction(cycleFactory, this.allocationData.getTimetableQuery());
-        DeltaOverlapCostFunction deltaOverlapCostFunction = new DeltaOverlapCostFunction(cycleFactory.serviceProductSeries, allocationData.getLessonCycles().getRegistrySnapshot(), teachersPerSubject,10D );
+        DeltaOverlapCostFunction deltaOverlapCostFunction = new DeltaOverlapCostFunction(cycleFactory.workProjectSeries, allocationData.getLessonCycles().getRegistrySnapshot(), teachersPerSubject,10D );
         SubjectConcurrencyLimitFunction subjectConcurrencyLimitFunction = new SubjectConcurrencyLimitFunction(
                 allocationData.getLessonCycles().getRegistrySnapshot(),
-                cycleFactory.serviceProductSeries.getSubject(),
+                cycleFactory.workProjectSeries.getSubject(),
                 allocationData.getCoursePresets().getBandwidthLimit(cycleFactory.getServiceProductCycleSchema()),
                 cycleFactory.getTotalTaskBandwidth()
                 );

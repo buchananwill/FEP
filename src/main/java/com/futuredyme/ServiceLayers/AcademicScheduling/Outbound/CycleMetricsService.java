@@ -3,13 +3,13 @@ package com.futuredyme.ServiceLayers.AcademicScheduling.Outbound;
 
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.BuildMetric;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.QueueTreeNode;
-import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleMetric;
-import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
+import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.WorkProjectSeriesMetric;
+import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.DomainData.EducationScheduling.School.BuildTimetableFromDatabase;
 import com.futuredyme.Generic.Data.Models.CycleSubspan;
 import com.futuredyme.Generic.Data.Models.CycleSubspanGroup;
 import com.futuredyme.Generic.Data.Models.CycleSubspanJoin;
-import com.futuredyme.Generic.Data.ServiceScheduling.ServiceProductSeries;
+import com.futuredyme.Generic.Data.ServiceScheduling.WorkProjectSeries;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.*;
 import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
 import org.hibernate.Session;
@@ -44,13 +44,13 @@ public class CycleMetricsService {
 
             Set<UUID> qTreeNodeIdSet = queueTreeNodeList.stream().map(QueueTreeNode::getId).collect(Collectors.toSet());
 
-            List<ServiceProductCycleNodeLink> nodeLinksByQueueTreeNodeIds = HibernateQuery.findNodeLinksByQueueTreeNodeIds(session, qTreeNodeIdSet);
+            List<WorkProjectSeriesNodeLink> nodeLinksByQueueTreeNodeIds = HibernateQuery.findNodeLinksByQueueTreeNodeIds(session, qTreeNodeIdSet);
 
-            Set<UUID> serviceProductSeriesIdSet = nodeLinksByQueueTreeNodeIds.stream().map(ServiceProductCycleNodeLink::getServiceProductCycle).map(ServiceProductSeries::getId).collect(Collectors.toSet());
+            Set<UUID> serviceProductSeriesIdSet = nodeLinksByQueueTreeNodeIds.stream().map(WorkProjectSeriesNodeLink::getServiceProductCycle).map(WorkProjectSeries::getId).collect(Collectors.toSet());
 
-            List<ServiceProductSeries> serviceProductSeriessById = HibernateQuery.findServiceProductCyclesById(session, serviceProductSeriesIdSet);
+            List<WorkProjectSeries> workProjectSeriessById = HibernateQuery.findServiceProductCyclesById(session, serviceProductSeriesIdSet);
 
-            Map<QueueTreeNode, List<ServiceProductCycleNodeLink>> queueTreeNodeListMap = nodeLinksByQueueTreeNodeIds.stream().collect(Collectors.groupingBy(ServiceProductCycleNodeLink::getQueueTreeNode));
+            Map<QueueTreeNode, List<WorkProjectSeriesNodeLink>> queueTreeNodeListMap = nodeLinksByQueueTreeNodeIds.stream().collect(Collectors.groupingBy(WorkProjectSeriesNodeLink::getQueueTreeNode));
 
 
             List<QueueTreeNodeDto> queueTreeNodeDtoList = queueTreeNodeListMap.entrySet().stream().sorted(Comparator.comparing(entry -> entry.getKey().getNodeNumber())).map(QueueTreeNodeDto::extractQtreeNodeDto).toList();
@@ -102,10 +102,10 @@ public class CycleMetricsService {
         List<NameIdStringTuple> responseList = new ArrayList<>();
         try (Session session = sessionFactory.openSession()) {
 
-            List<ServiceProductCycleMetric> serviceProductSeriesMetrics = HibernateQuery.findServiceProductCycleMetricsByScheduleId(scheduleId, session);
-            Map<ServiceProductSeries, List<ServiceProductCycleMetric>> filteredCycleMetricsByServiceProductCycleId = serviceProductSeriesMetrics.stream()
+            List<WorkProjectSeriesMetric> serviceProductSeriesMetrics = HibernateQuery.findServiceProductCycleMetricsByScheduleId(scheduleId, session);
+            Map<WorkProjectSeries, List<WorkProjectSeriesMetric>> filteredCycleMetricsByServiceProductCycleId = serviceProductSeriesMetrics.stream()
                     .collect(Collectors.groupingBy(
-                            ServiceProductCycleMetric::getServiceProductCycle)
+                            WorkProjectSeriesMetric::getServiceProductCycle)
                     )
                     .entrySet().stream()
                     .filter(uuidListEntry -> uuidListEntry.getValue().stream()
@@ -125,14 +125,14 @@ public class CycleMetricsService {
         LessonCycleMetricSummaryDTO lessonCycleMetricSummaryDTO = null;
 
         try (Session session = sessionFactory.openSession()) {
-            RootGraph<ServiceProductCycleMetric> entityGraph = session.createEntityGraph(ServiceProductCycleMetric.class, ServiceProductCycleMetric.GRAPH);
-            List<ServiceProductCycleMetric> serviceProductSeriesMetrics = session.createSelectionQuery("from ServiceProductCycleMetric spcm " +
-                            "join ServiceProductSeries spc on spcm.serviceProductSeries = spc " +
-                            "where spc.id = :id", ServiceProductCycleMetric.class)
+            RootGraph<WorkProjectSeriesMetric> entityGraph = session.createEntityGraph(WorkProjectSeriesMetric.class, WorkProjectSeriesMetric.GRAPH);
+            List<WorkProjectSeriesMetric> serviceProductSeriesMetrics = session.createSelectionQuery("from WorkProjectSeriesMetric spcm " +
+                            "join WorkProjectSeries spc on spcm.serviceProductSeries = spc " +
+                            "where spc.id = :id", WorkProjectSeriesMetric.class)
                     .setParameter("id", UUID.fromString(lessonCycleId))
                     .setEntityGraph(entityGraph, GraphSemantic.FETCH)
                     .getResultList();
-            Set<Integer> cycleSubspanGroupIdSet = serviceProductSeriesMetrics.stream().map(ServiceProductCycleMetric::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
+            Set<Integer> cycleSubspanGroupIdSet = serviceProductSeriesMetrics.stream().map(WorkProjectSeriesMetric::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
             List<CycleSubspanJoin> cycleSubspanJoinsByGroupIds = HibernateQuery.findCycleSubspanJoinsByGroupIds(session, cycleSubspanGroupIdSet);
             Map<CycleSubspanGroup, List<CycleSubspan>> cycleSubspanGroupListMap = new HashMap<>();
             cycleSubspanJoinsByGroupIds.stream().distinct().forEach(cycleSubspanJoin -> {

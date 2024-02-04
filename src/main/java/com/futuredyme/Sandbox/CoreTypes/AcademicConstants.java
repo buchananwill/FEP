@@ -119,17 +119,17 @@ public class AcademicConstants {
     public static final String PERSONNAMEJOIN_TABLE_NAME = "person_name_join";
     public static final String SERVICEPRODUCTCYCLEMETRIC_COLUMN_ID_NAME = "id";
     public static final String SERVICEPRODUCTCYCLEMETRIC_COLUMN_INFINITYCOSTCOUNT_NAME = "infinity_cost_count";
-    public static final String SERVICEPRODUCTCYCLEMETRIC_TABLE_NAME = "service_product_cycle_metric";
+    public static final String SERVICEPRODUCTCYCLEMETRIC_TABLE_NAME = "work_project_series_metric";
     public static final String QUEUETREEMETRIC_COLUMN_NODENUMBER_NAME = "node_number";
     public static final String QUEUETREENODE_COLUMN_TASKSIZE_NAME = "task_size";
     public static final String QUEUETREENODE_COLUMN_DEGREEOFNESTING_NAME = "degree_of_nesting";
-    public static final String SERVICEPRODUCTCYCLENODELINK_TABLE_NAME = "service_product_cycle_node_link";
+    public static final String SERVICEPRODUCTCYCLENODELINK_TABLE_NAME = "work_project_series_node_link";
     public static final String QUEUETREENODE_COLUMN_SUCCESSCOUNT_NAME = "success_count";
     public static final String QUEUETREENODE_COLUMN_FAILURECOUNT_NAME = "failure_count";
     public static final String QUEUETREENODE_TABLE_NAME = "queue_tree_node";
     public static final String BUILDMETRIC_COLUMN_TOTALAUCTIONS_NAME = "total_auctions";
     public static final String BUILDMETRIC_COLUMN_FINALSTATE_NAME = "final_state";
-    public static final String SERVICEPRODUCTCYCLENODELINK_COLUMN_SERVICEPRODUCTCYCLETOSTRING_NAME = "service_product_cycle_to_string";
+    public static final String SERVICEPRODUCTCYCLENODELINK_COLUMN_SERVICEPRODUCTCYCLETOSTRING_NAME = "work_project_series_to_string";
     public static final String SERVICEPRODUCTCYCLEINFINITYCOUNT_COLUMN_FINITECOSTCOUNT_NAME = "finite_cost_count";
     public static final String QUEUETREENODE_COLUMN_ID_NAME = "id";
 

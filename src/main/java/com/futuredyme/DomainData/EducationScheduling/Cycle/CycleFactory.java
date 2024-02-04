@@ -1,13 +1,13 @@
 package com.futuredyme.DomainData.EducationScheduling.Cycle;
 
-import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleMetric;
-import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
+import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.WorkProjectSeriesMetric;
+import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Generic.Data.ServiceScheduling.Schema.DeliveryAllocation;
-import com.futuredyme.Generic.Data.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.DomainData.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.AllocationCostFunctions.AllocationCostFunction;
-import com.futuredyme.Generic.Data.ServiceScheduling.ServiceProductSeries;
+import com.futuredyme.Generic.Data.ServiceScheduling.WorkProjectSeries;
 import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.*;
@@ -33,13 +33,13 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
 
     static private final ConcurrentHashMap<KnowledgeDomain, AtomicInteger> serviceProductBasisLessonCounterMap = new ConcurrentHashMap<>();
 
-    protected final ServiceProductSeries serviceProductSeries;
+    protected final WorkProjectSeries workProjectSeries;
 
     protected final CycleTessellatable cycleTessellatable;
 
     protected final EntryTokenManager<CycleFactory, CycleWorkerGrouping> tokenManager = new EntryTokenManager<>(this);
     private final ServiceProductCycleCache cyclesRegistry;
-    private final ServiceProductSeriesSchema serviceProductSeriesSchema;
+    private final WorkProjectSeriesSchema workProjectSeriesSchema;
     private final Deque<CycleSubspan> idealPeriods = new ArrayDeque<>();
     private final Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> unusedWorkerDomains = new HashSet<>();
     private final Map<CycleSubspanGroup, Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>>> usedDomainMap = new HashMap<>();
@@ -52,13 +52,13 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
     private boolean costConstraints = true;
     private boolean domainConstraint = true;
 
-    public List<ServiceProductCycleMetric> getCycleSubspanGroupCostCounts() {
+    public List<WorkProjectSeriesMetric> getCycleSubspanGroupCostCounts() {
         HashSet<CycleSubspanGroup> cycleSubspanGroups = new HashSet<>(cycleSubspanGroupInfinityCountMap.keySet());
         cycleSubspanGroups.addAll(cycleSubspanGroupFiniteCountMap.keySet());
         return cycleSubspanGroups.stream().map(cycleSubspanGroup -> {
             Integer finiteCount = Optional.ofNullable(cycleSubspanGroupFiniteCountMap.get(cycleSubspanGroup)).orElse(0);
             Integer infinityCount = Optional.ofNullable(cycleSubspanGroupInfinityCountMap.get(cycleSubspanGroup)).orElse(0);
-            return new ServiceProductCycleMetric(this.serviceProductSeries, cycleSubspanGroup, finiteCount, infinityCount);
+            return new WorkProjectSeriesMetric(this.workProjectSeries, cycleSubspanGroup, finiteCount, infinityCount);
         }).toList();
 
     }
@@ -66,13 +66,13 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
     private final Map<CycleSubspanGroup, Integer> cycleSubspanGroupInfinityCountMap = new HashMap<>();
     private final Map<CycleSubspanGroup, Integer> cycleSubspanGroupFiniteCountMap = new HashMap<>();
 
-    public CycleFactory(ServiceProductSeriesSchema serviceProductSeriesSchema, ServiceProductCycleCache cyclesRegistry, TimetableQuery queryEngine) {
-        this.serviceProductSeriesSchema = serviceProductSeriesSchema;
+    public CycleFactory(WorkProjectSeriesSchema workProjectSeriesSchema, ServiceProductCycleCache cyclesRegistry, TimetableQuery queryEngine) {
+        this.workProjectSeriesSchema = workProjectSeriesSchema;
         this.cyclesRegistry = cyclesRegistry;
 
         this.timetableQuery = queryEngine;
-        this.serviceProductSeries = new ServiceProductSeries(serviceProductSeriesSchema);
-        cyclesRegistry.addEntry(this.serviceProductSeries);
+        this.workProjectSeries = new WorkProjectSeries(workProjectSeriesSchema);
+        cyclesRegistry.addEntry(this.workProjectSeries);
 
 
 
@@ -80,11 +80,11 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
         setRequiredLessons();
 
 
-        cycleTessellatable = new CycleTessellatable(serviceProductSeries);
+        cycleTessellatable = new CycleTessellatable(workProjectSeries);
     }
 
     private void setRequiredLessons() {
-        List<DeliveryAllocation> deliveryAllocations = serviceProductSeriesSchema.getDeliveryAllocations();
+        List<DeliveryAllocation> deliveryAllocations = workProjectSeriesSchema.getDeliveryAllocations();
         List<EntryToken<CycleFactory, CycleWorkerGrouping>> lessonsTokens = deliveryAllocations.stream().flatMap(deliveryAllocation -> Stream.generate(() -> new EntryToken<CycleFactory, CycleWorkerGrouping>(deliveryAllocation.getSize())).limit(deliveryAllocation.getCount())).toList();
         tokenManager.addAll(lessonsTokens);
 
@@ -93,19 +93,19 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
         }
         setIdealPeriods(tokenManager.getUnusedTokens().stream().map(EntryToken::size).toList());
         int totalAuctionTokenValue = tokenManager.getUnusedTokensValue();
-        if (totalAuctionTokenValue != serviceProductSeriesSchema.getDeliveryAllocationsPerCycle())
+        if (totalAuctionTokenValue != workProjectSeriesSchema.getDeliveryAllocationsPerCycle())
             throw new IllegalStateException("Not enough tokens were generated to begin with!");
 
 
         setProviderBandwidth(new KnowledgeDomainBandwidthToken(
                 UUID.randomUUID(),
-                serviceProductSeriesSchema.getServiceProductType().getKnowledgeDomain(),
-                serviceProductSeriesSchema.getServiceProductType().getKnowledgeLevel(),
-                serviceProductSeriesSchema.getDefaultSchemaBandwidth()));
+                workProjectSeriesSchema.getServiceProductType().getKnowledgeDomain(),
+                workProjectSeriesSchema.getServiceProductType().getKnowledgeLevel(),
+                workProjectSeriesSchema.getDefaultSchemaBandwidth()));
     }
 
     private void setIdealPeriods(List<Integer> lessonAllocationTokens) {
-        KnowledgeDomain subject = serviceProductSeries.getSubject();
+        KnowledgeDomain subject = workProjectSeries.getSubject();
         AtomicInteger atomicInteger = serviceProductBasisLessonCounterMap.computeIfAbsent(subject, k -> new AtomicInteger());
         for (int idealLessonIndex = 0; idealLessonIndex < lessonAllocationTokens.size(); idealLessonIndex++) {
             idealPeriods.add(timetableQuery.getIdealPeriod(atomicInteger.getAndIncrement()));
@@ -113,7 +113,7 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
     }
 
     public void setProviderBandwidth(KnowledgeDomainBandwidthToken providerBandwidth) {
-        this.serviceProductSeries.setKnowledgeDomainBandwidthToken(providerBandwidth);
+        this.workProjectSeries.setKnowledgeDomainBandwidthToken(providerBandwidth);
     }
 
     public boolean isDomainConstraint() {
@@ -168,7 +168,7 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
             }
         }
         CycleSubspanGroup cycleSubSpanGroup = workerGrouping.unboxWorkerGrouping(taskRequest).getCycleSubspanGroup();
-        cyclesRegistry.addLessonToCycle(cycleSubSpanGroup, serviceProductSeries);
+        cyclesRegistry.addLessonToCycle(cycleSubSpanGroup, workProjectSeries);
         removeDomainAvailability(cycleSubSpanGroup);
 
         // TODO SORT OUT FIXED CYCLE CREATION TO AVOID BACK DOOR BUGS.
@@ -199,7 +199,7 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
     @Override
     public void recallWorkerGrouping(@NotNull WorkerGrouping<CycleFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<CycleFactory, CycleWorkerGrouping> taskRequest) {
         CycleSubspanGroup cycleSubSpanGroup = workerGrouping.unboxWorkerGrouping(taskRequest).getCycleSubspanGroup();
-        cyclesRegistry.removeLessonFromCycle(cycleSubSpanGroup, this.serviceProductSeries);
+        cyclesRegistry.removeLessonFromCycle(cycleSubSpanGroup, this.workProjectSeries);
 
         tokenManager.undoCompletedToken(taskRequest);
 
@@ -216,13 +216,13 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
     @Override
     public int getTotalTaskBandwidth() {
         if (boxToConstrainCycle == null) return 1;
-        return serviceProductSeries.getKnowledgeDomainBandwidthToken().getValue();
+        return workProjectSeries.getKnowledgeDomainBandwidthToken().getValue();
     }
 
     @Override
     public int getMaxTaskBandwidth() {
         if (boxToConstrainCycle == null) return 1;
-        return serviceProductSeries.getKnowledgeDomainBandwidthToken().getValue();
+        return workProjectSeries.getKnowledgeDomainBandwidthToken().getValue();
     }
 
     @Override
@@ -264,40 +264,40 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
     }
 
     @SchedulingLogic.SchedulingConstraint("Hard: Cannot build incomplete cycles.")
-    public ServiceProductSeries build() {
-        if (!this.serviceProductSeries.getCompletedStatus()) {
+    public WorkProjectSeries build() {
+        if (!this.workProjectSeries.getCompletedStatus()) {
 
-            if (serviceProductSeriesSchema.getDeliveryAllocationsPerCycle() != serviceProductSeries.getAllCycleSubspans().size())
+            if (workProjectSeriesSchema.getDeliveryAllocationsPerCycle() != workProjectSeries.getAllCycleSubspans().size())
                 throw new IllegalStateException(
                         "Cannot build " +
-                                this.serviceProductSeries +
+                                this.workProjectSeries +
                                 " insufficient periods have been allocated."
                 );
-            this.serviceProductSeries.setCompletedStatus(true);
+            this.workProjectSeries.setCompletedStatus(true);
         }
-        return this.serviceProductSeries;
+        return this.workProjectSeries;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(serviceProductSeries);
+        return Objects.hash(workProjectSeries);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof CycleFactory cycleFactory)) return false;
-        return Objects.equals(serviceProductSeries, cycleFactory.getServiceProductCycle());
+        return Objects.equals(workProjectSeries, cycleFactory.getServiceProductCycle());
     }
 
-    protected ServiceProductSeries getServiceProductCycle() {
-        return serviceProductSeries;
+    protected WorkProjectSeries getServiceProductCycle() {
+        return workProjectSeries;
     }
 
     @Override
     public String toString() {
         return "CycleFactory{" +
-                "lessonCycle=" + serviceProductSeries.getServiceProductCycleSchema().getServiceProductType() +
+                "lessonCycle=" + workProjectSeries.getServiceProductCycleSchema().getServiceProductType() +
                 '}';
     }
 
@@ -356,8 +356,8 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
         return getCourse().getServiceProductType().getKnowledgeDomain().getName();
     }
 
-    public ServiceProductSeriesSchema getCourse() {
-        return serviceProductSeriesSchema;
+    public WorkProjectSeriesSchema getCourse() {
+        return workProjectSeriesSchema;
     }
 
     public void setCostConstraintsActive(boolean constraintsActive) {
@@ -369,15 +369,15 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
     }
 
     public KnowledgeDomainBandwidthToken getCategoryBandwidthToken() {
-        return this.serviceProductSeries.getKnowledgeDomainBandwidthToken();
+        return this.workProjectSeries.getKnowledgeDomainBandwidthToken();
     }
 
-    public ServiceProductSeriesSchema getServiceProductCycleSchema() {
-        return this.serviceProductSeriesSchema;
+    public WorkProjectSeriesSchema getServiceProductCycleSchema() {
+        return this.workProjectSeriesSchema;
     }
 
-    public List<ServiceProductCycleNodeLink> getServiceProductCycleNodeLinks(CycleSubspanGroup cycleSubspanGroup) {
-        return new ArrayList<>(Collections.singleton(new ServiceProductCycleNodeLink(this.serviceProductSeries, cycleSubspanGroup)));
+    public List<WorkProjectSeriesNodeLink> getServiceProductCycleNodeLinks(CycleSubspanGroup cycleSubspanGroup) {
+        return new ArrayList<>(Collections.singleton(new WorkProjectSeriesNodeLink(this.workProjectSeries, cycleSubspanGroup)));
 
 
     }

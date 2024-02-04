@@ -1,6 +1,6 @@
 package com.futuredyme.DomainData.EducationScheduling.Cycle.AllocationCostFunctions;
 
-import com.futuredyme.Generic.Data.ServiceScheduling.ServiceProductSeries;
+import com.futuredyme.Generic.Data.ServiceScheduling.WorkProjectSeries;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.SubjectConcurrencySnapshot;
 import com.futuredyme.Generic.Data.Models.CycleSubspanGroup;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
@@ -20,15 +20,15 @@ public class DeltaOverlapCostFunction extends AllocationCostFunction {
     @SchedulingLogic.Assumption("All Knowledge domains use the same scale factor.")
     private static final ConcurrentHashMap<Double, Double> scaleFactorLookUpTable = new ConcurrentHashMap<>();
 
-    private final ServiceProductSeries serviceProductSeries;
+    private final WorkProjectSeries workProjectSeries;
     private final SubjectConcurrencySnapshot subjectConcurrencySnapshot;
-    private final Set<ServiceProductSeries> existingExclusionCache;
+    private final Set<WorkProjectSeries> existingExclusionCache;
     private final double scaleFactor;
 
-    public DeltaOverlapCostFunction(ServiceProductSeries serviceProductSeries, SubjectConcurrencySnapshot subjectConcurrencySnapshot, Integer providerNumber, Double strengthFactor) {
-        this.serviceProductSeries = serviceProductSeries;
+    public DeltaOverlapCostFunction(WorkProjectSeries workProjectSeries, SubjectConcurrencySnapshot subjectConcurrencySnapshot, Integer providerNumber, Double strengthFactor) {
+        this.workProjectSeries = workProjectSeries;
         this.subjectConcurrencySnapshot = subjectConcurrencySnapshot;
-        existingExclusionCache = Set.copyOf(getExistingExclusions(serviceProductSeries, subjectConcurrencySnapshot));
+        existingExclusionCache = Set.copyOf(getExistingExclusions(workProjectSeries, subjectConcurrencySnapshot));
         this.scaleFactor = calculateScaleFactor(providerNumber, strengthFactor);
 
     }
@@ -46,12 +46,12 @@ public class DeltaOverlapCostFunction extends AllocationCostFunction {
     @SchedulingLogic.SchedulingConstraint("Delta for {overlaps with other cycles in this subject}.")
     private double calculateExclusionIncrease(CycleSubspanGroup prospectiveCycleSubspanGroup) {
 
-        Set<ServiceProductSeries> prospectiveOverlaps = subjectConcurrencySnapshot.getCycleOverlaps(
-                serviceProductSeries.getSubject(),
+        Set<WorkProjectSeries> prospectiveOverlaps = subjectConcurrencySnapshot.getCycleOverlaps(
+                workProjectSeries.getSubject(),
                 prospectiveCycleSubspanGroup
         );
 
-        HashSet<ServiceProductSeries> totalOverlaps = new HashSet<>(prospectiveOverlaps);
+        HashSet<WorkProjectSeries> totalOverlaps = new HashSet<>(prospectiveOverlaps);
         totalOverlaps.addAll(existingExclusionCache);
         int projectedOverlaps = totalOverlaps.size();
 
@@ -66,11 +66,11 @@ public class DeltaOverlapCostFunction extends AllocationCostFunction {
 
 
 
-    private Collection<ServiceProductSeries> getExistingExclusions(ServiceProductSeries serviceProductSeries, SubjectConcurrencySnapshot registrySnapshot) {
+    private Collection<WorkProjectSeries> getExistingExclusions(WorkProjectSeries workProjectSeries, SubjectConcurrencySnapshot registrySnapshot) {
 
-        Collection<ServiceProductSeries> existingExclusions = new HashSet<>();
-        serviceProductSeries.getServiceProducts().forEach(lessonTime -> {
-            Set<ServiceProductSeries> exclusions = registrySnapshot.getCycleOverlaps(serviceProductSeries.getSubject(), lessonTime.getCycleSubspanGroup());
+        Collection<WorkProjectSeries> existingExclusions = new HashSet<>();
+        workProjectSeries.getServiceProducts().forEach(lessonTime -> {
+            Set<WorkProjectSeries> exclusions = registrySnapshot.getCycleOverlaps(workProjectSeries.getSubject(), lessonTime.getCycleSubspanGroup());
             existingExclusions.addAll(exclusions);
         });
         return existingExclusions;

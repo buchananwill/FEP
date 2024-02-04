@@ -2,7 +2,7 @@ package com.futuredyme.DomainData.EducationScheduling.Cycle;
 
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
-import com.futuredyme.Generic.Data.ServiceScheduling.ServiceProductSeries;
+import com.futuredyme.Generic.Data.ServiceScheduling.WorkProjectSeries;
 
 import java.util.Objects;
 import java.util.Set;
@@ -10,43 +10,43 @@ import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 public class CycleTessellatable implements CanTessellate<CycleFactory, CycleWorkerGrouping> {
-    private final ServiceProductSeries serviceProductSeries;
+    private final WorkProjectSeries workProjectSeries;
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         CycleTessellatable that = (CycleTessellatable) o;
-        return Objects.equals(serviceProductSeries, that.serviceProductSeries);
+        return Objects.equals(workProjectSeries, that.workProjectSeries);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(serviceProductSeries);
+        return Objects.hash(workProjectSeries);
     }
 
-    public CycleTessellatable(ServiceProductSeries serviceProductSeries) {
-        this.serviceProductSeries = serviceProductSeries;
+    public CycleTessellatable(WorkProjectSeries workProjectSeries) {
+        this.workProjectSeries = workProjectSeries;
     }
 
-    public ServiceProductSeries getServiceProductSeries() {
-        return serviceProductSeries;
+    public WorkProjectSeries getServiceProductSeries() {
+        return workProjectSeries;
     }
 
 
     @Override
     public Set<Worker<CycleFactory, CycleWorkerGrouping>> getShape() {
-        return serviceProductSeries.getAllCycleSubspans().stream().map(CycleWorker::new).collect(Collectors.toCollection(TreeSet::new));
+        return workProjectSeries.getAllCycleSubspans().stream().map(CycleWorker::new).collect(Collectors.toCollection(TreeSet::new));
     }
 
     @Override
     public int getSize() {
-        return serviceProductSeries.getAllCycleSubspans().size();
+        return workProjectSeries.getAllCycleSubspans().size();
     }
 
     @Override
     public boolean getCompletedStatus() {
-        return serviceProductSeries.getCompletedStatus();
+        return workProjectSeries.getCompletedStatus();
     }
 
     @Override

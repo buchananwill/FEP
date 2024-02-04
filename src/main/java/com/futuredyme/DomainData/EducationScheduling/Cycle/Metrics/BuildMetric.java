@@ -26,7 +26,7 @@ public class BuildMetric implements GenericBuildMetric<CycleFactory, CycleWorker
     private Schedule schedule;
 
     @OneToMany(mappedBy = "buildMetric", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private Set<ServiceProductCycleMetric> serviceProductSeriesMetrics = new HashSet<>();
+    private Set<WorkProjectSeriesMetric> serviceProductSeriesMetrics = new HashSet<>();
 
     @OneToMany(mappedBy = "buildMetric", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("nodeNumber")
@@ -80,7 +80,7 @@ public class BuildMetric implements GenericBuildMetric<CycleFactory, CycleWorker
     public BuildMetric setSchedule(Schedule schedule) {
         this.schedule = schedule;
         if (finalState == Auction.AuctionState.TREE_FAILURE) {
-            for (ServiceProductCycleMetric serviceProductSeriesMetric : serviceProductSeriesMetrics) {
+            for (WorkProjectSeriesMetric serviceProductSeriesMetric : serviceProductSeriesMetrics) {
                 serviceProductSeriesMetric.getServiceProductCycle().setScheduleAllProducts(schedule);
             }
         }
@@ -96,11 +96,11 @@ public class BuildMetric implements GenericBuildMetric<CycleFactory, CycleWorker
         return this;
     }
 
-    public Set<ServiceProductCycleMetric> getServiceProductCycleCosts() {
+    public Set<WorkProjectSeriesMetric> getServiceProductCycleCosts() {
         return serviceProductSeriesMetrics;
     }
 
-    public BuildMetric setServiceProductCycleInfinityCounts(Set<ServiceProductCycleMetric> serviceProductSeriesMetrics) {
+    public BuildMetric setServiceProductCycleInfinityCounts(Set<WorkProjectSeriesMetric> serviceProductSeriesMetrics) {
         this.serviceProductSeriesMetrics = serviceProductSeriesMetrics;
         return this;
     }
@@ -110,7 +110,7 @@ public class BuildMetric implements GenericBuildMetric<CycleFactory, CycleWorker
 
 
 
-    public void addServiceProductCycleInfinityCount(ServiceProductCycleMetric serviceProductSeriesMetric) {
+    public void addServiceProductCycleInfinityCount(WorkProjectSeriesMetric serviceProductSeriesMetric) {
         serviceProductSeriesMetric.setBuildMetric(this);
         this.serviceProductSeriesMetrics.add(serviceProductSeriesMetric);
     }

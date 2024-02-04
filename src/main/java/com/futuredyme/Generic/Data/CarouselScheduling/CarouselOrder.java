@@ -30,7 +30,7 @@ import java.util.stream.Collectors;
                         name = "subgraph.carouselOrderItems",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "carouselOrder"),
-                                @NamedAttributeNode(value = "serviceProductSeriesSchema"),
+                                @NamedAttributeNode(value = "workProjectSeriesSchema"),
                                 @NamedAttributeNode(value = "preferencePosition"),
                                 @NamedAttributeNode(value = "active"),
                                 @NamedAttributeNode(value = "assignedCarouselOption")

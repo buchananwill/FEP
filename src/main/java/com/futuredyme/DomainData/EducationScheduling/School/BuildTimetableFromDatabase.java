@@ -25,10 +25,10 @@ import com.futuredyme.Generic.Data.Models.CycleSubspanJoin;
 import com.futuredyme.Generic.Data.CarouselScheduling.CarouselOrderItem;
 import com.futuredyme.Generic.Data.Calendar.Schedule;
 import com.futuredyme.Generic.Data.ServiceScheduling.Schema.DeliveryAllocation;
-import com.futuredyme.Generic.Data.ServiceScheduling.Schema.ServiceProductSeriesSchema;
-import com.futuredyme.Generic.Data.ServiceScheduling.ServiceProductSeries;
-import com.futuredyme.Generic.Data.ServiceScheduling.ServiceProductSeriesEnrollment;
-import com.futuredyme.Generic.Data.ServiceScheduling.ServiceProductEnrollment;
+import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Generic.Data.ServiceScheduling.WorkProjectSeries;
+import com.futuredyme.Generic.Data.ServiceScheduling.WorkProjectSeriesEnrollment;
+import com.futuredyme.Generic.Data.ServiceScheduling.WorkTaskSeriesUnitEnrollment;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Generic.Data.Services.ServiceProductType;
@@ -138,16 +138,16 @@ public class BuildTimetableFromDatabase {
     }
 
     private void manuallyCheckProductEnrollments() {
-        Map<Party, List<ServiceProductEnrollment>> collect = cycleRegistry.getAllLessonCycles().stream()
-                .map(ServiceProductSeries::getServiceProductCycleEnrollments)
+        Map<Party, List<WorkTaskSeriesUnitEnrollment>> collect = cycleRegistry.getAllLessonCycles().stream()
+                .map(WorkProjectSeries::getServiceProductCycleEnrollments)
                 .flatMap(List::stream)
-                .map(ServiceProductSeriesEnrollment::getServiceProductEnrollments)
+                .map(WorkProjectSeriesEnrollment::getServiceProductEnrollments)
                 .flatMap(Set::stream)
                 .filter(serviceProductEnrollment -> serviceProductEnrollment.getSchedule().equals(this.schedule))
-                .collect(Collectors.groupingBy(ServiceProductEnrollment::getParty));
-        for (List<ServiceProductEnrollment> value : collect.values()) {
-            Map<CycleSubspan, List<ServiceProductEnrollment>> cycleSubspanListMap = value.stream().collect(Collectors.groupingBy(ServiceProductEnrollment::getCycleSubspan));
-            List<List<ServiceProductEnrollment>> listOfViolations = cycleSubspanListMap.values().stream().filter(list -> list.size() > 1).toList();
+                .collect(Collectors.groupingBy(WorkTaskSeriesUnitEnrollment::getParty));
+        for (List<WorkTaskSeriesUnitEnrollment> value : collect.values()) {
+            Map<CycleSubspan, List<WorkTaskSeriesUnitEnrollment>> cycleSubspanListMap = value.stream().collect(Collectors.groupingBy(WorkTaskSeriesUnitEnrollment::getCycleSubspan));
+            List<List<WorkTaskSeriesUnitEnrollment>> listOfViolations = cycleSubspanListMap.values().stream().filter(list -> list.size() > 1).toList();
             if (!listOfViolations.isEmpty())
                 throw new IllegalStateException("Here it is!");
         }
@@ -167,24 +167,24 @@ public class BuildTimetableFromDatabase {
 
                         for (CanTessellate<CycleFactory, CycleWorkerGrouping> canTessellate : contentsIncludingParents) {
                             if (canTessellate instanceof CycleTessellatable cycleTessellatable) {
-                                ServiceProductSeries serviceProductSeries = cycleTessellatable.getServiceProductSeries();
-                                ServiceProductType serviceProductType = serviceProductSeries.getServiceProductCycleSchema().getServiceProductType();
+                                WorkProjectSeries workProjectSeries = cycleTessellatable.getServiceProductSeries();
+                                ServiceProductType serviceProductType = workProjectSeries.getServiceProductCycleSchema().getServiceProductType();
                                 if (serviceProductType.getName().equals(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)) {
                                     CarouselCycleFactory carouselFactory = cycleFactoryRegistry.getFactories().stream().filter(cycleFactory -> cycleFactory.getServiceProductCycleSchema().getServiceProductType().equals(serviceProductType)).map(cycleFactory -> {
                                         if (cycleFactory instanceof CarouselCycleFactory carouselCycleFactory) return carouselCycleFactory;
                                         else throw new IllegalStateException("Should be a carousel factory...");
-                                    }).filter(carouselCycleFactory -> carouselCycleFactory.build().equals(serviceProductSeries)).findFirst().orElseThrow();
+                                    }).filter(carouselCycleFactory -> carouselCycleFactory.build().equals(workProjectSeries)).findFirst().orElseThrow();
                                     Carousel carousel = carouselFactory.getCarousel();
                                     Optional<CarouselOrderItem> orderOptional = carouselListMap.get(carousel).stream().filter(serviceProductSeriesOrderItem -> serviceProductSeriesOrderItem.getCarouselOrder().getUserPartyRole().equals(userRole)).findFirst();
                                     if (orderOptional.isPresent()){
                                         CarouselOrderItem orderMatchedToUser = orderOptional.get();
                                         CarouselOption carouselOption = orderMatchedToUser.getCarouselOption();
                                         CycleFactory cycleFactory = carouselOptionCycleFactoryMap.get(carouselOption);
-                                        ServiceProductSeries productCycle = cycleFactory.build();
+                                        WorkProjectSeries productCycle = cycleFactory.build();
                                         productCycle.addServiceUser(userRole);
                                     }
                                 } else {
-                                    serviceProductSeries.addServiceUser(userRole);
+                                    workProjectSeries.addServiceUser(userRole);
                                 }
                             }
                         }
@@ -213,7 +213,7 @@ public class BuildTimetableFromDatabase {
 
         Set<ServiceProductType> subjectProductTypeSet = serviceProductTypesByYearGroupProductType.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
 
-        Map<ServiceProductType, Set<ServiceProductSeriesSchema>> serviceProductSchemasByServiceProductType = HibernateQuery.findServiceProductSchemasByServiceProductType(openSession, subjectProductTypeSet);
+        Map<ServiceProductType, Set<WorkProjectSeriesSchema>> serviceProductSchemasByServiceProductType = HibernateQuery.findServiceProductSchemasByServiceProductType(openSession, subjectProductTypeSet);
 
         List<UserRole> studentRoleList = HibernateQuery.findStudentRoles(openSession);
 

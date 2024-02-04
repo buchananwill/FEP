@@ -2,9 +2,9 @@ package com.futuredyme.ServiceLayers.AcademicScheduling.Dto;
 
 import com.futuredyme.DomainData.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.QueueTreeNode;
-import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleNodeLink;
-import com.futuredyme.Generic.Data.ServiceScheduling.Schema.ServiceProductSeriesSchema;
-import com.futuredyme.Generic.Data.ServiceScheduling.ServiceProductSeries;
+import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.WorkProjectSeriesNodeLink;
+import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Generic.Data.ServiceScheduling.WorkProjectSeries;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
 
@@ -40,9 +40,9 @@ public class QueueTreeNodeDto implements Serializable {
         this.subjectContactTimeUnits = subjectContactTimeUnits;
     }
 
-    public static QueueTreeNodeDto extractQtreeNodeDto(Map.Entry<QueueTreeNode, List<ServiceProductCycleNodeLink>> queueTreeNodeMapListEntry) {
+    public static QueueTreeNodeDto extractQtreeNodeDto(Map.Entry<QueueTreeNode, List<WorkProjectSeriesNodeLink>> queueTreeNodeMapListEntry) {
         QueueTreeNode queueTreeNode = queueTreeNodeMapListEntry.getKey();
-        List<ServiceProductCycleNodeLink> cycleNodeLinks = queueTreeNodeMapListEntry.getValue();
+        List<WorkProjectSeriesNodeLink> cycleNodeLinks = queueTreeNodeMapListEntry.getValue();
         UUID id = queueTreeNode.getId();
         Integer nodeNumber = queueTreeNode.getNodeNumber();
         Integer degreeOfNesting = queueTreeNode.getDegreeOfNesting();
@@ -53,13 +53,13 @@ public class QueueTreeNodeDto implements Serializable {
         Integer successCount = Optional.ofNullable(queueTreeNode.getSuccessCount()).orElse(0);
         int netFailureCount = failureCount - successCount + 1;
         Integer yearGroup = cycleNodeLinks.stream()
-                .map(ServiceProductCycleNodeLink::getServiceProductCycle)
-                .map(ServiceProductSeries::getServiceProductCycleSchema)
-                .map(ServiceProductSeriesSchema::getKnowledgeLevel)
+                .map(WorkProjectSeriesNodeLink::getServiceProductCycle)
+                .map(WorkProjectSeries::getServiceProductCycleSchema)
+                .map(WorkProjectSeriesSchema::getKnowledgeLevel)
                 .map(KnowledgeLevel::getLevelOrdinal)
                 .findFirst().orElse(-1);
 
-        Map<KnowledgeDomain, List<ServiceProductCycleNodeLink>> collect = cycleNodeLinks
+        Map<KnowledgeDomain, List<WorkProjectSeriesNodeLink>> collect = cycleNodeLinks
                 .stream()
                 .collect(Collectors.groupingBy(serviceProductSeriesNodeLink ->
                         serviceProductSeriesNodeLink
@@ -71,8 +71,8 @@ public class QueueTreeNodeDto implements Serializable {
         List<StringIntegerTuple> knowledgeDomainNameBandwidthMap = collect.entrySet().stream().map(knowledgeDomainListEntry ->
                 new StringIntegerTuple(
                         knowledgeDomainListEntry.getKey().getName(),
-                        knowledgeDomainListEntry.getValue().stream().map(ServiceProductCycleNodeLink::getServiceProductCycle)
-                                .map(ServiceProductSeries::getKnowledgeDomainBandwidthToken)
+                        knowledgeDomainListEntry.getValue().stream().map(WorkProjectSeriesNodeLink::getServiceProductCycle)
+                                .map(WorkProjectSeries::getKnowledgeDomainBandwidthToken)
                                 .distinct()
                                 .mapToInt(KnowledgeDomainBandwidthToken::getValue)
                                 .map(integer -> integer*taskSize).sum()

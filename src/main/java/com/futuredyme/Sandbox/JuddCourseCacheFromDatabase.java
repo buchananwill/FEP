@@ -1,6 +1,6 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Generic.Data.ServiceScheduling.Schema.ServiceProductSeriesSchema;
+import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.DomainData.EducationScheduling.School.CourseCache;
 import com.futuredyme.Generic.Data.Services.*;
 import com.futuredyme.Generic.Data.Party.Organization;
@@ -19,27 +19,27 @@ import static com.futuredyme.Sandbox.CoreTypes.JuddPartyConstants.compileTeacher
 
 public class JuddCourseCacheFromDatabase implements CourseCache {
 
-    private final Map<KnowledgeLevel, Map<String, ServiceProductSeriesSchema>> yearSubjectCourseMap;
+    private final Map<KnowledgeLevel, Map<String, WorkProjectSeriesSchema>> yearSubjectCourseMap;
     private Map<KnowledgeLevel, Set<ServiceProductType>> yearProductTypeMap;
 
     private Map<Integer, KnowledgeLevel> integerKnowledgeLevelMap = new HashMap<>();
-    private Map<ServiceProductType, Set<ServiceProductSeriesSchema>> yearSubjectProductTypeMap;
+    private Map<ServiceProductType, Set<WorkProjectSeriesSchema>> yearSubjectProductTypeMap;
 
     private final Map<String, Integer> teachersPerSubjectMap = new HashMap<>();
 
     private final Map<String, Integer> roomsPerSubjectMap = new HashMap<>();
 
-    public JuddCourseCacheFromDatabase(List<ServiceProductSeriesSchema> serviceProductSeriesSchemaList) {
+    public JuddCourseCacheFromDatabase(List<WorkProjectSeriesSchema> workProjectSeriesSchemaList) {
 
 
-        serviceProductSeriesSchemaList.stream().map(ServiceProductSeriesSchema::getKnowledgeLevel).distinct().forEach(kl -> integerKnowledgeLevelMap.put(kl.getLevelOrdinal(), kl));
+        workProjectSeriesSchemaList.stream().map(WorkProjectSeriesSchema::getKnowledgeLevel).distinct().forEach(kl -> integerKnowledgeLevelMap.put(kl.getLevelOrdinal(), kl));
 
-        yearSubjectCourseMap = getAcademicLevelMapMap(serviceProductSeriesSchemaList);
+        yearSubjectCourseMap = getAcademicLevelMapMap(workProjectSeriesSchemaList);
 
 
     }
 
-    public JuddCourseCacheFromDatabase(Map<KnowledgeLevel, Set<ServiceProductType>> serviceProductTypesByYearGroupProductType, Map<ServiceProductType, Set<ServiceProductSeriesSchema>> serviceProductSchemasByServiceProductType) {
+    public JuddCourseCacheFromDatabase(Map<KnowledgeLevel, Set<ServiceProductType>> serviceProductTypesByYearGroupProductType, Map<ServiceProductType, Set<WorkProjectSeriesSchema>> serviceProductSchemasByServiceProductType) {
         compileTeachersPerSubjectMap(teachersPerSubjectMap);
         compileRoomsPerSubjectMap(roomsPerSubjectMap);
         yearProductTypeMap = serviceProductTypesByYearGroupProductType;
@@ -48,14 +48,14 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
         yearSubjectCourseMap = new HashMap<>();
         yearProductTypeMap.keySet().forEach(
                 knowledge -> {
-                    Map<String, ServiceProductSeriesSchema> put = yearSubjectCourseMap.computeIfAbsent(knowledge, k -> new HashMap<>());
+                    Map<String, WorkProjectSeriesSchema> put = yearSubjectCourseMap.computeIfAbsent(knowledge, k -> new HashMap<>());
                     Set<ServiceProductType> serviceProductTypes = yearProductTypeMap.get(knowledge);
                     if (serviceProductTypes != null) {
                         serviceProductTypes.forEach(subjectProductType -> {
-                            Set<ServiceProductSeriesSchema> serviceProductSeriesSchemas = yearSubjectProductTypeMap.get(subjectProductType);
-                            if (serviceProductSeriesSchemas != null && !serviceProductSeriesSchemas.isEmpty()) {
-                                ServiceProductSeriesSchema serviceProductSeriesSchema = serviceProductSeriesSchemas.stream().findFirst().get();
-                                put.put(extractCourseName(serviceProductSeriesSchema), serviceProductSeriesSchema);
+                            Set<WorkProjectSeriesSchema> workProjectSeriesSchemas = yearSubjectProductTypeMap.get(subjectProductType);
+                            if (workProjectSeriesSchemas != null && !workProjectSeriesSchemas.isEmpty()) {
+                                WorkProjectSeriesSchema workProjectSeriesSchema = workProjectSeriesSchemas.stream().findFirst().get();
+                                put.put(extractCourseName(workProjectSeriesSchema), workProjectSeriesSchema);
                             }
                         });
                     }
@@ -64,9 +64,9 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
 
     }
 
-    private Map<KnowledgeLevel, Map<String, ServiceProductSeriesSchema>> getAcademicLevelMapMap(List<ServiceProductSeriesSchema> serviceProductSeriesSchemaList) {
-        Map<KnowledgeLevel, Map<String, ServiceProductSeriesSchema>> yearSubjectCourseMap;
-        Map<KnowledgeLevel, List<ServiceProductSeriesSchema>> intermediaryMap = serviceProductSeriesSchemaList.stream().collect(Collectors.groupingBy(serviceProductSeriesSchema -> serviceProductSeriesSchema.getServiceProductType().getKnowledgeLevel()));
+    private Map<KnowledgeLevel, Map<String, WorkProjectSeriesSchema>> getAcademicLevelMapMap(List<WorkProjectSeriesSchema> workProjectSeriesSchemaList) {
+        Map<KnowledgeLevel, Map<String, WorkProjectSeriesSchema>> yearSubjectCourseMap;
+        Map<KnowledgeLevel, List<WorkProjectSeriesSchema>> intermediaryMap = workProjectSeriesSchemaList.stream().collect(Collectors.groupingBy(serviceProductSeriesSchema -> serviceProductSeriesSchema.getServiceProductType().getKnowledgeLevel()));
         yearSubjectCourseMap = intermediaryMap.entrySet().stream()
                 .collect(Collectors.toMap(
                         Map.Entry::getKey,
@@ -74,14 +74,14 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
         return yearSubjectCourseMap;
     }
 
-    private static Map<String, ServiceProductSeriesSchema> extractCourseNames(Map.Entry<KnowledgeLevel, List<ServiceProductSeriesSchema>> serviceProductGroupListEntry) {
+    private static Map<String, WorkProjectSeriesSchema> extractCourseNames(Map.Entry<KnowledgeLevel, List<WorkProjectSeriesSchema>> serviceProductGroupListEntry) {
         return serviceProductGroupListEntry.getValue().stream()
                 .collect(Collectors.toMap(
                         JuddCourseCacheFromDatabase::extractCourseName,
                         course -> course));
     }
 
-    private static String extractCourseName(ServiceProductSeriesSchema course) {
+    private static String extractCourseName(WorkProjectSeriesSchema course) {
         if (course.getServiceProductType().getName().equals(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)) return AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE;
         String subjectName = course.getServiceProductType().getKnowledgeDomain().getName();
         if (!subjectName.equalsIgnoreCase(AcademicConstants.MATHS)) return subjectName;
@@ -110,12 +110,12 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
     }
 
     @Override
-    public ServiceProductSeriesSchema getCourse(KnowledgeLevel knowledgeLevel, String subjectName) {
+    public WorkProjectSeriesSchema getCourse(KnowledgeLevel knowledgeLevel, String subjectName) {
         return yearSubjectCourseMap.get(knowledgeLevel).get(subjectName);
     }
 
     @Override
-    public Set<ServiceProductSeriesSchema> getObligatoryCourses(KnowledgeLevel knowledgeLevel) {
+    public Set<WorkProjectSeriesSchema> getObligatoryCourses(KnowledgeLevel knowledgeLevel) {
         int yearGroupInt = knowledgeLevel.getLevelOrdinal();
 
         return switch (yearGroupInt) {
@@ -134,25 +134,25 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
     }
 
     @Override
-    public Set<ServiceProductSeriesSchema> getOptionalCourses(KnowledgeLevel knowledgeLevel) {
+    public Set<WorkProjectSeriesSchema> getOptionalCourses(KnowledgeLevel knowledgeLevel) {
 
-        HashSet<ServiceProductSeriesSchema> optionalCourses = new HashSet<>(yearSubjectCourseMap.get(knowledgeLevel).values());
-        Set<ServiceProductSeriesSchema> obligatoryCourses = getObligatoryCourses(knowledgeLevel);
+        HashSet<WorkProjectSeriesSchema> optionalCourses = new HashSet<>(yearSubjectCourseMap.get(knowledgeLevel).values());
+        Set<WorkProjectSeriesSchema> obligatoryCourses = getObligatoryCourses(knowledgeLevel);
         if (obligatoryCourses != null) optionalCourses.removeAll(obligatoryCourses);
         Set<String> neverOptional = Set.of(AcademicConstants.GAMES, AcademicConstants.REGISTRATION, AcademicConstants.LEARNING_DEVELOPMENT, AcademicConstants.FORM_PERIOD);
         optionalCourses.removeIf(course -> neverOptional.contains(course.getServiceProductType().getKnowledgeDomain().getName()));
         return optionalCourses;
     }
 
-    private Set<ServiceProductSeriesSchema> obligatoryLowerSchoolCourses(KnowledgeLevel serviceProductGroup) {
-        Set<ServiceProductSeriesSchema> obligatoryCourses = new HashSet<>(yearSubjectCourseMap.get(serviceProductGroup).values());
+    private Set<WorkProjectSeriesSchema> obligatoryLowerSchoolCourses(KnowledgeLevel serviceProductGroup) {
+        Set<WorkProjectSeriesSchema> obligatoryCourses = new HashSet<>(yearSubjectCourseMap.get(serviceProductGroup).values());
         obligatoryCourses.removeIf(course -> course.getServiceProductType().getKnowledgeDomain().getName().equals(AcademicConstants.GAMES));
         obligatoryCourses.removeIf(course -> course.getServiceProductType().getKnowledgeDomain().getName().equals(AcademicConstants.REGISTRATION));
         return obligatoryCourses;
     }
 
-    private Set<ServiceProductSeriesSchema> obligatoryGCSECourses(KnowledgeLevel serviceProductGroup) {
-        Set<ServiceProductSeriesSchema> obligatoryCourses = new HashSet<>();
+    private Set<WorkProjectSeriesSchema> obligatoryGCSECourses(KnowledgeLevel serviceProductGroup) {
+        Set<WorkProjectSeriesSchema> obligatoryCourses = new HashSet<>();
         List<String> subjectNames;
 //        if (serviceProductGroup.getLevelOrdinal() == 9) subjectNames = List.of(AcademicConstants.MATHS, AcademicConstants.PE, AcademicConstants.RS, AcademicConstants.BIOLOGY, AcademicConstants.CHEMISTRY, AcademicConstants.PHYSICS);
         subjectNames = List.of(ENGLISH, AcademicConstants.MATHS, AcademicConstants.PE, AcademicConstants.RS, AcademicConstants.BIOLOGY, AcademicConstants.CHEMISTRY, AcademicConstants.PHYSICS);
@@ -163,11 +163,11 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
         return obligatoryCourses;
     }
 
-    private Set<ServiceProductSeriesSchema> obligatoryYear12Courses(KnowledgeLevel serviceProductGroup) {
+    private Set<WorkProjectSeriesSchema> obligatoryYear12Courses(KnowledgeLevel serviceProductGroup) {
         return new HashSet<>();
     }
 
-    private Set<ServiceProductSeriesSchema> obligatoryYear13Courses(KnowledgeLevel knowledgeLevel) {
+    private Set<WorkProjectSeriesSchema> obligatoryYear13Courses(KnowledgeLevel knowledgeLevel) {
 //        ServiceProductCycleSchema serviceProductSeriesSchema = yearSubjectCourseMap.get(knowledgeLevel).get(AcademicConstants.FORM_PERIOD);
 //        if (serviceProductSeriesSchema == null) return new HashSet<>();
         return new HashSet<>();
@@ -200,9 +200,9 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
 
     // TODO find better heuristics to arrived within these constraints.
     @Override
-    public int getBandwidthLimit(ServiceProductSeriesSchema serviceProductSeriesSchema) {
-        if (serviceProductSeriesSchema.getServiceProductType().getName().equals(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)) return 30;
-        String subjectName = serviceProductSeriesSchema.getKnowledgeDomain().getName();
+    public int getBandwidthLimit(WorkProjectSeriesSchema workProjectSeriesSchema) {
+        if (workProjectSeriesSchema.getServiceProductType().getName().equals(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)) return 30;
+        String subjectName = workProjectSeriesSchema.getKnowledgeDomain().getName();
         return Optional.ofNullable(roomsPerSubjectMap.get(subjectName)).orElse(10);
 
 //        switch (subjectName) {
@@ -235,7 +235,7 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
         return yearSubjectCourseMap.values()
                 .stream()
                 .flatMap(stringCourseMap -> stringCourseMap.values().stream())
-                .map(ServiceProductSeriesSchema::getServiceProductType)
+                .map(WorkProjectSeriesSchema::getServiceProductType)
                 .map(ServiceProductType::getKnowledgeDomain)
                 .collect(Collectors.toSet());
     }
@@ -246,7 +246,7 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
     }
 
     @Override
-    public Set<ServiceProductSeriesSchema> getAllCourses() {
+    public Set<WorkProjectSeriesSchema> getAllCourses() {
         return yearSubjectCourseMap.values().stream().map(Map::values).flatMap(Collection::stream).collect(Collectors.toSet());
     }
 

@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Dto;
 
-import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProductCycleMetric;
+import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.WorkProjectSeriesMetric;
 import com.futuredyme.Generic.Data.Models.CycleSubspan;
 import com.futuredyme.Generic.Data.Models.CycleSubspanGroup;
 
@@ -49,7 +49,7 @@ public class LessonCycleMetricDTO {
         return finiteCostCount;
     }
 
-    public static LessonCycleMetricDTO extract(ServiceProductCycleMetric serviceProductSeriesMetric) {
+    public static LessonCycleMetricDTO extract(WorkProjectSeriesMetric serviceProductSeriesMetric) {
         return new LessonCycleMetricDTO(
                 serviceProductSeriesMetric.getId(),
                 serviceProductSeriesMetric.getServiceProductCycle().getId().toString(),
@@ -67,7 +67,7 @@ public class LessonCycleMetricDTO {
             this.cycleSubspanGroupListMap = cycleSubspanGroupListMap;
         }
 
-        public LessonCycleMetricDTO convert(ServiceProductCycleMetric serviceProductSeriesMetric) {
+        public LessonCycleMetricDTO convert(WorkProjectSeriesMetric serviceProductSeriesMetric) {
             CycleSubspanGroup cycleSubspanGroup = serviceProductSeriesMetric.getCycleSubspanGroup();
             List<Integer> cycleSubspanIdList = cycleSubspanGroupListMap.get(cycleSubspanGroup).stream().map(CycleSubspan::getId).toList();
             return new LessonCycleMetricDTO(
