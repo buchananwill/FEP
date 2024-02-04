@@ -15,7 +15,7 @@ import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSch
 import com.futuredyme.Generic.Data.Calendar.Schedule;
 import com.futuredyme.Generic.Data.ServiceScheduling.WorkTaskSeries;
 import com.futuredyme.Generic.Data.ServiceScheduling.WorkProjectSeries;
-import com.futuredyme.Generic.Data.Services.ServiceProductType;
+import com.futuredyme.Generic.Data.Services.WorkTaskType;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -29,7 +29,7 @@ public class WorkshopSeriesBuilder implements TaskSource<WorkshopSeriesBuilder, 
 
     private final WorkshopWorkerPoolManager workshopWorkerPoolManager;
 
-    public ServiceProductType getServiceProductType() {
+    public WorkTaskType getServiceProductType() {
         return workProjectSeries.getServiceProductCycleSchema().getServiceProductType();
     }
 
@@ -88,7 +88,7 @@ public class WorkshopSeriesBuilder implements TaskSource<WorkshopSeriesBuilder, 
         scheduleWorkshopTime.setEventReason(this.workTask);
         scheduleWorkshopTime.setCalendar(providerRole.getDefaultCalendar());
         scheduleWorkshopTime.setName("Workshop Job");
-        scheduleWorkshopTime.setDescription(workTask.getWorkProjectSeriesSchema().getName());
+        scheduleWorkshopTime.setDescription(workTask.getWorkTaskType().getName());
         productScheduleEventMap.put(workTaskSeries, scheduleWorkshopTime);
     }
 

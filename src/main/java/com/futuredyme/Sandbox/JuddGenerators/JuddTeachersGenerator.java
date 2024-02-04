@@ -10,7 +10,7 @@ import com.futuredyme.Generic.Data.Roles.ProviderRole;
 import com.futuredyme.Generic.Data.Roles.UserRole;
 import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Generic.Data.Services.ServiceProductType;
+import com.futuredyme.Generic.Data.Services.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
 import com.futuredyme.Generic.Data.Roles.ServiceCompetency;
@@ -103,7 +103,7 @@ public class JuddTeachersGenerator {
 
     }
 
-    private DepartmentInitContainer getRandomTeachers(int howMany, KnowledgeDomain knowledgeDomain, Set<ServiceProductType> serviceProductTypeSet) {
+    private DepartmentInitContainer getRandomTeachers(int howMany, KnowledgeDomain knowledgeDomain, Set<WorkTaskType> workTaskTypeSet) {
         Organization department = new Organization()
                 .setPartyGroupType(this.department)
                 .setName(knowledgeDomain.getName() + " " + PartyTypes.DEPARTMENT_TYPE_NAME);
@@ -121,12 +121,12 @@ public class JuddTeachersGenerator {
                 .setName(PartyTypes.TEACHER_PROVIDER_ROLE_NAME))
                 .toList();
 
-        for (ServiceProductType serviceProductType : serviceProductTypeSet) {
+        for (WorkTaskType workTaskType : workTaskTypeSet) {
 
         // Set up the department as, with provider roles for teaching and employing.
         List<PartyRoleRelationship> principleEmployerRelationships = providerRoleList.stream()
                 .map(partyRoleInstance -> new PartyRoleRelationship(
-                                serviceProductType,
+                        workTaskType,
                                 partyRoleInstance,
                                 departmentEmployer
                         )
@@ -156,7 +156,7 @@ public class JuddTeachersGenerator {
 
         Map<KnowledgeDomain, List<WorkProjectSeriesSchema>> knowledgeDomainListMap = allCourses.stream().collect(Collectors.groupingBy(serviceProductSeriesSchema -> serviceProductSeriesSchema.getServiceProductType().getKnowledgeDomain()));
 
-        Map<List<WorkProjectSeriesSchema>, Set<ServiceProductType>> listSetMap = knowledgeDomainListMap.values().stream().collect(Collectors.toMap(
+        Map<List<WorkProjectSeriesSchema>, Set<WorkTaskType>> listSetMap = knowledgeDomainListMap.values().stream().collect(Collectors.toMap(
                 list -> list,
                 list -> list.stream().map(WorkProjectSeriesSchema::getServiceProductType).collect(Collectors.toSet())
         ));

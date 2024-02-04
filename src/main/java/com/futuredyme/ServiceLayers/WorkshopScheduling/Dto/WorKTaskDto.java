@@ -9,7 +9,6 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
-import java.util.UUID;
 
 /**
  * DTO for {@link WorkTask}
@@ -18,10 +17,10 @@ import java.util.UUID;
 public record WorKTaskDto(Long id,
                           List<EventDto> events,
                           LocalDateTime dueDate,
-                          UUID serviceProductSeriesSchemaId,
+                          Long serviceProductSeriesSchemaId,
                           String serviceProductSeriesSchemaName,
                           ServiceProductTypeDto serviceProductSeriesSchemaServiceProductType,
-                          List<DeliveryAllocationDto> serviceProductSeriesSchemaDeliveryAllocations,
+                          Integer taskLength,
                           Integer targetAssetId,
                           String targetAssetName,
                           String targetAssetAssetTypeName,
@@ -33,10 +32,10 @@ public record WorKTaskDto(Long id,
                 workTask.getId(),
                 workTask.getEvents().stream().map(EventDto::extract).sorted(Comparator.comparing(EventDto::eventStart)).toList(),
                 workTask.getDueDate(),
-                workTask.getWorkProjectSeriesSchema().getId(),
-                workTask.getWorkProjectSeriesSchema().getName(),
-                new ServiceProductTypeDto(workTask.getWorkProjectSeriesSchema().getServiceProductType()),
-                        workTask.getWorkProjectSeriesSchema().getDeliveryAllocations().stream().map(DeliveryAllocationDto::extract).toList(),
+                workTask.getWorkTaskType().getId(),
+                workTask.getWorkTaskType().getName(),
+                new ServiceProductTypeDto(workTask.getWorkTaskType()),
+                workTask.getDurationInCycleSubspans(),
                 workTask.getTargetAsset().getId(),
                 workTask.getTargetAsset().getName(),
                 workTask.getTargetAsset().getAssetType().getName(),

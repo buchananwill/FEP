@@ -10,7 +10,6 @@ import com.futuredyme.Generic.Data.Calendar.*;
 import com.futuredyme.Generic.Data.CarouselScheduling.*;
 import com.futuredyme.Generic.Data.Party.*;
 import com.futuredyme.Generic.Data.WorkScheduling.WorkProject;
-import com.futuredyme.Generic.MetaData.Types.WorkTaskType;
 import com.futuredyme.Generic.MetaData.PartyRelationships.HierarchicalPartyRelationship;
 import com.futuredyme.Generic.MetaData.PartyRelationships.HierarchicalPartyRelationshipType;
 import com.futuredyme.Generic.MetaData.PartyRelationships.PartyRelationship;
@@ -31,7 +30,7 @@ import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.Validation.Del
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.Validation.InteractionBasedValidation;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.Validation.OutcomeBasedValidation;
 import com.futuredyme.Generic.Data.Services.ServiceCategory;
-import com.futuredyme.Generic.Data.Services.ServiceProductType;
+import com.futuredyme.Generic.Data.Services.WorkTaskType;
 import com.futuredyme.Generic.Data.Services.ServiceProductTypeClosure;
 import com.futuredyme.Generic.Data.WorkScheduling.WorkTask;
 import com.futuredyme.Generic.MetaData.Types.WorkProjectType;
@@ -119,7 +118,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(WorkTaskSeriesUnit.class)
                 .addAnnotatedClass(WorkTaskSeriesUnitPurchase.class)
                 .addAnnotatedClass(WorkProjectSeriesPurchase.class)
-                .addAnnotatedClass(ServiceProductType.class)
+                .addAnnotatedClass(WorkTaskType.class)
                 .addAnnotatedClass(ServiceProductTypeClosure.class)
                 .addAnnotatedClass(ServiceRequirement.class)
                 .addAnnotatedClass(ServiceCompetency.class)
@@ -132,7 +131,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(WorkProject.class)
                 .addAnnotatedClass(WorkProjectType.class)
                 .addAnnotatedClass(WorkTask.class)
-                .addAnnotatedClass(WorkTaskType.class)
+                .addAnnotatedClass(com.futuredyme.Generic.MetaData.Types.WorkTaskType.class)
                 // PostgreSQL
                 .setProperty("hibernate.connection.url", DATABASE_URL)
                 // Credentials

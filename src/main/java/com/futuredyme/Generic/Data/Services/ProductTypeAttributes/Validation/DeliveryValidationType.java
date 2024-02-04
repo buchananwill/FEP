@@ -1,6 +1,6 @@
 package com.futuredyme.Generic.Data.Services.ProductTypeAttributes.Validation;
 
-import com.futuredyme.Generic.Data.Services.ServiceProductType;
+import com.futuredyme.Generic.Data.Services.WorkTaskType;
 import jakarta.persistence.*;
 
 import java.util.LinkedHashSet;
@@ -21,14 +21,14 @@ public abstract class DeliveryValidationType {
     private Integer id;
 
     @OneToMany(mappedBy = "deliveryValidationType", orphanRemoval = true)
-    private Set<ServiceProductType> serviceProductTypes = new LinkedHashSet<>();
+    private Set<WorkTaskType> workTaskTypes = new LinkedHashSet<>();
 
-    public Set<ServiceProductType> getServiceProductTypes() {
-        return serviceProductTypes;
+    public Set<WorkTaskType> getServiceProductTypes() {
+        return workTaskTypes;
     }
 
-    public void setServiceProductTypes(Set<ServiceProductType> serviceProductTypes) {
-        this.serviceProductTypes = serviceProductTypes;
+    public void setServiceProductTypes(Set<WorkTaskType> workTaskTypes) {
+        this.workTaskTypes = workTaskTypes;
     }
 
     @Override

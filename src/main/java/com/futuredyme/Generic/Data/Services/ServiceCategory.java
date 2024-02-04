@@ -25,7 +25,7 @@ public class ServiceCategory implements IntegerIdentifiable {
     @OneToMany(mappedBy = "serviceCategory", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private Collection<KnowledgeLevel> knowledgeLevels = new HashSet<>();
     @OneToMany(mappedBy = "serviceCategory", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    private Collection<ServiceProductType> serviceProductTypes = new HashSet<>();
+    private Collection<WorkTaskType> workTaskTypes = new HashSet<>();
 
     @OneToMany(mappedBy = "serviceCategory", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<UserRole> userRoles = new LinkedHashSet<>();
@@ -109,12 +109,12 @@ public class ServiceCategory implements IntegerIdentifiable {
         if (name.isEmpty()) name = "unnamed service category";
     }
 
-    public Collection<ServiceProductType> getServiceProductTypes() {
-        return serviceProductTypes;
+    public Collection<WorkTaskType> getServiceProductTypes() {
+        return workTaskTypes;
     }
 
-    protected void setServiceProductTypes(Collection<ServiceProductType> serviceProductTypes) {
-        this.serviceProductTypes = serviceProductTypes;
+    protected void setServiceProductTypes(Collection<WorkTaskType> workTaskTypes) {
+        this.workTaskTypes = workTaskTypes;
     }
 
     public Collection<KnowledgeLevel> getKnowledgeLevels() {

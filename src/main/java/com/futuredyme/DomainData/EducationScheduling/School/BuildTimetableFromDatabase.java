@@ -31,7 +31,7 @@ import com.futuredyme.Generic.Data.ServiceScheduling.WorkProjectSeriesEnrollment
 import com.futuredyme.Generic.Data.ServiceScheduling.WorkTaskSeriesUnitEnrollment;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Generic.Data.Services.ServiceProductType;
+import com.futuredyme.Generic.Data.Services.WorkTaskType;
 import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
@@ -168,9 +168,9 @@ public class BuildTimetableFromDatabase {
                         for (CanTessellate<CycleFactory, CycleWorkerGrouping> canTessellate : contentsIncludingParents) {
                             if (canTessellate instanceof CycleTessellatable cycleTessellatable) {
                                 WorkProjectSeries workProjectSeries = cycleTessellatable.getServiceProductSeries();
-                                ServiceProductType serviceProductType = workProjectSeries.getServiceProductCycleSchema().getServiceProductType();
-                                if (serviceProductType.getName().equals(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)) {
-                                    CarouselCycleFactory carouselFactory = cycleFactoryRegistry.getFactories().stream().filter(cycleFactory -> cycleFactory.getServiceProductCycleSchema().getServiceProductType().equals(serviceProductType)).map(cycleFactory -> {
+                                WorkTaskType workTaskType = workProjectSeries.getServiceProductCycleSchema().getServiceProductType();
+                                if (workTaskType.getName().equals(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)) {
+                                    CarouselCycleFactory carouselFactory = cycleFactoryRegistry.getFactories().stream().filter(cycleFactory -> cycleFactory.getServiceProductCycleSchema().getServiceProductType().equals(workTaskType)).map(cycleFactory -> {
                                         if (cycleFactory instanceof CarouselCycleFactory carouselCycleFactory) return carouselCycleFactory;
                                         else throw new IllegalStateException("Should be a carousel factory...");
                                     }).filter(carouselCycleFactory -> carouselCycleFactory.build().equals(workProjectSeries)).findFirst().orElseThrow();
@@ -209,11 +209,11 @@ public class BuildTimetableFromDatabase {
 
         this.knowledgeLevelSet = new HashSet<>(knowledgeLevelByServiceCategoryName);
         // For each year group, fetch and map the Level to the Set of ProductTypes
-        Map<KnowledgeLevel, Set<ServiceProductType>> serviceProductTypesByYearGroupProductType = HibernateQuery.findServiceProductTypesByKnowledgeLevel(openSession, new HashSet<>(knowledgeLevelByServiceCategoryName));
+        Map<KnowledgeLevel, Set<WorkTaskType>> serviceProductTypesByYearGroupProductType = HibernateQuery.findServiceProductTypesByKnowledgeLevel(openSession, new HashSet<>(knowledgeLevelByServiceCategoryName));
 
-        Set<ServiceProductType> subjectProductTypeSet = serviceProductTypesByYearGroupProductType.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
+        Set<WorkTaskType> subjectProductTypeSet = serviceProductTypesByYearGroupProductType.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
 
-        Map<ServiceProductType, Set<WorkProjectSeriesSchema>> serviceProductSchemasByServiceProductType = HibernateQuery.findServiceProductSchemasByServiceProductType(openSession, subjectProductTypeSet);
+        Map<WorkTaskType, Set<WorkProjectSeriesSchema>> serviceProductSchemasByServiceProductType = HibernateQuery.findServiceProductSchemasByServiceProductType(openSession, subjectProductTypeSet);
 
         List<UserRole> studentRoleList = HibernateQuery.findStudentRoles(openSession);
 

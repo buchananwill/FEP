@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Dto;
 
-import com.futuredyme.Generic.Data.Services.ServiceProductType;
+import com.futuredyme.Generic.Data.Services.WorkTaskType;
 import com.futuredyme.Utils.StringUtils;
 import org.jetbrains.annotations.NotNull;
 
@@ -24,7 +24,7 @@ public class ElectiveDTO {
     }
 
     @NotNull
-    public static String getSubjectDescription(ServiceProductType mappedElement) {
+    public static String getSubjectDescription(WorkTaskType mappedElement) {
         String string = mappedElement.getName();
         int indexOf = string.indexOf(": ")+1;
         String substring2 = string.substring(indexOf).replace("_", " ").trim();

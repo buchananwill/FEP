@@ -15,7 +15,7 @@ import com.futuredyme.Generic.Timetables.Functions.TimetableQuery;
 import com.futuredyme.Generic.Data.Models.CycleSubspan;
 import com.futuredyme.Generic.Data.Models.CycleSubspanGroup;
 import com.futuredyme.Generic.Data.Calendar.Schedule;
-import com.futuredyme.Generic.Data.Services.ServiceProductType;
+import com.futuredyme.Generic.Data.Services.WorkTaskType;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.DayOfWeek;
@@ -39,7 +39,7 @@ import java.util.stream.Collectors;
  * */
 public class WorkshopWorkerPoolManager implements WorkerPoolManager<WorkshopSeriesBuilder, WorkshopTime> {
 
-    private final Map<ServiceProductType, List<ServiceCompetency>> productTypeServiceCompetencyMap;
+    private final Map<WorkTaskType, List<ServiceCompetency>> productTypeServiceCompetencyMap;
     private final Map<ProviderRole, List<ProviderAvailability>> providerAvailabilityMap;
 
     private final Map<ProviderRole, Map<CycleSubspan, ProviderAvailability>> providerAvailabilityMapMap = new HashMap<>();
@@ -55,7 +55,7 @@ public class WorkshopWorkerPoolManager implements WorkerPoolManager<WorkshopSeri
     private final WorkerDomain<WorkshopSeriesBuilder, WorkshopTime> workerDomain;
 
     public WorkshopWorkerPoolManager(
-            Map<ServiceProductType, List<ServiceCompetency>> productTypeServiceCompetencyMap,
+            Map<WorkTaskType, List<ServiceCompetency>> productTypeServiceCompetencyMap,
             Map<ProviderRole, List<ProviderAvailability>> providerAvailabilityMap,
             TimetableQuery timetableQuery,
             // TODO make sure the startDateTime aligns with the start of the cycle.
@@ -104,7 +104,7 @@ public class WorkshopWorkerPoolManager implements WorkerPoolManager<WorkshopSeri
         Map<WorkshopTypeSize, Integer> workshopTypeSizeIntegerMap = workshopTypeSizeTimeCache.computeIfAbsent(dueDate, k -> new HashMap<>());
         if (workshopTypeSizeIntegerMap.containsKey(typeSize)) return workshopTypeSizeIntegerMap.get(typeSize);
         Set<WorkshopTime> workshopTimes = new HashSet<>();
-        List<ServiceCompetency> serviceCompetencies = productTypeServiceCompetencyMap.get(typeSize.serviceProductType());
+        List<ServiceCompetency> serviceCompetencies = productTypeServiceCompetencyMap.get(typeSize.workTaskType());
         for (Map.Entry<Schedule, Map<ProviderRole, Set<CycleSubspan>>> scheduleMapEntry : scheduleAvailabilityMap.entrySet()) {
             Schedule key = scheduleMapEntry.getKey();
             if (key.getFromDate().isAfter(dueDate)) break;

@@ -6,7 +6,7 @@ import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.DomainData.EducationScheduling.School.AllocationType;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Generic.Data.Services.ServiceProductType;
+import com.futuredyme.Generic.Data.Services.WorkTaskType;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import jakarta.persistence.*;
 
@@ -22,7 +22,7 @@ import java.util.stream.Stream;
                 @NamedAttributeNode(value = "lessonBandwidth"),
                 @NamedAttributeNode(value = "allocationType"),
                 @NamedAttributeNode(value = "userToProviderRatio"),
-                @NamedAttributeNode(value = "serviceProductType", subgraph = "serviceProductType.subgraph"),
+                @NamedAttributeNode(value = "workTaskType", subgraph = "serviceProductType.subgraph"),
                 @NamedAttributeNode(value = "deliveryAllocations", subgraph = "subgraph.deliveryAllocations")
         },
         subgraphs = {
@@ -56,7 +56,7 @@ import java.util.stream.Stream;
         name = "ServiceProductCycleSchemaAndServiceProductType",
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "serviceProductType", subgraph = "serviceProductTypeSubgraph"),
+                @NamedAttributeNode(value = "workTaskType", subgraph = "serviceProductTypeSubgraph"),
                 @NamedAttributeNode(value = "name")
         },
         subgraphs = {
@@ -74,7 +74,7 @@ import java.util.stream.Stream;
 @Table(name = "work_project_series_schema")
 @NamedQueries({
         @NamedQuery(name = "ServiceProductCycleSchema.findByIdSet", query = "select s from WorkProjectSeriesSchema s where s.id in :idSet"),
-        @NamedQuery(name = "ServiceProductCycleSchema.findByServiceProductType", query = "select s from WorkProjectSeriesSchema s where s.serviceProductType in :serviceProductTypeSet")
+        @NamedQuery(name = "ServiceProductCycleSchema.findByServiceProductType", query = "select s from WorkProjectSeriesSchema s where s.workTaskType in :serviceProductTypeSet")
 })
 public class WorkProjectSeriesSchema {
 
@@ -84,7 +84,7 @@ public class WorkProjectSeriesSchema {
     private UUID id;
     private String name;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
-    private ServiceProductType serviceProductType;
+    private WorkTaskType workTaskType;
     @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     private List<DeliveryAllocation> deliveryAllocations = new ArrayList<>();
     private int lessonBandwidth = 1;
@@ -94,11 +94,11 @@ public class WorkProjectSeriesSchema {
     /**
      * Constructor for use by application logic, via Builder.
      */
-    protected WorkProjectSeriesSchema(ServiceProductType serviceProductType) {
-        if (serviceProductType == null) {
+    protected WorkProjectSeriesSchema(WorkTaskType workTaskType) {
+        if (workTaskType == null) {
             throw new IllegalArgumentException("Service Product Type must be provided.");
         }
-        setServiceProductType(serviceProductType);
+        setServiceProductType(workTaskType);
         setId(UUID.randomUUID());
     }
 
@@ -112,7 +112,7 @@ public class WorkProjectSeriesSchema {
      * Returns the Product Category of the ServiceProductCycleSchema immediate Type, which corresponds to the academic subject in general (e.g. Maths)
      */
     public KnowledgeDomain getKnowledgeDomain() {
-        return serviceProductType.getKnowledgeDomain();
+        return workTaskType.getKnowledgeDomain();
     }
 
     public UUID getId() {
@@ -150,12 +150,12 @@ public class WorkProjectSeriesSchema {
     /**
      * Returns the immediate type of the ServiceProductCycleSchema, which corresponds to teaching a specific subject type (e.g. Pure Maths, or Orgnanic Chemistry, distinct from Maths or Chemistry) to a specific year group.
      */
-    public ServiceProductType getServiceProductType() {
-        return serviceProductType;
+    public WorkTaskType getServiceProductType() {
+        return workTaskType;
     }
 
-    protected void setServiceProductType(ServiceProductType serviceType) {
-        this.serviceProductType = serviceType;
+    protected void setServiceProductType(WorkTaskType serviceType) {
+        this.workTaskType = serviceType;
 
     }
 
@@ -187,7 +187,7 @@ public class WorkProjectSeriesSchema {
 
     @Override
     public String toString() {
-        return "Course{" + serviceProductType + ", allocationTokens=" + deliveryAllocations + '}';
+        return "Course{" + workTaskType + ", allocationTokens=" + deliveryAllocations + '}';
     }
 
     public float getUserToProviderRatio() {
@@ -207,6 +207,6 @@ public class WorkProjectSeriesSchema {
     }
 
     public KnowledgeLevel getKnowledgeLevel() {
-        return serviceProductType.getKnowledgeLevel();
+        return workTaskType.getKnowledgeLevel();
     }
 }

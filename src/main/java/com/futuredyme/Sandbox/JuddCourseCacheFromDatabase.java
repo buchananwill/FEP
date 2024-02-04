@@ -20,10 +20,10 @@ import static com.futuredyme.Sandbox.CoreTypes.JuddPartyConstants.compileTeacher
 public class JuddCourseCacheFromDatabase implements CourseCache {
 
     private final Map<KnowledgeLevel, Map<String, WorkProjectSeriesSchema>> yearSubjectCourseMap;
-    private Map<KnowledgeLevel, Set<ServiceProductType>> yearProductTypeMap;
+    private Map<KnowledgeLevel, Set<WorkTaskType>> yearProductTypeMap;
 
     private Map<Integer, KnowledgeLevel> integerKnowledgeLevelMap = new HashMap<>();
-    private Map<ServiceProductType, Set<WorkProjectSeriesSchema>> yearSubjectProductTypeMap;
+    private Map<WorkTaskType, Set<WorkProjectSeriesSchema>> yearSubjectProductTypeMap;
 
     private final Map<String, Integer> teachersPerSubjectMap = new HashMap<>();
 
@@ -39,7 +39,7 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
 
     }
 
-    public JuddCourseCacheFromDatabase(Map<KnowledgeLevel, Set<ServiceProductType>> serviceProductTypesByYearGroupProductType, Map<ServiceProductType, Set<WorkProjectSeriesSchema>> serviceProductSchemasByServiceProductType) {
+    public JuddCourseCacheFromDatabase(Map<KnowledgeLevel, Set<WorkTaskType>> serviceProductTypesByYearGroupProductType, Map<WorkTaskType, Set<WorkProjectSeriesSchema>> serviceProductSchemasByServiceProductType) {
         compileTeachersPerSubjectMap(teachersPerSubjectMap);
         compileRoomsPerSubjectMap(roomsPerSubjectMap);
         yearProductTypeMap = serviceProductTypesByYearGroupProductType;
@@ -49,9 +49,9 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
         yearProductTypeMap.keySet().forEach(
                 knowledge -> {
                     Map<String, WorkProjectSeriesSchema> put = yearSubjectCourseMap.computeIfAbsent(knowledge, k -> new HashMap<>());
-                    Set<ServiceProductType> serviceProductTypes = yearProductTypeMap.get(knowledge);
-                    if (serviceProductTypes != null) {
-                        serviceProductTypes.forEach(subjectProductType -> {
+                    Set<WorkTaskType> workTaskTypes = yearProductTypeMap.get(knowledge);
+                    if (workTaskTypes != null) {
+                        workTaskTypes.forEach(subjectProductType -> {
                             Set<WorkProjectSeriesSchema> workProjectSeriesSchemas = yearSubjectProductTypeMap.get(subjectProductType);
                             if (workProjectSeriesSchemas != null && !workProjectSeriesSchemas.isEmpty()) {
                                 WorkProjectSeriesSchema workProjectSeriesSchema = workProjectSeriesSchemas.stream().findFirst().get();
@@ -236,7 +236,7 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
                 .stream()
                 .flatMap(stringCourseMap -> stringCourseMap.values().stream())
                 .map(WorkProjectSeriesSchema::getServiceProductType)
-                .map(ServiceProductType::getKnowledgeDomain)
+                .map(WorkTaskType::getKnowledgeDomain)
                 .collect(Collectors.toSet());
     }
 

@@ -3,7 +3,7 @@ package com.futuredyme.Generic.Data.Services.ProductTypeAttributes;
 import com.futuredyme.Generic.Interfaces.IntegerIdentifiable;
 import com.futuredyme.Generic.Data.Roles.ProviderRole;
 import com.futuredyme.Generic.Data.Services.ServiceCategory;
-import com.futuredyme.Generic.Data.Services.ServiceProductType;
+import com.futuredyme.Generic.Data.Services.WorkTaskType;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
 
@@ -101,7 +101,7 @@ public class KnowledgeDomain implements IntegerIdentifiable {
     }
 
     @OneToMany(mappedBy = "knowledgeDomain")
-    private Collection<ServiceProductType> serviceProductTypes = new HashSet<>();
+    private Collection<WorkTaskType> workTaskTypes = new HashSet<>();
 
     public Set<ProviderRole> getProviderPartyRoles() {
         return providerRoles;
@@ -112,11 +112,11 @@ public class KnowledgeDomain implements IntegerIdentifiable {
         return this;
     }
 
-    public Collection<ServiceProductType> getServiceProductTypes() {
-        return serviceProductTypes;
+    public Collection<WorkTaskType> getServiceProductTypes() {
+        return workTaskTypes;
     }
 
-    public void setServiceProductTypes(Collection<ServiceProductType> serviceProductTypes) {
-        this.serviceProductTypes = serviceProductTypes;
+    public void setServiceProductTypes(Collection<WorkTaskType> workTaskTypes) {
+        this.workTaskTypes = workTaskTypes;
     }
 }

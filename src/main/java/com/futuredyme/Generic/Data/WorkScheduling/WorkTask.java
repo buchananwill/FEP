@@ -7,8 +7,8 @@ import com.futuredyme.Generic.Data.Roles.Role;
 import com.futuredyme.Generic.Data.Roles.UserRole;
 import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Generic.Data.Calendar.EventReason;
+import com.futuredyme.Generic.Data.Services.WorkTaskType;
 import com.futuredyme.Generic.MetaData.Enums.AbstractionLevel;
-import com.futuredyme.Generic.MetaData.Types.WorkTaskType;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
@@ -29,6 +29,11 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
     @JoinColumn(name = "service_product_series_schema_id")
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private WorkProjectSeriesSchema workProjectSeriesSchema;
+
+    @ManyToOne
+    @JoinColumn(name = "service_product_type_id")
+    private WorkTaskType workTaskType;
+
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "target_asset_id", nullable = false)
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
@@ -55,18 +60,24 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
     @JoinColumn(name = "work_project_id")
     private WorkProject workProject;
 
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    @JoinColumn(name = "work_task_type_id")
-    private WorkTaskType workTaskType;
+
 
     @Column(name = "duration_in_cycle_subspans", nullable = false)
     private Integer durationInCycleSubspans = 1;
 
+    public WorkTaskType getWorkTaskType() {
+        return workTaskType;
+    }
+
+    public void setServiceProductType(WorkTaskType workTaskType) {
+        this.workTaskType = workTaskType;
+    }
+
     public WorkTask() {
     }
 
-    public WorkTask(LocalDateTime dueDate, WorkProjectSeriesSchema workProjectSeriesSchema, Asset targetAsset, UserRole creator, WorkTaskType workTaskType) {
-        this.workTaskType = workTaskType;
+    public WorkTask(LocalDateTime dueDate, WorkProjectSeriesSchema workProjectSeriesSchema, Asset targetAsset, UserRole creator) {
+        this.workTaskType = workProjectSeriesSchema.getServiceProductType();
         this.dueDate = dueDate;
         this.createdDate = LocalDateTime.now();
         this.workProjectSeriesSchema = workProjectSeriesSchema;
@@ -87,7 +98,7 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
     }
 
     public void setAbstractionLevel(AbstractionLevel abstractionLevel) {
-        WorkTaskType workProjectType = getWorkTaskType();
+        com.futuredyme.Generic.MetaData.Types.WorkTaskType workProjectType = getWorkTaskType();
         if (abstractionLevel.equals(AbstractionLevel.DEFINITION)) {
             WorkTask workProjectDefinition = workProjectType.getWorkTaskDefinition();
             if (workProjectDefinition != null ) {
@@ -101,13 +112,7 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
 
     }
 
-    public WorkTaskType getWorkTaskType() {
-        return workTaskType;
-    }
 
-    public void setWorkTaskType(WorkTaskType workTaskType) {
-        this.workTaskType = workTaskType;
-    }
 
     public WorkProject getWorkProject() {
         return workProject;

@@ -2,7 +2,7 @@ package com.futuredyme.Generic.Data.Services.ProductTypeAttributes;
 
 import com.futuredyme.Generic.Interfaces.IntegerIdentifiable;
 import com.futuredyme.Generic.Data.Services.ServiceCategory;
-import com.futuredyme.Generic.Data.Services.ServiceProductType;
+import com.futuredyme.Generic.Data.Services.WorkTaskType;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
 
@@ -55,7 +55,7 @@ public class KnowledgeLevel implements IntegerIdentifiable {
     private ServiceCategory serviceCategory;
 
     @OneToMany(mappedBy = "knowledgeLevel", orphanRemoval = true)
-    private Set<ServiceProductType> serviceProductTypes = new LinkedHashSet<>();
+    private Set<WorkTaskType> workTaskTypes = new LinkedHashSet<>();
 
     public KnowledgeLevel(String name, ServiceCategory serviceCategory, int levelOrdinal) {
         this.setName(name);
@@ -72,12 +72,12 @@ public class KnowledgeLevel implements IntegerIdentifiable {
     protected KnowledgeLevel() {
     }
 
-    public Set<ServiceProductType> getServiceProductTypes() {
-        return serviceProductTypes;
+    public Set<WorkTaskType> getServiceProductTypes() {
+        return workTaskTypes;
     }
 
-    public void setServiceProductTypes(Set<ServiceProductType> serviceProductTypes) {
-        this.serviceProductTypes = serviceProductTypes;
+    public void setServiceProductTypes(Set<WorkTaskType> workTaskTypes) {
+        this.workTaskTypes = workTaskTypes;
     }
 
     public Integer getLevelOrdinal() {

@@ -3,7 +3,7 @@ package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 import com.futuredyme.Generic.Data.Party.Party;
 import com.futuredyme.Generic.Data.Roles.*;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Generic.Data.Services.ServiceProductType;
+import com.futuredyme.Generic.Data.Services.WorkTaskType;
 import com.futuredyme.Generic.Data.Models.CycleSubspan;
 import com.futuredyme.Sandbox.CycleWorkshopGenerators.WorkshopConstants;
 import com.futuredyme.ServiceLayers.ServiceCompetencyDto;
@@ -190,8 +190,8 @@ public class MechanicsService {
                 ProviderRole providerRole = new ProviderRole(knowledgeDomain, party)
                         .setName(WorkshopConstants.MECHANIC);
                 session.persist(providerRole);
-                List<ServiceProductType> allServiceProductTypes = HibernateQuery.findAllServiceProductTypes(session);
-                List<ServiceCompetency> serviceCompetencyList = allServiceProductTypes.stream().map(spt -> new ServiceCompetency(providerRole).setCompetencyRating(0F).setServiceProductType(spt)).toList();
+                List<WorkTaskType> allWorkTaskTypes = HibernateQuery.findAllServiceProductTypes(session);
+                List<ServiceCompetency> serviceCompetencyList = allWorkTaskTypes.stream().map(spt -> new ServiceCompetency(providerRole).setCompetencyRating(0F).setServiceProductType(spt)).toList();
                 providerRole.getServiceCompetencies().addAll(serviceCompetencyList);
                 serviceCompetencyList.forEach(session::persist);
                 HibernateQuery.findAllCycleSubspans(session, 1).stream().map(cs -> new ProviderAvailability(providerRole, cs, AvailabilityCode.FALSE)).forEach(session::persist);

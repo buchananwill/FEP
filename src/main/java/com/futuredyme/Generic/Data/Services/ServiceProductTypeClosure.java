@@ -50,14 +50,14 @@ public class ServiceProductTypeClosure {
 
     @ManyToOne
     @JoinColumn(name = "ancestor")
-    private ServiceProductType ancestor;
+    private WorkTaskType ancestor;
 
     @ManyToOne
     @JoinColumn(name = "descendant")
-    private ServiceProductType descendant;
+    private WorkTaskType descendant;
     private int depth;
 
-    public ServiceProductTypeClosure(@NotNull ServiceProductType ancestor, @NotNull ServiceProductType descendant, int depth) {
+    public ServiceProductTypeClosure(@NotNull WorkTaskType ancestor, @NotNull WorkTaskType descendant, int depth) {
         this.ancestor = ancestor;
         this.descendant = descendant;
         this.depth = depth;
@@ -67,11 +67,11 @@ public class ServiceProductTypeClosure {
     }
 
 
-    public ServiceProductType getAncestor() {
+    public WorkTaskType getAncestor() {
         return ancestor;
     }
 
-    public ServiceProductType getDescendant() {
+    public WorkTaskType getDescendant() {
         return descendant;
     }
 

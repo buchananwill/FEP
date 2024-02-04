@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 
-import com.futuredyme.Generic.Data.Services.ServiceProductType;
+import com.futuredyme.Generic.Data.Services.WorkTaskType;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.CycleDto;
 import com.futuredyme.Generic.Data.Models.CycleSubspan;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.CycleSubspanDto;
@@ -26,8 +26,8 @@ public class WorkshopService {
 
     public List<ServiceProductTypeDto> getAllServiceProductTypes() {
         try (Session session = sessionFactory.openSession()) {
-            List<ServiceProductType> allServiceProductTypes = HibernateQuery.findAllServiceProductTypes(session);
-            List<ServiceProductTypeDto> list = allServiceProductTypes.stream().map(ServiceProductTypeDto::new).toList();
+            List<WorkTaskType> allWorkTaskTypes = HibernateQuery.findAllServiceProductTypes(session);
+            List<ServiceProductTypeDto> list = allWorkTaskTypes.stream().map(ServiceProductTypeDto::new).toList();
             return list;
         }
     }

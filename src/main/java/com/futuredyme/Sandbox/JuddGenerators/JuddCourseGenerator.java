@@ -30,7 +30,7 @@ public class JuddCourseGenerator implements CourseCache {
 
     private final SessionFactory sessionFactory;
     private final Map<Integer, KnowledgeLevel> integerToAcademicYearMap = new HashMap<>();
-    private final Map<Integer, ServiceProductType> integerServiceProductTypeMap = new HashMap<>();
+    private final Map<Integer, WorkTaskType> integerServiceProductTypeMap = new HashMap<>();
     private final HashMap<String, KnowledgeDomain> nameToSubjectMap = new HashMap<>();
     private final HashMap<String, List<Integer>> year7And8CommonLessonAllocations = new HashMap<>();
     private final HashMap<String, List<Integer>> year7LessonAllocations = new HashMap<>();
@@ -41,7 +41,7 @@ public class JuddCourseGenerator implements CourseCache {
     private final Set<WorkProjectSeriesSchema> allCourses = new HashSet<>();
     private final Map<String, Integer> teachersPerSubjectMap = new HashMap<>();
     private final Map<Integer, Map<String, WorkProjectSeriesSchema>> yearSubjectCourseMap = new HashMap<>();
-    private final Map<ServiceProductType, Set<ServiceProductType>> serviceProductTypeSetHashMap = new HashMap<>();
+    private final Map<WorkTaskType, Set<WorkTaskType>> serviceProductTypeSetHashMap = new HashMap<>();
     private final List<WorkProjectSeriesSchema> carouselMap = new ArrayList<>();
 
     private ServiceCategory secondaryEducationService;
@@ -70,28 +70,28 @@ public class JuddCourseGenerator implements CourseCache {
             integerServiceProductTypeMap.values().forEach(this::compileServiceProductTypeToSetMap);
 
 
-            for (ServiceProductType serviceProductType : serviceProductTypeSetHashMap.keySet()) {
-                compileCourseMap(serviceProductType);
+            for (WorkTaskType workTaskType : serviceProductTypeSetHashMap.keySet()) {
+                compileCourseMap(workTaskType);
             }
 
-            Set<ServiceProductType> serviceProductTypeSet = serviceProductTypeSetHashMap.entrySet().stream().map((entry) -> {
-                        HashSet<ServiceProductType> serviceProductTypes = new HashSet<>(entry.getValue());
-                        serviceProductTypes.add(entry.getKey());
-                        return serviceProductTypes;
+            Set<WorkTaskType> workTaskTypeSet = serviceProductTypeSetHashMap.entrySet().stream().map((entry) -> {
+                        HashSet<WorkTaskType> workTaskTypes = new HashSet<>(entry.getValue());
+                        workTaskTypes.add(entry.getKey());
+                        return workTaskTypes;
                     })
                     .flatMap(Set::stream)
                     .collect(Collectors.toSet());
 
-            for (ServiceProductType serviceProductType : serviceProductTypeSet) {
+            for (WorkTaskType workTaskType : workTaskTypeSet) {
                 try {
-                    session.persist(serviceProductType);
+                    session.persist(workTaskType);
                 } catch (Exception e) {
-                    System.out.println(serviceProductType);
+                    System.out.println(workTaskType);
                     System.out.println("cause error: " + e.getMessage());
                 }
             }
 
-            Set<KnowledgeLevel> knowledgeLevelSet = serviceProductTypeSet.stream().map(ServiceProductType::getKnowledgeLevel).collect(Collectors.toSet());
+            Set<KnowledgeLevel> knowledgeLevelSet = workTaskTypeSet.stream().map(WorkTaskType::getKnowledgeLevel).collect(Collectors.toSet());
             for (KnowledgeLevel knowledgeLevel : knowledgeLevelSet) {
                 if (knowledgeLevel.getLevelOrdinal() > 9) {
                     for (WorkProjectSeriesSchema optionalCourse : getOptionalCourses(knowledgeLevel)) {
@@ -222,27 +222,27 @@ public class JuddCourseGenerator implements CourseCache {
 
     }
 
-    private void compileServiceProductTypeToSetMap(ServiceProductType parentType) {
-        Set<ServiceProductType> yearGroupProductTypeSet = this.serviceProductTypeSetHashMap.computeIfAbsent(parentType, k -> new HashSet<>());
+    private void compileServiceProductTypeToSetMap(WorkTaskType parentType) {
+        Set<WorkTaskType> yearGroupProductTypeSet = this.serviceProductTypeSetHashMap.computeIfAbsent(parentType, k -> new HashSet<>());
 
         for (KnowledgeDomain subject : this.nameToSubjectMap.values()) {
             if (subject.getName().equals(AcademicConstants.GENERAL)) continue;
-            ServiceProductType serviceProductType = new ServiceProductType.Builder()
+            WorkTaskType workTaskType = new WorkTaskType.Builder()
                     .setKnowledgeDomain(subject)
                     .setParentType(parentType)
                     .setName(parentType.getName() + ": " + subject.getName())
                     .build();
-            yearGroupProductTypeSet.add(serviceProductType);
+            yearGroupProductTypeSet.add(workTaskType);
             if (subject.getName().equalsIgnoreCase(AcademicConstants.MATHS) && (parentType.getName().contains(AcademicConstants.YEAR_12.toString()) || parentType.getName().contains(AcademicConstants.YEAR_13.toString()))) {
-                ServiceProductType fMaths1 = new ServiceProductType.Builder()
+                WorkTaskType fMaths1 = new WorkTaskType.Builder()
                         .setKnowledgeDomain(nameToSubjectMap.get(AcademicConstants.MATHS))
-                        .setParentType(serviceProductType)
+                        .setParentType(workTaskType)
                         .setName(parentType.getName() + ": " + AcademicConstants.FURTHER_MATHS_1)
                         .build();
 
-                ServiceProductType fMaths2 = new ServiceProductType.Builder()
+                WorkTaskType fMaths2 = new WorkTaskType.Builder()
                         .setKnowledgeDomain(nameToSubjectMap.get(AcademicConstants.MATHS))
-                        .setParentType(serviceProductType)
+                        .setParentType(workTaskType)
                         .setName(parentType.getName() + ": " + AcademicConstants.FURTHER_MATHS_2)
                         .build();
                 yearGroupProductTypeSet.add(fMaths1);
@@ -250,28 +250,28 @@ public class JuddCourseGenerator implements CourseCache {
             }
         }
 
-        ServiceProductType carouselServiceProductType = new ServiceProductType.Builder()
+        WorkTaskType carouselWorkTaskType = new WorkTaskType.Builder()
                 .setParentType(parentType)
                 .setName(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)
                 .build();
 
-        yearGroupProductTypeSet.add(carouselServiceProductType);
+        yearGroupProductTypeSet.add(carouselWorkTaskType);
 
     }
 
-    private void compileCourseMap(ServiceProductType yearGroupProductType) {
-        Set<ServiceProductType> serviceProductTypes = serviceProductTypeSetHashMap.get(yearGroupProductType);
+    private void compileCourseMap(WorkTaskType yearGroupProductType) {
+        Set<WorkTaskType> workTaskTypes = serviceProductTypeSetHashMap.get(yearGroupProductType);
         Map<String, WorkProjectSeriesSchema> subjectNameCourseMap = new HashMap<>();
-        for (ServiceProductType subjectServiceProductType : serviceProductTypes) {
-            if (subjectServiceProductType.getName().equals(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)) {
-                createCarouselCourse(subjectServiceProductType);
-            } else if (!subjectServiceProductType.getKnowledgeDomain().getName().equals(AcademicConstants.GENERAL)) {
-                Builder builder = new Builder(subjectServiceProductType);
+        for (WorkTaskType subjectWorkTaskType : workTaskTypes) {
+            if (subjectWorkTaskType.getName().equals(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)) {
+                createCarouselCourse(subjectWorkTaskType);
+            } else if (!subjectWorkTaskType.getKnowledgeDomain().getName().equals(AcademicConstants.GENERAL)) {
+                Builder builder = new Builder(subjectWorkTaskType);
                 if (specificLessonAllocation(builder)) {
                     this.setLessonBandwidth(builder);
                     WorkProjectSeriesSchema createdWorkProjectSeriesSchema = builder.build();
                     subjectNameCourseMap.put(
-                            subjectServiceProductType.getName(),
+                            subjectWorkTaskType.getName(),
                             createdWorkProjectSeriesSchema
                     );
                 }
@@ -297,8 +297,8 @@ public class JuddCourseGenerator implements CourseCache {
         allCourses.addAll(workProjectSeriesSchemaList);
     }
 
-    private void createCarouselCourse(ServiceProductType carouselServiceProductType) {
-        KnowledgeLevel knowledgeLevel = carouselServiceProductType.getKnowledgeLevel();
+    private void createCarouselCourse(WorkTaskType carouselWorkTaskType) {
+        KnowledgeLevel knowledgeLevel = carouselWorkTaskType.getKnowledgeLevel();
         boolean useIntersectingAllocation =false;
         int tutorGroupSize = AcademicConstants.ELECTIVES_TUTOR_GROUP_SIZE;
         if (knowledgeLevel.getLevelOrdinal().equals(AcademicConstants.YEAR_9)) {
@@ -307,7 +307,7 @@ public class JuddCourseGenerator implements CourseCache {
         }
         List<Integer> carouselLessonAllocation = this.getCarouselLessonAllocation(knowledgeLevel);
         if (!carouselLessonAllocation.isEmpty()) {
-            WorkProjectSeriesSchema carouselCourse = new CarouselCourseBuilder(carouselServiceProductType)
+            WorkProjectSeriesSchema carouselCourse = new CarouselCourseBuilder(carouselWorkTaskType)
                     .setStudentTeacherRatio(tutorGroupSize)
                     .setLessonTokens(carouselLessonAllocation)
                     .getCourse();
@@ -323,11 +323,11 @@ public class JuddCourseGenerator implements CourseCache {
     }
 
     private boolean specificLessonAllocation(Builder builder) {
-        ServiceProductType serviceProductType = builder.getServiceProductType();
+        WorkTaskType workTaskType = builder.getServiceProductType();
 
 
-        String name = serviceProductType.getKnowledgeDomain().getName();
-        int level = serviceProductType.getKnowledgeLevel().getLevelOrdinal();
+        String name = workTaskType.getKnowledgeDomain().getName();
+        int level = workTaskType.getKnowledgeLevel().getLevelOrdinal();
 
         List<Integer> totalAllocation;
 
@@ -362,10 +362,10 @@ public class JuddCourseGenerator implements CourseCache {
     }
 
     private void setLessonBandwidth(Builder builder) {
-        ServiceProductType serviceProductType = builder.getServiceProductType();
-        int level = serviceProductType.getKnowledgeLevel().getLevelOrdinal();
+        WorkTaskType workTaskType = builder.getServiceProductType();
+        int level = workTaskType.getKnowledgeLevel().getLevelOrdinal();
 
-        String academicSubject = serviceProductType.getName();
+        String academicSubject = workTaskType.getName();
         if (academicSubject.equals(AcademicConstants.MATHS) && (level >= 7 && level <= 11)) {
             builder.setProviderBandwidth(6);
         } else if (academicSubject.equals(AcademicConstants.DESIGN_AND_T) && (level == 7 || level == 8)) {

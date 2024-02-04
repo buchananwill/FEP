@@ -8,10 +8,9 @@ import com.futuredyme.Generic.Data.Party.PartyProxy;
 import com.futuredyme.Generic.Data.Roles.ProviderAvailability;
 import com.futuredyme.Generic.Data.Roles.ProviderRole;
 import com.futuredyme.Generic.Data.Roles.ServiceCompetency;
-import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Generic.Data.ServiceScheduling.WorkTaskSeries;
 import com.futuredyme.Generic.Data.ServiceScheduling.WorkProjectSeries;
-import com.futuredyme.Generic.Data.Services.ServiceProductType;
+import com.futuredyme.Generic.Data.Services.WorkTaskType;
 import com.futuredyme.Generic.Timetables.Functions.TimetableQuery;
 import com.futuredyme.Generic.Data.Models.CycleSubspanJoin;
 import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
@@ -87,12 +86,12 @@ public class ScheduleWorkshopFromDatabase {
         List<CycleSubspanJoin> allCycleSubspanJoins = HibernateQuery.findAllCycleSubspanJoins(session);
         timetableQuery = new TimetableQuery(allCycleSubspanJoins);
         List<WorkTask> allOpenWorkTasks = HibernateQuery.findAllOpenWorkshopTasks(session);
-        Set<ServiceProductType> serviceProductTypes = allOpenWorkTasks.stream().map(WorkTask::getWorkProjectSeriesSchema).map(WorkProjectSeriesSchema::getServiceProductType).collect(Collectors.toSet());
-        List<ServiceCompetency> serviceCompetencyList = HibernateQuery.findServiceCompetenciesByServiceProductTypes(session, serviceProductTypes).stream().filter(serviceCompetency -> !(serviceCompetency.getProviderRole().getParty() instanceof PartyProxy partyProxy)).toList();
+        Set<WorkTaskType> workTaskTypes = allOpenWorkTasks.stream().map(WorkTask::getWorkTaskType).collect(Collectors.toSet());
+        List<ServiceCompetency> serviceCompetencyList = HibernateQuery.findServiceCompetenciesByServiceProductTypes(session, workTaskTypes).stream().filter(serviceCompetency -> !(serviceCompetency.getProviderRole().getParty() instanceof PartyProxy partyProxy)).toList();
         Set<ProviderRole> providerRoleSet = serviceCompetencyList.stream().map(ServiceCompetency::getProviderRole).collect(Collectors.toSet());
         List<ProviderAvailability> providerAvailabilityList = HibernateQuery.findProviderAvailabilitiesFromProviderRoleSet(session, providerRoleSet);
         Map<ProviderRole, List<ProviderAvailability>> providerRoleAvailabilityMap = providerAvailabilityList.stream().collect(Collectors.groupingBy(ProviderAvailability::getProviderRole));
-        Map<ServiceProductType, List<ServiceCompetency>> productTypeListMap = serviceCompetencyList.stream().collect(Collectors.groupingBy(ServiceCompetency::getServiceProductType));
+        Map<WorkTaskType, List<ServiceCompetency>> productTypeListMap = serviceCompetencyList.stream().collect(Collectors.groupingBy(ServiceCompetency::getServiceProductType));
         WorkshopWorkerPoolManager workshopWorkerPoolManager = new WorkshopWorkerPoolManager(productTypeListMap, providerRoleAvailabilityMap, timetableQuery, startTime);
         List<WorkshopSeriesBuilder> workshopSeriesBuilderList = allOpenWorkTasks.stream().map(workshopTask -> new WorkshopSeriesBuilder(workshopWorkerPoolManager, workshopTask)).toList();
 

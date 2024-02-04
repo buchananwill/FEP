@@ -22,7 +22,7 @@ import com.futuredyme.Generic.Data.ServiceScheduling.WorkProjectSeries;
 import com.futuredyme.Generic.Data.ServiceScheduling.WorkTaskSeriesUnit;
 import com.futuredyme.Generic.Data.ServiceScheduling.WorkTaskSeriesUnitEnrollment;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Generic.Data.Services.ServiceProductType;
+import com.futuredyme.Generic.Data.Services.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
 import org.hibernate.Session;
 import org.hibernate.graph.GraphSemantic;
@@ -69,19 +69,19 @@ public class HibernateQuery {
                 .getResultList();
     }
 
-    public static Map<KnowledgeLevel, Set<ServiceProductType>> findServiceProductTypesByKnowledgeLevel(Session openSession, Set<KnowledgeLevel> knowledgeLevelSet) {
-        RootGraph<ServiceProductType> productTypeRootGraph = openSession.createEntityGraph(ServiceProductType.class, ServiceProductType.SERVICE_PRODUCT_TYPE);
-        SelectionQuery<ServiceProductType> selectionQuery = openSession.createSelectionQuery(
-                "select spt from ServiceProductType spt " +
+    public static Map<KnowledgeLevel, Set<WorkTaskType>> findServiceProductTypesByKnowledgeLevel(Session openSession, Set<KnowledgeLevel> knowledgeLevelSet) {
+        RootGraph<WorkTaskType> productTypeRootGraph = openSession.createEntityGraph(WorkTaskType.class, WorkTaskType.WORK_TASK_TYPE);
+        SelectionQuery<WorkTaskType> selectionQuery = openSession.createSelectionQuery(
+                "select spt from WorkTaskType spt " +
                         "where spt.knowledgeLevel in :knowledgeLevelSet ",
-                ServiceProductType.class);
+                WorkTaskType.class);
 
         selectionQuery
                 .setParameter("knowledgeLevelSet", knowledgeLevelSet)
                 .setEntityGraph(productTypeRootGraph, GraphSemantic.LOAD);
-        List<ServiceProductType> resultList = selectionQuery.getResultList();
+        List<WorkTaskType> resultList = selectionQuery.getResultList();
 
-        Map<KnowledgeLevel, Set<ServiceProductType>> responseSet = new HashMap<>();
+        Map<KnowledgeLevel, Set<WorkTaskType>> responseSet = new HashMap<>();
         resultList.forEach(serviceProductType -> {
             responseSet.computeIfAbsent(serviceProductType.getKnowledgeLevel(), k -> new HashSet<>()).add(serviceProductType);
         });
@@ -90,8 +90,8 @@ public class HibernateQuery {
 
     }
 
-    public static Map<ServiceProductType, Set<WorkProjectSeriesSchema>> findServiceProductSchemasByServiceProductType(Session openSession, Set<ServiceProductType> subjectProductTypeSet) {
-        Map<ServiceProductType, Set<WorkProjectSeriesSchema>> productTypeSetMap = new HashMap<>();
+    public static Map<WorkTaskType, Set<WorkProjectSeriesSchema>> findServiceProductSchemasByServiceProductType(Session openSession, Set<WorkTaskType> subjectProductTypeSet) {
+        Map<WorkTaskType, Set<WorkProjectSeriesSchema>> productTypeSetMap = new HashMap<>();
 
         RootGraph<WorkProjectSeriesSchema> cycleSchemaRootGraph = openSession.createEntityGraph(WorkProjectSeriesSchema.class, WorkProjectSeriesSchema.GRAPH);
         Query<WorkProjectSeriesSchema> namedQuery = openSession.createNamedQuery("ServiceProductCycleSchema.findByServiceProductType", WorkProjectSeriesSchema.class);
@@ -137,10 +137,10 @@ public class HibernateQuery {
 
     }
 
-    public static List<ServiceProductType> findServiceProductTypesByIdSet(Session session, Set<Integer> serviceProductTypeIdSet) {
-        RootGraph<ServiceProductType> productTypeRootGraph = session.createEntityGraph(ServiceProductType.class, ServiceProductType.SERVICE_PRODUCT_TYPE);
-        return session.createSelectionQuery("select spt from ServiceProductType spt " +
-                "where spt.id in :idSet", ServiceProductType.class)
+    public static List<WorkTaskType> findServiceProductTypesByIdSet(Session session, Set<Integer> serviceProductTypeIdSet) {
+        RootGraph<WorkTaskType> productTypeRootGraph = session.createEntityGraph(WorkTaskType.class, WorkTaskType.WORK_TASK_TYPE);
+        return session.createSelectionQuery("select spt from WorkTaskType spt " +
+                "where spt.id in :idSet", WorkTaskType.class)
                 .setParameter("idSet", serviceProductTypeIdSet)
                 .setEntityGraph(productTypeRootGraph, GraphSemantic.LOAD)
                 .getResultList();
@@ -433,11 +433,11 @@ public class HibernateQuery {
                 .getResultList();
     }
 
-    public static List<ServiceCompetency> findServiceCompetenciesByServiceProductTypes(Session session, Set<ServiceProductType> serviceProductTypes) {
+    public static List<ServiceCompetency> findServiceCompetenciesByServiceProductTypes(Session session, Set<WorkTaskType> workTaskTypes) {
         return session.createSelectionQuery("from ServiceCompetency sc " +
                         "where sc.serviceProductType in :serviceProductTypes " +
                         "and sc.providerRole.party.class != :partyProxy", ServiceCompetency.class)
-                .setParameter("serviceProductTypes", serviceProductTypes)
+                .setParameter("serviceProductTypes", workTaskTypes)
                 .setParameter("partyProxy", PartyProxy.class)
                 .getResultList();
     }
@@ -469,8 +469,8 @@ public class HibernateQuery {
                 .getResultList();
     }
 
-    public static List<ServiceProductType> findAllServiceProductTypes(Session session) {
-        return session.createSelectionQuery("from ServiceProductType ", ServiceProductType.class)
+    public static List<WorkTaskType> findAllServiceProductTypes(Session session) {
+        return session.createSelectionQuery("from WorkTaskType ", WorkTaskType.class)
                 .getResultList();
     }
 

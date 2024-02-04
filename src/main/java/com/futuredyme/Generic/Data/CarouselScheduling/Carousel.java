@@ -5,7 +5,7 @@ import com.futuredyme.Generic.Interfaces.Nameable;
 import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Generic.Data.Services.ServiceProductType;
+import com.futuredyme.Generic.Data.Services.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
@@ -165,8 +165,8 @@ public class Carousel implements Comparable<Carousel>, Nameable {
         }
     }
 
-    public CarouselOption getOption(ServiceProductType serviceProductType) {
-        return carouselOptions.stream().filter(carouselOption -> carouselOption.getServiceProductCycleSchema().getServiceProductType().equals(serviceProductType)).findFirst().orElseThrow();
+    public CarouselOption getOption(WorkTaskType workTaskType) {
+        return carouselOptions.stream().filter(carouselOption -> carouselOption.getServiceProductCycleSchema().getServiceProductType().equals(workTaskType)).findFirst().orElseThrow();
     }
 
     public Set<CarouselOption> getOptions() {

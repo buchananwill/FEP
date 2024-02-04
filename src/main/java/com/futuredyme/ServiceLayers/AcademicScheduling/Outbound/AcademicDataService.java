@@ -4,7 +4,7 @@ import com.futuredyme.Generic.Data.Party.Person;
 import com.futuredyme.Generic.Data.Roles.ProviderRole;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Generic.Data.Services.ServiceProductType;
+import com.futuredyme.Generic.Data.Services.WorkTaskType;
 
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -33,9 +33,9 @@ public class AcademicDataService {
                 .uniqueResult();
     }
 
-    public static ServiceProductType getServiceProductType(Session session, String serviceProductTypeName) {
-        return session.createSelectionQuery("from ServiceProductType spt " +
-                        "where spt.name = :serviceProductTypeName" , ServiceProductType.class)
+    public static WorkTaskType getServiceProductType(Session session, String serviceProductTypeName) {
+        return session.createSelectionQuery("from WorkTaskType spt " +
+                        "where spt.name = :serviceProductTypeName" , WorkTaskType.class)
                 .setParameter("serviceProductTypeName", serviceProductTypeName)
                 .uniqueResult();
     }
@@ -60,10 +60,10 @@ public class AcademicDataService {
     }
 
     @NotNull
-    public static Set<ServiceProductType> getServiceProductTypeSet(Session session, KnowledgeLevel knowledgeLevel) {
+    public static Set<WorkTaskType> getServiceProductTypeSet(Session session, KnowledgeLevel knowledgeLevel) {
         return new HashSet<>(
-                session.createSelectionQuery("from ServiceProductType spt " +
-                                "where spt.knowledgeLevel = :knowledgeLevel", ServiceProductType.class)
+                session.createSelectionQuery("from WorkTaskType spt " +
+                                "where spt.knowledgeLevel = :knowledgeLevel", WorkTaskType.class)
                         .setParameter("knowledgeLevel", knowledgeLevel)
                         .getResultList()
         );

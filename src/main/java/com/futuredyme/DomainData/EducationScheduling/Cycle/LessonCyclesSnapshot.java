@@ -2,7 +2,7 @@ package com.futuredyme.DomainData.EducationScheduling.Cycle;
 
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Generic.Data.Services.ServiceProductType;
+import com.futuredyme.Generic.Data.Services.WorkTaskType;
 import com.futuredyme.Generic.Data.ServiceScheduling.WorkProjectSeries;
 import com.futuredyme.Generic.Data.Models.CycleSubspanGroup;
 import com.futuredyme.Generic.Data.Models.CycleSubspan;
@@ -58,7 +58,7 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
         return workProjectSeriessSnapshot.stream()
                 .map(WorkProjectSeries::getServiceProductCycleSchema)
                 .map(WorkProjectSeriesSchema::getServiceProductType)
-                .map(ServiceProductType::getKnowledgeDomain)
+                .map(WorkTaskType::getKnowledgeDomain)
                 .collect(Collectors.toSet())
                 .stream().toList();
     }

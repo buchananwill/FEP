@@ -14,7 +14,7 @@ import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomai
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.Validation.OutcomeBasedValidation;
 import com.futuredyme.Generic.Data.Services.ServiceCategory;
-import com.futuredyme.Generic.Data.Services.ServiceProductType;
+import com.futuredyme.Generic.Data.Services.WorkTaskType;
 import com.futuredyme.Sandbox.Utils;
 import org.hibernate.Session;
 import org.hibernate.graph.GraphSemantic;
@@ -42,7 +42,7 @@ public class RmWorkshopGenerator implements Consumer<Session> {
     private ServiceCategory bikeServices;
     private KnowledgeDomain electricBikes;
     private KnowledgeLevel knowledgeLevelQualified;
-    private List<ServiceProductType> serviceProductTypes;
+    private List<WorkTaskType> workTaskTypes;
 
     @Override
     public void accept(Session session) {
@@ -89,10 +89,10 @@ public class RmWorkshopGenerator implements Consumer<Session> {
             List<ServiceCompetency> serviceCompetencies = new ArrayList<>();
             int skillIndex = 0;
             List<Integer> integers = SKILLS_LIST.get(i);
-            for (ServiceProductType serviceProductType : serviceProductTypes) {
+            for (WorkTaskType workTaskType : workTaskTypes) {
                 serviceCompetencies.add(
                         new ServiceCompetency(providerRole)
-                                .setServiceProductType(serviceProductType)
+                                .setServiceProductType(workTaskType)
                                 .setCompetencyRating((float) integers.get(skillIndex))
                 );
                 skillIndex++;
@@ -148,9 +148,9 @@ public class RmWorkshopGenerator implements Consumer<Session> {
     private void initServiceTypes(Session session) {
         OutcomeBasedValidation completedService = new OutcomeBasedValidation();
         completedService.setName(WorkshopConstants.COMPLETED_SERVICE);
-        serviceProductTypes = new ArrayList<>();
+        workTaskTypes = new ArrayList<>();
 
-        ServiceProductType.Builder builder = new ServiceProductType.Builder()
+        WorkTaskType.Builder builder = new WorkTaskType.Builder()
                 .setDeliveryValidationType(completedService)
                 .setKnowledgeDomain(pedalBikes)
                 .setServiceCategory(bikeServices)
@@ -170,15 +170,15 @@ public class RmWorkshopGenerator implements Consumer<Session> {
                 R_BIKE_BUILD
         );
         for (String string : pedalBikeStuff) {
-            ServiceProductType serviceProductType = builder.setName(string)
+            WorkTaskType workTaskType = builder.setName(string)
                     .build();
-            serviceProductTypes.add(serviceProductType);
+            workTaskTypes.add(workTaskType);
         }
-        ServiceProductType eBikeMaintenance = builder.setKnowledgeDomain(electricBikes)
+        WorkTaskType eBikeMaintenance = builder.setKnowledgeDomain(electricBikes)
                 .setName(EBIKE_MAINTENANCE)
                 .build();
-        serviceProductTypes.add(eBikeMaintenance);
-        serviceProductTypes.forEach(session::persist);
+        workTaskTypes.add(eBikeMaintenance);
+        workTaskTypes.forEach(session::persist);
 
 
     }
@@ -187,9 +187,9 @@ public class RmWorkshopGenerator implements Consumer<Session> {
     private void initSchemas(Session session) {
         List<Integer> integerList = List.of(3, 8, 12, 12, 4, 2, 4, 16, 8, 4, 16, 8);
         int index = 0;
-        for (ServiceProductType serviceProductType : serviceProductTypes) {
-            String schemaName = serviceProductType.getName();
-            WorkProjectSeriesSchema schema = new Builder(serviceProductType)
+        for (WorkTaskType workTaskType : workTaskTypes) {
+            String schemaName = workTaskType.getName();
+            WorkProjectSeriesSchema schema = new Builder(workTaskType)
                     .setAllocationType(AllocationType.INDEPENDENT)
                     .setProviderBandwidth(1)
                     .setUserToProviderRatio(1F)

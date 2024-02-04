@@ -8,7 +8,7 @@ import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomai
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.Validation.InteractionBasedValidation;
 import com.futuredyme.Generic.Data.Services.ServiceCategory;
-import com.futuredyme.Generic.Data.Services.ServiceProductType;
+import com.futuredyme.Generic.Data.Services.WorkTaskType;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
@@ -105,7 +105,7 @@ public class InitializeTypes {
 
             for (KnowledgeLevel knowledgeLevel : ukEducationServiceCategory.getKnowledgeLevels()) {
                 for (KnowledgeDomain knowledgeDomain : ukEducationServiceCategory.getKnowledgeDomains()) {
-                    new ServiceProductType.Builder()
+                    new WorkTaskType.Builder()
                             .setDeliveryValidationType(attendance)
                             .setServiceCategory(ukEducationServiceCategory)
                             .setKnowledgeLevel(knowledgeLevel)
@@ -145,7 +145,7 @@ public class InitializeTypes {
             for (String academicYear : ACADEMIC_YEARS) {
                 KnowledgeLevel knowledgeLevel = new KnowledgeLevel(academicYear, secondaryEducation, yearOrdinal);
                 yearOrdinal++;
-                ServiceProductType generalYearGroupProductType = new ServiceProductType.Builder()
+                WorkTaskType generalYearGroupProductType = new WorkTaskType.Builder()
                         .setKnowledgeDomain(generalKnowledge)
                         .setKnowledgeLevel(knowledgeLevel)
                         .setServiceCategory(secondaryEducation)

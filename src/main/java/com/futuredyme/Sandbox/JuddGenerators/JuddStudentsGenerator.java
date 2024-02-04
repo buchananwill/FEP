@@ -13,7 +13,7 @@ import com.futuredyme.Generic.Data.Roles.UserRole;
 import com.futuredyme.Generic.Data.CarouselScheduling.CarouselOrder;
 import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Generic.Data.Services.ServiceProductType;
+import com.futuredyme.Generic.Data.Services.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
 import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
@@ -40,7 +40,7 @@ public class JuddStudentsGenerator {
     private final SessionFactory sessionFactory;
     private final Map<Integer, KnowledgeLevel> yearGroupServiceCategoryMap = new HashMap<>();
 
-    private final Map<KnowledgeLevel, ServiceProductType> knowledgeLevelServiceProductTypeHashMap = new HashMap<>();
+    private final Map<KnowledgeLevel, WorkTaskType> knowledgeLevelServiceProductTypeHashMap = new HashMap<>();
     private final Map<Integer, Organization> yearGroupCohortMap = new HashMap<>();
     private final Map<Integer, List<ProviderRole>> formGroupMap = new HashMap<>();
     private final List<PartyRoleRelationship> relationshipList = new ArrayList<>();
@@ -65,8 +65,8 @@ public class JuddStudentsGenerator {
 
 
 
-            openSession.createSelectionQuery("from ServiceProductType spt " +
-                            "where spt.knowledgeDomain.name = :general", ServiceProductType.class)
+            openSession.createSelectionQuery("from WorkTaskType spt " +
+                            "where spt.knowledgeDomain.name = :general", WorkTaskType.class)
                     .setParameter("general", AcademicConstants.GENERAL)
                     .getResultList()
                     .forEach(serviceProductType -> knowledgeLevelServiceProductTypeHashMap.put(serviceProductType.getKnowledgeLevel(), serviceProductType));
@@ -155,10 +155,10 @@ public class JuddStudentsGenerator {
 
     private UserRole registerStudent(Person person) {
         KnowledgeLevel knowledgeLevel = this.yearGroupServiceCategoryMap.get(this.currentYearGroupInit);
-        ServiceProductType serviceProductType = knowledgeLevelServiceProductTypeHashMap.get(knowledgeLevel);
-        UserRole userRole = new UserRole(serviceProductType.getServiceCategory(), person)
+        WorkTaskType workTaskType = knowledgeLevelServiceProductTypeHashMap.get(knowledgeLevel);
+        UserRole userRole = new UserRole(workTaskType.getServiceCategory(), person)
                 .setName(PartyTypes.STUDENT_USER_ROLE_NAME);
-        userRole.getServiceRequirements().add(new ServiceRequirement(knowledgeLevel, serviceProductType.getKnowledgeDomain(), userRole));
+        userRole.getServiceRequirements().add(new ServiceRequirement(knowledgeLevel, workTaskType.getKnowledgeDomain(), userRole));
 
         return userRole;
 
@@ -176,11 +176,11 @@ public class JuddStudentsGenerator {
                 formGroupSizeCounter = 0;
             }
             KnowledgeLevel knowledgeLevel = yearGroupServiceCategoryMap.get(currentYearGroupInit);
-            ServiceProductType serviceProductType = knowledgeLevelServiceProductTypeHashMap.get(knowledgeLevel);
-            if (serviceProductType == null) {
+            WorkTaskType workTaskType = knowledgeLevelServiceProductTypeHashMap.get(knowledgeLevel);
+            if (workTaskType == null) {
                 System.out.println("Halt, who goes there!");
             }
-            PartyRoleRelationship partyRoleRelationship = new PartyRoleRelationship(serviceProductType, currentFormGroup, userRole);
+            PartyRoleRelationship partyRoleRelationship = new PartyRoleRelationship(workTaskType, currentFormGroup, userRole);
             relationshipList.add(partyRoleRelationship);
             formGroupSizeCounter++;
         }
@@ -195,8 +195,8 @@ public class JuddStudentsGenerator {
 
     private ProviderRole getNextFormGroup() {
         KnowledgeLevel knowledgeLevel = yearGroupServiceCategoryMap.get(currentYearGroupInit);
-        ServiceProductType serviceProductType = knowledgeLevelServiceProductTypeHashMap.get(knowledgeLevel);
-        return new ProviderRole(serviceProductType.getKnowledgeDomain(), new Organization("Form Group").setPartyGroupType(studentGroupType));
+        WorkTaskType workTaskType = knowledgeLevelServiceProductTypeHashMap.get(knowledgeLevel);
+        return new ProviderRole(workTaskType.getKnowledgeDomain(), new Organization("Form Group").setPartyGroupType(studentGroupType));
     }
 
     private Set<Person> getPersonsInCohort(int cohortYearGroupInt) {

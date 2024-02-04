@@ -100,12 +100,12 @@ public class RmUserGenerator implements Consumer<Session> {
             return workProjectSeriesSchemas.get(nextInt);
         };
 
-        WorkTaskType workshopJob = new WorkTaskType("Workshop Job");
+
 
 
         assetList.forEach(session::persist);
         List<WorkTask> workTaskList = assetList.stream()
-                .map(asset -> new WorkTask(fourWeeksFromNow, schemaSupplier.apply(asset), asset, partyUserRoleMap.get(asset.getOwner()), workshopJob))
+                .map(asset -> new WorkTask(fourWeeksFromNow, schemaSupplier.apply(asset), asset, partyUserRoleMap.get(asset.getOwner())))
                 .toList();
 
 

@@ -1,6 +1,6 @@
 package com.futuredyme.Generic.Data.Roles;
 
-import com.futuredyme.Generic.Data.Services.ServiceProductType;
+import com.futuredyme.Generic.Data.Services.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -25,7 +25,7 @@ public class ServiceCompetency {
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "service_product_type_id", nullable = false)
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
-    private ServiceProductType serviceProductType;
+    private WorkTaskType workTaskType;
 
     protected ServiceCompetency() {
     }
@@ -34,12 +34,12 @@ public class ServiceCompetency {
         this.providerRole = providerRole;
     }
 
-    public ServiceProductType getServiceProductType() {
-        return serviceProductType;
+    public WorkTaskType getServiceProductType() {
+        return workTaskType;
     }
 
-    public ServiceCompetency setServiceProductType(ServiceProductType serviceProductType) {
-        this.serviceProductType = serviceProductType;
+    public ServiceCompetency setServiceProductType(WorkTaskType workTaskType) {
+        this.workTaskType = workTaskType;
         return this;
     }
 

@@ -4,7 +4,7 @@ package com.futuredyme.Generic.MetaData.RoleRelationships;
 import com.futuredyme.Generic.Data.Roles.PartyRole;
 import com.futuredyme.Generic.Data.Roles.ProviderRole;
 import com.futuredyme.Generic.Data.Roles.UserRole;
-import com.futuredyme.Generic.Data.Services.ServiceProductType;
+import com.futuredyme.Generic.Data.Services.WorkTaskType;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
@@ -29,7 +29,7 @@ public class PartyRoleRelationship {
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "service_product_type")
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
-    private ServiceProductType serviceProductType;
+    private WorkTaskType workTaskType;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "from_party_role")
     private ProviderRole fromPartyRole;
@@ -38,9 +38,9 @@ public class PartyRoleRelationship {
 
     private UserRole toPartyRole;
 
-    public PartyRoleRelationship(@NotNull ServiceProductType serviceProductType, @NotNull ProviderRole provider, @NotNull UserRole user) {
-        this.serviceProductType = serviceProductType;
-        this.name = serviceProductType.getName();
+    public PartyRoleRelationship(@NotNull WorkTaskType workTaskType, @NotNull ProviderRole provider, @NotNull UserRole user) {
+        this.workTaskType = workTaskType;
+        this.name = workTaskType.getName();
         this.fromPartyRole = provider;
         this.toPartyRole = user;
         this.setFromDate(LocalDateTime.now());
@@ -65,22 +65,22 @@ public class PartyRoleRelationship {
 
     @Override
     public int hashCode() {
-        return Objects.hash(name, serviceProductType, fromPartyRole, toPartyRole, fromDate);
+        return Objects.hash(name, workTaskType, fromPartyRole, toPartyRole, fromDate);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof PartyRoleRelationship that)) return false;
-        return Objects.equals(name, that.getName()) && Objects.equals(serviceProductType, that.getServiceProductType()) && Objects.equals(fromPartyRole, that.getFromPartyRole()) && Objects.equals(toPartyRole, that.getToPartyRole()) && Objects.equals(fromDate, that.getFromDate());
+        return Objects.equals(name, that.getName()) && Objects.equals(workTaskType, that.getServiceProductType()) && Objects.equals(fromPartyRole, that.getFromPartyRole()) && Objects.equals(toPartyRole, that.getToPartyRole()) && Objects.equals(fromDate, that.getFromDate());
     }
 
     public String getName() {
         return name;
     }
 
-    public ServiceProductType getServiceProductType() {
-        return serviceProductType;
+    public WorkTaskType getServiceProductType() {
+        return workTaskType;
     }
 
     public PartyRole getFromPartyRole() {
@@ -109,8 +109,8 @@ public class PartyRoleRelationship {
         return this;
     }
 
-    public PartyRoleRelationship setServiceProductType(ServiceProductType serviceProductType) {
-        this.serviceProductType = serviceProductType;
+    public PartyRoleRelationship setServiceProductType(WorkTaskType workTaskType) {
+        this.workTaskType = workTaskType;
         return this;
 
     }
@@ -122,7 +122,7 @@ public class PartyRoleRelationship {
     @Override
     public String toString() {
         return "DirectionalRelationshipInstance{" +
-                serviceProductType +
+                workTaskType +
                 ": '" + name + "'" +
                 '}';
     }

@@ -11,9 +11,9 @@ public record ServiceCompetencyDto(
         Long id,
         Float competencyRating,
         String serviceProductType,
-        Integer serviceProductTypeId
+        Long serviceProductTypeId
 ) implements Serializable {
-    public ServiceCompetencyDto(Long id, Float competencyRating, String serviceProductType, Integer serviceProductTypeId) {
+    public ServiceCompetencyDto(Long id, Float competencyRating, String serviceProductType, Long serviceProductTypeId) {
         this.id = id;
         this.competencyRating = competencyRating;
         this.serviceProductType = serviceProductType;
