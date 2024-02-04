@@ -7,6 +7,8 @@ import com.futuredyme.Generic.Data.Roles.Role;
 import com.futuredyme.Generic.Data.Roles.UserRole;
 import com.futuredyme.Generic.Data.ServiceScheduling.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.Generic.Data.Calendar.EventReason;
+import com.futuredyme.Generic.MetaData.Enums.AbstractionLevel;
+import com.futuredyme.Generic.MetaData.Types.WorkProjectType;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
@@ -18,12 +20,12 @@ import java.time.LocalDateTime;
 @DiscriminatorValue("T")
 @Audited
 public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
-
-
-
+    @Enumerated
+    @Column(name = "abstraction_level", nullable = false)
+    private AbstractionLevel abstractionLevel = AbstractionLevel.INSTANCE;
     @Column(name = "due_date", nullable = false)
     private LocalDateTime dueDate;
-    @ManyToOne
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "service_product_series_schema_id")
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private ServiceProductSeriesSchema serviceProductSeriesSchema;
@@ -33,7 +35,6 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
     private Asset targetAsset;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "commissioning_user_id", nullable = false)
-
     private Role creator;
 
     @Column(name = "created_date", nullable = false)
@@ -50,9 +51,63 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
     @Column(name = "notes")
     private String notes;
 
-    @ManyToOne
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "work_project_id")
     private WorkProject workProject;
+
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @JoinColumn(name = "work_task_type_id")
+    private WorkTaskType workTaskType;
+
+    @Column(name = "duration_in_cycle_subspans", nullable = false)
+    private Integer durationInCycleSubspans = 1;
+
+    public WorkTask() {
+    }
+
+    public WorkTask(LocalDateTime dueDate, ServiceProductSeriesSchema serviceProductSeriesSchema, Asset targetAsset, UserRole creator, WorkTaskType workTaskType) {
+        this.workTaskType = workTaskType;
+        this.dueDate = dueDate;
+        this.createdDate = LocalDateTime.now();
+        this.serviceProductSeriesSchema = serviceProductSeriesSchema;
+        this.targetAsset = targetAsset;
+        this.creator = creator;
+    }
+
+    public Integer getDurationInCycleSubspans() {
+        return durationInCycleSubspans;
+    }
+
+    public void setDurationInCycleSubspans(Integer durationInCycleSubspans) {
+        this.durationInCycleSubspans = durationInCycleSubspans;
+    }
+
+    public AbstractionLevel getAbstractionLevel() {
+        return abstractionLevel;
+    }
+
+    public void setAbstractionLevel(AbstractionLevel abstractionLevel) {
+        WorkTaskType workProjectType = getWorkTaskType();
+        if (abstractionLevel.equals(AbstractionLevel.DEFINITION)) {
+            WorkTask workProjectDefinition = workProjectType.getWorkTaskDefinition();
+            if (workProjectDefinition != null ) {
+                String errorMessage = String.format("Work Project Type {%s} already has definition: {%s}. Set a lower abstraction level or create a new type.", workProjectType, workProjectDefinition);
+                throw new IllegalArgumentException(errorMessage);
+            } else {
+                workProjectType.setWorkTaskDefinition(this);
+            }
+        }
+        this.abstractionLevel = abstractionLevel;
+
+    }
+
+    public WorkTaskType getWorkTaskType() {
+        return workTaskType;
+    }
+
+    public void setWorkTaskType(WorkTaskType workTaskType) {
+        this.workTaskType = workTaskType;
+    }
 
     public WorkProject getWorkProject() {
         return workProject;
@@ -62,21 +117,9 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
         this.workProject = workProject;
     }
 
-    public WorkTask() {
-    }
-
-
     @Override
     public Float getNormalisedOutcomeMeasure() {
         return completedDate != null ? 1F : 0F;
-    }
-
-    public WorkTask(LocalDateTime dueDate, ServiceProductSeriesSchema serviceProductSeriesSchema, Asset targetAsset, UserRole creator) {
-        this.dueDate = dueDate;
-        this.createdDate = LocalDateTime.now();
-        this.serviceProductSeriesSchema = serviceProductSeriesSchema;
-        this.targetAsset = targetAsset;
-        this.creator = creator;
     }
 
     public Long getCustomerOrderNumber() {

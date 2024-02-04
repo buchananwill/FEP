@@ -10,6 +10,7 @@ import com.futuredyme.Generic.Data.Roles.UserRole;
 import com.futuredyme.Generic.Data.ServiceScheduling.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Generic.Data.Services.ServiceCategory;
+import com.futuredyme.Generic.Data.WorkScheduling.WorkTaskType;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
 import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
@@ -98,9 +99,13 @@ public class RmUserGenerator implements Consumer<Session> {
             int nextInt = random.nextInt(0, serviceProductSeriesSchemas.size());
             return serviceProductSeriesSchemas.get(nextInt);
         };
+
+        WorkTaskType workshopJob = new WorkTaskType("Workshop Job");
+
+
         assetList.forEach(session::persist);
         List<WorkTask> workTaskList = assetList.stream()
-                .map(asset -> new WorkTask(fourWeeksFromNow, schemaSupplier.apply(asset), asset, partyUserRoleMap.get(asset.getOwner())))
+                .map(asset -> new WorkTask(fourWeeksFromNow, schemaSupplier.apply(asset), asset, partyUserRoleMap.get(asset.getOwner()), workshopJob))
                 .toList();
 
 

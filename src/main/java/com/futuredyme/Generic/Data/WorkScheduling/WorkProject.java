@@ -4,6 +4,7 @@ import com.futuredyme.Generic.MetaData.Enums.AbstractionLevel;
 import com.futuredyme.Generic.MetaData.Types.WorkProjectType;
 import com.futuredyme.Generic.PhysicalEntities.CircularHierarchyException;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
@@ -12,10 +13,11 @@ import java.util.Set;
 
 @Entity
 @Table(name = "work_project")
-
+@Audited
 public class WorkProject {
     @Id
     @Column(name = "id", nullable = false)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
     private Long id;
 
     @Enumerated
@@ -28,7 +30,7 @@ public class WorkProject {
     @Column(name = "description")
     private String description;
 
-    @ManyToOne
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "work_project_type_id", nullable = false)
     private WorkProjectType workProjectType;
 
@@ -69,9 +71,10 @@ public class WorkProject {
             if (workProjectDefinition != null ) {
                 String errorMessage = String.format("Work Project Type {%s} already has definition: {%s}. Set a lower abstraction level or create a new type.", workProjectType, workProjectDefinition);
                 throw new IllegalArgumentException(errorMessage);
+            } else {
+               workProjectType.setWorkProjectDefinition(this);
             }
         }
-        workProjectType.setWorkProjectDefinition(this);
         this.abstractionLevel = abstractionLevel;
 
     }

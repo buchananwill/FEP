@@ -2,12 +2,15 @@ package com.futuredyme.Generic.MetaData.Types;
 
 import com.futuredyme.Generic.Data.WorkScheduling.WorkProject;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 @Entity
 @Table(name = "work_project_type")
+@Audited
 public class WorkProjectType {
     @Id
     @Column(name = "id", nullable = false)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
     private Long id;
 
     @Column(name = "name", length = 36, unique = true)

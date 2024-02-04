@@ -9,6 +9,8 @@ import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.ServiceProduc
 import com.futuredyme.Generic.Data.Calendar.*;
 import com.futuredyme.Generic.Data.CarouselScheduling.*;
 import com.futuredyme.Generic.Data.Party.*;
+import com.futuredyme.Generic.Data.WorkScheduling.WorkProject;
+import com.futuredyme.Generic.Data.WorkScheduling.WorkTaskType;
 import com.futuredyme.Generic.MetaData.PartyRelationships.HierarchicalPartyRelationship;
 import com.futuredyme.Generic.MetaData.PartyRelationships.HierarchicalPartyRelationshipType;
 import com.futuredyme.Generic.MetaData.PartyRelationships.PartyRelationship;
@@ -32,6 +34,7 @@ import com.futuredyme.Generic.Data.Services.ServiceCategory;
 import com.futuredyme.Generic.Data.Services.ServiceProductType;
 import com.futuredyme.Generic.Data.Services.ServiceProductTypeClosure;
 import com.futuredyme.Generic.Data.WorkScheduling.WorkTask;
+import com.futuredyme.Generic.MetaData.Types.WorkProjectType;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.cfg.Configuration;
@@ -77,8 +80,11 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(CycleSubspanGroup.class)
                 .addAnnotatedClass(CycleSubspanJoin.class)
                 .addAnnotatedClass(Cycle.class)
+                .addAnnotatedClass(DeliveryAllocation.class)
                 .addAnnotatedClass(DeliveryValidationType.class)
-
+                .addAnnotatedClass(DeliveryAllocationSize.class)
+                .addAnnotatedClass(Event.class)
+                .addAnnotatedClass(EventAttendance.class)
                 .addAnnotatedClass(HierarchicalPartyRelationship.class)
                 .addAnnotatedClass(HierarchicalPartyRelationshipType.class)
                 .addAnnotatedClass(HierarchicalPartyRoleRelationship.class)
@@ -116,16 +122,15 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(ServiceRequirement.class)
                 .addAnnotatedClass(ServiceCompetency.class)
                 .addAnnotatedClass(Schedule.class)
-                .addAnnotatedClass(Event.class)
-                .addAnnotatedClass(EventAttendance.class)
-                .addAnnotatedClass(DeliveryAllocation.class)
-                .addAnnotatedClass(DeliveryAllocationSize.class)
                 .addAnnotatedClass(TimeDivision.class)
                 .addAnnotatedClass(TimeSpan.class)
                 .addAnnotatedClass(UserRole.class)
                 .addAnnotatedClass(Utilization.class)
                 .addAnnotatedClass(UtilizationType.class)
+                .addAnnotatedClass(WorkProject.class)
+                .addAnnotatedClass(WorkProjectType.class)
                 .addAnnotatedClass(WorkTask.class)
+                .addAnnotatedClass(WorkTaskType.class)
                 // PostgreSQL
                 .setProperty("hibernate.connection.url", DATABASE_URL)
                 // Credentials
