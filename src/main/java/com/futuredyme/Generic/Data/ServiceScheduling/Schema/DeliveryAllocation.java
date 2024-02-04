@@ -11,7 +11,7 @@ import java.util.Map;
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "workProjectSeriesSchema", subgraph = "workProjectSeriesSchema.subgraph"),
-                @NamedAttributeNode(value = "deliveryAllocationSize", subgraph = "deliveryAllocationSize.subgraph"),
+                @NamedAttributeNode(value = "deliveryAllocationSize"),
                 @NamedAttributeNode(value = "count")
         },
         subgraphs = {
@@ -21,12 +21,6 @@ import java.util.Map;
                                 @NamedAttributeNode(value = "id")
                         }
                 ),
-                @NamedSubgraph(
-                        name = "deliveryAllocationSize.subgraph",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "size")
-                        }
-                )
         }
 )
 
@@ -41,7 +35,7 @@ public class DeliveryAllocation {
     private Integer id;
     @ManyToOne(fetch = FetchType.LAZY)
     private WorkProjectSeriesSchema workProjectSeriesSchema;
-    @Basic
+    @Embedded
     private DeliveryAllocationSize deliveryAllocationSize;
     @Basic
     private Integer count;
