@@ -47,7 +47,7 @@ public class WorkshopSeriesBuilder implements TaskSource<WorkshopSeriesBuilder, 
     public WorkshopSeriesBuilder(WorkshopWorkerPoolManager workshopWorkerPoolManager, WorkTask workTask) {
         this.workshopWorkerPoolManager = workshopWorkerPoolManager;
         this.workTask = workTask;
-        WorkProjectSeriesSchema workProjectSeriesSchema = workTask.getServiceProductSeriesSchema();
+        WorkProjectSeriesSchema workProjectSeriesSchema = workTask.getWorkProjectSeriesSchema();
         workProjectSeries = new WorkProjectSeries(workProjectSeriesSchema);
         List<DeliveryAllocation> deliveryAllocations = workProjectSeriesSchema.getDeliveryAllocations();
         List<EntryToken<WorkshopSeriesBuilder, WorkshopTime>> entryTokenList = deliveryAllocations.stream().flatMap(deliveryAllocation -> Stream.generate(() -> new EntryToken<WorkshopSeriesBuilder, WorkshopTime>(deliveryAllocation.getSize())).limit(deliveryAllocation.getCount())).toList();
@@ -88,7 +88,7 @@ public class WorkshopSeriesBuilder implements TaskSource<WorkshopSeriesBuilder, 
         scheduleWorkshopTime.setEventReason(this.workTask);
         scheduleWorkshopTime.setCalendar(providerRole.getDefaultCalendar());
         scheduleWorkshopTime.setName("Workshop Job");
-        scheduleWorkshopTime.setDescription(workTask.getServiceProductSeriesSchema().getName());
+        scheduleWorkshopTime.setDescription(workTask.getWorkProjectSeriesSchema().getName());
         productScheduleEventMap.put(workTaskSeries, scheduleWorkshopTime);
     }
 

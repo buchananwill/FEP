@@ -76,7 +76,7 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
     @JoinColumn(name = "provider_party_role_id")
     private ProviderRole providerRole;
     @OneToMany(mappedBy = "workTaskSeries", cascade = {CascadeType.ALL})
-    private List<WorkTaskSeriesUnit> serviceProductDeliveries = new ArrayList<>();
+    private List<WorkTaskSeriesUnit> workTaskSeriesUnits = new ArrayList<>();
     protected WorkTaskSeries() {
     }
     public WorkTaskSeries(CycleSubspanGroup cycleSubSpanGroup, ProviderRole providerRole, WorkProjectSeries workProjectSeries) {
@@ -107,7 +107,7 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
      * The Java runtime identity of a ServiceProduct is derived from its CycleSubspanGroup. This must only be changed in a single database round-trip transaction.
      * */
     public void setCycleSubSpanGroup(CycleSubspanGroup cycleSubSpanGroup) {
-        assert this.serviceProductDeliveries.isEmpty();
+        assert this.workTaskSeriesUnits.isEmpty();
         this.cycleSubSpanGroup = cycleSubSpanGroup;
     }
 
@@ -124,7 +124,7 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
     }
 
     public void setProviderPartyRole(ProviderRole providerRole) {
-        assert this.serviceProductDeliveries.isEmpty();
+        assert this.workTaskSeriesUnits.isEmpty();
         this.providerRole = providerRole;
         setProviderParty(providerRole.getParty());
        generateDeliveries();
@@ -134,21 +134,21 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
      * Deliveries must be cleared first.
      */
     public List<WorkTaskSeriesUnit> generateDeliveries() {
-        assert this.providerRole != null && this.cycleSubSpanGroup != null && this.schedule != null && serviceProductDeliveries.isEmpty();
+        assert this.providerRole != null && this.cycleSubSpanGroup != null && this.schedule != null && workTaskSeriesUnits.isEmpty();
         List<WorkTaskSeriesUnit> workTaskSeriesUnitList = new ArrayList<>();
         cycleSubSpanGroup.getCycleSubSpans()
                 .stream()
                 .map(cycleSubspan -> new WorkTaskSeriesUnit(this, cycleSubspan))
                 .forEach(workTaskSeriesUnitList::add);
-        setServiceProductDeliveries(workTaskSeriesUnitList);
-        return new ArrayList<>(serviceProductDeliveries);
+        setWorkTaskSeriesUnits(workTaskSeriesUnitList);
+        return new ArrayList<>(workTaskSeriesUnits);
     }
 
     public Set<WorkTaskSeriesUnit> clearDeliveries() {
         HashSet<WorkTaskSeriesUnit> staleDeliveries = new HashSet<>();
-        if (!serviceProductDeliveries.isEmpty()) {
-            staleDeliveries.addAll(serviceProductDeliveries);
-            serviceProductDeliveries.clear();
+        if (!workTaskSeriesUnits.isEmpty()) {
+            staleDeliveries.addAll(workTaskSeriesUnits);
+            workTaskSeriesUnits.clear();
         }
         return staleDeliveries;
     }
@@ -188,12 +188,12 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
         this.workProjectSeries = workProjectSeries;
     }
 
-    public List<WorkTaskSeriesUnit> getServiceProductDeliveries() {
-        return serviceProductDeliveries;
+    public List<WorkTaskSeriesUnit> getWorkTaskSeriesUnits() {
+        return workTaskSeriesUnits;
     }
 
-    protected void setServiceProductDeliveries(List<WorkTaskSeriesUnit> serviceProductDeliveries) {
-        this.serviceProductDeliveries = serviceProductDeliveries;
+    protected void setWorkTaskSeriesUnits(List<WorkTaskSeriesUnit> workTaskSeriesUnits) {
+        this.workTaskSeriesUnits = workTaskSeriesUnits;
     }
 
     @PrePersist
@@ -207,7 +207,7 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
     }
 
     public Set<CycleSubspan> getCycleSubspans() {
-        if (!serviceProductDeliveries.isEmpty()) return serviceProductDeliveries.stream().map(WorkTaskSeriesUnit::getCycleSubspan).collect(Collectors.toCollection(TreeSet::new));
+        if (!workTaskSeriesUnits.isEmpty()) return workTaskSeriesUnits.stream().map(WorkTaskSeriesUnit::getCycleSubspan).collect(Collectors.toCollection(TreeSet::new));
         else return cycleSubSpanGroup.getCycleSubSpans();
     }
 }

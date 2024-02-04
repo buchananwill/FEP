@@ -87,7 +87,7 @@ public class ScheduleWorkshopFromDatabase {
         List<CycleSubspanJoin> allCycleSubspanJoins = HibernateQuery.findAllCycleSubspanJoins(session);
         timetableQuery = new TimetableQuery(allCycleSubspanJoins);
         List<WorkTask> allOpenWorkTasks = HibernateQuery.findAllOpenWorkshopTasks(session);
-        Set<ServiceProductType> serviceProductTypes = allOpenWorkTasks.stream().map(WorkTask::getServiceProductSeriesSchema).map(WorkProjectSeriesSchema::getServiceProductType).collect(Collectors.toSet());
+        Set<ServiceProductType> serviceProductTypes = allOpenWorkTasks.stream().map(WorkTask::getWorkProjectSeriesSchema).map(WorkProjectSeriesSchema::getServiceProductType).collect(Collectors.toSet());
         List<ServiceCompetency> serviceCompetencyList = HibernateQuery.findServiceCompetenciesByServiceProductTypes(session, serviceProductTypes).stream().filter(serviceCompetency -> !(serviceCompetency.getProviderRole().getParty() instanceof PartyProxy partyProxy)).toList();
         Set<ProviderRole> providerRoleSet = serviceCompetencyList.stream().map(ServiceCompetency::getProviderRole).collect(Collectors.toSet());
         List<ProviderAvailability> providerAvailabilityList = HibernateQuery.findProviderAvailabilitiesFromProviderRoleSet(session, providerRoleSet);

@@ -167,7 +167,7 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
         this.creator = creator;
     }
 
-    public WorkProjectSeriesSchema getServiceProductSeriesSchema() {
+    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
         return workProjectSeriesSchema;
     }
 
