@@ -3,6 +3,7 @@ package com.futuredyme.Generic.Data.WorkScheduling;
 
 import com.futuredyme.DomainData.WorkshopScheduling.Logical.ReasonInterface;
 import com.futuredyme.Generic.Data.PhysicalAssets.Asset;
+import com.futuredyme.Generic.Data.Roles.Role;
 import com.futuredyme.Generic.Data.Roles.UserRole;
 import com.futuredyme.Generic.Data.ServiceScheduling.Schema.ServiceProductSeriesSchema;
 import com.futuredyme.Generic.Data.Calendar.EventReason;
@@ -33,7 +34,7 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "commissioning_user_id", nullable = false)
 
-    private UserRole commissioningUser;
+    private Role creator;
 
     @Column(name = "created_date", nullable = false)
     private LocalDateTime createdDate;
@@ -70,12 +71,12 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
         return completedDate != null ? 1F : 0F;
     }
 
-    public WorkTask(LocalDateTime dueDate, ServiceProductSeriesSchema serviceProductSeriesSchema, Asset targetAsset, UserRole commissioningUser) {
+    public WorkTask(LocalDateTime dueDate, ServiceProductSeriesSchema serviceProductSeriesSchema, Asset targetAsset, UserRole creator) {
         this.dueDate = dueDate;
         this.createdDate = LocalDateTime.now();
         this.serviceProductSeriesSchema = serviceProductSeriesSchema;
         this.targetAsset = targetAsset;
-        this.commissioningUser = commissioningUser;
+        this.creator = creator;
     }
 
     public Long getCustomerOrderNumber() {
@@ -115,12 +116,12 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
         return this;
     }
 
-    public UserRole getCommissioningUser() {
-        return commissioningUser;
+    public Role getCreator() {
+        return creator;
     }
 
-    public void setCommissioningUser(UserRole commissioningUser) {
-        this.commissioningUser = commissioningUser;
+    public void setCreator(UserRole creator) {
+        this.creator = creator;
     }
 
     public ServiceProductSeriesSchema getServiceProductSeriesSchema() {
