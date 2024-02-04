@@ -9,7 +9,7 @@ import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.WorkProjectSe
 import com.futuredyme.Generic.Data.Calendar.*;
 import com.futuredyme.Generic.Data.CarouselScheduling.*;
 import com.futuredyme.Generic.Data.Party.*;
-import com.futuredyme.Generic.Data.WorkScheduling.WorkProject;
+import com.futuredyme.Generic.Data.WorkScheduling.Projects.WorkProject;
 import com.futuredyme.Generic.MetaData.PartyRelationships.HierarchicalPartyRelationship;
 import com.futuredyme.Generic.MetaData.PartyRelationships.HierarchicalPartyRelationshipType;
 import com.futuredyme.Generic.MetaData.PartyRelationships.PartyRelationship;
@@ -30,10 +30,10 @@ import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.Validation.Del
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.Validation.InteractionBasedValidation;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.Validation.OutcomeBasedValidation;
 import com.futuredyme.Generic.Data.Services.ServiceCategory;
-import com.futuredyme.Generic.Data.Services.WorkTaskType;
+import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskType;
 import com.futuredyme.Generic.Data.Services.ServiceProductTypeClosure;
-import com.futuredyme.Generic.Data.WorkScheduling.WorkTask;
-import com.futuredyme.Generic.MetaData.Types.WorkProjectType;
+import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTask;
+import com.futuredyme.Generic.Data.WorkScheduling.Projects.TaskSequenceSchema;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.cfg.Configuration;
@@ -129,9 +129,9 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(Utilization.class)
                 .addAnnotatedClass(UtilizationType.class)
                 .addAnnotatedClass(WorkProject.class)
-                .addAnnotatedClass(WorkProjectType.class)
+                .addAnnotatedClass(TaskSequenceSchema.class)
                 .addAnnotatedClass(WorkTask.class)
-                .addAnnotatedClass(com.futuredyme.Generic.MetaData.Types.WorkTaskType.class)
+                .addAnnotatedClass(com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskType.class)
                 // PostgreSQL
                 .setProperty("hibernate.connection.url", DATABASE_URL)
                 // Credentials

@@ -2,7 +2,7 @@ package com.futuredyme.DomainData.WorkshopScheduling.Logical;
 
 import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Algorithms.QueueTree.PreComputedQueueProcessor;
-import com.futuredyme.Generic.Data.WorkScheduling.WorkTask;
+import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTask;
 import com.futuredyme.Generic.Data.Calendar.Event;
 import com.futuredyme.Generic.Data.Party.PartyProxy;
 import com.futuredyme.Generic.Data.Roles.ProviderAvailability;
@@ -10,7 +10,7 @@ import com.futuredyme.Generic.Data.Roles.ProviderRole;
 import com.futuredyme.Generic.Data.Roles.ServiceCompetency;
 import com.futuredyme.Generic.Data.ServiceScheduling.WorkTaskSeries;
 import com.futuredyme.Generic.Data.ServiceScheduling.WorkProjectSeries;
-import com.futuredyme.Generic.Data.Services.WorkTaskType;
+import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskType;
 import com.futuredyme.Generic.Timetables.Functions.TimetableQuery;
 import com.futuredyme.Generic.Data.Models.CycleSubspanJoin;
 import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;

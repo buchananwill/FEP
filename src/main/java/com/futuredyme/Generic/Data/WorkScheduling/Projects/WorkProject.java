@@ -1,7 +1,6 @@
-package com.futuredyme.Generic.Data.WorkScheduling;
+package com.futuredyme.Generic.Data.WorkScheduling.Projects;
 
 import com.futuredyme.Generic.MetaData.Enums.AbstractionLevel;
-import com.futuredyme.Generic.MetaData.Types.WorkProjectType;
 import com.futuredyme.Generic.PhysicalEntities.CircularHierarchyException;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -32,7 +31,7 @@ public class WorkProject {
 
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "work_project_type_id", nullable = false)
-    private WorkProjectType workProjectType;
+    private TaskSequenceSchema taskSequenceSchema;
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "work_project_parent_id")
@@ -65,16 +64,7 @@ public class WorkProject {
     }
 
     public void setAbstractionLevel(AbstractionLevel abstractionLevel) {
-        WorkProjectType workProjectType = getWorkProjectType();
-        if (abstractionLevel.equals(AbstractionLevel.DEFINITION)) {
-            WorkProject workProjectDefinition = workProjectType.getWorkProjectDefinition();
-            if (workProjectDefinition != null ) {
-                String errorMessage = String.format("Work Project Type {%s} already has definition: {%s}. Set a lower abstraction level or create a new type.", workProjectType, workProjectDefinition);
-                throw new IllegalArgumentException(errorMessage);
-            } else {
-               workProjectType.setWorkProjectDefinition(this);
-            }
-        }
+
         this.abstractionLevel = abstractionLevel;
 
     }
@@ -82,9 +72,9 @@ public class WorkProject {
     protected WorkProject() {
     }
 
-    public WorkProject(WorkProjectType workProjectType, WorkProject workProjectParent) {
+    public WorkProject(TaskSequenceSchema taskSequenceSchema, WorkProject workProjectParent) {
         setWorkProjectParent(workProjectParent);
-        this.workProjectType = workProjectType;
+        this.taskSequenceSchema = taskSequenceSchema;
     }
 
     public WorkProject getMasterParent() {
@@ -133,12 +123,12 @@ public class WorkProject {
         setMasterParent();
     }
 
-    public WorkProjectType getWorkProjectType() {
-        return workProjectType;
+    public TaskSequenceSchema getWorkProjectType() {
+        return taskSequenceSchema;
     }
 
-    public void setWorkProjectType(WorkProjectType workProjectType) {
-        this.workProjectType = workProjectType;
+    public void setWorkProjectType(TaskSequenceSchema taskSequenceSchema) {
+        this.taskSequenceSchema = taskSequenceSchema;
     }
 
     public Long getId() {

@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.futuredyme.Generic.Data.Services.WorkTaskType;
+import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskType;
 
 import java.io.Serializable;
 

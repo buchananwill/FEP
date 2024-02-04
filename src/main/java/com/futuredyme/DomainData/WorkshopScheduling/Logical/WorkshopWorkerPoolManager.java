@@ -15,7 +15,7 @@ import com.futuredyme.Generic.Timetables.Functions.TimetableQuery;
 import com.futuredyme.Generic.Data.Models.CycleSubspan;
 import com.futuredyme.Generic.Data.Models.CycleSubspanGroup;
 import com.futuredyme.Generic.Data.Calendar.Schedule;
-import com.futuredyme.Generic.Data.Services.WorkTaskType;
+import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskType;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.DayOfWeek;

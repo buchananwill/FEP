@@ -1,6 +1,6 @@
 package com.futuredyme.Sandbox.CycleWorkshopGenerators;
 
-import com.futuredyme.Generic.Data.WorkScheduling.WorkTask;
+import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTask;
 import com.futuredyme.Generic.Data.Party.Party;
 import com.futuredyme.Generic.Data.Party.Person;
 
@@ -10,7 +10,6 @@ import com.futuredyme.Generic.Data.Roles.UserRole;
 import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Generic.Data.Services.ServiceCategory;
-import com.futuredyme.Generic.MetaData.Types.WorkTaskType;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
 import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;

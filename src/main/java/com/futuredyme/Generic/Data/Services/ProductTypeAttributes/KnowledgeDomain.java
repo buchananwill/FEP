@@ -3,7 +3,7 @@ package com.futuredyme.Generic.Data.Services.ProductTypeAttributes;
 import com.futuredyme.Generic.Interfaces.IntegerIdentifiable;
 import com.futuredyme.Generic.Data.Roles.ProviderRole;
 import com.futuredyme.Generic.Data.Services.ServiceCategory;
-import com.futuredyme.Generic.Data.Services.WorkTaskType;
+import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskType;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
 

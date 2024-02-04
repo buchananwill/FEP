@@ -3,7 +3,7 @@ package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 import com.futuredyme.Generic.Data.Party.Party;
 import com.futuredyme.Generic.Data.Roles.*;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Generic.Data.Services.WorkTaskType;
+import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskType;
 import com.futuredyme.Generic.Data.Models.CycleSubspan;
 import com.futuredyme.Sandbox.CycleWorkshopGenerators.WorkshopConstants;
 import com.futuredyme.ServiceLayers.ServiceCompetencyDto;

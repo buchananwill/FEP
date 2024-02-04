@@ -14,7 +14,7 @@ import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSch
 import com.futuredyme.Generic.Data.ServiceScheduling.WorkProjectSeries;
 import com.futuredyme.Generic.Data.ServiceScheduling.WorkTaskSeriesUnit;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Generic.Data.Services.WorkTaskType;
+import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskType;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import com.futuredyme.Algorithms.Tessellation.TessellationSolver;
 import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;

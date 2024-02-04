@@ -1,7 +1,7 @@
 package com.futuredyme.Generic.Data.ServiceScheduling.Schema;
 
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Generic.Data.Services.WorkTaskType;
+import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskType;
 import com.futuredyme.DomainData.EducationScheduling.School.AllocationType;
 
 import java.util.List;

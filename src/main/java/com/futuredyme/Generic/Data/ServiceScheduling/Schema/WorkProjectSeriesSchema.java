@@ -6,7 +6,7 @@ import com.futuredyme.DomainData.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.DomainData.EducationScheduling.School.AllocationType;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Generic.Data.Services.WorkTaskType;
+import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskType;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import jakarta.persistence.*;
 
@@ -19,7 +19,7 @@ import java.util.stream.Stream;
 @NamedEntityGraph(
         name = WorkProjectSeriesSchema.GRAPH,
         attributeNodes = {
-                @NamedAttributeNode(value = "lessonBandwidth"),
+                @NamedAttributeNode(value = "workProjectBandwidth"),
                 @NamedAttributeNode(value = "allocationType"),
                 @NamedAttributeNode(value = "userToProviderRatio"),
                 @NamedAttributeNode(value = "workTaskType", subgraph = "serviceProductType.subgraph"),
@@ -87,7 +87,7 @@ public class WorkProjectSeriesSchema {
     private WorkTaskType workTaskType;
     @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     private List<DeliveryAllocation> deliveryAllocations = new ArrayList<>();
-    private int lessonBandwidth = 1;
+    private int workProjectBandwidth = 1;
     private AllocationType allocationType = AllocationType.INDEPENDENT;
     private float userToProviderRatio;
 
@@ -113,14 +113,6 @@ public class WorkProjectSeriesSchema {
      */
     public KnowledgeDomain getKnowledgeDomain() {
         return workTaskType.getKnowledgeDomain();
-    }
-
-    public UUID getId() {
-        return id;
-    }
-
-    protected void setId(UUID uuid) {
-        this.id = uuid;
     }
 
     public String getName() {
@@ -185,6 +177,14 @@ public class WorkProjectSeriesSchema {
         return Objects.equals(id, workProjectSeriesSchema.getId());
     }
 
+    public UUID getId() {
+        return id;
+    }
+
+    protected void setId(UUID uuid) {
+        this.id = uuid;
+    }
+
     @Override
     public String toString() {
         return "Course{" + workTaskType + ", allocationTokens=" + deliveryAllocations + '}';
@@ -199,11 +199,11 @@ public class WorkProjectSeriesSchema {
     }
 
     public int getDefaultSchemaBandwidth() {
-        return this.lessonBandwidth;
+        return this.workProjectBandwidth;
     }
 
     public void setProviderBandwidth(int lessonBandwidth) {
-        this.lessonBandwidth = lessonBandwidth;
+        this.workProjectBandwidth = lessonBandwidth;
     }
 
     public KnowledgeLevel getKnowledgeLevel() {

@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.Inbound;
 
 import com.futuredyme.Generic.Data.Calendar.Event;
-import com.futuredyme.Generic.Data.WorkScheduling.WorkTask;
+import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTask;
 import com.futuredyme.Generic.Data.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Generic.Data.CarouselScheduling.CarouselOption;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.QueueTreeNode;
@@ -22,7 +22,7 @@ import com.futuredyme.Generic.Data.ServiceScheduling.WorkProjectSeries;
 import com.futuredyme.Generic.Data.ServiceScheduling.WorkTaskSeriesUnit;
 import com.futuredyme.Generic.Data.ServiceScheduling.WorkTaskSeriesUnitEnrollment;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Generic.Data.Services.WorkTaskType;
+import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
 import org.hibernate.Session;
 import org.hibernate.graph.GraphSemantic;

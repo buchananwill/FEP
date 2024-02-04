@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 
-import com.futuredyme.Generic.Data.WorkScheduling.WorkTask;
+import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTask;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.WorKTaskDto;
 import com.futuredyme.Generic.Data.Party.Party;
 import com.futuredyme.Generic.Data.Party.Person;

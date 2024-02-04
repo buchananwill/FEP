@@ -1,6 +1,7 @@
 package com.futuredyme.Generic.Data.Services;
 
 
+import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskType;
 import com.futuredyme.Generic.Interfaces.IntegerIdentifiable;
 import com.futuredyme.Generic.Data.Roles.UserRole;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;

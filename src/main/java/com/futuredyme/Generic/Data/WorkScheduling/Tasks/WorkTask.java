@@ -1,4 +1,4 @@
-package com.futuredyme.Generic.Data.WorkScheduling;
+package com.futuredyme.Generic.Data.WorkScheduling.Tasks;
 
 
 import com.futuredyme.DomainData.WorkshopScheduling.Logical.ReasonInterface;
@@ -7,7 +7,7 @@ import com.futuredyme.Generic.Data.Roles.Role;
 import com.futuredyme.Generic.Data.Roles.UserRole;
 import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Generic.Data.Calendar.EventReason;
-import com.futuredyme.Generic.Data.Services.WorkTaskType;
+import com.futuredyme.Generic.Data.WorkScheduling.Projects.WorkProject;
 import com.futuredyme.Generic.MetaData.Enums.AbstractionLevel;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -31,7 +31,7 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
     private WorkProjectSeriesSchema workProjectSeriesSchema;
 
     @ManyToOne
-    @JoinColumn(name = "service_product_type_id")
+    @JoinColumn(name = "work_task_type_id")
     private WorkTaskType workTaskType;
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
@@ -62,8 +62,7 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
 
 
 
-    @Column(name = "duration_in_cycle_subspans", nullable = false)
-    private Integer durationInCycleSubspans = 1;
+
 
     public WorkTaskType getWorkTaskType() {
         return workTaskType;
@@ -85,29 +84,14 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
         this.creator = creator;
     }
 
-    public Integer getDurationInCycleSubspans() {
-        return durationInCycleSubspans;
-    }
 
-    public void setDurationInCycleSubspans(Integer durationInCycleSubspans) {
-        this.durationInCycleSubspans = durationInCycleSubspans;
-    }
 
     public AbstractionLevel getAbstractionLevel() {
         return abstractionLevel;
     }
 
     public void setAbstractionLevel(AbstractionLevel abstractionLevel) {
-        com.futuredyme.Generic.MetaData.Types.WorkTaskType workProjectType = getWorkTaskType();
-        if (abstractionLevel.equals(AbstractionLevel.DEFINITION)) {
-            WorkTask workProjectDefinition = workProjectType.getWorkTaskDefinition();
-            if (workProjectDefinition != null ) {
-                String errorMessage = String.format("Work Project Type {%s} already has definition: {%s}. Set a lower abstraction level or create a new type.", workProjectType, workProjectDefinition);
-                throw new IllegalArgumentException(errorMessage);
-            } else {
-                workProjectType.setWorkTaskDefinition(this);
-            }
-        }
+
         this.abstractionLevel = abstractionLevel;
 
     }

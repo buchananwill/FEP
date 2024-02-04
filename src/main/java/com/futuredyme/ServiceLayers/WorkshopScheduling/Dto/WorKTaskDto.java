@@ -2,7 +2,7 @@ package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.futuredyme.Generic.Data.ServiceScheduling.Schema.DeliveryAllocation;
-import com.futuredyme.Generic.Data.WorkScheduling.WorkTask;
+import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTask;
 import com.futuredyme.ServiceLayers.ServiceProductTypeDto;
 
 import java.io.Serializable;
@@ -35,7 +35,7 @@ public record WorKTaskDto(Long id,
                 workTask.getWorkTaskType().getId(),
                 workTask.getWorkTaskType().getName(),
                 new ServiceProductTypeDto(workTask.getWorkTaskType()),
-                workTask.getDurationInCycleSubspans(),
+                workTask.getWorkTaskType().getDurationInCycleSubspans(),
                 workTask.getTargetAsset().getId(),
                 workTask.getTargetAsset().getName(),
                 workTask.getTargetAsset().getAssetType().getName(),

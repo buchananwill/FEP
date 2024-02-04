@@ -1,6 +1,7 @@
 package com.futuredyme.Generic.Data.Services;
 
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskType;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
 

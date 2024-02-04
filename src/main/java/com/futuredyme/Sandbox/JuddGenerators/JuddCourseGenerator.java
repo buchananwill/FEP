@@ -2,6 +2,7 @@ package com.futuredyme.Sandbox.JuddGenerators;
 
 import com.futuredyme.DomainData.EducationScheduling.Carousel.CarouselCourseBuilder;
 import com.futuredyme.Generic.Data.Services.*;
+import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskType;
 import com.futuredyme.Generic.PhysicalEntities.TestPersistence;
 import com.futuredyme.Generic.Data.ServiceScheduling.Schema.Builder;
 import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;

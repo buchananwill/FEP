@@ -1,13 +1,15 @@
-package com.futuredyme.Generic.MetaData.Types;
+package com.futuredyme.Generic.Data.WorkScheduling.Projects;
 
-import com.futuredyme.Generic.Data.WorkScheduling.WorkProject;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
+
+import java.util.Collection;
+import java.util.List;
 
 @Entity
 @Table(name = "work_project_type")
 @Audited
-public class WorkProjectType {
+public class TaskSequenceSchema {
     @Id
     @Column(name = "id", nullable = false)
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
@@ -18,10 +20,6 @@ public class WorkProjectType {
 
     @Column(name = "description")
     private String description;
-
-    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "work_project_definition_id", unique = true)
-    private WorkProject workProjectDefinition;
 
     public String getDescription() {
         return description;
@@ -39,14 +37,6 @@ public class WorkProjectType {
         this.name = name;
     }
 
-    public WorkProject getWorkProjectDefinition() {
-        return workProjectDefinition;
-    }
-
-    public void setWorkProjectDefinition(WorkProject workProjectDefinition) {
-        this.workProjectDefinition = workProjectDefinition;
-    }
-
     public Long getId() {
         return id;
     }
@@ -55,4 +45,15 @@ public class WorkProjectType {
         this.id = id;
     }
 
+    @OneToMany(mappedBy = "taskSequenceSchema")
+    @OrderBy("sequencePosition")
+    private List<TaskSequenceSchemaItem> taskSequenceSchemaItems;
+
+    public Collection<TaskSequenceSchemaItem> getTaskSequenceSchemaItems() {
+        return taskSequenceSchemaItems;
+    }
+
+    public void setTaskSequenceSchemaItems(List<TaskSequenceSchemaItem> taskSequenceSchemaItems) {
+        this.taskSequenceSchemaItems = taskSequenceSchemaItems;
+    }
 }

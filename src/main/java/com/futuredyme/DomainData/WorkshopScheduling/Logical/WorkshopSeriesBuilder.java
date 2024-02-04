@@ -7,7 +7,7 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.DomainData.EducationScheduling.Cycle.EntryTokenManager;
 import com.futuredyme.Generic.Data.Calendar.Event;
-import com.futuredyme.Generic.Data.WorkScheduling.WorkTask;
+import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTask;
 import com.futuredyme.Generic.Data.Roles.ProviderRole;
 import com.futuredyme.Generic.Data.Models.CycleSubspanGroup;
 import com.futuredyme.Generic.Data.ServiceScheduling.Schema.DeliveryAllocation;
@@ -15,7 +15,7 @@ import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSch
 import com.futuredyme.Generic.Data.Calendar.Schedule;
 import com.futuredyme.Generic.Data.ServiceScheduling.WorkTaskSeries;
 import com.futuredyme.Generic.Data.ServiceScheduling.WorkProjectSeries;
-import com.futuredyme.Generic.Data.Services.WorkTaskType;
+import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskType;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
