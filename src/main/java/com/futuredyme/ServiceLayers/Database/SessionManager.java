@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.Inbound;
+package com.futuredyme.ServiceLayers.Database;
 
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;

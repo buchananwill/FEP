@@ -40,7 +40,7 @@ import com.futuredyme.Sandbox.JuddFixedCycles;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.AllSubjectsContactTimeDTO;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.NamedNumberRecord;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.SubjectContactTimeDTO;
-import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
+import com.futuredyme.ServiceLayers.Database.Hibernate.HibernateFind;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.AcademicDataService;
 import jakarta.annotation.PostConstruct;
 import org.hibernate.Session;
@@ -201,27 +201,27 @@ public class BuildTimetableFromDatabase {
         this.schedule = new Schedule(LocalDateTime.now());
 
 
-        List<CycleSubspanJoin> fromCycleSubspanJoin = HibernateQuery.findAllCycleSubspanJoins(openSession);
+        List<CycleSubspanJoin> fromCycleSubspanJoin = HibernateFind.findAllCycleSubspanJoins(openSession);
 
 
         // Fetch Academic Year Knowledge Level list.
-        List<KnowledgeLevel> knowledgeLevelByServiceCategoryName = HibernateQuery.findKnowledgeLevelByServiceCategoryName(openSession, AcademicConstants.SECONDARY);
+        List<KnowledgeLevel> knowledgeLevelByServiceCategoryName = HibernateFind.findKnowledgeLevelByServiceCategoryName(openSession, AcademicConstants.SECONDARY);
 
         this.knowledgeLevelSet = new HashSet<>(knowledgeLevelByServiceCategoryName);
         // For each year group, fetch and map the Level to the Set of ProductTypes
-        Map<KnowledgeLevel, Set<WorkTaskType>> serviceProductTypesByYearGroupProductType = HibernateQuery.findServiceProductTypesByKnowledgeLevel(openSession, new HashSet<>(knowledgeLevelByServiceCategoryName));
+        Map<KnowledgeLevel, Set<WorkTaskType>> serviceProductTypesByYearGroupProductType = HibernateFind.findServiceProductTypesByKnowledgeLevel(openSession, new HashSet<>(knowledgeLevelByServiceCategoryName));
 
         Set<WorkTaskType> subjectProductTypeSet = serviceProductTypesByYearGroupProductType.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
 
-        Map<WorkTaskType, Set<WorkProjectSeriesSchema>> serviceProductSchemasByServiceProductType = HibernateQuery.findServiceProductSchemasByServiceProductType(openSession, subjectProductTypeSet);
+        Map<WorkTaskType, Set<WorkProjectSeriesSchema>> serviceProductSchemasByServiceProductType = HibernateFind.findServiceProductSchemasByServiceProductType(openSession, subjectProductTypeSet);
 
-        List<UserRole> studentRoleList = HibernateQuery.findStudentRoles(openSession);
+        List<UserRole> studentRoleList = HibernateFind.findStudentRoles(openSession);
 
         Set<UserRole> userRoles = new HashSet<>(studentRoleList);
 
-        Set<ServiceRequirement> serviceRequirements = HibernateQuery.findServiceRequirements(openSession, userRoles, knowledgeLevelSet);
+        Set<ServiceRequirement> serviceRequirements = HibernateFind.findServiceRequirements(openSession, userRoles, knowledgeLevelSet);
 
-        List<CarouselOrderItem> carouselOrderItemsFromUserRoleIds = HibernateQuery.findServiceProductOrderItemsFromUserRoleIds(openSession, userRoles.stream().map(UserRole::getId).collect(Collectors.toSet())).stream().filter(CarouselOrderItem::isActive).toList();
+        List<CarouselOrderItem> carouselOrderItemsFromUserRoleIds = HibernateFind.findServiceProductOrderItemsFromUserRoleIds(openSession, userRoles.stream().map(UserRole::getId).collect(Collectors.toSet())).stream().filter(CarouselOrderItem::isActive).toList();
 
         userPartyRoleCarouselGroupMap = new HashMap<>();
 

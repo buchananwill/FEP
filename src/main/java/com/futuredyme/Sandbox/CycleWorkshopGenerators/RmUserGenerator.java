@@ -12,7 +12,7 @@ import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomai
 import com.futuredyme.Generic.Data.Services.ServiceCategory;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
-import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
+import com.futuredyme.ServiceLayers.Database.Hibernate.HibernateFind;
 import org.hibernate.Session;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Profile;
@@ -53,12 +53,12 @@ public class RmUserGenerator implements Consumer<Session> {
                         "where sc.name = :bikeServices", ServiceCategory.class)
                 .setParameter("bikeServices", BICYCLES)
                 .getSingleResult();
-        List<WorkProjectSeriesSchema> allWorkProjectSeriesSchemas = HibernateQuery.findAllServiceProductSeriesSchemas(session);
+        List<WorkProjectSeriesSchema> allWorkProjectSeriesSchemas = HibernateFind.findAllServiceProductSeriesSchemas(session);
 
         Map<KnowledgeDomain, List<WorkProjectSeriesSchema>> collect = allWorkProjectSeriesSchemas.stream().collect(Collectors.groupingBy(spss -> spss.getServiceProductType().getKnowledgeDomain()));
 
-        KnowledgeDomain bikes = HibernateQuery.findKnowledgeDomainById(session, 1L);
-        KnowledgeDomain eBikes = HibernateQuery.findKnowledgeDomainById(session, 2L);
+        KnowledgeDomain bikes = HibernateFind.findKnowledgeDomainById(session, 1L);
+        KnowledgeDomain eBikes = HibernateFind.findKnowledgeDomainById(session, 2L);
 
         int numberOfSchemas = allWorkProjectSeriesSchemas.size();
 

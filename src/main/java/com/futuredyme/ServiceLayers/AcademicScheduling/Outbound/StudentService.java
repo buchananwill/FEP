@@ -8,9 +8,9 @@ import com.futuredyme.Generic.Data.Roles.UserRole;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
-import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
+import com.futuredyme.ServiceLayers.Database.Hibernate.HibernateFind;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.StudentDTO;
-import com.futuredyme.ServiceLayers.Inbound.Utils;
+import com.futuredyme.ServiceLayers.Database.Utils;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
@@ -24,8 +24,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.futuredyme.Sandbox.JuddCourseCacheFromDatabase.getYearGroupInt;
-import static com.futuredyme.ServiceLayers.Inbound.Utils.getUserRoleEntityGraph;
-import static com.futuredyme.ServiceLayers.Inbound.Utils.getDisplayNameFromList;
+import static com.futuredyme.ServiceLayers.Database.Utils.getUserRoleEntityGraph;
+import static com.futuredyme.ServiceLayers.Database.Utils.getDisplayNameFromList;
 
 @Service
 public class StudentService {
@@ -41,7 +41,7 @@ public class StudentService {
         Transaction tx = null;
         try (Session session = sessionFactory.openSession()) {
             tx = session.beginTransaction();
-            List<UserRole> studentRoles = HibernateQuery.findStudentRoles(session);
+            List<UserRole> studentRoles = HibernateFind.findStudentRoles(session);
             List<StudentDTO> list = getStudentDTOs(studentRoles, session);
             studentDTOList.addAll(list);
         } catch (Exception e) {
@@ -55,11 +55,11 @@ public class StudentService {
         Transaction tx = null;
         try (Session session = sessionFactory.openSession()) {
             tx = session.beginTransaction();
-            List<PersonNameJoin> personNameJoinsByNameValue = HibernateQuery.findPersonNameJoinsByNameValue(session, nameValue);
+            List<PersonNameJoin> personNameJoinsByNameValue = HibernateFind.findPersonNameJoinsByNameValue(session, nameValue);
             Map<Integer, List<PersonNameJoin>> partyIdToPnjListMap = personNameJoinsByNameValue.stream().collect(Collectors.groupingBy(personNameJoin -> personNameJoin.getPerson().getId()));
-            List<PersonNameJoin> firstAndLastNamesByPartyIds = HibernateQuery.findFirstAndLastNamesByPartyIds(session, partyIdToPnjListMap.keySet());
+            List<PersonNameJoin> firstAndLastNamesByPartyIds = HibernateFind.findFirstAndLastNamesByPartyIds(session, partyIdToPnjListMap.keySet());
             Map<Integer, List<PersonNameJoin>> firstAndLastNamesByPersonId = firstAndLastNamesByPartyIds.stream().collect(Collectors.groupingBy(personNameJoin -> personNameJoin.getPerson().getId()));
-            List<UserRole> userRolesByPartyIdSet = HibernateQuery.findUserRolesByPartyIdSet(session, partyIdToPnjListMap.keySet());
+            List<UserRole> userRolesByPartyIdSet = HibernateFind.findUserRolesByPartyIdSet(session, partyIdToPnjListMap.keySet());
             List<UserRole> studentRoles = userRolesByPartyIdSet.stream().filter(userRole -> userRole.getName().equals(PartyTypes.STUDENT_USER_ROLE_NAME)).toList();
             Map<Integer, List<PersonNameJoin>> userIdToPersonNameJoinListMap = studentRoles.stream().collect(Collectors.toMap(
                     UserRole::getId,
@@ -110,7 +110,7 @@ public class StudentService {
 
     @NotNull
     private static Map<Integer, Integer> getUserIdToMaxKnowledgeLevelInt(List<UserRole> studentRoles, Session session) {
-        Set<ServiceRequirement> serviceRequirements = HibernateQuery.findServiceRequirements(session, studentRoles);
+        Set<ServiceRequirement> serviceRequirements = HibernateFind.findServiceRequirements(session, studentRoles);
 
         Map<Integer, List<ServiceRequirement>> collect = serviceRequirements.stream().collect(Collectors.groupingBy(serviceRequirement -> serviceRequirement.getUserPartyRole().getId()));
 

@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers;
+package com.futuredyme.ServiceLayers.Database.Hibernate;
 
 
 import com.futuredyme.DomainData.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
@@ -26,7 +26,7 @@ import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSch
 import com.futuredyme.Generic.Data.ServiceScheduling.*;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.Validation.DeliveryValidationType;
+import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.Validation.ValidationType;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.Validation.InteractionBasedValidation;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.Validation.OutcomeBasedValidation;
 import com.futuredyme.Generic.Data.Services.ServiceCategory;
@@ -80,7 +80,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(CycleSubspanJoin.class)
                 .addAnnotatedClass(Cycle.class)
                 .addAnnotatedClass(DeliveryAllocation.class)
-                .addAnnotatedClass(DeliveryValidationType.class)
+                .addAnnotatedClass(ValidationType.class)
                 .addAnnotatedClass(DeliveryAllocationSize.class)
                 .addAnnotatedClass(Event.class)
                 .addAnnotatedClass(EventAttendance.class)

@@ -3,7 +3,6 @@ package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.futuredyme.Generic.Data.ServiceScheduling.Schema.DeliveryAllocation;
 import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTask;
-import com.futuredyme.ServiceLayers.ServiceProductTypeDto;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -14,21 +13,21 @@ import java.util.List;
  * DTO for {@link WorkTask}
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record WorKTaskDto(Long id,
+public record WorkTaskDto(Long id,
                           List<EventDto> events,
                           LocalDateTime dueDate,
                           Long serviceProductSeriesSchemaId,
                           String serviceProductSeriesSchemaName,
-                          ServiceProductTypeDto serviceProductSeriesSchemaServiceProductType,
+                          ServiceProductTypeDto serviceProductTypeDto,
                           Integer taskLength,
                           Integer targetAssetId,
                           String targetAssetName,
-                          String targetAssetAssetTypeName,
+                          String targetAssetTypeName,
                           LocalDateTime completedDate,
                           Long customerOrderNumber,
                           String notes) implements Serializable {
-    public static WorKTaskDto extract(WorkTask workTask) {
-        return new WorKTaskDto(
+    public static WorkTaskDto extract(WorkTask workTask) {
+        return new WorkTaskDto(
                 workTask.getId(),
                 workTask.getEvents().stream().map(EventDto::extract).sorted(Comparator.comparing(EventDto::eventStart)).toList(),
                 workTask.getDueDate(),

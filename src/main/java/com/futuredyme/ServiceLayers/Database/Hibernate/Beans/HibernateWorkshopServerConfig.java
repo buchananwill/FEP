@@ -1,14 +1,14 @@
-package com.futuredyme.ServiceLayers.Beans;
+package com.futuredyme.ServiceLayers.Database.Hibernate.Beans;
 
-import com.futuredyme.ServiceLayers.HibernateDatabaseAccess;
+import com.futuredyme.ServiceLayers.Database.Hibernate.HibernateDatabaseAccess;
 import org.hibernate.SessionFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
 @Configuration
-@Profile("multiThreadBuild")
-public class HibernateDataMultiThreadBuildConfig {
+@Profile("update-workshop")
+public class HibernateWorkshopServerConfig {
 
     @Bean
     public SessionFactory sessionFactory() {

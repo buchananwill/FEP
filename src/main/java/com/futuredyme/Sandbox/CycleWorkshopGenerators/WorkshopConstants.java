@@ -22,6 +22,8 @@ public class WorkshopConstants {
     public static final String R_BIKE_BUILD = "R Bike Build";
     public static final String EBIKE_MAINTENANCE = "eBike maintenance";
 
+    
+
     // List of the above
 
     public static final List<String> SERVICE_PRODUCT_TYPE_NAMES = List.of(

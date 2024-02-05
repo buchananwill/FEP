@@ -20,7 +20,7 @@ import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
 import com.futuredyme.Sandbox.RandomElectiveSubjects;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
-import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
+import com.futuredyme.ServiceLayers.Database.Hibernate.HibernateFind;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.StudentService;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -59,9 +59,9 @@ public class JuddStudentsGenerator {
             Transaction transaction = openSession.beginTransaction();
 
 
-            OrganizationType studentGroupType = HibernateQuery.findUniquelyNamedEntityByName(openSession, PartyTypes.STUDENT_USER_ROLE_NAME, OrganizationType.class);
-            OrganizationType yearGroupCohort = HibernateQuery.findUniquelyNamedEntityByName(openSession, PartyTypes.YEAR_GROUP_COHORT_TYPE_NAME, OrganizationType.class);
-            PartyRelationshipType yearGroupMembership = HibernateQuery.findUniquelyNamedEntityByName(openSession, PartyTypes.YEAR_GROUP_MEMBERSHIP_TYPE_NAME, PartyRelationshipType.class);
+            OrganizationType studentGroupType = HibernateFind.findUniquelyNamedEntityByName(openSession, PartyTypes.STUDENT_USER_ROLE_NAME, OrganizationType.class);
+            OrganizationType yearGroupCohort = HibernateFind.findUniquelyNamedEntityByName(openSession, PartyTypes.YEAR_GROUP_COHORT_TYPE_NAME, OrganizationType.class);
+            PartyRelationshipType yearGroupMembership = HibernateFind.findUniquelyNamedEntityByName(openSession, PartyTypes.YEAR_GROUP_MEMBERSHIP_TYPE_NAME, PartyRelationshipType.class);
 
 
 

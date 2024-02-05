@@ -4,8 +4,8 @@ import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskType;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.CycleDto;
 import com.futuredyme.Generic.Data.Models.CycleSubspan;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.CycleSubspanDto;
-import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
-import com.futuredyme.ServiceLayers.ServiceProductTypeDto;
+import com.futuredyme.ServiceLayers.Database.Hibernate.HibernateFind;
+import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.ServiceProductTypeDto;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.springframework.stereotype.Service;
@@ -26,7 +26,7 @@ public class WorkshopService {
 
     public List<ServiceProductTypeDto> getAllServiceProductTypes() {
         try (Session session = sessionFactory.openSession()) {
-            List<WorkTaskType> allWorkTaskTypes = HibernateQuery.findAllServiceProductTypes(session);
+            List<WorkTaskType> allWorkTaskTypes = HibernateFind.findAllServiceProductTypes(session);
             List<ServiceProductTypeDto> list = allWorkTaskTypes.stream().map(ServiceProductTypeDto::new).toList();
             return list;
         }
@@ -34,7 +34,7 @@ public class WorkshopService {
 
     public CycleDto getAllCycleSubspans(Integer cycleId) {
         try (Session session = sessionFactory.openSession()) {
-            List<CycleSubspan> allCycleSubspans = HibernateQuery.findAllCycleSubspans(session, cycleId);
+            List<CycleSubspan> allCycleSubspans = HibernateFind.findAllCycleSubspans(session, cycleId);
             List<CycleSubspanDto> list = allCycleSubspans.stream().sorted().map(CycleSubspanDto::extract).toList();
             return Optional.ofNullable(allCycleSubspans.get(0)).map(CycleSubspan::getParentCycle).map(cycle -> new CycleDto(
                     cycle.getId(),

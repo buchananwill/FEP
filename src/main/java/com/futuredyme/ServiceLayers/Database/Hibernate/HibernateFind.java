@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.Inbound;
+package com.futuredyme.ServiceLayers.Database.Hibernate;
 
 import com.futuredyme.Generic.Data.Calendar.Event;
 import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTask;
@@ -24,6 +24,7 @@ import com.futuredyme.Generic.Data.ServiceScheduling.WorkTaskSeriesUnitEnrollmen
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
+import com.futuredyme.ServiceLayers.Database.Utils;
 import org.hibernate.Session;
 import org.hibernate.graph.GraphSemantic;
 import org.hibernate.graph.RootGraph;
@@ -34,7 +35,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class HibernateQuery {
+public class HibernateFind {
     public static List<UserRole> findStudentRoles(Session openSession) {
         return openSession.createSelectionQuery("select upr from UserRole upr " +
                         "where upr.name = :name ", UserRole.class)

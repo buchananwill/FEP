@@ -10,7 +10,7 @@ import java.util.Set;
 @Entity
 @Table(name = "delivery_validation_type")
 @Inheritance(strategy = InheritanceType.JOINED)
-public abstract class DeliveryValidationType {
+public abstract class ValidationType {
 
     @Basic
     String name;
@@ -20,7 +20,7 @@ public abstract class DeliveryValidationType {
     @Column(name = "id", nullable = false)
     private Integer id;
 
-    @OneToMany(mappedBy = "deliveryValidationType", orphanRemoval = true)
+    @OneToMany(mappedBy = "validationType", orphanRemoval = true)
     private Set<WorkTaskType> workTaskTypes = new LinkedHashSet<>();
 
     public Set<WorkTaskType> getServiceProductTypes() {
@@ -34,7 +34,7 @@ public abstract class DeliveryValidationType {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof DeliveryValidationType that)) return false;
+        if (!(o instanceof ValidationType that)) return false;
         return Objects.equals(name, that.getName());
     }
 

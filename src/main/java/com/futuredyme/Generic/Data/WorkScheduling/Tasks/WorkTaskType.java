@@ -7,7 +7,7 @@ import com.futuredyme.Generic.PhysicalEntities.CircularHierarchyException;
 import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.Validation.DeliveryValidationType;
+import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.Validation.ValidationType;
 import jakarta.persistence.*;
 
 import java.util.*;
@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
                 @NamedAttributeNode(value = "serviceCategory",subgraph = "serviceCategory.subgraph"),
                 @NamedAttributeNode(value = "knowledgeDomain", subgraph = "knowledgeDomain.subgraph"),
                 @NamedAttributeNode(value = "knowledgeLevel", subgraph = "knowledgeLevel.subgraph"),
-                @NamedAttributeNode(value = "deliveryValidationType", subgraph = "deliveryValidationType.subgraph")
+                @NamedAttributeNode(value = "validationType", subgraph = "deliveryValidationType.subgraph")
         },
         subgraphs = {
                 @NamedSubgraph(
@@ -52,7 +52,7 @@ import java.util.stream.Collectors;
                 ),
                 @NamedSubgraph(
                         name = "deliveryValidationType.subgraph",
-                        type = DeliveryValidationType.class,
+                        type = ValidationType.class,
                         attributeNodes = {
                                 @NamedAttributeNode(value = "name")
                         }
@@ -76,12 +76,13 @@ public class WorkTaskType {
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private KnowledgeLevel knowledgeLevel;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    private DeliveryValidationType deliveryValidationType;
+    private ValidationType validationType;
 
     @Column(name = "duration_in_cycle_subspans", nullable = false)
     private Integer durationInCycleSubspans = 1;
 
-
+    @Column(name = "duration_in_minutes")
+    private Integer durationInMinutes;
 
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkTaskInput> workTaskInputs = new LinkedHashSet<>();
@@ -96,9 +97,17 @@ public class WorkTaskType {
     @OneToMany(mappedBy = "workTaskType")
     private Collection<TaskSequenceSchemaItem> taskSequenceSchemaItems;
 
+    public Integer getDurationInMinutes() {
+        return durationInMinutes;
+    }
+
+    public void setDurationInMinutes(Integer durationInMinutes) {
+        this.durationInMinutes = durationInMinutes;
+    }
+
     private WorkTaskType(Builder builder) {
         this.serviceCategory = builder.getServiceCategory();
-        this.deliveryValidationType = builder.getDeliveryValidationType();
+        this.validationType = builder.getDeliveryValidationType();
         this.knowledgeLevel = builder.getKnowledgeLevel();
         this.knowledgeDomain = builder.getKnowledgeDomain();
         name = builder.getName() != null ? builder.getName() : builder.generateName(this);
@@ -107,7 +116,7 @@ public class WorkTaskType {
         this.serviceCategory.getServiceProductTypes().add(this);
         this.knowledgeLevel.getServiceProductTypes().add(this);
         this.knowledgeDomain.getServiceProductTypes().add(this);
-        this.deliveryValidationType.getServiceProductTypes().add(this);
+        this.validationType.getServiceProductTypes().add(this);
 
     }
 
@@ -144,12 +153,12 @@ public class WorkTaskType {
 
 @Override
     public int hashCode() {
-        return Objects.hash(name, serviceCategory, knowledgeDomain, knowledgeLevel, deliveryValidationType);
+        return Objects.hash(name, serviceCategory, knowledgeDomain, knowledgeLevel, validationType);
     }    @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof WorkTaskType that)) return false;
-        return Objects.equals(name, that.getName()) && Objects.equals(serviceCategory, that.getServiceCategory()) && Objects.equals(knowledgeDomain, that.getKnowledgeDomain()) && Objects.equals(knowledgeLevel, that.getKnowledgeLevel()) && Objects.equals(deliveryValidationType, that.getDeliveryValidationType());
+        return Objects.equals(name, that.getName()) && Objects.equals(serviceCategory, that.getServiceCategory()) && Objects.equals(knowledgeDomain, that.getKnowledgeDomain()) && Objects.equals(knowledgeLevel, that.getKnowledgeLevel()) && Objects.equals(validationType, that.getDeliveryValidationType());
     }public KnowledgeLevel getKnowledgeLevel() {
         return knowledgeLevel;
     }
@@ -194,14 +203,14 @@ public void setServiceProductCycleSchemas(Collection<WorkProjectSeriesSchema> wo
 
     public Collection<WorkTaskOutput> getWorkTaskOutputs() {
         return workTaskOutputs;
-    }        public DeliveryValidationType getDeliveryValidationType() {
-        return deliveryValidationType;
+    }        public ValidationType getDeliveryValidationType() {
+        return validationType;
     }
 
     public void setWorkTaskOutputs(Collection<WorkTaskOutput> workTaskOutputs) {
         this.workTaskOutputs = workTaskOutputs;
-    }    public void setDeliveryValidationType(DeliveryValidationType deliveryValidationType) {
-        this.deliveryValidationType = deliveryValidationType;
+    }    public void setDeliveryValidationType(ValidationType validationType) {
+        this.validationType = validationType;
     }
 
 public static class Builder {
@@ -210,7 +219,7 @@ public static class Builder {
         private String name = null;
         private KnowledgeDomain knowledgeDomain = null;
 
-        private DeliveryValidationType deliveryValidationType = null;
+        private ValidationType validationType = null;
         private ServiceCategory serviceCategory = null;
 
         public Builder() {
@@ -240,12 +249,12 @@ public static class Builder {
             return this;
         }
 
-        private DeliveryValidationType getDeliveryValidationType() {
-            return deliveryValidationType != null ? deliveryValidationType : parentType.getDeliveryValidationType();
+        private ValidationType getDeliveryValidationType() {
+            return validationType != null ? validationType : parentType.getDeliveryValidationType();
         }
 
-        public Builder setDeliveryValidationType(DeliveryValidationType deliveryValidationType) {
-            this.deliveryValidationType = deliveryValidationType;
+        public Builder setDeliveryValidationType(ValidationType validationType) {
+            this.validationType = validationType;
             return this;
         }
 
@@ -259,7 +268,7 @@ public static class Builder {
         }
 
         public WorkTaskType build() {
-            if (parentType == null && (knowledgeDomain == null || knowledgeLevel == null || deliveryValidationType == null || serviceCategory == null))
+            if (parentType == null && (knowledgeDomain == null || knowledgeLevel == null || validationType == null || serviceCategory == null))
                 throw new IllegalArgumentException("No Service Product Category or Parent Type Supplied" + this);
 
             WorkTaskType workTaskType = new WorkTaskType(this);

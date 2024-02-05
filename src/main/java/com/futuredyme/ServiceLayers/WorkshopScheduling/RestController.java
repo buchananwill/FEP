@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling;
 
-import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.WorKTaskDto;
+import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.WorkTaskDto;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.*;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.*;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.*;
@@ -8,8 +8,6 @@ import com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound.CustomerService;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound.EventsService;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound.MechanicsService;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound.WorkshopService;
-import com.futuredyme.ServiceLayers.ServiceProductTypeDto;
-import com.futuredyme.ServiceLayers.UserRoleDto;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
@@ -72,16 +70,16 @@ public class RestController {
     }
 
     @GetMapping(value = "/customers/{id}/workshop_tasks")
-    public List<WorKTaskDto> getWorkshopTasks(@PathVariable Integer id){
+    public List<WorkTaskDto> getWorkshopTasks(@PathVariable Integer id){
         return customerService.getWorkshopTasks(id);
     }
 
     @GetMapping(value = "/workshop_tasks/{id}")
-    public WorKTaskDto getWorkshopTask(@PathVariable Long id) {
+    public WorkTaskDto getWorkshopTask(@PathVariable Long id) {
         return customerService.getWorkshopTask(id);
     }
     @PatchMapping(value = "/workshop_tasks")
-    public WorKTaskDto getWorkshopTask(@RequestBody WorKTaskDto worKTaskDto) {
+    public WorkTaskDto getWorkshopTask(@RequestBody WorkTaskDto worKTaskDto) {
         return customerService.patchWorkshopTask(worKTaskDto);
     }
 

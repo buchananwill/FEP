@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.Inbound;
+package com.futuredyme.ServiceLayers.Database;
 
 import com.futuredyme.Generic.Data.Party.PersonNameJoin;
 import com.futuredyme.Generic.Data.Roles.UserRole;
@@ -20,7 +20,7 @@ public class Utils {
 
     }
 
-    static RootGraph<UserRole> getUserPartyRoleGraph(Session openSession) {
+    public static RootGraph<UserRole> getUserPartyRoleGraph(Session openSession) {
         return openSession.createEntityGraph(UserRole.class, "userPartyRole");
     }
 

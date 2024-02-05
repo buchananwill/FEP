@@ -14,7 +14,7 @@ import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.Validation.Int
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.JuddPartyConstants;
 import com.futuredyme.Sandbox.CoreTypes.ServiceConstants;
-import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
+import com.futuredyme.ServiceLayers.Database.Hibernate.HibernateFind;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.jetbrains.annotations.NotNull;
@@ -59,9 +59,9 @@ public class JuddCourseGenerator implements CourseCache {
         sessionFactory.inTransaction(session -> {
 
             // Category Types
-            this.secondaryEducationService = HibernateQuery.findUniquelyNamedEntityByName(session, AcademicConstants.SECONDARY, ServiceCategory.class);
+            this.secondaryEducationService = HibernateFind.findUniquelyNamedEntityByName(session, AcademicConstants.SECONDARY, ServiceCategory.class);
 
-            this.attendanceValidationType = HibernateQuery.findUniquelyNamedEntityByName(session, ServiceConstants.ATTENDANCE, InteractionBasedValidation.class);
+            this.attendanceValidationType = HibernateFind.findUniquelyNamedEntityByName(session, ServiceConstants.ATTENDANCE, InteractionBasedValidation.class);
 
             compileAllocationMaps();
             compileLevelMap(session);

@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers;
+package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 
 import com.futuredyme.Generic.Data.Roles.ServiceCompetency;
 

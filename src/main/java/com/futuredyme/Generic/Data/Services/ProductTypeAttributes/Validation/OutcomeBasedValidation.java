@@ -10,7 +10,7 @@ import jakarta.persistence.*;
 )
 @Entity
 @Table(name = "outcome_based_validation")
-public class OutcomeBasedValidation extends DeliveryValidationType {
+public class OutcomeBasedValidation extends ValidationType {
     @Column(name = "success")
     private Boolean success;
 

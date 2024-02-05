@@ -6,7 +6,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "interaction_based_validation")
-public class InteractionBasedValidation extends DeliveryValidationType {
+public class InteractionBasedValidation extends ValidationType {
 
     @Override
     public String getName() {

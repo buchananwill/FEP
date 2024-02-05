@@ -4,7 +4,7 @@ import com.futuredyme.Generic.Data.CarouselScheduling.*;
 import com.futuredyme.Generic.Data.Roles.UserRole;
 import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
+import com.futuredyme.ServiceLayers.Database.Hibernate.HibernateFind;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.StudentService;
 import org.hibernate.Session;
 
@@ -76,7 +76,7 @@ public class ElectiveCarouselOptimisation {
 
         Set<Integer> idSet = yearGroupsByServiceProductTypeSet.stream().map(UserRole::getId).collect(Collectors.toSet());
 
-        List<CarouselOrder> carouselOrders = HibernateQuery.findServiceProductOrdersFromUserRoleIds(session, idSet);
+        List<CarouselOrder> carouselOrders = HibernateFind.findServiceProductOrdersFromUserRoleIds(session, idSet);
         int activeElectiveCount = carouselOrders.stream()
                 .mapToInt(order -> order.getListOfActiveElectives().size())
                 .max()

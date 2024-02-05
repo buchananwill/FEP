@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.Beans;
+package com.futuredyme.ServiceLayers.Database.Hibernate.Beans;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

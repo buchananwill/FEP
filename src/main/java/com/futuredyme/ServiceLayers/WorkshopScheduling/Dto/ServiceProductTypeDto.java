@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers;
+package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskType;

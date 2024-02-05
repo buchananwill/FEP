@@ -17,7 +17,7 @@ import com.futuredyme.Generic.Data.Roles.ServiceCompetency;
 import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
-import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
+import com.futuredyme.ServiceLayers.Database.Hibernate.HibernateFind;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
@@ -44,8 +44,8 @@ public class JuddTeachersGenerator {
             Transaction transaction = session.beginTransaction();
             List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = session.createSelectionQuery("from WorkProjectSeriesSchema ", WorkProjectSeriesSchema.class).getResultList();
             CourseCache courseCache = new JuddCourseCacheFromDatabase(workProjectSeriesSchemaList);
-            division = HibernateQuery.findUniquelyNamedEntityByName(session, PartyTypes.ORGANISATION_DIVISION_GROUP_TYPE_NAME, OrganizationType.class);
-            department = HibernateQuery.findUniquelyNamedEntityByName(session, PartyTypes.DEPARTMENT_TYPE_NAME, OrganizationType.class);
+            division = HibernateFind.findUniquelyNamedEntityByName(session, PartyTypes.ORGANISATION_DIVISION_GROUP_TYPE_NAME, OrganizationType.class);
+            department = HibernateFind.findUniquelyNamedEntityByName(session, PartyTypes.DEPARTMENT_TYPE_NAME, OrganizationType.class);
 
             List<DepartmentInitContainer> juddPresetDepartments = this.getJuddPresetDepartments(courseCache, session);
             Organization juddFaculty = new Organization().setPartyGroupType(this.division).setName(PartyTypes.FACULTY_GROUP_NAME);

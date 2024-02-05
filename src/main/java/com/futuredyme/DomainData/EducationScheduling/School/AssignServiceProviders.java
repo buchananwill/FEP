@@ -17,7 +17,7 @@ import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomai
 import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskType;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import com.futuredyme.Algorithms.Tessellation.TessellationSolver;
-import com.futuredyme.ServiceLayers.Inbound.HibernateQuery;
+import com.futuredyme.ServiceLayers.Database.Hibernate.HibernateFind;
 import jakarta.annotation.PostConstruct;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -55,22 +55,22 @@ public class AssignServiceProviders {
                     GENERAL
             );
 
-            List<CycleSubspanJoin> cycleSubspanJoins = HibernateQuery.findAllCycleSubspanJoins(session);
+            List<CycleSubspanJoin> cycleSubspanJoins = HibernateFind.findAllCycleSubspanJoins(session);
 
             TimetableQuery timetableQuery = new TimetableQuery(cycleSubspanJoins);
 
-            List<WorkProjectSeries> workProjectSeriessByScheduleId = HibernateQuery.findServiceProductCyclesByScheduleId(session, scheduleId);
+            List<WorkProjectSeries> workProjectSeriessByScheduleId = HibernateFind.findServiceProductCyclesByScheduleId(session, scheduleId);
 
             Map<KnowledgeDomain, List<WorkProjectSeries>> cyclesGroupedByKnowledgeDomain = workProjectSeriessByScheduleId.stream().collect(Collectors.groupingBy(serviceProductSeries -> serviceProductSeries.getServiceProductCycleSchema().getKnowledgeDomain()));
 
             Set<Integer> serviceProductTypeIdSet = workProjectSeriessByScheduleId.stream().map(WorkProjectSeries::getServiceProductCycleSchema).map(WorkProjectSeriesSchema::getServiceProductType).map(WorkTaskType::getId).collect(Collectors.toSet());
 
-            List<WorkTaskType> workTaskTypesByIdSet = HibernateQuery.findServiceProductTypesByIdSet(session, serviceProductTypeIdSet);
+            List<WorkTaskType> workTaskTypesByIdSet = HibernateFind.findServiceProductTypesByIdSet(session, serviceProductTypeIdSet);
 
             Set<Integer> knowledgeDomainIdSet = workTaskTypesByIdSet.stream().map(WorkTaskType::getKnowledgeDomain).map(KnowledgeDomain::getId).collect(Collectors.toSet());
 
             // No government and politics teachers for some reason??
-            List<ProviderRole> servicePersonProvidersByKnowledgeDomainIdSet = HibernateQuery.findPersonProvidersByKnowledgeDomainIdSet(session, knowledgeDomainIdSet);
+            List<ProviderRole> servicePersonProvidersByKnowledgeDomainIdSet = HibernateFind.findPersonProvidersByKnowledgeDomainIdSet(session, knowledgeDomainIdSet);
 
             Map<KnowledgeDomain, List<ProviderRole>> collect = servicePersonProvidersByKnowledgeDomainIdSet.stream().collect(Collectors.groupingBy(ProviderRole::getKnowledgeDomain));
 
