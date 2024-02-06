@@ -83,8 +83,8 @@ public class HibernateFind {
         List<WorkTaskType> resultList = selectionQuery.getResultList();
 
         Map<KnowledgeLevel, Set<WorkTaskType>> responseSet = new HashMap<>();
-        resultList.forEach(serviceProductType -> {
-            responseSet.computeIfAbsent(serviceProductType.getKnowledgeLevel(), k -> new HashSet<>()).add(serviceProductType);
+        resultList.forEach(workTaskSeriesType -> {
+            responseSet.computeIfAbsent(workTaskSeriesType.getKnowledgeLevel(), k -> new HashSet<>()).add(workTaskSeriesType);
         });
 
         return responseSet;
@@ -96,11 +96,11 @@ public class HibernateFind {
 
         RootGraph<WorkProjectSeriesSchema> cycleSchemaRootGraph = openSession.createEntityGraph(WorkProjectSeriesSchema.class, WorkProjectSeriesSchema.GRAPH);
         Query<WorkProjectSeriesSchema> namedQuery = openSession.createNamedQuery("ServiceProductCycleSchema.findByServiceProductType", WorkProjectSeriesSchema.class);
-        namedQuery.setParameter("serviceProductTypeSet", subjectProductTypeSet);
+        namedQuery.setParameter("workTaskSeriesTypeSet", subjectProductTypeSet);
         namedQuery.setEntityGraph(cycleSchemaRootGraph, GraphSemantic.LOAD);
         namedQuery.getResultList()
-                .forEach(serviceProductSeriesSchema -> {
-                    productTypeSetMap.computeIfAbsent(serviceProductSeriesSchema.getServiceProductType(), k -> new HashSet<>()).add(serviceProductSeriesSchema);
+                .forEach(workProjectSeriesSchema -> {
+                    productTypeSetMap.computeIfAbsent(workProjectSeriesSchema.getServiceProductType(), k -> new HashSet<>()).add(workProjectSeriesSchema);
                 });
 
         return productTypeSetMap;
@@ -129,7 +129,7 @@ public class HibernateFind {
         RootGraph<WorkProjectSeries> entityGraph = session.createEntityGraph(WorkProjectSeries.class, WorkProjectSeries.GRAPH);
 
         return session.createSelectionQuery("from WorkProjectSeries spc " +
-                        "join WorkTaskSeries sp on sp.serviceProductSeries = spc " +
+                        "join WorkTaskSeries sp on sp.workProjectSeries = spc " +
                         "join Schedule s on sp.schedule = s " +
                 "where s.id = :id", WorkProjectSeries.class)
                 .setParameter("id", scheduleId)
@@ -138,11 +138,11 @@ public class HibernateFind {
 
     }
 
-    public static List<WorkTaskType> findServiceProductTypesByIdSet(Session session, Set<Integer> serviceProductTypeIdSet) {
+    public static List<WorkTaskType> findServiceProductTypesByIdSet(Session session, Set<Integer> workTaskSeriesTypeIdSet) {
         RootGraph<WorkTaskType> productTypeRootGraph = session.createEntityGraph(WorkTaskType.class, WorkTaskType.WORK_TASK_TYPE);
         return session.createSelectionQuery("select spt from WorkTaskType spt " +
                 "where spt.id in :idSet", WorkTaskType.class)
-                .setParameter("idSet", serviceProductTypeIdSet)
+                .setParameter("idSet", workTaskSeriesTypeIdSet)
                 .setEntityGraph(productTypeRootGraph, GraphSemantic.LOAD)
                 .getResultList();
     }
@@ -195,31 +195,31 @@ public class HibernateFind {
                 .getResultList();
     }
 
-    public static List<WorkTaskSeries> findServiceProductsById(Session session, Set<Long> serviceProductIds) {
+    public static List<WorkTaskSeries> findServiceProductsById(Session session, Set<Long> workTaskSeriesIds) {
         RootGraph<WorkTaskSeries> entityGraph = session.createEntityGraph(WorkTaskSeries.class, WorkTaskSeries.SERVICE_PRODUCT_GRAPH);
         return session.createSelectionQuery("from WorkTaskSeries sp " +
                 "where sp.id in :idSet", WorkTaskSeries.class)
-                .setParameter("idSet", serviceProductIds)
+                .setParameter("idSet", workTaskSeriesIds)
                 .setEntityGraph(entityGraph, GraphSemantic.LOAD)
                 .getResultList();
     }
 
-    public static List<WorkProjectSeries> findServiceProductCyclesById(Session session, Set<UUID> serviceProductSeriesIds) {
+    public static List<WorkProjectSeries> findServiceProductCyclesById(Session session, Set<UUID> workProjectSeriesIds) {
         RootGraph<WorkProjectSeries> entityGraph = session.createEntityGraph(WorkProjectSeries.class, WorkProjectSeries.GRAPH);
         return session.createSelectionQuery("from WorkProjectSeries spc " +
                 "where spc.id in :idSet", WorkProjectSeries.class)
-                .setParameter("idSet", serviceProductSeriesIds)
+                .setParameter("idSet", workProjectSeriesIds)
                 .setEntityGraph(entityGraph, GraphSemantic.LOAD)
                 .getResultList();
     }
 
-    public static Map<UUID, List<DeliveryAllocation>> findDeliveryAllocationsByServiceProductCycleSchemaIds(Session session, Set<UUID> serviceProductSeriesSchemaIds) {
+    public static Map<UUID, List<DeliveryAllocation>> findDeliveryAllocationsByServiceProductCycleSchemaIds(Session session, Set<UUID> workProjectSeriesSchemaIds) {
         RootGraph<DeliveryAllocation> entityGraph = session.createEntityGraph(DeliveryAllocation.class, DeliveryAllocation.SPAN_ALLOCATION_GRAPH);
         List<DeliveryAllocation> deliveryAllocationList = session.createSelectionQuery("from DeliveryAllocation sa " +
-                        "join WorkProjectSeriesSchema spcs on sa.serviceProductSeriesSchema.id = spcs.id " +
+                        "join WorkProjectSeriesSchema spcs on sa.workProjectSeriesSchema.id = spcs.id " +
                         "where spcs.id in :idSet", DeliveryAllocation.class)
                 .setEntityGraph(entityGraph, GraphSemantic.LOAD)
-                .setParameter("idSet", serviceProductSeriesSchemaIds)
+                .setParameter("idSet", workProjectSeriesSchemaIds)
                 .getResultList();
 
         return deliveryAllocationList.stream().distinct().collect(Collectors.groupingBy(deliveryAllocation -> deliveryAllocation.getServiceProductCycleSchema().getId()));
@@ -276,23 +276,23 @@ public class HibernateFind {
                 .getResultList();
     }
 
-    public static List<WorkTaskSeriesUnit> findServiceProductDeliveriesByServiceProductIds(Session session, Set<Long> serviceProductIdSet) {
+    public static List<WorkTaskSeriesUnit> findServiceProductDeliveriesByServiceProductIds(Session session, Set<Long> workTaskSeriesIdSet) {
         RootGraph<WorkTaskSeriesUnit> entityGraph = session.createEntityGraph(WorkTaskSeriesUnit.class, WorkTaskSeriesUnit.WORK_TASK_SERIES_UNIT_GRAPH);
         return session.createSelectionQuery("from WorkTaskSeriesUnit spd " +
-                        "join WorkTaskSeries sp on spd.serviceProduct = sp " +
+                        "join WorkTaskSeries sp on spd.workTaskSeries = sp " +
                         "where sp.id in :idSet", WorkTaskSeriesUnit.class)
-                .setParameter("idSet", serviceProductIdSet)
+                .setParameter("idSet", workTaskSeriesIdSet)
                 .setEntityGraph(entityGraph, GraphSemantic.LOAD)
                 .getResultList();
     }
 
-    public static List<WorkTaskSeriesUnit> findServiceProductDeliveriesByServiceProductCycleIdSet(Session session, Set<UUID> serviceProductSeriesIdSet) {
+    public static List<WorkTaskSeriesUnit> findServiceProductDeliveriesByServiceProductCycleIdSet(Session session, Set<UUID> workProjectSeriesIdSet) {
         RootGraph<WorkTaskSeriesUnit> entityGraph = session.createEntityGraph(WorkTaskSeriesUnit.class, WorkTaskSeriesUnit.WORK_TASK_SERIES_UNIT_GRAPH);
         return session.createSelectionQuery("from WorkTaskSeriesUnit spd " +
-                        "join WorkTaskSeries sp on spd.serviceProduct = sp " +
-                        "join WorkProjectSeries spc on sp.serviceProductSeries = spc " +
+                        "join WorkTaskSeries sp on spd.workTaskSeries = sp " +
+                        "join WorkProjectSeries spc on sp.workProjectSeries = spc " +
                         "where spc.id in :idSet", WorkTaskSeriesUnit.class)
-                .setParameter("idSet", serviceProductSeriesIdSet)
+                .setParameter("idSet", workProjectSeriesIdSet)
                 .setEntityGraph(entityGraph, GraphSemantic.LOAD)
                 .getResultList();
     }
@@ -339,7 +339,7 @@ public class HibernateFind {
     }
 
     public static List<CarouselOrder> findServiceProductOrdersFromUserRoleIds(Session session, Set<Integer> idSet) {
-        RootGraph<CarouselOrder> entityGraph = session.createEntityGraph(CarouselOrder.class, "graph.serviceProductSeriesOrder");
+        RootGraph<CarouselOrder> entityGraph = session.createEntityGraph(CarouselOrder.class, "graph.workProjectSeriesOrder");
         SelectionQuery<CarouselOrder> selectionQuery = session.createSelectionQuery("from CarouselOrder spco " +
                 "inner join UserRole upr on upr = spco.serviceUser " +
                 "where upr.id in :serviceUserIdSet", CarouselOrder.class);
@@ -436,9 +436,9 @@ public class HibernateFind {
 
     public static List<ServiceCompetency> findServiceCompetenciesByServiceProductTypes(Session session, Set<WorkTaskType> workTaskTypes) {
         return session.createSelectionQuery("from ServiceCompetency sc " +
-                        "where sc.serviceProductType in :serviceProductTypes " +
+                        "where sc.workTaskType in :workTaskSeriesTypes " +
                         "and sc.providerRole.party.class != :partyProxy", ServiceCompetency.class)
-                .setParameter("serviceProductTypes", workTaskTypes)
+                .setParameter("workTaskSeriesTypes", workTaskTypes)
                 .setParameter("partyProxy", PartyProxy.class)
                 .getResultList();
     }
