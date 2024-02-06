@@ -34,7 +34,7 @@ import java.util.stream.Stream;
                         name = "workProjectSeriesSchema.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id"),
-                                @NamedAttributeNode(value = "serviceProductType", subgraph = "serviceProductType.subgraph")
+                                @NamedAttributeNode(value = "workTaskType", subgraph = "serviceProductType.subgraph")
                         }
                 ),
                 @NamedSubgraph(
@@ -111,10 +111,10 @@ public class WorkProjectSeries {
         this.workProjectSeriesSchema = workProjectSeriesSchema;
         this.id = UUID.randomUUID();
         this.partyProxy.setDateOfBirth(LocalDate.now());
-        this.partyProxy.setName("Proxy " + workProjectSeriesSchema.getServiceProductType().getName());
-        providerRoleProxy = new ProviderRole(workProjectSeriesSchema.getServiceProductType().getKnowledgeDomain(), partyProxy).setName("Provider " + partyProxy.getName());
+        this.partyProxy.setName("Proxy " + workProjectSeriesSchema.getWorkTaskType().getName());
+        providerRoleProxy = new ProviderRole(workProjectSeriesSchema.getWorkTaskType().getKnowledgeDomain(), partyProxy).setName("Provider " + partyProxy.getName());
         ServiceCompetency serviceCompetency = new ServiceCompetency(providerRoleProxy);
-        serviceCompetency.setServiceProductType(workProjectSeriesSchema.getServiceProductType());
+        serviceCompetency.setServiceProductType(workProjectSeriesSchema.getWorkTaskType());
         providerRoleProxy.getServiceCompetencies().add(serviceCompetency);
     }
     protected WorkProjectSeries() {
@@ -264,7 +264,7 @@ public class WorkProjectSeries {
     }
 
     public KnowledgeDomain getSubject() {
-        return workProjectSeriesSchema.getServiceProductType().getKnowledgeDomain();
+        return workProjectSeriesSchema.getWorkTaskType().getKnowledgeDomain();
     }
 
     @Override
@@ -301,7 +301,7 @@ public class WorkProjectSeries {
         workTaskSeries.stream()
                 .map(WorkTaskSeries::getProviderPartyRole)
                 .distinct()
-                .forEach(providerPartyRole -> new PartyRoleRelationship(workProjectSeriesSchema.getServiceProductType(), providerPartyRole, serviceUser));
+                .forEach(providerPartyRole -> new PartyRoleRelationship(workProjectSeriesSchema.getWorkTaskType(), providerPartyRole, serviceUser));
         this.workProjectSeriesEnrollments.add(new WorkProjectSeriesEnrollment(serviceUser, this, LocalDate.now()));
     }
 }

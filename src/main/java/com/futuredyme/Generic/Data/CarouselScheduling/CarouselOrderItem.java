@@ -117,7 +117,7 @@ public class CarouselOrderItem {
     }
 
     public void setAssignedCarousel(Carousel assignedCarousel) {
-        this.assignedCarouselOption = assignedCarousel.getOption(workProjectSeriesSchema.getServiceProductType());
+        this.assignedCarouselOption = assignedCarousel.getOption(workProjectSeriesSchema.getWorkTaskType());
     }
 
     public boolean isActive() {

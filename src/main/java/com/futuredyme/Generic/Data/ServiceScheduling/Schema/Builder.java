@@ -33,7 +33,7 @@ public class Builder {
     }
 
     public WorkProjectSeriesSchema build() {
-        if (this.workProjectSeriesSchema.getServiceProductType() == null) {
+        if (this.workProjectSeriesSchema.getWorkTaskType() == null) {
             throw new IllegalArgumentException("Curriculum must be set before building a Course");
         }
         if (this.workProjectSeriesSchema.getDeliveryAllocationsPerCycle() < 1) {
@@ -45,14 +45,14 @@ public class Builder {
 
 
         workProjectSeriesSchema.setName(
-                workProjectSeriesSchema.getServiceProductType().getName() + " " + workProjectSeriesSchema.getDeliveryAllocationsPerCycle() + " periods per cycle as: " + workProjectSeriesSchema.getDeliveryAllocations());
+                workProjectSeriesSchema.getWorkTaskType().getName() + " " + workProjectSeriesSchema.getDeliveryAllocationsPerCycle() + " periods per cycle as: " + workProjectSeriesSchema.getDeliveryAllocations());
 
         return this.workProjectSeriesSchema;
     }
 
 
     public WorkTaskType getServiceProductType() {
-        return workProjectSeriesSchema.getServiceProductType();
+        return workProjectSeriesSchema.getWorkTaskType();
     }
 
     public Builder setAllocationType(AllocationType allocationType) {

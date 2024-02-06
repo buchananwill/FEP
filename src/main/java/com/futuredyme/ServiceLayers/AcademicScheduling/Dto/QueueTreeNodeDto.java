@@ -65,7 +65,7 @@ public class QueueTreeNodeDto implements Serializable {
                         serviceProductSeriesNodeLink
                                 .getServiceProductCycle()
                                 .getServiceProductCycleSchema()
-                                .getServiceProductType()
+                                .getWorkTaskType()
                                 .getKnowledgeDomain()
                 ));
         List<StringIntegerTuple> knowledgeDomainNameBandwidthMap = collect.entrySet().stream().map(knowledgeDomainListEntry ->

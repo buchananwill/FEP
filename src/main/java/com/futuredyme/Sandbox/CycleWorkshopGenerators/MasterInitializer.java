@@ -1,5 +1,7 @@
 package com.futuredyme.Sandbox.CycleWorkshopGenerators;
 
+import com.futuredyme.Sandbox.CoreTypes.InitializeTypes;
+import com.futuredyme.Sandbox.JuddGenerators.JuddVenueAssetCreation;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.CustomerOrderDto;
 import jakarta.annotation.PostConstruct;
@@ -29,14 +31,20 @@ public class MasterInitializer {
 
     private final SessionFactory sessionFactory;
 
+    private final JuddVenueAssetCreation juddVenueAssetCreation;
+
+    private final InitializeTypes initializeTypes;
 
 
-    public MasterInitializer(RestClient citrusLimeAPI, RmWorkshopGenerator rmWorkshopGenerator, RmUserGenerator rmUserGenerator, RmCycleGenerator rmCycleGenerator, SessionFactory sessionFactory) {
+
+    public MasterInitializer(RestClient citrusLimeAPI, RmWorkshopGenerator rmWorkshopGenerator, RmUserGenerator rmUserGenerator, RmCycleGenerator rmCycleGenerator, SessionFactory sessionFactory, JuddVenueAssetCreation juddVenueAssetCreation, InitializeTypes initializeTypes) {
         this.citrusLimeAPI = citrusLimeAPI;
         this.rmWorkshopGenerator = rmWorkshopGenerator;
         this.rmUserGenerator = rmUserGenerator;
         this.rmCycleGenerator = rmCycleGenerator;
         this.sessionFactory = sessionFactory;
+        this.juddVenueAssetCreation = juddVenueAssetCreation;
+        this.initializeTypes = initializeTypes;
     }
 
     @PostConstruct
@@ -45,15 +53,20 @@ public class MasterInitializer {
 
 //        getCustomerOrders();
 
-        runInit(RandomNameGenerator::accept);
-        runInit(rmCycleGenerator);
-        runInit(rmWorkshopGenerator);
-        runInit(rmUserGenerator);
-//        this.initializeTypes.run();
+        try {
+            runInit(RandomNameGenerator::accept);
+            runInit(rmCycleGenerator);
+            runInit(rmWorkshopGenerator);
+            runInit(rmUserGenerator);
+            this.initializeTypes.run();
+            this.juddVenueAssetCreation.run();
+        } catch (Exception e) {
+            System.out.println(e);
+            throw new RuntimeException(e);
+        }
 //        this.juddTimetableConstants.run();
 //        this.juddCoursePresets.run();
 //        this.juddTeachersGenerator.run();
-//        this.juddVenueAssetCreation.run();
 //        this.juddStudentsGenerator.run();
     }
 

@@ -55,7 +55,7 @@ public class RmUserGenerator implements Consumer<Session> {
                 .getSingleResult();
         List<WorkProjectSeriesSchema> allWorkProjectSeriesSchemas = HibernateFind.findAllServiceProductSeriesSchemas(session);
 
-        Map<KnowledgeDomain, List<WorkProjectSeriesSchema>> collect = allWorkProjectSeriesSchemas.stream().collect(Collectors.groupingBy(spss -> spss.getServiceProductType().getKnowledgeDomain()));
+        Map<KnowledgeDomain, List<WorkProjectSeriesSchema>> collect = allWorkProjectSeriesSchemas.stream().collect(Collectors.groupingBy(spss -> spss.getWorkTaskType().getKnowledgeDomain()));
 
         KnowledgeDomain bikes = HibernateFind.findKnowledgeDomainById(session, 1L);
         KnowledgeDomain eBikes = HibernateFind.findKnowledgeDomainById(session, 2L);

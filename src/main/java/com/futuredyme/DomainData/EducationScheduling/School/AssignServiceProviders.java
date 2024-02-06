@@ -63,7 +63,11 @@ public class AssignServiceProviders {
 
             Map<KnowledgeDomain, List<WorkProjectSeries>> cyclesGroupedByKnowledgeDomain = workProjectSeriessByScheduleId.stream().collect(Collectors.groupingBy(serviceProductSeries -> serviceProductSeries.getServiceProductCycleSchema().getKnowledgeDomain()));
 
-            Set<Integer> serviceProductTypeIdSet = workProjectSeriessByScheduleId.stream().map(WorkProjectSeries::getServiceProductCycleSchema).map(WorkProjectSeriesSchema::getServiceProductType).map(WorkTaskType::getId).collect(Collectors.toSet());
+            Set<Long> serviceProductTypeIdSet = workProjectSeriessByScheduleId.stream()
+                    .map(WorkProjectSeries::getServiceProductCycleSchema)
+                    .map(WorkProjectSeriesSchema::getWorkTaskType)
+                    .map(WorkTaskType::getId)
+                    .collect(Collectors.toSet());
 
             List<WorkTaskType> workTaskTypesByIdSet = HibernateFind.findServiceProductTypesByIdSet(session, serviceProductTypeIdSet);
 

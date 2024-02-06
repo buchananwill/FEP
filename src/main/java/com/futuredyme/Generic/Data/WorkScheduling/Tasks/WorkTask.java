@@ -30,7 +30,7 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private WorkProjectSeriesSchema workProjectSeriesSchema;
 
-    @ManyToOne
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "work_task_type_id")
     private WorkTaskType workTaskType;
 
@@ -76,7 +76,7 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
     }
 
     public WorkTask(LocalDateTime dueDate, WorkProjectSeriesSchema workProjectSeriesSchema, Asset targetAsset, UserRole creator) {
-        this.workTaskType = workProjectSeriesSchema.getServiceProductType();
+        this.workTaskType = workProjectSeriesSchema.getWorkTaskType();
         this.dueDate = dueDate;
         this.createdDate = LocalDateTime.now();
         this.workProjectSeriesSchema = workProjectSeriesSchema;

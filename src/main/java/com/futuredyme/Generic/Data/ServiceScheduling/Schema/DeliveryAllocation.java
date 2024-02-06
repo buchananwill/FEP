@@ -1,6 +1,7 @@
 package com.futuredyme.Generic.Data.ServiceScheduling.Schema;
 
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 import java.util.HashMap;
 import java.util.List;
@@ -26,6 +27,7 @@ import java.util.Map;
 
 @Entity
 @Table(name = "delivery_allocation")
+@Audited
 public class DeliveryAllocation {
 
     public static final String SPAN_ALLOCATION_GRAPH = "deliveryAllocation";

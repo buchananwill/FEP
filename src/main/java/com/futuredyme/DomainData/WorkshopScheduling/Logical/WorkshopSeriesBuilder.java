@@ -30,7 +30,7 @@ public class WorkshopSeriesBuilder implements TaskSource<WorkshopSeriesBuilder, 
     private final WorkshopWorkerPoolManager workshopWorkerPoolManager;
 
     public WorkTaskType getServiceProductType() {
-        return workProjectSeries.getServiceProductCycleSchema().getServiceProductType();
+        return workProjectSeries.getServiceProductCycleSchema().getWorkTaskType();
     }
 
     private final Map<WorkTaskSeries, Event> productScheduleEventMap = new HashMap<>();

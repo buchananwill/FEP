@@ -9,6 +9,7 @@ import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel
 import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskType;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +23,7 @@ import java.util.stream.Stream;
                 @NamedAttributeNode(value = "workProjectBandwidth"),
                 @NamedAttributeNode(value = "allocationType"),
                 @NamedAttributeNode(value = "userToProviderRatio"),
-                @NamedAttributeNode(value = "workTaskType", subgraph = "serviceProductType.subgraph"),
+                @NamedAttributeNode(value = "workTaskType", subgraph = "workTaskType.subgraph"),
                 @NamedAttributeNode(value = "deliveryAllocations", subgraph = "subgraph.deliveryAllocations")
         },
         subgraphs = {
@@ -36,7 +37,7 @@ import java.util.stream.Stream;
                         }
                 ),
                 @NamedSubgraph(
-                        name = "serviceProductType.subgraph",
+                        name = "workTaskType.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "name"),
                                 @NamedAttributeNode(value = "serviceCategory", subgraph = "serviceCategory.subgraph")
@@ -56,12 +57,12 @@ import java.util.stream.Stream;
         name = "ServiceProductCycleSchemaAndServiceProductType",
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "workTaskType", subgraph = "serviceProductTypeSubgraph"),
+                @NamedAttributeNode(value = "workTaskType", subgraph = "workTaskType.Subgraph"),
                 @NamedAttributeNode(value = "name")
         },
         subgraphs = {
                 @NamedSubgraph(
-                        name = "serviceProductTypeSubgraph",
+                        name = "workTaskType.Subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "name"),
                                 @NamedAttributeNode(value = "id")
@@ -73,9 +74,10 @@ import java.util.stream.Stream;
 @Entity
 @Table(name = "work_project_series_schema")
 @NamedQueries({
-        @NamedQuery(name = "ServiceProductCycleSchema.findByIdSet", query = "select s from WorkProjectSeriesSchema s where s.id in :idSet"),
-        @NamedQuery(name = "ServiceProductCycleSchema.findByServiceProductType", query = "select s from WorkProjectSeriesSchema s where s.workTaskType in :serviceProductTypeSet")
+        @NamedQuery(name = "WorkProjectSeriesSchema.findByIdSet", query = "select s from WorkProjectSeriesSchema s where s.id in :idSet"),
+        @NamedQuery(name = "WorkProjectSeriesSchema.findByServiceProductType", query = "select s from WorkProjectSeriesSchema s where s.workTaskType in :serviceProductTypeSet")
 })
+@Audited
 public class WorkProjectSeriesSchema {
 
 
@@ -98,7 +100,7 @@ public class WorkProjectSeriesSchema {
         if (workTaskType == null) {
             throw new IllegalArgumentException("Service Product Type must be provided.");
         }
-        setServiceProductType(workTaskType);
+        setWorkTaskType(workTaskType);
         setId(UUID.randomUUID());
     }
 
@@ -142,11 +144,11 @@ public class WorkProjectSeriesSchema {
     /**
      * Returns the immediate type of the ServiceProductCycleSchema, which corresponds to teaching a specific subject type (e.g. Pure Maths, or Orgnanic Chemistry, distinct from Maths or Chemistry) to a specific year group.
      */
-    public WorkTaskType getServiceProductType() {
+    public WorkTaskType getWorkTaskType() {
         return workTaskType;
     }
 
-    protected void setServiceProductType(WorkTaskType serviceType) {
+    protected void setWorkTaskType(WorkTaskType serviceType) {
         this.workTaskType = serviceType;
 
     }

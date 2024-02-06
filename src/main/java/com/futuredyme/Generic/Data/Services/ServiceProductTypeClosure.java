@@ -3,6 +3,7 @@ package com.futuredyme.Generic.Data.Services;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskType;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
@@ -43,17 +44,18 @@ import java.util.Objects;
         }
 )
 @Entity
+@Audited
 public class ServiceProductTypeClosure {
     public static final String SERVICE_PRODUCT_TYPE_CLOSURE = "serviceProductTypeClosure";
     @Id
     @GeneratedValue
     private Integer id;
 
-    @ManyToOne
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "ancestor")
     private WorkTaskType ancestor;
 
-    @ManyToOne
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "descendant")
     private WorkTaskType descendant;
     private int depth;

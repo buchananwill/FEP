@@ -154,11 +154,11 @@ public class JuddTeachersGenerator {
 
         Set<WorkProjectSeriesSchema> allCourses = courseCache.getAllCourses();
 
-        Map<KnowledgeDomain, List<WorkProjectSeriesSchema>> knowledgeDomainListMap = allCourses.stream().collect(Collectors.groupingBy(serviceProductSeriesSchema -> serviceProductSeriesSchema.getServiceProductType().getKnowledgeDomain()));
+        Map<KnowledgeDomain, List<WorkProjectSeriesSchema>> knowledgeDomainListMap = allCourses.stream().collect(Collectors.groupingBy(serviceProductSeriesSchema -> serviceProductSeriesSchema.getWorkTaskType().getKnowledgeDomain()));
 
         Map<List<WorkProjectSeriesSchema>, Set<WorkTaskType>> listSetMap = knowledgeDomainListMap.values().stream().collect(Collectors.toMap(
                 list -> list,
-                list -> list.stream().map(WorkProjectSeriesSchema::getServiceProductType).collect(Collectors.toSet())
+                list -> list.stream().map(WorkProjectSeriesSchema::getWorkTaskType).collect(Collectors.toSet())
         ));
         List<DepartmentInitContainer> responseList = new ArrayList<>();
 

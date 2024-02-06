@@ -3,6 +3,8 @@ package com.futuredyme.Generic.Data.PhysicalAssets;
 import com.futuredyme.Generic.MetaData.Relationships.Closure;
 import jakarta.persistence.*;
 
+import java.util.List;
+
 @Entity
 @Table(name = "asset_closure")
 public class AssetClosure implements Closure<Asset> {
@@ -71,4 +73,8 @@ public class AssetClosure implements Closure<Asset> {
         this.id = id;
     }
 
+    @Override
+    public List<Asset> getNodes() {
+        return List.of(assetParent, assetChild);
+    }
 }

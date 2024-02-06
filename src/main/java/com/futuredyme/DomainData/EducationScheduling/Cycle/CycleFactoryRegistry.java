@@ -50,7 +50,7 @@ public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
     @Override
     public Set<CycleFactory> getFactories(KnowledgeDomain knowledgeDomain) {
         return getFactories().stream()
-                .filter(cycleFactory -> cycleFactory.getCourse().getServiceProductType().getKnowledgeDomain().equals(knowledgeDomain))
+                .filter(cycleFactory -> cycleFactory.getCourse().getWorkTaskType().getKnowledgeDomain().equals(knowledgeDomain))
                 .collect(Collectors.toSet());
     }
 

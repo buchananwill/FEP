@@ -20,7 +20,7 @@ public abstract class ValidationType {
     @Column(name = "id", nullable = false)
     private Integer id;
 
-    @OneToMany(mappedBy = "validationType", orphanRemoval = true)
+    @OneToMany(mappedBy = "validationType", orphanRemoval = true, cascade = CascadeType.ALL)
     private Set<WorkTaskType> workTaskTypes = new LinkedHashSet<>();
 
     public Set<WorkTaskType> getServiceProductTypes() {

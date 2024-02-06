@@ -9,6 +9,8 @@ import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomai
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.Validation.ValidationType;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.NotAudited;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -61,6 +63,7 @@ import java.util.stream.Collectors;
 )
 @Entity
 @Table(name = "work_task_type")
+@Audited
 public class WorkTaskType {
 
     public static final String WORK_TASK_TYPE = "workTaskType";
@@ -69,13 +72,17 @@ public class WorkTaskType {
     @Id
     @GeneratedValue
     private Long id;
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @NotAudited
     private ServiceCategory serviceCategory;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @NotAudited
     private KnowledgeDomain knowledgeDomain;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @NotAudited
     private KnowledgeLevel knowledgeLevel;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @NotAudited
     private ValidationType validationType;
 
     @Column(name = "duration_in_cycle_subspans", nullable = false)
@@ -85,8 +92,10 @@ public class WorkTaskType {
     private Integer durationInMinutes;
 
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
+    @NotAudited
     private Set<WorkTaskInput> workTaskInputs = new LinkedHashSet<>();
     @OneToMany(mappedBy = "workTaskType")
+    @NotAudited
     private Collection<WorkTaskOutput> workTaskOutputs;
     @OneToMany(mappedBy = "ancestor", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private Set<ServiceProductTypeClosure> serviceProductTypeClosuresAsAncestor = new HashSet<>();

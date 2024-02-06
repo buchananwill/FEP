@@ -115,7 +115,7 @@ public class Carousel implements Comparable<Carousel>, Nameable {
 
     public KnowledgeDomainBandwidthToken getBandwidthPerServiceProductCategory(KnowledgeDomain knowledgeDomain) {
         int bandwidthBreakPoint = AcademicConstants.ELECTIVES_TUTOR_GROUP_SIZE;
-        List<WorkProjectSeriesSchema> cycleSchemas = carouselOptions.stream().map(CarouselOption::getServiceProductCycleSchema).filter(serviceProductSeriesSchema -> serviceProductSeriesSchema.getServiceProductType().getKnowledgeDomain().equals(knowledgeDomain)).toList();
+        List<WorkProjectSeriesSchema> cycleSchemas = carouselOptions.stream().map(CarouselOption::getServiceProductCycleSchema).filter(serviceProductSeriesSchema -> serviceProductSeriesSchema.getWorkTaskType().getKnowledgeDomain().equals(knowledgeDomain)).toList();
         int totalBandwidth = 0;
         for (WorkProjectSeriesSchema cycleSchema : cycleSchemas) {
             int subscribersThisCycleSchema = getSubscribersByCourse(cycleSchema).size();
@@ -166,7 +166,7 @@ public class Carousel implements Comparable<Carousel>, Nameable {
     }
 
     public CarouselOption getOption(WorkTaskType workTaskType) {
-        return carouselOptions.stream().filter(carouselOption -> carouselOption.getServiceProductCycleSchema().getServiceProductType().equals(workTaskType)).findFirst().orElseThrow();
+        return carouselOptions.stream().filter(carouselOption -> carouselOption.getServiceProductCycleSchema().getWorkTaskType().equals(workTaskType)).findFirst().orElseThrow();
     }
 
     public Set<CarouselOption> getOptions() {

@@ -33,7 +33,7 @@ public record LessonCycleDTO(
                 ));
         Integer requiredNumberOfPeriods = deliveryAllocations.stream().map(deliveryAllocation -> (deliveryAllocation.getSize() * deliveryAllocation.getCount())).reduce(Integer::sum).orElse(0);
 
-        String cycleName = ElectiveDTO.getSubjectDescription(workProjectSeries.getServiceProductCycleSchema().getServiceProductType()) +
+        String cycleName = ElectiveDTO.getSubjectDescription(workProjectSeries.getServiceProductCycleSchema().getWorkTaskType()) +
                 ", Year " +
                 workProjectSeries.getServiceProductCycleSchema().getKnowledgeLevel().getLevelOrdinal();
         UUID id = workProjectSeries.getId();

@@ -9,7 +9,10 @@ import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.WorkProjectSe
 import com.futuredyme.Generic.Data.Calendar.*;
 import com.futuredyme.Generic.Data.CarouselScheduling.*;
 import com.futuredyme.Generic.Data.Party.*;
+import com.futuredyme.Generic.Data.WorkScheduling.Projects.TaskSequenceSchemaItem;
 import com.futuredyme.Generic.Data.WorkScheduling.Projects.WorkProject;
+import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskInput;
+import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskOutput;
 import com.futuredyme.Generic.MetaData.PartyRelationships.HierarchicalPartyRelationship;
 import com.futuredyme.Generic.MetaData.PartyRelationships.HierarchicalPartyRelationshipType;
 import com.futuredyme.Generic.MetaData.PartyRelationships.PartyRelationship;
@@ -58,9 +61,7 @@ public class HibernateDatabaseAccess {
                 // Add the annotated classes here
 
                 .addAnnotatedClass(Asset.class)
-
-
-
+                .addAnnotatedClass(AssetClosure.class)
                 .addAnnotatedClass(AssetType.class)
                 .addAnnotatedClass(AssetRole.class)
                 .addAnnotatedClass(AssetRoleType.class)
@@ -129,8 +130,11 @@ public class HibernateDatabaseAccess {
 
                 .addAnnotatedClass(WorkProject.class)
                 .addAnnotatedClass(TaskSequenceSchema.class)
+                .addAnnotatedClass(TaskSequenceSchemaItem.class)
                 .addAnnotatedClass(WorkTask.class)
-                .addAnnotatedClass(com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskType.class)
+                .addAnnotatedClass(WorkTaskInput.class)
+                .addAnnotatedClass(WorkTaskOutput.class)
+                .addAnnotatedClass(WorkTaskType.class)
                 // PostgreSQL
                 .setProperty("hibernate.connection.url", DATABASE_URL)
                 // Credentials

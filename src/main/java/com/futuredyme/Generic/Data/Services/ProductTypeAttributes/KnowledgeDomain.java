@@ -45,7 +45,8 @@ public class KnowledgeDomain implements IntegerIdentifiable {
 
     @OneToMany(mappedBy = "knowledgeDomain", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ProviderRole> providerRoles = new LinkedHashSet<>();
-
+    @OneToMany(mappedBy = "knowledgeDomain", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Collection<WorkTaskType> workTaskTypes = new HashSet<>();
 
     public KnowledgeDomain(String name, ServiceCategory serviceCategory) {
         setName(name);
@@ -75,6 +76,7 @@ public class KnowledgeDomain implements IntegerIdentifiable {
         if (!(o instanceof KnowledgeDomain that)) return false;
         return Objects.equals(name, that.getName()) && Objects.equals(serviceCategory, that.getServiceCategory());
     }
+
     @Basic
     public @NotNull String getName() {
         return name;
@@ -99,9 +101,6 @@ public class KnowledgeDomain implements IntegerIdentifiable {
                 ": '" + name + "'" +
                 '}';
     }
-
-    @OneToMany(mappedBy = "knowledgeDomain")
-    private Collection<WorkTaskType> workTaskTypes = new HashSet<>();
 
     public Set<ProviderRole> getProviderPartyRoles() {
         return providerRoles;

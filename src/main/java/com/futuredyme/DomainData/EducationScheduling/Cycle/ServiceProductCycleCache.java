@@ -47,7 +47,7 @@ public class ServiceProductCycleCache {
         boolean stateChange = workProjectSeries.removeProduct(cycleSubSpanGroup);
         if (stateChange) {
             currentSnapshot = null;
-            KnowledgeDomain knowledgeDomain = workProjectSeries.getServiceProductCycleSchema().getServiceProductType().getKnowledgeDomain();
+            KnowledgeDomain knowledgeDomain = workProjectSeries.getServiceProductCycleSchema().getWorkTaskType().getKnowledgeDomain();
             exclusionCache.remove(knowledgeDomain);
         }
         return stateChange;
@@ -57,7 +57,7 @@ public class ServiceProductCycleCache {
         boolean stateChange = workProjectSeries.addProduct(cycleSubSpanGroup);
         if (stateChange) {
             currentSnapshot = null;
-            KnowledgeDomain knowledgeDomain = workProjectSeries.getServiceProductCycleSchema().getServiceProductType().getKnowledgeDomain();
+            KnowledgeDomain knowledgeDomain = workProjectSeries.getServiceProductCycleSchema().getWorkTaskType().getKnowledgeDomain();
             exclusionCache.remove(knowledgeDomain);
         }
         return stateChange;

@@ -66,7 +66,7 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
 
     private Map<KnowledgeLevel, Map<String, WorkProjectSeriesSchema>> getAcademicLevelMapMap(List<WorkProjectSeriesSchema> workProjectSeriesSchemaList) {
         Map<KnowledgeLevel, Map<String, WorkProjectSeriesSchema>> yearSubjectCourseMap;
-        Map<KnowledgeLevel, List<WorkProjectSeriesSchema>> intermediaryMap = workProjectSeriesSchemaList.stream().collect(Collectors.groupingBy(serviceProductSeriesSchema -> serviceProductSeriesSchema.getServiceProductType().getKnowledgeLevel()));
+        Map<KnowledgeLevel, List<WorkProjectSeriesSchema>> intermediaryMap = workProjectSeriesSchemaList.stream().collect(Collectors.groupingBy(serviceProductSeriesSchema -> serviceProductSeriesSchema.getWorkTaskType().getKnowledgeLevel()));
         yearSubjectCourseMap = intermediaryMap.entrySet().stream()
                 .collect(Collectors.toMap(
                         Map.Entry::getKey,
@@ -82,8 +82,8 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
     }
 
     private static String extractCourseName(WorkProjectSeriesSchema course) {
-        if (course.getServiceProductType().getName().equals(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)) return AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE;
-        String subjectName = course.getServiceProductType().getKnowledgeDomain().getName();
+        if (course.getWorkTaskType().getName().equals(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)) return AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE;
+        String subjectName = course.getWorkTaskType().getKnowledgeDomain().getName();
         if (!subjectName.equalsIgnoreCase(AcademicConstants.MATHS)) return subjectName;
         else if (course.getName().contains(AcademicConstants.FURTHER_MATHS_1))
             return AcademicConstants.FURTHER_MATHS_1;
@@ -140,14 +140,14 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
         Set<WorkProjectSeriesSchema> obligatoryCourses = getObligatoryCourses(knowledgeLevel);
         if (obligatoryCourses != null) optionalCourses.removeAll(obligatoryCourses);
         Set<String> neverOptional = Set.of(AcademicConstants.GAMES, AcademicConstants.REGISTRATION, AcademicConstants.LEARNING_DEVELOPMENT, AcademicConstants.FORM_PERIOD);
-        optionalCourses.removeIf(course -> neverOptional.contains(course.getServiceProductType().getKnowledgeDomain().getName()));
+        optionalCourses.removeIf(course -> neverOptional.contains(course.getWorkTaskType().getKnowledgeDomain().getName()));
         return optionalCourses;
     }
 
     private Set<WorkProjectSeriesSchema> obligatoryLowerSchoolCourses(KnowledgeLevel serviceProductGroup) {
         Set<WorkProjectSeriesSchema> obligatoryCourses = new HashSet<>(yearSubjectCourseMap.get(serviceProductGroup).values());
-        obligatoryCourses.removeIf(course -> course.getServiceProductType().getKnowledgeDomain().getName().equals(AcademicConstants.GAMES));
-        obligatoryCourses.removeIf(course -> course.getServiceProductType().getKnowledgeDomain().getName().equals(AcademicConstants.REGISTRATION));
+        obligatoryCourses.removeIf(course -> course.getWorkTaskType().getKnowledgeDomain().getName().equals(AcademicConstants.GAMES));
+        obligatoryCourses.removeIf(course -> course.getWorkTaskType().getKnowledgeDomain().getName().equals(AcademicConstants.REGISTRATION));
         return obligatoryCourses;
     }
 
@@ -158,8 +158,8 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
         subjectNames = List.of(ENGLISH, AcademicConstants.MATHS, AcademicConstants.PE, AcademicConstants.RS, AcademicConstants.BIOLOGY, AcademicConstants.CHEMISTRY, AcademicConstants.PHYSICS);
         subjectNames.forEach(subjectName -> obligatoryCourses.add(yearSubjectCourseMap.get(serviceProductGroup).get(subjectName)));
         obligatoryCourses.removeIf(Objects::isNull);
-        obligatoryCourses.removeIf(course -> course.getServiceProductType().getKnowledgeDomain().getName().equals(AcademicConstants.GAMES));
-        obligatoryCourses.removeIf(course -> course.getServiceProductType().getKnowledgeDomain().getName().equals(AcademicConstants.REGISTRATION));
+        obligatoryCourses.removeIf(course -> course.getWorkTaskType().getKnowledgeDomain().getName().equals(AcademicConstants.GAMES));
+        obligatoryCourses.removeIf(course -> course.getWorkTaskType().getKnowledgeDomain().getName().equals(AcademicConstants.REGISTRATION));
         return obligatoryCourses;
     }
 
@@ -201,7 +201,7 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
     // TODO find better heuristics to arrived within these constraints.
     @Override
     public int getBandwidthLimit(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        if (workProjectSeriesSchema.getServiceProductType().getName().equals(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)) return 30;
+        if (workProjectSeriesSchema.getWorkTaskType().getName().equals(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)) return 30;
         String subjectName = workProjectSeriesSchema.getKnowledgeDomain().getName();
         return Optional.ofNullable(roomsPerSubjectMap.get(subjectName)).orElse(10);
 
@@ -235,7 +235,7 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
         return yearSubjectCourseMap.values()
                 .stream()
                 .flatMap(stringCourseMap -> stringCourseMap.values().stream())
-                .map(WorkProjectSeriesSchema::getServiceProductType)
+                .map(WorkProjectSeriesSchema::getWorkTaskType)
                 .map(WorkTaskType::getKnowledgeDomain)
                 .collect(Collectors.toSet());
     }

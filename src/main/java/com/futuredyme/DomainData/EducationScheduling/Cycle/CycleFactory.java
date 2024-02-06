@@ -99,8 +99,8 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
 
         setProviderBandwidth(new KnowledgeDomainBandwidthToken(
                 UUID.randomUUID(),
-                workProjectSeriesSchema.getServiceProductType().getKnowledgeDomain(),
-                workProjectSeriesSchema.getServiceProductType().getKnowledgeLevel(),
+                workProjectSeriesSchema.getWorkTaskType().getKnowledgeDomain(),
+                workProjectSeriesSchema.getWorkTaskType().getKnowledgeLevel(),
                 workProjectSeriesSchema.getDefaultSchemaBandwidth()));
     }
 
@@ -297,7 +297,7 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
     @Override
     public String toString() {
         return "CycleFactory{" +
-                "lessonCycle=" + workProjectSeries.getServiceProductCycleSchema().getServiceProductType() +
+                "lessonCycle=" + workProjectSeries.getServiceProductCycleSchema().getWorkTaskType() +
                 '}';
     }
 
@@ -353,7 +353,7 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
     }
 
     public String getSubjectName() {
-        return getCourse().getServiceProductType().getKnowledgeDomain().getName();
+        return getCourse().getWorkTaskType().getKnowledgeDomain().getName();
     }
 
     public WorkProjectSeriesSchema getCourse() {

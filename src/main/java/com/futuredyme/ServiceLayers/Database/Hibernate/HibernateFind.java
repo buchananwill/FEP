@@ -100,7 +100,7 @@ public class HibernateFind {
         namedQuery.setEntityGraph(cycleSchemaRootGraph, GraphSemantic.LOAD);
         namedQuery.getResultList()
                 .forEach(workProjectSeriesSchema -> {
-                    productTypeSetMap.computeIfAbsent(workProjectSeriesSchema.getServiceProductType(), k -> new HashSet<>()).add(workProjectSeriesSchema);
+                    productTypeSetMap.computeIfAbsent(workProjectSeriesSchema.getWorkTaskType(), k -> new HashSet<>()).add(workProjectSeriesSchema);
                 });
 
         return productTypeSetMap;
@@ -138,7 +138,7 @@ public class HibernateFind {
 
     }
 
-    public static List<WorkTaskType> findServiceProductTypesByIdSet(Session session, Set<Integer> workTaskSeriesTypeIdSet) {
+    public static List<WorkTaskType> findServiceProductTypesByIdSet(Session session, Set<Long> workTaskSeriesTypeIdSet) {
         RootGraph<WorkTaskType> productTypeRootGraph = session.createEntityGraph(WorkTaskType.class, WorkTaskType.WORK_TASK_TYPE);
         return session.createSelectionQuery("select spt from WorkTaskType spt " +
                 "where spt.id in :idSet", WorkTaskType.class)

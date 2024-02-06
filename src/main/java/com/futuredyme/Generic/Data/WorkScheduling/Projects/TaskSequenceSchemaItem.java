@@ -2,9 +2,11 @@ package com.futuredyme.Generic.Data.WorkScheduling.Projects;
 
 import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskType;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 @Entity
 @Table(name = "work_project_schema_item")
+@Audited
 public class TaskSequenceSchemaItem {
     @Id
     @Column(name = "id", nullable = false)

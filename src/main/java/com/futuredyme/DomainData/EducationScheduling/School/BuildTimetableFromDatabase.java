@@ -168,9 +168,9 @@ public class BuildTimetableFromDatabase {
                         for (CanTessellate<CycleFactory, CycleWorkerGrouping> canTessellate : contentsIncludingParents) {
                             if (canTessellate instanceof CycleTessellatable cycleTessellatable) {
                                 WorkProjectSeries workProjectSeries = cycleTessellatable.getServiceProductSeries();
-                                WorkTaskType workTaskType = workProjectSeries.getServiceProductCycleSchema().getServiceProductType();
+                                WorkTaskType workTaskType = workProjectSeries.getServiceProductCycleSchema().getWorkTaskType();
                                 if (workTaskType.getName().equals(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)) {
-                                    CarouselCycleFactory carouselFactory = cycleFactoryRegistry.getFactories().stream().filter(cycleFactory -> cycleFactory.getServiceProductCycleSchema().getServiceProductType().equals(workTaskType)).map(cycleFactory -> {
+                                    CarouselCycleFactory carouselFactory = cycleFactoryRegistry.getFactories().stream().filter(cycleFactory -> cycleFactory.getServiceProductCycleSchema().getWorkTaskType().equals(workTaskType)).map(cycleFactory -> {
                                         if (cycleFactory instanceof CarouselCycleFactory carouselCycleFactory) return carouselCycleFactory;
                                         else throw new IllegalStateException("Should be a carousel factory...");
                                     }).filter(carouselCycleFactory -> carouselCycleFactory.build().equals(workProjectSeries)).findFirst().orElseThrow();
@@ -382,7 +382,7 @@ public class BuildTimetableFromDatabase {
     public NamedNumberRecord getSingleSubjectByYearGroupBreakdown(String knowledgeDomainName) {
         Map<KnowledgeLevel, List<CycleFactory>> yearGroupServiceCategoryListMap = cycleFactoryRegistry.getFactories()
                 .stream()
-                .filter(cycleFactory -> cycleFactory.getCourse().getServiceProductType().getKnowledgeDomain().getName().equalsIgnoreCase(knowledgeDomainName))
+                .filter(cycleFactory -> cycleFactory.getCourse().getWorkTaskType().getKnowledgeDomain().getName().equalsIgnoreCase(knowledgeDomainName))
                 .collect(Collectors.groupingBy(cycleFactory -> cycleFactory.getServiceProductCycleSchema().getKnowledgeLevel()));
 
         Map<String, Map<KnowledgeDomainBandwidthToken, Integer>> yearGroupProductCategoryBandwidthTokenIntegerMap = new HashMap<>();

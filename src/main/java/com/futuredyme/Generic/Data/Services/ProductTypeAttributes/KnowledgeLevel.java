@@ -42,9 +42,7 @@ public class KnowledgeLevel implements IntegerIdentifiable {
     @Column(name = "id")
     private Integer id;
     @Column(
-            name = "level_ordinal",
-            unique = true,
-            nullable = false
+            name = "level_ordinal", nullable = false
     )
     @Basic(fetch = FetchType.EAGER)
     private Integer levelOrdinal;
@@ -54,7 +52,7 @@ public class KnowledgeLevel implements IntegerIdentifiable {
     @JoinColumn(name = "service_category_id")
     private ServiceCategory serviceCategory;
 
-    @OneToMany(mappedBy = "knowledgeLevel", orphanRemoval = true)
+    @OneToMany(mappedBy = "knowledgeLevel", orphanRemoval = true, cascade = CascadeType.ALL)
     private Set<WorkTaskType> workTaskTypes = new LinkedHashSet<>();
 
     public KnowledgeLevel(String name, ServiceCategory serviceCategory, int levelOrdinal) {

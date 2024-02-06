@@ -65,14 +65,14 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
 
     private void mapServiceProductCategoriesToFactorySets() {
         for (CycleFactory cycleFactory : cycleFactories) {
-            KnowledgeDomain knowledgeDomain = cycleFactory.getCourse().getServiceProductType().getKnowledgeDomain();
+            KnowledgeDomain knowledgeDomain = cycleFactory.getCourse().getWorkTaskType().getKnowledgeDomain();
             serviceProductCategorySetMap.computeIfAbsent(knowledgeDomain, k -> new HashSet<>()).add(cycleFactory);
         }
     }
 
     private void updateFactoryBandwidthFromSubscribersPerCategory() {
         for (CycleFactory cycleFactory : cycleFactories) {
-            KnowledgeDomain knowledgeDomain = cycleFactory.getCourse().getServiceProductType().getKnowledgeDomain();
+            KnowledgeDomain knowledgeDomain = cycleFactory.getCourse().getWorkTaskType().getKnowledgeDomain();
             KnowledgeDomainBandwidthToken bandwidthPerServiceProductCategory = this.serviceProductCategoryBandwidthMap.computeIfAbsent(
                     knowledgeDomain,
                     k-> carousel.getBandwidthPerServiceProductCategory(knowledgeDomain)
