@@ -1,6 +1,7 @@
 package com.futuredyme.Generic.MetaData.Relationships;
 
 
+import java.util.List;
 
 public interface Closure<T> {
     T getChild();
@@ -18,4 +19,6 @@ public interface Closure<T> {
     Long getId();
 
     void setId(Long id);
+
+    List<T> getNodes();
 }

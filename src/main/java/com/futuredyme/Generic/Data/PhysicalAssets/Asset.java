@@ -3,10 +3,13 @@ package com.futuredyme.Generic.Data.PhysicalAssets;
 import com.futuredyme.Generic.Data.Party.Party;
 import com.futuredyme.Generic.MetaData.Relationships.*;
 import jakarta.persistence.*;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "asset")
@@ -39,6 +42,10 @@ public class Asset implements ClosureNode<Asset, AssetClosure> {
     public Asset() {
     }
 
+    @Override
+    public Set<Asset> getAllNodes() {
+        return closuresAsParent.get(0).getParent().getAllClosures().stream().map(Closure::getNodes).flatMap(List::stream).collect(Collectors.toSet());
+    }
 
     public Asset(String name, AssetType assetType, Party owner) {
         AssetClosure assetClosure = new AssetClosure(this, this, 0);
@@ -60,8 +67,8 @@ public class Asset implements ClosureNode<Asset, AssetClosure> {
     }
 
     @Override
-    public List<AssetClosure> getCompleteHierarchy() {
-        return closureManager.getCompleteHierarchy();
+    public List<AssetClosure> getAllClosures() {
+        return closureManager.getAllClosures();
     }
 
     @Override
@@ -70,8 +77,13 @@ public class Asset implements ClosureNode<Asset, AssetClosure> {
     }
 
     @Override
-    public void addClosureAsChild(AssetClosure assetClosure) {
-        closuresAsChild.add(assetClosure);
+    public void addClosure(@NotNull AssetClosure assetClosure) {
+        closureManager.addClosure(assetClosure);
+    }
+
+    @Override
+    public void addParent(Asset parent) {
+        closureManager.attachToParent(parent);
     }
 
     protected void setClosuresAsParent(List<AssetClosure> closuresAsParent) {

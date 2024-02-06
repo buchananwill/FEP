@@ -59,8 +59,8 @@ public class HibernateDatabaseAccess {
 
                 .addAnnotatedClass(Asset.class)
 
-                .addAnnotatedClass(AssetGroup.class)
-                .addAnnotatedClass(AssetGroupType.class)
+
+
                 .addAnnotatedClass(AssetType.class)
                 .addAnnotatedClass(AssetRole.class)
                 .addAnnotatedClass(AssetRoleType.class)

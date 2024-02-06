@@ -2,9 +2,8 @@ package com.futuredyme.Sandbox.JuddGenerators;
 
 import com.futuredyme.Generic.Data.Party.Organization;
 import com.futuredyme.Generic.Data.PhysicalAssets.Asset;
-import com.futuredyme.Generic.Data.PhysicalAssets.AssetGroup;
-import com.futuredyme.Generic.Data.PhysicalAssets.AssetGroupType;
 import com.futuredyme.Generic.Data.PhysicalAssets.AssetType;
+import com.futuredyme.Generic.MetaData.Relationships.Closure;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.PremisesService;
 import org.hibernate.Session;
@@ -15,6 +14,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -25,31 +25,31 @@ import static com.futuredyme.Generic.PhysicalEntities.TestPersistence.persistEnt
 public class JuddVenueAssetCreation {
 
     private final SessionFactory sessionFactory;
-
     public static final String THE_JUDD_SCHOOL = "The Judd School";
 
     private AssetType classRoom;
     private  AssetType premises;
-    private  AssetGroupType floor;
-    private  AssetGroupType building;
-    private  AssetGroupType campus;
+    private  AssetType floor;
+    private  AssetType building;
+    private  AssetType campus;
 
         private Organization theSchool;
+    private Asset theJuddSchool;
 
     public void run() {
 
         Session session = sessionFactory.openSession();
         Transaction tx = null;
-        AssetGroup theJuddSchool = null;
+
 
         try {
             tx = session.beginTransaction();
 
         this.classRoom = PremisesService.getAssetType(session, AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME);
-        this.building = PremisesService.getAssetGroupType(session, AssetTypes.BUILDING_ASSET_TYPE_NAME);
+        this.building = PremisesService.getAssetType(session, AssetTypes.BUILDING_ASSET_TYPE_NAME);
         this.premises = PremisesService.getAssetType(session, AssetTypes.PREMISES_ASSET_TYPE_NAME);
-        this.campus = PremisesService.getAssetGroupType(session, AssetTypes.CAMPUS_ASSET_GROUP_TYPE_NAME);
-        this.floor = PremisesService.getAssetGroupType(session, AssetTypes.FLOOR_OF_BUILDING_ASSET_TYPE_NAME);
+        this.campus = PremisesService.getAssetType(session, AssetTypes.CAMPUS_ASSET_TYPE_NAME);
+        this.floor = PremisesService.getAssetType(session, AssetTypes.FLOOR_OF_BUILDING_ASSET_TYPE_NAME);
 
             theSchool = new Organization();
             theSchool.setName("The Judd School");
@@ -88,18 +88,23 @@ public class JuddVenueAssetCreation {
 
 
 
-            AssetGroup libraryBuilding = this.buildingBuilder("Guy Hands Library Building", libFloors, libRooms, session);
-            AssetGroup cohenBuilding = this.buildingBuilder("Cohen Building", cohenFloors, cohenRooms, session);
-            AssetGroup andrewJuddeBuilding = this.buildingBuilder("Andrew Judde Building", juddeFloors, juddeBuildingRooms, session);
-            AssetGroup atwellBuilding = this.buildingBuilder("Laurence Atwell Building", atwellFloors, atwellRooms, session);
-            AssetGroup lawtonsHouse = this.buildingBuilder("Lawtons House", lawtonsFloors, lawtonsRooms, session);
-            AssetGroup dukeBuilding = this.buildingBuilder("Neville Duke Building", dukeFloors, dukeRooms, session);
-            AssetGroup burtonMusicCentre = this.buildingBuilder("Sir Humphrey Burton Music Centre", burtonFloors, burtonMusicRooms, session);
-            AssetGroup ashtonBuilding = this.buildingBuilder("Ashton Building", ashtonFloors, ashtonRooms, session);
+            Asset libraryBuilding = this.buildingBuilder("Guy Hands Library Building", libFloors, libRooms, session);
+            Asset cohenBuilding = this.buildingBuilder("Cohen Building", cohenFloors, cohenRooms, session);
+            Asset andrewJuddeBuilding = this.buildingBuilder("Andrew Judde Building", juddeFloors, juddeBuildingRooms, session);
+            Asset atwellBuilding = this.buildingBuilder("Laurence Atwell Building", atwellFloors, atwellRooms, session);
+            Asset lawtonsHouse = this.buildingBuilder("Lawtons House", lawtonsFloors, lawtonsRooms, session);
+            Asset dukeBuilding = this.buildingBuilder("Neville Duke Building", dukeFloors, dukeRooms, session);
+            Asset burtonMusicCentre = this.buildingBuilder("Sir Humphrey Burton Music Centre", burtonFloors, burtonMusicRooms, session);
+            Asset ashtonBuilding = this.buildingBuilder("Ashton Building", ashtonFloors, ashtonRooms, session);
 
+            List<Asset> assetList = List.of(libraryBuilding, cohenBuilding, andrewJuddeBuilding, atwellBuilding, lawtonsHouse, dukeBuilding, burtonMusicCentre, ashtonBuilding);
 
+            theJuddSchool = new Asset(THE_JUDD_SCHOOL, this.campus, theSchool);
 
-            theJuddSchool = new AssetGroup(THE_JUDD_SCHOOL, this.premises, this.campus, List.of(libraryBuilding, cohenBuilding, andrewJuddeBuilding, atwellBuilding, lawtonsHouse, dukeBuilding, burtonMusicCentre, ashtonBuilding));
+            Consumer<Asset> addToCampus = curryGraphBuilding(theJuddSchool);
+
+            assetList.forEach(addToCampus);
+
             session.persist(theJuddSchool);
 
             tx.commit();
@@ -117,7 +122,9 @@ public class JuddVenueAssetCreation {
 
             TreeSet<Asset> assets = new TreeSet<>(assetComparator);
 
-            assets.addAll(theJuddSchool.getFlattenedAssetSet());
+            Set<Asset> assetSet = theJuddSchool.getAllClosures().stream().map(Closure::getNodes).flatMap(List::stream).collect(Collectors.toSet());
+
+            assets.addAll(assetSet);
 
             assets.forEach(System.out::println);
 
@@ -132,12 +139,12 @@ public class JuddVenueAssetCreation {
     }
 
     @NotNull
-    private AssetGroup buildingBuilder(String name, List<String> libFloors, Stream<List<String>> streamOfFloorRoomLists, Session session) {
+    private Asset buildingBuilder(String name, List<String> libFloors, Stream<List<String>> streamOfFloorRoomLists, Session session) {
         List<List<Asset>> listFloorsRooms = streamOfFloorRoomLists.map(strings -> strings.stream().map(this::roomBuilder).toList()).toList();
 
         listFloorsRooms.forEach(list -> persistEntityList(session, list));
 
-        List<AssetGroup> listFloors = new ArrayList<>();
+        List<Asset> listFloors = new ArrayList<>();
 
         for (int i = 0; i < libFloors.size(); i++) {
             listFloors.add(floorBuilder(libFloors.get(i), listFloorsRooms.get(i)));
@@ -145,7 +152,7 @@ public class JuddVenueAssetCreation {
 
         persistEntityList(session, listFloors);
 
-        AssetGroup completedBuilding = buildingShellBuilder(name, listFloors);
+        Asset completedBuilding = buildingShellBuilder(name, listFloors);
         session.persist(completedBuilding);
 
         return completedBuilding;
@@ -161,13 +168,19 @@ public class JuddVenueAssetCreation {
         return new Asset(name, this.classRoom, theSchool);
     }
 
-    private AssetGroup floorBuilder(String name, List<Asset> roomList) {
-        return new AssetGroup(name, this.premises, this.floor, roomList);
+    private Asset floorBuilder(String name, List<Asset> roomList) {
+        Asset asset = new Asset(name, this.floor, theSchool);
+        Consumer<Asset> assetConsumer = curryGraphBuilding(asset);
+        roomList.forEach(assetConsumer);
+        return asset;
     }
 
-    private AssetGroup buildingShellBuilder(String name, List<AssetGroup> floorList) {
-        List<Asset> list = floorList.stream().map(AssetGroup::getFlattenedAssetSet).flatMap(Set::stream).toList();
-        return new AssetGroup(name, this.premises, this.building, list);
+    private Asset buildingShellBuilder(String name, List<Asset> floorList) {
+        Asset building = new Asset(name, this.building, theSchool);
+        Consumer<Asset> addToBuilding = curryGraphBuilding(building);
+        floorList.forEach(addToBuilding);
+        return building;
+//        List<Asset> list = floorList.stream().map(Asset::getAllClosures).flatMap(Collection::stream).map(AssetClosure::getNodes).flatMap(List::stream).distinct().toList();
     }
 
     private static List<String> roomNameListExtractor(String namesCSV) {
@@ -180,6 +193,12 @@ public class JuddVenueAssetCreation {
 
     private static List<String> createFloorList(String floors) {
         return Arrays.stream(floors.split(",")).map(String::trim).collect(Collectors.toList());
+    }
+
+    private Consumer<Asset> curryGraphBuilding(Asset asset) {
+        return (childAsset) -> {
+            childAsset.addParent(asset);
+        };
     }
 
 

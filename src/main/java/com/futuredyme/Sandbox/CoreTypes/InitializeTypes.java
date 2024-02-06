@@ -2,7 +2,6 @@ package com.futuredyme.Sandbox.CoreTypes;
 
 import com.futuredyme.Generic.Data.Party.OrganizationType;
 import com.futuredyme.Generic.MetaData.PartyRelationships.PartyRelationshipType;
-import com.futuredyme.Generic.Data.PhysicalAssets.AssetGroupType;
 import com.futuredyme.Generic.Data.PhysicalAssets.AssetType;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
@@ -43,9 +42,9 @@ public class InitializeTypes {
     private static final AssetType LEARNING_SPACE = new AssetType(AssetTypes.LEARNING_SPACE_ASSET_TYPE_NAME, false, false, PREMISES);
     private static final AssetType CLASS_ROOM = new AssetType(AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME, false, false, LEARNING_SPACE);
     // AssetGroupType
-    private static final AssetGroupType BUILDING = new AssetGroupType(AssetTypes.BUILDING_ASSET_TYPE_NAME);
-    private static final AssetGroupType FLOOR = new AssetGroupType(AssetTypes.FLOOR_OF_BUILDING_ASSET_TYPE_NAME);
-    private static final AssetGroupType CAMPUS = new AssetGroupType(AssetTypes.CAMPUS_ASSET_GROUP_TYPE_NAME);
+    private static final AssetType BUILDING = new AssetType(AssetTypes.BUILDING_ASSET_TYPE_NAME, false, false, PREMISES);
+    private static final AssetType FLOOR = new AssetType(AssetTypes.FLOOR_OF_BUILDING_ASSET_TYPE_NAME, false, false, PREMISES);
+    private static final AssetType CAMPUS = new AssetType(AssetTypes.CAMPUS_ASSET_TYPE_NAME, false, false, PREMISES);
 
 
     public InitializeTypes(SessionFactory sessionFactory) {

@@ -1,5 +1,6 @@
 package com.futuredyme.Generic.MetaData.Relationships;
 
+import com.futuredyme.Generic.Data.PhysicalAssets.Asset;
 import com.futuredyme.Generic.PhysicalEntities.CircularHierarchyException;
 
 import java.util.ArrayList;
@@ -12,7 +13,7 @@ public class ClosureManager<T extends ClosureNode<T, C>, C extends Closure<T>> {
         this.child = child;
     }
     
-    public List<C> getCompleteHierarchy() {
+    public List<C> getAllClosures() {
         List<C> closures = new ArrayList<>();
         List<C> closuresAsParent = child.getClosuresAsParent();
         for (int i = closuresAsParent.size() -1; i > 0 ; i--) {
@@ -40,15 +41,28 @@ public class ClosureManager<T extends ClosureNode<T, C>, C extends Closure<T>> {
             }
             depthCounter++;
         }
-        newClosures.forEach(child::addClosureAsChild);
+        newClosures.forEach(child::addClosure);
         for (Closure<T> tClosure : child.getClosuresAsParent()) {
             T childOfChild = tClosure.getChild();
             int childDepthCounter = tClosure.getDepth() +1;
             for (Closure<T> closure : proposedHierarchy) {
                 // Add the closure inline as we've already checked the ascending hierarchy.
-                childOfChild.addClosureAsChild(tClosure.getChild().attachToClosure(closure.getParent(), childDepthCounter));
+                childOfChild.addClosure(tClosure.getChild().attachToClosure(closure.getParent(), childDepthCounter));
                 childDepthCounter++;
             }
         }
+    }
+
+    public void addClosure(C closure) {
+        T closureParent = closure.getParent();
+        T closureChild = closure.getChild();
+        if (this.child.equals(closureChild)) {
+            this.child.getClosuresAsChild().add(closure);
+            closureParent.getClosuresAsParent().add(closure);
+        } else if (closureParent.equals(child)) {
+            this.child.getClosuresAsParent().add(closure);
+            closureChild.getClosuresAsChild().add(closure);
+
+        } else throw new IllegalArgumentException(String.format("Cannot add {%s}: this object {%s} is not a child or parent", closure, this));
     }
 }
