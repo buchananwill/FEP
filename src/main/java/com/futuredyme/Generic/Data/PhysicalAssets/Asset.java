@@ -1,14 +1,20 @@
 package com.futuredyme.Generic.Data.PhysicalAssets;
 
 import com.futuredyme.Generic.Data.Party.Party;
+import com.futuredyme.Generic.MetaData.Relationships.*;
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 @Entity
 @Table(name = "asset")
 @Inheritance(strategy = InheritanceType.JOINED)
-public class Asset {
+public class Asset implements ClosureNode<Asset, AssetClosure> {
+
+    @Transient
+    ClosureManager<Asset, AssetClosure> closureManager = new ClosureManager<>(this);
 
     @Id
     @GeneratedValue
@@ -23,33 +29,61 @@ public class Asset {
     @JoinColumn(name = "owner_id", nullable = false)
     private Party owner;
 
+    @OneToMany(mappedBy = "assetParent", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("depth ASC")
+    private List<AssetClosure> closuresAsParent = new ArrayList<>();
+    @OneToMany(mappedBy = "assetChild")
+    @OrderBy("depth ASC")
+    private List<AssetClosure> closuresAsChild = new ArrayList<>();
+
+    public Asset() {
+    }
+
+
+    public Asset(String name, AssetType assetType, Party owner) {
+        AssetClosure assetClosure = new AssetClosure(this, this, 0);
+        closuresAsChild.add(assetClosure);
+        closuresAsParent.add(assetClosure);
+        this.name = name;
+        this.assetType = assetType;
+        this.owner = owner;
+    }
+
+    @Override
+    public List<AssetClosure> getClosuresAsParent() {
+        return closuresAsParent;
+    }
+
+    @Override
+    public List<AssetClosure> getClosuresAsChild() {
+        return closuresAsChild;
+    }
+
+    @Override
+    public List<AssetClosure> getCompleteHierarchy() {
+        return closureManager.getCompleteHierarchy();
+    }
+
+    @Override
+    public AssetClosure attachToClosure(Asset parent, int depth) {
+        return new AssetClosure(parent, this, depth);
+    }
+
+    @Override
+    public void addClosureAsChild(AssetClosure assetClosure) {
+        closuresAsChild.add(assetClosure);
+    }
+
+    protected void setClosuresAsParent(List<AssetClosure> closuresAsParent) {
+        this.closuresAsParent = closuresAsParent;
+    }
+
     public Party getOwner() {
         return owner;
     }
 
     public void setOwner(Party owner) {
         this.owner = owner;
-    }
-
-    public Asset() {
-    }
-
-    public Asset(String name, AssetType assetType, Party owner) {
-        this.name = name;
-        this.assetType = assetType;
-        this.owner = owner;
-    }
-
-    public Asset(String name) {
-        this.name = name;
-    }
-
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
     }
 
     public String getName() {
@@ -80,11 +114,23 @@ public class Asset {
         return Objects.equals(id, asset.getId());
     }
 
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
     @Override
     public String toString() {
         return "Asset{" +
                 assetType +
                 ": '" + name + "'" +
                 '}';
+    }
+
+    protected void setClosuresAsChild(List<AssetClosure> closuresAsChild) {
+        this.closuresAsChild = closuresAsChild;
     }
 }

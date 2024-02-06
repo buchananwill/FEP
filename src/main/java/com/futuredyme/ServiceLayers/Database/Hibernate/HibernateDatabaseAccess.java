@@ -58,7 +58,7 @@ public class HibernateDatabaseAccess {
                 // Add the annotated classes here
 
                 .addAnnotatedClass(Asset.class)
-                .addAnnotatedClass(AssetConsumptionRecord.class)
+
                 .addAnnotatedClass(AssetGroup.class)
                 .addAnnotatedClass(AssetGroupType.class)
                 .addAnnotatedClass(AssetType.class)
@@ -67,7 +67,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(BuildMetric.class)
                 .addAnnotatedClass(EventReason.class)
                 .addAnnotatedClass(QueueTreeNode.class)
-                .addAnnotatedClass(ConsumptionUnit.class)
                 .addAnnotatedClass(Carousel.class)
                 .addAnnotatedClass(CarouselGroup.class)
                 .addAnnotatedClass(CarouselOrder.class)
@@ -126,8 +125,8 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(TimeDivision.class)
                 .addAnnotatedClass(TimeSpan.class)
                 .addAnnotatedClass(UserRole.class)
-                .addAnnotatedClass(Utilization.class)
-                .addAnnotatedClass(UtilizationType.class)
+
+
                 .addAnnotatedClass(WorkProject.class)
                 .addAnnotatedClass(TaskSequenceSchema.class)
                 .addAnnotatedClass(WorkTask.class)

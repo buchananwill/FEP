@@ -70,9 +70,9 @@ public class HibernateFind {
                 .getResultList();
     }
 
-    public static Map<KnowledgeLevel, Set<WorkTaskType>> findServiceProductTypesByKnowledgeLevel(Session openSession, Set<KnowledgeLevel> knowledgeLevelSet) {
-        RootGraph<WorkTaskType> productTypeRootGraph = openSession.createEntityGraph(WorkTaskType.class, WorkTaskType.WORK_TASK_TYPE);
-        SelectionQuery<WorkTaskType> selectionQuery = openSession.createSelectionQuery(
+    public static Map<KnowledgeLevel, Set<WorkTaskType>> findWorkTaskTypesByKnowledgeLevel(Session session, Set<KnowledgeLevel> knowledgeLevelSet) {
+        RootGraph<WorkTaskType> productTypeRootGraph = session.createEntityGraph(WorkTaskType.class, WorkTaskType.WORK_TASK_TYPE);
+        SelectionQuery<WorkTaskType> selectionQuery = session.createSelectionQuery(
                 "select spt from WorkTaskType spt " +
                         "where spt.knowledgeLevel in :knowledgeLevelSet ",
                 WorkTaskType.class);

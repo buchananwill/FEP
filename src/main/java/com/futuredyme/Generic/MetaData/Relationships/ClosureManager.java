@@ -1,0 +1,54 @@
+package com.futuredyme.Generic.MetaData.Relationships;
+
+import com.futuredyme.Generic.PhysicalEntities.CircularHierarchyException;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class ClosureManager<T extends ClosureNode<T, C>, C extends Closure<T>> {
+    private final T child;
+
+    public ClosureManager(T child) {
+        this.child = child;
+    }
+    
+    public List<C> getCompleteHierarchy() {
+        List<C> closures = new ArrayList<>();
+        List<C> closuresAsParent = child.getClosuresAsParent();
+        for (int i = closuresAsParent.size() -1; i > 0 ; i--) {
+            closures.add(closuresAsParent.get(i));
+        }
+        closures.addAll(child.getClosuresAsChild());
+        return closures;
+    }
+
+    public void attachToParent(T parent) {
+        List<C> closuresAsChild = child.getClosuresAsChild();
+        if (closuresAsChild.size() > 1) {
+            throw new IllegalStateException(String.format("Asset {%s} already child of {%s}.", this, closuresAsChild.get(0).getParent()));
+        }
+        List<C> proposedHierarchy = parent.getClosuresAsChild();
+        List<C> newClosures = new ArrayList<>();
+        
+        int depthCounter = 1;
+        for (Closure<T> tClosure : proposedHierarchy) {
+            if (tClosure.getParent().equals(child)) {
+                throw new CircularHierarchyException(String.format("Asset {%s} already parent of {%s} in the proposed hierarchy.", this, tClosure.getChild()));
+            } else {
+                // Cache the closure until we've completed the hierarchy parse.
+                newClosures.add(child.attachToClosure(tClosure.getParent(), depthCounter));
+            }
+            depthCounter++;
+        }
+        newClosures.forEach(child::addClosureAsChild);
+        for (Closure<T> tClosure : child.getClosuresAsParent()) {
+            T childOfChild = tClosure.getChild();
+            int childDepthCounter = tClosure.getDepth() +1;
+            for (Closure<T> closure : proposedHierarchy) {
+                // Add the closure inline as we've already checked the ascending hierarchy.
+                childOfChild.addClosureAsChild(tClosure.getChild().attachToClosure(closure.getParent(), childDepthCounter));
+                childDepthCounter++;
+            }
+        }
+    }
+}

@@ -209,7 +209,7 @@ public class BuildTimetableFromDatabase {
 
         this.knowledgeLevelSet = new HashSet<>(knowledgeLevelByServiceCategoryName);
         // For each year group, fetch and map the Level to the Set of ProductTypes
-        Map<KnowledgeLevel, Set<WorkTaskType>> serviceProductTypesByYearGroupProductType = HibernateFind.findServiceProductTypesByKnowledgeLevel(openSession, new HashSet<>(knowledgeLevelByServiceCategoryName));
+        Map<KnowledgeLevel, Set<WorkTaskType>> serviceProductTypesByYearGroupProductType = HibernateFind.findWorkTaskTypesByKnowledgeLevel(openSession, new HashSet<>(knowledgeLevelByServiceCategoryName));
 
         Set<WorkTaskType> subjectProductTypeSet = serviceProductTypesByYearGroupProductType.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
 

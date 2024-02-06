@@ -60,7 +60,7 @@ import java.util.stream.Collectors;
         }
 )
 @Entity
-@Table(name = "service_product_type")
+@Table(name = "work_task_type")
 public class WorkTaskType {
 
     public static final String WORK_TASK_TYPE = "workTaskType";

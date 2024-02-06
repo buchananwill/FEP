@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 
+import com.futuredyme.Generic.Data.WorkScheduling.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskType;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.CycleDto;
 import com.futuredyme.Generic.Data.Models.CycleSubspan;
@@ -20,16 +21,23 @@ public class WorkshopService {
 
     private final SessionFactory sessionFactory;
 
-    public WorkshopService(SessionFactory sessionFactory) {
+    private final WorkTaskTypeRepository workTaskTypeRepository;
+
+    public WorkshopService(SessionFactory sessionFactory, WorkTaskTypeRepository workTaskTypeRepository) {
         this.sessionFactory = sessionFactory;
+        this.workTaskTypeRepository = workTaskTypeRepository;
     }
 
+
+
     public List<ServiceProductTypeDto> getAllServiceProductTypes() {
-        try (Session session = sessionFactory.openSession()) {
-            List<WorkTaskType> allWorkTaskTypes = HibernateFind.findAllServiceProductTypes(session);
-            List<ServiceProductTypeDto> list = allWorkTaskTypes.stream().map(ServiceProductTypeDto::new).toList();
-            return list;
-        }
+        return workTaskTypeRepository.findAll().stream().map(ServiceProductTypeDto::new).toList();
+
+//        try (Session session = sessionFactory.openSession()) {
+//            List<WorkTaskType> allWorkTaskTypes = HibernateFind.findAllServiceProductTypes(session);
+//            List<ServiceProductTypeDto> list = allWorkTaskTypes.stream().map(ServiceProductTypeDto::new).toList();
+//            return list;
+//        }
     }
 
     public CycleDto getAllCycleSubspans(Integer cycleId) {

@@ -31,6 +31,7 @@ dependencies {
     implementation("org.apache.logging.log4j:log4j-core:3.0.0-alpha1")
     implementation("org.hibernate.validator:hibernate-validator:8.0.1.Final")
     implementation("org.springframework.boot:spring-boot-starter-web:3.2.1")
+    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation( "org.apache.httpcomponents.client5:httpclient5")
     implementation("io.jsonwebtoken:jjwt-root:0.11.5")
     implementation("io.jsonwebtoken:jjwt-api:0.11.5")
