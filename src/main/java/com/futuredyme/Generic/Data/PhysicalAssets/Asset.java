@@ -21,7 +21,7 @@ public class Asset implements ClosureNode<Asset, AssetClosure> {
 
     @Id
     @GeneratedValue
-    private Integer id;
+    private Long id;
 
     private String name;
 
@@ -126,11 +126,11 @@ public class Asset implements ClosureNode<Asset, AssetClosure> {
         return Objects.equals(id, asset.getId());
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(Integer id) {
+    public void setId(Long id) {
         this.id = id;
     }
 

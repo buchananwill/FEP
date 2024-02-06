@@ -7,7 +7,7 @@ import java.util.List;
 
 @Entity
 @Table(name = "asset_closure")
-public class AssetClosure implements Closure<Asset> {
+public class AssetClosure implements Closure<Asset, AssetClosure> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)

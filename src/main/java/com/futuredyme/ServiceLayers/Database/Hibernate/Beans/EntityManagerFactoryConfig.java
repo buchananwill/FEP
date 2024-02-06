@@ -13,7 +13,7 @@ import java.util.Properties;
 
 
 @Configuration
-@Profile("init")
+@Profile({"init", "update-workshop"})
 public class EntityManagerFactoryConfig {
 
     @Bean
@@ -27,7 +27,8 @@ public class EntityManagerFactoryConfig {
 
         // Set additional properties if needed
          Properties properties = new Properties();
-         properties.setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.SPEC_ACTION_DROP_AND_CREATE);
+
+         properties.setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.ACTION_UPDATE);
          properties.setProperty("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect");
          em.setJpaProperties(properties);
 

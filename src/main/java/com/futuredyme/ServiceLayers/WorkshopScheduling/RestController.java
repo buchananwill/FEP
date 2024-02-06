@@ -1,13 +1,11 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling;
 
+import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.AssetDto;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.WorkTaskDto;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.*;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.*;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.*;
-import com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound.CustomerService;
-import com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound.EventsService;
-import com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound.MechanicsService;
-import com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound.WorkshopService;
+import com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound.*;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
@@ -23,10 +21,21 @@ public class RestController {
 
     private final WorkshopService workshopService;
 
-    public RestController(CustomerService customerService, ScheduleService scheduleService, ElectiveService electiveService, WorkshopService workshopService, MechanicsService mechanicsService, EventsService eventsService, AuthenticationService authenticationService, PremisesService premisesService, AcademicDataService academicDataService, CycleMetricsService cycleMetricsService) {
+    private final GraphService graphService;
+    private final CustomerService customerService;
+    private final ScheduleService scheduleService;
+    private final MechanicsService mechanicsService;
+    private final EventsService eventsService;
+    private final AuthenticationService authenticationService;
+    private final PremisesService premisesService;
+    private final AcademicDataService academicDataService;
+    private final CycleMetricsService cycleMetricsService;
+
+    public RestController(CustomerService customerService, ScheduleService scheduleService, ElectiveService electiveService, WorkshopService workshopService, GraphService graphService, MechanicsService mechanicsService, EventsService eventsService, AuthenticationService authenticationService, PremisesService premisesService, AcademicDataService academicDataService, CycleMetricsService cycleMetricsService) {
         this.customerService = customerService;
         this.scheduleService = scheduleService;
         this.workshopService = workshopService;
+        this.graphService = graphService;
         this.mechanicsService = mechanicsService;
         this.eventsService = eventsService;
 
@@ -36,22 +45,11 @@ public class RestController {
         this.cycleMetricsService = cycleMetricsService;
     }
 
-    private final CustomerService customerService;
-
-    private final ScheduleService scheduleService;
-
-    private final MechanicsService mechanicsService;
-
-    private final EventsService eventsService;
-    private final AuthenticationService authenticationService;
-
-    private final PremisesService premisesService;
-
-    private final AcademicDataService academicDataService;
-
-    private final CycleMetricsService cycleMetricsService;
-
-
+    @GetMapping(value = "/asset-graph/{nodeId}")
+    public GraphDto<AssetDto, Long> getAssetDtoGraph(@PathVariable Long nodeId, @RequestParam Integer maxDepth){
+        Integer depthForQuery = maxDepth != null ? maxDepth : 1;
+        return graphService.getAssetGraph(nodeId, depthForQuery);
+    }
 
     @GetMapping(value = "/customers", produces = MediaType.APPLICATION_JSON_VALUE)
     public List<UserRoleDto> getCustomers(@RequestParam(value = "q", required = false) String q) {

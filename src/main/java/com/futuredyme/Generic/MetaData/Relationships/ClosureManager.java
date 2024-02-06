@@ -6,7 +6,7 @@ import com.futuredyme.Generic.PhysicalEntities.CircularHierarchyException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ClosureManager<T extends ClosureNode<T, C>, C extends Closure<T>> {
+public class ClosureManager<T extends ClosureNode<T, C>, C extends Closure<T, C>> {
     private final T child;
 
     public ClosureManager(T child) {
@@ -32,7 +32,7 @@ public class ClosureManager<T extends ClosureNode<T, C>, C extends Closure<T>> {
         List<C> newClosures = new ArrayList<>();
         
         int depthCounter = 1;
-        for (Closure<T> tClosure : proposedHierarchy) {
+        for (Closure<T, C> tClosure : proposedHierarchy) {
             if (tClosure.getParent().equals(child)) {
                 throw new CircularHierarchyException(String.format("Asset {%s} already parent of {%s} in the proposed hierarchy.", this, tClosure.getChild()));
             } else {
@@ -42,10 +42,10 @@ public class ClosureManager<T extends ClosureNode<T, C>, C extends Closure<T>> {
             depthCounter++;
         }
         newClosures.forEach(child::addClosure);
-        for (Closure<T> tClosure : child.getClosuresAsParent()) {
+        for (Closure<T, C> tClosure : child.getClosuresAsParent()) {
             T childOfChild = tClosure.getChild();
             int childDepthCounter = tClosure.getDepth() +1;
-            for (Closure<T> closure : proposedHierarchy) {
+            for (Closure<T, C> closure : proposedHierarchy) {
                 // Add the closure inline as we've already checked the ascending hierarchy.
                 childOfChild.addClosure(tClosure.getChild().attachToClosure(closure.getParent(), childDepthCounter));
                 childDepthCounter++;
