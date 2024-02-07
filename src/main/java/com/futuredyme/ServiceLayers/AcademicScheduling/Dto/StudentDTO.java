@@ -1,9 +1,9 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Dto;
 
-import com.futuredyme.Generic.Data.Party.Person;
-import com.futuredyme.Generic.Data.Roles.ServiceRequirement;
-import com.futuredyme.Generic.Data.Roles.UserRole;
-import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Data.Generic.Party.Person;
+import com.futuredyme.Data.Generic.Roles.ServiceRequirement;
+import com.futuredyme.Data.Generic.Roles.UserRole;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.StudentService;
 
 public record StudentDTO(Integer id, String name, int yearGroup) {

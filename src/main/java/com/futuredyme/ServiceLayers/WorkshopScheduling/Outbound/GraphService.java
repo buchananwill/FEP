@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 
-import com.futuredyme.Generic.Data.Physical.Asset;
-import com.futuredyme.Generic.Data.Physical.AssetClosure;
+import com.futuredyme.Data.Generic.Physical.Asset.Asset;
+import com.futuredyme.Data.Generic.Physical.Asset.AssetClosure;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.AssetDto;
 import com.futuredyme.ServiceLayers.Database.SessionManager;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.ClosureDto;

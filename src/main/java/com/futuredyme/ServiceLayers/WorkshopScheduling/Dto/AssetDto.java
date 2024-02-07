@@ -1,8 +1,8 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 
-import com.futuredyme.Generic.Data.Physical.Asset;
-import com.futuredyme.Generic.Data.Physical.AssetClosure;
-import com.futuredyme.Generic.Data.Physical.AssetType;
+import com.futuredyme.Data.Generic.Physical.Asset.Asset;
+import com.futuredyme.Data.Generic.Physical.Asset.AssetClosure;
+import com.futuredyme.Data.Generic.Physical.Asset.AssetType;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.Serializable;

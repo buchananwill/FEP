@@ -1,11 +1,11 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 
-import com.futuredyme.Generic.Data.Calendar.Calendar;
-import com.futuredyme.Generic.Data.Calendar.Event;
-import com.futuredyme.Generic.Data.Roles.ProviderRole;
+import com.futuredyme.Data.Generic.Calendar.Calendar;
+import com.futuredyme.Data.Generic.Calendar.Event;
+import com.futuredyme.Data.Generic.Roles.ProviderRole;
 import com.futuredyme.ServiceLayers.Database.SessionManager;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.EventDto;
-import com.futuredyme.ServiceLayers.Database.Hibernate.HibernateFind;
+import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.springframework.stereotype.Service;
@@ -25,14 +25,14 @@ public class EventsService {
 
     public List<EventDto> getAllScheduleEvents() {
         try (Session session = sessionFactory.openSession()) {
-            List<Event> allEvents = HibernateFind.findAllScheduleEvents(session);
+            List<Event> allEvents = Find.findAllScheduleEvents(session);
             return allEvents.stream().map(EventDto::extract).sorted(Comparator.comparing(EventDto::eventStart)).toList();
         }
     }
 
     public List<EventDto> getAllEventsByPartyId(Integer partyId) {
         Function<Session, List<EventDto>> getEventList = (session -> {
-            List<Event> eventsByPartyId = HibernateFind.findEventsByPartyId(session, partyId);
+            List<Event> eventsByPartyId = Find.findEventsByPartyId(session, partyId);
             return eventsByPartyId.stream().map(EventDto::extract).sorted(Comparator.comparing(EventDto::eventStart)).toList();
         });
         SessionManager<EventDto> sessionManager = new SessionManager<>(sessionFactory);
@@ -41,7 +41,7 @@ public class EventsService {
 
     public EventDto patchEvent(EventDto eventDto) {
         Function<Session, EventDto> patchFunction = (session -> {
-            Event eventById = HibernateFind.findEventById(session, eventDto.id());
+            Event eventById = Find.findEventById(session, eventDto.id());
             LocalDateTime dtoEventEnd = eventDto.eventEnd();
             LocalDateTime dtoEventStart = eventDto.eventStart();
             LocalDateTime eventStart = eventById.getEventStart();
@@ -55,7 +55,7 @@ public class EventsService {
                 eventById.setEventStart(dtoEventStart);
             }
 
-            List<ProviderRole> providerRolesFromIdSet = HibernateFind.findProviderRolesFromIdSet(session, Set.of(eventDto.ownerRoleId()));
+            List<ProviderRole> providerRolesFromIdSet = Find.findProviderRolesFromIdSet(session, Set.of(eventDto.ownerRoleId()));
             if (providerRolesFromIdSet.size() != 1) throw new NoSuchElementException();
             ProviderRole providerRole = providerRolesFromIdSet.get(0);
             Calendar defaultCalendar = providerRole.getDefaultCalendar();

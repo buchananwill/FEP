@@ -1,0 +1,36 @@
+package com.futuredyme.Data.Generic.MetaData.Relationships;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+public class ClosureManagerWithGraph<N extends ClosureNodeWithGraph<N, C, G>, C extends ClosureWithGraph<N, C, G>, G extends ClosureGraph<N,C,G>> extends ClosureManager<N, C>{
+
+    public ClosureManagerWithGraph(N child) {
+        super(child);
+    }
+
+    public List<C> getAllClosures(G graph) {
+        return super.getAllClosures().stream().filter(c -> c.getGraph().equals(graph)).toList();
+    }
+
+    public void attachParent(N parent, G graph) {
+        List<C> proposedHierarchy = parent.getClosuresAsChild().stream().filter(c -> c.getGraph().equals(graph)).toList();
+        this.validateNewClosures(proposedHierarchy);
+        N child = this.getChild();
+        List<C> closuresAsParent = child.getClosuresAsParent();
+        this.propagateClosuresToChildren(closuresAsParent, proposedHierarchy);
+    }
+
+    public List<C> detachParents(G graph) {
+        N child = getChild();
+        List<C> closuresForThisGraph = child.getClosuresAsChild(graph).stream().filter(c -> !c.getParent().equals(child)).collect(Collectors.toCollection(ArrayList::new));
+        child.getClosuresAsParent().stream().filter(c -> c.getGraph().equals(graph)).forEach(closuresForThisGraph::add);
+        return closuresForThisGraph;
+
+    }
+
+    public List<C> filterClosuresForGraph(List<C> closures, G graph) {
+        return closures.stream().filter(c -> c.getGraph().equals(graph)).toList();
+    }
+}

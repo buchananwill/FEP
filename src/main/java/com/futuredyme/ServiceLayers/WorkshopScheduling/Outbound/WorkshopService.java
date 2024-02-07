@@ -1,8 +1,8 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 
-import com.futuredyme.Generic.Data.Models.CycleSubspan;
-import com.futuredyme.Generic.Data.WorkScheduling.Repositories.WorkTaskTypeRepository;
-import com.futuredyme.ServiceLayers.Database.Hibernate.HibernateFind;
+import com.futuredyme.Data.Generic.Time.CycleSubspan;
+import com.futuredyme.Data.Generic.WorkScheduling.Repositories.WorkTaskTypeRepository;
+import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.CycleDto;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.CycleSubspanDto;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.ServiceProductTypeDto;
@@ -41,7 +41,7 @@ public class WorkshopService {
 
     public CycleDto getAllCycleSubspans(Integer cycleId) {
         try (Session session = sessionFactory.openSession()) {
-            List<CycleSubspan> allCycleSubspans = HibernateFind.findAllCycleSubspans(session, cycleId);
+            List<CycleSubspan> allCycleSubspans = Find.findAllCycleSubspans(session, cycleId);
             List<CycleSubspanDto> list = allCycleSubspans.stream().sorted().map(CycleSubspanDto::extract).toList();
             return Optional.ofNullable(allCycleSubspans.get(0)).map(CycleSubspan::getParentCycle).map(cycle -> new CycleDto(
                     cycle.getId(),

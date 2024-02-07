@@ -1,9 +1,9 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
-import com.futuredyme.Generic.Data.Party.Organization;
-import com.futuredyme.Generic.Data.Physical.Asset;
-import com.futuredyme.Generic.Data.Physical.AssetType;
-import com.futuredyme.Generic.MetaData.Relationships.Closure;
+import com.futuredyme.Data.Generic.Party.Organization;
+import com.futuredyme.Data.Generic.Physical.Asset.Asset;
+import com.futuredyme.Data.Generic.Physical.Asset.AssetType;
+import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.PremisesService;
 import org.hibernate.Session;
@@ -18,7 +18,7 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static com.futuredyme.Generic.PhysicalEntities.TestPersistence.persistEntityList;
+import static com.futuredyme.ServiceLayers.Database.Hibernate.Create.persistEntityList;
 
 @Component
 @Profile("init")
@@ -197,7 +197,7 @@ public class JuddVenueAssetCreation {
 
     private Consumer<Asset> curryGraphBuilding(Asset asset) {
         return (childAsset) -> {
-            childAsset.addParent(asset);
+            childAsset.attachToParent(asset);
         };
     }
 

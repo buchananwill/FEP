@@ -1,23 +1,23 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
 
-import com.futuredyme.DomainData.EducationScheduling.School.CourseCache;
-import com.futuredyme.Generic.Data.Party.Organization;
-import com.futuredyme.Generic.Data.Party.OrganizationType;
-import com.futuredyme.Generic.Data.Party.Person;
-import com.futuredyme.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
-import com.futuredyme.Generic.Data.Roles.ProviderRole;
-import com.futuredyme.Generic.Data.Roles.UserRole;
-import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskType;
+import com.futuredyme.Data.Domain.EducationScheduling.School.CourseCache;
+import com.futuredyme.Data.Generic.Party.Organization;
+import com.futuredyme.Data.Generic.Party.OrganizationType;
+import com.futuredyme.Data.Generic.Party.Person;
+import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
+import com.futuredyme.Data.Generic.Roles.ProviderRole;
+import com.futuredyme.Data.Generic.Roles.UserRole;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
-import com.futuredyme.Generic.Data.Roles.ServiceCompetency;
+import com.futuredyme.Data.Generic.Roles.ServiceCompetency;
 import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
-import com.futuredyme.ServiceLayers.Database.Hibernate.HibernateFind;
+import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
@@ -27,7 +27,7 @@ import org.springframework.stereotype.Component;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.Generic.PhysicalEntities.TestPersistence.persistEntityList;
+import static com.futuredyme.ServiceLayers.Database.Hibernate.Create.persistEntityList;
 
 
 @Component
@@ -44,8 +44,8 @@ public class JuddTeachersGenerator {
             Transaction transaction = session.beginTransaction();
             List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = session.createSelectionQuery("from WorkProjectSeriesSchema ", WorkProjectSeriesSchema.class).getResultList();
             CourseCache courseCache = new JuddCourseCacheFromDatabase(workProjectSeriesSchemaList);
-            division = HibernateFind.findUniquelyNamedEntityByName(session, PartyTypes.ORGANISATION_DIVISION_GROUP_TYPE_NAME, OrganizationType.class);
-            department = HibernateFind.findUniquelyNamedEntityByName(session, PartyTypes.DEPARTMENT_TYPE_NAME, OrganizationType.class);
+            division = Find.findUniquelyNamedEntityByName(session, PartyTypes.ORGANISATION_DIVISION_GROUP_TYPE_NAME, OrganizationType.class);
+            department = Find.findUniquelyNamedEntityByName(session, PartyTypes.DEPARTMENT_TYPE_NAME, OrganizationType.class);
 
             List<DepartmentInitContainer> juddPresetDepartments = this.getJuddPresetDepartments(courseCache, session);
             Organization juddFaculty = new Organization().setPartyGroupType(this.division).setName(PartyTypes.FACULTY_GROUP_NAME);

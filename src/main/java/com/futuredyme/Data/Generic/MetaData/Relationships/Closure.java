@@ -1,0 +1,32 @@
+package com.futuredyme.Data.Generic.MetaData.Relationships;
+
+
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+
+/**
+ * Should always include a unique constraint across the parent and child fields.<br>
+ * If children may only be part of a single tree, the constraint on child and depth is also required. <br>
+ * */
+public interface Closure<N extends ClosureNode<N, C>, C extends Closure<N, C>> {
+    N getChild();
+
+    void setChild(N assetChild);
+
+    Integer getDepth();
+
+    void setDepth(Integer depth);
+
+    N getParent();
+
+    void setParent(N assetParent);
+
+    Long getId();
+
+    void setId(Long id);
+
+    List<N> getNodes();
+
+
+}

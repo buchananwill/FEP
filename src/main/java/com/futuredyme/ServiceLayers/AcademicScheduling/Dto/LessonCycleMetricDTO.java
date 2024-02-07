@@ -1,8 +1,8 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Dto;
 
-import com.futuredyme.DomainData.EducationScheduling.Cycle.Metrics.WorkProjectSeriesMetric;
-import com.futuredyme.Generic.Data.Models.CycleSubspan;
-import com.futuredyme.Generic.Data.Models.CycleSubspanGroup;
+import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectSeriesMetric;
+import com.futuredyme.Data.Generic.Time.CycleSubspan;
+import com.futuredyme.Data.Generic.Time.CycleSubspanGroup;
 
 import java.util.List;
 import java.util.Map;

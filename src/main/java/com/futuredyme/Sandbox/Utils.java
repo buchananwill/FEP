@@ -1,11 +1,11 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Generic.Data.Roles.UserRole;
-import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Generic.Data.Party.Person;
-import com.futuredyme.Generic.Data.CarouselScheduling.CarouselOrderItem;
-import com.futuredyme.Generic.Data.CarouselScheduling.CarouselOrder;
-import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Data.Generic.Roles.UserRole;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Data.Generic.Party.Person;
+import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOrderItem;
+import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOrder;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 
 import java.util.*;
 import java.util.stream.Stream;

@@ -1,7 +1,7 @@
 package com.futuredyme.Sandbox.CycleWorkshopGenerators;
 
-import com.futuredyme.Generic.Data.Models.Cycle;
-import com.futuredyme.Generic.Data.Models.CycleSubspan;
+import com.futuredyme.Data.Generic.Time.Cycle;
+import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import com.futuredyme.Sandbox.CycleModelGenerator;
 import org.hibernate.Session;
 import org.springframework.context.annotation.Bean;

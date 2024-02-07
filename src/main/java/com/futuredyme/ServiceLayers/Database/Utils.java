@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.Database;
 
-import com.futuredyme.Generic.Data.Party.PersonNameJoin;
-import com.futuredyme.Generic.Data.Roles.UserRole;
+import com.futuredyme.Data.Generic.Party.PersonNameJoin;
+import com.futuredyme.Data.Generic.Roles.UserRole;
 import org.hibernate.Session;
 import org.hibernate.graph.GraphSemantic;
 import org.hibernate.graph.RootGraph;

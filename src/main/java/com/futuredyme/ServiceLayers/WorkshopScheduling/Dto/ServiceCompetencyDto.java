@@ -1,11 +1,11 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 
-import com.futuredyme.Generic.Data.Roles.ServiceCompetency;
+import com.futuredyme.Data.Generic.Roles.ServiceCompetency;
 
 import java.io.Serializable;
 
 /**
- * DTO for {@link com.futuredyme.Generic.Data.Roles.ServiceCompetency}
+ * DTO for {@link com.futuredyme.Data.Generic.Roles.ServiceCompetency}
  */
 public record ServiceCompetencyDto(
         Long id,

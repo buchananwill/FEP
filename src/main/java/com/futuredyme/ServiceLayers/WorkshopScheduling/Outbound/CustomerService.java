@@ -1,17 +1,17 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 
-import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTask;
+import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTask;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.WorkTaskDto;
-import com.futuredyme.Generic.Data.Party.Party;
-import com.futuredyme.Generic.Data.Party.Person;
-import com.futuredyme.Generic.Data.Party.PersonNameJoin;
-import com.futuredyme.Generic.Data.Roles.ServiceRequirement;
-import com.futuredyme.Generic.Data.Roles.UserRole;
-import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Data.Generic.Party.Party;
+import com.futuredyme.Data.Generic.Party.Person;
+import com.futuredyme.Data.Generic.Party.PersonNameJoin;
+import com.futuredyme.Data.Generic.Roles.ServiceRequirement;
+import com.futuredyme.Data.Generic.Roles.UserRole;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CycleWorkshopGenerators.WorkshopConstants;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.StudentDTO;
-import com.futuredyme.ServiceLayers.Database.Hibernate.HibernateFind;
+import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
 import com.futuredyme.ServiceLayers.Database.SessionManager;
 import com.futuredyme.ServiceLayers.Database.Utils;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.UserRoleDto;
@@ -48,7 +48,7 @@ public class CustomerService {
         Transaction tx = null;
         try (Session session = sessionFactory.openSession()) {
             tx = session.beginTransaction();
-            List<UserRole> customerRoles = HibernateFind.findUserRolesByName(session, WorkshopConstants.CUSTOMER);
+            List<UserRole> customerRoles = Find.findUserRolesByName(session, WorkshopConstants.CUSTOMER);
             customerRoles.stream().map(UserRoleDto::new).forEach(customerDtoList::add);
         } catch (Exception e) {
             System.out.println(e);
@@ -61,11 +61,11 @@ public class CustomerService {
         Transaction tx = null;
         try (Session session = sessionFactory.openSession()) {
             tx = session.beginTransaction();
-            List<PersonNameJoin> personNameJoinsByNameValue = HibernateFind.findPersonNameJoinsByNameValue(session, nameValue);
+            List<PersonNameJoin> personNameJoinsByNameValue = Find.findPersonNameJoinsByNameValue(session, nameValue);
             Map<Integer, List<PersonNameJoin>> partyIdToPnjListMap = personNameJoinsByNameValue.stream().collect(Collectors.groupingBy(personNameJoin -> personNameJoin.getPerson().getId()));
-            List<PersonNameJoin> firstAndLastNamesByPartyIds = HibernateFind.findFirstAndLastNamesByPartyIds(session, partyIdToPnjListMap.keySet());
+            List<PersonNameJoin> firstAndLastNamesByPartyIds = Find.findFirstAndLastNamesByPartyIds(session, partyIdToPnjListMap.keySet());
             Map<Integer, List<PersonNameJoin>> firstAndLastNamesByPersonId = firstAndLastNamesByPartyIds.stream().collect(Collectors.groupingBy(personNameJoin -> personNameJoin.getPerson().getId()));
-            List<UserRole> userRolesByPartyIdSet = HibernateFind.findUserRolesByPartyIdSet(session, partyIdToPnjListMap.keySet());
+            List<UserRole> userRolesByPartyIdSet = Find.findUserRolesByPartyIdSet(session, partyIdToPnjListMap.keySet());
             List<UserRole> customerRoles = userRolesByPartyIdSet.stream().filter(userRole -> userRole.getName().equals(WorkshopConstants.CUSTOMER)).toList();
             Map<Integer, List<PersonNameJoin>> userIdToPersonNameJoinListMap = customerRoles.stream().collect(Collectors.toMap(
                     UserRole::getId,
@@ -114,7 +114,7 @@ public class CustomerService {
 
     @NotNull
     private static Map<Integer, Integer> getUserIdToMaxKnowledgeLevelInt(List<UserRole> studentRoles, Session session) {
-        Set<ServiceRequirement> serviceRequirements = HibernateFind.findServiceRequirements(session, studentRoles);
+        Set<ServiceRequirement> serviceRequirements = Find.findServiceRequirements(session, studentRoles);
 
         Map<Integer, List<ServiceRequirement>> collect = serviceRequirements.stream().collect(Collectors.groupingBy(serviceRequirement -> serviceRequirement.getUserPartyRole().getId()));
 
@@ -161,7 +161,7 @@ public class CustomerService {
         try (Session session = sessionFactory.openSession()) {
             Transaction transaction = session.beginTransaction();
             try {
-                List<UserRole> userPartyRolesByIdSet = HibernateFind.findUserPartyRolesByIdSet(session, Set.of(id));
+                List<UserRole> userPartyRolesByIdSet = Find.findUserPartyRolesByIdSet(session, Set.of(id));
                 UserRole userRole = userPartyRolesByIdSet.get(0);
                 return new UserRoleDto(userRole);
             } catch (Exception e) {
@@ -190,7 +190,7 @@ public class CustomerService {
 
     public WorkTaskDto getWorkshopTask(Long id) {
         Function<Session, WorkTaskDto> retrievalFunction = (session) -> {
-            WorkTask workTask = HibernateFind.findWorkshopTaskById(id, session);
+            WorkTask workTask = Find.findWorkshopTaskById(id, session);
             return WorkTaskDto.extract(workTask);
         };
 
@@ -199,7 +199,7 @@ public class CustomerService {
 
     public WorkTaskDto patchWorkshopTask(WorkTaskDto worKTaskDto) {
         Function<Session, WorkTaskDto> patchFunction = (session) -> {
-            WorkTask workTaskById = HibernateFind.findWorkshopTaskById(worKTaskDto.id(), session);
+            WorkTask workTaskById = Find.findWorkshopTaskById(worKTaskDto.id(), session);
             LocalDateTime completed = worKTaskDto.completedDate();
             LocalDateTime due = worKTaskDto.dueDate();
             String notes = worKTaskDto.notes();

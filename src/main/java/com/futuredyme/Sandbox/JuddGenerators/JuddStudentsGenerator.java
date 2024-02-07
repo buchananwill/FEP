@@ -1,26 +1,26 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
-import com.futuredyme.DomainData.EducationScheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
-import com.futuredyme.Generic.Data.Party.Party;
-import com.futuredyme.Generic.Data.Party.Organization;
-import com.futuredyme.Generic.Data.Party.OrganizationType;
-import com.futuredyme.Generic.Data.Party.Person;
-import com.futuredyme.Generic.MetaData.PartyRelationships.PartyRelationshipType;
-import com.futuredyme.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
-import com.futuredyme.Generic.Data.Roles.ProviderRole;
-import com.futuredyme.Generic.Data.Roles.ServiceRequirement;
-import com.futuredyme.Generic.Data.Roles.UserRole;
-import com.futuredyme.Generic.Data.CarouselScheduling.CarouselOrder;
-import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskType;
+import com.futuredyme.Data.Domain.EducationScheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
+import com.futuredyme.Data.Generic.Party.Party;
+import com.futuredyme.Data.Generic.Party.Organization;
+import com.futuredyme.Data.Generic.Party.OrganizationType;
+import com.futuredyme.Data.Generic.Party.Person;
+import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyRelationshipType;
+import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
+import com.futuredyme.Data.Generic.Roles.ProviderRole;
+import com.futuredyme.Data.Generic.Roles.ServiceRequirement;
+import com.futuredyme.Data.Generic.Roles.UserRole;
+import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOrder;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
 import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
 import com.futuredyme.Sandbox.RandomElectiveSubjects;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
-import com.futuredyme.ServiceLayers.Database.Hibernate.HibernateFind;
+import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.StudentService;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -31,7 +31,7 @@ import org.springframework.stereotype.Component;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.Generic.PhysicalEntities.TestPersistence.persistEntityList;
+import static com.futuredyme.ServiceLayers.Database.Hibernate.Create.persistEntityList;
 
 @Component
 @Profile("init")
@@ -59,9 +59,9 @@ public class JuddStudentsGenerator {
             Transaction transaction = openSession.beginTransaction();
 
 
-            OrganizationType studentGroupType = HibernateFind.findUniquelyNamedEntityByName(openSession, PartyTypes.STUDENT_USER_ROLE_NAME, OrganizationType.class);
-            OrganizationType yearGroupCohort = HibernateFind.findUniquelyNamedEntityByName(openSession, PartyTypes.YEAR_GROUP_COHORT_TYPE_NAME, OrganizationType.class);
-            PartyRelationshipType yearGroupMembership = HibernateFind.findUniquelyNamedEntityByName(openSession, PartyTypes.YEAR_GROUP_MEMBERSHIP_TYPE_NAME, PartyRelationshipType.class);
+            OrganizationType studentGroupType = Find.findUniquelyNamedEntityByName(openSession, PartyTypes.STUDENT_USER_ROLE_NAME, OrganizationType.class);
+            OrganizationType yearGroupCohort = Find.findUniquelyNamedEntityByName(openSession, PartyTypes.YEAR_GROUP_COHORT_TYPE_NAME, OrganizationType.class);
+            PartyRelationshipType yearGroupMembership = Find.findUniquelyNamedEntityByName(openSession, PartyTypes.YEAR_GROUP_MEMBERSHIP_TYPE_NAME, PartyRelationshipType.class);
 
 
 

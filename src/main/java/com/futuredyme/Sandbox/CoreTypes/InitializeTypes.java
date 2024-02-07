@@ -1,13 +1,13 @@
 package com.futuredyme.Sandbox.CoreTypes;
 
-import com.futuredyme.Generic.Data.Party.OrganizationType;
-import com.futuredyme.Generic.MetaData.PartyRelationships.PartyRelationshipType;
-import com.futuredyme.Generic.Data.Physical.AssetType;
-import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.Validation.InteractionBasedValidation;
-import com.futuredyme.Generic.Data.Services.ServiceCategory;
-import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskType;
+import com.futuredyme.Data.Generic.Party.OrganizationType;
+import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyRelationshipType;
+import com.futuredyme.Data.Generic.Physical.Asset.AssetType;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.InteractionBasedValidation;
+import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskType;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;

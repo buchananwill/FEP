@@ -6,6 +6,6 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 @Configuration
 @Profile("init")
-@EnableJpaRepositories(basePackages = "com.futuredyme.Generic.Data.WorkScheduling.Repositories")
+@EnableJpaRepositories(basePackages = "com.futuredyme.Data.Generic.WorkScheduling.Repositories")
 public class JpaConfig {
 }

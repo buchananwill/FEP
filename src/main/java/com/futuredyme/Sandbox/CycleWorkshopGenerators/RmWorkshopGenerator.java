@@ -1,20 +1,20 @@
 package com.futuredyme.Sandbox.CycleWorkshopGenerators;
 
 
-import com.futuredyme.DomainData.EducationScheduling.School.AllocationType;
-import com.futuredyme.Generic.Data.Party.Person;
-import com.futuredyme.Generic.Data.Roles.AvailabilityCode;
-import com.futuredyme.Generic.Data.Roles.ProviderAvailability;
-import com.futuredyme.Generic.Data.Roles.ProviderRole;
-import com.futuredyme.Generic.Data.Roles.ServiceCompetency;
-import com.futuredyme.Generic.Data.Models.CycleSubspan;
-import com.futuredyme.Generic.Data.ServiceScheduling.Schema.Builder;
-import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.Validation.OutcomeBasedValidation;
-import com.futuredyme.Generic.Data.Services.ServiceCategory;
-import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTaskType;
+import com.futuredyme.Data.Domain.EducationScheduling.School.AllocationType;
+import com.futuredyme.Data.Generic.Party.Person;
+import com.futuredyme.Data.Generic.Roles.AvailabilityCode;
+import com.futuredyme.Data.Generic.Roles.ProviderAvailability;
+import com.futuredyme.Data.Generic.Roles.ProviderRole;
+import com.futuredyme.Data.Generic.Roles.ServiceCompetency;
+import com.futuredyme.Data.Generic.Time.CycleSubspan;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.Builder;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.OutcomeBasedValidation;
+import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskType;
 import com.futuredyme.Sandbox.Utils;
 import org.hibernate.Session;
 import org.hibernate.graph.GraphSemantic;

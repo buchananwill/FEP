@@ -1,0 +1,106 @@
+package com.futuredyme.Data.Generic.MetaData.Relationships;
+
+import com.futuredyme.Data.Generic.MetaData.CircularHierarchyException;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>> {
+    private final N child;
+
+    public ClosureManager(N child) {
+        this.child = child;
+    }
+    
+    public List<C> getAllClosures() {
+        List<C> closures = new ArrayList<>();
+        List<C> closuresAsParent = child.getClosuresAsParent();
+        for (int i = closuresAsParent.size() -1; i > 0 ; i--) {
+            closures.add(closuresAsParent.get(i));
+        }
+        closures.addAll(child.getClosuresAsChild());
+        return closures;
+    }
+
+    public void attachParent(N parent) {
+        List<C> closuresAsChild = child.getClosuresAsChild();
+        checkIsNotChild(closuresAsChild);
+
+        List<C> proposedHierarchy = parent.getClosuresAsChild();
+        validateNewClosures(proposedHierarchy);
+
+        List<C> closuresAsParent = child.getClosuresAsParent();
+        propagateClosuresToChildren(closuresAsParent, proposedHierarchy);
+    }
+
+    private void checkIsNotChild(List<C> closuresAsChild) {
+        if (closuresAsChild.size() > 1) {
+            throw new IllegalStateException(String.format("Asset {%s} already child of {%s}.", this, closuresAsChild.get(0).getParent()));
+        }
+    }
+
+    protected void propagateClosuresToChildren(List<C> closuresAsParent, List<C> proposedHierarchy) {
+        for (Closure<N, C> tClosure : closuresAsParent) {
+            N childOfChild = tClosure.getChild();
+            int childDepthCounter = tClosure.getDepth() +1;
+            for (Closure<N, C> closure : proposedHierarchy) {
+                // Add the closure inline as we've already checked the ascending hierarchy.
+                childOfChild.addClosure(tClosure.getChild().attachToClosure(closure.getParent(), childDepthCounter));
+                childDepthCounter++;
+            }
+        }
+    }
+
+    protected void validateNewClosures(List<C> proposedHierarchy) {
+        List<C> newClosures = new ArrayList<>();
+        int depthCounter = 1;
+        for (Closure<N, C> tClosure : proposedHierarchy) {
+            if (tClosure.getParent().equals(child)) {
+                throw new CircularHierarchyException(String.format("Asset {%s} already parent of {%s} in the proposed hierarchy.", this, tClosure.getChild()));
+            } else {
+                // Cache the closure until we've completed the hierarchy parse.
+                newClosures.add(child.attachToClosure(tClosure.getParent(), depthCounter));
+            }
+            depthCounter++;
+        }
+        newClosures.forEach(child::addClosure);
+    }
+
+    /**
+     * Finds all the Closure relating to parents above this child and returns them.
+     * Removal must be handled by persistence layer.
+     * */
+    public List<C> detachParents() {
+        List<C> closuresAsChild = child.getClosuresAsChild();
+        List<C> childNotToSelf = closuresAsChild.stream().filter(c -> !c.getParent().equals(child)).toList();
+        Set<N> erstwhileParents = childNotToSelf.stream().map(Closure::getParent).collect(Collectors.toSet());
+        List<C> listOfDetachedClosures = child.getClosuresAsParent().stream().map(closure -> closure.getChild().getClosuresAsChild()).flatMap(List::stream).filter(closure -> erstwhileParents.contains(closure.getParent())).collect(Collectors.toCollection(ArrayList::new));
+        if (!childNotToSelf.isEmpty()) {
+            listOfDetachedClosures.addAll(childNotToSelf);
+        }
+        return listOfDetachedClosures;
+    }
+
+    public void addClosure(C closure) {
+        N closureParent = closure.getParent();
+        N closureChild = closure.getChild();
+        if (this.child.equals(closureChild)) {
+            this.child.getClosuresAsChild().add(closure);
+            closureParent.getClosuresAsParent().add(closure);
+        } else if (closureParent.equals(child)) {
+            this.child.getClosuresAsParent().add(closure);
+            closureChild.getClosuresAsChild().add(closure);
+
+        } else throw new IllegalArgumentException(String.format("Cannot add {%s}: this object {%s} is not a child or parent", closure, this));
+    }
+
+    public Set<N> getAllNodes() {
+        return child.getClosuresAsParent().get(0).getParent().getAllClosures().stream().map(Closure::getNodes).flatMap(List::stream).collect(Collectors.toSet());
+    }
+
+    protected N getChild() {
+        return this.child;
+    }
+}

@@ -1,18 +1,18 @@
 package com.futuredyme.Sandbox.CycleWorkshopGenerators;
 
-import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTask;
-import com.futuredyme.Generic.Data.Party.Party;
-import com.futuredyme.Generic.Data.Party.Person;
+import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTask;
+import com.futuredyme.Data.Generic.Party.Party;
+import com.futuredyme.Data.Generic.Party.Person;
 
-import com.futuredyme.Generic.Data.Physical.Asset;
-import com.futuredyme.Generic.Data.Physical.AssetType;
-import com.futuredyme.Generic.Data.Roles.UserRole;
-import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Generic.Data.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Physical.Asset.Asset;
+import com.futuredyme.Data.Generic.Physical.Asset.AssetType;
+import com.futuredyme.Data.Generic.Roles.UserRole;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
-import com.futuredyme.ServiceLayers.Database.Hibernate.HibernateFind;
+import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
 import org.hibernate.Session;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Profile;
@@ -53,12 +53,12 @@ public class RmUserGenerator implements Consumer<Session> {
                         "where sc.name = :bikeServices", ServiceCategory.class)
                 .setParameter("bikeServices", BICYCLES)
                 .getSingleResult();
-        List<WorkProjectSeriesSchema> allWorkProjectSeriesSchemas = HibernateFind.findAllServiceProductSeriesSchemas(session);
+        List<WorkProjectSeriesSchema> allWorkProjectSeriesSchemas = Find.findAllServiceProductSeriesSchemas(session);
 
         Map<KnowledgeDomain, List<WorkProjectSeriesSchema>> collect = allWorkProjectSeriesSchemas.stream().collect(Collectors.groupingBy(spss -> spss.getWorkTaskType().getKnowledgeDomain()));
 
-        KnowledgeDomain bikes = HibernateFind.findKnowledgeDomainById(session, 1L);
-        KnowledgeDomain eBikes = HibernateFind.findKnowledgeDomainById(session, 2L);
+        KnowledgeDomain bikes = Find.findKnowledgeDomainById(session, 1L);
+        KnowledgeDomain eBikes = Find.findKnowledgeDomainById(session, 2L);
 
         int numberOfSchemas = allWorkProjectSeriesSchemas.size();
 

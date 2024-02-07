@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.futuredyme.Generic.Data.Models.Cycle;
+import com.futuredyme.Data.Generic.Time.Cycle;
 
 import java.io.Serializable;
 import java.time.DayOfWeek;
