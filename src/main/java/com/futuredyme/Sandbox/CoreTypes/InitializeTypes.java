@@ -2,7 +2,7 @@ package com.futuredyme.Sandbox.CoreTypes;
 
 import com.futuredyme.Generic.Data.Party.OrganizationType;
 import com.futuredyme.Generic.MetaData.PartyRelationships.PartyRelationshipType;
-import com.futuredyme.Generic.Data.PhysicalAssets.AssetType;
+import com.futuredyme.Generic.Data.Physical.AssetType;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.Validation.InteractionBasedValidation;

@@ -1,8 +1,8 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
 import com.futuredyme.Generic.Data.Party.Organization;
-import com.futuredyme.Generic.Data.PhysicalAssets.Asset;
-import com.futuredyme.Generic.Data.PhysicalAssets.AssetType;
+import com.futuredyme.Generic.Data.Physical.Asset;
+import com.futuredyme.Generic.Data.Physical.AssetType;
 import com.futuredyme.Generic.MetaData.Relationships.Closure;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.PremisesService;

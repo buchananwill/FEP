@@ -17,7 +17,7 @@ import com.futuredyme.Generic.MetaData.PartyRelationships.HierarchicalPartyRelat
 import com.futuredyme.Generic.MetaData.PartyRelationships.HierarchicalPartyRelationshipType;
 import com.futuredyme.Generic.MetaData.PartyRelationships.PartyRelationship;
 import com.futuredyme.Generic.MetaData.PartyRelationships.PartyRelationshipType;
-import com.futuredyme.Generic.Data.PhysicalAssets.*;
+import com.futuredyme.Generic.Data.Physical.*;
 import com.futuredyme.Generic.MetaData.RoleRelationships.HierarchicalPartyRoleRelationship;
 import com.futuredyme.Generic.MetaData.RoleRelationships.HierarchicalPartyRoleRelationshipType;
 import com.futuredyme.Generic.MetaData.RoleRelationships.PartyRoleRelationship;

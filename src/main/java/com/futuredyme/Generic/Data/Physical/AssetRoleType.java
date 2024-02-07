@@ -1,4 +1,4 @@
-package com.futuredyme.Generic.Data.PhysicalAssets;
+package com.futuredyme.Generic.Data.Physical;
 
 import jakarta.persistence.*;
 

@@ -4,8 +4,8 @@ import com.futuredyme.Generic.Data.WorkScheduling.Tasks.WorkTask;
 import com.futuredyme.Generic.Data.Party.Party;
 import com.futuredyme.Generic.Data.Party.Person;
 
-import com.futuredyme.Generic.Data.PhysicalAssets.Asset;
-import com.futuredyme.Generic.Data.PhysicalAssets.AssetType;
+import com.futuredyme.Generic.Data.Physical.Asset;
+import com.futuredyme.Generic.Data.Physical.AssetType;
 import com.futuredyme.Generic.Data.Roles.UserRole;
 import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Generic.Data.Services.ProductTypeAttributes.KnowledgeDomain;

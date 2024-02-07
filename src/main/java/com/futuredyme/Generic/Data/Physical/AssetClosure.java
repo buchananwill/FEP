@@ -1,12 +1,17 @@
-package com.futuredyme.Generic.Data.PhysicalAssets;
+package com.futuredyme.Generic.Data.Physical;
 
 import com.futuredyme.Generic.MetaData.Relationships.Closure;
 import jakarta.persistence.*;
 
 import java.util.List;
 
+/**
+ * Allows Assets to be part of a single tree only.
+ * */
 @Entity
-@Table(name = "asset_closure")
+@Table(name = "asset_closure", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_asset_closure", columnNames = {"asset_child_id", "depth"})
+})
 public class AssetClosure implements Closure<Asset, AssetClosure> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
@@ -20,6 +25,8 @@ public class AssetClosure implements Closure<Asset, AssetClosure> {
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "asset_child_id", nullable = false)
     private Asset assetChild;
+    @Column(name = "depth", nullable = false)
+    private Integer depth;
 
     protected AssetClosure() {
     }
@@ -29,9 +36,6 @@ public class AssetClosure implements Closure<Asset, AssetClosure> {
         this.assetChild = assetChild;
         this.depth = depth;
     }
-
-    @Column(name = "depth", nullable = false)
-    private Integer depth;
 
     @Override
     public Asset getChild() {

@@ -1,10 +1,12 @@
 package com.futuredyme.Generic.MetaData.Relationships;
 
-import com.futuredyme.Generic.Data.PhysicalAssets.Asset;
 import com.futuredyme.Generic.PhysicalEntities.CircularHierarchyException;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public class ClosureManager<T extends ClosureNode<T, C>, C extends Closure<T, C>> {
     private final T child;
@@ -51,6 +53,23 @@ public class ClosureManager<T extends ClosureNode<T, C>, C extends Closure<T, C>
                 childDepthCounter++;
             }
         }
+
+    }
+
+    /**
+     * Finds all the Closure relating to parents above this child and returns them.
+     * Removal must be handled by persistence layer.
+     * */
+    public List<C> detachFromParent() {
+        List<C> closuresAsChild = child.getClosuresAsChild();
+        closuresAsChild.sort(Comparator.comparingInt(Closure::getDepth));
+        List<C> childNotToSelf = closuresAsChild.stream().filter(c -> !c.getParent().equals(child)).toList();
+        Set<T> erstwhileParents = childNotToSelf.stream().map(Closure::getParent).collect(Collectors.toSet());
+        List<C> listOfDetachedClosures = child.getClosuresAsParent().stream().map(closure -> closure.getChild().getClosuresAsChild()).flatMap(List::stream).filter(closure -> erstwhileParents.contains(closure.getParent())).collect(Collectors.toCollection(ArrayList::new));
+        if (!childNotToSelf.isEmpty()) {
+            listOfDetachedClosures.addAll(childNotToSelf);
+        }
+        return listOfDetachedClosures;
     }
 
     public void addClosure(C closure) {

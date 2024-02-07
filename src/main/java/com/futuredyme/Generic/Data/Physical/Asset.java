@@ -1,4 +1,4 @@
-package com.futuredyme.Generic.Data.PhysicalAssets;
+package com.futuredyme.Generic.Data.Physical;
 
 import com.futuredyme.Generic.Data.Party.Party;
 import com.futuredyme.Generic.MetaData.Relationships.*;
@@ -11,6 +11,11 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * <strong>Asset</strong> maps to a specific unique instance of a physical thing.
+ * Assets can be part of other assets, but cannot be part of multiple assets simultaneously.
+ * The hierarchies are mapped via {@link AssetClosure}.
+ * */
 @Entity
 @Table(name = "asset")
 @Inheritance(strategy = InheritanceType.JOINED)

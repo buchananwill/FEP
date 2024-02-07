@@ -2,7 +2,7 @@ package com.futuredyme.Generic.Data.WorkScheduling.Tasks;
 
 
 import com.futuredyme.DomainData.WorkshopScheduling.Logical.ReasonInterface;
-import com.futuredyme.Generic.Data.PhysicalAssets.Asset;
+import com.futuredyme.Generic.Data.Physical.Asset;
 import com.futuredyme.Generic.Data.Roles.Role;
 import com.futuredyme.Generic.Data.Roles.UserRole;
 import com.futuredyme.Generic.Data.ServiceScheduling.Schema.WorkProjectSeriesSchema;
