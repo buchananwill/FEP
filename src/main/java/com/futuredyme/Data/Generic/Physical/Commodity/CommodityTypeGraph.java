@@ -16,6 +16,10 @@ public class CommodityTypeGraph implements ClosureGraph<CommodityType, Commodity
     @Column(name = "name", nullable = false, unique = true)
     private String name;
 
+    @OneToOne(cascade = CascadeType.ALL, optional = false, orphanRemoval = true)
+    @JoinColumn(name = "commodity_type_id", nullable = false, unique = true)
+    private CommodityType root;
+
     public String getName() {
         return name;
     }
@@ -35,6 +39,15 @@ public class CommodityTypeGraph implements ClosureGraph<CommodityType, Commodity
     @OneToMany(mappedBy = "commodityTypeGraph")
     private Collection<CommodityTypeClosure> commodityTypeClosure;
 
+    @Override
+    public CommodityType getRoot() {
+        return root;
+    }
+
+    public void setRoot(CommodityType root) {
+        this.root = root;
+    }
+
     public Collection<CommodityTypeClosure> getCommodityTypeClosure() {
         return commodityTypeClosure;
     }
@@ -42,4 +55,6 @@ public class CommodityTypeGraph implements ClosureGraph<CommodityType, Commodity
     public void setCommodityTypeClosure(Collection<CommodityTypeClosure> commodityTypeClosure) {
         this.commodityTypeClosure = commodityTypeClosure;
     }
+
+
 }

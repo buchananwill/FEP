@@ -58,6 +58,8 @@ public class ComponentType implements ClosureNodeWithGraph<ComponentType, Compon
         return new ComponentTypeClosure(parent, this, depth, parent.getRootGraph());
     }
 
+
+    @Override
     public ComponentTypeGraph getRootGraph() {
         return rootGraph;
     }
