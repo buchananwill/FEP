@@ -9,9 +9,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * <strong>ComponentType</strong> can be a classifier on the basis of functional interface; i.e. what can the component be used for?<br>
+ * {@link ComponentType} can be a classifier on the basis of functional interface; i.e. what can the component be used for?<br>
  * E.g. fixing/screw/pozi_head. <br>
- * ComponentType can also be a classifier on the basis of its physical composition: e.g. steel screw, plastic screw.<br>
+ * {@link ComponentType} can be a classifier on the basis of its physical composition: e.g. steel screw, plastic screw.<br>
+ * <strong>ComponentTypeClosure</strong> can also be used to show assembley hierarchies, i.e. what attaches to what.
  * Other classifications are permitted - the system is intentionally flexible.
  * */
 @Entity
