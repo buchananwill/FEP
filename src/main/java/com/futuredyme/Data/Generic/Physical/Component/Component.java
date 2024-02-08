@@ -1,6 +1,10 @@
 package com.futuredyme.Data.Generic.Physical.Component;
 
+import com.futuredyme.Data.Generic.Physical.Product.ProductComponent;
 import jakarta.persistence.*;
+
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 /**
  * A <strong>Component</strong> is a fungible items that are measured by discrete count. E.g. nuts and bolts. <br>
@@ -20,6 +24,9 @@ public class Component {
     @Column(name = "part_code", unique = true)
     private String partCode;
 
+    @Column(name = "name", length = 36)
+    private String name;
+
     @Column(name = "quantity_in_stock", nullable = false)
     private Long quantityInStock;
 
@@ -31,6 +38,33 @@ public class Component {
     private ComponentType componentType;
     @Embedded
     private PhysicalAttributes physicalAttributes = new PhysicalAttributes();
+
+    @OneToMany(mappedBy = "component", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<ProductComponent> productComponents = new LinkedHashSet<>();
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    protected Component() {
+    }
+
+    public Component(String name, ComponentType componentType) {
+        this.name = name;
+        this.componentType = componentType;
+    }
+
+    public Set<ProductComponent> getProductComponents() {
+        return productComponents;
+    }
+
+    public void setProductComponents(Set<ProductComponent> productComponents) {
+        this.productComponents = productComponents;
+    }
 
     public String getPartCode() {
         return partCode;

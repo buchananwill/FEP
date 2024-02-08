@@ -1,6 +1,7 @@
 package com.futuredyme.Data.Generic.Physical.Product;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.NaturalId;
 
 /**
  * <strong>ProductType</strong> is concerned with the functional features of a product.
@@ -12,6 +13,25 @@ public class ProductType {
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
     private Long id;
+
+    @NaturalId
+    @Column(name = "name", unique = true, length = 36)
+    private String name;
+
+    public String getName() {
+        return name;
+    }
+
+    protected ProductType() {
+    }
+
+    public ProductType(String name) {
+        this.name = name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
 
     public Long getId() {
         return id;

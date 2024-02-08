@@ -26,6 +26,9 @@ public class ComponentType implements ClosureNodeWithGraph<ComponentType, Compon
     @Column(name = "type_code", unique = true, length = 36)
     private String typeCode;
 
+    @Column(name = "name", length = 36)
+    private String name;
+
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth ASC")
     private List<ComponentTypeClosure> closuresAsParent = new ArrayList<>();
@@ -37,6 +40,23 @@ public class ComponentType implements ClosureNodeWithGraph<ComponentType, Compon
     @OneToOne(cascade = CascadeType.ALL, optional = false, orphanRemoval = true)
     @JoinColumn(name = "root_graph_id", nullable = false, unique = true)
     private ComponentTypeGraph rootGraph = new ComponentTypeGraph(this);
+
+    public ComponentType(String name) {
+        this.name = name;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public ComponentType() {
+    }
+
+
 
     @Override
     public List<ComponentTypeClosure> getClosuresAsParent() {

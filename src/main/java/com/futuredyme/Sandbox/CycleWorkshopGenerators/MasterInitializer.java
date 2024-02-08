@@ -25,6 +25,8 @@ public class MasterInitializer {
     private final RestClient citrusLimeAPI;
     private final RmWorkshopGenerator rmWorkshopGenerator;
 
+    private final ProductAssemblyGenerator productAssemblyGenerator;
+
     private final RmUserGenerator rmUserGenerator;
 
     private final RmCycleGenerator rmCycleGenerator;
@@ -37,9 +39,10 @@ public class MasterInitializer {
 
 
 
-    public MasterInitializer(RestClient citrusLimeAPI, RmWorkshopGenerator rmWorkshopGenerator, RmUserGenerator rmUserGenerator, RmCycleGenerator rmCycleGenerator, SessionFactory sessionFactory, JuddVenueAssetCreation juddVenueAssetCreation, InitializeTypes initializeTypes) {
+    public MasterInitializer(RestClient citrusLimeAPI, RmWorkshopGenerator rmWorkshopGenerator, ProductAssemblyGenerator productAssemblyGenerator, RmUserGenerator rmUserGenerator, RmCycleGenerator rmCycleGenerator, SessionFactory sessionFactory, JuddVenueAssetCreation juddVenueAssetCreation, InitializeTypes initializeTypes) {
         this.citrusLimeAPI = citrusLimeAPI;
         this.rmWorkshopGenerator = rmWorkshopGenerator;
+        this.productAssemblyGenerator = productAssemblyGenerator;
         this.rmUserGenerator = rmUserGenerator;
         this.rmCycleGenerator = rmCycleGenerator;
         this.sessionFactory = sessionFactory;
@@ -60,6 +63,7 @@ public class MasterInitializer {
             runInit(rmUserGenerator);
             this.initializeTypes.run();
             this.juddVenueAssetCreation.run();
+            runInit(productAssemblyGenerator);
         } catch (Exception e) {
             System.out.println(e);
             throw new RuntimeException(e);

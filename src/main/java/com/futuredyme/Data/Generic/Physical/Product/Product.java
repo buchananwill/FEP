@@ -2,9 +2,11 @@ package com.futuredyme.Data.Generic.Physical.Product;
 
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
+import com.futuredyme.Data.Generic.Physical.Component.PhysicalAttributes;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -32,6 +34,9 @@ public class Product implements ClosureNode<Product, ProductClosure> {
     @Column(name = "name", unique = true, length = 36)
     private String name;
 
+    @Embedded
+    private PhysicalAttributes physicalAttributes = new PhysicalAttributes();
+
     @ManyToOne
     @JoinColumn(name = "product_type_id")
     private ProductType productType;
@@ -41,6 +46,33 @@ public class Product implements ClosureNode<Product, ProductClosure> {
 
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductClosure> closuresAsChild = new ArrayList<>();
+
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<ProductComponent> productComponents = new LinkedHashSet<>();
+
+    protected Product() {
+    }
+
+    public Product(String name, ProductType productType) {
+        this.name = name;
+        this.productType = productType;
+    }
+
+    public PhysicalAttributes getPhysicalAttributes() {
+        return physicalAttributes;
+    }
+
+    public void setPhysicalAttributes(PhysicalAttributes physicalAttributes) {
+        this.physicalAttributes = physicalAttributes;
+    }
+
+    public Set<ProductComponent> getProductComponents() {
+        return productComponents;
+    }
+
+    public void setProductComponents(Set<ProductComponent> productComponents) {
+        this.productComponents = productComponents;
+    }
 
     public String getName() {
         return name;

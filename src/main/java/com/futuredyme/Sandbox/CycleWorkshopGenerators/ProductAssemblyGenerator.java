@@ -1,0 +1,78 @@
+package com.futuredyme.Sandbox.CycleWorkshopGenerators;
+
+import com.futuredyme.Data.Generic.Physical.Component.ComponentType;
+import com.futuredyme.Data.Generic.Physical.Product.Product;
+import com.futuredyme.Data.Generic.Physical.Product.ProductComponent;
+import com.futuredyme.Data.Generic.Physical.Product.ProductComponentClosure;
+import com.futuredyme.Data.Generic.Physical.Product.ProductType;
+import com.futuredyme.Poi.Xssf.XssfReadWrite;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.hibernate.Session;
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Component;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+
+@Component
+@Profile("init")
+public class ProductAssemblyGenerator implements Consumer<Session> {
+
+    private static String workbookPath = "D:\\Coding\\FEP\\Other Resources\\Book1.xlsx";
+
+    private XssfReadWrite workbookReader;
+
+    public static ProductAssemblyGenerator getInstance() {
+        return new ProductAssemblyGenerator();
+    }
+
+    public ProductAssemblyGenerator() {
+
+    }
+
+    @Override
+    public void accept(Session session) {
+        try {
+            workbookReader = XssfReadWrite.openWorkBook(workbookPath);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        List<List<String>> allRowsAsStrings = workbookReader.getAllRowsAsStrings(0);
+        int size = allRowsAsStrings.size();
+        Map<String, ComponentType> typeMap = new HashMap<>();
+        Map<String, com.futuredyme.Data.Generic.Physical.Component.Component> componentMap = new HashMap<>();
+        Map<String, ProductComponent> productComponentMap = new HashMap<>();
+        ProductType bicycleType = new ProductType(WorkshopConstants.BICYCLE);
+        Product product = new Product(WorkshopConstants.BICYCLE, bicycleType);
+        List<ProductComponentClosure> closureList = new ArrayList<>();
+        for (int i = 1; i < size; i++) {
+            String s = allRowsAsStrings.get(i).get(0);
+            typeMap.put(s, new ComponentType(s));
+        }
+        for (int i = 1; i < size; i++) {
+            String s = allRowsAsStrings.get(i).get(1);
+            componentMap.put(s, new com.futuredyme.Data.Generic.Physical.Component.Component(s, typeMap.get(s)));
+            ProductComponent productComponent = new ProductComponent(product, componentMap.get(s));
+            productComponentMap.put(s, productComponent);
+        }
+        for (int i = 1; i < size; i++) {
+
+            String productComponentString = allRowsAsStrings.get(i).get(1);
+            String attachedToString = allRowsAsStrings.get(i).get(2);
+            ProductComponent child = productComponentMap.get(productComponentString);
+            ProductComponent parent = productComponentMap.get(attachedToString);
+            child.attachToParent(parent);
+        }
+
+        session.persist(product);
+        typeMap.values().forEach(session::persist);
+        componentMap.values().forEach(session::persist);
+        productComponentMap.values().forEach(session::persist);
+        session.flush();
+
+    }
+}
