@@ -1,25 +1,38 @@
 package com.futuredyme.JavaToZod;
 
 import org.jetbrains.annotations.NotNull;
+import org.reflections.Reflections;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
-import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
-import java.util.ArrayList;
-import java.util.List;
-
-
-import static org.antlr.v4.runtime.misc.Utils.writeFile;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.util.Set;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 
 public class DtoParser {
 
     private static final Logger dtoParserLogger = LoggerFactory.getLogger(DtoParser.class);
 
+    private static final Path outputDirectory = Paths.get("src", "ZodSchemas");
+
+
+    public static void main(String[] args) {
+        try {
+            Files.createDirectories(outputDirectory);
+            parseDtoRecords();
+        } catch (IOException e) {
+            dtoParserLogger.error("Error during Dto parsing", e);
+            throw new RuntimeException(e);
+        }
+    }
+
     public static void parseDtoRecords() throws IOException {
         // Pseudocode for generating a Zod schema from a Java DTO
-        for (Class<?> dtoClass : findClassesWithAnnotation(GenerateZodSchema.class)) {
+        for (Class<?> dtoClass : findClassesWithAnnotation("com.futuredyme.ServiceLayers")) {
             StringBuilder tsCode = new StringBuilder();
             tsCode.append("const ").append(dtoClass.getSimpleName()).append("Schema = z.object({\n");
             for (Field field : dtoClass.getDeclaredFields()) {
@@ -46,10 +59,25 @@ public class DtoParser {
                 }
             }
             tsCode.append("});\n");
-            writeFile(dtoClass.getSimpleName() + "Schema.ts", tsCode.toString());
+            try {
+                writeFile(dtoClass.getSimpleName() + "Schema.ts", tsCode.toString());
+            } catch (IOException e) {
+                dtoParserLogger.error(String.format("Error while attempting to write output file: %s", e.getMessage()));
+                throw new RuntimeException(e);
+            }
         }
 
     }
+
+    public static void writeFile(String filename, String content) throws IOException {
+        // Define the path where the file should be written
+        // This example writes to the current working directory. Adjust the path as needed.
+        Path filePath = outputDirectory.resolve(filename);
+
+        // Write the content to the file, creating the file if it doesn't exist
+        Files.writeString(filePath, content);
+    }
+
 
     private static String getListSchemaShape(Field field) {
         String typeName = field.getGenericType().getTypeName();
@@ -81,8 +109,9 @@ public class DtoParser {
 
 
 
-    public static List<Class<?>> findClassesWithAnnotation(Class<? extends Annotation> annotation) {
-        return new ArrayList<>();
+    public static Set<Class<?>> findClassesWithAnnotation(String basePackage) {
+        Reflections reflections = new Reflections(basePackage);
+        return reflections.getTypesAnnotatedWith(GenerateZodSchema.class);
     }
 
     public static String getSimpleTypeField(Field field) {

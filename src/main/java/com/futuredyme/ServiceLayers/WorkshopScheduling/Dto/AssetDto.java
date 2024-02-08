@@ -3,6 +3,7 @@ package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 import com.futuredyme.Data.Generic.Physical.Asset.Asset;
 import com.futuredyme.Data.Generic.Physical.Asset.AssetClosure;
 import com.futuredyme.Data.Generic.Physical.Asset.AssetType;
+import com.futuredyme.JavaToZod.GenerateZodSchema;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.Serializable;
@@ -11,6 +12,7 @@ import java.util.List;
 /**
  * DTO for {@link Asset}
  */
+@GenerateZodSchema
 public record AssetDto(Long id, String name, Integer assetTypeId, String assetTypeName, boolean assetTypeIsMoveable,
                        Integer ownerId, Integer distanceFromRoot) implements Serializable {
 

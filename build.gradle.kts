@@ -42,6 +42,7 @@ dependencies {
     implementation("io.jsonwebtoken:jjwt-gson:0.11.5")
     implementation("io.jsonwebtoken:jjwt-jackson:0.11.5")
     implementation("io.jsonwebtoken:jjwt:0.9.1")
+    implementation("org.reflections:reflections:0.10.2")
 
 
 
@@ -49,15 +50,20 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter:5.9.2")
 }
 
+
+val generateZodSchemas by tasks.registering(JavaExec::class) {
+    mainClass.set("com.futuredyme.JavaToZod.DtoParser")
+    classpath = sourceSets["main"].runtimeClasspath
+}
+
+tasks.named<JavaCompile>("compileJava") {
+    dependsOn(generateZodSchemas)
+}
+
 springBoot {
     buildInfo()
     mainClass.set("com.futuredyme.WorkshopServer")
 }
-
-
-
-
-
 tasks.test {
     useJUnitPlatform()
 }
