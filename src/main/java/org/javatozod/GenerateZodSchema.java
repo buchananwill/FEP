@@ -1,4 +1,4 @@
-package com.futuredyme.JavaToZod;
+package org.javatozod;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

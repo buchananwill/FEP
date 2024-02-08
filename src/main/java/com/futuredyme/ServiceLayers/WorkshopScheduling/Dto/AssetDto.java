@@ -3,7 +3,8 @@ package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 import com.futuredyme.Data.Generic.Physical.Asset.Asset;
 import com.futuredyme.Data.Generic.Physical.Asset.AssetClosure;
 import com.futuredyme.Data.Generic.Physical.Asset.AssetType;
-import com.futuredyme.JavaToZod.GenerateZodSchema;
+
+import org.javatozod.GenerateZodSchema;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.Serializable;

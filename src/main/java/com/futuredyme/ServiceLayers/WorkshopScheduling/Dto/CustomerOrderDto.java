@@ -1,10 +1,12 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import org.javatozod.GenerateZodSchema;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
+@GenerateZodSchema
 public record CustomerOrderDto(
         @JsonProperty("Uid") long uid,
         @JsonProperty("ClientRef") int clientRef,

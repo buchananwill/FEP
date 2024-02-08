@@ -51,15 +51,6 @@ dependencies {
 }
 
 
-val generateZodSchemas by tasks.registering(JavaExec::class) {
-    mainClass.set("com.futuredyme.JavaToZod.DtoParser")
-    classpath = sourceSets["main"].runtimeClasspath
-}
-
-tasks.named<JavaCompile>("compileJava") {
-    dependsOn(generateZodSchemas)
-}
-
 springBoot {
     buildInfo()
     mainClass.set("com.futuredyme.WorkshopServer")
@@ -68,9 +59,22 @@ tasks.test {
     useJUnitPlatform()
 }
 
+val runDtoParser by tasks.registering(JavaExec::class) {
+    group = "custom"
+    description = "Runs DtoParser."
+    mainClass.set("org.javatozod.DtoParser")
+    classpath = sourceSets["main"].runtimeClasspath
+}
+
+
 tasks.withType<JavaCompile> {
     options.annotationProcessorPath = configurations["annotationProcessor"]
 }
+
+tasks.named("compileJava") {
+    finalizedBy("runDtoParser")
+}
+
 
 
 

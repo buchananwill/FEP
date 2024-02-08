@@ -1,4 +1,5 @@
-package com.futuredyme.JavaToZod;
+package org.javatozod;
+
 
 import org.jetbrains.annotations.NotNull;
 import org.reflections.Reflections;
@@ -7,7 +8,6 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Set;
 import java.nio.file.Files;
@@ -34,14 +34,14 @@ public class DtoParser {
         // Pseudocode for generating a Zod schema from a Java DTO
         for (Class<?> dtoClass : findClassesWithAnnotation("com.futuredyme.ServiceLayers")) {
             StringBuilder tsCode = new StringBuilder();
-            tsCode.append("const ").append(dtoClass.getSimpleName()).append("Schema = z.object({\n");
+            tsCode.append("const ").append(sliceDtoEnding(dtoClass.getSimpleName())).append("Schema = z.object({\n");
             for (Field field : dtoClass.getDeclaredFields()) {
                 try {
                     StringBuilder builder = new StringBuilder();
-                    switch (field.getType().getSimpleName()) {
-                        case "Long", "Integer", "Double", "Float", "String", "Boolean" ->
+                    switch (field.getType().getSimpleName().toLowerCase()) {
+                        case "long", "integer", "double", "float", "string", "boolean", "int" ->
                                 builder.append(getSimpleTypeField(field));
-                        case "List" -> builder.append(getListSchemaShape(field));
+                        case "list" -> builder.append(getListSchemaShape(field));
                         default -> builder.append(getSchemaField(field));
                     }
                     builder.append(",\n");
@@ -104,7 +104,7 @@ public class DtoParser {
 
     private static String getSchemaField(Field field) {
         String simpleName = sliceDtoEnding(field.getType().getSimpleName());
-        return String.format("%sSchema", simpleName);
+        return String.format("...%sSchema", simpleName);
     }
 
 
@@ -115,8 +115,8 @@ public class DtoParser {
     }
 
     public static String getSimpleTypeField(Field field) {
-        String simpleName = field.getType().getSimpleName();
-        String zodType = simpleName.equals("String") ? "z.string()" : simpleName.equals("Boolean") ? "z.boolean()" : "z.number()";
+        String simpleName = field.getType().getSimpleName().toLowerCase();
+        String zodType = simpleName.equals("string") ? "z.string()" : simpleName.equals("boolean") ? "z.boolean()" : "z.number()";
         return String.format("  %s: %s", field.getName(), zodType);
     }
 
