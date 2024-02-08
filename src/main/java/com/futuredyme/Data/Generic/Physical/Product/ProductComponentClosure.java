@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Generic.Physical.Product;
 
+import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
 import jakarta.persistence.*;
 
@@ -7,7 +8,7 @@ import java.util.List;
 
 @Entity
 @Table(name = "product_component_closure")
-public class ProductComponentClosure implements Closure<ProductComponent, ProductComponentClosure> {
+public class ProductComponentClosure implements Closure<ProductComponent, ProductComponentClosure>, LongIdentifiable {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)

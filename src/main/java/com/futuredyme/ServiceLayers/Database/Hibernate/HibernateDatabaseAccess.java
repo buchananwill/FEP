@@ -10,6 +10,13 @@ import com.futuredyme.Data.Generic.Calendar.*;
 import com.futuredyme.Data.Generic.CarouselScheduling.*;
 import com.futuredyme.Data.Generic.Party.*;
 import com.futuredyme.Data.Generic.Physical.Asset.*;
+import com.futuredyme.Data.Generic.Physical.Commodity.Commodity;
+import com.futuredyme.Data.Generic.Physical.Commodity.CommodityType;
+import com.futuredyme.Data.Generic.Physical.Commodity.CommodityTypeClosure;
+import com.futuredyme.Data.Generic.Physical.Commodity.CommodityTypeGraph;
+import com.futuredyme.Data.Generic.Physical.Component.*;
+import com.futuredyme.Data.Generic.Physical.PhysicalAttributes;
+import com.futuredyme.Data.Generic.Physical.Product.*;
 import com.futuredyme.Data.Generic.WorkScheduling.Projects.TaskSequenceSchemaItem;
 import com.futuredyme.Data.Generic.WorkScheduling.Projects.WorkProject;
 import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskInput;
@@ -73,8 +80,15 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(CarouselOrder.class)
                 .addAnnotatedClass(CarouselOrderItem.class)
                 .addAnnotatedClass(CarouselOption.class)
-                .addAnnotatedClass(KnowledgeDomainBandwidthToken.class)
                 .addAnnotatedClass(Calendar.class)
+                .addAnnotatedClass(Commodity.class)
+                .addAnnotatedClass(CommodityType.class)
+                .addAnnotatedClass(CommodityTypeClosure.class)
+                .addAnnotatedClass(CommodityTypeGraph.class)
+                .addAnnotatedClass(Component.class)
+                .addAnnotatedClass(ComponentType.class)
+                .addAnnotatedClass(ComponentTypeClosure.class)
+                .addAnnotatedClass(ComponentTypeGraph.class)
                 .addAnnotatedClass(CycleSubspan.class)
                 .addAnnotatedClass(CycleSubspanGroup.class)
                 .addAnnotatedClass(CycleSubspanJoin.class)
@@ -91,20 +105,30 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(InteractionBasedValidation.class)
                 .addAnnotatedClass(KnowledgeDomain.class)
                 .addAnnotatedClass(KnowledgeLevel.class)
+                .addAnnotatedClass(KnowledgeDomainBandwidthToken.class)
                 .addAnnotatedClass(OutcomeBasedValidation.class)
                 .addAnnotatedClass(Party.class)
-                .addAnnotatedClass(Organization.class)
-                .addAnnotatedClass(OrganizationType.class)
                 .addAnnotatedClass(PartyProxy.class)
+                .addAnnotatedClass(PartyRole.class)
                 .addAnnotatedClass(PartyRelationship.class)
                 .addAnnotatedClass(PartyRelationshipType.class)
                 .addAnnotatedClass(PartyRoleRelationship.class)
+                .addAnnotatedClass(PhysicalAttributes.class)
                 .addAnnotatedClass(Person.class)
                 .addAnnotatedClass(PersonName.class)
                 .addAnnotatedClass(PersonNameJoin.class)
                 .addAnnotatedClass(ProviderRole.class)
                 .addAnnotatedClass(ProviderAvailability.class)
-                .addAnnotatedClass(PartyRole.class)
+                .addAnnotatedClass(Product.class)
+                .addAnnotatedClass(ProductClosure.class)
+                .addAnnotatedClass(ProductComponent.class)
+                .addAnnotatedClass(ProductComponentClosure.class)
+
+                .addAnnotatedClass(ProductType.class)
+
+                .addAnnotatedClass(Organization.class)
+                .addAnnotatedClass(OrganizationType.class)
+
                 .addAnnotatedClass(Role.class)
                 .addAnnotatedClass(WorkTaskSeries.class)
                 .addAnnotatedClass(ServiceCategory.class)

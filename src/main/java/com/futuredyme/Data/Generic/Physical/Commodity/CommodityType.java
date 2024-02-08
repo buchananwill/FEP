@@ -19,8 +19,6 @@ public class CommodityType implements ClosureNodeWithGraph<CommodityType, Commod
     @OneToOne(mappedBy = "root", cascade = CascadeType.ALL, optional = false, orphanRemoval = true)
     private CommodityTypeGraph rootGraph;
 
-    @Transient
-    private final ClosureManagerWithGraph<CommodityType, CommodityTypeClosure, CommodityTypeGraph> closureManager = new ClosureManagerWithGraph<>(this);
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
@@ -37,6 +35,10 @@ public class CommodityType implements ClosureNodeWithGraph<CommodityType, Commod
     @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth ASC")
     private List<CommodityTypeClosure> closuresAsChild = new ArrayList<>();
+
+    @Transient
+    private final ClosureManagerWithGraph<CommodityType, CommodityTypeClosure, CommodityTypeGraph> closureManager = new ClosureManagerWithGraph<>(this);
+
 
     public CommodityTypeGraph getRootGraph() {
         return rootGraph;

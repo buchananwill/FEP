@@ -1,5 +1,7 @@
 package com.futuredyme.Data.Generic.Physical.Product;
 
+import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
+import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import jakarta.persistence.*;
 import org.hibernate.annotations.NaturalId;
 
@@ -8,7 +10,7 @@ import org.hibernate.annotations.NaturalId;
  * */
 @Entity
 @Table(name = "product_type")
-public class ProductType {
+public class ProductType implements Nameable, LongIdentifiable {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)

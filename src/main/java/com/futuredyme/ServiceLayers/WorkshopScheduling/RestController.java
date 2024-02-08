@@ -50,6 +50,11 @@ public class RestController {
         Integer depthForQuery = maxDepth != null ? maxDepth : 1;
         return graphService.getAssetGraph(nodeId, depthForQuery);
     }
+    @GetMapping(value = "/product-component-graph/{productId}")
+    public GraphDto<ProductComponentDto, Long> getProductComponentGraph(@PathVariable Long productId, @RequestParam Integer maxDepth){
+        Integer depthForQuery = maxDepth != null ? maxDepth : 1;
+        return graphService.getProductComponentGraph(productId, depthForQuery);
+    }
 
     @GetMapping(value = "/customers", produces = MediaType.APPLICATION_JSON_VALUE)
     public List<UserRoleDto> getCustomers(@RequestParam(value = "q", required = false) String q) {

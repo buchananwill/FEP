@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Generic.Physical.Product;
 
+import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
 import com.futuredyme.Data.Generic.Physical.Component.Component;
@@ -11,10 +12,8 @@ import java.util.Set;
 
 @Entity
 @Table(name = "product_component")
-public class ProductComponent implements ClosureNode<ProductComponent, ProductComponentClosure> {
+public class ProductComponent implements ClosureNode<ProductComponent, ProductComponentClosure>, LongIdentifiable {
 
-    @Transient
-    private final ClosureManager<ProductComponent, ProductComponentClosure> closureManager = new ClosureManager<>(this);
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
@@ -36,6 +35,9 @@ public class ProductComponent implements ClosureNode<ProductComponent, ProductCo
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth ASC")
     private List<ProductComponentClosure> closuresAsChild = new ArrayList<>();
+
+    @Transient
+    private final ClosureManager<ProductComponent, ProductComponentClosure> closureManager = new ClosureManager<>(this);
 
     protected ProductComponent() {
     }
@@ -68,6 +70,14 @@ public class ProductComponent implements ClosureNode<ProductComponent, ProductCo
     @Override
     public void addClosure(ProductComponentClosure closure) {
         closureManager.addClosure(closure);
+    }
+
+    @Override
+    public String toString() {
+        return "ProductComponent{" +
+                "product=" + product.getName() +
+                ", component=" + component.getName() +
+                '}';
     }
 
     // Todo: Does this method need to return the closure?

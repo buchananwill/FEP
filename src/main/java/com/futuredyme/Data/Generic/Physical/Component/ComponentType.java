@@ -14,8 +14,6 @@ import java.util.stream.Collectors;
 @Table(name = "component_type")
 public class ComponentType implements ClosureNodeWithGraph<ComponentType, ComponentTypeClosure, ComponentTypeGraph> {
 
-    @Transient
-    private final ClosureManagerWithGraph<ComponentType, ComponentTypeClosure, ComponentTypeGraph> closureManager = new ClosureManagerWithGraph<>(this);
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
@@ -36,6 +34,10 @@ public class ComponentType implements ClosureNodeWithGraph<ComponentType, Compon
     @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth ASC")
     private List<ComponentTypeClosure> closuresAsChild = new ArrayList<>();
+
+    @Transient
+    private final ClosureManagerWithGraph<ComponentType, ComponentTypeClosure, ComponentTypeGraph> closureManager = new ClosureManagerWithGraph<>(this);
+
 
     @OneToOne(cascade = CascadeType.ALL, optional = false, orphanRemoval = true)
     @JoinColumn(name = "root_graph_id", nullable = false, unique = true)

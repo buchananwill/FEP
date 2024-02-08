@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Generic.Physical.Component;
+package com.futuredyme.Data.Generic.Physical;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
@@ -6,13 +6,13 @@ import jakarta.persistence.Embeddable;
 @Embeddable
 public class PhysicalAttributes {
     @Column(name = "length")
-    private Double length;
+    private Double length = 0D;
     @Column(name = "width")
-    private Double width;
+    private Double width = 0D;
     @Column(name = "depth")
-    private Double depth;
+    private Double depth = 0D;
     @Column(name = "weight")
-    private Double weight;
+    private Double weight = 0D;
 
     public Double getLength() {
         return length;

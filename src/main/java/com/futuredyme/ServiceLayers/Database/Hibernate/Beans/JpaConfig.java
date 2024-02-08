@@ -5,7 +5,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 @Configuration
-@Profile("init")
-@EnableJpaRepositories(basePackages = "com.futuredyme.Data.Generic.WorkScheduling.Repositories")
+@Profile("init, workshop-server")
+@EnableJpaRepositories(basePackages = "com.futuredyme")
 public class JpaConfig {
 }

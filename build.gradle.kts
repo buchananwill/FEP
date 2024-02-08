@@ -18,7 +18,6 @@ repositories {
 
 dependencies {
     implementation(platform("org.hibernate.orm:hibernate-platform:6.4.3.Final"))
-// https://mvnrepository.com/artifact/org.apache.poi/poi
     implementation("org.apache.poi:poi:5.2.5")
     implementation("org.apache.poi:poi-ooxml:5.2.5")
     implementation("org.apache.httpcomponents.client5:httpclient5:5.2.1")

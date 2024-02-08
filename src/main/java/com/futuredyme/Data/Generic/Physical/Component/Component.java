@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Generic.Physical.Component;
 
+import com.futuredyme.Data.Generic.Physical.PhysicalAttributes;
 import com.futuredyme.Data.Generic.Physical.Product.ProductComponent;
 import jakarta.persistence.*;
 
@@ -28,7 +29,7 @@ public class Component {
     private String name;
 
     @Column(name = "quantity_in_stock", nullable = false)
-    private Long quantityInStock;
+    private Long quantityInStock = 0L;
 
     @Column(name = "description")
     private String description;

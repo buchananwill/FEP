@@ -63,6 +63,7 @@ public class ProductAssemblyGenerator implements Consumer<Session> {
 
             String productComponentString = allRowsAsStrings.get(i).get(1);
             String attachedToString = allRowsAsStrings.get(i).get(2);
+            if (attachedToString == null || attachedToString.isEmpty()) continue;
             ProductComponent child = productComponentMap.get(productComponentString);
             ProductComponent parent = productComponentMap.get(attachedToString);
             child.attachToParent(parent);

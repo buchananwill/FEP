@@ -12,6 +12,8 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
 
     public ClosureManager(N child) {
         this.child = child;
+        C closure = child.attachToClosure(child, 0);
+        addClosure(closure);
     }
     
     public List<C> getAllClosures() {
@@ -37,7 +39,8 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
 
     private void checkIsNotChild(List<C> closuresAsChild) {
         if (closuresAsChild.size() > 1) {
-            throw new IllegalStateException(String.format("Asset {%s} already child of {%s}.", this, closuresAsChild.get(0).getParent()));
+            System.out.println("Waiting");
+            throw new IllegalStateException(String.format("Node {%s} already child of {%s}.", this.child, closuresAsChild.get(0).getParent()));
         }
     }
 
@@ -58,7 +61,7 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
         int depthCounter = 1;
         for (Closure<N, C> tClosure : proposedHierarchy) {
             if (tClosure.getParent().equals(child)) {
-                throw new CircularHierarchyException(String.format("Asset {%s} already parent of {%s} in the proposed hierarchy.", this, tClosure.getChild()));
+                throw new CircularHierarchyException(String.format("Node {%s} already parent of {%s} in the proposed hierarchy.", this.child, tClosure.getChild()));
             } else {
                 // Cache the closure until we've completed the hierarchy parse.
                 newClosures.add(child.attachToClosure(tClosure.getParent(), depthCounter));

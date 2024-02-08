@@ -1,8 +1,9 @@
 package com.futuredyme.Data.Generic.Physical.Product;
 
+import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
-import com.futuredyme.Data.Generic.Physical.Component.PhysicalAttributes;
+import com.futuredyme.Data.Generic.Physical.PhysicalAttributes;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -15,10 +16,8 @@ import java.util.Set;
  * */
 @Entity
 @Table(name = "product")
-public class Product implements ClosureNode<Product, ProductClosure> {
+public class Product implements ClosureNode<Product, ProductClosure>, Nameable {
 
-    @Transient
-    private final ClosureManager<Product, ProductClosure> closureManager = new ClosureManager<>(this);
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
@@ -26,7 +25,7 @@ public class Product implements ClosureNode<Product, ProductClosure> {
     private Long id;
 
     @Column(name = "quantity_in_stock", nullable = false)
-    private Integer quantityInStock;
+    private Integer quantityInStock = 0;
 
     @Column(name = "product_code", unique = true, length = 36)
     private String productCode;
@@ -37,7 +36,7 @@ public class Product implements ClosureNode<Product, ProductClosure> {
     @Embedded
     private PhysicalAttributes physicalAttributes = new PhysicalAttributes();
 
-    @ManyToOne
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "product_type_id")
     private ProductType productType;
 
@@ -46,6 +45,9 @@ public class Product implements ClosureNode<Product, ProductClosure> {
 
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductClosure> closuresAsChild = new ArrayList<>();
+
+    @Transient
+    private final ClosureManager<Product, ProductClosure> closureManager = new ClosureManager<>(this);
 
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ProductComponent> productComponents = new LinkedHashSet<>();

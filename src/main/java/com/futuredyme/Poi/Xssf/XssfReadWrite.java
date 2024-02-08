@@ -40,7 +40,7 @@ public final class XssfReadWrite {
 
     public static XssfReadWrite openWorkBook(String filePath) throws IOException {
         try (FileInputStream fis = new FileInputStream(filePath)) {
-            System.out.println("Opening book...");
+
             XSSFWorkbook xssfWorkbook = new XSSFWorkbook(fis);
             xssfWorkbook.setMissingCellPolicy(Row.MissingCellPolicy.CREATE_NULL_AS_BLANK);
             return new XssfReadWrite(xssfWorkbook);
@@ -48,12 +48,12 @@ public final class XssfReadWrite {
     }
 
     public List<List<String>> getAllRowsAsStrings(Integer sheetIndex) {
-        System.out.println("Getting all sheet..." + sheetIndex);
+
         XSSFSheet sheetAt = workbook.getSheetAt(sheetIndex);
         int lastRowNum = sheetAt.getLastRowNum();
         List<List<String>> responseList = new ArrayList<>();
         for (int i = 0; i < lastRowNum+1; i++) {
-            System.out.println("Getting row..." + i);
+
             XSSFRow row = sheetAt.getRow(i);
             responseList.add(getStrings(row));
         }
@@ -71,7 +71,7 @@ public final class XssfReadWrite {
         short lastCellNum = rowRequested.getLastCellNum();
         List<String> stringList = new ArrayList<>();
         for (int i = 0; i < lastCellNum+1; i++) {
-            System.out.println("Getting strings...");
+
             String s = readCellAsStringSafely(rowRequested.getCell(i));
             stringList.add(s);
         }
@@ -80,7 +80,7 @@ public final class XssfReadWrite {
 
     private String readCellAsStringSafely(XSSFCell cell) {
         CellType cellType = cell.getCellType();
-        System.out.println("Celltype: " + cellType);
+
         if (cellType.equals(CellType.STRING)) {
             return cell.getStringCellValue();
         } else {

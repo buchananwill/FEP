@@ -22,8 +22,6 @@ import java.util.Set;
 @Inheritance(strategy = InheritanceType.JOINED)
 public class Asset implements ClosureNode<Asset, AssetClosure> {
 
-    @Transient
-    ClosureManager<Asset, AssetClosure> closureManager = new ClosureManager<>(this);
 
     @Id
     @GeneratedValue
@@ -43,13 +41,15 @@ public class Asset implements ClosureNode<Asset, AssetClosure> {
     @OneToMany(mappedBy = "child")
     @OrderBy("depth ASC")
     private List<AssetClosure> closuresAsChild = new ArrayList<>();
+    @Transient
+    ClosureManager<Asset, AssetClosure> closureManager = new ClosureManager<>(this);
     public Asset() {
     }
 
     public Asset(String name, AssetType assetType, Party owner) {
-        AssetClosure assetClosure = new AssetClosure(this, this, 0);
-        closuresAsChild.add(assetClosure);
-        closuresAsParent.add(assetClosure);
+//        AssetClosure assetClosure = new AssetClosure(this, this, 0);
+//        closuresAsChild.add(assetClosure);
+//        closuresAsParent.add(assetClosure);
         this.name = name;
         this.assetType = assetType;
         this.owner = owner;

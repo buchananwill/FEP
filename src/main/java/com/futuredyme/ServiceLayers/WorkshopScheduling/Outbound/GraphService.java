@@ -2,13 +2,17 @@ package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 
 import com.futuredyme.Data.Generic.Physical.Asset.Asset;
 import com.futuredyme.Data.Generic.Physical.Asset.AssetClosure;
+import com.futuredyme.Data.Generic.Physical.Product.ProductComponent;
+import com.futuredyme.Data.Generic.Physical.Product.ProductComponentRepository;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.AssetDto;
 import com.futuredyme.ServiceLayers.Database.SessionManager;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.ClosureDto;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.GraphDto;
+import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.ProductComponentDto;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Set;
@@ -20,9 +24,12 @@ import java.util.stream.Collectors;
 public class GraphService {
 
     private final SessionFactory sessionFactory;
+    private final ProductComponentRepository productComponentRepository;
 
-    public GraphService(SessionFactory sessionFactory) {
+    public GraphService(SessionFactory sessionFactory,
+                        ProductComponentRepository productComponentRepository) {
         this.sessionFactory = sessionFactory;
+        this.productComponentRepository = productComponentRepository;
     }
 
     public GraphDto<AssetDto, Long> getAssetGraph(Long nodeId, Integer maxClosureDepth) {
@@ -53,5 +60,21 @@ public class GraphService {
             return new GraphDto<>(assetDtoList, closureDtoList);
         };
         return objectSessionManager.get(findGraph);
+    }
+
+    @Transactional
+    public GraphDto<ProductComponentDto, Long> getProductComponentGraph(Long productId, Integer depthForQuery) {
+        List<ProductComponent> productComponentsByProductId = productComponentRepository.findProductComponentsByProductId(productId);
+        List<ProductComponentDto> productComponentDtoList = productComponentsByProductId.stream().map(ProductComponentDto::extract).toList();
+        List<ClosureDto<Long>> closureDtoList = productComponentsByProductId.stream()
+                .map(ProductComponent::getAllClosures)
+                .flatMap(List::stream)
+                .distinct().filter(c -> c.getDepth() <= depthForQuery)
+                .map(ClosureDto::extractWithLongId)
+                .toList();
+        return new GraphDto<ProductComponentDto, Long>(
+                productComponentDtoList,
+                closureDtoList
+        );
     }
 }

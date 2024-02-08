@@ -5,7 +5,7 @@ import java.util.List;
 public class WorkshopConstants {
     public static final String BICYCLES = "Bicycles";
 
-    public static final String BICYCLE = "Bicycle";
+
     public static final String EXPERTISE_TYPE = "Expertise Type";
     public static final String MASTERY = "Mastery";
     public static final String PEDAL_BIKES = "Pedal Bikes";
