@@ -1,21 +1,14 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Dto;
 
+import org.javatozod.GenerateZodSchema;
+
 import java.time.LocalTime;
 
+@GenerateZodSchema
 public class PeriodDTO {
 
-    private String description;
-
-    public String getDescription() {
-        return description;
-    }
-
-    public PeriodDTO setDescription(String description) {
-        this.description = description;
-        return this;
-    }
-
     private final Integer periodId;
+    private String description;
     private LocalTime startTime;
     private LocalTime endTime;
     private String dayOfWeek;
@@ -24,6 +17,15 @@ public class PeriodDTO {
     private String cycleId;
     public PeriodDTO(Integer periodId) {
         this.periodId = periodId;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public PeriodDTO setDescription(String description) {
+        this.description = description;
+        return this;
     }
 
     public Integer getPeriodId() {

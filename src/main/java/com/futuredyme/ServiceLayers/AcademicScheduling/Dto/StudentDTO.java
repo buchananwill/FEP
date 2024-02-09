@@ -5,7 +5,9 @@ import com.futuredyme.Data.Generic.Roles.ServiceRequirement;
 import com.futuredyme.Data.Generic.Roles.UserRole;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.StudentService;
+import org.javatozod.GenerateZodSchema;
 
+@GenerateZodSchema
 public record StudentDTO(Integer id, String name, int yearGroup) {
 
     public static StudentDTO extractFromPerson(Person person, int yearGroup) {

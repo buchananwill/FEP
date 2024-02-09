@@ -1,5 +1,8 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Dto;
 
+import org.javatozod.GenerateZodSchema;
+
+@GenerateZodSchema
 public class UserDTO {
     String name;
     String email;

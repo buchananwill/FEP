@@ -5,6 +5,7 @@ package com.futuredyme.ServiceLayers.AcademicScheduling.Dto;
  * 1: Left-Bottom corner
  * 2: Right-Bottom corner
  * */
+
 public class ScheduleCell {
     String principalValue;
     String leftBottom;

@@ -7,38 +7,30 @@ import com.futuredyme.Data.Generic.ServiceScheduling.Schema.WorkProjectSeriesSch
 import com.futuredyme.Data.Generic.ServiceScheduling.WorkProjectSeries;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
 import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * DTO for {@link com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.QueueTreeNode}
+ * DTO for {@link QueueTreeNode}
  */
-public class QueueTreeNodeDto implements Serializable {
-    private final String id;
+@GenerateZodSchema
+public record QueueTreeNodeDto(
+        String id,
+        Integer nodeNumber,
+        Integer taskSize,
+        Integer degreeOfNesting,
 
-    private final Integer nodeNumber;
+        Integer netFailureCount,
+        Integer batchSize,
+        Integer totalAllocationArea,
 
-    private final Integer taskSize;
-    private final Integer degreeOfNesting;
-    private final Integer netFailureCount;
-    private final Integer batchSize;
-    private final Integer totalAllocationArea;
-    private final Integer yearGroup;
-    private final List<StringIntegerTuple> subjectContactTimeUnits;
+        Integer yearGroup,
 
-    public QueueTreeNodeDto(String id, Integer nodeNumber, Integer taskSize, Integer degreeOfNesting, Integer netFailureCount, Integer batchSize, Integer totalAllocationArea, Integer yearGroup, List<StringIntegerTuple> subjectContactTimeUnits) {
-        this.id = id;
-        this.nodeNumber = nodeNumber;
-        this.taskSize = taskSize;
-        this.degreeOfNesting = degreeOfNesting;
-        this.netFailureCount = netFailureCount;
-        this.batchSize = batchSize;
-        this.totalAllocationArea = totalAllocationArea;
-        this.yearGroup = yearGroup;
-        this.subjectContactTimeUnits = subjectContactTimeUnits;
-    }
+        List<StringIntegerTuple> subjectContactTimeUnits
+) implements Serializable {
 
     public static QueueTreeNodeDto extractQtreeNodeDto(Map.Entry<QueueTreeNode, List<WorkProjectSeriesNodeLink>> queueTreeNodeMapListEntry) {
         QueueTreeNode queueTreeNode = queueTreeNodeMapListEntry.getKey();
@@ -75,7 +67,7 @@ public class QueueTreeNodeDto implements Serializable {
                                 .map(WorkProjectSeries::getKnowledgeDomainBandwidthToken)
                                 .distinct()
                                 .mapToInt(KnowledgeDomainBandwidthToken::getValue)
-                                .map(integer -> integer*taskSize).sum()
+                                .map(integer -> integer * taskSize).sum()
                 )
         ).toList();
 
@@ -94,22 +86,6 @@ public class QueueTreeNodeDto implements Serializable {
         );
     }
 
-    public Integer getBatchSize() {
-        return batchSize;
-    }
-
-    public Integer getTotalAllocationArea() {
-        return totalAllocationArea;
-    }
-
-    public Integer getYearGroup() {
-        return yearGroup;
-    }
-
-    public List<StringIntegerTuple> getSubjectContactTimeUnits() {
-        return subjectContactTimeUnits;
-    }
-
     @Override
     public int hashCode() {
         return Objects.hash(id, taskSize, degreeOfNesting, netFailureCount);
@@ -120,26 +96,10 @@ public class QueueTreeNodeDto implements Serializable {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         QueueTreeNodeDto entity = (QueueTreeNodeDto) o;
-        return Objects.equals(this.id, entity.getId()) &&
-                Objects.equals(this.taskSize, entity.getTaskSize()) &&
-                Objects.equals(this.degreeOfNesting, entity.getDegreeOfNesting()) &&
-                Objects.equals(this.netFailureCount, entity.getNetFailureCount());
-    }
-
-    public String getId() {
-        return id;
-    }
-
-    public Integer getTaskSize() {
-        return taskSize;
-    }
-
-    public Integer getDegreeOfNesting() {
-        return degreeOfNesting;
-    }
-
-    public Integer getNetFailureCount() {
-        return netFailureCount;
+        return Objects.equals(this.id, entity.id()) &&
+                Objects.equals(this.taskSize, entity.taskSize()) &&
+                Objects.equals(this.degreeOfNesting, entity.degreeOfNesting()) &&
+                Objects.equals(this.netFailureCount, entity.netFailureCount());
     }
 
     @Override
@@ -149,9 +109,5 @@ public class QueueTreeNodeDto implements Serializable {
                 "taskSize = " + taskSize + ", " +
                 "degreeOfNesting = " + degreeOfNesting + ", " +
                 "netFailureCount = " + netFailureCount + ")";
-    }
-
-    public Integer getNodeNumber() {
-        return nodeNumber;
     }
 }

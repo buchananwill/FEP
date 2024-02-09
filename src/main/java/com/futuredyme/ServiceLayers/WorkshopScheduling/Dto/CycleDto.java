@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * DTO for {@link Cycle}
  */
-
+@GenerateZodSchema
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record CycleDto(Integer id,
                        List<CycleSubspanDto> cycleSubspans,

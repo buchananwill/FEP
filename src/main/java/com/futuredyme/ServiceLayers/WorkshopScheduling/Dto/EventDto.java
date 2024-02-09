@@ -1,6 +1,7 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 
 import com.futuredyme.Data.Generic.Calendar.Event;
+import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -9,6 +10,7 @@ import java.util.UUID;
 /**
  * DTO for {@link Event}
  */
+@GenerateZodSchema
 public record EventDto(
         UUID id,
         String name,

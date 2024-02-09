@@ -18,6 +18,16 @@ public class DtoParser {
     private static final Logger dtoParserLogger = LoggerFactory.getLogger(DtoParser.class);
 
     private static final Path outputDirectory = Paths.get("src", "ZodSchemas");
+    public static final String IMPORT_Z_FROM_ZOD = "import { z } from 'zod';\n";
+    public static final String IMPORT_FROM_ZOD_MODS = "import { %s } from '../zod-mods';\n";
+
+    public static final String DATE_ONLY = "zDateOnly";
+    public static final String TIME_ONLY = "zTimeOnly";
+    public static final String SCHEMA_DECLARATION_TERMINAL = "});\n";
+    public static final String SCHEMA_DECLARTION_START = "export const %s = z.object({\n";
+    public static final String Z_DAY_OF_WEEK = "zDayOfWeek";
+    public static final String IMPORT_SCHEMA_FROM_CURRENT_DIR = "import { %s } from './%s';\n";
+    public static final String EXPORT_INFERRED_TYPE = "export type %s = z.infer<typeof %s>;";
 
 
     public static void main(String[] args) {
@@ -34,39 +44,86 @@ public class DtoParser {
         // Pseudocode for generating a Zod schema from a Java DTO
         for (Class<?> dtoClass : findAnnotationsIn("com.futuredyme.ServiceLayers")) {
             StringBuilder tsCode = new StringBuilder();
-            tsCode.append("export const ").append(sliceDtoEnding(dtoClass.getSimpleName())).append("Schema = z.object({\n");
+            String dtoName = dtoClass.getSimpleName();
+            String schemaName = String.format("%sSchema", dtoName);
+            tsCode.append(IMPORT_Z_FROM_ZOD);
+            tsCode.append(String.format(SCHEMA_DECLARTION_START, schemaName));
             for (Field field : dtoClass.getDeclaredFields()) {
                 try {
+                    // extraImport is passed as a reference to allow the import statement to be set at the end of the loop.
+                    StringBuilder extraImport = new StringBuilder();
+                    String lowerCaseFieldType = field.getType().getSimpleName().toLowerCase();
                     StringBuilder builder = new StringBuilder();
-                    switch (field.getType().getSimpleName().toLowerCase()) {
+                    if (lowerCaseFieldType.contains("date") || lowerCaseFieldType.contains("time")) {
+                        String dateTimeField = getDateTimeField(field, extraImport);
+                        builder.append(dateTimeField);
+
+                    } else switch (lowerCaseFieldType) {
                         case "long", "integer", "double", "float", "string", "boolean", "int" ->
                                 builder.append(getSimpleTypeField(field));
-                        case "list" -> builder.append(getListSchemaShape(field));
-                        default -> builder.append(getSchemaField(field));
+                        case "list" -> builder.append(getListSchemaShape(field, extraImport));
+                        case "uuid" -> builder.append(getUuidField(field));
+                        case "dayofweek" -> builder.append(getDayOfWeekField(field, extraImport));
+                        default -> {
+                            String schemaField = getSchemaField(field, extraImport);
+                            builder.append(schemaField);
+                        }
                     }
                     builder.append(",\n");
                     tsCode.append(builder);
+                    if (!tsCode.toString().contains(extraImport)) tsCode.insert(0, extraImport);
                 } catch (IllegalArgumentException e) {
                     dtoParserLogger.error(
                             String.format(
                                     "Could not parse field '%s', with generic type '%s' in annotated class: '%s', with error: %s",
                                     field.getName(),
                                     field.getGenericType().getTypeName(),
-                                    dtoClass.getSimpleName(),
+                                    dtoName,
                                     e.getMessage()
                             )
                     );
                 }
             }
-            tsCode.append("});\n");
+            tsCode.append(SCHEMA_DECLARATION_TERMINAL);
+            tsCode.append(String.format(EXPORT_INFERRED_TYPE, dtoName, schemaName));
+
             try {
-                writeFile(dtoClass.getSimpleName() + "Schema.ts", tsCode.toString());
+                writeFile(String.format("%s.ts", schemaName), tsCode.toString());
             } catch (IOException e) {
                 dtoParserLogger.error(String.format("Error while attempting to write output file: %s", e.getMessage()));
                 throw new RuntimeException(e);
             }
         }
 
+    }
+
+    private static String getDayOfWeekField(Field field, StringBuilder extraImport) {
+        String typeName = field.getType().getSimpleName();
+        String fieldName = field.getName();
+        extraImport.append(String.format(IMPORT_FROM_ZOD_MODS, Z_DAY_OF_WEEK));
+        return String.format("%s: %s", fieldName, Z_DAY_OF_WEEK);
+    }
+
+    private static String getUuidField(Field field) {
+        return String.format("%s: z.string().uuid()", field.getName());
+    }
+
+    private static String getDateTimeField(Field field, StringBuilder extraImport) {
+        String fieldType = field.getType().getSimpleName().toLowerCase();
+        switch (fieldType) {
+            case "localdate" -> {
+                extraImport.append(String.format(IMPORT_FROM_ZOD_MODS, DATE_ONLY));
+                return String.format("%s: %s", field.getName(), DATE_ONLY);
+            }
+            case "localtime" -> {
+                extraImport.append(String.format(IMPORT_FROM_ZOD_MODS, TIME_ONLY));
+                return String.format("%s: %s", field.getName(), TIME_ONLY);
+            }
+            default -> {
+                return String.format("%s: z.date()", field.getName());
+            }
+
+        }
     }
 
     public static void writeFile(String filename, String content) throws IOException {
@@ -79,10 +136,11 @@ public class DtoParser {
     }
 
 
-    private static String getListSchemaShape(Field field) {
+    private static String getListSchemaShape(Field field, StringBuilder extraImport) {
         String typeName = field.getGenericType().getTypeName();
-        String parameterTypeName = extractSimpleTypeName(typeName);
-        return String.format(" %s: z.array(%sSchema)", field.getName(), sliceDtoEnding(parameterTypeName));
+        String schemaName = getSchemaName(extractSimpleTypeName(typeName));
+        extraImport.append(getSchemaImportStatement(schemaName));
+        return String.format(" %s: z.array(%s)", field.getName(), schemaName);
     }
 
     public static String extractSimpleTypeName(String genericTypeName) {
@@ -97,16 +155,26 @@ public class DtoParser {
 
     @NotNull
     private static String sliceDtoEnding(String simpleName) {
-        if (simpleName.endsWith("Dto"))
+        if (simpleName.toLowerCase().endsWith("dto"))
             simpleName = simpleName.substring(0, simpleName.length()-3);
         return simpleName;
     }
 
-    private static String getSchemaField(Field field) {
-        String simpleName = sliceDtoEnding(field.getType().getSimpleName());
-        return String.format("%s: %sSchema", field.getName(), simpleName);
+    private static String getSchemaField(Field field, StringBuilder extraImport) {
+        String simpleName = field.getType().getSimpleName();
+        String schemaName = getSchemaName(simpleName);
+        extraImport.append(getSchemaImportStatement(schemaName));
+        return String.format("%s: %s", field.getName(), schemaName);
     }
 
+    private static String getSchemaImportStatement(String schemaName) {
+        return String.format(IMPORT_SCHEMA_FROM_CURRENT_DIR, schemaName, schemaName);
+    }
+
+    @NotNull
+    private static String getSchemaName(String simpleName) {
+        return simpleName + "Schema";
+    }
 
 
     public static Set<Class<?>> findAnnotationsIn(String basePackage) {
@@ -116,7 +184,9 @@ public class DtoParser {
 
     public static String getSimpleTypeField(Field field) {
         String simpleName = field.getType().getSimpleName().toLowerCase();
-        String zodType = simpleName.equals("string") ? "z.string()" : simpleName.equals("boolean") ? "z.boolean()" : "z.number()";
+        String zodType = simpleName.equals("string") ? "z.string()"
+                : simpleName.equals("boolean") ? "z.boolean()"
+                : "z.number()";
         return String.format("  %s: %s", field.getName(), zodType);
     }
 
