@@ -4,8 +4,8 @@ import com.futuredyme.Data.Generic.Physical.Product.Product;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
+import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 /**
  * DTO for {@link Product}
@@ -22,9 +22,9 @@ public class ProductDto implements Serializable {
     private final Double physicalAttributesWeight;
     private final Long productTypeId;
     private final String productTypeName;
-    private final Set<Long> productComponentIds;
+    private final List<Long> productComponentIds;
 
-    public ProductDto(Long id, Integer quantityInStock, String productCode, String name, Double physicalAttributesLength, Double physicalAttributesWidth, Double physicalAttributesDepth, Double physicalAttributesWeight, Long productTypeId, String productTypeName, Set<Long> productComponentIds) {
+    public ProductDto(Long id, Integer quantityInStock, String productCode, String name, Double physicalAttributesLength, Double physicalAttributesWidth, Double physicalAttributesDepth, Double physicalAttributesWeight, Long productTypeId, String productTypeName, List<Long> productComponentIds) {
         this.id = id;
         this.quantityInStock = quantityInStock;
         this.productCode = productCode;
@@ -78,7 +78,7 @@ public class ProductDto implements Serializable {
         return productTypeName;
     }
 
-    public Set<Long> getProductComponentIds() {
+    public List<Long> getProductComponentIds() {
         return productComponentIds;
     }
 
