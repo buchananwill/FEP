@@ -1,12 +1,14 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 
 import com.futuredyme.Data.Generic.Roles.ServiceCompetency;
+import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
 
 /**
  * DTO for {@link com.futuredyme.Data.Generic.Roles.ServiceCompetency}
  */
+@GenerateZodSchema
 public record ServiceCompetencyDto(
         Long id,
         Float competencyRating,

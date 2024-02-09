@@ -1,6 +1,7 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 
 import com.futuredyme.Data.Generic.Physical.Product.Product;
+import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -9,6 +10,7 @@ import java.util.Set;
 /**
  * DTO for {@link Product}
  */
+@GenerateZodSchema
 public class ProductDto implements Serializable {
     private final Long id;
     private final Integer quantityInStock;

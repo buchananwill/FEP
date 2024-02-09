@@ -1,7 +1,8 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 
-import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.NameIdLongTuple;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.LongIdStringNameTuple;
+import org.javatozod.GenerateZodSchema;
 
-
-public record NewProviderRoleDto(NameIdLongTuple knowledgeDomain, String firstName, String lastName, Long partyId) {
+@GenerateZodSchema
+public record NewProviderRoleDto(LongIdStringNameTuple knowledgeDomain, String firstName, String lastName, Long partyId) {
 }

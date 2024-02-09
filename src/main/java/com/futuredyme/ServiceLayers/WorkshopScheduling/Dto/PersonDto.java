@@ -1,4 +1,6 @@
-package com.futuredyme.Data.Generic.Party;
+package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
+
+import com.futuredyme.Data.Generic.Party.Person;
 
 import java.io.Serializable;
 import java.time.LocalDate;

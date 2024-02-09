@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.futuredyme.Data.Generic.Roles.UserRole;
+import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
 import java.time.LocalDate;
@@ -10,6 +11,7 @@ import java.time.LocalDateTime;
 /**
  * DTO for {@link com.futuredyme.Data.Generic.Roles.UserRole}
  */
+
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record UserRoleDto(
                           String name,

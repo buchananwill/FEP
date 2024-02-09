@@ -1,12 +1,14 @@
-package com.futuredyme.Data.Generic.Physical.Component;
+package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 
-import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.ComponentTypeDto;
+import com.futuredyme.Data.Generic.Physical.Component.Component;
+import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
 
 /**
  * DTO for {@link Component}
  */
+@GenerateZodSchema
 public record ComponentDto(Long id, String partCode, String name, Long quantityInStock, String description,
                            ComponentTypeDto componentType, Double physicalAttributesLength,
                            Double physicalAttributesWidth, Double physicalAttributesDepth,

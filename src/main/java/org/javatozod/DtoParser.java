@@ -32,9 +32,9 @@ public class DtoParser {
 
     public static void parseDtoRecords() throws IOException {
         // Pseudocode for generating a Zod schema from a Java DTO
-        for (Class<?> dtoClass : findClassesWithAnnotation("com.futuredyme.ServiceLayers")) {
+        for (Class<?> dtoClass : findAnnotationsIn("com.futuredyme.ServiceLayers")) {
             StringBuilder tsCode = new StringBuilder();
-            tsCode.append("const ").append(sliceDtoEnding(dtoClass.getSimpleName())).append("Schema = z.object({\n");
+            tsCode.append("export const ").append(sliceDtoEnding(dtoClass.getSimpleName())).append("Schema = z.object({\n");
             for (Field field : dtoClass.getDeclaredFields()) {
                 try {
                     StringBuilder builder = new StringBuilder();
@@ -104,12 +104,12 @@ public class DtoParser {
 
     private static String getSchemaField(Field field) {
         String simpleName = sliceDtoEnding(field.getType().getSimpleName());
-        return String.format("...%sSchema", simpleName);
+        return String.format("%s: %sSchema", field.getName(), simpleName);
     }
 
 
 
-    public static Set<Class<?>> findClassesWithAnnotation(String basePackage) {
+    public static Set<Class<?>> findAnnotationsIn(String basePackage) {
         Reflections reflections = new Reflections(basePackage);
         return reflections.getTypesAnnotatedWith(GenerateZodSchema.class);
     }

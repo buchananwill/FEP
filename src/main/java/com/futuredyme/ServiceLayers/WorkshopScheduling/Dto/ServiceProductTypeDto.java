@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskType;
+import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
 
@@ -9,6 +10,7 @@ import java.io.Serializable;
  * DTO for {@link WorkTaskType}
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
+@GenerateZodSchema
 public record ServiceProductTypeDto(String name,
                                     Long id,
                                     String serviceCategoryName,

@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Roles.ProviderRole;
+import org.javatozod.GenerateZodSchema;
 
 import java.util.Comparator;
 import java.util.List;
@@ -9,6 +10,7 @@ import java.util.List;
 /**
  * A type of Provider Role
  * */
+@GenerateZodSchema
 public record ProviderRoleDto(
         String name,
         Integer id,
