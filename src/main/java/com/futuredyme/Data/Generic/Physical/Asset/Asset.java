@@ -2,14 +2,12 @@ package com.futuredyme.Data.Generic.Physical.Asset;
 
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.MetaData.Relationships.*;
+import com.futuredyme.Data.Generic.Physical.Product.Product;
 import jakarta.persistence.*;
 import org.hibernate.annotations.NaturalId;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 /**
  * <strong>Asset</strong> maps to a specific unique instance of a physical thing.<br>
@@ -21,7 +19,13 @@ import java.util.Set;
 @Table(name = "asset")
 @Inheritance(strategy = InheritanceType.JOINED)
 public class Asset implements ClosureNode<Asset, AssetClosure> {
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinColumn(name = "product_archetype_id")
+    private Product productArchetype;
 
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, orphanRemoval = true)
+    @JoinColumn(name = "asset_component_graph_id", unique = true)
+    private AssetComponentGraph assetComponentGraph;
 
     @Id
     @GeneratedValue
@@ -38,11 +42,50 @@ public class Asset implements ClosureNode<Asset, AssetClosure> {
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth ASC")
     private List<AssetClosure> closuresAsParent = new ArrayList<>();
-    @OneToMany(mappedBy = "child")
+    @OneToMany(mappedBy = "child", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @OrderBy("depth ASC")
     private List<AssetClosure> closuresAsChild = new ArrayList<>();
     @Transient
     ClosureManager<Asset, AssetClosure> closureManager = new ClosureManager<>(this);
+
+    @OneToMany(mappedBy = "asset", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<AssetComponent> assetComponents = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "asset", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<AssetComponentGraph> assetComponentGraphs = new LinkedHashSet<>();
+
+    public AssetComponentGraph getAssetComponentGraph() {
+        return assetComponentGraph;
+    }
+
+    public void setAssetComponentGraph(AssetComponentGraph assetComponentGraph) {
+        this.assetComponentGraph = assetComponentGraph;
+    }
+
+    public Set<AssetComponentGraph> getAssetComponentGraphs() {
+        return assetComponentGraphs;
+    }
+
+    public void setAssetComponentGraphs(Set<AssetComponentGraph> assetComponentGraphs) {
+        this.assetComponentGraphs = assetComponentGraphs;
+    }
+
+    public Set<AssetComponent> getAssetComponents() {
+        return assetComponents;
+    }
+
+    public void setAssetComponents(Set<AssetComponent> assetComponents) {
+        this.assetComponents = assetComponents;
+    }
+
+    public Product getProductArchetype() {
+        return productArchetype;
+    }
+
+    public void setProductArchetype(Product productArchetype) {
+        this.productArchetype = productArchetype;
+    }
+
     public Asset() {
     }
 
@@ -53,6 +96,7 @@ public class Asset implements ClosureNode<Asset, AssetClosure> {
         this.name = name;
         this.assetType = assetType;
         this.owner = owner;
+        closureManager.addRecursiveRelationship();
     }
 
     public String getAssetCode() {

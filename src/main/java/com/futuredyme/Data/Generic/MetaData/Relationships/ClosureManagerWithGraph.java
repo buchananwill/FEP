@@ -2,12 +2,26 @@ package com.futuredyme.Data.Generic.MetaData.Relationships;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 public class ClosureManagerWithGraph<N extends ClosureNodeWithGraph<N, C, G>, C extends ClosureWithGraph<N, C, G>, G extends ClosureGraph<N,C,G>> extends ClosureManager<N, C>{
 
+    private G attachmentGraph;
+
+    public ClosureManagerWithGraph(N child, G attachmentGraph) {
+        super(child);
+        this.attachmentGraph = attachmentGraph;
+    }
+
     public ClosureManagerWithGraph(N child) {
         super(child);
+    }
+
+    @Override
+    public void addRecursiveRelationship() {
+        C closure = getChild().attachToClosure(getChild(), 0, attachmentGraph);
+        addClosure(closure);
     }
 
     public List<C> getAllClosures(G graph) {
@@ -32,5 +46,21 @@ public class ClosureManagerWithGraph<N extends ClosureNodeWithGraph<N, C, G>, C 
 
     public List<C> filterClosuresForGraph(List<C> closures, G graph) {
         return closures.stream().filter(c -> c.getGraph().equals(graph)).toList();
+    }
+
+    public Set<N> getAllNodes(G graph) {
+        return getAllClosures(graph).stream().map(C::getNodes).flatMap(List::stream).collect(Collectors.toSet());
+    }
+
+    @Override
+    public List<C> detachParents() {
+        return getChild().getClosuresAsChild().stream().filter(c -> !c.getParent().equals(getChild()))
+                .toList()
+                .stream()
+                .map(ClosureWithGraph::getGraph)
+                .distinct()
+                .map(this::detachParents)
+                .flatMap(List::stream)
+                .toList();
     }
 }

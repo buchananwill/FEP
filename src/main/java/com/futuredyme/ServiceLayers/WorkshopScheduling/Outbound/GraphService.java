@@ -3,19 +3,16 @@ package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 import com.futuredyme.Data.Generic.Physical.Asset.Asset;
 import com.futuredyme.Data.Generic.Physical.Asset.AssetClosure;
 import com.futuredyme.Data.Generic.Physical.Product.ProductComponent;
+import com.futuredyme.Data.Generic.Physical.Product.ProductComponentClosure;
 import com.futuredyme.Data.Generic.Physical.Product.ProductComponentRepository;
-import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.AssetDto;
+import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.*;
 import com.futuredyme.ServiceLayers.Database.SessionManager;
-import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.ClosureDto;
-import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.GraphDto;
-import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.ProductComponentDto;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -32,49 +29,66 @@ public class GraphService {
         this.productComponentRepository = productComponentRepository;
     }
 
-    public GraphDto<AssetDto, Long> getAssetGraph(Long nodeId, Integer maxClosureDepth) {
-        SessionManager<GraphDto<AssetDto, Long>> objectSessionManager = new SessionManager<>(sessionFactory);
+    public GraphDto<AssetDto> getAssetGraph(Long nodeId, Integer maxClosureDepth) {
+        SessionManager<GraphDto<AssetDto>> objectSessionManager = new SessionManager<>(sessionFactory);
         Predicate<AssetClosure> predicate = (assetClosure) -> assetClosure.getDepth() <= maxClosureDepth;
-        Function<Session, GraphDto<AssetDto, Long>> findGraph = (session) -> {
+        Function<Session, GraphDto<AssetDto>> findGraph = (session) -> {
             Asset load = session.byId(Asset.class).load(nodeId);
             Set<Asset> allNodes = load.getAllNodes();
-            List<AssetDto> assetDtoList = allNodes.stream().map(AssetDto::extract).distinct().toList();
             Set<AssetClosure> assetClosures = allNodes.stream()
                     .map(Asset::getAllClosures)
                     .flatMap(List::stream)
                     .filter(predicate)
                     .collect(Collectors.toSet());
-            Function<AssetClosure, ClosureDto<Long>> extractor = (assetClosure) -> {
-                Asset child = assetClosure.getChild();
+            Map<Long, Integer> furthestDistanceFromRootMap = new HashMap<>();
+            Function<AssetClosure, ClosureDto> extractor = (assetClosure) -> {
+                Long childId = assetClosure.getChild().getId();
+
                 Asset parent = assetClosure.getParent();
                 Integer depth = assetClosure.getDepth();
+                furthestDistanceFromRootMap.compute(childId, (k, oldDepth) -> oldDepth == null || oldDepth < depth ? depth : oldDepth);
                 Long id = assetClosure.getId();
-                return new ClosureDto<>(
-                        child.getId(),
+                return new ClosureDto(
+                        childId,
                         parent.getId(),
                         depth,
                         id
                 );
             };
-            List<ClosureDto<Long>> closureDtoList = assetClosures.stream().map(extractor).toList();
-            return new GraphDto<>(assetDtoList, closureDtoList);
+            Function<AssetDto, DataNode<AssetDto>> assetNodeExtractor = (asset) -> {
+                return new DataNode<>(asset, asset.id(), furthestDistanceFromRootMap.get(asset.id()));
+            };
+            List<DataNode<AssetDto>> dataNodeList = allNodes.stream().map(AssetDto::extract).distinct().map(assetNodeExtractor).toList();
+            List<ClosureDto> closureDtoList = assetClosures.stream().map(extractor).toList();
+
+
+            return new GraphDto<>(dataNodeList, closureDtoList);
         };
         return objectSessionManager.get(findGraph);
     }
 
     @Transactional
-    public GraphDto<ProductComponentDto, Long> getProductComponentGraph(Long productId, Integer depthForQuery) {
+    public GraphDto<ProductComponentDto> getProductComponentGraph(Long productId, Integer depthForQuery) {
         List<ProductComponent> productComponentsByProductId = productComponentRepository.findProductComponentsByProductId(productId);
         List<ProductComponentDto> productComponentDtoList = productComponentsByProductId.stream().map(ProductComponentDto::extract).toList();
-        List<ClosureDto<Long>> closureDtoList = productComponentsByProductId.stream()
+        List<ProductComponentClosure> closureList = productComponentsByProductId.stream()
                 .map(ProductComponent::getAllClosures)
                 .flatMap(List::stream)
-                .distinct().filter(c -> c.getDepth() <= depthForQuery)
-                .map(ClosureDto::extractWithLongId)
-                .toList();
-        return new GraphDto<ProductComponentDto, Long>(
-                productComponentDtoList,
+                .distinct().filter(c -> c.getDepth() <= depthForQuery).toList();
+        Map<Long, Integer> maxDepthMap = new HashMap<>();
+        List<ClosureDto> closureDtoList = new ArrayList<>();
+        for (ProductComponentClosure productComponentClosure : closureList) {
+            Long id = productComponentClosure.getChild().getId();
+            Integer depth = productComponentClosure.getDepth();
+            maxDepthMap.compute(id, (k, oldValue) -> oldValue == null || oldValue < depth ? depth : oldValue);
+            closureDtoList.add(ClosureDto.extractWithLongId(productComponentClosure));
+        }
+        Function<ProductComponentDto, DataNode<ProductComponentDto>> nodeMappingFunction = DataNode.getNodeMappingFunction(maxDepthMap);
+        List<DataNode<ProductComponentDto>> productComponentDtoNodeList = productComponentDtoList.stream().map(nodeMappingFunction).toList();
+        return new GraphDto<>(
+                productComponentDtoNodeList,
                 closureDtoList
         );
     }
+
 }

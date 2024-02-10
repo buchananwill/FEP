@@ -8,6 +8,7 @@ import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectS
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Data.Generic.Calendar.*;
 import com.futuredyme.Data.Generic.CarouselScheduling.*;
+import com.futuredyme.Data.Generic.MetaData.Relationships.GraphType;
 import com.futuredyme.Data.Generic.Party.*;
 import com.futuredyme.Data.Generic.Physical.Asset.*;
 import com.futuredyme.Data.Generic.Physical.Commodity.Commodity;
@@ -98,6 +99,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(DeliveryAllocationSize.class)
                 .addAnnotatedClass(Event.class)
                 .addAnnotatedClass(EventAttendance.class)
+                .addAnnotatedClass(GraphType.class)
                 .addAnnotatedClass(HierarchicalPartyRelationship.class)
                 .addAnnotatedClass(HierarchicalPartyRelationshipType.class)
                 .addAnnotatedClass(HierarchicalPartyRoleRelationship.class)
@@ -122,6 +124,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(Product.class)
                 .addAnnotatedClass(ProductClosure.class)
                 .addAnnotatedClass(ProductComponent.class)
+                .addAnnotatedClass(ProductComponentGraph.class)
                 .addAnnotatedClass(ProductComponentClosure.class)
 
                 .addAnnotatedClass(ProductType.class)

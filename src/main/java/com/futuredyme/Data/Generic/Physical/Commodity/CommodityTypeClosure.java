@@ -19,20 +19,14 @@ public class CommodityTypeClosure implements ClosureWithGraph<CommodityType, Com
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
     private Long id;
-
-
-
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "parent_id", nullable = false)
     private CommodityType parent;
-
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "child_id", nullable = false)
     private CommodityType child;
-
     @Column(name = "depth", nullable = false)
     private Integer depth;
-
     @ManyToOne
     @JoinColumn(name = "commodity_graph_id")
     private CommodityTypeGraph commodityTypeGraph;
@@ -99,8 +93,13 @@ public class CommodityTypeClosure implements ClosureWithGraph<CommodityType, Com
     }
 
     @Override
-    public @NotNull ClosureGraph<CommodityType, CommodityTypeClosure, CommodityTypeGraph> getGraph() {
+    public @NotNull CommodityTypeGraph getGraph() {
         return commodityTypeGraph;
+    }
+
+    @Override
+    public void setGraph(CommodityTypeGraph graph) {
+        this.commodityTypeGraph = graph;
     }
 
 }

@@ -46,12 +46,12 @@ public class RestController {
     }
 
     @GetMapping(value = "/asset-graph/{nodeId}")
-    public GraphDto<AssetDto, Long> getAssetDtoGraph(@PathVariable Long nodeId, @RequestParam Integer maxDepth){
+    public GraphDto<AssetDto> getAssetDtoGraph(@PathVariable Long nodeId, @RequestParam Integer maxDepth){
         Integer depthForQuery = maxDepth != null ? maxDepth : 1;
         return graphService.getAssetGraph(nodeId, depthForQuery);
     }
     @GetMapping(value = "/product-component-graph/{productId}")
-    public GraphDto<ProductComponentDto, Long> getProductComponentGraph(@PathVariable Long productId, @RequestParam Integer maxDepth){
+    public GraphDto<ProductComponentDto> getProductComponentGraph(@PathVariable Long productId, @RequestParam Integer maxDepth){
         Integer depthForQuery = maxDepth != null ? maxDepth : 1;
         return graphService.getProductComponentGraph(productId, depthForQuery);
     }

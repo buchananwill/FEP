@@ -87,8 +87,13 @@ public class ComponentTypeClosure implements ClosureWithGraph<ComponentType, Com
     }
 
     @Override
-    public @NotNull ClosureGraph<ComponentType, ComponentTypeClosure, ComponentTypeGraph> getGraph() {
+    public @NotNull ComponentTypeGraph getGraph() {
         return this.componentTypeGraph;
+    }
+
+    @Override
+    public void setGraph(ComponentTypeGraph graph) {
+        this.componentTypeGraph = graph;
     }
 
     public Long getId() {

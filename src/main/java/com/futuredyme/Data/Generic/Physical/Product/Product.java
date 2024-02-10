@@ -3,13 +3,13 @@ package com.futuredyme.Data.Generic.Physical.Product;
 import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
+import com.futuredyme.Data.Generic.MetaData.Relationships.GraphType;
+import com.futuredyme.Data.Generic.Physical.Asset.Asset;
 import com.futuredyme.Data.Generic.Physical.PhysicalAttributes;
 import jakarta.persistence.*;
+import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 /**
  * Product is a consumer-facing, fungible item.
@@ -33,6 +33,10 @@ public class Product implements ClosureNode<Product, ProductClosure>, Nameable {
     @Column(name = "name", unique = true, length = 36)
     private String name;
 
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "attachment_graph_id", unique = true)
+    private ProductComponentGraph attachmentGraph;
+
     @Embedded
     private PhysicalAttributes physicalAttributes = new PhysicalAttributes();
 
@@ -52,12 +56,44 @@ public class Product implements ClosureNode<Product, ProductClosure>, Nameable {
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ProductComponent> productComponents = new LinkedHashSet<>();
 
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL)
+    private List<ProductComponentGraph> productComponentGraphs = new ArrayList<>();
+
+    @OneToMany(mappedBy = "productArchetype")
+    private Set<Asset> registeredAssets = new LinkedHashSet<>();
+
+    public Set<Asset> getRegisteredAssets() {
+        return registeredAssets;
+    }
+
+    public void setRegisteredAssets(Set<Asset> registeredAssets) {
+        this.registeredAssets = registeredAssets;
+    }
+
+    @NotNull
+    public ProductComponentGraph getAttachmentGraph() {
+        return attachmentGraph;
+    }
+
+    public void setAttachmentGraph(ProductComponentGraph attachmentGraph) {
+        this.attachmentGraph = attachmentGraph;
+    }
+
+    public List<ProductComponentGraph> getProductComponentGraphs() {
+        return productComponentGraphs;
+    }
+
+    public void setProductComponentGraphs(List<ProductComponentGraph> productComponentGraphs) {
+        this.productComponentGraphs = productComponentGraphs;
+    }
+
     protected Product() {
     }
 
-    public Product(String name, ProductType productType) {
+    public Product(String name, ProductType productType, GraphType attachmentGraph) {
         this.name = name;
         this.productType = productType;
+        this.attachmentGraph = new ProductComponentGraph(attachmentGraph, this);
     }
 
     public PhysicalAttributes getPhysicalAttributes() {
@@ -162,5 +198,10 @@ public class Product implements ClosureNode<Product, ProductClosure>, Nameable {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    @PrePersist
+    public void prePersist() {
+
     }
 }

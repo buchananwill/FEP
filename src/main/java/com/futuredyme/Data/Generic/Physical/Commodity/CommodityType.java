@@ -37,7 +37,12 @@ public class CommodityType implements ClosureNodeWithGraph<CommodityType, Commod
     private List<CommodityTypeClosure> closuresAsChild = new ArrayList<>();
 
     @Transient
-    private final ClosureManagerWithGraph<CommodityType, CommodityTypeClosure, CommodityTypeGraph> closureManager = new ClosureManagerWithGraph<>(this);
+    private final ClosureManagerWithGraph<CommodityType, CommodityTypeClosure, CommodityTypeGraph> closureManager;
+
+    public CommodityType() {
+        closureManager = new ClosureManagerWithGraph<>(this);
+    }
+
 
 
     public CommodityTypeGraph getRootGraph() {

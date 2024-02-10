@@ -1,10 +1,8 @@
 package com.futuredyme.Sandbox.CycleWorkshopGenerators;
 
+import com.futuredyme.Data.Generic.MetaData.Relationships.GraphType;
 import com.futuredyme.Data.Generic.Physical.Component.ComponentType;
-import com.futuredyme.Data.Generic.Physical.Product.Product;
-import com.futuredyme.Data.Generic.Physical.Product.ProductComponent;
-import com.futuredyme.Data.Generic.Physical.Product.ProductComponentClosure;
-import com.futuredyme.Data.Generic.Physical.Product.ProductType;
+import com.futuredyme.Data.Generic.Physical.Product.*;
 import com.futuredyme.Poi.Xssf.XssfReadWrite;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.hibernate.Session;
@@ -41,24 +39,33 @@ public class ProductAssemblyGenerator implements Consumer<Session> {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+        GraphType attachmentGraphType = new GraphType("Attachment Graph");
+        GraphType sequenceGraph = new GraphType("Sequence Graph");
+
         List<List<String>> allRowsAsStrings = workbookReader.getAllRowsAsStrings(0);
         int size = allRowsAsStrings.size();
         Map<String, ComponentType> typeMap = new HashMap<>();
         Map<String, com.futuredyme.Data.Generic.Physical.Component.Component> componentMap = new HashMap<>();
         Map<String, ProductComponent> productComponentMap = new HashMap<>();
         ProductType bicycleType = new ProductType(WorkshopConstants.BICYCLE);
-        Product product = new Product(WorkshopConstants.BICYCLE, bicycleType);
+        Product product = new Product(WorkshopConstants.BICYCLE, bicycleType, attachmentGraphType);
+        ProductComponentGraph attachmentGraphInstance = product.getAttachmentGraph();
         List<ProductComponentClosure> closureList = new ArrayList<>();
+        session.persist(product);
         for (int i = 1; i < size; i++) {
             String s = allRowsAsStrings.get(i).get(0);
             typeMap.put(s, new ComponentType(s));
         }
+        typeMap.values().forEach(session::persist);
         for (int i = 1; i < size; i++) {
             String s = allRowsAsStrings.get(i).get(1);
             componentMap.put(s, new com.futuredyme.Data.Generic.Physical.Component.Component(s, typeMap.get(s)));
             ProductComponent productComponent = new ProductComponent(product, componentMap.get(s));
             productComponentMap.put(s, productComponent);
         }
+        componentMap.values().forEach(session::persist);
+        productComponentMap.values().forEach(session::persist);
+
         for (int i = 1; i < size; i++) {
 
             String productComponentString = allRowsAsStrings.get(i).get(1);
@@ -66,13 +73,11 @@ public class ProductAssemblyGenerator implements Consumer<Session> {
             if (attachedToString == null || attachedToString.isEmpty()) continue;
             ProductComponent child = productComponentMap.get(productComponentString);
             ProductComponent parent = productComponentMap.get(attachedToString);
-            child.attachToParent(parent);
+            child.attachToParent(parent, attachmentGraphInstance);
         }
 
         session.persist(product);
-        typeMap.values().forEach(session::persist);
-        componentMap.values().forEach(session::persist);
-        productComponentMap.values().forEach(session::persist);
+
         session.flush();
 
     }

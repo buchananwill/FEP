@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Generic.Physical.Component;
 
+import com.futuredyme.Data.Generic.Physical.Asset.AssetComponent;
 import com.futuredyme.Data.Generic.Physical.PhysicalAttributes;
 import com.futuredyme.Data.Generic.Physical.Product.ProductComponent;
 import jakarta.persistence.*;
@@ -42,6 +43,17 @@ public class Component {
 
     @OneToMany(mappedBy = "component", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ProductComponent> productComponents = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "component", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<AssetComponent> assetComponents = new LinkedHashSet<>();
+
+    public Set<AssetComponent> getAssetComponents() {
+        return assetComponents;
+    }
+
+    public void setAssetComponents(Set<AssetComponent> assetComponents) {
+        this.assetComponents = assetComponents;
+    }
 
     public String getName() {
         return name;

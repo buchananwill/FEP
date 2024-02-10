@@ -12,10 +12,14 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
 
     public ClosureManager(N child) {
         this.child = child;
+
+    }
+
+    public void addRecursiveRelationship() {
         C closure = child.attachToClosure(child, 0);
         addClosure(closure);
     }
-    
+
     public List<C> getAllClosures() {
         List<C> closures = new ArrayList<>();
         List<C> closuresAsParent = child.getClosuresAsParent();
@@ -47,6 +51,7 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
     protected void propagateClosuresToChildren(List<C> closuresAsParent, List<C> proposedHierarchy) {
         for (Closure<N, C> tClosure : closuresAsParent) {
             N childOfChild = tClosure.getChild();
+            if (childOfChild.equals(child)) continue;
             int childDepthCounter = tClosure.getDepth() +1;
             for (Closure<N, C> closure : proposedHierarchy) {
                 // Add the closure inline as we've already checked the ascending hierarchy.

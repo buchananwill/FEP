@@ -2,24 +2,25 @@ package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
-import com.futuredyme.Data.Generic.Physical.Product.ProductComponentClosure;
 import org.javatozod.GenerateZodSchema;
 
-import java.util.function.Function;
-
-
-public record ClosureDto<I>(
-        I childId,
-        I parentId,
-        Integer depth,
-        Long id
+/**
+ * <strong>This naming convention mirrors the D3 Links objects.</strong>
+ *
+ * */
+@GenerateZodSchema
+public record ClosureDto(
+        Long source, // Child
+        Long target, // Parent
+        Integer value, // Closure depth
+        Long id // Id of the closure
 ) {
 
 
 
 
-    public static ClosureDto<Long> extractWithLongId(Closure<? extends LongIdentifiable,? extends LongIdentifiable> closure) {
-        return new ClosureDto<>(
+    public static ClosureDto extractWithLongId(Closure<? extends LongIdentifiable,? extends LongIdentifiable> closure) {
+        return new ClosureDto(
                 closure.getChild().getId(),
                 closure.getParent().getId(),
                 closure.getDepth(),

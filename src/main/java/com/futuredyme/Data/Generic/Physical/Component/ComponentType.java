@@ -36,8 +36,12 @@ public class ComponentType implements ClosureNodeWithGraph<ComponentType, Compon
     private List<ComponentTypeClosure> closuresAsChild = new ArrayList<>();
 
     @Transient
-    private final ClosureManagerWithGraph<ComponentType, ComponentTypeClosure, ComponentTypeGraph> closureManager = new ClosureManagerWithGraph<>(this);
+    private final ClosureManagerWithGraph<ComponentType, ComponentTypeClosure, ComponentTypeGraph> closureManager;
 
+
+    public void setRootGraph(ComponentTypeGraph rootGraph) {
+        this.rootGraph = rootGraph;
+    }
 
     @OneToOne(cascade = CascadeType.ALL, optional = false, orphanRemoval = true)
     @JoinColumn(name = "root_graph_id", nullable = false, unique = true)
@@ -45,6 +49,7 @@ public class ComponentType implements ClosureNodeWithGraph<ComponentType, Compon
 
     public ComponentType(String name) {
         this.name = name;
+        closureManager = new ClosureManagerWithGraph<>(this, rootGraph);
     }
 
     public String getName() {
@@ -56,7 +61,10 @@ public class ComponentType implements ClosureNodeWithGraph<ComponentType, Compon
     }
 
     public ComponentType() {
+        closureManager = new ClosureManagerWithGraph<>(this);
     }
+
+
 
 
 
@@ -99,14 +107,7 @@ public class ComponentType implements ClosureNodeWithGraph<ComponentType, Compon
 
     @Override
     public List<ComponentTypeClosure> detachFromParents() {
-        return getClosuresAsChild().stream().filter(c -> !c.getParent().equals(this))
-                .toList()
-                .stream()
-                .map(ComponentTypeClosure::getComponentTypeGraph)
-                .distinct()
-                .map(closureManager::detachParents)
-                .flatMap(List::stream)
-                .toList();
+        return closureManager.detachParents();
     }
 
     @Override
