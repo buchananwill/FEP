@@ -55,6 +55,11 @@ public class AssetClosure implements Closure<Asset, AssetClosure> {
     }
 
     @Override
+    public Float getWeighting() {
+        return 1F;
+    }
+
+    @Override
     public void setDepth(Integer depth) {
         this.depth = depth;
     }

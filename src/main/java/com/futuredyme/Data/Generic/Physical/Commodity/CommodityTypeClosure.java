@@ -67,6 +67,11 @@ public class CommodityTypeClosure implements ClosureWithGraph<CommodityType, Com
         return depth;
     }
 
+    @Override
+    public Float getWeighting() {
+        return 1F;
+    }
+
     public void setDepth(Integer depth) {
         this.depth = depth;
     }

@@ -2,9 +2,7 @@ package com.futuredyme.Data.Generic.MetaData.Relationships;
 
 import com.futuredyme.Data.Generic.MetaData.CircularHierarchyException;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>> {
@@ -31,9 +29,6 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
     }
 
     public void attachParent(N parent) {
-        List<C> closuresAsChild = child.getClosuresAsChild();
-        checkIsNotChild(closuresAsChild);
-
         List<C> proposedHierarchy = parent.getClosuresAsChild();
         validateNewClosures(proposedHierarchy);
 
@@ -41,7 +36,7 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
         propagateClosuresToChildren(closuresAsParent, proposedHierarchy);
     }
 
-    private void checkIsNotChild(List<C> closuresAsChild) {
+    private void checkIsNotChild(List<C> closuresAsChild, N parent) {
         if (closuresAsChild.size() > 1) {
             System.out.println("Waiting");
             throw new IllegalStateException(String.format("Node {%s} already child of {%s}.", this.child, closuresAsChild.get(0).getParent()));
@@ -49,24 +44,39 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
     }
 
     protected void propagateClosuresToChildren(List<C> closuresAsParent, List<C> proposedHierarchy) {
-        for (Closure<N, C> tClosure : closuresAsParent) {
+        for (C tClosure : closuresAsParent) {
+            Set<C> newClosures = new LinkedHashSet<>();
             N childOfChild = tClosure.getChild();
+            Map<N, C> mapOfExistingClosures = childOfChild.getClosuresAsChild().stream().collect(Collectors.toMap(
+                    Closure::getParent,
+                    c -> c
+            ));
             if (childOfChild.equals(child)) continue;
-            int childDepthCounter = tClosure.getDepth() +1;
-            for (Closure<N, C> closure : proposedHierarchy) {
-                // Add the closure inline as we've already checked the ascending hierarchy.
-                childOfChild.addClosure(tClosure.getChild().attachToClosure(closure.getParent(), childDepthCounter));
+            int childDepthCounter = tClosure.getDepth() + 1;
+            for (C closure : proposedHierarchy) {
+                C c = mapOfExistingClosures.get(closure.getParent());
+                if (c != null) {
+                    Integer currentDepth = c.getDepth();
+                    c.setDepth(Math.min(childDepthCounter, currentDepth));
+                } else {
+                newClosures.add(tClosure.getChild().attachToClosure(closure.getParent(), childDepthCounter));
+
+                }
                 childDepthCounter++;
             }
+            newClosures.forEach(childOfChild::addClosure);
         }
     }
 
     protected void validateNewClosures(List<C> proposedHierarchy) {
-        List<C> newClosures = new ArrayList<>();
+        Set<C> newClosures = new LinkedHashSet<>();
         int depthCounter = 1;
         for (Closure<N, C> tClosure : proposedHierarchy) {
-            if (tClosure.getParent().equals(child)) {
+            if (tClosure.getParent().equals(child) && !tClosure.getDepth().equals(0)) {
                 throw new CircularHierarchyException(String.format("Node {%s} already parent of {%s} in the proposed hierarchy.", this.child, tClosure.getChild()));
+            } else if (tClosure.getChild().equals(child)) {
+                Integer oldDepth = tClosure.getDepth();
+                tClosure.setDepth(Math.min(depthCounter, oldDepth));
             } else {
                 // Cache the closure until we've completed the hierarchy parse.
                 newClosures.add(child.attachToClosure(tClosure.getParent(), depthCounter));
@@ -79,6 +89,7 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
     /**
      * Finds all the Closure relating to parents above this child and returns them.
      * Removal must be handled by persistence layer.
+     * TODO method for detaching from a specific parent.
      * */
     public List<C> detachParents() {
         List<C> closuresAsChild = child.getClosuresAsChild();

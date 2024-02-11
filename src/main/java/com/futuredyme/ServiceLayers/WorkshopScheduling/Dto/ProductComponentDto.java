@@ -13,20 +13,24 @@ import java.util.Objects;
 
 /**
  * DTO for {@link ProductComponent}
+ * CANNOT BE A RECORD AS IT WILL NOT OVERRIDE {@link LongIdentifiable}
  */
 @GenerateZodSchema
-public class ProductComponentDto implements Serializable, LongIdentifiable {
+public final class ProductComponentDto implements Serializable, LongIdentifiable {
     @Serial
     private static final long serialVersionUID = 0L;
     private final Long id;
+    private final String name;
     private final LongIdStringNameTuple product;
     private final ComponentDto component;
+
 
     /**
      *
      */
-    public ProductComponentDto(Long id, LongIdStringNameTuple product, ComponentDto component) {
+    public ProductComponentDto(Long id, String name, LongIdStringNameTuple product, ComponentDto component) {
         this.id = id;
+        this.name = name;
         this.product = product;
         this.component = component;
     }
@@ -37,13 +41,26 @@ public class ProductComponentDto implements Serializable, LongIdentifiable {
 
         return new ProductComponentDto(
                 productComponent.getId(),
+                productComponent.getName(),
                 new LongIdStringNameTuple(product.getId(), product.getName()),
                 ComponentDto.extract(component)
         );
     }
 
+    @Override
+    public String toString() {
+        return "ProductComponentDto[" +
+                "id=" + id + ", " +
+                "product=" + product + ", " +
+                "component=" + component + ']';
+    }
+
     public Long getId() {
         return id;
+    }
+
+    public String getName() {
+        return name;
     }
 
     public LongIdStringNameTuple getProduct() {
@@ -60,21 +77,14 @@ public class ProductComponentDto implements Serializable, LongIdentifiable {
         if (obj == null || obj.getClass() != this.getClass()) return false;
         var that = (ProductComponentDto) obj;
         return Objects.equals(this.id, that.id) &&
+                Objects.equals(this.name, that.name) &&
                 Objects.equals(this.product, that.product) &&
                 Objects.equals(this.component, that.component);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, product, component);
-    }
-
-    @Override
-    public String toString() {
-        return "ProductComponentDto[" +
-                "id=" + id + ", " +
-                "product=" + product + ", " +
-                "component=" + component + ']';
+        return Objects.hash(id, name, product, component);
     }
 
 

@@ -3,14 +3,16 @@ package com.futuredyme.Data.Generic.Physical.Product;
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
-import com.futuredyme.Data.Generic.Physical.Attachment;
 import com.futuredyme.Data.Generic.Physical.Component.Component;
 import jakarta.persistence.*;
 
 import java.util.*;
 
 @Entity
-@Table(name = "product_component")
+@Table(name = "product_component", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_productcomponent_name", columnNames = {"name", "product_id", "component_id"})
+})
+
 public class ProductComponent implements ClosureNode<ProductComponent, ProductComponentAttachment>, LongIdentifiable {
 
 
@@ -19,6 +21,9 @@ public class ProductComponent implements ClosureNode<ProductComponent, ProductCo
     @Column(name = "id", nullable = false)
     private Long id;
 
+    @Column(name = "name", unique = true, length = 36)
+    private String name;
+
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
@@ -26,9 +31,6 @@ public class ProductComponent implements ClosureNode<ProductComponent, ProductCo
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "component_id", nullable = false)
     private Component component;
-
-    @Embedded
-    private Attachment attachment = new Attachment();
 
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth ASC")
@@ -41,12 +43,12 @@ public class ProductComponent implements ClosureNode<ProductComponent, ProductCo
     @Transient
     private final ClosureManager<ProductComponent, ProductComponentAttachment> closureManager;
 
-    public Attachment getAttachment() {
-        return attachment;
+    public String getName() {
+        return name;
     }
 
-    public void setAttachment(Attachment attachment) {
-        this.attachment = attachment;
+    public void setName(String name) {
+        this.name = name;
     }
 
     protected ProductComponent() {
@@ -94,15 +96,16 @@ public class ProductComponent implements ClosureNode<ProductComponent, ProductCo
     public String toString() {
         Optional<Product> optionalProduct = Optional.ofNullable(product);
         Optional<Component> optionalComponent = Optional.ofNullable(component);
-
+        Optional<String> optionalName = Optional.ofNullable(name);
 
         return "ProductComponent{" +
                 "product=" + optionalProduct.map(Product::getName).orElse("{no product name}") +
                 ", component=" + optionalComponent.map(Component::getName).orElse("{no component name}") +
+                ", name={" + optionalName.orElse("") + "}" +
                 '}';
     }
 
-    // Todo: Does this method need to return the closure?
+
     @Override
     public void attachToParent(ProductComponent parent) {
         closureManager.attachParent(parent);

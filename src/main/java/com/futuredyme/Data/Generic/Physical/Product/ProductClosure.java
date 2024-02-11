@@ -45,6 +45,11 @@ public class ProductClosure implements Closure<Product, ProductClosure> {
         return depth;
     }
 
+    @Override
+    public Float getWeighting() {
+        return 1F;
+    }
+
     public void setDepth(Integer depth) {
         this.depth = depth;
     }

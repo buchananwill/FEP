@@ -2,6 +2,7 @@ package com.futuredyme.Data.Generic.Physical.Asset;
 
 import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureWithGraph;
+import com.futuredyme.Data.Generic.Physical.AttachmentProperties;
 import jakarta.persistence.*;
 
 import java.util.List;
@@ -27,6 +28,17 @@ public class AssetComponentClosure implements Closure<AssetComponent, AssetCompo
 
     @Column(name = "attached")
     private Boolean attached = false;
+
+    @Embedded
+    private AttachmentProperties attachmentProperties;
+
+    public AttachmentProperties getAttachmentProperties() {
+        return attachmentProperties;
+    }
+
+    public void setAttachmentProperties(AttachmentProperties attachmentProperties) {
+        this.attachmentProperties = attachmentProperties;
+    }
 
     public AssetComponentClosure() {
     }
@@ -62,6 +74,11 @@ public class AssetComponentClosure implements Closure<AssetComponent, AssetCompo
     @Override
     public Integer getDepth() {
         return depth;
+    }
+
+    @Override
+    public Float getWeighting() {
+        return attachmentProperties.getWeighting();
     }
 
     public void setDepth(Integer depth) {

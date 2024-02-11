@@ -57,12 +57,12 @@ public class MasterInitializer {
 //        getCustomerOrders();
 
         try {
-            runInit(RandomNameGenerator::accept);
-            runInit(rmCycleGenerator);
-            runInit(rmWorkshopGenerator);
-            runInit(rmUserGenerator);
-            this.initializeTypes.run();
-            this.juddVenueAssetCreation.run();
+//            runInit(RandomNameGenerator::accept);
+//            runInit(rmCycleGenerator);
+//            runInit(rmWorkshopGenerator);
+//            runInit(rmUserGenerator);
+//            this.initializeTypes.run();
+//            this.juddVenueAssetCreation.run();
             runInit(productAssemblyGenerator);
         } catch (Exception e) {
             System.out.println(e);

@@ -2,7 +2,7 @@ package com.futuredyme.Data.Generic.Physical.Asset;
 
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
-import com.futuredyme.Data.Generic.Physical.Attachment;
+import com.futuredyme.Data.Generic.Physical.AttachmentProperties;
 import com.futuredyme.Data.Generic.Physical.Component.Component;
 import jakarta.persistence.*;
 
@@ -27,7 +27,7 @@ public class AssetComponent implements ClosureNode<AssetComponent, AssetComponen
     @JoinColumn(name = "component_id", nullable = false)
     private Component component;
     @Embedded
-    private Attachment attachment = new Attachment();
+    private AttachmentProperties attachmentTimes = new AttachmentProperties();
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth ASC")
     private List<AssetComponentClosure> closuresAsParent = new ArrayList<>();
@@ -48,12 +48,12 @@ public class AssetComponent implements ClosureNode<AssetComponent, AssetComponen
         closureManager.addRecursiveRelationship();
     }
 
-    public Attachment getAttachment() {
-        return attachment;
+    public AttachmentProperties getAttachment() {
+        return attachmentTimes;
     }
 
-    public void setAttachment(Attachment attachment) {
-        this.attachment = attachment;
+    public void setAttachment(AttachmentProperties attachmentTimes) {
+        this.attachmentTimes = attachmentTimes;
     }
 
     public List<AssetComponentClosure> getClosuresAsParent() {

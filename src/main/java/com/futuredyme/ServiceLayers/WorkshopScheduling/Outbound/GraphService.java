@@ -52,7 +52,8 @@ public class GraphService {
                         childId,
                         parent.getId(),
                         depth,
-                        id
+                        id,
+                        assetClosure.getWeighting()
                 );
             };
             Function<AssetDto, DataNode<AssetDto>> assetNodeExtractor = (asset) -> {

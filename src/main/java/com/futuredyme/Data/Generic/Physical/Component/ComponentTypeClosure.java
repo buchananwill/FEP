@@ -66,6 +66,11 @@ public class ComponentTypeClosure implements ClosureWithGraph<ComponentType, Com
         return depth;
     }
 
+    @Override
+    public Float getWeighting() {
+        return 1F;
+    }
+
     public void setDepth(Integer depth) {
         this.depth = depth;
     }

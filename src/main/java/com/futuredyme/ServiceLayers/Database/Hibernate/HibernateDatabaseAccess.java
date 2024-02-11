@@ -11,7 +11,7 @@ import com.futuredyme.Data.Generic.CarouselScheduling.*;
 import com.futuredyme.Data.Generic.MetaData.Relationships.GraphType;
 import com.futuredyme.Data.Generic.Party.*;
 import com.futuredyme.Data.Generic.Physical.Asset.*;
-import com.futuredyme.Data.Generic.Physical.Attachment;
+import com.futuredyme.Data.Generic.Physical.AttachmentProperties;
 import com.futuredyme.Data.Generic.Physical.Commodity.Commodity;
 import com.futuredyme.Data.Generic.Physical.Commodity.CommodityType;
 import com.futuredyme.Data.Generic.Physical.Commodity.CommodityTypeClosure;
@@ -75,7 +75,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(AssetComponent.class)
                 .addAnnotatedClass(AssetComponentClosure.class)
 //                .addAnnotatedClass(AssetComponentGraph.class)
-                .addAnnotatedClass(Attachment.class)
+                .addAnnotatedClass(AttachmentProperties.class)
                 .addAnnotatedClass(AssetRole.class)
                 .addAnnotatedClass(AssetRoleType.class)
                 .addAnnotatedClass(BuildMetric.class)
@@ -131,6 +131,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(ProductComponent.class)
 //                .addAnnotatedClass(ProductComponentGraph.class)
                 .addAnnotatedClass(ProductComponentAttachment.class)
+                .addAnnotatedClass(ProductComponentAttachmentDependency.class)
 
                 .addAnnotatedClass(ProductType.class)
 

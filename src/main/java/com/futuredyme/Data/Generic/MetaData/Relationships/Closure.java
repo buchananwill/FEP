@@ -16,6 +16,8 @@ public interface Closure<N extends ClosureNode<N, C>, C extends Closure<N, C>> {
 
     Integer getDepth();
 
+    Float getWeighting();
+
     void setDepth(Integer depth);
 
     N getParent();

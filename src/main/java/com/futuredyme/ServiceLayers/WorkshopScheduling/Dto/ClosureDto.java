@@ -13,7 +13,9 @@ public record ClosureDto(
         Long source, // Child
         Long target, // Parent
         Integer value, // Closure depth
-        Long id // Id of the closure
+        Long id, // Id of the closure
+
+        Float weighting
 ) {
 
 
@@ -24,7 +26,8 @@ public record ClosureDto(
                 closure.getChild().getId(),
                 closure.getParent().getId(),
                 closure.getDepth(),
-                closure.getId()
+                closure.getId(),
+                closure.getWeighting()
         );
     }
 }
