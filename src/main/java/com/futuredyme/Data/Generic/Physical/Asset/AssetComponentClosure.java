@@ -1,14 +1,14 @@
 package com.futuredyme.Data.Generic.Physical.Asset;
 
+import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureWithGraph;
 import jakarta.persistence.*;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
 @Entity
 @Table(name = "asset_component_closure")
-public class AssetComponentClosure implements ClosureWithGraph<AssetComponent, AssetComponentClosure, AssetComponentGraph> {
+public class AssetComponentClosure implements Closure<AssetComponent, AssetComponentClosure> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -28,18 +28,13 @@ public class AssetComponentClosure implements ClosureWithGraph<AssetComponent, A
     @Column(name = "attached")
     private Boolean attached = false;
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
-    @JoinColumn(name = "graph_id", nullable = false)
-    private AssetComponentGraph graph;
-
     public AssetComponentClosure() {
     }
 
-    public AssetComponentClosure(AssetComponent parent, AssetComponent child, Integer depth, AssetComponentGraph graph) {
+    public AssetComponentClosure(AssetComponent parent, AssetComponent child, Integer depth) {
         this.parent = parent;
         this.child = child;
         this.depth = depth;
-        this.graph = graph;
     }
 
     public Boolean getAttached() {
@@ -53,16 +48,6 @@ public class AssetComponentClosure implements ClosureWithGraph<AssetComponent, A
     @Override
     public List<AssetComponent> getNodes() {
         return List.of(parent, child);
-    }
-
-    @Override
-    @NotNull
-    public AssetComponentGraph getGraph() {
-        return graph;
-    }
-
-    public void setGraph(AssetComponentGraph graph) {
-        this.graph = graph;
     }
 
     @Override

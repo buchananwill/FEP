@@ -1,10 +1,10 @@
 package com.futuredyme.Data.Generic.MetaData.Relationships;
 
-import com.futuredyme.Data.Generic.Physical.Asset.AssetComponentGraph;
+
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
-import java.util.List;
+
 
 @Entity
 @Table(name = "graph_type")
@@ -16,17 +16,6 @@ public class GraphType {
 
     @Column(name = "name", nullable = false, unique = true, length = 36)
     private String name;
-
-    @OneToMany(mappedBy = "graphType", orphanRemoval = true)
-    private List<AssetComponentGraph> assetComponentGraphs = new ArrayList<>();
-
-    public List<AssetComponentGraph> getAssetComponentGraphs() {
-        return assetComponentGraphs;
-    }
-
-    public void setAssetComponentGraphs(List<AssetComponentGraph> assetComponentGraphs) {
-        this.assetComponentGraphs = assetComponentGraphs;
-    }
 
     public GraphType() {
     }

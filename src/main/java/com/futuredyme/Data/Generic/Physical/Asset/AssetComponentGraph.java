@@ -1,3 +1,4 @@
+/*
 package com.futuredyme.Data.Generic.Physical.Asset;
 
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureGraph;
@@ -68,3 +69,5 @@ public class AssetComponentGraph implements ClosureGraph<AssetComponent, AssetCo
     }
 
 }
+
+ */

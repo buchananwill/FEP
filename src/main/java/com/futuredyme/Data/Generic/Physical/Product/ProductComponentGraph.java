@@ -1,4 +1,6 @@
+/*
 package com.futuredyme.Data.Generic.Physical.Product;
+
 
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureGraph;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNodeWithGraph;
@@ -24,9 +26,9 @@ public class ProductComponentGraph implements ClosureGraph<ProductComponent, Pro
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
-    /**
-     * GraphType is allowed to be null, but hashcode depends on graphType, so changing this is not hash-safe.
-     * */
+
+     // GraphType is allowed to be null, but hashcode depends on graphType, so changing this is not hash-safe.
+
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "graph_type_id")
     private GraphType graphType;
@@ -108,3 +110,4 @@ public class ProductComponentGraph implements ClosureGraph<ProductComponent, Pro
         return null;
     }
 }
+*/

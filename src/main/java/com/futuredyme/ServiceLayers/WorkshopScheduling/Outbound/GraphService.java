@@ -3,7 +3,7 @@ package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 import com.futuredyme.Data.Generic.Physical.Asset.Asset;
 import com.futuredyme.Data.Generic.Physical.Asset.AssetClosure;
 import com.futuredyme.Data.Generic.Physical.Product.ProductComponent;
-import com.futuredyme.Data.Generic.Physical.Product.ProductComponentClosure;
+import com.futuredyme.Data.Generic.Physical.Product.ProductComponentAttachment;
 import com.futuredyme.Data.Generic.Physical.Product.ProductComponentRepository;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.*;
 import com.futuredyme.ServiceLayers.Database.SessionManager;
@@ -71,13 +71,13 @@ public class GraphService {
     public GraphDto<ProductComponentDto> getProductComponentGraph(Long productId, Integer depthForQuery) {
         List<ProductComponent> productComponentsByProductId = productComponentRepository.findProductComponentsByProductId(productId);
         List<ProductComponentDto> productComponentDtoList = productComponentsByProductId.stream().map(ProductComponentDto::extract).toList();
-        List<ProductComponentClosure> closureList = productComponentsByProductId.stream()
+        List<ProductComponentAttachment> closureList = productComponentsByProductId.stream()
                 .map(ProductComponent::getAllClosures)
                 .flatMap(List::stream)
                 .distinct().filter(c -> c.getDepth() <= depthForQuery).toList();
         Map<Long, Integer> maxDepthMap = new HashMap<>();
         List<ClosureDto> closureDtoList = new ArrayList<>();
-        for (ProductComponentClosure productComponentClosure : closureList) {
+        for (ProductComponentAttachment productComponentClosure : closureList) {
             Long id = productComponentClosure.getChild().getId();
             Integer depth = productComponentClosure.getDepth();
             maxDepthMap.compute(id, (k, oldValue) -> oldValue == null || oldValue < depth ? depth : oldValue);

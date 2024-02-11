@@ -1,7 +1,7 @@
 package com.futuredyme.Data.Generic.Physical.Asset;
 
-import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManagerWithGraph;
-import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNodeWithGraph;
+import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
+import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
 import com.futuredyme.Data.Generic.Physical.Attachment;
 import com.futuredyme.Data.Generic.Physical.Component.Component;
 import jakarta.persistence.*;
@@ -12,8 +12,10 @@ import java.util.Set;
 
 @Entity
 @Table(name = "asset_component")
-public class AssetComponent implements ClosureNodeWithGraph<AssetComponent, AssetComponentClosure, AssetComponentGraph> {
+public class AssetComponent implements ClosureNode<AssetComponent, AssetComponentClosure> {
 
+    @Transient
+    private final ClosureManager<AssetComponent, AssetComponentClosure> closureManager;
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -24,13 +26,8 @@ public class AssetComponent implements ClosureNodeWithGraph<AssetComponent, Asse
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "component_id", nullable = false)
     private Component component;
-
     @Embedded
     private Attachment attachment = new Attachment();
-
-    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "root_graph_id")
-    private AssetComponentGraph rootGraph;
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth ASC")
     private List<AssetComponentClosure> closuresAsParent = new ArrayList<>();
@@ -38,8 +35,18 @@ public class AssetComponent implements ClosureNodeWithGraph<AssetComponent, Asse
     @OrderBy("depth ASC")
     private List<AssetComponentClosure> closuresAsChild = new ArrayList<>();
 
-    @Transient
-    private final ClosureManagerWithGraph<AssetComponent, AssetComponentClosure, AssetComponentGraph> closureManagerWithGraph;
+    public AssetComponent() {
+        closureManager = new ClosureManager<>(this);
+    }
+
+    public AssetComponent(Asset asset, Component component) {
+        this.asset = asset;
+        this.component = component;
+        asset.getAssetComponents().add(this);
+        component.getAssetComponents().add(this);
+        closureManager = new ClosureManager<>(this);
+        closureManager.addRecursiveRelationship();
+    }
 
     public Attachment getAttachment() {
         return attachment;
@@ -48,21 +55,6 @@ public class AssetComponent implements ClosureNodeWithGraph<AssetComponent, Asse
     public void setAttachment(Attachment attachment) {
         this.attachment = attachment;
     }
-
-    public AssetComponent() {
-        closureManagerWithGraph = new ClosureManagerWithGraph<>(this);
-    }
-
-    public AssetComponent(Asset asset, Component component) {
-        this.asset = asset;
-        this.component = component;
-        asset.getAssetComponents().add(this);
-        component.getAssetComponents().add(this);
-        closureManagerWithGraph = new ClosureManagerWithGraph<>(this, asset.getAssetComponentGraph());
-        closureManagerWithGraph.addRecursiveRelationship();
-    }
-
-
 
     public List<AssetComponentClosure> getClosuresAsParent() {
         return closuresAsParent;
@@ -74,63 +66,39 @@ public class AssetComponent implements ClosureNodeWithGraph<AssetComponent, Asse
 
     @Override
     public List<AssetComponentClosure> getAllClosures() {
-        return closureManagerWithGraph.getAllClosures();
+        return closureManager.getAllClosures();
     }
 
     @Override
     public AssetComponentClosure attachToClosure(AssetComponent parent, int depth) {
-        return new AssetComponentClosure(parent, this, depth, asset.getAssetComponentGraph());
+        return new AssetComponentClosure(parent, this, depth);
     }
 
     @Override
     public void addClosure(AssetComponentClosure closure) {
-        closureManagerWithGraph.addClosure(closure);
+        closureManager.addClosure(closure);
     }
 
     @Override
     public void attachToParent(AssetComponent parent) {
-        closureManagerWithGraph.attachParent(parent, asset.getAssetComponentGraph());
+        closureManager.attachParent(parent);
     }
 
     @Override
     public List<AssetComponentClosure> detachFromParents() {
-        return closureManagerWithGraph.detachParents();
+        return closureManager.detachParents();
     }
 
     @Override
     public Set<AssetComponent> getAllNodes() {
-        return closureManagerWithGraph.getAllNodes();
+        return closureManager.getAllNodes();
     }
 
-    @Override
-    public AssetComponentClosure attachToClosure(AssetComponent parent, Integer depth, AssetComponentGraph graph) {
-        return new AssetComponentClosure(parent, this, depth, graph);
-    }
 
-    @Override
-    public List<AssetComponentClosure> getClosuresAsChild(AssetComponentGraph graph) {
-        return closureManagerWithGraph.filterClosuresForGraph(getClosuresAsChild(), graph);
-    }
 
-    @Override
-    public List<AssetComponentClosure> getAllClosures(AssetComponentGraph graph) {
-        return closureManagerWithGraph.getAllClosures(graph);
-    }
 
-    @Override
-    public List<AssetComponentClosure> getClosuresAsParent(AssetComponentGraph graph) {
-        return closureManagerWithGraph.filterClosuresForGraph(getClosuresAsParent(), graph);
-    }
 
-    @Override
-    public Set<AssetComponent> getAllNodes(AssetComponentGraph graph) {
-        return closureManagerWithGraph.getAllNodes(graph);
-    }
 
-    @Override
-    public void attachToParent(AssetComponent parent, AssetComponentGraph graph) {
-        closureManagerWithGraph.attachParent(parent, graph);
-    }
 
     public void setClosuresAsChild(List<AssetComponentClosure> closuresAsChild) {
         this.closuresAsChild = closuresAsChild;
@@ -138,15 +106,6 @@ public class AssetComponent implements ClosureNodeWithGraph<AssetComponent, Asse
 
     public void setClosuresAsParent(List<AssetComponentClosure> closuresAsParent) {
         this.closuresAsParent = closuresAsParent;
-    }
-
-    @Override
-    public AssetComponentGraph getRootGraph() {
-        return rootGraph;
-    }
-
-    public void setRootGraph(AssetComponentGraph rootGraph) {
-        this.rootGraph = rootGraph;
     }
 
 

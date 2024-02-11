@@ -33,10 +33,6 @@ public class Product implements ClosureNode<Product, ProductClosure>, Nameable {
     @Column(name = "name", unique = true, length = 36)
     private String name;
 
-    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "attachment_graph_id", unique = true)
-    private ProductComponentGraph attachmentGraph;
-
     @Embedded
     private PhysicalAttributes physicalAttributes = new PhysicalAttributes();
 
@@ -56,9 +52,6 @@ public class Product implements ClosureNode<Product, ProductClosure>, Nameable {
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ProductComponent> productComponents = new LinkedHashSet<>();
 
-    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL)
-    private List<ProductComponentGraph> productComponentGraphs = new ArrayList<>();
-
     @OneToMany(mappedBy = "productArchetype")
     private Set<Asset> registeredAssets = new LinkedHashSet<>();
 
@@ -70,30 +63,12 @@ public class Product implements ClosureNode<Product, ProductClosure>, Nameable {
         this.registeredAssets = registeredAssets;
     }
 
-    @NotNull
-    public ProductComponentGraph getAttachmentGraph() {
-        return attachmentGraph;
-    }
-
-    public void setAttachmentGraph(ProductComponentGraph attachmentGraph) {
-        this.attachmentGraph = attachmentGraph;
-    }
-
-    public List<ProductComponentGraph> getProductComponentGraphs() {
-        return productComponentGraphs;
-    }
-
-    public void setProductComponentGraphs(List<ProductComponentGraph> productComponentGraphs) {
-        this.productComponentGraphs = productComponentGraphs;
-    }
-
     protected Product() {
     }
 
-    public Product(String name, ProductType productType, GraphType attachmentGraph) {
+    public Product(String name, ProductType productType) {
         this.name = name;
         this.productType = productType;
-        this.attachmentGraph = new ProductComponentGraph(attachmentGraph, this);
     }
 
     public PhysicalAttributes getPhysicalAttributes() {

@@ -1,20 +1,18 @@
 package com.futuredyme.Data.Generic.Physical.Product;
 
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
-import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureWithGraph;
+import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
 import jakarta.persistence.*;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 @Entity
 @Table(name = "product_component_closure", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_product_component_closure", columnNames = {"parent_id", "child_id", "product_component_graph_id"})
+        @UniqueConstraint(name = "uc_product_component_closure", columnNames = {"parent_id", "child_id"})
 })
 
-public class ProductComponentClosure implements ClosureWithGraph<ProductComponent, ProductComponentClosure, ProductComponentGraph>, LongIdentifiable {
+public class ProductComponentAttachment implements Closure<ProductComponent, ProductComponentAttachment>, LongIdentifiable {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -31,41 +29,24 @@ public class ProductComponentClosure implements ClosureWithGraph<ProductComponen
     private Integer depth;
 
     @Column(name = "attaches")
-    private Boolean attaches;
+    private Boolean directAttachment;
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
-    @JoinColumn(name = "product_component_graph_id", nullable = false)
-    private ProductComponentGraph graph;
-
-    public Boolean getAttaches() {
-        return attaches;
+    public Boolean getDirectAttachment() {
+        return directAttachment;
     }
 
-    public void setAttaches(Boolean attaches) {
-        this.attaches = attaches;
+    public void setDirectAttachment(Boolean directAttachment) {
+        this.directAttachment = directAttachment;
     }
 
-    @Override
-    @NotNull
-    public ProductComponentGraph getGraph() {
-        return graph;
+    protected ProductComponentAttachment() {
     }
 
-    @Override
-    public void setGraph(ProductComponentGraph graph) {
-        this.graph = graph;
-    }
-
-    protected ProductComponentClosure() {
-    }
-
-    public ProductComponentClosure(ProductComponent parent, ProductComponent child, Integer depth, ProductComponentGraph graph) {
+    public ProductComponentAttachment(ProductComponent parent, ProductComponent child, Integer depth) {
         this.parent = parent;
         this.depth = depth;
         this.child = child;
-        this.graph = graph;
-        Set<ProductComponentClosure> productComponentClosures = this.graph.getProductComponentClosures();
-        productComponentClosures.add(this);
+
 
     }
 
@@ -104,15 +85,15 @@ public class ProductComponentClosure implements ClosureWithGraph<ProductComponen
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof ProductComponentClosure that)) return false;
+        if (!(o instanceof ProductComponentAttachment that)) return false;
         if (id != null && that.getId() != null) return id.equals(that.getId());
-        return Objects.equals(parent, that.getParent()) && Objects.equals(child, that.getChild()) && Objects.equals(graph, that.getGraph());
+        return Objects.equals(parent, that.getParent()) && Objects.equals(child, that.getChild());
     }
 
     // TODO could this be computed and cached with a lifecycle callback?
     @Override
     public int hashCode() {
-        return Objects.hash(parent, child, graph);
+        return Objects.hash(parent, child);
     }
 
     @Override

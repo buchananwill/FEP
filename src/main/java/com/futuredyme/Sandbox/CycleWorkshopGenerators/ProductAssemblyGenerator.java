@@ -4,7 +4,6 @@ import com.futuredyme.Data.Generic.MetaData.Relationships.GraphType;
 import com.futuredyme.Data.Generic.Physical.Component.ComponentType;
 import com.futuredyme.Data.Generic.Physical.Product.*;
 import com.futuredyme.Poi.Xssf.XssfReadWrite;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.hibernate.Session;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
@@ -48,9 +47,8 @@ public class ProductAssemblyGenerator implements Consumer<Session> {
         Map<String, com.futuredyme.Data.Generic.Physical.Component.Component> componentMap = new HashMap<>();
         Map<String, ProductComponent> productComponentMap = new HashMap<>();
         ProductType bicycleType = new ProductType(WorkshopConstants.BICYCLE);
-        Product product = new Product(WorkshopConstants.BICYCLE, bicycleType, attachmentGraphType);
-        ProductComponentGraph attachmentGraphInstance = product.getAttachmentGraph();
-        List<ProductComponentClosure> closureList = new ArrayList<>();
+        Product product = new Product(WorkshopConstants.BICYCLE, bicycleType);
+        List<ProductComponentAttachment> closureList = new ArrayList<>();
         session.persist(product);
         for (int i = 1; i < size; i++) {
             String s = allRowsAsStrings.get(i).get(0);
@@ -73,7 +71,7 @@ public class ProductAssemblyGenerator implements Consumer<Session> {
             if (attachedToString == null || attachedToString.isEmpty()) continue;
             ProductComponent child = productComponentMap.get(productComponentString);
             ProductComponent parent = productComponentMap.get(attachedToString);
-            child.attachToParent(parent, attachmentGraphInstance);
+            child.attachToParent(parent);
         }
 
         session.persist(product);

@@ -23,10 +23,6 @@ public class Asset implements ClosureNode<Asset, AssetClosure> {
     @JoinColumn(name = "product_archetype_id")
     private Product productArchetype;
 
-    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, orphanRemoval = true)
-    @JoinColumn(name = "asset_component_graph_id", unique = true)
-    private AssetComponentGraph assetComponentGraph;
-
     @Id
     @GeneratedValue
     private Long id;
@@ -50,25 +46,6 @@ public class Asset implements ClosureNode<Asset, AssetClosure> {
 
     @OneToMany(mappedBy = "asset", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<AssetComponent> assetComponents = new LinkedHashSet<>();
-
-    @OneToMany(mappedBy = "asset", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<AssetComponentGraph> assetComponentGraphs = new LinkedHashSet<>();
-
-    public AssetComponentGraph getAssetComponentGraph() {
-        return assetComponentGraph;
-    }
-
-    public void setAssetComponentGraph(AssetComponentGraph assetComponentGraph) {
-        this.assetComponentGraph = assetComponentGraph;
-    }
-
-    public Set<AssetComponentGraph> getAssetComponentGraphs() {
-        return assetComponentGraphs;
-    }
-
-    public void setAssetComponentGraphs(Set<AssetComponentGraph> assetComponentGraphs) {
-        this.assetComponentGraphs = assetComponentGraphs;
-    }
 
     public Set<AssetComponent> getAssetComponents() {
         return assetComponents;

@@ -74,7 +74,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(AssetType.class)
                 .addAnnotatedClass(AssetComponent.class)
                 .addAnnotatedClass(AssetComponentClosure.class)
-                .addAnnotatedClass(AssetComponentGraph.class)
+//                .addAnnotatedClass(AssetComponentGraph.class)
                 .addAnnotatedClass(Attachment.class)
                 .addAnnotatedClass(AssetRole.class)
                 .addAnnotatedClass(AssetRoleType.class)
@@ -129,8 +129,8 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(Product.class)
                 .addAnnotatedClass(ProductClosure.class)
                 .addAnnotatedClass(ProductComponent.class)
-                .addAnnotatedClass(ProductComponentGraph.class)
-                .addAnnotatedClass(ProductComponentClosure.class)
+//                .addAnnotatedClass(ProductComponentGraph.class)
+                .addAnnotatedClass(ProductComponentAttachment.class)
 
                 .addAnnotatedClass(ProductType.class)
 
