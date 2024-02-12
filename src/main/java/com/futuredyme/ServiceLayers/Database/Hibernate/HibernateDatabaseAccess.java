@@ -17,7 +17,7 @@ import com.futuredyme.Data.Generic.Physical.Commodity.CommodityType;
 import com.futuredyme.Data.Generic.Physical.Commodity.CommodityTypeClosure;
 import com.futuredyme.Data.Generic.Physical.Commodity.CommodityTypeGraph;
 import com.futuredyme.Data.Generic.Physical.Component.*;
-import com.futuredyme.Data.Generic.Physical.PhysicalAttributes;
+import com.futuredyme.Data.Generic.Physical.State.Vector;
 import com.futuredyme.Data.Generic.Physical.Product.*;
 import com.futuredyme.Data.Generic.WorkScheduling.Projects.TaskSequenceSchemaItem;
 import com.futuredyme.Data.Generic.WorkScheduling.Projects.WorkProject;
@@ -120,7 +120,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(PartyRelationship.class)
                 .addAnnotatedClass(PartyRelationshipType.class)
                 .addAnnotatedClass(PartyRoleRelationship.class)
-                .addAnnotatedClass(PhysicalAttributes.class)
+                .addAnnotatedClass(Vector.class)
                 .addAnnotatedClass(Person.class)
                 .addAnnotatedClass(PersonName.class)
                 .addAnnotatedClass(PersonNameJoin.class)
@@ -129,9 +129,9 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(Product.class)
                 .addAnnotatedClass(ProductClosure.class)
                 .addAnnotatedClass(ProductComponent.class)
-//                .addAnnotatedClass(ProductComponentGraph.class)
+
                 .addAnnotatedClass(ProductComponentAttachment.class)
-                .addAnnotatedClass(ProductComponentAttachmentDependency.class)
+
 
                 .addAnnotatedClass(ProductType.class)
 

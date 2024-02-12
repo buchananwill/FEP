@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Generic.Physical.Asset;
 
+import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
 import com.futuredyme.Data.Generic.Physical.AttachmentProperties;
@@ -12,7 +13,7 @@ import java.util.Set;
 
 @Entity
 @Table(name = "asset_component")
-public class AssetComponent implements ClosureNode<AssetComponent, AssetComponentClosure> {
+public class AssetComponent implements ClosureNode<AssetComponent, AssetComponentClosure>, LongIdentifiable {
 
     @Transient
     private final ClosureManager<AssetComponent, AssetComponentClosure> closureManager;
@@ -26,8 +27,6 @@ public class AssetComponent implements ClosureNode<AssetComponent, AssetComponen
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "component_id", nullable = false)
     private Component component;
-    @Embedded
-    private AttachmentProperties attachmentTimes = new AttachmentProperties();
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth ASC")
     private List<AssetComponentClosure> closuresAsParent = new ArrayList<>();
@@ -48,12 +47,7 @@ public class AssetComponent implements ClosureNode<AssetComponent, AssetComponen
         closureManager.addRecursiveRelationship();
     }
 
-    public AttachmentProperties getAttachment() {
-        return attachmentTimes;
-    }
-
     public void setAttachment(AttachmentProperties attachmentTimes) {
-        this.attachmentTimes = attachmentTimes;
     }
 
     public List<AssetComponentClosure> getClosuresAsParent() {
@@ -93,10 +87,6 @@ public class AssetComponent implements ClosureNode<AssetComponent, AssetComponen
     public Set<AssetComponent> getAllNodes() {
         return closureManager.getAllNodes();
     }
-
-
-
-
 
 
 

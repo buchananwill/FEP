@@ -17,10 +17,7 @@ import java.util.Set;
         @UniqueConstraint(name = "uc_product_component_attachment", columnNames = {"parent_id", "child_id"})
 })
 
-public class ProductComponentAttachment implements Closure<ProductComponent, ProductComponentAttachment>, ClosureNode<ProductComponentAttachment, ProductComponentAttachmentDependency>, LongIdentifiable {
-
-    @Transient
-    private final ClosureManager<ProductComponentAttachment, ProductComponentAttachmentDependency> closureManager;
+public class ProductComponentAttachment implements Closure<ProductComponent, ProductComponentAttachment>, LongIdentifiable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
@@ -40,14 +37,6 @@ public class ProductComponentAttachment implements Closure<ProductComponent, Pro
     @Embedded
     private AttachmentProperties attachmentProperties = new AttachmentProperties();
 
-    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderBy("depth ASC")
-    private List<ProductComponentAttachmentDependency> closuresAsParent = new ArrayList<>();
-
-    @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderBy("depth ASC")
-    private List<ProductComponentAttachmentDependency> closuresAsChild = new ArrayList<>();
-
     public AttachmentProperties getAttachmentProperties() {
         return attachmentProperties;
     }
@@ -57,60 +46,24 @@ public class ProductComponentAttachment implements Closure<ProductComponent, Pro
     }
 
     protected ProductComponentAttachment() {
-        this.closureManager = new ClosureManager<>(this);
+
     }
 
     public ProductComponentAttachment(ProductComponent parent, ProductComponent child, Integer depth) {
         this.parent = parent;
         this.depth = depth;
         this.child = child;
-        this.closureManager = new ClosureManager<>(this);
-        closureManager.addRecursiveRelationship();
 
     }
 
-    @Override
-    public List<ProductComponentAttachmentDependency> getAllClosures() {
-        return closureManager.getAllClosures();
-    }
 
-    @Override
-    public ProductComponentAttachmentDependency attachToClosure(ProductComponentAttachment parent, int depth) {
-        return new ProductComponentAttachmentDependency(parent, this, depth);
-    }
 
-    @Override
-    public void addClosure(ProductComponentAttachmentDependency closure) {
-        closureManager.addClosure(closure);
-    }
-
-    @Override
-    public void attachToParent(ProductComponentAttachment parent) {
-        closureManager.attachParent(parent);
-    }
 
     @Override
     public Float getWeighting() {
         return attachmentProperties.getWeighting();
     }
 
-    @Override
-    public List<ProductComponentAttachmentDependency> detachFromParents() {
-        return closureManager.detachParents();
-    }
-
-    @Override
-    public Set<ProductComponentAttachment> getAllNodes() {
-        return closureManager.getAllNodes();
-    }
-
-    public List<ProductComponentAttachmentDependency> getClosuresAsParent() {
-        return closuresAsParent;
-    }
-
-    public List<ProductComponentAttachmentDependency> getClosuresAsChild() {
-        return closuresAsChild;
-    }
 
 
     // TODO could this be computed and cached with a lifecycle callback?

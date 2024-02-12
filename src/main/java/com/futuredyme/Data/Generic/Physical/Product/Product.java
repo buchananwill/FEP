@@ -3,11 +3,9 @@ package com.futuredyme.Data.Generic.Physical.Product;
 import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
-import com.futuredyme.Data.Generic.MetaData.Relationships.GraphType;
 import com.futuredyme.Data.Generic.Physical.Asset.Asset;
-import com.futuredyme.Data.Generic.Physical.PhysicalAttributes;
+import com.futuredyme.Data.Generic.Physical.State.Vector;
 import jakarta.persistence.*;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
@@ -34,7 +32,7 @@ public class Product implements ClosureNode<Product, ProductClosure>, Nameable {
     private String name;
 
     @Embedded
-    private PhysicalAttributes physicalAttributes = new PhysicalAttributes();
+    private Vector physicalAttributes = new Vector();
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "product_type_id")
@@ -71,11 +69,11 @@ public class Product implements ClosureNode<Product, ProductClosure>, Nameable {
         this.productType = productType;
     }
 
-    public PhysicalAttributes getPhysicalAttributes() {
+    public Vector getPhysicalAttributes() {
         return physicalAttributes;
     }
 
-    public void setPhysicalAttributes(PhysicalAttributes physicalAttributes) {
+    public void setPhysicalAttributes(Vector physicalAttributes) {
         this.physicalAttributes = physicalAttributes;
     }
 

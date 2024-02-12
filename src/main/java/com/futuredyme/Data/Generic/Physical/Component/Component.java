@@ -1,7 +1,7 @@
 package com.futuredyme.Data.Generic.Physical.Component;
 
 import com.futuredyme.Data.Generic.Physical.Asset.AssetComponent;
-import com.futuredyme.Data.Generic.Physical.PhysicalAttributes;
+import com.futuredyme.Data.Generic.Physical.State.Vector;
 import com.futuredyme.Data.Generic.Physical.Product.ProductComponent;
 import jakarta.persistence.*;
 
@@ -39,7 +39,12 @@ public class Component {
     @JoinColumn(name = "component_type_id")
     private ComponentType componentType;
     @Embedded
-    private PhysicalAttributes physicalAttributes = new PhysicalAttributes();
+    @AttributeOverrides({
+            @AttributeOverride(name="deltaX", column=@Column(name="sizeX")),
+            @AttributeOverride(name="deltaY", column=@Column(name="sizeY")),
+            @AttributeOverride(name="deltaZ", column=@Column(name="sizeZ"))
+    })
+    private Vector size = new Vector();
 
     @OneToMany(mappedBy = "component", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ProductComponent> productComponents = new LinkedHashSet<>();
@@ -96,36 +101,28 @@ public class Component {
     }
 
 
-    public Double getWeight() {
-        return physicalAttributes.getWeight();
-    }
-
-    public void setWeight(Double weight) {
-        this.physicalAttributes.setWeight(weight);
-    }
-
-    public Double getDepth() {
-        return physicalAttributes.getDepth();
+    public Double getWidth() {
+        return size.getDeltaZ();
     }
 
     public void setDepth(Double depth) {
-        this.physicalAttributes.setDepth(depth);
+        this.size.setDeltaZ(depth);
     }
 
-    public Double getWidth() {
-        return physicalAttributes.getWidth();
+    public Double getHeight() {
+        return size.getDeltaY();
     }
 
     public void setWidth(Double width) {
-        this.physicalAttributes.setWidth(width);
+        this.size.setDeltaY(width);
     }
 
     public Double getLength() {
-        return physicalAttributes.getLength();
+        return size.getDeltaX();
     }
 
     public void setLength(Double length) {
-        this.physicalAttributes.setLength(length);
+        this.size.setDeltaX(length);
     }
 
     public String getDescription() {

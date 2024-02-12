@@ -11,8 +11,7 @@ import java.io.Serializable;
 @GenerateZodSchema
 public record ComponentDto(Long id, String partCode, String name, Long quantityInStock, String description,
                            ComponentTypeDto componentType, Double physicalAttributesLength,
-                           Double physicalAttributesWidth, Double physicalAttributesDepth,
-                           Double physicalAttributesWeight) implements Serializable {
+                           Double physicalAttributesWidth, Double physicalAttributesDepth) implements Serializable {
     public static ComponentDto extract(Component component) {
         ComponentTypeDto componentTypeDto = ComponentTypeDto.extract(component.getComponentType());
         return new ComponentDto(
@@ -23,9 +22,8 @@ public record ComponentDto(Long id, String partCode, String name, Long quantityI
                 component.getDescription(),
                 componentTypeDto,
                 component.getLength(),
-                component.getWidth(),
-                component.getDepth(),
-                component.getWeight()
+                component.getHeight(),
+                component.getWidth()
         );
     }
 }
