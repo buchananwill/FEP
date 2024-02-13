@@ -3,7 +3,7 @@ package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.Physical.Component.Component;
 import com.futuredyme.Data.Generic.Physical.Product.Product;
-import com.futuredyme.Data.Generic.Physical.Product.ProductComponent;
+import com.futuredyme.Data.Generic.Physical.Product.Component.ProductComponent;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.LongIdStringNameTuple;
 import org.javatozod.GenerateZodSchema;
 

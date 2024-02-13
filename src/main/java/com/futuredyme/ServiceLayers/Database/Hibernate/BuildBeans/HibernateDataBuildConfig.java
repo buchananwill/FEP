@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.Database.Hibernate.Beans;
+package com.futuredyme.ServiceLayers.Database.Hibernate.BuildBeans;
 
 import com.futuredyme.ServiceLayers.Database.Hibernate.HibernateDatabaseAccess;
 import org.hibernate.SessionFactory;
@@ -7,8 +7,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
 @Configuration
-@Profile("build-schedules")
-public class HibernateDataScheduleConfig {
+@Profile("build")
+public class HibernateDataBuildConfig {
 
     @Bean
     public SessionFactory sessionFactory() {

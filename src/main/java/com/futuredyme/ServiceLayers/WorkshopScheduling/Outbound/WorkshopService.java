@@ -8,6 +8,7 @@ import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.CycleSubspanDto;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.ServiceProductTypeDto;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
 import java.time.DayOfWeek;
@@ -16,6 +17,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@Profile("update-workshop")
 public class WorkshopService {
 
     private final SessionFactory sessionFactory;

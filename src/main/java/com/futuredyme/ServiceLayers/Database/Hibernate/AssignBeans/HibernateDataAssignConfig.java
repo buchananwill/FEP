@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.Database.Hibernate.Beans;
+package com.futuredyme.ServiceLayers.Database.Hibernate.AssignBeans;
 
 import com.futuredyme.ServiceLayers.Database.Hibernate.HibernateDatabaseAccess;
 import org.hibernate.SessionFactory;

@@ -3,8 +3,11 @@ package com.futuredyme.Sandbox.CycleWorkshopGenerators;
 import com.futuredyme.Data.Generic.Physical.Component.Component;
 import com.futuredyme.Data.Generic.Physical.Component.ComponentType;
 import com.futuredyme.Data.Generic.Physical.Product.*;
+import com.futuredyme.Data.Generic.Physical.Product.Component.*;
+import com.futuredyme.Data.Generic.Physical.State.Transformation;
 import com.futuredyme.Poi.Xssf.XssfReadWrite;
 import org.hibernate.Session;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.context.annotation.Profile;
 
 
@@ -19,6 +22,7 @@ public class ProductAssemblyGenerator implements Consumer<Session> {
     private static String workbookPath = "D:\\Coding\\FEP\\Other Resources\\Book1.xlsx";
 
     private XssfReadWrite workbookReader;
+    private Map<String, ProductComponentState> stringProductComponentStateMap;
 
     public static ProductAssemblyGenerator getInstance() {
         return new ProductAssemblyGenerator();
@@ -35,7 +39,7 @@ public class ProductAssemblyGenerator implements Consumer<Session> {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-
+        stringProductComponentStateMap = new HashMap<>();
         List<List<String>> allRowsAsStrings = workbookReader.getAllRowsAsStrings(0);
         int size = allRowsAsStrings.size();
         Map<String, ComponentType> typeMap = new HashMap<>();
@@ -71,23 +75,76 @@ public class ProductAssemblyGenerator implements Consumer<Session> {
 
             String productComponentName = productComponentNameList.get(i-1);
             String attachedToString = allRowsAsStrings.get(i).get(2);
+
             if (attachedToString == null || attachedToString.isEmpty()) continue;
-            List<String> attachmentList = Arrays.stream(attachedToString.split(",")).map(String::trim).toList();
+            List<String> attachmentList = getList(attachedToString);
             float weighting = 1F;
+            ProductComponent child = productComponentMap.get(productComponentName);
 
             for (String prodCompName : attachmentList) {
-            ProductComponent child = productComponentMap.get(productComponentName);
-                Float nextWeighting = weighting;
                 ProductComponent parent = productComponentMap.get(prodCompName);
+                Float nextWeighting = weighting;
                 child.attachToParent(parent);
                 child.getClosuresAsChild().stream().filter(c -> c.getParent().equals(parent)).findFirst().ifPresent(a -> a.getAttachmentProperties().setWeighting(nextWeighting));
                 weighting = weighting / 2;
             }
+
+
+
+            child.getAllClosures().forEach(session::persist);
+
+
         }
+
+        for (int i = 1; i < size; i++) {
+            String productComponentName = productComponentNameList.get(i-1);
+            String dependencyStrings = allRowsAsStrings.get(i).get(3);
+            if (!dependencyStrings.isEmpty()) {
+                ProductComponent child = productComponentMap.get(productComponentName);
+                List<String> dependencyList = getList(dependencyStrings);
+                List<ProductComponentAttachment> childDirectAttachments = getDirectAttachments(child);
+                for (ProductComponentAttachment productComponentAttachment : childDirectAttachments) {
+                    ProductComponentState productComponentState = getProductComponentState(productComponentAttachment);
+                    for (String productComponentDependencyName : dependencyList) {
+                        ProductComponent productComponent = productComponentMap.get(productComponentDependencyName);
+                        if (productComponent == null) throw new IllegalArgumentException(String.format("Spreadsheet input error! Could not find this component: %s", productComponentDependencyName));
+                        List<ProductComponentAttachment> directAttachments = getDirectAttachments(productComponent);
+                        for (ProductComponentAttachment directAttachment : directAttachments) {
+                            ProductComponentState productComponentStateDependency = getProductComponentState(directAttachment);
+                            productComponentState.attachToParent(productComponentStateDependency);
+                        }
+                    }
+                }
+            }
+
+        }
+                for (ProductComponentState pcState : stringProductComponentStateMap.values()) {
+                    session.persist(pcState);
+                }
 
         session.persist(product);
 
         session.flush();
 
+    }
+
+    @NotNull
+    private ProductComponentState getProductComponentState(ProductComponentAttachment productComponentAttachment) {
+        String attachStateDescription = createAttachStateDescription(productComponentAttachment);
+        return stringProductComponentStateMap.computeIfAbsent(attachStateDescription, k -> new ProductComponentState(new Transformation(true), productComponentAttachment.getChild(), productComponentAttachment.getParent(), attachStateDescription));
+    }
+
+    public static String createAttachStateDescription(ProductComponentAttachment productComponentAttachment) {
+        return String.format("%s --attachedTo--> %s", productComponentAttachment.getChild().getName(), productComponentAttachment.getParent().getName());
+    }
+
+    @NotNull
+    private static List<ProductComponentAttachment> getDirectAttachments(ProductComponent child) {
+        return child.getClosuresAsChild().stream().filter(c -> c.getDepth() == 1).toList();
+    }
+
+    @NotNull
+    private static List<String> getList(String csvString) {
+        return Arrays.stream(csvString.split(",")).map(String::trim).toList();
     }
 }

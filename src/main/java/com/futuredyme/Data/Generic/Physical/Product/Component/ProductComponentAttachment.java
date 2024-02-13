@@ -1,16 +1,12 @@
-package com.futuredyme.Data.Generic.Physical.Product;
+package com.futuredyme.Data.Generic.Physical.Product.Component;
 
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
-import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
-import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
 import com.futuredyme.Data.Generic.Physical.AttachmentProperties;
 import jakarta.persistence.*;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 @Entity
 @Table(name = "product_component_closure", uniqueConstraints = {

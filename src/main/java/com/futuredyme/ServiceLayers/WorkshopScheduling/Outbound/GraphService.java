@@ -2,13 +2,12 @@ package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 
 import com.futuredyme.Data.Generic.Physical.Asset.Asset;
 import com.futuredyme.Data.Generic.Physical.Asset.AssetClosure;
-import com.futuredyme.Data.Generic.Physical.Product.ProductComponent;
-import com.futuredyme.Data.Generic.Physical.Product.ProductComponentAttachment;
-import com.futuredyme.Data.Generic.Physical.Product.ProductComponentRepository;
+import com.futuredyme.Data.Generic.Physical.Product.Component.*;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.*;
 import com.futuredyme.ServiceLayers.Database.SessionManager;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,15 +17,19 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 @Service
+@Profile("update-workshop")
 public class GraphService {
 
     private final SessionFactory sessionFactory;
     private final ProductComponentRepository productComponentRepository;
+    private final ProductComponentStateRepository productComponentStateRepository;
 
     public GraphService(SessionFactory sessionFactory,
-                        ProductComponentRepository productComponentRepository) {
+                        ProductComponentRepository productComponentRepository,
+                        ProductComponentStateRepository productComponentStateRepository) {
         this.sessionFactory = sessionFactory;
         this.productComponentRepository = productComponentRepository;
+        this.productComponentStateRepository = productComponentStateRepository;
     }
 
     public GraphDto<AssetDto> getAssetGraph(Long nodeId, Integer maxClosureDepth) {
@@ -86,6 +89,30 @@ public class GraphService {
         }
         Function<ProductComponentDto, DataNode<ProductComponentDto>> nodeMappingFunction = DataNode.getNodeMappingFunction(maxDepthMap);
         List<DataNode<ProductComponentDto>> productComponentDtoNodeList = productComponentDtoList.stream().map(nodeMappingFunction).toList();
+        return new GraphDto<>(
+                productComponentDtoNodeList,
+                closureDtoList
+        );
+    }
+
+    @Transactional
+    public GraphDto<ProductComponentStateDto> getProductComponentStateGraph(Long productId, Integer depthForQuery) {
+        List<ProductComponentState> productComponentsByProductId = productComponentStateRepository.findProductComponentStatesByProductId(productId);
+        List<ProductComponentStateDto> productComponentDtoList = productComponentsByProductId.stream().map(ProductComponentStateDto::extract).toList();
+        List<ProductComponentStateDependency> closureList = productComponentsByProductId.stream()
+                .map(ProductComponentState::getAllClosures)
+                .flatMap(List::stream)
+                .distinct().filter(c -> c.getDepth() <= depthForQuery).toList();
+        Map<Long, Integer> maxDepthMap = new HashMap<>();
+        List<ClosureDto> closureDtoList = new ArrayList<>();
+        for (ProductComponentStateDependency productComponentStateDependency : closureList) {
+            Long id = productComponentStateDependency.getChild().getId();
+            Integer depth = productComponentStateDependency.getDepth();
+            maxDepthMap.compute(id, (k, oldValue) -> oldValue == null || oldValue < depth ? depth : oldValue);
+            closureDtoList.add(ClosureDto.extractWithLongId(productComponentStateDependency));
+        }
+        Function<ProductComponentStateDto, DataNode<ProductComponentStateDto>> nodeMappingFunction = DataNode.getNodeMappingFunction(maxDepthMap);
+        List<DataNode<ProductComponentStateDto>> productComponentDtoNodeList = productComponentDtoList.stream().map(nodeMappingFunction).toList();
         return new GraphDto<>(
                 productComponentDtoNodeList,
                 closureDtoList

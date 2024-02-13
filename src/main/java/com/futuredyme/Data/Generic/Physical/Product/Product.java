@@ -4,6 +4,8 @@ import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
 import com.futuredyme.Data.Generic.Physical.Asset.Asset;
+import com.futuredyme.Data.Generic.Physical.Product.Component.ProductComponent;
+import com.futuredyme.Data.Generic.Physical.Product.Component.ProductComponentState;
 import com.futuredyme.Data.Generic.Physical.State.Vector;
 import jakarta.persistence.*;
 
@@ -17,41 +19,78 @@ import java.util.*;
 public class Product implements ClosureNode<Product, ProductClosure>, Nameable {
 
 
+    @Transient
+    private final ClosureManager<Product, ProductClosure> closureManager = new ClosureManager<>(this);
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
     private Long id;
-
     @Column(name = "quantity_in_stock", nullable = false)
     private Integer quantityInStock = 0;
-
     @Column(name = "product_code", unique = true, length = 36)
     private String productCode;
-
     @Column(name = "name", unique = true, length = 36)
     private String name;
-
     @Embedded
+    @AttributeOverrides({
+            @AttributeOverride(name="deltaX", column=@Column(name="sizeX")),
+            @AttributeOverride(name="deltaY", column=@Column(name="sizeY")),
+            @AttributeOverride(name="deltaZ", column=@Column(name="sizeZ"))
+    })
     private Vector physicalAttributes = new Vector();
-
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "product_type_id")
     private ProductType productType;
-
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductClosure> closuresAsParent = new ArrayList<>();
-
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductClosure> closuresAsChild = new ArrayList<>();
-
-    @Transient
-    private final ClosureManager<Product, ProductClosure> closureManager = new ClosureManager<>(this);
-
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ProductComponent> productComponents = new LinkedHashSet<>();
-
     @OneToMany(mappedBy = "productArchetype")
     private Set<Asset> registeredAssets = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<ProductComponentState> productComponentStates = new LinkedHashSet<>();
+
+    public Set<ProductComponentState> getProductComponentStates() {
+        return productComponentStates;
+    }
+
+    public void setProductComponentStates(Set<ProductComponentState> productComponentStates) {
+        this.productComponentStates = productComponentStates;
+    }
+
+    protected Product() {
+    }
+    public Product(String name, ProductType productType) {
+        this.name = name;
+        this.productType = productType;
+    }
+
+    public Double getLength() {
+        return physicalAttributes.getDeltaX();
+    }
+
+    public void setLength(Double length) {
+        physicalAttributes.setDeltaX(length);
+    }
+
+    public Double getHeight() {
+        return physicalAttributes.getDeltaY();
+    }
+
+    public void setHeight(Double height) {
+        physicalAttributes.setDeltaY(height);
+    }
+
+    public Double getDepth() {
+        return physicalAttributes.getDeltaZ();
+    }
+
+    public void setDepth(Double depth) {
+        physicalAttributes.setDeltaZ(depth);
+    }
 
     public Set<Asset> getRegisteredAssets() {
         return registeredAssets;
@@ -59,14 +98,6 @@ public class Product implements ClosureNode<Product, ProductClosure>, Nameable {
 
     public void setRegisteredAssets(Set<Asset> registeredAssets) {
         this.registeredAssets = registeredAssets;
-    }
-
-    protected Product() {
-    }
-
-    public Product(String name, ProductType productType) {
-        this.name = name;
-        this.productType = productType;
     }
 
     public Vector getPhysicalAttributes() {

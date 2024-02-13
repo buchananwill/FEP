@@ -5,11 +5,11 @@ import jakarta.persistence.Embeddable;
 
 @Embeddable
 public class Vector {
-    @Column(name = "length")
+    @Column(name = "deltaX")
     private Double deltaX = 0D;
-    @Column(name = "width")
+    @Column(name = "deltaY")
     private Double deltaY = 0D;
-    @Column(name = "depth")
+    @Column(name = "deltaZ")
     private Double deltaZ = 0D;
 
     public Double getDeltaX() {

@@ -1,10 +1,10 @@
-package com.futuredyme.Data.Generic.Physical.Product;
+package com.futuredyme.Data.Generic.Physical.Product.Component;
 
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
 import com.futuredyme.Data.Generic.Physical.Component.Component;
-import com.futuredyme.Data.Generic.Physical.Product.Transformations.ProductTransformation;
+import com.futuredyme.Data.Generic.Physical.Product.Product;
 import jakarta.persistence.*;
 
 import java.util.*;
@@ -44,14 +44,14 @@ public class ProductComponent implements ClosureNode<ProductComponent, ProductCo
     @Transient
     private final ClosureManager<ProductComponent, ProductComponentAttachment> closureManager;
 
-    @OneToMany(mappedBy = "productComponent", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<ProductTransformation> productTransformations = new LinkedHashSet<>();
+    @OneToMany(mappedBy = "entity", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<ProductComponentState> productTransformations = new LinkedHashSet<>();
 
-    public Set<ProductTransformation> getProductTransformations() {
+    public Set<ProductComponentState> getProductTransformations() {
         return productTransformations;
     }
 
-    public void setProductTransformations(Set<ProductTransformation> productTransformations) {
+    public void setProductTransformations(Set<ProductComponentState> productTransformations) {
         this.productTransformations = productTransformations;
     }
 

@@ -17,6 +17,11 @@ import com.futuredyme.Data.Generic.Physical.Commodity.CommodityType;
 import com.futuredyme.Data.Generic.Physical.Commodity.CommodityTypeClosure;
 import com.futuredyme.Data.Generic.Physical.Commodity.CommodityTypeGraph;
 import com.futuredyme.Data.Generic.Physical.Component.*;
+import com.futuredyme.Data.Generic.Physical.Product.Component.ProductComponent;
+import com.futuredyme.Data.Generic.Physical.Product.Component.ProductComponentAttachment;
+import com.futuredyme.Data.Generic.Physical.Product.Component.ProductComponentState;
+import com.futuredyme.Data.Generic.Physical.Product.Component.ProductComponentStateDependency;
+import com.futuredyme.Data.Generic.Physical.State.Transformation;
 import com.futuredyme.Data.Generic.Physical.State.Vector;
 import com.futuredyme.Data.Generic.Physical.Product.*;
 import com.futuredyme.Data.Generic.WorkScheduling.Projects.TaskSequenceSchemaItem;
@@ -49,6 +54,7 @@ import com.futuredyme.Data.Generic.WorkScheduling.Projects.TaskSequenceSchema;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.cfg.Configuration;
+import org.hibernate.cfg.SchemaToolingSettings;
 import org.hibernate.tool.schema.Action;
 
 public class HibernateDatabaseAccess {
@@ -74,7 +80,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(AssetType.class)
                 .addAnnotatedClass(AssetComponent.class)
                 .addAnnotatedClass(AssetComponentClosure.class)
-//                .addAnnotatedClass(AssetComponentGraph.class)
                 .addAnnotatedClass(AttachmentProperties.class)
                 .addAnnotatedClass(AssetRole.class)
                 .addAnnotatedClass(AssetRoleType.class)
@@ -129,15 +134,12 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(Product.class)
                 .addAnnotatedClass(ProductClosure.class)
                 .addAnnotatedClass(ProductComponent.class)
-
+                .addAnnotatedClass(ProductComponentState.class)
+                .addAnnotatedClass(ProductComponentStateDependency.class)
                 .addAnnotatedClass(ProductComponentAttachment.class)
-
-
                 .addAnnotatedClass(ProductType.class)
-
                 .addAnnotatedClass(Organization.class)
                 .addAnnotatedClass(OrganizationType.class)
-
                 .addAnnotatedClass(Role.class)
                 .addAnnotatedClass(WorkTaskSeries.class)
                 .addAnnotatedClass(ServiceCategory.class)
@@ -159,11 +161,10 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(TimeDivision.class)
                 .addAnnotatedClass(TimeSpan.class)
                 .addAnnotatedClass(UserRole.class)
-
-
                 .addAnnotatedClass(WorkProject.class)
                 .addAnnotatedClass(TaskSequenceSchema.class)
                 .addAnnotatedClass(TaskSequenceSchemaItem.class)
+                .addAnnotatedClass(Transformation.class)
                 .addAnnotatedClass(WorkTask.class)
                 .addAnnotatedClass(WorkTaskInput.class)
                 .addAnnotatedClass(WorkTaskOutput.class)
@@ -185,6 +186,7 @@ public class HibernateDatabaseAccess {
     public static SessionFactory getDropAndCreateSession() {
         return HibernateDatabaseAccess.getSessionFactory()
                 .setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.SPEC_ACTION_DROP_AND_CREATE)
+                .setProperty(AvailableSettings.DEFAULT_SCHEMA, "public")
                 .buildSessionFactory();
     }
 }

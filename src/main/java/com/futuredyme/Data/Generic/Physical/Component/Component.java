@@ -2,7 +2,7 @@ package com.futuredyme.Data.Generic.Physical.Component;
 
 import com.futuredyme.Data.Generic.Physical.Asset.AssetComponent;
 import com.futuredyme.Data.Generic.Physical.State.Vector;
-import com.futuredyme.Data.Generic.Physical.Product.ProductComponent;
+import com.futuredyme.Data.Generic.Physical.Product.Component.ProductComponent;
 import jakarta.persistence.*;
 
 import java.util.LinkedHashSet;
