@@ -1,9 +1,9 @@
-package com.futuredyme.Data.Generic.Physical.Product.Component;
+package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
 
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
+import com.futuredyme.Data.Generic.Physical.Product.Component.ProductComponentState;
 import com.futuredyme.Data.Generic.Physical.State.Transformation;
-import com.futuredyme.Data.Generic.Physical.State.TransformationDto;
-import com.futuredyme.Data.Generic.Physical.State.VectorDto;
+import org.javatozod.GenerateZodSchema;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -12,6 +12,7 @@ import java.util.Objects;
 /**
  * DTO for {@link ProductComponentState}
  */
+@GenerateZodSchema
 public final class ProductComponentStateDto implements Serializable, LongIdentifiable {
     @Serial
     private static final long serialVersionUID = 0L;

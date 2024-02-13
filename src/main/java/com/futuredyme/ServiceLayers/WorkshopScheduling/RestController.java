@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling;
 
+import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.ProductComponentStateDto;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.AssetDto;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.WorkTaskDto;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.*;
@@ -55,6 +56,14 @@ public class RestController {
         Integer depthForQuery = maxDepth != null ? maxDepth : 1;
         return graphService.getProductComponentGraph(productId, depthForQuery);
     }
+
+        @GetMapping(value = "/product-component-state-graph/{productId}")
+    public GraphDto<ProductComponentStateDto> getProductComponentStateGraph(@PathVariable Long productId, @RequestParam Integer maxDepth){
+        Integer depthForQuery = maxDepth != null ? maxDepth : 1;
+        return graphService.getProductComponentStateGraph(productId, depthForQuery);
+    }
+
+
 
     @GetMapping(value = "/customers", produces = MediaType.APPLICATION_JSON_VALUE)
     public List<UserRoleDto> getCustomers(@RequestParam(value = "q", required = false) String q) {
