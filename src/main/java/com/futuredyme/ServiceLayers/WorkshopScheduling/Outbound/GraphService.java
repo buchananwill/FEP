@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 
 import com.futuredyme.Data.Generic.Physical.Asset.Asset;
 import com.futuredyme.Data.Generic.Physical.Asset.AssetClosure;
+import com.futuredyme.Data.Generic.Physical.AttachmentProperties;
 import com.futuredyme.Data.Generic.Physical.Product.Component.*;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.*;
 import com.futuredyme.ServiceLayers.Database.SessionManager;
@@ -103,16 +104,28 @@ public class GraphService {
                 .map(ProductComponentState::getAllClosures)
                 .flatMap(List::stream)
                 .distinct().filter(c -> c.getDepth() <= depthForQuery).toList();
-        Map<Long, Integer> maxDepthMap = new HashMap<>();
+        Map<Long, Integer> totalPrerequisiteTasks = new HashMap<>();
         List<ClosureDto> closureDtoList = new ArrayList<>();
         for (ProductComponentStateDependency productComponentStateDependency : closureList) {
             Long id = productComponentStateDependency.getChild().getId();
-            Integer depth = productComponentStateDependency.getDepth();
-            maxDepthMap.compute(id, (k, oldValue) -> oldValue == null || oldValue < depth ? depth : oldValue);
+            int totalTimeToDetach = productComponentStateDependency
+                    .getChild()
+                    .getClosuresAsChild()
+                    .stream().filter(c -> c.getDepth() >= 1)
+                    .map(ProductComponentStateDependency::getParent)
+                    .map(ProductComponentState::getEntity)
+                    .map(ProductComponent::getClosuresAsChild)
+                    .flatMap(List::stream)
+                    .filter(c -> c.getDepth() == 1)
+                    .map(ProductComponentAttachment::getAttachmentProperties)
+                    .distinct()
+                    .mapToInt(AttachmentProperties::getTimeToDetachMs)
+                    .reduce(0, Integer::sum);
+            totalPrerequisiteTasks.compute(id, (k, oldValue) -> oldValue == null ? totalTimeToDetach : oldValue);
             closureDtoList.add(ClosureDto.extractWithLongId(productComponentStateDependency));
         }
-        Function<ProductComponentStateDto, DataNode<ProductComponentStateDto>> nodeMappingFunction = DataNode.getNodeMappingFunction(maxDepthMap);
-        List<DataNode<ProductComponentStateDto>> productComponentDtoNodeList = productComponentDtoList.stream().map(nodeMappingFunction).toList();
+        Function<ProductComponentStateDto, DataNode<ProductComponentStateDto>> nodeMappingFunction = DataNode.getNodeMappingFunction(totalPrerequisiteTasks);
+        List<DataNode<ProductComponentStateDto>> productComponentDtoNodeList = productComponentDtoList.stream().map(nodeMappingFunction).sorted(Comparator.comparing(DataNode::distanceFromRoot)).toList();
         return new GraphDto<>(
                 productComponentDtoNodeList,
                 closureDtoList

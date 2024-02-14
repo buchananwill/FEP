@@ -3,19 +3,42 @@ package com.futuredyme.Data.Generic.MetaData.Relationships;
 import com.futuredyme.Data.Generic.MetaData.CircularHierarchyException;
 
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>> {
     private final N child;
+    private boolean pathCompression = true;
 
     public ClosureManager(N child) {
         this.child = child;
 
     }
 
+    public boolean isPathCompression() {
+        return pathCompression;
+    }
+
+    public void setPathCompression(boolean pathCompression) {
+        this.pathCompression = pathCompression;
+    }
+
     public void addRecursiveRelationship() {
         C closure = child.attachToClosure(child, 0);
         addClosure(closure);
+    }
+
+    public void addClosure(C closure) {
+        N closureParent = closure.getParent();
+        N closureChild = closure.getChild();
+        if (this.child.equals(closureChild)) {
+            this.child.getClosuresAsChild().add(closure);
+            closureParent.getClosuresAsParent().add(closure);
+        } else if (closureParent.equals(child)) {
+            this.child.getClosuresAsParent().add(closure);
+            closureChild.getClosuresAsChild().add(closure);
+
+        } else throw new IllegalArgumentException(String.format("Cannot add {%s}: this object {%s} is not a child or parent", closure, this));
     }
 
     public List<C> getAllClosures() {
@@ -36,11 +59,34 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
         propagateClosuresToChildren(closuresAsParent, proposedHierarchy);
     }
 
-    private void checkIsNotChild(List<C> closuresAsChild, N parent) {
-        if (closuresAsChild.size() > 1) {
-            System.out.println("Waiting");
-            throw new IllegalStateException(String.format("Node {%s} already child of {%s}.", this.child, closuresAsChild.get(0).getParent()));
+    protected void validateNewClosures(List<C> proposedHierarchy) {
+        Set<C> newClosures = new LinkedHashSet<>();
+        Map<N, C> existingClosureMap = child.getClosuresAsChild().stream().collect(Collectors.toMap(
+                Closure::getParent,
+                Function.identity()
+        ));
+
+        for (Closure<N, C> tClosure : proposedHierarchy) {
+            if (tClosure.getParent().equals(child) && !tClosure.getDepth().equals(0)) {
+                throw new CircularHierarchyException(String.format("Node {%s} already parent of {%s} in the proposed hierarchy.", this.child, tClosure.getChild()));
+            } else if (!tClosure.getChild().equals(child)) {
+                // Get the depth
+                int depthCounter = tClosure.getDepth() + 1;
+                N parent = tClosure.getParent();
+                // Check if this parent is already connected
+                C closureOrNull = existingClosureMap.get(parent);
+                if (closureOrNull != null) {
+                    // Either update the shortest path
+                    depthCounter = pathCompression ? Math.min(closureOrNull.getDepth(), depthCounter) : Math.max(closureOrNull.getDepth(), depthCounter);
+                    closureOrNull.setDepth(depthCounter);
+                } else {
+                    // Or cache a new closure until the hierarchy is loop-free
+                    newClosures.add(child.attachToClosure(parent, depthCounter));
+                }
+            }
+
         }
+        newClosures.forEach(child::addClosure);
     }
 
     protected void propagateClosuresToChildren(List<C> closuresAsParent, List<C> proposedHierarchy) {
@@ -54,36 +100,26 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
             if (childOfChild.equals(child)) continue;
             int childDepthCounter = tClosure.getDepth() + 1;
             for (C closure : proposedHierarchy) {
-                C c = mapOfExistingClosures.get(closure.getParent());
-                if (c != null) {
-                    Integer currentDepth = c.getDepth();
-                    c.setDepth(Math.min(childDepthCounter, currentDepth));
+                C closureOrNull = mapOfExistingClosures.get(closure.getParent());
+                if (closureOrNull != null) {
+                    Integer currentDepth = closureOrNull.getDepth();
+                    int updatedPath = pathCompression ? Math.min(childDepthCounter, currentDepth) : Math.max(childDepthCounter, currentDepth);
+                    closureOrNull.setDepth(updatedPath);
                 } else {
                 newClosures.add(tClosure.getChild().attachToClosure(closure.getParent(), childDepthCounter));
 
                 }
-                childDepthCounter++;
+
             }
             newClosures.forEach(childOfChild::addClosure);
         }
     }
 
-    protected void validateNewClosures(List<C> proposedHierarchy) {
-        Set<C> newClosures = new LinkedHashSet<>();
-        int depthCounter = 1;
-        for (Closure<N, C> tClosure : proposedHierarchy) {
-            if (tClosure.getParent().equals(child) && !tClosure.getDepth().equals(0)) {
-                throw new CircularHierarchyException(String.format("Node {%s} already parent of {%s} in the proposed hierarchy.", this.child, tClosure.getChild()));
-            } else if (tClosure.getChild().equals(child)) {
-                Integer oldDepth = tClosure.getDepth();
-                tClosure.setDepth(Math.min(depthCounter, oldDepth));
-            } else {
-                // Cache the closure until we've completed the hierarchy parse.
-                newClosures.add(child.attachToClosure(tClosure.getParent(), depthCounter));
-            }
-            depthCounter++;
+    private void checkIsNotChild(List<C> closuresAsChild, N parent) {
+        if (closuresAsChild.size() > 1) {
+            System.out.println("Waiting");
+            throw new IllegalStateException(String.format("Node {%s} already child of {%s}.", this.child, closuresAsChild.get(0).getParent()));
         }
-        newClosures.forEach(child::addClosure);
     }
 
     /**
@@ -100,19 +136,6 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
             listOfDetachedClosures.addAll(childNotToSelf);
         }
         return listOfDetachedClosures;
-    }
-
-    public void addClosure(C closure) {
-        N closureParent = closure.getParent();
-        N closureChild = closure.getChild();
-        if (this.child.equals(closureChild)) {
-            this.child.getClosuresAsChild().add(closure);
-            closureParent.getClosuresAsParent().add(closure);
-        } else if (closureParent.equals(child)) {
-            this.child.getClosuresAsParent().add(closure);
-            closureChild.getClosuresAsChild().add(closure);
-
-        } else throw new IllegalArgumentException(String.format("Cannot add {%s}: this object {%s} is not a child or parent", closure, this));
     }
 
     public Set<N> getAllNodes() {

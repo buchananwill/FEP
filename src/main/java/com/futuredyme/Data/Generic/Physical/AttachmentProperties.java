@@ -18,23 +18,26 @@ public class AttachmentProperties {
         return weighting;
     }
 
-    public void setWeighting(Float weighting) {
+    public AttachmentProperties setWeighting(Float weighting) {
         this.weighting = weighting;
+        return this;
     }
 
     public Integer getTimeToDetachMs() {
         return timeToDetachMs;
     }
 
-    public void setTimeToDetachMs(Integer timeToDetachMs) {
+    public AttachmentProperties setTimeToDetachMs(Integer timeToDetachMs) {
         this.timeToDetachMs = timeToDetachMs;
+        return this;
     }
 
     public Integer getTimeToAttachMs() {
         return timeToAttachMs;
     }
 
-    public void setTimeToAttachMs(Integer timeToAttachMs) {
+    public AttachmentProperties setTimeToAttachMs(Integer timeToAttachMs) {
         this.timeToAttachMs = timeToAttachMs;
+        return this;
     }
 }

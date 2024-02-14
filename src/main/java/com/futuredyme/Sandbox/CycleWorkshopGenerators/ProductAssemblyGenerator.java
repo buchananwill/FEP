@@ -75,17 +75,29 @@ public class ProductAssemblyGenerator implements Consumer<Session> {
 
             String productComponentName = productComponentNameList.get(i-1);
             String attachedToString = allRowsAsStrings.get(i).get(2);
+            Integer totalDetachTime = null;
+            try {
+                totalDetachTime = Integer.parseInt(allRowsAsStrings.get(i).get(4));
+            } catch (NumberFormatException nfe) {
+                System.out.println(nfe);
+            }
 
             if (attachedToString == null || attachedToString.isEmpty()) continue;
             List<String> attachmentList = getList(attachedToString);
             float weighting = 1F;
+            int detachTimePerAttachment = totalDetachTime != null ?
+                    totalDetachTime * 60_000 / attachmentList.size() : 0;
             ProductComponent child = productComponentMap.get(productComponentName);
 
             for (String prodCompName : attachmentList) {
                 ProductComponent parent = productComponentMap.get(prodCompName);
                 Float nextWeighting = weighting;
                 child.attachToParent(parent);
-                child.getClosuresAsChild().stream().filter(c -> c.getParent().equals(parent)).findFirst().ifPresent(a -> a.getAttachmentProperties().setWeighting(nextWeighting));
+                child.getClosuresAsChild().stream().filter(c -> c.getParent().equals(parent)).findFirst()
+                        .ifPresent(a -> a.getAttachmentProperties()
+                                .setWeighting(nextWeighting)
+                                .setTimeToDetachMs(detachTimePerAttachment)
+                        );
                 weighting = weighting / 2;
             }
 
@@ -99,7 +111,7 @@ public class ProductAssemblyGenerator implements Consumer<Session> {
         for (int i = 1; i < size; i++) {
             String productComponentName = productComponentNameList.get(i-1);
             String dependencyStrings = allRowsAsStrings.get(i).get(3);
-            if (!dependencyStrings.isEmpty()) {
+            if (dependencyStrings != null && !dependencyStrings.isEmpty()) {
                 ProductComponent child = productComponentMap.get(productComponentName);
                 List<String> dependencyList = getList(dependencyStrings);
                 List<ProductComponentAttachment> childDirectAttachments = getDirectAttachments(child);
