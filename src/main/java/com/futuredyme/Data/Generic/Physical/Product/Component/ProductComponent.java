@@ -37,7 +37,7 @@ public class ProductComponent implements ClosureNode<ProductComponent, ProductCo
     @OrderBy("depth ASC")
     private List<ProductComponentAttachment> closuresAsParent = new ArrayList<>();
 
-    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth ASC")
     private List<ProductComponentAttachment> closuresAsChild = new ArrayList<>();
 

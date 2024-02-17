@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Objects;
 
 @Entity
-@Table(name = "product_component_closure", uniqueConstraints = {
+@Table(name = "product_component_attachment", uniqueConstraints = {
         @UniqueConstraint(name = "uc_product_component_attachment", columnNames = {"parent_id", "child_id"})
 })
 
