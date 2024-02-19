@@ -8,6 +8,7 @@ import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectS
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Data.Generic.Calendar.*;
 import com.futuredyme.Data.Generic.CarouselScheduling.*;
+import com.futuredyme.Data.Generic.MetaData.Relationships.ForceGraphAttributes;
 import com.futuredyme.Data.Generic.MetaData.Relationships.GraphType;
 import com.futuredyme.Data.Generic.Party.*;
 import com.futuredyme.Data.Generic.Physical.Asset.*;
@@ -109,6 +110,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(DeliveryAllocationSize.class)
                 .addAnnotatedClass(Event.class)
                 .addAnnotatedClass(EventAttendance.class)
+                .addAnnotatedClass(ForceGraphAttributes.class)
                 .addAnnotatedClass(GraphType.class)
                 .addAnnotatedClass(HierarchicalPartyRelationship.class)
                 .addAnnotatedClass(HierarchicalPartyRelationshipType.class)

@@ -53,10 +53,11 @@ public class GraphService {
                 furthestDistanceFromRootMap.compute(childId, (k, oldDepth) -> oldDepth == null || oldDepth < depth ? depth : oldDepth);
                 Long id = assetClosure.getId();
                 return new ClosureDto(
-                        childId,
-                        parent.getId(),
-                        depth,
                         id,
+                        assetClosure.getClass().getTypeName(),
+                        parent.getId(),
+                        childId,
+                        depth,
                         assetClosure.getWeighting()
                 );
             };
@@ -108,7 +109,7 @@ public class GraphService {
         List<ClosureDto> closureDtoList = new ArrayList<>();
         for (ProductComponentStateDependency productComponentStateDependency : closureList) {
             Long id = productComponentStateDependency.getChild().getId();
-            int totalTimeToDetach = productComponentStateDependency
+            int totalTimeToAttach = productComponentStateDependency
                     .getChild()
                     .getClosuresAsChild()
                     .stream().filter(c -> c.getDepth() >= 1)
@@ -119,13 +120,17 @@ public class GraphService {
                     .filter(c -> c.getDepth() == 1)
                     .distinct()
                     .map(ProductComponentAttachment::getAttachmentProperties)
-                    .mapToInt(AttachmentProperties::getTimeToDetachMs)
+                    .mapToInt(AttachmentProperties::getTimeToAttachMs)
                     .reduce(0, Integer::sum);
-            totalPrerequisiteTasks.compute(id, (k, oldValue) -> oldValue == null ? totalTimeToDetach : oldValue);
+            totalPrerequisiteTasks.compute(id, (k, oldValue) -> oldValue == null ? totalTimeToAttach : oldValue);
             closureDtoList.add(ClosureDto.extractWithLongId(productComponentStateDependency));
         }
         Function<ProductComponentStateDto, DataNode<ProductComponentStateDto>> nodeMappingFunction = DataNode.getNodeMappingFunction(totalPrerequisiteTasks);
-        List<DataNode<ProductComponentStateDto>> productComponentDtoNodeList = productComponentStateDtoList.stream().map(nodeMappingFunction).sorted((dn1, dn2) -> dn2.distanceFromRoot() - dn1.distanceFromRoot()).toList();
+        List<DataNode<ProductComponentStateDto>> productComponentDtoNodeList = productComponentStateDtoList
+                .stream()
+                .map(nodeMappingFunction)
+                .sorted((dn1, dn2) -> (dn2.distanceFromRoot() - dn1.distanceFromRoot())*-1)
+                .toList();
         return new GraphDto<>(
                 productComponentDtoNodeList,
                 closureDtoList

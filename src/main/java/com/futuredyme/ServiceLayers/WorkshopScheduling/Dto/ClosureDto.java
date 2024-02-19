@@ -10,11 +10,11 @@ import org.javatozod.GenerateZodSchema;
  * */
 @GenerateZodSchema
 public record ClosureDto(
-        Long source, // Child
-        Long target, // Parent
-        Integer value, // Closure depth
         Long id, // Id of the closure
-
+        String closureType, // T.class
+        Long target, // Parent
+        Long source, // Child
+        Integer value, // Closure depth
         Float weighting
 ) {
 
@@ -23,10 +23,11 @@ public record ClosureDto(
 
     public static ClosureDto extractWithLongId(Closure<? extends LongIdentifiable,? extends LongIdentifiable> closure) {
         return new ClosureDto(
-                closure.getChild().getId(),
-                closure.getParent().getId(),
-                closure.getDepth(),
                 closure.getId(),
+                closure.getClass().getTypeName(),
+                closure.getParent().getId(),
+                closure.getChild().getId(),
+                closure.getDepth(),
                 closure.getWeighting()
         );
     }

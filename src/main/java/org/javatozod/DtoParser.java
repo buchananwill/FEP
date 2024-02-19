@@ -1,6 +1,7 @@
 package org.javatozod;
 
 
+import org.apache.poi.ss.formula.functions.T;
 import org.jetbrains.annotations.NotNull;
 import org.reflections.Reflections;
 import org.slf4j.Logger;
@@ -9,10 +10,12 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.stream.Collectors;
 
 public class DtoParser {
 
@@ -31,6 +34,14 @@ public class DtoParser {
     public static final String Z_DAY_OF_WEEK = "zDayOfWeek";
     public static final String IMPORT_SCHEMA_FROM_CURRENT_DIR = "import { %s } from './%s';\n";
     public static final String EXPORT_INFERRED_TYPE = "export type %s = z.infer<typeof %s>;";
+
+    public static final String SUBSCRIBE_TO_NUMBER_CONTEXT = """
+            
+            const { currentState: %s } = useSelectiveContextListenerNumber(
+             `${uniqueGraphName}-%s`,
+                `${uniqueGraphName}-%s-listener`
+              );
+              """;
 
 
     public static void main(String[] args) {
@@ -82,12 +93,40 @@ public class DtoParser {
                 tsCode.insert(0, importStatement);
             }
 
+            String selectiveContextListeners = checkFieldsForSelectiveContextListeners(dtoClass);
+            if (!selectiveContextListeners.isEmpty()) {
+                tsCode.append(selectiveContextListeners);
+                tsCode.insert(0, Templates.SELECTIVE_LISTENERS_IMPORT);
+            }
+
             try {
                 writeFile(String.format("%s.ts", schemaName), tsCode.toString());
             } catch (IOException e) {
                 dtoParserLogger.error(String.format("Error while attempting to write output file: %s", e.getMessage()));
                 throw new RuntimeException(e);
             }
+        }
+
+    }
+
+    private static String checkFieldsForSelectiveContextListeners(Class<?> dtoClass) {
+        Set<Field> annotationsIn = findAnnotationsIn(dtoClass);
+        if (annotationsIn.isEmpty()) {
+        return "";
+        } else {
+            StringBuilder stringBuilder = new StringBuilder();
+            stringBuilder.append(Templates.SELECTIVE_LISTENERS_HEADER);
+            StringBuilder exports = new StringBuilder();
+            Set<String> numberTypes = Set.of("float", "double", "integer", "long");
+            for (Field field : annotationsIn) {
+                if (numberTypes.contains(field.getType().getSimpleName().toLowerCase())) {
+                    String name = field.getName();
+                    stringBuilder.append(String.format(Templates.SELECTIVE_LISTENER_TEMPLATE, name, name, name));
+                    exports.append(name).append(", ");
+                }
+            }
+            stringBuilder.append(String.format(Templates.SELECTIVE_LISTENERS_FOOTER, exports));
+            return stringBuilder.toString();
         }
 
     }
@@ -198,6 +237,10 @@ public class DtoParser {
     public static Set<Class<?>> findAnnotationsIn(String basePackage) {
         Reflections reflections = new Reflections(basePackage);
         return reflections.getTypesAnnotatedWith(GenerateZodSchema.class);
+    }
+
+    public static Set<Field> findAnnotationsIn(Class<?> annotatedClass) {
+        return Arrays.stream(annotatedClass.getDeclaredFields()).filter(f -> f.isAnnotationPresent(GenerateSelectiveContextListener.class)).collect(Collectors.toSet());
     }
 
     public static String getSimpleTypeField(String simpleName) {

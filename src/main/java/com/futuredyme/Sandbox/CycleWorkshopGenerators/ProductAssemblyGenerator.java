@@ -8,6 +8,8 @@ import com.futuredyme.Data.Generic.Physical.State.Transformation;
 import com.futuredyme.Poi.Xssf.XssfReadWrite;
 import org.hibernate.Session;
 import org.jetbrains.annotations.NotNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
 
 
@@ -20,6 +22,8 @@ import java.util.function.Consumer;
 public class ProductAssemblyGenerator implements Consumer<Session> {
 
     private static String workbookPath = "D:\\Coding\\FEP\\Other Resources\\Book1.xlsx";
+
+    private final Logger logger = LoggerFactory.getLogger(ProductAssemblyGenerator.class);
 
     private XssfReadWrite workbookReader;
     private Map<String, ProductComponentState> stringProductComponentStateMap;
@@ -76,10 +80,17 @@ public class ProductAssemblyGenerator implements Consumer<Session> {
             String productComponentName = productComponentNameList.get(i-1);
             String attachedToString = allRowsAsStrings.get(i).get(2);
             Integer totalDetachTime = null;
+            Integer totalAttachTime = null;
+
             try {
                 totalDetachTime = Integer.parseInt(allRowsAsStrings.get(i).get(4));
             } catch (NumberFormatException nfe) {
-                System.out.println(nfe);
+                logger.warn(nfe.getMessage());
+            }
+            try {
+                totalAttachTime = Integer.parseInt(allRowsAsStrings.get(i).get(8));
+            } catch (NumberFormatException nfe) {
+                logger.warn(nfe.getMessage());
             }
 
             if (attachedToString == null || attachedToString.isEmpty()) continue;
@@ -87,6 +98,8 @@ public class ProductAssemblyGenerator implements Consumer<Session> {
             float weighting = 1F;
             int detachTimePerAttachment = totalDetachTime != null ?
                     totalDetachTime * 60_000 / attachmentList.size() : 0;
+            int attachTimePerAttachment = totalAttachTime != null ?
+                    totalAttachTime * 60_000 / attachmentList.size() : 0;
             ProductComponent child = productComponentMap.get(productComponentName);
 
             for (String prodCompName : attachmentList) {
@@ -97,6 +110,7 @@ public class ProductAssemblyGenerator implements Consumer<Session> {
                         .ifPresent(a -> a.getAttachmentProperties()
                                 .setWeighting(nextWeighting)
                                 .setTimeToDetachMs(detachTimePerAttachment)
+                                .setTimeToAttachMs(attachTimePerAttachment)
                         );
                 weighting = weighting / 2;
             }
