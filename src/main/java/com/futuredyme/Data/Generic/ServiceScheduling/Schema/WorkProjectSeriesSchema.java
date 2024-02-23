@@ -74,23 +74,30 @@ import java.util.stream.Stream;
 @Entity
 @Table(name = "work_project_series_schema")
 @NamedQueries({
-        @NamedQuery(name = "WorkProjectSeriesSchema.findByIdSet", query = "select s from WorkProjectSeriesSchema s where s.id in :idSet"),
-        @NamedQuery(name = "WorkProjectSeriesSchema.findByServiceProductType", query = "select s from WorkProjectSeriesSchema s where s.workTaskType in :serviceProductTypeSet")
+        @NamedQuery(name = WorkProjectSeriesSchema.WORK_PROJECT_SERIES_SCHEMA_FIND_BY_ID_SET, query = "select s from WorkProjectSeriesSchema s where s.id in :idSet"),
+        @NamedQuery(name = WorkProjectSeriesSchema.WORK_PROJECT_SERIES_SCHEMA_FIND_BY_SERVICE_PRODUCT_TYPE, query = "select s from WorkProjectSeriesSchema s where s.workTaskType in :workTaskSeriesTypeSet")
 })
 @Audited
 public class WorkProjectSeriesSchema {
 
 
     public static final String GRAPH = "workProjectSeriesSchema";
+    public static final String WORK_PROJECT_SERIES_SCHEMA_FIND_BY_SERVICE_PRODUCT_TYPE = "WorkProjectSeriesSchema.findByWorkTaskType";
+    public static final String WORK_PROJECT_SERIES_SCHEMA_FIND_BY_ID_SET = "WorkProjectSeriesSchema.findByIdSet";
     @Id
     private UUID id;
     private String name;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
+    @JoinColumn(name = "work_task_type_id")
     private WorkTaskType workTaskType;
     @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     private List<DeliveryAllocation> deliveryAllocations = new ArrayList<>();
+
+    @Column(name = "work_project_bandwidth")
     private int workProjectBandwidth = 1;
+    @Column(name = "allocation_type")
     private AllocationType allocationType = AllocationType.INDEPENDENT;
+    @Column(name = "user_to_provider_ratio")
     private float userToProviderRatio;
 
     /**

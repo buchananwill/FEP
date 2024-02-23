@@ -114,7 +114,7 @@ public class WorkProjectSeries {
         this.partyProxy.setName("Proxy " + workProjectSeriesSchema.getWorkTaskType().getName());
         providerRoleProxy = new ProviderRole(workProjectSeriesSchema.getWorkTaskType().getKnowledgeDomain(), partyProxy).setName("Provider " + partyProxy.getName());
         ServiceCompetency serviceCompetency = new ServiceCompetency(providerRoleProxy);
-        serviceCompetency.setServiceProductType(workProjectSeriesSchema.getWorkTaskType());
+        serviceCompetency.setWorkTaskType(workProjectSeriesSchema.getWorkTaskType());
         providerRoleProxy.getServiceCompetencies().add(serviceCompetency);
     }
     protected WorkProjectSeries() {

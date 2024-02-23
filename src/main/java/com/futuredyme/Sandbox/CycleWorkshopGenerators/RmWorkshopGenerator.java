@@ -92,7 +92,7 @@ public class RmWorkshopGenerator implements Consumer<Session> {
             for (WorkTaskType workTaskType : workTaskTypes) {
                 serviceCompetencies.add(
                         new ServiceCompetency(providerRole)
-                                .setServiceProductType(workTaskType)
+                                .setWorkTaskType(workTaskType)
                                 .setCompetencyRating((float) integers.get(skillIndex))
                 );
                 skillIndex++;

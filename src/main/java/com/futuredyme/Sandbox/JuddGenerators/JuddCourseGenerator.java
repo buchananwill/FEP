@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
 
 
 @Component
-@Profile("init")
+@Profile("init-judd")
 public class JuddCourseGenerator implements CourseCache {
 
     private final SessionFactory sessionFactory;

@@ -1,4 +1,4 @@
-package com.futuredyme.Sandbox.CoreTypes;
+package com.futuredyme.Sandbox.JuddGenerators;
 
 import com.futuredyme.Data.Generic.Party.OrganizationType;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyRelationshipType;
@@ -8,6 +8,10 @@ import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.InteractionBasedValidation;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskType;
+import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
+import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
+import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
+import com.futuredyme.Sandbox.CoreTypes.ServiceConstants;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
@@ -20,7 +24,7 @@ import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.*;
 
 
 @Component
-@Profile("init")
+@Profile("init-judd")
 public class InitializeTypes {
 
     private final SessionFactory sessionFactory;

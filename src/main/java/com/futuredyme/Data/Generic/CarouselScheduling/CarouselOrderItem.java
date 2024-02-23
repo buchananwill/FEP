@@ -22,13 +22,7 @@ import java.util.Objects;
                         name = "carouselOrder.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id"),
-                                @NamedAttributeNode(value = "serviceUser", subgraph = "serviceUser.subgraph")
-                        }
-                ),
-                @NamedSubgraph(
-                        name = "serviceUser.subgraph",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "id")
+                                @NamedAttributeNode(value = "serviceUser")
                         }
                 ),
                 @NamedSubgraph(
@@ -89,9 +83,11 @@ public class CarouselOrderItem {
     /**
      * Preference Position is one-indexed.
      * */
+    @Column(name = "preference_position")
     private int preferencePosition;
     private boolean active;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
+    @JoinColumn(name = "assigned_carousel_option_id")
     private CarouselOption assignedCarouselOption;
 
     public Integer getId() {

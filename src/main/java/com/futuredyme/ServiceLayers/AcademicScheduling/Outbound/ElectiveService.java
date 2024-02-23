@@ -54,7 +54,7 @@ public class ElectiveService {
 
             RootGraph<WorkProjectSeriesSchema> cycleSchemaRootGraph = session.createEntityGraph(WorkProjectSeriesSchema.class, "ServiceProductCycleSchemaAndServiceProductType");
 
-            Map<UUID, WorkProjectSeriesSchema> idMap = session.createNamedQuery("ServiceProductCycleSchema.findByIdSet", WorkProjectSeriesSchema.class)
+            Map<UUID, WorkProjectSeriesSchema> idMap = session.createNamedQuery(WorkProjectSeriesSchema.WORK_PROJECT_SERIES_SCHEMA_FIND_BY_ID_SET, WorkProjectSeriesSchema.class)
                     .setEntityGraph(cycleSchemaRootGraph, GraphSemantic.FETCH)
                     .setParameter("idSet", serviceProductSeriesSchemaUuidSet)
                     .stream().collect(Collectors.toMap(

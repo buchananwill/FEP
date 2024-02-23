@@ -1,8 +1,7 @@
 package com.futuredyme.Sandbox.CycleWorkshopGenerators;
 
-import com.futuredyme.Sandbox.CoreTypes.InitializeTypes;
+import com.futuredyme.Sandbox.JuddGenerators.InitializeTypes;
 import com.futuredyme.Sandbox.JuddGenerators.JuddVenueAssetCreation;
-import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.CustomerOrderDto;
 import jakarta.annotation.PostConstruct;
 import org.hibernate.Session;

@@ -6,12 +6,12 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Profile;
 
-@SpringBootApplication
+
+@SpringBootApplication(scanBasePackages = "com.futuredyme")
 @Profile("multiThreadBuild")
 public class TimetableMultiBuilderApp {
     public static void main(String[] args) {
         SpringApplication applicationContext = new  SpringApplication(TimetableMultiBuilderApp.class);
-
 
         ConfigurableApplicationContext runningApp = applicationContext.run(args);
 

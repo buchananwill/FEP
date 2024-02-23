@@ -13,7 +13,7 @@ import java.util.Properties;
 
 
 @Configuration
-@Profile({"update-workshop"})
+@Profile({"update-workshop, update, multiThreadBuild"})
 public class EntityManagerFactoryConfig {
 
     @Bean

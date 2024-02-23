@@ -51,6 +51,7 @@ public class Carousel implements Comparable<Carousel>, Nameable {
 
     /** Carousel Ordinal is one-indexed
      * */
+    @Column(name = "carousel_ordinal")
     private Integer carouselOrdinal;
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
@@ -58,6 +59,7 @@ public class Carousel implements Comparable<Carousel>, Nameable {
     private CarouselGroup carouselGroup;
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "knowledge_level_id")
     private KnowledgeLevel knowledgeLevel;
 
     public CarouselGroup getCarouselGroup() {

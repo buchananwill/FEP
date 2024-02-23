@@ -21,7 +21,7 @@ import java.util.stream.Stream;
 import static com.futuredyme.ServiceLayers.Database.Hibernate.Create.persistEntityList;
 
 @Component
-@Profile("init")
+@Profile("init-judd")
 public class JuddVenueAssetCreation {
 
     private final SessionFactory sessionFactory;

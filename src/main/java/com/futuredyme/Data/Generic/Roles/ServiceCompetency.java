@@ -38,7 +38,7 @@ public class ServiceCompetency {
         return workTaskType;
     }
 
-    public ServiceCompetency setServiceProductType(WorkTaskType workTaskType) {
+    public ServiceCompetency setWorkTaskType(WorkTaskType workTaskType) {
         this.workTaskType = workTaskType;
         return this;
     }

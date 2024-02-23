@@ -31,7 +31,7 @@ import static com.futuredyme.ServiceLayers.Database.Hibernate.Create.persistEnti
 
 
 @Component
-@Profile("init")
+@Profile("init-judd")
 public class JuddTeachersGenerator {
 
     private final SessionFactory sessionFactory;
@@ -133,7 +133,7 @@ public class JuddTeachersGenerator {
                 ).toList();
 
         providerRoleList.forEach(providerPartyRole -> providerPartyRole.getServiceCompetencies().add(
-                new ServiceCompetency(providerPartyRole)
+                new ServiceCompetency(providerPartyRole).setWorkTaskType(workTaskType)
         ));
 
         responseObject.getEmploymentRelationships().addAll(principleEmployerRelationships);

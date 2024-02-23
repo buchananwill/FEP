@@ -74,15 +74,19 @@ public class WorkTaskType {
     private Long id;
     @ManyToOne(optional = false, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @NotAudited
+    @JoinColumn(name = "service_category_id")
     private ServiceCategory serviceCategory;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @NotAudited
+    @JoinColumn(name = "knowledge_domain_id")
     private KnowledgeDomain knowledgeDomain;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @NotAudited
+    @JoinColumn(name = "knowledge_level_id")
     private KnowledgeLevel knowledgeLevel;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @NotAudited
+    @JoinColumn(name = "validation_type_id")
     private ValidationType validationType;
 
     @Column(name = "duration_in_cycle_subspans", nullable = false)

@@ -91,12 +91,12 @@ public class Find {
 
     }
 
-    public static Map<WorkTaskType, Set<WorkProjectSeriesSchema>> findServiceProductSchemasByServiceProductType(Session openSession, Set<WorkTaskType> subjectProductTypeSet) {
+    public static Map<WorkTaskType, Set<WorkProjectSeriesSchema>> findServiceProductSchemasByServiceProductType(Session openSession, Set<WorkTaskType> waskTaskSeriesTypeSet) {
         Map<WorkTaskType, Set<WorkProjectSeriesSchema>> productTypeSetMap = new HashMap<>();
 
         RootGraph<WorkProjectSeriesSchema> cycleSchemaRootGraph = openSession.createEntityGraph(WorkProjectSeriesSchema.class, WorkProjectSeriesSchema.GRAPH);
-        Query<WorkProjectSeriesSchema> namedQuery = openSession.createNamedQuery("ServiceProductCycleSchema.findByServiceProductType", WorkProjectSeriesSchema.class);
-        namedQuery.setParameter("workTaskSeriesTypeSet", subjectProductTypeSet);
+        Query<WorkProjectSeriesSchema> namedQuery = openSession.createNamedQuery(WorkProjectSeriesSchema.WORK_PROJECT_SERIES_SCHEMA_FIND_BY_SERVICE_PRODUCT_TYPE, WorkProjectSeriesSchema.class);
+        namedQuery.setParameter("workTaskSeriesTypeSet", waskTaskSeriesTypeSet);
         namedQuery.setEntityGraph(cycleSchemaRootGraph, GraphSemantic.LOAD);
         namedQuery.getResultList()
                 .forEach(workProjectSeriesSchema -> {

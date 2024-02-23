@@ -4,9 +4,7 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import com.futuredyme.Data.Generic.ServiceScheduling.WorkProjectSeries;
 
-import java.util.Objects;
-import java.util.Set;
-import java.util.TreeSet;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class CycleTessellatable implements CanTessellate<CycleFactory, CycleWorkerGrouping> {
@@ -36,7 +34,12 @@ public class CycleTessellatable implements CanTessellate<CycleFactory, CycleWork
 
     @Override
     public Set<Worker<CycleFactory, CycleWorkerGrouping>> getShape() {
-        return workProjectSeries.getAllCycleSubspans().stream().map(CycleWorker::new).collect(Collectors.toCollection(TreeSet::new));
+        Comparator<CycleWorker> cycleWorkerComparator = Comparator.comparing(CycleWorker::getCycleSubSpan);
+        TreeSet<CycleWorker> cycleWorkers = new TreeSet<>(cycleWorkerComparator);
+        LinkedHashSet<Worker<CycleFactory, CycleWorkerGrouping>> workers = new LinkedHashSet<>();
+        workers.addAll(cycleWorkers);
+        workProjectSeries.getAllCycleSubspans().stream().map(CycleWorker::new).forEach(cycleWorkers::add);
+        return workers;
     }
 
     @Override

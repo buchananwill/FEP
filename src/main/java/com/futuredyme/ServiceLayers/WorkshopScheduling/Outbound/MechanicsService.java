@@ -191,7 +191,7 @@ public class MechanicsService {
                         .setName(WorkshopConstants.MECHANIC);
                 session.persist(providerRole);
                 List<WorkTaskType> allWorkTaskTypes = Find.findAllServiceProductTypes(session);
-                List<ServiceCompetency> serviceCompetencyList = allWorkTaskTypes.stream().map(spt -> new ServiceCompetency(providerRole).setCompetencyRating(0F).setServiceProductType(spt)).toList();
+                List<ServiceCompetency> serviceCompetencyList = allWorkTaskTypes.stream().map(spt -> new ServiceCompetency(providerRole).setCompetencyRating(0F).setWorkTaskType(spt)).toList();
                 providerRole.getServiceCompetencies().addAll(serviceCompetencyList);
                 serviceCompetencyList.forEach(session::persist);
                 Find.findAllCycleSubspans(session, 1).stream().map(cs -> new ProviderAvailability(providerRole, cs, AvailabilityCode.FALSE)).forEach(session::persist);

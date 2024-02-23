@@ -133,7 +133,7 @@ public class StudentService {
     public static List<UserRole> getUserPartyRolesByKnowledgeLevel(Session session, KnowledgeLevel knowledgeLevel) {
 
         SelectionQuery<UserRole> userPartyRoles = session.createSelectionQuery("from UserRole upr " +
-                        "join ServiceRequirement sr on sr.userPartyRole = upr " +
+                        "join ServiceRequirement sr on sr.userRole = upr " +
                         "where sr.knowledgeLevel = :knowledgeLevel", UserRole.class)
                 .setParameter("knowledgeLevel", knowledgeLevel);
 

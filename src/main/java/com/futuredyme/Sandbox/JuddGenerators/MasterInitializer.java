@@ -1,11 +1,12 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
-import com.futuredyme.Sandbox.CoreTypes.InitializeTypes;
 import jakarta.annotation.PostConstruct;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 
+@Component
+@Profile("init-judd")
 public class MasterInitializer {
 
 

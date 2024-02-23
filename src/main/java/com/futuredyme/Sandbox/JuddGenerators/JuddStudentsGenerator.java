@@ -34,7 +34,7 @@ import java.util.stream.Collectors;
 import static com.futuredyme.ServiceLayers.Database.Hibernate.Create.persistEntityList;
 
 @Component
-@Profile("init")
+@Profile("init-judd")
 public class JuddStudentsGenerator {
 
     private final SessionFactory sessionFactory;

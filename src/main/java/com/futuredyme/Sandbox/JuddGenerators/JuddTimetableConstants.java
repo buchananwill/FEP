@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 @Component
-@Profile("init")
+@Profile("init-judd")
 public class JuddTimetableConstants {
 
     private final SessionFactory sessionFactory;
