@@ -1,44 +1,47 @@
 package com.futuredyme.Algorithms.QueueTree;
 
-import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Algorithms.HungarianAuction.Auction.AuctionHouse;
 import com.futuredyme.Algorithms.HungarianAuction.Auction.FixedQueueAuctionHouse;
-import com.futuredyme.Algorithms.HungarianAuction.TaskElements.*;
-import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
-import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskBatch;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
+import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerPool;
-import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
 import java.time.LocalTime;
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
 
 public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>, B extends GenericBuildMetric<T,W>> {
     private final AuctionHouse<T,W> auctionHouse = new FixedQueueAuctionHouse<>();
     private final Deque<TaskBatch<T,W>> forwardsQueue;
     private final Deque<TaskBatch<T,W>> backwardsQueue = new ArrayDeque<>();
-    private final Map<TaskBatch<T,W>, TessellationBox<T,W>> batchToBoxMap;
-    private boolean useDomainProxies = true;
-
+    private final WorkerPoolManager<T, W> workerPoolManager;
     private final List<Integer> queueProgress = new ArrayList<>();
+    private final BuildMetricExtractor<T,W, B> buildMetricExtractor;
+    private boolean useDomainProxies = true;
+    private int loopCounter = 0;
+    public PreComputedQueueProcessor(TaskQueueBuilder<T,W> taskQueueBuilder, BuildMetricExtractor<T, W, B> buildMetricExtractor) {
+        this.forwardsQueue = taskQueueBuilder.getTaskBatchForwardsDeque();
+        this.workerPoolManager = taskQueueBuilder.getWorkerPoolManager();
+
+        this.buildMetricExtractor = buildMetricExtractor;
+    }
+
+    public boolean isUseDomainProxies() {
+        return useDomainProxies;
+    }
+
+    public void setUseDomainProxies(boolean useDomainProxies) {
+        this.useDomainProxies = useDomainProxies;
+    }
 
     public B getBuildMetric() {
         return buildMetricExtractor.getBuildMetric();
-    }
-
-    private final BuildMetricExtractor<T,W, B> buildMetricExtractor;
-
-
-    private int loopCounter = 0;
-
-
-    public PreComputedQueueProcessor(TaskQueueBuilder<T,W> taskQueueBuilder, BuildMetricExtractor<T, W, B> buildMetricExtractor) {
-        this.forwardsQueue = taskQueueBuilder.getTaskBatchForwardsDeque();
-        this.batchToBoxMap = taskQueueBuilder.getBatchToBoxMap();
-
-        this.buildMetricExtractor = buildMetricExtractor;
     }
 
     /**
@@ -94,7 +97,7 @@ public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends Work
                 int undoCounter = 0;
                 while (!backwardsQueue.isEmpty() && undoCounter < undoTarget) {
                     TaskBatch<T,W> poll = backwardsQueue.poll();
-                    batchToBoxMap.get(poll).notifyFullStack();
+                    workerPoolManager.notifyWorkerPoolSource(poll);
                     forwardsQueue.push(poll);
                     undoCounter++;
                 }
@@ -116,7 +119,7 @@ public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends Work
         } else {
             forwardsQueue.push(previousBatch);
         }
-        batchToBoxMap.get(previousBatch).notifyFullStack();
+        workerPoolManager.notifyWorkerPoolSource(previousBatch);
         return processForwards;
     }
 
@@ -129,38 +132,25 @@ public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends Work
         } else {
             forwardsQueue.push(nextBatch);
         }
-        batchToBoxMap.get(nextBatch).notifyFullStack();
+        workerPoolManager.notifyWorkerPoolSource(nextBatch);
         return processForwards;
     }
 
 
     private boolean allocateNextBatch(TaskBatch<T,W> nextBatch) {
 
-        TessellationBox<T, W> personMultiLayerCycleBox = batchToBoxMap.get(nextBatch);
+        WorkerPool<T, W> cycleFactoryWorkerPool = workerPoolManager.getWorkerPool(nextBatch);
 
-        // 2. Workers
-        WorkerPool<T,W> cycleFactoryWorkerPool = getCycleFactoryWorkerPool(personMultiLayerCycleBox);
+        if (buildMetricExtractor.getTotalAllocationLoops() == 1 && cycleFactoryWorkerPool.countAvailableWorkers() == 0)
+            throw new IllegalStateException("Why no workers?");
 
         // Holding the auction.
         Auction.AuctionState auctionState = this.auctionHouse.createNextAuction(cycleFactoryWorkerPool, nextBatch, useDomainProxies);
-
 
         // Here is where we handle a auction that failed.
         return auctionState == Auction.AuctionState.SUCCESS;
     }
 
-
-
-    @NotNull
-    private WorkerPool<T,W> getCycleFactoryWorkerPool(TessellationBox<T,W> tessellationBox) {
-        Set<Worker<T,W>> unMappedWorkersFullHierarchy = tessellationBox.getUnMappedWorkersFullHierarchy();
-        Set<WorkerDomain<T,W>> tessellationBoxDomains = tessellationBox.getDomains();
-        WorkerPool<T,W> cycleFactoryWorkerPool = new WorkerPool<>(unMappedWorkersFullHierarchy);
-        cycleFactoryWorkerPool.setDomains(tessellationBoxDomains);
-        if (buildMetricExtractor.getTotalAllocationLoops() == 1 && cycleFactoryWorkerPool.countAvailableWorkers() == 0)
-            throw new IllegalStateException("Why no workers?");
-        return cycleFactoryWorkerPool;
-    }
 
 }
 

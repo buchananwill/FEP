@@ -1,7 +1,7 @@
 package com.futuredyme.Algorithms.HungarianAuction.Combinatorials;
 
 public class ExhaustiveNumericalCombinatorial {
-    public int getElements() {
+    public int getElementsCount() {
         return elements;
     }
 

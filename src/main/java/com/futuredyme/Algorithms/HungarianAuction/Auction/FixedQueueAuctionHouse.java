@@ -52,7 +52,8 @@ public class FixedQueueAuctionHouse<T extends TaskSource<T,W>, W extends WorkerG
         for (TaskRequest<T,W> tTaskRequest : preMadeTaskBatch.getTasks()) {
             TaskSource<T,W> taskSource = tTaskRequest.getTaskSource();
             Set<WorkerDomain<T,W>> unusedDomains = taskSource.getUnusedDomains();
-            unusedDomainsInThisFactoryBatch.addAll(unusedDomains);
+            // TODO add an option to ignore domains entirely?
+            if (unusedDomains != null) unusedDomainsInThisFactoryBatch.addAll(unusedDomains);
         }
         WorkerPool<T,W> poolForThisAuction = null;
 
@@ -133,10 +134,12 @@ public class FixedQueueAuctionHouse<T extends TaskSource<T,W>, W extends WorkerG
     private static <T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> void revokeAssignment(Assignment<T, W> assignment) {
         WorkerGrouping<T,W> workerGrouping = assignment.workerGrouping();
         TaskSource<T,W> taskSource = assignment.task().getTaskSource();
-        if (workerGrouping instanceof DomainProxy<T,W> domainProxy) {
-            workerGrouping = domainProxy.getOptimalWorkerGrouping(assignment.task());
-        }
-        taskSource.recallWorkerGrouping(workerGrouping, assignment.task());
+        W unboxedWorkerGrouping = workerGrouping.unboxWorkerGrouping(assignment.task());
+        // Replaced type cast with unboxing.
+//        if (workerGrouping instanceof DomainProxy<T,W> domainProxy) {
+//            workerGrouping = domainProxy.getOptimalWorkerGrouping(assignment.task());
+//        }
+        taskSource.recallWorkerGrouping(unboxedWorkerGrouping, assignment.task());
     }
 
     @Override

@@ -1,0 +1,31 @@
+package com.futuredyme.Data.Generic.MetaData.Relationships;
+
+
+import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
+
+import java.util.List;
+
+/**
+ * Should always include a unique constraint across the parent and child fields.<br>
+ * If children may only be part of a single tree, the constraint on child and depth is also required. <br>
+ * */
+public interface Closure<N extends ClosureNode<N, C>, C extends Closure<N, C>> extends LongIdentifiable {
+    N getChild();
+
+    void setChild(N assetChild);
+
+    Integer getDepth();
+
+    Float getWeighting();
+
+    void setDepth(Integer depth);
+
+    N getParent();
+
+    void setParent(N assetParent);
+
+
+    List<N> getNodes();
+
+
+}

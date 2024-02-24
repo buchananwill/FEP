@@ -127,8 +127,8 @@ public class WorkerPool<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>
         return Objects.hash(id);
     }
 
-    public boolean addValidWorkerGroupings(Set<WorkerGrouping<T,W>> lessonTimeWorkers) {
-        return validWorkerGroupings.addAll(lessonTimeWorkers);
+    public boolean addValidWorkerGroupings(Set<WorkerGrouping<T,W>> workerGroupingSet) {
+        return validWorkerGroupings.addAll(workerGroupingSet);
     }
 
     public void setDomains(Set<WorkerDomain<T,W>> tessellationBoxDomains) {

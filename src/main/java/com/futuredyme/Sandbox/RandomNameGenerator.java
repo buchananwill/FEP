@@ -1,10 +1,17 @@
 package com.futuredyme.Sandbox;
-import com.futuredyme.GenericData.PhysicalEntities.Party.PersonName;
+import com.futuredyme.Data.Generic.Party.PersonName;
 import org.hibernate.Session;
 
 import java.util.*;
 
 public class RandomNameGenerator {
+
+    public static void accept(Session session) {
+        List<String> names = new ArrayList<>(FIRST_NAMES);
+        names.addAll(LAST_NAMES);
+        names.stream().map(PersonName::new).forEach(session::persist);
+    }
+
     private static final List<String> FIRST_NAMES = Arrays.asList(
             "Mohammed", "Juan", "Olivia", "Sofia", "Ethan", "Emma", "Satoshi", "Aiden", "Fatima",
             "Chloe", "Arjun", "Isabella", "Levi", "Mia", "Jing", "Alexander", "Aaliyah", "Liam",
@@ -50,6 +57,16 @@ public class RandomNameGenerator {
         this.lastNames = initializeNames(nameStringList);
         useEntityMap = true;
         fromPersonName.forEach(personName -> personNameEntityMap.put(personName.toString(), personName));
+        this.firstNames.stream().filter(nameEntry -> !personNameEntityMap.containsKey(nameEntry.name)).forEach(nameEntry -> {
+            PersonName personName = new PersonName(nameEntry.getName());
+            openSession.persist(personName);
+            personNameEntityMap.put(personName.toString(), personName);
+        });
+        this.lastNames.stream().filter(nameEntry -> !personNameEntityMap.containsKey(nameEntry.name)).forEach(nameEntry -> {
+            PersonName personName = new PersonName(nameEntry.getName());
+            openSession.persist(personName);
+            personNameEntityMap.put(personName.toString(), personName);
+        });
     }
 
     public String getNextName() {
@@ -88,9 +105,12 @@ public class RandomNameGenerator {
 
     private List<NameEntry> initializeNames(List<String> names) {
         List<NameEntry> nameEntries = new ArrayList<>();
+        Set<String> addedNames = new HashSet<>(names);
         for (String name : names) {
             nameEntries.add(new NameEntry(name));
         }
+        FIRST_NAMES.stream().filter(o -> !addedNames.contains(o)).map(NameEntry::new).forEach(nameEntries::add);
+        LAST_NAMES.stream().filter(o -> !addedNames.contains(o)).map(NameEntry::new).forEach(nameEntries::add);
         return nameEntries;
     }
 

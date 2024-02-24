@@ -1,0 +1,221 @@
+package com.futuredyme.Data.Generic.ServiceScheduling.Schema;
+
+
+import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleWorkerGrouping;
+import com.futuredyme.Data.Domain.EducationScheduling.School.AllocationType;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskType;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
+import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.stream.Stream;
+
+@NamedEntityGraph(
+        name = WorkProjectSeriesSchema.GRAPH,
+        attributeNodes = {
+                @NamedAttributeNode(value = "workProjectBandwidth"),
+                @NamedAttributeNode(value = "allocationType"),
+                @NamedAttributeNode(value = "userToProviderRatio"),
+                @NamedAttributeNode(value = "workTaskType", subgraph = "workTaskType.subgraph"),
+                @NamedAttributeNode(value = "deliveryAllocations", subgraph = "subgraph.deliveryAllocations")
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "subgraph.deliveryAllocations",
+                        type = DeliveryAllocation.class,
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "workProjectSeriesSchema"),
+                                @NamedAttributeNode(value = "deliveryAllocationSize"),
+                                @NamedAttributeNode(value = "count")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "workTaskType.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "name"),
+                                @NamedAttributeNode(value = "serviceCategory", subgraph = "serviceCategory.subgraph")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "serviceCategory.subgraph",
+                        type = KnowledgeDomain.class,
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "name"),
+                        }
+                )
+
+        }
+)
+@NamedEntityGraph(
+        name = "ServiceProductCycleSchemaAndServiceProductType",
+        attributeNodes = {
+                @NamedAttributeNode(value = "id"),
+                @NamedAttributeNode(value = "workTaskType", subgraph = "workTaskType.Subgraph"),
+                @NamedAttributeNode(value = "name")
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "workTaskType.Subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "name"),
+                                @NamedAttributeNode(value = "id")
+                        }
+                )
+        }
+)
+
+@Entity
+@Table(name = "work_project_series_schema")
+@NamedQueries({
+        @NamedQuery(name = WorkProjectSeriesSchema.WORK_PROJECT_SERIES_SCHEMA_FIND_BY_ID_SET, query = "select s from WorkProjectSeriesSchema s where s.id in :idSet"),
+        @NamedQuery(name = WorkProjectSeriesSchema.WORK_PROJECT_SERIES_SCHEMA_FIND_BY_SERVICE_PRODUCT_TYPE, query = "select s from WorkProjectSeriesSchema s where s.workTaskType in :workTaskSeriesTypeSet")
+})
+@Audited
+public class WorkProjectSeriesSchema {
+
+
+    public static final String GRAPH = "workProjectSeriesSchema";
+    public static final String WORK_PROJECT_SERIES_SCHEMA_FIND_BY_SERVICE_PRODUCT_TYPE = "WorkProjectSeriesSchema.findByWorkTaskType";
+    public static final String WORK_PROJECT_SERIES_SCHEMA_FIND_BY_ID_SET = "WorkProjectSeriesSchema.findByIdSet";
+    @Id
+    private UUID id;
+    private String name;
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
+    @JoinColumn(name = "work_task_type_id")
+    private WorkTaskType workTaskType;
+    @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
+    private List<DeliveryAllocation> deliveryAllocations = new ArrayList<>();
+
+    @Column(name = "work_project_bandwidth")
+    private int workProjectBandwidth = 1;
+    @Column(name = "allocation_type")
+    private AllocationType allocationType = AllocationType.INDEPENDENT;
+    @Column(name = "user_to_provider_ratio")
+    private float userToProviderRatio;
+
+    /**
+     * Constructor for use by application logic, via Builder.
+     */
+    protected WorkProjectSeriesSchema(WorkTaskType workTaskType) {
+        if (workTaskType == null) {
+            throw new IllegalArgumentException("Service Product Type must be provided.");
+        }
+        setWorkTaskType(workTaskType);
+        setId(UUID.randomUUID());
+    }
+
+    /**
+     * Constructor for Hibernate
+     * */
+    protected WorkProjectSeriesSchema() {
+    }
+
+    /**
+     * Returns the Product Category of the ServiceProductCycleSchema immediate Type, which corresponds to the academic subject in general (e.g. Maths)
+     */
+    public KnowledgeDomain getKnowledgeDomain() {
+        return workTaskType.getKnowledgeDomain();
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public List<DeliveryAllocation> getDeliveryAllocations() {
+        return deliveryAllocations;
+    }
+
+    public void setDeliveryAllocations(List<DeliveryAllocation> deliveryAllocations) {
+        this.deliveryAllocations = deliveryAllocations;
+    }
+
+    public AllocationType getAllocationType() {
+        return allocationType;
+    }
+
+    public void setAllocationType(AllocationType allocationType) {
+        this.allocationType = allocationType;
+    }
+
+    /**
+     * Returns the immediate type of the ServiceProductCycleSchema, which corresponds to teaching a specific subject type (e.g. Pure Maths, or Orgnanic Chemistry, distinct from Maths or Chemistry) to a specific year group.
+     */
+    public WorkTaskType getWorkTaskType() {
+        return workTaskType;
+    }
+
+    protected void setWorkTaskType(WorkTaskType serviceType) {
+        this.workTaskType = serviceType;
+
+    }
+
+    public List<EntryToken<CycleFactory, CycleWorkerGrouping>> getAllocationEntryTokens() {
+        return deliveryAllocations.stream().flatMap(deliveryAllocation -> Stream.generate(() -> new EntryToken<CycleFactory, CycleWorkerGrouping>(deliveryAllocation.getSize())).limit(deliveryAllocation.getCount())).toList();
+    }
+
+    public void addDeliveryAllocations(List<Integer> lessonsTokens) {
+        List<DeliveryAllocation> deliveryAllocationList = DeliveryAllocation.convertIntegerListToDeliveryAllocations(lessonsTokens);
+        deliveryAllocationList.forEach(deliveryAllocation -> deliveryAllocation.setCourse(this));
+        this.setDeliveryAllocations(deliveryAllocationList);
+    }
+
+    public int getDeliveryAllocationsPerCycle() {
+        return deliveryAllocations.stream().map(deliveryAllocation -> (deliveryAllocation.getSize() * deliveryAllocation.getCount())).reduce(Integer::sum).orElse(0);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(this.id);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof WorkProjectSeriesSchema workProjectSeriesSchema)) return false;
+        return Objects.equals(id, workProjectSeriesSchema.getId());
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    protected void setId(UUID uuid) {
+        this.id = uuid;
+    }
+
+    @Override
+    public String toString() {
+        return "Course{" + workTaskType + ", allocationTokens=" + deliveryAllocations + '}';
+    }
+
+    public float getUserToProviderRatio() {
+        return userToProviderRatio;
+    }
+
+    public void setUserToProviderRatio(float personToTeacherRatio) {
+        this.userToProviderRatio = personToTeacherRatio;
+    }
+
+    public int getDefaultSchemaBandwidth() {
+        return this.workProjectBandwidth;
+    }
+
+    public void setProviderBandwidth(int lessonBandwidth) {
+        this.workProjectBandwidth = lessonBandwidth;
+    }
+
+    public KnowledgeLevel getKnowledgeLevel() {
+        return workTaskType.getKnowledgeLevel();
+    }
+}

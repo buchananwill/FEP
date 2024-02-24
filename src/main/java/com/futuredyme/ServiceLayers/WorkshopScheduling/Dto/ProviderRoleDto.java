@@ -1,0 +1,45 @@
+package com.futuredyme.ServiceLayers.WorkshopScheduling.Dto;
+
+import com.futuredyme.Data.Generic.Party.Party;
+import com.futuredyme.Data.Generic.Roles.ProviderRole;
+import org.javatozod.GenerateZodSchema;
+
+import java.util.Comparator;
+import java.util.List;
+
+/**
+ * A type of Provider Role
+ * */
+@GenerateZodSchema
+public record ProviderRoleDto(
+        String name,
+        Integer id,
+        String partyName,
+        Integer partyId,
+        Integer knowledgeDomainId,
+        String knowledgeDomainName,
+        List<ServiceCompetencyDto> serviceCompetencyDtoList
+) {
+
+    public static ProviderRoleDto extract(ProviderRole providerRole) {
+        Integer providerId = providerRole.getId();
+        String providerRoleName = providerRole.getName();
+        Party party = providerRole.getParty();
+        String partyName = party.getName();
+        Integer partyId = party.getId();
+        Integer knowledgeDomainId = providerRole.getKnowledgeDomain().getId();
+        String knowledgeDomainName = providerRole.getKnowledgeDomain().getName();
+        List<ServiceCompetencyDto> list = providerRole.getServiceCompetencies().stream().map(ServiceCompetencyDto::new).sorted(Comparator.comparing(ServiceCompetencyDto::serviceProductTypeId)).toList();
+        return new ProviderRoleDto(
+                providerRoleName,
+                providerId,
+                partyName,
+                partyId,
+                knowledgeDomainId,
+                knowledgeDomainName,
+                list
+        );
+    }
+
+
+}

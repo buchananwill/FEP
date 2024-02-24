@@ -1,7 +1,8 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling;
 
-import com.futuredyme.ServiceLayers.AcademicScheduling.DTO.*;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Services.Outbound.*;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.*;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.*;
+
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
@@ -11,9 +12,18 @@ import java.util.List;
 
 @org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api/academic")
-@Profile("update")
+@Profile("update-academic")
 public class RestController {
 
+
+
+    private final StudentService studentService;
+    private final ScheduleService scheduleService;
+    private final ElectiveService electiveService;
+    private final AuthenticationService authenticationService;
+    private final PremisesService premisesService;
+    private final AcademicDataService academicDataService;
+    private final CycleMetricsService cycleMetricsService;
 
 
     public RestController(StudentService studentService, ScheduleService scheduleService, ElectiveService electiveService, AuthenticationService authenticationService, PremisesService premisesService, AcademicDataService academicDataService, CycleMetricsService cycleMetricsService) {
@@ -24,21 +34,8 @@ public class RestController {
         this.premisesService = premisesService;
         this.academicDataService = academicDataService;
         this.cycleMetricsService = cycleMetricsService;
+
     }
-
-    private final StudentService studentService;
-
-    private final ScheduleService scheduleService;
-
-    private final ElectiveService electiveService;
-
-    private final AuthenticationService authenticationService;
-
-    private final PremisesService premisesService;
-
-    private final AcademicDataService academicDataService;
-
-    private final CycleMetricsService cycleMetricsService;
 
 
 

@@ -1,7 +1,8 @@
 plugins {
-    id("org.springframework.boot") version "3.1.5"
+    id("org.springframework.boot") version "3.2.2"
     id("java")
-    id("org.hibernate.orm") version "6.4.0.CR1"
+    id("org.hibernate.orm") version "6.4.3.Final"
+
 }
 
 apply(plugin = "io.spring.dependency-management")
@@ -13,14 +14,26 @@ repositories {
     mavenCentral()
 }
 
+
+
 dependencies {
+    implementation(platform("org.hibernate.orm:hibernate-platform:6.4.3.Final"))
+    implementation("org.apache.poi:poi:5.2.5")
+    implementation("org.apache.poi:poi-ooxml:5.2.5")
+    implementation("org.apache.httpcomponents.client5:httpclient5:5.2.1")
+    implementation("org.apache.logging.log4j:log4j-core:3.0.0-alpha1")
     implementation("org.realityforge.org.jetbrains.annotations:org.jetbrains.annotations:1.7.0")
     implementation("org.jetbrains:annotations:24.0.1")
-    implementation("org.hibernate:hibernate-core:6.3.0.CR1")
-    implementation("org.postgresql:postgresql:42.6.0")
-    implementation("org.apache.logging.log4j:log4j-core:3.0.0-alpha1")
+    implementation("org.hibernate.orm:hibernate-core")
+    implementation("org.hibernate.orm:hibernate-envers")
+    implementation("org.hibernate.orm:hibernate-jpamodelgen")
+    implementation("org.hibernate.orm:hibernate-hikaricp")
     implementation("org.hibernate.validator:hibernate-validator:8.0.1.Final")
-    implementation("org.springframework.boot:spring-boot-starter-web:3.1.2")
+    implementation("org.hibernate.orm:hibernate-jcache")
+    implementation("jakarta.transaction:jakarta.transaction-api")
+    implementation("org.postgresql:postgresql:42.6.0")
+    implementation("org.springframework.boot:spring-boot-starter-web:3.2.1")
+    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("io.jsonwebtoken:jjwt-root:0.11.5")
     implementation("io.jsonwebtoken:jjwt-api:0.11.5")
     implementation("io.jsonwebtoken:jjwt-impl:0.11.5")
@@ -29,21 +42,39 @@ dependencies {
     implementation("io.jsonwebtoken:jjwt-gson:0.11.5")
     implementation("io.jsonwebtoken:jjwt-jackson:0.11.5")
     implementation("io.jsonwebtoken:jjwt:0.9.1")
-    implementation("org.hibernate.orm:hibernate-core:6.3.0.CR1")
+    implementation("org.reflections:reflections:0.10.2")
+
+
+
     testImplementation(platform("org.junit:junit-bom:5.9.2"))
     testImplementation("org.junit.jupiter:junit-jupiter:5.9.2")
 }
 
+
 springBoot {
     buildInfo()
-    mainClass.set("com.futuredyme.MyApplication")
+    mainClass.set("com.futuredyme.WorkshopServer")
 }
-
-
-
-
-
 tasks.test {
     useJUnitPlatform()
 }
+
+val runDtoParser by tasks.registering(JavaExec::class) {
+    group = "custom"
+    description = "Runs DtoParser."
+    mainClass.set("org.javatozod.DtoParser")
+    classpath = sourceSets["main"].runtimeClasspath
+}
+
+
+tasks.withType<JavaCompile> {
+    options.annotationProcessorPath = configurations["annotationProcessor"]
+}
+
+tasks.named("compileJava") {
+    finalizedBy("runDtoParser")
+}
+
+
+
 
