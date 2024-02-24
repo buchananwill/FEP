@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.AcademicScheduling.Outbound;
+package com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.Services;
 
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Party.Person;

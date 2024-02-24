@@ -34,6 +34,8 @@ dependencies {
     implementation("org.postgresql:postgresql:42.6.0")
     implementation("org.springframework.boot:spring-boot-starter-web:3.2.1")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+    implementation("org.springframework.boot:spring-boot-starter-data-rest:3.2.3")
+
     implementation("io.jsonwebtoken:jjwt-root:0.11.5")
     implementation("io.jsonwebtoken:jjwt-api:0.11.5")
     implementation("io.jsonwebtoken:jjwt-impl:0.11.5")
@@ -59,21 +61,21 @@ tasks.test {
     useJUnitPlatform()
 }
 
-val runDtoParser by tasks.registering(JavaExec::class) {
-    group = "custom"
-    description = "Runs DtoParser."
-    mainClass.set("org.javatozod.DtoParser")
-    classpath = sourceSets["main"].runtimeClasspath
-}
+//val runDtoParser by tasks.registering(JavaExec::class) {
+//    group = "custom"
+//    description = "Runs DtoParser."
+//    mainClass.set("org.javatozod.DtoParser")
+//    classpath = sourceSets["main"].runtimeClasspath
+//}
 
 
 tasks.withType<JavaCompile> {
     options.annotationProcessorPath = configurations["annotationProcessor"]
 }
 
-tasks.named("compileJava") {
-    finalizedBy("runDtoParser")
-}
+//tasks.named("compileJava") {
+//    finalizedBy("runDtoParser")
+//}
 
 
 

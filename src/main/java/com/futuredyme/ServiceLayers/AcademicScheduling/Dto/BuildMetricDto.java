@@ -1,5 +1,7 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Dto;
 
+import org.javatozod.GenerateZodSchema;
+
 import java.io.Serializable;
 import java.util.List;
 import java.util.Objects;
@@ -8,6 +10,7 @@ import java.util.UUID;
 /**
  * DTO for {@link com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.BuildMetric}
  */
+@GenerateZodSchema
 public class BuildMetricDto implements Serializable {
     private final UUID id;
     private final String finalState;

@@ -5,7 +5,7 @@ import com.futuredyme.Data.Generic.WorkScheduling.Repositories.WorkTaskTypeRepos
 import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.CycleDto;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.CycleSubspanDto;
-import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.ServiceProductTypeDto;
+import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.WorkTaskTypeDto;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.springframework.context.annotation.Profile;
@@ -31,8 +31,8 @@ public class WorkshopService {
 
 
 
-    public List<ServiceProductTypeDto> getAllServiceProductTypes() {
-        return workTaskTypeRepository.findAll().stream().map(ServiceProductTypeDto::new).toList();
+    public List<WorkTaskTypeDto> getAllServiceProductTypes() {
+        return workTaskTypeRepository.findAll().stream().map(WorkTaskTypeDto::new).toList();
 
 //        try (Session session = sessionFactory.openSession()) {
 //            List<WorkTaskType> allWorkTaskTypes = HibernateFind.findAllServiceProductTypes(session);

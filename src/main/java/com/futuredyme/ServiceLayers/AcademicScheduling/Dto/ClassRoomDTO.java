@@ -1,5 +1,8 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Dto;
 
+import org.javatozod.GenerateZodSchema;
+
+@GenerateZodSchema
 public class ClassRoomDTO {
 
     String uuid;

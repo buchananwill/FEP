@@ -13,7 +13,7 @@ import java.util.Properties;
 
 
 @Configuration
-@Profile({"update-workshop, update, multiThreadBuild"})
+@Profile(value = {"update-workshop", "update-academic", "multiThreadBuild"})
 public class EntityManagerFactoryConfig {
 
     @Bean

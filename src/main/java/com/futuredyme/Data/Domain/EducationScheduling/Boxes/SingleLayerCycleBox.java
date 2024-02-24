@@ -52,9 +52,7 @@ public class SingleLayerCycleBox extends AbstractCycleBox {
         return cyclesAtThisLevel.isEmpty() ? Set.of() : Collections.unmodifiableSet(cyclesAtThisLevel);
     }
 
-    public PartyRole getOwner() {
-        return owner;
-    }
+
 
     public SingleLayerCycleBox setOwner(UserRole owner) {
         this.owner = owner;

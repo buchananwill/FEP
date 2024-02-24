@@ -1,7 +1,10 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Dto;
 
+import org.javatozod.GenerateZodSchema;
+
 import java.util.ArrayList;
 import java.util.List;
+
 
 public class ScheduleInstance {
     List<String> headerLabels = new ArrayList<>();

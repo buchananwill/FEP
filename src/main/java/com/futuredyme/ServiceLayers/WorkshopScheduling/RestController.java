@@ -1,10 +1,10 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling;
 
+import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.Services.*;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.ProductComponentStateDto;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.AssetDto;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.WorkTaskDto;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.*;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.*;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.*;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound.*;
 import org.springframework.context.annotation.Profile;
@@ -125,7 +125,7 @@ public class RestController {
     }
 
     @GetMapping(value = "/service-product-types")
-    public List<ServiceProductTypeDto> getAllServiceProductTypes() {
+    public List<WorkTaskTypeDto> getAllServiceProductTypes() {
         return workshopService.getAllServiceProductTypes();
     }
 

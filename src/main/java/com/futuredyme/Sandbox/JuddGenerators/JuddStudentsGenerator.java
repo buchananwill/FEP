@@ -21,7 +21,7 @@ import com.futuredyme.Sandbox.RandomElectiveSubjects;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
 import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.StudentService;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.Services.StudentService;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;

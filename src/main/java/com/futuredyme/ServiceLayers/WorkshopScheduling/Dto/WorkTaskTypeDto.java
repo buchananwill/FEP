@@ -11,20 +11,20 @@ import java.io.Serializable;
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 @GenerateZodSchema
-public record ServiceProductTypeDto(String name,
-                                    Long id,
-                                    String serviceCategoryName,
-                                    Integer serviceCategoryId,
-                                    String serviceCategoryKnowledgeDomainDescriptor,
-                                    String knowledgeDomainName,
-                                    Integer knowledgeDomainId,
-                                    String serviceCategoryKnowledgeLevelDescriptor,
-                                    String knowledgeLevelName,
-                                    Integer knowledgeLevelLevelOrdinal,
-                                    Integer knowledgeLevelId,
-                                    String deliveryValidationTypeName,
-                                    Integer deliveryValidationTypeId) implements Serializable {
-    public ServiceProductTypeDto(String name, Long id, String serviceCategoryName, Integer serviceCategoryId, String serviceCategoryKnowledgeDomainDescriptor, String knowledgeDomainName, Integer knowledgeDomainId, String serviceCategoryKnowledgeLevelDescriptor, String knowledgeLevelName, Integer knowledgeLevelLevelOrdinal, Integer knowledgeLevelId, String deliveryValidationTypeName, Integer deliveryValidationTypeId) {
+public record WorkTaskTypeDto(String name,
+                              Long id,
+                              String serviceCategoryName,
+                              Integer serviceCategoryId,
+                              String serviceCategoryKnowledgeDomainDescriptor,
+                              String knowledgeDomainName,
+                              Integer knowledgeDomainId,
+                              String serviceCategoryKnowledgeLevelDescriptor,
+                              String knowledgeLevelName,
+                              Integer knowledgeLevelLevelOrdinal,
+                              Integer knowledgeLevelId,
+                              String deliveryValidationTypeName,
+                              Integer deliveryValidationTypeId) implements Serializable {
+    public WorkTaskTypeDto(String name, Long id, String serviceCategoryName, Integer serviceCategoryId, String serviceCategoryKnowledgeDomainDescriptor, String knowledgeDomainName, Integer knowledgeDomainId, String serviceCategoryKnowledgeLevelDescriptor, String knowledgeLevelName, Integer knowledgeLevelLevelOrdinal, Integer knowledgeLevelId, String deliveryValidationTypeName, Integer deliveryValidationTypeId) {
         this.name = name;
         this.id = id;
         this.serviceCategoryName = serviceCategoryName;
@@ -40,7 +40,7 @@ public record ServiceProductTypeDto(String name,
         this.deliveryValidationTypeId = deliveryValidationTypeId;
     }
 
-    public ServiceProductTypeDto(WorkTaskType workTaskType) {
+    public WorkTaskTypeDto(WorkTaskType workTaskType) {
         this(
                 workTaskType.getName(),
                 workTaskType.getId(),

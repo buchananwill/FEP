@@ -1,29 +1,35 @@
 package org.javatozod;
 
 
-import org.apache.poi.ss.formula.functions.T;
+import jakarta.annotation.PostConstruct;
 import org.jetbrains.annotations.NotNull;
 import org.reflections.Reflections;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.stream.Collectors;
 
+@Component
+@Profile(value = {"init-judd", "update-academic"})
 public class DtoParser {
 
     private static final Logger dtoParserLogger = LoggerFactory.getLogger(DtoParser.class);
 
     private static final Path outputDirectory = Paths.get("src", "ZodSchemas");
 
-    private static final Path FRONT_END_DTO_DIRECTORY = Paths.get("D:\\Coding\\rm-cycles-prototype\\app\\api\\dtos");
+    private final String ZOD_PATH = System.getenv("ZOD_OUTPUT");
+    private final Path FRONT_END_DTO_DIRECTORY = Paths.get(ZOD_PATH);
     public static final String IMPORT_Z_FROM_ZOD = "import { z } from 'zod';\n";
     public static final String IMPORT_FROM_ZOD_MODS = "import { %s } from '../zod-mods';\n";
 
@@ -43,18 +49,22 @@ public class DtoParser {
               );
               """;
 
+    public DtoParser() {
+    }
 
-    public static void main(String[] args) {
+    @PostConstruct
+    public void init() {
         try {
             Files.createDirectories(FRONT_END_DTO_DIRECTORY);
             parseDtoRecords();
+
         } catch (IOException e) {
             dtoParserLogger.error("Error during Dto parsing", e);
             throw new RuntimeException(e);
         }
     }
 
-    public static void parseDtoRecords() throws IOException {
+    public void parseDtoRecords() throws IOException {
         // Pseudocode for generating a Zod schema from a Java DTO
         for (Class<?> dtoClass : findAnnotationsIn("com.futuredyme.ServiceLayers")) {
             StringBuilder tsCode = new StringBuilder();
@@ -99,17 +109,22 @@ public class DtoParser {
                 tsCode.insert(0, Templates.SELECTIVE_LISTENERS_IMPORT);
             }
 
-            try {
-                writeFile(String.format("%s.ts", schemaName), tsCode.toString());
-            } catch (IOException e) {
-                dtoParserLogger.error(String.format("Error while attempting to write output file: %s", e.getMessage()));
-                throw new RuntimeException(e);
-            }
+            writeToFile(schemaName, tsCode.toString());
+
         }
 
     }
 
-    private static String checkFieldsForSelectiveContextListeners(Class<?> dtoClass) {
+    private void writeToFile(String schemaName, String tsCode) {
+        try {
+            writeFile(String.format("%s.ts", schemaName), tsCode);
+        } catch (IOException e) {
+            dtoParserLogger.error(String.format("Error while attempting to write output file: %s", e.getMessage()));
+            throw new RuntimeException(e);
+        }
+    }
+
+    private String checkFieldsForSelectiveContextListeners(Class<?> dtoClass) {
         Set<Field> annotationsIn = findAnnotationsIn(dtoClass);
         if (annotationsIn.isEmpty()) {
         return "";
@@ -131,7 +146,7 @@ public class DtoParser {
 
     }
 
-    private static String constructFieldType(Field field, Set<String> extraImport) {
+    private String constructFieldType(Field field, Set<String> extraImport) {
         String fieldType = field.getType().getSimpleName();
         if (fieldType.equalsIgnoreCase("list")) {
             return getListSchemaShape(field, extraImport);
@@ -142,7 +157,7 @@ public class DtoParser {
         } else return getNonCollectionFieldType(extraImport, fieldType);
     }
 
-    private static String getNonCollectionFieldType(Set<String> extraImport, String fieldType) {
+    private String getNonCollectionFieldType(Set<String> extraImport, String fieldType) {
         String lowerCaseFieldType = fieldType.toLowerCase();
         switch (lowerCaseFieldType) {
             case "long", "integer", "double", "float", "string", "boolean", "int" -> {
@@ -160,12 +175,12 @@ public class DtoParser {
         }
     }
 
-    private static String getDayOfWeekField(Set<String> extraImports) {
+    private String getDayOfWeekField(Set<String> extraImports) {
         extraImports.add(String.format(IMPORT_FROM_ZOD_MODS, Z_DAY_OF_WEEK));
         return String.format("%s", Z_DAY_OF_WEEK);
     }
 
-    private static String getUuidField() {
+    private String getUuidField() {
         return "z.string().uuid()";
     }
 
@@ -186,7 +201,7 @@ public class DtoParser {
         }
     }
 
-    public static void writeFile(String filename, String content) throws IOException {
+    public void writeFile(String filename, String content) throws IOException {
         // Define the path where the file should be written
         // This example writes to the current working directory. Adjust the path as needed.
         Path filePath = FRONT_END_DTO_DIRECTORY.resolve(filename);
@@ -196,13 +211,13 @@ public class DtoParser {
     }
 
 
-    private static String getListSchemaShape(Field field, Set<String> extraImport) {
+    private String getListSchemaShape(Field field, Set<String> extraImport) {
         String schemaName = extractGenericFieldTypeName(field, extraImport);
         extraImport.add(getSchemaImportStatement(schemaName));
         return String.format("z.array(%s)", schemaName);
     }
 
-    public static String extractGenericFieldTypeName(Field field, Set<String> extraImport) {
+    public String extractGenericFieldTypeName(Field field, Set<String> extraImport) {
         String genericTypeName = field.getGenericType().getTypeName();
         int lastDotIndex = genericTypeName.lastIndexOf(".");
         int lastAngleBracketIndex = genericTypeName.lastIndexOf(">");
@@ -218,32 +233,32 @@ public class DtoParser {
         throw new IllegalArgumentException(String.format("Could not find simple type name: %s", genericTypeName));
     }
 
-    private static String getSchemaField(String fieldType, Set<String> extraImport) {
+    private String getSchemaField(String fieldType, Set<String> extraImport) {
         String schemaName = getSchemaName(fieldType);
         extraImport.add(getSchemaImportStatement(schemaName));
         return schemaName;
     }
 
-    private static String getSchemaImportStatement(String schemaName) {
+    private String getSchemaImportStatement(String schemaName) {
         return String.format(IMPORT_SCHEMA_FROM_CURRENT_DIR, schemaName, schemaName);
     }
 
     @NotNull
-    private static String getSchemaName(String simpleName) {
+    private String getSchemaName(String simpleName) {
         return simpleName + "Schema";
     }
 
 
-    public static Set<Class<?>> findAnnotationsIn(String basePackage) {
+    public Set<Class<?>> findAnnotationsIn(String basePackage) {
         Reflections reflections = new Reflections(basePackage);
         return reflections.getTypesAnnotatedWith(GenerateZodSchema.class);
     }
 
-    public static Set<Field> findAnnotationsIn(Class<?> annotatedClass) {
+    public Set<Field> findAnnotationsIn(Class<?> annotatedClass) {
         return Arrays.stream(annotatedClass.getDeclaredFields()).filter(f -> f.isAnnotationPresent(GenerateSelectiveContextListener.class)).collect(Collectors.toSet());
     }
 
-    public static String getSimpleTypeField(String simpleName) {
+    public String getSimpleTypeField(String simpleName) {
         return simpleName.equals("string") ? "z.string()"
                 : simpleName.equals("boolean") ? "z.boolean()"
                 : "z.number()";

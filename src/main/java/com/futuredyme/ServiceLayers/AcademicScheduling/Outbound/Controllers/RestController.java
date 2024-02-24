@@ -1,8 +1,8 @@
-package com.futuredyme.ServiceLayers.AcademicScheduling;
+package com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.Controllers;
 
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.*;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.*;
 
+import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.Services.*;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
@@ -49,6 +49,8 @@ public class RestController {
         }
 
     }
+
+
 
 
 

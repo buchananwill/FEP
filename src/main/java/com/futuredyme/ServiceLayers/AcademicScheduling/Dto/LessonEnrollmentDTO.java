@@ -1,7 +1,9 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Dto;
 
 import com.futuredyme.Data.Generic.ServiceScheduling.WorkTaskSeriesUnitEnrollment;
+import org.javatozod.GenerateZodSchema;
 
+@GenerateZodSchema
 public record LessonEnrollmentDTO(Long id, String lessonCycleId, Integer periodId, Integer userRoleId) {
     public static LessonEnrollmentDTO extract(WorkTaskSeriesUnitEnrollment workTaskSeriesUnitEnrollment) {
         return new LessonEnrollmentDTO(

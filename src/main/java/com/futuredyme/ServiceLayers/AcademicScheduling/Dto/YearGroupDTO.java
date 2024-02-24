@@ -1,7 +1,10 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Dto;
 
+import org.javatozod.GenerateZodSchema;
+
 import java.util.List;
 
+@GenerateZodSchema
 public class YearGroupDTO {
     private final String academicLevel;
     private final List<StudentDTO> studentDTOList;

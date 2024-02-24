@@ -1,9 +1,11 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Dto;
 
 import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOrderItem;
+import org.javatozod.GenerateZodSchema;
 
 import java.util.Objects;
 
+@GenerateZodSchema
 public final class ElectivePreferenceDTO {
     private final Integer userRoleId;
     private final String courseName;

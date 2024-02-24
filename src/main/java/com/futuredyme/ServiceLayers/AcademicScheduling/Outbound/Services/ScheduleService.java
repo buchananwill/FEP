@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.AcademicScheduling.Outbound;
+package com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.Services;
 
 import com.futuredyme.Data.Generic.Calendar.Schedule;
 import com.futuredyme.Data.Generic.Time.CycleSubspan;

@@ -41,7 +41,7 @@ import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.AllSubjectsContactTim
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.NamedNumberRecord;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.SubjectContactTimeDTO;
 import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.AcademicDataService;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.Services.AcademicDataService;
 import jakarta.annotation.PostConstruct;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;

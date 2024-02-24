@@ -3,10 +3,12 @@ package com.futuredyme.ServiceLayers.AcademicScheduling.Dto;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectSeriesMetric;
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import com.futuredyme.Data.Generic.Time.CycleSubspanGroup;
+import org.javatozod.GenerateZodSchema;
 
 import java.util.List;
 import java.util.Map;
 
+@GenerateZodSchema
 public class LessonCycleMetricDTO {
     // ID of this specific Metric
     private final Integer id;

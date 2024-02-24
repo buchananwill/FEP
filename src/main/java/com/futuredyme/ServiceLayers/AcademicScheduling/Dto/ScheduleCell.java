@@ -1,11 +1,13 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Dto;
 
+import org.javatozod.GenerateZodSchema;
+
 /**
  * 0: Main Cell Item
  * 1: Left-Bottom corner
  * 2: Right-Bottom corner
  * */
-
+@GenerateZodSchema
 public class ScheduleCell {
     String principalValue;
     String leftBottom;
