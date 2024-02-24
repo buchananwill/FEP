@@ -2,6 +2,8 @@ package com.futuredyme.Data.Generic.MetaData.PartyRelationships;
 
 
 import com.futuredyme.Data.Generic.MetaData.CircularHierarchyException;
+import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
+import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
 import com.futuredyme.Data.Generic.Party.Party;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
@@ -15,7 +17,7 @@ import java.util.Set;
  * Due to the use of Hashsets to check for circular hierarchies, entities MUST be persisted to establish their PK, before entering into a relationship.
  */
 @Table(name = "hierarchical_party_relationship", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"parent_party", "child_party", "hierarchical_party_relationship_type", "name"})
+
 })
 @Entity
 public class HierarchicalPartyRelationship {

@@ -130,14 +130,15 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
 
     @Override
     public void update() {
-        if (getBoxConstrainingCycle() == null || (tokenManager.hasNoUnusedTokens() && tokenManager.hasNoPendingTokens())) {
+        if ((tokenManager.hasNoUnusedTokens() && tokenManager.hasNoPendingTokens())) {
             return;
-        }
+        } if (getBoxConstrainingCycle() != null) {
         @SchedulingLogic.SchedulingConstraint("Hard: LessonCycles must allocate within their constraining box.")
         Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> domainsWithAvailability = getBoxConstrainingCycle().getDomainsWithAvailability();
         unusedWorkerDomains.clear();
         unusedWorkerDomains.addAll(domainsWithAvailability);
         unusedWorkerDomains.removeAll(usedDomainMap.values().stream().flatMap(Set::stream).collect(Collectors.toSet()));
+        }
         acquireCostFunctionList();
     }
 
@@ -162,9 +163,11 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
         EntryToken<CycleFactory, CycleWorkerGrouping> entryToken = taskRequest.getEntryToken();
         Set<Worker<CycleFactory, CycleWorkerGrouping>> availableWorkers;
         if (boxToConstrainCycle != null) {
-            availableWorkers = boxToConstrainCycle.getUnMappedWorkersThisLevel();
+            availableWorkers = boxToConstrainCycle.getUnMappedWorkersFullHierarchy();
             if (availableWorkers.containsAll(workerGrouping.getWorkers())) {
                 boxToConstrainCycle.assignWorkerGrouping(workerGrouping, this.cycleTessellatable);
+            } else {
+                throw new IllegalArgumentException("Worker not available for assignment");
             }
         }
         CycleSubspanGroup cycleSubSpanGroup = workerGrouping.unboxWorkerGrouping(taskRequest).getCycleSubspanGroup();
@@ -309,8 +312,12 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
     public void setBoxToConstrainCycle(AbstractCycleBox boxToConstrainCycle) {
         this.boxToConstrainCycle = boxToConstrainCycle;
         if (resourceMonitor != null) this.resourceMonitor.removeObserver(this);
-        setResourceMonitor(boxToConstrainCycle);
-        acquireDomains(boxToConstrainCycle);
+        if (boxToConstrainCycle != null) {
+            setResourceMonitor(boxToConstrainCycle);
+            acquireDomains(boxToConstrainCycle);
+        } else {
+            this.domainConstraint = false;
+        }
     }
 
     public void setResourceMonitor(ResourceMonitor resourceMonitor) {
@@ -332,7 +339,7 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
     public double offerFee(CycleSubspanGroup cycleSubSpanGroup) {
         if (allocationCostCalculator == null) throw new IllegalStateException("Need calculator to return cost!" + this);
         if (allocationCostFunctionList == null) acquireCostFunctionList();
-        if (!lessonTimeIsFeasible(cycleSubSpanGroup)) return Double.POSITIVE_INFINITY;
+        if (!lessonTimeIsDomainFeasible(cycleSubSpanGroup)) return Double.POSITIVE_INFINITY;
         double fee = 0;
         for (AllocationCostFunction function : allocationCostFunctionList) {
             if (function.isActive())
@@ -346,8 +353,9 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
         return fee;
     }
 
-@SchedulingLogic.SchedulingConstraint("Domain usage")
-    private boolean lessonTimeIsFeasible(CycleSubspanGroup candidateTime) {
+@SchedulingLogic.SchedulingConstraint("Domain usage - ignored when managed by a CarouselFactory")
+    private boolean lessonTimeIsDomainFeasible(CycleSubspanGroup candidateTime) {
+        if (!domainConstraint) return true;
         return candidateTime.streamPeriods().allMatch(tP ->
                 unusedWorkerDomains.stream().anyMatch(domain -> domain.workersInThisDomain().contains(new CycleWorker(tP))));
     }

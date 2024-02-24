@@ -68,7 +68,8 @@ public class MultiLayerCycleBox extends AbstractCycleBox implements Tessellation
 
     @Override
     public void notifyFullStack() {
-        super.notifyFullStack();
+        notifyThisLevel();
+        propagateNotifyUpwards();
         if (!childBoxes.isEmpty()) childBoxes.forEach(AbstractCycleBox::propagateNotifyDownwards);
     }
 
@@ -82,17 +83,17 @@ public class MultiLayerCycleBox extends AbstractCycleBox implements Tessellation
      * False == boxes were already aligned.
      * */
     public boolean alignBox(AbstractCycleBox boxToAlign) {
-        if (boxToAlign.getParent()!= null && this.equals(boxToAlign.getParent())) return false;
-        boolean boxAligned = childBoxes.add(boxToAlign);
+        if (!boxToAlign.getParents().isEmpty() && (boxToAlign.getParents().contains(this))) return false;
+        boolean boxAligned = boxToAlign.addParent(this);
         if (boxAligned) {
-            boxToAlign.setParent(this);
+            childBoxes.add(boxToAlign);
         }
         return boxAligned;
     }
     public boolean unAlignBox(TessellationBox<CycleFactory, CycleWorkerGrouping> boxToUnAlign) {
         boolean process = childBoxes.remove(boxToUnAlign);
         if (process) {
-            boxToUnAlign.clearParent();
+            boxToUnAlign.clearParents();
         }
         return process;
     }

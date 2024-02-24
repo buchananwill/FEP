@@ -14,7 +14,7 @@ public class Schedule {
     @Column(name = "id", nullable = false)
     private Integer id;
 
-    @Column(name = "creation_date_time", nullable = false, unique = true)
+    @Column(name = "creation_date_time", nullable = false)
     private LocalDateTime creationDateTime;
 
     @Column(name = "from_date")

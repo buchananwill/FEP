@@ -32,7 +32,7 @@ public interface TessellationBox<T extends TaskSource<T,W>, W extends WorkerGrou
 
     @NotNull Set<WorkerGrouping<T,W>> getWorkerGroupings();
 
-    void clearParent();
+    void clearParents();
 
     Set<WorkerDomain<T,W>> getDomains();
 

@@ -1,0 +1,11 @@
+package com.futuredyme.Data.Generic.MetaData.Enums;
+
+public enum PermitsPersonAndOrganization {
+    CHILD_AND_PARENT_BOTH,
+    PERSON_CHILD_ONLY,
+    PERSON_PARENT_ONLY,
+    ORGANIZATION_CHILD_ONLY,
+    ORGANIZATION_PARENT_ONLY,
+    PERSON_CHILD_ORGANIZATION_PARENT,
+    ORGANIZATION_CHILD_PERSON_PARENT
+}

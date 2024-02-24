@@ -37,8 +37,8 @@ public class CycleTessellatable implements CanTessellate<CycleFactory, CycleWork
         Comparator<CycleWorker> cycleWorkerComparator = Comparator.comparing(CycleWorker::getCycleSubSpan);
         TreeSet<CycleWorker> cycleWorkers = new TreeSet<>(cycleWorkerComparator);
         LinkedHashSet<Worker<CycleFactory, CycleWorkerGrouping>> workers = new LinkedHashSet<>();
-        workers.addAll(cycleWorkers);
         workProjectSeries.getAllCycleSubspans().stream().map(CycleWorker::new).forEach(cycleWorkers::add);
+        workers.addAll(cycleWorkers);
         return workers;
     }
 
@@ -54,6 +54,9 @@ public class CycleTessellatable implements CanTessellate<CycleFactory, CycleWork
 
     @Override
     public boolean overlaps(CanTessellate<CycleFactory, CycleWorkerGrouping> otherTessellatable) {
-        return otherTessellatable.getShape().stream().anyMatch(this.getShape()::contains);
+        Set<Worker<CycleFactory, CycleWorkerGrouping>> shape = this.getShape();
+        Set<Worker<CycleFactory, CycleWorkerGrouping>> shape2 = otherTessellatable.getShape();
+
+        return shape2.stream().anyMatch(shape::contains);
     }
 }

@@ -99,7 +99,7 @@ public class WorkProjectSeriesSchema {
     @Column(name = "allocation_type")
     private AllocationType allocationType = AllocationType.INDEPENDENT;
     @Column(name = "user_to_provider_ratio")
-    private float userToProviderRatio;
+    private float userToProviderRatio = 1;
 
     /**
      * Constructor for use by application logic, via Builder.

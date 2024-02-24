@@ -89,12 +89,13 @@ public class ElectiveCarouselOptimisation {
 
         carousels = assignElectivesToCarousel(courseLeanCarouselOptionMatrix, carouselOrders, knowledgeLevel);
 
-        if (knowledgeLevel.getLevelOrdinal() > 11) {
-            carouselOrders.forEach(serviceProductSeriesOrder -> {
-                List<CarouselOrderItem> listOfActiveElectives = serviceProductSeriesOrder.getListOfActiveElectives();
-                listOfActiveElectives.get(listOfActiveElectives.size()-1).setActive(false);
-            });
-        }
+        // Taken out because A-Levels are no longer choosing an extra subject to bump up the Option Block number.
+//        if (knowledgeLevel.getLevelOrdinal() > 11) {
+//            carouselOrders.forEach(serviceProductSeriesOrder -> {
+//                List<CarouselOrderItem> listOfActiveElectives = serviceProductSeriesOrder.getListOfActiveElectives();
+//                listOfActiveElectives.get(listOfActiveElectives.size()-1).setActive(false);
+//            });
+//        }
 
         persistEntityList(session, carousels);
         session.flush();

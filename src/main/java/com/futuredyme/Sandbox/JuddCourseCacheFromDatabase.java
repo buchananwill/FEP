@@ -203,31 +203,8 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
     public int getBandwidthLimit(WorkProjectSeriesSchema workProjectSeriesSchema) {
         if (workProjectSeriesSchema.getWorkTaskType().getName().equals(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)) return 30;
         String subjectName = workProjectSeriesSchema.getKnowledgeDomain().getName();
-        return Optional.ofNullable(roomsPerSubjectMap.get(subjectName)).orElse(10);
+        return  Optional.ofNullable(roomsPerSubjectMap.get(subjectName)).orElse(10);
 
-//        switch (subjectName) {
-//            case LATIN, CLASSICAL_CIV, MUSIC, GP, PHILOSOPHY-> {
-//                return 2;
-//            }
-//            case ART, FRENCH, GERMAN -> {
-//                return 3;
-//            }
-//            case DESIGN_AND_T, RS, ECONOMICS   -> {
-//                return 4;
-//            }
-//            case AcademicConstants.GEOGRAPHY, AcademicConstants.HISTORY, AcademicConstants.BIOLOGY, AcademicConstants.CHEMISTRY, AcademicConstants.PHYSICS, COMPUTING  -> {
-//                return 5;
-//            }
-//            case ENGLISH -> {
-//                return 6;
-//            }
-//            case AcademicConstants.MATHS -> {
-//                return 15;
-//            }
-//            default -> {
-//                return 10;
-//            }
-//        }
     }
 
     @Override

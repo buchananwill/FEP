@@ -119,9 +119,10 @@ public class JuddStudentsGenerator {
 
             }*/
 
+            // Returning this to 4 subjects for everyone but year 9. A-Level no longer 5 blocks.
             for (int i = 9; i < 14; i++) {
                 List<UserRole> userRoleList = new ArrayList<>(this.getStudentsInCohort(i));
-                int howMany = i == 10 || i == 11 ? 4 : 5;
+                int howMany = i == 9 ? 5 : 4;
                 Map<UserRole, List<WorkProjectSeriesSchema>> nextElectives = Utils.randomiseElectives(userRoleList, randomElectiveSubjects, yearGroupServiceCategoryMap.get(i), howMany, personElectiveRankingMap);
 
             }

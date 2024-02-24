@@ -2,6 +2,7 @@ package com.futuredyme.Data.Domain.EducationScheduling.Boxes;
 
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleWorkerGrouping;
+import com.futuredyme.Data.Generic.MetaData.CircularHierarchyException;
 import com.futuredyme.Data.Generic.Roles.PartyRole;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
@@ -26,7 +27,7 @@ public abstract class AbstractCycleBox extends AbstractBox<CycleFactory, CycleWo
     protected final Set<CanTessellate<CycleFactory, CycleWorkerGrouping>> cyclesAtThisLevel = new HashSet<>();
     protected Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> workerDomains;
     protected List<Observer> observers = new ArrayList<>();
-    protected MultiLayerCycleBox parentBox;
+    protected Set<MultiLayerCycleBox> parentBoxes = new HashSet<>();
     protected Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> domainsWithAvailabilityCache;
 
     public PartyRole<?> getOwner() {
@@ -142,7 +143,15 @@ public abstract class AbstractCycleBox extends AbstractBox<CycleFactory, CycleWo
 
     public Set<CanTessellate<CycleFactory, CycleWorkerGrouping>> getCompletedCanTessellatesIncludingParents() {
         HashSet<CanTessellate<CycleFactory, CycleWorkerGrouping>> canTessellates = new HashSet<>(getCompletedCanTessellates());
-        if (parentBox != null) canTessellates.addAll(parentBox.getCompletedCanTessellatesIncludingParents());
+        if (!parentBoxes.isEmpty()) {
+            canTessellates.addAll(
+                    getAllParents()
+                            .stream()
+                            .map(MultiLayerCycleBox::getCompletedCanTessellates)
+                            .flatMap(Set::stream)
+                            .toList()
+            );
+        }
         return canTessellates;
     }
 
@@ -159,7 +168,7 @@ public abstract class AbstractCycleBox extends AbstractBox<CycleFactory, CycleWo
     @Override
     public @NotNull Set<CanTessellate<CycleFactory, CycleWorkerGrouping>> getContentsIncludingParents() {
         Set<CanTessellate<CycleFactory, CycleWorkerGrouping>> contents = new HashSet<>(this.getContents());
-        if (this.parentBox != null) contents.addAll(parentBox.getContentsIncludingParents());
+        if (!this.parentBoxes.isEmpty()) contents.addAll(getAllParents().stream().map(MultiLayerCycleBox::getContents).flatMap(Set::stream).toList());
         return contents;
     }
 
@@ -167,8 +176,14 @@ public abstract class AbstractCycleBox extends AbstractBox<CycleFactory, CycleWo
     public CanTessellate<CycleFactory, CycleWorkerGrouping> getEmployerOf(Worker<CycleFactory, CycleWorkerGrouping> cycleFactoryWorker) {
         if (workerToOccupierMap.containsKey(cycleFactoryWorker)) {
             return workerToOccupierMap.get(cycleFactoryWorker);
-        } else if (parentBox != null) {
-            return parentBox.getEmployerOf(cycleFactoryWorker);
+        } else if (!parentBoxes.isEmpty()) {
+            return getAllParents()
+                    .stream()
+                    .filter(multiLayerCycleBox -> multiLayerCycleBox.getMappedUnitsThisLevel().contains(cycleFactoryWorker))
+                    .findFirst()
+                    .map(multiLayerCycleBox -> multiLayerCycleBox.getEmployerOf(cycleFactoryWorker))
+                    .orElse(null);
+
         }
         return null;
     }
@@ -203,11 +218,16 @@ public abstract class AbstractCycleBox extends AbstractBox<CycleFactory, CycleWo
 
     @Override
     public Set<Worker<CycleFactory, CycleWorkerGrouping>> getMappedWorkersIncludingParents() {
-        Set<Worker<CycleFactory, CycleWorkerGrouping>> mappedUnits = workerToOccupierMap.isEmpty() ? new HashSet<>() : new HashSet<>(workerToOccupierMap.keySet());
-        if (parentBox != null) {
-            mappedUnits.addAll(parentBox.getMappedWorkersIncludingParents());
+        Set<Worker<CycleFactory, CycleWorkerGrouping>> mappedUnits = getMappedUnitsThisLevel();
+        if (parentBoxes != null) {
+            mappedUnits.addAll(getAllParents().stream().map(MultiLayerCycleBox::getMappedUnitsThisLevel).flatMap(Set::stream).collect(Collectors.toSet()));
         }
         return mappedUnits;
+    }
+
+    @NotNull
+    public HashSet<Worker<CycleFactory, CycleWorkerGrouping>> getMappedUnitsThisLevel() {
+        return workerToOccupierMap.isEmpty() ? new HashSet<>() : new HashSet<>(workerToOccupierMap.keySet());
     }
 
     @Override
@@ -259,33 +279,38 @@ public abstract class AbstractCycleBox extends AbstractBox<CycleFactory, CycleWo
     }
 
     protected void propagateNotifyUpwards() {
-        if (parentBox != null) {
-            parentBox.notifyThisLevel();
-            parentBox.propagateNotifyUpwards();
+        if (!parentBoxes.isEmpty()) {
+            getAllParents().forEach(MultiLayerCycleBox::notifyThisLevel);
         }
     }
 
 
-    public boolean setParent(MultiLayerCycleBox pMultiLayerCycleBox) {
-        if (pMultiLayerCycleBox == null)
-            throw new IllegalArgumentException("To set as null, use .clearParent() - " + this);
-        if (this.parentBox != null) {
-            parentBox.unAlignBox(this);
+    public boolean addParent(@NotNull MultiLayerCycleBox pMultiLayerCycleBox) {
+        if (!this.parentBoxes.isEmpty()) {
+            boolean circularHierarchy = pMultiLayerCycleBox.getAllParents().stream().anyMatch(multiLayerCycleBox -> multiLayerCycleBox.getParents().contains(this));// Looks suspicious, but we need to remove the additional SingleLayerCycleBox and make all nodes the same class.
+            if (circularHierarchy) {
+                throw new CircularHierarchyException(String.format("Circular hierarchy detected between {%s} and {%s}", this, pMultiLayerCycleBox));
+            }
         }
-        parentBox = pMultiLayerCycleBox;
+        return parentBoxes.add(pMultiLayerCycleBox);
 
-        return true;
     }
 
 
     @Override
-    public void clearParent() {
-        this.parentBox = null;
+    public void clearParents() {
+        this.parentBoxes.clear();
     }
 
 
-    public MultiLayerCycleBox getParent() {
-        return this.parentBox;
+    public Set<MultiLayerCycleBox> getParents() {
+        return this.parentBoxes;
+    }
+
+    public Set<MultiLayerCycleBox> getAllParents() {
+        Set<MultiLayerCycleBox> multiLayerCycleBoxes = new HashSet<>(getParents());
+        getParents().stream().map(MultiLayerCycleBox::getParents).forEach(multiLayerCycleBoxes::addAll);
+        return multiLayerCycleBoxes;
     }
 
 
@@ -305,8 +330,8 @@ public abstract class AbstractCycleBox extends AbstractBox<CycleFactory, CycleWo
 
     @Override
     public int getDegreeOfNesting() {
-        if (parentBox==null) return 0;
-        else return this.parentBox.getDegreeOfNesting() + 1;
+        if (parentBoxes.isEmpty()) return 0;
+        else return this.parentBoxes.stream().map(MultiLayerCycleBox::getDegreeOfNesting).reduce(Math::max).orElse(0) + 1;
     }
 
     @Override

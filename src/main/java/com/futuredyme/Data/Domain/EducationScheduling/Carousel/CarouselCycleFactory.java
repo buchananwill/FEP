@@ -305,7 +305,7 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
     public void setBoxToConstrainCycle(AbstractCycleBox boxToConstrainCycle) {
         super.setBoxToConstrainCycle(boxToConstrainCycle);
         for (CycleFactory factory : cycleFactories) {
-            factory.setBoxToConstrainCycle(boxToConstrainCycle);
+            factory.setBoxToConstrainCycle(null); // Trying the algorithm with the Carousel taking full responsibility for the constraining box checks.
             factory.setResourceMonitor(this);
         }
     }
