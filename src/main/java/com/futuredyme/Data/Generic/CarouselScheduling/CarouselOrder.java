@@ -19,11 +19,11 @@ import java.util.stream.Collectors;
         @NamedQuery(name = "CarouselOrder.findByServiceUserId", query = "select s from CarouselOrder s where s.serviceUser.id in :serviceUserIdSet")
 })
 @NamedEntityGraph(
-        name = "graph.serviceProductSeriesOrder",
+        name = "graph.workProjectSeriesOrder",
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "carouselOrderItems", subgraph = "subgraph.carouselOrderItems"),
-                @NamedAttributeNode(value = "serviceUser", subgraph = "serviceUser.subgraph")
+                @NamedAttributeNode(value = "serviceUser")
         },
         subgraphs = {
                 @NamedSubgraph(
@@ -36,12 +36,7 @@ import java.util.stream.Collectors;
                                 @NamedAttributeNode(value = "assignedCarouselOption")
                         }
                 ),
-                @NamedSubgraph(
-                        name = "serviceUser.subgraph",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "id")
-                        }
-                )
+
         }
 )
 public class CarouselOrder {

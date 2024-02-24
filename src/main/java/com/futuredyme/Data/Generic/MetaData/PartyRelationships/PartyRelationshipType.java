@@ -16,11 +16,22 @@ public class PartyRelationshipType {
     Set<PartyRelationship> partyRelationships = new HashSet<>();
     @Id
     @GeneratedValue
-    private Integer id;
+    private Long id;
     @ManyToOne(fetch = FetchType.LAZY)
     private PartyRelationshipType parentType;
     @OneToMany(mappedBy = "parentType", fetch = FetchType.LAZY)
     private Set<PartyRelationshipType> childTypeSet = new HashSet<>();
+
+    @Column(name = "hierarchical", nullable = false)
+    private Boolean hierarchical = false;
+
+    public Boolean getHierarchical() {
+        return hierarchical;
+    }
+
+    public void setHierarchical(Boolean hierarchical) {
+        this.hierarchical = hierarchical;
+    }
 
     public PartyRelationshipType() {
     }
@@ -56,7 +67,7 @@ public class PartyRelationshipType {
         return this;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 

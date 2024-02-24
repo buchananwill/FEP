@@ -29,8 +29,6 @@ import com.futuredyme.Data.Generic.WorkScheduling.Projects.TaskSequenceSchemaIte
 import com.futuredyme.Data.Generic.WorkScheduling.Projects.WorkProject;
 import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskInput;
 import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskOutput;
-import com.futuredyme.Data.Generic.MetaData.PartyRelationships.HierarchicalPartyRelationship;
-import com.futuredyme.Data.Generic.MetaData.PartyRelationships.HierarchicalPartyRelationshipType;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyRelationship;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyRelationshipType;
 import com.futuredyme.Data.Generic.MetaData.RoleRelationships.HierarchicalPartyRoleRelationship;
@@ -55,7 +53,6 @@ import com.futuredyme.Data.Generic.WorkScheduling.Projects.TaskSequenceSchema;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.cfg.Configuration;
-import org.hibernate.cfg.SchemaToolingSettings;
 import org.hibernate.tool.schema.Action;
 
 public class HibernateDatabaseAccess {
@@ -112,8 +109,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(EventAttendance.class)
                 .addAnnotatedClass(ForceGraphAttributes.class)
                 .addAnnotatedClass(GraphType.class)
-                .addAnnotatedClass(HierarchicalPartyRelationship.class)
-                .addAnnotatedClass(HierarchicalPartyRelationshipType.class)
                 .addAnnotatedClass(HierarchicalPartyRoleRelationship.class)
                 .addAnnotatedClass(HierarchicalPartyRoleRelationshipType.class)
                 .addAnnotatedClass(InteractionBasedValidation.class)

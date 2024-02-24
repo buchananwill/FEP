@@ -1,16 +1,16 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
 import com.futuredyme.Data.Domain.EducationScheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
-import com.futuredyme.Data.Generic.Party.Party;
-import com.futuredyme.Data.Generic.Party.Organization;
-import com.futuredyme.Data.Generic.Party.OrganizationType;
-import com.futuredyme.Data.Generic.Party.Person;
+import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOrder;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyRelationshipType;
 import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
+import com.futuredyme.Data.Generic.Party.Organization;
+import com.futuredyme.Data.Generic.Party.OrganizationType;
+import com.futuredyme.Data.Generic.Party.Party;
+import com.futuredyme.Data.Generic.Party.Person;
 import com.futuredyme.Data.Generic.Roles.ProviderRole;
 import com.futuredyme.Data.Generic.Roles.ServiceRequirement;
 import com.futuredyme.Data.Generic.Roles.UserRole;
-import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOrder;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskType;
@@ -20,8 +20,8 @@ import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
 import com.futuredyme.Sandbox.RandomElectiveSubjects;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
-import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.Services.StudentService;
+import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
@@ -64,12 +64,11 @@ public class JuddStudentsGenerator {
             PartyRelationshipType yearGroupMembership = Find.findUniquelyNamedEntityByName(openSession, PartyTypes.YEAR_GROUP_MEMBERSHIP_TYPE_NAME, PartyRelationshipType.class);
 
 
-
-            openSession.createSelectionQuery("from WorkTaskType spt " +
+            List<WorkTaskType> general = openSession.createSelectionQuery("from WorkTaskType spt " +
                             "where spt.knowledgeDomain.name = :general", WorkTaskType.class)
                     .setParameter("general", AcademicConstants.GENERAL)
-                    .getResultList()
-                    .forEach(serviceProductType -> knowledgeLevelServiceProductTypeHashMap.put(serviceProductType.getKnowledgeLevel(), serviceProductType));
+                    .getResultList();
+            general.stream().filter(workTaskType -> !workTaskType.getName().equalsIgnoreCase(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)).forEach(serviceProductType -> knowledgeLevelServiceProductTypeHashMap.put(serviceProductType.getKnowledgeLevel(), serviceProductType));
 
             List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = openSession.createSelectionQuery("from WorkProjectSeriesSchema ", WorkProjectSeriesSchema.class).getResultList();
 

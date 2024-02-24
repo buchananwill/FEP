@@ -338,7 +338,7 @@ public class Find {
         return idSet;
     }
 
-    public static List<CarouselOrder> findServiceProductOrdersFromUserRoleIds(Session session, Set<Integer> idSet) {
+    public static List<CarouselOrder> findCarouselOrdersFromUserRoleIds(Session session, Set<Integer> idSet) {
         RootGraph<CarouselOrder> entityGraph = session.createEntityGraph(CarouselOrder.class, "graph.workProjectSeriesOrder");
         SelectionQuery<CarouselOrder> selectionQuery = session.createSelectionQuery("from CarouselOrder spco " +
                 "inner join UserRole upr on upr = spco.serviceUser " +

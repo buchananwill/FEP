@@ -16,8 +16,6 @@ public class Organization extends Party {
     public static final String ORGANIZATION = "Organization";
     @Transient
     private PartyRelationshipType membershipRelationshipType = null;
-    @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY, mappedBy = "toParty")
-    private List<PartyRelationship> partyRelationships = new ArrayList<>();
 
     // Todo: include in group characteristic join list?
     private String name;
@@ -49,10 +47,6 @@ public class Organization extends Party {
         this.name = name;
     }
 
-    public List<PartyRelationship> getPartyRelationships() {
-        return partyRelationships;
-    }
-
     public OrganizationType getPartyGroupType() {
         return organizationType;
     }
@@ -63,7 +57,7 @@ public class Organization extends Party {
     }
 
     public Set<Party> getMembersOfGroup() {
-        return partyRelationships.stream().filter(partyRelationship -> partyRelationship.getPartyRelationshipType().equals(membershipRelationshipType)).map(PartyRelationship::getToParty).collect(Collectors.toSet());
+        return getClosuresAsParent().stream().filter(partyRelationship -> partyRelationship.getPartyRelationshipType().equals(membershipRelationshipType)).map(PartyRelationship::getChild).collect(Collectors.toSet());
     }
 
 //    public void setMembersOfGroup(Set<Party> membersOfGroup) {
@@ -99,20 +93,12 @@ public class Organization extends Party {
 //        else return false;
 //    }
 
-    public boolean addGroupMember(Party party) {
+    public void addGroupMember(Party party) {
         if (membershipRelationshipType == null) throw new IllegalArgumentException("Simple membership not supported by this group.");
-        if (partyRelationships.stream().anyMatch(partyRelationship -> partyRelationship.getToParty().equals(party))) return false;
-        PartyRelationship partyRelationship = new PartyRelationship(membershipRelationshipType.getName()).setPartyRelationshipType(this.membershipRelationshipType).setFromParty(this).setToParty(party);
-        return partyRelationships.add(partyRelationship);
-    }
+        PartyRelationship partyRelationship = party.attachToClosure(this, 1);
+        partyRelationship.setPartyRelationshipType(this.membershipRelationshipType);
+        party.addClosure(partyRelationship);
 
-    public boolean removeGroupMember(Party party) {
-        if (membershipRelationshipType == null) throw new IllegalArgumentException("Simple membership not supported by this group.");
-        Optional<PartyRelationship> any = partyRelationships.stream().filter(partyRelationship -> partyRelationship.getToParty().equals(party)).findAny();
-        if (any.isPresent()) {
-            partyRelationships.remove(any.get());
-            return true;
-        } else return false;
     }
 
     public String getName() {

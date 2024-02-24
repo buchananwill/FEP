@@ -165,7 +165,7 @@ public class ElectiveService {
         sessionFactory.inTransaction(session -> {
             Set<CarouselOrder> updatedRankings = new HashSet<>();
 
-            List<CarouselOrder> electiveRankingsFromPartyIds = Find.findServiceProductOrdersFromUserRoleIds(session, updatedCarouselAssignmentMap.keySet());
+            List<CarouselOrder> electiveRankingsFromPartyIds = Find.findCarouselOrdersFromUserRoleIds(session, updatedCarouselAssignmentMap.keySet());
 
             // Order Items have a composite key so we need a nested map of service user ID, then schema UUID.
             Map<Integer, Map<Integer, CarouselOrderItem>> userRoleIdPreferencePositionMap = electiveRankingsFromPartyIds.stream().collect(Collectors.toMap(

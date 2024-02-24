@@ -76,7 +76,7 @@ public class ElectiveCarouselOptimisation {
 
         Set<Integer> idSet = yearGroupsByServiceProductTypeSet.stream().map(UserRole::getId).collect(Collectors.toSet());
 
-        List<CarouselOrder> carouselOrders = Find.findServiceProductOrdersFromUserRoleIds(session, idSet);
+        List<CarouselOrder> carouselOrders = Find.findCarouselOrdersFromUserRoleIds(session, idSet);
         int activeElectiveCount = carouselOrders.stream()
                 .mapToInt(order -> order.getListOfActiveElectives().size())
                 .max()

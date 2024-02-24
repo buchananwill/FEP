@@ -10,6 +10,8 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
     private final N child;
     private boolean pathCompression = true;
 
+    private boolean useRecursiveClosure = false;
+
     public ClosureManager(N child) {
         this.child = child;
 
@@ -26,6 +28,7 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
     public void addRecursiveRelationship() {
         C closure = child.attachToClosure(child, 0);
         addClosure(closure);
+        useRecursiveClosure = true;
     }
 
     public void addClosure(C closure) {
@@ -125,7 +128,7 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
     /**
      * Finds all the Closure relating to parents above this child and returns them.
      * Removal must be handled by persistence layer.
-     * TODO method for detaching from a specific parent.
+     * !TODO method for detaching from a specific parent.
      * */
     public List<C> detachParents() {
         List<C> closuresAsChild = child.getClosuresAsChild();
