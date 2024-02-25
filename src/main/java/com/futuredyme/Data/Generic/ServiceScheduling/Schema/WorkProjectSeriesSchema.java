@@ -31,8 +31,7 @@ import java.util.stream.Stream;
                         name = "subgraph.deliveryAllocations",
                         type = DeliveryAllocation.class,
                         attributeNodes = {
-                                @NamedAttributeNode(value = "workProjectSeriesSchema"),
-                                @NamedAttributeNode(value = "deliveryAllocationSize"),
+                                @NamedAttributeNode(value = "size"),
                                 @NamedAttributeNode(value = "count")
                         }
                 ),

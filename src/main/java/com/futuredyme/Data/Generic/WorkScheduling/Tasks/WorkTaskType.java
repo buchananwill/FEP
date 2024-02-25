@@ -1,26 +1,26 @@
 package com.futuredyme.Data.Generic.WorkScheduling.Tasks;
 
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
-import com.futuredyme.Data.Generic.Services.ServiceProductTypeClosure;
-import com.futuredyme.Data.Generic.WorkScheduling.Projects.TaskSequenceSchemaItem;
-import com.futuredyme.Data.Generic.MetaData.CircularHierarchyException;
+import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
+import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.ValidationType;
+import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.Services.WorkTaskTypeClosure;
+import com.futuredyme.Data.Generic.WorkScheduling.Projects.TaskSequenceSchemaItem;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 
 @NamedEntityGraph(
         name = WorkTaskType.WORK_TASK_TYPE,
         attributeNodes = {
                 @NamedAttributeNode(value = "name"),
-                @NamedAttributeNode(value = "serviceCategory",subgraph = "serviceCategory.subgraph"),
+                @NamedAttributeNode(value = "serviceCategory", subgraph = "serviceCategory.subgraph"),
                 @NamedAttributeNode(value = "knowledgeDomain", subgraph = "knowledgeDomain.subgraph"),
                 @NamedAttributeNode(value = "knowledgeLevel", subgraph = "knowledgeLevel.subgraph"),
                 @NamedAttributeNode(value = "validationType", subgraph = "deliveryValidationType.subgraph")
@@ -64,9 +64,10 @@ import java.util.stream.Collectors;
 @Entity
 @Table(name = "work_task_type")
 @Audited
-public class WorkTaskType {
-
+public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosure> {
     public static final String WORK_TASK_TYPE = "workTaskType";
+    @Transient
+    private final ClosureManager<WorkTaskType, WorkTaskTypeClosure> closureManager = new ClosureManager<>(this);
     @Basic
     String name;
     @Id
@@ -88,35 +89,26 @@ public class WorkTaskType {
     @NotAudited
     @JoinColumn(name = "validation_type_id")
     private ValidationType validationType;
-
     @Column(name = "duration_in_cycle_subspans", nullable = false)
     private Integer durationInCycleSubspans = 1;
-
     @Column(name = "duration_in_minutes")
     private Integer durationInMinutes;
-
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
     @NotAudited
     private Set<WorkTaskInput> workTaskInputs = new LinkedHashSet<>();
     @OneToMany(mappedBy = "workTaskType")
     @NotAudited
     private Collection<WorkTaskOutput> workTaskOutputs;
-    @OneToMany(mappedBy = "ancestor", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
-    private Set<ServiceProductTypeClosure> serviceProductTypeClosuresAsAncestor = new HashSet<>();
-    @OneToMany(mappedBy = "descendant", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
-    private Set<ServiceProductTypeClosure> serviceProductTypeClosuresAsDescendant = new HashSet<>();
+    @OneToMany(mappedBy = "parent", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
+    @OrderBy("depth asc")
+    private List<WorkTaskTypeClosure> closuresAsParent = new ArrayList<>();
+    @OneToMany(mappedBy = "child", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
+    @OrderBy("depth asc")
+    private List<WorkTaskTypeClosure> closuresAsChild = new ArrayList<>();
     @OneToMany(mappedBy = "workTaskType")
     private Collection<WorkProjectSeriesSchema> workProjectSeriesSchemas = new HashSet<>();
     @OneToMany(mappedBy = "workTaskType")
     private Collection<TaskSequenceSchemaItem> taskSequenceSchemaItems;
-
-    public Integer getDurationInMinutes() {
-        return durationInMinutes;
-    }
-
-    public void setDurationInMinutes(Integer durationInMinutes) {
-        this.durationInMinutes = durationInMinutes;
-    }
 
     private WorkTaskType(Builder builder) {
         this.serviceCategory = builder.getServiceCategory();
@@ -130,13 +122,20 @@ public class WorkTaskType {
         this.knowledgeLevel.getServiceProductTypes().add(this);
         this.knowledgeDomain.getServiceProductTypes().add(this);
         this.validationType.getServiceProductTypes().add(this);
-
+        closureManager.addRecursiveRelationship();
+    }
+    /**
+     * For <strong>Hibernate</strong>.
+     */
+    protected WorkTaskType() {
     }
 
- /**
-  * For <strong>Hibernate</strong>.
-  * */
-    protected WorkTaskType() {
+    public Integer getDurationInMinutes() {
+        return durationInMinutes;
+    }
+
+    public void setDurationInMinutes(Integer durationInMinutes) {
+        this.durationInMinutes = durationInMinutes;
     }
 
     public Integer getDurationInCycleSubspans() {
@@ -163,17 +162,16 @@ public class WorkTaskType {
         this.taskSequenceSchemaItems = taskSequenceSchemaItems;
     }
 
-
-@Override
+    @Override
     public int hashCode() {
         return Objects.hash(name, serviceCategory, knowledgeDomain, knowledgeLevel, validationType);
-    }    @Override
+    }
+
+    @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof WorkTaskType that)) return false;
         return Objects.equals(name, that.getName()) && Objects.equals(serviceCategory, that.getServiceCategory()) && Objects.equals(knowledgeDomain, that.getKnowledgeDomain()) && Objects.equals(knowledgeLevel, that.getKnowledgeLevel()) && Objects.equals(validationType, that.getDeliveryValidationType());
-    }public KnowledgeLevel getKnowledgeLevel() {
-        return knowledgeLevel;
     }
 
     @Override
@@ -189,41 +187,67 @@ public String getName() {
         this.name = curriculumDescription;
     }
 
-public Set<ServiceProductTypeClosure> getServiceProductTypeClosuresAsAncestor() {
-        return serviceProductTypeClosuresAsAncestor;
+    public List<WorkTaskTypeClosure> getClosuresAsParent() {
+        return closuresAsParent;
     }
 
-    public Set<ServiceProductTypeClosure> getServiceProductTypeClosuresAsDescendant() {
-        return serviceProductTypeClosuresAsDescendant;
+    public List<WorkTaskTypeClosure> getClosuresAsChild() {
+        return closuresAsChild;
     }
 
-        public Long getId() {
+    @Override
+    public List<WorkTaskTypeClosure> getAllClosures() {
+        return closureManager.getAllClosures();
+    }
+
+    @Override
+    public WorkTaskTypeClosure attachToClosure(WorkTaskType parent, int depth) {
+        return new WorkTaskTypeClosure(parent, this, depth);
+    }
+
+        @Override
+    public void addClosure(WorkTaskTypeClosure closure) {
+        closureManager.addClosure(closure);
+    }
+    @Override
+    public void attachToParent(WorkTaskType parent) {
+        closureManager.attachParent(parent);
+    }public KnowledgeLevel getKnowledgeLevel() {
+        return knowledgeLevel;
+    }
+
+    @Override
+    public List<WorkTaskTypeClosure> detachFromParents() {
+        return closureManager.detachParents();
+    }
+
+    @Override
+    public Set<WorkTaskType> getAllNodes() {
+        return closureManager.getAllNodes();
+    }
+
+    public Long getId() {
         return id;
     }
 
-
-protected void setId(Long id) {
+    protected void setId(Long id) {
         this.id = id;
-    }    public Collection<WorkProjectSeriesSchema> getServiceProductCycleSchemas() {
-        return workProjectSeriesSchemas;
-    }public void setKnowledgeLevel(KnowledgeLevel knowledgeLevel) {
-        this.knowledgeLevel = knowledgeLevel;
     }
 
-public void setServiceProductCycleSchemas(Collection<WorkProjectSeriesSchema> workProjectSeriesSchemas) {
+    public Collection<WorkProjectSeriesSchema> getServiceProductCycleSchemas() {
+        return workProjectSeriesSchemas;
+    }
+
+    public void setServiceProductCycleSchemas(Collection<WorkProjectSeriesSchema> workProjectSeriesSchemas) {
         this.workProjectSeriesSchemas = workProjectSeriesSchemas;
     }
 
     public Collection<WorkTaskOutput> getWorkTaskOutputs() {
         return workTaskOutputs;
-    }        public ValidationType getDeliveryValidationType() {
-        return validationType;
     }
 
     public void setWorkTaskOutputs(Collection<WorkTaskOutput> workTaskOutputs) {
         this.workTaskOutputs = workTaskOutputs;
-    }    public void setDeliveryValidationType(ValidationType validationType) {
-        this.validationType = validationType;
     }
 
 public static class Builder {
@@ -286,13 +310,9 @@ public static class Builder {
 
             WorkTaskType workTaskType = new WorkTaskType(this);
 
-
-            ServiceProductTypeClosure serviceProductTypeClosure = new ServiceProductTypeClosure(workTaskType, workTaskType, 0);
-            workTaskType.serviceProductTypeClosuresAsAncestor.add(serviceProductTypeClosure);
-            workTaskType.serviceProductTypeClosuresAsDescendant.add(serviceProductTypeClosure);
-
             if (parentType != null) {
-                workTaskType.setParentType(parentType);
+//                workTaskType.setParentType(parentType);
+                workTaskType.attachToParent(parentType);
             }
 
 
@@ -311,7 +331,25 @@ public static class Builder {
         public String generateName(WorkTaskType workTaskType) {
             return workTaskType.getKnowledgeLevel().getName() + " " + workTaskType.getKnowledgeDomain().getName();
         }
-    }    public ServiceCategory getServiceCategory() {
+    }
+
+        public void setKnowledgeLevel(KnowledgeLevel knowledgeLevel) {
+        this.knowledgeLevel = knowledgeLevel;
+    }
+
+
+
+
+
+    public ValidationType getDeliveryValidationType() {
+        return validationType;
+    }
+
+    public void setDeliveryValidationType(ValidationType validationType) {
+        this.validationType = validationType;
+    }
+
+    public ServiceCategory getServiceCategory() {
         return serviceCategory;
     }
 
@@ -322,48 +360,6 @@ public static class Builder {
     public KnowledgeDomain getKnowledgeDomain() {
         return knowledgeDomain;
     }
-
-    public WorkTaskType getParentType() {
-        return serviceProductTypeClosuresAsDescendant.stream().filter(productTypeClosure -> productTypeClosure.getDescendant().equals(this) && productTypeClosure.getDepth() == 1).map(ServiceProductTypeClosure::getAncestor).findFirst().orElse(this);
-    }
-
-    private void cascadeParentClosures(WorkTaskType parentType) {
-        // Closure relationship mapping
-        WorkTaskType nextParent = parentType;
-        WorkTaskType previousParent = null;
-        int depth = 1;
-        while (nextParent != previousParent) {
-            previousParent = nextParent;
-            ServiceProductTypeClosure serviceProductTypeClosure = new ServiceProductTypeClosure(nextParent, this, depth);
-
-            serviceProductTypeClosuresAsDescendant.add(serviceProductTypeClosure);
-            nextParent.serviceProductTypeClosuresAsAncestor.add(serviceProductTypeClosure);
-            nextParent = nextParent.getParentType();
-            depth++;
-        }
-
-    }
-
-    public void setParentType(WorkTaskType parentType) {
-        Set<WorkTaskType> allParents = parentType.getAllParentTypes();
-        if (allParents.contains(this))
-            throw new CircularHierarchyException("Circular hierarchy detected: " + this + " is already parent of " + parentType);
-
-        cascadeParentClosures(parentType);
-    }
-
-    public Set<WorkTaskType> getAllParentTypes() {
-        return serviceProductTypeClosuresAsDescendant.stream().filter(serviceProductTypeClosure -> serviceProductTypeClosure.getDepth() > 0).map(ServiceProductTypeClosure::getAncestor).collect(Collectors.toSet());
-    }
-
-
-
-
-
-
-
-
-
 
 
 }

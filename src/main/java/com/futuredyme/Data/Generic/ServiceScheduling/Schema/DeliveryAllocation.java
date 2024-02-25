@@ -4,15 +4,17 @@ import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @NamedEntityGraph(
         name = DeliveryAllocation.SPAN_ALLOCATION_GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "workProjectSeriesSchema", subgraph = "workProjectSeriesSchema.subgraph"),
-                @NamedAttributeNode(value = "deliveryAllocationSize"),
+                @NamedAttributeNode(value = "size"),
                 @NamedAttributeNode(value = "count")
         },
         subgraphs = {
@@ -31,29 +33,27 @@ import java.util.Map;
 public class DeliveryAllocation {
 
     public static final String SPAN_ALLOCATION_GRAPH = "deliveryAllocation";
-    private static Map<Integer, DeliveryAllocationSize> deliveryAllocationSizeMap = new HashMap<>();
     @Id
     @GeneratedValue
     private Integer id;
     @ManyToOne(fetch = FetchType.LAZY)
     private WorkProjectSeriesSchema workProjectSeriesSchema;
-    @Embedded
-    private DeliveryAllocationSize deliveryAllocationSize;
+    @Basic
+    private Integer size;
     @Basic
     private Integer count;
     public DeliveryAllocation() {
     }
 
     public static List<DeliveryAllocation> convertIntegerListToDeliveryAllocations(List<Integer> lessonsTokens) {
-        lessonsTokens.stream().distinct().forEach(integer -> deliveryAllocationSizeMap.computeIfAbsent(integer, k -> new DeliveryAllocationSize()).setSize(integer));
-        return deliveryAllocationSizeMap.keySet().stream().map(integer -> {
+        HashSet<Integer> uniqueIntegers = new HashSet<>(lessonsTokens);
+        return uniqueIntegers.stream().map(integer -> {
             int sizeCount = (int) lessonsTokens.stream().filter(integer1 -> integer1.equals(integer)).count();
             DeliveryAllocation deliveryAllocation = new DeliveryAllocation();
             deliveryAllocation.setCount(sizeCount);
-            deliveryAllocation.setDeliveryAllocationSize(deliveryAllocationSizeMap.get(integer));
+            deliveryAllocation.setSize(integer);
             return deliveryAllocation;
-        }).filter(deliveryAllocation -> deliveryAllocation.getCount() > 0)
-                .toList();
+        }).toList();
     }
 
     public Integer getCount() {
@@ -77,12 +77,12 @@ public class DeliveryAllocation {
         this.workProjectSeriesSchema = workProjectSeriesSchema;
     }
 
-    public DeliveryAllocationSize getDeliveryAllocationSize() {
-        return deliveryAllocationSize;
+    public Integer getSize() {
+        return size;
     }
 
-    public void setDeliveryAllocationSize(DeliveryAllocationSize size) {
-        this.deliveryAllocationSize = size;
+    public void setSize(Integer size) {
+        this.size = size;
     }
 
     @Override
@@ -93,7 +93,5 @@ public class DeliveryAllocation {
                 '}';
     }
 
-    public Integer getSize() {
-        return deliveryAllocationSize.getSize();
-    }
+
 }

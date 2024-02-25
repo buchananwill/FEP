@@ -123,7 +123,11 @@ public class JuddVenueAssetCreation {
 
             TreeSet<Asset> assets = new TreeSet<>(assetComparator);
 
-            Set<Asset> assetSet = theJuddSchool.getAllClosures().stream().map(Closure::getNodes).flatMap(List::stream).collect(Collectors.toSet());
+            Set<Asset> assetSet = theJuddSchool.getAllClosures()
+                    .stream()
+                    .map(Closure::getNodes)
+                    .flatMap(List::stream)
+                    .collect(Collectors.toSet());
 
             assets.addAll(assetSet);
 

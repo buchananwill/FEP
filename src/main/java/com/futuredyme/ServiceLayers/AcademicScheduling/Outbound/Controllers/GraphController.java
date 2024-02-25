@@ -32,7 +32,7 @@ public class GraphController {
     @GetMapping
     @Transactional
     public ResponseEntity<GraphDto<ClosureNodeDto<Party>>> get() {
-        Organization organization = organizationRepository.findByName("l").orElseThrow(NoSuchElementException::new);
+        Organization organization = organizationRepository.findByName("All Classes").orElseThrow(NoSuchElementException::new);
         Function<Party, ClosureNodeDto<Party>> dtoMapper = PartyDto::extract;
         return ResponseEntity.ok(getGraphDto(organization, dtoMapper));
     }

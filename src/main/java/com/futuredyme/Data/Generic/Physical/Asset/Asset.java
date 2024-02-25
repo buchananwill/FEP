@@ -63,13 +63,10 @@ public class Asset implements ClosureNode<Asset, AssetClosure> {
         this.productArchetype = productArchetype;
     }
 
-    public Asset() {
+    protected Asset() {
     }
 
     public Asset(String name, AssetType assetType, Party owner) {
-//        AssetClosure assetClosure = new AssetClosure(this, this, 0);
-//        closuresAsChild.add(assetClosure);
-//        closuresAsParent.add(assetClosure);
         this.name = name;
         this.assetType = assetType;
         this.owner = owner;

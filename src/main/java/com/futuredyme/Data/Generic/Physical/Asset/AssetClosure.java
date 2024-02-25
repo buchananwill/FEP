@@ -26,7 +26,7 @@ public class AssetClosure implements Closure<Asset, AssetClosure> {
     @JoinColumn(name = "child_id", nullable = false)
     private Asset child;
     @Column(name = "depth", nullable = false)
-    private Integer depth;
+    private Integer depth = 0;
 
     protected AssetClosure() {
     }

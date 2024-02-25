@@ -15,10 +15,13 @@ import com.futuredyme.Sandbox.CoreTypes.ServiceConstants;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+
 
 import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.*;
 
@@ -26,6 +29,8 @@ import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.*;
 @Component
 @Profile("init-judd")
 public class InitializeTypes {
+
+    private static final Logger logger = LoggerFactory.getLogger(InitializeTypes.class);
 
     private final SessionFactory sessionFactory;
 
@@ -162,6 +167,7 @@ public class InitializeTypes {
                 tx.commit();
             } catch (Exception e) {
                 if (tx != null && tx.isActive()) tx.rollback();
+
                 throw new RuntimeException(e);
             }
         } catch (Exception e) {

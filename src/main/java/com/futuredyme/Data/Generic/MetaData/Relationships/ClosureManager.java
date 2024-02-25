@@ -44,6 +44,9 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
         } else throw new IllegalArgumentException(String.format("Cannot add {%s}: this object {%s} is not a child or parent", closure, this));
     }
 
+    /**
+     * Returns all the Closures of which this.child is a member as child or parent.
+     * */
     public List<C> getAllClosures() {
         List<C> closures = new ArrayList<>();
         List<C> closuresAsParent = child.getClosuresAsParent();

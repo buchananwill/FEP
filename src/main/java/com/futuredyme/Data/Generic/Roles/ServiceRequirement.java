@@ -13,7 +13,7 @@ import java.util.Objects;
         attributeNodes = {
                 @NamedAttributeNode(value = "knowledgeLevel", subgraph = "knowledgeLevel.subgraph"),
                 @NamedAttributeNode(value = "knowledgeDomain", subgraph = "knowledgeDomain.subgraph"),
-                @NamedAttributeNode(value = "userRole", subgraph = "userPartyRole.subgraph")
+                @NamedAttributeNode(value = "userRole", subgraph = "userRole.subgraph")
         },
         subgraphs = {
                 @NamedSubgraph(
@@ -30,13 +30,6 @@ import java.util.Objects;
                                 @NamedAttributeNode(value = "name")
                         }
                 ),
-                @NamedSubgraph(
-                        name = "userPartyRole.subgraph",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "id"),
-                                @NamedAttributeNode(value = "name")
-                        }
-                )
         }
 )
 @Entity

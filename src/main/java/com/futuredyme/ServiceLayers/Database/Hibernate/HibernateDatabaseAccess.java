@@ -37,7 +37,7 @@ import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelations
 import com.futuredyme.Data.Generic.Roles.*;
 import com.futuredyme.Data.Generic.Time.*;
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.DeliveryAllocation;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.DeliveryAllocationSize;
+
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.ServiceScheduling.*;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
@@ -47,7 +47,7 @@ import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.Int
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.OutcomeBasedValidation;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskType;
-import com.futuredyme.Data.Generic.Services.ServiceProductTypeClosure;
+import com.futuredyme.Data.Generic.Services.WorkTaskTypeClosure;
 import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTask;
 import com.futuredyme.Data.Generic.WorkScheduling.Projects.TaskSequenceSchema;
 import org.hibernate.SessionFactory;
@@ -104,7 +104,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(Cycle.class)
                 .addAnnotatedClass(DeliveryAllocation.class)
                 .addAnnotatedClass(ValidationType.class)
-                .addAnnotatedClass(DeliveryAllocationSize.class)
                 .addAnnotatedClass(Event.class)
                 .addAnnotatedClass(EventAttendance.class)
                 .addAnnotatedClass(ForceGraphAttributes.class)
@@ -151,7 +150,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(WorkTaskSeriesUnitPurchase.class)
                 .addAnnotatedClass(WorkProjectSeriesPurchase.class)
                 .addAnnotatedClass(WorkTaskType.class)
-                .addAnnotatedClass(ServiceProductTypeClosure.class)
+                .addAnnotatedClass(WorkTaskTypeClosure.class)
                 .addAnnotatedClass(ServiceRequirement.class)
                 .addAnnotatedClass(ServiceCompetency.class)
                 .addAnnotatedClass(Schedule.class)
