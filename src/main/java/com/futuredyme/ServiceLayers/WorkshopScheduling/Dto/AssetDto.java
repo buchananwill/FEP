@@ -21,7 +21,7 @@ public record AssetDto(Long id, String name, Integer assetTypeId, String assetTy
     @Override
     public String toString() {
         return getClass().getSimpleName() + "(" +
-                "id = " + id + ", " +
+                "getId = " + id + ", " +
                 "name = " + name + ", " +
                 "assetTypeId = " + assetTypeId + ", " +
                 "assetTypeName = " + assetTypeName + ", " +

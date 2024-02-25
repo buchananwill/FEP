@@ -44,7 +44,7 @@ public class PartyDto implements Serializable, ClosureNodeDto<Party> {
     @Override
     public String toString() {
         return getClass().getSimpleName() + "(" +
-                "id = " + id + ")";
+                "getId = " + id + ")";
     }
 
     public String getName() {

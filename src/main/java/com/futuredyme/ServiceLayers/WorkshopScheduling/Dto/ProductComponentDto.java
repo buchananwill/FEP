@@ -50,7 +50,7 @@ public final class ProductComponentDto implements Serializable, LongIdentifiable
     @Override
     public String toString() {
         return "ProductComponentDto[" +
-                "id=" + id + ", " +
+                "getId=" + id + ", " +
                 "product=" + product + ", " +
                 "component=" + component + ']';
     }

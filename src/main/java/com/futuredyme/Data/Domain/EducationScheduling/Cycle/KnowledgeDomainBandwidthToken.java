@@ -83,7 +83,7 @@ public class KnowledgeDomainBandwidthToken {
     public String toString() {
         return "CategoryBandwidthToken[";
 //                +
-//                "courseId=" + id + ", " +
+//                "courseId=" + getId + ", " +
 //                "serviceProductCategory=" + knowledgeDomain + ", " +
 //                "serviceProductGroup=" + knowledgeLevel + ", " +
 //                "value=" + value + ']';

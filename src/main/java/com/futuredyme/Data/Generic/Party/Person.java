@@ -104,7 +104,7 @@ public class Person extends Party {
     public String toString() {
 
         return "{name='" + getPersonalAndFamilyNames() + "'" +
-                " id=" + id +
+                " getId=" + id +
                 '}';
     }
 }

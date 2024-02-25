@@ -61,7 +61,7 @@ public class BuildMetricDto implements Serializable {
     @Override
     public String toString() {
         return getClass().getSimpleName() + "(" +
-                "id = " + id + ", " +
+                "getId = " + id + ", " +
                 "finalState = " + finalState + ", " +
                 "totalAllocationLoops = " + totalAllocationLoops + ")";
     }

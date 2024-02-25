@@ -47,7 +47,7 @@ public class ElectiveService {
 
             List<StudentDTO> studentDTOList = StudentService.getStudentDTOs(userRoles, session);
 
-//            Set<Integer> studentIdList = studentDTOList.stream().map(StudentDTO::id).collect(Collectors.toSet());
+//            Set<Integer> studentIdList = studentDTOList.stream().map(StudentDTO::getId).collect(Collectors.toSet());
             List<CarouselOrderItem> electiveRankingsFromUserRoleIds = Find.findServiceProductOrderItemsFromUserRoleIds(session, userPartyRoleIds);
 
             Set<UUID> serviceProductSeriesSchemaUuidSet = getSchemaUuidSet(electiveRankingsFromUserRoleIds);

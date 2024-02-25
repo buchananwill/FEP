@@ -105,7 +105,7 @@ public final class ProductComponentStateDto implements Serializable, LongIdentif
         return "ProductComponentStateDto[" +
                 "description=" + description + ", " +
                 "transformation=" + transformation + ", " +
-                "id=" + id + ", " +
+                "getId=" + id + ", " +
                 "entityId=" + entityId + ", " +
                 "entityName=" + entityName + ", " +
                 "referenceId=" + referenceId + ", " +

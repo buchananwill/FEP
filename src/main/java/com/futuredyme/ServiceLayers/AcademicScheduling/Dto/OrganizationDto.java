@@ -68,7 +68,7 @@ public class OrganizationDto implements Serializable, ClosureNodeDto<Organizatio
     @Override
     public String toString() {
         return getClass().getSimpleName() + "(" +
-                "id = " + id + ", " +
+                "getId = " + id + ", " +
                 "name = " + name + ", " +
                 "organizationType = " + organizationType + ")";
     }

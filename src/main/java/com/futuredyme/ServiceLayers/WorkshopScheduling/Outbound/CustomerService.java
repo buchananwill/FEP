@@ -176,7 +176,7 @@ public class CustomerService {
     public List<WorkTaskDto> getWorkshopTasks(Integer userRoleId) {
         Function<Session, List<WorkTaskDto>> retrievalFunction = (session) -> {
             List<WorkTask> workTaskList = session.createSelectionQuery("from WorkTask wt " +
-                            "join UserRole ur on wt.commissioningUser.id = ur.id " +
+                            "join UserRole ur on wt.creator.id = ur.id " +
                             "where ur.id = :id", WorkTask.class)
                     .setParameter("id", userRoleId)
                     .getResultList();

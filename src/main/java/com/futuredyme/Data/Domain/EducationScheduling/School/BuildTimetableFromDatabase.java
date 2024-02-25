@@ -213,7 +213,7 @@ public class BuildTimetableFromDatabase {
 
         Set<WorkTaskType> subjectProductTypeSet = serviceProductTypesByYearGroupProductType.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
 
-        Map<WorkTaskType, Set<WorkProjectSeriesSchema>> serviceProductSchemasByServiceProductType = Find.findServiceProductSchemasByServiceProductType(openSession, subjectProductTypeSet);
+        Map<WorkTaskType, Set<WorkProjectSeriesSchema>> serviceProductSchemasByServiceProductType = Find.findWorkProjectSchemasByWorkTaskType(openSession, subjectProductTypeSet);
 
         List<UserRole> studentRoleList = Find.findStudentRoles(openSession);
 

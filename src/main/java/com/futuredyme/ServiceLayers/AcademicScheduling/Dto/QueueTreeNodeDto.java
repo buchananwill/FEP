@@ -105,7 +105,7 @@ public record QueueTreeNodeDto(
     @Override
     public String toString() {
         return getClass().getSimpleName() + "(" +
-                "id = " + id + ", " +
+                "getId = " + id + ", " +
                 "taskSize = " + taskSize + ", " +
                 "degreeOfNesting = " + degreeOfNesting + ", " +
                 "netFailureCount = " + netFailureCount + ")";

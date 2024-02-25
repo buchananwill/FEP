@@ -43,6 +43,6 @@ public class OrganizationTypeDto implements Serializable {
     public String toString() {
         return getClass().getSimpleName() + "(" +
                 "name = " + name + ", " +
-                "id = " + id + ")";
+                "getId = " + id + ")";
     }
 }

@@ -7,7 +7,7 @@ import java.util.List;
 @GenerateZodSchema
 public class LessonCycleMetricSummaryDTO {
 
-    // ServiceProductCycle.id
+    // ServiceProductCycle.getId
     private final String id;
 
     private final List<LessonCycleMetricDTO> lessonCycleMetrics;
@@ -36,7 +36,7 @@ public class LessonCycleMetricSummaryDTO {
     @Override
     public String toString() {
         return "LessonCycleMetricSummaryDTO{" +
-                "id='" + id + '\'' +
+                "getId='" + id + '\'' +
                 ", lessonCycleMetrics=" + lessonCycleMetrics +
                 ", lessonCycleSummary='" + lessonCycleSummary + '\'' +
                 '}';

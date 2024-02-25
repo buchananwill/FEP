@@ -85,7 +85,7 @@ public class LessonCycleMetricDTO {
     @Override
     public String toString() {
         return "LessonCycleMetricDTO{" +
-                "id=" + id +
+                "getId=" + id +
                 ", lessonCycleId='" + lessonCycleId + '\'' +
                 ", periodIdList=" + periodIdList +
                 ", infinityCostCount=" + infinityCostCount +

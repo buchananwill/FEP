@@ -91,7 +91,7 @@ public class Find {
 
     }
 
-    public static Map<WorkTaskType, Set<WorkProjectSeriesSchema>> findServiceProductSchemasByServiceProductType(Session openSession, Set<WorkTaskType> waskTaskSeriesTypeSet) {
+    public static Map<WorkTaskType, Set<WorkProjectSeriesSchema>> findWorkProjectSchemasByWorkTaskType(Session openSession, Set<WorkTaskType> waskTaskSeriesTypeSet) {
         Map<WorkTaskType, Set<WorkProjectSeriesSchema>> productTypeSetMap = new HashMap<>();
 
         RootGraph<WorkProjectSeriesSchema> cycleSchemaRootGraph = openSession.createEntityGraph(WorkProjectSeriesSchema.class, WorkProjectSeriesSchema.GRAPH);
@@ -104,6 +104,17 @@ public class Find {
                 });
 
         return productTypeSetMap;
+    }
+    public static List<WorkProjectSeriesSchema> findWorkProjectSchemasByName(Session openSession, Set<String> workProjectSeriesNames) {
+
+        RootGraph<WorkProjectSeriesSchema> cycleSchemaRootGraph = openSession.createEntityGraph(WorkProjectSeriesSchema.class, WorkProjectSeriesSchema.GRAPH);
+        SelectionQuery<WorkProjectSeriesSchema> query = openSession.createSelectionQuery("from WorkProjectSeriesSchema wpss " +
+                "where wpss.name in :workProjectSeriesNameSet", WorkProjectSeriesSchema.class);
+        query.setParameter("workProjectSeriesNameSet", workProjectSeriesNames);
+        query.setEntityGraph(cycleSchemaRootGraph, GraphSemantic.LOAD);
+        return query.getResultList();
+
+
     }
 
     public static Set<ServiceRequirement> findServiceRequirements(Session openSession, Set<UserRole> userRoles, Set<KnowledgeLevel> knowledgeLevelSet) {

@@ -25,6 +25,7 @@ import com.futuredyme.Data.Generic.Physical.Product.Component.ProductComponentSt
 import com.futuredyme.Data.Generic.Physical.State.Transformation;
 import com.futuredyme.Data.Generic.Physical.State.Vector;
 import com.futuredyme.Data.Generic.Physical.Product.*;
+import com.futuredyme.Data.Generic.ServiceScheduling.Schema.WorkProjectSeriesDelivery;
 import com.futuredyme.Data.Generic.WorkScheduling.Projects.TaskSequenceSchemaItem;
 import com.futuredyme.Data.Generic.WorkScheduling.Projects.WorkProject;
 import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskInput;
@@ -140,6 +141,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(WorkTaskSeries.class)
                 .addAnnotatedClass(ServiceCategory.class)
                 .addAnnotatedClass(WorkProjectSeries.class)
+                .addAnnotatedClass(WorkProjectSeriesDelivery.class)
                 .addAnnotatedClass(WorkProjectSeriesEnrollment.class)
                 .addAnnotatedClass(WorkProjectSeriesMetric.class)
                 .addAnnotatedClass(WorkProjectSeriesNodeLink.class)

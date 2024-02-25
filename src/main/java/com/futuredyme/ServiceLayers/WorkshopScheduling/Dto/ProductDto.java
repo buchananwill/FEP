@@ -108,7 +108,7 @@ public class ProductDto implements Serializable {
     @Override
     public String toString() {
         return getClass().getSimpleName() + "(" +
-                "id = " + id + ", " +
+                "getId = " + id + ", " +
                 "quantityInStock = " + quantityInStock + ", " +
                 "productCode = " + productCode + ", " +
                 "name = " + name + ", " +
