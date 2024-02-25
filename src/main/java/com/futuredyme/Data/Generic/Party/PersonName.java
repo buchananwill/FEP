@@ -1,12 +1,14 @@
 package com.futuredyme.Data.Generic.Party;
 
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
 @Entity
 @Table(name = "person_name")
+@Audited
 public class PersonName implements Comparable<PersonName>{
 
     @Id

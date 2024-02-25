@@ -1,6 +1,7 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
 import com.futuredyme.Data.Generic.Party.Organization;
+import com.futuredyme.Data.Generic.Party.OrganizationType;
 import com.futuredyme.Data.Generic.Physical.Asset.Asset;
 import com.futuredyme.Data.Generic.Physical.Asset.AssetType;
 import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
@@ -51,8 +52,8 @@ public class JuddVenueAssetCreation {
         this.campus = PremisesService.getAssetType(session, AssetTypes.CAMPUS_ASSET_TYPE_NAME);
         this.floor = PremisesService.getAssetType(session, AssetTypes.FLOOR_OF_BUILDING_ASSET_TYPE_NAME);
 
-            theSchool = new Organization();
-            theSchool.setName("The Judd School");
+            theSchool = new Organization("The Judd School", new OrganizationType("Secondary School"));
+
             session.persist(theSchool);
 
 

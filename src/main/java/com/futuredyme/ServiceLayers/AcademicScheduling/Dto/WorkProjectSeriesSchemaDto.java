@@ -19,7 +19,7 @@ public record WorkProjectSeriesSchemaDto(UUID id,
                                          WorkTaskTypeDto workTaskType,
                                          List<DeliveryAllocationDto> deliveryAllocations,
                                          int workProjectBandwidth,
-                                         AllocationType allocationType,
+                                         String allocationType,
                                          float userToProviderRatio
 ) implements Serializable {
     public static WorkProjectSeriesSchemaDto extract(WorkProjectSeriesSchema workProjectSeriesSchema) {
@@ -29,7 +29,7 @@ public record WorkProjectSeriesSchemaDto(UUID id,
                 new WorkTaskTypeDto(workProjectSeriesSchema.getWorkTaskType()),
                 workProjectSeriesSchema.getDeliveryAllocations().stream().map(DeliveryAllocationDto::extract).toList(),
                 workProjectSeriesSchema.getDefaultSchemaBandwidth(),
-                workProjectSeriesSchema.getAllocationType(),
+                workProjectSeriesSchema.getAllocationType().toString(),
                 workProjectSeriesSchema.getUserToProviderRatio()
         );
     }

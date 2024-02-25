@@ -1,0 +1,48 @@
+package com.futuredyme.ServiceLayers.AcademicScheduling.Dto;
+
+import com.futuredyme.Data.Generic.Party.OrganizationType;
+
+import java.io.Serializable;
+import java.util.Objects;
+
+/**
+ * DTO for {@link OrganizationType}
+ */
+public class OrganizationTypeDto implements Serializable {
+    private final Integer id;
+    private final String name;
+
+    public OrganizationTypeDto(Integer id, String name) {
+        this.name = name;
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        OrganizationTypeDto entity = (OrganizationTypeDto) o;
+        return Objects.equals(this.name, entity.name) &&
+                Objects.equals(this.id, entity.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(name, id);
+    }
+
+    @Override
+    public String toString() {
+        return getClass().getSimpleName() + "(" +
+                "name = " + name + ", " +
+                "id = " + id + ")";
+    }
+}

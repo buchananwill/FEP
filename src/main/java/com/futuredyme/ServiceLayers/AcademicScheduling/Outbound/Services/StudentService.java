@@ -56,9 +56,9 @@ public class StudentService {
         try (Session session = sessionFactory.openSession()) {
             tx = session.beginTransaction();
             List<PersonNameJoin> personNameJoinsByNameValue = Find.findPersonNameJoinsByNameValue(session, nameValue);
-            Map<Integer, List<PersonNameJoin>> partyIdToPnjListMap = personNameJoinsByNameValue.stream().collect(Collectors.groupingBy(personNameJoin -> personNameJoin.getPerson().getId()));
+            Map<Long, List<PersonNameJoin>> partyIdToPnjListMap = personNameJoinsByNameValue.stream().collect(Collectors.groupingBy(personNameJoin -> personNameJoin.getPerson().getId()));
             List<PersonNameJoin> firstAndLastNamesByPartyIds = Find.findFirstAndLastNamesByPartyIds(session, partyIdToPnjListMap.keySet());
-            Map<Integer, List<PersonNameJoin>> firstAndLastNamesByPersonId = firstAndLastNamesByPartyIds.stream().collect(Collectors.groupingBy(personNameJoin -> personNameJoin.getPerson().getId()));
+            Map<Long, List<PersonNameJoin>> firstAndLastNamesByPersonId = firstAndLastNamesByPartyIds.stream().collect(Collectors.groupingBy(personNameJoin -> personNameJoin.getPerson().getId()));
             List<UserRole> userRolesByPartyIdSet = Find.findUserRolesByPartyIdSet(session, partyIdToPnjListMap.keySet());
             List<UserRole> studentRoles = userRolesByPartyIdSet.stream().filter(userRole -> userRole.getName().equals(PartyTypes.STUDENT_USER_ROLE_NAME)).toList();
             Map<Integer, List<PersonNameJoin>> userIdToPersonNameJoinListMap = studentRoles.stream().collect(Collectors.toMap(
@@ -80,11 +80,11 @@ public class StudentService {
 
     @NotNull
     public static List<StudentDTO> getStudentDTOs(List<UserRole> studentRoles, Session session) {
-        Map<Integer, Integer> roleIdPartyIdMap = studentRoles.stream().collect(Collectors.toMap(
+        Map<Integer, Long> roleIdPartyIdMap = studentRoles.stream().collect(Collectors.toMap(
                 UserRole::getId,
                 role -> role.getParty().getId()
         ));
-        Map<Integer, List<PersonNameJoin>> partyIdToNameMap = Utils.getPartyIdToNameMap(session, roleIdPartyIdMap);
+        Map<Long, List<PersonNameJoin>> partyIdToNameMap = Utils.getPartyIdToNameMap(session, roleIdPartyIdMap);
 
         Map<Integer, List<PersonNameJoin>> userIdToPersonNameListMap = studentRoles.stream().collect(Collectors.toMap(
                 UserRole::getId,

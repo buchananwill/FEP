@@ -48,7 +48,7 @@ public class JuddTeachersGenerator {
             department = Find.findUniquelyNamedEntityByName(session, PartyTypes.DEPARTMENT_TYPE_NAME, OrganizationType.class);
 
             List<DepartmentInitContainer> juddPresetDepartments = this.getJuddPresetDepartments(courseCache, session);
-            Organization juddFaculty = new Organization().setPartyGroupType(this.division).setName(PartyTypes.FACULTY_GROUP_NAME);
+            Organization juddFaculty = new Organization(PartyTypes.FACULTY_GROUP_NAME, this.division);
 
             juddPresetDepartments.forEach(departmentInitContainer -> {
                 persistEntityList(session, departmentInitContainer.getEmploymentRelationships());
@@ -104,9 +104,8 @@ public class JuddTeachersGenerator {
     }
 
     private DepartmentInitContainer getRandomTeachers(int howMany, KnowledgeDomain knowledgeDomain, Set<WorkTaskType> workTaskTypeSet) {
-        Organization department = new Organization()
-                .setPartyGroupType(this.department)
-                .setName(knowledgeDomain.getName() + " " + PartyTypes.DEPARTMENT_TYPE_NAME);
+        Organization department = new Organization(knowledgeDomain.getName() + " " + PartyTypes.DEPARTMENT_TYPE_NAME, this.department);
+
 
         DepartmentInitContainer responseObject = new DepartmentInitContainer(department);
 
@@ -115,7 +114,8 @@ public class JuddTeachersGenerator {
                     .setName(department.getName() + " as employer");
 
         List<Person> people = Utils.generatePersons(howMany, randomNameGenerator);
-        department.getMembersOfGroup().addAll(people);
+        people.forEach(p -> p.attachToParent(department));
+//        department.getMembersOfGroup().addAll(people);
         responseObject.getTeachers().addAll(people);
             List<ProviderRole> providerRoleList = people.stream().map(person -> new ProviderRole(knowledgeDomain, person)
                 .setName(PartyTypes.TEACHER_PROVIDER_ROLE_NAME))

@@ -25,13 +25,13 @@ public class PartyRelationship implements Closure<Party, PartyRelationship> {
     @JoinColumn(name = "party_relationship_type")
     @NotAudited
     private PartyRelationshipType partyRelationshipType;
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "child_id")
     private Party child;
     @Enumerated(EnumType.STRING)
     @Column(name = "child_permits", nullable = false)
     private PermitsPersonAndOrganization childPermits = PermitsPersonAndOrganization.ALL;
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "parent_id")
     private Party parent;
 
@@ -58,11 +58,6 @@ public class PartyRelationship implements Closure<Party, PartyRelationship> {
                 throw new IllegalArgumentException(String.format("Type of Party %s not permitted on this side of the relationship", partyType));
         }
         ;
-    }
-
-    public PartyRelationship(String name) {
-        this.name = name;
-
     }
 
     public PartyRelationship() {
@@ -94,14 +89,14 @@ public class PartyRelationship implements Closure<Party, PartyRelationship> {
 
     @Override
     public int hashCode() {
-        return Objects.hash(name, partyRelationshipType, child, parent);
+        return Objects.hash(child, parent);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof PartyRelationship that)) return false;
-        return Objects.equals(name, that.getName()) && Objects.equals(partyRelationshipType, that.getPartyRelationshipType()) && Objects.equals(child, that.getChild()) && Objects.equals(parent, that.getParent());
+        return Objects.equals(child, that.getChild()) && Objects.equals(parent, that.getParent());
     }
 
     public String getName() {
@@ -154,9 +149,8 @@ public class PartyRelationship implements Closure<Party, PartyRelationship> {
         return null;
     }
 
-    public PartyRelationship setPartyRelationshipType(PartyRelationshipType partyRelationshipType) {
+    public void setPartyRelationshipType(PartyRelationshipType partyRelationshipType) {
         this.partyRelationshipType = partyRelationshipType;
-        return this;
 
     }
 

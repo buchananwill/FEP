@@ -3,6 +3,7 @@ package com.futuredyme.Sandbox.JuddGenerators;
 import com.futuredyme.Data.Domain.EducationScheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
 import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOrder;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyRelationshipType;
+import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
 import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.Data.Generic.Party.Organization;
 import com.futuredyme.Data.Generic.Party.OrganizationType;
@@ -29,6 +30,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 import static com.futuredyme.ServiceLayers.Database.Hibernate.Create.persistEntityList;
@@ -48,6 +50,8 @@ public class JuddStudentsGenerator {
     private final List<UserRole> allStudents = new ArrayList<>();
     private OrganizationType studentGroupType;
     private int currentYearGroupInit = 0;
+
+    private final AtomicInteger formGroupCounter = new AtomicInteger();
 
     public JuddStudentsGenerator(SessionFactory sessionFactory) {
 
@@ -96,7 +100,7 @@ public class JuddStudentsGenerator {
                 this.currentYearGroupInit = i;
                 int studentCount = i <= 11 ? numberOfPersonsPerYearLowerSchool : numberOfSixthFormPerYear;
                 int entryYear = 2030 - i;
-                yearGroupCohortMap.put(i, new Organization(yearGroupMembership, PartyTypes.ENTRY_YEAR_COHORT_GROUP_NAME_PREFIX + " " + entryYear, yearGroupCohort));
+                yearGroupCohortMap.put(i, new Organization(PartyTypes.ENTRY_YEAR_COHORT_GROUP_NAME_PREFIX + " " + entryYear, yearGroupCohort));
                 List<Person> studentPersons = Utils.generatePersons(studentCount, randomNameGenerator);
                 persistEntityList(openSession, studentPersons);
                 studentPersons.forEach(this::addStudentToCohort);
@@ -150,7 +154,9 @@ public class JuddStudentsGenerator {
     }
 
     private void addStudentToCohort(Person person) {
-        this.yearGroupCohortMap.get(this.currentYearGroupInit).addGroupMember(person);
+        person.attachToParent(
+                this.yearGroupCohortMap.get(this.currentYearGroupInit)
+        );
     }
 
     private UserRole registerStudent(Person person) {
@@ -179,6 +185,7 @@ public class JuddStudentsGenerator {
             WorkTaskType workTaskType = knowledgeLevelServiceProductTypeHashMap.get(knowledgeLevel);
             if (workTaskType == null) {
                 System.out.println("Halt, who goes there!");
+                continue;
             }
             PartyRoleRelationship partyRoleRelationship = new PartyRoleRelationship(workTaskType, currentFormGroup, userRole);
             relationshipList.add(partyRoleRelationship);
@@ -196,11 +203,11 @@ public class JuddStudentsGenerator {
     private ProviderRole getNextFormGroup() {
         KnowledgeLevel knowledgeLevel = yearGroupServiceCategoryMap.get(currentYearGroupInit);
         WorkTaskType workTaskType = knowledgeLevelServiceProductTypeHashMap.get(knowledgeLevel);
-        return new ProviderRole(workTaskType.getKnowledgeDomain(), new Organization("Form Group").setPartyGroupType(studentGroupType));
+        return new ProviderRole(workTaskType.getKnowledgeDomain(), new Organization(String.format("Form Group %s", formGroupCounter.getAndIncrement())).setOrganizationType(studentGroupType));
     }
 
     private Set<Person> getPersonsInCohort(int cohortYearGroupInt) {
-        return yearGroupCohortMap.get(cohortYearGroupInt).getMembersOfGroup().stream().map(StudentService.convertPartyToPersonOrNull()).collect(Collectors.toSet());
+        return yearGroupCohortMap.get(cohortYearGroupInt).getClosuresAsParent().stream().map(Closure::getChild).map(StudentService.convertPartyToPersonOrNull()).collect(Collectors.toSet());
     }
 
 

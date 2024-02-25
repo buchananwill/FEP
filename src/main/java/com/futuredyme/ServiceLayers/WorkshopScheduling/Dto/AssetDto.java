@@ -4,6 +4,7 @@ import com.futuredyme.Data.Generic.Physical.Asset.Asset;
 import com.futuredyme.Data.Generic.Physical.Asset.AssetClosure;
 import com.futuredyme.Data.Generic.Physical.Asset.AssetType;
 
+import com.graphbuilder.math.func.LnFunction;
 import org.javatozod.GenerateZodSchema;
 import org.jetbrains.annotations.NotNull;
 
@@ -15,7 +16,7 @@ import java.util.List;
  */
 @GenerateZodSchema
 public record AssetDto(Long id, String name, Integer assetTypeId, String assetTypeName, boolean assetTypeIsMoveable,
-                       Integer ownerId, Integer distanceFromRoot) implements Serializable {
+                       Long ownerId, Integer distanceFromRoot) implements Serializable {
 
     @Override
     public String toString() {

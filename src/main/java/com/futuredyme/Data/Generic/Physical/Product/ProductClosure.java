@@ -1,9 +1,7 @@
 package com.futuredyme.Data.Generic.Physical.Product;
 
 import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
-import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureGraph;
 import jakarta.persistence.*;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 

@@ -1,8 +1,13 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
 import jakarta.annotation.PostConstruct;
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+
+import java.util.function.Consumer;
 
 
 @Component
@@ -17,9 +22,11 @@ public class MasterInitializer {
     private final JuddStudentsGenerator juddStudentsGenerator;
     private final JuddTimetableConstants juddTimetableConstants;
 
+    private final SessionFactory sessionFactory;
 
+    private final HierarchyTestGenerator hierarchyTestGenerator;
 
-    public MasterInitializer(InitializeTypes initializeTypes, JuddCourseGenerator juddCoursePresets, JuddTeachersGenerator juddTeachersGenerator, JuddVenueAssetCreation juddVenueAssetCreation, JuddStudentsGenerator juddStudentsGenerator, JuddTimetableConstants juddTimetableConstants) {
+    public MasterInitializer(InitializeTypes initializeTypes, JuddCourseGenerator juddCoursePresets, JuddTeachersGenerator juddTeachersGenerator, JuddVenueAssetCreation juddVenueAssetCreation, JuddStudentsGenerator juddStudentsGenerator, JuddTimetableConstants juddTimetableConstants, SessionFactory sessionFactory, HierarchyTestGenerator hierarchyTestGenerator) {
 
         this.initializeTypes = initializeTypes;
         this.juddCoursePresets = juddCoursePresets;
@@ -29,6 +36,8 @@ public class MasterInitializer {
         this.juddTimetableConstants = juddTimetableConstants;
 
 
+        this.sessionFactory = sessionFactory;
+        this.hierarchyTestGenerator = hierarchyTestGenerator;
     }
 
     @PostConstruct
@@ -39,6 +48,28 @@ public class MasterInitializer {
         this.juddTeachersGenerator.run();
         this.juddVenueAssetCreation.run();
         this.juddStudentsGenerator.run();
+        runInit(this.hierarchyTestGenerator);
+    }
+
+    public void runInit(Consumer<Session> initConsumer) {
+        Transaction tx = null;
+        try (Session session = sessionFactory.openSession()) {
+
+            try {
+                tx = session.beginTransaction();
+                initConsumer.accept(session);
+                session.flush();
+                tx.commit();
+            } catch (Exception e) {
+                if (tx != null && tx.isActive()) {
+                    tx.rollback();
+                }
+                throw new RuntimeException(e);
+            }
+        } catch (Exception e) {
+            System.out.println(e);
+        }
+
     }
 
 

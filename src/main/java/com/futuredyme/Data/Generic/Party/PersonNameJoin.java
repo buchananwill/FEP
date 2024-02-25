@@ -3,6 +3,7 @@ package com.futuredyme.Data.Generic.Party;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
 import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.envers.Audited;
 import org.hibernate.type.SqlTypes;
 
 import java.util.Objects;
@@ -10,8 +11,7 @@ import java.util.Objects;
 @NamedEntityGraph(
         name = PersonNameJoin.GRAPH,
         attributeNodes = {
-                @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "person", subgraph = "person.subgraph"),
+                @NamedAttributeNode(value = "person"),
                 @NamedAttributeNode(value = "personName", subgraph = "subgraph.personName"),
                 @NamedAttributeNode(value = "nameOrdinal")
         },
@@ -19,16 +19,10 @@ import java.util.Objects;
                 @NamedSubgraph(
                         name = "subgraph.personName",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "value")
                         }
                 ),
-                @NamedSubgraph(
-                        name = "person.subgraph",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "id")
-                        }
-                )
+
 
         }
 )
@@ -42,6 +36,7 @@ import java.util.Objects;
         @NamedQuery(name = PersonNameJoin.FIND_BY_PERSON_ID_AND_NAME_ORDINAL_SET, query = "select p from PersonNameJoin p join Person per on per = p.person where per.id in :idSet and p.nameOrdinal in :nameOrdinalSet"),
         @NamedQuery(name = "PersonNameJoin.findByPersonName_ValueIgnoreCaseAndPerson_Id", query = "select p from PersonNameJoin p where upper(p.personName.value) like upper(:value) and p.nameOrdinal in :ordinalSet")
 })
+@Audited
 public class PersonNameJoin {
     public static final String FIND_BY_PERSON_ID_AND_NAME_ORDINAL_SET = "PersonNameJoin.findByPerson_IdAndNameOrdinalSet";
     public static final String GRAPH = "graph.personNameJoin";

@@ -104,7 +104,7 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
             int convertedYearGroupIntToEntryYear = StudentService.convertYearGroupIntToEntryYear(i);
             boolean contains = organization.getName().contains(String.valueOf(convertedYearGroupIntToEntryYear));
             if (contains) return i;
-            if (organization.getName().contains(String.valueOf(i)) && !organization.getPartyGroupType().getName().equals(PartyTypes.YEAR_GROUP_COHORT_TYPE_NAME)) return i;
+            if (organization.getName().contains(String.valueOf(i)) && !organization.getOrganizationType().getName().equals(PartyTypes.YEAR_GROUP_COHORT_TYPE_NAME)) return i;
         }
         return -1;
     }

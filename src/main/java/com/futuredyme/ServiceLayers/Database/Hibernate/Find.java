@@ -44,7 +44,7 @@ public class Find {
                 .getResultList();
     }
 
-    public static List<UserRole> findUserRolesByPartyIdSet(Session session, Set<Integer> idSet) {
+    public static List<UserRole> findUserRolesByPartyIdSet(Session session, Set<Long> idSet) {
         RootGraph<UserRole> entityGraph = session.createEntityGraph(UserRole.class, UserRole.USER_PARTY_ROLE);
         return session.createSelectionQuery("select upr from UserRole upr " +
                 "join Person p on p = upr.party " +
@@ -376,7 +376,7 @@ public class Find {
 
     }
 
-    public static List<PersonNameJoin> findFirstAndLastNamesByPartyIds(Session session, Set<Integer> integers) {
+    public static List<PersonNameJoin> findFirstAndLastNamesByPartyIds(Session session, Set<Long> integers) {
         RootGraph<PersonNameJoin> entityGraph = session.createEntityGraph(PersonNameJoin.class, PersonNameJoin.GRAPH);
         List<PersonNameJoin> personNameJoins = null;
         try {

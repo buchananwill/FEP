@@ -10,13 +10,6 @@ import org.javatozod.GenerateZodSchema;
 @GenerateZodSchema
 public record StudentDTO(Integer id, String name, int yearGroup) {
 
-    public static StudentDTO extractFromPerson(Person person, int yearGroup) {
-
-        String subjectName = person.getPersonalName() + " " + person.getFamilyName();
-        Integer party_id = person.getId();
-        return new StudentDTO(party_id, subjectName, yearGroup);
-    }
-
     public static StudentDTO extractFromUserPartyRole(UserRole userRole) {
         Person apply = StudentService.convertPartyToPersonOrNull().apply(userRole.getParty());
         String personalAndFamilyNames = apply.getPersonalAndFamilyNames();

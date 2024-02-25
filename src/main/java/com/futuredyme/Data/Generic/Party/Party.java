@@ -1,6 +1,6 @@
 package com.futuredyme.Data.Generic.Party;
 
-import com.futuredyme.Data.Generic.Interfaces.IntegerIdentifiable;
+import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyRelationship;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
@@ -15,17 +15,20 @@ import java.util.*;
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
 @Audited
-public abstract class Party implements Nameable, IntegerIdentifiable, ClosureNode<Party, PartyRelationship> {
+public abstract class Party implements Nameable, LongIdentifiable, ClosureNode<Party, PartyRelationship> {
     @Transient
-    private final ClosureManager<Party, PartyRelationship> closureManager = new ClosureManager<>(this);
+    protected final ClosureManager<Party, PartyRelationship> closureManager = new ClosureManager<>(this);
 
     @Id
     @GeneratedValue
-    protected Integer id;
+    protected Long id;
     private LocalDate dateOfBirth;
-    @OneToMany(mappedBy = "child")
+
+    @OneToMany(mappedBy = "child", cascade = {CascadeType.ALL})
+    @OrderBy("depth ASC ")
     private List<PartyRelationship> closuresAsChild = new ArrayList<>();
-    @OneToMany(mappedBy = "parent")
+    @OneToMany(mappedBy = "parent", cascade = {CascadeType.ALL})
+    @OrderBy("depth ASC ")
     private List<PartyRelationship> closuresAsParent = new ArrayList<>();
 
     public LocalDate getDateOfBirth() {
@@ -48,7 +51,7 @@ public abstract class Party implements Nameable, IntegerIdentifiable, ClosureNod
         return Objects.equals(id, party.getId());
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 

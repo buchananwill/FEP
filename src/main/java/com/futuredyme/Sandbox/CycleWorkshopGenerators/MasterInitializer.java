@@ -21,7 +21,7 @@ import java.util.function.Consumer;
 @Profile("init")
 public class MasterInitializer {
 
-    private final RestClient citrusLimeAPI;
+//    private final RestClient citrusLimeAPI;
     private final RmWorkshopGenerator rmWorkshopGenerator;
 
     private final ProductAssemblyGenerator productAssemblyGenerator;
@@ -38,8 +38,8 @@ public class MasterInitializer {
 
 
 
-    public MasterInitializer(RestClient citrusLimeAPI, RmWorkshopGenerator rmWorkshopGenerator, ProductAssemblyGenerator productAssemblyGenerator, RmUserGenerator rmUserGenerator, RmCycleGenerator rmCycleGenerator, SessionFactory sessionFactory, JuddVenueAssetCreation juddVenueAssetCreation, InitializeTypes initializeTypes) {
-        this.citrusLimeAPI = citrusLimeAPI;
+    public MasterInitializer(RmWorkshopGenerator rmWorkshopGenerator, ProductAssemblyGenerator productAssemblyGenerator, RmUserGenerator rmUserGenerator, RmCycleGenerator rmCycleGenerator, SessionFactory sessionFactory, JuddVenueAssetCreation juddVenueAssetCreation, InitializeTypes initializeTypes) {
+//        this.citrusLimeAPI = citrusLimeAPI;
         this.rmWorkshopGenerator = rmWorkshopGenerator;
         this.productAssemblyGenerator = productAssemblyGenerator;
         this.rmUserGenerator = rmUserGenerator;
@@ -73,13 +73,13 @@ public class MasterInitializer {
 //        this.juddStudentsGenerator.run();
     }
 
-    private void getCustomerOrders() {
-        List<CustomerOrderDto> body = citrusLimeAPI.get()
-                .accept(MediaType.APPLICATION_JSON)
-                .retrieve()
-                .body(new ParameterizedTypeReference<>() {
-                });
-    }
+//    private void getCustomerOrders() {
+//        List<CustomerOrderDto> body = citrusLimeAPI.get()
+//                .accept(MediaType.APPLICATION_JSON)
+//                .retrieve()
+//                .body(new ParameterizedTypeReference<>() {
+//                });
+//    }
 
     public void runInit(Consumer<Session> initConsumer) {
         Transaction tx = null;

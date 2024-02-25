@@ -8,7 +8,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 
-@GenerateZodSchema
+
 public class ElectiveDTO {
     // Carousel Option ID
     Integer id;
@@ -21,7 +21,7 @@ public class ElectiveDTO {
     // Course name
     String name;
     // Student User Role IDs
-    List<Integer> subscriberUserRoleIds = new ArrayList<Integer>();
+    List<Integer> subscriberUserRoleIds = new ArrayList<>();
     public ElectiveDTO() {
     }
 

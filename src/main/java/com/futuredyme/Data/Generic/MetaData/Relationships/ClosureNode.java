@@ -1,5 +1,7 @@
 package com.futuredyme.Data.Generic.MetaData.Relationships;
 
+import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
+
 import java.util.List;
 import java.util.Set;
 
@@ -14,7 +16,7 @@ import java.util.Set;
  * </ol>
  *
  * */
-public interface ClosureNode<N extends ClosureNode<N, C>, C extends Closure<N, C>> {
+public interface ClosureNode<N extends ClosureNode<N, C>, C extends Closure<N, C>> extends LongIdentifiable {
 
     List<C> getClosuresAsParent();
     List<C> getClosuresAsChild();

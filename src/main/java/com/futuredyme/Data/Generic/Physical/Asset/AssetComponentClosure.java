@@ -1,7 +1,6 @@
 package com.futuredyme.Data.Generic.Physical.Asset;
 
 import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
-import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureWithGraph;
 import com.futuredyme.Data.Generic.Physical.AttachmentProperties;
 import jakarta.persistence.*;
 

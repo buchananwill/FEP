@@ -47,7 +47,7 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
     public List<C> getAllClosures() {
         List<C> closures = new ArrayList<>();
         List<C> closuresAsParent = child.getClosuresAsParent();
-        for (int i = closuresAsParent.size() -1; i > 0 ; i--) {
+        for (int i = closuresAsParent.size() -1; i >= 0 ; i--) {
             closures.add(closuresAsParent.get(i));
         }
         closures.addAll(child.getClosuresAsChild());
@@ -142,7 +142,15 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
     }
 
     public Set<N> getAllNodes() {
-        return child.getClosuresAsParent().get(0).getParent().getAllClosures().stream().map(Closure::getNodes).flatMap(List::stream).collect(Collectors.toSet());
+        List<C> closuresAsChild = child.getClosuresAsChild();
+        List<C> closuresAsParent = child.getClosuresAsParent();
+        if (closuresAsChild.size() == 1) {
+            HashSet<N> collect = closuresAsParent.stream().map(Closure::getChild).collect(Collectors.toCollection(HashSet::new));
+            collect.add(this.child);
+            return collect;
+        } else {
+            return closuresAsChild.stream().filter(c -> c.getParent().getClosuresAsChild().size()==1).map(Closure::getParent).map(ClosureNode::getAllNodes).flatMap(Set::stream).collect(Collectors.toSet());
+        }
     }
 
     protected N getChild() {

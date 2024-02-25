@@ -24,7 +24,7 @@ public class Utils {
         return openSession.createEntityGraph(UserRole.class, "userPartyRole");
     }
 
-    public static Map<Integer, List<PersonNameJoin>> getPartyIdToNameMap(Session session, Map<Integer, Integer> roleIdPartyIdMap) {
+    public static Map<Long, List<PersonNameJoin>> getPartyIdToNameMap(Session session, Map<Integer, Long> roleIdPartyIdMap) {
         RootGraph<PersonNameJoin> entityGraph = session.createEntityGraph(PersonNameJoin.class, "graph.personNameJoin");
 
         List<PersonNameJoin> personNameJoins = session.createSelectionQuery("from PersonNameJoin pnj " +

@@ -15,7 +15,7 @@ public record ProviderRoleDto(
         String name,
         Integer id,
         String partyName,
-        Integer partyId,
+        Long partyId,
         Integer knowledgeDomainId,
         String knowledgeDomainName,
         List<ServiceCompetencyDto> serviceCompetencyDtoList
@@ -26,7 +26,7 @@ public record ProviderRoleDto(
         String providerRoleName = providerRole.getName();
         Party party = providerRole.getParty();
         String partyName = party.getName();
-        Integer partyId = party.getId();
+        Long partyId = party.getId();
         Integer knowledgeDomainId = providerRole.getKnowledgeDomain().getId();
         String knowledgeDomainName = providerRole.getKnowledgeDomain().getName();
         List<ServiceCompetencyDto> list = providerRole.getServiceCompetencies().stream().map(ServiceCompetencyDto::new).sorted(Comparator.comparing(ServiceCompetencyDto::serviceProductTypeId)).toList();

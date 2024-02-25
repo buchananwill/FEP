@@ -4,12 +4,13 @@ import com.futuredyme.Data.Generic.ServiceScheduling.Schema.WorkProjectSeriesSch
 import com.futuredyme.Data.Generic.ServiceScheduling.Schema.WorkProjectSeriesSchemaRepository;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.WorkProjectSeriesSchemaDto;
 import org.springframework.context.annotation.Profile;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-
-import java.util.List;
 
 @org.springframework.web.bind.annotation.RestController
 @RequestMapping("api/custom/workProjectSeriesSchemas")
@@ -23,9 +24,9 @@ public class WorkProjectSeriesSchemaController {
 
     @GetMapping
     @Transactional
-    public ResponseEntity<List<WorkProjectSeriesSchemaDto>> getAll() {
-        List<WorkProjectSeriesSchema> entities = workProjectSeriesSchemaRepository.findAll();
-        List<WorkProjectSeriesSchemaDto> list = entities.stream().map(WorkProjectSeriesSchemaDto::extract).toList();
+    public ResponseEntity<Page<WorkProjectSeriesSchemaDto>> getAll(@PageableDefault(size = 10)Pageable pageable) {
+        Page<WorkProjectSeriesSchema> entities = workProjectSeriesSchemaRepository.findAll(pageable);
+        Page<WorkProjectSeriesSchemaDto> list = entities.map(WorkProjectSeriesSchemaDto::extract);
         return ResponseEntity.ok(list);
     }
 }

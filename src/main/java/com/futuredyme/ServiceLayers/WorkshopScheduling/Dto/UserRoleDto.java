@@ -21,10 +21,10 @@ public record UserRoleDto(
                           String serviceCategoryName,
                           Integer serviceCategoryId,
                           String partyName,
-                          Integer partyId,
+                          Long partyId,
                           String partyType,
                           LocalDate partyDateOfBirth) implements Serializable {
-    public UserRoleDto(String name, Integer id, LocalDateTime startDate, LocalDateTime thruDate, String serviceCategoryName, Integer serviceCategoryId, String partyName, Integer partyId, String partyType, LocalDate partyDateOfBirth) {
+    public UserRoleDto(String name, Integer id, LocalDateTime startDate, LocalDateTime thruDate, String serviceCategoryName, Integer serviceCategoryId, String partyName, Long partyId, String partyType, LocalDate partyDateOfBirth) {
         this.name = name;
         this.id = id;
         this.startDate = startDate;

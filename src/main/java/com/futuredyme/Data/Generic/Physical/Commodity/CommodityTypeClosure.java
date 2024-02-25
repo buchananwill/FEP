@@ -1,6 +1,5 @@
 package com.futuredyme.Data.Generic.Physical.Commodity;
 
-import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureGraph;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureWithGraph;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
