@@ -1,8 +1,7 @@
-package com.futuredyme.Data.Generic.Services;
+package com.futuredyme.Data.Generic.WorkScheduling.Tasks;
 
 import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskType;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;

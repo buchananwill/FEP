@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Generic.ServiceScheduling;
+package com.futuredyme.Data.Generic.SeriesScheduling;
 
 import com.futuredyme.Data.Generic.Calendar.Schedule;
 import com.futuredyme.Data.Generic.Party.Party;

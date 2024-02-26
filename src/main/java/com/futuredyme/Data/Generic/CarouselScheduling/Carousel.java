@@ -2,7 +2,7 @@ package com.futuredyme.Data.Generic.CarouselScheduling;
 
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
 import com.futuredyme.Data.Generic.Interfaces.Nameable;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Data.Generic.SeriesScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskType;

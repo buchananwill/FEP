@@ -3,7 +3,7 @@ package com.futuredyme.Data.Domain.EducationScheduling.DataAnalysis;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.*;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.*;
-import com.futuredyme.Data.Generic.ServiceScheduling.WorkProjectSeries;
+import com.futuredyme.Data.Generic.SeriesScheduling.WorkProjectSeries;
 import com.futuredyme.Data.Generic.Time.Cycle;
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import com.futuredyme.Data.Generic.Timetables.Functions.TimetableQuery;

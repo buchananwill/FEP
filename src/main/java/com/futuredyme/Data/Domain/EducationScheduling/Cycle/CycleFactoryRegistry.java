@@ -2,10 +2,10 @@ package com.futuredyme.Data.Domain.EducationScheduling.Cycle;
 
 import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOption;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Data.Generic.SeriesScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.Domain.EducationScheduling.Carousel.CarouselCycleFactory;
-import com.futuredyme.Data.Generic.ServiceScheduling.WorkProjectSeries;
+import com.futuredyme.Data.Generic.SeriesScheduling.WorkProjectSeries;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 
 

@@ -6,7 +6,7 @@ import jakarta.persistence.*;
 import java.util.Collection;
 
 @Entity
-@Table(name = "commodity_graph")
+@Table(name = "commodity_type_graph")
 public class CommodityTypeGraph implements ClosureGraph<CommodityType, CommodityTypeClosure, CommodityTypeGraph> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)

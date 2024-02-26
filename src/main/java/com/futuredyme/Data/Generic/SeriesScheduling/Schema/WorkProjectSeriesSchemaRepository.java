@@ -1,11 +1,7 @@
-package com.futuredyme.Data.Generic.ServiceScheduling.Schema;
+package com.futuredyme.Data.Generic.SeriesScheduling.Schema;
 
-import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.WorkProjectSeriesSchemaDto;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.history.RevisionRepository;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
 
 import java.util.Collection;
 import java.util.List;

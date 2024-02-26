@@ -2,10 +2,9 @@ package com.futuredyme.Data.Domain.EducationScheduling.Cycle;
 
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
-import com.futuredyme.Data.Generic.ServiceScheduling.WorkProjectSeries;
+import com.futuredyme.Data.Generic.SeriesScheduling.WorkProjectSeries;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class CycleTessellatable implements CanTessellate<CycleFactory, CycleWorkerGrouping> {
     private final WorkProjectSeries workProjectSeries;

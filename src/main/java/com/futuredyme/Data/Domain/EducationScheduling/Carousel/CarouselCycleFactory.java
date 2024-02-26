@@ -6,11 +6,11 @@ import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectS
 import com.futuredyme.Data.Generic.CarouselScheduling.Carousel;
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import com.futuredyme.Data.Generic.Time.CycleSubspanJoin;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Data.Generic.SeriesScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleAllocationCalculator;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleFactory;
-import com.futuredyme.Data.Generic.ServiceScheduling.WorkProjectSeries;
+import com.futuredyme.Data.Generic.SeriesScheduling.WorkProjectSeries;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.ServiceProductCycleCache;
 import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;

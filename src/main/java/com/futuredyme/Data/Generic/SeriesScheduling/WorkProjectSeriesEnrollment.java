@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Generic.ServiceScheduling;
+package com.futuredyme.Data.Generic.SeriesScheduling;
 
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.Roles.UserRole;

@@ -1,8 +1,6 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Dto;
 
-import com.futuredyme.Data.Domain.EducationScheduling.School.AllocationType;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskType;
+import com.futuredyme.Data.Generic.SeriesScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.WorkTaskTypeDto;
 import org.javatozod.GenerateZodSchema;
 

@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Generic.ServiceScheduling;
+package com.futuredyme.Data.Generic.SeriesScheduling;
 
 
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
@@ -10,7 +10,7 @@ import com.futuredyme.Data.Generic.Roles.ServiceCompetency;
 import com.futuredyme.Data.Generic.Roles.UserRole;
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import com.futuredyme.Data.Generic.Time.CycleSubspanGroup;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Data.Generic.SeriesScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;

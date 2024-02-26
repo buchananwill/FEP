@@ -3,7 +3,7 @@ package com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.Services;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.CarouselGroupDto;
 import com.futuredyme.Data.Generic.CarouselScheduling.*;
 import com.futuredyme.Data.Generic.Roles.UserRole;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Data.Generic.SeriesScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.*;
 import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
 import org.hibernate.Session;

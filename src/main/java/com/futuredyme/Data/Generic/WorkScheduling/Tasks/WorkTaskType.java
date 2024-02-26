@@ -2,12 +2,11 @@ package com.futuredyme.Data.Generic.WorkScheduling.Tasks;
 
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Data.Generic.SeriesScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.ValidationType;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
-import com.futuredyme.Data.Generic.Services.WorkTaskTypeClosure;
 import com.futuredyme.Data.Generic.WorkScheduling.Projects.TaskSequenceSchemaItem;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;

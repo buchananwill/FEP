@@ -1,13 +1,10 @@
-package com.futuredyme.Data.Generic.ServiceScheduling.Schema;
+package com.futuredyme.Data.Generic.SeriesScheduling.Schema;
 
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 @NamedEntityGraph(
         name = DeliveryAllocation.SPAN_ALLOCATION_GRAPH,

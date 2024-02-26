@@ -5,7 +5,7 @@ import com.futuredyme.Data.Domain.WorkshopScheduling.ReasonInterface;
 import com.futuredyme.Data.Generic.Physical.Asset.Asset;
 import com.futuredyme.Data.Generic.Roles.Role;
 import com.futuredyme.Data.Generic.Roles.UserRole;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Data.Generic.SeriesScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Calendar.EventReason;
 import com.futuredyme.Data.Generic.WorkScheduling.Projects.WorkProject;
 import com.futuredyme.Data.Generic.MetaData.Enums.AbstractionLevel;

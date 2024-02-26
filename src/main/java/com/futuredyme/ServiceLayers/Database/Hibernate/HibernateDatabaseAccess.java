@@ -9,7 +9,6 @@ import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectS
 import com.futuredyme.Data.Generic.Calendar.*;
 import com.futuredyme.Data.Generic.CarouselScheduling.*;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ForceGraphAttributes;
-import com.futuredyme.Data.Generic.MetaData.Relationships.GraphType;
 import com.futuredyme.Data.Generic.Party.*;
 import com.futuredyme.Data.Generic.Physical.Asset.*;
 import com.futuredyme.Data.Generic.Physical.AttachmentProperties;
@@ -25,22 +24,20 @@ import com.futuredyme.Data.Generic.Physical.Product.Component.ProductComponentSt
 import com.futuredyme.Data.Generic.Physical.State.Transformation;
 import com.futuredyme.Data.Generic.Physical.State.Vector;
 import com.futuredyme.Data.Generic.Physical.Product.*;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.WorkProjectSeriesDelivery;
+import com.futuredyme.Data.Generic.SeriesScheduling.Schema.WorkProjectSeriesDelivery;
 import com.futuredyme.Data.Generic.WorkScheduling.Projects.TaskSequenceSchemaItem;
 import com.futuredyme.Data.Generic.WorkScheduling.Projects.WorkProject;
 import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskInput;
 import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskOutput;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyRelationship;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyRelationshipType;
-import com.futuredyme.Data.Generic.MetaData.RoleRelationships.HierarchicalPartyRoleRelationship;
-import com.futuredyme.Data.Generic.MetaData.RoleRelationships.HierarchicalPartyRoleRelationshipType;
 import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.Data.Generic.Roles.*;
 import com.futuredyme.Data.Generic.Time.*;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.DeliveryAllocation;
+import com.futuredyme.Data.Generic.SeriesScheduling.Schema.DeliveryAllocation;
 
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Data.Generic.ServiceScheduling.*;
+import com.futuredyme.Data.Generic.SeriesScheduling.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Data.Generic.SeriesScheduling.*;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.ValidationType;
@@ -48,7 +45,7 @@ import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.Int
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.OutcomeBasedValidation;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskType;
-import com.futuredyme.Data.Generic.Services.WorkTaskTypeClosure;
+import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskTypeClosure;
 import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTask;
 import com.futuredyme.Data.Generic.WorkScheduling.Projects.TaskSequenceSchema;
 import org.hibernate.SessionFactory;
@@ -108,9 +105,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(Event.class)
                 .addAnnotatedClass(EventAttendance.class)
                 .addAnnotatedClass(ForceGraphAttributes.class)
-                .addAnnotatedClass(GraphType.class)
-                .addAnnotatedClass(HierarchicalPartyRoleRelationship.class)
-                .addAnnotatedClass(HierarchicalPartyRoleRelationshipType.class)
                 .addAnnotatedClass(InteractionBasedValidation.class)
                 .addAnnotatedClass(KnowledgeDomain.class)
                 .addAnnotatedClass(KnowledgeLevel.class)

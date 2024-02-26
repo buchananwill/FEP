@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Dto;
 
-import com.futuredyme.Data.Generic.ServiceScheduling.WorkTaskSeriesUnitEnrollment;
+import com.futuredyme.Data.Generic.SeriesScheduling.WorkTaskSeriesUnitEnrollment;
 import org.javatozod.GenerateZodSchema;
 
 @GenerateZodSchema

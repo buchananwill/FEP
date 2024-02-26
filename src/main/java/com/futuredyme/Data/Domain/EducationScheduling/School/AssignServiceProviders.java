@@ -10,9 +10,9 @@ import com.futuredyme.Data.Domain.EducationScheduling.Cycle.KnowledgeDomainBandw
 import com.futuredyme.Data.Generic.Roles.ProviderRole;
 import com.futuredyme.Data.Generic.Timetables.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Time.CycleSubspanJoin;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Data.Generic.ServiceScheduling.WorkProjectSeries;
-import com.futuredyme.Data.Generic.ServiceScheduling.WorkTaskSeriesUnit;
+import com.futuredyme.Data.Generic.SeriesScheduling.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Data.Generic.SeriesScheduling.WorkProjectSeries;
+import com.futuredyme.Data.Generic.SeriesScheduling.WorkTaskSeriesUnit;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskType;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;

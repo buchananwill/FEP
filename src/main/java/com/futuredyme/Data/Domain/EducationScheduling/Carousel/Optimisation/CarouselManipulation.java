@@ -1,7 +1,7 @@
 package com.futuredyme.Data.Domain.EducationScheduling.Carousel.Optimisation;
 
 import com.futuredyme.Data.Generic.CarouselScheduling.*;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Data.Generic.SeriesScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Utils.CartesianProduct;
 import org.hibernate.Session;
 import org.jetbrains.annotations.NotNull;

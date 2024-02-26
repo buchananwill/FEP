@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Generic.ServiceScheduling.Schema;
+package com.futuredyme.Data.Generic.SeriesScheduling.Schema;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

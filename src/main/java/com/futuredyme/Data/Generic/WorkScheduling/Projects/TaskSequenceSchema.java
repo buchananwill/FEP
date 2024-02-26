@@ -20,6 +20,9 @@ public class TaskSequenceSchema {
 
     @Column(name = "description")
     private String description;
+    @OneToMany(mappedBy = "taskSequenceSchema")
+    @OrderBy("sequencePosition")
+    private List<TaskSequenceSchemaItem> taskSequenceSchemaItems;
 
     public String getDescription() {
         return description;
@@ -44,10 +47,6 @@ public class TaskSequenceSchema {
     public void setId(Long id) {
         this.id = id;
     }
-
-    @OneToMany(mappedBy = "taskSequenceSchema")
-    @OrderBy("sequencePosition")
-    private List<TaskSequenceSchemaItem> taskSequenceSchemaItems;
 
     public Collection<TaskSequenceSchemaItem> getTaskSequenceSchemaItems() {
         return taskSequenceSchemaItems;

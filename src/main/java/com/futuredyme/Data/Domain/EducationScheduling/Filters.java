@@ -1,6 +1,6 @@
 package com.futuredyme.Data.Domain.EducationScheduling;
 
-import com.futuredyme.Data.Generic.ServiceScheduling.WorkProjectSeries;
+import com.futuredyme.Data.Generic.SeriesScheduling.WorkProjectSeries;
 import com.futuredyme.Data.Generic.Party.Person;
 
 public class Filters {

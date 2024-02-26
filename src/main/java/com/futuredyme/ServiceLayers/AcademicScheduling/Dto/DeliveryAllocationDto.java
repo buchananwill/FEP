@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Dto;
 
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.DeliveryAllocation;
+import com.futuredyme.Data.Generic.SeriesScheduling.Schema.DeliveryAllocation;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;

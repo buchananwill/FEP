@@ -1,7 +1,7 @@
 package com.futuredyme.Data.Domain.EducationScheduling.Carousel;
 
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.Builder;
-import com.futuredyme.Data.Generic.ServiceScheduling.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Data.Generic.SeriesScheduling.Schema.Builder;
+import com.futuredyme.Data.Generic.SeriesScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskType;
 import com.futuredyme.Data.Domain.EducationScheduling.School.AllocationType;
 

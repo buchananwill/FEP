@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Generic.ServiceScheduling.Schema;
+package com.futuredyme.Data.Generic.SeriesScheduling.Schema;
 
 
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleFactory;
