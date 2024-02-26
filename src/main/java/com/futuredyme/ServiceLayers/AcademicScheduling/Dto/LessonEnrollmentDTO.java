@@ -4,7 +4,7 @@ import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnitEnro
 import org.javatozod.GenerateZodSchema;
 
 @GenerateZodSchema
-public record LessonEnrollmentDTO(Long id, String lessonCycleId, Integer periodId, Integer userRoleId) {
+public record LessonEnrollmentDTO(Long id, String lessonCycleId, Long periodId, Long userRoleId) {
     public static LessonEnrollmentDTO extract(WorkTaskSeriesUnitEnrollment workTaskSeriesUnitEnrollment) {
         return new LessonEnrollmentDTO(
                 workTaskSeriesUnitEnrollment.getId(),

@@ -4,7 +4,6 @@ import com.futuredyme.Data.Generic.Physical.Asset.Asset;
 import com.futuredyme.Data.Generic.Physical.Asset.AssetClosure;
 import com.futuredyme.Data.Generic.Physical.Asset.AssetType;
 
-import com.graphbuilder.math.func.LnFunction;
 import org.javatozod.GenerateZodSchema;
 import org.jetbrains.annotations.NotNull;
 
@@ -15,7 +14,7 @@ import java.util.List;
  * DTO for {@link Asset}
  */
 @GenerateZodSchema
-public record AssetDto(Long id, String name, Integer assetTypeId, String assetTypeName, boolean assetTypeIsMoveable,
+public record AssetDto(Long id, String name, Long assetTypeId, String assetTypeName, boolean assetTypeIsMoveable,
                        Long ownerId, Integer distanceFromRoot) implements Serializable {
 
     @Override

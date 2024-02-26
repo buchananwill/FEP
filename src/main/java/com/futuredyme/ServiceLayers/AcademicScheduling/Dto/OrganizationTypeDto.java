@@ -9,10 +9,10 @@ import java.util.Objects;
  * DTO for {@link OrganizationType}
  */
 public class OrganizationTypeDto implements Serializable {
-    private final Integer id;
+    private final Long id;
     private final String name;
 
-    public OrganizationTypeDto(Integer id, String name) {
+    public OrganizationTypeDto(Long id, String name) {
         this.name = name;
         this.id = id;
     }
@@ -21,7 +21,7 @@ public class OrganizationTypeDto implements Serializable {
         return name;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 

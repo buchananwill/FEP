@@ -11,7 +11,7 @@ import java.time.LocalDate;
  */
 @GenerateZodSchema
 public record PersonDto(
-        Integer id,
+        Long id,
         LocalDate dateOfBirth,
         String personalNamePersonalName,
 

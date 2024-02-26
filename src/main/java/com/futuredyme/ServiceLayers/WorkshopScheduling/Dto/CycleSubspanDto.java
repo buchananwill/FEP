@@ -13,7 +13,7 @@ import java.time.LocalTime;
  */
 @GenerateZodSchema
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record CycleSubspanDto(Integer id,
+public record CycleSubspanDto(Long id,
                               LocalTime start,
                               LocalTime end,
                               @PositiveOrZero int zeroIndexedCycleDay) implements Serializable {

@@ -4,27 +4,29 @@ import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOrderItem;
 import org.javatozod.GenerateZodSchema;
 
 import java.util.Objects;
+import java.util.function.Function;
+import java.util.function.Predicate;
 
 @GenerateZodSchema
 public final class ElectivePreferenceDTO {
-    private final Integer userRoleId;
+    private final Long userRoleId;
     private final String courseName;
     private final String courseId;
     private final Integer preferencePosition;
-    private final Integer assignedCarouselOptionId;
-    private final boolean active;
+    private final Long assignedCarouselOptionId;
+    private final Boolean active;
 
     // Add a comment to force a commit.
     public ElectivePreferenceDTO(
             // Of the service user role:
-            Integer userRoleId,
+            Long userRoleId,
             // Of the course:
             String name,
             String courseId,
             // Of the preference:
             Integer preferencePosition,
-            Integer assignedCarouselOptionId,
-            boolean active) {
+            Long assignedCarouselOptionId,
+            Boolean active) {
         this.userRoleId = userRoleId;
         this.courseName = name;
         this.courseId = courseId;
@@ -34,17 +36,17 @@ public final class ElectivePreferenceDTO {
     }
 
     public static ElectivePreferenceDTO extract(CarouselOrderItem carouselOrderItem) {
-        Integer extractedUserId = carouselOrderItem.getCarouselOrder().getUserPartyRole().getId();
+        Long extractedUserId = carouselOrderItem.getCarouselOrder().getUserPartyRole().getId();
         String courseUUID = carouselOrderItem.getserviceProductSeriesSchema().getId().toString();
         String electiveDescription = ElectiveDTO.getSubjectDescription(carouselOrderItem.getserviceProductSeriesSchema().getWorkTaskType());
         Integer extractedPreferencePosition = carouselOrderItem.getPreferencePosition();
 
-        Integer assignedCarouselOption = carouselOrderItem.hasAssignedCarousel() ? carouselOrderItem.getCarouselOption().getId() : -1;
+        Long assignedCarouselOption = carouselOrderItem.hasAssignedCarousel() ? carouselOrderItem.getCarouselOption().getId() : -1;
 
         return new ElectivePreferenceDTO(extractedUserId, electiveDescription, courseUUID, extractedPreferencePosition, assignedCarouselOption, carouselOrderItem.isActive());
     }
 
-    public Integer getUserRoleId() {
+    public Long getUserRoleId() {
         return userRoleId;
     }
 
@@ -60,11 +62,11 @@ public final class ElectivePreferenceDTO {
         return preferencePosition;
     }
 
-    public Integer getAssignedCarouselOptionId() {
+    public Long getAssignedCarouselOptionId() {
         return assignedCarouselOptionId;
     }
 
-    public boolean isActive() {
+    public Boolean isActive() {
         return active;
     }
 

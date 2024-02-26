@@ -11,19 +11,19 @@ import java.util.Map;
 @GenerateZodSchema
 public class LessonCycleMetricDTO {
     // ID of this specific Metric
-    private final Integer id;
+    private final Long id;
 
     // Is UUID of ServiceProductCycle
     private final String lessonCycleId;
 
     // CycleSubspans
-    private final List<Integer> periodIdList;
+    private final List<Long> periodIdList;
 
     private final Integer infinityCostCount;
 
     private final Integer finiteCostCount;
 
-    public LessonCycleMetricDTO(Integer id, String lessonCycleId, List<Integer> periodIdList, Integer infinityCostCount, Integer finiteCostCount) {
+    public LessonCycleMetricDTO(Long id, String lessonCycleId, List<Long> periodIdList, Integer infinityCostCount, Integer finiteCostCount) {
         this.id = id;
         this.lessonCycleId = lessonCycleId;
         this.periodIdList = periodIdList;
@@ -31,7 +31,7 @@ public class LessonCycleMetricDTO {
         this.finiteCostCount = finiteCostCount;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
@@ -39,7 +39,7 @@ public class LessonCycleMetricDTO {
         return lessonCycleId;
     }
 
-    public List<Integer> getPeriodIdList() {
+    public List<Long> getPeriodIdList() {
         return periodIdList;
     }
 
@@ -71,7 +71,7 @@ public class LessonCycleMetricDTO {
 
         public LessonCycleMetricDTO convert(WorkProjectSeriesMetric serviceProductSeriesMetric) {
             CycleSubspanGroup cycleSubspanGroup = serviceProductSeriesMetric.getCycleSubspanGroup();
-            List<Integer> cycleSubspanIdList = cycleSubspanGroupListMap.get(cycleSubspanGroup).stream().map(CycleSubspan::getId).toList();
+            List<Long> cycleSubspanIdList = cycleSubspanGroupListMap.get(cycleSubspanGroup).stream().map(CycleSubspan::getId).toList();
             return new LessonCycleMetricDTO(
                     serviceProductSeriesMetric.getId(),
                     serviceProductSeriesMetric.getServiceProductCycle().getId().toString(),

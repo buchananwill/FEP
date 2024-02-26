@@ -17,7 +17,7 @@ public class AssetRoleType {
     Set<AssetRole> assetRoleTypeInstances = new HashSet<>();
     @Id
     @GeneratedValue
-    private Integer id;
+    private Long id;
 
     public AssetRoleType() {
     }
@@ -34,11 +34,11 @@ public class AssetRoleType {
         this.assetRoleTypeInstances = assetRolesOfTypeInstance;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(Integer id) {
+    public void setId(Long id) {
         this.id = id;
     }
 

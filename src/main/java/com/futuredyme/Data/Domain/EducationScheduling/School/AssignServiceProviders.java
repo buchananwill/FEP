@@ -71,7 +71,7 @@ public class AssignServiceProviders {
 
             List<WorkTaskType> workTaskTypesByIdSet = Find.findServiceProductTypesByIdSet(session, serviceProductTypeIdSet);
 
-            Set<Integer> knowledgeDomainIdSet = workTaskTypesByIdSet.stream().map(WorkTaskType::getKnowledgeDomain).map(KnowledgeDomain::getId).collect(Collectors.toSet());
+            Set<Long> knowledgeDomainIdSet = workTaskTypesByIdSet.stream().map(WorkTaskType::getKnowledgeDomain).map(KnowledgeDomain::getId).collect(Collectors.toSet());
 
             // No government and politics teachers for some reason??
             List<ProviderRole> servicePersonProvidersByKnowledgeDomainIdSet = Find.findPersonProvidersByKnowledgeDomainIdSet(session, knowledgeDomainIdSet);

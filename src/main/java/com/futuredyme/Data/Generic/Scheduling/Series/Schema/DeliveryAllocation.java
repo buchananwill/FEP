@@ -32,7 +32,7 @@ public class DeliveryAllocation {
     public static final String SPAN_ALLOCATION_GRAPH = "deliveryAllocation";
     @Id
     @GeneratedValue
-    private Integer id;
+    private Long id;
     @ManyToOne(fetch = FetchType.LAZY)
     private WorkProjectSeriesSchema workProjectSeriesSchema;
     @Basic
@@ -61,7 +61,7 @@ public class DeliveryAllocation {
         this.count = count;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 

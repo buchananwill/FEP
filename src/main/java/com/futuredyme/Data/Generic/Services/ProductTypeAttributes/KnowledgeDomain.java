@@ -1,6 +1,6 @@
 package com.futuredyme.Data.Generic.Services.ProductTypeAttributes;
 
-import com.futuredyme.Data.Generic.Interfaces.IntegerIdentifiable;
+import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.Roles.ProviderRole;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
@@ -29,13 +29,13 @@ import java.util.*;
                 )
         }
 )
-public class KnowledgeDomain implements IntegerIdentifiable {
+public class KnowledgeDomain implements LongIdentifiable {
     @Basic(fetch = FetchType.EAGER)
     String name;
     @Id
     @GeneratedValue
     @Column(name = "id")
-    private Integer id;
+    private Long id;
 
 
 
@@ -57,11 +57,11 @@ public class KnowledgeDomain implements IntegerIdentifiable {
     protected KnowledgeDomain() {
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(Integer subjectId) {
+    public void setId(Long subjectId) {
         this.id = subjectId;
     }
 

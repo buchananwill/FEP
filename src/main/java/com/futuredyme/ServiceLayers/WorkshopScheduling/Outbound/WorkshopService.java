@@ -41,7 +41,7 @@ public class WorkshopService {
 //        }
     }
 
-    public CycleDto getAllCycleSubspans(Integer cycleId) {
+    public CycleDto getAllCycleSubspans(Long cycleId) {
         try (Session session = sessionFactory.openSession()) {
             List<CycleSubspan> allCycleSubspans = Find.findAllCycleSubspans(session, cycleId);
             List<CycleSubspanDto> list = allCycleSubspans.stream().sorted().map(CycleSubspanDto::extract).toList();

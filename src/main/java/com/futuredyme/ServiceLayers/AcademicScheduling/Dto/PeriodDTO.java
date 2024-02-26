@@ -7,7 +7,7 @@ import java.time.LocalTime;
 @GenerateZodSchema
 public class PeriodDTO {
 
-    private final Integer periodId;
+    private final Long id;
     private String description;
     private LocalTime startTime;
     private LocalTime endTime;
@@ -15,8 +15,8 @@ public class PeriodDTO {
     private Integer dayOfCycle;
     private Integer cycleLengthInDays;
     private String cycleId;
-    public PeriodDTO(Integer periodId) {
-        this.periodId = periodId;
+    public PeriodDTO(Long id) {
+        this.id = id;
     }
 
     public String getDescription() {
@@ -28,8 +28,8 @@ public class PeriodDTO {
         return this;
     }
 
-    public Integer getPeriodId() {
-        return periodId;
+    public Long getId() {
+        return id;
     }
 
     public LocalTime getStartTime() {

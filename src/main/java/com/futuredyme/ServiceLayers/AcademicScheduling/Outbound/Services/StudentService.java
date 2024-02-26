@@ -61,14 +61,14 @@ public class StudentService {
             Map<Long, List<PersonNameJoin>> firstAndLastNamesByPersonId = firstAndLastNamesByPartyIds.stream().collect(Collectors.groupingBy(personNameJoin -> personNameJoin.getPerson().getId()));
             List<UserRole> userRolesByPartyIdSet = Find.findUserRolesByPartyIdSet(session, partyIdToPnjListMap.keySet());
             List<UserRole> studentRoles = userRolesByPartyIdSet.stream().filter(userRole -> userRole.getName().equals(PartyTypes.STUDENT_USER_ROLE_NAME)).toList();
-            Map<Integer, List<PersonNameJoin>> userIdToPersonNameJoinListMap = studentRoles.stream().collect(Collectors.toMap(
+            Map<Long, List<PersonNameJoin>> userIdToPersonNameJoinListMap = studentRoles.stream().collect(Collectors.toMap(
                     UserRole::getId,
                     studentRole -> firstAndLastNamesByPersonId.get(studentRole.getParty().getId())
             ));
-            Map<Integer, String> integerStringMap = extractUserIdToStringNameMap(userIdToPersonNameJoinListMap);
-            Map<Integer, Integer> userIdToMaxKnowledgeLevelInt = getUserIdToMaxKnowledgeLevelInt(studentRoles, session);
+            Map<Long, String> longToString = extractUserIdToStringNameMap(userIdToPersonNameJoinListMap);
+            Map<Long, Integer> userIdToMaxKnowledgeLevelInt = getUserIdToMaxKnowledgeLevelInt(studentRoles, session);
             for (UserRole studentRole : studentRoles) {
-                StudentDTO studentDTO = StudentDTO.extractFromUserRoleAndName(studentRole, integerStringMap.get(studentRole.getId()), userIdToMaxKnowledgeLevelInt.get(studentRole.getId()));
+                StudentDTO studentDTO = StudentDTO.extractFromUserRoleAndName(studentRole, longToString.get(studentRole.getId()), userIdToMaxKnowledgeLevelInt.get(studentRole.getId()));
                 studentDTOList.add(studentDTO);
             }
             studentDTOList.sort(Comparator.comparing(StudentDTO::name));
@@ -80,25 +80,25 @@ public class StudentService {
 
     @NotNull
     public static List<StudentDTO> getStudentDTOs(List<UserRole> studentRoles, Session session) {
-        Map<Integer, Long> roleIdPartyIdMap = studentRoles.stream().collect(Collectors.toMap(
+        Map<Long, Long> roleIdPartyIdMap = studentRoles.stream().collect(Collectors.toMap(
                 UserRole::getId,
                 role -> role.getParty().getId()
         ));
         Map<Long, List<PersonNameJoin>> partyIdToNameMap = Utils.getPartyIdToNameMap(session, roleIdPartyIdMap);
 
-        Map<Integer, List<PersonNameJoin>> userIdToPersonNameListMap = studentRoles.stream().collect(Collectors.toMap(
+        Map<Long, List<PersonNameJoin>> userIdToPersonNameListMap = studentRoles.stream().collect(Collectors.toMap(
                 UserRole::getId,
                 userPartyRole -> partyIdToNameMap.get(userPartyRole.getParty().getId())
         ));
 
-        Map<Integer, String> userIdToNameMap = extractUserIdToStringNameMap(userIdToPersonNameListMap);
+        Map<Long, String> userIdToNameMap = extractUserIdToStringNameMap(userIdToPersonNameListMap);
 
 
-        Map<Integer, Integer> userIdToMaxKnowledgeLevelInt = getUserIdToMaxKnowledgeLevelInt(studentRoles, session);
+        Map<Long, Integer> userIdToMaxKnowledgeLevelInt = getUserIdToMaxKnowledgeLevelInt(studentRoles, session);
 
         List<StudentDTO> list = new ArrayList<>();
         for (UserRole studentRole : studentRoles) {
-            Integer id = studentRole.getId();
+            Long id = studentRole.getId();
             String string = userIdToNameMap.get(id);
             Integer yearGroup = userIdToMaxKnowledgeLevelInt.get(id);
             StudentDTO studentDTO = StudentDTO.extractFromUserRoleAndName(studentRole, string, yearGroup);
@@ -109,24 +109,24 @@ public class StudentService {
     }
 
     @NotNull
-    private static Map<Integer, Integer> getUserIdToMaxKnowledgeLevelInt(List<UserRole> studentRoles, Session session) {
+    private static Map<Long, Integer> getUserIdToMaxKnowledgeLevelInt(List<UserRole> studentRoles, Session session) {
         Set<ServiceRequirement> serviceRequirements = Find.findServiceRequirements(session, studentRoles);
 
-        Map<Integer, List<ServiceRequirement>> collect = serviceRequirements.stream().collect(Collectors.groupingBy(serviceRequirement -> serviceRequirement.getUserPartyRole().getId()));
+        Map<Long, List<ServiceRequirement>> collect = serviceRequirements.stream().collect(Collectors.groupingBy(serviceRequirement -> serviceRequirement.getUserPartyRole().getId()));
 
-        Map<Integer, Integer> userIdToMaxKnowledgeLevelInt = new HashMap<>();
+        Map<Long, Integer> userIdToMaxKnowledgeLevelInt = new HashMap<>();
 
-        for (Map.Entry<Integer, List<ServiceRequirement>> integerListEntry : collect.entrySet()) {
+        for (Map.Entry<Long, List<ServiceRequirement>> integerListEntry : collect.entrySet()) {
             int maxLevelInt = integerListEntry.getValue().stream().map(ServiceRequirement::getKnowledgeLevel).mapToInt(KnowledgeLevel::getLevelOrdinal).max().orElse(0);
             userIdToMaxKnowledgeLevelInt.put(integerListEntry.getKey(), maxLevelInt);
         }
         return userIdToMaxKnowledgeLevelInt;
     }
 
-    private static Map<Integer, String> extractUserIdToStringNameMap(Map<Integer, List<PersonNameJoin>> userRoleIdToNameJoinListMap) {
-        Map<Integer, String> integerStringMap = new HashMap<>();
-        userRoleIdToNameJoinListMap.forEach((key, value) -> integerStringMap.put(key, getDisplayNameFromList(userRoleIdToNameJoinListMap.get(key))));
-        return integerStringMap;
+    private static Map<Long, String> extractUserIdToStringNameMap(Map<Long, List<PersonNameJoin>> userRoleIdToNameJoinListMap) {
+        Map<Long, String> longToStringMap = new HashMap<>();
+        userRoleIdToNameJoinListMap.forEach((key, value) -> longToStringMap.put(key, getDisplayNameFromList(userRoleIdToNameJoinListMap.get(key))));
+        return longToStringMap;
     }
 
 

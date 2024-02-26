@@ -38,7 +38,7 @@ public class CycleSubspan implements Comparable<CycleSubspan> {
     public static final String GRAPH = "cycleSubspansAndTimeSpansAndParentCycle";
     @Basic
     @Id
-    private Integer id; // persistence ID - generated from content of the object at inception.
+    private Long id; // persistence ID - generated from content of the object at inception.
     @ManyToOne (cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     @NotNull
     private TimeSpan timeSpan;
@@ -59,13 +59,13 @@ public class CycleSubspan implements Comparable<CycleSubspan> {
         this.timeSpan = timeSpan;
         zeroIndexedCycleDay = zeroIndexedDayNumber;
         this.setDescription(description);
-        this.id = Objects.hash(timeSpan, zeroIndexedDayNumber, parentCycle);
+        this.id = (long) (Objects.hash(timeSpan, zeroIndexedDayNumber, parentCycle));
     }
 
     public CycleSubspan() {
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 

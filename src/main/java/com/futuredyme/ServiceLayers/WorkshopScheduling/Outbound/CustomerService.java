@@ -5,15 +5,12 @@ import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.WorkTaskDto;
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Party.Person;
 import com.futuredyme.Data.Generic.Party.PersonNameJoin;
-import com.futuredyme.Data.Generic.Roles.ServiceRequirement;
 import com.futuredyme.Data.Generic.Roles.UserRole;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CycleWorkshopGenerators.WorkshopConstants;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.StudentDTO;
 import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
 import com.futuredyme.ServiceLayers.Database.SessionManager;
-import com.futuredyme.ServiceLayers.Database.Utils;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.UserRoleDto;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -56,7 +53,7 @@ public class CustomerService {
         return customerDtoList;
     }
 
-    public List<UserRoleDto> getStudentsByFirstOrLastName(String nameValue) {
+    public List<UserRoleDto> getCustomersByFirstOrLastName(String nameValue) {
         List<UserRoleDto> customerDtoList = new ArrayList<>();
         Transaction tx = null;
         try (Session session = sessionFactory.openSession()) {
@@ -67,7 +64,7 @@ public class CustomerService {
             Map<Long, List<PersonNameJoin>> firstAndLastNamesByPersonId = firstAndLastNamesByPartyIds.stream().collect(Collectors.groupingBy(personNameJoin -> personNameJoin.getPerson().getId()));
             List<UserRole> userRolesByPartyIdSet = Find.findUserRolesByPartyIdSet(session, partyIdToPnjListMap.keySet());
             List<UserRole> customerRoles = userRolesByPartyIdSet.stream().filter(userRole -> userRole.getName().equals(WorkshopConstants.CUSTOMER)).toList();
-            Map<Integer, List<PersonNameJoin>> userIdToPersonNameJoinListMap = customerRoles.stream().collect(Collectors.toMap(
+            Map<Long, List<PersonNameJoin>> userIdToPersonNameJoinListMap = customerRoles.stream().collect(Collectors.toMap(
                     UserRole::getId,
                     customerRole -> firstAndLastNamesByPersonId.get(customerRole.getParty().getId())
             ));
@@ -80,51 +77,6 @@ public class CustomerService {
             if (tx != null) tx.rollback();
         }
         return customerDtoList;
-    }
-
-    @NotNull
-    public static List<StudentDTO> getStudentDTOs(List<UserRole> studentRoles, Session session) {
-        Map<Integer, Long> roleIdPartyIdMap = studentRoles.stream().collect(Collectors.toMap(
-                UserRole::getId,
-                role -> role.getParty().getId()
-        ));
-        Map<Long, List<PersonNameJoin>> partyIdToNameMap = Utils.getPartyIdToNameMap(session, roleIdPartyIdMap);
-
-        Map<Integer, List<PersonNameJoin>> userIdToPersonNameListMap = studentRoles.stream().collect(Collectors.toMap(
-                UserRole::getId,
-                userPartyRole -> partyIdToNameMap.get(userPartyRole.getParty().getId())
-        ));
-
-        Map<Integer, String> userIdToNameMap = extractUserIdToStringNameMap(userIdToPersonNameListMap);
-
-
-        Map<Integer, Integer> userIdToMaxKnowledgeLevelInt = getUserIdToMaxKnowledgeLevelInt(studentRoles, session);
-
-        List<StudentDTO> list = new ArrayList<>();
-        for (UserRole studentRole : studentRoles) {
-            Integer id = studentRole.getId();
-            String string = userIdToNameMap.get(id);
-            Integer yearGroup = userIdToMaxKnowledgeLevelInt.get(id);
-            StudentDTO studentDTO = StudentDTO.extractFromUserRoleAndName(studentRole, string, yearGroup);
-            list.add(studentDTO);
-        }
-        list.sort(Comparator.comparing(StudentDTO::name));
-        return list;
-    }
-
-    @NotNull
-    private static Map<Integer, Integer> getUserIdToMaxKnowledgeLevelInt(List<UserRole> studentRoles, Session session) {
-        Set<ServiceRequirement> serviceRequirements = Find.findServiceRequirements(session, studentRoles);
-
-        Map<Integer, List<ServiceRequirement>> collect = serviceRequirements.stream().collect(Collectors.groupingBy(serviceRequirement -> serviceRequirement.getUserPartyRole().getId()));
-
-        Map<Integer, Integer> userIdToMaxKnowledgeLevelInt = new HashMap<>();
-
-        for (Map.Entry<Integer, List<ServiceRequirement>> integerListEntry : collect.entrySet()) {
-            int maxLevelInt = integerListEntry.getValue().stream().map(ServiceRequirement::getKnowledgeLevel).mapToInt(KnowledgeLevel::getLevelOrdinal).max().orElse(0);
-            userIdToMaxKnowledgeLevelInt.put(integerListEntry.getKey(), maxLevelInt);
-        }
-        return userIdToMaxKnowledgeLevelInt;
     }
 
     private static Map<Integer, String> extractUserIdToStringNameMap(Map<Integer, List<PersonNameJoin>> userRoleIdToNameJoinListMap) {
@@ -157,7 +109,7 @@ public class CustomerService {
         };
     }
 
-    public UserRoleDto getCustomerById(Integer id) {
+    public UserRoleDto getCustomerById(Long id) {
         try (Session session = sessionFactory.openSession()) {
             Transaction transaction = session.beginTransaction();
             try {
@@ -173,7 +125,7 @@ public class CustomerService {
         }
     }
 
-    public List<WorkTaskDto> getWorkshopTasks(Integer userRoleId) {
+    public List<WorkTaskDto> getWorkshopTasks(Long userRoleId) {
         Function<Session, List<WorkTaskDto>> retrievalFunction = (session) -> {
             List<WorkTask> workTaskList = session.createSelectionQuery("from WorkTask wt " +
                             "join UserRole ur on wt.creator.id = ur.id " +

@@ -4,6 +4,7 @@ import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSch
 import jakarta.persistence.*;
 
 import java.util.Objects;
+import java.util.function.Predicate;
 
 /**
  * ServiceProductCycleOrderItem
@@ -69,7 +70,7 @@ public class CarouselOrderItem {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
-    private Integer id;
+    private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "carousel_order_id")
@@ -85,16 +86,16 @@ public class CarouselOrderItem {
      * */
     @Column(name = "preference_position")
     private int preferencePosition;
-    private boolean active;
+    private Boolean active;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     @JoinColumn(name = "assigned_carousel_option_id")
     private CarouselOption assignedCarouselOption;
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
-    protected void setId(Integer id) {
+    protected void setId(Long id) {
         this.id = id;
     }
 
@@ -116,11 +117,11 @@ public class CarouselOrderItem {
         this.assignedCarouselOption = assignedCarousel.getOption(workProjectSeriesSchema.getWorkTaskType());
     }
 
-    public boolean isActive() {
+    public Boolean isActive() {
         return active;
     }
 
-    public void setActive(boolean active) {
+    public void setActive(Boolean active) {
         this.active = active;
     }
 

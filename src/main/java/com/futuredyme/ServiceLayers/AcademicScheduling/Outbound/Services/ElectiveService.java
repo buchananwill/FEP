@@ -37,7 +37,7 @@ public class ElectiveService {
 
             List<CarouselOrderItem> carouselOrderItemsByCarouselGroupId = Find.findCarouselOrderItemsByCarouselGroupId(session, carouselGroupId);
 
-            Set<Integer> userPartyRoleIds = carouselOrderItemsByCarouselGroupId.stream().map(CarouselOrderItem::getCarouselOrder).map(CarouselOrder::getUserPartyRole).map(UserRole::getId).collect(Collectors.toSet());
+            Set<Long> userPartyRoleIds = carouselOrderItemsByCarouselGroupId.stream().map(CarouselOrderItem::getCarouselOrder).map(CarouselOrder::getUserPartyRole).map(UserRole::getId).collect(Collectors.toSet());
 
 //            KnowledgeLevel knowledgeLevel = AcademicDataService.getKnowledgeLevel(carouselGroupId, session);
 
@@ -111,11 +111,11 @@ public class ElectiveService {
     }
 
     private List<ElectiveDTO> createElectiveDTOFlatList(Map<UUID, WorkProjectSeriesSchema> idMap, List<Carousel> carouselList, Map<Carousel, List<CarouselOrderItem>> orderItemsGroupedByCarousel) {
-        Map<Integer, ElectiveDTO> responseMap = new HashMap<>();
+        Map<Long, ElectiveDTO> responseMap = new HashMap<>();
         for (Carousel carousel : carouselList) {
             List<ElectiveDTO> intermediateList = new ArrayList<>();
             for (CarouselOption option : carousel.getOptions()) {
-                Integer optionId = option.getId();
+                Long optionId = option.getId();
                 UUID courseUuid = option.getServiceProductCycleSchema().getId();
                 String courseDescription = ElectiveDTO.getSubjectDescription(idMap.get(courseUuid).getWorkTaskType());
                 Integer carouselOrdinal = option.getCarousel().getCarouselOrdinal();
@@ -124,7 +124,7 @@ public class ElectiveService {
                 intermediateList.add(nextElectiveDTO);
             }
             orderItemsGroupedByCarousel.get(carousel).forEach(serviceProductSeriesOrderItem -> {
-                Integer id = serviceProductSeriesOrderItem.getCarouselOption().getId();
+                Long id = serviceProductSeriesOrderItem.getCarouselOption().getId();
                 responseMap.get(id).addSubscriber(serviceProductSeriesOrderItem.getCarouselOrder().getUserPartyRole().getId());
             });
             intermediateList.sort(ElectiveService::sortDtoListBySubscriberNumber);
@@ -155,11 +155,11 @@ public class ElectiveService {
         if (electiveDTO1.equals(electiveDTO)) return 0;
         int subscriberComparison = electiveDTO1.getSubscriberUserRoleIds().size() - electiveDTO.getSubscriberUserRoleIds().size();
         if (subscriberComparison != 0) return subscriberComparison;
-        return electiveDTO.getId() - electiveDTO1.getId();
+        return (int) (electiveDTO.getId() - electiveDTO1.getId());
     }
 
     public List<ElectivePreferenceDTO> putCarouselAssignments(List<ElectivePreferenceDTO> updatedCarouselAssignmentList) {
-        Map<Integer, List<ElectivePreferenceDTO>> updatedCarouselAssignmentMap = updatedCarouselAssignmentList.stream().collect(Collectors.groupingBy(ElectivePreferenceDTO::getUserRoleId));
+        Map<Long, List<ElectivePreferenceDTO>> updatedCarouselAssignmentMap = updatedCarouselAssignmentList.stream().collect(Collectors.groupingBy(ElectivePreferenceDTO::getUserRoleId));
     List<ElectivePreferenceDTO> responseList = new ArrayList<>();
 
         sessionFactory.inTransaction(session -> {
@@ -168,17 +168,17 @@ public class ElectiveService {
             List<CarouselOrder> electiveRankingsFromPartyIds = Find.findCarouselOrdersFromUserRoleIds(session, updatedCarouselAssignmentMap.keySet());
 
             // Order Items have a composite key so we need a nested map of service user ID, then schema UUID.
-            Map<Integer, Map<Integer, CarouselOrderItem>> userRoleIdPreferencePositionMap = electiveRankingsFromPartyIds.stream().collect(Collectors.toMap(
+            Map<Long, Map<Integer, CarouselOrderItem>> userRoleIdPreferencePositionMap = electiveRankingsFromPartyIds.stream().collect(Collectors.toMap(
                     serviceProductSeriesOrder -> serviceProductSeriesOrder.getUserPartyRole().getId(),
                     electiveRanking -> electiveRanking.getOrderItems().stream().collect(Collectors.toMap(
                             CarouselOrderItem::getPreferencePosition,
                             Function.identity()
                     ))
             ));
-            Set<Integer> carouselOptionIdSet = updatedCarouselAssignmentMap.values().stream().flatMap(List::stream).map(ElectivePreferenceDTO::getAssignedCarouselOptionId).collect(Collectors.toSet());
+            Set<Long> carouselOptionIdSet = updatedCarouselAssignmentMap.values().stream().flatMap(List::stream).map(ElectivePreferenceDTO::getAssignedCarouselOptionId).collect(Collectors.toSet());
 
             List<CarouselOption> carouselOptionList = Find.findCarouselOptionsByIdSet(session, carouselOptionIdSet);
-            Map<Integer, CarouselOption> idMap = carouselOptionList.stream().collect(Collectors.toMap(
+            Map<Long, CarouselOption> idMap = carouselOptionList.stream().collect(Collectors.toMap(
                             CarouselOption::getId,
                             carouselOption -> carouselOption
                     ));
@@ -188,7 +188,7 @@ public class ElectiveService {
 
             boolean addThisRanking = false;
             for (ElectivePreferenceDTO electivePreferenceDTO : updatedCarouselAssignmentList) {
-                Integer userRoleId = electivePreferenceDTO.getUserRoleId();
+                Long userRoleId = electivePreferenceDTO.getUserRoleId();
                 Integer preferencePosition = electivePreferenceDTO.getPreferencePosition();
                 Map<Integer, CarouselOrderItem> integerServiceProductCycleOrderItemMap = userRoleIdPreferencePositionMap.get(userRoleId);
                 if (integerServiceProductCycleOrderItemMap == null ) continue;
@@ -209,9 +209,9 @@ public class ElectiveService {
     }
 
     public List<ElectivePreferenceDTO> rotationCarouselOptionEnrollments(OptionRotationDTO optionRotationDTO) {
-        List<Integer> carouselOptionIdList = optionRotationDTO.carouselOptionIdList();
+        List<Long> carouselOptionIdList = optionRotationDTO.carouselOptionIdList();
         Integer rotationDirection = optionRotationDTO.rotationDirection();
-        List<Integer> studentIdList = optionRotationDTO.studentIdList();
+        List<Long> studentIdList = optionRotationDTO.studentIdList();
         List<ElectivePreferenceDTO> updatedEnrollmentsList = new ArrayList<>();
         Transaction tx = null;
         try (Session session = sessionFactory.openSession()) {
@@ -222,7 +222,7 @@ public class ElectiveService {
                     carouselOption -> carouselOption
             ));
             List<Integer> orderedOrdinalList = carouselOrdinalTorCarouselOptionMap.keySet().stream().sorted(Comparator.naturalOrder()).toList();
-            Map<Integer, List<CarouselOrderItem>> studentIdToOrderItemList = Find.findServiceProductOrderItemsFromUserRoleIds(session, new HashSet<>(studentIdList)).stream().collect(Collectors.groupingBy(spcoi -> spcoi.getCarouselOrder().getUserPartyRole().getId()));
+            Map<Long, List<CarouselOrderItem>> studentIdToOrderItemList = Find.findServiceProductOrderItemsFromUserRoleIds(session, new HashSet<>(studentIdList)).stream().collect(Collectors.groupingBy(spcoi -> spcoi.getCarouselOrder().getUserPartyRole().getId()));
             Set<UUID> carouselIdSet = carouselOptionsByIdSet.stream().map(CarouselOption::getCarousel).map(Carousel::getId).collect(Collectors.toSet());
             List<CarouselOption> carouselOptionsByCarouselIdSet = Find.findCarouselOptionsByCarouselIdSet(session, carouselIdSet);
             Map<UUID, List<CarouselOption>> carouselIdToOptionListMap = carouselOptionsByCarouselIdSet.stream().collect(Collectors.groupingBy(carouselOption -> carouselOption.getCarousel().getId()));
@@ -249,9 +249,9 @@ public class ElectiveService {
             };
             List<CarouselOrderItem> updatedOrderItemList = new ArrayList<>();
             for (CarouselOption carouselOption : carouselOptionsByIdSet) {
-                Integer carouselOptionId = carouselOption.getId();
+                Long carouselOptionId = carouselOption.getId();
                 CarouselOption updatedCarouselOption = carouselOptionMapper.apply(carouselOption);
-                for (Integer studentId : studentIdList) {
+                for (Long studentId : studentIdList) {
                     CarouselOrderItem carouselOrderItem = studentIdToOrderItemList.get(studentId).stream().filter(CarouselOrderItem::isActive).filter(item -> item.getCarouselOption().getId().equals(carouselOptionId)).findFirst().orElseThrow();
                     carouselOrderItem.setCarouselOption(updatedCarouselOption);
                     updatedOrderItemList.add(carouselOrderItem);

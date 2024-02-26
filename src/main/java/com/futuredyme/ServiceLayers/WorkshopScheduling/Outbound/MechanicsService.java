@@ -52,37 +52,37 @@ public class MechanicsService {
             try {
                 tx = session.beginTransaction();
                 boolean change = false;
-                Map<Integer, List<ProviderAvailabilityDto>> roleIdDtoListMap = providerAvailabilityDtoList.stream().collect(Collectors.groupingBy(ProviderAvailabilityDto::providerRoleId));
+                Map<Long, List<ProviderAvailabilityDto>> roleIdDtoListMap = providerAvailabilityDtoList.stream().collect(Collectors.groupingBy(ProviderAvailabilityDto::providerRoleId));
                 List<ProviderRole> providerRolesFromIdSet = Find.findProviderRolesFromIdSet(session, roleIdDtoListMap.keySet());
-                Map<Integer, ProviderRole> idToRoleMap = providerRolesFromIdSet.stream().collect(Collectors.toMap(
+                Map<Long, ProviderRole> idToRoleMap = providerRolesFromIdSet.stream().collect(Collectors.toMap(
                         Role::getId,
                         role -> role
                 ));
 
-                Set<Integer> cycleSubspanIdSet = providerAvailabilityDtoList.stream().map(providerAvailabilityDto -> providerAvailabilityDto.cycleSubspanDto().id()).collect(Collectors.toSet());
-                Map<Integer, CycleSubspan> idToCycleSubspanMap = Find.findCycleSubspansByIdSet(session, cycleSubspanIdSet).stream().collect(Collectors.toMap(
+                Set<Long> cycleSubspanIdSet = providerAvailabilityDtoList.stream().map(providerAvailabilityDto -> providerAvailabilityDto.cycleSubspanDto().id()).collect(Collectors.toSet());
+                Map<Long, CycleSubspan> idToCycleSubspanMap = Find.findCycleSubspansByIdSet(session, cycleSubspanIdSet).stream().collect(Collectors.toMap(
                         CycleSubspan::getId,
                         cs -> cs
                 ));
                 List<ProviderAvailability> providerAvailabilitiesFromProviderRoleIdSet = Find.findProviderAvailabilitiesFromProviderRoleIdSet(session, roleIdDtoListMap.keySet());
-                Map<Integer, List<ProviderAvailability>> providerRoleListMap = providerAvailabilitiesFromProviderRoleIdSet.stream().collect(Collectors.groupingBy(providerAvailability -> providerAvailability.getProviderRole().getId()));
+                Map<Long, List<ProviderAvailability>> providerRoleListMap = providerAvailabilitiesFromProviderRoleIdSet.stream().collect(Collectors.groupingBy(providerAvailability -> providerAvailability.getProviderRole().getId()));
                 List<ProviderAvailability> toRemove = new ArrayList<>();
                 List<ProviderAvailability> toPersist = new ArrayList<>();
-                for (Integer integer : roleIdDtoListMap.keySet()) {
+                for (Long integer : roleIdDtoListMap.keySet()) {
                     ProviderRole providerRole = idToRoleMap.get(integer);
                     List<ProviderAvailability> providerAvailabilities = providerRoleListMap.get(integer);
                     if (providerAvailabilities == null)
                         providerAvailabilities = new ArrayList<>();
                     HashSet<ProviderAvailability> staleAvailabilities = new HashSet<>(providerAvailabilities);
                     List<ProviderAvailabilityDto> providerAvailabilityDtos = roleIdDtoListMap.get(integer);
-                    Map<Integer, ProviderAvailability> cycleSubspanIdToAvailabilityMap = providerAvailabilities.stream().collect(Collectors.toMap(
+                    Map<Long, ProviderAvailability> cycleSubspanIdToAvailabilityMap = providerAvailabilities.stream().collect(Collectors.toMap(
                             providerAvailability -> providerAvailability.getCycleSubspan().getId(),
                             providerAvailability -> providerAvailability
                     ));
 
 
                     for (ProviderAvailabilityDto providerAvailabilityDto : providerAvailabilityDtos) {
-                        Integer cycleSubspanId = providerAvailabilityDto.cycleSubspanDto().id();
+                        Long cycleSubspanId = providerAvailabilityDto.cycleSubspanDto().id();
                         if (!cycleSubspanIdToAvailabilityMap.containsKey(cycleSubspanId)) {
                             CycleSubspan cycleSubspan = idToCycleSubspanMap.get(cycleSubspanId);
                             toPersist.add(new ProviderAvailability(
@@ -122,8 +122,8 @@ public class MechanicsService {
         try (Session session = sessionFactory.openSession()) {
             Transaction transaction = session.beginTransaction();
             try {
-                Set<Integer> integerSet = providerRoleDtos.stream().map(ProviderRoleDto::id).collect(Collectors.toSet());
-                Map<Integer, ProviderRole> providerRoleMap = Find.findProviderRolesFromIdSet(session, integerSet).stream().collect(Collectors.toMap(
+                Set<Long> integerSet = providerRoleDtos.stream().map(ProviderRoleDto::id).collect(Collectors.toSet());
+                Map<Long, ProviderRole> providerRoleMap = Find.findProviderRolesFromIdSet(session, integerSet).stream().collect(Collectors.toMap(
                         Role::getId,
                         Function.identity()
                 ));
@@ -194,7 +194,7 @@ public class MechanicsService {
                 List<ServiceCompetency> serviceCompetencyList = allWorkTaskTypes.stream().map(spt -> new ServiceCompetency(providerRole).setCompetencyRating(0F).setWorkTaskType(spt)).toList();
                 providerRole.getServiceCompetencies().addAll(serviceCompetencyList);
                 serviceCompetencyList.forEach(session::persist);
-                Find.findAllCycleSubspans(session, 1).stream().map(cs -> new ProviderAvailability(providerRole, cs, AvailabilityCode.FALSE)).forEach(session::persist);
+                Find.findAllCycleSubspans(session, 1L).stream().map(cs -> new ProviderAvailability(providerRole, cs, AvailabilityCode.FALSE)).forEach(session::persist);
 
                 session.flush();
                 transaction.commit();

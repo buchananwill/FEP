@@ -110,7 +110,7 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole> {
         this.partyRoleRelationships = partyRoleRelationships;
     }
 
-    protected void setId(Integer id) {
+    protected void setId(Long id) {
         super.setId(id);
     }
 

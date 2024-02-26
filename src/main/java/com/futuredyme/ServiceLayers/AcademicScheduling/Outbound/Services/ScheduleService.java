@@ -32,7 +32,7 @@ public class ScheduleService {
         this.sessionFactory = sessionFactory;
     }
 
-    public List<LessonCycleDTO> getAllLessonCycles(Integer scheduleId) {
+    public List<LessonCycleDTO> getAllLessonCycles(Long scheduleId) {
         List<LessonCycleDTO> responseList = new ArrayList<>();
         sessionFactory.inTransaction(session -> {
             List<WorkTaskSeriesUnit> serviceProductDeliveriesByScheduleId = Find.findServiceProductDeliveriesByScheduleId(session, scheduleId);
@@ -60,10 +60,10 @@ public class ScheduleService {
  * Needs only one cycleSubspan ID, and the schedule ID.
  * TODO Modify Function to operation of a supplied set of ids, rather than fetching them internally.
  * */
-    public List<LessonCycleDTO> invertPeriodsInADouble(List<Integer> swapData) {
+    public List<LessonCycleDTO> invertPeriodsInADouble(List<Long> swapData) {
         int returnCode = 500;
-        Integer scheduleId = swapData.get(2);
-        Integer firstPeriod = swapData.get(0);
+        Long scheduleId = swapData.get(2);
+        Long firstPeriod = swapData.get(0);
         Transaction tx = null;
         swapData.forEach(swapDatum -> System.out.println("Datum: " + swapDatum));
         List<LessonCycleDTO> updatedLessonCycles = new ArrayList<>();
@@ -75,12 +75,12 @@ public class ScheduleService {
             // Get the joins with the first period involved
             List<CycleSubspanJoin> firstListOfJoins = Find.findCycleSubspanJoinsBySubspanId(session, firstPeriod);
 
-            Set<Integer> cycleSubspanGroupIdSet = firstListOfJoins.stream().map(CycleSubspanJoin::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
+            Set<Long> cycleSubspanGroupIdSet = firstListOfJoins.stream().map(CycleSubspanJoin::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
 
             // Get all the groups from these joins
             List<CycleSubspanGroup> cycleSubspanGroupsByIds = Find.findCycleSubspanGroupsByIds(session, cycleSubspanGroupIdSet);
 
-            Set<Integer> groupIdSet = cycleSubspanGroupsByIds.stream().map(CycleSubspanGroup::getId).collect(Collectors.toSet());
+            Set<Long> groupIdSet = cycleSubspanGroupsByIds.stream().map(CycleSubspanGroup::getId).collect(Collectors.toSet());
 
             // Get all the joins pertaining to any of these groups
             List<CycleSubspanJoin> cycleSubspanJoinsByGroupIds = Find.findCycleSubspanJoinsByGroupIds(session, groupIdSet);
@@ -100,7 +100,7 @@ public class ScheduleService {
             // Find second singleton group
             CycleSubspan secondCycleSubspan = cycleSubspans.get(0).equals(firstCycleSubspan) ? cycleSubspans.get(1) : cycleSubspans.get(0);
             List<CycleSubspanJoin> secondListOfJoins = Find.findCycleSubspanJoinsBySubspanId(session, secondCycleSubspan.getId());
-            Set<Integer> secondGroupIdSet = secondListOfJoins.stream().map(CycleSubspanJoin::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
+            Set<Long> secondGroupIdSet = secondListOfJoins.stream().map(CycleSubspanJoin::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
             List<CycleSubspanJoin> secondCompleteJoinsList = Find.findCycleSubspanJoinsByGroupIds(session, secondGroupIdSet);
             Map<CycleSubspanGroup, List<CycleSubspanJoin>> secondGroupListMap = secondCompleteJoinsList.stream().collect(Collectors.groupingBy(CycleSubspanJoin::getCycleSubspanGroup));
             CycleSubspanGroup secondCycleSubspanGroup = secondGroupListMap.entrySet().stream().filter(entry -> entry.getValue().size() == 1).findFirst().orElseThrow().getKey();
@@ -150,8 +150,8 @@ public class ScheduleService {
     }
 
     @NotNull
-    private static Map<Integer, List<CycleSubspanJoin>> getCycleSubspanGroupIdListMap(List<CycleSubspanJoin> cycleSubspanJoinList) {
-        Map<Integer, List<CycleSubspanJoin>> groupIdToJoinsMap = cycleSubspanJoinList.stream().collect(Collectors.groupingBy(csj -> csj.getCycleSubspanGroup().getId()));
+    private static Map<Long, List<CycleSubspanJoin>> getCycleSubspanGroupIdListMap(List<CycleSubspanJoin> cycleSubspanJoinList) {
+        Map<Long, List<CycleSubspanJoin>> groupIdToJoinsMap = cycleSubspanJoinList.stream().collect(Collectors.groupingBy(csj -> csj.getCycleSubspanGroup().getId()));
         return groupIdToJoinsMap;
     }
 
@@ -218,22 +218,22 @@ public class ScheduleService {
     }
 
 
-    public ScheduleInstance getScheduleInstance(Integer userRoleId) {
+    public ScheduleInstance getScheduleInstance(Long userRoleId) {
         Session session = sessionFactory.openSession();
 
         ScheduleInstance scheduleInstance = null;
         try {
             List<String> cellContentList = session.createSelectionQuery(
                             "select sptn " +
-                                    " from WorkProjectSeries as spc " +
-                                    "join spc.serviceProducts as sp " +
-                                    "join spc.serviceProductSeriesSchema as spcs " +
-                                    "join spcs.serviceProductType.name as sptn " +
-                                    "join sp.cycleSubSpanGroup as csg " +
+                                    " from WorkProjectSeries as wps " +
+                                    "join wps.workTaskSeries as wts " +
+                                    "join wps.workProjectSeriesSchema as spcs " +
+                                    "join spcs.workTaskType.name as sptn " +
+                                    "join wts.cycleSubSpanGroup as csg " +
                                     "join CycleSubspanJoin as csj on csj.cycleSubspanGroup = csg " +
                                     "join csj.cycleSubspan as css " +
-                                    "join spc.serviceProductSeriesEnrollments as esur " +
-                                    "where esur.userPartyRole.id = :id " +
+                                    "join wps.workProjectSeriesEnrollments as esur " +
+                                    "where esur.userRole.id = :id " +
                                     "order by css.id", String.class)
                     .setParameter("id", userRoleId)
                     .getResultList();
@@ -285,8 +285,8 @@ public class ScheduleService {
         return scheduleCells;
     }
 
-    public List<Integer> getListOfScheduleIds() {
-        List<Integer> responseList = new ArrayList<>();
+    public List<Long> getListOfScheduleIds() {
+        List<Long> responseList = new ArrayList<>();
         try (Session session = sessionFactory.openSession()) {
             session.createSelectionQuery("from Schedule ", Schedule.class)
                     .getResultList()

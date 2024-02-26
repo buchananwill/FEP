@@ -15,7 +15,7 @@ import java.util.Collection;
 public abstract class Role {
     @Id
     @GeneratedValue
-    private Integer id;
+    private Long id;
 
     @Column(name = "color_id", length = 6)
     private String colorId;
@@ -65,7 +65,7 @@ public abstract class Role {
         this.thruDate = thruDate;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
@@ -80,7 +80,7 @@ public abstract class Role {
         return this;
     }
 
-    protected void setId(Integer id) {
+    protected void setId(Long id) {
         this.id = id;
     }
 }

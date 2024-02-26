@@ -15,7 +15,7 @@ public class OrganizationType {
     Set<Organization> partyGroupsOfType = new HashSet<>();
     @Id
     @GeneratedValue
-    private Integer id;
+    private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     private OrganizationType parentType;
@@ -43,7 +43,7 @@ public class OrganizationType {
         this.partyGroupsOfType = partyGroupsOfType;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 

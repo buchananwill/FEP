@@ -1,9 +1,12 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
+import com.futuredyme.Data.Domain.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyRelationshipType;
 import com.futuredyme.Data.Generic.Party.Organization;
 import com.futuredyme.Data.Generic.Party.OrganizationType;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
+import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleItem;
+import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchemaRepository;
 import com.futuredyme.Poi.Xssf.XssfReadWrite;
@@ -66,7 +69,7 @@ public class HierarchyTestGenerator implements Consumer<Session> {
         }
         organizationMap.values().forEach(session::persist);
 
-        for (int i = 1; i < size; i++) {
+        for (int i = 1; i < size ; i++) {
 
             String orgName = organizationNames.get(i-1);
             String membershipList = allRowsAsStrings.get(i).get(1);
@@ -90,47 +93,55 @@ public class HierarchyTestGenerator implements Consumer<Session> {
 
         organizationMap.values().stream().map(Organization::getAllClosures).flatMap(List::stream).forEach(session::persist);
 
-        List<List<String>> allRowsAsStrings1 = workbookReader.getAllRowsAsStrings(1);
-        List<String> list = allRowsAsStrings1.stream().map(l -> l.get(0)).toList();
+        List<List<String>> allRowsAsStringsForSchemas = workbookReader.getAllRowsAsStrings(1);
+        List<String> list = allRowsAsStringsForSchemas.stream().map(l -> l.get(0)).toList();
 
         Map<String, WorkProjectSeriesSchema> nameToSchemaMap = Find.findWorkProjectSchemasByName(session, new HashSet<>(list)).stream().collect(Collectors.toMap(
                 WorkProjectSeriesSchema::getName,
                 workProjectSeriesSchema -> workProjectSeriesSchema
         ));
 
-        List<WorkSeriesBundleDelivery> deliveries = new ArrayList<>();
-//        for (int i = 0; i < list.size(); i++) {
-//            WorkProjectSeriesSchema workProjectSeriesSchema = nameToSchemaMap.get(list.get(i));
-//            AllocationType allocationType = workProjectSeriesSchema.getAllocationType();
-//            switch (allocationType) {
-//                case INDEPENDENT -> {
-//                    for (int j = 0; j < 6; j++) {
-//                        String s = organizationNames.get(j);
-//                        Organization organization = organizationMap.get(s);
-//                        WorkSeriesBundleDelivery workSeriesBundleDelivery = new WorkSeriesBundleDelivery(organization);
-//                        deliveries.add(workSeriesBundleDelivery);
-//                    }
-//                }
-//                case YEAR_GROUP -> {
-//                    String s = organizationNames.get(organizationNames.size() - 1);
-//                    Organization organization = organizationMap.get(s);
-//                    deliveries.add(new WorkSeriesBundleDelivery(organization));
-//                }
-//                case INTERSECTING_COURSES -> {
-//                    List<Integer> intersectingClasses = getList(allRowsAsStrings1.get(i).get(1)).stream().map(Integer::parseInt).toList();
-//                    for (Integer intersectingClass : intersectingClasses) {
-//                        Organization organization = organizationMap.get(organizationNames.get(intersectingClass));
-//                        deliveries.add(new WorkSeriesBundleDelivery(organization));
-//                    }
-//                }
-//                }
-//
-//        }
+        Map<String, WorkSeriesSchemaBundle> workSeriesSchemaBundleMap = new HashMap<>();
+        for (int i = 0; i < list.size(); i++) {
+            WorkProjectSeriesSchema workProjectSeriesSchema = nameToSchemaMap.get(list.get(i));
+            AllocationType allocationType = workProjectSeriesSchema.getAllocationType();
+            switch (allocationType) {
+                case INDEPENDENT -> {
+                    WorkSeriesSchemaBundle workSeriesSchemaBundle = workSeriesSchemaBundleMap.computeIfAbsent("4", k -> new WorkSeriesSchemaBundle("Bundle Independent"));
+                    addToBundle(workProjectSeriesSchema, workSeriesSchemaBundle);
+                }
+                case YEAR_GROUP -> {
+                    WorkSeriesSchemaBundle workSeriesSchemaBundle = workSeriesSchemaBundleMap.computeIfAbsent("1", k -> new WorkSeriesSchemaBundle("Bundle All Classes"));
+                    addToBundle(workProjectSeriesSchema, workSeriesSchemaBundle);
+                }
+                case INTERSECTING_COURSES -> {
+                    String key = allRowsAsStringsForSchemas.get(i).get(1);
+                    WorkSeriesSchemaBundle workSeriesSchemaBundle = workSeriesSchemaBundleMap.computeIfAbsent(key, k -> new WorkSeriesSchemaBundle(String.format("Bundle %s", key)));
+                    addToBundle(workProjectSeriesSchema, workSeriesSchemaBundle);
+                }
+                }
 
-        deliveries.forEach(session::persist);
+        }
+
+        List<WorkSeriesBundleDelivery> bundleDeliveries = new ArrayList<>();
+
+        for (int i = 0; i < organizationNames.size(); i++) {
+            String s = organizationNames.get(i);
+            Organization organization = organizationMap.get(s);
+            String bundleStringKey = allRowsAsStrings.get(i+1).get(2);
+            WorkSeriesSchemaBundle workSeriesSchemaBundle = workSeriesSchemaBundleMap.get(bundleStringKey);
+            bundleDeliveries.add(new WorkSeriesBundleDelivery(organization, workSeriesSchemaBundle));
+        }
+
+        bundleDeliveries.forEach(session::persist);
 
         session.flush();
 
+    }
+
+    private static void addToBundle(WorkProjectSeriesSchema workProjectSeriesSchema, WorkSeriesSchemaBundle workSeriesSchemaBundle) {
+        WorkSeriesBundleItem workSeriesBundleItem = new WorkSeriesBundleItem(workProjectSeriesSchema, workSeriesSchemaBundle);
+        workSeriesSchemaBundle.getWorkSeriesBundleItems().add(workSeriesBundleItem);
     }
 
     @NotNull

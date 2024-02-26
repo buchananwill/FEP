@@ -98,17 +98,6 @@ public class WorkProjectSeriesSchema {
     @Column(name = "user_to_provider_ratio")
     private float userToProviderRatio = 1;
 
-    @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<WorkSeriesBundleItem> workSeriesBundleItems = new LinkedHashSet<>();
-
-    public Set<WorkSeriesBundleItem> getWorkSeriesBundleItems() {
-        return workSeriesBundleItems;
-    }
-
-    public void setWorkSeriesBundleItems(Set<WorkSeriesBundleItem> workSeriesBundleItems) {
-        this.workSeriesBundleItems = workSeriesBundleItems;
-    }
-
     /**
      * Constructor for use by application logic, via Builder.
      */

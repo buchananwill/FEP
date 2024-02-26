@@ -20,7 +20,7 @@ public class InteractionBasedValidation extends ValidationType {
 
     @Id
     @Override
-    public Integer getId() {
+    public Long getId() {
         return super.getId();
     }
 

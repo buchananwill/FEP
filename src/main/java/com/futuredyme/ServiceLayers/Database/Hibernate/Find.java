@@ -158,7 +158,7 @@ public class Find {
                 .getResultList();
     }
 
-    public static List<ProviderRole> findPersonProvidersByKnowledgeDomainIdSet(Session session, Set<Integer> knowledgeDomainIdSet) {
+    public static List<ProviderRole> findPersonProvidersByKnowledgeDomainIdSet(Session session, Set<Long> knowledgeDomainIdSet) {
         RootGraph<ProviderRole> entityGraph = session.createEntityGraph(ProviderRole.class, "providerPartyRole.subgraph");
         return session.createSelectionQuery("select ppr from ProviderRole ppr " +
                 "join KnowledgeDomain kd on ppr.knowledgeDomain = kd " +
@@ -180,7 +180,7 @@ public class Find {
                 .setEntityGraph(cycleSubspanJoinsGraph, GraphSemantic.LOAD)
                 .getResultList();
 
-        Set<Integer> csgIds = fromCycleSubspanJoin.stream().map(CycleSubspanJoin::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
+        Set<Long> csgIds = fromCycleSubspanJoin.stream().map(CycleSubspanJoin::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
 
         // Caching the CycleSubspanGroups, because Hibernate is a dumb-ass.
         findCycleSubspanGroupsByIds(openSession, csgIds);
@@ -188,7 +188,7 @@ public class Find {
         return fromCycleSubspanJoin;
     }
 
-    public static List<CycleSubspanGroup> findCycleSubspanGroupsByIds(Session openSession, Set<Integer> csgIds) {
+    public static List<CycleSubspanGroup> findCycleSubspanGroupsByIds(Session openSession, Set<Long> csgIds) {
         RootGraph<CycleSubspanGroup> entityGraph = openSession.createEntityGraph(CycleSubspanGroup.class, CycleSubspanGroup.CYCLE_SUBSPAN_GROUP);
         return openSession.createSelectionQuery("from CycleSubspanGroup csg " +
                 "where csg.id in :cycleSubspanGroups", CycleSubspanGroup.class)
@@ -197,7 +197,7 @@ public class Find {
                 .getResultList();
     }
 
-    public static List<WorkTaskSeriesUnit> findServiceProductDeliveriesByScheduleId(Session session, Integer id) {
+    public static List<WorkTaskSeriesUnit> findServiceProductDeliveriesByScheduleId(Session session, Long id) {
         RootGraph<WorkTaskSeriesUnit> entityGraph = session.createEntityGraph(WorkTaskSeriesUnit.class, WorkTaskSeriesUnit.WORK_TASK_SERIES_UNIT_GRAPH);
         return session.createSelectionQuery("from WorkTaskSeriesUnit spd " +
                 "where spd.schedule.id = :id", WorkTaskSeriesUnit.class)
@@ -236,7 +236,7 @@ public class Find {
         return deliveryAllocationList.stream().distinct().collect(Collectors.groupingBy(deliveryAllocation -> deliveryAllocation.getServiceProductCycleSchema().getId()));
     }
 
-    public static List<CycleSubspanJoin> findCycleSubspanJoinsBySubspanId(Session session, Integer cycleSubspanId) {
+    public static List<CycleSubspanJoin> findCycleSubspanJoinsBySubspanId(Session session, Long cycleSubspanId) {
         RootGraph<CycleSubspanJoin> cycleSubspanJoinRootGraph = session.createEntityGraph(CycleSubspanJoin.class, CycleSubspanJoin.CYCLE_SUBSPAN_JOIN_WITH_GROUPS_AND_SPANS_ID_ONLY);
         return session.createSelectionQuery("from CycleSubspanJoin csj " +
                         "join CycleSubspan cs on cs.id = csj.cycleSubspan.id " +
@@ -246,7 +246,7 @@ public class Find {
                 .getResultList();
     }
 
-    public static List<CycleSubspanJoin> findCycleSubspanJoinsByGroupIds(Session session, Set<Integer> cycleSubspanId) {
+    public static List<CycleSubspanJoin> findCycleSubspanJoinsByGroupIds(Session session, Set<Long> cycleSubspanId) {
         RootGraph<CycleSubspanJoin> cycleSubspanJoinRootGraph = session.createEntityGraph(CycleSubspanJoin.class, CycleSubspanJoin.CYCLE_SUBSPAN_JOIN_WITH_GROUPS_AND_SPANS_ID_ONLY);
         return session.createSelectionQuery("from CycleSubspanJoin csj " +
                         "join CycleSubspanGroup csg on csg.id = csj.cycleSubspanGroup.id " +
@@ -274,7 +274,7 @@ public class Find {
                 .getResultList();
     }
 
-    public static List<WorkTaskSeries> findServiceProductsFromCycleSubspanGroupAndScheduleId(Session session, CycleSubspanGroup firstCycleSubspanGroup, Integer scheduleId) {
+    public static List<WorkTaskSeries> findServiceProductsFromCycleSubspanGroupAndScheduleId(Session session, CycleSubspanGroup firstCycleSubspanGroup, Long scheduleId) {
         RootGraph<WorkTaskSeries> entityGraph = session.createEntityGraph(WorkTaskSeries.class, WorkTaskSeries.SERVICE_PRODUCT_GRAPH);
         return session.createSelectionQuery("from WorkTaskSeries sp " +
                         "join CycleSubspanGroup csg on sp.cycleSubSpanGroup = csg " +
@@ -338,7 +338,7 @@ public class Find {
                 .getResultList();
     }
 
-    public static List<CarouselOrderItem> findServiceProductOrderItemsFromUserRoleIds(Session session, Set<Integer> userRoleIdSet) {
+    public static List<CarouselOrderItem> findServiceProductOrderItemsFromUserRoleIds(Session session, Set<Long> userRoleIdSet) {
         RootGraph<CarouselOrderItem> entityGraph = session.createEntityGraph(CarouselOrderItem.class, "ServiceProductCycleOrderItem.Graph");
         List<CarouselOrderItem> idSet = session.createSelectionQuery("from CarouselOrderItem spcoi " +
                         "inner join CarouselOrder spco on spcoi.carouselOrder = spco " +
@@ -349,7 +349,7 @@ public class Find {
         return idSet;
     }
 
-    public static List<CarouselOrder> findCarouselOrdersFromUserRoleIds(Session session, Set<Integer> idSet) {
+    public static List<CarouselOrder> findCarouselOrdersFromUserRoleIds(Session session, Set<Long> idSet) {
         RootGraph<CarouselOrder> entityGraph = session.createEntityGraph(CarouselOrder.class, "graph.workProjectSeriesOrder");
         SelectionQuery<CarouselOrder> selectionQuery = session.createSelectionQuery("from CarouselOrder spco " +
                 "inner join UserRole upr on upr = spco.serviceUser " +
@@ -360,7 +360,7 @@ public class Find {
         return resultList;
     }
 
-    public static List<CarouselOption> findCarouselOptionsByIdSet(Session session, Set<Integer> carouselOptionIdSet) {
+    public static List<CarouselOption> findCarouselOptionsByIdSet(Session session, Set<Long> carouselOptionIdSet) {
         return session.createNamedQuery("CarouselOption.findByIdSet", CarouselOption.class)
                 .setParameter("idSet", carouselOptionIdSet)
                 .getResultList();
@@ -424,7 +424,7 @@ public class Find {
                 .getResultList();
     }
 
-    public static List<UserRole> findUserPartyRolesByIdSet(Session session, Set<Integer> userPartyRoleIds) {
+    public static List<UserRole> findUserPartyRolesByIdSet(Session session, Set<Long> userPartyRoleIds) {
         RootGraph<UserRole> entityGraph = session.createEntityGraph(UserRole.class, UserRole.USER_PARTY_ROLE);
         return session.createSelectionQuery("from UserRole upr " +
                 "where upr.id in :idSet", UserRole.class)
@@ -508,7 +508,7 @@ public class Find {
                 .getResultList();
     }
 
-    public static List<CycleSubspan> findAllCycleSubspans(Session session, Integer cycleId) {
+    public static List<CycleSubspan> findAllCycleSubspans(Session session, Long cycleId) {
         return session.createSelectionQuery("from CycleSubspan cs " +
                         "join Cycle c on cs.parentCycle = c " +
                         "where c.id = :cycleId", CycleSubspan.class)
@@ -516,21 +516,21 @@ public class Find {
                 .getResultList();
     }
 
-    public static List<ProviderAvailability> findProviderAvailabilitiesFromProviderRoleIdSet(Session session, Set<Integer> integers) {
+    public static List<ProviderAvailability> findProviderAvailabilitiesFromProviderRoleIdSet(Session session, Set<Long> integers) {
         return session.createSelectionQuery("from ProviderAvailability pr " +
                 "where providerRole.id in :idSet", ProviderAvailability.class)
                 .setParameter("idSet", integers)
                 .getResultList();
     }
 
-    public static List<ProviderRole> findProviderRolesFromIdSet(Session session, Set<Integer> integers) {
+    public static List<ProviderRole> findProviderRolesFromIdSet(Session session, Set<Long> integers) {
         return session.createSelectionQuery("from ProviderRole pr " +
                 "where pr.id in :idSet", ProviderRole.class)
                 .setParameter("idSet", integers)
                 .getResultList();
     }
 
-    public static List<CycleSubspan> findCycleSubspansByIdSet(Session session, Set<Integer> cycleSubspanIdSet) {
+    public static List<CycleSubspan> findCycleSubspansByIdSet(Session session, Set<Long> cycleSubspanIdSet) {
         return session.createSelectionQuery("from CycleSubspan cs " +
                 "where cs.id in :idSet", CycleSubspan.class)
                 .setParameter("idSet", cycleSubspanIdSet)

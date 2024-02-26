@@ -4,6 +4,8 @@ import jakarta.annotation.PostConstruct;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
@@ -14,6 +16,7 @@ import java.util.function.Consumer;
 @Profile("init-judd")
 public class MasterInitializer {
 
+    private static final Logger logger = LoggerFactory.getLogger(MasterInitializer.class);
 
     private final InitializeTypes initializeTypes;
     private final JuddCourseGenerator juddCoursePresets;
@@ -61,6 +64,7 @@ public class MasterInitializer {
                 session.flush();
                 tx.commit();
             } catch (Exception e) {
+                logger.error(e.getMessage());
                 if (tx != null && tx.isActive()) {
                     tx.rollback();
                 }

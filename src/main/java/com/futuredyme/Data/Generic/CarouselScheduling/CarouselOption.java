@@ -1,6 +1,6 @@
 package com.futuredyme.Data.Generic.CarouselScheduling;
 
-import com.futuredyme.Data.Generic.Interfaces.IntegerIdentifiable;
+import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import jakarta.persistence.*;
 
@@ -44,12 +44,12 @@ import java.util.Set;
                 )
         }
 )
-public class CarouselOption implements IntegerIdentifiable {
+public class CarouselOption implements LongIdentifiable {
 
     public static final String CAROUSEL_OPTION_GRAPH = "CarouselOption.graph";
     public static final String CAROUSEL_OPTION_FIND_BY_CAROUSEL_ID_SET = "CarouselOption.findByCarouselIdSet";
     @Id
-    private Integer id;
+    private Long id;
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "carousel_id")
     private Carousel carousel;
@@ -62,7 +62,7 @@ public class CarouselOption implements IntegerIdentifiable {
     public CarouselOption(Carousel carousel, WorkProjectSeriesSchema workProjectSeriesSchema) {
         this.carousel = carousel;
         this.workProjectSeriesSchema = workProjectSeriesSchema;
-        this.id =  Objects.hash(carousel, workProjectSeriesSchema);
+        this.id = (long) Objects.hash(carousel, workProjectSeriesSchema);
     }
 
     protected CarouselOption() {
@@ -93,7 +93,7 @@ public class CarouselOption implements IntegerIdentifiable {
     }
 
     @Override
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 

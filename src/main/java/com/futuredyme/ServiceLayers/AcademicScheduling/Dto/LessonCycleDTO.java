@@ -14,9 +14,9 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 public record LessonCycleDTO(
-        Map<Integer, String> periodVenueAssignments,
-        List<Integer> enrolledStudentIds,
-        List<Integer> assignedTeacherIds,
+        Map<Long, String> periodVenueAssignments,
+        List<Long> enrolledStudentIds,
+        List<Long> assignedTeacherIds,
         Integer requiredNumberOfPeriods,
         String name,
         String subject,
@@ -26,7 +26,7 @@ public record LessonCycleDTO(
         UUID schemaUUID = serviceProductSeriesToSchemaUUIDMap.get(workProjectSeries);
         List<DeliveryAllocation> deliveryAllocations = deliveryAllocationsByServiceProductCycleSchemaIds.get(schemaUUID);
         List<WorkTaskSeriesUnit> serviceProductDeliveries = serviceProductSeriesListMap.get(workProjectSeries);
-        Map<Integer, String> periodIdToVenuAssignmentUuidMap = serviceProductDeliveries.stream().map(WorkTaskSeriesUnit::getCycleSubspan).map(CycleSubspan::getId)
+        Map<Long, String> periodIdToVenuAssignmentUuidMap = serviceProductDeliveries.stream().map(WorkTaskSeriesUnit::getCycleSubspan).map(CycleSubspan::getId)
                 .collect(Collectors.toMap(
                         key -> key,
                         key -> ""
@@ -38,7 +38,7 @@ public record LessonCycleDTO(
                 workProjectSeries.getServiceProductCycleSchema().getKnowledgeLevel().getLevelOrdinal();
         UUID id = workProjectSeries.getId();
         @NotNull String knowledgeDomain = workProjectSeries.getServiceProductCycleSchema().getKnowledgeDomain().getName();
-        List<Integer> list = serviceProductDeliveries.stream().map(WorkTaskSeriesUnit::getProviderPartyRole).map(ProviderRole::getId).toList();
+        List<Long> list = serviceProductDeliveries.stream().map(WorkTaskSeriesUnit::getProviderPartyRole).map(ProviderRole::getId).toList();
         return new LessonCycleDTO(periodIdToVenuAssignmentUuidMap, new ArrayList<>(), list, requiredNumberOfPeriods, cycleName, knowledgeDomain, id.toString() );
     }
 }

@@ -1,26 +1,46 @@
 package com.futuredyme.Data.Generic.Scheduling.Series.Bundle;
 
+import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
-import java.util.Set;
+import java.util.List;
 
 @Entity
 @Table(name = "series_schema_bundle")
-public class WorkSeriesSchemaBundle {
+public class WorkSeriesSchemaBundle implements Nameable {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
     private Long id;
 
-    @OneToMany(mappedBy = "workSeriesSchemaBundle", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<WorkSeriesBundleItem> workSeriesBundleItems = new LinkedHashSet<>();
+    @Column(name = "name", unique = true, length = 36)
+    private String name;
 
-    public Set<WorkSeriesBundleItem> getWorkSeriesBundleItems() {
+    @OneToMany(mappedBy = "workSeriesSchemaBundle", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<WorkSeriesBundleItem> workSeriesBundleItems = new ArrayList<>();
+
+    protected WorkSeriesSchemaBundle() {
+    }
+
+    public WorkSeriesSchemaBundle(String name) {
+        this.name = name;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public List<WorkSeriesBundleItem> getWorkSeriesBundleItems() {
         return workSeriesBundleItems;
     }
 
-    public void setWorkSeriesBundleItems(Set<WorkSeriesBundleItem> workSeriesBundleItems) {
+    public void setWorkSeriesBundleItems(List<WorkSeriesBundleItem> workSeriesBundleItems) {
         this.workSeriesBundleItems = workSeriesBundleItems;
     }
 

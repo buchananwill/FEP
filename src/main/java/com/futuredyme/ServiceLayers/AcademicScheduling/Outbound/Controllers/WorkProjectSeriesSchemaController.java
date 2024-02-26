@@ -35,6 +35,16 @@ public class WorkProjectSeriesSchemaController {
         return ResponseEntity.ok(list);
     }
 
+    @GetMapping(value = "/knowledge-level-ordinal/{levelOrdinal}")
+    @Transactional
+    public ResponseEntity<Page<WorkProjectSeriesSchemaDto>> getByKnowledgeLevelOrdinal(@PathVariable Integer levelOrdinal, @PageableDefault(size = 10)Pageable pageable) {
+        Page<WorkProjectSeriesSchema> entities = workProjectSeriesSchemaRepository.findByKnowledgeLevelOrdinal(levelOrdinal, pageable);
+        Page<WorkProjectSeriesSchemaDto> list = entities.map(WorkProjectSeriesSchemaDto::extract);
+        return ResponseEntity.ok(list);
+    }
+
+
+
     @PostMapping(value = "/deliveries/by-party-id")
     @Transactional
     public ResponseEntity<List<WorkSeriesBundleDeliveryDto>> getByPartyId(@RequestBody List<Long> partyIdList) {

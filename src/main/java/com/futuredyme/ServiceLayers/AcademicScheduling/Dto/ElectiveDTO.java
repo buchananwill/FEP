@@ -10,7 +10,7 @@ import java.util.List;
 
 public class ElectiveDTO {
     // Carousel Option ID
-    Integer id;
+    Long id;
     // Carousel Ordinal
     Integer carouselOrdinal;
     // Generated at the point of extraction from the number of subscribers per carousel option.
@@ -20,7 +20,7 @@ public class ElectiveDTO {
     // Course name
     String name;
     // Student User Role IDs
-    List<Integer> subscriberUserRoleIds = new ArrayList<>();
+    List<Long> subscriberUserRoleIds = new ArrayList<Long>();
     public ElectiveDTO() {
     }
 
@@ -56,11 +56,11 @@ public class ElectiveDTO {
         return this;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
-    public ElectiveDTO setId(Integer id) {
+    public ElectiveDTO setId(Long id) {
         this.id = id;
         return this;
     }
@@ -74,16 +74,16 @@ public class ElectiveDTO {
         return this;
     }
 
-    public List<Integer> getSubscriberUserRoleIds() {
+    public List<Long> getSubscriberUserRoleIds() {
         return List.copyOf(subscriberUserRoleIds);
     }
 
-    public ElectiveDTO setSubscriberUserRoleIds(List<Integer> subscriberUserRoleIds) {
+    public ElectiveDTO setSubscriberUserRoleIds(List<Long> subscriberUserRoleIds) {
         this.subscriberUserRoleIds = subscriberUserRoleIds;
         return this;
     }
 
-    public void addSubscriber(Integer partyId) {
+    public void addSubscriber(Long partyId) {
         if (!subscriberUserRoleIds.contains(partyId))
             subscriberUserRoleIds.add(partyId);
 

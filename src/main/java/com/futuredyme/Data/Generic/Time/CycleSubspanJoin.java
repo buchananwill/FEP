@@ -79,7 +79,7 @@ import java.util.Objects;
 public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>{
     public static final String CYCLE_SUBSPAN_JOINS_GRAPH = "cycleSubspanJoinsGraph";
 
-    public void setId(Integer id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
@@ -94,7 +94,7 @@ public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>{
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
-    private Integer id;
+    private Long id;
 
     public static final String CYCLE_SUBSPAN_JOIN_WITH_GROUPS_AND_SPANS_ID_ONLY = "CycleSubspanJoin.withGroupsAndSpansIdOnly";
 
@@ -120,7 +120,7 @@ public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>{
         this.joinOrdinal = joinOrdinal;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 

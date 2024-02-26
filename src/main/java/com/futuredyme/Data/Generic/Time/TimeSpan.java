@@ -24,7 +24,7 @@ public class TimeSpan implements Comparable<TimeSpan> {
 
     @GeneratedValue
     @Id
-    private Integer id;
+    private Long id;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
     @JoinColumn(name = "start_time_division_id")
     private TimeDivision startTimeDivision;
@@ -89,7 +89,7 @@ public class TimeSpan implements Comparable<TimeSpan> {
             return this.startTimeDivision.equals(that.getStartTimeDivision()) && endTimeDivision.equals(that.getEndTimeDivision());
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
@@ -109,7 +109,7 @@ public class TimeSpan implements Comparable<TimeSpan> {
         this.endTimeDivision = endTimeDivision;
     }
 
-    protected void setId(Integer id) {
+    protected void setId(Long id) {
         this.id = id;
     }
 

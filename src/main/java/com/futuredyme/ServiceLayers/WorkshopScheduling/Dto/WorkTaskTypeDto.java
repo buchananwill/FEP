@@ -19,18 +19,18 @@ public final class WorkTaskTypeDto implements Serializable, ClosureNodeDto<WorkT
     private final String name;
     private final Long id;
     private final String serviceCategoryName;
-    private final Integer serviceCategoryId;
+    private final Long serviceCategoryId;
     private final String serviceCategoryKnowledgeDomainDescriptor;
     private final String knowledgeDomainName;
-    private final Integer knowledgeDomainId;
+    private final Long knowledgeDomainId;
     private final String serviceCategoryKnowledgeLevelDescriptor;
     private final String knowledgeLevelName;
     private final Integer knowledgeLevelLevelOrdinal;
-    private final Integer knowledgeLevelId;
+    private final Long knowledgeLevelId;
     private final String deliveryValidationTypeName;
-    private final Integer deliveryValidationTypeId;
+    private final Long deliveryValidationTypeId;
 
-    public WorkTaskTypeDto(String name, Long id, String serviceCategoryName, Integer serviceCategoryId, String serviceCategoryKnowledgeDomainDescriptor, String knowledgeDomainName, Integer knowledgeDomainId, String serviceCategoryKnowledgeLevelDescriptor, String knowledgeLevelName, Integer knowledgeLevelLevelOrdinal, Integer knowledgeLevelId, String deliveryValidationTypeName, Integer deliveryValidationTypeId) {
+    public WorkTaskTypeDto(String name, Long id, String serviceCategoryName, Long serviceCategoryId, String serviceCategoryKnowledgeDomainDescriptor, String knowledgeDomainName, Long knowledgeDomainId, String serviceCategoryKnowledgeLevelDescriptor, String knowledgeLevelName, Integer knowledgeLevelLevelOrdinal, Long knowledgeLevelId, String deliveryValidationTypeName, Long deliveryValidationTypeId) {
         this.name = name;
         this.id = id;
         this.serviceCategoryName = serviceCategoryName;
@@ -76,7 +76,7 @@ public final class WorkTaskTypeDto implements Serializable, ClosureNodeDto<WorkT
         return serviceCategoryName;
     }
 
-    public Integer getServiceCategoryId() {
+    public Long getServiceCategoryId() {
         return serviceCategoryId;
     }
 
@@ -88,7 +88,7 @@ public final class WorkTaskTypeDto implements Serializable, ClosureNodeDto<WorkT
         return knowledgeDomainName;
     }
 
-    public Integer getKnowledgeDomainId() {
+    public Long getKnowledgeDomainId() {
         return knowledgeDomainId;
     }
 
@@ -104,7 +104,7 @@ public final class WorkTaskTypeDto implements Serializable, ClosureNodeDto<WorkT
         return knowledgeLevelLevelOrdinal;
     }
 
-    public Integer getKnowledgeLevelId() {
+    public Long getKnowledgeLevelId() {
         return knowledgeLevelId;
     }
 
@@ -112,7 +112,7 @@ public final class WorkTaskTypeDto implements Serializable, ClosureNodeDto<WorkT
         return deliveryValidationTypeName;
     }
 
-    public Integer getDeliveryValidationTypeId() {
+    public Long getDeliveryValidationTypeId() {
         return deliveryValidationTypeId;
     }
 

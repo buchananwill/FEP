@@ -13,7 +13,7 @@ import java.util.List;
  */
 @GenerateZodSchema
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record CycleDto(Integer id,
+public record CycleDto(Long id,
                        List<CycleSubspanDto> cycleSubspans,
                        int cycleLengthInDays,
                        DayOfWeek cycleDayZero

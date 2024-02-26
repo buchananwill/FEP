@@ -69,7 +69,7 @@ public class RestController {
     public List<UserRoleDto> getCustomers(@RequestParam(value = "q", required = false) String q) {
         System.out.println("Param: " + q);
         if (q != null && !q.isEmpty()) {
-            return customerService.getStudentsByFirstOrLastName(q);
+            return customerService.getCustomersByFirstOrLastName(q);
         } else {
             return customerService.getCustomers();
         }
@@ -77,12 +77,12 @@ public class RestController {
     }
 
     @GetMapping(value = "/customers/{id}")
-    public UserRoleDto getCustomer(@PathVariable Integer id) {
+    public UserRoleDto getCustomer(@PathVariable Long id) {
         return customerService.getCustomerById(id);
     }
 
     @GetMapping(value = "/customers/{id}/workshop_tasks")
-    public List<WorkTaskDto> getWorkshopTasks(@PathVariable Integer id){
+    public List<WorkTaskDto> getWorkshopTasks(@PathVariable Long id){
         return customerService.getWorkshopTasks(id);
     }
 
@@ -121,7 +121,7 @@ public class RestController {
 
     @GetMapping(value = "/cycleSubspans")
     public CycleDto getAllCycleSubspans() {
-        return workshopService.getAllCycleSubspans(1);
+        return workshopService.getAllCycleSubspans(1L);
     }
 
     @GetMapping(value = "/service-product-types")
@@ -147,8 +147,8 @@ public class RestController {
 
 
     @GetMapping("/schedules")
-    public ScheduleInstance getSchedule(@RequestParam(value = "id", required = false) Integer id) {
-        Integer instanceId = (id == null || id <=0 ) ? 1 : id;
+    public ScheduleInstance getSchedule(@RequestParam(value = "id", required = false) Long id) {
+        long instanceId = (id == null || id <=0 ) ? 1 : id;
         return scheduleService.getScheduleInstance(instanceId);
     }
 
@@ -183,12 +183,12 @@ public class RestController {
 
 
     @GetMapping("/get-all-lesson-cycles")
-    public List<LessonCycleDTO> getAllLessonCycles(@RequestParam(value = "scheduleId") Integer scheduleId) {
+    public List<LessonCycleDTO> getAllLessonCycles(@RequestParam(value = "scheduleId") Long scheduleId) {
         return scheduleService.getAllLessonCycles(scheduleId);
     }
 
     @PutMapping("/swap-periods-in-schedule")
-    public List<LessonCycleDTO> swapPeriodsInSchedule(@RequestBody List<Integer> swapData) {
+    public List<LessonCycleDTO> swapPeriodsInSchedule(@RequestBody List<Long> swapData) {
         if (swapData.size() != 3) throw new IllegalArgumentException("Must receive one schedule ID and two Period IDs.");
 
 
@@ -202,7 +202,7 @@ public class RestController {
     }
 
     @GetMapping("/get-list-of-schedule-ids")
-    public List<Integer> getListOfScheduleIds() {
+    public List<Long> getListOfScheduleIds() {
         return scheduleService.getListOfScheduleIds();
     }
 

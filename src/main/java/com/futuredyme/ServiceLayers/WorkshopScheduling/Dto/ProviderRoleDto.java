@@ -13,21 +13,21 @@ import java.util.List;
 @GenerateZodSchema
 public record ProviderRoleDto(
         String name,
-        Integer id,
+        Long id,
         String partyName,
         Long partyId,
-        Integer knowledgeDomainId,
+        Long knowledgeDomainId,
         String knowledgeDomainName,
         List<ServiceCompetencyDto> serviceCompetencyDtoList
 ) {
 
     public static ProviderRoleDto extract(ProviderRole providerRole) {
-        Integer providerId = providerRole.getId();
+        Long providerId = providerRole.getId();
         String providerRoleName = providerRole.getName();
         Party party = providerRole.getParty();
         String partyName = party.getName();
         Long partyId = party.getId();
-        Integer knowledgeDomainId = providerRole.getKnowledgeDomain().getId();
+        Long knowledgeDomainId = providerRole.getKnowledgeDomain().getId();
         String knowledgeDomainName = providerRole.getKnowledgeDomain().getName();
         List<ServiceCompetencyDto> list = providerRole.getServiceCompetencies().stream().map(ServiceCompetencyDto::new).sorted(Comparator.comparing(ServiceCompetencyDto::serviceProductTypeId)).toList();
         return new ProviderRoleDto(

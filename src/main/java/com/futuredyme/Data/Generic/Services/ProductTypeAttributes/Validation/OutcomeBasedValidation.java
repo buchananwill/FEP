@@ -23,7 +23,7 @@ public class OutcomeBasedValidation extends ValidationType {
     }
 
     @Override
-    public Integer getId() {
+    public Long getId() {
         return super.getId();
     }
 

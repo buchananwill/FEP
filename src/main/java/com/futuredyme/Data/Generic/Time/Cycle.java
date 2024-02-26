@@ -55,7 +55,7 @@ public class Cycle implements CycleModel {
             .thenComparing(CycleSubspanGroup::compareTo);
     @Id
     @GeneratedValue
-    private Integer id;
+    private Long id;
     @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, mappedBy = "parentCycle", fetch = FetchType.LAZY)
     private Set<CycleSubspan> cycleSubspans = new TreeSet<>();
 
@@ -132,11 +132,11 @@ public class Cycle implements CycleModel {
     }
 
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(Integer id) {
+    public void setId(Long id) {
         this.id = id;
     }
 

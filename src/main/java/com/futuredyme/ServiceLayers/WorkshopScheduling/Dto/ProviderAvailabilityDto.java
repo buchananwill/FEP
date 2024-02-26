@@ -9,7 +9,7 @@ import java.io.Serializable;
  * DTO for {@link ProviderAvailability}
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record ProviderAvailabilityDto(Integer providerRoleId, CycleSubspanDto cycleSubspanDto,
+public record ProviderAvailabilityDto(Long providerRoleId, CycleSubspanDto cycleSubspanDto,
                                       Integer availabilityCode) implements Serializable {
     public static ProviderAvailabilityDto extract(ProviderAvailability providerAvailability) {
         return new ProviderAvailabilityDto(

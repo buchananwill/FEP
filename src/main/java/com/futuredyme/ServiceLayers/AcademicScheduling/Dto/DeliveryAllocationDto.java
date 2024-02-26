@@ -9,7 +9,7 @@ import java.io.Serializable;
  * DTO for {@link DeliveryAllocation}
  */
 @GenerateZodSchema
-public record DeliveryAllocationDto(Integer id, Integer deliveryAllocationSize,
+public record DeliveryAllocationDto(Long id, Integer deliveryAllocationSize,
                                     Integer count) implements Serializable {
     public static DeliveryAllocationDto extract(DeliveryAllocation deliveryAllocation) {
         return new DeliveryAllocationDto(

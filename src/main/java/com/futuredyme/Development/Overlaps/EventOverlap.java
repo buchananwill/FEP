@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 public class EventOverlap {
-    private Integer id;
+    private Long id;
 
     private Event precedingEvent;
 
@@ -15,7 +15,7 @@ public class EventOverlap {
     public EventOverlap(Event precedingEvent, Event overlappingEvent) {
         this.precedingEvent = precedingEvent;
         this.overlappingEvent = overlappingEvent;
-        this.id = Objects.hash(precedingEvent, overlappingEvent);
+        this.id = (long) Objects.hash(precedingEvent, overlappingEvent);
     }
 
     public EventOverlap() {
@@ -27,7 +27,7 @@ public class EventOverlap {
 
     @Override
     public int hashCode() {
-        return id;
+        return Math.toIntExact(id);
     }
 
     @Override
@@ -37,7 +37,7 @@ public class EventOverlap {
         return Objects.equals(id, that.getId());
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 

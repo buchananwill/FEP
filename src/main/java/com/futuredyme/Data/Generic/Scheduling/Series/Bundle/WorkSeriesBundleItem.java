@@ -3,6 +3,8 @@ package com.futuredyme.Data.Generic.Scheduling.Series.Bundle;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import jakarta.persistence.*;
 
+import java.util.Objects;
+
 @Entity
 @Table(name = "work_series_bundle_item", uniqueConstraints = {
         @UniqueConstraint(name = "uc_work_series_bundle_item", columnNames = {"work_project_series_schema_id", "work_series_schema_bundle_id"})
@@ -21,6 +23,35 @@ public class WorkSeriesBundleItem {
     @JoinColumn(name = "work_series_schema_bundle_id", nullable = false)
     private WorkSeriesSchemaBundle workSeriesSchemaBundle;
 
+    public WorkSeriesBundleItem(WorkProjectSeriesSchema workProjectSeriesSchema, WorkSeriesSchemaBundle workSeriesSchemaBundle) {
+        this.workProjectSeriesSchema = workProjectSeriesSchema;
+        this.workSeriesSchemaBundle = workSeriesSchemaBundle;
+    }
+
+    public WorkSeriesBundleItem() {
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(workProjectSeriesSchema, workSeriesSchemaBundle);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof WorkSeriesBundleItem that)) return false;
+        if (id != null && that.getId() != null) return Objects.equals(id, that.getId());
+        return Objects.equals(workProjectSeriesSchema, that.getWorkProjectSeriesSchema()) && Objects.equals(workSeriesSchemaBundle, that.getWorkSeriesSchemaBundle());
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
+        return workProjectSeriesSchema;
+    }
+
     public WorkSeriesSchemaBundle getWorkSeriesSchemaBundle() {
         return workSeriesSchemaBundle;
     }
@@ -29,20 +60,11 @@ public class WorkSeriesBundleItem {
         this.workSeriesSchemaBundle = workSeriesSchemaBundle;
     }
 
-    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
-        return workProjectSeriesSchema;
-    }
-
     public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
         this.workProjectSeriesSchema = workProjectSeriesSchema;
-    }
-
-    public Long getId() {
-        return id;
     }
 
     public void setId(Long id) {
         this.id = id;
     }
-
 }

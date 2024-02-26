@@ -127,12 +127,12 @@ public class CycleMetricsService {
         try (Session session = sessionFactory.openSession()) {
             RootGraph<WorkProjectSeriesMetric> entityGraph = session.createEntityGraph(WorkProjectSeriesMetric.class, WorkProjectSeriesMetric.GRAPH);
             List<WorkProjectSeriesMetric> serviceProductSeriesMetrics = session.createSelectionQuery("from WorkProjectSeriesMetric spcm " +
-                            "join WorkProjectSeries spc on spcm.serviceProductSeries = spc " +
+                            "join WorkProjectSeries spc on spcm.workProjectSeries = spc " +
                             "where spc.id = :id", WorkProjectSeriesMetric.class)
                     .setParameter("id", UUID.fromString(lessonCycleId))
                     .setEntityGraph(entityGraph, GraphSemantic.FETCH)
                     .getResultList();
-            Set<Integer> cycleSubspanGroupIdSet = serviceProductSeriesMetrics.stream().map(WorkProjectSeriesMetric::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
+            Set<Long> cycleSubspanGroupIdSet = serviceProductSeriesMetrics.stream().map(WorkProjectSeriesMetric::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
             List<CycleSubspanJoin> cycleSubspanJoinsByGroupIds = Find.findCycleSubspanJoinsByGroupIds(session, cycleSubspanGroupIdSet);
             Map<CycleSubspanGroup, List<CycleSubspan>> cycleSubspanGroupListMap = new HashMap<>();
             cycleSubspanJoinsByGroupIds.stream().distinct().forEach(cycleSubspanJoin -> {
