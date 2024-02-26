@@ -1,10 +1,9 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
-import com.futuredyme.Data.Domain.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyRelationshipType;
 import com.futuredyme.Data.Generic.Party.Organization;
 import com.futuredyme.Data.Generic.Party.OrganizationType;
-import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesDelivery;
+import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchemaRepository;
 import com.futuredyme.Poi.Xssf.XssfReadWrite;
@@ -99,34 +98,34 @@ public class HierarchyTestGenerator implements Consumer<Session> {
                 workProjectSeriesSchema -> workProjectSeriesSchema
         ));
 
-        List<WorkProjectSeriesDelivery> deliveries = new ArrayList<>();
-        for (int i = 0; i < list.size(); i++) {
-            WorkProjectSeriesSchema workProjectSeriesSchema = nameToSchemaMap.get(list.get(i));
-            AllocationType allocationType = workProjectSeriesSchema.getAllocationType();
-            switch (allocationType) {
-                case INDEPENDENT -> {
-                    for (int j = 0; j < 6; j++) {
-                        String s = organizationNames.get(j);
-                        Organization organization = organizationMap.get(s);
-                        WorkProjectSeriesDelivery workProjectSeriesDelivery = new WorkProjectSeriesDelivery(organization, workProjectSeriesSchema);
-                        deliveries.add(workProjectSeriesDelivery);
-                    }
-                }
-                case YEAR_GROUP -> {
-                    String s = organizationNames.get(organizationNames.size() - 1);
-                    Organization organization = organizationMap.get(s);
-                    deliveries.add(new WorkProjectSeriesDelivery(organization, workProjectSeriesSchema));
-                }
-                case INTERSECTING_COURSES -> {
-                    List<Integer> intersectingClasses = getList(allRowsAsStrings1.get(i).get(1)).stream().map(Integer::parseInt).toList();
-                    for (Integer intersectingClass : intersectingClasses) {
-                        Organization organization = organizationMap.get(organizationNames.get(intersectingClass));
-                        deliveries.add(new WorkProjectSeriesDelivery(organization, workProjectSeriesSchema));
-                    }
-                }
-                }
-
-        }
+        List<WorkSeriesBundleDelivery> deliveries = new ArrayList<>();
+//        for (int i = 0; i < list.size(); i++) {
+//            WorkProjectSeriesSchema workProjectSeriesSchema = nameToSchemaMap.get(list.get(i));
+//            AllocationType allocationType = workProjectSeriesSchema.getAllocationType();
+//            switch (allocationType) {
+//                case INDEPENDENT -> {
+//                    for (int j = 0; j < 6; j++) {
+//                        String s = organizationNames.get(j);
+//                        Organization organization = organizationMap.get(s);
+//                        WorkSeriesBundleDelivery workSeriesBundleDelivery = new WorkSeriesBundleDelivery(organization);
+//                        deliveries.add(workSeriesBundleDelivery);
+//                    }
+//                }
+//                case YEAR_GROUP -> {
+//                    String s = organizationNames.get(organizationNames.size() - 1);
+//                    Organization organization = organizationMap.get(s);
+//                    deliveries.add(new WorkSeriesBundleDelivery(organization));
+//                }
+//                case INTERSECTING_COURSES -> {
+//                    List<Integer> intersectingClasses = getList(allRowsAsStrings1.get(i).get(1)).stream().map(Integer::parseInt).toList();
+//                    for (Integer intersectingClass : intersectingClasses) {
+//                        Organization organization = organizationMap.get(organizationNames.get(intersectingClass));
+//                        deliveries.add(new WorkSeriesBundleDelivery(organization));
+//                    }
+//                }
+//                }
+//
+//        }
 
         deliveries.forEach(session::persist);
 

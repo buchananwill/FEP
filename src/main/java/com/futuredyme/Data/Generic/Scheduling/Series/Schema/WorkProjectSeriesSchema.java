@@ -4,6 +4,7 @@ package com.futuredyme.Data.Generic.Scheduling.Series.Schema;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.Data.Domain.EducationScheduling.School.AllocationType;
+import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleItem;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
@@ -11,10 +12,7 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Stream;
 
 @NamedEntityGraph(
@@ -99,6 +97,17 @@ public class WorkProjectSeriesSchema {
     private AllocationType allocationType = AllocationType.INDEPENDENT;
     @Column(name = "user_to_provider_ratio")
     private float userToProviderRatio = 1;
+
+    @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<WorkSeriesBundleItem> workSeriesBundleItems = new LinkedHashSet<>();
+
+    public Set<WorkSeriesBundleItem> getWorkSeriesBundleItems() {
+        return workSeriesBundleItems;
+    }
+
+    public void setWorkSeriesBundleItems(Set<WorkSeriesBundleItem> workSeriesBundleItems) {
+        this.workSeriesBundleItems = workSeriesBundleItems;
+    }
 
     /**
      * Constructor for use by application logic, via Builder.

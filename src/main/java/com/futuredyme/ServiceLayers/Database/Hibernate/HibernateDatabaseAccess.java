@@ -24,10 +24,12 @@ import com.futuredyme.Data.Generic.Physical.Product.Component.ProductComponentSt
 import com.futuredyme.Data.Generic.Physical.State.Transformation;
 import com.futuredyme.Data.Generic.Physical.State.Vector;
 import com.futuredyme.Data.Generic.Physical.Product.*;
+import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleItem;
+import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeriesPurchase;
-import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesDelivery;
+import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnit;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment;
@@ -141,7 +143,10 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(WorkTaskSeries.class)
                 .addAnnotatedClass(ServiceCategory.class)
                 .addAnnotatedClass(WorkProjectSeries.class)
-                .addAnnotatedClass(WorkProjectSeriesDelivery.class)
+                .addAnnotatedClass(WorkSeriesBundleDelivery.class)
+                .addAnnotatedClass(WorkSeriesBundleDelivery.class)
+                .addAnnotatedClass(WorkSeriesBundleItem.class)
+                .addAnnotatedClass(WorkSeriesSchemaBundle.class)
                 .addAnnotatedClass(WorkProjectSeriesEnrollment.class)
                 .addAnnotatedClass(WorkProjectSeriesMetric.class)
                 .addAnnotatedClass(WorkProjectSeriesNodeLink.class)

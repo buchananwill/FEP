@@ -1,7 +1,8 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.Controllers;
 
+import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.*;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.WorkProjectSeriesDeliveryDto;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.WorkSeriesBundleDeliveryDto;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.WorkProjectSeriesSchemaDto;
 import org.springframework.context.annotation.Profile;
 import org.springframework.data.domain.Page;
@@ -36,9 +37,9 @@ public class WorkProjectSeriesSchemaController {
 
     @PostMapping(value = "/deliveries/by-party-id")
     @Transactional
-    public ResponseEntity<List<WorkProjectSeriesDeliveryDto>> getByPartyId(@RequestBody List<Long> partyIdList) {
-        List<WorkProjectSeriesDelivery> byPartyIdIn = workProjectSeriesDeliveryRepository.findByParty_IdIn(partyIdList);
-        List<WorkProjectSeriesDeliveryDto> list = byPartyIdIn.stream().map(WorkProjectSeriesDeliveryDto::extract).toList();
+    public ResponseEntity<List<WorkSeriesBundleDeliveryDto>> getByPartyId(@RequestBody List<Long> partyIdList) {
+        List<WorkSeriesBundleDelivery> byPartyIdIn = workProjectSeriesDeliveryRepository.findByParty_IdIn(partyIdList);
+        List<WorkSeriesBundleDeliveryDto> list = byPartyIdIn.stream().map(WorkSeriesBundleDeliveryDto::extract).toList();
         return ResponseEntity.ok(list);
     }
 
