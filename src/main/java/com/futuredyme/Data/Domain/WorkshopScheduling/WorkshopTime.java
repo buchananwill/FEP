@@ -16,7 +16,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class WorkshopTime implements WorkerGrouping<WorkshopSeriesBuilder, WorkshopTime> {
+public class WorkshopTime implements WorkerGrouping<WorkshopProjectBuilder, WorkshopTime> {
 
     private final Schedule schedule;
 
@@ -25,7 +25,7 @@ public class WorkshopTime implements WorkerGrouping<WorkshopSeriesBuilder, Works
     private final CycleSubspanGroup cycleSubspanGroup;
 
     private final Event event;
-    private final Set<Worker<WorkshopSeriesBuilder, WorkshopTime>> workerSet = new HashSet<>();
+    private final Set<Worker<WorkshopProjectBuilder, WorkshopTime>> workerSet = new HashSet<>();
     private final EventAttendance eventAttendance;
 
     public WorkshopTime(Schedule schedule, ServiceCompetency serviceCompetency, CycleSubspanGroup cycleSubspanGroup, List<ProviderAvailability> providerAvailabilityList) {
@@ -49,7 +49,7 @@ public class WorkshopTime implements WorkerGrouping<WorkshopSeriesBuilder, Works
     }
 
     @Override
-    public Set<Worker<WorkshopSeriesBuilder, WorkshopTime>> getWorkers() {
+    public Set<Worker<WorkshopProjectBuilder, WorkshopTime>> getWorkers() {
         return Set.copyOf(workerSet);
     }
 
@@ -69,24 +69,24 @@ public class WorkshopTime implements WorkerGrouping<WorkshopSeriesBuilder, Works
     }
 
     @Override
-    public TaskCost calculateMaxWorkerCost(TaskRequest<WorkshopSeriesBuilder, WorkshopTime> taskRequest) {
+    public TaskCost calculateMaxWorkerCost(TaskRequest<WorkshopProjectBuilder, WorkshopTime> taskRequest) {
         return new TaskCost(this.event.getEventEnd().toEpochSecond(ZoneOffset.ofHours(0)));
     }
 
     @Override
-    public TaskCost calculateMinWorkerCost(TaskRequest<WorkshopSeriesBuilder, WorkshopTime> taskRequest) {
+    public TaskCost calculateMinWorkerCost(TaskRequest<WorkshopProjectBuilder, WorkshopTime> taskRequest) {
         return new TaskCost(this.event.getEventEnd().toEpochSecond(ZoneOffset.ofHours(0)));
     }
 
     @Override
-    public TaskCost calculateTotalCost(TaskRequest<WorkshopSeriesBuilder, WorkshopTime> taskRequest) {
+    public TaskCost calculateTotalCost(TaskRequest<WorkshopProjectBuilder, WorkshopTime> taskRequest) {
         TaskCost taskCost = new TaskCost(this.event.getEventEnd().toEpochSecond(ZoneOffset.ofHours(0)));
         taskCost.modifyProduct(1 / (getServiceCompetency().getCompetencyRating()));
         return taskCost;
     }
 
     @Override
-    public WorkshopTime unboxWorkerGrouping(TaskRequest<WorkshopSeriesBuilder, WorkshopTime> taskRequest) {
+    public WorkshopTime unboxWorkerGrouping(TaskRequest<WorkshopProjectBuilder, WorkshopTime> taskRequest) {
         return this;
     }
 

@@ -10,6 +10,7 @@ import com.futuredyme.Data.Generic.Roles.UserRole;
 import com.futuredyme.Data.Generic.SeriesScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskType;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
 import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
@@ -53,14 +54,13 @@ public class RmUserGenerator implements Consumer<Session> {
                         "where sc.name = :bikeServices", ServiceCategory.class)
                 .setParameter("bikeServices", BICYCLES)
                 .getSingleResult();
-        List<WorkProjectSeriesSchema> allWorkProjectSeriesSchemas = Find.findAllServiceProductSeriesSchemas(session);
 
-        Map<KnowledgeDomain, List<WorkProjectSeriesSchema>> collect = allWorkProjectSeriesSchemas.stream().collect(Collectors.groupingBy(spss -> spss.getWorkTaskType().getKnowledgeDomain()));
+        List<WorkTaskType> allWorkTaskTypes = Find.findAllWorkTaskTypes(session);
+
+        Map<KnowledgeDomain, List<WorkTaskType>> collect = allWorkTaskTypes.stream().collect(Collectors.groupingBy(WorkTaskType::getKnowledgeDomain));
 
         KnowledgeDomain bikes = Find.findKnowledgeDomainById(session, 1L);
         KnowledgeDomain eBikes = Find.findKnowledgeDomainById(session, 2L);
-
-        int numberOfSchemas = allWorkProjectSeriesSchemas.size();
 
         List<UserRole> userRoles = people.stream().map(person -> new UserRole(bikeServices, person).setName(WorkshopConstants.CUSTOMER)).toList();
         userRoles.forEach(session::persist);
@@ -87,16 +87,16 @@ public class RmUserGenerator implements Consumer<Session> {
                 }
         ).toList();
 
-        Function<Asset, WorkProjectSeriesSchema> schemaSupplier = (asset) -> {
+        Function<Asset, WorkTaskType> schemaSupplier = (asset) -> {
             AssetType assetType = asset.getAssetType();
             KnowledgeDomain knowledgeDomain;
             if (assetType.equals(bicycle))
                 knowledgeDomain = bikes;
             else knowledgeDomain = eBikes;
-            List<WorkProjectSeriesSchema> workProjectSeriesSchemas = collect.get(knowledgeDomain);
-            if (workProjectSeriesSchemas == null) throw new IllegalArgumentException("Couldn't find any schemas.");
-            int nextInt = random.nextInt(0, workProjectSeriesSchemas.size());
-            return workProjectSeriesSchemas.get(nextInt);
+            List<WorkTaskType> workTaskTypes = collect.get(knowledgeDomain);
+            if (workTaskTypes == null) throw new IllegalArgumentException("Couldn't find any schemas.");
+            int nextInt = random.nextInt(0, workTaskTypes.size());
+            return workTaskTypes.get(nextInt);
         };
 
 

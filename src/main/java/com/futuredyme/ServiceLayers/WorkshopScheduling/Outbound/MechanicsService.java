@@ -190,7 +190,7 @@ public class MechanicsService {
                 ProviderRole providerRole = new ProviderRole(knowledgeDomain, party)
                         .setName(WorkshopConstants.MECHANIC);
                 session.persist(providerRole);
-                List<WorkTaskType> allWorkTaskTypes = Find.findAllServiceProductTypes(session);
+                List<WorkTaskType> allWorkTaskTypes = Find.findAllWorkTaskTypes(session);
                 List<ServiceCompetency> serviceCompetencyList = allWorkTaskTypes.stream().map(spt -> new ServiceCompetency(providerRole).setCompetencyRating(0F).setWorkTaskType(spt)).toList();
                 providerRole.getServiceCompetencies().addAll(serviceCompetencyList);
                 serviceCompetencyList.forEach(session::persist);

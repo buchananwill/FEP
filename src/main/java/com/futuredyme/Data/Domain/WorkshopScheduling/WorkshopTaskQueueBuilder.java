@@ -10,34 +10,34 @@ import org.jetbrains.annotations.NotNull;
 import java.time.LocalDateTime;
 import java.util.*;
 
-public class WorkshopTaskQueueBuilder implements TaskQueueBuilder<WorkshopSeriesBuilder, WorkshopTime> {
+public class WorkshopTaskQueueBuilder implements TaskQueueBuilder<WorkshopProjectBuilder, WorkshopTime> {
 
     private final LocalDateTime scheduleStartTime;
 
     private final LocalDateTime latestDueDate;
 
-    private final List<WorkshopSeriesBuilder> workshopSeriesBuilderList;
+    private final List<WorkshopProjectBuilder> workshopTaskBuilderList;
 
     private final WorkshopWorkerPoolManager workshopWorkerPoolManager;
 
-    private final List<TaskRequest<WorkshopSeriesBuilder, WorkshopTime>> taskRequestList;
-    private final Map<WorkshopTypeSize, Set<TaskRequest<WorkshopSeriesBuilder, WorkshopTime>>> workshopTypeSizeTaskRequestSetMap;
+    private final List<TaskRequest<WorkshopProjectBuilder, WorkshopTime>> taskRequestList;
+    private final Map<WorkshopTypeSize, Set<TaskRequest<WorkshopProjectBuilder, WorkshopTime>>> workshopTypeSizeTaskRequestSetMap;
 
-    public WorkshopTaskQueueBuilder(LocalDateTime scheduleStartTime, List<WorkshopSeriesBuilder> workshopSeriesBuilderList, WorkshopWorkerPoolManager workshopWorkerPoolManager) {
+    public WorkshopTaskQueueBuilder(LocalDateTime scheduleStartTime, List<WorkshopProjectBuilder> workshopTaskBuilderList, WorkshopWorkerPoolManager workshopWorkerPoolManager) {
         this.scheduleStartTime = scheduleStartTime;
-        this.workshopSeriesBuilderList = workshopSeriesBuilderList;
-        latestDueDate = workshopSeriesBuilderList.stream().map(WorkshopSeriesBuilder::getWorkshopTask).map(WorkTask::getDueDate).max(Comparator.naturalOrder()).orElseThrow();
+        this.workshopTaskBuilderList = workshopTaskBuilderList;
+        latestDueDate = workshopTaskBuilderList.stream().map(WorkshopProjectBuilder::getWorkshopTask).map(WorkTask::getDueDate).max(Comparator.naturalOrder()).orElseThrow();
         this.workshopWorkerPoolManager = workshopWorkerPoolManager;
         workshopWorkerPoolManager.compileSchedulesAvailabilityUntil(latestDueDate);
         taskRequestList = new ArrayList<>();
-        for (WorkshopSeriesBuilder workshopSeriesBuilder : workshopSeriesBuilderList) {
-            while (workshopSeriesBuilder.getMaxUnallocatedTokenSize() > 0) {
-                taskRequestList.add(workshopSeriesBuilder.getLargestUnallocatedTask());
+        for (WorkshopProjectBuilder workshopTaskBuilder : workshopTaskBuilderList) {
+            while (workshopTaskBuilder.getMaxUnallocatedTokenSize() > 0) {
+                taskRequestList.add(workshopTaskBuilder.getLargestUnallocatedTask());
             }
         }
 
         workshopTypeSizeTaskRequestSetMap = new HashMap<>();
-        for (TaskRequest<WorkshopSeriesBuilder, WorkshopTime> taskRequest : taskRequestList) {
+        for (TaskRequest<WorkshopProjectBuilder, WorkshopTime> taskRequest : taskRequestList) {
             WorkshopTypeSize workshopTypeSize = getWorkshopTypeSize(taskRequest);
             workshopTypeSizeTaskRequestSetMap.computeIfAbsent(workshopTypeSize, k -> new HashSet<>()).add(taskRequest);
         }
@@ -49,7 +49,7 @@ public class WorkshopTaskQueueBuilder implements TaskQueueBuilder<WorkshopSeries
 
 
 
-    private Comparator<TaskRequest<WorkshopSeriesBuilder, WorkshopTime>> getTaskQueueComparator() {
+    private Comparator<TaskRequest<WorkshopProjectBuilder, WorkshopTime>> getTaskQueueComparator() {
         return (request1, request2) -> {
             LocalDateTime dueDate1 = request1.getTaskSource().unboxSource().getWorkshopTask().getDueDate();
             LocalDateTime dueDate2 = request2.getTaskSource().unboxSource().getWorkshopTask().getDueDate();
@@ -88,23 +88,23 @@ public class WorkshopTaskQueueBuilder implements TaskQueueBuilder<WorkshopSeries
     }
 
     @NotNull
-    private static WorkshopTypeSize getWorkshopTypeSize(TaskRequest<WorkshopSeriesBuilder, WorkshopTime> request1) {
-        return new WorkshopTypeSize(request1.getEntryTokenSize(), request1.getTaskSource().unboxSource().getServiceProductType());
+    private static WorkshopTypeSize getWorkshopTypeSize(TaskRequest<WorkshopProjectBuilder, WorkshopTime> request1) {
+        return new WorkshopTypeSize(request1.getEntryTokenSize(), request1.getTaskSource().unboxSource().getWorkTaskType());
     }
 
     @Override
-    public Deque<TaskBatch<WorkshopSeriesBuilder, WorkshopTime>> getTaskBatchForwardsDeque() {
-        Deque<TaskBatch<WorkshopSeriesBuilder, WorkshopTime>> responseDeque = new ArrayDeque<>();
+    public Deque<TaskBatch<WorkshopProjectBuilder, WorkshopTime>> getTaskBatchForwardsDeque() {
+        Deque<TaskBatch<WorkshopProjectBuilder, WorkshopTime>> responseDeque = new ArrayDeque<>();
         taskRequestList.stream().map(tr -> new TaskBatch<>(List.of(tr), 0, tr.getEntryTokenSize())).forEach(responseDeque::addLast);
         return responseDeque;
     }
 
     @Override
-    public WorkerPoolManager<WorkshopSeriesBuilder, WorkshopTime> getWorkerPoolManager() {
+    public WorkerPoolManager<WorkshopProjectBuilder, WorkshopTime> getWorkerPoolManager() {
         return this.workshopWorkerPoolManager;
     }
 
-    public List<WorkshopSeriesBuilder> getWorkshopSeriesBuilderList() {
-        return workshopSeriesBuilderList;
+    public List<WorkshopProjectBuilder> getWorkshopSeriesBuilderList() {
+        return workshopTaskBuilderList;
     }
 }

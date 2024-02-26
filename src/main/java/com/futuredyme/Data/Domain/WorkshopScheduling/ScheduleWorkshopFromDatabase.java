@@ -64,18 +64,18 @@ public class ScheduleWorkshopFromDatabase {
     }
 
     private void doBuild(Session session) {
-        PreComputedQueueProcessor<WorkshopSeriesBuilder, WorkshopTime, WorkshopBuildMetric> workshopBuidQueueProcessor = new PreComputedQueueProcessor<>(workshopTaskQueueBuilder, workshopBuildMetricExtractor);
+        PreComputedQueueProcessor<WorkshopProjectBuilder, WorkshopTime, WorkshopBuildMetric> workshopBuidQueueProcessor = new PreComputedQueueProcessor<>(workshopTaskQueueBuilder, workshopBuildMetricExtractor);
         workshopBuidQueueProcessor.setUseDomainProxies(false);
         Auction.AuctionState auctionState = workshopBuidQueueProcessor.processTaskBatchQueue(1, 60_000);
         if (auctionState.equals(Auction.AuctionState.SUCCESS)) {
-            List<WorkshopSeriesBuilder> workshopSeriesBuilderList = workshopTaskQueueBuilder.getWorkshopSeriesBuilderList();
-            List<WorkProjectSeries> list = workshopSeriesBuilderList.stream()
-                    .map(WorkshopSeriesBuilder::build).toList();
+            List<WorkshopProjectBuilder> workshopTaskBuilderList = workshopTaskQueueBuilder.getWorkshopSeriesBuilderList();
+            List<WorkTask> list = workshopTaskBuilderList.stream()
+                    .map(WorkshopProjectBuilder::build).toList();
                     list.forEach(session::persist);
-            List<Event> events = workshopSeriesBuilderList.stream().map(WorkshopSeriesBuilder::getScheduleEvents).flatMap(Collection::stream).toList();
+            List<Event> events = workshopTaskBuilderList.stream().map(WorkshopProjectBuilder::getScheduleEvents).flatMap(Collection::stream).toList();
             events.forEach(session::persist);
-            Set<WorkTaskSeries> workTaskSeries = list.stream().map(WorkProjectSeries::getServiceProducts).flatMap(Set::stream).collect(Collectors.toSet());
-            workTaskSeries.forEach(session::persist);
+
+
 
         }
     }
@@ -93,10 +93,10 @@ public class ScheduleWorkshopFromDatabase {
         Map<ProviderRole, List<ProviderAvailability>> providerRoleAvailabilityMap = providerAvailabilityList.stream().collect(Collectors.groupingBy(ProviderAvailability::getProviderRole));
         Map<WorkTaskType, List<ServiceCompetency>> productTypeListMap = serviceCompetencyList.stream().collect(Collectors.groupingBy(ServiceCompetency::getServiceProductType));
         WorkshopWorkerPoolManager workshopWorkerPoolManager = new WorkshopWorkerPoolManager(productTypeListMap, providerRoleAvailabilityMap, timetableQuery, startTime);
-        List<WorkshopSeriesBuilder> workshopSeriesBuilderList = allOpenWorkTasks.stream().map(workshopTask -> new WorkshopSeriesBuilder(workshopWorkerPoolManager, workshopTask)).toList();
+        List<WorkshopProjectBuilder> workshopTaskBuilderList = allOpenWorkTasks.stream().map(workshopTask -> new WorkshopProjectBuilder(workshopWorkerPoolManager, workshopTask)).toList();
 
 
-        workshopTaskQueueBuilder = new WorkshopTaskQueueBuilder(startTime, workshopSeriesBuilderList, workshopWorkerPoolManager);
+        workshopTaskQueueBuilder = new WorkshopTaskQueueBuilder(startTime, workshopTaskBuilderList, workshopWorkerPoolManager);
         workshopBuildMetricExtractor = new WorkshopBuildMetricExtractor();
     }
 

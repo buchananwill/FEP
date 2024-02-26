@@ -7,7 +7,7 @@ import com.futuredyme.Algorithms.QueueTree.BuildMetricExtractor;
 import java.util.Deque;
 import java.util.List;
 
-public class WorkshopBuildMetricExtractor implements BuildMetricExtractor<WorkshopSeriesBuilder, WorkshopTime, WorkshopBuildMetric> {
+public class WorkshopBuildMetricExtractor implements BuildMetricExtractor<WorkshopProjectBuilder, WorkshopTime, WorkshopBuildMetric> {
 
     private final WorkshopBuildMetric workshopBuildMetric = new WorkshopBuildMetric();
     @Override
@@ -21,7 +21,7 @@ public class WorkshopBuildMetricExtractor implements BuildMetricExtractor<Worksh
     }
 
     @Override
-    public void extractBuildMetrics(Auction.AuctionState taskQueueResult, Deque<TaskBatch<WorkshopSeriesBuilder, WorkshopTime>> forwardsQueue, Deque<TaskBatch<WorkshopSeriesBuilder, WorkshopTime>> backwardsQueue, List<Integer> queueProgress) {
+    public void extractBuildMetrics(Auction.AuctionState taskQueueResult, Deque<TaskBatch<WorkshopProjectBuilder, WorkshopTime>> forwardsQueue, Deque<TaskBatch<WorkshopProjectBuilder, WorkshopTime>> backwardsQueue, List<Integer> queueProgress) {
 
     }
 

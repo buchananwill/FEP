@@ -37,7 +37,7 @@ import java.util.stream.Collectors;
  *     <li>WorkshopTime objects in a WorkerPool, for auctioning into the ServiceProductSeries</li>
  * </ul>
  * */
-public class WorkshopWorkerPoolManager implements WorkerPoolManager<WorkshopSeriesBuilder, WorkshopTime> {
+public class WorkshopWorkerPoolManager implements WorkerPoolManager<WorkshopProjectBuilder, WorkshopTime> {
 
     private final Map<WorkTaskType, List<ServiceCompetency>> productTypeServiceCompetencyMap;
     private final Map<ProviderRole, List<ProviderAvailability>> providerAvailabilityMap;
@@ -46,13 +46,13 @@ public class WorkshopWorkerPoolManager implements WorkerPoolManager<WorkshopSeri
 
     private final TimetableQuery timetableQuery;
     
-    private final Map<TaskBatch<WorkshopSeriesBuilder, WorkshopTime>, WorkerPool<WorkshopSeriesBuilder, WorkshopTime>> taskBatchWorkerPoolMap = new HashMap<>();
+    private final Map<TaskBatch<WorkshopProjectBuilder, WorkshopTime>, WorkerPool<WorkshopProjectBuilder, WorkshopTime>> taskBatchWorkerPoolMap = new HashMap<>();
 
     private final Map<Schedule, Map<ProviderRole, Set<CycleSubspan>>> scheduleAvailabilityMap = new TreeMap<>(getScheduleComparator());
 
     private final Map<LocalDateTime, Map<WorkshopTypeSize, Integer>> workshopTypeSizeTimeCache = new HashMap<>();
 
-    private final WorkerDomain<WorkshopSeriesBuilder, WorkshopTime> workerDomain;
+    private final WorkerDomain<WorkshopProjectBuilder, WorkshopTime> workerDomain;
 
     public WorkshopWorkerPoolManager(
             Map<WorkTaskType, List<ServiceCompetency>> productTypeServiceCompetencyMap,
@@ -63,7 +63,7 @@ public class WorkshopWorkerPoolManager implements WorkerPoolManager<WorkshopSeri
     ) {
         this.productTypeServiceCompetencyMap = productTypeServiceCompetencyMap;
         this.providerAvailabilityMap = providerAvailabilityMap;
-        Set<Worker<WorkshopSeriesBuilder, WorkshopTime>> workshopTimeUnits = providerAvailabilityMap.values().stream().flatMap(List::stream).map(WorkshopTimeUnit::new).collect(Collectors.toSet());
+        Set<Worker<WorkshopProjectBuilder, WorkshopTime>> workshopTimeUnits = providerAvailabilityMap.values().stream().flatMap(List::stream).map(WorkshopTimeUnit::new).collect(Collectors.toSet());
         workerDomain = new WorkerDomain<>(workshopTimeUnits);
         compileProviderAvailabilityMapMap();
         this.timetableQuery = timetableQuery;
@@ -146,24 +146,24 @@ public class WorkshopWorkerPoolManager implements WorkerPoolManager<WorkshopSeri
     }
 
     @Override
-    public WorkerPool<WorkshopSeriesBuilder, WorkshopTime> getWorkerPool(TaskBatch<WorkshopSeriesBuilder, WorkshopTime> taskBatch) {
-        Set<TaskRequest<WorkshopSeriesBuilder, WorkshopTime>> tasks = taskBatch.getTasks();
-        List<ServiceCompetency> serviceCompetencyList = tasks.stream().map(TaskRequest::getTaskSource).map(TaskSource::unboxSource).map(WorkshopSeriesBuilder::getServiceProductType).distinct().map(productTypeServiceCompetencyMap::get).flatMap(List::stream).toList();
+    public WorkerPool<WorkshopProjectBuilder, WorkshopTime> getWorkerPool(TaskBatch<WorkshopProjectBuilder, WorkshopTime> taskBatch) {
+        Set<TaskRequest<WorkshopProjectBuilder, WorkshopTime>> tasks = taskBatch.getTasks();
+        List<ServiceCompetency> serviceCompetencyList = tasks.stream().map(TaskRequest::getTaskSource).map(TaskSource::unboxSource).map(WorkshopProjectBuilder::getWorkTaskType).distinct().map(productTypeServiceCompetencyMap::get).flatMap(List::stream).toList();
 
         int taskSize = taskBatch.getTaskSize();
 
         List<CycleSubspanGroup> cycleSubspanGroups = timetableQuery.getAllCycleSubspanGroups().stream().filter(cycleSubspanGroup -> cycleSubspanGroup.getSize().equals(taskSize)).sorted().toList();
         
-        Set<WorkerGrouping<WorkshopSeriesBuilder, WorkshopTime>> bestWorkshopTimes = new HashSet<>();
+        Set<WorkerGrouping<WorkshopProjectBuilder, WorkshopTime>> bestWorkshopTimes = new HashSet<>();
 
         for (ServiceCompetency serviceCompetency : serviceCompetencyList) {
             WorkshopTime earliestWorkshopTime = getEarliestWorkshopTime(serviceCompetency, cycleSubspanGroups);
             if (earliestWorkshopTime != null) bestWorkshopTimes.add(earliestWorkshopTime);
         }
 
-        Set<Worker<WorkshopSeriesBuilder, WorkshopTime>> workers = bestWorkshopTimes.stream().map(WorkerGrouping::getWorkers).flatMap(Set::stream).collect(Collectors.toSet());
+        Set<Worker<WorkshopProjectBuilder, WorkshopTime>> workers = bestWorkshopTimes.stream().map(WorkerGrouping::getWorkers).flatMap(Set::stream).collect(Collectors.toSet());
 
-        WorkerPool<WorkshopSeriesBuilder, WorkshopTime> workerPool = new WorkerPool<>(workers);
+        WorkerPool<WorkshopProjectBuilder, WorkshopTime> workerPool = new WorkerPool<>(workers);
 
         workerPool.setDomains(Set.of(workerDomain));
 
@@ -223,7 +223,7 @@ public class WorkshopWorkerPoolManager implements WorkerPoolManager<WorkshopSeri
     }
 
     @Override
-    public void notifyWorkerPoolSource(TaskBatch<WorkshopSeriesBuilder, WorkshopTime> taskBatch) {
+    public void notifyWorkerPoolSource(TaskBatch<WorkshopProjectBuilder, WorkshopTime> taskBatch) {
         clearTypeSizeTimeCache();
     }
 

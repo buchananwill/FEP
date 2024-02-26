@@ -7,7 +7,7 @@ import com.futuredyme.Data.Generic.Roles.ProviderAvailability;
 
 import java.util.Objects;
 
-public class WorkshopTimeUnit implements Worker<WorkshopSeriesBuilder, WorkshopTime> {
+public class WorkshopTimeUnit implements Worker<WorkshopProjectBuilder, WorkshopTime> {
 
     public ProviderAvailability getProviderAvailability() {
         return providerAvailability;
@@ -20,7 +20,7 @@ public class WorkshopTimeUnit implements Worker<WorkshopSeriesBuilder, WorkshopT
     }
 
     @Override
-    public TaskCost calculateBaseCost(TaskRequest<WorkshopSeriesBuilder, WorkshopTime> taskRequest) {
+    public TaskCost calculateBaseCost(TaskRequest<WorkshopProjectBuilder, WorkshopTime> taskRequest) {
         return null;
     }
 

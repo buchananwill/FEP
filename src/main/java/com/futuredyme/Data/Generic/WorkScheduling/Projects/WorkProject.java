@@ -2,6 +2,7 @@ package com.futuredyme.Data.Generic.WorkScheduling.Projects;
 
 import com.futuredyme.Data.Generic.MetaData.Enums.AbstractionLevel;
 import com.futuredyme.Data.Generic.MetaData.CircularHierarchyException;
+import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTask;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
@@ -42,6 +43,16 @@ public class WorkProject {
     private WorkProject masterParent;
     @OneToMany(mappedBy = "workProjectParent")
     private Collection<WorkProject> workProjectChildren;
+    @OneToMany(mappedBy = "workProject")
+    private Collection<WorkTask> workTasks;
+
+    protected WorkProject() {
+    }
+
+    public WorkProject(TaskSequenceSchema taskSequenceSchema, WorkProject workProjectParent) {
+        setWorkProjectParent(workProjectParent);
+        this.taskSequenceSchema = taskSequenceSchema;
+    }
 
     public String getDescription() {
         return description;
@@ -67,14 +78,6 @@ public class WorkProject {
 
         this.abstractionLevel = abstractionLevel;
 
-    }
-
-    protected WorkProject() {
-    }
-
-    public WorkProject(TaskSequenceSchema taskSequenceSchema, WorkProject workProjectParent) {
-        setWorkProjectParent(workProjectParent);
-        this.taskSequenceSchema = taskSequenceSchema;
     }
 
     public WorkProject getMasterParent() {
@@ -147,8 +150,11 @@ public class WorkProject {
         this.workProjectChildren = workProjectChildren;
     }
 
+    public Collection<WorkTask> getWorkTasks() {
+        return workTasks;
+    }
 
-
-
-
+    public void setWorkTasks(Collection<WorkTask> workTasks) {
+        this.workTasks = workTasks;
+    }
 }

@@ -55,7 +55,7 @@ public class RmWorkshopGenerator implements Consumer<Session> {
 
         List<ProviderRole> providerRoles = initProviderRoles(session);
 
-        initSchemas(session);
+        configureWorkTaskTypes(session);
 
 
 
@@ -184,21 +184,17 @@ public class RmWorkshopGenerator implements Consumer<Session> {
     }
 
     @NotNull
-    private void initSchemas(Session session) {
+    private void configureWorkTaskTypes(Session session) {
         List<Integer> integerList = List.of(3, 8, 12, 12, 4, 2, 4, 16, 8, 4, 16, 8);
         int index = 0;
         for (WorkTaskType workTaskType : workTaskTypes) {
-            String schemaName = workTaskType.getName();
-            WorkProjectSeriesSchema schema = new Builder(workTaskType)
-                    .setAllocationType(AllocationType.INDEPENDENT)
-                    .setProviderBandwidth(1)
-                    .setUserToProviderRatio(1F)
-                    .setDeliveryAllocation(List.of(integerList.get(index)))
-                    .build();
-            schema.setName(schemaName);
+
+            workTaskType.setDurationInCycleSubspans(integerList.get(index));
             index++;
-            session.persist(schema);
+
         }
+
+        session.flush();
 
     }
 

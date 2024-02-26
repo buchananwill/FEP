@@ -481,7 +481,7 @@ public class Find {
                 .getResultList();
     }
 
-    public static List<WorkTaskType> findAllServiceProductTypes(Session session) {
+    public static List<WorkTaskType> findAllWorkTaskTypes(Session session) {
         return session.createSelectionQuery("from WorkTaskType ", WorkTaskType.class)
                 .getResultList();
     }
