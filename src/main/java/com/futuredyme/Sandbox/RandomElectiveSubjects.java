@@ -4,7 +4,7 @@ import com.futuredyme.Data.Domain.EducationScheduling.School.CourseCache;
 import com.futuredyme.Data.Generic.Roles.UserRole;
 import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOrder;
 import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOrderItem;
-import com.futuredyme.Data.Generic.SeriesScheduling.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 

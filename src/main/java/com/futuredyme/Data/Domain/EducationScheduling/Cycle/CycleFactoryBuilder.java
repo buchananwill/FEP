@@ -1,18 +1,18 @@
 package com.futuredyme.Data.Domain.EducationScheduling.Cycle;
 
 import com.futuredyme.Data.Generic.CarouselScheduling.Carousel;
-import com.futuredyme.Data.Generic.SeriesScheduling.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Domain.EducationScheduling.AllocationData;
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.CycleBoxRegistryReadOnly;
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.Data.Domain.EducationScheduling.Carousel.CarouselCycleFactory;
-import com.futuredyme.Data.Generic.SeriesScheduling.WorkProjectSeries;
+import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Data.Domain.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.Domain.EducationScheduling.School.CourseCache;
 import com.futuredyme.Data.Domain.EducationScheduling.School.FixedCycles;
-import com.futuredyme.Data.Generic.Timetables.Functions.TimetableQuery;
+import com.futuredyme.Data.Domain.EducationScheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import org.jetbrains.annotations.NotNull;
 

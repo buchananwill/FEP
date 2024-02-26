@@ -1,16 +1,15 @@
 package com.futuredyme.Sandbox.CycleWorkshopGenerators;
 
-import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTask;
+import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTask;
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Party.Person;
 
 import com.futuredyme.Data.Generic.Physical.Asset.Asset;
 import com.futuredyme.Data.Generic.Physical.Asset.AssetType;
 import com.futuredyme.Data.Generic.Roles.UserRole;
-import com.futuredyme.Data.Generic.SeriesScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
-import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskType;
+import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
 import com.futuredyme.ServiceLayers.Database.Hibernate.Find;

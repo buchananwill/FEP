@@ -3,7 +3,7 @@ package com.futuredyme.Data.Domain.EducationScheduling.Boxes;
 import com.futuredyme.Data.Generic.Roles.UserRole;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleDomainFactory;
 
-import com.futuredyme.Data.Generic.Timetables.Functions.TimetableQuery;
+import com.futuredyme.Data.Domain.EducationScheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 
 import java.time.Duration;

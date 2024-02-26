@@ -7,7 +7,7 @@ import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomai
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.InteractionBasedValidation;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
-import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskType;
+import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;

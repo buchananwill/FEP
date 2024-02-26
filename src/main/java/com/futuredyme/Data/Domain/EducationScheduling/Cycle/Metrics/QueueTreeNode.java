@@ -3,7 +3,7 @@ package com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.Data.Generic.Time.CycleSubspanGroup;
-import com.futuredyme.Data.Generic.SeriesScheduling.WorkProjectSeries;
+import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Algorithms.HungarianAuction.Method.Assignment;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.*;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;

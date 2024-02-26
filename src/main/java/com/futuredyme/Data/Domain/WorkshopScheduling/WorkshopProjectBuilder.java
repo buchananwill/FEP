@@ -7,20 +7,14 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.EntryTokenManager;
 import com.futuredyme.Data.Generic.Calendar.Event;
-import com.futuredyme.Data.Generic.WorkScheduling.Projects.WorkProject;
-import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTask;
+import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTask;
 import com.futuredyme.Data.Generic.Roles.ProviderRole;
 import com.futuredyme.Data.Generic.Time.CycleSubspanGroup;
-import com.futuredyme.Data.Generic.SeriesScheduling.Schema.DeliveryAllocation;
-import com.futuredyme.Data.Generic.SeriesScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Calendar.Schedule;
-import com.futuredyme.Data.Generic.SeriesScheduling.WorkTaskSeries;
-import com.futuredyme.Data.Generic.SeriesScheduling.WorkProjectSeries;
-import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskType;
+import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
-import java.util.stream.Stream;
 
 /**
  * Corresponds to single product output, e.g. a finished bike.

@@ -11,11 +11,11 @@ import com.futuredyme.Algorithms.QueueTree.WorkerPoolManager;
 import com.futuredyme.Data.Generic.Roles.ProviderAvailability;
 import com.futuredyme.Data.Generic.Roles.ProviderRole;
 import com.futuredyme.Data.Generic.Roles.ServiceCompetency;
-import com.futuredyme.Data.Generic.Timetables.Functions.TimetableQuery;
+import com.futuredyme.Data.Domain.EducationScheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import com.futuredyme.Data.Generic.Time.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Calendar.Schedule;
-import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskType;
+import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.DayOfWeek;

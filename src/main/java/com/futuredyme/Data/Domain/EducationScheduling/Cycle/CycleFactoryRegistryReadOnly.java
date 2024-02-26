@@ -1,9 +1,9 @@
 package com.futuredyme.Data.Domain.EducationScheduling.Cycle;
 
 import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOption;
-import com.futuredyme.Data.Generic.SeriesScheduling.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.AbstractCycleBox;
-import com.futuredyme.Data.Generic.SeriesScheduling.WorkProjectSeries;
+import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 

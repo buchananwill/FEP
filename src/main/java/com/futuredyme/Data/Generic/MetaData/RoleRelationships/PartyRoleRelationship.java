@@ -4,7 +4,7 @@ package com.futuredyme.Data.Generic.MetaData.RoleRelationships;
 import com.futuredyme.Data.Generic.Roles.PartyRole;
 import com.futuredyme.Data.Generic.Roles.ProviderRole;
 import com.futuredyme.Data.Generic.Roles.UserRole;
-import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskType;
+import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;

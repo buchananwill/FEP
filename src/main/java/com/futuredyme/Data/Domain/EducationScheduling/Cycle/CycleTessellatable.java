@@ -2,7 +2,7 @@ package com.futuredyme.Data.Domain.EducationScheduling.Cycle;
 
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
-import com.futuredyme.Data.Generic.SeriesScheduling.WorkProjectSeries;
+import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
 
 import java.util.*;
 

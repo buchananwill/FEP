@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.Controllers;
 
-import com.futuredyme.Data.Generic.SeriesScheduling.Schema.*;
+import com.futuredyme.Data.Generic.Scheduling.Series.Schema.*;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.WorkProjectSeriesDeliveryDto;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.WorkProjectSeriesSchemaDto;
 import org.springframework.context.annotation.Profile;

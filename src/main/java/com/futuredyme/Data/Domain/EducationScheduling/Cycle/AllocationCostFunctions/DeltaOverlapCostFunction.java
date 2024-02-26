@@ -1,6 +1,6 @@
 package com.futuredyme.Data.Domain.EducationScheduling.Cycle.AllocationCostFunctions;
 
-import com.futuredyme.Data.Generic.SeriesScheduling.WorkProjectSeries;
+import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.SubjectConcurrencySnapshot;
 import com.futuredyme.Data.Generic.Time.CycleSubspanGroup;
 import com.futuredyme.Development.Annotations.SchedulingLogic;

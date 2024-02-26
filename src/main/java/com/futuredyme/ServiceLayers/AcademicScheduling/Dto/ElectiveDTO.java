@@ -1,8 +1,7 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Dto;
 
-import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskType;
+import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Utils.StringUtils;
-import org.javatozod.GenerateZodSchema;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;

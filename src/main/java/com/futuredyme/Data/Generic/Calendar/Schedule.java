@@ -1,7 +1,7 @@
 package com.futuredyme.Data.Generic.Calendar;
 
-import com.futuredyme.Data.Generic.SeriesScheduling.WorkTaskSeriesUnit;
-import com.futuredyme.Data.Generic.SeriesScheduling.WorkTaskSeriesUnitEnrollment;
+import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnit;
+import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;

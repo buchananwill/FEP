@@ -4,7 +4,7 @@ import com.futuredyme.Data.Domain.EducationScheduling.Boxes.CycleBoxCache;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleFactoryRegistry;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.ServiceProductCycleCache;
 import com.futuredyme.Data.Domain.EducationScheduling.School.CourseCache;
-import com.futuredyme.Data.Generic.Timetables.Functions.TimetableQuery;
+import com.futuredyme.Data.Domain.EducationScheduling.Functions.TimetableQuery;
 
 /*
  * AllocationData Class Review:

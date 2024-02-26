@@ -1,7 +1,7 @@
 package com.futuredyme.Data.Generic.CarouselScheduling;
 
 import com.futuredyme.Data.Generic.Interfaces.IntegerIdentifiable;
-import com.futuredyme.Data.Generic.SeriesScheduling.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import jakarta.persistence.*;
 
 import java.util.HashSet;

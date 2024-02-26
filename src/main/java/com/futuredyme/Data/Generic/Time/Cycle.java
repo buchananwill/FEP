@@ -1,6 +1,6 @@
 package com.futuredyme.Data.Generic.Time;
 
-import com.futuredyme.Data.Generic.Timetables.Functions.CycleModel;
+import com.futuredyme.Data.Domain.EducationScheduling.Functions.CycleModel;
 import jakarta.persistence.*;
 
 import java.time.DayOfWeek;

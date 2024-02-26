@@ -1,6 +1,6 @@
 package com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation;
 
-import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskType;
+import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import jakarta.persistence.*;
 
 import java.util.LinkedHashSet;

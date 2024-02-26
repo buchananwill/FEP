@@ -1,20 +1,17 @@
 package com.futuredyme.Sandbox.CycleWorkshopGenerators;
 
 
-import com.futuredyme.Data.Domain.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.Generic.Party.Person;
 import com.futuredyme.Data.Generic.Roles.AvailabilityCode;
 import com.futuredyme.Data.Generic.Roles.ProviderAvailability;
 import com.futuredyme.Data.Generic.Roles.ProviderRole;
 import com.futuredyme.Data.Generic.Roles.ServiceCompetency;
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
-import com.futuredyme.Data.Generic.SeriesScheduling.Schema.Builder;
-import com.futuredyme.Data.Generic.SeriesScheduling.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.OutcomeBasedValidation;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
-import com.futuredyme.Data.Generic.WorkScheduling.Tasks.WorkTaskType;
+import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Sandbox.Utils;
 import org.hibernate.Session;
 import org.hibernate.graph.GraphSemantic;
