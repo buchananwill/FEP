@@ -77,7 +77,6 @@ import java.util.stream.Stream;
 @Audited
 public class WorkProjectSeriesSchema {
 
-
     public static final String GRAPH = "workProjectSeriesSchema";
     public static final String WORK_PROJECT_SERIES_SCHEMA_FIND_BY_SERVICE_PRODUCT_TYPE = "WorkProjectSeriesSchema.findByWorkTaskType";
     public static final String WORK_PROJECT_SERIES_SCHEMA_FIND_BY_ID_SET = "WorkProjectSeriesSchema.findByIdSet";
@@ -88,6 +87,7 @@ public class WorkProjectSeriesSchema {
     @JoinColumn(name = "work_task_type_id")
     private WorkTaskType workTaskType;
 
+    // TODO Decide a solution to make it easy to transmit new delivery allocations for a size that was previously "undefined"
     @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     private List<DeliveryAllocation> deliveryAllocations = new ArrayList<>();
 
