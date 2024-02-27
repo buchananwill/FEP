@@ -213,7 +213,6 @@ public class DtoParser {
 
     private String getListSchemaShape(Field field, Set<String> extraImport) {
         String schemaName = extractGenericFieldTypeName(field, extraImport);
-        extraImport.add(getSchemaImportStatement(schemaName));
         return String.format("z.array(%s)", schemaName);
     }
 
