@@ -1,11 +1,13 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Dto;
 
+import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleItem;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -49,5 +51,14 @@ public class WorkSeriesSchemaBundleLeanDto implements Serializable {
         return getClass().getSimpleName() + "(" +
                 "id = " + id + ", " +
                 "workSeriesBundleItemWorkProjectSeriesSchemas = " + workProjectSeriesSchemaIds + ")";
+    }
+
+    public static WorkSeriesSchemaBundleLeanDto extract(Map.Entry<WorkSeriesSchemaBundle, List<WorkSeriesBundleItem>> workSeriesSchemaBundleListEntry) {
+        return new WorkSeriesSchemaBundleLeanDto(
+                workSeriesSchemaBundleListEntry.getKey().getId(),
+                workSeriesSchemaBundleListEntry.getValue().stream()
+                        .map(WorkSeriesBundleItem::getWorkProjectSeriesSchema)
+                        .toList()
+        );
     }
 }

@@ -8,7 +8,7 @@ import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDeli
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleItem;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchemaRepository;
+import com.futuredyme.ServiceLayers.Database.Repositories.WorkProjectSeriesSchemaRepository;
 import com.futuredyme.Poi.Xssf.XssfReadWrite;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
 import com.futuredyme.ServiceLayers.Database.Hibernate.Find;

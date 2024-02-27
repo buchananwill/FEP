@@ -4,11 +4,10 @@ import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
 
 @Entity
-@Table(name = "series_schema_bundle")
+@Table(name = "work_series_schema_bundle")
 public class WorkSeriesSchemaBundle implements Nameable {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
