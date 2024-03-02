@@ -82,6 +82,10 @@ public class WorkProjectSeriesSchema {
     @Id
     private UUID id;
     private String name;
+
+    @Column(name = "short_code", unique = true, length = 2)
+    private String shortCode;
+
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     @JoinColumn(name = "work_task_type_id")
     private WorkTaskType workTaskType;
@@ -96,6 +100,14 @@ public class WorkProjectSeriesSchema {
     private AllocationType allocationType = AllocationType.INDEPENDENT;
     @Column(name = "user_to_provider_ratio")
     private float userToProviderRatio = 1;
+
+    public String getShortCode() {
+        return shortCode;
+    }
+
+    public void setShortCode(String shortCode) {
+        this.shortCode = shortCode;
+    }
 
     /**
      * Constructor for use by application logic, via Builder.

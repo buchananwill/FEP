@@ -28,8 +28,8 @@ public record WorkProjectSeriesSchemaDto(UUID id,
                                          List<DeliveryAllocationDto> deliveryAllocations,
                                          int workProjectBandwidth,
                                          String allocationType,
-                                         float userToProviderRatio
-) implements Serializable {
+                                         float userToProviderRatio,
+                                         String shortCode) implements Serializable {
     public static WorkProjectSeriesSchemaDto extract(WorkProjectSeriesSchema workProjectSeriesSchema) {
         return new WorkProjectSeriesSchemaDto(
                 workProjectSeriesSchema.getId(),

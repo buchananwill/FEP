@@ -1,7 +1,9 @@
 package com.futuredyme.Data.Generic.Party;
 
+import com.futuredyme.Data.Generic.MetaData.PartyRelationships.OrganizationRelationship;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyRelationship;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyRelationshipType;
+import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
@@ -14,13 +16,21 @@ import java.util.stream.Collectors;
 @Table(name = "organization")
 @Inheritance(strategy = InheritanceType.JOINED)
 @Audited
-public class Organization extends Party {
+public class Organization extends Party implements ClosureNode<Organization, OrganizationRelationship> {
 
     public static final String ORGANIZATION = "Organization";
 
     @Basic
     @Column(unique = true)
     private String name;
+
+    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("depth ASC")
+    private List<OrganizationRelationship> organizationRelationships = new ArrayList<>();
+
+    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("depth ASC")
+    private List<OrganizationRelationship> closuresAs = new ArrayList<>();
 
     @Override
     public String getPartyType() {
@@ -31,6 +41,23 @@ public class Organization extends Party {
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     @NotAudited
     private OrganizationType organizationType;
+
+    public List<OrganizationRelationship> getClosuresAs() {
+        return closuresAs;
+    }
+
+    public void setClosuresAs(List<OrganizationRelationship> closuresAs) {
+        this.closuresAs = closuresAs;
+    }
+
+    public List<OrganizationRelationship> getOrganizationRelationships() {
+        return organizationRelationships;
+    }
+
+    public void setOrganizationRelationships(List<OrganizationRelationship> organizationRelationships) {
+        this.organizationRelationships = organizationRelationships;
+    }
+
     protected Organization() {
     }
 

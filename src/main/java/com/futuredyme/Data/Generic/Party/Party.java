@@ -4,7 +4,9 @@ import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyRelationship;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
+import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManagerWithGraph;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
+import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNodeWithGraph;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 

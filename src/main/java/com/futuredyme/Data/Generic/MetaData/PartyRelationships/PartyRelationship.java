@@ -28,19 +28,12 @@ public class PartyRelationship implements Closure<Party, PartyRelationship> {
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "child_id")
     private Party child;
-    @Enumerated(EnumType.STRING)
-    @Column(name = "child_permits", nullable = false)
-    private PermitsPersonAndOrganization childPermits = PermitsPersonAndOrganization.ALL;
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "parent_id")
     private Party parent;
 
     @Column(name = "depth", nullable = false)
     private Integer depth = 1;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "parent_permits", nullable = false)
-    private PermitsPersonAndOrganization parentPermits = PermitsPersonAndOrganization.ALL;
 
     @Column(name = "weighting", nullable = false)
     private Float weighting = 1F;
@@ -51,32 +44,7 @@ public class PartyRelationship implements Closure<Party, PartyRelationship> {
         this.depth = depth;
     }
 
-    private void validateType(Party party, PermitsPersonAndOrganization permittedTypes) {
-        String partyType = party.getPartyType();
-        if (!permittedTypes.equals(PermitsPersonAndOrganization.ALL)) {
-            if (!permittedTypes.toString().contains(partyType.toUpperCase()))
-                throw new IllegalArgumentException(String.format("Type of Party %s not permitted on this side of the relationship", partyType));
-        }
-        ;
-    }
-
     public PartyRelationship() {
-    }
-
-    public PermitsPersonAndOrganization getParentPermits() {
-        return parentPermits;
-    }
-
-    public void setParentPermits(PermitsPersonAndOrganization parentPermits) {
-        this.parentPermits = parentPermits;
-    }
-
-    public PermitsPersonAndOrganization getChildPermits() {
-        return childPermits;
-    }
-
-    public void setChildPermits(PermitsPersonAndOrganization childPermits) {
-        this.childPermits = childPermits;
     }
 
     public Long getId() {
@@ -112,7 +80,7 @@ public class PartyRelationship implements Closure<Party, PartyRelationship> {
     }
 
     public void setChild(Party child) {
-        validateType(child, this.childPermits);
+
         this.child = child;
     }
 
@@ -140,7 +108,6 @@ public class PartyRelationship implements Closure<Party, PartyRelationship> {
     }
 
     public void setParent(Party parent) {
-        validateType(parent, this.parentPermits);
         this.parent = parent;
     }
 
