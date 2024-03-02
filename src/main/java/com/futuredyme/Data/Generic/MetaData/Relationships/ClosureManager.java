@@ -10,8 +10,6 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
     private final N child;
     private boolean pathCompression = true;
 
-    private boolean useRecursiveClosure = false;
-
     public ClosureManager(N child) {
         this.child = child;
 
@@ -28,7 +26,6 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
     public void addRecursiveRelationship() {
         C closure = child.attachToClosure(child, 0);
         addClosure(closure);
-        useRecursiveClosure = true;
     }
 
     public void addClosure(C closure) {
@@ -158,5 +155,9 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
 
     protected N getChild() {
         return this.child;
+    }
+
+    public N findRoot() {
+        return child.getClosuresAsChild().stream().min((c1, c2) -> c2.getParent().getClosuresAsParent().size() - c1.getParent().getClosuresAsParent().size()).map(Closure::getParent).orElse(child);
     }
 }

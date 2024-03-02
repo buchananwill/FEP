@@ -1,19 +1,18 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.Services;
 
 import com.futuredyme.Data.Domain.EducationScheduling.School.AllocationType;
+import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleItem;
+import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.ServiceLayers.Database.Repositories.WorkTaskTypeRepository;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.PartyIdBundleIdTuple;
+import com.futuredyme.ServiceLayers.Database.Repositories.*;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.WorkProjectSeriesSchemaDto;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.WorkSeriesBundleDeliveryDto;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.WorkSeriesSchemaBundleLeanDto;
-import com.futuredyme.ServiceLayers.Database.Repositories.DeliveryAllocationRepository;
-import com.futuredyme.ServiceLayers.Database.Repositories.WorkProjectSeriesDeliveryRepository;
-import com.futuredyme.ServiceLayers.Database.Repositories.WorkProjectSeriesSchemaRepository;
-import com.futuredyme.ServiceLayers.Database.Repositories.WorkSeriesBundleItemRepository;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -33,12 +32,15 @@ public class WorkProjectSeriesSchemaService {
     private final WorkTaskTypeRepository workTaskTypeRepository;
     private final DeliveryAllocationRepository deliveryAllocationRepository;
 
-    public WorkProjectSeriesSchemaService(WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, WorkProjectSeriesDeliveryRepository workProjectSeriesDeliveryRepository, WorkSeriesBundleItemRepository workSeriesSchemaBundleItemRepository, WorkTaskTypeRepository workTaskTypeRepository, DeliveryAllocationRepository deliveryAllocationRepository) {
+    private final PartyRepository partyRepository;
+
+    public WorkProjectSeriesSchemaService(WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, WorkProjectSeriesDeliveryRepository workProjectSeriesDeliveryRepository, WorkSeriesBundleItemRepository workSeriesSchemaBundleItemRepository, WorkTaskTypeRepository workTaskTypeRepository, DeliveryAllocationRepository deliveryAllocationRepository, PartyRepository partyRepository) {
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.workProjectSeriesDeliveryRepository = workProjectSeriesDeliveryRepository;
         this.workSeriesSchemaBundleItemRepository = workSeriesSchemaBundleItemRepository;
         this.workTaskTypeRepository = workTaskTypeRepository;
         this.deliveryAllocationRepository = deliveryAllocationRepository;
+        this.partyRepository = partyRepository;
     }
 
     @Transactional
@@ -106,5 +108,50 @@ public class WorkProjectSeriesSchemaService {
         return byWorkProjectSeriesSchemaIdIn.stream().collect(Collectors.groupingBy(
                 WorkSeriesBundleItem::getWorkSeriesSchemaBundle
         )).entrySet().stream().map(WorkSeriesSchemaBundleLeanDto::extract).toList();
+    }
+
+    /**
+     * This is a generalizable logic pattern. Write a type-generic method taking functional parameters if necessary.
+     * */
+    @Transactional
+    public List<WorkSeriesBundleDeliveryDto> postDeliveries(List<PartyIdBundleIdTuple> deliveryList) {
+        Set<Long> partyIdSet = deliveryList.stream().map(PartyIdBundleIdTuple::partyId).collect(Collectors.toCollection(HashSet::new));
+        List<Long> partyIdList = new ArrayList<>(partyIdSet);
+        List<Long> list = deliveryList.stream().map(PartyIdBundleIdTuple::bundleId).toList();
+        Map<WorkSeriesSchemaBundle, List<WorkSeriesBundleItem>> schemaBundleListMap = workSeriesSchemaBundleItemRepository.findByWorkSeriesSchemaBundle_IdIn(list).stream().collect(Collectors.groupingBy(WorkSeriesBundleItem::getWorkSeriesSchemaBundle));
+        Map<Long, WorkSeriesSchemaBundle> bundleIdToBundleMap = schemaBundleListMap.keySet().stream().collect(Collectors.toMap(
+                WorkSeriesSchemaBundle::getId,
+                Function.identity()
+        ));
+        Map<Long, WorkSeriesBundleDelivery> partyIdToDeliveryMap = workProjectSeriesDeliveryRepository.findByParty_IdIn(partyIdList).stream().collect(Collectors.toMap(
+                delivery -> delivery.getParty().getId(),
+                Function.identity()
+        ));
+        List<WorkSeriesBundleDelivery> postedDeliveries = new ArrayList<>();
+        for (PartyIdBundleIdTuple partyIdBundleIdTuple : deliveryList) {
+            WorkSeriesSchemaBundle workSeriesSchemaBundle = bundleIdToBundleMap.get(partyIdBundleIdTuple.bundleId());
+            Optional.ofNullable(partyIdToDeliveryMap.get(partyIdBundleIdTuple.partyId()))
+                    .ifPresent(delivery -> {
+                        delivery.setSeriesSchemaBundle(workSeriesSchemaBundle);
+                        partyIdSet.remove(partyIdBundleIdTuple.partyId());
+                        postedDeliveries.add(delivery);
+                    });
+        }
+        List<Party> allById = partyRepository.findAllById(partyIdList);
+        Map<Long, Party> partyMap = allById.stream().collect(Collectors.toMap(
+                Party::getId,
+                Function.identity()
+        ));
+        for (PartyIdBundleIdTuple tuple : deliveryList) {
+            Long l = tuple.partyId();
+            if (!partyIdSet.contains(l)) continue;
+            Party party = partyMap.get(l);
+            WorkSeriesSchemaBundle schemaBundle = bundleIdToBundleMap.get(tuple.bundleId());
+            WorkSeriesBundleDelivery workSeriesBundleDelivery = new WorkSeriesBundleDelivery(party, schemaBundle);
+            postedDeliveries.add(workSeriesBundleDelivery);
+        }
+        List<WorkSeriesBundleDelivery> bundleDeliveries = workProjectSeriesDeliveryRepository.saveAllAndFlush(postedDeliveries);
+        return bundleDeliveries.stream().map(WorkSeriesBundleDeliveryDto::extract).toList();
+
     }
 }

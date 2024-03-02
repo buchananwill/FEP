@@ -2,7 +2,6 @@ package com.futuredyme.Data.Generic.MetaData.PartyRelationships;
 
 
 import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
-import com.futuredyme.Data.Generic.Party.Party;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
@@ -15,7 +14,7 @@ import java.util.Objects;
 })
 @Entity
 @Audited
-public class PartyRelationship implements Closure<Party, PartyRelationship> {
+public class PartyRelationship implements Closure<PartyNode, PartyRelationship> {
     @Id
     @GeneratedValue
     @Column(name = "id")
@@ -27,10 +26,10 @@ public class PartyRelationship implements Closure<Party, PartyRelationship> {
     private PartyRelationshipType partyRelationshipType;
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "child_id")
-    private Party child;
+    private PartyNode child;
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "parent_id")
-    private Party parent;
+    private PartyNode parent;
 
     @Column(name = "depth", nullable = false)
     private Integer depth = 1;
@@ -38,7 +37,7 @@ public class PartyRelationship implements Closure<Party, PartyRelationship> {
     @Column(name = "weighting", nullable = false)
     private Float weighting = 1F;
 
-    public PartyRelationship(Party child, Party parent, Integer depth) {
+    public PartyRelationship(PartyNode child, PartyNode parent, Integer depth) {
         setChild(child);
         setParent(parent);
         this.depth = depth;
@@ -75,11 +74,11 @@ public class PartyRelationship implements Closure<Party, PartyRelationship> {
         return partyRelationshipType;
     }
 
-    public Party getChild() {
+    public PartyNode getChild() {
         return child;
     }
 
-    public void setChild(Party child) {
+    public void setChild(PartyNode child) {
 
         this.child = child;
     }
@@ -103,16 +102,16 @@ public class PartyRelationship implements Closure<Party, PartyRelationship> {
         this.depth = depth;
     }
 
-    public Party getParent() {
+    public PartyNode getParent() {
         return parent;
     }
 
-    public void setParent(Party parent) {
+    public void setParent(PartyNode parent) {
         this.parent = parent;
     }
 
     @Override
-    public List<Party> getNodes() {
+    public List<PartyNode> getNodes() {
         return null;
     }
 
@@ -132,6 +131,8 @@ public class PartyRelationship implements Closure<Party, PartyRelationship> {
                 ": '" + name + "'" +
                 '}';
     }
+
+
 
 }
 

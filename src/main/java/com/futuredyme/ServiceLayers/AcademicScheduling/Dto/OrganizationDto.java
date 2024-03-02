@@ -3,6 +3,7 @@ package com.futuredyme.ServiceLayers.AcademicScheduling.Dto;
 import com.futuredyme.Data.Generic.Party.Organization;
 import com.futuredyme.Data.Generic.Party.OrganizationType;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.ClosureNodeDto;
+import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -10,6 +11,7 @@ import java.util.Objects;
 /**
  * DTO for {@link Organization}
  */
+@GenerateZodSchema
 public class OrganizationDto implements Serializable, ClosureNodeDto<Organization> {
     private final Long id;
     private final String name;

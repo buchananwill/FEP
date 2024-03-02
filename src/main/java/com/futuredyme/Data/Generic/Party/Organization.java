@@ -1,16 +1,13 @@
 package com.futuredyme.Data.Generic.Party;
 
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.OrganizationRelationship;
-import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyRelationship;
-import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyRelationshipType;
+import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "organization")
@@ -19,44 +16,23 @@ import java.util.stream.Collectors;
 public class Organization extends Party implements ClosureNode<Organization, OrganizationRelationship> {
 
     public static final String ORGANIZATION = "Organization";
-
+    @Transient
+    private final ClosureManager<Organization, OrganizationRelationship> closureManager = new ClosureManager<>(this);
     @Basic
     @Column(unique = true)
     private String name;
 
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth ASC")
-    private List<OrganizationRelationship> organizationRelationships = new ArrayList<>();
+    private List<OrganizationRelationship> closuresAsParent = new ArrayList<>();
 
-    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth ASC")
-    private List<OrganizationRelationship> closuresAs = new ArrayList<>();
-
-    @Override
-    public String getPartyType() {
-        return ORGANIZATION;
-    }
-
+    private List<OrganizationRelationship> closuresAsChild = new ArrayList<>();
     // Todo: replace this with a OneToMany "PartyGroupCharacteristics" collection, with the intersection entity providing a common table, or table_per_class for various characteristics of groups.
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     @NotAudited
     private OrganizationType organizationType;
-
-    public List<OrganizationRelationship> getClosuresAs() {
-        return closuresAs;
-    }
-
-    public void setClosuresAs(List<OrganizationRelationship> closuresAs) {
-        this.closuresAs = closuresAs;
-    }
-
-    public List<OrganizationRelationship> getOrganizationRelationships() {
-        return organizationRelationships;
-    }
-
-    public void setOrganizationRelationships(List<OrganizationRelationship> organizationRelationships) {
-        this.organizationRelationships = organizationRelationships;
-    }
 
     protected Organization() {
     }
@@ -75,6 +51,57 @@ public class Organization extends Party implements ClosureNode<Organization, Org
      * */
     public Organization(String name) {
         this.name = name;
+    }
+
+    @Override
+    public String getPartyType() {
+        return ORGANIZATION;
+    }
+
+    public List<OrganizationRelationship> getClosuresAsParent() {
+        return closuresAsParent;
+    }
+
+    public List<OrganizationRelationship> getClosuresAsChild() {
+        return closuresAsChild;
+    }
+
+    @Override
+    public List<OrganizationRelationship> getAllClosures() {
+        return closureManager.getAllClosures();
+    }
+
+    @Override
+    public OrganizationRelationship attachToClosure(Organization parent, int depth) {
+        return new OrganizationRelationship(parent, this, depth);
+    }
+
+    @Override
+    public void addClosure(OrganizationRelationship closure) {
+        closureManager.addClosure(closure);
+    }
+
+    @Override
+    public void attachToParent(Organization parent) {
+        closureManager.attachParent(parent);
+    }
+
+    @Override
+    public List<OrganizationRelationship> detachFromParents() {
+        return closureManager.detachParents();
+    }
+
+    @Override
+    public Set<Organization> getAllNodes() {
+        return closureManager.getAllNodes();
+    }
+
+    public void setClosuresAsChild(List<OrganizationRelationship> closuresAsChild) {
+        this.closuresAsChild = closuresAsChild;
+    }
+
+    public void setClosuresAsParent(List<OrganizationRelationship> closuresAsParent) {
+        this.closuresAsParent = closuresAsParent;
     }
 
     public OrganizationType getOrganizationType() {

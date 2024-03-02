@@ -21,13 +21,13 @@ public class Person extends Party {
     public Person(PersonName personalName, PersonName familyName) {
         personNameJoins.add(new PersonNameJoin(familyName, this, 0));
         personNameJoins.add(new PersonNameJoin(personalName, this, 1));
-        this.closureManager.addRecursiveRelationship();
+
     }
 
     public Person(String personalName, String familyName) {
         setFamilyName(familyName);
         setPersonalName(personalName);
-        this.closureManager.addRecursiveRelationship();
+
     }
 
     protected Person() {

@@ -18,8 +18,11 @@ import java.util.List;
 public class WorkTaskController {
 
 
-    @Autowired
-    private WorkTaskService workTaskService;
+    private final WorkTaskService workTaskService;
+
+    public WorkTaskController(WorkTaskService workTaskService) {
+        this.workTaskService = workTaskService;
+    }
 
     @GetMapping("/{serviceCategoryId}/types")
     ResponseEntity<List<WorkTaskTypeDto>> getWorkTaskTypesByServiceCategoryAndKnowledgeLevelOrdinal(@PathVariable Long serviceCategoryId, @RequestParam(value = "knowledgeLevelOrdinal") Integer levelOrdinal) {

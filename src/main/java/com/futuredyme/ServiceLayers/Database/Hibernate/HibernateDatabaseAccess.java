@@ -8,6 +8,7 @@ import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectS
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Data.Generic.Calendar.*;
 import com.futuredyme.Data.Generic.CarouselScheduling.*;
+import com.futuredyme.Data.Generic.MetaData.PartyRelationships.*;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ForceGraphAttributes;
 import com.futuredyme.Data.Generic.Party.*;
 import com.futuredyme.Data.Generic.Physical.Asset.*;
@@ -38,8 +39,6 @@ import com.futuredyme.Data.Generic.Scheduling.Work.Projects.TaskSequenceSchemaIt
 import com.futuredyme.Data.Generic.Scheduling.Work.Projects.WorkProject;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskInput;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskOutput;
-import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyRelationship;
-import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyRelationshipType;
 import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.Data.Generic.Roles.*;
 import com.futuredyme.Data.Generic.Time.*;
@@ -119,6 +118,9 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(KnowledgeDomainBandwidthToken.class)
                 .addAnnotatedClass(OutcomeBasedValidation.class)
                 .addAnnotatedClass(Party.class)
+                .addAnnotatedClass(PartyGraph.class)
+                .addAnnotatedClass(PartyNode.class)
+
                 .addAnnotatedClass(PartyProxy.class)
                 .addAnnotatedClass(PartyRole.class)
                 .addAnnotatedClass(PartyRelationship.class)
@@ -138,7 +140,9 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(ProductComponentAttachment.class)
                 .addAnnotatedClass(ProductType.class)
                 .addAnnotatedClass(Organization.class)
+                .addAnnotatedClass(OrganizationRelationship.class)
                 .addAnnotatedClass(OrganizationType.class)
+
                 .addAnnotatedClass(Role.class)
                 .addAnnotatedClass(WorkTaskSeries.class)
                 .addAnnotatedClass(ServiceCategory.class)

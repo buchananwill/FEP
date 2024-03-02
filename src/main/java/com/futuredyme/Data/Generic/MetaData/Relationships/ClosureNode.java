@@ -30,23 +30,23 @@ public interface ClosureNode<N extends ClosureNode<N, C>, C extends Closure<N, C
     C attachToClosure(N parent, int depth);
 
     /**
-     * Adds the closure to the List. Can be deferred to a {@link ClosureManager}
+     * Adds the closure to the List. Can be delegated internally to a {@link ClosureManager}
      * */
     void addClosure(C closure);
 
     /**
-     * Attaches the node to the given parent. Can be deferred to a {@link ClosureManager}
+     * Attaches the node to the given parent. Can be delegated internally to a {@link ClosureManager}
      * */
     void attachToParent(N parent);
 
     /**
-     * Detaches the node from its immediate parent. Can be deferred to a {@link ClosureManager}
+     * Detaches the node from its immediate parent. Can be delegated internally to a {@link ClosureManager}
      * */
     List<C> detachFromParents();
 
 
     /**
-     * Returns every node from the tree(s) that this node belongs to.  Can be deferred to a {@link ClosureManager}
+     * Returns every node from the tree(s) that this node belongs to.  Can be delegated internally to a {@link ClosureManager}
      * */
     Set<N> getAllNodes();
 

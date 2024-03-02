@@ -1,5 +1,6 @@
-package com.futuredyme.Data.Generic.Party;
+package com.futuredyme.ServiceLayers.Database.Repositories;
 
+import com.futuredyme.Data.Generic.Party.Organization;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

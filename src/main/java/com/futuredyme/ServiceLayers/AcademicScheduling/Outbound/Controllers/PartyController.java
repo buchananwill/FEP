@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.Controllers;
 
-import com.futuredyme.Data.Generic.Party.OrganizationRepository;
+import com.futuredyme.ServiceLayers.Database.Repositories.OrganizationRepository;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.OrganizationDto;
 import org.springframework.context.annotation.Profile;
 import org.springframework.transaction.annotation.Transactional;

@@ -114,7 +114,7 @@ public class JuddTeachersGenerator {
                     .setName(department.getName() + " as employer");
 
         List<Person> people = Utils.generatePersons(howMany, randomNameGenerator);
-        people.forEach(p -> p.attachToParent(department));
+//        people.forEach(p -> p.attachToParent(department)); No longer valid without encapsulating in a PartyNode
 //        department.getMembersOfGroup().addAll(people);
         responseObject.getTeachers().addAll(people);
             List<ProviderRole> providerRoleList = people.stream().map(person -> new ProviderRole(knowledgeDomain, person)

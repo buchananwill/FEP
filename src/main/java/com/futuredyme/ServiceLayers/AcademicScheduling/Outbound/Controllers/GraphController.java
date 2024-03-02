@@ -1,7 +1,10 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.Controllers;
 
+import com.futuredyme.Data.Generic.MetaData.PartyRelationships.OrganizationRelationship;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyRelationship;
 import com.futuredyme.Data.Generic.Party.*;
+import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.OrganizationDto;
+import com.futuredyme.ServiceLayers.Database.Repositories.OrganizationRepository;
 import com.futuredyme.ServiceLayers.Database.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskTypeClosure;
@@ -34,11 +37,11 @@ public class GraphController {
 
     @GetMapping(value = "/organizations")
     @Transactional
-    public ResponseEntity<GraphDto<ClosureNodeDto<Party>>> getOrganizations() {
+    public ResponseEntity<GraphDto<ClosureNodeDto<Organization>>> getOrganizations() {
         Organization organization = organizationRepository.findByName("All Classes").orElseThrow(NoSuchElementException::new);
-        Function<Party, ClosureNodeDto<Party>> dtoMapper = PartyDto::extract;
-        GraphDtoBuilder<Party, PartyRelationship> partyPartyRelationshipGraphDtoBuilder = new GraphDtoBuilder<>();
-        return ResponseEntity.ok(partyPartyRelationshipGraphDtoBuilder.getGraphDto(organization, dtoMapper));
+        Function<Organization, ClosureNodeDto<Organization>> dtoMapper = OrganizationDto::extract;
+        GraphDtoBuilder<Organization, OrganizationRelationship> organizationGraphBuilder = new GraphDtoBuilder<>();
+        return ResponseEntity.ok(organizationGraphBuilder.getGraphDto(organization, dtoMapper));
     }
 
     @GetMapping(value = "/workTaskTypes")

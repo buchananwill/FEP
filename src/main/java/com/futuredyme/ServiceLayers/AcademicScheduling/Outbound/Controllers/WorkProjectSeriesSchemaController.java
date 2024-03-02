@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.Controllers;
 
+import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.PartyIdBundleIdTuple;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.WorkProjectSeriesSchemaDto;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.WorkSeriesBundleDeliveryDto;
 import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.WorkSeriesSchemaBundleLeanDto;
@@ -51,6 +52,11 @@ public class WorkProjectSeriesSchemaController {
     @PostMapping(value = "/deliveries/by-party-id")
     public ResponseEntity<List<WorkSeriesBundleDeliveryDto>> getByPartyId(@RequestBody List<Long> partyIdList) {
         List<WorkSeriesBundleDeliveryDto> list = workProjectSeriesSchemaService.getByPartyId(partyIdList);
+        return ResponseEntity.ok(list);
+    }
+    @PostMapping(value = "/deliveries")
+    public ResponseEntity<List<WorkSeriesBundleDeliveryDto>> postDeliveries(@RequestBody List<PartyIdBundleIdTuple> deliveryList) {
+        List<WorkSeriesBundleDeliveryDto> list = workProjectSeriesSchemaService.postDeliveries(deliveryList);
         return ResponseEntity.ok(list);
     }
 

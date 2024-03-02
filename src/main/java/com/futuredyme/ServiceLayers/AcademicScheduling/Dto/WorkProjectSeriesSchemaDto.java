@@ -38,7 +38,8 @@ public record WorkProjectSeriesSchemaDto(UUID id,
                 workProjectSeriesSchema.getDeliveryAllocations().stream().map(DeliveryAllocationDto::extract).toList(),
                 workProjectSeriesSchema.getDefaultSchemaBandwidth(),
                 workProjectSeriesSchema.getAllocationType().toString(),
-                workProjectSeriesSchema.getUserToProviderRatio()
+                workProjectSeriesSchema.getUserToProviderRatio(),
+                workProjectSeriesSchema.getShortCode()
         );
     }
 
