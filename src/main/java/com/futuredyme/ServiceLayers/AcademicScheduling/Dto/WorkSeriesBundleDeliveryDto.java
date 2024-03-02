@@ -1,6 +1,8 @@
 package com.futuredyme.ServiceLayers.AcademicScheduling.Dto;
 
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
+import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleItem;
+import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
@@ -14,15 +16,12 @@ import java.util.Objects;
 public class WorkSeriesBundleDeliveryDto implements Serializable {
     private final Long id;
     private final Long partyId;
+    private final WorkSeriesSchemaBundleLeanDto workSeriesSchemaBundle;
 
-    private final Long workSeriesSchemaBundleId;
-    private final List<WorkProjectSeriesSchemaDto> workProjectSeriesSchemaDtos;
-
-    public WorkSeriesBundleDeliveryDto(Long id, Long partyId, Long workSeriesSchemaBundleId, List<WorkProjectSeriesSchemaDto> workProjectSeriesSchema) {
+    public WorkSeriesBundleDeliveryDto(Long id, Long partyId, WorkSeriesSchemaBundleLeanDto workSeriesSchemaBundle) {
         this.id = id;
         this.partyId = partyId;
-        this.workSeriesSchemaBundleId = workSeriesSchemaBundleId;
-        this.workProjectSeriesSchemaDtos = workProjectSeriesSchema;
+        this.workSeriesSchemaBundle = workSeriesSchemaBundle;
     }
 
     public Long getId() {
@@ -33,8 +32,8 @@ public class WorkSeriesBundleDeliveryDto implements Serializable {
         return partyId;
     }
 
-    public List<WorkProjectSeriesSchemaDto> getWorkProjectSeriesSchemaDtos() {
-        return workProjectSeriesSchemaDtos;
+    public WorkSeriesSchemaBundleLeanDto getWorkSeriesSchemaBundle() {
+        return workSeriesSchemaBundle;
     }
 
     @Override
@@ -44,12 +43,12 @@ public class WorkSeriesBundleDeliveryDto implements Serializable {
         WorkSeriesBundleDeliveryDto entity = (WorkSeriesBundleDeliveryDto) o;
         return Objects.equals(this.id, entity.id) &&
                 Objects.equals(this.partyId, entity.partyId) &&
-                Objects.equals(this.workProjectSeriesSchemaDtos, entity.workProjectSeriesSchemaDtos);
+                Objects.equals(this.workSeriesSchemaBundle, entity.workSeriesSchemaBundle);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, partyId, workProjectSeriesSchemaDtos);
+        return Objects.hash(id, partyId, workSeriesSchemaBundle);
     }
 
     @Override
@@ -57,19 +56,16 @@ public class WorkSeriesBundleDeliveryDto implements Serializable {
         return getClass().getSimpleName() + "(" +
                 "id = " + id + ", " +
                 "partyId = " + partyId + ", " +
-                "workProjectSeriesSchema = " + workProjectSeriesSchemaDtos + ")";
+                "workSeriesSchemaBundle = " + workSeriesSchemaBundle + ")";
     }
 
     public static WorkSeriesBundleDeliveryDto extract(WorkSeriesBundleDelivery workSeriesBundleDelivery) {
+        List<WorkProjectSeriesSchema> schemaList = workSeriesBundleDelivery.getSeriesSchemaBundle().getWorkSeriesBundleItems().stream().map(WorkSeriesBundleItem::getWorkProjectSeriesSchema).toList();
+        WorkSeriesSchemaBundleLeanDto workSeriesSchemaBundleLeanDto = new WorkSeriesSchemaBundleLeanDto(workSeriesBundleDelivery.getSeriesSchemaBundle().getId(), schemaList);
         return new WorkSeriesBundleDeliveryDto(
                 workSeriesBundleDelivery.getId(),
                 workSeriesBundleDelivery.getParty().getId(),
-                workSeriesBundleDelivery.getSeriesSchemaBundle().getId(),
-                workSeriesBundleDelivery.getSeriesSchemaBundle().getWorkSeriesBundleItems().stream().map(item -> WorkProjectSeriesSchemaDto.extract(item.getWorkProjectSeriesSchema())).toList()
+                workSeriesSchemaBundleLeanDto
         );
-    }
-
-    public Long getWorkSeriesSchemaBundleId() {
-        return workSeriesSchemaBundleId;
     }
 }

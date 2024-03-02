@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.WorkshopScheduling.Outbound;
 
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
-import com.futuredyme.Data.Generic.Scheduling.Work.Repositories.WorkTaskTypeRepository;
+import com.futuredyme.ServiceLayers.Database.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.CycleDto;
 import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.CycleSubspanDto;

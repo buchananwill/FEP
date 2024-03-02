@@ -27,8 +27,8 @@ public class Builder {
         return this;
     }
 
-    public Builder setProviderBandwidth(int lessonBandwidth) {
-        workProjectSeriesSchema.setProviderBandwidth(lessonBandwidth);
+    public Builder setWorkProjectBandwidth(int lessonBandwidth) {
+        workProjectSeriesSchema.setWorkProjectBandwidth(lessonBandwidth);
         return this;
     }
 

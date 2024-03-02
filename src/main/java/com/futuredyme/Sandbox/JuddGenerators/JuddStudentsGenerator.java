@@ -83,7 +83,7 @@ public class JuddStudentsGenerator {
             RandomNameGenerator randomNameGenerator = new RandomNameGenerator(openSession);
 
             int numberOfPersonsPerYearLowerSchool = 180;
-            int numberOfSixthFormPerYear = 280;
+            int numberOfSixthFormPerYear = 200;
 
             Map<Integer, KnowledgeLevel> yearGroupServiceCategoryMap = this.yearGroupServiceCategoryMap;
             JuddCourseCacheFromDatabase juddCourses = new JuddCourseCacheFromDatabase(workProjectSeriesSchemaList);

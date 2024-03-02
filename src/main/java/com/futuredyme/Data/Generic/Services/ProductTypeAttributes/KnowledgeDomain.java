@@ -15,7 +15,6 @@ import java.util.*;
 @NamedEntityGraph(
         name = "KnowledgeDomain",
         attributeNodes = {
-                @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "name"),
                 @NamedAttributeNode(value = "serviceCategory", subgraph = "serviceCategory.WithName")
         },
@@ -24,7 +23,6 @@ import java.util.*;
                         name = "serviceCategory.WithName",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "name"),
-                                @NamedAttributeNode(value = "id")
                         }
                 )
         }
@@ -36,7 +34,6 @@ public class KnowledgeDomain implements LongIdentifiable {
     @GeneratedValue
     @Column(name = "id")
     private Long id;
-
 
 
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)

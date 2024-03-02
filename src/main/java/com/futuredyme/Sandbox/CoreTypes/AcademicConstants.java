@@ -46,6 +46,7 @@ public class AcademicConstants {
     public static final String CLASSICAL_CIV = "Classical Civ";
     public static final String COMPUTING = "Computing";
     public static final String DESIGN_AND_T = "Design And T";
+    public static final String DRAMA = "Drama";
     public static final String ECONOMICS = "Economics";
     public static final String ENGLISH = "English";
     public static final String FORM_PERIOD = "Form Period";
@@ -73,6 +74,7 @@ public class AcademicConstants {
             CLASSICAL_CIV,
             COMPUTING,
             DESIGN_AND_T,
+            DRAMA,
             ECONOMICS,
             ENGLISH,
             FORM_PERIOD,

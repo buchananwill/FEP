@@ -34,6 +34,7 @@ import java.util.Set;
         @UniqueConstraint(columnNames = {"name"}),
         @UniqueConstraint(name = "uc_knowledge_level", columnNames = {"level_ordinal", "service_category_id"})
 })
+
 public class KnowledgeLevel implements LongIdentifiable {
     @Basic(fetch = FetchType.EAGER)
     String name;
@@ -107,14 +108,14 @@ public class KnowledgeLevel implements LongIdentifiable {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof KnowledgeLevel that)) return false;
-        return Objects.equals(name, that.getName()) && Objects.equals(serviceCategory, that.getServiceProductCategoryType());
+        return Objects.equals(name, that.getName()) && Objects.equals(serviceCategory, that.getServiceCategory());
     }
 
     public @NotNull String getName() {
         return name;
     }
 
-    public ServiceCategory getServiceProductCategoryType() {
+    public ServiceCategory getServiceCategory() {
         return serviceCategory;
     }
 

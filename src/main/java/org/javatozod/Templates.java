@@ -1,5 +1,8 @@
 package org.javatozod;
 
+import java.util.Map;
+import java.util.Set;
+
 public class Templates {
      public static final String SELECTIVE_LISTENERS_HEADER = """
         
@@ -8,7 +11,8 @@ public class Templates {
      public static final String SELECTIVE_LISTENER_TEMPLATE = """
       const { currentState: %s } = useSelectiveContextListenerNumber(
                     `${uniqueGraphName}-%s`,
-        `${uniqueGraphName}-%s-listener`
+        `${uniqueGraphName}-%s-listener`,
+        100
       );
       """;
 
@@ -17,7 +21,10 @@ public class Templates {
         }
         """;
 
-     public static final String SELECTIVE_LISTENERS_IMPORT = "import { useSelectiveContextListenerNumber } from '../../components/selective-context/selective-context-manager-number';";
+     public static final String SELECTIVE_LISTENERS_IMPORT = """
+     import { useSelectiveContextListenerNumber } from '../../components/selective-context/selective-context-manager-number';
+     import { useNormalizeForceRange } from '../../graphing/components/force-attributes-meta-data';
+     """;
 
      public static final String SELECTIVE_DISPATCH_INIT = """
                const { currentState, dispatchUpdate } = useSelectiveContextDispatchNumber(
@@ -26,4 +33,22 @@ public class Templates {
                  listenerKey
                );
              """;
+     public static final Set<String> NORMALIZATION_EXCEPTIONS = Set.of(
+             "manyBodyStrength",
+             "linkDistance", "manyBodyMaxDistance", "manyBodyMinDistance"
+     );
+
+     public static final String NORMALIZED_VARIABLE_NAME = "%sNormalized";
+
+     public static final String NORMALIZATION_FUNCTION_CALL = "const %s = useNormalizeForceRange(%s%s); \n";
+
+     public static String getNormalizedVariableName(String variable) {
+          return String.format(NORMALIZED_VARIABLE_NAME, variable);
+     }
+     public static String getNormalizedVariableFunctionCall(String variable, String normalizedVariableName) {
+          String thirdVariable = NORMALIZATION_EXCEPTIONS.contains(variable) ? ", '" + variable + "'" : "";
+          return  String.format(NORMALIZATION_FUNCTION_CALL, normalizedVariableName, variable, thirdVariable);
+     }
+
+
 }

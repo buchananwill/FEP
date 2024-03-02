@@ -159,4 +159,5 @@ public final class WorkTaskTypeDto implements Serializable, ClosureNodeDto<WorkT
                 "deliveryValidationTypeId=" + deliveryValidationTypeId + ']';
     }
 
+
 }

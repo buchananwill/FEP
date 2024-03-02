@@ -131,15 +131,19 @@ public class DtoParser {
         } else {
             StringBuilder stringBuilder = new StringBuilder();
             stringBuilder.append(Templates.SELECTIVE_LISTENERS_HEADER);
+            StringBuilder stringBuilderNormalizer = new StringBuilder();
             StringBuilder exports = new StringBuilder();
             Set<String> numberTypes = Set.of("float", "double", "integer", "long");
             for (Field field : annotationsIn) {
                 if (numberTypes.contains(field.getType().getSimpleName().toLowerCase())) {
                     String name = field.getName();
                     stringBuilder.append(String.format(Templates.SELECTIVE_LISTENER_TEMPLATE, name, name, name));
-                    exports.append(name).append(", ");
+                    String normalizedVariableName = Templates.getNormalizedVariableName(name);
+                    stringBuilderNormalizer.append(Templates.getNormalizedVariableFunctionCall(name, normalizedVariableName));
+                    exports.append(normalizedVariableName).append(", ");
                 }
             }
+            stringBuilder.append("\n").append(stringBuilderNormalizer);
             stringBuilder.append(String.format(Templates.SELECTIVE_LISTENERS_FOOTER, exports));
             return stringBuilder.toString();
         }

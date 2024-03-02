@@ -4,7 +4,6 @@ package com.futuredyme.Data.Generic.Scheduling.Series.Schema;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.Data.Domain.EducationScheduling.School.AllocationType;
-import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleItem;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
@@ -165,7 +164,7 @@ public class WorkProjectSeriesSchema {
     public void addDeliveryAllocations(List<Integer> lessonsTokens) {
         List<DeliveryAllocation> deliveryAllocationList = DeliveryAllocation.convertIntegerListToDeliveryAllocations(lessonsTokens);
         deliveryAllocationList.forEach(deliveryAllocation -> deliveryAllocation.setCourse(this));
-        this.setDeliveryAllocations(deliveryAllocationList);
+        this.setDeliveryAllocations(new ArrayList<>(deliveryAllocationList));
     }
 
     public int getDeliveryAllocationsPerCycle() {
@@ -209,8 +208,8 @@ public class WorkProjectSeriesSchema {
         return this.workProjectBandwidth;
     }
 
-    public void setProviderBandwidth(int lessonBandwidth) {
-        this.workProjectBandwidth = lessonBandwidth;
+    public void setWorkProjectBandwidth(int projectBandwidth) {
+        this.workProjectBandwidth = projectBandwidth;
     }
 
     public KnowledgeLevel getKnowledgeLevel() {
