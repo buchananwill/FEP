@@ -49,9 +49,19 @@ public class GraphController {
     }
 
     @DeleteMapping(value = "/organizations")
-    public ResponseEntity<String> putOrganizations(@RequestBody List<Long> nodeIds) {
+    public ResponseEntity<String> deleteOrganizations(@RequestBody List<Long> nodeIds) {
         try {
             graphService.deleteNodes(nodeIds);
+        } catch (Exception e) {
+            System.out.println(e);
+            throw new RuntimeException(e);
+        }
+        return ResponseEntity.ok("Success");
+    }
+    @DeleteMapping(value = "/organizations/relationships")
+    public ResponseEntity<String> deleteLinkOrganizations(@RequestBody List<Long> linkIds) {
+        try {
+            graphService.deleteLinks(linkIds);
         } catch (Exception e) {
             System.out.println(e);
             throw new RuntimeException(e);

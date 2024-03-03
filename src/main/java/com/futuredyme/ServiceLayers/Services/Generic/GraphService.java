@@ -125,4 +125,9 @@ public class GraphService {
 //        organizationRelationshipRepository.deleteAll(organizationRelationshipRepository.findByParent_IdInOrChild_IdIn(nodeIds, nodeIds));
         organizationRepository.deleteAllById(nodeIds);
     }
+
+    @Transactional
+    public void deleteLinks(List<Long> linkIds) {
+        organizationRelationshipRepository.deleteAllById(linkIds);
+    }
 }
