@@ -24,7 +24,6 @@ public class RestController {
     private final StudentService studentService;
     private final ScheduleService scheduleService;
     private final ElectiveService electiveService;
-    private final AuthenticationService authenticationService;
     private final PremisesService premisesService;
     private final AcademicDataService academicDataService;
     private final CycleMetricsService cycleMetricsService;
@@ -34,7 +33,6 @@ public class RestController {
         this.studentService = studentService;
         this.scheduleService = scheduleService;
         this.electiveService = electiveService;
-        this.authenticationService = authenticationService;
         this.premisesService = premisesService;
         this.academicDataService = academicDataService;
         this.cycleMetricsService = cycleMetricsService;
