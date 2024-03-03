@@ -29,12 +29,10 @@ public class RestController {
     private final ScheduleService scheduleService;
     private final MechanicsService mechanicsService;
     private final EventsService eventsService;
-    private final AuthenticationService authenticationService;
     private final PremisesService premisesService;
-    private final AcademicDataService academicDataService;
     private final CycleMetricsService cycleMetricsService;
 
-    public RestController(CustomerService customerService, ScheduleService scheduleService, ElectiveService electiveService, WorkshopService workshopService, WorkshopGraphService workshopGraphService, MechanicsService mechanicsService, EventsService eventsService, AuthenticationService authenticationService, PremisesService premisesService, AcademicDataService academicDataService, CycleMetricsService cycleMetricsService) {
+    public RestController(CustomerService customerService, ScheduleService scheduleService, WorkshopService workshopService, WorkshopGraphService workshopGraphService, MechanicsService mechanicsService, EventsService eventsService, AuthenticationService authenticationService, PremisesService premisesService, AcademicDataService academicDataService, CycleMetricsService cycleMetricsService) {
         this.customerService = customerService;
         this.scheduleService = scheduleService;
         this.workshopService = workshopService;
@@ -42,9 +40,7 @@ public class RestController {
         this.mechanicsService = mechanicsService;
         this.eventsService = eventsService;
 
-        this.authenticationService = authenticationService;
         this.premisesService = premisesService;
-        this.academicDataService = academicDataService;
         this.cycleMetricsService = cycleMetricsService;
     }
 
