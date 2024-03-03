@@ -2,18 +2,13 @@ package com.futuredyme.Sandbox.CycleWorkshopGenerators;
 
 import com.futuredyme.Sandbox.JuddGenerators.InitializeTypes;
 import com.futuredyme.Sandbox.JuddGenerators.JuddVenueAssetCreation;
-import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.CustomerOrderDto;
 import jakarta.annotation.PostConstruct;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.springframework.context.annotation.Profile;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestClient;
 
-import java.util.List;
 import java.util.function.Consumer;
 
 

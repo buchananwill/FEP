@@ -137,6 +137,8 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
         List<C> listOfDetachedClosures = child.getClosuresAsParent().stream().map(closure -> closure.getChild().getClosuresAsChild()).flatMap(List::stream).filter(closure -> erstwhileParents.contains(closure.getParent())).collect(Collectors.toCollection(ArrayList::new));
         if (!childNotToSelf.isEmpty()) {
             listOfDetachedClosures.addAll(childNotToSelf);
+            closuresAsChild.removeAll(listOfDetachedClosures);
+            listOfDetachedClosures.forEach(c -> c.getParent().getClosuresAsParent().remove(c));
         }
         return listOfDetachedClosures;
     }

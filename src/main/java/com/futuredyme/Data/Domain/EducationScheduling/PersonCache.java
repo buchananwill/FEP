@@ -4,7 +4,7 @@ import com.futuredyme.Data.Generic.Party.Person;
 import com.futuredyme.Data.Generic.Roles.ServiceRequirement;
 import com.futuredyme.Data.Generic.Roles.UserRole;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.Services.StudentService;
+import com.futuredyme.ServiceLayers.Services.Academic.StudentService;
 
 import java.util.*;
 

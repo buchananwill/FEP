@@ -22,7 +22,7 @@ import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
 import com.futuredyme.Sandbox.RandomElectiveSubjects;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.Services.StudentService;
+import com.futuredyme.ServiceLayers.Services.Academic.StudentService;
 import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;

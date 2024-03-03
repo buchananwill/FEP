@@ -1,9 +1,8 @@
 package com.futuredyme.ServiceLayers.Database.Repositories;
 
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Dto.WorkProjectSeriesSchemaDto;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.Controllers.WorkProjectSeriesSchemaController;
-import com.futuredyme.ServiceLayers.WorkshopScheduling.Dto.WorkTaskTypeDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.WorkProjectSeriesSchemaDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.WorkTaskTypeDto;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 

@@ -5,7 +5,7 @@ import com.futuredyme.Data.Generic.Roles.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
-import com.futuredyme.ServiceLayers.AcademicScheduling.Outbound.Services.StudentService;
+import com.futuredyme.ServiceLayers.Services.Academic.StudentService;
 import org.hibernate.Session;
 
 import java.util.*;
