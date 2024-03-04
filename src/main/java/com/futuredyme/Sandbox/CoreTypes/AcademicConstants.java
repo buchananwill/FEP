@@ -63,8 +63,11 @@ public class AcademicConstants {
     public static final String MATHS = "Maths";
     public static final String MUSIC = "Music";
     public static final String PE = "PE";
+    public static final String PE_ACADEMIC = "PE as an Option";
     public static final String PHILOSOPHY = "Philosophy";
     public static final String PHYSICS = "Physics";
+
+    public static final String PRIVATE_STUDY = "Private Study";
     public static final String RS = "RS";
     public static final String REGISTRATION = "Registration";
     public static final String[] SUBJECTS = {
@@ -89,8 +92,10 @@ public class AcademicConstants {
             MUSIC,
             MATHS,
             PE,
+            PE_ACADEMIC,
             PHILOSOPHY,
             PHYSICS,
+            PRIVATE_STUDY,
             RS,
             REGISTRATION
     };

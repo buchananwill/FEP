@@ -1,52 +1,122 @@
 package com.futuredyme.Data.Generic.Party;
 
 
+import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
+import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
+import com.futuredyme.Data.Generic.MetaData.Types.OrganizationTypeClosure;
 import jakarta.persistence.*;
 
 import java.util.*;
 
 @Entity
-@Table(name = "party_group_type")
-public class OrganizationType {
-    
+@Table(name = "organization_type", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_organization_type_name", columnNames = {"name"})
+})
+public class OrganizationType implements ClosureNode<OrganizationType, OrganizationTypeClosure> {
+
+    @Transient
+    private final ClosureManager<OrganizationType, OrganizationTypeClosure> closureManager = new ClosureManager<>(this);
     @Column(unique = true)
     String name = "";
     @OneToMany(mappedBy = "organizationType", fetch = FetchType.LAZY)
-    Set<Organization> partyGroupsOfType = new HashSet<>();
+    Set<Organization> organizations = new HashSet<>();
     @Id
     @GeneratedValue
     private Long id;
+    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("depth ASC")
+    private List<OrganizationTypeClosure> closuresAsParent = new ArrayList<>();
+    @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("depth ASC")
+    private List<OrganizationTypeClosure> closuresAsChild = new ArrayList<>();
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    private OrganizationType parentType;
-
-    @OneToMany(fetch = FetchType.LAZY)
-    private List<OrganizationType> childTypes = new ArrayList<>();
-
-    public OrganizationType() {
+    protected OrganizationType() {
     }
-
     public OrganizationType(String name) {
         this.name = name;
+        closureManager.addRecursiveRelationship();
     }
-
     public OrganizationType(String name, OrganizationType parentType) {
         this.name = name;
-        this.parentType = parentType;
+        closureManager.addRecursiveRelationship();
+        closureManager.attachParent(parentType);
     }
 
-    public Set<Organization> getPartyGroupsOfType() {
-        return partyGroupsOfType;
+    public List<OrganizationTypeClosure> getClosuresAsParent() {
+        return closuresAsParent;
     }
 
-    public void setPartyGroupsOfType(Set<Organization> partyGroupsOfType) {
-        this.partyGroupsOfType = partyGroupsOfType;
+    public List<OrganizationTypeClosure> getClosuresAsChild() {
+        return closuresAsChild;
+    }
+
+    @Override
+    public List<OrganizationTypeClosure> getAllClosures() {
+        return closureManager.getAllClosures();
+    }
+
+    @Override
+    public OrganizationTypeClosure attachToClosure(OrganizationType parent, int depth) {
+        return new OrganizationTypeClosure(parent, this, depth);
+
+    }
+
+    @Override
+    public void addClosure(OrganizationTypeClosure closure) {
+        closureManager.addClosure(closure);
+    }
+
+    @Override
+    public void attachToParent(OrganizationType parent) {
+        closureManager.attachParent(parent);
+    }
+
+    @Override
+    public List<OrganizationTypeClosure> detachFromParents() {
+        return closureManager.detachParents();
+    }
+
+    @Override
+    public Set<OrganizationType> getAllNodes() {
+        return closureManager.getAllNodes();
+    }
+
+    public void setClosuresAsChild(List<OrganizationTypeClosure> closuresAsChild) {
+        this.closuresAsChild = closuresAsChild;
+    }
+
+    public void setClosuresAsParent(List<OrganizationTypeClosure> closuresAsParent) {
+        this.closuresAsParent = closuresAsParent;
+    }
+
+    public Set<Organization> getOrganizations() {
+        return organizations;
+    }
+
+    public void setOrganizations(Set<Organization> organizations) {
+        this.organizations = organizations;
     }
 
     public Long getId() {
         return id;
     }
 
+    @PrePersist
+    public void setGenericName() {
+        if (name.isEmpty()) name = "unnamed party group type";
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(name);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof OrganizationType that)) return false;
+        return Objects.equals(name, that.getName());
+    }
 
     public String getName() {
         return name;
@@ -57,23 +127,6 @@ public class OrganizationType {
 
     }
 
-    @PrePersist
-    public void setGenericName() {
-        if (name.isEmpty()) name = "unnamed party group type";
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof OrganizationType that)) return false;
-        return Objects.equals(name, that.getName());
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(name);
-    }
-
     @Override
     public String toString() {
         return "PartyGroupType{" +
@@ -81,11 +134,4 @@ public class OrganizationType {
                 '}';
     }
 
-    public OrganizationType getParentType() {
-        return parentType;
-    }
-
-    public List<OrganizationType> getChildTypes() {
-        return childTypes;
-    }
 }

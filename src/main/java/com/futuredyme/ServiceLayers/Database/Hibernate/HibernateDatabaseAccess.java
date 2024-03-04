@@ -10,6 +10,7 @@ import com.futuredyme.Data.Generic.Calendar.*;
 import com.futuredyme.Data.Generic.CarouselScheduling.*;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.*;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ForceGraphAttributes;
+import com.futuredyme.Data.Generic.MetaData.Types.OrganizationTypeClosure;
 import com.futuredyme.Data.Generic.Party.*;
 import com.futuredyme.Data.Generic.Physical.Asset.*;
 import com.futuredyme.Data.Generic.Physical.AttachmentProperties;
@@ -117,6 +118,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(KnowledgeLevel.class)
                 .addAnnotatedClass(KnowledgeDomainBandwidthToken.class)
                 .addAnnotatedClass(OutcomeBasedValidation.class)
+
                 .addAnnotatedClass(Party.class)
                 .addAnnotatedClass(PartyGraph.class)
                 .addAnnotatedClass(PartyNode.class)
@@ -142,6 +144,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(Organization.class)
                 .addAnnotatedClass(OrganizationRelationship.class)
                 .addAnnotatedClass(OrganizationType.class)
+                .addAnnotatedClass(OrganizationTypeClosure.class)
 
                 .addAnnotatedClass(Role.class)
                 .addAnnotatedClass(WorkTaskSeries.class)

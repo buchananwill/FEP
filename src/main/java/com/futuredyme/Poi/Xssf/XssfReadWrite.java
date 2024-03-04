@@ -10,6 +10,8 @@ import org.jetbrains.annotations.NotNull;
 
 
 import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,8 +20,11 @@ public final class XssfReadWrite {
 
     private final XSSFWorkbook workbook;
 
-    private XssfReadWrite(XSSFWorkbook workbook) {
+    private final String filePath;
+
+    private XssfReadWrite(XSSFWorkbook workbook, String filePath) {
         this.workbook = workbook;
+        this.filePath = filePath;
     }
 
     public static void main(String[] args) {
@@ -43,7 +48,7 @@ public final class XssfReadWrite {
 
             XSSFWorkbook xssfWorkbook = new XSSFWorkbook(fis);
             xssfWorkbook.setMissingCellPolicy(Row.MissingCellPolicy.CREATE_NULL_AS_BLANK);
-            return new XssfReadWrite(xssfWorkbook);
+            return new XssfReadWrite(xssfWorkbook, filePath);
         }
     }
 
@@ -85,6 +90,25 @@ public final class XssfReadWrite {
             return cell.getStringCellValue();
         } else {
             return cell.getRawValue();
+        }
+    }
+
+    public XSSFSheet getSheet(int sheetIndex) {
+        while (workbook.getNumberOfSheets() <= sheetIndex) {
+            workbook.createSheet();
+        }
+        return workbook.getSheetAt(sheetIndex);
+    }
+
+    public void saveWorkbook() {
+        try (FileOutputStream fis = new FileOutputStream(filePath)) {
+
+            workbook.write(fis);
+
+        } catch (FileNotFoundException e) {
+            throw new RuntimeException(e);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
     }
 }

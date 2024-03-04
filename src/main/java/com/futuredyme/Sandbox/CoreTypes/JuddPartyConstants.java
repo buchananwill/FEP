@@ -10,6 +10,7 @@ public class JuddPartyConstants {
         teachersPerSubjectMap.put(AcademicConstants.CLASSICAL_CIV, 2);
         teachersPerSubjectMap.put(AcademicConstants.COMPUTING, 3);
         teachersPerSubjectMap.put(AcademicConstants.DESIGN_AND_T, 4);
+        teachersPerSubjectMap.put(AcademicConstants.DRAMA, 5); // ???
         teachersPerSubjectMap.put(AcademicConstants.ECONOMICS, 3);
         teachersPerSubjectMap.put(AcademicConstants.ENGLISH, 10);
         teachersPerSubjectMap.put(AcademicConstants.FRENCH, 3);
@@ -24,6 +25,7 @@ public class JuddPartyConstants {
         teachersPerSubjectMap.put(AcademicConstants.PE, 8);
         teachersPerSubjectMap.put(AcademicConstants.PHILOSOPHY, 2);
         teachersPerSubjectMap.put(AcademicConstants.PHYSICS, 8);
+        teachersPerSubjectMap.put(AcademicConstants.PRIVATE_STUDY, 30); // ??
         teachersPerSubjectMap.put(AcademicConstants.RS, 5);
     }
 
@@ -34,6 +36,7 @@ public class JuddPartyConstants {
         roomsPerSubjectMap.put(AcademicConstants.CLASSICAL_CIV, 4); // 2
         roomsPerSubjectMap.put(AcademicConstants.COMPUTING, 4); // 3
         roomsPerSubjectMap.put(AcademicConstants.DESIGN_AND_T, 4); // 3
+        roomsPerSubjectMap.put(AcademicConstants.DRAMA, 5); // ??
         roomsPerSubjectMap.put(AcademicConstants.ECONOMICS, 4); // 2
         roomsPerSubjectMap.put(AcademicConstants.ENGLISH, 6); // 6
         roomsPerSubjectMap.put(AcademicConstants.FRENCH, 4); // 3
@@ -48,6 +51,7 @@ public class JuddPartyConstants {
         roomsPerSubjectMap.put(AcademicConstants.PE, 5); // 5
         roomsPerSubjectMap.put(AcademicConstants.PHILOSOPHY, 4); // 2
         roomsPerSubjectMap.put(AcademicConstants.PHYSICS, 5); // 5
+        roomsPerSubjectMap.put(AcademicConstants.PRIVATE_STUDY, 30); // ??
         roomsPerSubjectMap.put(AcademicConstants.RS, 5); // 3
     }
 

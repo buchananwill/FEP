@@ -10,6 +10,7 @@ import com.futuredyme.Data.Domain.EducationScheduling.School.CourseCache;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.InteractionBasedValidation;
+import com.futuredyme.Poi.Xssf.XssfReadWrite;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.JuddPartyConstants;
 import com.futuredyme.Sandbox.CoreTypes.ServiceConstants;
@@ -21,6 +22,7 @@ import org.jetbrains.annotations.NotNull;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
+import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -37,7 +39,8 @@ public class JuddCourseGenerator implements CourseCache {
     private final HashMap<String, List<Integer>> year7LessonAllocations = new HashMap<>();
     private final HashMap<String, List<Integer>> year8LessonAllocations = new HashMap<>();
     private final HashMap<GcseSubjectCategories, List<Integer>> year9LessonAllocations = new HashMap<>();
-    private final HashMap<GcseSubjectCategories, List<Integer>> GCSELessonAllocations = new HashMap<>();
+    private final HashMap<GcseSubjectCategories, List<Integer>> year10LessonAllocations = new HashMap<>();
+    private final HashMap<GcseSubjectCategories, List<Integer>> year11LessonAllocations = new HashMap<>();
     private final HashMap<ALevelSubjectCategories, List<Integer>> ALevelLessonAllocations = new HashMap<>();
     private final Set<WorkProjectSeriesSchema> allCourses = new HashSet<>();
     private final Map<String, Integer> teachersPerSubjectMap = new HashMap<>();
@@ -47,6 +50,8 @@ public class JuddCourseGenerator implements CourseCache {
 
     private ServiceCategory secondaryEducationService;
     private InteractionBasedValidation attendanceValidationType;
+
+
 
     public JuddCourseGenerator(SessionFactory sessionFactory) {
         this.sessionFactory = sessionFactory;
@@ -116,6 +121,15 @@ public class JuddCourseGenerator implements CourseCache {
             session.flush();
         });
 
+        try {
+            XssfReadWrite xssfReadWrite = XssfReadWrite.openWorkBook("D:\\Coding\\FEP\\Other Resources\\organization hierarchy.xlsx");
+            Map<KnowledgeLevel, List<WorkProjectSeriesSchema>> collect = allCourses.stream().collect(Collectors.groupingBy(WorkProjectSeriesSchema::getKnowledgeLevel));
+            CourseSummaryXlsxWriter courseSummaryXlsxWriter = new CourseSummaryXlsxWriter(collect, xssfReadWrite);
+            courseSummaryXlsxWriter.write();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
     }
 
     private void compileAllocationMaps() {
@@ -123,7 +137,8 @@ public class JuddCourseGenerator implements CourseCache {
         inputYear7Allocations();
         inputYear8Allocations();
         inputYear9Allocations();
-        inputGCSEAllocations();
+        inputYear10Allocations();
+        inputYear11Allocations();
         inputALevelAllocations();
         inputRegistrationAllocation();
     }
@@ -132,7 +147,8 @@ public class JuddCourseGenerator implements CourseCache {
         year7And8CommonLessonAllocations.put(AcademicConstants.ART, List.of(2, 1));
         year7And8CommonLessonAllocations.put(AcademicConstants.COMPUTING, List.of(1));
         year7And8CommonLessonAllocations.put(AcademicConstants.DESIGN_AND_T, List.of(2, 1));
-        year7And8CommonLessonAllocations.put(AcademicConstants.ENGLISH, List.of(1, 1, 1, 1, 1, 1, 1));
+        year7And8CommonLessonAllocations.put(AcademicConstants.DRAMA, List.of(1));
+        year7And8CommonLessonAllocations.put(AcademicConstants.ENGLISH, List.of(1, 1, 1, 1, 1, 1));
         year7And8CommonLessonAllocations.put(AcademicConstants.FRENCH, List.of(1, 1, 1, 1));
         year7And8CommonLessonAllocations.put(AcademicConstants.GAMES, List.of(2, 2));
         year7And8CommonLessonAllocations.put(AcademicConstants.GEOGRAPHY, List.of(1, 1, 1));
@@ -160,23 +176,32 @@ public class JuddCourseGenerator implements CourseCache {
     }
 
     private void inputYear9Allocations() {
-        year9LessonAllocations.put(GcseSubjectCategories.ENGLISH, List.of(1, 1, 1, 1, 1));
+        year9LessonAllocations.put(GcseSubjectCategories.ENGLISH, List.of(1, 1, 1, 1, 1, 1));
         year9LessonAllocations.put(GcseSubjectCategories.GAMES, List.of(2, 2));
         year9LessonAllocations.put(GcseSubjectCategories.MATHS, List.of(1, 1, 1, 1, 1, 1));
         year9LessonAllocations.put(GcseSubjectCategories.OPTION, List.of(1, 1, 1, 1, 1));
         year9LessonAllocations.put(GcseSubjectCategories.PE, List.of(1, 1));
-        year9LessonAllocations.put(GcseSubjectCategories.RS, List.of(1, 1, 1, 1));
+//        year9LessonAllocations.put(GcseSubjectCategories.RS, List.of(1, 1, 1, 1));
         year9LessonAllocations.put(GcseSubjectCategories.SCIENCE, List.of(1, 1, 1, 1));
     }
 
-    private void inputGCSEAllocations() {
-        GCSELessonAllocations.put(GcseSubjectCategories.ENGLISH, List.of(2, 1, 1, 1, 1, 1, 1));
-        GCSELessonAllocations.put(GcseSubjectCategories.GAMES, List.of(2));
-        GCSELessonAllocations.put(GcseSubjectCategories.MATHS, List.of(1, 1, 1, 1, 1, 1));
-        GCSELessonAllocations.put(GcseSubjectCategories.OPTION, List.of(1, 1, 1, 1, 1));
-        GCSELessonAllocations.put(GcseSubjectCategories.PE, List.of(1, 1, 1));
-        GCSELessonAllocations.put(GcseSubjectCategories.RS, List.of(1, 1, 1, 1));
-        GCSELessonAllocations.put(GcseSubjectCategories.SCIENCE, List.of(1, 1, 1, 1, 1));
+    private void inputYear10Allocations() {
+        year10LessonAllocations.put(GcseSubjectCategories.ENGLISH, List.of(2, 1, 1, 1, 1, 1, 1));
+        year10LessonAllocations.put(GcseSubjectCategories.GAMES, List.of(2));
+        year10LessonAllocations.put(GcseSubjectCategories.MATHS, List.of(1, 1, 1, 1, 1, 1));
+        year10LessonAllocations.put(GcseSubjectCategories.OPTION, List.of(1, 1, 1, 1, 1));
+        year10LessonAllocations.put(GcseSubjectCategories.PE, List.of(1, 1));
+        year10LessonAllocations.put(GcseSubjectCategories.SCIENCE, List.of(1, 1, 1, 1, 1));
+    }
+    private void inputYear11Allocations() {
+        year11LessonAllocations.put(GcseSubjectCategories.ENGLISH, List.of(2, 1, 1, 1, 1, 1, 1));
+        year11LessonAllocations.put(GcseSubjectCategories.GAMES, List.of(2));
+        year11LessonAllocations.put(GcseSubjectCategories.MATHS, List.of(1, 1, 1, 1, 1, 1));
+        year11LessonAllocations.put(GcseSubjectCategories.OPTION, List.of(1, 1, 1, 1, 1));
+        year11LessonAllocations.put(GcseSubjectCategories.PE, List.of(1, 1));
+        year11LessonAllocations.put(GcseSubjectCategories.PRIVATE_STUDY, List.of(1));
+        year11LessonAllocations.put(GcseSubjectCategories.RS, List.of(1, 1, 1, 1));
+        year11LessonAllocations.put(GcseSubjectCategories.SCIENCE, List.of(1, 1, 1, 1, 1));
     }
 
     private void inputALevelAllocations() {
@@ -191,7 +216,7 @@ public class JuddCourseGenerator implements CourseCache {
         year7LessonAllocations.put(AcademicConstants.REGISTRATION, List.of(1, 1));
         year8LessonAllocations.put(AcademicConstants.REGISTRATION, List.of(1, 1));
         year9LessonAllocations.put(GcseSubjectCategories.REGISTRATION, List.of(1, 1));
-        GCSELessonAllocations.put(GcseSubjectCategories.REGISTRATION, List.of(1, 1));
+        year10LessonAllocations.put(GcseSubjectCategories.REGISTRATION, List.of(1, 1));
         ALevelLessonAllocations.put(ALevelSubjectCategories.REGISTRATION, List.of(1, 1));
     }
 
@@ -340,7 +365,8 @@ public class JuddCourseGenerator implements CourseCache {
             case 8 ->
                     totalAllocation = year7And8CommonLessonAllocations.containsKey(name) ? year7And8CommonLessonAllocations.get(name) : year8LessonAllocations.get(name);
             case 9 -> totalAllocation = getYear9Allocation(name);
-            case 10, 11 -> totalAllocation = getGCSEAllocation(name);
+            case 10 -> totalAllocation = getYear10Allocation(name);
+            case 11 -> totalAllocation = getYear11Allocation(name);
             case 12, 13 -> totalAllocation = getALevelAllocation(name);
             default -> throw new IllegalStateException("Unexpected value: " + level);
         }
@@ -382,28 +408,43 @@ public class JuddCourseGenerator implements CourseCache {
             case AcademicConstants.MATHS -> year9LessonAllocations.get(GcseSubjectCategories.MATHS);
             case AcademicConstants.GAMES -> year9LessonAllocations.get(GcseSubjectCategories.GAMES);
             case AcademicConstants.PE -> year9LessonAllocations.get(GcseSubjectCategories.PE);
-            case AcademicConstants.RS -> year9LessonAllocations.get(GcseSubjectCategories.RS);
+//            case AcademicConstants.RS -> year9LessonAllocations.get(GcseSubjectCategories.RS);
             case AcademicConstants.PHYSICS, AcademicConstants.CHEMISTRY, AcademicConstants.BIOLOGY ->
                     year9LessonAllocations.get(GcseSubjectCategories.SCIENCE);
-            case AcademicConstants.FURTHER_MATHS_1, AcademicConstants.FURTHER_MATHS_2, AcademicConstants.LEARNING_DEVELOPMENT, AcademicConstants.PHILOSOPHY, AcademicConstants.ECONOMICS, AcademicConstants.FORM_PERIOD, AcademicConstants.GP, AcademicConstants.CLASSICAL_CIV ->
+            case AcademicConstants.FURTHER_MATHS_1, AcademicConstants.FURTHER_MATHS_2, AcademicConstants.PHILOSOPHY, AcademicConstants.ECONOMICS, AcademicConstants.FORM_PERIOD, AcademicConstants.GP, AcademicConstants.CLASSICAL_CIV, AcademicConstants.PRIVATE_STUDY ->
                     null;
             default -> year9LessonAllocations.get(GcseSubjectCategories.OPTION);
         };
     }
 
-    private List<Integer> getGCSEAllocation(String name) {
+    private List<Integer> getYear10Allocation(String name) {
         return switch (name) {
-            case AcademicConstants.REGISTRATION -> GCSELessonAllocations.get(GcseSubjectCategories.REGISTRATION);
-            case AcademicConstants.ENGLISH -> GCSELessonAllocations.get(GcseSubjectCategories.ENGLISH);
-            case AcademicConstants.MATHS -> GCSELessonAllocations.get(GcseSubjectCategories.MATHS);
-            case AcademicConstants.GAMES -> GCSELessonAllocations.get(GcseSubjectCategories.GAMES);
-            case AcademicConstants.PE -> GCSELessonAllocations.get(GcseSubjectCategories.PE);
-            case AcademicConstants.RS -> GCSELessonAllocations.get(GcseSubjectCategories.RS);
+            case AcademicConstants.REGISTRATION -> year10LessonAllocations.get(GcseSubjectCategories.REGISTRATION);
+            case AcademicConstants.ENGLISH -> year10LessonAllocations.get(GcseSubjectCategories.ENGLISH);
+            case AcademicConstants.MATHS -> year10LessonAllocations.get(GcseSubjectCategories.MATHS);
+            case AcademicConstants.GAMES -> year10LessonAllocations.get(GcseSubjectCategories.GAMES);
+            case AcademicConstants.PE -> year10LessonAllocations.get(GcseSubjectCategories.PE);
             case AcademicConstants.PHYSICS, AcademicConstants.CHEMISTRY, AcademicConstants.BIOLOGY ->
-                    GCSELessonAllocations.get(GcseSubjectCategories.SCIENCE);
-            case AcademicConstants.FURTHER_MATHS_1, AcademicConstants.FURTHER_MATHS_2, AcademicConstants.LEARNING_DEVELOPMENT, AcademicConstants.PHILOSOPHY, AcademicConstants.ECONOMICS, AcademicConstants.FORM_PERIOD, AcademicConstants.GP, AcademicConstants.CLASSICAL_CIV ->
+                    year10LessonAllocations.get(GcseSubjectCategories.SCIENCE);
+            case AcademicConstants.FURTHER_MATHS_1, AcademicConstants.FURTHER_MATHS_2, AcademicConstants.PHILOSOPHY, AcademicConstants.ECONOMICS, AcademicConstants.FORM_PERIOD, AcademicConstants.GP, AcademicConstants.CLASSICAL_CIV, AcademicConstants.PRIVATE_STUDY ->
                     null;
-            default -> GCSELessonAllocations.get(GcseSubjectCategories.OPTION);
+            default -> year10LessonAllocations.get(GcseSubjectCategories.OPTION);
+        };
+    }
+    private List<Integer> getYear11Allocation(String name) {
+        return switch (name) {
+            case AcademicConstants.REGISTRATION -> year11LessonAllocations.get(GcseSubjectCategories.REGISTRATION);
+            case AcademicConstants.ENGLISH -> year11LessonAllocations.get(GcseSubjectCategories.ENGLISH);
+            case AcademicConstants.MATHS -> year11LessonAllocations.get(GcseSubjectCategories.MATHS);
+            case AcademicConstants.GAMES -> year11LessonAllocations.get(GcseSubjectCategories.GAMES);
+            case AcademicConstants.PE -> year11LessonAllocations.get(GcseSubjectCategories.PE);
+            case AcademicConstants.RS -> year11LessonAllocations.get(GcseSubjectCategories.RS);
+            case AcademicConstants.PRIVATE_STUDY -> year11LessonAllocations.get(GcseSubjectCategories.PRIVATE_STUDY);
+            case AcademicConstants.PHYSICS, AcademicConstants.CHEMISTRY, AcademicConstants.BIOLOGY ->
+                    year11LessonAllocations.get(GcseSubjectCategories.SCIENCE);
+            case AcademicConstants.FURTHER_MATHS_1, AcademicConstants.FURTHER_MATHS_2, AcademicConstants.PHILOSOPHY, AcademicConstants.ECONOMICS, AcademicConstants.FORM_PERIOD, AcademicConstants.GP, AcademicConstants.CLASSICAL_CIV ->
+                    null;
+            default -> year11LessonAllocations.get(GcseSubjectCategories.OPTION);
         };
     }
 
@@ -474,7 +515,7 @@ public class JuddCourseGenerator implements CourseCache {
         HashSet<WorkProjectSeriesSchema> optionalCourses = new HashSet<>(yearSubjectCourseMap.get(levelOrdinal).values());
         Set<WorkProjectSeriesSchema> obligatoryCourses = getObligatoryCourses(knowledgeLevel);
         if (obligatoryCourses != null) optionalCourses.removeAll(obligatoryCourses);
-        Set<KnowledgeDomain> neverOptional = Set.of(nameToSubjectMap.get(AcademicConstants.GAMES), nameToSubjectMap.get(AcademicConstants.REGISTRATION), nameToSubjectMap.get(AcademicConstants.LEARNING_DEVELOPMENT), nameToSubjectMap.get(AcademicConstants.FORM_PERIOD));
+        Set<KnowledgeDomain> neverOptional = Set.of(nameToSubjectMap.get(AcademicConstants.GAMES), nameToSubjectMap.get(AcademicConstants.REGISTRATION), nameToSubjectMap.get(AcademicConstants.FORM_PERIOD), nameToSubjectMap.get(AcademicConstants.PE), nameToSubjectMap.get(AcademicConstants.PRIVATE_STUDY));
         optionalCourses.removeIf(course -> neverOptional.contains(course.getWorkTaskType().getKnowledgeDomain()));
         return optionalCourses;
     }
@@ -529,7 +570,7 @@ public class JuddCourseGenerator implements CourseCache {
 
         return switch (yearGroupProductCategory.getLevelOrdinal()) {
             case 9 -> year9LessonAllocations.get(GcseSubjectCategories.OPTION);
-            case 10, 11 -> GCSELessonAllocations.get(GcseSubjectCategories.OPTION);
+            case 10, 11 -> year10LessonAllocations.get(GcseSubjectCategories.OPTION);
             case 12, 13 -> ALevelLessonAllocations.get(ALevelSubjectCategories.FLEXIBLE_CAROUSEL);
             default -> List.of();
         };
@@ -579,7 +620,7 @@ public class JuddCourseGenerator implements CourseCache {
     }
 
     private enum GcseSubjectCategories {
-        ENGLISH, GAMES, MATHS, OPTION, PE, RS, SCIENCE, REGISTRATION
+        ENGLISH, GAMES, MATHS, OPTION, PE, RS, SCIENCE, REGISTRATION, PRIVATE_STUDY
 
     }
 
