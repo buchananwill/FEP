@@ -53,6 +53,7 @@ public class HierarchyTestGenerator implements Consumer<Session> {
         OrganizationType classBlock = new OrganizationType("Class Block", studentGroupType);
         session.persist(classBlock);
         for (int year = 0; year < 7; year++) {
+            int currentYear = year + 7;
             OrganizationType yearBlock = new OrganizationType(String.format("Year %s", year+7), classBlock);
 
             organizationMap = new HashMap<>();
@@ -63,7 +64,7 @@ public class HierarchyTestGenerator implements Consumer<Session> {
 
 
             for (int i = 1; i < size; i++) {
-                String s = organizationSheet.get(i).get(0);
+                String s = addYearPrefix(organizationSheet.get(i).get(0), currentYear);
                 organizationMap.put(s, new Organization(s, yearBlock));
                 organizationNames.add(s);
             }
@@ -75,7 +76,7 @@ public class HierarchyTestGenerator implements Consumer<Session> {
                 String membershipList = organizationSheet.get(i).get(1);
 
                 if (membershipList == null || membershipList.isEmpty()) continue;
-                List<String> parentOrgList = getList(membershipList);
+                List<String> parentOrgList = getList(membershipList).stream().map(s -> addYearPrefix(s, currentYear)).toList();
 
                 Organization organization = organizationMap.get(orgName);
 
@@ -105,11 +106,13 @@ public class HierarchyTestGenerator implements Consumer<Session> {
             for (int i = 0; i < list.size(); i++) {
                 WorkProjectSeriesSchema workProjectSeriesSchema = nameToSchemaMap.get(list.get(i));
                 String bundleKey = allRowsAsStringsForSchemas.get(i).get(1);
-                WorkSeriesSchemaBundle workSeriesSchemaBundle = workSeriesSchemaBundleMap.computeIfAbsent(bundleKey, k -> new WorkSeriesSchemaBundle(String.format("Bundle %s", bundleKey)));
+                WorkSeriesSchemaBundle workSeriesSchemaBundle = workSeriesSchemaBundleMap.computeIfAbsent(bundleKey, k -> new WorkSeriesSchemaBundle(String.format("Year %s: Bundle %s",currentYear, bundleKey)));
                 addToBundle(workProjectSeriesSchema, workSeriesSchemaBundle);
 
 
             }
+
+            workSeriesSchemaBundleMap.values().forEach(session::persist);
 
             List<WorkSeriesBundleDelivery> bundleDeliveries = new ArrayList<>();
 
@@ -118,6 +121,9 @@ public class HierarchyTestGenerator implements Consumer<Session> {
                 Organization organization = organizationMap.get(s);
                 String bundleStringKey = organizationSheet.get(i+1).get(2);
                 WorkSeriesSchemaBundle workSeriesSchemaBundle = workSeriesSchemaBundleMap.get(bundleStringKey);
+                if (workSeriesSchemaBundle == null) {
+                    System.out.println(String.format("Year: %s, bundleStringKey: %s, organization: %s", currentYear, bundleStringKey, s));
+                }
                 bundleDeliveries.add(new WorkSeriesBundleDelivery(organization, workSeriesSchemaBundle));
             }
 
@@ -136,5 +142,9 @@ public class HierarchyTestGenerator implements Consumer<Session> {
     @NotNull
     private static List<String> getList(String csvString) {
         return Arrays.stream(csvString.split(",")).map(String::trim).toList();
+    }
+
+    private static String addYearPrefix(String cellName, int year) {
+        return String.format("%s: %s", year, cellName);
     }
 }
