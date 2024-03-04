@@ -15,6 +15,8 @@ import com.futuredyme.ServiceLayers.Dto.Academic.WorkSeriesBundleDeliveryDto;
 import com.futuredyme.ServiceLayers.Dto.Academic.WorkSeriesSchemaBundleLeanDto;
 import com.futuredyme.ServiceLayers.Services.Generic.GraphService;
 import org.jetbrains.annotations.NotNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -26,6 +28,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class WorkProjectSeriesSchemaService {
+
+    private static final Logger logger = LoggerFactory.getLogger(WorkProjectSeriesSchemaService.class);
 
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
     private final WorkProjectSeriesDeliveryRepository workProjectSeriesDeliveryRepository;
@@ -163,8 +167,7 @@ public class WorkProjectSeriesSchemaService {
     public List<WorkSeriesSchemaBundleLeanDto> putBundles(List<WorkSeriesSchemaBundleLeanDto> bundleList) {
         List<Long> ids = GraphService.getIds(bundleList);
         List<WorkSeriesSchemaBundle> allById = workSeriesSchemaBundleRepository.findAllById(ids);
-        Set<UUID> schemaIds = bundleList.stream().map(WorkSeriesSchemaBundleLeanDto::getWorkProjectSeriesSchemaIds).flatMap(List::stream).map(UUID::fromString).collect(Collectors.toSet());
-        Map<UUID, WorkProjectSeriesSchema> idToSchemaMap = GraphService.mapIdsToEntities(workProjectSeriesSchemaRepository.findAllById(schemaIds));
+        Map<UUID, WorkProjectSeriesSchema> idToSchemaMap = getUuidWorkProjectSeriesSchemaMap(bundleList);
         Map<Long, WorkSeriesSchemaBundle> idToBundleMap = GraphService.mapIdsToEntities(allById);
         Set<WorkSeriesBundleItem> deletionSet = new HashSet<>();
 
@@ -185,7 +188,7 @@ public class WorkProjectSeriesSchemaService {
 
             for (UUID workProjectSeriesSchemaId : workProjectSeriesSchemaIds) {
                 if (!schemaIdToItemMap.containsKey(workProjectSeriesSchemaId)) {
-                    workSeriesBundleItems.add(new WorkSeriesBundleItem(idToSchemaMap.get(workProjectSeriesSchemaId), workSeriesSchemaBundle));
+                    workSeriesBundleItems.add(new WorkSeriesBundleItem(workSeriesSchemaBundle, idToSchemaMap.get(workProjectSeriesSchemaId)));
                 }
             }
 
@@ -196,5 +199,39 @@ public class WorkProjectSeriesSchemaService {
         workSeriesSchemaBundleRepository.saveAllAndFlush(allById);
 
         return allById.stream().map(WorkSeriesSchemaBundleLeanDto::extract).toList();
+    }
+
+    @Transactional
+    public List<WorkSeriesSchemaBundleLeanDto> postBundles(List<WorkSeriesSchemaBundleLeanDto> bundleList) {
+        Map<UUID, WorkProjectSeriesSchema> uuidWorkProjectSeriesSchemaMap = getUuidWorkProjectSeriesSchemaMap(bundleList);
+        List<WorkSeriesSchemaBundle> bundles = new ArrayList<>();
+        for (WorkSeriesSchemaBundleLeanDto workSeriesSchemaBundleLeanDto : bundleList) {
+            WorkSeriesSchemaBundle workSeriesSchemaBundle = new WorkSeriesSchemaBundle(workSeriesSchemaBundleLeanDto.getName());
+            List<WorkSeriesBundleItem> workSeriesBundleItems = workSeriesSchemaBundle.getWorkSeriesBundleItems();
+            for (String workProjectSeriesSchemaId : workSeriesSchemaBundleLeanDto.getWorkProjectSeriesSchemaIds()) {
+                workSeriesBundleItems.add(new WorkSeriesBundleItem(workSeriesSchemaBundle, uuidWorkProjectSeriesSchemaMap.get(UUID.fromString(workProjectSeriesSchemaId))));
+            }
+            bundles.add(workSeriesSchemaBundle);
+        }
+        workSeriesSchemaBundleRepository.saveAllAndFlush(bundles);
+        return bundles.stream().map(WorkSeriesSchemaBundleLeanDto::extract).toList();
+    }
+    @NotNull
+    private Map<UUID, WorkProjectSeriesSchema> getUuidWorkProjectSeriesSchemaMap(List<WorkSeriesSchemaBundleLeanDto> bundleList) {
+        Set<UUID> schemaIds = bundleList.stream().map(WorkSeriesSchemaBundleLeanDto::getWorkProjectSeriesSchemaIds).flatMap(List::stream).map(UUID::fromString).collect(Collectors.toSet());
+        return GraphService.mapIdsToEntities(workProjectSeriesSchemaRepository.findAllById(schemaIds));
+    }
+
+
+    @Transactional
+    public List<Long> deleteBundles(List<Long> bundleIdList) {
+        try {
+        workSeriesSchemaBundleRepository.deleteAllById(bundleIdList);
+        return bundleIdList ;
+
+        } catch (RuntimeException e) {
+            logger.error(e.getMessage());
+            return new ArrayList<>();
+        }
     }
 }

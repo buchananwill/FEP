@@ -23,7 +23,7 @@ public class WorkSeriesBundleItem {
     @JoinColumn(name = "work_series_schema_bundle_id", nullable = false)
     private WorkSeriesSchemaBundle workSeriesSchemaBundle;
 
-    public WorkSeriesBundleItem(WorkProjectSeriesSchema workProjectSeriesSchema, WorkSeriesSchemaBundle workSeriesSchemaBundle) {
+    public WorkSeriesBundleItem(WorkSeriesSchemaBundle workSeriesSchemaBundle, WorkProjectSeriesSchema workProjectSeriesSchema) {
         this.workProjectSeriesSchema = workProjectSeriesSchema;
         this.workSeriesSchemaBundle = workSeriesSchemaBundle;
     }

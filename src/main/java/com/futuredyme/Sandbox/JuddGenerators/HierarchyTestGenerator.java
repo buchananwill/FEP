@@ -140,7 +140,7 @@ public class HierarchyTestGenerator implements Consumer<Session> {
     }
 
     private static void addToBundle(WorkProjectSeriesSchema workProjectSeriesSchema, WorkSeriesSchemaBundle workSeriesSchemaBundle) {
-        WorkSeriesBundleItem workSeriesBundleItem = new WorkSeriesBundleItem(workProjectSeriesSchema, workSeriesSchemaBundle);
+        WorkSeriesBundleItem workSeriesBundleItem = new WorkSeriesBundleItem(workSeriesSchemaBundle, workProjectSeriesSchema);
         workSeriesSchemaBundle.getWorkSeriesBundleItems().add(workSeriesBundleItem);
     }
 
