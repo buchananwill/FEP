@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.Services.Generic;
 
+import com.futuredyme.Data.Generic.Interfaces.Identifiable;
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.OrganizationRelationship;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.OrganizationRelationshipRepository;
@@ -105,7 +106,7 @@ public class GraphService {
     }
 
     @NotNull
-    private static <T extends LongIdentifiable> Map<Long, T> mapIdsToEntities(List<T> allById) {
+    public static <T extends Identifiable<I>, I> Map<I, T> mapIdsToEntities(List<T> allById) {
         return allById.stream().collect(Collectors.toMap(
                 T::getId,
                 Function.identity()

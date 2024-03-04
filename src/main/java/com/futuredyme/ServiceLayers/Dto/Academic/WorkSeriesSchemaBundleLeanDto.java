@@ -1,9 +1,12 @@
 package com.futuredyme.ServiceLayers.Dto.Academic;
 
+import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
+import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleItem;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import org.javatozod.GenerateZodSchema;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.Serializable;
 import java.util.List;
@@ -15,13 +18,22 @@ import java.util.UUID;
  * DTO for {@link WorkSeriesSchemaBundle}
  */
 @GenerateZodSchema
-public class WorkSeriesSchemaBundleLeanDto implements Serializable {
+public class WorkSeriesSchemaBundleLeanDto implements Serializable, Nameable, LongIdentifiable {
     private final Long id;
-    private final List<String> workProjectSeriesSchemaIds;
 
-    public WorkSeriesSchemaBundleLeanDto(Long id, List<WorkProjectSeriesSchema> workProjectSeriesSchemaIds) {
+    private final List<String> workProjectSeriesSchemaIds;
+    private final String name;
+
+
+
+    public WorkSeriesSchemaBundleLeanDto(
+            Long id,
+            String name,
+            List<String> workProjectSeriesSchemaIds
+    ) {
         this.id = id;
-        this.workProjectSeriesSchemaIds = workProjectSeriesSchemaIds.stream().map(WorkProjectSeriesSchema::getId).map(UUID::toString).toList();
+        this.name = name;
+        this.workProjectSeriesSchemaIds = workProjectSeriesSchemaIds;
     }
 
     public Long getId() {
@@ -54,11 +66,30 @@ public class WorkSeriesSchemaBundleLeanDto implements Serializable {
     }
 
     public static WorkSeriesSchemaBundleLeanDto extract(Map.Entry<WorkSeriesSchemaBundle, List<WorkSeriesBundleItem>> workSeriesSchemaBundleListEntry) {
+        List<String> stringIdList = getStrings(workSeriesSchemaBundleListEntry.getValue());
         return new WorkSeriesSchemaBundleLeanDto(
                 workSeriesSchemaBundleListEntry.getKey().getId(),
-                workSeriesSchemaBundleListEntry.getValue().stream()
-                        .map(WorkSeriesBundleItem::getWorkProjectSeriesSchema)
-                        .toList()
+                workSeriesSchemaBundleListEntry.getKey().getName(),
+                stringIdList
         );
+    }
+
+    @NotNull
+    public static List<String> getStrings(List<WorkSeriesBundleItem> workSeriesSchemaBundleListEntry) {
+        return workSeriesSchemaBundleListEntry.stream()
+                .map(WorkSeriesBundleItem::getWorkProjectSeriesSchema)
+                .map(WorkProjectSeriesSchema::getId).map(UUID::toString).toList();
+    }
+
+    public static WorkSeriesSchemaBundleLeanDto extract(WorkSeriesSchemaBundle workSeriesSchemaBundle) {
+        return new WorkSeriesSchemaBundleLeanDto(
+                workSeriesSchemaBundle.getId(),
+                workSeriesSchemaBundle.getName(),
+                getStrings(workSeriesSchemaBundle.getWorkSeriesBundleItems())
+        );
+    }
+
+    public String getName() {
+        return name;
     }
 }

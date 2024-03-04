@@ -66,6 +66,12 @@ public class WorkProjectSeriesSchemaController {
         return ResponseEntity.ok(schemaBundleLeanDtos);
     }
 
+    @PutMapping(value = "/bundles")
+    public ResponseEntity<List<WorkSeriesSchemaBundleLeanDto>> putWorkSeriesSchemaBundles(@RequestBody List<WorkSeriesSchemaBundleLeanDto> bundleList) {
+        List<WorkSeriesSchemaBundleLeanDto> schemaBundleLeanDtos = workProjectSeriesSchemaService.putBundles(bundleList);
+        return ResponseEntity.ok(schemaBundleLeanDtos);
+    }
+
 
 
 }

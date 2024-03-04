@@ -60,8 +60,9 @@ public class WorkSeriesBundleDeliveryDto implements Serializable {
     }
 
     public static WorkSeriesBundleDeliveryDto extract(WorkSeriesBundleDelivery workSeriesBundleDelivery) {
-        List<WorkProjectSeriesSchema> schemaList = workSeriesBundleDelivery.getSeriesSchemaBundle().getWorkSeriesBundleItems().stream().map(WorkSeriesBundleItem::getWorkProjectSeriesSchema).toList();
-        WorkSeriesSchemaBundleLeanDto workSeriesSchemaBundleLeanDto = new WorkSeriesSchemaBundleLeanDto(workSeriesBundleDelivery.getSeriesSchemaBundle().getId(), schemaList);
+        List<WorkSeriesBundleItem> itemList = workSeriesBundleDelivery.getSeriesSchemaBundle().getWorkSeriesBundleItems();
+        List<String> strings = WorkSeriesSchemaBundleLeanDto.getStrings(itemList);
+        WorkSeriesSchemaBundleLeanDto workSeriesSchemaBundleLeanDto = new WorkSeriesSchemaBundleLeanDto(workSeriesBundleDelivery.getSeriesSchemaBundle().getId(), workSeriesBundleDelivery.getSeriesSchemaBundle().getName(), strings);
         return new WorkSeriesBundleDeliveryDto(
                 workSeriesBundleDelivery.getId(),
                 workSeriesBundleDelivery.getParty().getId(),

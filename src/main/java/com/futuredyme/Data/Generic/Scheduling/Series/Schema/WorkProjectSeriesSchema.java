@@ -4,6 +4,7 @@ package com.futuredyme.Data.Generic.Scheduling.Series.Schema;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.Data.Domain.EducationScheduling.School.AllocationType;
+import com.futuredyme.Data.Generic.Interfaces.UuidIdentifiable;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
@@ -74,7 +75,7 @@ import java.util.stream.Stream;
         @NamedQuery(name = WorkProjectSeriesSchema.WORK_PROJECT_SERIES_SCHEMA_FIND_BY_SERVICE_PRODUCT_TYPE, query = "select s from WorkProjectSeriesSchema s where s.workTaskType in :workTaskSeriesTypeSet")
 })
 @Audited
-public class WorkProjectSeriesSchema {
+public class WorkProjectSeriesSchema implements UuidIdentifiable {
 
     public static final String GRAPH = "workProjectSeriesSchema";
     public static final String WORK_PROJECT_SERIES_SCHEMA_FIND_BY_SERVICE_PRODUCT_TYPE = "WorkProjectSeriesSchema.findByWorkTaskType";

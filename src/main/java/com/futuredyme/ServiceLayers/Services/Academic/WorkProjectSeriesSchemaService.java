@@ -13,6 +13,7 @@ import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.ServiceLayers.Dto.Generic.WorkProjectSeriesSchemaDto;
 import com.futuredyme.ServiceLayers.Dto.Academic.WorkSeriesBundleDeliveryDto;
 import com.futuredyme.ServiceLayers.Dto.Academic.WorkSeriesSchemaBundleLeanDto;
+import com.futuredyme.ServiceLayers.Services.Generic.GraphService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -33,14 +34,17 @@ public class WorkProjectSeriesSchemaService {
     private final DeliveryAllocationRepository deliveryAllocationRepository;
 
     private final PartyRepository partyRepository;
+    private final WorkSeriesSchemaBundleRepository workSeriesSchemaBundleRepository;
 
-    public WorkProjectSeriesSchemaService(WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, WorkProjectSeriesDeliveryRepository workProjectSeriesDeliveryRepository, WorkSeriesBundleItemRepository workSeriesSchemaBundleItemRepository, WorkTaskTypeRepository workTaskTypeRepository, DeliveryAllocationRepository deliveryAllocationRepository, PartyRepository partyRepository) {
+    public WorkProjectSeriesSchemaService(WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, WorkProjectSeriesDeliveryRepository workProjectSeriesDeliveryRepository, WorkSeriesBundleItemRepository workSeriesSchemaBundleItemRepository, WorkTaskTypeRepository workTaskTypeRepository, DeliveryAllocationRepository deliveryAllocationRepository, PartyRepository partyRepository,
+                                          WorkSeriesSchemaBundleRepository workSeriesSchemaBundleRepository) {
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.workProjectSeriesDeliveryRepository = workProjectSeriesDeliveryRepository;
         this.workSeriesSchemaBundleItemRepository = workSeriesSchemaBundleItemRepository;
         this.workTaskTypeRepository = workTaskTypeRepository;
         this.deliveryAllocationRepository = deliveryAllocationRepository;
         this.partyRepository = partyRepository;
+        this.workSeriesSchemaBundleRepository = workSeriesSchemaBundleRepository;
     }
 
     @Transactional
@@ -153,5 +157,44 @@ public class WorkProjectSeriesSchemaService {
         List<WorkSeriesBundleDelivery> bundleDeliveries = workProjectSeriesDeliveryRepository.saveAllAndFlush(postedDeliveries);
         return bundleDeliveries.stream().map(WorkSeriesBundleDeliveryDto::extract).toList();
 
+    }
+
+    @Transactional
+    public List<WorkSeriesSchemaBundleLeanDto> putBundles(List<WorkSeriesSchemaBundleLeanDto> bundleList) {
+        List<Long> ids = GraphService.getIds(bundleList);
+        List<WorkSeriesSchemaBundle> allById = workSeriesSchemaBundleRepository.findAllById(ids);
+        Set<UUID> schemaIds = bundleList.stream().map(WorkSeriesSchemaBundleLeanDto::getWorkProjectSeriesSchemaIds).flatMap(List::stream).map(UUID::fromString).collect(Collectors.toSet());
+        Map<UUID, WorkProjectSeriesSchema> idToSchemaMap = GraphService.mapIdsToEntities(workProjectSeriesSchemaRepository.findAllById(schemaIds));
+        Map<Long, WorkSeriesSchemaBundle> idToBundleMap = GraphService.mapIdsToEntities(allById);
+        Set<WorkSeriesBundleItem> deletionSet = new HashSet<>();
+
+        for (WorkSeriesSchemaBundleLeanDto bundleLeanDto : bundleList) {
+            WorkSeriesSchemaBundle workSeriesSchemaBundle = idToBundleMap.get(bundleLeanDto.getId());
+            Set<UUID> workProjectSeriesSchemaIds = bundleLeanDto.getWorkProjectSeriesSchemaIds().stream().map(UUID::fromString).collect(Collectors.toSet());
+            List<WorkSeriesBundleItem> workSeriesBundleItems = workSeriesSchemaBundle.getWorkSeriesBundleItems();
+            Map<UUID, WorkSeriesBundleItem> schemaIdToItemMap = workSeriesBundleItems.stream().collect(Collectors.toMap(
+                            item -> item.getWorkProjectSeriesSchema().getId(),
+                            Function.identity()
+                    )
+            );
+            Map<Boolean, List<WorkSeriesBundleItem>> deleteIfTrue = workSeriesBundleItems.stream().collect(Collectors.partitioningBy(item -> !workProjectSeriesSchemaIds.contains(item.getWorkProjectSeriesSchema().getId())));
+            List<WorkSeriesBundleItem> notDeleting = new ArrayList<>(deleteIfTrue.get(false));
+            workSeriesBundleItems.clear();
+            workSeriesBundleItems.addAll(notDeleting);
+            deletionSet.addAll(deleteIfTrue.get(true));
+
+            for (UUID workProjectSeriesSchemaId : workProjectSeriesSchemaIds) {
+                if (!schemaIdToItemMap.containsKey(workProjectSeriesSchemaId)) {
+                    workSeriesBundleItems.add(new WorkSeriesBundleItem(idToSchemaMap.get(workProjectSeriesSchemaId), workSeriesSchemaBundle));
+                }
+            }
+
+            workSeriesSchemaBundle.setName(bundleLeanDto.getName());
+
+        }
+        workSeriesSchemaBundleItemRepository.deleteAll(deletionSet);
+        workSeriesSchemaBundleRepository.saveAllAndFlush(allById);
+
+        return allById.stream().map(WorkSeriesSchemaBundleLeanDto::extract).toList();
     }
 }

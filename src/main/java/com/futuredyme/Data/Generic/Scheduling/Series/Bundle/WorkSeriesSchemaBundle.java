@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Generic.Scheduling.Series.Bundle;
 
+import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import jakarta.persistence.*;
 
@@ -8,7 +9,7 @@ import java.util.List;
 
 @Entity
 @Table(name = "work_series_schema_bundle")
-public class WorkSeriesSchemaBundle implements Nameable {
+public class WorkSeriesSchemaBundle implements Nameable, LongIdentifiable {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)

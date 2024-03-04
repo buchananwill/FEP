@@ -28,7 +28,7 @@ public class WorkSeriesBundleItem {
         this.workSeriesSchemaBundle = workSeriesSchemaBundle;
     }
 
-    public WorkSeriesBundleItem() {
+    protected WorkSeriesBundleItem() {
     }
 
     @Override
