@@ -9,13 +9,13 @@ import java.util.*;
 @Entity
 @Table(name = "person_name")
 @Audited
-public class PersonName implements Comparable<PersonName>{
+public class PersonName {
 
     @Id
     @GeneratedValue
     private Long id;
 
-    private String value;
+    private String value = "";
 
     protected PersonName() {
     }
@@ -29,11 +29,7 @@ public class PersonName implements Comparable<PersonName>{
         return value;
     }
 
-    @Override
-    public int compareTo(@NotNull PersonName o) {
-        if (this.equals(o)) return 0;
-        else return this.value.compareTo(o.getValue());
-    }
+
 
     private String getValue() {
         return value;
@@ -55,11 +51,17 @@ public class PersonName implements Comparable<PersonName>{
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof PersonName name1)) return false;
-        return Objects.equals(value, name1.getValue());
+        if (id==null) return Objects.equals(value, name1.getValue());
+        else return id.equals(name1.getId());
+    }
+
+    private Long getId() {
+        return id;
     }
 
     @Override
     public int hashCode() {
+        if (id != null) return id.hashCode();
         return Objects.hash(value);
     }
 }

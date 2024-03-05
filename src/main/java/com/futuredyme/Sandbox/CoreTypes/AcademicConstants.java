@@ -45,7 +45,7 @@ public class AcademicConstants {
     public static final String CHEMISTRY = "Chemistry";
     public static final String CLASSICAL_CIV = "Classical Civ";
     public static final String COMPUTING = "Computing";
-    public static final String DESIGN_AND_T = "Design And T";
+    public static final String DESIGN_AND_T = "Design and T";
     public static final String DRAMA = "Drama";
     public static final String ECONOMICS = "Economics";
     public static final String ENGLISH = "English";
@@ -63,7 +63,7 @@ public class AcademicConstants {
     public static final String MATHS = "Maths";
     public static final String MUSIC = "Music";
     public static final String PE = "PE";
-    public static final String PE_ACADEMIC = "PE as an Option";
+    public static final String PE_AS_AN_OPTION = "PE as an Option";
     public static final String PHILOSOPHY = "Philosophy";
     public static final String PHYSICS = "Physics";
 
@@ -92,7 +92,7 @@ public class AcademicConstants {
             MUSIC,
             MATHS,
             PE,
-            PE_ACADEMIC,
+            PE_AS_AN_OPTION,
             PHILOSOPHY,
             PHYSICS,
             PRIVATE_STUDY,

@@ -111,4 +111,8 @@ public final class XssfReadWrite {
             throw new RuntimeException(e);
         }
     }
+
+    public int countSheets() {
+        return workbook.getNumberOfSheets();
+    }
 }

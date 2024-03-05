@@ -26,6 +26,21 @@ public class Utils {
         return map;
 
     }
+    public static Map<UserRole, List<WorkProjectSeriesSchema>> parseElectives(List<UserRole> userRoleList, List<List<String>> optionShortCodes, KnowledgeLevel knowledgeLevel, Map<UserRole, CarouselOrder> personElectiveRankingMap, Map<String, WorkProjectSeriesSchema> shortCodeShemaMap) {
+        Map<UserRole, List<WorkProjectSeriesSchema>> map = new HashMap<>();
+        int roleCounter = 0;
+        for (UserRole userRole : userRoleList) {
+            CarouselOrder carouselOrder = new CarouselOrder(userRole);
+            optionShortCodes.get(roleCounter).stream().map(shortCodeShemaMap::get).forEach(schema -> new CarouselOrderItem(carouselOrder, schema));
+            personElectiveRankingMap.put(userRole, carouselOrder);
+            List<WorkProjectSeriesSchema> cycleSchemas = carouselOrder.getListOfActiveElectives().stream().map(CarouselOrderItem::getserviceProductSeriesSchema).toList();
+            map.put(userRole, cycleSchemas);
+            roleCounter++;
+        }
+
+        return map;
+
+    }
 
     public static List<Person> generatePersons(int numberOfPersons, RandomNameGenerator randomNameGenerator) {
         if (!randomNameGenerator.isUseEntityMap()) {

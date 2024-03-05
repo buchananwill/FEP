@@ -15,6 +15,9 @@ public class WorkSeriesBundleItem {
     @Column(name = "id", nullable = false)
     private Long id;
 
+    @Column(name = "priority_factor")
+    private Double priorityFactor;
+
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "work_project_series_schema_id", nullable = false)
     private WorkProjectSeriesSchema workProjectSeriesSchema;
@@ -22,6 +25,14 @@ public class WorkSeriesBundleItem {
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "work_series_schema_bundle_id", nullable = false)
     private WorkSeriesSchemaBundle workSeriesSchemaBundle;
+
+    public Double getPriorityFactor() {
+        return priorityFactor;
+    }
+
+    public void setPriorityFactor(Double priorityFactor) {
+        this.priorityFactor = priorityFactor;
+    }
 
     public WorkSeriesBundleItem(WorkSeriesSchemaBundle workSeriesSchemaBundle, WorkProjectSeriesSchema workProjectSeriesSchema) {
         this.workProjectSeriesSchema = workProjectSeriesSchema;

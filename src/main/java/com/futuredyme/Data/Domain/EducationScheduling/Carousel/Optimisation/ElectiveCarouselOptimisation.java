@@ -19,13 +19,20 @@ public class ElectiveCarouselOptimisation {
                 .map(ElectiveCarouselOptimisation::convertElectiveRankingToCourseList)
                 .toList();
 
-        Map<WorkProjectSeriesSchema, CarouselElement<WorkProjectSeriesSchema>> courseCarouselElementMap = courseElectiveList.stream()
-                .flatMap(List::stream)
-                .distinct()
-                .collect(Collectors.toMap(
-                        course -> course,
-                        CarouselElement::new
-                ));
+        Map<WorkProjectSeriesSchema, CarouselElement<WorkProjectSeriesSchema>> courseCarouselElementMap = new HashMap<>();
+        Set<WorkProjectSeriesSchema> uniqueValues = new HashSet<>();
+        for (List<WorkProjectSeriesSchema> workProjectSeriesSchemas : courseElectiveList) {
+            for (WorkProjectSeriesSchema course : workProjectSeriesSchemas) {
+                if (course == null) {
+                    System.out.println("Null again!");
+                }
+                if (uniqueValues.add(course)) {
+                    if (courseCarouselElementMap.put(course, new CarouselElement<>(course)) != null) {
+                        throw new IllegalStateException("Duplicate key");
+                    }
+                }
+            }
+        }
 
         List<LinkedHashSet<CarouselElement<WorkProjectSeriesSchema>>> carouselElementSetList = courseElectiveList.stream().map(courses -> courses.stream().map(courseCarouselElementMap::get).collect(Collectors.toCollection(LinkedHashSet::new))).toList();
 
@@ -60,6 +67,9 @@ public class ElectiveCarouselOptimisation {
             Map<WorkProjectSeriesSchema, CarouselOrderItem> courseElectiveMap = new HashMap<>();
             listOfActiveCarouselOrderItems.forEach(elective -> courseElectiveMap.put(elective.getserviceProductSeriesSchema(), elective));
             List<WorkProjectSeriesSchema> course = carouselElementSequenceMap.get(workProjectSeriesSchemaSet);
+            if (course.stream().anyMatch(Objects::isNull)) {
+                System.out.println("About to error!");
+            }
             for (int i = 0; i < carouselList.size(); i++) {
                 Carousel carousel = carouselList.get(i);
                 carousel.setCarouselOrdinal(i+1);

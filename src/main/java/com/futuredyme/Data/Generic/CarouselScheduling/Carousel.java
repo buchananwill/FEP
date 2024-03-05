@@ -168,7 +168,17 @@ public class Carousel implements Comparable<Carousel>, Nameable {
     }
 
     public CarouselOption getOption(WorkTaskType workTaskType) {
-        return carouselOptions.stream().filter(carouselOption -> carouselOption.getServiceProductCycleSchema().getWorkTaskType().equals(workTaskType)).findFirst().orElseThrow();
+        for (CarouselOption carouselOption : carouselOptions) {
+            WorkProjectSeriesSchema serviceProductCycleSchema = carouselOption.getServiceProductCycleSchema();
+            if (serviceProductCycleSchema== null) {
+                    System.out.println("about to error");
+                    throw new NullPointerException();
+            }
+            if (serviceProductCycleSchema.getWorkTaskType().equals(workTaskType)) {
+                return Optional.of(carouselOption).get();
+            }
+        }
+        return Optional.<CarouselOption>empty().orElseThrow();
     }
 
     public Set<CarouselOption> getOptions() {

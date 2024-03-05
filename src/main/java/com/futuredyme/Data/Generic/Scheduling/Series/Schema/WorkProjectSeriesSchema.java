@@ -10,6 +10,7 @@ import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import jakarta.persistence.*;
+import org.hibernate.annotations.NaturalId;
 import org.hibernate.envers.Audited;
 
 import java.util.*;
@@ -84,7 +85,8 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable {
     private UUID id;
     private String name;
 
-    @Column(name = "short_code", unique = true, length = 2)
+    @NaturalId
+    @Column(name = "short_code", unique = true, length = 4)
     private String shortCode;
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)

@@ -10,6 +10,8 @@ import com.futuredyme.Data.Domain.EducationScheduling.School.CourseCache;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.InteractionBasedValidation;
+import com.futuredyme.Poi.Xssf.CourseSummaryXlsxWriter;
+import com.futuredyme.Poi.Xssf.ShortCodeParser;
 import com.futuredyme.Poi.Xssf.XssfReadWrite;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.JuddPartyConstants;
@@ -26,10 +28,13 @@ import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.*;
+
 
 @Component
 @Profile("init-judd")
 public class JuddCourseGenerator implements CourseCache {
+
 
     private final SessionFactory sessionFactory;
     private final Map<Integer, KnowledgeLevel> integerToAcademicYearMap = new HashMap<>();
@@ -105,6 +110,28 @@ public class JuddCourseGenerator implements CourseCache {
                     }
                 }
             }
+            Optional<ShortCodeParser> shortCodeParser = ShortCodeParser.getInstance("D:\\Coding\\FEP\\Other Resources\\Options short code converter.xlsx");
+
+            if (shortCodeParser.isPresent()) {
+                Map<String, String> shortCodeMap = shortCodeParser.get().getShortCodeMap();
+                for (WorkProjectSeriesSchema schema : allCourses) {
+                        String foundName = schema.getWorkTaskType().getName();
+                    for (String workTaskTypeName : shortCodeMap.keySet()) {
+                        if (foundName.contains(workTaskTypeName)) {
+                            if (foundName.contains("Maths")) {
+                                if (!(workTaskTypeName.contains(FURTHER_MATHS_1) == foundName.contains(FURTHER_MATHS_1))) continue;
+                                if (!(workTaskTypeName.contains(FURTHER_MATHS_2) == foundName.contains(FURTHER_MATHS_2))) continue;
+                            } else if (workTaskTypeName.contains("PE")) {
+                                if (!(workTaskTypeName.contains(PE_AS_AN_OPTION) == foundName.contains(PE_AS_AN_OPTION))) continue;
+                            }
+                                Integer levelOrdinal = schema.getWorkTaskType().getKnowledgeLevel().getLevelOrdinal();
+                                String shortCode = shortCodeMap.get(workTaskTypeName);
+                                String withSuffix = getShortCodeWithSuffix(levelOrdinal, shortCode);
+                                schema.setShortCode(withSuffix);
+                        }
+                    }
+                }
+            }
 
             for (WorkProjectSeriesSchema course : this.allCourses) {
                 try {
@@ -115,6 +142,8 @@ public class JuddCourseGenerator implements CourseCache {
                 }
 
             }
+
+
 
 
             Create.persistEntityList(session, this.carouselMap);
@@ -130,6 +159,10 @@ public class JuddCourseGenerator implements CourseCache {
             throw new RuntimeException(e);
         }
 
+    }
+
+    public static String getShortCodeWithSuffix(Integer levelOrdinal, String shortCode) {
+        return levelOrdinal < 10 ? String.format("%s0%s", shortCode, levelOrdinal) : String.format("%s%s", shortCode, levelOrdinal);
     }
 
     private void compileAllocationMaps() {

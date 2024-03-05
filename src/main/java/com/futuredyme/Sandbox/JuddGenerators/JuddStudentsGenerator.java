@@ -16,6 +16,7 @@ import com.futuredyme.Data.Generic.Roles.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
+import com.futuredyme.Poi.Xssf.OptionsParser;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
 import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
@@ -32,6 +33,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.futuredyme.ServiceLayers.Database.Hibernate.Create.persistEntityList;
@@ -39,6 +41,8 @@ import static com.futuredyme.ServiceLayers.Database.Hibernate.Create.persistEnti
 @Component
 @Profile("init-judd")
 public class JuddStudentsGenerator {
+
+    private static final String optionsFilePath = "D:\\Coding\\FEP\\Other Resources\\Options for Will.xlsx";
 
     private final SessionFactory sessionFactory;
     private final Map<Integer, KnowledgeLevel> yearGroupServiceCategoryMap = new HashMap<>();
@@ -55,6 +59,9 @@ public class JuddStudentsGenerator {
     private int currentYearGroupInit = 0;
 
     private final AtomicInteger formGroupCounter = new AtomicInteger();
+    private OrganizationType yearGroupCohort;
+    private final Map<UserRole, CarouselOrder> personElectiveRankingMap = new HashMap<>();
+    private JuddCourseCacheFromDatabase juddCourses;
 
     public JuddStudentsGenerator(SessionFactory sessionFactory) {
 
@@ -67,7 +74,7 @@ public class JuddStudentsGenerator {
 
 
             OrganizationType studentGroupType = Find.findUniquelyNamedEntityByName(openSession, PartyTypes.STUDENT_USER_ROLE_NAME, OrganizationType.class);
-            OrganizationType yearGroupCohort = Find.findUniquelyNamedEntityByName(openSession, PartyTypes.YEAR_GROUP_COHORT_TYPE_NAME, OrganizationType.class);
+            yearGroupCohort = Find.findUniquelyNamedEntityByName(openSession, PartyTypes.YEAR_GROUP_COHORT_TYPE_NAME, OrganizationType.class);
             PartyRelationshipType yearGroupMembership = Find.findUniquelyNamedEntityByName(openSession, PartyTypes.YEAR_GROUP_MEMBERSHIP_TYPE_NAME, PartyRelationshipType.class);
 
 
@@ -89,17 +96,21 @@ public class JuddStudentsGenerator {
             int numberOfSixthFormPerYear = 200;
 
             Map<Integer, KnowledgeLevel> yearGroupServiceCategoryMap = this.yearGroupServiceCategoryMap;
-            JuddCourseCacheFromDatabase juddCourses = new JuddCourseCacheFromDatabase(workProjectSeriesSchemaList);
+            juddCourses = new JuddCourseCacheFromDatabase(workProjectSeriesSchemaList);
             Map<Integer, Organization> yearGroupCohortMap = this.yearGroupCohortMap;
             List<UserRole> allStudents = this.allStudents;
 
             for (int i = 7; i < 14; i++) {
 
-            yearGroupServiceCategoryMap.put(i,juddCourses.getKnowledgeLevel(i));
+            yearGroupServiceCategoryMap.put(i, juddCourses.getKnowledgeLevel(i));
 
             }
 
             for (int i = 7; i < 14; i++) {
+                if (i == 12) {
+                    getStudentsFromOptionsFile(i, openSession);
+                    continue;
+                }
                 this.currentYearGroupInit = i;
                 int studentCount = i <= 11 ? numberOfPersonsPerYearLowerSchool : numberOfSixthFormPerYear;
                 int entryYear = 2030 - i;
@@ -118,7 +129,6 @@ public class JuddStudentsGenerator {
             // Random Year Subject choices.
             RandomElectiveSubjects randomElectiveSubjects = new RandomElectiveSubjects(juddCourses);
 
-            Map<UserRole, CarouselOrder> personElectiveRankingMap = new HashMap<>();
             /*Map<UserPartyRole, List<ServiceProductCycleSchema>> year9Electives = Utils.randomiseElectives(new ArrayList<>(this.getStudentsInCohort(9)), randomElectiveSubjects, yearGroupServiceCategoryMap.get(9), 5, personElectiveRankingMap);
             for (int i = 10; i < 14; i++) {
                 List<UserPartyRole> userPartyRoleList = new ArrayList<>(this.getStudentsInCohort(i));
@@ -128,6 +138,7 @@ public class JuddStudentsGenerator {
 
             // Returning this to 4 subjects for everyone but year 9. A-Level no longer 5 blocks.
             for (int i = 9; i < 14; i++) {
+                if (i == 12)continue;
                 List<UserRole> userRoleList = new ArrayList<>(this.getStudentsInCohort(i));
                 int howMany = i == 9 ? 5 : 4;
                 Map<UserRole, List<WorkProjectSeriesSchema>> nextElectives = Utils.randomiseElectives(userRoleList, randomElectiveSubjects, yearGroupServiceCategoryMap.get(i), howMany, personElectiveRankingMap);
@@ -155,6 +166,57 @@ public class JuddStudentsGenerator {
 
 
 
+    }
+
+    private void getStudentsFromOptionsFile(int i, Session openSession) {
+        this.currentYearGroupInit = i;
+        Optional<OptionsParser> optionsParserOptional = OptionsParser.getOptionsParser(optionsFilePath);
+        if (optionsParserOptional.isEmpty())
+            return;
+        OptionsParser optionsParser = optionsParserOptional.get();
+
+        int entryYear = 2030 - i;
+        yearGroupCohortMap.put(i, new Organization(PartyTypes.ENTRY_YEAR_COHORT_GROUP_NAME_PREFIX + " " + entryYear, yearGroupCohort));
+
+        Set<String> allParsedShortCodes = new HashSet<>();
+
+        List<Person> studentPersons = new ArrayList<>();
+        List<List<String>> shortCodesList = new ArrayList<>();
+        while (optionsParser.hasNextCellWithWrapping()) {
+            List<String> nameList = new ArrayList<>();
+            for (int j = 0; j < 2; j++) {
+                nameList.add(optionsParser.getNextCellWithWrapping());
+            }
+            List<String> shortCodeList = new ArrayList<>();
+            for (int j = 0; j < 4; j++) {
+                if (optionsParser.hasNextCell()) {
+                    String nextCell = optionsParser.getNextCell();
+                    if (nextCell.equalsIgnoreCase("No")) nextCell = "Ps";
+                    String shortCode = JuddCourseGenerator.getShortCodeWithSuffix(i, nextCell);
+                    shortCodeList.add(shortCode);
+                    allParsedShortCodes.add(shortCode);
+                }
+            }
+            if (!shortCodeList.isEmpty()) {
+                shortCodesList.add(shortCodeList);
+            }
+            Person person = new Person(nameList.get(0), nameList.get(1));
+            studentPersons.add(person);
+        }
+        persistEntityList(openSession, studentPersons);
+        openSession.persist(yearGroupCohortMap.get(i));
+        studentPersons.forEach(this::addStudentToCohort);
+        List<UserRole> userRoleList = studentPersons.stream().map(this::registerStudent).toList();
+        this.generateFormGroups(userRoleList);
+        allStudents.addAll(userRoleList);
+
+        Map<String, WorkProjectSeriesSchema> shortCodeToSchemaMap = juddCourses.getAllCourses().stream().filter(schema -> schema.getWorkTaskType().getKnowledgeLevel().getLevelOrdinal() == i).filter(s -> s.getShortCode() != null).collect(Collectors.toMap(
+                WorkProjectSeriesSchema::getShortCode,
+                Function.identity()
+        ));
+        KnowledgeLevel knowledgeLevel = juddCourses.getKnowledgeLevel(i);
+
+        Map<UserRole, List<WorkProjectSeriesSchema>> userRoleListMap = Utils.parseElectives(userRoleList, shortCodesList, knowledgeLevel, personElectiveRankingMap, shortCodeToSchemaMap);
     }
 
     private void addStudentToCohort(Person person) {

@@ -4,7 +4,6 @@ import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSch
 import jakarta.persistence.*;
 
 import java.util.Objects;
-import java.util.function.Predicate;
 
 /**
  * ServiceProductCycleOrderItem
@@ -99,10 +98,10 @@ public class CarouselOrderItem {
         this.id = id;
     }
 
-    public CarouselOrderItem() {
+    protected CarouselOrderItem() {
     }
 
-    public CarouselOrderItem(WorkProjectSeriesSchema workProjectSeriesSchema, CarouselOrder carouselOrder) {
+    public CarouselOrderItem(CarouselOrder carouselOrder, WorkProjectSeriesSchema workProjectSeriesSchema) {
         setCourse(workProjectSeriesSchema);
         setServiceProductCycleOrder(carouselOrder);
         carouselOrder.getOrderItems().add(this);
