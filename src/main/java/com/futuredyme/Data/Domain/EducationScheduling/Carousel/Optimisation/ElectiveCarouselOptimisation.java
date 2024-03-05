@@ -42,7 +42,7 @@ public class ElectiveCarouselOptimisation {
     private static List<WorkProjectSeriesSchema> convertElectiveRankingToCourseList(CarouselOrder carouselOrder) {
         return carouselOrder.getOrderItems().stream()
                 .filter(CarouselOrderItem::isActive)
-                .map(CarouselOrderItem::getserviceProductSeriesSchema).toList();
+                .map(CarouselOrderItem::getWorkProjectSeriesSchema).toList();
 
     }
 
@@ -65,7 +65,7 @@ public class ElectiveCarouselOptimisation {
             Set<WorkProjectSeriesSchema> workProjectSeriesSchemaSet = new HashSet<>(convertElectiveRankingToCourseList(electiveRanking));
             List<CarouselOrderItem> listOfActiveCarouselOrderItems = electiveRanking.getListOfActiveElectives();
             Map<WorkProjectSeriesSchema, CarouselOrderItem> courseElectiveMap = new HashMap<>();
-            listOfActiveCarouselOrderItems.forEach(elective -> courseElectiveMap.put(elective.getserviceProductSeriesSchema(), elective));
+            listOfActiveCarouselOrderItems.forEach(elective -> courseElectiveMap.put(elective.getWorkProjectSeriesSchema(), elective));
             List<WorkProjectSeriesSchema> course = carouselElementSequenceMap.get(workProjectSeriesSchemaSet);
             if (course.stream().anyMatch(Objects::isNull)) {
                 System.out.println("About to error!");
@@ -117,7 +117,7 @@ public class ElectiveCarouselOptimisation {
 
         Map<CarouselOption, List<CarouselOrderItem>> activeItemsGroupedByCarouselOption = activeItems.stream().collect(Collectors.groupingBy(CarouselOrderItem::getCarouselOption));
 
-        Map<WorkProjectSeriesSchema, List<CarouselOrderItem>> activeItemsGroupedBySchema = activeItems.stream().collect(Collectors.groupingBy(CarouselOrderItem::getserviceProductSeriesSchema));
+        Map<WorkProjectSeriesSchema, List<CarouselOrderItem>> activeItemsGroupedBySchema = activeItems.stream().collect(Collectors.groupingBy(CarouselOrderItem::getWorkProjectSeriesSchema));
 
         // TODO Turn this hack into a user-triggered choice. We need Art and DT to be on the same Carousel for the Judd schema to work.
 //        if (knowledgeLevel.getLevelOrdinal() >= 12) {

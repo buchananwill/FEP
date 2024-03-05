@@ -18,7 +18,7 @@ public class Utils {
             CarouselOrder carouselOrder = randomElectiveSubjects.getControlledRandomElectives(howMany, knowledgeLevel, userRole);
             carouselOrder.setServiceUser(userRole);
             personElectiveRankingMap.put(userRole, carouselOrder);
-            List<WorkProjectSeriesSchema> cycleSchemas = carouselOrder.getListOfActiveElectives().stream().map(CarouselOrderItem::getserviceProductSeriesSchema).toList();
+            List<WorkProjectSeriesSchema> cycleSchemas = carouselOrder.getListOfActiveElectives().stream().map(CarouselOrderItem::getWorkProjectSeriesSchema).toList();
 
             map.put(userRole, cycleSchemas);
         }
@@ -33,7 +33,7 @@ public class Utils {
             CarouselOrder carouselOrder = new CarouselOrder(userRole);
             optionShortCodes.get(roleCounter).stream().map(shortCodeShemaMap::get).forEach(schema -> new CarouselOrderItem(carouselOrder, schema));
             personElectiveRankingMap.put(userRole, carouselOrder);
-            List<WorkProjectSeriesSchema> cycleSchemas = carouselOrder.getListOfActiveElectives().stream().map(CarouselOrderItem::getserviceProductSeriesSchema).toList();
+            List<WorkProjectSeriesSchema> cycleSchemas = carouselOrder.getListOfActiveElectives().stream().map(CarouselOrderItem::getWorkProjectSeriesSchema).toList();
             map.put(userRole, cycleSchemas);
             roleCounter++;
         }

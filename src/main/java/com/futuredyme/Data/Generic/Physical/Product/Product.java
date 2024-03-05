@@ -43,7 +43,7 @@ public class Product implements ClosureNode<Product, ProductClosure>, Nameable {
     private ProductType productType;
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductClosure> closuresAsParent = new ArrayList<>();
-    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductClosure> closuresAsChild = new ArrayList<>();
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ProductComponent> productComponents = new LinkedHashSet<>();
@@ -66,6 +66,7 @@ public class Product implements ClosureNode<Product, ProductClosure>, Nameable {
     public Product(String name, ProductType productType) {
         this.name = name;
         this.productType = productType;
+        closureManager.addRecursiveRelationship();
     }
 
     public Double getLength() {
@@ -140,7 +141,7 @@ public class Product implements ClosureNode<Product, ProductClosure>, Nameable {
 
     @Override
     public List<ProductClosure> getAllClosures() {
-        return null;
+        return closureManager.getAllClosures();
     }
 
     @Override
@@ -204,8 +205,20 @@ public class Product implements ClosureNode<Product, ProductClosure>, Nameable {
         this.id = id;
     }
 
-    @PrePersist
-    public void prePersist() {
 
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Product product)) return false;
+        if (id != null && product.getId() != null) return Objects.equals(id, product.getId());
+        if (productCode != null && product.getProductCode() != null) return
+                Objects.equals(productCode, product.getProductCode());
+        if (name != null &&  product.getName() != null) return Objects.equals(name, product.getName());
+        return product.hashCode() == hashCode();
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, productCode, name);
     }
 }

@@ -20,9 +20,11 @@ import org.springframework.transaction.PlatformTransactionManager;
 import javax.sql.DataSource;
 import java.util.Properties;
 
+import static com.futuredyme.ServiceLayers.Controllers.Generic.PartyController.UPDATE_ACADEMIC;
+
 
 @Configuration
-@Profile(value = {"update-workshop", "update-academic", "multiThreadBuild"})
+@Profile(value = {"update-workshop", UPDATE_ACADEMIC, "multiThreadBuild"})
 public class LocalSessionFactoryConfig {
 
     private static final String DATABASE_URL = System.getenv("DB_URL");

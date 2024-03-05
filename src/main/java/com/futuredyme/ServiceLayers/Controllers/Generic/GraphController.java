@@ -16,9 +16,11 @@ import org.springframework.web.bind.annotation.*;
 import java.util.*;
 import java.util.function.Function;
 
+import static com.futuredyme.ServiceLayers.Controllers.Generic.PartyController.UPDATE_ACADEMIC;
+
 @org.springframework.web.bind.annotation.RestController
 @RequestMapping("api/graphs")
-@Profile("update-academic")
+@Profile(UPDATE_ACADEMIC)
 public class GraphController {
 
 

@@ -136,7 +136,7 @@ public class CarouselOrderItem {
         this.carouselOrder = carouselOrder;
     }
 
-    public WorkProjectSeriesSchema getserviceProductSeriesSchema() {
+    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
         return workProjectSeriesSchema;
     }
 
@@ -164,7 +164,7 @@ public class CarouselOrderItem {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof CarouselOrderItem that)) return false;
-        return Objects.equals(carouselOrder, that.getCarouselOrder()) && Objects.equals(workProjectSeriesSchema, that.getserviceProductSeriesSchema());
+        return Objects.equals(carouselOrder, that.getCarouselOrder()) && Objects.equals(workProjectSeriesSchema, that.getWorkProjectSeriesSchema());
     }
 
     @Override

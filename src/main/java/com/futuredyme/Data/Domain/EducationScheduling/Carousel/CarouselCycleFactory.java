@@ -59,7 +59,7 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
         return carousel.getCarouselCourses().stream()
                         .filter(serviceProductSeriesSchema -> carousel.getSubscribers().stream()
                                 .anyMatch(carouselOrderItem -> carouselOrderItem.isActive() && carouselOrderItem
-                                        .getserviceProductSeriesSchema().equals(serviceProductSeriesSchema)));
+                                        .getWorkProjectSeriesSchema().equals(serviceProductSeriesSchema)));
 
     }
 

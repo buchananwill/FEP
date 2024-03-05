@@ -8,8 +8,10 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Profile;
 import org.springframework.orm.hibernate5.LocalSessionFactoryBean;
 
+import static com.futuredyme.ServiceLayers.Controllers.Generic.PartyController.UPDATE_ACADEMIC;
+
 @Configuration
-@Profile("update-academic")
+@Profile(UPDATE_ACADEMIC)
 public class HibernateDataUpdateConfig {
 
 //    @Bean

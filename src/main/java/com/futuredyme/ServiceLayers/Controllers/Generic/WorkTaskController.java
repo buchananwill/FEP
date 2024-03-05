@@ -12,7 +12,7 @@ import java.util.List;
 
 @org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api/workTasks")
-//@Profile("update-academic")
+//@Profile(UPDATE_ACADEMIC)
 public class WorkTaskController {
 
 

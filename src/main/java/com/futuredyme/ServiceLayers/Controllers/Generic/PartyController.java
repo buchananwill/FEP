@@ -11,9 +11,10 @@ import java.util.List;
 
 @org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api/parties")
-@Profile("update-academic")
+@Profile(PartyController.UPDATE_ACADEMIC)
 public class PartyController {
 
+    public static final String UPDATE_ACADEMIC = "update-academic";
     private final OrganizationRepository organizationRepository;
 
     public PartyController(OrganizationRepository organizationRepository) {

@@ -86,7 +86,7 @@ public class ElectiveService {
     @NotNull
     private static Set<UUID> getSchemaUuidSet(List<CarouselOrderItem> electiveRankingsFromUserRoleIds) {
         return electiveRankingsFromUserRoleIds.stream()
-                .map(CarouselOrderItem::getserviceProductSeriesSchema)
+                .map(CarouselOrderItem::getWorkProjectSeriesSchema)
                 .map(WorkProjectSeriesSchema::getId)
                 .collect(Collectors.toSet());
     }

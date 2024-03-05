@@ -2,15 +2,16 @@ package com.futuredyme.Data.Generic.Physical.Product;
 
 import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
 import jakarta.persistence.*;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * <strong>ProductClosure</strong> maps the development of one product from another.
  * */
 @Entity
 @Table(name = "product_closure", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_product_closure_child_id", columnNames = {"child_id", "depth"}),
         @UniqueConstraint(name = "uc_product_closure_parent_id", columnNames = {"parent_id", "child_id"})
 })
 public class ProductClosure implements Closure<Product, ProductClosure> {
@@ -28,12 +29,24 @@ public class ProductClosure implements Closure<Product, ProductClosure> {
     private Product child;
 
     @Column(name = "depth", nullable = false)
-    private Integer depth;
+    private Integer depth = 0;
+
+    @Column(name = "weighting")
+    private Float weighting = 1F;
+
+    @Override
+    public Float getWeighting() {
+        return weighting;
+    }
+
+    public void setWeighting(Float weighting) {
+        this.weighting = weighting;
+    }
 
     public ProductClosure() {
     }
 
-    public ProductClosure(Product parent, Product child, Integer depth) {
+    public ProductClosure(@NotNull Product parent,@NotNull Product child, Integer depth) {
         this.parent = parent;
         this.child = child;
         this.depth = depth;
@@ -43,10 +56,7 @@ public class ProductClosure implements Closure<Product, ProductClosure> {
         return depth;
     }
 
-    @Override
-    public Float getWeighting() {
-        return 1F;
-    }
+
 
     public void setDepth(Integer depth) {
         this.depth = depth;
@@ -81,6 +91,16 @@ public class ProductClosure implements Closure<Product, ProductClosure> {
         return List.of(parent, child);
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof ProductClosure that)) return false;
+        if (id != null && that.getId() != null) return Objects.equals(id, that.getId());
+        return Objects.equals(parent, that.getParent()) && Objects.equals(child, that.getChild());
+    }
 
-
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, parent, child);
+    }
 }
