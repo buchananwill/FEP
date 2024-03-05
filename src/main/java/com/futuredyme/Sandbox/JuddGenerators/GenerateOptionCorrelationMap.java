@@ -90,7 +90,7 @@ public class GenerateOptionCorrelationMap {
         List<Product> products = new ArrayList<>(schemaToProduct.values());
 
         for (CarouselOrder carouselOrder : orderToItemsMap.keySet()) {
-            List<CarouselOrderItem> carouselOrderItems1 = orderToItemsMap.get(carouselOrder);
+            Set<WorkProjectSeriesSchema> collect = orderToItemsMap.get(carouselOrder).stream().map(CarouselOrderItem::getWorkProjectSeriesSchema).collect(Collectors.toSet());
             CartesianProduct<Product> productCartesianProduct = new CartesianProduct<>(List.of(products, products));
             while (productCartesianProduct.hasNextList()) {
                 List<Product> nextList = productCartesianProduct.getNextList();
@@ -103,13 +103,16 @@ public class GenerateOptionCorrelationMap {
                 Product product1 = nextList.get(0);
                 Product product2 = nextList.get(1);
                 HashSet<WorkProjectSeriesSchema> workProjectSeriesSchemas = productToSchemaDiversityMap.get(product1);
-                WorkProjectSeriesSchema schema = productWorkProjectSeriesSchemaHashMap.get(product2);
-                if (workProjectSeriesSchemas == null || !workProjectSeriesSchemas.contains(schema)) continue;
+                WorkProjectSeriesSchema schemaOf2 = productWorkProjectSeriesSchemaHashMap.get(product2);
+                WorkProjectSeriesSchema schemaOf1 = productWorkProjectSeriesSchemaHashMap.get(product1);
+                if (workProjectSeriesSchemas == null || !workProjectSeriesSchemas.contains(schemaOf2)) continue;
                 if (!product1.equals(product2)) {
                     if (productProductClosureMap.get(product1).get(product2) != null){
                         productProductClosureMap.get(product1).computeIfPresent(product2, (k, v) -> {
-                            v.setWeighting(v.getWeighting() + 1F);
-                            return v;
+                            if (collect.contains(schemaOf1) && collect.contains(schemaOf2)) {
+                                v.setWeighting(v.getWeighting() + 1F);
+                            }
+                                return v;
                         });
                     } else {
                         product2.attachToParent(product1);

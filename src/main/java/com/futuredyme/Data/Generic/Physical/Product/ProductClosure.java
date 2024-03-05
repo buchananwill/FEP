@@ -29,7 +29,7 @@ public class ProductClosure implements Closure<Product, ProductClosure> {
     private Product child;
 
     @Column(name = "depth", nullable = false)
-    private Integer depth = 0;
+    private Integer depth;
 
     @Column(name = "weighting")
     private Float weighting = 1F;
@@ -43,7 +43,7 @@ public class ProductClosure implements Closure<Product, ProductClosure> {
         this.weighting = weighting;
     }
 
-    public ProductClosure() {
+    protected ProductClosure() {
     }
 
     public ProductClosure(@NotNull Product parent,@NotNull Product child, Integer depth) {
