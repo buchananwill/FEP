@@ -43,6 +43,11 @@ public class WorkProjectSeriesSchemaController {
         return ResponseEntity.ok(workProjectSeriesSchemaService.createEntities(schemaDtos));
     }
 
+    @PostMapping("/byIdList")
+    public ResponseEntity<List<WorkProjectSeriesSchemaDto>> getSchemas(@RequestBody List<String> uuidStringList) {
+        return ResponseEntity.ok(workProjectSeriesSchemaService.getSchemasByIdList(uuidStringList));
+    }
+
     @PutMapping
     public ResponseEntity<List<WorkProjectSeriesSchemaDto>> updateSchemas(@RequestBody List<WorkProjectSeriesSchemaDto> schemaDtos) {
         return ResponseEntity.ok(workProjectSeriesSchemaService.updateSchemasTransactionally(schemaDtos));
@@ -59,10 +64,15 @@ public class WorkProjectSeriesSchemaController {
         List<WorkSeriesBundleDeliveryDto> list = workProjectSeriesSchemaService.postDeliveries(deliveryList);
         return ResponseEntity.ok(list);
     }
+    @GetMapping(value = "/deliveries/organizationType/{typeName}")
+    public ResponseEntity<List<WorkSeriesBundleDeliveryDto>> postDeliveries(@PathVariable String typeName) {
+        List<WorkSeriesBundleDeliveryDto> list = workProjectSeriesSchemaService.getDeliveriesByOrgTypeName(typeName);
+        return ResponseEntity.ok(list);
+    }
 
     @PostMapping(value ="/bundles/schema-id-list")
     public ResponseEntity<List<WorkSeriesSchemaBundleLeanDto>> getByWorkProjectSeriesSchemaId(@RequestBody List<String> schemaIdList) {
-        List<WorkSeriesSchemaBundleLeanDto> schemaBundleLeanDtos = workProjectSeriesSchemaService.getByWorkProjectSeriesSchemaId(schemaIdList);
+        List<WorkSeriesSchemaBundleLeanDto> schemaBundleLeanDtos = workProjectSeriesSchemaService.getBundlesByWorkProjectSeriesSchemaId(schemaIdList);
         return ResponseEntity.ok(schemaBundleLeanDtos);
     }
 

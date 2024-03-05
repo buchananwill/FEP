@@ -1,6 +1,7 @@
 package com.futuredyme.ServiceLayers.Dto.Generic;
 
 import com.futuredyme.Data.Generic.Party.OrganizationType;
+import com.futuredyme.ServiceLayers.Dto.Interfaces.NodeDtoWrapper;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
@@ -10,7 +11,7 @@ import java.util.Objects;
  * DTO for {@link OrganizationType}
  */
 @GenerateZodSchema
-public class OrganizationTypeDto implements Serializable {
+public class OrganizationTypeDto implements Serializable, NodeDtoWrapper<OrganizationType, OrganizationTypeDto> {
     private final Long id;
     private final String name;
 
@@ -46,5 +47,17 @@ public class OrganizationTypeDto implements Serializable {
         return getClass().getSimpleName() + "(" +
                 "name = " + name + ", " +
                 "getId = " + id + ")";
+    }
+
+    @Override
+    public OrganizationTypeDto unWrapNode() {
+        return this;
+    }
+
+    public static OrganizationTypeDto extract(OrganizationType organizationType) {
+        return new OrganizationTypeDto(
+                organizationType.getId(),
+                organizationType.getName()
+        );
     }
 }

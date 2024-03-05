@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers.Services.Generic;
 
 import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
+import com.futuredyme.Data.Generic.MetaData.Types.OrganizationTypeClosure;
 import com.futuredyme.ServiceLayers.Dto.Generic.ClosureDto;
 import com.futuredyme.ServiceLayers.Dto.Interfaces.NodeDtoWrapper;
 import com.futuredyme.ServiceLayers.Dto.Generic.DataNode;
@@ -11,10 +12,11 @@ import org.jetbrains.annotations.NotNull;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class GraphDtoBuilder<N extends ClosureNode<N, C>, C extends Closure<N, C>, W extends NodeDtoWrapper<N, W>> {
-    public GraphDto<W> getGraphDto(ClosureNode<N, C> rootNode, Function<N, W> dtoMapper) {
-        Set<N> allNodes = rootNode.getAllNodes();
+    public GraphDto<W> getGraphDto(Collection<N> nodes, Function<N, W> dtoMapper) {
+        Set<N> allNodes = new HashSet<>(nodes);
         Set<C> allClosures = allNodes.stream().map(ClosureNode::getAllClosures).flatMap(List::stream).collect(Collectors.toSet());
         List<ClosureDto> closureDtoList = allClosures.stream().map(ClosureDto::extractWithLongId).toList();
         List<W> nodeDtoWrapperList = allNodes.stream().map(dtoMapper).toList();
@@ -49,4 +51,31 @@ public class GraphDtoBuilder<N extends ClosureNode<N, C>, C extends Closure<N, C
         );
         return depthFromRootMap;
     }
+
+    public Stream<C> getTypeClosureList(N parent, Integer depth, String depthOp){
+        Stream<C> stream = parent.getClosuresAsParent().stream();
+        switch (depthOp) {
+            case ">" -> {
+                return stream.filter(c -> c.getDepth() > depth);
+            }
+            case ">=" -> {
+                return stream.filter(c -> c.getDepth() >= depth);
+            }
+            case "<" -> {
+                return stream.filter(c -> c.getDepth() < depth);
+            }
+            case "<=" -> {
+                return stream.filter(c -> c.getDepth() <= depth);
+            }
+            case "=" -> {
+                return stream.filter(c -> c.getDepth().equals(depth));
+            }
+            case "!=" -> {
+                return stream.filter(c -> !c.getDepth().equals(depth));
+            }
+            default -> throw new IllegalArgumentException("Unsupported depth operation: " + depthOp);
+        }
+    }
+
+
 }

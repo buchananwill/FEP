@@ -51,6 +51,7 @@ public class Organization extends Party implements ClosureNode<Organization, Org
      * */
     public Organization(String name) {
         this.name = name;
+        closureManager.addRecursiveRelationship();
     }
 
     @Override

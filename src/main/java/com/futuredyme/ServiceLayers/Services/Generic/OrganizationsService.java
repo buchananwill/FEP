@@ -1,65 +1,72 @@
 package com.futuredyme.ServiceLayers.Services.Generic;
 
-import com.futuredyme.Data.Generic.Interfaces.Identifiable;
-import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.OrganizationRelationship;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.OrganizationRelationshipRepository;
+import com.futuredyme.Data.Generic.MetaData.Types.OrganizationTypeClosure;
 import com.futuredyme.Data.Generic.Party.Organization;
 import com.futuredyme.Data.Generic.Party.OrganizationType;
 import com.futuredyme.Data.Generic.Party.OrganizationTypeRepository;
 import com.futuredyme.ServiceLayers.Database.Repositories.OrganizationRepository;
+import com.futuredyme.ServiceLayers.Database.Repositories.OrganizationTypeClosureRepository;
 import com.futuredyme.ServiceLayers.Dto.Generic.*;
-import org.jetbrains.annotations.NotNull;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
-public class GraphService {
-
-    public static final Long TRANSIENT_NODE_OFFSET = (long) Math.pow(2, 50);
+public class OrganizationsService {
 
     private final OrganizationRepository organizationRepository;
 
     private final OrganizationTypeRepository organizationTypeRepository;
 
     private final OrganizationRelationshipRepository organizationRelationshipRepository;
+    private final OrganizationTypeClosureRepository organizationTypeClosureRepository;
 
-    public GraphService(OrganizationRepository organizationRepository, OrganizationTypeRepository organizationTypeRepository, OrganizationRelationshipRepository organizationRelationshipRepository) {
+    public OrganizationsService(OrganizationRepository organizationRepository, OrganizationTypeRepository organizationTypeRepository, OrganizationRelationshipRepository organizationRelationshipRepository,
+                                OrganizationTypeClosureRepository organizationTypeClosureRepository) {
         this.organizationRepository = organizationRepository;
         this.organizationTypeRepository = organizationTypeRepository;
         this.organizationRelationshipRepository = organizationRelationshipRepository;
+        this.organizationTypeClosureRepository = organizationTypeClosureRepository;
     }
 
     @Transactional
+    public GraphDto<OrganizationDto> getGraphDto(Long organizationTypeId) {
+        List<Organization> organization = organizationRepository.findByOrganizationType_Id(organizationTypeId);
+        return GraphFunctions.getOrganizationDtoGraphDto(organization);
+    }
+    @Transactional
+    public GraphDto<OrganizationDto> getGraphDto(String organizationTypeName) {
+        List<Organization> organization = organizationRepository.findByOrganizationType_Name(organizationTypeName);
+        return GraphFunctions.getOrganizationDtoGraphDto(organization);
+    }
+    @Transactional
     public GraphDto<OrganizationDto> getGraphDto() {
-        Organization organization = organizationRepository.findByName("All Classes").orElseThrow(NoSuchElementException::new);
-        return getOrganizationDtoGraphDto(organization);
+        List<Organization> organizations = organizationRepository.findAll();
+        return GraphFunctions.getOrganizationDtoGraphDto(organizations);
     }
 
-    private static GraphDto<OrganizationDto> getOrganizationDtoGraphDto(Organization organization) {
-        Function<Organization, OrganizationDto> dtoMapper = OrganizationDto::extract;
-        GraphDtoBuilder<Organization, OrganizationRelationship, OrganizationDto> organizationGraphBuilder = new GraphDtoBuilder<>();
-        return organizationGraphBuilder.getGraphDto(organization, dtoMapper);
-    }
 
     @Transactional
     public GraphDto<OrganizationDto> putGraphDto(GraphDto<OrganizationDto> organizationGraphDto) {
-        Map<Boolean, List<OrganizationDto>> partitionByIsNotTransient = organizationGraphDto.nodes().stream().map(DataNode::data).collect(Collectors.partitioningBy(dto -> dto.getId() < TRANSIENT_NODE_OFFSET));
+        Map<Boolean, List<OrganizationDto>> partitionByIsNotTransient = organizationGraphDto.nodes().stream().map(DataNode::data).collect(Collectors.partitioningBy(dto -> dto.getId() < GraphFunctions.TRANSIENT_NODE_OFFSET));
         List<ClosureDto> closureDtos = organizationGraphDto.closureDtos().stream().filter(closure -> closure.getValue() == 1).toList();
         HashSet<ClosureDto> closureDtosSet = new HashSet<>(closureDtos);
         List<OrganizationDto> organizationDtos = partitionByIsNotTransient.get(true);
-        List<Long> organizationIds = getIds(organizationDtos);
-        Map<Long, OrganizationDto> alreadyExistingEntitiesIdMap = mapIdsToEntities(organizationDtos);
-        List<Long> closureIds = getIds(closureDtos);
+        List<Long> organizationIds = GraphFunctions.getIds(organizationDtos);
+        Map<Long, OrganizationDto> alreadyExistingEntitiesIdMap = GraphFunctions.mapIdsToEntities(organizationDtos);
+        List<Long> closureIds = GraphFunctions.getIds(closureDtos);
         List<Organization> alreadyExistingNodes = organizationRepository.findAllById(organizationIds);
         List<OrganizationRelationship> relationships = alreadyExistingNodes.stream().map(Organization::detachFromParents).flatMap(List::stream).toList();
         organizationRelationshipRepository.deleteAll(relationships);
         List<OrganizationDto> unPersistedNodes = partitionByIsNotTransient.get(false);
-        List<Long> transientIds = getIds(unPersistedNodes);
+        List<Long> transientIds = GraphFunctions.getIds(unPersistedNodes);
         List<Long> typeIds = unPersistedNodes.stream().map(OrganizationDto::getOrganizationType).map(OrganizationTypeDto::getId).distinct().toList();
         Map<Long, OrganizationType> organizationTypeMap = organizationTypeRepository.findAllById(typeIds).stream().collect(Collectors.toMap(
                 OrganizationType::getId,
@@ -74,12 +81,12 @@ public class GraphService {
         List<Organization> organizations = new ArrayList<>(alreadyExistingNodes);
         organizations.addAll(newOrganizations);
 
-        Map<Long, Organization> idToOrganizationMap = mapIdsToEntities(organizations);
+        Map<Long, Organization> idToOrganizationMap = GraphFunctions.mapIdsToEntities(organizations);
         for (ClosureDto closureDto : closureDtos) {
             Long source = closureDto.getSource();
             Long target = closureDto.getTarget();
-            Organization sourceNonNull = getEntityNonNull(idToOrganizationMap, source, transientIds, newOrganizations);
-            Organization targetNonNull = getEntityNonNull(idToOrganizationMap, target, transientIds, newOrganizations);
+            Organization sourceNonNull = GraphFunctions.getEntityNonNull(idToOrganizationMap, source, transientIds, newOrganizations);
+            Organization targetNonNull = GraphFunctions.getEntityNonNull(idToOrganizationMap, target, transientIds, newOrganizations);
             sourceNonNull.attachToParent(targetNonNull);
                 closureDtosSet.remove(closureDto);
             }
@@ -97,28 +104,8 @@ public class GraphService {
 
         organizationRepository.saveAllAndFlush(organizations);
         Organization organizationRoot = organizations.stream().sorted(Comparator.comparingInt(n -> n.getClosuresAsChild().size())).toList().get(0);
-        return getOrganizationDtoGraphDto(organizationRoot);
+        return GraphFunctions.getOrganizationDtoGraphDto(organizations);
 
-    }
-
-    public static <T extends LongIdentifiable> List<Long> getIds(List<T> elementsWithLongIds) {
-        return elementsWithLongIds.stream().map(LongIdentifiable::getId).distinct().toList();
-    }
-
-    @NotNull
-    public static <T extends Identifiable<I>, I> Map<I, T> mapIdsToEntities(List<T> allById) {
-        return allById.stream().collect(Collectors.toMap(
-                T::getId,
-                Function.identity()
-        ));
-    }
-
-    @NotNull
-    private static <T extends LongIdentifiable> T getEntityNonNull(Map<Long, T> idToOrganizationMap, Long source, List<Long> transientIds, List<T> newEntities) {
-        return Optional.ofNullable(idToOrganizationMap.get(source)).orElseGet(() -> {
-            int unsavedNodeIndex = transientIds.indexOf(source);
-            return newEntities.get(unsavedNodeIndex);
-        });
     }
 
     @Transactional
@@ -131,4 +118,22 @@ public class GraphService {
     public void deleteLinks(List<Long> linkIds) {
         organizationRelationshipRepository.deleteAllById(linkIds);
     }
+
+
+
+    @Transactional
+    public List<OrganizationTypeDto> getTypesWithDepthCondition(Long parentTypeId, Optional<Integer> depth, String depthOp) {
+        Optional<OrganizationType> byId = organizationTypeRepository.findById(parentTypeId);
+        if (byId.isEmpty()) return new ArrayList<>();
+        OrganizationType organizationType = byId.get();
+        Stream<OrganizationTypeClosure> closureStream;
+        GraphDtoBuilder<OrganizationType, OrganizationTypeClosure, OrganizationTypeDto> ncwGraphDtoBuilder = new GraphDtoBuilder<>();
+        if (depth.isEmpty()) {
+            closureStream = organizationType.getClosuresAsParent().stream();
+        } else {
+            closureStream = ncwGraphDtoBuilder.getTypeClosureList(organizationType, depth.get(), depthOp);
+        }
+        return closureStream.map(OrganizationTypeClosure::getChild).map(OrganizationTypeDto::extract).toList();
+    }
+
 }
