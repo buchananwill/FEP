@@ -2,7 +2,6 @@ package com.futuredyme.Data.Generic.Party;
 
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
@@ -64,4 +63,10 @@ public class PersonName {
         if (id != null) return id.hashCode();
         return Objects.hash(value);
     }
+
+    public enum PersonNameStrategy {
+        FAMILY_NAME_FIRST_PERSONAL_NAME_SECOND,
+        PERSONAL_NAME_FIRST_FAMILY_NAME_LAST
+    }
 }
+

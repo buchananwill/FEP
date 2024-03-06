@@ -121,9 +121,8 @@ public class Organization extends Party implements ClosureNode<Organization, Org
         return name;
     }
     
-    public Organization setName(String name) {
+    public void setName(String name) {
         this.name = name;
-        return this;
     }
 
     @Override

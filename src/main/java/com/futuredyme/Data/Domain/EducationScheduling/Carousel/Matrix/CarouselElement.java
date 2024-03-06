@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Domain.EducationScheduling.Carousel.Optimisation;
+package com.futuredyme.Data.Domain.EducationScheduling.Carousel.Matrix;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;

@@ -18,6 +18,18 @@ public class Person extends Party {
     @OrderBy("nameOrdinal")
     private List<PersonNameJoin> personNameJoins = new ArrayList<>();
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "person_name_splitting_strategy", nullable = false)
+    private PersonName.PersonNameStrategy personNameStrategy = PersonName.PersonNameStrategy.FAMILY_NAME_FIRST_PERSONAL_NAME_SECOND;
+
+    public PersonName.PersonNameStrategy getPersonNameStrategy() {
+        return personNameStrategy;
+    }
+
+    public void setPersonNameStrategy(PersonName.PersonNameStrategy personNameStrategy) {
+        this.personNameStrategy = personNameStrategy;
+    }
+
     public Person(PersonName personalName, PersonName familyName) {
         personNameJoins.add(new PersonNameJoin(familyName, this, 0));
         personNameJoins.add(new PersonNameJoin(personalName, this, 1));
@@ -48,6 +60,27 @@ public class Person extends Party {
 
     public String getName() {
         return getPersonalAndFamilyNames();
+    }
+
+    @Override
+    public void setName(String name) {
+        String[] split = name.split(",");
+        String personalName = null;
+        String familyName = null;
+        switch (personNameStrategy) {
+            case PERSONAL_NAME_FIRST_FAMILY_NAME_LAST -> {
+                personalName = split[0];
+                familyName = split[split.length-1];
+            }
+            case FAMILY_NAME_FIRST_PERSONAL_NAME_SECOND ->{
+                personalName = split[1];
+                familyName = split[0];
+            }
+
+        }
+                List<PersonNameJoin> currentPersonNameJoins = getPersonNameJoins();
+                currentPersonNameJoins.get(0).setPersonName(new PersonName(personalName));
+                currentPersonNameJoins.get(1).setPersonName(new PersonName(familyName));
     }
 
     public String getPersonalAndFamilyNames() {

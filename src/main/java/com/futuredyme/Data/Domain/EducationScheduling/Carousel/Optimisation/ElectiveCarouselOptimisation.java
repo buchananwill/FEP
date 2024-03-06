@@ -1,5 +1,9 @@
 package com.futuredyme.Data.Domain.EducationScheduling.Carousel.Optimisation;
 
+import com.futuredyme.Data.Domain.EducationScheduling.Carousel.Matrix.AbstractCarouselMatrix;
+import com.futuredyme.Data.Domain.EducationScheduling.Carousel.Matrix.CarouselElement;
+import com.futuredyme.Data.Domain.EducationScheduling.Carousel.Matrix.CarouselMatrix;
+import com.futuredyme.Data.Domain.EducationScheduling.Carousel.Matrix.GraphAffinityCarouselMatrix;
 import com.futuredyme.Data.Generic.CarouselScheduling.*;
 import com.futuredyme.Data.Generic.Roles.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
@@ -9,12 +13,13 @@ import com.futuredyme.ServiceLayers.Services.Academic.StudentService;
 import org.hibernate.Session;
 
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.futuredyme.ServiceLayers.Database.Hibernate.Create.persistEntityList;
 
 public class ElectiveCarouselOptimisation {
-    public static LeanCarouselOptionMatrix<WorkProjectSeriesSchema> convertElectiveRankingsToMatrix(List<CarouselOrder> carouselOrderList, Integer electiveCarouselLength) {
+    public static CarouselMatrix<WorkProjectSeriesSchema> convertElectiveRankingsToMatrix(List<CarouselOrder> carouselOrderList, Integer electiveCarouselLength) {
         List<List<WorkProjectSeriesSchema>> courseElectiveList = carouselOrderList.stream()
                 .map(ElectiveCarouselOptimisation::convertElectiveRankingToCourseList)
                 .toList();
@@ -34,9 +39,22 @@ public class ElectiveCarouselOptimisation {
             }
         }
 
+
         List<LinkedHashSet<CarouselElement<WorkProjectSeriesSchema>>> carouselElementSetList = courseElectiveList.stream().map(courses -> courses.stream().map(courseCarouselElementMap::get).collect(Collectors.toCollection(LinkedHashSet::new))).toList();
 
-        return new LeanCarouselOptionMatrix<>(new HashSet<>(courseCarouselElementMap.values()), electiveCarouselLength, carouselElementSetList);
+        HashSet<CarouselElement<WorkProjectSeriesSchema>> carouselElements = new HashSet<>(courseCarouselElementMap.values());
+        Map<CarouselElement<WorkProjectSeriesSchema>, Integer> carouselElementIntegerMap = carouselElements.stream().collect(Collectors.toMap(
+                Function.identity(),
+                cElement -> Math.round(cElement.getMappedElement().getUserToProviderRatio())
+        ));
+
+        GraphAffinityCarouselMatrix instance = AbstractCarouselMatrix.Factory.getInstance(GraphAffinityCarouselMatrix.class, carouselElements, electiveCarouselLength, carouselElementSetList, carouselElementIntegerMap);
+
+        GraphAffinityCarouselMatrix<WorkProjectSeriesSchema> instance1 = instance;
+
+        return instance1;
+
+//        return new GraphAffinityCarouselMatrix<>(carouselElements, electiveCarouselLength, carouselElementSetList, carouselElementIntegerMap);
     }
 
     private static List<WorkProjectSeriesSchema> convertElectiveRankingToCourseList(CarouselOrder carouselOrder) {
@@ -46,7 +64,7 @@ public class ElectiveCarouselOptimisation {
 
     }
 
-    public static List<Carousel> assignElectivesToCarousel(LeanCarouselOptionMatrix<WorkProjectSeriesSchema> matrix, List<CarouselOrder> carouselOrderList, KnowledgeLevel knowledgeLevel) {
+    public static List<Carousel> assignElectivesToCarousel(CarouselMatrix<WorkProjectSeriesSchema> matrix, List<CarouselOrder> carouselOrderList, KnowledgeLevel knowledgeLevel) {
         CarouselGroup carouselGroup = new CarouselGroup(UUID.randomUUID());
         carouselGroup.setName("Year " + knowledgeLevel.getLevelOrdinal());
         List<Carousel> carouselList = matrix.getFullGroupingsList().stream().map(list -> list.stream()
@@ -91,13 +109,13 @@ public class ElectiveCarouselOptimisation {
                 .mapToInt(order -> order.getListOfActiveElectives().size())
                 .max()
                 .orElse(0);
-        LeanCarouselOptionMatrix<WorkProjectSeriesSchema> courseLeanCarouselOptionMatrix = convertElectiveRankingsToMatrix(carouselOrders, activeElectiveCount);
+        CarouselMatrix<WorkProjectSeriesSchema> carouselMatrix = convertElectiveRankingsToMatrix(carouselOrders, activeElectiveCount);
         List<Carousel> carousels;
 
 
 
 
-        carousels = assignElectivesToCarousel(courseLeanCarouselOptionMatrix, carouselOrders, knowledgeLevel);
+        carousels = assignElectivesToCarousel(carouselMatrix, carouselOrders, knowledgeLevel);
 
         // Taken out because A-Levels are no longer choosing an extra subject to bump up the Option Block number.
 //        if (knowledgeLevel.getLevelOrdinal() > 11) {
