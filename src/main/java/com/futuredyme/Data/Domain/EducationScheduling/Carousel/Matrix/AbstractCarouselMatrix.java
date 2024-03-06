@@ -24,6 +24,27 @@ public abstract class AbstractCarouselMatrix<T> implements CarouselMatrix<T> {
 
     boolean matrixIsPopulated = false;
 
+    protected int getStartRowLeftCounter() {
+        return startRowLeftCounter;
+    }
+
+    protected int getStartRowRightCounter() {
+        return startRowRightCounter;
+    }
+
+    protected int getStartColumnLeftCounter() {
+        return startColumnLeftCounter;
+    }
+
+    protected int getStartColumnRightCounter() {
+        return startColumnRightCounter;
+    }
+
+    private int startRowLeftCounter;
+    private int startRowRightCounter;
+    private int startColumnLeftCounter;
+    private int startColumnRightCounter;
+
     protected AbstractCarouselMatrix(Set<CarouselElement<T>> electives, int numberOfCarousels, List<? extends Set<CarouselElement<T>>> electivePreferences) {
         this.electives = electives;
         this.carouselColumns = numberOfCarousels;
@@ -78,10 +99,10 @@ public abstract class AbstractCarouselMatrix<T> implements CarouselMatrix<T> {
 //        int fillDirection = getFillDirection(electiveQueue.peek(), electiveMatrix);
 
         // Counters to synchronise the bi-polarity fill algorithm.
-        int startRowLeftCounter = 0;
-        int startRowRightCounter = 0;
-        int startColumnLeftCounter = 0;
-        int startColumnRightCounter = 0;
+        startRowLeftCounter = 0;
+        startRowRightCounter = 0;
+        startColumnLeftCounter = 0;
+        startColumnRightCounter = 0;
 
 
 
@@ -117,10 +138,10 @@ public abstract class AbstractCarouselMatrix<T> implements CarouselMatrix<T> {
 
             // Place the entry.key into the matrix until we hit a boundary condition or the entry limit.
             for (int rowCounter = startRow, columnCounter = startColumn;
-                 rowCounter >= 0 && rowCounter < totalRows &&
-//                         (rowCounter - startRow) * fillDirection < totalRows &&
-                         columnCounter >= 0 && columnCounter < carouselColumns
-//                         && (columnCounter - startColumn) * -1 * fillDirection < carouselColumns
+                 rowCounter >= 0
+//                         && rowCounter < totalRows
+//                         && columnCounter >= 0
+                         && columnCounter < carouselColumns
                     ; rowCounter--, columnCounter++) {
                 electiveMatrix[rowCounter][columnCounter] = nextElective.hashCode();
                 matrixLocationMap.computeIfAbsent(nextElective, k -> new ArrayList<>()).add(new int[]{rowCounter, columnCounter});
@@ -129,16 +150,34 @@ public abstract class AbstractCarouselMatrix<T> implements CarouselMatrix<T> {
             // Increment the counter for which fill we did.
             if (fillDirection < 0) {
                 // Increment the start row counter up to the totalRows...
-                if (startRow < totalRows) startRowLeftCounter++;
+                if (startRow < totalRows) {
+                    startRowLeftCounter++;
+                }
                     // Then increment the start column counter instead
-                else startColumnLeftCounter++;
+                else {
+                    startColumnLeftCounter++;
+                }
             } else {
-                if (startColumn < carouselColumns ) startColumnRightCounter++;
-                else startRowRightCounter++;
+                if (startColumn > 0) {
+                    startColumnRightCounter++;
+                }
+                else {
+                    startRowRightCounter++;
+                }
             }
 
 
         }
+
+        // Sanity check:
+        for (int i = 0; i < totalRows; i++) {
+            for (int j = 0; j < carouselColumns; j++) {
+                if (matrix[i][j] == null) {
+                    throw new IllegalStateException("Incomplete matrix error!");
+                }
+            }
+        }
+
     }
 
     protected void mapUsedCombinationsMatrix(Set<Set<CarouselElement<T>>> allCombinations) {

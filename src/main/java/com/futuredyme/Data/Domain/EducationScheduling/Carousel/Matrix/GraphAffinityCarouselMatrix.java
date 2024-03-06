@@ -16,6 +16,8 @@ public class GraphAffinityCarouselMatrix<T> extends AbstractCarouselMatrix<T> {
     private final Map<CarouselElement<T>, Integer> elementSplitPointMap;
     private Map<CarouselElement<T>, Set<CarouselElement<T>>> connectionDiversityMap = new HashMap<>();
 
+    private int fillDirection = 0;
+
     public GraphAffinityCarouselMatrix(Set<CarouselElement<T>> electives, int numberOfCarousels, List<? extends Set<CarouselElement<T>>> electivePreferences, Map<CarouselElement<T>, Integer> elementSplitPointMap) {
         super(electives, numberOfCarousels, electivePreferences);
         this.elementSplitPointMap = elementSplitPointMap;
@@ -82,41 +84,56 @@ public class GraphAffinityCarouselMatrix<T> extends AbstractCarouselMatrix<T> {
         return connectionDiversityMap;
     }
 
+    /**
+     * Allows two fills in the same direction if it means that elements with no connections can share the same column.
+     * */
     @Override
     protected int getFillDirection(CarouselElement<T> peek, Integer[][] electiveMatrix) {
-        int firstColumnNulls = 0;
-        int lastColumnNulls = 0;
-        int firstColumnConnections = 0;
-        int lastColumnConnections = 0;
-        Set<CarouselElement<T>> carouselElements = connectionDiversityMap.get(peek);
-        Set<Integer> elementHashSet = carouselElements.stream().map(CarouselElement::hashCode).collect(Collectors.toSet());
+        int differenceBetweenFillDirections = getDifferenceBetweenFillDirections();
+        if (fillDirection == 0) {
+            fillDirection = -1;
+        } else if (Math.abs(differenceBetweenFillDirections) > 1) {
+            fillDirection = differenceBetweenFillDirections < 0 ? -1 : 1;
+        } else {
+            int firstColumnConnections = 0;
+            int lastColumnConnections = 0;
+            Set<CarouselElement<T>> carouselElements = connectionDiversityMap.get(peek);
+            Set<Integer> elementHashSet = carouselElements.stream().map(CarouselElement::hashCode).collect(Collectors.toSet());
 
-        for (Integer[] integers : electiveMatrix) {
-            Integer firstColumnHash = integers[0];
-            Integer lastColumnHash = integers[integers.length - 1];
-            if (firstColumnHash == null) {
-                firstColumnNulls++;
-            } else {
-                if (elementHashSet.contains(firstColumnHash)) firstColumnConnections++;
+            for (Integer[] integers : electiveMatrix) {
+                Integer firstColumnHash = integers[0];
+                Integer lastColumnHash = integers[integers.length - 1];
+                if (firstColumnHash != null) {
+                    if (elementHashSet.contains(firstColumnHash)) firstColumnConnections++;
+                }
+                if (lastColumnHash != null) {
+                    if (elementHashSet.contains(lastColumnHash)) lastColumnConnections++;
+                }
+
             }
-            if (lastColumnHash == null) {
-                lastColumnNulls++;
-            }else {
-                if (elementHashSet.contains(lastColumnHash)) lastColumnConnections++;
+
+
+            int connectionsComparison = firstColumnConnections - lastColumnConnections;
+            if (connectionsComparison == 0) {
+                fillDirection = fillDirection * fillDirection;
+            }
+            else if (connectionsComparison > 0 && fillDirection > 0) {
+                fillDirection = 2;
+            } else if (connectionsComparison > 0 && fillDirection < 0) {
+                fillDirection = 1;
+            } else if (connectionsComparison < 0 && fillDirection < 0) {
+                fillDirection = -2;
+            } else {
+                fillDirection = -1;
             }
 
         }
 
+        return fillDirection;
+    }
 
-
-        int firstAsDefault = firstColumnNulls - lastColumnNulls;
-        if (firstAsDefault > 1) return -1;
-        if (lastColumnNulls - firstColumnNulls > 1) return 1;
-
-        int connectionsComparison = firstColumnConnections - lastColumnConnections;
-        if (connectionsComparison != 0) return connectionsComparison;
-        return firstAsDefault != 0 ? firstAsDefault : -1;
-
+    private int getDifferenceBetweenFillDirections() {
+        return ((getStartRowLeftCounter() + getStartColumnLeftCounter()) - (getStartRowRightCounter() + getStartColumnRightCounter()));
     }
 
 

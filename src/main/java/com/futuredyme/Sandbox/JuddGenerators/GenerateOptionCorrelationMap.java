@@ -2,22 +2,16 @@ package com.futuredyme.Sandbox.JuddGenerators;
 
 import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOrder;
 import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOrderItem;
-import com.futuredyme.Data.Generic.Party.Organization;
 import com.futuredyme.Data.Generic.Physical.Product.*;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.Database.Repositories.CarouselOrderItemRepository;
 import com.futuredyme.Utils.CartesianProduct;
-import jakarta.annotation.PostConstruct;
-import org.springframework.context.annotation.Profile;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-
-import static com.futuredyme.ServiceLayers.Controllers.Generic.PartyController.UPDATE_ACADEMIC;
 
 @Service
 public class GenerateOptionCorrelationMap {
