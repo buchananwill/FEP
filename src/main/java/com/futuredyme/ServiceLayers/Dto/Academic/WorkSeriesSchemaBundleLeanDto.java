@@ -1,10 +1,12 @@
 package com.futuredyme.ServiceLayers.Dto.Academic;
 
+import com.futuredyme.Data.Generic.Interfaces.CollectionDto;
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleItem;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
 import org.javatozod.GenerateZodSchema;
 import org.jetbrains.annotations.NotNull;
 
@@ -18,11 +20,17 @@ import java.util.UUID;
  * DTO for {@link WorkSeriesSchemaBundle}
  */
 @GenerateZodSchema
-public class WorkSeriesSchemaBundleLeanDto implements Serializable, Nameable, LongIdentifiable {
+public class WorkSeriesSchemaBundleLeanDto implements Serializable, Nameable, LongIdentifiable, DtoWrapper<WorkSeriesSchemaBundle, WorkSeriesSchemaBundleLeanDto>, CollectionDto<UUID> {
     private final Long id;
 
     private final List<String> workProjectSeriesSchemaIds;
-    private final String name;
+
+    @Override
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    private String name;
 
 
 
@@ -91,5 +99,15 @@ public class WorkSeriesSchemaBundleLeanDto implements Serializable, Nameable, Lo
 
     public String getName() {
         return name;
+    }
+
+    @Override
+    public WorkSeriesSchemaBundleLeanDto unWrapDto() {
+        return this;
+    }
+
+    @Override
+    public List<UUID> getElementIdList() {
+        return workProjectSeriesSchemaIds.stream().map(UUID::fromString).toList();
     }
 }

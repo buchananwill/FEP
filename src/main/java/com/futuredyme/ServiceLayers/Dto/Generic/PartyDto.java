@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.Dto.Generic;
 
 import com.futuredyme.Data.Generic.Party.Party;
-import com.futuredyme.ServiceLayers.Dto.Interfaces.NodeDtoWrapper;
+import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
@@ -11,13 +11,10 @@ import java.util.Objects;
  * DTO for {@link Party}
  */
 @GenerateZodSchema
-public class PartyDto implements Serializable, NodeDtoWrapper<Party, PartyDto> {
+public class PartyDto implements Serializable {
     private final Long id;
 
-    @Override
-    public PartyDto unWrapNode() {
-        return this;
-    }
+
 
     private final String name;
 

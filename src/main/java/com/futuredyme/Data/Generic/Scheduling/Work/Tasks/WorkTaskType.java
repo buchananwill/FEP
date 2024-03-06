@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Generic.Scheduling.Work.Tasks;
 
+import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
@@ -8,6 +9,7 @@ import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.ValidationType;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Data.Generic.Scheduling.Work.Projects.TaskSequenceSchemaItem;
+import com.futuredyme.ServiceLayers.Dto.Generic.WorkTaskTypeDto;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
@@ -63,7 +65,7 @@ import java.util.*;
 @Entity
 @Table(name = "work_task_type")
 @Audited
-public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosure> {
+public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosure>, SelfSerializing<WorkTaskType, WorkTaskTypeDto> {
     public static final String WORK_TASK_TYPE = "workTaskType";
     @Transient
     private final ClosureManager<WorkTaskType, WorkTaskTypeClosure> closureManager = new ClosureManager<>(this);
@@ -249,7 +251,12 @@ public String getName() {
         this.workTaskOutputs = workTaskOutputs;
     }
 
-public static class Builder {
+    @Override
+    public WorkTaskTypeDto convertToDto() {
+        return new WorkTaskTypeDto(this);
+    }
+
+    public static class Builder {
         private KnowledgeLevel knowledgeLevel;
         private WorkTaskType parentType = null;
         private String name = null;

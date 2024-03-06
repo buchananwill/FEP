@@ -32,7 +32,7 @@ public class ProductClosure implements Closure<Product, ProductClosure> {
     private Integer depth;
 
     @Column(name = "weighting")
-    private Float weighting = 1F;
+    private Float weighting = 0F;
 
     @Override
     public Float getWeighting() {

@@ -1,8 +1,10 @@
 package com.futuredyme.Data.Generic.Party;
 
+import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.OrganizationRelationship;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
+import com.futuredyme.ServiceLayers.Dto.Generic.OrganizationDto;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
@@ -13,7 +15,7 @@ import java.util.*;
 @Table(name = "organization")
 @Inheritance(strategy = InheritanceType.JOINED)
 @Audited
-public class Organization extends Party implements ClosureNode<Organization, OrganizationRelationship> {
+public class Organization extends Party implements ClosureNode<Organization, OrganizationRelationship>, SelfSerializing<Organization, OrganizationDto> {
 
     public static final String ORGANIZATION = "Organization";
     @Transient
@@ -122,5 +124,10 @@ public class Organization extends Party implements ClosureNode<Organization, Org
     public Organization setName(String name) {
         this.name = name;
         return this;
+    }
+
+    @Override
+    public OrganizationDto convertToDto() {
+        return OrganizationDto.extract(this);
     }
 }

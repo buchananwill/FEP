@@ -6,7 +6,12 @@ import org.javatozod.GenerateZodSchema;
 @GenerateZodSchema
 public class HasNameDto implements Nameable {
 
-    private final String name;
+    @Override
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    private String name;
 
     public HasNameDto(String name) {
         this.name = name;

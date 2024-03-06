@@ -1,15 +1,17 @@
 package com.futuredyme.Data.Generic.Scheduling.Series.Bundle;
 
+import com.futuredyme.Data.Generic.Interfaces.IntersectionEntity;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import jakarta.persistence.*;
 
 import java.util.Objects;
+import java.util.UUID;
 
 @Entity
 @Table(name = "work_series_bundle_item", uniqueConstraints = {
         @UniqueConstraint(name = "uc_work_series_bundle_item", columnNames = {"work_project_series_schema_id", "work_series_schema_bundle_id"})
 })
-public class WorkSeriesBundleItem {
+public class WorkSeriesBundleItem implements IntersectionEntity<WorkSeriesSchemaBundle, WorkSeriesBundleItem, WorkProjectSeriesSchema, UUID>{
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -77,5 +79,15 @@ public class WorkSeriesBundleItem {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    @Override
+    public WorkSeriesSchemaBundle getCollectionEntity() {
+        return workSeriesSchemaBundle;
+    }
+
+    @Override
+    public WorkProjectSeriesSchema getElementEntity() {
+        return workProjectSeriesSchema;
     }
 }

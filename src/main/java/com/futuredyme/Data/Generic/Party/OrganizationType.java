@@ -1,9 +1,11 @@
 package com.futuredyme.Data.Generic.Party;
 
 
+import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
 import com.futuredyme.Data.Generic.MetaData.Types.OrganizationTypeClosure;
+import com.futuredyme.ServiceLayers.Dto.Generic.OrganizationTypeDto;
 import jakarta.persistence.*;
 
 import java.util.*;
@@ -12,7 +14,7 @@ import java.util.*;
 @Table(name = "organization_type", uniqueConstraints = {
         @UniqueConstraint(name = "uc_organization_type_name", columnNames = {"name"})
 })
-public class OrganizationType implements ClosureNode<OrganizationType, OrganizationTypeClosure> {
+public class OrganizationType implements ClosureNode<OrganizationType, OrganizationTypeClosure>, SelfSerializing<OrganizationType, OrganizationTypeDto> {
 
     @Transient
     private final ClosureManager<OrganizationType, OrganizationTypeClosure> closureManager = new ClosureManager<>(this);
@@ -134,4 +136,8 @@ public class OrganizationType implements ClosureNode<OrganizationType, Organizat
                 '}';
     }
 
+    @Override
+    public OrganizationTypeDto convertToDto() {
+        return OrganizationTypeDto.extract(this);
+    }
 }

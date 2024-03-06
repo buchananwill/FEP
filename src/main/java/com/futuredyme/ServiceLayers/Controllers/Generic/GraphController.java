@@ -43,9 +43,9 @@ public class GraphController {
     public ResponseEntity<GraphDto<WorkTaskTypeDto>> getWorkTaskTypes() {
         Optional<WorkTaskType> byId = workTaskTypeRepository.findById(17L);
         if (byId.isEmpty()) return new ResponseEntity<>(HttpStatusCode.valueOf(404));
-        Function<WorkTaskType, WorkTaskTypeDto> dtoMapper = WorkTaskTypeDto::new;
+        Function<WorkTaskType, WorkTaskTypeDto> dtoMapper = WorkTaskType::convertToDto;
         GraphDtoBuilder<WorkTaskType, WorkTaskTypeClosure, WorkTaskTypeDto> workTaskTypeGraphDtoBuilder = new GraphDtoBuilder<>();
-        GraphDto<WorkTaskTypeDto> graphDto = workTaskTypeGraphDtoBuilder.getGraphDto(byId.get().getAllNodes(), dtoMapper);
+        GraphDto<WorkTaskTypeDto> graphDto = workTaskTypeGraphDtoBuilder.getGraphDto(byId.get().getAllNodes());
         return ResponseEntity.ok(graphDto);
     }
 

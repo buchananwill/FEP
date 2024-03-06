@@ -1,12 +1,14 @@
 package com.futuredyme.Data.Generic.Physical.Product;
 
 import com.futuredyme.Data.Generic.Interfaces.Nameable;
+import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
 import com.futuredyme.Data.Generic.Physical.Asset.Asset;
 import com.futuredyme.Data.Generic.Physical.Product.Component.ProductComponent;
 import com.futuredyme.Data.Generic.Physical.Product.Component.ProductComponentState;
 import com.futuredyme.Data.Generic.Physical.State.Vector;
+import com.futuredyme.ServiceLayers.Dto.Workshop.ProductDto;
 import jakarta.persistence.*;
 
 import java.util.*;
@@ -16,7 +18,7 @@ import java.util.*;
  * */
 @Entity
 @Table(name = "product")
-public class Product implements ClosureNode<Product, ProductClosure>, Nameable {
+public class Product implements ClosureNode<Product, ProductClosure>, Nameable, SelfSerializing<Product, ProductDto> {
 
 
     @Transient
@@ -50,8 +52,19 @@ public class Product implements ClosureNode<Product, ProductClosure>, Nameable {
     @OneToMany(mappedBy = "productArchetype")
     private Set<Asset> registeredAssets = new LinkedHashSet<>();
 
+    @Column(name = "weight")
+    private Double weight;
+
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ProductComponentState> productComponentStates = new LinkedHashSet<>();
+
+    public Double getWeight() {
+        return weight;
+    }
+
+    public void setWeight(Double weight) {
+        this.weight = weight;
+    }
 
     public Set<ProductComponentState> getProductComponentStates() {
         return productComponentStates;
@@ -220,5 +233,10 @@ public class Product implements ClosureNode<Product, ProductClosure>, Nameable {
     @Override
     public int hashCode() {
         return Objects.hash(id, productCode, name);
+    }
+
+    @Override
+    public ProductDto convertToDto() {
+        return ProductDto.extract(this);
     }
 }

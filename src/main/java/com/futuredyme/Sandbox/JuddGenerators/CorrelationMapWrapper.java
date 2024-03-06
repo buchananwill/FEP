@@ -13,6 +13,6 @@ public class CorrelationMapWrapper {
 
     public CorrelationMapWrapper(GenerateOptionCorrelationMap generateOptionCorrelationMap) {
         this.generateOptionCorrelationMap = generateOptionCorrelationMap;
-        generateOptionCorrelationMap.createOptionsAsOrganizationsMap();
+//        generateOptionCorrelationMap.createOptionsAsOrganizationsMap();
     }
 }

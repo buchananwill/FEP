@@ -1,6 +1,8 @@
 package com.futuredyme.ServiceLayers.Dto.Workshop;
 
+import com.futuredyme.Data.Generic.Physical.Product.Component.ProductComponent;
 import com.futuredyme.Data.Generic.Physical.Product.Product;
+import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
@@ -11,31 +13,47 @@ import java.util.Objects;
  * DTO for {@link Product}
  */
 @GenerateZodSchema
-public class ProductDto implements Serializable {
+public class ProductDto implements Serializable, DtoWrapper<Product, ProductDto> {
     private final Long id;
     private final Integer quantityInStock;
     private final String productCode;
     private final String name;
     private final Double physicalAttributesLength;
-    private final Double physicalAttributesWidth;
+    private final Double physicalAttributesHeight;
     private final Double physicalAttributesDepth;
     private final Double physicalAttributesWeight;
     private final Long productTypeId;
     private final String productTypeName;
     private final List<Long> productComponentIds;
 
-    public ProductDto(Long id, Integer quantityInStock, String productCode, String name, Double physicalAttributesLength, Double physicalAttributesWidth, Double physicalAttributesDepth, Double physicalAttributesWeight, Long productTypeId, String productTypeName, List<Long> productComponentIds) {
+    public ProductDto(Long id, Integer quantityInStock, String productCode, String name, Double physicalAttributesLength, Double physicalAttributesHeight, Double physicalAttributesDepth, Double physicalAttributesWeight, Long productTypeId, String productTypeName, List<Long> productComponentIds) {
         this.id = id;
         this.quantityInStock = quantityInStock;
         this.productCode = productCode;
         this.name = name;
         this.physicalAttributesLength = physicalAttributesLength;
-        this.physicalAttributesWidth = physicalAttributesWidth;
+        this.physicalAttributesHeight = physicalAttributesHeight;
         this.physicalAttributesDepth = physicalAttributesDepth;
         this.physicalAttributesWeight = physicalAttributesWeight;
         this.productTypeId = productTypeId;
         this.productTypeName = productTypeName;
         this.productComponentIds = productComponentIds;
+    }
+
+    public static ProductDto extract(Product product) {
+        return new ProductDto(
+                product.getId(),
+                product.getQuantityInStock(),
+                product.getProductCode(),
+                product.getName(),
+                product.getLength(),
+                product.getHeight(),
+                product.getDepth(),
+                product.getWeight(),
+                product.getProductType().getId(),
+                product.getProductType().getName(),
+                product.getProductComponents().stream().map(ProductComponent::getId).toList()
+        );
     }
 
     public Long getId() {
@@ -58,8 +76,8 @@ public class ProductDto implements Serializable {
         return physicalAttributesLength;
     }
 
-    public Double getPhysicalAttributesWidth() {
-        return physicalAttributesWidth;
+    public Double getPhysicalAttributesHeight() {
+        return physicalAttributesHeight;
     }
 
     public Double getPhysicalAttributesDepth() {
@@ -92,7 +110,7 @@ public class ProductDto implements Serializable {
                 Objects.equals(this.productCode, entity.productCode) &&
                 Objects.equals(this.name, entity.name) &&
                 Objects.equals(this.physicalAttributesLength, entity.physicalAttributesLength) &&
-                Objects.equals(this.physicalAttributesWidth, entity.physicalAttributesWidth) &&
+                Objects.equals(this.physicalAttributesHeight, entity.physicalAttributesHeight) &&
                 Objects.equals(this.physicalAttributesDepth, entity.physicalAttributesDepth) &&
                 Objects.equals(this.physicalAttributesWeight, entity.physicalAttributesWeight) &&
                 Objects.equals(this.productTypeId, entity.productTypeId) &&
@@ -102,7 +120,7 @@ public class ProductDto implements Serializable {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, quantityInStock, productCode, name, physicalAttributesLength, physicalAttributesWidth, physicalAttributesDepth, physicalAttributesWeight, productTypeId, productTypeName, productComponentIds);
+        return Objects.hash(id, quantityInStock, productCode, name, physicalAttributesLength, physicalAttributesHeight, physicalAttributesDepth, physicalAttributesWeight, productTypeId, productTypeName, productComponentIds);
     }
 
     @Override
@@ -113,11 +131,16 @@ public class ProductDto implements Serializable {
                 "productCode = " + productCode + ", " +
                 "name = " + name + ", " +
                 "physicalAttributesLength = " + physicalAttributesLength + ", " +
-                "physicalAttributesWidth = " + physicalAttributesWidth + ", " +
+                "physicalAttributesWidth = " + physicalAttributesHeight + ", " +
                 "physicalAttributesDepth = " + physicalAttributesDepth + ", " +
                 "physicalAttributesWeight = " + physicalAttributesWeight + ", " +
                 "productTypeId = " + productTypeId + ", " +
                 "productTypeName = " + productTypeName + ", " +
                 "productComponentIds = " + productComponentIds + ")";
+    }
+
+    @Override
+    public ProductDto unWrapDto() {
+        return this;
     }
 }

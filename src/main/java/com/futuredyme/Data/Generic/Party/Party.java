@@ -2,7 +2,9 @@ package com.futuredyme.Data.Generic.Party;
 
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.Interfaces.Nameable;
+import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyNode;
+import com.futuredyme.ServiceLayers.Dto.Generic.PartyDto;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -13,7 +15,7 @@ import java.util.*;
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
 @Audited
-public abstract class Party implements Nameable, LongIdentifiable  {
+public abstract class Party implements Nameable, LongIdentifiable {
 
     @Id
     @GeneratedValue

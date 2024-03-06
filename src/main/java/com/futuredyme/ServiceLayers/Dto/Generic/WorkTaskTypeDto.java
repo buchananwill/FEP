@@ -2,7 +2,7 @@ package com.futuredyme.ServiceLayers.Dto.Generic;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
-import com.futuredyme.ServiceLayers.Dto.Interfaces.NodeDtoWrapper;
+import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serial;
@@ -14,7 +14,7 @@ import java.util.Objects;
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 @GenerateZodSchema
-public final class WorkTaskTypeDto implements Serializable, NodeDtoWrapper<WorkTaskType, WorkTaskTypeDto> {
+public final class WorkTaskTypeDto implements Serializable, DtoWrapper<WorkTaskType, WorkTaskTypeDto> {
     @Serial
     private static final long serialVersionUID = 0L;
     private final String name;
@@ -65,7 +65,7 @@ public final class WorkTaskTypeDto implements Serializable, NodeDtoWrapper<WorkT
     }
 
     @Override
-    public WorkTaskTypeDto unWrapNode() {
+    public WorkTaskTypeDto unWrapDto() {
         return this;
     }
 

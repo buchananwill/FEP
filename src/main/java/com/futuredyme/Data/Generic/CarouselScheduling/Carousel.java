@@ -155,6 +155,7 @@ public class Carousel implements Comparable<Carousel>, Nameable {
         return name;
     }
 
+    @Override
     public void setName(String name) {
         this.name = name;
     }

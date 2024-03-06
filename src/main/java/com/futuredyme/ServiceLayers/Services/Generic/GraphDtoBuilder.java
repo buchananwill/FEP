@@ -1,10 +1,10 @@
 package com.futuredyme.ServiceLayers.Services.Generic;
 
+import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
-import com.futuredyme.Data.Generic.MetaData.Types.OrganizationTypeClosure;
 import com.futuredyme.ServiceLayers.Dto.Generic.ClosureDto;
-import com.futuredyme.ServiceLayers.Dto.Interfaces.NodeDtoWrapper;
+import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.ServiceLayers.Dto.Generic.DataNode;
 import com.futuredyme.ServiceLayers.Dto.Generic.GraphDto;
 import org.jetbrains.annotations.NotNull;
@@ -14,12 +14,12 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public class GraphDtoBuilder<N extends ClosureNode<N, C>, C extends Closure<N, C>, W extends NodeDtoWrapper<N, W>> {
-    public GraphDto<W> getGraphDto(Collection<N> nodes, Function<N, W> dtoMapper) {
+public class GraphDtoBuilder<N extends ClosureNode<N, C> & SelfSerializing<N, W>, C extends Closure<N, C>, W extends DtoWrapper<N, W>> {
+    public GraphDto<W> getGraphDto(Collection<N> nodes) {
         Set<N> allNodes = new HashSet<>(nodes);
         Set<C> allClosures = allNodes.stream().map(ClosureNode::getAllClosures).flatMap(List::stream).collect(Collectors.toSet());
         List<ClosureDto> closureDtoList = allClosures.stream().map(ClosureDto::extractWithLongId).toList();
-        List<W> nodeDtoWrapperList = allNodes.stream().map(dtoMapper).toList();
+        List<W> nodeDtoWrapperList = allNodes.stream().map(N::convertToDto).toList();
         Map<Long, Integer> depthFromRootMap = getDepthFromRootMap(allClosures);
         Map<Long, Integer> numberOfChildrenMap = getNumberOfChildrenMap(allClosures);
         Function<W, DataNode<W>> nodeMappingFunction = DataNode.getNodeMappingFunction(depthFromRootMap);
