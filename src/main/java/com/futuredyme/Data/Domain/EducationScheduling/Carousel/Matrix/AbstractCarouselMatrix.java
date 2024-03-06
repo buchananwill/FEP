@@ -105,14 +105,11 @@ public abstract class AbstractCarouselMatrix<T> implements CarouselMatrix<T> {
 
             // Determine the starting column from whether we've reached the bottom/top of the matrix yet.
             if (fillDirection < 0) {
-                startRow = fillDirection < 0 ? startRowCounter : totalRows - startRowCounter - AVOID_ARRAY_OUT_OF_BOUNDS;
+                startRow = startRowCounter;
+                startColumn = startColumnCounter;
             } else {
-                startRow = fillDirection < 0 ? startRowCounter - AVOID_ARRAY_OUT_OF_BOUNDS : totalRows - startRowCounter;
-            }
-            if (startColumnCounter < carouselColumns) {
-                startColumn = fillDirection < 0 ? 0 : carouselColumns - AVOID_ARRAY_OUT_OF_BOUNDS;
-            } else {
-                startColumn = fillDirection < 0 ? startColumnCounter : carouselColumns - startColumnCounter;
+                startRow = totalRows - AVOID_ARRAY_OUT_OF_BOUNDS - startRowCounter;
+                startColumn = carouselColumns - AVOID_ARRAY_OUT_OF_BOUNDS - startColumnCounter;
             }
 
             // Row must always be >= 0, < totalRows
@@ -124,7 +121,7 @@ public abstract class AbstractCarouselMatrix<T> implements CarouselMatrix<T> {
 //                         (rowCounter - startRow) * fillDirection < totalRows &&
                          columnCounter >= 0 && columnCounter < carouselColumns
 //                         && (columnCounter - startColumn) * -1 * fillDirection < carouselColumns
-                    ; rowCounter += fillDirection, columnCounter -= fillDirection) {
+                    ; rowCounter--, columnCounter++) {
                 electiveMatrix[rowCounter][columnCounter] = nextElective.hashCode();
                 matrixLocationMap.computeIfAbsent(nextElective, k -> new ArrayList<>()).add(new int[]{rowCounter, columnCounter});
             }
