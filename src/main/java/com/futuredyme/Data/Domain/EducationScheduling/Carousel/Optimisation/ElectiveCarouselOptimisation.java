@@ -48,11 +48,8 @@ public class ElectiveCarouselOptimisation {
                 cElement -> Math.round(cElement.getMappedElement().getUserToProviderRatio())
         ));
 
-        GraphAffinityCarouselMatrix instance = AbstractCarouselMatrix.Factory.getInstance(GraphAffinityCarouselMatrix.class, carouselElements, electiveCarouselLength, carouselElementSetList, carouselElementIntegerMap);
 
-        GraphAffinityCarouselMatrix<WorkProjectSeriesSchema> instance1 = instance;
-
-        return instance1;
+        return new GraphAffinityCarouselMatrix<>(carouselElements, electiveCarouselLength, carouselElementSetList, carouselElementIntegerMap);
 
 //        return new GraphAffinityCarouselMatrix<>(carouselElements, electiveCarouselLength, carouselElementSetList, carouselElementIntegerMap);
     }

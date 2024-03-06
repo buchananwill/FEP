@@ -22,6 +22,8 @@ public abstract class AbstractCarouselMatrix<T> implements CarouselMatrix<T> {
     protected Map<Set<CarouselElement<T>>, List<Integer>> matrixPlacementMap = new HashMap<>();
     protected Map<CarouselElement<T>, List<int[]>> matrixLocationMap = new HashMap<>();
 
+    boolean matrixIsPopulated = false;
+
     protected AbstractCarouselMatrix(Set<CarouselElement<T>> electives, int numberOfCarousels, List<? extends Set<CarouselElement<T>>> electivePreferences) {
         this.electives = electives;
         this.carouselColumns = numberOfCarousels;
@@ -66,63 +68,79 @@ public abstract class AbstractCarouselMatrix<T> implements CarouselMatrix<T> {
 
         mapUsedCombinationsMatrix(uniqueElectiveCombinationChoices);
 
-
+        matrixIsPopulated = true;
     }
 
     protected abstract Queue<CarouselElement<T>> getElectiveQueue();
 
     protected void fillMatrixFromQueue(Integer[][] electiveMatrix, Queue<CarouselElement<T>> electiveQueue) {
         // Polarity for filling. Negative is working row decreasing in index (i.e. ascending visually), column leftwards. Positive is the reverse.
-        int fillDirection = getFillDirection(electiveQueue.peek(), electiveMatrix);
+//        int fillDirection = getFillDirection(electiveQueue.peek(), electiveMatrix);
 
         // Counters to synchronise the bi-polarity fill algorithm.
-        int startRowCounter = 0;
-        int startColumnCounter = 0;
+        int startRowLeftCounter = 0;
+        int startRowRightCounter = 0;
+        int startColumnLeftCounter = 0;
+        int startColumnRightCounter = 0;
+
+
 
         // Set limit on placements per entry to the short matrix dimension.
-        int bandwidth = electiveMatrix.length;
+        int totalRows = electiveMatrix.length;
 
         // Loop until all the Entry.keys are placed in the matrix.
         while (!electiveQueue.isEmpty()) {
-
-            // Get the next entry set.
             CarouselElement<T> nextElective = electiveQueue.poll();
+            // Get the next entry set.
             hashToElementMap.put(nextElective.hashCode(), nextElective);
 
+            int fillDirection = getFillDirection(nextElective, electiveMatrix);
+
+            int startRowCounter = fillDirection < 0 ? startRowLeftCounter : startRowRightCounter;
+            int startColumnCounter = fillDirection < 0 ? startColumnLeftCounter : startColumnRightCounter;
+
             // Set the starting row based on the polarity and counter state.
-            int startRow;
-            int startColumn;
+            int startRow = 0;
+            int startColumn = 0;
 
             // Determine the starting column from whether we've reached the bottom/top of the matrix yet.
-            if (startRowCounter < bandwidth) {
-                startRow = fillDirection < 0 ? startRowCounter : bandwidth - startRowCounter - AVOID_ARRAY_OUT_OF_BOUNDS;
+            if (fillDirection < 0) {
+                startRow = fillDirection < 0 ? startRowCounter : totalRows - startRowCounter - AVOID_ARRAY_OUT_OF_BOUNDS;
+            } else {
+                startRow = fillDirection < 0 ? startRowCounter - AVOID_ARRAY_OUT_OF_BOUNDS : totalRows - startRowCounter;
+            }
+            if (startColumnCounter < carouselColumns) {
                 startColumn = fillDirection < 0 ? 0 : carouselColumns - AVOID_ARRAY_OUT_OF_BOUNDS;
             } else {
-                startRow = fillDirection < 0 ? startRowCounter - AVOID_ARRAY_OUT_OF_BOUNDS : 0;
                 startColumn = fillDirection < 0 ? startColumnCounter : carouselColumns - startColumnCounter;
             }
 
+            // Row must always be >= 0, < totalRows
+            // Column must always be >= 0, < carouselColumns
+
             // Place the entry.key into the matrix until we hit a boundary condition or the entry limit.
             for (int rowCounter = startRow, columnCounter = startColumn;
-                 rowCounter >= 0 && rowCounter < bandwidth &&
-                         (rowCounter - startRow) * fillDirection < bandwidth &&
-                         columnCounter >= 0 && columnCounter < carouselColumns &&
-                         (columnCounter - startColumn) * -1 * fillDirection < carouselColumns
+                 rowCounter >= 0 && rowCounter < totalRows &&
+//                         (rowCounter - startRow) * fillDirection < totalRows &&
+                         columnCounter >= 0 && columnCounter < carouselColumns
+//                         && (columnCounter - startColumn) * -1 * fillDirection < carouselColumns
                     ; rowCounter += fillDirection, columnCounter -= fillDirection) {
                 electiveMatrix[rowCounter][columnCounter] = nextElective.hashCode();
                 matrixLocationMap.computeIfAbsent(nextElective, k -> new ArrayList<>()).add(new int[]{rowCounter, columnCounter});
             }
 
-            // Reverse the polarity
-            fillDirection *= getFillDirection(electiveQueue.peek(), electiveMatrix);
-
-            // If we're back to negative...
+            // Increment the counter for which fill we did.
             if (fillDirection < 0) {
-                // Increment the start row counter up to the bandwidth...
-                if (startRow < bandwidth) startRowCounter++;
+                // Increment the start row counter up to the totalRows...
+                if (startRow < totalRows) startRowLeftCounter++;
                     // Then increment the start column counter instead
-                else startColumnCounter++;
+                else startColumnLeftCounter++;
+            } else {
+                if (startColumn < carouselColumns ) startColumnRightCounter++;
+                else startRowRightCounter++;
             }
+
+
         }
     }
 
@@ -158,57 +176,22 @@ public abstract class AbstractCarouselMatrix<T> implements CarouselMatrix<T> {
         return nextRowList;
     }
 
-//    @Override
-//    public Map<Set<CarouselElement<T>>, List<CarouselElement<T>>> getCarouselSequenceMap() {
-//
-//        return Collections.unmodifiableMap(carouselSequenceMap);
-//    }
+    protected List<Set<CarouselElement<T>>> getElectivePreferences() {
+        return electivePreferences;
+    }
 
     @Override
-    public Map<Set<T>, List<T>> getElementSequenceMap() {
-
+    public final Map<Set<T>, List<T>> getElementSequenceMap() {
+        if (!matrixIsPopulated) populateElectiveMatrix();
         return carouselSequenceMap.entrySet().stream().collect(Collectors.toMap(
                 entry -> (entry.getKey().stream().map(CarouselElement::getMappedElement).collect(Collectors.toSet())),
                 entry -> (entry.getValue().stream().map(CarouselElement::getMappedElement).toList())
         ));
     }
-//
-//    @Override
-//    public List<Set<CarouselElement<T>>> getCarouselGroupings() {
-//        int[][] counts = countUsageEachElement();
-//        List<List<CarouselElement<T>>> carouselGroupings = getFullGroupingsList();
-//
-//        for (List<CarouselElement<T>> carouselGrouping : carouselGroupings) {
-//            Set<CarouselElement<T>> elementsToRemove = new HashSet<>();
-//            int indexOf = carouselGroupings.indexOf(carouselGrouping);
-//            for (int elementIndex = 0; elementIndex < carouselGrouping.size(); elementIndex++) {
-//                if (counts[elementIndex][indexOf]==0) elementsToRemove.add(carouselGrouping.get(elementIndex));
-//            }
-//            carouselGrouping.removeAll(elementsToRemove);
-//        }
-//        return carouselGroupings.stream().map(list -> list.stream().collect(Collectors.toSet())).toList();
-//    }
-
-    protected List<Set<CarouselElement<T>>> getElectivePreferences() {
-        return electivePreferences;
-    }
-//
-//    @Override
-//    public int[][] countUsageEachElement(){
-//        int[][] counts = new int[matrix.length][matrix[0].length];
-//
-//        for (Set<CarouselElement<T>> carouselElementSet : getElectivePreferences()) {
-//            List<Integer> integers = matrixPlacementMap.get(carouselElementSet);
-//            for (int column = 0; column < counts[0].length; column++) {
-//                counts[integers.get(column)][column]++;
-//            }
-//        }
-//
-//        return counts;
-//    }
 
     @Override
-    public List<List<CarouselElement<T>>> getFullGroupingsList() {
+    public final List<List<CarouselElement<T>>> getFullGroupingsList() {
+        if (!matrixIsPopulated) populateElectiveMatrix();
         List<List<CarouselElement<T>>> listOfGroupings = new ArrayList<>();
         for (int column = 0; column < carouselColumns; column++) {
             List<CarouselElement<T>> nextSet = new ArrayList<>();
@@ -225,31 +208,5 @@ public abstract class AbstractCarouselMatrix<T> implements CarouselMatrix<T> {
 
 
 
-    public class Factory {
-
-        public static <T, M extends AbstractCarouselMatrix<T>> M getInstance(Class<M> clazz, Object... args) {
-            try {
-                // Find the appropriate constructor based on the provided arguments' types
-                Class<?>[] argClasses = new Class<?>[args.length];
-                for (int i = 0; i < args.length; i++) {
-                    argClasses[i] = args[i].getClass();
-                }
-
-                // Get the constructor with parameter types matching the arguments
-                Constructor<M> constructor = clazz.getConstructor(argClasses);
-
-                // Create a new instance of the class with the provided arguments
-                M newInstance = constructor.newInstance(args);
-                newInstance.populateElectiveMatrix();
-                return newInstance;
-
-            } catch (Exception e) {
-                // Handle exceptions such as NoSuchMethodException, IllegalAccessException,
-                // InstantiationException, InvocationTargetException
-                e.printStackTrace();
-                return null;
-            }
-        }
-    }
 
 }

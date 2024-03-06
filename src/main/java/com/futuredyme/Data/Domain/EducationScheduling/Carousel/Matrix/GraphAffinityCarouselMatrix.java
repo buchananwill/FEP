@@ -14,9 +14,9 @@ public class GraphAffinityCarouselMatrix<T> extends AbstractCarouselMatrix<T> {
      */
 
     private final Map<CarouselElement<T>, Integer> elementSplitPointMap;
-    private Map<CarouselElement<T>, Set<CarouselElement<T>>> connectionDiversityMap = null;
+    private Map<CarouselElement<T>, Set<CarouselElement<T>>> connectionDiversityMap = new HashMap<>();
 
-    protected GraphAffinityCarouselMatrix(Set<CarouselElement<T>> electives, int numberOfCarousels, List<? extends Set<CarouselElement<T>>> electivePreferences, Map<CarouselElement<T>, Integer> elementSplitPointMap) {
+    public GraphAffinityCarouselMatrix(Set<CarouselElement<T>> electives, int numberOfCarousels, List<? extends Set<CarouselElement<T>>> electivePreferences, Map<CarouselElement<T>, Integer> elementSplitPointMap) {
         super(electives, numberOfCarousels, electivePreferences);
         this.elementSplitPointMap = elementSplitPointMap;
     }
@@ -60,7 +60,6 @@ public class GraphAffinityCarouselMatrix<T> extends AbstractCarouselMatrix<T> {
 
 
     private Map<CarouselElement<T>, Set<CarouselElement<T>>> getConnectionDiversityMap() {
-        if (connectionDiversityMap == null) connectionDiversityMap = new HashMap<>();
         if (connectionDiversityMap.isEmpty()) {
             List<Set<CarouselElement<T>>> electivePreferences = getElectivePreferences();
             Set<CarouselElement<T>> electives = getElectives();
@@ -107,6 +106,8 @@ public class GraphAffinityCarouselMatrix<T> extends AbstractCarouselMatrix<T> {
             }
 
         }
+
+
 
         int firstAsDefault = firstColumnNulls - lastColumnNulls;
         if (firstAsDefault > 1) return -1;

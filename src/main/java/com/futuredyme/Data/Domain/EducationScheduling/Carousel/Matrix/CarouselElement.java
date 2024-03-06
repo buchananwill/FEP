@@ -11,7 +11,7 @@ public class CarouselElement<T> {
 
     public CarouselElement(T mappedElement) {
         this.mappedElement = mappedElement;
-        id = elementCounter.getAndIncrement();
+        id = elementCounter.incrementAndGet();
     }
 
     @Override
