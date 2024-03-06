@@ -1,5 +1,8 @@
-package com.futuredyme.Data.Domain.EducationScheduling.Boxes;
+package com.futuredyme.Data.Domain.EducationScheduling.Boxes.BoxTools;
 
+import com.futuredyme.Data.Domain.EducationScheduling.Boxes.AbstractCycleBox;
+import com.futuredyme.Data.Domain.EducationScheduling.Boxes.MultiLayerCycleBox;
+import com.futuredyme.Data.Domain.EducationScheduling.Boxes.SingleLayerCycleBox;
 import com.futuredyme.Data.Generic.Roles.PartyRole;
 import com.futuredyme.Data.Generic.Roles.UserRole;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;

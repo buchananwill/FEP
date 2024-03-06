@@ -1,13 +1,15 @@
 package com.futuredyme.Data.Domain.EducationScheduling.Carousel.Optimisation;
 
-import com.futuredyme.Data.Domain.EducationScheduling.Carousel.Matrix.AbstractCarouselMatrix;
 import com.futuredyme.Data.Domain.EducationScheduling.Carousel.Matrix.CarouselElement;
 import com.futuredyme.Data.Domain.EducationScheduling.Carousel.Matrix.CarouselMatrix;
 import com.futuredyme.Data.Domain.EducationScheduling.Carousel.Matrix.GraphAffinityCarouselMatrix;
 import com.futuredyme.Data.Generic.CarouselScheduling.*;
 import com.futuredyme.Data.Generic.Roles.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
+import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskTypeClosure;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
 import com.futuredyme.ServiceLayers.Services.Academic.StudentService;
 import org.hibernate.Session;
@@ -110,9 +112,29 @@ public class ElectiveCarouselOptimisation {
         List<Carousel> carousels;
 
 
+        WorkTaskType workTaskTypeByName = Find.findWorkTaskTypeByName(session, AcademicConstants.CAROUSEL_WORK_TASK_TYPE);
+
+        List<WorkProjectSeriesSchema> schemaList = workTaskTypeByName.getClosuresAsParent().stream().map(WorkTaskTypeClosure::getChild).filter(wtt -> wtt.getKnowledgeLevel() != null && wtt.getKnowledgeLevel().equals(knowledgeLevel))
+                .findFirst()
+                .map(WorkTaskType::getWorkProjectSeriesSchemas)
+                .stream().flatMap(Collection::stream)
+                .toList();
 
 
         carousels = assignElectivesToCarousel(carouselMatrix, carouselOrders, knowledgeLevel);
+        if (carousels.size() > schemaList.size()) {
+            throw new IllegalArgumentException("Not enough schemas for carousels!");
+        };
+
+        for (int i = 0; i < carousels.size(); i++) {
+            Carousel carousel = carousels.get(i);
+            WorkProjectSeriesSchema schema = schemaList.get(i);
+            carousel.setWorkProjectSeriesSchema(schema);
+        }
+
+        persistEntityList(session, schemaList);
+
+
 
         // Taken out because A-Levels are no longer choosing an extra subject to bump up the Option Block number.
 //        if (knowledgeLevel.getLevelOrdinal() > 11) {

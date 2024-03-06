@@ -4,7 +4,7 @@ import com.futuredyme.Data.Generic.CarouselScheduling.Carousel;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Domain.EducationScheduling.AllocationData;
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.AbstractCycleBox;
-import com.futuredyme.Data.Domain.EducationScheduling.Boxes.CycleBoxRegistryReadOnly;
+import com.futuredyme.Data.Domain.EducationScheduling.Boxes.BoxTools.CycleBoxRegistryReadOnly;
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.Data.Domain.EducationScheduling.Carousel.CarouselCycleFactory;
@@ -19,13 +19,13 @@ import org.jetbrains.annotations.NotNull;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE;
+import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.CAROUSEL_WORK_TASK_TYPE;
 
 /**
  * Currently responsible for the order in which auctions are added to the stack, on the basis on the token size.
  */
 
-public class CycleFactoryBuilder {
+public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
     private final TimetableQuery queryEngine;
     private final ServiceProductCycleCache cycleRegistry;
     private final CourseCache courseCache;
@@ -59,6 +59,16 @@ public class CycleFactoryBuilder {
         );
         cycleFactoryRegistry.putBoxWithCycleFactories(box, factoryList);
         return factoryList;
+    }
+
+    @Override
+    public void convertNonCarouselSchemasToFactories(List<WorkProjectSeriesSchema> schemas, MultiLayerCycleBox box) {
+        List<CycleFactory> factoryList = convertCoursesToCycleFactories(new HashSet<>(schemas));
+        factoryList.forEach(factory -> {
+                    factory.setBoxToConstrainCycle(box);
+                }
+        );
+        cycleFactoryRegistry.putBoxWithCycleFactories(box, factoryList);
     }
 
     @NotNull
@@ -104,8 +114,9 @@ public class CycleFactoryBuilder {
     }
 
 /**
- * Parameter 'carousels' must not be empty. All carousels must currently be of the same ServiceProductGroup.
+ * Parameter 'carousels' must not be empty.
  * */
+    @Override
     public void initCarouselFactories(@NotNull List<Carousel> carousels, MultiLayerCycleBox boxForCarousels) {
 
         if (carousels.isEmpty()) throw new IllegalArgumentException("No carousels in list.");
@@ -126,7 +137,7 @@ public class CycleFactoryBuilder {
 
         KnowledgeLevel knowledgeLevel = carousel.getKnowledgeLevel();
 
-        WorkProjectSeriesSchema carouselWorkProjectSeriesSchema = courseCache.getCourse(knowledgeLevel, CAROUSEL_SERVICE_PRODUCT_TYPE);
+        WorkProjectSeriesSchema carouselWorkProjectSeriesSchema = courseCache.getCourse(knowledgeLevel, CAROUSEL_WORK_TASK_TYPE);
 
         if (carouselWorkProjectSeriesSchema == null) return null;
 

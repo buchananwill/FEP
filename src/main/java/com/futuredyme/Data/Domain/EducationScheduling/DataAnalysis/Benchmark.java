@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Domain.EducationScheduling.DataAnalysis;
 
+import com.futuredyme.Data.Domain.EducationScheduling.Boxes.BoxTools.CycleBoxTessellator;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.*;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.*;
@@ -33,7 +34,7 @@ public class Benchmark {
                 FORM_PERIOD,
                 LEARNING_DEVELOPMENT,
                 REGISTRATION,
-                CAROUSEL_SERVICE_PRODUCT_TYPE,
+                CAROUSEL_WORK_TASK_TYPE,
                 GENERAL
         );
 

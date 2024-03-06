@@ -82,7 +82,8 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
     }
 
     private static String extractCourseName(WorkProjectSeriesSchema course) {
-        if (course.getWorkTaskType().getName().equals(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)) return AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE;
+        if (course.getWorkTaskType().getName().contains(AcademicConstants.CAROUSEL_WORK_TASK_TYPE))
+            return course.getName();
         String subjectName = course.getWorkTaskType().getKnowledgeDomain().getName();
         if (!subjectName.equalsIgnoreCase(AcademicConstants.MATHS)) return subjectName;
         else if (course.getName().contains(AcademicConstants.FURTHER_MATHS_1))
@@ -201,7 +202,7 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
     // TODO find better heuristics to arrived within these constraints.
     @Override
     public int getBandwidthLimit(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        if (workProjectSeriesSchema.getWorkTaskType().getName().equals(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)) return 30;
+        if (workProjectSeriesSchema.getWorkTaskType().getName().equals(AcademicConstants.CAROUSEL_WORK_TASK_TYPE)) return 30;
         String subjectName = workProjectSeriesSchema.getKnowledgeDomain().getName();
         return  Optional.ofNullable(roomsPerSubjectMap.get(subjectName)).orElse(10);
 

@@ -1,52 +1,56 @@
 package com.futuredyme.Data.Domain.EducationScheduling.School;
 
+import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Algorithms.QueueTree.PreComputedQueueProcessor;
+import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
+import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.AbstractCycleBox;
-import com.futuredyme.Data.Domain.EducationScheduling.Boxes.CycleBoxBuilder;
-import com.futuredyme.Data.Domain.EducationScheduling.Boxes.CycleBoxCache;
+import com.futuredyme.Data.Domain.EducationScheduling.Boxes.BoxTools.CycleBoxCache;
+import com.futuredyme.Data.Domain.EducationScheduling.Boxes.BoxTools.OrgToCycleBoxAssigner;
+import com.futuredyme.Data.Domain.EducationScheduling.Boxes.BoxTools.OrganizationToBoxAssigner;
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.MultiLayerCycleBox;
-import com.futuredyme.Data.Generic.CarouselScheduling.Carousel;
 import com.futuredyme.Data.Domain.EducationScheduling.Carousel.CarouselCycleFactory;
-import com.futuredyme.Data.Generic.CarouselScheduling.CarouselGroup;
-import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOption;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.*;
-import com.futuredyme.Data.Domain.EducationScheduling.Cycle.ServiceProductCycleCache;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.BuildMetric;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.CycleBuildMetricExtractor;
 import com.futuredyme.Data.Domain.EducationScheduling.DataAnalysis.Benchmark;
 import com.futuredyme.Data.Domain.EducationScheduling.DataAnalysis.ResourceMetrics;
+import com.futuredyme.Data.Domain.EducationScheduling.Functions.TimetableQuery;
+import com.futuredyme.Data.Domain.EducationScheduling.School.TaskQueueBuilders.OrganizationHierarchyTaskQueueBuilder;
+import com.futuredyme.Data.Generic.Calendar.Schedule;
+import com.futuredyme.Data.Generic.CarouselScheduling.Carousel;
+import com.futuredyme.Data.Generic.CarouselScheduling.CarouselGroup;
+import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOption;
+import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOrderItem;
+import com.futuredyme.Data.Generic.Party.Organization;
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Roles.PartyRole;
-import com.futuredyme.Data.Generic.Roles.ServiceRequirement;
 import com.futuredyme.Data.Generic.Roles.UserRole;
-import com.futuredyme.Data.Domain.EducationScheduling.Functions.TimetableQuery;
-import com.futuredyme.Data.Generic.Time.CycleSubspan;
-import com.futuredyme.Data.Generic.Time.CycleSubspanJoin;
-import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOrderItem;
-import com.futuredyme.Data.Generic.Calendar.Schedule;
-import com.futuredyme.Data.Generic.Scheduling.Series.Schema.DeliveryAllocation;
-import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
+import com.futuredyme.Data.Generic.Scheduling.Series.Schema.DeliveryAllocation;
+import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment;
+import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
-import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
-import com.futuredyme.Algorithms.Tessellation.CanTessellate;
+import com.futuredyme.Data.Generic.Time.CycleSubspan;
+import com.futuredyme.Data.Generic.Time.CycleSubspanJoin;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
 import com.futuredyme.Sandbox.JuddFixedCycles;
-import com.futuredyme.ServiceLayers.Dto.Academic.AllSubjectsContactTimeDTO;
-import com.futuredyme.ServiceLayers.Dto.Generic.NamedNumberRecord;
-import com.futuredyme.ServiceLayers.Dto.Academic.SubjectContactTimeDTO;
 import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
+import com.futuredyme.ServiceLayers.Dto.Academic.AllSubjectsContactTimeDTO;
+import com.futuredyme.ServiceLayers.Dto.Academic.SubjectContactTimeDTO;
+import com.futuredyme.ServiceLayers.Dto.Generic.NamedNumberRecord;
 import com.futuredyme.ServiceLayers.Services.Academic.AcademicDataService;
 import jakarta.annotation.PostConstruct;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.hibernate.query.criteria.HibernateCriteriaBuilder;
+import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
@@ -79,7 +83,7 @@ public class BuildTimetableFromDatabase {
     private ServiceProductCycleCache cycleRegistry;
 
     private Set<KnowledgeLevel> knowledgeLevelSet;
-    private CycleTaskQueueBuilder taskQueueBuilder;
+    private TaskQueueBuilder<CycleFactory, CycleWorkerGrouping> taskQueueBuilder;
     private TimetableQuery timetableQuery;
     private CourseCache courseCache;
     private BuildMetric buildMetric;
@@ -169,7 +173,7 @@ public class BuildTimetableFromDatabase {
                             if (canTessellate instanceof CycleTessellatable cycleTessellatable) {
                                 WorkProjectSeries workProjectSeries = cycleTessellatable.getServiceProductSeries();
                                 WorkTaskType workTaskType = workProjectSeries.getServiceProductCycleSchema().getWorkTaskType();
-                                if (workTaskType.getName().equals(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)) {
+                                if (workTaskType.getName().equals(AcademicConstants.CAROUSEL_WORK_TASK_TYPE)) {
                                     CarouselCycleFactory carouselFactory = cycleFactoryRegistry.getFactories().stream().filter(cycleFactory -> cycleFactory.getServiceProductCycleSchema().getWorkTaskType().equals(workTaskType)).map(cycleFactory -> {
                                         if (cycleFactory instanceof CarouselCycleFactory carouselCycleFactory) return carouselCycleFactory;
                                         else throw new IllegalStateException("Should be a carousel factory...");
@@ -219,8 +223,6 @@ public class BuildTimetableFromDatabase {
 
         Set<UserRole> userRoles = new HashSet<>(studentRoleList);
 
-        Set<ServiceRequirement> serviceRequirements = Find.findServiceRequirements(openSession, userRoles, knowledgeLevelSet);
-
         List<CarouselOrderItem> carouselOrderItemsFromUserRoleIds = Find.findServiceProductOrderItemsFromUserRoleIds(openSession, userRoles.stream().map(UserRole::getId).collect(Collectors.toSet())).stream().filter(CarouselOrderItem::isActive).toList();
 
         userPartyRoleCarouselGroupMap = new HashMap<>();
@@ -245,28 +247,27 @@ public class BuildTimetableFromDatabase {
         JuddFixedCycles juddFixedCycles = new JuddFixedCycles(courseCache, timetableQuery, cycleRegistry); // TODO handle fixed courses differently to avoid null exceptions when building only a single subject.
 
         // Generalised Workflow instantiation.
-        CycleBoxBuilder juddBoxBuilder = new CycleBoxBuilder(timetableQuery, cycleBoxCache);
-
         CycleFactoryBuilder juddCycleFactoryBuilder = new CycleFactoryBuilder(timetableQuery, cycleRegistry, courseCache, juddFixedCycles, cycleBoxCache);
         juddCycleFactoryBuilder.setDefaultConstraintSetting(true);
 
 
-        Groundworks groundworks = new GroundworksByAcademicLevelOnly.Builder()
-                .setServiceRequirements(serviceRequirements)
-                .setCycleBoxBuilder(juddBoxBuilder)
-                .setCycleFactoryBuilder(juddCycleFactoryBuilder)
-                .setUserList(studentRoleList)
-                .setCarouselList(carouselList)
-                .build();
+        Groundworks groundworks = getGroundworks(openSession, carouselList, juddCycleFactoryBuilder);
+
+        List<MultiLayerCycleBox> allBoxes = cycleBoxCache.getAllBoxes();
 
 
         /*
          * Here we can switch on and off different year groups from the allocation process.
          **/
-        taskQueueBuilder = new CycleTaskQueueBuilder(cycleBoxCache, juddCycleFactoryBuilder.getCycleFactoryRegistry());
+        OrganizationHierarchyTaskQueueBuilder organizationHierarchyTaskQueueBuilder = new OrganizationHierarchyTaskQueueBuilder(
+                cycleBoxCache,
+                juddCycleFactoryBuilder.getCycleFactoryRegistry(),
+                allBoxes
+        );
+        taskQueueBuilder = organizationHierarchyTaskQueueBuilder;
         for (KnowledgeLevel knowledgeLevel : this.knowledgeLevelSet) {
             groundworks.initializeAcademicLevel(knowledgeLevel);
-            taskQueueBuilder.addAcademicLevel(knowledgeLevel);
+            organizationHierarchyTaskQueueBuilder.addAcademicLevel(knowledgeLevel);
         }
 
 
@@ -275,6 +276,56 @@ public class BuildTimetableFromDatabase {
 
 
         cycleFactoryRegistry = juddCycleFactoryBuilder.getCycleFactoryRegistry();
+    }
+
+    @NotNull
+    private Groundworks getGroundworks(Session openSession, List<Carousel> carouselList, CycleFactoryBuilder juddCycleFactoryBuilder) {
+        List<WorkSeriesBundleDelivery> bundleDeliveries = Find.workSeriesBundleDeliveries(openSession);
+        Map<Long, WorkSeriesBundleDelivery> collect = bundleDeliveries.stream().collect(Collectors.toMap(
+                delivery -> delivery.getParty().getId(),
+                Function.identity()
+        ));
+        List<Organization> organizations = Find.organizationsById(openSession, collect.keySet());
+        Map<Long, Organization> longOrganizationMap = organizations.stream().collect(Collectors.toMap(
+                Party::getId,
+                Function.identity()
+        ));
+        Map<Organization, WorkSeriesBundleDelivery> organizationWorkSeriesBundleDeliveryMap = organizations.stream().collect(Collectors.toMap(
+                Function.identity(),
+                organization -> collect.get(organization.getId())
+        ));
+        Map<KnowledgeLevel, List<Organization>> knowledgeLevelListMap = new HashMap<>();
+        knowledgeLevelSet.forEach(kl -> {
+                    List<Organization> list = bundleDeliveries.stream()
+                            .filter(delivery ->
+                                    delivery.getSeriesSchemaBundle().getWorkSeriesBundleItems().stream()
+                                            .anyMatch(item -> item.getWorkProjectSeriesSchema().getWorkTaskType().getKnowledgeLevel().equals(kl)))
+                            .map(WorkSeriesBundleDelivery::getParty)
+                            .map(Party::getId)
+                            .map(longOrganizationMap::get)
+                            .toList();
+                    knowledgeLevelListMap.put(kl, list);
+                }
+        );
+        Map<WorkProjectSeriesSchema, Carousel> seriesSchemaCarouselMap = carouselList.stream().collect(Collectors.toMap(
+                Carousel::getWorkProjectSeriesSchema,
+                Function.identity()
+        ));
+
+
+
+        WorkTaskType workTaskTypeIsCarousel = Find.findWorkTaskTypeByName(openSession, AcademicConstants.CAROUSEL_WORK_TASK_TYPE);
+
+        OrganizationToBoxAssigner organizationToBoxAssigner = new OrgToCycleBoxAssigner(timetableQuery, cycleBoxCache);
+
+        return new GroundworksFromHierarchy(
+                organizationWorkSeriesBundleDeliveryMap,
+                organizationToBoxAssigner,
+                juddCycleFactoryBuilder,
+                knowledgeLevelListMap,
+                seriesSchemaCarouselMap,
+                workTaskTypeIsCarousel
+        );
     }
 
     private boolean doBuild() {
@@ -364,7 +415,7 @@ public class BuildTimetableFromDatabase {
 
             for (Map.Entry<KnowledgeDomain, Integer> entry : serviceProductCategoryIntegerMap.entrySet()) {
                 KnowledgeDomain key = entry.getKey();
-                if (!key.getName().equals(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)) {
+                if (!key.getName().equals(AcademicConstants.CAROUSEL_WORK_TASK_TYPE)) {
                     int teachers = countProviderRolesForCategory(session, key);
                     Integer periods = entry.getValue();
                     double perTeacher = (double) periods / teachers;

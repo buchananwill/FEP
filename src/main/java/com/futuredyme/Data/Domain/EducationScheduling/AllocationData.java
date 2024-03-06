@@ -1,6 +1,6 @@
 package com.futuredyme.Data.Domain.EducationScheduling;
 
-import com.futuredyme.Data.Domain.EducationScheduling.Boxes.CycleBoxCache;
+import com.futuredyme.Data.Domain.EducationScheduling.Boxes.BoxTools.CycleBoxCache;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleFactoryRegistry;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.ServiceProductCycleCache;
 import com.futuredyme.Data.Domain.EducationScheduling.School.CourseCache;

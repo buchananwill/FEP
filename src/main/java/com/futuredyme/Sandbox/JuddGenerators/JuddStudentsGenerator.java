@@ -82,7 +82,7 @@ public class JuddStudentsGenerator {
                             "where spt.knowledgeDomain.name = :general", WorkTaskType.class)
                     .setParameter("general", AcademicConstants.GENERAL)
                     .getResultList();
-            general.stream().filter(workTaskType -> !workTaskType.getName().equalsIgnoreCase(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)).forEach(serviceProductType -> knowledgeLevelServiceProductTypeHashMap.put(serviceProductType.getKnowledgeLevel(), serviceProductType));
+            general.stream().filter(workTaskType -> !workTaskType.getName().equalsIgnoreCase(AcademicConstants.CAROUSEL_WORK_TASK_TYPE)).forEach(serviceProductType -> knowledgeLevelServiceProductTypeHashMap.put(serviceProductType.getKnowledgeLevel(), serviceProductType));
 
             List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = openSession.createSelectionQuery("from WorkProjectSeriesSchema ", WorkProjectSeriesSchema.class).getResultList();
 

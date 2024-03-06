@@ -1,5 +1,8 @@
-package com.futuredyme.Data.Domain.EducationScheduling.Boxes;
+package com.futuredyme.Data.Domain.EducationScheduling.Boxes.BoxTools;
 
+import com.futuredyme.Data.Domain.EducationScheduling.Boxes.AbstractCycleBox;
+import com.futuredyme.Data.Domain.EducationScheduling.Boxes.MultiLayerCycleBox;
+import com.futuredyme.Data.Domain.EducationScheduling.Boxes.SingleLayerCycleBox;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.Data.Generic.Roles.PartyRole;
@@ -12,9 +15,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class CycleBoxCache implements CycleBoxRegistryReadOnly {
+public class CycleBoxCache implements CycleBoxRegistryReadOnly, CycleBoxSource{
     private final Set<AbstractCycleBox> allBoxes = new HashSet<>();
-
 
     private final Map<KnowledgeLevel, MultiLayerCycleBox> yearGroupCycleBoxMap = new ConcurrentHashMap<>();
 
@@ -23,6 +25,11 @@ public class CycleBoxCache implements CycleBoxRegistryReadOnly {
     private final Map<KnowledgeLevel, Set<MultiLayerCycleBox>> formGroupCycleBoxMap = new ConcurrentHashMap<>();
 
     private final Map<PartyRole, SingleLayerCycleBox> personCycleBoxMap = new ConcurrentHashMap<PartyRole, SingleLayerCycleBox>();
+    private final Set<MultiLayerCycleBox> multiLayerCycleBoxes = new HashSet<>();
+
+    private final List<MultiLayerCycleBox> allBoxList = new ArrayList<>();
+
+
     @Override
     public Map<PartyRole, SingleLayerCycleBox> getPersonBoxesMap() {
         return Collections.unmodifiableMap(personCycleBoxMap);
@@ -94,5 +101,18 @@ public class CycleBoxCache implements CycleBoxRegistryReadOnly {
     public List<MultiLayerCycleBox> getIntersectingBoxes(KnowledgeLevel yearGroupProductCategory) {
         if (intersectingCycleBoxMap.get(yearGroupProductCategory)==null) return new ArrayList<>();
         return List.copyOf(intersectingCycleBoxMap.get(yearGroupProductCategory));
+    }
+
+
+    @Override
+    public List<MultiLayerCycleBox> getAllBoxes() {
+        return Collections.unmodifiableList(allBoxList);
+    }
+
+    public void addBox(MultiLayerCycleBox yearGroupBox) {
+        if (!multiLayerCycleBoxes.contains(yearGroupBox)){
+            multiLayerCycleBoxes.add(yearGroupBox);
+            allBoxList.add(yearGroupBox);
+        }
     }
 }

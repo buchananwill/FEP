@@ -49,6 +49,10 @@ public class Carousel implements Comparable<Carousel>, Nameable {
     private UUID id;
     private String name;
 
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinColumn(name = "work_project_series_schema_id")
+    private WorkProjectSeriesSchema workProjectSeriesSchema;
+
     /** Carousel Ordinal is one-indexed
      * */
     @Column(name = "carousel_ordinal")
@@ -61,6 +65,15 @@ public class Carousel implements Comparable<Carousel>, Nameable {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "knowledge_level_id")
     private KnowledgeLevel knowledgeLevel;
+
+    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
+        return workProjectSeriesSchema;
+    }
+
+    public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
+        this.workProjectSeriesSchema = workProjectSeriesSchema;
+//        workProjectSeriesSchema.setName(workProjectSeriesSchema.getName() + " " + carouselOrdinal);
+    }
 
     public CarouselGroup getCarouselGroup() {
         return carouselGroup;

@@ -69,7 +69,9 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
     public static final String WORK_TASK_TYPE = "workTaskType";
     @Transient
     private final ClosureManager<WorkTaskType, WorkTaskTypeClosure> closureManager = new ClosureManager<>(this);
+
     @Basic
+    @Column(name = "name", unique = true)
     String name;
     @Id
     @GeneratedValue
@@ -119,10 +121,10 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
         name = builder.getName() != null ? builder.getName() : builder.generateName(this);
 
         // Once all the fields are set up, add self to other side collections.
-        this.serviceCategory.getServiceProductTypes().add(this);
-        this.knowledgeLevel.getServiceProductTypes().add(this);
-        this.knowledgeDomain.getServiceProductTypes().add(this);
-        this.validationType.getServiceProductTypes().add(this);
+        if (serviceCategory != null) this.serviceCategory.getServiceProductTypes().add(this);
+        if (knowledgeLevel != null) this.knowledgeLevel.getServiceProductTypes().add(this);
+        if (knowledgeDomain != null) this.knowledgeDomain.getServiceProductTypes().add(this);
+        if (validationType != null) this.validationType.getServiceProductTypes().add(this);
         closureManager.addRecursiveRelationship();
     }
     /**
@@ -235,7 +237,7 @@ public String getName() {
         this.id = id;
     }
 
-    public Collection<WorkProjectSeriesSchema> getServiceProductCycleSchemas() {
+    public Collection<WorkProjectSeriesSchema> getWorkProjectSeriesSchemas() {
         return workProjectSeriesSchemas;
     }
 
@@ -270,7 +272,7 @@ public String getName() {
 
         private KnowledgeLevel getKnowledgeLevel() {
 
-            return knowledgeLevel != null ? knowledgeLevel : parentType.getKnowledgeLevel();
+            return knowledgeLevel != null ? knowledgeLevel : parentType != null ? parentType.getKnowledgeLevel() : null;
         }
 
         public Builder setKnowledgeLevel(KnowledgeLevel knowledgeLevel) {
@@ -284,7 +286,7 @@ public String getName() {
         }
 
         private KnowledgeDomain getKnowledgeDomain() {
-            return knowledgeDomain != null ? knowledgeDomain : parentType.getKnowledgeDomain();
+            return knowledgeDomain != null ? knowledgeDomain : parentType != null ? parentType.getKnowledgeDomain() : null;
         }
 
         public Builder setKnowledgeDomain(KnowledgeDomain knowledgeDomain) {
@@ -293,7 +295,7 @@ public String getName() {
         }
 
         private ValidationType getDeliveryValidationType() {
-            return validationType != null ? validationType : parentType.getDeliveryValidationType();
+            return validationType != null ? validationType : parentType != null ?  parentType.getDeliveryValidationType() : null;
         }
 
         public Builder setDeliveryValidationType(ValidationType validationType) {
@@ -311,8 +313,8 @@ public String getName() {
         }
 
         public WorkTaskType build() {
-            if (parentType == null && (knowledgeDomain == null || knowledgeLevel == null || validationType == null || serviceCategory == null))
-                throw new IllegalArgumentException("No Service Product Category or Parent Type Supplied" + this);
+//            if (parentType == null && (knowledgeDomain == null || knowledgeLevel == null || validationType == null || serviceCategory == null))
+//                throw new IllegalArgumentException("No Service Product Category or Parent Type Supplied" + this);
 
             WorkTaskType workTaskType = new WorkTaskType(this);
 

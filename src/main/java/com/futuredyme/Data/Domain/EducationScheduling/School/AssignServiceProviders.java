@@ -1,6 +1,6 @@
 package com.futuredyme.Data.Domain.EducationScheduling.School;
 
-import com.futuredyme.Data.Domain.EducationScheduling.Boxes.CycleBoxTessellator;
+import com.futuredyme.Data.Domain.EducationScheduling.Boxes.BoxTools.CycleBoxTessellator;
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleFactory;
@@ -51,7 +51,7 @@ public class AssignServiceProviders {
                     FORM_PERIOD,
                     LEARNING_DEVELOPMENT,
                     REGISTRATION,
-                    CAROUSEL_SERVICE_PRODUCT_TYPE,
+                    CAROUSEL_WORK_TASK_TYPE,
                     GENERAL
             );
 

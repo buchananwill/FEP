@@ -1,6 +1,7 @@
 package com.futuredyme.ServiceLayers.Database.Hibernate;
 
 import com.futuredyme.Data.Generic.Calendar.Event;
+import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTask;
 import com.futuredyme.Data.Generic.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOption;
@@ -485,6 +486,12 @@ public class Find {
         return session.createSelectionQuery("from WorkTaskType ", WorkTaskType.class)
                 .getResultList();
     }
+    public static WorkTaskType findWorkTaskTypeByName(Session session, String name) {
+        return session.createSelectionQuery("from WorkTaskType wtt " +
+                        "where wtt.name = :name", WorkTaskType.class)
+                .setParameter("name", name)
+                .uniqueResult();
+    }
 
     public static List<UserRole> findUserRolesByName(Session session, String userRoleName) {
         return session.createSelectionQuery("from UserRole ur " +
@@ -588,5 +595,17 @@ public class Find {
                 "where e.id = :id", Event.class)
                 .setParameter("id", id)
                 .uniqueResult();
+    }
+
+    public static List<WorkSeriesBundleDelivery> workSeriesBundleDeliveries(Session session) {
+        return session.createSelectionQuery("from WorkSeriesBundleDelivery ", WorkSeriesBundleDelivery.class)
+                .getResultList();
+    }
+
+    public static List<Organization> organizationsById(Session openSession, Set<Long> longs) {
+        return openSession.createSelectionQuery("from Organization o " +
+                "where o.id in :longSet", Organization.class)
+                .setParameter("longSet", longs)
+                .getResultList();
     }
 }

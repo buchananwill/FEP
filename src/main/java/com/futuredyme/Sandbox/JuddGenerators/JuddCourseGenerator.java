@@ -56,6 +56,8 @@ public class JuddCourseGenerator implements CourseCache {
     private ServiceCategory secondaryEducationService;
     private InteractionBasedValidation attendanceValidationType;
 
+    private WorkTaskType carouselMasterType;
+
 
 
     public JuddCourseGenerator(SessionFactory sessionFactory) {
@@ -72,6 +74,9 @@ public class JuddCourseGenerator implements CourseCache {
             this.secondaryEducationService = Find.findUniquelyNamedEntityByName(session, AcademicConstants.SECONDARY, ServiceCategory.class);
 
             this.attendanceValidationType = Find.findUniquelyNamedEntityByName(session, ServiceConstants.ATTENDANCE, InteractionBasedValidation.class);
+
+            carouselMasterType = new WorkTaskType.Builder().setName(CAROUSEL_WORK_TASK_TYPE).setServiceCategory(secondaryEducationService).setDeliveryValidationType(attendanceValidationType).build();
+            session.persist(carouselMasterType);
 
             compileAllocationMaps();
             compileLevelMap(session);
@@ -311,8 +316,10 @@ public class JuddCourseGenerator implements CourseCache {
 
         WorkTaskType carouselWorkTaskType = new WorkTaskType.Builder()
                 .setParentType(parentType)
-                .setName(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)
+                .setName(String.format("%s via %s", parentType.getName(), AcademicConstants.CAROUSEL_WORK_TASK_TYPE))
                 .build();
+
+        carouselWorkTaskType.attachToParent(carouselMasterType);
 
         yearGroupProductTypeSet.add(carouselWorkTaskType);
 
@@ -322,7 +329,7 @@ public class JuddCourseGenerator implements CourseCache {
         Set<WorkTaskType> workTaskTypes = serviceProductTypeSetHashMap.get(yearGroupProductType);
         Map<String, WorkProjectSeriesSchema> subjectNameCourseMap = new HashMap<>();
         for (WorkTaskType subjectWorkTaskType : workTaskTypes) {
-            if (subjectWorkTaskType.getName().equals(AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE)) {
+            if (subjectWorkTaskType.getName().contains(AcademicConstants.CAROUSEL_WORK_TASK_TYPE)) {
                 createCarouselCourse(subjectWorkTaskType);
             } else if (!subjectWorkTaskType.getKnowledgeDomain().getName().equals(AcademicConstants.GENERAL)) {
                 Builder builder = new Builder(subjectWorkTaskType);
@@ -364,16 +371,21 @@ public class JuddCourseGenerator implements CourseCache {
             tutorGroupSize = AcademicConstants.LOWER_SCHOOL_TUTOR_GROUP_SIZE;
             useIntersectingAllocation = true;
         }
+        Integer levelOrdinal = carouselWorkTaskType.getKnowledgeLevel().getLevelOrdinal();
+        int requiredSchemas = levelOrdinal <= 10 ? 5 : 4;
         List<Integer> carouselLessonAllocation = this.getCarouselLessonAllocation(knowledgeLevel);
         if (!carouselLessonAllocation.isEmpty()) {
-            WorkProjectSeriesSchema carouselCourse = new CarouselCourseBuilder(carouselWorkTaskType)
-                    .setStudentTeacherRatio(tutorGroupSize)
-                    .setLessonTokens(carouselLessonAllocation)
-                    .getCourse();
-            if (useIntersectingAllocation) {
-                carouselCourse.setAllocationType(AllocationType.INTERSECTING_COURSES);
+            for (int i = 0; i < requiredSchemas; i++) {
+                WorkProjectSeriesSchema carouselCourse = new CarouselCourseBuilder(carouselWorkTaskType)
+                        .setStudentTeacherRatio(tutorGroupSize)
+                        .setLessonTokens(carouselLessonAllocation)
+                        .getCourse();
+                if (useIntersectingAllocation) {
+                    carouselCourse.setAllocationType(AllocationType.INTERSECTING_COURSES);
+                }
+                carouselCourse.setName(carouselCourse.getName() + " " + i);
+                carouselMap.add(carouselCourse);
             }
-            carouselMap.add(carouselCourse);
         }
     }
 
@@ -629,7 +641,7 @@ public class JuddCourseGenerator implements CourseCache {
             case AcademicConstants.MATHS -> {
                 return 10;
             }
-            case AcademicConstants.CAROUSEL_SERVICE_PRODUCT_TYPE -> {
+            case AcademicConstants.CAROUSEL_WORK_TASK_TYPE -> {
                 return 30;
             }
             default -> {

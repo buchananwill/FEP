@@ -3,7 +3,7 @@ package com.futuredyme.Sandbox.CoreTypes;
 public class AcademicConstants {
 
     public static final String ACADEMIC_YEAR = "Academic Year";
-    public static final String CAROUSEL_SERVICE_PRODUCT_TYPE = "Carousel";
+    public static final String CAROUSEL_WORK_TASK_TYPE = "Carousel";
     public static final String EDUCATION_TYPE_NAME = "Education";
     public static final String ACADEMIC_SUBJECT = "Academic Subject";
     public static final String PASTORAL_CARE_SERVICE_ROLE_TYPE = "Pastoral Care";
