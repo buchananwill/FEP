@@ -17,40 +17,20 @@ import java.util.stream.Collectors;
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "workProjectSeries", subgraph = "workProjectSeries.subgraph"),
-                @NamedAttributeNode(value = "providerRole", subgraph = "providerPartyRole.subgraph"),
-                @NamedAttributeNode(value = "providerParty", subgraph = "providerParty.subgraph")
+                @NamedAttributeNode(value = "providerRole"),
+                @NamedAttributeNode(value = "providerParty")
         },
         subgraphs = {
                 @NamedSubgraph(
                         name = "workProjectSeries.subgraph",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "id"),
-                                @NamedAttributeNode(value = "workProjectSeriesSchema", subgraph = "workProjectSeriesSchema.subgraph")
+                                @NamedAttributeNode(value = "workProjectSeriesSchema")
                         }
-                ),
-                @NamedSubgraph(
-                        name = "providerPartyRole.subgraph",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "id")
-                        }
-                ),
-                @NamedSubgraph(
-                        name = "providerParty.subgraph",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "id")
-                        }
-                ),
-                @NamedSubgraph(
-                        name = "workProjectSeriesSchema.subgraph",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "id")
-                        }
-                )
-        }
+                )}
 )
 
 @Entity
-@Table(name = "service_product", uniqueConstraints = {
+@Table(name = "work_task_series", uniqueConstraints = {
         @UniqueConstraint(columnNames = {"work_project_series_id", "cycle_subspan_group_id", "schedule_version_id"})
 })
 public class WorkTaskSeries implements Comparable<WorkTaskSeries> {

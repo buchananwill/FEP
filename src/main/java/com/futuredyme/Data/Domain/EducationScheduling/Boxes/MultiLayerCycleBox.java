@@ -7,6 +7,8 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
+import com.futuredyme.Data.Generic.Party.Organization;
+import com.futuredyme.Data.Generic.Party.Party;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collections;
@@ -98,4 +100,7 @@ public class MultiLayerCycleBox extends AbstractCycleBox implements Tessellation
         return process;
     }
 
+    public void setOwner(Party party) {
+        this.owner = party;
+    }
 }

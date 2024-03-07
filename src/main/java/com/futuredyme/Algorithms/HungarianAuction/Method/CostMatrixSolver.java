@@ -106,17 +106,20 @@ public class CostMatrixSolver<T extends TaskSource<T, W>, W extends WorkerGroupi
 
         if (viableAssignmentMap.values().stream().anyMatch(Set::isEmpty)) {
             this.viability = Viability.BASE_COSTS_CONTAINED_INFINITY_COLUMN;
-        } else {
+        }  else {
             this.viability = Viability.LIVE;
         }
 
     }
+
+
 
     /**
      * <h4>@Initialization</h4>
      * Computes an initial matrix from which solutions are derived.
      */
     private CostMatrixInterface<T, W> computeCostMatrix() {
+
 
         // Simplify the problem by removing any tasks with only a single viable worker assignment.
         removeSingleWorkerGroupingTasks();
@@ -139,6 +142,14 @@ public class CostMatrixSolver<T extends TaskSource<T, W>, W extends WorkerGroupi
         // Initialise the Matrix
         CostMatrixInterface<T, W> costMatrix = new CostMatrix<>(workerGroupings, taskRequestList);
         costMatrix.computeMarginalTaskCosts();
+
+        // Check for NaNs:
+        if (costMatrix.anyNaN()) {
+            this.viability = Viability.UNKNOWN_ERROR;
+            return null;
+        }
+
+
         return costMatrix;
     }
 

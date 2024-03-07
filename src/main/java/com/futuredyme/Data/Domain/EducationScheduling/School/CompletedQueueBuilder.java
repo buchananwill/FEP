@@ -5,6 +5,7 @@ import com.futuredyme.Data.Domain.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleFactoryRegistryReadOnly;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleTessellatable;
+import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 
 import java.util.List;
@@ -33,6 +34,13 @@ public class CompletedQueueBuilder {
         List<MultiLayerCycleBox> formGroupBoxes = cycleBoxCache.getFormGroupBoxes(serviceProductGroup);
         buildFactoryList(formGroupBoxes);
 
+    }
+
+    public List<WorkProjectSeries> buildCompletedCyclesFromHierarchy(KnowledgeLevel knowledgeLevel) {
+        List<MultiLayerCycleBox> allBoxes = cycleBoxCache.getAllBoxes();
+        List<MultiLayerCycleBox> list = allBoxes.stream().filter(box -> box.getOwner().getName().contains(knowledgeLevel.getLevelOrdinal().toString())).toList();
+        return list.stream().map(cycleFactoryRegistry::getFactories).flatMap(List::stream).map(CycleFactory::build).toList();
+//        buildFactoryList(list);
     }
 
     private void buildFactoryList(List<MultiLayerCycleBox> multiLayerBoxList) {

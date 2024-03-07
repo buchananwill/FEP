@@ -157,7 +157,9 @@ public class JuddCourseGenerator implements CourseCache {
 
         try {
             XssfReadWrite xssfReadWrite = XssfReadWrite.openWorkBook("D:\\Coding\\FEP\\Other Resources\\organization hierarchy.xlsx");
-            Map<KnowledgeLevel, List<WorkProjectSeriesSchema>> collect = allCourses.stream().collect(Collectors.groupingBy(WorkProjectSeriesSchema::getKnowledgeLevel));
+            List<WorkProjectSeriesSchema> actuallyAllCourses = new ArrayList<>(allCourses);
+            actuallyAllCourses.addAll(carouselMap);
+            Map<KnowledgeLevel, List<WorkProjectSeriesSchema>> collect = actuallyAllCourses.stream().collect(Collectors.groupingBy(WorkProjectSeriesSchema::getKnowledgeLevel));
             CourseSummaryXlsxWriter courseSummaryXlsxWriter = new CourseSummaryXlsxWriter(collect, xssfReadWrite);
             courseSummaryXlsxWriter.write();
         } catch (IOException e) {

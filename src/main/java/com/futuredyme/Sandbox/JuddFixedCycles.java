@@ -33,7 +33,7 @@ public class JuddFixedCycles implements FixedCycles {
         this.cycleRegistry = cycleRegistry;
         timetableQuery = juddCycle;
 
-        compileFixedPeriods();
+//        compileFixedPeriods();
     }
 
     public Set<WorkProjectSeries> getFixedCycles(KnowledgeLevel knowledgeLevel) {

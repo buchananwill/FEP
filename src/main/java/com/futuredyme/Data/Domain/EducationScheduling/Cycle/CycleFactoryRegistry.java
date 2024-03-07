@@ -54,7 +54,7 @@ public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
                 .collect(Collectors.toSet());
     }
 
-    // TODO Fix this method which won't actually work by isn't being called at the moment.
+    // TODO Fix this method which won't actually work but isn't being called at the moment.
     @Override
     public List<WorkProjectSeries> getCyclesFromCarousel(KnowledgeLevel knowledgeLevel, Set<WorkProjectSeriesSchema> electives) {
         return getFactories().stream()

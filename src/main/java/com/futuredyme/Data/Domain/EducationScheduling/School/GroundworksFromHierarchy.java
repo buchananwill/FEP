@@ -54,12 +54,22 @@ public class GroundworksFromHierarchy implements Groundworks{
             MultiLayerCycleBox multiLayerCycleBox = organizationToBoxAssigner.assignBox(organization);
             organizationMultiLayerCycleBoxMap.put(organization, multiLayerCycleBox);
             Map<String, List<WorkProjectSeriesSchema>> collect = workSeriesBundleDelivery.getSeriesSchemaBundle().getWorkSeriesBundleItems().stream().map(WorkSeriesBundleItem::getWorkProjectSeriesSchema).collect(Collectors.groupingBy(this::groupFactoryTypes));
-            schemaToFactoryConvertor.convertNonCarouselSchemasToFactories(collect.get(normalSchema), multiLayerCycleBox);
-            List<Carousel> list = collect.get(carouselSchema).stream().map(workProjectSeriesSchemaCarouselMap::get).toList();
-            schemaToFactoryConvertor.initCarouselFactories(list, multiLayerCycleBox);
+
+            List<WorkProjectSeriesSchema> normalSchemas = collect.get(normalSchema);
+            if (normalSchemas != null) {
+                schemaToFactoryConvertor.convertNonCarouselSchemasToFactories(normalSchemas, multiLayerCycleBox);
+            }
+
+            List<WorkProjectSeriesSchema> carouselSchemas = collect.get(carouselSchema);
+            if (carouselSchemas != null ){
+                List<Carousel> carouselList = carouselSchemas.stream().map(workProjectSeriesSchemaCarouselMap::get).toList();
+                schemaToFactoryConvertor.initCarouselFactories(carouselList, multiLayerCycleBox);
+            }
+
         }
         for (Organization organization : organizations) {
             MultiLayerCycleBox multiLayerCycleBox = organizationMultiLayerCycleBoxMap.get(organization);
+            multiLayerCycleBox.setOwner(organization);
             organization.getClosuresAsChild().stream()
                     .filter(c -> c.getDepth() == 1)
                     .map(OrganizationRelationship::getParent)

@@ -161,35 +161,36 @@ public class BuildTimetableFromDatabase {
         Map<CarouselOption, CycleFactory> carouselOptionCycleFactoryMap = cycleFactoryRegistry.getCarouselOptionCycleFactoryMap();
 
         for (KnowledgeLevel knowledgeLevel : knowledgeLevelSet) {
-            List<MultiLayerCycleBox> formGroupBoxes = cycleBoxCache.getFormGroupBoxes(knowledgeLevel);
+            List<MultiLayerCycleBox> formGroupBoxes = cycleBoxCache.getAllBoxes().stream().filter(box -> box.getOwner().getName().contains(knowledgeLevel.getLevelOrdinal().toString())).toList();
             for (MultiLayerCycleBox formGroupBox : formGroupBoxes) {
                 Set<AbstractCycleBox> childBoxes = formGroupBox.getChildBoxes();
                 for (AbstractCycleBox childBox : childBoxes) {
-                    PartyRole owner = childBox.getOwner();
-                    if (owner instanceof UserRole userRole) {
-                        Set<CanTessellate<CycleFactory, CycleWorkerGrouping>> contentsIncludingParents = childBox.getCompletedCanTessellatesIncludingParents();
+                    Party owner = childBox.getOwner();
+                    Optional<UserRole> first = userPartyRoleCarouselGroupMap.keySet().stream().filter(role -> role.getParty().equals(owner)).findFirst();
+                    if (first.isEmpty()) continue;
+                    UserRole userRole = first.get();
+                    Set<CanTessellate<CycleFactory, CycleWorkerGrouping>> contentsIncludingParents = childBox.getCompletedCanTessellatesIncludingParents();
 
-                        for (CanTessellate<CycleFactory, CycleWorkerGrouping> canTessellate : contentsIncludingParents) {
-                            if (canTessellate instanceof CycleTessellatable cycleTessellatable) {
-                                WorkProjectSeries workProjectSeries = cycleTessellatable.getServiceProductSeries();
-                                WorkTaskType workTaskType = workProjectSeries.getServiceProductCycleSchema().getWorkTaskType();
-                                if (workTaskType.getName().equals(AcademicConstants.CAROUSEL_WORK_TASK_TYPE)) {
-                                    CarouselCycleFactory carouselFactory = cycleFactoryRegistry.getFactories().stream().filter(cycleFactory -> cycleFactory.getServiceProductCycleSchema().getWorkTaskType().equals(workTaskType)).map(cycleFactory -> {
-                                        if (cycleFactory instanceof CarouselCycleFactory carouselCycleFactory) return carouselCycleFactory;
-                                        else throw new IllegalStateException("Should be a carousel factory...");
-                                    }).filter(carouselCycleFactory -> carouselCycleFactory.build().equals(workProjectSeries)).findFirst().orElseThrow();
-                                    Carousel carousel = carouselFactory.getCarousel();
-                                    Optional<CarouselOrderItem> orderOptional = carouselListMap.get(carousel).stream().filter(serviceProductSeriesOrderItem -> serviceProductSeriesOrderItem.getCarouselOrder().getUserPartyRole().equals(userRole)).findFirst();
-                                    if (orderOptional.isPresent()){
-                                        CarouselOrderItem orderMatchedToUser = orderOptional.get();
-                                        CarouselOption carouselOption = orderMatchedToUser.getCarouselOption();
-                                        CycleFactory cycleFactory = carouselOptionCycleFactoryMap.get(carouselOption);
-                                        WorkProjectSeries productCycle = cycleFactory.build();
-                                        productCycle.addServiceUser(userRole);
-                                    }
-                                } else {
-                                    workProjectSeries.addServiceUser(userRole);
+                    for (CanTessellate<CycleFactory, CycleWorkerGrouping> canTessellate : contentsIncludingParents) {
+                        if (canTessellate instanceof CycleTessellatable cycleTessellatable) {
+                            WorkProjectSeries workProjectSeries = cycleTessellatable.getServiceProductSeries();
+                            WorkTaskType workTaskType = workProjectSeries.getServiceProductCycleSchema().getWorkTaskType();
+                            if (workTaskType.getName().equals(AcademicConstants.CAROUSEL_WORK_TASK_TYPE)) {
+                                CarouselCycleFactory carouselFactory = cycleFactoryRegistry.getFactories().stream().filter(cycleFactory -> cycleFactory.getServiceProductCycleSchema().getWorkTaskType().equals(workTaskType)).map(cycleFactory -> {
+                                    if (cycleFactory instanceof CarouselCycleFactory carouselCycleFactory) return carouselCycleFactory;
+                                    else throw new IllegalStateException("Should be a carousel factory...");
+                                }).filter(carouselCycleFactory -> carouselCycleFactory.build().equals(workProjectSeries)).findFirst().orElseThrow();
+                                Carousel carousel = carouselFactory.getCarousel();
+                                Optional<CarouselOrderItem> orderOptional = carouselListMap.get(carousel).stream().filter(serviceProductSeriesOrderItem -> serviceProductSeriesOrderItem.getCarouselOrder().getUserPartyRole().equals(userRole)).findFirst();
+                                if (orderOptional.isPresent()){
+                                    CarouselOrderItem orderMatchedToUser = orderOptional.get();
+                                    CarouselOption carouselOption = orderMatchedToUser.getCarouselOption();
+                                    CycleFactory cycleFactory = carouselOptionCycleFactoryMap.get(carouselOption);
+                                    WorkProjectSeries productCycle = cycleFactory.build();
+                                    productCycle.addServiceUser(userRole);
                                 }
+                            } else {
+                                workProjectSeries.addServiceUser(userRole);
                             }
                         }
                     }
@@ -245,10 +246,10 @@ public class BuildTimetableFromDatabase {
         cycleBoxCache = new CycleBoxCache();
 
         JuddFixedCycles juddFixedCycles = new JuddFixedCycles(courseCache, timetableQuery, cycleRegistry); // TODO handle fixed courses differently to avoid null exceptions when building only a single subject.
-
+//
         // Generalised Workflow instantiation.
         CycleFactoryBuilder juddCycleFactoryBuilder = new CycleFactoryBuilder(timetableQuery, cycleRegistry, courseCache, juddFixedCycles, cycleBoxCache);
-        juddCycleFactoryBuilder.setDefaultConstraintSetting(true);
+        juddCycleFactoryBuilder.setDefaultConstraintSetting(false);
 
 
         Groundworks groundworks = getGroundworks(openSession, carouselList, juddCycleFactoryBuilder);
@@ -332,21 +333,25 @@ public class BuildTimetableFromDatabase {
         CycleBuildMetricExtractor cycleBuildMetricExtractor = new CycleBuildMetricExtractor();
         PreComputedQueueProcessor<CycleFactory, CycleWorkerGrouping, BuildMetric> preComputedQueueProcessor = new PreComputedQueueProcessor<>(taskQueueBuilder, cycleBuildMetricExtractor);
 
-        Auction.AuctionState auctionState = preComputedQueueProcessor.processTaskBatchQueue(5, 60_000);
+        Auction.AuctionState auctionState = preComputedQueueProcessor.processTaskBatchQueue(5, 600_000);
 
         buildMetric = preComputedQueueProcessor.getBuildMetric();
 
         buildMetric.setSchedule(schedule);
 
+        List<WorkProjectSeries> allSeries = new ArrayList<>();
 
         if (auctionState == Auction.AuctionState.SUCCESS) {
             CompletedQueueBuilder completedQueueBuilder = new CompletedQueueBuilder(cycleBoxCache, cycleFactoryRegistry);
-            this.knowledgeLevelSet
+            List<WorkProjectSeries> list = this.knowledgeLevelSet
                     .stream()
                     .filter(knowledgeLevel -> INCLUDE_THESE_YEAR_GROUPS.contains(knowledgeLevel.getLevelOrdinal()))
-                    .forEach(completedQueueBuilder::buildCompletedCycles);
+                    .map(completedQueueBuilder::buildCompletedCyclesFromHierarchy)
+                    .flatMap(List::stream)
+                    .toList();
+            allSeries.addAll(list);
 
-            cycleRegistry.getAllLessonCycles().forEach(serviceProductSeries -> serviceProductSeries.setScheduleAllProducts(this.schedule));
+            cycleRegistry.getAllLessonCycles().forEach(workProjectSeries -> workProjectSeries.setScheduleAllProducts(this.schedule));
 
             Benchmark.benchmarkFacultySizeEfficiency(timetableQuery, cycleRegistry);
             Benchmark.peakConcurrencyPerDepartment(cycleRegistry.getRegistrySnapshot(), timetableQuery);

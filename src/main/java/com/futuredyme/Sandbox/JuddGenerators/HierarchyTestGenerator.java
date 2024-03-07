@@ -105,7 +105,11 @@ public class HierarchyTestGenerator implements Consumer<Session> {
             Map<String, WorkSeriesSchemaBundle> workSeriesSchemaBundleMap = new HashMap<>();
             for (int i = 0; i < list.size(); i++) {
                 WorkProjectSeriesSchema workProjectSeriesSchema = nameToSchemaMap.get(list.get(i));
-                String bundleKey = allRowsAsStringsForSchemas.get(i).get(1);
+                List<String> stringList = allRowsAsStringsForSchemas.get(i);
+                String optionalBundleKey = null;
+                if (stringList.size() >= 2) optionalBundleKey = stringList.get(1);
+                if (optionalBundleKey == null) continue;
+                String bundleKey = optionalBundleKey;
                 WorkSeriesSchemaBundle workSeriesSchemaBundle = workSeriesSchemaBundleMap.computeIfAbsent(bundleKey, k -> new WorkSeriesSchemaBundle(String.format("Year %s: Bundle %s",currentYear, bundleKey)));
                 addToBundle(workProjectSeriesSchema, workSeriesSchemaBundle);
 
@@ -120,6 +124,7 @@ public class HierarchyTestGenerator implements Consumer<Session> {
                 String s = organizationNames.get(i);
                 Organization organization = organizationMap.get(s);
                 String bundleStringKey = organizationSheet.get(i+1).get(2);
+                if (bundleStringKey == null) continue;;
                 WorkSeriesSchemaBundle workSeriesSchemaBundle = workSeriesSchemaBundleMap.get(bundleStringKey);
                 if (workSeriesSchemaBundle == null) {
                     System.out.println(String.format("Year: %s, bundleStringKey: %s, organization: %s", currentYear, bundleStringKey, s));

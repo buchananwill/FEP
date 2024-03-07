@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 public interface CycleBoxRegistryReadOnly {
-    Map<PartyRole, SingleLayerCycleBox> getPersonBoxesMap();
+
 
     boolean containsAll(@NotNull Collection<AbstractCycleBox> tessellationBoxCollection);
 

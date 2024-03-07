@@ -174,11 +174,11 @@ public class ElectiveCarouselOptimisation {
 
         CarouselManipulation carouselManipulation = new CarouselManipulation(new ArrayList<>(activeItemsGroupedByCarouselOption.keySet()), activeItems);
 
-        if (knowledgeLevel.getLevelOrdinal() == 9) {
-            carouselManipulation.splitCarousels(session, 2);
-        } else {
+//        if (knowledgeLevel.getLevelOrdinal() == 9) {
+//            carouselManipulation.splitCarousels(session, 2);
+//        } else {
             carouselManipulation.balanceCarousels();
-        }
+//        }
 
     }
 

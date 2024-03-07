@@ -36,6 +36,12 @@ public class OptionsParser {
         return Optional.empty();
     }
 
+    public void shuffleEachSheet() {
+        for (List<List<String>> sheetWithOptionData : allSheetsWithOptionData) {
+            Collections.shuffle(sheetWithOptionData);
+        }
+    }
+
     private void cleanWorkBook() {
         int numberOfSheets = optionsWorkbook.countSheets();
         for (int j = 0; j < numberOfSheets; j++) {

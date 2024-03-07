@@ -7,12 +7,12 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Profile;
 
-@Configuration
-@Profile("multiThreadBuild")
+//@Configuration
+//@Profile("multiThreadBuild")
 public class HibernateDataMultiThreadBuildConfig {
 
-    @Bean
-    @Primary
+//    @Bean
+//    @Primary
     public SessionFactory sessionFactory() {
         return HibernateDatabaseAccess.getUpdateSessionFactory();
     }

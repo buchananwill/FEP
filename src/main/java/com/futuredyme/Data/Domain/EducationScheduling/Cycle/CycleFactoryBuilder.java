@@ -90,6 +90,7 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
         return cycleFactoryList;
     }
 
+    // TODO SWITCHING OFF COST CONSTRAINTS TEMPORARILY
     private void setConstraintsActive(CycleFactory cycleFactory) {
         if (specificConstraintSettings.containsKey(cycleFactory.getSubjectName().toLowerCase())) {
             Boolean specificConstraintSetting = specificConstraintSettings.get(cycleFactory.getSubjectName().toLowerCase());
@@ -135,9 +136,7 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
 
     private CarouselCycleFactory createCarouselFactory(Carousel carousel) {
 
-        KnowledgeLevel knowledgeLevel = carousel.getKnowledgeLevel();
-
-        WorkProjectSeriesSchema carouselWorkProjectSeriesSchema = courseCache.getCourse(knowledgeLevel, CAROUSEL_WORK_TASK_TYPE);
+        WorkProjectSeriesSchema carouselWorkProjectSeriesSchema = carousel.getWorkProjectSeriesSchema();
 
         if (carouselWorkProjectSeriesSchema == null) return null;
 

@@ -14,6 +14,8 @@ public class JuddPartyConstants {
         teachersPerSubjectMap.put(AcademicConstants.ECONOMICS, 3);
         teachersPerSubjectMap.put(AcademicConstants.ENGLISH, 10);
         teachersPerSubjectMap.put(AcademicConstants.FRENCH, 3);
+        teachersPerSubjectMap.put(AcademicConstants.FORM_PERIOD, 60);
+        teachersPerSubjectMap.put(AcademicConstants.GAMES, 10);
         teachersPerSubjectMap.put(AcademicConstants.GEOGRAPHY, 5);
         teachersPerSubjectMap.put(AcademicConstants.GERMAN, 6);
         teachersPerSubjectMap.put(AcademicConstants.GP, 2);
@@ -23,6 +25,7 @@ public class JuddPartyConstants {
         teachersPerSubjectMap.put(AcademicConstants.MATHS, 15);
         teachersPerSubjectMap.put(AcademicConstants.MUSIC, 3);
         teachersPerSubjectMap.put(AcademicConstants.PE, 8);
+        teachersPerSubjectMap.put(AcademicConstants.PE_AS_AN_OPTION, 8);
         teachersPerSubjectMap.put(AcademicConstants.PHILOSOPHY, 2);
         teachersPerSubjectMap.put(AcademicConstants.PHYSICS, 8);
         teachersPerSubjectMap.put(AcademicConstants.PRIVATE_STUDY, 30); // ??
@@ -40,6 +43,8 @@ public class JuddPartyConstants {
         roomsPerSubjectMap.put(AcademicConstants.ECONOMICS, 4); // 2
         roomsPerSubjectMap.put(AcademicConstants.ENGLISH, 6); // 6
         roomsPerSubjectMap.put(AcademicConstants.FRENCH, 4); // 3
+        roomsPerSubjectMap.put(AcademicConstants.FORM_PERIOD, 60); // 3
+        roomsPerSubjectMap.put(AcademicConstants.GAMES, 10); // 3
         roomsPerSubjectMap.put(AcademicConstants.GEOGRAPHY, 5); // 4
         roomsPerSubjectMap.put(AcademicConstants.GERMAN, 4); // 3
         roomsPerSubjectMap.put(AcademicConstants.GP, 4); // 2
@@ -49,6 +54,7 @@ public class JuddPartyConstants {
         roomsPerSubjectMap.put(AcademicConstants.MATHS, 7); // 7
         roomsPerSubjectMap.put(AcademicConstants.MUSIC, 4); // 3
         roomsPerSubjectMap.put(AcademicConstants.PE, 5); // 5
+        roomsPerSubjectMap.put(AcademicConstants.PE_AS_AN_OPTION, 5); // 5
         roomsPerSubjectMap.put(AcademicConstants.PHILOSOPHY, 4); // 2
         roomsPerSubjectMap.put(AcademicConstants.PHYSICS, 5); // 5
         roomsPerSubjectMap.put(AcademicConstants.PRIVATE_STUDY, 30); // ??

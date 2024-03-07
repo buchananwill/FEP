@@ -521,6 +521,16 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
         return sum;
     }
 
+    @Override
+    public boolean anyNaN() {
+        for (double[] doubles : costsWorkerTask) {
+            for (double aDouble : doubles) {
+                if (Double.isNaN(aDouble)) return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * Part of the diagnostic method getSumOfAssignments()
      * */

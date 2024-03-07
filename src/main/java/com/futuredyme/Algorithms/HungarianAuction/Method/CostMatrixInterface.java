@@ -25,4 +25,6 @@ public interface CostMatrixInterface<T extends TaskSource<T,W>, W extends Worker
     void overrideAssignmentCost(Assignment<T, W> invalidAssignment, double cost);
 
     double getSumOfAssignments();
+
+    boolean anyNaN();
 }

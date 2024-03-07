@@ -174,7 +174,7 @@ public class JuddStudentsGenerator {
         if (optionsParserOptional.isEmpty())
             return;
         OptionsParser optionsParser = optionsParserOptional.get();
-
+        optionsParser.shuffleEachSheet();
         int entryYear = 2030 - i;
         yearGroupCohortMap.put(i, new Organization(PartyTypes.ENTRY_YEAR_COHORT_GROUP_NAME_PREFIX + " " + entryYear, yearGroupCohort));
 
@@ -182,7 +182,8 @@ public class JuddStudentsGenerator {
 
         List<Person> studentPersons = new ArrayList<>();
         List<List<String>> shortCodesList = new ArrayList<>();
-        while (optionsParser.hasNextCellWithWrapping()) {
+        int personCounter = 0;
+        while (optionsParser.hasNextCellWithWrapping() && personCounter < 200) {
             List<String> nameList = new ArrayList<>();
             for (int j = 0; j < 2; j++) {
                 nameList.add(optionsParser.getNextCellWithWrapping());
@@ -202,6 +203,7 @@ public class JuddStudentsGenerator {
             }
             Person person = new Person(nameList.get(0), nameList.get(1));
             studentPersons.add(person);
+            personCounter++;
         }
         persistEntityList(openSession, studentPersons);
         openSession.persist(yearGroupCohortMap.get(i));

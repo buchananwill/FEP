@@ -205,8 +205,9 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
         cyclesRegistry.removeLessonFromCycle(cycleSubSpanGroup, this.workProjectSeries);
 
         tokenManager.undoCompletedToken(taskRequest);
-
-        boxToConstrainCycle.assignWorkerGrouping(new CycleWorkerGrouping(cycleSubSpanGroup), null);
+        if (boxToConstrainCycle != null) {
+            boxToConstrainCycle.assignWorkerGrouping(new CycleWorkerGrouping(cycleSubSpanGroup), null);
+        }
         restoreDomainAvailability(cycleSubSpanGroup);
         incrementIdealPeriod();
     }

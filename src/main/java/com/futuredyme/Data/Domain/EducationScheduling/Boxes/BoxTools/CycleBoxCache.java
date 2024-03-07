@@ -5,6 +5,7 @@ import com.futuredyme.Data.Domain.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.SingleLayerCycleBox;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleWorkerGrouping;
+import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Roles.PartyRole;
 import com.futuredyme.Data.Generic.Roles.UserRole;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
@@ -24,16 +25,13 @@ public class CycleBoxCache implements CycleBoxRegistryReadOnly, CycleBoxSource{
 
     private final Map<KnowledgeLevel, Set<MultiLayerCycleBox>> formGroupCycleBoxMap = new ConcurrentHashMap<>();
 
-    private final Map<PartyRole, SingleLayerCycleBox> personCycleBoxMap = new ConcurrentHashMap<PartyRole, SingleLayerCycleBox>();
+    private final Map<Party, SingleLayerCycleBox> personCycleBoxMap = new ConcurrentHashMap<Party, SingleLayerCycleBox>();
     private final Set<MultiLayerCycleBox> multiLayerCycleBoxes = new HashSet<>();
 
     private final List<MultiLayerCycleBox> allBoxList = new ArrayList<>();
 
 
-    @Override
-    public Map<PartyRole, SingleLayerCycleBox> getPersonBoxesMap() {
-        return Collections.unmodifiableMap(personCycleBoxMap);
-    }
+
 
 
     public int size() {

@@ -161,6 +161,7 @@ public class Carousel implements Comparable<Carousel>, Nameable {
 
     public void setCarouselOrdinal(Integer carouselOrdinal) {
         this.carouselOrdinal = carouselOrdinal;
+        setName(String.format("%s - %s", getCarouselGroup(), carouselOrdinal));
     }
 
     @Override
