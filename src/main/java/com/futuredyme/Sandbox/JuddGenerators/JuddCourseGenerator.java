@@ -229,7 +229,7 @@ public class JuddCourseGenerator implements CourseCache {
     private void inputYear9Allocations() {
         year9LessonAllocations.put(GcseSubjectCategories.ENGLISH, List.of(1, 1, 1, 1, 1, 1));
         year9LessonAllocations.put(GcseSubjectCategories.GAMES, List.of(2, 2));
-        year9LessonAllocations.put(GcseSubjectCategories.MATHS, List.of(1, 1, 1, 1, 1, 1));
+        year9LessonAllocations.put(GcseSubjectCategories.MATHS, List.of(1, 1, 1, 1, 1, 1, 1));
         year9LessonAllocations.put(GcseSubjectCategories.OPTION, List.of(1, 1, 1, 1, 1));
         year9LessonAllocations.put(GcseSubjectCategories.PE, List.of(1, 1));
 //        year9LessonAllocations.put(GcseSubjectCategories.RS, List.of(1, 1, 1, 1));
@@ -460,10 +460,11 @@ public class JuddCourseGenerator implements CourseCache {
             case AcademicConstants.MATHS -> year9LessonAllocations.get(GcseSubjectCategories.MATHS);
             case AcademicConstants.GAMES -> year9LessonAllocations.get(GcseSubjectCategories.GAMES);
             case AcademicConstants.PE -> year9LessonAllocations.get(GcseSubjectCategories.PE);
+            case PRIVATE_STUDY -> year9LessonAllocations.get(GcseSubjectCategories.PE);
 //            case AcademicConstants.RS -> year9LessonAllocations.get(GcseSubjectCategories.RS);
             case AcademicConstants.PHYSICS, AcademicConstants.CHEMISTRY, AcademicConstants.BIOLOGY ->
                     year9LessonAllocations.get(GcseSubjectCategories.SCIENCE);
-            case AcademicConstants.FURTHER_MATHS_1, AcademicConstants.FURTHER_MATHS_2, AcademicConstants.PHILOSOPHY, AcademicConstants.ECONOMICS, AcademicConstants.FORM_PERIOD, AcademicConstants.GP, AcademicConstants.CLASSICAL_CIV, AcademicConstants.PRIVATE_STUDY ->
+            case AcademicConstants.FURTHER_MATHS_1, AcademicConstants.FURTHER_MATHS_2, AcademicConstants.PHILOSOPHY, AcademicConstants.ECONOMICS, AcademicConstants.FORM_PERIOD, AcademicConstants.GP, AcademicConstants.CLASSICAL_CIV ->
                     null;
             default -> year9LessonAllocations.get(GcseSubjectCategories.OPTION);
         };
