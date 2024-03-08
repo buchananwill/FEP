@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Domain.EducationScheduling.School;
+package com.futuredyme.Data.Domain.EducationScheduling.BuildManager;
 
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.BoxTools.CycleBoxTessellator;
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.MultiLayerCycleBox;

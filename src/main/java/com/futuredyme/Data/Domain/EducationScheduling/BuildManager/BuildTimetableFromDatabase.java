@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Domain.EducationScheduling.School;
+package com.futuredyme.Data.Domain.EducationScheduling.BuildManager;
 
 import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Algorithms.QueueTree.PreComputedQueueProcessor;
@@ -16,7 +16,6 @@ import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.CycleBuildMe
 import com.futuredyme.Data.Domain.EducationScheduling.DataAnalysis.Benchmark;
 import com.futuredyme.Data.Domain.EducationScheduling.DataAnalysis.ResourceMetrics;
 import com.futuredyme.Data.Domain.EducationScheduling.Functions.TimetableQuery;
-import com.futuredyme.Data.Domain.EducationScheduling.School.TaskQueueBuilders.OrganizationHierarchyTaskQueueBuilder;
 import com.futuredyme.Data.Generic.Calendar.Schedule;
 import com.futuredyme.Data.Generic.CarouselScheduling.Carousel;
 import com.futuredyme.Data.Generic.CarouselScheduling.CarouselGroup;
@@ -24,7 +23,6 @@ import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOption;
 import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOrderItem;
 import com.futuredyme.Data.Generic.Party.Organization;
 import com.futuredyme.Data.Generic.Party.Party;
-import com.futuredyme.Data.Generic.Roles.PartyRole;
 import com.futuredyme.Data.Generic.Roles.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
@@ -39,7 +37,6 @@ import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import com.futuredyme.Data.Generic.Time.CycleSubspanJoin;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
-import com.futuredyme.Sandbox.JuddFixedCycles;
 import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
 import com.futuredyme.ServiceLayers.Dto.Academic.AllSubjectsContactTimeDTO;
 import com.futuredyme.ServiceLayers.Dto.Academic.SubjectContactTimeDTO;
@@ -71,8 +68,6 @@ public class BuildTimetableFromDatabase {
     private static final Logger logger = LoggerFactory.getLogger(BuildTimetableFromDatabase.class);
 
     public static final Set<Integer> INCLUDE_THESE_YEAR_GROUPS = Set.of(7, 8, 9, 10, 11, 12, 13);
-    private static final int DIFFICULT_ALLOCATION_COUNT_LIMIT = 10;
-    private static final int EASY_ALLOCATION_THRESHOLD = 50;
 
     private final SessionFactory sessionFactory;
 
@@ -245,10 +240,9 @@ public class BuildTimetableFromDatabase {
         cycleRegistry = new ServiceProductCycleCache();
         cycleBoxCache = new CycleBoxCache();
 
-        JuddFixedCycles juddFixedCycles = new JuddFixedCycles(courseCache, timetableQuery, cycleRegistry); // TODO handle fixed courses differently to avoid null exceptions when building only a single subject.
-//
+
         // Generalised Workflow instantiation.
-        CycleFactoryBuilder juddCycleFactoryBuilder = new CycleFactoryBuilder(timetableQuery, cycleRegistry, courseCache, juddFixedCycles, cycleBoxCache);
+        CycleFactoryBuilder juddCycleFactoryBuilder = new CycleFactoryBuilder(timetableQuery, cycleRegistry, courseCache, cycleBoxCache);
         juddCycleFactoryBuilder.setDefaultConstraintSetting(false);
 
 

@@ -1,6 +1,5 @@
 package com.futuredyme.ServiceLayers.Services.Academic;
 
-import com.futuredyme.Data.Domain.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.Generic.MetaData.Intersections.IntersectionHandler;
 import com.futuredyme.Data.Generic.Party.Organization;
 import com.futuredyme.Data.Generic.Party.Party;
@@ -72,7 +71,6 @@ public class WorkProjectSeriesSchemaService {
             WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto = dtoToIdMap.get(schema.getId());
             schema.setWorkProjectBandwidth(workProjectSeriesSchemaDto.workProjectBandwidth());
             schema.setName(workProjectSeriesSchemaDto.name());
-            schema.setAllocationType(AllocationType.valueOf(workProjectSeriesSchemaDto.allocationType()));
             allocationsToDelete.addAll(schema.getDeliveryAllocations());
             schema.addDeliveryAllocations(workProjectSeriesSchemaDto.convertAllocationToIntegerList());
 

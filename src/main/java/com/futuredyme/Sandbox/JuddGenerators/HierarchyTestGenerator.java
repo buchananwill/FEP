@@ -1,14 +1,11 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
-import com.futuredyme.Data.Domain.EducationScheduling.School.AllocationType;
-import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyRelationshipType;
 import com.futuredyme.Data.Generic.Party.Organization;
 import com.futuredyme.Data.Generic.Party.OrganizationType;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleItem;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.ServiceLayers.Database.Repositories.WorkProjectSeriesSchemaRepository;
 import com.futuredyme.Poi.Xssf.XssfReadWrite;
 import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
 import com.futuredyme.ServiceLayers.Database.Hibernate.Find;

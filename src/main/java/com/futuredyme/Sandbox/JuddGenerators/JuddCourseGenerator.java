@@ -5,8 +5,7 @@ import com.futuredyme.Data.Generic.Services.*;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.Builder;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Data.Domain.EducationScheduling.School.AllocationType;
-import com.futuredyme.Data.Domain.EducationScheduling.School.CourseCache;
+import com.futuredyme.Data.Domain.EducationScheduling.BuildManager.CourseCache;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.InteractionBasedValidation;
@@ -367,11 +366,9 @@ public class JuddCourseGenerator implements CourseCache {
 
     private void createCarouselCourse(WorkTaskType carouselWorkTaskType) {
         KnowledgeLevel knowledgeLevel = carouselWorkTaskType.getKnowledgeLevel();
-        boolean useIntersectingAllocation =false;
         int tutorGroupSize = AcademicConstants.ELECTIVES_TUTOR_GROUP_SIZE;
         if (knowledgeLevel.getLevelOrdinal().equals(AcademicConstants.YEAR_9)) {
             tutorGroupSize = AcademicConstants.LOWER_SCHOOL_TUTOR_GROUP_SIZE;
-            useIntersectingAllocation = true;
         }
         Integer levelOrdinal = carouselWorkTaskType.getKnowledgeLevel().getLevelOrdinal();
         int requiredSchemas = levelOrdinal <= 10 ? 5 : 4;
@@ -382,9 +379,7 @@ public class JuddCourseGenerator implements CourseCache {
                         .setStudentTeacherRatio(tutorGroupSize)
                         .setLessonTokens(carouselLessonAllocation)
                         .getCourse();
-                if (useIntersectingAllocation) {
-                    carouselCourse.setAllocationType(AllocationType.INTERSECTING_COURSES);
-                }
+
                 carouselCourse.setName(carouselCourse.getName() + " " + i);
                 carouselMap.add(carouselCourse);
             }
@@ -421,8 +416,6 @@ public class JuddCourseGenerator implements CourseCache {
 
         if (totalAllocation == null) return false;
         else builder.setDeliveryAllocation(totalAllocation);
-
-        setAllocationType(builder, level, name);
 
         return true;
     }
@@ -506,28 +499,6 @@ public class JuddCourseGenerator implements CourseCache {
         };
     }
 
-    private void setAllocationType(Builder builder, int level, String name) {
-        switch (name) {
-            case AcademicConstants.MATHS -> {
-                switch (level) {
-                    case 12, 13 -> builder.setAllocationType(AllocationType.INDEPENDENT);
-                    case 7 -> builder.setAllocationType(AllocationType.INTERSECTING_COURSES);
-                    default -> builder.setAllocationType(AllocationType.YEAR_GROUP);
-                }
-            }
-            case AcademicConstants.GAMES, AcademicConstants.REGISTRATION, AcademicConstants.FORM_PERIOD ->
-                    builder.setAllocationType(AllocationType.YEAR_GROUP);
-//             Making DT a normal independent allocation may improve packing efficiency.
-            case AcademicConstants.DESIGN_AND_T -> {
-                switch (level) {
-                    case 7 -> builder.setAllocationType(AllocationType.INTERSECTING_COURSES);
-                    default -> builder.setAllocationType(AllocationType.INDEPENDENT);
-                }
-            }
-            default -> builder.setAllocationType(AllocationType.INDEPENDENT);
-        }
-    }
-
     @Override
     public WorkProjectSeriesSchema getCourse(KnowledgeLevel knowledgeLevel, String subjectName) {
         Integer levelOrdinal = knowledgeLevel.getLevelOrdinal();
@@ -589,26 +560,6 @@ public class JuddCourseGenerator implements CourseCache {
     private Set<WorkProjectSeriesSchema> obligatoryYear13Courses() {
 
         return yearSubjectCourseMap.get(AcademicConstants.YEAR_13).values().stream().filter(serviceProductSeriesSchema -> serviceProductSeriesSchema.getName().contains(AcademicConstants.FORM_PERIOD)).collect(Collectors.toSet());
-    }
-
-    @Override
-    public int getIndependentTutorGroupSize(KnowledgeLevel yearGroupProductCategory) {
-        return AcademicConstants.LOWER_SCHOOL_TUTOR_GROUP_SIZE;
-    }
-
-    @Override
-    public List<Integer> getPermittedIntersectionFactors(KnowledgeLevel knowledgeDomain) {
-        return List.of(2, 3);
-    }
-
-    @Override
-    public int getElectivesPerStudent(KnowledgeLevel yearGroupProductCategory) {
-
-
-        int ELECTIVES_YEAR_9 = 5;
-        int ELECTIVES_YEAR_10_OR_11 = 4;
-
-        return yearGroupProductCategory.getLevelOrdinal() == 9 ? ELECTIVES_YEAR_9 : ELECTIVES_YEAR_10_OR_11;
     }
 
     @Override

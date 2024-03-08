@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Domain.EducationScheduling.School.TaskQueueBuilders;
+package com.futuredyme.Data.Domain.EducationScheduling.BuildManager;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskBatch;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
@@ -10,7 +10,7 @@ import com.futuredyme.Data.Domain.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleFactoryRegistryReadOnly;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleWorkerGrouping;
-import com.futuredyme.Data.Domain.EducationScheduling.School.CycleFactoryWorkerPoolManager;
+import com.futuredyme.Data.Domain.EducationScheduling.BuildManager.CycleFactoryWorkerPoolManager;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 
 import java.util.*;

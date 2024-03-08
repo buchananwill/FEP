@@ -2,24 +2,15 @@ package com.futuredyme.Data.Domain.EducationScheduling.Cycle;
 
 import com.futuredyme.Data.Generic.CarouselScheduling.Carousel;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Data.Domain.EducationScheduling.AllocationData;
-import com.futuredyme.Data.Domain.EducationScheduling.Boxes.AbstractCycleBox;
+import com.futuredyme.Data.Domain.EducationScheduling.Cache.AllocationData;
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.BoxTools.CycleBoxRegistryReadOnly;
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.MultiLayerCycleBox;
-import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.Data.Domain.EducationScheduling.Carousel.CarouselCycleFactory;
-import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.Data.Domain.EducationScheduling.School.AllocationType;
-import com.futuredyme.Data.Domain.EducationScheduling.School.CourseCache;
-import com.futuredyme.Data.Domain.EducationScheduling.School.FixedCycles;
+import com.futuredyme.Data.Domain.EducationScheduling.BuildManager.CourseCache;
 import com.futuredyme.Data.Domain.EducationScheduling.Functions.TimetableQuery;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
-import java.util.stream.Collectors;
-
-import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.CAROUSEL_WORK_TASK_TYPE;
 
 /**
  * Currently responsible for the order in which auctions are added to the stack, on the basis on the token size.
@@ -29,36 +20,21 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
     private final TimetableQuery queryEngine;
     private final ServiceProductCycleCache cycleRegistry;
     private final CourseCache courseCache;
-    private final FixedCycles fixedCycles;
     private final CycleFactoryRegistry cycleFactoryRegistry = new CycleFactoryRegistry();
     private final CycleAllocationCalculator allocationCalculator;
-    private final CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly;
     private boolean defaultConstraintSetting;
 
     private Map<String, Boolean> specificConstraintSettings = new HashMap<>();
 
 
-    public CycleFactoryBuilder(TimetableQuery schoolTimetableModel, ServiceProductCycleCache cycleRegistry, CourseCache courseCache, FixedCycles fixedCycles, CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly) {
+    public CycleFactoryBuilder(TimetableQuery schoolTimetableModel, ServiceProductCycleCache cycleRegistry, CourseCache courseCache, CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly) {
         this.queryEngine = schoolTimetableModel;
         this.cycleRegistry = cycleRegistry;
         this.courseCache = courseCache;
-        this.fixedCycles = fixedCycles;
         AllocationData allocationData = new AllocationData(cycleRegistry, queryEngine);
-        this.cycleBoxRegistryReadOnly = cycleBoxRegistryReadOnly;
         allocationData.setFactoryRegistry(cycleFactoryRegistry)
                 .setCoursePresets(courseCache);
         allocationCalculator = new CycleAllocationCalculator(allocationData);
-    }
-
-    public List<CycleFactory> initObligatoryFactories(KnowledgeLevel knowledgeLevel, AbstractCycleBox box, AllocationType aType) {
-        Set<WorkProjectSeriesSchema> courses = getObligatoryCourses(knowledgeLevel, aType);
-        List<CycleFactory> factoryList = convertCoursesToCycleFactories(courses);
-        factoryList.forEach(factory -> {
-                    factory.setBoxToConstrainCycle(box);
-                }
-        );
-        cycleFactoryRegistry.putBoxWithCycleFactories(box, factoryList);
-        return factoryList;
     }
 
     @Override
@@ -69,15 +45,6 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
                 }
         );
         cycleFactoryRegistry.putBoxWithCycleFactories(box, factoryList);
-    }
-
-    @NotNull
-    private Set<WorkProjectSeriesSchema> getObligatoryCourses(KnowledgeLevel knowledgeLevel, AllocationType allocationType) {
-        Set<WorkProjectSeriesSchema> obligatoryCourses = courseCache.getObligatoryCourses(knowledgeLevel);
-        if (obligatoryCourses !=null)
-                        return obligatoryCourses.stream().filter(course -> course.getAllocationType().equals(allocationType)).collect(Collectors.toSet());
-        else
-            return new HashSet<>();
     }
 
     @NotNull
@@ -103,18 +70,7 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
     }
 
 
-    public void inputFixedCycles(KnowledgeLevel knowledgeLevel, TessellationBox<CycleFactory, CycleWorkerGrouping> tessellationBox) {
-        Set<WorkProjectSeries> fixedWorkProjectSeries = fixedCycles.getFixedCycles(knowledgeLevel);
-        fixedWorkProjectSeries.forEach(lessonCycle -> {
-            tessellationBox.add(new CycleTessellatable(lessonCycle));
-            lessonCycle.getServiceProducts().forEach(lessonTime -> {
-                tessellationBox.assignWorkerGrouping(new CycleWorkerGrouping(lessonTime.getCycleSubspanGroup()), new CycleTessellatable(lessonCycle));
-            });
-        });
-
-    }
-
-/**
+    /**
  * Parameter 'carousels' must not be empty.
  * */
     @Override
@@ -146,15 +102,6 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
         return carouselCycleFactory;
     }
 
-
-    public void createIntersectingFactories(KnowledgeLevel serviceProductGroup, List<MultiLayerCycleBox> intersectedCycleBoxList) {
-        Set<WorkProjectSeriesSchema> intersectingCourses = getObligatoryCourses(serviceProductGroup, AllocationType.INTERSECTING_COURSES);
-        intersectedCycleBoxList.forEach(intersectingCycleBox -> {
-        List<CycleFactory> cycleFactories = convertCoursesToCycleFactories(intersectingCourses);
-        cycleFactories.forEach(cycleFactory -> cycleFactory.setBoxToConstrainCycle(intersectingCycleBox));
-            cycleFactoryRegistry.putBoxWithCycleFactories(intersectingCycleBox, cycleFactories);
-        });
-    }
 
     public CycleFactoryRegistryReadOnly getCycleFactoryRegistry() {
         return this.cycleFactoryRegistry;

@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Domain.EducationScheduling;
+package com.futuredyme.Data.Domain.EducationScheduling.Cache;
 
 import com.futuredyme.Data.Generic.Party.Person;
 import com.futuredyme.Data.Generic.Roles.ServiceRequirement;

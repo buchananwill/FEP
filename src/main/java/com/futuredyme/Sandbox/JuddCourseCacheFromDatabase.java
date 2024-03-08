@@ -1,7 +1,7 @@
 package com.futuredyme.Sandbox;
 
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Data.Domain.EducationScheduling.School.CourseCache;
+import com.futuredyme.Data.Domain.EducationScheduling.BuildManager.CourseCache;
 import com.futuredyme.Data.Generic.Party.Organization;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
@@ -172,26 +172,6 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
 //        ServiceProductCycleSchema serviceProductSeriesSchema = yearSubjectCourseMap.get(knowledgeLevel).get(AcademicConstants.FORM_PERIOD);
 //        if (serviceProductSeriesSchema == null) return new HashSet<>();
         return new HashSet<>();
-    }
-
-    @Override
-    public int getIndependentTutorGroupSize(KnowledgeLevel yearGroupProductCategory) {
-        return 30;
-    }
-
-    @Override
-    public List<Integer> getPermittedIntersectionFactors(KnowledgeLevel knowledgeLevel) {
-        return List.of(2, 3);
-    }
-
-    @Override
-    public int getElectivesPerStudent(KnowledgeLevel yearGroupProductCategory) {
-
-
-        int ELECTIVES_YEAR_9 = 5;
-        int ELECTIVES_YEAR_10_OR_11 = 4;
-
-        return yearGroupProductCategory.getLevelOrdinal() == 9 ? ELECTIVES_YEAR_9 : ELECTIVES_YEAR_10_OR_11;
     }
 
     @Override

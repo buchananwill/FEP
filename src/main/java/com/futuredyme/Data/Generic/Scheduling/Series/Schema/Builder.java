@@ -2,7 +2,6 @@ package com.futuredyme.Data.Generic.Scheduling.Series.Schema;
 
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
-import com.futuredyme.Data.Domain.EducationScheduling.School.AllocationType;
 
 import java.util.List;
 import java.util.UUID;
@@ -39,9 +38,6 @@ public class Builder {
         if (this.workProjectSeriesSchema.getDeliveryAllocationsPerCycle() < 1) {
             throw new IllegalArgumentException("Period allocation must be at least one before building a Course");
         }
-        if (workProjectSeriesSchema.getAllocationType() == AllocationType.INDEPENDENT) {
-        } else {
-        }
 
 
         workProjectSeriesSchema.setName(
@@ -53,11 +49,6 @@ public class Builder {
 
     public WorkTaskType getServiceProductType() {
         return workProjectSeriesSchema.getWorkTaskType();
-    }
-
-    public Builder setAllocationType(AllocationType allocationType) {
-        workProjectSeriesSchema.setAllocationType(allocationType);
-        return this;
     }
 
     public KnowledgeLevel getKnowledgeLevel() {

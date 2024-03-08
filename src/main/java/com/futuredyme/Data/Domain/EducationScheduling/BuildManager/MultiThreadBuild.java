@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Domain.EducationScheduling.School;
+package com.futuredyme.Data.Domain.EducationScheduling.BuildManager;
 
 import jakarta.annotation.PostConstruct;
 import org.hibernate.SessionFactory;

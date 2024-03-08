@@ -5,7 +5,7 @@ import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.BuildMetric;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.QueueTreeNode;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectSeriesMetric;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectSeriesNodeLink;
-import com.futuredyme.Data.Domain.EducationScheduling.School.BuildTimetableFromDatabase;
+import com.futuredyme.Data.Domain.EducationScheduling.BuildManager.BuildTimetableFromDatabase;
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import com.futuredyme.Data.Generic.Time.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Time.CycleSubspanJoin;

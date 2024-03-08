@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Domain.EducationScheduling.School;
+package com.futuredyme.Data.Domain.EducationScheduling.BuildManager;
 
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
@@ -16,12 +16,6 @@ public interface CourseCache {
     int getTeachersPerSubject(KnowledgeDomain subject);
 
     Set<WorkProjectSeriesSchema> getOptionalCourses(KnowledgeLevel knowledgeLevel);
-
-    int getIndependentTutorGroupSize(KnowledgeLevel yearGroupProductCategory);
-
-    List<Integer> getPermittedIntersectionFactors(KnowledgeLevel knowledgeLevel);
-
-    int getElectivesPerStudent(KnowledgeLevel yearGroupProductCategory);
 
     List<Integer> getCarouselLessonAllocation(KnowledgeLevel yearGroupProductCategory);
 

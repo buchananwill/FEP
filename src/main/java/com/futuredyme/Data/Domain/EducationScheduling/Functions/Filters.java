@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Domain.EducationScheduling;
+package com.futuredyme.Data.Domain.EducationScheduling.Functions;
 
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Data.Generic.Party.Person;

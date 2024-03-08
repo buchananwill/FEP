@@ -1,6 +1,5 @@
 package com.futuredyme.ServiceLayers.Dto.Generic;
 
-import com.futuredyme.Data.Domain.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.Builder;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
@@ -26,7 +25,6 @@ public record WorkProjectSeriesSchemaDto(UUID id,
                                          WorkTaskTypeDto workTaskType,
                                          List<DeliveryAllocationDto> deliveryAllocations,
                                          int workProjectBandwidth,
-                                         String allocationType,
                                          float userToProviderRatio,
                                          String shortCode) implements Serializable {
     public static WorkProjectSeriesSchemaDto extract(WorkProjectSeriesSchema workProjectSeriesSchema) {
@@ -36,7 +34,6 @@ public record WorkProjectSeriesSchemaDto(UUID id,
                 new WorkTaskTypeDto(workProjectSeriesSchema.getWorkTaskType()),
                 workProjectSeriesSchema.getDeliveryAllocations().stream().map(DeliveryAllocationDto::extract).toList(),
                 workProjectSeriesSchema.getDefaultSchemaBandwidth(),
-                workProjectSeriesSchema.getAllocationType().toString(),
                 workProjectSeriesSchema.getUserToProviderRatio(),
                 workProjectSeriesSchema.getShortCode()
         );
@@ -47,7 +44,6 @@ public record WorkProjectSeriesSchemaDto(UUID id,
             List<Integer> deliveryAllocations = schemaDto.convertAllocationToIntegerList();
 
             return new Builder(workTaskTypeMap.get(schemaDto.workTaskType().getId()))
-                    .setAllocationType(AllocationType.valueOf(schemaDto.allocationType()))
                     .setDeliveryAllocation(deliveryAllocations)
                     .setWorkProjectBandwidth(schemaDto.workProjectBandwidth())
                     .setUserToProviderRatio(schemaDto.userToProviderRatio())

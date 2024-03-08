@@ -3,7 +3,6 @@ package com.futuredyme.Data.Generic.Scheduling.Series.Schema;
 
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleWorkerGrouping;
-import com.futuredyme.Data.Domain.EducationScheduling.School.AllocationType;
 import com.futuredyme.Data.Generic.Interfaces.UuidIdentifiable;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
@@ -20,7 +19,6 @@ import java.util.stream.Stream;
         name = WorkProjectSeriesSchema.GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "workProjectBandwidth"),
-                @NamedAttributeNode(value = "allocationType"),
                 @NamedAttributeNode(value = "userToProviderRatio"),
                 @NamedAttributeNode(value = "workTaskType", subgraph = "workTaskType.subgraph"),
                 @NamedAttributeNode(value = "deliveryAllocations", subgraph = "subgraph.deliveryAllocations")
@@ -99,8 +97,6 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable {
 
     @Column(name = "work_project_bandwidth")
     private int workProjectBandwidth = 1;
-    @Column(name = "allocation_type")
-    private AllocationType allocationType = AllocationType.INDEPENDENT;
     @Column(name = "user_to_provider_ratio")
     private float userToProviderRatio = 1;
 
@@ -150,14 +146,6 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable {
 
     public void setDeliveryAllocations(List<DeliveryAllocation> deliveryAllocations) {
         this.deliveryAllocations = deliveryAllocations;
-    }
-
-    public AllocationType getAllocationType() {
-        return allocationType;
-    }
-
-    public void setAllocationType(AllocationType allocationType) {
-        this.allocationType = allocationType;
     }
 
     /**

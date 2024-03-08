@@ -3,7 +3,7 @@ package com.futuredyme.Data.Domain.EducationScheduling.Cycle;
 import com.futuredyme.Data.Generic.Roles.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Data.Domain.EducationScheduling.Filters;
+import com.futuredyme.Data.Domain.EducationScheduling.Functions.Filters;
 
 import com.futuredyme.Data.Generic.Party.Person;
 import com.futuredyme.Data.Generic.Time.CycleSubspanGroup;

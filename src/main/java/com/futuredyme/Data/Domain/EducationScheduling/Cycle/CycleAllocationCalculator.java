@@ -1,6 +1,6 @@
 package com.futuredyme.Data.Domain.EducationScheduling.Cycle;
 
-import com.futuredyme.Data.Domain.EducationScheduling.AllocationData;
+import com.futuredyme.Data.Domain.EducationScheduling.Cache.AllocationData;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.AllocationCostFunctions.AllocationCostFunction;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.AllocationCostFunctions.SubjectConcurrencyLimitFunction;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.AllocationCostFunctions.DeltaOverlapCostFunction;

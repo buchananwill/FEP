@@ -3,7 +3,6 @@ package com.futuredyme.Data.Domain.EducationScheduling.Carousel;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.Builder;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
-import com.futuredyme.Data.Domain.EducationScheduling.School.AllocationType;
 
 import java.util.List;
 
@@ -14,7 +13,7 @@ public class CarouselCourseBuilder {
         this.builder = new Builder(workTaskType);
 
         
-        builder.setAllocationType(AllocationType.YEAR_GROUP);
+
 
     }
 
