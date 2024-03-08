@@ -3,11 +3,13 @@ package com.futuredyme.Data.Generic.Calendar;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnit;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 import java.time.LocalDateTime;
 import java.util.*;
 
 @Entity
+@Audited
 public class Schedule {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
@@ -41,14 +43,6 @@ public class Schedule {
         this.fromDate = scheduleStartDateTime;
     }
 
-    public Set<Event> getScheduleEvents() {
-        return events;
-    }
-
-    public void setScheduleEvents(Set<Event> events) {
-        this.events = events;
-    }
-
     /**
      * HIBERNATE ONLY
      * */
@@ -59,6 +53,13 @@ public class Schedule {
         setCreationDateTime(localDateTime);
     }
 
+    public Set<Event> getScheduleEvents() {
+        return events;
+    }
+
+    public void setScheduleEvents(Set<Event> events) {
+        this.events = events;
+    }
 
     public List<WorkTaskSeriesUnit> getWorkTaskSeriesUnits() {
         return workTaskSeriesUnits;
@@ -77,6 +78,11 @@ public class Schedule {
     }
 
     @Override
+    public int hashCode() {
+        return Objects.hash(creationDateTime);
+    }
+
+    @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof Schedule schedule)) return false;
@@ -84,9 +90,20 @@ public class Schedule {
         else return Objects.equals(creationDateTime, schedule.getCreationDateTime());
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(creationDateTime);
+    public Long getId() {
+        return id;
+    }
+
+    public LocalDateTime getCreationDateTime() {
+        return creationDateTime;
+    }
+
+    public void setCreationDateTime(LocalDateTime creationDateTime) {
+        this.creationDateTime = creationDateTime;
+    }
+
+    protected void setId(Long id) {
+        this.id = id;
     }
 
     public Boolean isActive() {
@@ -111,21 +128,5 @@ public class Schedule {
 
     public void setFromDate(LocalDateTime fromDate) {
         this.fromDate = fromDate;
-    }
-
-    public LocalDateTime getCreationDateTime() {
-        return creationDateTime;
-    }
-
-    public void setCreationDateTime(LocalDateTime creationDateTime) {
-        this.creationDateTime = creationDateTime;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    protected void setId(Long id) {
-        this.id = id;
     }
 }

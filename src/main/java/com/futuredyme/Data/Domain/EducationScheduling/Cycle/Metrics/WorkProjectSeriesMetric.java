@@ -4,6 +4,8 @@ import com.futuredyme.Data.Generic.Time.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.NotAudited;
 
 import java.util.Objects;
 
@@ -34,25 +36,27 @@ import java.util.Objects;
 @Table(name = AcademicConstants.SERVICEPRODUCTCYCLEMETRIC_TABLE_NAME, uniqueConstraints = {
         @UniqueConstraint(name = "uc_work_project_series_metric", columnNames = {"work_project_series_id", "cycle_subspan_group_id"})
 })
+@Audited
 public class WorkProjectSeriesMetric {
     public static final String GRAPH = "WorkProjectSeriesMetric.graph";
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = AcademicConstants.SERVICEPRODUCTCYCLEMETRIC_COLUMN_ID_NAME, nullable = false)
     private Long id;
-    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.PERSIST}, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST}, optional = false)
     @JoinColumn(name = "work_project_series_id", nullable = false)
     private WorkProjectSeries workProjectSeries;
 
     @Column(name = AcademicConstants.SERVICEPRODUCTCYCLEMETRIC_COLUMN_INFINITYCOSTCOUNT_NAME)
     private Integer infinityCostCount;
 
-    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST}, optional = false)
     @JoinColumn(name = "cycle_subspan_group_id", nullable = false)
     private CycleSubspanGroup cycleSubspanGroup;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "build_metric_id", nullable = false)
+    @NotAudited
     private BuildMetric buildMetric;
 
     @Column(name = AcademicConstants.SERVICEPRODUCTCYCLEINFINITYCOUNT_COLUMN_FINITECOSTCOUNT_NAME, nullable = false)

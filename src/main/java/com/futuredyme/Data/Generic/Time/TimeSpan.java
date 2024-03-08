@@ -1,6 +1,7 @@
 package com.futuredyme.Data.Generic.Time;
 
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalTime;
@@ -20,6 +21,7 @@ import java.util.Objects;
 @Table(name = "time_span", uniqueConstraints = {
         @UniqueConstraint(name = "uc_timespan_start_time_id", columnNames = {"start_time_division_id", "end_time_division_id"})
 })
+@Audited
 public class TimeSpan implements Comparable<TimeSpan> {
 
     @GeneratedValue

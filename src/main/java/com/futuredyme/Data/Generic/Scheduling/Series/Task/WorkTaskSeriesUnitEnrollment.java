@@ -6,6 +6,7 @@ import com.futuredyme.Data.Generic.Roles.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 import java.util.Objects;
 
@@ -42,10 +43,11 @@ import java.util.Objects;
                 }
         )
 )
+@Audited
 public class WorkTaskSeriesUnitEnrollment {
     public static final String FIND_BY_SCHEDULE_ID_AND_USER_ROLE_PARTY_ID = "WorkTaskSeriesUnitEnrollment.findByScheduleIdAndUserPartyRoleId";
     public static final String WORK_TASK_SERIES_UNIT_GRAPH = "WorkTaskSeriesUnitEnrollment.graph";
-    @ManyToOne(cascade = CascadeType.ALL, optional = false)
+    @ManyToOne(cascade = CascadeType.PERSIST, optional = false)
     @JoinColumn(name = "schedule_id", nullable = false)
     private Schedule schedule;
 

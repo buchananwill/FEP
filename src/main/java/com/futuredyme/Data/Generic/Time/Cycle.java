@@ -2,6 +2,7 @@ package com.futuredyme.Data.Generic.Time;
 
 import com.futuredyme.Data.Domain.EducationScheduling.Functions.CycleModel;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 import java.time.DayOfWeek;
 import java.time.Duration;
@@ -48,6 +49,7 @@ import java.util.stream.Stream;
 )
 
 @Entity
+@Audited
 public class Cycle implements CycleModel {
 
     private static final Comparator<CycleSubspanGroup> treeOrderComparator = Comparator

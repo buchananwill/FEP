@@ -22,7 +22,7 @@ public class KnowledgeDomainBandwidthToken {
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     private KnowledgeLevel knowledgeLevel;
     private Integer value;
-    @OneToMany(mappedBy = "knowledgeDomainBandwidthToken", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "knowledgeDomainBandwidthToken", fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
     private Collection<WorkProjectSeries> workProjectSeries;
 
     public KnowledgeDomainBandwidthToken(UUID id, KnowledgeDomain knowledgeDomain, KnowledgeLevel knowledgeLevel, Integer value) {

@@ -4,6 +4,8 @@ import com.futuredyme.Data.Generic.Time.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.NotAudited;
 
 import java.util.Objects;
 //
@@ -18,6 +20,7 @@ import java.util.Objects;
 @Table(name = AcademicConstants.SERVICEPRODUCTCYCLENODELINK_TABLE_NAME, uniqueConstraints = {
         @UniqueConstraint(name = "uc_work_project_series_node_link", columnNames = {"queue_tree_node_id", "work_project_series_id", "outcome_id"})
 })
+@Audited
 public class WorkProjectSeriesNodeLink {
     public static final String SERVICE_PRODUCT_CYCLE_NODE_LINK_GRAPH = "ServiceProductCycleNodeLink.graph";
     @Id
@@ -27,6 +30,7 @@ public class WorkProjectSeriesNodeLink {
 
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "queue_tree_node_id")
+    @NotAudited
     private QueueTreeNode queueTreeNode;
 
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)

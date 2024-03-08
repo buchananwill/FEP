@@ -16,13 +16,13 @@ public class ServiceCompetency {
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = AcademicConstants.SERVICECOMPETENCY_COLUMN_ID_NAME, nullable = false)
     private Long id;
-    @ManyToOne(fetch = FetchType.LAZY, optional = false, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "provider_role_id", nullable = false)
     private ProviderRole providerRole;
     @Column(name = AcademicConstants.SERVICECOMPETENCY_COLUMN_COMPETENCYRATING_NAME, nullable = false)
     private Float competencyRating = 1F;
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
+    @ManyToOne(cascade = {CascadeType.PERSIST}, optional = false)
     @JoinColumn(name = "service_product_type_id", nullable = false)
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private WorkTaskType workTaskType;

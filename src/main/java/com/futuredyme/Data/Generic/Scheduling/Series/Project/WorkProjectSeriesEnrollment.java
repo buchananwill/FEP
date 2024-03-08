@@ -4,6 +4,7 @@ import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.Roles.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 import java.time.LocalDate;
 import java.util.LinkedHashSet;
@@ -13,6 +14,7 @@ import java.util.Set;
 @Entity
 @Table(name = "work_project_series_enrollment"
 )
+@Audited
 public class WorkProjectSeriesEnrollment implements LongIdentifiable {
     @OneToMany(mappedBy = "workProjectSeriesEnrollment", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkTaskSeriesUnitEnrollment> workTaskSeriesUnitEnrollments = new LinkedHashSet<>();

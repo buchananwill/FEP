@@ -1,6 +1,7 @@
 package com.futuredyme.Data.Generic.Time;
 
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 import java.time.DayOfWeek;
 import java.time.Duration;
@@ -18,6 +19,7 @@ import java.util.stream.Stream;
 )
 @Entity
 @Table(name = "cycle_subspan_group")
+@Audited
 public class CycleSubspanGroup implements Comparable<CycleSubspanGroup> {
     public static final String CYCLE_SUBSPAN_GROUP = "cycleSubspanGroup";
     @Column(name = "size", nullable = false)

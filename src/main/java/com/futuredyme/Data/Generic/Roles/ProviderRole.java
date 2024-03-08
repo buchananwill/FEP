@@ -3,6 +3,7 @@ package com.futuredyme.Data.Generic.Roles;
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.Data.Generic.Calendar.Calendar;
+import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -32,16 +33,10 @@ import java.util.*;
 @Audited
 public class ProviderRole extends Role implements PartyRole<ProviderRole> {
 
-    @Override
-    public ProviderRole getRoleType() {
-        return this;
-    }
-
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "knowledge_domain_id", nullable = false)
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private KnowledgeDomain knowledgeDomain;
-
     @OneToMany(mappedBy = "fromPartyRole")
     private Collection<PartyRoleRelationship> partyRoleRelationships = new HashSet<>();
     @OneToMany(mappedBy = "providerRole", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -49,6 +44,8 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole> {
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     @JoinColumn(name = "party_id")
     private Party party;
+    @OneToMany(mappedBy = "providerRole")
+    private Collection<WorkTaskSeries> workTaskSeries;
 
     public ProviderRole(KnowledgeDomain knowledgeDomain, Party party) {
         setKnowledgeDomain(knowledgeDomain);
@@ -59,6 +56,11 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole> {
     }
 
     protected ProviderRole() {
+    }
+
+    @Override
+    public ProviderRole getRoleType() {
+        return this;
     }
 
     public Set<ServiceCompetency> getServiceCompetencies() {
@@ -91,16 +93,6 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole> {
         return this;
     }
 
-    public ProviderRole setName(String name) {
-        super.setName(name);
-        return this;
-    }
-
-    public ProviderRole setParty(Party party) {
-        this.party = party;
-        return this;
-    }
-
     @Override
     public Collection<PartyRoleRelationship> getPartyRoleRelationships() {
         return partyRoleRelationships;
@@ -114,8 +106,26 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole> {
         super.setId(id);
     }
 
+    public ProviderRole setName(String name) {
+        super.setName(name);
+        return this;
+    }
+
     @Override
     public Party getParty() {
         return this.party;
+    }
+
+    public ProviderRole setParty(Party party) {
+        this.party = party;
+        return this;
+    }
+
+    public Collection<WorkTaskSeries> getWorkTaskSeries() {
+        return workTaskSeries;
+    }
+
+    public void setWorkTaskSeries(Collection<WorkTaskSeries> workTaskSeries) {
+        this.workTaskSeries = workTaskSeries;
     }
 }

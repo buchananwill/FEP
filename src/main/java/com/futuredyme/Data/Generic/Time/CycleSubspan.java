@@ -2,6 +2,7 @@ package com.futuredyme.Data.Generic.Time;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
+import org.hibernate.envers.Audited;
 
 import java.time.DayOfWeek;
 import java.time.Duration;
@@ -33,6 +34,7 @@ import java.util.Set;
 
 @Entity
 @Table(name = "cycle_subspan")
+@Audited
 public class CycleSubspan implements Comparable<CycleSubspan> {
 
     public static final String GRAPH = "cycleSubspansAndTimeSpansAndParentCycle";

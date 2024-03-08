@@ -16,6 +16,7 @@ import com.futuredyme.Data.Domain.EducationScheduling.DataAnalysis.Benchmark;
 import com.futuredyme.Data.Domain.EducationScheduling.DataAnalysis.ResourceMetrics;
 import com.futuredyme.Data.Domain.EducationScheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Calendar.Schedule;
+import com.futuredyme.Data.Generic.Calendar.ScheduleRepository;
 import com.futuredyme.Data.Generic.CarouselScheduling.Carousel;
 import com.futuredyme.Data.Generic.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOption;
@@ -100,6 +101,7 @@ public class BuildTimetableFromDatabase {
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
     private final ProviderRoleRepository providerRoleRepository;
     private final BuildMetricRepository buildMetricRepository;
+    private final ScheduleRepository scheduleRepository;
 
     public BuildTimetableFromDatabase(WorkProjectSeriesRepository workProjectSeriesRepository,
                                       CycleSubspanJoinRepository cycleSubspanJoinRepository,
@@ -111,7 +113,8 @@ public class BuildTimetableFromDatabase {
                                       OrganizationRepository organizationRepository,
                                       WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository,
                                       ProviderRoleRepository providerRoleRepository,
-                                      BuildMetricRepository buildMetricRepository) {
+                                      BuildMetricRepository buildMetricRepository,
+                                      ScheduleRepository scheduleRepository) {
 
         this.workProjectSeriesRepository = workProjectSeriesRepository;
         this.cycleSubspanJoinRepository = cycleSubspanJoinRepository;
@@ -124,6 +127,7 @@ public class BuildTimetableFromDatabase {
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.providerRoleRepository = providerRoleRepository;
         this.buildMetricRepository = buildMetricRepository;
+        this.scheduleRepository = scheduleRepository;
     }
 
 
@@ -227,6 +231,10 @@ public class BuildTimetableFromDatabase {
 
 
         this.schedule = new Schedule(LocalDateTime.now());
+
+        scheduleRepository.save(schedule);
+
+
 
 
 //        List<CycleSubspanJoin> fromCycleSubspanJoin = Find.findAllCycleSubspanJoins(openSession);
