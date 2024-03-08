@@ -29,7 +29,7 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
     private Map<String, Boolean> specificConstraintSettings = new HashMap<>();
 
 
-    public CycleFactoryBuilder(TimetableQuery schoolTimetableModel, ServiceProductCycleCache cycleRegistry, CourseCache courseCache, Schedule schedule) {
+    public CycleFactoryBuilder(TimetableQuery schoolTimetableModel, ServiceProductCycleCache cycleRegistry, CourseCache courseCache, @NotNull Schedule schedule) {
         this.queryEngine = schoolTimetableModel;
         this.cycleRegistry = cycleRegistry;
         this.schedule = schedule;
@@ -50,8 +50,8 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
     }
 
     @NotNull
-    private List<CycleFactory> convertCoursesToCycleFactories(Set<WorkProjectSeriesSchema> cours) {
-        List<CycleFactory> cycleFactoryList = cours.stream().filter(Objects::nonNull).map(course -> new CycleFactory(course, cycleRegistry, queryEngine, schedule)).toList();
+    private List<CycleFactory> convertCoursesToCycleFactories(Set<WorkProjectSeriesSchema> schemaSet) {
+        List<CycleFactory> cycleFactoryList = schemaSet.stream().filter(Objects::nonNull).map(course -> new CycleFactory(course, cycleRegistry, queryEngine, schedule)).toList();
         cycleFactoryList.forEach(cycleFactory -> {
             cycleFactory.setAllocationCostCalculator(allocationCalculator);
             setConstraintsActive(cycleFactory);

@@ -71,7 +71,7 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
     private final Map<CycleSubspanGroup, Integer> cycleSubspanGroupInfinityCountMap = new HashMap<>();
     private final Map<CycleSubspanGroup, Integer> cycleSubspanGroupFiniteCountMap = new HashMap<>();
 
-    public CycleFactory(WorkProjectSeriesSchema workProjectSeriesSchema, ServiceProductCycleCache cyclesRegistry, TimetableQuery queryEngine, Schedule schedule) {
+    public CycleFactory(WorkProjectSeriesSchema workProjectSeriesSchema, ServiceProductCycleCache cyclesRegistry, TimetableQuery queryEngine,@NotNull Schedule schedule) {
         this.workProjectSeriesSchema = workProjectSeriesSchema;
         this.cyclesRegistry = cyclesRegistry;
 

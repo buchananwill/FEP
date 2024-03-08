@@ -141,7 +141,6 @@ public class BuildTimetableFromDatabase {
 
             BuildMetric buildMetric = doBuild();
 
-            buildMetricRepository.save(buildMetric);
 
 
 
@@ -150,9 +149,10 @@ public class BuildTimetableFromDatabase {
             if (buildMetric.getFinalState().equals(Auction.AuctionState.SUCCESS)) {
                 enrollStudents();
                 manuallyCheckProductEnrollments();
-                workProjectSeriesRepository.saveAllAndFlush(cycleRegistry.getAllLessonCycles());
+                workProjectSeriesRepository.saveAll(cycleRegistry.getAllLessonCycles());
             }
 
+            buildMetricRepository.saveAndFlush(buildMetric);
 
 
         } catch (Exception e) {

@@ -58,7 +58,7 @@ public class QueueTreeNode {
     @Column(name = AcademicConstants.QUEUETREENODE_COLUMN_FAILURECOUNT_NAME)
     private Integer failureCount;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "build_metric_id", nullable = false)
     private BuildMetric buildMetric;
     @OneToMany(mappedBy = "queueTreeNode", cascade = {CascadeType.ALL})

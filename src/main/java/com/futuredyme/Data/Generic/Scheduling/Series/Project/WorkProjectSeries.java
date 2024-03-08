@@ -126,7 +126,7 @@ public class WorkProjectSeries {
             throw new IllegalArgumentException("Schema must be provided.");
         }
         this.workProjectSeriesSchema = workProjectSeriesSchema;
-
+        this.schedule = schedule;
         this.id = UUID.randomUUID();
         this.partyProxy.setDateOfBirth(LocalDate.now());
         this.partyProxy.setName("Proxy " + workProjectSeriesSchema.getWorkTaskType().getName());
