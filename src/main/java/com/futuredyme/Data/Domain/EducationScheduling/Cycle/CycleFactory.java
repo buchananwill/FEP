@@ -4,6 +4,7 @@ import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.BuildMetric;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.QueueTreeNode;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectSeriesMetric;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectSeriesNodeLink;
+import com.futuredyme.Data.Generic.Calendar.Schedule;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.AbstractCycleBox;
@@ -70,12 +71,12 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
     private final Map<CycleSubspanGroup, Integer> cycleSubspanGroupInfinityCountMap = new HashMap<>();
     private final Map<CycleSubspanGroup, Integer> cycleSubspanGroupFiniteCountMap = new HashMap<>();
 
-    public CycleFactory(WorkProjectSeriesSchema workProjectSeriesSchema, ServiceProductCycleCache cyclesRegistry, TimetableQuery queryEngine) {
+    public CycleFactory(WorkProjectSeriesSchema workProjectSeriesSchema, ServiceProductCycleCache cyclesRegistry, TimetableQuery queryEngine, Schedule schedule) {
         this.workProjectSeriesSchema = workProjectSeriesSchema;
         this.cyclesRegistry = cyclesRegistry;
 
         this.timetableQuery = queryEngine;
-        this.workProjectSeries = new WorkProjectSeries(workProjectSeriesSchema);
+        this.workProjectSeries = new WorkProjectSeries(workProjectSeriesSchema, schedule);
         cyclesRegistry.addEntry(this.workProjectSeries);
 
 

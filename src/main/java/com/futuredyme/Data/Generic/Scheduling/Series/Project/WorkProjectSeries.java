@@ -88,9 +88,12 @@ public class WorkProjectSeries {
     @Id
     UUID id;
 
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "schedule_id", nullable = false)
+    private Schedule schedule;
+
     @OneToOne(cascade = {CascadeType.ALL}, fetch = FetchType.LAZY)
     @JoinColumn(name = "party_proxy")
-    @NotAudited
     private PartyProxy partyProxy = new PartyProxy();
     @OneToMany(cascade = {CascadeType.ALL}, mappedBy = "workProjectSeries", fetch = FetchType.LAZY)
     private Set<WorkTaskSeries> workTaskSeries = new HashSet<>();
@@ -110,11 +113,20 @@ public class WorkProjectSeries {
     @OneToMany(mappedBy = "workProjectSeries", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Set<WorkProjectSeriesMetric> workProjectSeriesMetric = new HashSet<>();
 
-    public WorkProjectSeries(WorkProjectSeriesSchema workProjectSeriesSchema) {
+    public Schedule getSchedule() {
+        return schedule;
+    }
+
+    public void setSchedule(Schedule schedule) {
+        this.schedule = schedule;
+    }
+
+    public WorkProjectSeries(WorkProjectSeriesSchema workProjectSeriesSchema, Schedule schedule) {
         if (workProjectSeriesSchema == null) {
             throw new IllegalArgumentException("Schema must be provided.");
         }
         this.workProjectSeriesSchema = workProjectSeriesSchema;
+
         this.id = UUID.randomUUID();
         this.partyProxy.setDateOfBirth(LocalDate.now());
         this.partyProxy.setName("Proxy " + workProjectSeriesSchema.getWorkTaskType().getName());
@@ -159,7 +171,7 @@ public class WorkProjectSeries {
      * Currently copies all the data - should it leave behind the relationships?
      * */
     public WorkProjectSeries shallowCopyThisCycle() {
-        WorkProjectSeries workProjectSeries = new WorkProjectSeries(this.getServiceProductCycleSchema());
+        WorkProjectSeries workProjectSeries = new WorkProjectSeries(this.getServiceProductCycleSchema(), schedule);
         workProjectSeries.workTaskSeries = this.workTaskSeries;
         workProjectSeries.workProjectSeriesEnrollments = this.workProjectSeriesEnrollments;
         workProjectSeries.completedStatus = this.completedStatus;
@@ -175,22 +187,18 @@ public class WorkProjectSeries {
     }
 
     public WorkProjectSeries deepCopyThisCycle() {
-        WorkProjectSeries copiedCycle = new WorkProjectSeries(this.getServiceProductCycleSchema());
+        WorkProjectSeries workProjectSeriesCopy = new WorkProjectSeries(this.getServiceProductCycleSchema(), schedule);
         this.workTaskSeries.stream()
-                .map(copyServiceProduct(copiedCycle))
-                .forEach(copiedCycle.getServiceProducts()::add);
-        copiedCycle.setKnowledgeDomainBandwidthToken(this.getKnowledgeDomainBandwidthToken());
-        copiedCycle.setCompletedStatus(this.completedStatus);
-        return copiedCycle;
+                .map(copyWorkTaskSeries(workProjectSeriesCopy))
+                .forEach(workProjectSeriesCopy.getServiceProducts()::add);
+        workProjectSeriesCopy.setKnowledgeDomainBandwidthToken(this.getKnowledgeDomainBandwidthToken());
+        workProjectSeriesCopy.setCompletedStatus(this.completedStatus);
+        return workProjectSeriesCopy;
     }
 
     @NotNull
-    private static Function<WorkTaskSeries, WorkTaskSeries> copyServiceProduct(WorkProjectSeries copiedCycle) {
-        return serviceProduct -> {
-            WorkTaskSeries copiedWorkTaskSeries = new WorkTaskSeries(serviceProduct.getCycleSubSpanGroup(), copiedCycle.providerRoleProxy, copiedCycle);
-            copiedWorkTaskSeries.setSchedule(serviceProduct.getSchedule());
-            return copiedWorkTaskSeries;
-        };
+    private static Function<WorkTaskSeries, WorkTaskSeries> copyWorkTaskSeries(WorkProjectSeries workProjectSeriesCopy) {
+        return workTaskSeries -> new WorkTaskSeries(workTaskSeries.getCycleSubSpanGroup(), workProjectSeriesCopy.getProviderPartyRoleProxy(), workProjectSeriesCopy);
     }
 
     public KnowledgeDomainBandwidthToken getKnowledgeDomainBandwidthToken() {
@@ -201,21 +209,17 @@ public class WorkProjectSeries {
         this.knowledgeDomainBandwidthToken = knowledgeDomainBandwidthToken;
     }
 
-    public List<Schedule> getScheduleList() {
-        return workTaskSeries.stream().map(WorkTaskSeries::getSchedule).toList();
-    }
-
-    public void setScheduleAllProducts(Schedule schedule) {
-
-        if (!workTaskSeries.isEmpty()){
-            Set<WorkTaskSeries> updatedWorkTaskSeries = new HashSet<>();
-            workTaskSeries.forEach(serviceProduct -> {
-                serviceProduct.setSchedule(schedule);
-                updatedWorkTaskSeries.add(serviceProduct);
-            });
-            this.setServiceProducts(updatedWorkTaskSeries);
-        }
-    }
+//    public void setScheduleAllWorkTaskSeries(Schedule schedule) {
+//
+//        if (!workTaskSeries.isEmpty()){
+//            Set<WorkTaskSeries> updatedWorkTaskSeriesList = new HashSet<>();
+//            workTaskSeries.forEach(workTaskSeries -> {
+////                workTaskSeries.setSchedule(schedule);
+//                updatedWorkTaskSeriesList.add(workTaskSeries);
+//            });
+//            this.setServiceProducts(updatedWorkTaskSeriesList);
+//        }
+//    }
 
     public List<WorkProjectSeriesEnrollment> getServiceProductCycleEnrollments() {
         return workProjectSeriesEnrollments;
@@ -303,7 +307,7 @@ public class WorkProjectSeries {
 
     public void addServiceUser(UserRole serviceUser) {
         workTaskSeries.stream()
-                .map(WorkTaskSeries::getProviderPartyRole)
+                .map(WorkTaskSeries::getProviderRole)
                 .distinct()
                 .forEach(providerPartyRole -> new PartyRoleRelationship(workProjectSeriesSchema.getWorkTaskType(), providerPartyRole, serviceUser));
         this.workProjectSeriesEnrollments.add(new WorkProjectSeriesEnrollment(serviceUser, this, LocalDate.now()));

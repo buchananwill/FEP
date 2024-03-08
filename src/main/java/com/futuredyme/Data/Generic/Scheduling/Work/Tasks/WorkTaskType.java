@@ -76,19 +76,19 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
     @Id
     @GeneratedValue
     private Long id;
-    @ManyToOne(optional = false, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @NotAudited
     @JoinColumn(name = "service_category_id")
     private ServiceCategory serviceCategory;
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @ManyToOne(fetch = FetchType.LAZY)
     @NotAudited
     @JoinColumn(name = "knowledge_domain_id")
     private KnowledgeDomain knowledgeDomain;
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @ManyToOne(fetch = FetchType.LAZY)
     @NotAudited
     @JoinColumn(name = "knowledge_level_id")
     private KnowledgeLevel knowledgeLevel;
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @ManyToOne(fetch = FetchType.LAZY)
     @NotAudited
     @JoinColumn(name = "validation_type_id")
     private ValidationType validationType;

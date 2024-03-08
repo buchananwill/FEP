@@ -43,14 +43,14 @@ public class WorkProjectSeriesMetric {
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = AcademicConstants.SERVICEPRODUCTCYCLEMETRIC_COLUMN_ID_NAME, nullable = false)
     private Long id;
-    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST}, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "work_project_series_id", nullable = false)
     private WorkProjectSeries workProjectSeries;
 
     @Column(name = AcademicConstants.SERVICEPRODUCTCYCLEMETRIC_COLUMN_INFINITYCOSTCOUNT_NAME)
     private Integer infinityCostCount;
 
-    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST}, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "cycle_subspan_group_id", nullable = false)
     private CycleSubspanGroup cycleSubspanGroup;
 

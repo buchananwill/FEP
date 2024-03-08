@@ -39,7 +39,7 @@ public class ScheduleService {
         sessionFactory.inTransaction(session -> {
             List<WorkTaskSeriesUnit> serviceProductDeliveriesByScheduleId = Find.findServiceProductDeliveriesByScheduleId(session, scheduleId);
 
-            Map<WorkProjectSeries, List<WorkTaskSeriesUnit>> serviceProductSeriesListMap = serviceProductDeliveriesByScheduleId.stream().collect(Collectors.groupingBy(serviceProductDelivery -> serviceProductDelivery.getServiceProduct().getServiceProductCycle()));
+            Map<WorkProjectSeries, List<WorkTaskSeriesUnit>> serviceProductSeriesListMap = serviceProductDeliveriesByScheduleId.stream().collect(Collectors.groupingBy(serviceProductDelivery -> serviceProductDelivery.getWorkTaskSeries().getWorkProjectSeries()));
 
             List<WorkProjectSeries> workProjectSeriessById = Find.findServiceProductCyclesById(session, serviceProductSeriesListMap.keySet().stream().map(WorkProjectSeries::getId).collect(Collectors.toSet()));
 
@@ -125,9 +125,9 @@ public class ScheduleService {
             replaceAllDeliveries(workTaskSeriesList2, firstCycleSubspanGroup);
 
             // Retrieve the data for the Service Product Cycles.
-            Set<UUID> serviceProductSeriesIdSet = workTaskSeries.stream().map(WorkTaskSeries::getServiceProductCycle).map(WorkProjectSeries::getId).collect(Collectors.toSet());
+            Set<UUID> serviceProductSeriesIdSet = workTaskSeries.stream().map(WorkTaskSeries::getWorkProjectSeries).map(WorkProjectSeries::getId).collect(Collectors.toSet());
             List<WorkProjectSeries> workProjectSeriessById = Find.findServiceProductCyclesById(session, serviceProductSeriesIdSet);
-            Map<WorkProjectSeries, List<WorkTaskSeriesUnit>> serviceProductSeriesListMap = Find.findServiceProductDeliveriesByServiceProductCycleIdSet(session, serviceProductSeriesIdSet).stream().collect(Collectors.groupingBy(spd -> spd.getServiceProduct().getServiceProductCycle()));
+            Map<WorkProjectSeries, List<WorkTaskSeriesUnit>> serviceProductSeriesListMap = Find.findServiceProductDeliveriesByServiceProductCycleIdSet(session, serviceProductSeriesIdSet).stream().collect(Collectors.groupingBy(spd -> spd.getWorkTaskSeries().getWorkProjectSeries()));
             Map<WorkProjectSeries, UUID> serviceProductSeriesToSchemaIdMap = serviceProductSeriesListMap.keySet().stream().collect(Collectors.toMap(
                     Function.identity(),
                     serviceProductSeries -> serviceProductSeries.getServiceProductCycleSchema().getId()

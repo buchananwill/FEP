@@ -36,7 +36,7 @@ public class KnowledgeDomain implements LongIdentifiable {
     private Long id;
 
 
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "service_category_id")
     private ServiceCategory serviceCategory;
 

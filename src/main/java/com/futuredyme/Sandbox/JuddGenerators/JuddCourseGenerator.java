@@ -17,8 +17,10 @@ import com.futuredyme.Sandbox.CoreTypes.JuddPartyConstants;
 import com.futuredyme.Sandbox.CoreTypes.ServiceConstants;
 import com.futuredyme.ServiceLayers.Database.Hibernate.Create;
 import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
+import org.hibernate.HibernateException;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
@@ -67,92 +69,102 @@ public class JuddCourseGenerator implements CourseCache {
 
     public void run() {
 
-        sessionFactory.inTransaction(session -> {
 
-            // Category Types
-            this.secondaryEducationService = Find.findUniquelyNamedEntityByName(session, AcademicConstants.SECONDARY, ServiceCategory.class);
+        try (Session session = sessionFactory.openSession()) {      // Category Types
+            Transaction tx = null;
+            tx = session.beginTransaction();
+            try {
+                this.secondaryEducationService = Find.findUniquelyNamedEntityByName(session, AcademicConstants.SECONDARY, ServiceCategory.class);
 
-            this.attendanceValidationType = Find.findUniquelyNamedEntityByName(session, ServiceConstants.ATTENDANCE, InteractionBasedValidation.class);
+                this.attendanceValidationType = Find.findUniquelyNamedEntityByName(session, ServiceConstants.ATTENDANCE, InteractionBasedValidation.class);
 
-            carouselMasterType = new WorkTaskType.Builder().setName(CAROUSEL_WORK_TASK_TYPE).setServiceCategory(secondaryEducationService).setDeliveryValidationType(attendanceValidationType).build();
-            session.persist(carouselMasterType);
+                carouselMasterType = new WorkTaskType.Builder().setName(CAROUSEL_WORK_TASK_TYPE).setServiceCategory(secondaryEducationService).setDeliveryValidationType(attendanceValidationType).build();
+                session.persist(carouselMasterType);
 
-            compileAllocationMaps();
-            compileLevelMap(session);
-            compileSubjectAsCategoryMap(session);
+                compileAllocationMaps();
+                compileLevelMap(session);
+                compileSubjectAsCategoryMap(session);
 
-            JuddPartyConstants.compileTeachersPerSubjectMap(this.teachersPerSubjectMap);
-            integerServiceProductTypeMap.values().forEach(this::compileServiceProductTypeToSetMap);
+                JuddPartyConstants.compileTeachersPerSubjectMap(this.teachersPerSubjectMap);
+                integerServiceProductTypeMap.values().forEach(this::compileServiceProductTypeToSetMap);
 
 
-            for (WorkTaskType workTaskType : serviceProductTypeSetHashMap.keySet()) {
-                compileCourseMap(workTaskType);
-            }
-
-            Set<WorkTaskType> workTaskTypeSet = serviceProductTypeSetHashMap.entrySet().stream().map((entry) -> {
-                        HashSet<WorkTaskType> workTaskTypes = new HashSet<>(entry.getValue());
-                        workTaskTypes.add(entry.getKey());
-                        return workTaskTypes;
-                    })
-                    .flatMap(Set::stream)
-                    .collect(Collectors.toSet());
-
-            for (WorkTaskType workTaskType : workTaskTypeSet) {
-                try {
-                    session.persist(workTaskType);
-                } catch (Exception e) {
-                    System.out.println(workTaskType);
-                    System.out.println("cause error: " + e.getMessage());
+                for (WorkTaskType workTaskType : serviceProductTypeSetHashMap.keySet()) {
+                    compileCourseMap(workTaskType);
                 }
-            }
 
-            Set<KnowledgeLevel> knowledgeLevelSet = workTaskTypeSet.stream().map(WorkTaskType::getKnowledgeLevel).collect(Collectors.toSet());
-            for (KnowledgeLevel knowledgeLevel : knowledgeLevelSet) {
-                if (knowledgeLevel.getLevelOrdinal() > 9) {
-                    for (WorkProjectSeriesSchema optionalCourse : getOptionalCourses(knowledgeLevel)) {
-                        optionalCourse.setUserToProviderRatio(AcademicConstants.ELECTIVES_TUTOR_GROUP_SIZE);
+                Set<WorkTaskType> workTaskTypeSet = serviceProductTypeSetHashMap.entrySet().stream().map((entry) -> {
+                            HashSet<WorkTaskType> workTaskTypes = new HashSet<>(entry.getValue());
+                            workTaskTypes.add(entry.getKey());
+                            return workTaskTypes;
+                        })
+                        .flatMap(Set::stream)
+                        .collect(Collectors.toSet());
+
+                for (WorkTaskType workTaskType : workTaskTypeSet) {
+                    try {
+                        session.persist(workTaskType);
+                    } catch (Exception e) {
+                        System.out.println(workTaskType);
+                        System.out.println("cause error: " + e.getMessage());
                     }
                 }
-            }
-            Optional<ShortCodeParser> shortCodeParser = ShortCodeParser.getInstance("D:\\Coding\\FEP\\Other Resources\\Options short code converter.xlsx");
 
-            if (shortCodeParser.isPresent()) {
-                Map<String, String> shortCodeMap = shortCodeParser.get().getShortCodeMap();
-                for (WorkProjectSeriesSchema schema : allCourses) {
+                Set<KnowledgeLevel> knowledgeLevelSet = workTaskTypeSet.stream().map(WorkTaskType::getKnowledgeLevel).collect(Collectors.toSet());
+                for (KnowledgeLevel knowledgeLevel : knowledgeLevelSet) {
+                    if (knowledgeLevel.getLevelOrdinal() > 9) {
+                        for (WorkProjectSeriesSchema optionalCourse : getOptionalCourses(knowledgeLevel)) {
+                            optionalCourse.setUserToProviderRatio(AcademicConstants.ELECTIVES_TUTOR_GROUP_SIZE);
+                        }
+                    }
+                }
+                Optional<ShortCodeParser> shortCodeParser = ShortCodeParser.getInstance("D:\\Coding\\FEP\\Other Resources\\Options short code converter.xlsx");
+
+                if (shortCodeParser.isPresent()) {
+                    Map<String, String> shortCodeMap = shortCodeParser.get().getShortCodeMap();
+                    for (WorkProjectSeriesSchema schema : allCourses) {
                         String foundName = schema.getWorkTaskType().getName();
-                    for (String workTaskTypeName : shortCodeMap.keySet()) {
-                        if (foundName.contains(workTaskTypeName)) {
-                            if (foundName.contains("Maths")) {
-                                if (!(workTaskTypeName.contains(FURTHER_MATHS_1) == foundName.contains(FURTHER_MATHS_1))) continue;
-                                if (!(workTaskTypeName.contains(FURTHER_MATHS_2) == foundName.contains(FURTHER_MATHS_2))) continue;
-                            } else if (workTaskTypeName.contains("PE")) {
-                                if (!(workTaskTypeName.contains(PE_AS_AN_OPTION) == foundName.contains(PE_AS_AN_OPTION))) continue;
-                            }
+                        for (String workTaskTypeName : shortCodeMap.keySet()) {
+                            if (foundName.contains(workTaskTypeName)) {
+                                if (foundName.contains("Maths")) {
+                                    if (!(workTaskTypeName.contains(FURTHER_MATHS_1) == foundName.contains(FURTHER_MATHS_1)))
+                                        continue;
+                                    if (!(workTaskTypeName.contains(FURTHER_MATHS_2) == foundName.contains(FURTHER_MATHS_2)))
+                                        continue;
+                                } else if (workTaskTypeName.contains("PE")) {
+                                    if (!(workTaskTypeName.contains(PE_AS_AN_OPTION) == foundName.contains(PE_AS_AN_OPTION)))
+                                        continue;
+                                }
                                 Integer levelOrdinal = schema.getWorkTaskType().getKnowledgeLevel().getLevelOrdinal();
                                 String shortCode = shortCodeMap.get(workTaskTypeName);
                                 String withSuffix = getShortCodeWithSuffix(levelOrdinal, shortCode);
                                 schema.setShortCode(withSuffix);
+                            }
                         }
                     }
                 }
-            }
 
-            for (WorkProjectSeriesSchema course : this.allCourses) {
-                try {
-                session.persist(course);
-                } catch (Exception e) {
-                    System.out.println(course);
-                    System.out.println("Caused error: " + e.getMessage());
+                for (WorkProjectSeriesSchema course : this.allCourses) {
+                    try {
+                        session.persist(course);
+                    } catch (Exception e) {
+                        System.out.println(course);
+                        System.out.println("Caused error: " + e.getMessage());
+                    }
+
                 }
 
+
+                Create.persistEntityList(session, this.carouselMap);
+                session.flush();
+                tx.commit();
+            } catch (HibernateException e) {
+                if (tx.isActive()) {
+                    tx.rollback();
+                    throw new RuntimeException(String.format("Hibernate exception: %s", e.getMessage()));
+                }
             }
-
-
-
-
-            Create.persistEntityList(session, this.carouselMap);
-            session.flush();
-        });
+        }
 
         try {
             XssfReadWrite xssfReadWrite = XssfReadWrite.openWorkBook("D:\\Coding\\FEP\\Other Resources\\organization hierarchy.xlsx");

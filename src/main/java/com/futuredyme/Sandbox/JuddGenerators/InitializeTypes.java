@@ -12,6 +12,7 @@ import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
 import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
 import com.futuredyme.Sandbox.CoreTypes.ServiceConstants;
+import com.futuredyme.ServiceLayers.Database.Hibernate.Create;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
@@ -20,6 +21,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -101,16 +103,23 @@ public class InitializeTypes {
                         .setKnowledgeDomainDescriptor(AcademicConstants.CURRICULUM)
                         .setName(AcademicConstants.UK_EDUCATION_SYSTEM)
                         .build();
+                session.persist(ukEducationServiceCategory);
 
+                List<KnowledgeDomain> knowledgeDomains = new ArrayList<>();
                 for (String domain : List.of(ACADEMIC, PSHE)) {
-                    new KnowledgeDomain(domain, ukEducationServiceCategory);
+                    KnowledgeDomain knowledgeDomain = new KnowledgeDomain(domain, ukEducationServiceCategory);
+                    knowledgeDomains.add(knowledgeDomain);
                 }
 
+                List<KnowledgeLevel> knowledgeLevels = new ArrayList<>();
                 int stageOrdinal = 1;
                 for (String stage : List.of(EARLY_YEARS, PRIMARY, SECONDARY, FURTHER, HIGHER)) {
-                    new KnowledgeLevel(stage, ukEducationServiceCategory, stageOrdinal);
+                    KnowledgeLevel knowledgeLevel = new KnowledgeLevel(stage, ukEducationServiceCategory, stageOrdinal);
                     stageOrdinal++;
+                    knowledgeLevels.add(knowledgeLevel);
                 }
+                Create.persistEntityList(session, knowledgeLevels);
+                Create.persistEntityList(session, knowledgeDomains);
 
                 for (KnowledgeLevel knowledgeLevel : ukEducationServiceCategory.getKnowledgeLevels()) {
                     for (KnowledgeDomain knowledgeDomain : ukEducationServiceCategory.getKnowledgeDomains()) {
@@ -130,7 +139,7 @@ public class InitializeTypes {
                         .setKnowledgeDomainDescriptor(ACADEMIC_SUBJECT)
                         .setName(SECONDARY)
                         .build();
-
+                session.persist(secondaryEducation);
 
                 // I.e. the using of emotional intelligence to care for the individual.
                 ServiceCategory pastoralSupport = categoryBuilder
@@ -143,14 +152,18 @@ public class InitializeTypes {
 
                 // Service Product Types
                 KnowledgeDomain generalKnowledge = new KnowledgeDomain(GENERAL, secondaryEducation);
-
+                session.persist(generalKnowledge);
+                knowledgeLevels.clear();
+                knowledgeDomains.clear();
                 for (String subject : SUBJECTS) {
-                    new KnowledgeDomain(subject, secondaryEducation);
+                    knowledgeDomains.add(new KnowledgeDomain(subject, secondaryEducation));
                 }
 
+                List<WorkTaskType> workTaskTypes = new ArrayList<>();
                 int yearOrdinal = 7;
                 for (String academicYear : ACADEMIC_YEARS) {
                     KnowledgeLevel knowledgeLevel = new KnowledgeLevel(academicYear, secondaryEducation, yearOrdinal);
+                    knowledgeLevels.add(knowledgeLevel);
                     yearOrdinal++;
                     WorkTaskType generalYearGroupProductType = new WorkTaskType.Builder()
                             .setKnowledgeDomain(generalKnowledge)
@@ -159,9 +172,12 @@ public class InitializeTypes {
                             .setDeliveryValidationType(attendance)
                             .setName(AcademicConstants.TEACHING + " Year " + knowledgeLevel.getName())
                             .build();
+                    workTaskTypes.add(generalYearGroupProductType);
                 }
+                Create.persistEntityList(session, knowledgeDomains);
+                Create.persistEntityList(session, knowledgeLevels);
+                Create.persistEntityList(session, workTaskTypes);
 
-                session.persist(secondaryEducation);
 
                 session.flush();
                 tx.commit();

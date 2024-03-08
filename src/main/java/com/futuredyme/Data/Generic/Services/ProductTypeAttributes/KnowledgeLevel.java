@@ -49,7 +49,7 @@ public class KnowledgeLevel implements LongIdentifiable {
     private Integer levelOrdinal;
 
 
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "service_category_id")
     private ServiceCategory serviceCategory;
 

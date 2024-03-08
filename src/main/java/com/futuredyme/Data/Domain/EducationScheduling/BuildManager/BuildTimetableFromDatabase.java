@@ -12,7 +12,6 @@ import com.futuredyme.Data.Domain.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Data.Domain.EducationScheduling.Carousel.CarouselCycleFactory;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.*;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.*;
-import com.futuredyme.Data.Domain.EducationScheduling.DataAnalysis.Benchmark;
 import com.futuredyme.Data.Domain.EducationScheduling.DataAnalysis.ResourceMetrics;
 import com.futuredyme.Data.Domain.EducationScheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Calendar.Schedule;
@@ -47,14 +46,9 @@ import com.futuredyme.ServiceLayers.Database.Repositories.*;
 import com.futuredyme.ServiceLayers.Dto.Academic.AllSubjectsContactTimeDTO;
 import com.futuredyme.ServiceLayers.Dto.Academic.SubjectContactTimeDTO;
 import com.futuredyme.ServiceLayers.Dto.Generic.NamedNumberRecord;
-import com.futuredyme.ServiceLayers.Services.Academic.AcademicDataService;
-import org.hibernate.Session;
-import org.hibernate.Transaction;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Profile;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -289,7 +283,7 @@ public class BuildTimetableFromDatabase {
 
 
         // Generalised Workflow instantiation.
-        CycleFactoryBuilder juddCycleFactoryBuilder = new CycleFactoryBuilder(timetableQuery, cycleRegistry, courseCache, cycleBoxCache);
+        CycleFactoryBuilder juddCycleFactoryBuilder = new CycleFactoryBuilder(timetableQuery, cycleRegistry, courseCache, schedule);
         juddCycleFactoryBuilder.setDefaultConstraintSetting(false);
 
 
@@ -316,6 +310,7 @@ public class BuildTimetableFromDatabase {
 
         logMetrics(courseCache, juddCycleFactoryBuilder);
 
+        juddCycleFactoryBuilder.saveCycles(workProjectSeriesRepository);
 
         cycleFactoryRegistry = juddCycleFactoryBuilder.getCycleFactoryRegistry();
     }
@@ -375,12 +370,12 @@ public class BuildTimetableFromDatabase {
     private BuildMetric doBuild() {
         CycleBuildMetricExtractor cycleBuildMetricExtractor = new CycleBuildMetricExtractor();
         PreComputedQueueProcessor<CycleFactory, CycleWorkerGrouping, BuildMetric> preComputedQueueProcessor = new PreComputedQueueProcessor<>(taskQueueBuilder, cycleBuildMetricExtractor);
+        buildMetric = preComputedQueueProcessor.getBuildMetric();
+        buildMetric.setSchedule(schedule);
 
         Auction.AuctionState auctionState = preComputedQueueProcessor.processTaskBatchQueue(5, 600_000);
 
-        buildMetric = preComputedQueueProcessor.getBuildMetric();
 
-        buildMetric.setSchedule(schedule);
 
         List<WorkProjectSeries> allSeries = new ArrayList<>();
 
@@ -394,7 +389,7 @@ public class BuildTimetableFromDatabase {
                     .toList();
             allSeries.addAll(list);
 
-            cycleRegistry.getAllLessonCycles().forEach(workProjectSeries -> workProjectSeries.setScheduleAllProducts(this.schedule));
+//            cycleRegistry.getAllLessonCycles().forEach(workProjectSeries -> workProjectSeries.setScheduleAllWorkTaskSeries(this.schedule));
 
 //            Benchmark.benchmarkFacultySizeEfficiency(timetableQuery, cycleRegistry);
 //            Benchmark.peakConcurrencyPerDepartment(cycleRegistry.getRegistrySnapshot(), timetableQuery);

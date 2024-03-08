@@ -184,12 +184,4 @@ public class QueueTreeNode {
     }
 
 
-    public void prePersist() {
-        for (WorkProjectSeriesNodeLink serviceProductSeriesNodeLink : getWorkProjectSeriesNodeLinks()) {
-            WorkProjectSeries workProjectSeries = serviceProductSeriesNodeLink.getWorkProjectSeries();
-            if (workProjectSeries.getScheduleList().isEmpty()) {
-                workProjectSeries.setScheduleAllProducts(this.getBuildMetric().getSchedule());
-            }
-        }
-    }
 }

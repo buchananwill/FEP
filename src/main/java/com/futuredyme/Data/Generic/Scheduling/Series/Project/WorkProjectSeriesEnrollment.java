@@ -59,13 +59,13 @@ public class WorkProjectSeriesEnrollment implements LongIdentifiable {
 
     protected void setUserPartyRole(UserRole userRole) {
         this.userRole = userRole;
-        workProjectSeries.getServiceProducts().forEach(serviceProduct ->
-                        serviceProduct.getCycleSubspanGroup().getCycleSubSpans().forEach(cycleSubspan -> workTaskSeriesUnitEnrollments.add(
+        workProjectSeries.getServiceProducts().forEach(workTaskSeries ->
+                        workTaskSeries.getCycleSubspanGroup().getCycleSubSpans().forEach(cycleSubspan -> workTaskSeriesUnitEnrollments.add(
                                 new WorkTaskSeriesUnitEnrollment(
                                         this,
                                         userRole,
                                         cycleSubspan,
-                                        serviceProduct.getSchedule()
+                                        workProjectSeries.getSchedule()
                                 )
                 )
         )

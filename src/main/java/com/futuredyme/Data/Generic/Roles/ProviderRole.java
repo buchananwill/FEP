@@ -33,7 +33,7 @@ import java.util.*;
 @Audited
 public class ProviderRole extends Role implements PartyRole<ProviderRole> {
 
-    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "knowledge_domain_id", nullable = false)
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private KnowledgeDomain knowledgeDomain;
@@ -41,7 +41,7 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole> {
     private Collection<PartyRoleRelationship> partyRoleRelationships = new HashSet<>();
     @OneToMany(mappedBy = "providerRole", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ServiceCompetency> serviceCompetencies = new LinkedHashSet<>();
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "party_id")
     private Party party;
     @OneToMany(mappedBy = "providerRole")

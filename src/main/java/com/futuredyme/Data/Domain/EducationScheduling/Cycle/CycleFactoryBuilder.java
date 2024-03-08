@@ -1,9 +1,10 @@
 package com.futuredyme.Data.Domain.EducationScheduling.Cycle;
 
+import com.futuredyme.Data.Generic.Calendar.Schedule;
 import com.futuredyme.Data.Generic.CarouselScheduling.Carousel;
+import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeriesRepository;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Domain.EducationScheduling.Cache.AllocationData;
-import com.futuredyme.Data.Domain.EducationScheduling.Boxes.BoxTools.CycleBoxRegistryReadOnly;
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Data.Domain.EducationScheduling.Carousel.CarouselCycleFactory;
 import com.futuredyme.Data.Domain.EducationScheduling.BuildManager.CourseCache;
@@ -19,18 +20,19 @@ import java.util.*;
 public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
     private final TimetableQuery queryEngine;
     private final ServiceProductCycleCache cycleRegistry;
-    private final CourseCache courseCache;
     private final CycleFactoryRegistry cycleFactoryRegistry = new CycleFactoryRegistry();
     private final CycleAllocationCalculator allocationCalculator;
     private boolean defaultConstraintSetting;
 
+    private final Schedule schedule;
+
     private Map<String, Boolean> specificConstraintSettings = new HashMap<>();
 
 
-    public CycleFactoryBuilder(TimetableQuery schoolTimetableModel, ServiceProductCycleCache cycleRegistry, CourseCache courseCache, CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly) {
+    public CycleFactoryBuilder(TimetableQuery schoolTimetableModel, ServiceProductCycleCache cycleRegistry, CourseCache courseCache, Schedule schedule) {
         this.queryEngine = schoolTimetableModel;
         this.cycleRegistry = cycleRegistry;
-        this.courseCache = courseCache;
+        this.schedule = schedule;
         AllocationData allocationData = new AllocationData(cycleRegistry, queryEngine);
         allocationData.setFactoryRegistry(cycleFactoryRegistry)
                 .setCoursePresets(courseCache);
@@ -49,7 +51,7 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
 
     @NotNull
     private List<CycleFactory> convertCoursesToCycleFactories(Set<WorkProjectSeriesSchema> cours) {
-        List<CycleFactory> cycleFactoryList = cours.stream().filter(Objects::nonNull).map(course -> new CycleFactory(course, cycleRegistry, queryEngine)).toList();
+        List<CycleFactory> cycleFactoryList = cours.stream().filter(Objects::nonNull).map(course -> new CycleFactory(course, cycleRegistry, queryEngine, schedule)).toList();
         cycleFactoryList.forEach(cycleFactory -> {
             cycleFactory.setAllocationCostCalculator(allocationCalculator);
             setConstraintsActive(cycleFactory);
@@ -96,7 +98,7 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
 
         if (carouselWorkProjectSeriesSchema == null) return null;
 
-        CarouselCycleFactory carouselCycleFactory = new CarouselCycleFactory(carouselWorkProjectSeriesSchema, carousel, cycleRegistry, queryEngine);
+        CarouselCycleFactory carouselCycleFactory = new CarouselCycleFactory(carouselWorkProjectSeriesSchema, carousel, cycleRegistry, queryEngine, schedule);
         carouselCycleFactory.setAllocationCostCalculator(this.allocationCalculator);
         this.setConstraintsActive(carouselCycleFactory);
         return carouselCycleFactory;
@@ -118,6 +120,10 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
 
     public void setDefaultConstraintSetting(boolean defaultConstraintSetting) {
         this.defaultConstraintSetting = defaultConstraintSetting;
+    }
+
+    public void saveCycles(WorkProjectSeriesRepository workProjectSeriesRepository) {
+        workProjectSeriesRepository.saveAll(cycleRegistry.getAllLessonCycles());
     }
 }
 

@@ -97,7 +97,11 @@ public class ElectiveCarouselOptimisation {
         return carouselList;
     }
 
-    public static void initialiseAndPersistCarousels(Session session, KnowledgeLevel knowledgeLevel) {
+    public static void initialiseAndPersistCarousels(Session session, Integer knowledgeLevelOrdinal) {
+        List<KnowledgeLevel> knowledgeLevelByServiceCategoryName = Find.findKnowledgeLevelByServiceCategoryName(session, AcademicConstants.SECONDARY);
+        Optional<KnowledgeLevel> first = knowledgeLevelByServiceCategoryName.stream().filter(kl -> kl.getLevelOrdinal().equals(knowledgeLevelOrdinal)).findFirst();
+        if (first.isEmpty()) return;
+        KnowledgeLevel knowledgeLevel = first.get();
 
         List<UserRole> yearGroupsByServiceProductTypeSet = StudentService.getUserPartyRolesByKnowledgeLevel(session, knowledgeLevel);
 
@@ -145,7 +149,6 @@ public class ElectiveCarouselOptimisation {
 //        }
 
         persistEntityList(session, carousels);
-        session.flush();
 
         List<CarouselOrderItem> activeItems = carouselOrders.stream().map(CarouselOrder::getOrderItems)
                 .flatMap(List::stream)

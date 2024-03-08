@@ -15,7 +15,6 @@ import java.util.Objects;
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "schedule"),
                 @NamedAttributeNode(value = "cycleSubspan"),
-                @NamedAttributeNode(value = "providerRole"),
                 @NamedAttributeNode(value = "workTaskSeries", subgraph = "workTaskSeries.subgraph"),
                 @NamedAttributeNode(value = "party")
         },
@@ -50,9 +49,6 @@ public class WorkTaskSeriesUnit {
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "cycle_subspan_id", nullable = false)
     private CycleSubspan cycleSubspan;
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "provider_party_role_id")
-    private ProviderRole providerRole;
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "party_id", nullable = false)
     private Party party;
@@ -63,21 +59,22 @@ public class WorkTaskSeriesUnit {
     public WorkTaskSeriesUnit(WorkTaskSeries workTaskSeries, CycleSubspan cycleSubspan) {
         this.workTaskSeries = workTaskSeries;
         this.cycleSubspan = cycleSubspan;
-        this.providerRole = workTaskSeries.getProviderPartyRole();
-        setSchedule(workTaskSeries.getSchedule());
-        setParty(workTaskSeries.getProviderParty());
+        setSchedule(workTaskSeries.getWorkProjectSeries().getSchedule());
+        setParty(workTaskSeries.getProviderRole().getParty());
+
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(schedule, workTaskSeries, cycleSubspan, providerRole);
+        return Objects.hash(schedule, workTaskSeries, cycleSubspan);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof WorkTaskSeriesUnit that)) return false;
-        return Objects.equals(schedule, that.getSchedule()) && Objects.equals(workTaskSeries, that.getServiceProduct()) && Objects.equals(cycleSubspan, that.getCycleSubspan()) && Objects.equals(providerRole, that.getProviderPartyRole());
+        if (id != null && that.getId() != null) return (id.equals(that.getId()));
+        return Objects.equals(schedule, that.getSchedule()) && Objects.equals(workTaskSeries, that.getWorkTaskSeries()) && Objects.equals(cycleSubspan, that.getCycleSubspan());
     }
 
     public Schedule getSchedule() {
@@ -97,22 +94,11 @@ public class WorkTaskSeriesUnit {
 
     protected void setParty(Party party) {
         this.party = party;
-    }
-
-    public ProviderRole getProviderPartyRole() {
-        return providerRole;
-    }
-
-    protected void setProviderPartyRole(ProviderRole providerRole) {
-        this.providerRole = providerRole;
+        party.getWorkTaskSeriesUnits().add(this);
     }
 
     public CycleSubspan getCycleSubspan() {
         return cycleSubspan;
-    }
-
-    protected void setCycleSubspan(CycleSubspan cycleSubspan) {
-        this.cycleSubspan = cycleSubspan;
     }
 
     public Long getId() {
@@ -123,7 +109,7 @@ public class WorkTaskSeriesUnit {
         this.id = id;
     }
 
-    public WorkTaskSeries getServiceProduct() {
+    public WorkTaskSeries getWorkTaskSeries() {
         return workTaskSeries;
     }
 

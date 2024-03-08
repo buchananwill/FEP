@@ -3,9 +3,11 @@ package com.futuredyme.Data.Generic.Party;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import org.hibernate.envers.Audited;
 
 @Entity
 @Table(name = "party_proxy")
+@Audited
 public class PartyProxy extends Party{
     public static final String PARTY_PROXY = "Party Proxy";
     @Column(name = "name")

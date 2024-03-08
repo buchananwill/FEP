@@ -23,7 +23,7 @@ public class PartyNode implements ClosureNode<PartyNode, PartyRelationship> {
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
     private Long id;
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "party_id", nullable = false)
     private Party party;
     @OneToMany(mappedBy = "child", cascade = {CascadeType.ALL})
@@ -39,6 +39,7 @@ public class PartyNode implements ClosureNode<PartyNode, PartyRelationship> {
     public PartyNode(Party party) {
         this.party = party;
         closureManager.addRecursiveRelationship();
+        party.getPartyGraphNodes().add(this);
     }
 
     public Party getParty() {

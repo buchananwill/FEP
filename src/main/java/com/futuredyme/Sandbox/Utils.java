@@ -55,14 +55,6 @@ public class Utils {
                 .toList();
     }
 
-    public static List<Person> generatePersonsWithAcademicLevel(int numberOfPersonsPerYear, RandomNameGenerator randomNameGenerator) {
-        return Stream.generate(randomNameGenerator::getNextName)
-                .limit(numberOfPersonsPerYear)
-                .map(Utils::splitNames)
-                .map(array -> new Person(array[0], array[1]))
-                .toList();
-    }
-
     public static String[] splitNames(String fullName) {
         return fullName.split(" ");
 

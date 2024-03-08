@@ -4,6 +4,7 @@ import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.QueueTreeNode;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectSeriesNodeLink;
+import com.futuredyme.Data.Generic.Calendar.Schedule;
 import com.futuredyme.Data.Generic.CarouselScheduling.Carousel;
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import com.futuredyme.Data.Generic.Time.CycleSubspanJoin;
@@ -43,11 +44,11 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
     private final TreeSet<TaskBatch<CycleFactory, CycleWorkerGrouping>> taskBatchTreeSet;
     private final Deque<TaskBatch<CycleFactory, CycleWorkerGrouping>> taskBatchBackwardsQueue = new ArrayDeque<>();
     private Deque<TaskBatch<CycleFactory, CycleWorkerGrouping>> taskBatchForwardsQueue = null;
-    public CarouselCycleFactory(WorkProjectSeriesSchema carouselWorkProjectSeriesSchema, Carousel carousel, ServiceProductCycleCache cycleCache, TimetableQuery queryEngine) {
-        super(carouselWorkProjectSeriesSchema, cycleCache, queryEngine);
+    public CarouselCycleFactory(WorkProjectSeriesSchema carouselWorkProjectSeriesSchema, Carousel carousel, ServiceProductCycleCache cycleCache, TimetableQuery queryEngine, Schedule schedule) {
+        super(carouselWorkProjectSeriesSchema, cycleCache, queryEngine, schedule);
         this.cycleFactories = extractSchemasOnCarousel(carousel)
                 .filter(Objects::nonNull)
-                .map(serviceProductSeriesSchema -> new CycleFactory(serviceProductSeriesSchema, cycleCache, queryEngine))
+                .map(serviceProductSeriesSchema -> new CycleFactory(serviceProductSeriesSchema, cycleCache, queryEngine, schedule))
                 .collect(Collectors.toSet());
         taskBatchTreeSet = new TreeSet<>(TaskBatch.getComparator());
         this.carousel = carousel;

@@ -2,9 +2,8 @@ package com.futuredyme.Data.Generic.Party;
 
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.Interfaces.Nameable;
-import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyNode;
-import com.futuredyme.ServiceLayers.Dto.Generic.PartyDto;
+import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnit;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -23,14 +22,12 @@ public abstract class Party implements Nameable, LongIdentifiable {
     private LocalDate dateOfBirth;
 
     @OneToMany(mappedBy = "party", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<PartyNode> partyNodes = new LinkedHashSet<>();
+    private List<PartyNode> partyNodes = new ArrayList<>();
+    @OneToMany(mappedBy = "party")
+    private Set<WorkTaskSeriesUnit> workTaskSeriesUnit = new HashSet<>();
 
-    public Set<PartyNode> getPartyGraphNodes() {
+    public List<PartyNode> getPartyGraphNodes() {
         return partyNodes;
-    }
-
-    public void setPartyGraphNodes(Set<PartyNode> partyNodes) {
-        this.partyNodes = partyNodes;
     }
 
     public LocalDate getDateOfBirth() {
@@ -58,5 +55,9 @@ public abstract class Party implements Nameable, LongIdentifiable {
     }
 
     public abstract String getPartyType();
+
+    public Collection<WorkTaskSeriesUnit> getWorkTaskSeriesUnits() {
+        return workTaskSeriesUnit;
+    }
 
 }

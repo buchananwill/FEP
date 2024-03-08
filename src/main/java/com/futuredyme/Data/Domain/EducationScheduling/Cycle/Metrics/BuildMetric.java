@@ -26,7 +26,7 @@ public class BuildMetric implements GenericBuildMetric<CycleFactory, CycleWorker
     @Column(name = "id", nullable = false)
     private UUID id;
 
-    @OneToOne(fetch = FetchType.LAZY, orphanRemoval = true, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @OneToOne(fetch = FetchType.LAZY, orphanRemoval = true)
     @JoinColumn(name = "schedule_id", nullable = false)
     private Schedule schedule;
 
@@ -84,9 +84,9 @@ public class BuildMetric implements GenericBuildMetric<CycleFactory, CycleWorker
     public BuildMetric setSchedule(Schedule schedule) {
         this.schedule = schedule;
         if (finalState == Auction.AuctionState.TREE_FAILURE) {
-            for (WorkProjectSeriesMetric serviceProductSeriesMetric : serviceProductSeriesMetrics) {
-                serviceProductSeriesMetric.getWorkProjectSeries().setScheduleAllProducts(schedule);
-            }
+//            for (WorkProjectSeriesMetric serviceProductSeriesMetric : serviceProductSeriesMetrics) {
+////                serviceProductSeriesMetric.getWorkProjectSeries().setScheduleAllWorkTaskSeries(schedule);
+//            }
         }
         return this;
     }

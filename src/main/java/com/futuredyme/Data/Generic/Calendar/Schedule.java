@@ -1,5 +1,7 @@
 package com.futuredyme.Data.Generic.Calendar;
 
+import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.BuildMetric;
+import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnit;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment;
 import jakarta.persistence.*;
@@ -37,6 +39,19 @@ public class Schedule {
 
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<Event> events = new LinkedHashSet<>();
+    @OneToOne(mappedBy = "schedule")
+    private BuildMetric buildMetric;
+
+    @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<WorkProjectSeries> workProjectSeries = new LinkedHashSet<>();
+
+    public Set<WorkProjectSeries> getWorkProjectSeries() {
+        return workProjectSeries;
+    }
+
+    public void setWorkProjectSeries(Set<WorkProjectSeries> workProjectSeries) {
+        this.workProjectSeries = workProjectSeries;
+    }
 
     public Schedule(LocalDateTime creationDateTime, LocalDateTime scheduleStartDateTime) {
         this.creationDateTime = creationDateTime;
@@ -128,5 +143,13 @@ public class Schedule {
 
     public void setFromDate(LocalDateTime fromDate) {
         this.fromDate = fromDate;
+    }
+
+    public BuildMetric getBuildMetric() {
+        return buildMetric;
+    }
+
+    public void setBuildMetric(BuildMetric buildMetric) {
+        this.buildMetric = buildMetric;
     }
 }

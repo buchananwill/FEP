@@ -22,7 +22,7 @@ public class ServiceCompetency {
     @Column(name = AcademicConstants.SERVICECOMPETENCY_COLUMN_COMPETENCYRATING_NAME, nullable = false)
     private Float competencyRating = 1F;
 
-    @ManyToOne(cascade = {CascadeType.PERSIST}, optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "service_product_type_id", nullable = false)
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private WorkTaskType workTaskType;
