@@ -199,7 +199,7 @@ public class QueueTreeNode {
     @PrePersist
     public void prePersist() {
         for (WorkProjectSeriesNodeLink serviceProductSeriesNodeLink : getServiceProductCycleNodeLinks()) {
-            WorkProjectSeries workProjectSeries = serviceProductSeriesNodeLink.getServiceProductCycle();
+            WorkProjectSeries workProjectSeries = serviceProductSeriesNodeLink.getWorkProjectSeries();
             if (workProjectSeries.getScheduleList().isEmpty()) {
                 workProjectSeries.setScheduleAllProducts(this.getBuildMetric().getSchedule());
             }

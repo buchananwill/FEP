@@ -2,6 +2,7 @@ package com.futuredyme.Data.Generic.Scheduling.Series.Project;
 
 
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
+import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Data.Generic.Calendar.Schedule;
 import com.futuredyme.Data.Generic.Party.PartyProxy;
 import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
@@ -34,14 +35,12 @@ import java.util.stream.Stream;
                 @NamedSubgraph(
                         name = "workProjectSeriesSchema.subgraph",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "workTaskType", subgraph = "serviceProductType.subgraph")
                         }
                 ),
                 @NamedSubgraph(
                         name = "serviceProductType.subgraph",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "name"),
                                 @NamedAttributeNode(value = "knowledgeDomain", subgraph = "knowledgeDomain.subgraph"),
                                 @NamedAttributeNode(value = "knowledgeLevel", subgraph = "knowledgeLevel.subgraph")
@@ -50,7 +49,6 @@ import java.util.stream.Stream;
                 @NamedSubgraph(
                         name = "knowledgeDomain.subgraph",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "name"),
                                 @NamedAttributeNode(value = "serviceCategory", subgraph = "serviceCategory.subgraph")
                         }
@@ -58,21 +56,18 @@ import java.util.stream.Stream;
                 @NamedSubgraph(
                         name = "knowledgeLevel.subgraph",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "levelOrdinal")
                         }
                 ),
                 @NamedSubgraph(
                         name = "categoryBandwidthRecord.subgraph",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "value")
                         }
                 ),
                 @NamedSubgraph(
                         name = "serviceCategory.subgraph",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "name")
                         }
                 )
@@ -104,7 +99,8 @@ public class WorkProjectSeries {
     private KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken;
     @OneToOne(cascade = {CascadeType.ALL}, fetch = FetchType.LAZY)
     private ProviderRole providerRoleProxy;
-
+    @OneToMany(mappedBy = "workProjectSeries", cascade = CascadeType.ALL)
+    private Collection<WorkProjectSeriesNodeLink> workProjectSeriesNodeLinks = new ArrayList<>();
     public WorkProjectSeries(WorkProjectSeriesSchema workProjectSeriesSchema) {
         if (workProjectSeriesSchema == null) {
             throw new IllegalArgumentException("Schema must be provided.");
@@ -118,6 +114,7 @@ public class WorkProjectSeries {
         serviceCompetency.setWorkTaskType(workProjectSeriesSchema.getWorkTaskType());
         providerRoleProxy.getServiceCompetencies().add(serviceCompetency);
     }
+
     protected WorkProjectSeries() {
         // for Hibernate
     }
@@ -153,7 +150,7 @@ public class WorkProjectSeries {
      * Currently copies all the data - should it leave behind the relationships?
      * */
     public WorkProjectSeries shallowCopyThisCycle() {
-        WorkProjectSeries workProjectSeries = new WorkProjectSeries(this.workProjectSeriesSchema);
+        WorkProjectSeries workProjectSeries = new WorkProjectSeries(this.getServiceProductCycleSchema());
         workProjectSeries.workTaskSeries = this.workTaskSeries;
         workProjectSeries.workProjectSeriesEnrollments = this.workProjectSeriesEnrollments;
         workProjectSeries.completedStatus = this.completedStatus;
@@ -170,6 +167,10 @@ public class WorkProjectSeries {
         return copiedCycle;
     }
 
+    public WorkProjectSeriesSchema getServiceProductCycleSchema() {
+        return this.workProjectSeriesSchema;
+    }
+
     @NotNull
     private static Function<WorkTaskSeries, WorkTaskSeries> copyServiceProduct(WorkProjectSeries copiedCycle) {
         return serviceProduct -> {
@@ -179,8 +180,12 @@ public class WorkProjectSeries {
         };
     }
 
-    public WorkProjectSeriesSchema getServiceProductCycleSchema() {
-        return this.workProjectSeriesSchema;
+    public KnowledgeDomainBandwidthToken getKnowledgeDomainBandwidthToken() {
+        return this.knowledgeDomainBandwidthToken;
+    }
+
+    public void setKnowledgeDomainBandwidthToken(KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken) {
+        this.knowledgeDomainBandwidthToken = knowledgeDomainBandwidthToken;
     }
 
     protected void setServiceProductCycleSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
@@ -201,14 +206,6 @@ public class WorkProjectSeries {
             });
             this.setServiceProducts(updatedWorkTaskSeries);
         }
-    }
-
-    public KnowledgeDomainBandwidthToken getKnowledgeDomainBandwidthToken() {
-        return this.knowledgeDomainBandwidthToken;
-    }
-
-    public void setKnowledgeDomainBandwidthToken(KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken) {
-        this.knowledgeDomainBandwidthToken = knowledgeDomainBandwidthToken;
     }
 
     public List<WorkProjectSeriesEnrollment> getServiceProductCycleEnrollments() {
@@ -234,10 +231,6 @@ public class WorkProjectSeries {
         return true;
     }
 
-    public void addProduct(WorkTaskSeries workTaskSeries) {
-        this.workTaskSeries.add(workTaskSeries);
-    }
-
     public Set<CycleSubspan> getAllCycleSubspans() {
         return workTaskSeries.stream().sorted()
                 .map(WorkTaskSeries::getCycleSubspans)
@@ -245,20 +238,21 @@ public class WorkProjectSeries {
                 .collect(Collectors.toCollection(TreeSet::new));
     }
 
+    public void addProduct(WorkTaskSeries workTaskSeries) {
+        this.workTaskSeries.add(workTaskSeries);
+    }
+
     public boolean removeProduct(CycleSubspanGroup cycleSubSpanGroup) {
         return this.workTaskSeries.removeIf(product -> product.getCycleSubspanGroup().equals(cycleSubSpanGroup));
     }
-
 
     public int getSize() {
         return getAllCycleSubspans().size();
     }
 
-
     public boolean getCompletedStatus() {
         return this.completedStatus;
     }
-
 
     public void setCompletedStatus(boolean buildStatus) {
         this.completedStatus = buildStatus;
@@ -304,5 +298,13 @@ public class WorkProjectSeries {
                 .distinct()
                 .forEach(providerPartyRole -> new PartyRoleRelationship(workProjectSeriesSchema.getWorkTaskType(), providerPartyRole, serviceUser));
         this.workProjectSeriesEnrollments.add(new WorkProjectSeriesEnrollment(serviceUser, this, LocalDate.now()));
+    }
+
+    public Collection<WorkProjectSeriesNodeLink> getWorkProjectSeriesNodeLinks() {
+        return workProjectSeriesNodeLinks;
+    }
+
+    public void setWorkProjectSeriesNodeLinks(Collection<WorkProjectSeriesNodeLink> workProjectSeriesNodeLinks) {
+        this.workProjectSeriesNodeLinks = workProjectSeriesNodeLinks;
     }
 }

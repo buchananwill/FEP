@@ -6,7 +6,7 @@ import org.springframework.data.repository.history.RevisionRepository;
 
 import java.util.List;
 
-public interface UserRoleRepository extends JpaRepository<UserRole, Long>, RevisionRepository<UserRole, Long, Integer> {
+public interface UserRoleRepository extends JpaRepository<UserRole, Long> {
     @EntityGraph(value = UserRole.USER_PARTY_ROLE_GRAPH, type = EntityGraph.EntityGraphType.LOAD)
     List<UserRole> findByName(String name);
 }

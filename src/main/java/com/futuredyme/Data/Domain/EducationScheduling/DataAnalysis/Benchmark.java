@@ -67,7 +67,7 @@ public class Benchmark {
                 if (!tokenSet.contains(knowledgeDomainBandwidthToken)) {
                 float requiredTeachersNumber = knowledgeDomainBandwidthToken.getValue();
                 for (int teacher = 1; teacher < requiredTeachersNumber; teacher++) {
-                    cyclesList.add(workProjectSeries.shallowCopyThisCycle());
+                    cyclesList.add(workProjectSeries.deepCopyThisCycle()); // Was shallow copying causing the duplicate key clash?
                 }
                 tokenSet.add(knowledgeDomainBandwidthToken);
                 }

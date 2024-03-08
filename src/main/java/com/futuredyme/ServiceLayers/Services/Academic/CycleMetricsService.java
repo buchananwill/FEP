@@ -52,7 +52,7 @@ public class CycleMetricsService {
 
             List<WorkProjectSeriesNodeLink> nodeLinksByQueueTreeNodeIds = Find.findNodeLinksByQueueTreeNodeIds(session, qTreeNodeIdSet);
 
-            Set<UUID> serviceProductSeriesIdSet = nodeLinksByQueueTreeNodeIds.stream().map(WorkProjectSeriesNodeLink::getServiceProductCycle).map(WorkProjectSeries::getId).collect(Collectors.toSet());
+            Set<UUID> serviceProductSeriesIdSet = nodeLinksByQueueTreeNodeIds.stream().map(WorkProjectSeriesNodeLink::getWorkProjectSeries).map(WorkProjectSeries::getId).collect(Collectors.toSet());
 
             List<WorkProjectSeries> workProjectSeriessById = Find.findServiceProductCyclesById(session, serviceProductSeriesIdSet);
 

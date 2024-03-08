@@ -11,10 +11,7 @@ import com.futuredyme.Data.Domain.EducationScheduling.Boxes.BoxTools.Organizatio
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Data.Domain.EducationScheduling.Carousel.CarouselCycleFactory;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.*;
-import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.BuildMetric;
-import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.BuildMetricRepository;
-import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.CycleBuildMetricExtractor;
-import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.QueueTreeNodeRepository;
+import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.*;
 import com.futuredyme.Data.Domain.EducationScheduling.DataAnalysis.Benchmark;
 import com.futuredyme.Data.Domain.EducationScheduling.DataAnalysis.ResourceMetrics;
 import com.futuredyme.Data.Domain.EducationScheduling.Functions.TimetableQuery;
@@ -55,6 +52,7 @@ import org.hibernate.Transaction;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Profile;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -69,7 +67,6 @@ import static com.futuredyme.Data.Domain.EducationScheduling.DataAnalysis.Resour
 import static com.futuredyme.Data.Domain.EducationScheduling.DataAnalysis.ResourceMetrics.getStringIntegerMap;
 
 @Component
-@Profile("build")
 @Scope("prototype")
 public class BuildTimetableFromDatabase {
 
@@ -106,6 +103,7 @@ public class BuildTimetableFromDatabase {
     private final OrganizationRepository organizationRepository;
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
     private final ProviderRoleRepository providerRoleRepository;
+    private final WorkProjectSeriesNodeLinkRepository workProjectSeriesNodeLinkRepository;
 
     public BuildTimetableFromDatabase(QueueTreeNodeRepository queueTreeNodeRepository,
                                       BuildMetricRepository buildMetricRepository,
@@ -119,7 +117,8 @@ public class BuildTimetableFromDatabase {
                                       WorkSeriesBundleDeliveryRepository workSeriesBundleDeliveryRepository,
                                       OrganizationRepository organizationRepository,
                                       WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository,
-                                      ProviderRoleRepository providerRoleRepository) {
+                                      ProviderRoleRepository providerRoleRepository,
+                                      WorkProjectSeriesNodeLinkRepository workProjectSeriesNodeLinkRepository) {
 
         this.queueTreeNodeRepository = queueTreeNodeRepository;
         this.buildMetricRepository = buildMetricRepository;
@@ -134,6 +133,7 @@ public class BuildTimetableFromDatabase {
         this.organizationRepository = organizationRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.providerRoleRepository = providerRoleRepository;
+        this.workProjectSeriesNodeLinkRepository = workProjectSeriesNodeLinkRepository;
     }
 
 
@@ -145,7 +145,7 @@ public class BuildTimetableFromDatabase {
     @Transactional
     public void buildTimetableFromDatabase() {
 
-
+        logger.info("Starting buildTimetableFromDatabase");
         try {
 
 
@@ -153,18 +153,25 @@ public class BuildTimetableFromDatabase {
 
             boolean successfulBuild = doBuild();
 
-            queueTreeNodeRepository.saveAll(buildMetric.getQueueTreeNodes());
 
 
-            buildMetricRepository.save(buildMetric);
 
             if (successfulBuild) {
                 enrollStudents();
                 manuallyCheckProductEnrollments();
                 workProjectSeriesRepository.saveAllAndFlush(cycleRegistry.getAllLessonCycles());
-
             }
 
+//            List<WorkProjectSeriesNodeLink> workProjectSeriesNodeLinks = buildMetric.getQueueTreeNodes().stream()
+//                    .map(QueueTreeNode::getServiceProductCycleNodeLinks)
+//                    .flatMap(Set::stream)
+//                    .toList();
+
+//            workProjectSeriesNodeLinkRepository.saveAll(workProjectSeriesNodeLinks);
+
+//            queueTreeNodeRepository.saveAll(buildMetric.getQueueTreeNodes());
+
+//            buildMetricRepository.saveAndFlush(buildMetric);
 
         } catch (Exception e) {
             logger.error(e.getMessage());
@@ -268,7 +275,9 @@ public class BuildTimetableFromDatabase {
         userPartyRoleCarouselGroupMap = new HashMap<>();
         Set<Carousel> carouselSet = new HashSet<>();
         for (CarouselOrderItem carouselOrderItemFromUserRoleId : carouselOrderItemsFromUserRoleIds) {
-            Carousel carousel = carouselOrderItemFromUserRoleId.getCarouselOption().getCarousel();
+            CarouselOption carouselOption = carouselOrderItemFromUserRoleId.getCarouselOption();
+            if (carouselOption == null) continue;
+            Carousel carousel = carouselOption.getCarousel();
             carouselSet.add(carousel);
             userPartyRoleCarouselGroupMap.putIfAbsent(carouselOrderItemFromUserRoleId.getCarouselOrder().getUserPartyRole(), carousel.getCarouselGroup());
         }

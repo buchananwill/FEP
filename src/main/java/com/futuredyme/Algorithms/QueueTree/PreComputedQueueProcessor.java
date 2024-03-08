@@ -70,7 +70,7 @@ public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends Work
         int startingQueueSize = forwardsQueue.size();
         int multiUndo = multiUndoIncrement;
         while (!forwardsQueue.isEmpty()) {
-            if (++loopCounter >= 20) {
+            if (loopCounter++ >= 20) {
                 System.out.println("Next batch: " + backwardsQueue.size());
                 loopCounter = 0;
             }

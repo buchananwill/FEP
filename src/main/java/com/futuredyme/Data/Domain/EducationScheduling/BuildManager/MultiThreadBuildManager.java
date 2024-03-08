@@ -36,10 +36,12 @@ public class MultiThreadBuildManager {
     public void buildTimetableFromDatabase() {
         ExecutorService executor = Executors.newFixedThreadPool(4); // n is the number of threads
 // Submit your tasks
-        for (int i = 0; i < 1; i++) {
+//        for (int i = 0; i < 1; i++) {
+//
+//        executor.submit(this::run);
+//        }
 
-        executor.submit(this::run);
-        }
+        this.run();
 
 // Initiates an orderly shutdown in which previously submitted tasks are executed, but no new tasks will be accepted.
         executor.shutdown();

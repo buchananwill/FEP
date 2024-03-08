@@ -26,7 +26,6 @@ import java.util.stream.Stream;
         subgraphs = {
                 @NamedSubgraph(
                         name = "subgraph.deliveryAllocations",
-                        type = DeliveryAllocation.class,
                         attributeNodes = {
                                 @NamedAttributeNode(value = "size"),
                                 @NamedAttributeNode(value = "count")
@@ -41,7 +40,6 @@ import java.util.stream.Stream;
                 ),
                 @NamedSubgraph(
                         name = "serviceCategory.subgraph",
-                        type = KnowledgeDomain.class,
                         attributeNodes = {
                                 @NamedAttributeNode(value = "name"),
                         }

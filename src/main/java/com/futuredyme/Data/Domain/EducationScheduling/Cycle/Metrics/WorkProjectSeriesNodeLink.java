@@ -6,23 +6,14 @@ import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
 
 import java.util.Objects;
-
-@NamedEntityGraph(
-        name = WorkProjectSeriesNodeLink.SERVICE_PRODUCT_CYCLE_NODE_LINK_GRAPH,
-        attributeNodes = {
-                @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "queueTreeNode"),
-                @NamedAttributeNode(value = "workProjectSeries", subgraph = "workProjectSeries.subgraph"),
-        },
-        subgraphs = {
-                @NamedSubgraph(
-                        name = "workProjectSeries.subgraph",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "id")
-                        }
-                )
-        }
-)
+//
+//@NamedEntityGraph(
+//        name = WorkProjectSeriesNodeLink.SERVICE_PRODUCT_CYCLE_NODE_LINK_GRAPH,
+//        attributeNodes = {
+//                @NamedAttributeNode(value = "queueTreeNode"),
+//                @NamedAttributeNode(value = "workProjectSeries"),
+//        }
+//)
 @Entity
 @Table(name = AcademicConstants.SERVICEPRODUCTCYCLENODELINK_TABLE_NAME, uniqueConstraints = {
         @UniqueConstraint(name = "uc_serviceproductcyclenodelink", columnNames = {"queue_tree_node_id", "work_project_series_id"})
@@ -34,7 +25,7 @@ public class WorkProjectSeriesNodeLink {
     @Column(name = "id", nullable = false)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "queue_tree_node_id")
     private QueueTreeNode queueTreeNode;
 
@@ -53,9 +44,10 @@ public class WorkProjectSeriesNodeLink {
         this.workProjectSeries = workProjectSeries;
         this.outcome = cycleSubspanGroup;
         this.serviceProductSeriesToString = workProjectSeries.toString();
+        workProjectSeries.getWorkProjectSeriesNodeLinks().add(this);
     }
 
-    public WorkProjectSeriesNodeLink() {
+    protected WorkProjectSeriesNodeLink() {
     }
 
     public String getServiceProductCycleToString() {
@@ -85,14 +77,14 @@ public class WorkProjectSeriesNodeLink {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof WorkProjectSeriesNodeLink that)) return false;
-        return Objects.equals(queueTreeNode, that.getQueueTreeNode()) && Objects.equals(workProjectSeries, that.getServiceProductCycle());
+        return Objects.equals(queueTreeNode, that.getQueueTreeNode()) && Objects.equals(workProjectSeries, that.getWorkProjectSeries());
     }
 
     public QueueTreeNode getQueueTreeNode() {
         return queueTreeNode;
     }
 
-    public WorkProjectSeries getServiceProductCycle() {
+    public WorkProjectSeries getWorkProjectSeries() {
         return workProjectSeries;
     }
 

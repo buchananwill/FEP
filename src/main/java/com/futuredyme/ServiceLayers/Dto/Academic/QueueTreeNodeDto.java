@@ -46,7 +46,7 @@ public record QueueTreeNodeDto(
         Integer successCount = Optional.ofNullable(queueTreeNode.getSuccessCount()).orElse(0);
         int netFailureCount = failureCount - successCount + 1;
         Integer yearGroup = cycleNodeLinks.stream()
-                .map(WorkProjectSeriesNodeLink::getServiceProductCycle)
+                .map(WorkProjectSeriesNodeLink::getWorkProjectSeries)
                 .map(WorkProjectSeries::getServiceProductCycleSchema)
                 .map(WorkProjectSeriesSchema::getKnowledgeLevel)
                 .map(KnowledgeLevel::getLevelOrdinal)
@@ -56,7 +56,7 @@ public record QueueTreeNodeDto(
                 .stream()
                 .collect(Collectors.groupingBy(serviceProductSeriesNodeLink ->
                         serviceProductSeriesNodeLink
-                                .getServiceProductCycle()
+                                .getWorkProjectSeries()
                                 .getServiceProductCycleSchema()
                                 .getWorkTaskType()
                                 .getKnowledgeDomain()
@@ -64,7 +64,7 @@ public record QueueTreeNodeDto(
         List<StringIntegerTuple> knowledgeDomainNameBandwidthMap = collect.entrySet().stream().map(knowledgeDomainListEntry ->
                 new StringIntegerTuple(
                         knowledgeDomainListEntry.getKey().getName(),
-                        knowledgeDomainListEntry.getValue().stream().map(WorkProjectSeriesNodeLink::getServiceProductCycle)
+                        knowledgeDomainListEntry.getValue().stream().map(WorkProjectSeriesNodeLink::getWorkProjectSeries)
                                 .map(WorkProjectSeries::getKnowledgeDomainBandwidthToken)
                                 .distinct()
                                 .mapToInt(KnowledgeDomainBandwidthToken::getValue)
