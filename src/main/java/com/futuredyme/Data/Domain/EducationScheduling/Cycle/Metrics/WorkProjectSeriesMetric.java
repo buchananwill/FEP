@@ -10,41 +10,32 @@ import java.util.Objects;
 @NamedEntityGraph(
         name = WorkProjectSeriesMetric.GRAPH,
         attributeNodes = {
-                @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "workProjectSeries", subgraph = "workProjectSeries.subgraph"),
                 @NamedAttributeNode(value = "infinityCostCount"),
                 @NamedAttributeNode(value = "finiteCostCount"),
-                @NamedAttributeNode(value = "cycleSubspanGroup", subgraph = "cycleSubspanGroup.subgraph")
+                @NamedAttributeNode(value = "cycleSubspanGroup")
         },
         subgraphs = {
                 @NamedSubgraph(
                         name = "workProjectSeries.subgraph",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "workProjectSeriesSchema", subgraph = "workProjectSeriesSchema.subgraph")
                         }
                 ),
                 @NamedSubgraph(
                         name = "workProjectSeriesSchema.subgraph",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "name")
-                        }
-                ),
-                @NamedSubgraph(
-                        name = "cycleSubspanGroup.subgraph",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "id")
                         }
                 )
         }
 )
 @Entity
 @Table(name = AcademicConstants.SERVICEPRODUCTCYCLEMETRIC_TABLE_NAME, uniqueConstraints = {
-        @UniqueConstraint(name = "uc_serviceproductcyclemetric", columnNames = {"work_project_series_id", "cycle_subspan_group_id"})
+        @UniqueConstraint(name = "uc_work_project_series_metric", columnNames = {"work_project_series_id", "cycle_subspan_group_id"})
 })
 public class WorkProjectSeriesMetric {
-    public static final String GRAPH = "ServiceProductCycleMetric.graph";
+    public static final String GRAPH = "WorkProjectSeriesMetric.graph";
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = AcademicConstants.SERVICEPRODUCTCYCLEMETRIC_COLUMN_ID_NAME, nullable = false)
@@ -67,50 +58,34 @@ public class WorkProjectSeriesMetric {
     @Column(name = AcademicConstants.SERVICEPRODUCTCYCLEINFINITYCOUNT_COLUMN_FINITECOSTCOUNT_NAME, nullable = false)
     private Integer finiteCostCount;
 
-    public WorkProjectSeriesMetric() {
+    protected WorkProjectSeriesMetric() {
     }
 
-    public WorkProjectSeriesMetric(WorkProjectSeries workProjectSeries, CycleSubspanGroup cycleSubspanGroup, Integer finiteCount, Integer infinityCount) {
+    public WorkProjectSeriesMetric(WorkProjectSeries workProjectSeries, CycleSubspanGroup cycleSubspanGroup, Integer finiteCount, Integer infinityCount, BuildMetric buildMetric) {
         this.cycleSubspanGroup = cycleSubspanGroup;
         this.infinityCostCount = infinityCount;
         this.finiteCostCount = finiteCount;
         this.workProjectSeries = workProjectSeries;
+        workProjectSeries.getWorkProjectSeriesMetric().add(this);
+        buildMetric.getWorkProjectSeriesMetrics().add(this);
+        this.buildMetric = buildMetric;
+
     }
 
     public Integer getFiniteCostCount() {
         return finiteCostCount;
     }
 
-    public WorkProjectSeriesMetric setFiniteCostCount(Integer finiteCostCount) {
-        this.finiteCostCount = finiteCostCount;
-        return this;
-    }
-
     public BuildMetric getBuildMetric() {
         return buildMetric;
-    }
-
-    public WorkProjectSeriesMetric setBuildMetric(BuildMetric buildMetric) {
-        this.buildMetric = buildMetric;
-        return this;
     }
 
     public CycleSubspanGroup getCycleSubspanGroup() {
         return cycleSubspanGroup;
     }
 
-    public WorkProjectSeriesMetric setCycleSubspanGroup(CycleSubspanGroup cycleSubspanGroup) {
-        this.cycleSubspanGroup = cycleSubspanGroup;
-        return this;
-    }
-
     public Integer getInfinityCostCount() {
         return infinityCostCount;
-    }
-
-    public WorkProjectSeriesMetric setInfinityCostCount(Integer infinityCostCount) {
-        this.infinityCostCount = infinityCostCount;
-        return this;
     }
 
     public Long getId() {
@@ -122,20 +97,15 @@ public class WorkProjectSeriesMetric {
         return this;
     }
 
-    public WorkProjectSeries getServiceProductCycle() {
+    public WorkProjectSeries getWorkProjectSeries() {
         return workProjectSeries;
-    }
-
-    public WorkProjectSeriesMetric setServiceProductCycle(WorkProjectSeries workProjectSeries) {
-        this.workProjectSeries = workProjectSeries;
-        return this;
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof WorkProjectSeriesMetric that)) return false;
-        return Objects.equals(workProjectSeries, that.getServiceProductCycle()) && Objects.equals(cycleSubspanGroup, that.getCycleSubspanGroup());
+        return Objects.equals(workProjectSeries, that.getWorkProjectSeries()) && Objects.equals(cycleSubspanGroup, that.getCycleSubspanGroup());
     }
 
     @Override

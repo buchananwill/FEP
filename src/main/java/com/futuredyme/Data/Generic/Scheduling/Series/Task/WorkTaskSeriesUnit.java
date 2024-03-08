@@ -41,16 +41,17 @@ public class WorkTaskSeriesUnit {
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     @JoinColumn(name = "schedule_id")
     private Schedule schedule;
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.MERGE)
+    @JoinColumn(name = "work_task_series_id")
     private WorkTaskSeries workTaskSeries;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "cycle_subspan_id", nullable = false)
     private CycleSubspan cycleSubspan;
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY,cascade = CascadeType.MERGE)
     @JoinColumn(name = "provider_party_role_id")
     private ProviderRole providerRole;
-    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY, cascade = CascadeType.MERGE)
     @JoinColumn(name = "party_id", nullable = false)
     private Party party;
 
@@ -83,7 +84,7 @@ public class WorkTaskSeriesUnit {
 
     protected void setSchedule(Schedule schedule) {
         if (this.schedule != null) {
-            this.schedule.getServiceProductDeliveries().remove(this);
+            this.schedule.getWorkTaskSeriesUnits().remove(this);
         }
         this.schedule = schedule;
     }
@@ -135,7 +136,7 @@ public class WorkTaskSeriesUnit {
     public void setToNull() {
         this.workTaskSeries = null;
         if (this.schedule != null)
-            this.schedule.getServiceProductDeliveries().remove(this);
+            this.schedule.getWorkTaskSeriesUnits().remove(this);
         this.schedule = null;
     }
 }

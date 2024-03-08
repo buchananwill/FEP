@@ -31,7 +31,7 @@ public class Schedule {
 
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
 
-    private List<WorkTaskSeriesUnit> serviceProductDeliveries = new ArrayList<>();
+    private List<WorkTaskSeriesUnit> workTaskSeriesUnits = new ArrayList<>();
 
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<Event> events = new LinkedHashSet<>();
@@ -60,12 +60,12 @@ public class Schedule {
     }
 
 
-    public List<WorkTaskSeriesUnit> getServiceProductDeliveries() {
-        return serviceProductDeliveries;
+    public List<WorkTaskSeriesUnit> getWorkTaskSeriesUnits() {
+        return workTaskSeriesUnits;
     }
 
-    public void setServiceProductDeliveries(List<WorkTaskSeriesUnit> serviceProductDeliveries) {
-        this.serviceProductDeliveries = serviceProductDeliveries;
+    public void setWorkTaskSeriesUnits(List<WorkTaskSeriesUnit> workTaskSeriesUnits) {
+        this.workTaskSeriesUnits = workTaskSeriesUnits;
     }
 
     public List<WorkTaskSeriesUnitEnrollment> getServiceProductEnrollments() {

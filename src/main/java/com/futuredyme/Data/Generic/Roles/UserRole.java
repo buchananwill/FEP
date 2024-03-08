@@ -1,14 +1,12 @@
 package com.futuredyme.Data.Generic.Roles;
 
-import com.futuredyme.Data.Generic.Party.Party;
-import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.Data.Generic.Calendar.Calendar;
+import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
+import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
-
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
-
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -44,7 +42,6 @@ public class UserRole extends Role implements PartyRole<UserRole> {
 
     private Collection<PartyRoleRelationship> partyRoleRelationships = new HashSet<>();
     @OneToMany(mappedBy = "userRole", cascade = CascadeType.ALL, orphanRemoval = true)
-
     private Set<ServiceRequirement> serviceRequirements = new LinkedHashSet<>();
 
 
@@ -54,7 +51,7 @@ public class UserRole extends Role implements PartyRole<UserRole> {
         setServiceCategory(serviceCategory);
         setParty(party);
         setStartDate(LocalDateTime.now());
-        setDefaultCalendar(new Calendar(this));
+        getCalendars().add(new Calendar(this));
     }
 
     protected UserRole() {
@@ -73,17 +70,17 @@ public class UserRole extends Role implements PartyRole<UserRole> {
         this.partyRoleRelationships = partyRoleRelationships;
     }
 
+    public UserRole setName(String name) {
+        super.setName(name);
+        return this;
+    }
+
     public Party getParty() {
         return this.party;
     }
 
     protected UserRole setParty(Party partyAssignedToRole) {
         this.party = partyAssignedToRole;
-        return this;
-    }
-
-    public UserRole setName(String name) {
-        super.setName(name);
         return this;
     }
 

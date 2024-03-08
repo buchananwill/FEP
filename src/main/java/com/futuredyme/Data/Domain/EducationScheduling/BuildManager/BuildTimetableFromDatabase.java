@@ -89,13 +89,9 @@ public class BuildTimetableFromDatabase {
 
     private Map<UserRole, CarouselGroup> userPartyRoleCarouselGroupMap;
 
-    private Map<CarouselGroup, List<Carousel>> carouselGroupListMap;
-    private final QueueTreeNodeRepository queueTreeNodeRepository;
-    private final BuildMetricRepository buildMetricRepository;
     private final WorkProjectSeriesRepository workProjectSeriesRepository;
     private final CycleSubspanJoinRepository cycleSubspanJoinRepository;
     private final KnowledgeLevelRepository knowledgeLevelRepository;
-    private final ServiceCategoryRepository serviceCategoryRepository;
     private final WorkTaskTypeRepository workTaskTypeRepository;
     private final UserRoleRepository userRoleRepository;
     private final CarouselOrderItemRepository carouselOrderItemRepository;
@@ -103,14 +99,11 @@ public class BuildTimetableFromDatabase {
     private final OrganizationRepository organizationRepository;
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
     private final ProviderRoleRepository providerRoleRepository;
-    private final WorkProjectSeriesNodeLinkRepository workProjectSeriesNodeLinkRepository;
+    private final BuildMetricRepository buildMetricRepository;
 
-    public BuildTimetableFromDatabase(QueueTreeNodeRepository queueTreeNodeRepository,
-                                      BuildMetricRepository buildMetricRepository,
-                                      WorkProjectSeriesRepository workProjectSeriesRepository,
+    public BuildTimetableFromDatabase(WorkProjectSeriesRepository workProjectSeriesRepository,
                                       CycleSubspanJoinRepository cycleSubspanJoinRepository,
                                       KnowledgeLevelRepository knowledgeLevelRepository,
-                                      ServiceCategoryRepository serviceCategoryRepository,
                                       WorkTaskTypeRepository workTaskTypeRepository,
                                       UserRoleRepository userRoleRepository,
                                       CarouselOrderItemRepository carouselOrderItemRepository,
@@ -118,14 +111,11 @@ public class BuildTimetableFromDatabase {
                                       OrganizationRepository organizationRepository,
                                       WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository,
                                       ProviderRoleRepository providerRoleRepository,
-                                      WorkProjectSeriesNodeLinkRepository workProjectSeriesNodeLinkRepository) {
+                                      BuildMetricRepository buildMetricRepository) {
 
-        this.queueTreeNodeRepository = queueTreeNodeRepository;
-        this.buildMetricRepository = buildMetricRepository;
         this.workProjectSeriesRepository = workProjectSeriesRepository;
         this.cycleSubspanJoinRepository = cycleSubspanJoinRepository;
         this.knowledgeLevelRepository = knowledgeLevelRepository;
-        this.serviceCategoryRepository = serviceCategoryRepository;
         this.workTaskTypeRepository = workTaskTypeRepository;
         this.userRoleRepository = userRoleRepository;
         this.carouselOrderItemRepository = carouselOrderItemRepository;
@@ -133,7 +123,7 @@ public class BuildTimetableFromDatabase {
         this.organizationRepository = organizationRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.providerRoleRepository = providerRoleRepository;
-        this.workProjectSeriesNodeLinkRepository = workProjectSeriesNodeLinkRepository;
+        this.buildMetricRepository = buildMetricRepository;
     }
 
 
@@ -151,27 +141,21 @@ public class BuildTimetableFromDatabase {
 
             prepareBuild();
 
-            boolean successfulBuild = doBuild();
+            BuildMetric buildMetric = doBuild();
+
+            buildMetricRepository.save(buildMetric);
 
 
 
 
-            if (successfulBuild) {
+
+            if (buildMetric.getFinalState().equals(Auction.AuctionState.SUCCESS)) {
                 enrollStudents();
                 manuallyCheckProductEnrollments();
                 workProjectSeriesRepository.saveAllAndFlush(cycleRegistry.getAllLessonCycles());
             }
 
-//            List<WorkProjectSeriesNodeLink> workProjectSeriesNodeLinks = buildMetric.getQueueTreeNodes().stream()
-//                    .map(QueueTreeNode::getServiceProductCycleNodeLinks)
-//                    .flatMap(Set::stream)
-//                    .toList();
 
-//            workProjectSeriesNodeLinkRepository.saveAll(workProjectSeriesNodeLinks);
-
-//            queueTreeNodeRepository.saveAll(buildMetric.getQueueTreeNodes());
-
-//            buildMetricRepository.saveAndFlush(buildMetric);
 
         } catch (Exception e) {
             logger.error(e.getMessage());
@@ -287,8 +271,6 @@ public class BuildTimetableFromDatabase {
 
         carouselListMap = carouselOrderItemsFromUserRoleIds.stream().filter(CarouselOrderItem::isActive).filter(CarouselOrderItem::hasAssignedCarousel).collect(Collectors.groupingBy(CarouselOrderItem::getAssignedCarousel));
 
-        this.carouselGroupListMap = carouselListMap.keySet().stream().collect(Collectors.groupingBy(Carousel::getCarouselGroup));
-
 
         timetableQuery = new TimetableQuery(fromCycleSubspanJoin);
 
@@ -332,13 +314,13 @@ public class BuildTimetableFromDatabase {
 
     @NotNull
     private Groundworks getGroundworks(List<Carousel> carouselList, CycleFactoryBuilder juddCycleFactoryBuilder) {
-//        List<WorkSeriesBundleDelivery> bundleDeliveries = Find.workSeriesBundleDeliveries(openSession);
+
         List<WorkSeriesBundleDelivery> bundleDeliveries = workSeriesBundleDeliveryRepository.findAll();
         Map<Long, WorkSeriesBundleDelivery> collect = bundleDeliveries.stream().collect(Collectors.toMap(
                 delivery -> delivery.getParty().getId(),
                 Function.identity()
         ));
-//        List<Organization> organizations = Find.organizationsById(openSession, collect.keySet());
+
         List<Organization> organizations = organizationRepository.findAllById(collect.keySet());
 
         Map<Long, Organization> longOrganizationMap = organizations.stream().collect(Collectors.toMap(
@@ -368,8 +350,6 @@ public class BuildTimetableFromDatabase {
         ));
 
 
-
-//        WorkTaskType workTaskTypeIsCarousel = Find.findWorkTaskTypeByName(openSession, AcademicConstants.CAROUSEL_WORK_TASK_TYPE);
         WorkTaskType workTaskTypeIsCarousel = workTaskTypeRepository.findByName(AcademicConstants.CAROUSEL_WORK_TASK_TYPE);
 
         OrganizationToBoxAssigner organizationToBoxAssigner = new OrgToCycleBoxAssigner(timetableQuery, cycleBoxCache);
@@ -384,7 +364,7 @@ public class BuildTimetableFromDatabase {
         );
     }
 
-    private boolean doBuild() {
+    private BuildMetric doBuild() {
         CycleBuildMetricExtractor cycleBuildMetricExtractor = new CycleBuildMetricExtractor();
         PreComputedQueueProcessor<CycleFactory, CycleWorkerGrouping, BuildMetric> preComputedQueueProcessor = new PreComputedQueueProcessor<>(taskQueueBuilder, cycleBuildMetricExtractor);
 
@@ -408,13 +388,13 @@ public class BuildTimetableFromDatabase {
 
             cycleRegistry.getAllLessonCycles().forEach(workProjectSeries -> workProjectSeries.setScheduleAllProducts(this.schedule));
 
-            Benchmark.benchmarkFacultySizeEfficiency(timetableQuery, cycleRegistry);
-            Benchmark.peakConcurrencyPerDepartment(cycleRegistry.getRegistrySnapshot(), timetableQuery);
+//            Benchmark.benchmarkFacultySizeEfficiency(timetableQuery, cycleRegistry);
+//            Benchmark.peakConcurrencyPerDepartment(cycleRegistry.getRegistrySnapshot(), timetableQuery);
 
-            return true;
+
         }
 
-        return false;
+        return buildMetric;
 
     }
 

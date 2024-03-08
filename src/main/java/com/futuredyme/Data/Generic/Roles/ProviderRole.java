@@ -54,7 +54,7 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole> {
         setKnowledgeDomain(knowledgeDomain);
         setParty(party);
         setStartDate(LocalDateTime.now());
-        setDefaultCalendar(new Calendar(this));
+        getCalendars().add(new Calendar(this));
 
     }
 

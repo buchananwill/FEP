@@ -71,15 +71,14 @@ public class CycleBuildMetricExtractor implements BuildMetricExtractor<CycleFact
         while (taskBatchIterator.hasNext()) {
             TaskBatch<CycleFactory,CycleWorkerGrouping> next = taskBatchIterator.next();
             QueueTreeNode queueTreeNode = new QueueTreeNode(next, nodeCount, successMap.get(nodeCount), failureMap.get(nodeCount), buildMetric);
-            buildMetric.getQueueTreeNodes().add(queueTreeNode);
+            queueTreeNode.generateNodeLinks(next);
             nodeCount++;
             next.getTasks().stream()
                     .map(TaskRequest::getTaskSource)
                     .map(TaskSource::getNodeLinks)
                     .flatMap(List::stream)
-                    .map(CycleFactory::getCycleSubspanGroupCostCounts)
-                    .flatMap(List::stream)
-                    .distinct().forEach(buildMetric::addServiceProductCycleInfinityCount);
+                    .distinct()
+                    .forEach(cycleFactory -> cycleFactory.linkWorkProjectSeriesMetrics(buildMetric));
         }
 
     }

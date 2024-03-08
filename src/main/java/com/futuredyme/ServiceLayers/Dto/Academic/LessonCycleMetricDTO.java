@@ -54,7 +54,7 @@ public class LessonCycleMetricDTO {
     public static LessonCycleMetricDTO extract(WorkProjectSeriesMetric serviceProductSeriesMetric) {
         return new LessonCycleMetricDTO(
                 serviceProductSeriesMetric.getId(),
-                serviceProductSeriesMetric.getServiceProductCycle().getId().toString(),
+                serviceProductSeriesMetric.getWorkProjectSeries().getId().toString(),
                 serviceProductSeriesMetric.getCycleSubspanGroup().getCycleSubspansList().stream().map(CycleSubspan::getId).toList(),
                 serviceProductSeriesMetric.getInfinityCostCount(),
                 serviceProductSeriesMetric.getFiniteCostCount()
@@ -74,7 +74,7 @@ public class LessonCycleMetricDTO {
             List<Long> cycleSubspanIdList = cycleSubspanGroupListMap.get(cycleSubspanGroup).stream().map(CycleSubspan::getId).toList();
             return new LessonCycleMetricDTO(
                     serviceProductSeriesMetric.getId(),
-                    serviceProductSeriesMetric.getServiceProductCycle().getId().toString(),
+                    serviceProductSeriesMetric.getWorkProjectSeries().getId().toString(),
                     cycleSubspanIdList,
                     serviceProductSeriesMetric.getInfinityCostCount(),
                     serviceProductSeriesMetric.getFiniteCostCount()

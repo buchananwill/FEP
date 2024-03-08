@@ -7,6 +7,7 @@ import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collection;
 
 @Entity
@@ -27,9 +28,8 @@ public abstract class Role {
     @Basic
     private LocalDateTime thruDate;
 
-    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "default_calendar_id", unique = true)
-    private Calendar defaultCalendar;
+    @OneToMany(mappedBy = "ownerRole", cascade = {CascadeType.MERGE})
+    private Collection<Calendar> calendarList = new ArrayList<>();
 
     public String getColorId() {
         return colorId;
@@ -37,14 +37,6 @@ public abstract class Role {
 
     public void setColorId(String colorId) {
         this.colorId = colorId;
-    }
-
-    public Calendar getDefaultCalendar() {
-        return defaultCalendar;
-    }
-
-    protected void setDefaultCalendar(Calendar defaultCalendar) {
-        this.defaultCalendar = defaultCalendar;
     }
 
     public abstract Collection<PartyRoleRelationship> getPartyRoleRelationships();
@@ -69,18 +61,27 @@ public abstract class Role {
         return id;
     }
 
+    protected void setId(Long id) {
+        this.id = id;
+    }
+
     public String getName() {
         return this.name;
     }
-
-    public abstract Party getParty();
 
     protected Role setName(String name) {
         this.name = name;
         return this;
     }
 
-    protected void setId(Long id) {
-        this.id = id;
+    public abstract Party getParty();
+
+    public Collection<Calendar> getCalendars() {
+        return calendarList;
+    }
+
+
+    public Calendar getDefaultCalendar() {
+        return getCalendars().stream().findFirst().orElseThrow();
     }
 }

@@ -113,7 +113,7 @@ public class CycleMetricsService {
             List<WorkProjectSeriesMetric> serviceProductSeriesMetrics = Find.findServiceProductCycleMetricsByScheduleId(scheduleId, session);
             Map<WorkProjectSeries, List<WorkProjectSeriesMetric>> filteredCycleMetricsByServiceProductCycleId = serviceProductSeriesMetrics.stream()
                     .collect(Collectors.groupingBy(
-                            WorkProjectSeriesMetric::getServiceProductCycle)
+                            WorkProjectSeriesMetric::getWorkProjectSeries)
                     )
                     .entrySet().stream()
                     .filter(uuidListEntry -> uuidListEntry.getValue().stream()
@@ -148,7 +148,7 @@ public class CycleMetricsService {
             });
             LessonCycleMetricDTO.Convertor convertor = new LessonCycleMetricDTO.Convertor(cycleSubspanGroupListMap);
             List<LessonCycleMetricDTO> lessonCycleMetricDTOList = serviceProductSeriesMetrics.stream().map(convertor::convert).toList();
-            String lessonCycleSchemaName = serviceProductSeriesMetrics.get(0).getServiceProductCycle().getServiceProductCycleSchema().getName();
+            String lessonCycleSchemaName = serviceProductSeriesMetrics.get(0).getWorkProjectSeries().getServiceProductCycleSchema().getName();
             lessonCycleMetricSummaryDTO = new LessonCycleMetricSummaryDTO(
                     lessonCycleId,
                     lessonCycleMetricDTOList,

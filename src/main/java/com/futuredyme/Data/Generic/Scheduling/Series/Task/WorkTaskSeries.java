@@ -8,6 +8,7 @@ import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import com.futuredyme.Data.Generic.Time.CycleSubspanGroup;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.beans.Mergeable;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -35,25 +36,25 @@ import java.util.stream.Collectors;
 })
 public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
 
-    public static final String SERVICE_PRODUCT_GRAPH = "ServiceProduct.graph";
-    @ManyToOne(fetch = FetchType.LAZY)
+    public static final String SERVICE_PRODUCT_GRAPH = "WorkTaskSeries.graph";
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.MERGE)
     @JoinColumn(name = "provider_party_id")
     Party providerParty;
     @Id
     @GeneratedValue
     private Long id;
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false, fetch = FetchType.LAZY)
+    @ManyToOne(cascade = {CascadeType.MERGE}, optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "schedule_version_id", nullable = false)
     private Schedule schedule;
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE})
     @JoinColumn(
             name = "work_project_series_id"
     )
     private WorkProjectSeries workProjectSeries;
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE})
     @JoinColumn(name = "cycle_subspan_group_id")
     private CycleSubspanGroup cycleSubSpanGroup;
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE})
     @JoinColumn(name = "provider_party_role_id")
     private ProviderRole providerRole;
     @OneToMany(mappedBy = "workTaskSeries", cascade = {CascadeType.ALL})

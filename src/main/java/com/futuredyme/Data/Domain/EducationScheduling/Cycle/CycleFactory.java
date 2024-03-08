@@ -1,5 +1,7 @@
 package com.futuredyme.Data.Domain.EducationScheduling.Cycle;
 
+import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.BuildMetric;
+import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.QueueTreeNode;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectSeriesMetric;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.DeliveryAllocation;
@@ -52,14 +54,16 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
     private boolean costConstraints = true;
     private boolean domainConstraint = true;
 
-    public List<WorkProjectSeriesMetric> getCycleSubspanGroupCostCounts() {
+    private final Map<CycleSubspanGroup, WorkProjectSeriesMetric> subspanGroupWorkProjectSeriesMetricMap = new HashMap<>();
+
+    public void linkWorkProjectSeriesMetrics(BuildMetric buildMetric) {
         HashSet<CycleSubspanGroup> cycleSubspanGroups = new HashSet<>(cycleSubspanGroupInfinityCountMap.keySet());
         cycleSubspanGroups.addAll(cycleSubspanGroupFiniteCountMap.keySet());
-        return cycleSubspanGroups.stream().map(cycleSubspanGroup -> {
+        cycleSubspanGroups.forEach(cycleSubspanGroup -> {
             Integer finiteCount = Optional.ofNullable(cycleSubspanGroupFiniteCountMap.get(cycleSubspanGroup)).orElse(0);
             Integer infinityCount = Optional.ofNullable(cycleSubspanGroupInfinityCountMap.get(cycleSubspanGroup)).orElse(0);
-            return new WorkProjectSeriesMetric(this.workProjectSeries, cycleSubspanGroup, finiteCount, infinityCount);
-        }).toList();
+            subspanGroupWorkProjectSeriesMetricMap.computeIfAbsent(cycleSubspanGroup, k -> new WorkProjectSeriesMetric(this.workProjectSeries, cycleSubspanGroup, finiteCount, infinityCount, buildMetric));
+        });
 
     }
 
@@ -385,8 +389,8 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
         return this.workProjectSeriesSchema;
     }
 
-    public List<WorkProjectSeriesNodeLink> getServiceProductCycleNodeLinks(CycleSubspanGroup cycleSubspanGroup) {
-        return new ArrayList<>(Collections.singleton(new WorkProjectSeriesNodeLink(this.workProjectSeries, cycleSubspanGroup)));
+    public Set<WorkProjectSeriesNodeLink> establishQueueTreeNodeLink(CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode) {
+        return new HashSet<>(Collections.singleton(new WorkProjectSeriesNodeLink(this.workProjectSeries, cycleSubspanGroup, queueTreeNode)));
 
 
     }

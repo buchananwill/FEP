@@ -19,40 +19,11 @@ public class CompletedQueueBuilder {
         this.cycleFactoryRegistry = cycleFactoryRegistry;
     }
 
-    public void buildCompletedCycles(KnowledgeLevel serviceProductGroup) {
-
-        MultiLayerCycleBox academicLevelBox = cycleBoxCache.getYearGroupBox(serviceProductGroup);
-        List<? extends CycleFactory> academicLevelFactories = cycleFactoryRegistry.getFactories(academicLevelBox);
-
-        if (academicLevelBox != null && !academicLevelFactories.isEmpty()) {
-            academicLevelFactories.stream().map(CycleFactory::build).map(CycleTessellatable::new).forEach(academicLevelBox::add);
-        }
-
-        List<MultiLayerCycleBox> intersectingBoxList = cycleBoxCache.getIntersectingBoxes(serviceProductGroup);
-        buildFactoryList(intersectingBoxList);
-
-        List<MultiLayerCycleBox> formGroupBoxes = cycleBoxCache.getFormGroupBoxes(serviceProductGroup);
-        buildFactoryList(formGroupBoxes);
-
-    }
-
     public List<WorkProjectSeries> buildCompletedCyclesFromHierarchy(KnowledgeLevel knowledgeLevel) {
         List<MultiLayerCycleBox> allBoxes = cycleBoxCache.getAllBoxes();
         List<MultiLayerCycleBox> list = allBoxes.stream().filter(box -> box.getOwner().getName().contains(knowledgeLevel.getLevelOrdinal().toString())).toList();
         return list.stream().map(cycleFactoryRegistry::getFactories).flatMap(List::stream).map(CycleFactory::build).toList();
 //        buildFactoryList(list);
-    }
-
-    private void buildFactoryList(List<MultiLayerCycleBox> multiLayerBoxList) {
-        if (!multiLayerBoxList.isEmpty()) {
-            for (MultiLayerCycleBox multiLayerCycleBox : multiLayerBoxList
-            ) {
-                List<? extends CycleFactory> intersectingFactories = cycleFactoryRegistry.getFactories(multiLayerCycleBox);
-
-                if (intersectingFactories.isEmpty()) continue;
-                intersectingFactories.stream().map(CycleFactory::build).map(CycleTessellatable::new).forEach(multiLayerCycleBox::add);
-            }
-        }
     }
 
 }

@@ -2,6 +2,7 @@ package com.futuredyme.Data.Domain.EducationScheduling.Carousel;
 
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
+import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.QueueTreeNode;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Data.Generic.CarouselScheduling.Carousel;
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
@@ -393,9 +394,9 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
     }
 
     @Override
-    public List<WorkProjectSeriesNodeLink> getServiceProductCycleNodeLinks(CycleSubspanGroup cycleSubspanGroup) {
-        List<WorkProjectSeriesNodeLink> serviceProductSeriesNodeLinks = super.getServiceProductCycleNodeLinks(cycleSubspanGroup);
-        cycleFactories.stream().map(cycleFactory -> cycleFactory.getServiceProductCycleNodeLinks(cycleSubspanGroup)).forEach(serviceProductSeriesNodeLinks::addAll);
+    public Set<WorkProjectSeriesNodeLink> establishQueueTreeNodeLink(CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode) {
+        Set<WorkProjectSeriesNodeLink> serviceProductSeriesNodeLinks = super.establishQueueTreeNodeLink(cycleSubspanGroup, queueTreeNode);
+        cycleFactories.stream().map(cycleFactory -> cycleFactory.establishQueueTreeNodeLink(cycleSubspanGroup, queueTreeNode)).forEach(serviceProductSeriesNodeLinks::addAll);
         return serviceProductSeriesNodeLinks;
     }
 

@@ -16,13 +16,13 @@ public class Calendar {
     @Column(name = "id", nullable = false)
     private UUID id;
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
-    @JoinColumn(name = "owner_role_id", nullable = false)
+    @ManyToOne()
+    @JoinColumn(name = "owner_role_id")
     private Role ownerRole;
+
 
     @OneToMany(mappedBy = "calendar", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<Event> events = new LinkedHashSet<>();
-
 
     protected Calendar() {
     }
@@ -55,5 +55,6 @@ public class Calendar {
     public void setId(UUID id) {
         this.id = id;
     }
+
 
 }

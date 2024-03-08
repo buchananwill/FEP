@@ -62,7 +62,7 @@ public class QueueTreeNode {
     @JoinColumn(name = "build_metric_id", nullable = false)
     private BuildMetric buildMetric;
     @OneToMany(mappedBy = "queueTreeNode", cascade = {CascadeType.ALL})
-    private Set<WorkProjectSeriesNodeLink> serviceProductSeriesNodeLinks = new HashSet<>();
+    private Set<WorkProjectSeriesNodeLink> workProjectSeriesNodeLinks = new HashSet<>();
 
     public QueueTreeNode() {
     }
@@ -78,39 +78,30 @@ public class QueueTreeNode {
         this.buildMetric.getQueueTreeNodes().add(this);
         this.taskSize = cycleFactoryTaskBatch.getTaskSize();
         this.degreeOfNesting = cycleFactoryTaskBatch.getDegreeOfNesting();
-        generateNodeLinks(cycleFactoryTaskBatch);
+
     }
 
-    private void generateNodeLinks(TaskBatch<CycleFactory, CycleWorkerGrouping> cycleFactoryTaskBatch) {
+    public void generateNodeLinks(TaskBatch<CycleFactory, CycleWorkerGrouping> cycleFactoryTaskBatch) {
         Map<TaskSource<CycleFactory, CycleWorkerGrouping>, WorkerGrouping<CycleFactory, CycleWorkerGrouping>> collect = cycleFactoryTaskBatch.getOutcomes().stream().collect(Collectors.toMap(
                 assignment -> assignment.task().getTaskSource(),
                 Assignment::workerGrouping
         ));
         cycleFactoryTaskBatch.getTasks()
-                .stream()
-                .map(taskRequest -> {
-                    return extractNodeLinkLists(taskRequest, collect);
-                })
-                .flatMap(List::stream)
-                .distinct()
-                .map(serviceProductSeriesNodeLinkFromStream -> serviceProductSeriesNodeLinkFromStream.setQueueTreeNode(this))
-                .forEach(serviceProductSeriesNodeLinks::add);
+                .forEach(taskRequest -> extractNodeLinkLists(taskRequest, collect));
+
     }
 
-    private static List<WorkProjectSeriesNodeLink> extractNodeLinkLists(TaskRequest<CycleFactory, CycleWorkerGrouping> taskRequest, Map<TaskSource<CycleFactory, CycleWorkerGrouping>, WorkerGrouping<CycleFactory, CycleWorkerGrouping>> collect) {
-        if (collect.isEmpty()) return new ArrayList<>();
+    private void extractNodeLinkLists(TaskRequest<CycleFactory, CycleWorkerGrouping> taskRequest, Map<TaskSource<CycleFactory, CycleWorkerGrouping>, WorkerGrouping<CycleFactory, CycleWorkerGrouping>> collect) {
+        if (collect.isEmpty()) return;
         TaskSource<CycleFactory, CycleWorkerGrouping> taskSource = taskRequest.getTaskSource();
         WorkerGrouping<CycleFactory, CycleWorkerGrouping> cycleFactoryWorkerGrouping = collect.get(taskSource);
         List<CycleFactory> nodeLinks = taskSource.getNodeLinks();
 
         CycleSubspanGroup cycleSubspanGroup =  cycleFactoryWorkerGrouping.unboxWorkerGrouping(taskRequest).getCycleSubspanGroup();
 
-        List<WorkProjectSeriesNodeLink> list = new ArrayList<>();
         for (CycleFactory cycleFactory : nodeLinks) {
-            List<WorkProjectSeriesNodeLink> productCycleNodeLinks = cycleFactory.getServiceProductCycleNodeLinks(cycleSubspanGroup);
-            list.addAll(productCycleNodeLinks);
+            cycleFactory.establishQueueTreeNodeLink(cycleSubspanGroup, this);
         }
-        return list;
     }
 
     @Override
@@ -188,17 +179,13 @@ public class QueueTreeNode {
         return this;
     }
 
-    public Set<WorkProjectSeriesNodeLink> getServiceProductCycleNodeLinks() {
-        return serviceProductSeriesNodeLinks;
+    public Set<WorkProjectSeriesNodeLink> getWorkProjectSeriesNodeLinks() {
+        return workProjectSeriesNodeLinks;
     }
 
-    protected void setServiceProductCycleNodeLinks(Set<WorkProjectSeriesNodeLink> serviceProductSeriesNodeLinks) {
-        this.serviceProductSeriesNodeLinks = serviceProductSeriesNodeLinks;
-    }
 
-    @PrePersist
     public void prePersist() {
-        for (WorkProjectSeriesNodeLink serviceProductSeriesNodeLink : getServiceProductCycleNodeLinks()) {
+        for (WorkProjectSeriesNodeLink serviceProductSeriesNodeLink : getWorkProjectSeriesNodeLinks()) {
             WorkProjectSeries workProjectSeries = serviceProductSeriesNodeLink.getWorkProjectSeries();
             if (workProjectSeries.getScheduleList().isEmpty()) {
                 workProjectSeries.setScheduleAllProducts(this.getBuildMetric().getSchedule());

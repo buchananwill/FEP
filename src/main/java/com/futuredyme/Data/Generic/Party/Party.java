@@ -22,8 +22,6 @@ public abstract class Party implements Nameable, LongIdentifiable {
     protected Long id;
     private LocalDate dateOfBirth;
 
-
-
     @OneToMany(mappedBy = "party", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<PartyNode> partyNodes = new LinkedHashSet<>();
 

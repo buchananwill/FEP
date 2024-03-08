@@ -34,7 +34,6 @@ public class BuildMetric implements GenericBuildMetric<CycleFactory, CycleWorker
     private Set<WorkProjectSeriesMetric> serviceProductSeriesMetrics = new HashSet<>();
 
     @OneToMany(mappedBy = "buildMetric", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    @OrderBy("nodeNumber")
     private Set<QueueTreeNode> queueTreeNodes = new HashSet<>();
 
     @Enumerated(EnumType.STRING)
@@ -86,7 +85,7 @@ public class BuildMetric implements GenericBuildMetric<CycleFactory, CycleWorker
         this.schedule = schedule;
         if (finalState == Auction.AuctionState.TREE_FAILURE) {
             for (WorkProjectSeriesMetric serviceProductSeriesMetric : serviceProductSeriesMetrics) {
-                serviceProductSeriesMetric.getServiceProductCycle().setScheduleAllProducts(schedule);
+                serviceProductSeriesMetric.getWorkProjectSeries().setScheduleAllProducts(schedule);
             }
         }
         return this;
@@ -101,22 +100,21 @@ public class BuildMetric implements GenericBuildMetric<CycleFactory, CycleWorker
         return this;
     }
 
-    public Set<WorkProjectSeriesMetric> getServiceProductCycleCosts() {
+    public Set<WorkProjectSeriesMetric> getWorkProjectSeriesMetrics() {
         return serviceProductSeriesMetrics;
     }
 
-    public BuildMetric setServiceProductCycleInfinityCounts(Set<WorkProjectSeriesMetric> serviceProductSeriesMetrics) {
-        this.serviceProductSeriesMetrics = serviceProductSeriesMetrics;
-        return this;
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof BuildMetric that)) return false;
+        return Objects.equals(id, that.getId());
     }
 
-
-
-
-
-
-    public void addServiceProductCycleInfinityCount(WorkProjectSeriesMetric serviceProductSeriesMetric) {
-        serviceProductSeriesMetric.setBuildMetric(this);
-        this.serviceProductSeriesMetrics.add(serviceProductSeriesMetric);
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
     }
+
 }

@@ -16,7 +16,7 @@ import java.util.Objects;
 //)
 @Entity
 @Table(name = AcademicConstants.SERVICEPRODUCTCYCLENODELINK_TABLE_NAME, uniqueConstraints = {
-        @UniqueConstraint(name = "uc_serviceproductcyclenodelink", columnNames = {"queue_tree_node_id", "work_project_series_id"})
+        @UniqueConstraint(name = "uc_work_project_series_node_link", columnNames = {"queue_tree_node_id", "work_project_series_id", "outcome_id"})
 })
 public class WorkProjectSeriesNodeLink {
     public static final String SERVICE_PRODUCT_CYCLE_NODE_LINK_GRAPH = "ServiceProductCycleNodeLink.graph";
@@ -40,11 +40,13 @@ public class WorkProjectSeriesNodeLink {
     @Column(name = AcademicConstants.SERVICEPRODUCTCYCLENODELINK_COLUMN_SERVICEPRODUCTCYCLETOSTRING_NAME)
     private String serviceProductSeriesToString;
 
-    public WorkProjectSeriesNodeLink(WorkProjectSeries workProjectSeries, CycleSubspanGroup cycleSubspanGroup) {
+    public WorkProjectSeriesNodeLink(WorkProjectSeries workProjectSeries, CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode) {
         this.workProjectSeries = workProjectSeries;
+        this.queueTreeNode = queueTreeNode;
         this.outcome = cycleSubspanGroup;
         this.serviceProductSeriesToString = workProjectSeries.toString();
         workProjectSeries.getWorkProjectSeriesNodeLinks().add(this);
+        queueTreeNode.getWorkProjectSeriesNodeLinks().add(this);
     }
 
     protected WorkProjectSeriesNodeLink() {

@@ -2,6 +2,7 @@ package com.futuredyme.Data.Generic.Scheduling.Series.Project;
 
 
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
+import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectSeriesMetric;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Data.Generic.Calendar.Schedule;
 import com.futuredyme.Data.Generic.Party.PartyProxy;
@@ -99,8 +100,11 @@ public class WorkProjectSeries {
     private KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken;
     @OneToOne(cascade = {CascadeType.ALL}, fetch = FetchType.LAZY)
     private ProviderRole providerRoleProxy;
-    @OneToMany(mappedBy = "workProjectSeries", cascade = CascadeType.ALL)
-    private Collection<WorkProjectSeriesNodeLink> workProjectSeriesNodeLinks = new ArrayList<>();
+    @OneToMany(mappedBy = "workProjectSeries", cascade = {CascadeType.REMOVE}, orphanRemoval = true)
+    private Set<WorkProjectSeriesNodeLink> workProjectSeriesNodeLinks = new HashSet<>();
+    @OneToMany(mappedBy = "workProjectSeries", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private Set<WorkProjectSeriesMetric> workProjectSeriesMetric = new HashSet<>();
+
     public WorkProjectSeries(WorkProjectSeriesSchema workProjectSeriesSchema) {
         if (workProjectSeriesSchema == null) {
             throw new IllegalArgumentException("Schema must be provided.");
@@ -157,6 +161,14 @@ public class WorkProjectSeries {
         return workProjectSeries;
     }
 
+    public WorkProjectSeriesSchema getServiceProductCycleSchema() {
+        return this.workProjectSeriesSchema;
+    }
+
+    protected void setServiceProductCycleSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
+        this.workProjectSeriesSchema = workProjectSeriesSchema;
+    }
+
     public WorkProjectSeries deepCopyThisCycle() {
         WorkProjectSeries copiedCycle = new WorkProjectSeries(this.getServiceProductCycleSchema());
         this.workTaskSeries.stream()
@@ -165,10 +177,6 @@ public class WorkProjectSeries {
         copiedCycle.setKnowledgeDomainBandwidthToken(this.getKnowledgeDomainBandwidthToken());
         copiedCycle.setCompletedStatus(this.completedStatus);
         return copiedCycle;
-    }
-
-    public WorkProjectSeriesSchema getServiceProductCycleSchema() {
-        return this.workProjectSeriesSchema;
     }
 
     @NotNull
@@ -186,10 +194,6 @@ public class WorkProjectSeries {
 
     public void setKnowledgeDomainBandwidthToken(KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken) {
         this.knowledgeDomainBandwidthToken = knowledgeDomainBandwidthToken;
-    }
-
-    protected void setServiceProductCycleSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        this.workProjectSeriesSchema = workProjectSeriesSchema;
     }
 
     public List<Schedule> getScheduleList() {
@@ -300,11 +304,12 @@ public class WorkProjectSeries {
         this.workProjectSeriesEnrollments.add(new WorkProjectSeriesEnrollment(serviceUser, this, LocalDate.now()));
     }
 
-    public Collection<WorkProjectSeriesNodeLink> getWorkProjectSeriesNodeLinks() {
+    public Set<WorkProjectSeriesNodeLink> getWorkProjectSeriesNodeLinks() {
         return workProjectSeriesNodeLinks;
     }
 
-    public void setWorkProjectSeriesNodeLinks(Collection<WorkProjectSeriesNodeLink> workProjectSeriesNodeLinks) {
-        this.workProjectSeriesNodeLinks = workProjectSeriesNodeLinks;
+    public Set<WorkProjectSeriesMetric> getWorkProjectSeriesMetric() {
+        return workProjectSeriesMetric;
     }
+
 }
