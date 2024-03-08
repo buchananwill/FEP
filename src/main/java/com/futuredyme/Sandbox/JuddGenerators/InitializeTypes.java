@@ -10,7 +10,7 @@ import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
-import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
+import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
 import com.futuredyme.Sandbox.CoreTypes.ServiceConstants;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -36,15 +36,15 @@ public class InitializeTypes {
 
 
     // Party Types
-    private  final OrganizationType DIVISION = new OrganizationType(PartyTypes.ORGANISATION_DIVISION_GROUP_TYPE_NAME);
-    private  final OrganizationType DEPARTMENT = new OrganizationType(PartyTypes.DEPARTMENT_TYPE_NAME);
-    private  final OrganizationType STUDENT_GROUP = new OrganizationType(PartyTypes.STUDENT_USER_ROLE_NAME);
-    private  final OrganizationType YEAR_GROUP = new OrganizationType(PartyTypes.YEAR_GROUP_TYPE_NAME, STUDENT_GROUP);
-    private  final OrganizationType YEAR_GROUP_COHORT = new OrganizationType(PartyTypes.YEAR_GROUP_COHORT_TYPE_NAME, STUDENT_GROUP);
+    private  final OrganizationType DIVISION = new OrganizationType(PartyAndRoleTypes.ORGANISATION_DIVISION_GROUP_TYPE_NAME);
+    private  final OrganizationType DEPARTMENT = new OrganizationType(PartyAndRoleTypes.DEPARTMENT_TYPE_NAME);
+    private  final OrganizationType STUDENT_GROUP = new OrganizationType(PartyAndRoleTypes.STUDENT_USER_ROLE_NAME);
+    private  final OrganizationType YEAR_GROUP = new OrganizationType(PartyAndRoleTypes.YEAR_GROUP_TYPE_NAME, STUDENT_GROUP);
+    private  final OrganizationType YEAR_GROUP_COHORT = new OrganizationType(PartyAndRoleTypes.YEAR_GROUP_COHORT_TYPE_NAME, STUDENT_GROUP);
 
     // Relationship Types
-    private  final PartyRelationshipType MEMBERSHIP = new PartyRelationshipType(PartyTypes.MEMBERSHIP_RELATIONSHIP_TYPE_NAME);
-    private  final PartyRelationshipType YEAR_GROUP_MEMBERSHIP = new PartyRelationshipType(PartyTypes.YEAR_GROUP_MEMBERSHIP_TYPE_NAME).setParentType(MEMBERSHIP);
+    private  final PartyRelationshipType MEMBERSHIP = new PartyRelationshipType(PartyAndRoleTypes.MEMBERSHIP_RELATIONSHIP_TYPE_NAME);
+    private  final PartyRelationshipType YEAR_GROUP_MEMBERSHIP = new PartyRelationshipType(PartyAndRoleTypes.YEAR_GROUP_MEMBERSHIP_TYPE_NAME).setParentType(MEMBERSHIP);
 
     // Asset Type
     private  final AssetType PREMISES = new AssetType(AssetTypes.PREMISES_ASSET_TYPE_NAME, false, false, null);

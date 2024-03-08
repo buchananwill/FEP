@@ -7,7 +7,7 @@ import com.futuredyme.Data.Generic.Roles.ServiceRequirement;
 import com.futuredyme.Data.Generic.Roles.UserRole;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
-import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
+import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
 import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
 import com.futuredyme.ServiceLayers.Dto.Academic.StudentDTO;
 import com.futuredyme.ServiceLayers.Database.Utils;
@@ -60,7 +60,7 @@ public class StudentService {
             List<PersonNameJoin> firstAndLastNamesByPartyIds = Find.findFirstAndLastNamesByPartyIds(session, partyIdToPnjListMap.keySet());
             Map<Long, List<PersonNameJoin>> firstAndLastNamesByPersonId = firstAndLastNamesByPartyIds.stream().collect(Collectors.groupingBy(personNameJoin -> personNameJoin.getPerson().getId()));
             List<UserRole> userRolesByPartyIdSet = Find.findUserRolesByPartyIdSet(session, partyIdToPnjListMap.keySet());
-            List<UserRole> studentRoles = userRolesByPartyIdSet.stream().filter(userRole -> userRole.getName().equals(PartyTypes.STUDENT_USER_ROLE_NAME)).toList();
+            List<UserRole> studentRoles = userRolesByPartyIdSet.stream().filter(userRole -> userRole.getName().equals(PartyAndRoleTypes.STUDENT_USER_ROLE_NAME)).toList();
             Map<Long, List<PersonNameJoin>> userIdToPersonNameJoinListMap = studentRoles.stream().collect(Collectors.toMap(
                     UserRole::getId,
                     studentRole -> firstAndLastNamesByPersonId.get(studentRole.getParty().getId())

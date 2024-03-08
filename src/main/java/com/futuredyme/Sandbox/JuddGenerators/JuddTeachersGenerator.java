@@ -12,7 +12,7 @@ import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSch
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
-import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
+import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
 import com.futuredyme.Data.Generic.Roles.ServiceCompetency;
 import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
 import com.futuredyme.Sandbox.RandomNameGenerator;
@@ -44,11 +44,11 @@ public class JuddTeachersGenerator {
             Transaction transaction = session.beginTransaction();
             List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = session.createSelectionQuery("from WorkProjectSeriesSchema ", WorkProjectSeriesSchema.class).getResultList();
             CourseCache courseCache = new JuddCourseCacheFromDatabase(workProjectSeriesSchemaList);
-            division = Find.findUniquelyNamedEntityByName(session, PartyTypes.ORGANISATION_DIVISION_GROUP_TYPE_NAME, OrganizationType.class);
-            department = Find.findUniquelyNamedEntityByName(session, PartyTypes.DEPARTMENT_TYPE_NAME, OrganizationType.class);
+            division = Find.findUniquelyNamedEntityByName(session, PartyAndRoleTypes.ORGANISATION_DIVISION_GROUP_TYPE_NAME, OrganizationType.class);
+            department = Find.findUniquelyNamedEntityByName(session, PartyAndRoleTypes.DEPARTMENT_TYPE_NAME, OrganizationType.class);
 
             List<DepartmentInitContainer> juddPresetDepartments = this.getJuddPresetDepartments(courseCache, session);
-            Organization juddFaculty = new Organization(PartyTypes.FACULTY_GROUP_NAME, this.division);
+            Organization juddFaculty = new Organization(PartyAndRoleTypes.FACULTY_GROUP_NAME, this.division);
 
             juddPresetDepartments.forEach(departmentInitContainer -> {
                 persistEntityList(session, departmentInitContainer.getEmploymentRelationships());
@@ -104,12 +104,12 @@ public class JuddTeachersGenerator {
     }
 
     private DepartmentInitContainer getRandomTeachers(int howMany, KnowledgeDomain knowledgeDomain, Set<WorkTaskType> workTaskTypeSet) {
-        Organization department = new Organization(knowledgeDomain.getName() + " " + PartyTypes.DEPARTMENT_TYPE_NAME, this.department);
+        Organization department = new Organization(knowledgeDomain.getName() + " " + PartyAndRoleTypes.DEPARTMENT_TYPE_NAME, this.department);
 
 
         DepartmentInitContainer responseObject = new DepartmentInitContainer(department);
 
-        ProviderRole departmentTeachingProvider = new ProviderRole(knowledgeDomain, department).setName(knowledgeDomain.getName() + " " + PartyTypes.DEPARTMENT_TYPE_NAME + " as Teaching Provider");
+        ProviderRole departmentTeachingProvider = new ProviderRole(knowledgeDomain, department).setName(knowledgeDomain.getName() + " " + PartyAndRoleTypes.DEPARTMENT_TYPE_NAME + " as Teaching Provider");
             UserRole departmentEmployer = new UserRole(knowledgeDomain.getServiceCategory(), department)
                     .setName(department.getName() + " as employer");
 
@@ -118,7 +118,7 @@ public class JuddTeachersGenerator {
 //        department.getMembersOfGroup().addAll(people);
         responseObject.getTeachers().addAll(people);
             List<ProviderRole> providerRoleList = people.stream().map(person -> new ProviderRole(knowledgeDomain, person)
-                .setName(PartyTypes.TEACHER_PROVIDER_ROLE_NAME))
+                .setName(PartyAndRoleTypes.TEACHER_PROVIDER_ROLE_NAME))
                 .toList();
 
         for (WorkTaskType workTaskType : workTaskTypeSet) {

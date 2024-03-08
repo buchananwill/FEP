@@ -24,7 +24,7 @@ import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnit;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
-import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
+import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
 import com.futuredyme.ServiceLayers.Database.Utils;
 import org.hibernate.Session;
 import org.hibernate.graph.GraphSemantic;
@@ -40,13 +40,13 @@ public class Find {
     public static List<UserRole> findStudentRoles(Session openSession) {
         return openSession.createSelectionQuery("select upr from UserRole upr " +
                         "where upr.name = :name ", UserRole.class)
-                .setParameter("name", PartyTypes.STUDENT_USER_ROLE_NAME)
+                .setParameter("name", PartyAndRoleTypes.STUDENT_USER_ROLE_NAME)
                 .setEntityGraph(Utils.getUserPartyRoleGraph(openSession), GraphSemantic.LOAD)
                 .getResultList();
     }
 
     public static List<UserRole> findUserRolesByPartyIdSet(Session session, Set<Long> idSet) {
-        RootGraph<UserRole> entityGraph = session.createEntityGraph(UserRole.class, UserRole.USER_PARTY_ROLE);
+        RootGraph<UserRole> entityGraph = session.createEntityGraph(UserRole.class, UserRole.USER_PARTY_ROLE_GRAPH);
         return session.createSelectionQuery("select upr from UserRole upr " +
                 "join Person p on p = upr.party " +
                 "where p.id in :idSet", UserRole.class)
@@ -414,7 +414,7 @@ public class Find {
     }
 
     public static List<CarouselOrderItem> findCarouselOrderItemsByCarouselGroupId(Session session, String carouselGroupId) {
-        RootGraph<CarouselOrderItem> entityGraph = session.createEntityGraph(CarouselOrderItem.class, CarouselOrderItem.GRAPH);
+        RootGraph<CarouselOrderItem> entityGraph = session.createEntityGraph(CarouselOrderItem.class, CarouselOrderItem.CAROUSEL_ORDER_ITEM_GRAPH);
         return session.createSelectionQuery("from CarouselOrderItem coi " +
                 "join CarouselOption co on co.id = coi.assignedCarouselOption.id " +
                 "join Carousel c on c.id = co.carousel.id " +
@@ -426,7 +426,7 @@ public class Find {
     }
 
     public static List<UserRole> findUserPartyRolesByIdSet(Session session, Set<Long> userPartyRoleIds) {
-        RootGraph<UserRole> entityGraph = session.createEntityGraph(UserRole.class, UserRole.USER_PARTY_ROLE);
+        RootGraph<UserRole> entityGraph = session.createEntityGraph(UserRole.class, UserRole.USER_PARTY_ROLE_GRAPH);
         return session.createSelectionQuery("from UserRole upr " +
                 "where upr.id in :idSet", UserRole.class)
                 .setParameter("idSet", userPartyRoleIds)

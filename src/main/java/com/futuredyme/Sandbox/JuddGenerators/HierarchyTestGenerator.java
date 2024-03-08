@@ -7,7 +7,7 @@ import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleItem
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Poi.Xssf.XssfReadWrite;
-import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
+import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
 import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
 import org.hibernate.Session;
 import org.jetbrains.annotations.NotNull;
@@ -44,8 +44,8 @@ public class HierarchyTestGenerator implements Consumer<Session> {
             throw new RuntimeException(e);
         }
 
-        OrganizationType studentGroupType = Find.findUniquelyNamedEntityByName(session, PartyTypes.STUDENT_USER_ROLE_NAME, OrganizationType.class);
-        OrganizationType yearGroupCohort = Find.findUniquelyNamedEntityByName(session, PartyTypes.YEAR_GROUP_COHORT_TYPE_NAME, OrganizationType.class);
+        OrganizationType studentGroupType = Find.findUniquelyNamedEntityByName(session, PartyAndRoleTypes.STUDENT_USER_ROLE_NAME, OrganizationType.class);
+        OrganizationType yearGroupCohort = Find.findUniquelyNamedEntityByName(session, PartyAndRoleTypes.YEAR_GROUP_COHORT_TYPE_NAME, OrganizationType.class);
 
         OrganizationType classBlock = new OrganizationType("Class Block", studentGroupType);
         session.persist(classBlock);

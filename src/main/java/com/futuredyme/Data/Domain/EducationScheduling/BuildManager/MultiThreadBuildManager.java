@@ -1,9 +1,9 @@
 package com.futuredyme.Data.Domain.EducationScheduling.BuildManager;
 
 import jakarta.annotation.PostConstruct;
-import org.hibernate.SessionFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
@@ -14,19 +14,16 @@ import java.util.concurrent.TimeUnit;
 
 @Component
 @Profile("multiThreadBuild")
-public class MultiThreadBuild {
+public class MultiThreadBuildManager {
 
-    private static final Logger logger = LoggerFactory.getLogger(MultiThreadBuild.class);
+    private static final Logger logger = LoggerFactory.getLogger(MultiThreadBuildManager.class);
 
     public static final Set<Integer> INCLUDE_THESE_YEAR_GROUPS = Set.of(7, 8, 9, 10, 11, 12, 13);
-    private static final int DIFFICULT_ALLOCATION_COUNT_LIMIT = 10;
-    private static final int EASY_ALLOCATION_THRESHOLD = 50;
+    private final ApplicationContext applicationContext;
 
-    private final SessionFactory sessionFactory;
+    public MultiThreadBuildManager(ApplicationContext applicationContext) {
 
-    public MultiThreadBuild(SessionFactory sessionFactory) {
-        this.sessionFactory = sessionFactory;
-
+        this.applicationContext = applicationContext;
     }
 
 
@@ -68,7 +65,7 @@ public class MultiThreadBuild {
     }
 
     public void run() {
-        BuildTimetableFromDatabase buildTimetableFromDatabase = new BuildTimetableFromDatabase(sessionFactory);
+        BuildTimetableFromDatabase buildTimetableFromDatabase = applicationContext.getBean(BuildTimetableFromDatabase.class);
         buildTimetableFromDatabase.buildTimetableFromDatabase();
     }
 

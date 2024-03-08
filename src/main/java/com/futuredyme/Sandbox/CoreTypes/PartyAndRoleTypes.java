@@ -1,6 +1,6 @@
 package com.futuredyme.Sandbox.CoreTypes;
 
-public class PartyTypes {
+public class PartyAndRoleTypes {
     // Strings
     public static final String FORM_GROUP_MEMBERSHIP_ROLE_RELATIONSHIP_NAME = "Form group membership.";
     public static final String ENTRY_YEAR_COHORT_GROUP_NAME_PREFIX = "Entry Year";

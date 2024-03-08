@@ -9,10 +9,10 @@ import java.util.Objects;
  * ServiceProductCycleOrderItem
  * */
 @NamedEntityGraph(
-        name = CarouselOrderItem.GRAPH,
+        name = CarouselOrderItem.CAROUSEL_ORDER_ITEM_GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "carouselOrder", subgraph = "carouselOrder.subgraph"),
-                @NamedAttributeNode(value = "workProjectSeriesSchema", subgraph = "serviceProduceCycleSchema.subgraph"),
+                @NamedAttributeNode(value = "workProjectSeriesSchema"),
                 @NamedAttributeNode(value = "preferencePosition"),
                 @NamedAttributeNode(value = "active"),
                 @NamedAttributeNode(value = "assignedCarouselOption", subgraph = "assignedCarouselOption.subgraph")
@@ -21,7 +21,6 @@ import java.util.Objects;
                 @NamedSubgraph(
                         name = "carouselOrder.subgraph",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "serviceUser")
                         }
                 ),
@@ -29,27 +28,14 @@ import java.util.Objects;
                         name = "assignedCarouselOption.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "carousel", subgraph = "carousel.subgraph"),
-                                @NamedAttributeNode(value = "workProjectSeriesSchema"),
-                                @NamedAttributeNode(value = "id")
+                                @NamedAttributeNode(value = "workProjectSeriesSchema")
                         }
                 ),
-                @NamedSubgraph(
-                        name = "serviceProduceCycleSchema.subgraph",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "id")
-                        }
-                ),
+
                 @NamedSubgraph(
                         name = "carousel.subgraph",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "id"),
-                                @NamedAttributeNode(value = "carouselGroup", subgraph = "carouselGroup.subgraph")
-                        }
-                ),
-                @NamedSubgraph(
-                        name = "carouselGroup.subgraph",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "id")
+                                @NamedAttributeNode(value = "carouselGroup")
                         }
                 )
         }
@@ -65,7 +51,7 @@ import java.util.Objects;
 
 
 public class CarouselOrderItem {
-    public static final String GRAPH = "ServiceProductCycleOrderItem.Graph";
+    public static final String CAROUSEL_ORDER_ITEM_GRAPH = "CarouselOrderItem.Graph";
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)

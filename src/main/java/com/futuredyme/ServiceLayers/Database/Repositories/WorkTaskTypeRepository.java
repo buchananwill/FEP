@@ -1,6 +1,7 @@
 package com.futuredyme.ServiceLayers.Database.Repositories;
 
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.ServiceLayers.Dto.Generic.WorkProjectSeriesSchemaDto;
 import com.futuredyme.ServiceLayers.Dto.Generic.WorkTaskTypeDto;
 import org.jetbrains.annotations.NotNull;
@@ -34,4 +35,10 @@ public interface WorkTaskTypeRepository extends JpaRepository<WorkTaskType, Long
     }
 
     List<WorkTaskType> findByServiceCategory_IdAndKnowledgeLevel_LevelOrdinalOrderByNameAsc(Long id, Integer levelOrdinal);
+
+    List<WorkTaskType> findByKnowledgeLevelIn(Collection<KnowledgeLevel> knowledgeLevels);
+
+    WorkTaskType findByNameLike(String name);
+
+    WorkTaskType findByName(String name);
 }

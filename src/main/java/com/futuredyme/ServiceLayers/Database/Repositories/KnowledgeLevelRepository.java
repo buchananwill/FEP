@@ -8,4 +8,6 @@ import java.util.List;
 
 public interface KnowledgeLevelRepository extends JpaRepository<KnowledgeLevel, Long> {
     List<KnowledgeLevel> findByServiceCategory_IdOrderByLevelOrdinalAsc(Long id);
+
+    List<KnowledgeLevel> findByServiceCategory_Name(String name);
 }

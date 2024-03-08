@@ -15,7 +15,7 @@ import java.util.*;
 
 
 @NamedEntityGraph(
-        name = UserRole.USER_PARTY_ROLE,
+        name = UserRole.USER_PARTY_ROLE_GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "serviceCategory", subgraph = "serviceCategory.subgraph"),
                 @NamedAttributeNode(value = "party"),
@@ -35,7 +35,7 @@ import java.util.*;
 @Audited
 public class UserRole extends Role implements PartyRole<UserRole> {
 
-    public static final String USER_PARTY_ROLE = "userPartyRole";
+    public static final String USER_PARTY_ROLE_GRAPH = "userPartyRole";
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "service_category_id", nullable = false)
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)

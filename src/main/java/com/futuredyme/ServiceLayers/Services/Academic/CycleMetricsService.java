@@ -18,6 +18,7 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.graph.GraphSemantic;
 import org.hibernate.graph.RootGraph;
+import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -28,8 +29,11 @@ public class CycleMetricsService {
 
     private final SessionFactory sessionFactory;
 
-    public CycleMetricsService(SessionFactory sessionFactory) {
+    private final ApplicationContext applicationContext;
+
+    public CycleMetricsService(SessionFactory sessionFactory, ApplicationContext applicationContext) {
         this.sessionFactory = sessionFactory;
+        this.applicationContext = applicationContext;
     }
 
 
@@ -73,7 +77,8 @@ public class CycleMetricsService {
         AllSubjectsContactTimeDTO responseObject = null;
 
 
-            BuildTimetableFromDatabase preSchedulingAnalysis = new BuildTimetableFromDatabase(sessionFactory);
+
+        BuildTimetableFromDatabase preSchedulingAnalysis = applicationContext.getBean(BuildTimetableFromDatabase.class);
             responseObject = preSchedulingAnalysis.getFullSchoolSummary();
 
         return responseObject;
@@ -82,7 +87,8 @@ public class CycleMetricsService {
     public NamedNumberRecord getSingleServiceProductCategoryContactTimeBreakdown(String serviceProductCategoryName) {
         NamedNumberRecord responseObject = null;
 
-        BuildTimetableFromDatabase buildTimetableFromDatabase = new BuildTimetableFromDatabase(sessionFactory);
+
+        BuildTimetableFromDatabase buildTimetableFromDatabase = applicationContext.getBean(BuildTimetableFromDatabase.class);
         responseObject = buildTimetableFromDatabase.getSingleSubjectByYearGroupBreakdown(serviceProductCategoryName);
 
         return responseObject;
@@ -91,7 +97,7 @@ public class CycleMetricsService {
     public List<NamedNumberRecord> getAllServiceProductCategoryContactTimeBreakdowns() {
         List<NamedNumberRecord> responseObject = new ArrayList<>();
 
-        BuildTimetableFromDatabase preSchedulingAnalysis = new BuildTimetableFromDatabase(sessionFactory);
+        BuildTimetableFromDatabase preSchedulingAnalysis = applicationContext.getBean(BuildTimetableFromDatabase.class);
 
 
 

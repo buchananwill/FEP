@@ -7,12 +7,17 @@ import com.futuredyme.Data.Generic.Calendar.Schedule;
 import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.*;
 
 @Entity
 @Table(name = "build_metric")
 public class BuildMetric implements GenericBuildMetric<CycleFactory, CycleWorkerGrouping> {
+
+    private static final Logger logger = LoggerFactory.getLogger(BuildMetric.class);
+
     public UUID getId() {
         return id;
     }

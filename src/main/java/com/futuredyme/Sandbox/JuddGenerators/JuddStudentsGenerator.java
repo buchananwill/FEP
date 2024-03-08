@@ -18,7 +18,7 @@ import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Poi.Xssf.OptionsParser;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
-import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
+import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
 import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
 import com.futuredyme.Sandbox.RandomElectiveSubjects;
 import com.futuredyme.Sandbox.RandomNameGenerator;
@@ -73,9 +73,9 @@ public class JuddStudentsGenerator {
             Transaction transaction = openSession.beginTransaction();
 
 
-            OrganizationType studentGroupType = Find.findUniquelyNamedEntityByName(openSession, PartyTypes.STUDENT_USER_ROLE_NAME, OrganizationType.class);
-            yearGroupCohort = Find.findUniquelyNamedEntityByName(openSession, PartyTypes.YEAR_GROUP_COHORT_TYPE_NAME, OrganizationType.class);
-            PartyRelationshipType yearGroupMembership = Find.findUniquelyNamedEntityByName(openSession, PartyTypes.YEAR_GROUP_MEMBERSHIP_TYPE_NAME, PartyRelationshipType.class);
+            OrganizationType studentGroupType = Find.findUniquelyNamedEntityByName(openSession, PartyAndRoleTypes.STUDENT_USER_ROLE_NAME, OrganizationType.class);
+            yearGroupCohort = Find.findUniquelyNamedEntityByName(openSession, PartyAndRoleTypes.YEAR_GROUP_COHORT_TYPE_NAME, OrganizationType.class);
+            PartyRelationshipType yearGroupMembership = Find.findUniquelyNamedEntityByName(openSession, PartyAndRoleTypes.YEAR_GROUP_MEMBERSHIP_TYPE_NAME, PartyRelationshipType.class);
 
 
             List<WorkTaskType> general = openSession.createSelectionQuery("from WorkTaskType spt " +
@@ -114,7 +114,7 @@ public class JuddStudentsGenerator {
                 this.currentYearGroupInit = i;
                 int studentCount = i <= 11 ? numberOfPersonsPerYearLowerSchool : numberOfSixthFormPerYear;
                 int entryYear = 2030 - i;
-                yearGroupCohortMap.put(i, new Organization(PartyTypes.ENTRY_YEAR_COHORT_GROUP_NAME_PREFIX + " " + entryYear, yearGroupCohort));
+                yearGroupCohortMap.put(i, new Organization(PartyAndRoleTypes.ENTRY_YEAR_COHORT_GROUP_NAME_PREFIX + " " + entryYear, yearGroupCohort));
                 List<Person> studentPersons = Utils.generatePersons(studentCount, randomNameGenerator);
                 persistEntityList(openSession, studentPersons);
                 openSession.persist(yearGroupCohortMap.get(i));
@@ -176,7 +176,7 @@ public class JuddStudentsGenerator {
         OptionsParser optionsParser = optionsParserOptional.get();
         optionsParser.shuffleEachSheet();
         int entryYear = 2030 - i;
-        yearGroupCohortMap.put(i, new Organization(PartyTypes.ENTRY_YEAR_COHORT_GROUP_NAME_PREFIX + " " + entryYear, yearGroupCohort));
+        yearGroupCohortMap.put(i, new Organization(PartyAndRoleTypes.ENTRY_YEAR_COHORT_GROUP_NAME_PREFIX + " " + entryYear, yearGroupCohort));
 
         Set<String> allParsedShortCodes = new HashSet<>();
 
@@ -232,7 +232,7 @@ public class JuddStudentsGenerator {
         KnowledgeLevel knowledgeLevel = this.yearGroupServiceCategoryMap.get(this.currentYearGroupInit);
         WorkTaskType workTaskType = knowledgeLevelServiceProductTypeHashMap.get(knowledgeLevel);
         UserRole userRole = new UserRole(workTaskType.getServiceCategory(), person)
-                .setName(PartyTypes.STUDENT_USER_ROLE_NAME);
+                .setName(PartyAndRoleTypes.STUDENT_USER_ROLE_NAME);
         userRole.getServiceRequirements().add(new ServiceRequirement(knowledgeLevel, workTaskType.getKnowledgeDomain(), userRole));
 
         return userRole;

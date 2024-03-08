@@ -7,7 +7,7 @@ import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomai
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
-import com.futuredyme.Sandbox.CoreTypes.PartyTypes;
+import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
 import com.futuredyme.ServiceLayers.Services.Academic.StudentService;
 
 import java.util.*;
@@ -20,10 +20,10 @@ import static com.futuredyme.Sandbox.CoreTypes.JuddPartyConstants.compileTeacher
 public class JuddCourseCacheFromDatabase implements CourseCache {
 
     private final Map<KnowledgeLevel, Map<String, WorkProjectSeriesSchema>> yearSubjectCourseMap;
-    private Map<KnowledgeLevel, Set<WorkTaskType>> yearProductTypeMap;
+    private Map<KnowledgeLevel, List<WorkTaskType>> yearProductTypeMap;
 
     private Map<Integer, KnowledgeLevel> integerKnowledgeLevelMap = new HashMap<>();
-    private Map<WorkTaskType, Set<WorkProjectSeriesSchema>> yearSubjectProductTypeMap;
+    private Map<WorkTaskType, List<WorkProjectSeriesSchema>> yearSubjectProductTypeMap;
 
     private final Map<String, Integer> teachersPerSubjectMap = new HashMap<>();
 
@@ -39,7 +39,7 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
 
     }
 
-    public JuddCourseCacheFromDatabase(Map<KnowledgeLevel, Set<WorkTaskType>> serviceProductTypesByYearGroupProductType, Map<WorkTaskType, Set<WorkProjectSeriesSchema>> serviceProductSchemasByServiceProductType) {
+    public JuddCourseCacheFromDatabase(Map<KnowledgeLevel, List<WorkTaskType>> serviceProductTypesByYearGroupProductType, Map<WorkTaskType, List<WorkProjectSeriesSchema>> serviceProductSchemasByServiceProductType) {
         compileTeachersPerSubjectMap(teachersPerSubjectMap);
         compileRoomsPerSubjectMap(roomsPerSubjectMap);
         yearProductTypeMap = serviceProductTypesByYearGroupProductType;
@@ -49,10 +49,10 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
         yearProductTypeMap.keySet().forEach(
                 knowledge -> {
                     Map<String, WorkProjectSeriesSchema> put = yearSubjectCourseMap.computeIfAbsent(knowledge, k -> new HashMap<>());
-                    Set<WorkTaskType> workTaskTypes = yearProductTypeMap.get(knowledge);
+                    List<WorkTaskType> workTaskTypes = yearProductTypeMap.get(knowledge);
                     if (workTaskTypes != null) {
                         workTaskTypes.forEach(subjectProductType -> {
-                            Set<WorkProjectSeriesSchema> workProjectSeriesSchemas = yearSubjectProductTypeMap.get(subjectProductType);
+                            List<WorkProjectSeriesSchema> workProjectSeriesSchemas = yearSubjectProductTypeMap.get(subjectProductType);
                             if (workProjectSeriesSchemas != null && !workProjectSeriesSchemas.isEmpty()) {
                                 WorkProjectSeriesSchema workProjectSeriesSchema = workProjectSeriesSchemas.stream().findFirst().get();
                                 put.put(extractCourseName(workProjectSeriesSchema), workProjectSeriesSchema);
@@ -105,7 +105,7 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
             int convertedYearGroupIntToEntryYear = StudentService.convertYearGroupIntToEntryYear(i);
             boolean contains = organization.getName().contains(String.valueOf(convertedYearGroupIntToEntryYear));
             if (contains) return i;
-            if (organization.getName().contains(String.valueOf(i)) && !organization.getOrganizationType().getName().equals(PartyTypes.YEAR_GROUP_COHORT_TYPE_NAME)) return i;
+            if (organization.getName().contains(String.valueOf(i)) && !organization.getOrganizationType().getName().equals(PartyAndRoleTypes.YEAR_GROUP_COHORT_TYPE_NAME)) return i;
         }
         return -1;
     }

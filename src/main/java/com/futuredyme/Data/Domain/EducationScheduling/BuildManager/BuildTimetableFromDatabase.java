@@ -12,7 +12,9 @@ import com.futuredyme.Data.Domain.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Data.Domain.EducationScheduling.Carousel.CarouselCycleFactory;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.*;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.BuildMetric;
+import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.BuildMetricRepository;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.CycleBuildMetricExtractor;
+import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.QueueTreeNodeRepository;
 import com.futuredyme.Data.Domain.EducationScheduling.DataAnalysis.Benchmark;
 import com.futuredyme.Data.Domain.EducationScheduling.DataAnalysis.ResourceMetrics;
 import com.futuredyme.Data.Domain.EducationScheduling.Functions.TimetableQuery;
@@ -23,10 +25,14 @@ import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOption;
 import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOrderItem;
 import com.futuredyme.Data.Generic.Party.Organization;
 import com.futuredyme.Data.Generic.Party.Party;
+import com.futuredyme.Data.Generic.Roles.ProviderRoleRepository;
 import com.futuredyme.Data.Generic.Roles.UserRole;
+import com.futuredyme.Data.Generic.Roles.UserRoleRepository;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
+import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDeliveryRepository;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
+import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeriesRepository;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment;
@@ -35,23 +41,24 @@ import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomai
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import com.futuredyme.Data.Generic.Time.CycleSubspanJoin;
+import com.futuredyme.Data.Generic.Time.CycleSubspanJoinRepository;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
+import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
 import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
-import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
+import com.futuredyme.ServiceLayers.Database.Repositories.*;
 import com.futuredyme.ServiceLayers.Dto.Academic.AllSubjectsContactTimeDTO;
 import com.futuredyme.ServiceLayers.Dto.Academic.SubjectContactTimeDTO;
 import com.futuredyme.ServiceLayers.Dto.Generic.NamedNumberRecord;
 import com.futuredyme.ServiceLayers.Services.Academic.AcademicDataService;
-import jakarta.annotation.PostConstruct;
 import org.hibernate.Session;
-import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
-import org.hibernate.query.criteria.HibernateCriteriaBuilder;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
+import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -63,13 +70,12 @@ import static com.futuredyme.Data.Domain.EducationScheduling.DataAnalysis.Resour
 
 @Component
 @Profile("build")
+@Scope("prototype")
 public class BuildTimetableFromDatabase {
 
     private static final Logger logger = LoggerFactory.getLogger(BuildTimetableFromDatabase.class);
 
     public static final Set<Integer> INCLUDE_THESE_YEAR_GROUPS = Set.of(7, 8, 9, 10, 11, 12, 13);
-
-    private final SessionFactory sessionFactory;
 
     private Schedule schedule;
 
@@ -87,10 +93,47 @@ public class BuildTimetableFromDatabase {
     private Map<UserRole, CarouselGroup> userPartyRoleCarouselGroupMap;
 
     private Map<CarouselGroup, List<Carousel>> carouselGroupListMap;
+    private final QueueTreeNodeRepository queueTreeNodeRepository;
+    private final BuildMetricRepository buildMetricRepository;
+    private final WorkProjectSeriesRepository workProjectSeriesRepository;
+    private final CycleSubspanJoinRepository cycleSubspanJoinRepository;
+    private final KnowledgeLevelRepository knowledgeLevelRepository;
+    private final ServiceCategoryRepository serviceCategoryRepository;
+    private final WorkTaskTypeRepository workTaskTypeRepository;
+    private final UserRoleRepository userRoleRepository;
+    private final CarouselOrderItemRepository carouselOrderItemRepository;
+    private final WorkSeriesBundleDeliveryRepository workSeriesBundleDeliveryRepository;
+    private final OrganizationRepository organizationRepository;
+    private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
+    private final ProviderRoleRepository providerRoleRepository;
 
-    public BuildTimetableFromDatabase(SessionFactory sessionFactory) {
-        this.sessionFactory = sessionFactory;
+    public BuildTimetableFromDatabase(QueueTreeNodeRepository queueTreeNodeRepository,
+                                      BuildMetricRepository buildMetricRepository,
+                                      WorkProjectSeriesRepository workProjectSeriesRepository,
+                                      CycleSubspanJoinRepository cycleSubspanJoinRepository,
+                                      KnowledgeLevelRepository knowledgeLevelRepository,
+                                      ServiceCategoryRepository serviceCategoryRepository,
+                                      WorkTaskTypeRepository workTaskTypeRepository,
+                                      UserRoleRepository userRoleRepository,
+                                      CarouselOrderItemRepository carouselOrderItemRepository,
+                                      WorkSeriesBundleDeliveryRepository workSeriesBundleDeliveryRepository,
+                                      OrganizationRepository organizationRepository,
+                                      WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository,
+                                      ProviderRoleRepository providerRoleRepository) {
 
+        this.queueTreeNodeRepository = queueTreeNodeRepository;
+        this.buildMetricRepository = buildMetricRepository;
+        this.workProjectSeriesRepository = workProjectSeriesRepository;
+        this.cycleSubspanJoinRepository = cycleSubspanJoinRepository;
+        this.knowledgeLevelRepository = knowledgeLevelRepository;
+        this.serviceCategoryRepository = serviceCategoryRepository;
+        this.workTaskTypeRepository = workTaskTypeRepository;
+        this.userRoleRepository = userRoleRepository;
+        this.carouselOrderItemRepository = carouselOrderItemRepository;
+        this.workSeriesBundleDeliveryRepository = workSeriesBundleDeliveryRepository;
+        this.organizationRepository = organizationRepository;
+        this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
+        this.providerRoleRepository = providerRoleRepository;
     }
 
 
@@ -99,40 +142,34 @@ public class BuildTimetableFromDatabase {
      * Allocation can now be completed based on static data, persisted from a previous session. <br>
      * Course, the Cycle, and Persons can all now be separately initialised, before finally building the schedule.
      */
-    @PostConstruct
+    @Transactional
     public void buildTimetableFromDatabase() {
-        Session openSession = sessionFactory.openSession();
-        HibernateCriteriaBuilder criteriaBuilder = sessionFactory.getCriteriaBuilder();
-        Transaction tx = null;
-        try {
-            tx = openSession.beginTransaction();
 
-            prepareBuild(openSession);
+
+        try {
+
+
+            prepareBuild();
 
             boolean successfulBuild = doBuild();
 
-            buildMetric.getQueueTreeNodes().forEach(openSession::persist);
-
-            openSession.flush();
+            queueTreeNodeRepository.saveAll(buildMetric.getQueueTreeNodes());
 
 
-
-            openSession.persist(buildMetric);
+            buildMetricRepository.save(buildMetric);
 
             if (successfulBuild) {
                 enrollStudents();
                 manuallyCheckProductEnrollments();
-                cycleRegistry.getAllLessonCycles().forEach(openSession::persist);
-                openSession.flush();
-                tx.commit();
+                workProjectSeriesRepository.saveAllAndFlush(cycleRegistry.getAllLessonCycles());
+
             }
 
 
         } catch (Exception e) {
-            if (tx != null && tx.isActive()) tx.rollback();
+            logger.error(e.getMessage());
             e.printStackTrace();
-        } finally {
-            openSession.close();
+        } finally {;
         }
     }
 
@@ -194,49 +231,60 @@ public class BuildTimetableFromDatabase {
         }
     }
 
-    private void prepareBuild(Session openSession) {
+    private void prepareBuild() {
 
 
 
         this.schedule = new Schedule(LocalDateTime.now());
 
 
-        List<CycleSubspanJoin> fromCycleSubspanJoin = Find.findAllCycleSubspanJoins(openSession);
+//        List<CycleSubspanJoin> fromCycleSubspanJoin = Find.findAllCycleSubspanJoins(openSession);
+        List<CycleSubspanJoin> fromCycleSubspanJoin = cycleSubspanJoinRepository.findAllWithGraph();
 
 
         // Fetch Academic Year Knowledge Level list.
-        List<KnowledgeLevel> knowledgeLevelByServiceCategoryName = Find.findKnowledgeLevelByServiceCategoryName(openSession, AcademicConstants.SECONDARY);
+//        List<KnowledgeLevel> knowledgeLevelByServiceCategoryName = Find.findKnowledgeLevelByServiceCategoryName(openSession, AcademicConstants.SECONDARY);
+        List<KnowledgeLevel> knowledgeLevelByServiceCategoryName = knowledgeLevelRepository.findByServiceCategory_Name(AcademicConstants.SECONDARY);
 
         this.knowledgeLevelSet = new HashSet<>(knowledgeLevelByServiceCategoryName);
         // For each year group, fetch and map the Level to the Set of ProductTypes
-        Map<KnowledgeLevel, Set<WorkTaskType>> serviceProductTypesByYearGroupProductType = Find.findWorkTaskTypesByKnowledgeLevel(openSession, new HashSet<>(knowledgeLevelByServiceCategoryName));
+//        Map<KnowledgeLevel, Set<WorkTaskType>> knowledgeLevelToWorkTaskTypesMap = Find.findWorkTaskTypesByKnowledgeLevel(openSession, new HashSet<>(knowledgeLevelByServiceCategoryName));
+        Map<KnowledgeLevel, List<WorkTaskType>> knowledgeLevelToWorkTaskTypesMap = workTaskTypeRepository.findByKnowledgeLevelIn(knowledgeLevelByServiceCategoryName).stream().collect(Collectors.groupingBy(WorkTaskType::getKnowledgeLevel));
 
-        Set<WorkTaskType> subjectProductTypeSet = serviceProductTypesByYearGroupProductType.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
+        Set<WorkTaskType> workTaskTypeSet = knowledgeLevelToWorkTaskTypesMap.values().stream().flatMap(Collection::stream).collect(Collectors.toSet());
 
-        Map<WorkTaskType, Set<WorkProjectSeriesSchema>> serviceProductSchemasByServiceProductType = Find.findWorkProjectSchemasByWorkTaskType(openSession, subjectProductTypeSet);
+//        Map<WorkTaskType, Set<WorkProjectSeriesSchema>> workProjectSchemasByWorkTaskType = Find.findWorkProjectSchemasByWorkTaskType(openSession, workTaskTypeSet);
+        Map<WorkTaskType, List<WorkProjectSeriesSchema>> workProjectSchemasByWorkTaskType = workProjectSeriesSchemaRepository.findByWorkTaskTypeIn(workTaskTypeSet).stream().collect(Collectors.groupingBy(WorkProjectSeriesSchema::getWorkTaskType));
 
-        List<UserRole> studentRoleList = Find.findStudentRoles(openSession);
+//        List<UserRole> studentRoleList = Find.findStudentRoles(openSession);
+        List<UserRole> studentRoleList = userRoleRepository.findByName(PartyAndRoleTypes.STUDENT_USER_ROLE_NAME);
 
         Set<UserRole> userRoles = new HashSet<>(studentRoleList);
+        Set<Long> userRoleIds = userRoles.stream().map(UserRole::getId).collect(Collectors.toSet());
 
-        List<CarouselOrderItem> carouselOrderItemsFromUserRoleIds = Find.findServiceProductOrderItemsFromUserRoleIds(openSession, userRoles.stream().map(UserRole::getId).collect(Collectors.toSet())).stream().filter(CarouselOrderItem::isActive).toList();
+//        List<CarouselOrderItem> carouselOrderItemsFromUserRoleIds = Find.findServiceProductOrderItemsFromUserRoleIds(openSession, userRoleIds).stream().filter(CarouselOrderItem::isActive).toList();
+        List<CarouselOrderItem> carouselOrderItemsFromUserRoleIds = carouselOrderItemRepository.findByCarouselOrder_ServiceUser_IdIn(userRoleIds);
 
         userPartyRoleCarouselGroupMap = new HashMap<>();
-
-        for (CarouselOrderItem carouselOrderItemsFromUserRoleId : carouselOrderItemsFromUserRoleIds) {
-            userPartyRoleCarouselGroupMap.putIfAbsent(carouselOrderItemsFromUserRoleId.getCarouselOrder().getUserPartyRole(), carouselOrderItemsFromUserRoleId.getCarouselOption().getCarousel().getCarouselGroup());
+        Set<Carousel> carouselSet = new HashSet<>();
+        for (CarouselOrderItem carouselOrderItemFromUserRoleId : carouselOrderItemsFromUserRoleIds) {
+            Carousel carousel = carouselOrderItemFromUserRoleId.getCarouselOption().getCarousel();
+            carouselSet.add(carousel);
+            userPartyRoleCarouselGroupMap.putIfAbsent(carouselOrderItemFromUserRoleId.getCarouselOrder().getUserPartyRole(), carousel.getCarouselGroup());
         }
+
+//        List<Carousel> carouselList = openSession.createSelectionQuery("from Carousel ", Carousel.class).getResultList();
+        List<Carousel> carouselList = carouselSet.stream().toList();
 
         carouselListMap = carouselOrderItemsFromUserRoleIds.stream().filter(CarouselOrderItem::isActive).filter(CarouselOrderItem::hasAssignedCarousel).collect(Collectors.groupingBy(CarouselOrderItem::getAssignedCarousel));
 
         this.carouselGroupListMap = carouselListMap.keySet().stream().collect(Collectors.groupingBy(Carousel::getCarouselGroup));
 
-        List<Carousel> carouselList = openSession.createSelectionQuery("from Carousel ", Carousel.class).getResultList();
 
         timetableQuery = new TimetableQuery(fromCycleSubspanJoin);
 
         // constructor overloading allows specifying a single subject.
-        courseCache = new JuddCourseCacheFromDatabase(serviceProductTypesByYearGroupProductType, serviceProductSchemasByServiceProductType);
+        courseCache = new JuddCourseCacheFromDatabase(knowledgeLevelToWorkTaskTypesMap, workProjectSchemasByWorkTaskType);
         cycleRegistry = new ServiceProductCycleCache();
         cycleBoxCache = new CycleBoxCache();
 
@@ -246,7 +294,7 @@ public class BuildTimetableFromDatabase {
         juddCycleFactoryBuilder.setDefaultConstraintSetting(false);
 
 
-        Groundworks groundworks = getGroundworks(openSession, carouselList, juddCycleFactoryBuilder);
+        Groundworks groundworks = getGroundworks(carouselList, juddCycleFactoryBuilder);
 
         List<MultiLayerCycleBox> allBoxes = cycleBoxCache.getAllBoxes();
 
@@ -274,13 +322,16 @@ public class BuildTimetableFromDatabase {
     }
 
     @NotNull
-    private Groundworks getGroundworks(Session openSession, List<Carousel> carouselList, CycleFactoryBuilder juddCycleFactoryBuilder) {
-        List<WorkSeriesBundleDelivery> bundleDeliveries = Find.workSeriesBundleDeliveries(openSession);
+    private Groundworks getGroundworks(List<Carousel> carouselList, CycleFactoryBuilder juddCycleFactoryBuilder) {
+//        List<WorkSeriesBundleDelivery> bundleDeliveries = Find.workSeriesBundleDeliveries(openSession);
+        List<WorkSeriesBundleDelivery> bundleDeliveries = workSeriesBundleDeliveryRepository.findAll();
         Map<Long, WorkSeriesBundleDelivery> collect = bundleDeliveries.stream().collect(Collectors.toMap(
                 delivery -> delivery.getParty().getId(),
                 Function.identity()
         ));
-        List<Organization> organizations = Find.organizationsById(openSession, collect.keySet());
+//        List<Organization> organizations = Find.organizationsById(openSession, collect.keySet());
+        List<Organization> organizations = organizationRepository.findAllById(collect.keySet());
+
         Map<Long, Organization> longOrganizationMap = organizations.stream().collect(Collectors.toMap(
                 Party::getId,
                 Function.identity()
@@ -309,7 +360,8 @@ public class BuildTimetableFromDatabase {
 
 
 
-        WorkTaskType workTaskTypeIsCarousel = Find.findWorkTaskTypeByName(openSession, AcademicConstants.CAROUSEL_WORK_TASK_TYPE);
+//        WorkTaskType workTaskTypeIsCarousel = Find.findWorkTaskTypeByName(openSession, AcademicConstants.CAROUSEL_WORK_TASK_TYPE);
+        WorkTaskType workTaskTypeIsCarousel = workTaskTypeRepository.findByName(AcademicConstants.CAROUSEL_WORK_TASK_TYPE);
 
         OrganizationToBoxAssigner organizationToBoxAssigner = new OrgToCycleBoxAssigner(timetableQuery, cycleBoxCache);
 
@@ -394,10 +446,11 @@ public class BuildTimetableFromDatabase {
 
     }
 
+    @Transactional
     public AllSubjectsContactTimeDTO getFullSchoolSummary() {
-        try (Session session = sessionFactory.openSession()) {
-            Transaction transaction = session.beginTransaction();
-            prepareBuild(session);
+        try {
+
+            prepareBuild();
             Set<KnowledgeDomain> allSubjects = courseCache.getAllSubjects();
 
             List<SubjectContactTimeDTO> responseList = new ArrayList<>();
@@ -415,19 +468,23 @@ public class BuildTimetableFromDatabase {
             for (Map.Entry<KnowledgeDomain, Integer> entry : serviceProductCategoryIntegerMap.entrySet()) {
                 KnowledgeDomain key = entry.getKey();
                 if (!key.getName().equals(AcademicConstants.CAROUSEL_WORK_TASK_TYPE)) {
-                    int teachers = countProviderRolesForCategory(session, key);
+                    long teachers = countProviderRolesForCategory(key);
                     Integer periods = entry.getValue();
                     double perTeacher = (double) periods / teachers;
                     responseList.add(new SubjectContactTimeDTO(key.getName(), periods, teachers, perTeacher));
                 }
             }
-            transaction.commit();
+
             return new AllSubjectsContactTimeDTO(responseList);
+        } catch (Exception e) {
+            logger.error(e.getMessage());
+            throw new RuntimeException(e);
         }
     }
 
-    private static int countProviderRolesForCategory(Session openSession, KnowledgeDomain key) {
-        return AcademicDataService.getPersonProvidersForCategory(openSession, key).size();
+    private long countProviderRolesForCategory(KnowledgeDomain key) {
+        return providerRoleRepository.countByKnowledgeDomain(key);
+//        return AcademicDataService.getPersonProvidersForCategory(openSession, key).size();
     }
 
     public NamedNumberRecord getSingleSubjectByYearGroupBreakdown(String knowledgeDomainName) {
@@ -451,14 +508,17 @@ public class BuildTimetableFromDatabase {
 
     public List<NamedNumberRecord> getAllYearGroupBreakdowns() {
         List<NamedNumberRecord> responseObject = new ArrayList<>();
-        try (Session session = sessionFactory.openSession()) {
-            prepareBuild(session);
+        try {
+            prepareBuild();
 
             this.getAllSubjectCategories().forEach(
                     serviceProductCategory -> {
                         if (serviceProductCategory != null)
                             responseObject.add(getSingleSubjectByYearGroupBreakdown(serviceProductCategory.getName()));
                     });
+        } catch (Exception e) {
+            logger.error(e.getMessage());
+            throw new RuntimeException(e);
         }
 
         return responseObject;
