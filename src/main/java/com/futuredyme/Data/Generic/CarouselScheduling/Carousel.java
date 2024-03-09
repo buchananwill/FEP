@@ -1,6 +1,6 @@
 package com.futuredyme.Data.Generic.CarouselScheduling;
 
-import com.futuredyme.Data.Generic.Scheduling.Series.Project.KnowledgeDomainBandwidthToken;
+import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
@@ -128,7 +128,7 @@ public class Carousel implements Comparable<Carousel>, Nameable {
         return carouselOptions.stream().map(CarouselOption::getSubscribers).flatMap(Set::stream).collect(Collectors.toSet());
     }
 
-    public KnowledgeDomainBandwidthToken getBandwidthPerServiceProductCategory(KnowledgeDomain knowledgeDomain) {
+    public WorkTaskTypeBandwidthToken getBandwidthPerKnowledgeDomain(KnowledgeDomain knowledgeDomain) {
         int bandwidthBreakPoint = AcademicConstants.ELECTIVES_TUTOR_GROUP_SIZE;
         List<WorkProjectSeriesSchema> cycleSchemas = carouselOptions.stream().map(CarouselOption::getServiceProductCycleSchema).filter(serviceProductSeriesSchema -> serviceProductSeriesSchema.getWorkTaskType().getKnowledgeDomain().equals(knowledgeDomain)).toList();
         int totalBandwidth = 0;
@@ -137,7 +137,7 @@ public class Carousel implements Comparable<Carousel>, Nameable {
             int localBandwidth = (int) Math.ceil((double) subscribersThisCycleSchema / bandwidthBreakPoint);
             totalBandwidth += localBandwidth;
         }
-        return new KnowledgeDomainBandwidthToken(UUID.randomUUID(), knowledgeDomain, this.knowledgeLevel, totalBandwidth);
+        return new WorkTaskTypeBandwidthToken(UUID.randomUUID(), totalBandwidth, workProjectSeriesSchema.getWorkTaskType());
     }
 
     public Set<CarouselOrderItem> getSubscribersByCourse(WorkProjectSeriesSchema workProjectSeriesSchema) {

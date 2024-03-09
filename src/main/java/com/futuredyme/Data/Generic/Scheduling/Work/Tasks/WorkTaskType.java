@@ -3,6 +3,7 @@ package com.futuredyme.Data.Generic.Scheduling.Work.Tasks;
 import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
+import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
@@ -112,6 +113,17 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
     private Collection<WorkProjectSeriesSchema> workProjectSeriesSchemas = new HashSet<>();
     @OneToMany(mappedBy = "workTaskType")
     private Collection<TaskSequenceSchemaItem> taskSequenceSchemaItems;
+
+    @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<WorkTaskTypeBandwidthToken> workTaskTypeBandwidthTokens = new LinkedHashSet<>();
+
+    public Set<WorkTaskTypeBandwidthToken> getWorkTaskTypeBandwidthTokens() {
+        return workTaskTypeBandwidthTokens;
+    }
+
+    public void setWorkTaskTypeBandwidthTokens(Set<WorkTaskTypeBandwidthToken> workTaskTypeBandwidthTokens) {
+        this.workTaskTypeBandwidthTokens = workTaskTypeBandwidthTokens;
+    }
 
     private WorkTaskType(Builder builder) {
         this.serviceCategory = builder.getServiceCategory();

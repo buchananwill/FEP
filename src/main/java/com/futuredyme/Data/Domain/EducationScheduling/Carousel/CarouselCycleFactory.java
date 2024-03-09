@@ -1,7 +1,7 @@
 package com.futuredyme.Data.Domain.EducationScheduling.Carousel;
 
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleWorkerGrouping;
-import com.futuredyme.Data.Generic.Scheduling.Series.Project.KnowledgeDomainBandwidthToken;
+import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.QueueTreeNode;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Data.Generic.Calendar.Schedule;
@@ -37,7 +37,7 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
     private final Set<CycleFactory> cycleFactories;
     private final Map<TaskRequest<CycleFactory, CycleWorkerGrouping>, Map<CycleFactory, FlexibleEntryToken<CycleFactory, CycleWorkerGrouping>>> flexibleTaskRequestMap = new HashMap<>();
     private final Map<KnowledgeDomain, Set<CycleFactory>> serviceProductCategorySetMap = new HashMap<>();
-    private final Map<KnowledgeDomain, KnowledgeDomainBandwidthToken> serviceProductCategoryBandwidthMap = new HashMap<>();
+    private final Map<KnowledgeDomain, WorkTaskTypeBandwidthToken> serviceProductCategoryBandwidthMap = new HashMap<>();
     private final Map<TaskRequest<CycleFactory, CycleWorkerGrouping>, Map<CycleFactory, TaskRequest<CycleFactory, CycleWorkerGrouping>>> carouselTaskNormalTaskMapMap = new HashMap<>();
     private final Set<Observer> observers = new HashSet<>();
     // Forwards and backwards queue to track the presumed order of consuming entry tokens. DANGER ASSUMPTION.
@@ -54,7 +54,7 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
         this.carousel = carousel;
 
         mapServiceProductCategoriesToFactorySets();
-        updateFactoryBandwidthFromSubscribersPerCategory();
+        updateFactoryBandwidthFromSubscribersPerKnowledgeDomain();
     }
 
     private Stream<WorkProjectSeriesSchema> extractSchemasOnCarousel(Carousel carousel) {
@@ -72,12 +72,12 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
         }
     }
 
-    private void updateFactoryBandwidthFromSubscribersPerCategory() {
+    private void updateFactoryBandwidthFromSubscribersPerKnowledgeDomain() {
         for (CycleFactory cycleFactory : cycleFactories) {
             KnowledgeDomain knowledgeDomain = cycleFactory.getCourse().getWorkTaskType().getKnowledgeDomain();
-            KnowledgeDomainBandwidthToken bandwidthPerServiceProductCategory = this.serviceProductCategoryBandwidthMap.computeIfAbsent(
+            WorkTaskTypeBandwidthToken bandwidthPerServiceProductCategory = this.serviceProductCategoryBandwidthMap.computeIfAbsent(
                     knowledgeDomain,
-                    k-> carousel.getBandwidthPerServiceProductCategory(knowledgeDomain)
+                    k-> carousel.getBandwidthPerKnowledgeDomain(knowledgeDomain)
             );
             cycleFactory.setProviderBandwidth(bandwidthPerServiceProductCategory);
         }
@@ -243,7 +243,7 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
 
     @Override
     public int getTotalTaskBandwidth() {
-        return serviceProductCategoryBandwidthMap.values().stream().mapToInt(KnowledgeDomainBandwidthToken::getValue).sum();
+        return serviceProductCategoryBandwidthMap.values().stream().mapToInt(WorkTaskTypeBandwidthToken::getValue).sum();
     }
 
     @Override

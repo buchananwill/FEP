@@ -6,7 +6,7 @@ import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleTessellatable;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleWorkerGrouping;
-import com.futuredyme.Data.Generic.Scheduling.Series.Project.KnowledgeDomainBandwidthToken;
+import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Data.Generic.Roles.ProviderRole;
 import com.futuredyme.Data.Domain.EducationScheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Time.CycleSubspanJoin;
@@ -94,7 +94,7 @@ public class AssignServiceProviders {
 
                 if (nextSubjectSet == null || nextSubjectSet.isEmpty()) continue;
 
-                Set<KnowledgeDomainBandwidthToken> tokenSet = new HashSet<>();
+                Set<WorkTaskTypeBandwidthToken> tokenSet = new HashSet<>();
 
                 List<WorkProjectSeries> cyclesList = new ArrayList<>(nextSubjectSet);
                 List<WorkProjectSeries> workProjectSeriesList = nextSubjectSet.stream()
@@ -102,13 +102,13 @@ public class AssignServiceProviders {
                         .toList();
                 for (WorkProjectSeries workProjectSeries : workProjectSeriesList
                 ) {
-                    KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken = workProjectSeries.getKnowledgeDomainBandwidthToken();
-                    if (!tokenSet.contains(knowledgeDomainBandwidthToken)) {
-                        float requiredTeachersNumber = knowledgeDomainBandwidthToken.getValue();
+                    WorkTaskTypeBandwidthToken workTaskTypeBandwidthToken = workProjectSeries.getKnowledgeDomainBandwidthToken();
+                    if (!tokenSet.contains(workTaskTypeBandwidthToken)) {
+                        float requiredTeachersNumber = workTaskTypeBandwidthToken.getValue();
                         for (int teacher = 1; teacher < requiredTeachersNumber; teacher++) {
                             cyclesList.add(workProjectSeries.deepCopyThisCycle());
                         }
-                        tokenSet.add(knowledgeDomainBandwidthToken);
+                        tokenSet.add(workTaskTypeBandwidthToken);
                     }
                 }
                 System.out.println("Number of periods in " + cyclesList.size() + " " + key + " cycles: " + cyclesList.stream().mapToInt(WorkProjectSeries::getSize).sum());

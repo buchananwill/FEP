@@ -1,49 +1,49 @@
 package com.futuredyme.Data.Generic.Scheduling.Series.Project;
 
+import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.UUID;
 
 @SchedulingLogic.Assumption("Current usage depends on shared tokens being for cycles with exactly the same number of span allocations.")
 @Entity
 @Table(name = "knowledge_domain_bandwidth_token")
-public class KnowledgeDomainBandwidthToken {
+@Audited
+public class WorkTaskTypeBandwidthToken {
 
     @Id
     private UUID id;
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
-    private KnowledgeDomain knowledgeDomain;
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
-    private KnowledgeLevel knowledgeLevel;
-    private Integer value;
-    @OneToMany(mappedBy = "knowledgeDomainBandwidthToken", fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
-    private Collection<WorkProjectSeries> workProjectSeries;
 
-    public KnowledgeDomainBandwidthToken(UUID id, KnowledgeDomain knowledgeDomain, KnowledgeLevel knowledgeLevel, Integer value) {
-        this.id = id;
-        this.knowledgeDomain = knowledgeDomain;
-        this.knowledgeLevel = knowledgeLevel;
-        this.value = value;
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "work_task_type_id", nullable = false)
+    private WorkTaskType workTaskType;
+
+    private Integer value;
+    @OneToMany(mappedBy = "workTaskTypeBandwidthToken", fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+    private Collection<WorkProjectSeries> workProjectSeries = new HashSet<>();
+
+    public WorkTaskType getWorkTaskType() {
+        return workTaskType;
     }
 
-    public KnowledgeDomainBandwidthToken() {
+    public WorkTaskTypeBandwidthToken(UUID id, Integer value, WorkTaskType workTaskType) {
+        this.id = id;
+        this.value = value;
+        this.workTaskType = workTaskType;
+    }
+
+    public WorkTaskTypeBandwidthToken() {
     }
 
     protected void setId(UUID id) {
         this.id = id;
-    }
-
-    protected void setKnowledgeDomain(KnowledgeDomain knowledgeDomain) {
-        this.knowledgeDomain = knowledgeDomain;
-    }
-
-    protected void setKnowledgeLevel(KnowledgeLevel knowledgeLevel) {
-        this.knowledgeLevel = knowledgeLevel;
     }
 
     protected void setValue(Integer value) {
@@ -51,11 +51,11 @@ public class KnowledgeDomainBandwidthToken {
     }
 
     public KnowledgeDomain getKnowledgeDomain() {
-        return knowledgeDomain;
+        return workTaskType.getKnowledgeDomain();
     }
 
     public KnowledgeLevel getKnowledgeLevel() {
-        return knowledgeLevel;
+        return workTaskType.getKnowledgeLevel();
     }
 
     public Integer getValue() {
@@ -70,7 +70,7 @@ public class KnowledgeDomainBandwidthToken {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof KnowledgeDomainBandwidthToken that)) return false;
+        if (!(o instanceof WorkTaskTypeBandwidthToken that)) return false;
         return Objects.equals(id, that.getId());
     }
 
@@ -88,11 +88,8 @@ public class KnowledgeDomainBandwidthToken {
 //                "value=" + value + ']';
     }
 
-    public Collection<WorkProjectSeries> getServiceProductCycles() {
+    public Collection<WorkProjectSeries> getWorkProjectSeries() {
         return workProjectSeries;
     }
 
-    public void setServiceProductCycles(Collection<WorkProjectSeries> workProjectSeries) {
-        this.workProjectSeries = workProjectSeries;
-    }
 }

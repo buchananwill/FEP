@@ -50,24 +50,24 @@ public class MultiThreadBuildManager {
 
         // Submit your tasks
         List<CompletableFuture<Boolean>> completableFutures = new ArrayList<>();
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < 4; i++) {
             BuildTimetableFromDatabase buildTimetableFromDatabase = applicationContext.getBean(BuildTimetableFromDatabase.class);
             CompletableFuture<Boolean> booleanCompletableFuture = taskExecutor.submitCompletable(buildTimetableFromDatabase::buildTimetableFromDatabase);
             completableFutures.add(booleanCompletableFuture);
         }
 
 
-        completableFutures.forEach(future -> {
-            future.thenApplyAsync(result -> {
-                if (result) {
-                    int get = taskCounter.incrementAndGet();
-                    if (get < 5) {
-                        BuildTimetableFromDatabase buildTimetableFromDatabase = applicationContext.getBean(BuildTimetableFromDatabase.class);
-                        return buildTimetableFromDatabase.buildTimetableFromDatabase();
-                    } else return CompletableFuture.completedFuture(true);
-                } else return CompletableFuture.completedFuture(false);
-            });
-        });
+        List<CompletableFuture<Boolean>> list = completableFutures.stream().map(future -> future.thenApplyAsync(result -> {
+            if (result) {
+                int get = taskCounter.incrementAndGet();
+                if (get < 5) {
+//                        BuildTimetableFromDatabase buildTimetableFromDatabase = applicationContext.getBean(BuildTimetableFromDatabase.class);
+//                        return buildTimetableFromDatabase.buildTimetableFromDatabase();
+                    System.out.println(get + "is current count.");
+                    return true;
+                } else return true;
+            } else return false;
+        })).toList();
 
 
     }

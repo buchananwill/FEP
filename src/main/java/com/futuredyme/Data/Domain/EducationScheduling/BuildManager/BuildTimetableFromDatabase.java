@@ -34,7 +34,7 @@ import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeriesRe
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment;
-import com.futuredyme.Data.Generic.Scheduling.Series.Project.KnowledgeDomainBandwidthToken;
+import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
@@ -407,32 +407,32 @@ public class BuildTimetableFromDatabase {
 
     private static void logMetrics(CourseCache courseCache, CycleFactoryBuilder juddCycleFactoryBuilder) {
         Set<KnowledgeDomain> allSubjects = courseCache.getAllSubjects();
-        Map<KnowledgeDomainBandwidthToken, List<CycleFactory>> bandwidthTokenToFactoryListMap = juddCycleFactoryBuilder.getCycleFactoryRegistry().getFactories().stream().collect(Collectors.groupingBy(CycleFactory::getCategoryBandwidthToken));
-        Map<KnowledgeDomain, List<KnowledgeDomainBandwidthToken>> tokensByKnowledgeDomain = juddCycleFactoryBuilder.getCycleFactoryRegistry().getFactories().stream().map(CycleFactory::getCategoryBandwidthToken).collect(Collectors.groupingBy(KnowledgeDomainBandwidthToken::getKnowledgeDomain));
+        Map<WorkTaskTypeBandwidthToken, List<CycleFactory>> bandwidthTokenToFactoryListMap = juddCycleFactoryBuilder.getCycleFactoryRegistry().getFactories().stream().collect(Collectors.groupingBy(CycleFactory::getCategoryBandwidthToken));
+        Map<KnowledgeDomain, List<WorkTaskTypeBandwidthToken>> tokensByKnowledgeDomain = juddCycleFactoryBuilder.getCycleFactoryRegistry().getFactories().stream().map(CycleFactory::getCategoryBandwidthToken).collect(Collectors.groupingBy(WorkTaskTypeBandwidthToken::getKnowledgeDomain));
 
         int grandTotal = 0;
 
-        Map<KnowledgeDomainBandwidthToken, Integer> tokenToIntegerMap = new HashMap<>();
+        Map<WorkTaskTypeBandwidthToken, Integer> tokenToIntegerMap = new HashMap<>();
 
 
 
-        for (KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken : bandwidthTokenToFactoryListMap.keySet()) {
-            List<CycleFactory> cycleFactories = bandwidthTokenToFactoryListMap.get(knowledgeDomainBandwidthToken);
+        for (WorkTaskTypeBandwidthToken workTaskTypeBandwidthToken : bandwidthTokenToFactoryListMap.keySet()) {
+            List<CycleFactory> cycleFactories = bandwidthTokenToFactoryListMap.get(workTaskTypeBandwidthToken);
             if (!cycleFactories.isEmpty()) {
                 CycleFactory cycleFactory = cycleFactories.get(0);
                 List<DeliveryAllocation> deliveryAllocations = cycleFactory.getServiceProductCycleSchema().getDeliveryAllocations();
                 int sum = deliveryAllocations.stream().mapToInt(deliveryAllocation -> deliveryAllocation.getCount() * deliveryAllocation.getSize()).sum();
-                tokenToIntegerMap.put(knowledgeDomainBandwidthToken, sum);
+                tokenToIntegerMap.put(workTaskTypeBandwidthToken, sum);
             }
         }
 
 
         for (KnowledgeDomain knowledgeDomain : allSubjects) {
-            List<KnowledgeDomainBandwidthToken> knowledgeDomainBandwidthTokens = tokensByKnowledgeDomain.get(knowledgeDomain);
-            if (knowledgeDomainBandwidthTokens == null || knowledgeDomainBandwidthTokens.isEmpty()) continue;
+            List<WorkTaskTypeBandwidthToken> workTaskTypeBandwidthTokens = tokensByKnowledgeDomain.get(knowledgeDomain);
+            if (workTaskTypeBandwidthTokens == null || workTaskTypeBandwidthTokens.isEmpty()) continue;
             int totalThisDomain = 0;
-            for (KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken : knowledgeDomainBandwidthTokens) {
-                totalThisDomain += tokenToIntegerMap.get(knowledgeDomainBandwidthToken);
+            for (WorkTaskTypeBandwidthToken workTaskTypeBandwidthToken : workTaskTypeBandwidthTokens) {
+                totalThisDomain += tokenToIntegerMap.get(workTaskTypeBandwidthToken);
             }
             logger.info(knowledgeDomain.getName() + " -- " + totalThisDomain + " -- requirements for venue period consumption.");
             grandTotal += totalThisDomain;
@@ -455,7 +455,7 @@ public class BuildTimetableFromDatabase {
                     Function.identity(),
                     subject -> {
                         Set<CycleFactory> factories = cycleFactoryRegistry.getFactories(subject);
-                        Map<KnowledgeDomainBandwidthToken, Integer> tokenIntegerMap = new HashMap<>();
+                        Map<WorkTaskTypeBandwidthToken, Integer> tokenIntegerMap = new HashMap<>();
                         ResourceMetrics.compileBandwidthTokenIntegerMap(factories.stream().toList(), tokenIntegerMap);
                         return ResourceMetrics.getSummedProducts(tokenIntegerMap.entrySet());
                     }
@@ -489,7 +489,7 @@ public class BuildTimetableFromDatabase {
                 .filter(cycleFactory -> cycleFactory.getCourse().getWorkTaskType().getKnowledgeDomain().getName().equalsIgnoreCase(knowledgeDomainName))
                 .collect(Collectors.groupingBy(cycleFactory -> cycleFactory.getServiceProductCycleSchema().getKnowledgeLevel()));
 
-        Map<String, Map<KnowledgeDomainBandwidthToken, Integer>> yearGroupProductCategoryBandwidthTokenIntegerMap = new HashMap<>();
+        Map<String, Map<WorkTaskTypeBandwidthToken, Integer>> yearGroupProductCategoryBandwidthTokenIntegerMap = new HashMap<>();
         extractMapFromKnowledgeLevel(yearGroupServiceCategoryListMap, yearGroupProductCategoryBandwidthTokenIntegerMap);
         Map<String, Integer> yearGroupNameToTotalContactTimeMap = getStringIntegerMap(yearGroupProductCategoryBandwidthTokenIntegerMap);
 

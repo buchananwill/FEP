@@ -31,7 +31,7 @@ import java.util.stream.Stream;
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "workProjectSeriesSchema", subgraph = "workProjectSeriesSchema.subgraph"),
-                @NamedAttributeNode(value = "knowledgeDomainBandwidthToken", subgraph = "categoryBandwidthRecord.subgraph")
+                @NamedAttributeNode(value = "workTaskTypeBandwidthToken", subgraph = "categoryBandwidthRecord.subgraph")
         },
         subgraphs = {
                 @NamedSubgraph(
@@ -103,8 +103,7 @@ public class WorkProjectSeries {
     private WorkProjectSeriesSchema workProjectSeriesSchema;
     private boolean completedStatus = false;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
-    @NotAudited
-    private KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken;
+    private WorkTaskTypeBandwidthToken workTaskTypeBandwidthToken;
     @OneToOne(cascade = {CascadeType.ALL}, fetch = FetchType.LAZY)
     private ProviderRole providerRoleProxy;
     @OneToMany(mappedBy = "workProjectSeries", cascade = {CascadeType.REMOVE}, orphanRemoval = true)
@@ -200,12 +199,12 @@ public class WorkProjectSeries {
         return workTaskSeries -> new WorkTaskSeries(workTaskSeries.getCycleSubSpanGroup(), workProjectSeriesCopy.getProviderPartyRoleProxy(), workProjectSeriesCopy);
     }
 
-    public KnowledgeDomainBandwidthToken getKnowledgeDomainBandwidthToken() {
-        return this.knowledgeDomainBandwidthToken;
+    public WorkTaskTypeBandwidthToken getKnowledgeDomainBandwidthToken() {
+        return this.workTaskTypeBandwidthToken;
     }
 
-    public void setKnowledgeDomainBandwidthToken(KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken) {
-        this.knowledgeDomainBandwidthToken = knowledgeDomainBandwidthToken;
+    public void setKnowledgeDomainBandwidthToken(WorkTaskTypeBandwidthToken workTaskTypeBandwidthToken) {
+        this.workTaskTypeBandwidthToken = workTaskTypeBandwidthToken;
     }
 
 //    public void setScheduleAllWorkTaskSeries(Schedule schedule) {

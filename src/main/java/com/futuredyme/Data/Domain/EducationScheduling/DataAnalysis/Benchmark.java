@@ -2,7 +2,7 @@ package com.futuredyme.Data.Domain.EducationScheduling.DataAnalysis;
 
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.BoxTools.CycleBoxTessellator;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.*;
-import com.futuredyme.Data.Generic.Scheduling.Series.Project.KnowledgeDomainBandwidthToken;
+import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
@@ -56,7 +56,7 @@ public class Benchmark {
 
             Set<WorkProjectSeries> nextSubjectSet = groupedCycles.get(key);
 
-            Set<KnowledgeDomainBandwidthToken> tokenSet = new HashSet<>();
+            Set<WorkTaskTypeBandwidthToken> tokenSet = new HashSet<>();
 
             List<WorkProjectSeries> cyclesList = new ArrayList<>(nextSubjectSet);
             List<WorkProjectSeries> workProjectSeriesSet = nextSubjectSet.stream()
@@ -64,13 +64,13 @@ public class Benchmark {
                     .toList();
             for (WorkProjectSeries workProjectSeries : workProjectSeriesSet
             ) {
-                KnowledgeDomainBandwidthToken knowledgeDomainBandwidthToken = workProjectSeries.getKnowledgeDomainBandwidthToken();
-                if (!tokenSet.contains(knowledgeDomainBandwidthToken)) {
-                float requiredTeachersNumber = knowledgeDomainBandwidthToken.getValue();
+                WorkTaskTypeBandwidthToken workTaskTypeBandwidthToken = workProjectSeries.getKnowledgeDomainBandwidthToken();
+                if (!tokenSet.contains(workTaskTypeBandwidthToken)) {
+                float requiredTeachersNumber = workTaskTypeBandwidthToken.getValue();
                 for (int teacher = 1; teacher < requiredTeachersNumber; teacher++) {
                     cyclesList.add(workProjectSeries.deepCopyThisCycle()); // Was shallow copying causing the duplicate key clash?
                 }
-                tokenSet.add(knowledgeDomainBandwidthToken);
+                tokenSet.add(workTaskTypeBandwidthToken);
                 }
             }
             logger.info("Number of periods in " + cyclesList.size() + " " + key + " cycles: " + cyclesList.stream().mapToInt(WorkProjectSeries::getSize).sum());

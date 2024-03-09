@@ -1,6 +1,6 @@
 package com.futuredyme.Data.Domain.EducationScheduling.Cycle;
 
-import com.futuredyme.Data.Generic.Scheduling.Series.Project.KnowledgeDomainBandwidthToken;
+import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
@@ -66,7 +66,7 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
 
     @Override
     public int getConcurrency(KnowledgeDomain subject, CycleSubspan cycleSubSpan) {
-        Set<KnowledgeDomainBandwidthToken> tokenSet = new HashSet<>();
+        Set<WorkTaskTypeBandwidthToken> tokenSet = new HashSet<>();
         for (WorkProjectSeries lessonCycle : workProjectSeriessSnapshot) {
             if (lessonCycle.getSubject().equals(subject)) {
                 if (lessonCycle.stream().anyMatch(timetablePeriod2 -> timetablePeriod2.equals(cycleSubSpan))) {
@@ -74,7 +74,7 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
                 }
             }
         }
-        return tokenSet.stream().mapToInt(KnowledgeDomainBandwidthToken::getValue).sum();
+        return tokenSet.stream().mapToInt(WorkTaskTypeBandwidthToken::getValue).sum();
     }
 
 }

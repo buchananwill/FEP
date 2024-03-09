@@ -12,7 +12,7 @@ import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.AllocationCostFunctions.AllocationCostFunction;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
-import com.futuredyme.Data.Generic.Scheduling.Series.Project.KnowledgeDomainBandwidthToken;
+import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.*;
 import com.futuredyme.Data.Generic.Time.CycleSubspanGroup;
@@ -103,11 +103,12 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
             throw new IllegalStateException("Not enough tokens were generated to begin with!");
 
 
-        setProviderBandwidth(new KnowledgeDomainBandwidthToken(
+        setProviderBandwidth(new WorkTaskTypeBandwidthToken(
                 UUID.randomUUID(),
-                workProjectSeriesSchema.getWorkTaskType().getKnowledgeDomain(),
-                workProjectSeriesSchema.getWorkTaskType().getKnowledgeLevel(),
-                workProjectSeriesSchema.getDefaultSchemaBandwidth()));
+                workProjectSeriesSchema.getDefaultSchemaBandwidth(),
+                workProjectSeriesSchema.getWorkTaskType()
+                )
+        );
     }
 
     private void setIdealPeriods(List<Integer> lessonAllocationTokens) {
@@ -118,7 +119,7 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
         }
     }
 
-    public void setProviderBandwidth(KnowledgeDomainBandwidthToken providerBandwidth) {
+    public void setProviderBandwidth(WorkTaskTypeBandwidthToken providerBandwidth) {
         this.workProjectSeries.setKnowledgeDomainBandwidthToken(providerBandwidth);
     }
 
@@ -383,7 +384,7 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
         this.allocationCostCalculator = allocationCalculator;
     }
 
-    public KnowledgeDomainBandwidthToken getCategoryBandwidthToken() {
+    public WorkTaskTypeBandwidthToken getCategoryBandwidthToken() {
         return this.workProjectSeries.getKnowledgeDomainBandwidthToken();
     }
 

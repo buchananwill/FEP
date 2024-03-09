@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.Database.Hibernate;
 
 
-import com.futuredyme.Data.Generic.Scheduling.Series.Project.KnowledgeDomainBandwidthToken;
+import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.BuildMetric;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.QueueTreeNode;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectSeriesMetric;
@@ -116,7 +116,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(InteractionBasedValidation.class)
                 .addAnnotatedClass(KnowledgeDomain.class)
                 .addAnnotatedClass(KnowledgeLevel.class)
-                .addAnnotatedClass(KnowledgeDomainBandwidthToken.class)
+                .addAnnotatedClass(WorkTaskTypeBandwidthToken.class)
                 .addAnnotatedClass(OutcomeBasedValidation.class)
 
                 .addAnnotatedClass(Party.class)
