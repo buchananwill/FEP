@@ -1,7 +1,6 @@
 package com.futuredyme.Data.Generic.Scheduling.Series.Project;
 
 
-import com.futuredyme.Data.Domain.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectSeriesMetric;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Data.Generic.Calendar.Schedule;

@@ -1,6 +1,6 @@
 package com.futuredyme.Data.Domain.EducationScheduling.DataAnalysis;
 
-import com.futuredyme.Data.Domain.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
+import com.futuredyme.Data.Generic.Scheduling.Series.Project.KnowledgeDomainBandwidthToken;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Development.Annotations.SchedulingLogic;

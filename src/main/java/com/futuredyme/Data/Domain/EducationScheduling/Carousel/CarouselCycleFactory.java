@@ -1,7 +1,7 @@
 package com.futuredyme.Data.Domain.EducationScheduling.Carousel;
 
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleWorkerGrouping;
-import com.futuredyme.Data.Domain.EducationScheduling.Cycle.KnowledgeDomainBandwidthToken;
+import com.futuredyme.Data.Generic.Scheduling.Series.Project.KnowledgeDomainBandwidthToken;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.QueueTreeNode;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Data.Generic.Calendar.Schedule;

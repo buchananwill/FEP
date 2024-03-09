@@ -2,6 +2,7 @@ package com.futuredyme.Data.Domain.EducationScheduling.DataAnalysis;
 
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.BoxTools.CycleBoxTessellator;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.*;
+import com.futuredyme.Data.Generic.Scheduling.Series.Project.KnowledgeDomainBandwidthToken;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.*;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;

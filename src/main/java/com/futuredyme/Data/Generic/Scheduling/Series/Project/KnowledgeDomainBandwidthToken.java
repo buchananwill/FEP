@@ -1,6 +1,5 @@
-package com.futuredyme.Data.Domain.EducationScheduling.Cycle;
+package com.futuredyme.Data.Generic.Scheduling.Series.Project;
 
-import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
