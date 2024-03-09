@@ -5,12 +5,17 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.task.TaskExecutor;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Component
 @Profile("multiThreadBuild")
@@ -21,9 +26,16 @@ public class MultiThreadBuildManager {
     public static final Set<Integer> INCLUDE_THESE_YEAR_GROUPS = Set.of(7, 8, 9, 10, 11, 12, 13);
     private final ApplicationContext applicationContext;
 
-    public MultiThreadBuildManager(ApplicationContext applicationContext) {
+    private final ThreadPoolTaskExecutor taskExecutor;
+
+    private final AtomicInteger taskCounter = new AtomicInteger(0);
+
+    public MultiThreadBuildManager(ApplicationContext applicationContext, ThreadPoolTaskExecutor taskExecutor) {
 
         this.applicationContext = applicationContext;
+        this.taskExecutor = taskExecutor;
+        taskExecutor.setApplicationContext(applicationContext);
+//        taskExecutor.setAcceptTasksAfterContextClose(true);
     }
 
 
@@ -34,41 +46,34 @@ public class MultiThreadBuildManager {
      */
     @PostConstruct
     public void buildTimetableFromDatabase() {
-        ExecutorService executor = Executors.newFixedThreadPool(4); // n is the number of threads
-// Submit your tasks
-//        for (int i = 0; i < 1; i++) {
-//
-//        executor.submit(this::run);
-//        }
 
-        this.run();
 
-// Initiates an orderly shutdown in which previously submitted tasks are executed, but no new tasks will be accepted.
-        executor.shutdown();
-
-// Wait for existing tasks to terminate
-        try {
-            if (!executor.awaitTermination(Long.MAX_VALUE, TimeUnit.SECONDS)) {
-                executor.shutdownNow(); // Cancel currently executing tasks
-                // Wait a while for tasks to respond to being cancelled
-                if (!executor.awaitTermination(Long.MAX_VALUE, TimeUnit.SECONDS)) {
-                    System.err.println("Executor did not terminate");
-                }
-            }
-        } catch (InterruptedException ie) {
-            // (Re-)Cancel if current thread also interrupted
-            executor.shutdownNow();
-            // Preserve interrupt status
-            Thread.currentThread().interrupt();
+        // Submit your tasks
+        List<CompletableFuture<Boolean>> completableFutures = new ArrayList<>();
+        for (int i = 0; i < 2; i++) {
+            BuildTimetableFromDatabase buildTimetableFromDatabase = applicationContext.getBean(BuildTimetableFromDatabase.class);
+            CompletableFuture<Boolean> booleanCompletableFuture = taskExecutor.submitCompletable(buildTimetableFromDatabase::buildTimetableFromDatabase);
+            completableFutures.add(booleanCompletableFuture);
         }
 
 
+        completableFutures.forEach(future -> {
+            future.thenApplyAsync(result -> {
+                if (result) {
+                    int get = taskCounter.incrementAndGet();
+                    if (get < 5) {
+                        BuildTimetableFromDatabase buildTimetableFromDatabase = applicationContext.getBean(BuildTimetableFromDatabase.class);
+                        return buildTimetableFromDatabase.buildTimetableFromDatabase();
+                    } else return CompletableFuture.completedFuture(true);
+                } else return CompletableFuture.completedFuture(false);
+            });
+        });
+
 
     }
 
-    public void run() {
-        BuildTimetableFromDatabase buildTimetableFromDatabase = applicationContext.getBean(BuildTimetableFromDatabase.class);
-        buildTimetableFromDatabase.buildTimetableFromDatabase();
-    }
+
+
+
 
 }

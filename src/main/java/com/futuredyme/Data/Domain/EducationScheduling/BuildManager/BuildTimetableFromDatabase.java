@@ -12,6 +12,7 @@ import com.futuredyme.Data.Domain.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Data.Domain.EducationScheduling.Carousel.CarouselCycleFactory;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.*;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.*;
+import com.futuredyme.Data.Domain.EducationScheduling.DataAnalysis.Benchmark;
 import com.futuredyme.Data.Domain.EducationScheduling.DataAnalysis.ResourceMetrics;
 import com.futuredyme.Data.Domain.EducationScheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Calendar.Schedule;
@@ -50,11 +51,15 @@ import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Scope;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.annotation.AsyncResult;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Future;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -130,9 +135,9 @@ public class BuildTimetableFromDatabase {
      * Allocation can now be completed based on static data, persisted from a previous session. <br>
      * Course, the Cycle, and Persons can all now be separately initialised, before finally building the schedule.
      */
-    @Transactional
-    public void buildTimetableFromDatabase() {
-
+    @Transactional(timeout = 1200)
+    public Boolean buildTimetableFromDatabase() {
+        boolean result = false;
         logger.info("Starting buildTimetableFromDatabase");
         try {
 
@@ -150,6 +155,7 @@ public class BuildTimetableFromDatabase {
                 enrollStudents();
                 manuallyCheckProductEnrollments();
                 workProjectSeriesRepository.saveAll(cycleRegistry.getAllLessonCycles());
+                result = true;
             }
 
             buildMetricRepository.saveAndFlush(buildMetric);
@@ -160,6 +166,7 @@ public class BuildTimetableFromDatabase {
             e.printStackTrace();
         } finally {;
         }
+            return result;
     }
 
     private void manuallyCheckProductEnrollments() {
@@ -284,7 +291,7 @@ public class BuildTimetableFromDatabase {
 
         // Generalised Workflow instantiation.
         CycleFactoryBuilder juddCycleFactoryBuilder = new CycleFactoryBuilder(timetableQuery, cycleRegistry, courseCache, schedule);
-        juddCycleFactoryBuilder.setDefaultConstraintSetting(false);
+        juddCycleFactoryBuilder.setDefaultConstraintSetting(true); // Putting back to constraints to see if it can build a timetable still.
 
 
         Groundworks groundworks = getGroundworks(carouselList, juddCycleFactoryBuilder);
@@ -389,10 +396,10 @@ public class BuildTimetableFromDatabase {
                     .toList();
             allSeries.addAll(list);
 
-//            cycleRegistry.getAllLessonCycles().forEach(workProjectSeries -> workProjectSeries.setScheduleAllWorkTaskSeries(this.schedule));
 
-//            Benchmark.benchmarkFacultySizeEfficiency(timetableQuery, cycleRegistry);
-//            Benchmark.peakConcurrencyPerDepartment(cycleRegistry.getRegistrySnapshot(), timetableQuery);
+
+            Benchmark.benchmarkFacultySizeEfficiency(timetableQuery, cycleRegistry);
+            Benchmark.peakConcurrencyPerDepartment(cycleRegistry.getRegistrySnapshot(), timetableQuery);
 
 
         }

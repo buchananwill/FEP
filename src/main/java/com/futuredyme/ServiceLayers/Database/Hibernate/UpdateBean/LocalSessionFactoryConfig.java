@@ -15,6 +15,7 @@ import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.orm.jpa.JpaVendorAdapter;
 import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
+import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.transaction.PlatformTransactionManager;
 
 import javax.sql.DataSource;
@@ -25,6 +26,7 @@ import static com.futuredyme.ServiceLayers.Controllers.Generic.PartyController.U
 
 @Configuration
 @Profile(value = {"update-workshop", UPDATE_ACADEMIC, "multiThreadBuild"})
+@EnableAsync
 public class LocalSessionFactoryConfig {
 
     private static final String DATABASE_URL = System.getenv("DB_URL");
