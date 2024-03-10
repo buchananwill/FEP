@@ -153,9 +153,9 @@ public class RestController {
 
 
 
-    @GetMapping("/class-rooms")
-    public List<ClassRoomDTO> getClassRooms() {
-        return premisesService.getClassRooms();
+    @GetMapping("/premises")
+    public GraphDto<AssetDto> getPremises() {
+        return premisesService.getPremises();
     }
 
     @GetMapping("/all-subjects-contact-time")

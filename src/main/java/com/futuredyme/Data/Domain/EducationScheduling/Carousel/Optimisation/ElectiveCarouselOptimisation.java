@@ -4,13 +4,13 @@ import com.futuredyme.Data.Domain.EducationScheduling.Carousel.Matrix.CarouselEl
 import com.futuredyme.Data.Domain.EducationScheduling.Carousel.Matrix.CarouselMatrix;
 import com.futuredyme.Data.Domain.EducationScheduling.Carousel.Matrix.GraphAffinityCarouselMatrix;
 import com.futuredyme.Data.Generic.CarouselScheduling.*;
-import com.futuredyme.Data.Generic.Roles.UserRole;
+import com.futuredyme.Data.Generic.Roles.Party.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskTypeClosure;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
-import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
+import com.futuredyme.ServiceLayers.Hibernate.Find;
 import com.futuredyme.ServiceLayers.Services.Academic.StudentService;
 import org.hibernate.Session;
 
@@ -18,7 +18,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.ServiceLayers.Database.Hibernate.Create.persistEntityList;
+import static com.futuredyme.ServiceLayers.Hibernate.Create.persistEntityList;
 
 public class ElectiveCarouselOptimisation {
     public static CarouselMatrix<WorkProjectSeriesSchema> convertElectiveRankingsToMatrix(List<CarouselOrder> carouselOrderList, Integer electiveCarouselLength) {

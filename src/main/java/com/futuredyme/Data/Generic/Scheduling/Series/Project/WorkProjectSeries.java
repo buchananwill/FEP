@@ -6,9 +6,9 @@ import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectS
 import com.futuredyme.Data.Generic.Calendar.Schedule;
 import com.futuredyme.Data.Generic.Party.PartyProxy;
 import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
-import com.futuredyme.Data.Generic.Roles.ProviderRole;
-import com.futuredyme.Data.Generic.Roles.ServiceCompetency;
-import com.futuredyme.Data.Generic.Roles.UserRole;
+import com.futuredyme.Data.Generic.Roles.Party.ProviderRole;
+import com.futuredyme.Data.Generic.Roles.Party.ServiceCompetency;
+import com.futuredyme.Data.Generic.Roles.Party.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import com.futuredyme.Data.Generic.Time.CycleSubspanGroup;
@@ -16,7 +16,6 @@ import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSch
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
-import org.hibernate.envers.NotAudited;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDate;

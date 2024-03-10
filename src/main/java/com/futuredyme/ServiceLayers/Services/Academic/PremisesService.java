@@ -1,17 +1,17 @@
 package com.futuredyme.ServiceLayers.Services.Academic;
 
-import com.futuredyme.Data.Generic.Physical.Asset.Asset;
-import com.futuredyme.Data.Generic.Physical.Asset.AssetClosure;
-import com.futuredyme.Data.Generic.Physical.Asset.AssetType;
+import com.futuredyme.Data.Generic.Physical.Asset.*;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
 import com.futuredyme.ServiceLayers.Dto.Academic.ClassRoomDTO;
 import com.futuredyme.Sandbox.JuddGenerators.JuddVenueAssetCreation;
+import com.futuredyme.ServiceLayers.Dto.Generic.AssetDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.GraphDto;
+import com.futuredyme.ServiceLayers.Services.Generic.GraphDtoBuilder;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -22,54 +22,30 @@ import java.util.stream.Collectors;
 public class PremisesService {
 
     private final SessionFactory sessionFactory;
+    private final AssetRepository assetRepository;
+    private final AssetTypeRepository assetTypeRepository;
 
-    public PremisesService(SessionFactory sessionFactory) {
+    public PremisesService(SessionFactory sessionFactory,
+                           AssetRepository assetRepository,
+                           AssetTypeRepository assetTypeRepository) {
         this.sessionFactory = sessionFactory;
+        this.assetRepository = assetRepository;
+        this.assetTypeRepository = assetTypeRepository;
     }
 
-    public List<ClassRoomDTO> getClassRooms() {
-        List<ClassRoomDTO> responseList = new ArrayList<>();
-        try (Session session = sessionFactory.openSession()) {
-            Transaction transaction = session.beginTransaction();
-
-            AssetType classroom = getAssetType(session, AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME);
-
-            AssetType premises = getAssetType(session, AssetTypes.PREMISES_ASSET_TYPE_NAME);
 
 
-            AssetType building = getAssetType(session, AssetTypes.BUILDING_ASSET_TYPE_NAME);
+    public GraphDto<AssetDto> getPremises() {
 
-            AssetType floor = getAssetType(session, AssetTypes.FLOOR_OF_BUILDING_ASSET_TYPE_NAME);
+        AssetType premises = assetTypeRepository.findByName(AssetTypes.PREMISES_ASSET_TYPE_NAME);
 
-            Asset schoolPremises = getAsset(session, JuddVenueAssetCreation.THE_JUDD_SCHOOL);
+        List<AssetType> list = premises.getClosuresAsParent().stream().map(AssetTypeClosure::getChild).toList();
 
-            Map<String, ClassRoomDTO> idToDTOMap = schoolPremises.getAllNodes().stream()
-                    .filter(asset -> asset.getAssetType().equals(classroom))
-                    .map(asset -> new ClassRoomDTO(asset.getId(), asset.getName()))
-                    .collect(Collectors.toMap(
-                            ClassRoomDTO::getUuid,
-                            Function.identity()
-                    ));
-            schoolPremises.getAllNodes().stream()
-                    .filter(asset -> asset.getAssetType().equals(premises))
-                    .forEach(asset -> {
+        List<Asset> byAssetTypeIn = assetRepository.findByAssetTypeIn(list);
 
-                            AssetType groupType = asset.getAssetType();
-                            if (groupType.equals(building)) {
-                                asset.getClosuresAsParent().stream().map(AssetClosure::getChild).filter(asset1 -> asset1.getAssetType().equals(classroom))
-                                        .forEach(asset1 -> idToDTOMap.get(asset1.getId().toString()).setBuilding(asset.getName()));
-                            }
-                            if (groupType.equals(floor)) {
-                                asset.getClosuresAsParent().stream().map(AssetClosure::getChild).filter(asset1 -> asset1.getAssetType().equals(classroom))
-                                        .forEach(asset1 -> idToDTOMap.get(asset1.getId().toString()).setFloor(asset.getName()));
-                            }
+        GraphDtoBuilder<Asset, AssetClosure, AssetDto> ncwGraphDtoBuilder = new GraphDtoBuilder<>();
 
-                    });
-            responseList.addAll(idToDTOMap.values());
-            responseList.sort(Comparator.comparing(ClassRoomDTO::getBuilding).thenComparing(ClassRoomDTO::getName));
-            transaction.commit();
-        };
-        return responseList;
+        return ncwGraphDtoBuilder.getGraphDto(byAssetTypeIn);
     }
 
     public static Asset getAsset(Session session, String assetName) {

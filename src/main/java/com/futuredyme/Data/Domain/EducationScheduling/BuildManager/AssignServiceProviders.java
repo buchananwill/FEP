@@ -7,7 +7,7 @@ import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleTessellatable;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
-import com.futuredyme.Data.Generic.Roles.ProviderRole;
+import com.futuredyme.Data.Generic.Roles.Party.ProviderRole;
 import com.futuredyme.Data.Domain.EducationScheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Time.CycleSubspanJoin;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
@@ -17,7 +17,7 @@ import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomai
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import com.futuredyme.Algorithms.Tessellation.TessellationSolver;
-import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
+import com.futuredyme.ServiceLayers.Hibernate.Find;
 import jakarta.annotation.PostConstruct;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;

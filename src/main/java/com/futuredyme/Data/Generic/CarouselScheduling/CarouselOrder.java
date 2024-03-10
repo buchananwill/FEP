@@ -1,6 +1,6 @@
 package com.futuredyme.Data.Generic.CarouselScheduling;
 
-import com.futuredyme.Data.Generic.Roles.UserRole;
+import com.futuredyme.Data.Generic.Roles.Party.UserRole;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
 

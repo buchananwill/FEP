@@ -3,7 +3,7 @@ package com.futuredyme.Data.Domain.WorkshopScheduling;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskCost;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
-import com.futuredyme.Data.Generic.Roles.ProviderAvailability;
+import com.futuredyme.Data.Generic.Roles.Party.ProviderAvailability;
 
 import java.util.Objects;
 

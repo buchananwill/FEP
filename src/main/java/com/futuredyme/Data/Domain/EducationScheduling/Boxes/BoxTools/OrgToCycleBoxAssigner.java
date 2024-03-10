@@ -1,16 +1,12 @@
 package com.futuredyme.Data.Domain.EducationScheduling.Boxes.BoxTools;
 
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.MultiLayerCycleBox;
-import com.futuredyme.Data.Domain.EducationScheduling.Boxes.SingleLayerCycleBox;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleDomainFactory;
 import com.futuredyme.Data.Domain.EducationScheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Party.Organization;
-import com.futuredyme.Data.Generic.Roles.UserRole;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
-import java.util.*;
 
 public class OrgToCycleBoxAssigner implements OrganizationToBoxAssigner{
 

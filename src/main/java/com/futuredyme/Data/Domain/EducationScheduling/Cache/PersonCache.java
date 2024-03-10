@@ -1,8 +1,8 @@
 package com.futuredyme.Data.Domain.EducationScheduling.Cache;
 
 import com.futuredyme.Data.Generic.Party.Person;
-import com.futuredyme.Data.Generic.Roles.ServiceRequirement;
-import com.futuredyme.Data.Generic.Roles.UserRole;
+import com.futuredyme.Data.Generic.Roles.Party.ServiceRequirement;
+import com.futuredyme.Data.Generic.Roles.Party.UserRole;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.ServiceLayers.Services.Academic.StudentService;
 

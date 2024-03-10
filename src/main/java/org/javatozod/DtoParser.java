@@ -14,7 +14,6 @@ import java.lang.reflect.Field;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -108,7 +107,8 @@ public class DtoParser {
             String selectiveContextListeners = checkFieldsForSelectiveContextListeners(dtoClass);
             if (!selectiveContextListeners.isEmpty()) {
                 tsCode.append(selectiveContextListeners);
-                tsCode.insert(0, Templates.SELECTIVE_LISTENERS_IMPORT);
+                tsCode.insert(0, Templates.IMPORT_SELECTIVE_LISTENERS);
+                tsCode.insert(0, Templates.IMPORT_USE_REF);
             }
 
             writeToFile(schemaName, tsCode.toString());
@@ -142,7 +142,11 @@ public class DtoParser {
                     stringBuilder.append(String.format(Templates.SELECTIVE_LISTENER_TEMPLATE, name, name, name));
                     String normalizedVariableName = Templates.getNormalizedVariableName(name);
                     stringBuilderNormalizer.append(Templates.getNormalizedVariableFunctionCall(name, normalizedVariableName));
-                    exports.append(normalizedVariableName).append(", ");
+                    String refVariableName = Templates.getRefVariableName(name);
+                    String refGenerator = Templates.getRefGenerator(refVariableName, normalizedVariableName);
+                    stringBuilderNormalizer.append(refGenerator);
+                    exports.append(normalizedVariableName).append(", ").append(refVariableName).append(", ");
+
                 }
             }
             stringBuilder.append("\n").append(stringBuilderNormalizer);

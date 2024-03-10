@@ -6,6 +6,8 @@ import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
 import com.futuredyme.Data.Generic.Physical.AttachmentProperties;
 import com.futuredyme.Data.Generic.Physical.Component.Component;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.NotAudited;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,6 +15,7 @@ import java.util.Set;
 
 @Entity
 @Table(name = "asset_component")
+@Audited
 public class AssetComponent implements ClosureNode<AssetComponent, AssetComponentClosure>, LongIdentifiable {
 
     @Transient
@@ -26,6 +29,7 @@ public class AssetComponent implements ClosureNode<AssetComponent, AssetComponen
     private Asset asset;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "component_id", nullable = false)
+    @NotAudited
     private Component component;
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth ASC")

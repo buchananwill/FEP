@@ -19,7 +19,7 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static com.futuredyme.ServiceLayers.Database.Hibernate.Create.persistEntityList;
+import static com.futuredyme.ServiceLayers.Hibernate.Create.persistEntityList;
 
 @Component
 @Profile("init-judd")

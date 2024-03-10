@@ -4,7 +4,6 @@ import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.Data.Generic.MetaData.CircularHierarchyException;
 import com.futuredyme.Data.Generic.Party.Party;
-import com.futuredyme.Data.Generic.Roles.PartyRole;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;

@@ -4,9 +4,9 @@ import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.ServiceLayers.Dto.Generic.KnowledgeLevelDto;
 import com.futuredyme.ServiceLayers.Dto.Generic.ServiceCategoryDto;
-import com.futuredyme.ServiceLayers.Database.Repositories.KnowledgeDomainRepository;
-import com.futuredyme.ServiceLayers.Database.Repositories.KnowledgeLevelRepository;
-import com.futuredyme.ServiceLayers.Database.Repositories.ServiceCategoryRepository;
+import com.futuredyme.ServiceLayers.Repositories.KnowledgeDomainRepository;
+import com.futuredyme.ServiceLayers.Repositories.KnowledgeLevelRepository;
+import com.futuredyme.ServiceLayers.Repositories.ServiceCategoryRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

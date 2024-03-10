@@ -2,9 +2,7 @@ package com.futuredyme.ServiceLayers.Controllers.Academic;
 
 import com.futuredyme.ServiceLayers.Dto.Academic.*;
 
-import com.futuredyme.ServiceLayers.Dto.Generic.NameIdStringTuple;
-import com.futuredyme.ServiceLayers.Dto.Generic.NamedNumberRecord;
-import com.futuredyme.ServiceLayers.Dto.Generic.TabularDTO;
+import com.futuredyme.ServiceLayers.Dto.Generic.*;
 import com.futuredyme.ServiceLayers.Services.Academic.*;
 import com.futuredyme.ServiceLayers.Services.Generic.AuthenticationService;
 import org.springframework.context.annotation.Profile;
@@ -83,9 +81,9 @@ public class RestController {
     }
 
 
-    @PostMapping("/class-rooms")
-    public List<ClassRoomDTO> getClassRooms() {
-        return premisesService.getClassRooms();
+    @GetMapping("/premises")
+    public GraphDto<AssetDto> getPremises() {
+        return premisesService.getPremises();
     }
 
         @GetMapping("/all-subjects-contact-time")

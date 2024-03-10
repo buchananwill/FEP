@@ -6,8 +6,8 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Data.Generic.Calendar.Event;
 import com.futuredyme.Data.Generic.Calendar.EventAttendance;
-import com.futuredyme.Data.Generic.Roles.ProviderAvailability;
-import com.futuredyme.Data.Generic.Roles.ServiceCompetency;
+import com.futuredyme.Data.Generic.Roles.Party.ProviderAvailability;
+import com.futuredyme.Data.Generic.Roles.Party.ServiceCompetency;
 import com.futuredyme.Data.Generic.Time.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Calendar.Schedule;
 

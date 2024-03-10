@@ -3,9 +3,9 @@ package com.futuredyme.Sandbox.CycleWorkshopGenerators;
 
 import com.futuredyme.Data.Generic.Party.Person;
 import com.futuredyme.Data.Generic.Roles.AvailabilityCode;
-import com.futuredyme.Data.Generic.Roles.ProviderAvailability;
-import com.futuredyme.Data.Generic.Roles.ProviderRole;
-import com.futuredyme.Data.Generic.Roles.ServiceCompetency;
+import com.futuredyme.Data.Generic.Roles.Party.ProviderAvailability;
+import com.futuredyme.Data.Generic.Roles.Party.ProviderRole;
+import com.futuredyme.Data.Generic.Roles.Party.ServiceCompetency;
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;

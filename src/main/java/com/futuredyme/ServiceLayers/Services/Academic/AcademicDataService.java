@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.Services.Academic;
 
 import com.futuredyme.Data.Generic.Party.Person;
-import com.futuredyme.Data.Generic.Roles.ProviderRole;
+import com.futuredyme.Data.Generic.Roles.Party.ProviderRole;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;

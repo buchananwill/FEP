@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.Dto.Generic;
 
 import com.futuredyme.Data.Generic.Party.Party;
-import com.futuredyme.Data.Generic.Roles.ProviderRole;
+import com.futuredyme.Data.Generic.Roles.Party.ProviderRole;
 import org.javatozod.GenerateZodSchema;
 
 import java.util.Comparator;

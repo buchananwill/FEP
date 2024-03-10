@@ -1,7 +1,7 @@
 package com.futuredyme.Data.Generic.Services.ProductTypeAttributes;
 
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
-import com.futuredyme.Data.Generic.Roles.ProviderRole;
+import com.futuredyme.Data.Generic.Roles.Party.ProviderRole;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import jakarta.persistence.*;

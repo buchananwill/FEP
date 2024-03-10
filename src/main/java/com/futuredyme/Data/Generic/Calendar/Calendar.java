@@ -1,6 +1,6 @@
 package com.futuredyme.Data.Generic.Calendar;
 
-import com.futuredyme.Data.Generic.Roles.Role;
+import com.futuredyme.Data.Generic.Roles.Party.Role;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 

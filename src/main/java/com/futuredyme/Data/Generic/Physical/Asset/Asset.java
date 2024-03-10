@@ -1,10 +1,14 @@
 package com.futuredyme.Data.Generic.Physical.Asset;
 
+import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.MetaData.Relationships.*;
 import com.futuredyme.Data.Generic.Physical.Product.Product;
+import com.futuredyme.ServiceLayers.Dto.Generic.AssetDto;
 import jakarta.persistence.*;
 import org.hibernate.annotations.NaturalId;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.NotAudited;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -18,11 +22,14 @@ import java.util.*;
 @Entity
 @Table(name = "asset")
 @Inheritance(strategy = InheritanceType.JOINED)
-public class Asset implements ClosureNode<Asset, AssetClosure> {
+@Audited
+public class Asset implements ClosureNode<Asset, AssetClosure>, SelfSerializing<Asset, AssetDto> {
+    @Transient
+    ClosureManager<Asset, AssetClosure> closureManager = new ClosureManager<>(this);
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "product_archetype_id")
+    @NotAudited
     private Product productArchetype;
-
     @Id
     @GeneratedValue
     private Long id;
@@ -31,6 +38,7 @@ public class Asset implements ClosureNode<Asset, AssetClosure> {
     private String assetCode;
     private String name;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @JoinColumn(name = "asset_type_id")
     private AssetType assetType;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "owner_id", nullable = false)
@@ -41,11 +49,19 @@ public class Asset implements ClosureNode<Asset, AssetClosure> {
     @OneToMany(mappedBy = "child", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @OrderBy("depth ASC")
     private List<AssetClosure> closuresAsChild = new ArrayList<>();
-    @Transient
-    ClosureManager<Asset, AssetClosure> closureManager = new ClosureManager<>(this);
-
     @OneToMany(mappedBy = "asset", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<AssetComponent> assetComponents = new LinkedHashSet<>();
+
+    protected Asset() {
+    }
+
+    public Asset(String name, AssetType assetType, Party owner) {
+        this.name = name;
+        this.assetType = assetType;
+        this.owner = owner;
+        closureManager.addRecursiveRelationship();
+        this.assetType.getAssets().add(this);
+    }
 
     public Set<AssetComponent> getAssetComponents() {
         return assetComponents;
@@ -61,16 +77,6 @@ public class Asset implements ClosureNode<Asset, AssetClosure> {
 
     public void setProductArchetype(Product productArchetype) {
         this.productArchetype = productArchetype;
-    }
-
-    protected Asset() {
-    }
-
-    public Asset(String name, AssetType assetType, Party owner) {
-        this.name = name;
-        this.assetType = assetType;
-        this.owner = owner;
-        closureManager.addRecursiveRelationship();
     }
 
     public String getAssetCode() {
@@ -179,5 +185,10 @@ public class Asset implements ClosureNode<Asset, AssetClosure> {
                 assetType +
                 ": '" + name + "'" +
                 '}';
+    }
+
+    @Override
+    public AssetDto convertToDto() {
+        return AssetDto.extract(this);
     }
 }

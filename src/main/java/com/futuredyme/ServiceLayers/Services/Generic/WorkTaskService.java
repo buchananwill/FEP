@@ -1,8 +1,8 @@
 package com.futuredyme.ServiceLayers.Services.Generic;
 
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
-import com.futuredyme.ServiceLayers.Database.Repositories.WorkTaskRepository;
-import com.futuredyme.ServiceLayers.Database.Repositories.WorkTaskTypeRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkTaskRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.ServiceLayers.Dto.Generic.WorkTaskTypeDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

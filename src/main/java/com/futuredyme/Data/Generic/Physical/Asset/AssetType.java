@@ -1,20 +1,24 @@
 package com.futuredyme.Data.Generic.Physical.Asset;
 
-import jakarta.annotation.Nullable;
+import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
+import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
-import java.util.HashSet;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 /**
  * All fields are intended to be immutable after the object is initially constructed (see equals and hashcode).
  * */
 @Entity
 @Table(name = "asset_type", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"name", "is_moveable", "is_consumable"})
+        @UniqueConstraint(columnNames = {"name", "is_moveable"})
 })
-public class AssetType {
+@Audited
+public class AssetType implements ClosureNode<AssetType, AssetTypeClosure> {
+
+    @Transient
+    private final ClosureManager<AssetType, AssetTypeClosure> closureManager = new ClosureManager<>(this);
 
     @Id
     @GeneratedValue
@@ -26,25 +30,92 @@ public class AssetType {
     @Column(name = "is_moveable")
     private boolean isMoveable = true;
 
-    @Column(name = "is_consumable")
-    private boolean isConsumable = false;
+    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("depth asc")
+    private List<AssetTypeClosure> closuresAsParent = new ArrayList<>();
+    @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("depth asc")
+    private List<AssetTypeClosure> closuresAsChild = new ArrayList<>();
+    @OneToMany(mappedBy = "assetType")
+    private Collection<Asset> asset = new ArrayList<>();
 
-    @ManyToOne
-    private AssetType parentType = null;
-
-    @OneToMany(mappedBy = "parentType")
-    private Set<AssetType> childTypes = new HashSet<>();
 
 
-
-    public AssetType() {
+    protected AssetType() {
     }
 
-    public AssetType(String name, Boolean isMoveable, Boolean isConsumable, @Nullable AssetType parentType) {
+    public AssetType(String name, Boolean isMoveable) {
         this.name = name;
         this.isMoveable = isMoveable;
-        this.isConsumable = isConsumable;
-        this.parentType = parentType == null ? this : parentType;
+        closureManager.addRecursiveRelationship();
+    }
+
+    public List<AssetTypeClosure> getClosuresAsParent() {
+        return closuresAsParent;
+    }
+
+    public List<AssetTypeClosure> getClosuresAsChild() {
+        return closuresAsChild;
+    }
+
+    @Override
+    public List<AssetTypeClosure> getAllClosures() {
+        return closureManager.getAllClosures();
+    }
+
+    @Override
+    public AssetTypeClosure attachToClosure(AssetType parent, int depth) {
+        return new AssetTypeClosure(parent, this, depth);
+    }
+
+    @Override
+    public void addClosure(AssetTypeClosure closure) {
+        closureManager.addClosure(closure);
+    }
+
+    @Override
+    public void attachToParent(AssetType parent) {
+        closureManager.attachParent(parent);
+    }
+
+    @Override
+    public List<AssetTypeClosure> detachFromParents() {
+        return closureManager.detachParents();
+    }
+
+    @Override
+    public Set<AssetType> getAllNodes() {
+        return closureManager.getAllNodes();
+    }
+
+    public void setClosuresAsChild(List<AssetTypeClosure> closuresAsChild) {
+        this.closuresAsChild = closuresAsChild;
+    }
+
+    public void setClosuresAsParent(List<AssetTypeClosure> closuresAsParent) {
+        this.closuresAsParent = closuresAsParent;
+    }
+
+    public void setConsumable(Boolean consumable) {
+    }
+
+    @Override
+    public int hashCode() {
+        if (id != null) return Objects.hash(id);
+        else return Objects.hash(name, isMoveable);
+
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof AssetType assetType)) return false;
+        if (id != null && assetType.id != null) return Objects.equals(id, assetType.getId());
+        else return (name.equals(assetType.getName())) && isMoveable == assetType.getMoveable();
+    }
+
+    public Long getId() {
+        return id;
     }
 
     public String getName() {
@@ -55,14 +126,6 @@ public class AssetType {
         this.name = name;
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
     public Boolean getMoveable() {
         return isMoveable;
     }
@@ -71,27 +134,8 @@ public class AssetType {
         isMoveable = moveable;
     }
 
-    public Boolean getConsumable() {
-        return isConsumable;
-    }
-
-    public void setConsumable(Boolean consumable) {
-        isConsumable = consumable;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof AssetType assetType)) return false;
-        if (id != null && assetType.id != null) return Objects.equals(id, assetType.getId());
-        else return (name.equals(assetType.getName()) && isMoveable == assetType.getMoveable() && isConsumable == assetType.getConsumable());
-    }
-
-    @Override
-    public int hashCode() {
-        if (id != null) return Objects.hash(id);
-        else return Objects.hash(name, isMoveable, isConsumable);
-
+    public void setId(Long id) {
+        this.id = id;
     }
 
     @Override
@@ -99,5 +143,13 @@ public class AssetType {
         return "Type{" +
                 "'" + name + '\'' +
                 '}';
+    }
+
+    public Collection<Asset> getAssets() {
+        return asset;
+    }
+
+    public void setAsset(Collection<Asset> asset) {
+        this.asset = asset;
     }
 }

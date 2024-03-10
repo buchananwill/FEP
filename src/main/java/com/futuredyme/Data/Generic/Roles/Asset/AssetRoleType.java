@@ -1,0 +1,149 @@
+package com.futuredyme.Data.Generic.Roles.Asset;
+
+import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
+import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
+import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
+import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
+
+import java.util.*;
+
+@Entity
+@Table(name = "asset_role_type")
+@Audited
+public class AssetRoleType implements LongIdentifiable, ClosureNode<AssetRoleType, AssetRoleTypeClosure> {
+
+    @Transient
+    private final ClosureManager<AssetRoleType, AssetRoleTypeClosure> closureManager = new ClosureManager<>(this);
+    @Column(unique = true)
+    String name = "";
+    @OneToMany(mappedBy = "assetRoleType", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    Set<AssetRole> assetRoles = new HashSet<>();
+    @Id
+    @GeneratedValue
+    private Long id;
+    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("depth asc")
+    private List<AssetRoleTypeClosure> closuresAsParent = new ArrayList<>();
+    @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("depth asc")
+    private List<AssetRoleTypeClosure> closuresAsChild = new ArrayList<>();
+
+    @OneToMany(mappedBy = "assetRoleType", orphanRemoval = true)
+    private Set<WorkTaskAssetRole> workTaskAssetRoles = new LinkedHashSet<>();
+
+    public Set<WorkTaskAssetRole> getWorkTaskAssetRoles() {
+        return workTaskAssetRoles;
+    }
+
+    public void setWorkTaskAssetRoles(Set<WorkTaskAssetRole> workTaskAssetRoles) {
+        this.workTaskAssetRoles = workTaskAssetRoles;
+    }
+
+    public AssetRoleType() {
+    }
+
+    public AssetRoleType(String name) {
+        this.name = name;
+    }
+
+    public List<AssetRoleTypeClosure> getClosuresAsParent() {
+        return closuresAsParent;
+    }
+
+    public List<AssetRoleTypeClosure> getClosuresAsChild() {
+        return closuresAsChild;
+    }
+
+    @Override
+    public List<AssetRoleTypeClosure> getAllClosures() {
+        return closureManager.getAllClosures();
+    }
+
+    @Override
+    public AssetRoleTypeClosure attachToClosure(AssetRoleType parent, int depth) {
+        return new AssetRoleTypeClosure(parent, this, depth);
+    }
+
+    @Override
+    public void addClosure(AssetRoleTypeClosure closure) {
+        closureManager.addClosure(closure);
+    }
+
+    @Override
+    public void attachToParent(AssetRoleType parent) {
+        closureManager.attachParent(parent);
+    }
+
+    @Override
+    public List<AssetRoleTypeClosure> detachFromParents() {
+        return closureManager.detachParents();
+    }
+
+    @Override
+    public Set<AssetRoleType> getAllNodes() {
+        return closureManager.getAllNodes();
+    }
+
+    public void setClosuresAsChild(List<AssetRoleTypeClosure> closuresAsChild) {
+        this.closuresAsChild = closuresAsChild;
+    }
+
+    public void setClosuresAsParent(List<AssetRoleTypeClosure> closuresAsParent) {
+        this.closuresAsParent = closuresAsParent;
+    }
+
+    public Set<AssetRole> getAssetRolesOfType() {
+        return assetRoles;
+    }
+
+    public void setAssetRolesOfType(Set<AssetRole> assetRolesOfTypeInstance) {
+        this.assetRoles = assetRolesOfTypeInstance;
+    }
+
+    @PrePersist
+    public void setGenericName() {
+        if (name.isEmpty()) name = "unnamed role type";
+    }
+
+    @Override
+    public int hashCode() {
+        if (id != null)
+            return Objects.hash(id);
+        else return Objects.hash(name);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof AssetRoleType that)) return false;
+        if (id != null && that.getId() != null)
+            return Objects.equals(id, that.getId());
+        else return Objects.equals(name, that.getName());
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+
+    }
+
+    @Override
+    public String toString() {
+        return "AssetRoleType{" +
+                "'" + name + '\'' +
+                '}';
+    }
+    
+}

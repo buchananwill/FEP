@@ -6,13 +6,13 @@ import com.futuredyme.Data.Generic.Party.Person;
 
 import com.futuredyme.Data.Generic.Physical.Asset.Asset;
 import com.futuredyme.Data.Generic.Physical.Asset.AssetType;
-import com.futuredyme.Data.Generic.Roles.UserRole;
+import com.futuredyme.Data.Generic.Roles.Party.UserRole;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
-import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
+import com.futuredyme.ServiceLayers.Hibernate.Find;
 import org.hibernate.Session;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Profile;
@@ -69,8 +69,8 @@ public class RmUserGenerator implements Consumer<Session> {
         ));
 //        LocalDateTime twoWeeksFromNow = LocalDateTime.now().plusHours(24 * 14);
         LocalDateTime fourWeeksFromNow = LocalDateTime.now().plusHours(24 * 28);
-        AssetType bicycle = new AssetType(WorkshopConstants.BICYCLE, true, false, null);
-        AssetType eBicycle = new AssetType(WorkshopConstants.E_BICYCLE, true, false, null);
+        AssetType bicycle = new AssetType(WorkshopConstants.BICYCLE, true);
+        AssetType eBicycle = new AssetType(WorkshopConstants.E_BICYCLE, true);
         Supplier<AssetType> randomAssetType = () -> {
             Integer nextInt = random.nextInt(0, 10);
             if (nextInt == 0) return eBicycle;

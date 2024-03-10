@@ -1,6 +1,5 @@
 package org.javatozod;
 
-import java.util.Map;
 import java.util.Set;
 
 public class Templates {
@@ -21,7 +20,7 @@ public class Templates {
         }
         """;
 
-     public static final String SELECTIVE_LISTENERS_IMPORT = """
+     public static final String IMPORT_SELECTIVE_LISTENERS = """
      import { useSelectiveContextListenerNumber } from '../../components/selective-context/selective-context-manager-number';
      import { useNormalizeForceRange } from '../../graphing/components/force-attributes-meta-data';
      """;
@@ -42,12 +41,27 @@ public class Templates {
 
      public static final String NORMALIZATION_FUNCTION_CALL = "const %s = useNormalizeForceRange(%s%s); \n";
 
+     public static final String REF_VARIABLE_NAME_TEMPLATE = "%sRef";
+
+     public static final String REF_GENERATOR_TEMPLATE = """
+             const %s = useRef(%s); \n""";
+
+     public static final String IMPORT_USE_REF = "import { useRef } from 'react'; \n";
+
      public static String getNormalizedVariableName(String variable) {
           return String.format(NORMALIZED_VARIABLE_NAME, variable);
      }
      public static String getNormalizedVariableFunctionCall(String variable, String normalizedVariableName) {
           String thirdVariable = NORMALIZATION_EXCEPTIONS.contains(variable) ? ", '" + variable + "'" : "";
           return  String.format(NORMALIZATION_FUNCTION_CALL, normalizedVariableName, variable, thirdVariable);
+     }
+
+     public static String getRefVariableName(String variableName) {
+          return String.format(REF_VARIABLE_NAME_TEMPLATE, variableName);
+     }
+
+     public static String getRefGenerator(String refVariableName, String normalizedVariableName) {
+          return String.format(REF_GENERATOR_TEMPLATE, refVariableName, normalizedVariableName);
      }
 
 

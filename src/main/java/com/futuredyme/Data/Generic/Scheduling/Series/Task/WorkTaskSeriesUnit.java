@@ -3,7 +3,6 @@ package com.futuredyme.Data.Generic.Scheduling.Series.Task;
 
 import com.futuredyme.Data.Generic.Calendar.Schedule;
 import com.futuredyme.Data.Generic.Party.Party;
-import com.futuredyme.Data.Generic.Roles.ProviderRole;
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;

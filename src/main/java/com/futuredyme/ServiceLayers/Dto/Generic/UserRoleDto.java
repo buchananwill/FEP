@@ -1,14 +1,14 @@
 package com.futuredyme.ServiceLayers.Dto.Generic;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.futuredyme.Data.Generic.Roles.UserRole;
+import com.futuredyme.Data.Generic.Roles.Party.UserRole;
 
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * DTO for {@link com.futuredyme.Data.Generic.Roles.UserRole}
+ * DTO for {@link UserRole}
  */
 
 @JsonIgnoreProperties(ignoreUnknown = true)

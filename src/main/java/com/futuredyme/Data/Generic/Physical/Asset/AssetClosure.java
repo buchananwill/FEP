@@ -2,6 +2,7 @@ package com.futuredyme.Data.Generic.Physical.Asset;
 
 import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 import java.util.List;
 
@@ -12,6 +13,7 @@ import java.util.List;
 @Table(name = "asset_closure", uniqueConstraints = {
         @UniqueConstraint(name = "uc_asset_closure", columnNames = {"child_id", "depth"})
 })
+@Audited
 public class AssetClosure implements Closure<Asset, AssetClosure> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)

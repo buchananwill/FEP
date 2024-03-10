@@ -4,6 +4,7 @@ import com.futuredyme.Data.Generic.Physical.Asset.Asset;
 import com.futuredyme.Data.Generic.Physical.Asset.AssetClosure;
 import com.futuredyme.Data.Generic.Physical.Asset.AssetType;
 
+import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
 import org.javatozod.GenerateZodSchema;
 import org.jetbrains.annotations.NotNull;
 
@@ -15,7 +16,7 @@ import java.util.List;
  */
 @GenerateZodSchema
 public record AssetDto(Long id, String name, Long assetTypeId, String assetTypeName, boolean assetTypeIsMoveable,
-                       Long ownerId, Integer distanceFromRoot) implements Serializable {
+                       Long ownerId, Integer distanceFromRoot) implements Serializable, DtoWrapper<Asset, AssetDto> {
 
     @Override
     public String toString() {
@@ -42,5 +43,15 @@ public record AssetDto(Long id, String name, Long assetTypeId, String assetTypeN
                 asset.getOwner().getId(),
                 distanceFromRoot
         );
+    }
+
+    @Override
+    public Long getId() {
+        return id();
+    }
+
+    @Override
+    public AssetDto unWrapDto() {
+        return this;
     }
 }

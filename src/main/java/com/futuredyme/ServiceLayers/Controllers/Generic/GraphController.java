@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.Controllers.Generic;
 
 import com.futuredyme.ServiceLayers.Dto.Generic.GraphDto;
-import com.futuredyme.ServiceLayers.Database.Repositories.WorkTaskTypeRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskTypeClosure;
 import com.futuredyme.ServiceLayers.Services.Generic.GraphDtoBuilder;

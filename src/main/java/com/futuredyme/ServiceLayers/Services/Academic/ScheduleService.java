@@ -10,7 +10,7 @@ import com.futuredyme.Data.Generic.Time.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Time.CycleSubspanJoin;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.ServiceLayers.Dto.Academic.*;
-import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
+import com.futuredyme.ServiceLayers.Hibernate.Find;
 import com.futuredyme.ServiceLayers.Dto.Generic.CellDataAndMetaData;
 import com.futuredyme.ServiceLayers.Dto.Generic.TabularDTO;
 import com.futuredyme.Utils.StringUtils;

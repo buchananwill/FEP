@@ -3,11 +3,13 @@ package com.futuredyme.Data.Generic.Physical.Asset;
 import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
 import com.futuredyme.Data.Generic.Physical.AttachmentProperties;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 import java.util.List;
 
 @Entity
 @Table(name = "asset_component_closure")
+@Audited
 public class AssetComponentClosure implements Closure<AssetComponent, AssetComponentClosure> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)

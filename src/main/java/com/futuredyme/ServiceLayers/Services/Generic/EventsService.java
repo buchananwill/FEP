@@ -2,10 +2,10 @@ package com.futuredyme.ServiceLayers.Services.Generic;
 
 import com.futuredyme.Data.Generic.Calendar.Calendar;
 import com.futuredyme.Data.Generic.Calendar.Event;
-import com.futuredyme.Data.Generic.Roles.ProviderRole;
+import com.futuredyme.Data.Generic.Roles.Party.ProviderRole;
 import com.futuredyme.ServiceLayers.Database.SessionManager;
 import com.futuredyme.ServiceLayers.Dto.Generic.EventDto;
-import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
+import com.futuredyme.ServiceLayers.Hibernate.Find;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.springframework.stereotype.Service;

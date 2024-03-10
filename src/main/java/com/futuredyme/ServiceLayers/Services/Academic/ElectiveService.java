@@ -2,10 +2,10 @@ package com.futuredyme.ServiceLayers.Services.Academic;
 
 import com.futuredyme.ServiceLayers.Dto.Academic.CarouselGroupDto;
 import com.futuredyme.Data.Generic.CarouselScheduling.*;
-import com.futuredyme.Data.Generic.Roles.UserRole;
+import com.futuredyme.Data.Generic.Roles.Party.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.Dto.Academic.*;
-import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
+import com.futuredyme.ServiceLayers.Hibernate.Find;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;

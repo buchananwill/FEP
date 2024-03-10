@@ -1,8 +1,8 @@
 package com.futuredyme.ServiceLayers.Services.Workshop;
 
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
-import com.futuredyme.ServiceLayers.Database.Repositories.WorkTaskTypeRepository;
-import com.futuredyme.ServiceLayers.Database.Hibernate.Find;
+import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
+import com.futuredyme.ServiceLayers.Hibernate.Find;
 import com.futuredyme.ServiceLayers.Dto.Workshop.CycleDto;
 import com.futuredyme.ServiceLayers.Dto.Workshop.CycleSubspanDto;
 import com.futuredyme.ServiceLayers.Dto.Generic.WorkTaskTypeDto;

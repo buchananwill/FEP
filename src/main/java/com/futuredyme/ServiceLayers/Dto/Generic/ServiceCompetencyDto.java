@@ -1,12 +1,12 @@
 package com.futuredyme.ServiceLayers.Dto.Generic;
 
-import com.futuredyme.Data.Generic.Roles.ServiceCompetency;
+import com.futuredyme.Data.Generic.Roles.Party.ServiceCompetency;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
 
 /**
- * DTO for {@link com.futuredyme.Data.Generic.Roles.ServiceCompetency}
+ * DTO for {@link ServiceCompetency}
  */
 @GenerateZodSchema
 public record ServiceCompetencyDto(

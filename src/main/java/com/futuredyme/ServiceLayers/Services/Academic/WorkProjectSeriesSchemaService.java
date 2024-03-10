@@ -10,7 +10,7 @@ import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesSchemaBund
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.Dto.Academic.PartyIdBundleIdTuple;
-import com.futuredyme.ServiceLayers.Database.Repositories.*;
+import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.ServiceLayers.Dto.Generic.WorkProjectSeriesSchemaDto;
 import com.futuredyme.ServiceLayers.Dto.Academic.WorkSeriesBundleDeliveryDto;

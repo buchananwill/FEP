@@ -6,10 +6,9 @@ import com.futuredyme.Data.Generic.MetaData.Types.OrganizationTypeClosure;
 import com.futuredyme.Data.Generic.Party.Organization;
 import com.futuredyme.Data.Generic.Party.OrganizationType;
 import com.futuredyme.Data.Generic.Party.OrganizationTypeRepository;
-import com.futuredyme.ServiceLayers.Database.Repositories.OrganizationRepository;
-import com.futuredyme.ServiceLayers.Database.Repositories.OrganizationTypeClosureRepository;
+import com.futuredyme.ServiceLayers.Repositories.OrganizationRepository;
+import com.futuredyme.ServiceLayers.Repositories.OrganizationTypeClosureRepository;
 import com.futuredyme.ServiceLayers.Dto.Generic.*;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

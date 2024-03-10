@@ -5,14 +5,16 @@ import com.futuredyme.Data.Domain.WorkshopScheduling.ReasonInterface;
 import com.futuredyme.Data.Generic.Calendar.EventReason;
 import com.futuredyme.Data.Generic.MetaData.Enums.AbstractionLevel;
 import com.futuredyme.Data.Generic.Physical.Asset.Asset;
-import com.futuredyme.Data.Generic.Roles.Role;
-import com.futuredyme.Data.Generic.Roles.UserRole;
+import com.futuredyme.Data.Generic.Roles.Party.Role;
+import com.futuredyme.Data.Generic.Roles.Party.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Work.Projects.WorkProject;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
 import java.time.LocalDateTime;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "work_task")
@@ -56,8 +58,16 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
     @JoinColumn(name = "work_project_id")
     private WorkProject workProject;
 
+    @OneToMany(mappedBy = "workTask", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<WorkTaskUtilization> workTaskUtilizations = new LinkedHashSet<>();
 
+    public Set<WorkTaskUtilization> getWorkTaskUtilizations() {
+        return workTaskUtilizations;
+    }
 
+    public void setWorkTaskUtilizations(Set<WorkTaskUtilization> workTaskUtilizations) {
+        this.workTaskUtilizations = workTaskUtilizations;
+    }
 
 
     public WorkTask() {

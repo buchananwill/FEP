@@ -3,6 +3,7 @@ package com.futuredyme.Sandbox.JuddGenerators;
 import com.futuredyme.Data.Generic.Party.OrganizationType;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyRelationshipType;
 import com.futuredyme.Data.Generic.Physical.Asset.AssetType;
+import com.futuredyme.Data.Generic.Physical.Asset.AssetTypeClosure;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.InteractionBasedValidation;
@@ -12,7 +13,7 @@ import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
 import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
 import com.futuredyme.Sandbox.CoreTypes.ServiceConstants;
-import com.futuredyme.ServiceLayers.Database.Hibernate.Create;
+import com.futuredyme.ServiceLayers.Hibernate.Create;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
@@ -49,13 +50,13 @@ public class InitializeTypes {
     private  final PartyRelationshipType YEAR_GROUP_MEMBERSHIP = new PartyRelationshipType(PartyAndRoleTypes.YEAR_GROUP_MEMBERSHIP_TYPE_NAME).setParentType(MEMBERSHIP);
 
     // Asset Type
-    private  final AssetType PREMISES = new AssetType(AssetTypes.PREMISES_ASSET_TYPE_NAME, false, false, null);
-    private  final AssetType LEARNING_SPACE = new AssetType(AssetTypes.LEARNING_SPACE_ASSET_TYPE_NAME, false, false, PREMISES);
-    private  final AssetType CLASS_ROOM = new AssetType(AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME, false, false, LEARNING_SPACE);
+    private  final AssetType PREMISES = new AssetType(AssetTypes.PREMISES_ASSET_TYPE_NAME, false);
+    private  final AssetType LEARNING_SPACE = new AssetType(AssetTypes.LEARNING_SPACE_ASSET_TYPE_NAME, false);
+    private  final AssetType CLASS_ROOM = new AssetType(AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME, false);
     // AssetGroupType
-    private  final AssetType BUILDING = new AssetType(AssetTypes.BUILDING_ASSET_TYPE_NAME, false, false, PREMISES);
-    private  final AssetType FLOOR = new AssetType(AssetTypes.FLOOR_OF_BUILDING_ASSET_TYPE_NAME, false, false, PREMISES);
-    private  final AssetType CAMPUS = new AssetType(AssetTypes.CAMPUS_ASSET_TYPE_NAME, false, false, PREMISES);
+    private  final AssetType BUILDING = new AssetType(AssetTypes.BUILDING_ASSET_TYPE_NAME, false);
+    private  final AssetType FLOOR = new AssetType(AssetTypes.FLOOR_OF_BUILDING_ASSET_TYPE_NAME, false);
+    private  final AssetType CAMPUS = new AssetType(AssetTypes.CAMPUS_ASSET_TYPE_NAME, false);
 
 
     public InitializeTypes(SessionFactory sessionFactory) {
@@ -84,9 +85,23 @@ public class InitializeTypes {
                 session.persist(BUILDING);
                 session.persist(FLOOR);
                 session.persist(CAMPUS);
+
+                BUILDING.attachToParent(PREMISES);
+                FLOOR.attachToParent(PREMISES);
+                LEARNING_SPACE.attachToParent(PREMISES);
+                CAMPUS.attachToParent(PREMISES);
+                CLASS_ROOM.attachToParent(LEARNING_SPACE);
+
+                List<AssetTypeClosure> assetTypeClosures = BUILDING.getAllNodes().stream()
+                        .map(AssetType::getAllClosures)
+                        .flatMap(List::stream)
+                        .distinct()
+                        .toList();
+
+                Create.persistEntityList(session, assetTypeClosures);
+
                 session.persist(MEMBERSHIP);
                 session.persist(YEAR_GROUP_MEMBERSHIP);
-
 
                 session.persist(STUDENT_GROUP);
                 session.persist(YEAR_GROUP);
@@ -150,7 +165,7 @@ public class InitializeTypes {
                 session.persist(pastoralSupport);
 
 
-                // Service Product Types
+                // Work Task Types
                 KnowledgeDomain generalKnowledge = new KnowledgeDomain(GENERAL, secondaryEducation);
                 session.persist(generalKnowledge);
                 knowledgeLevels.clear();
