@@ -5,6 +5,6 @@ import com.futuredyme.Data.Domain.EducationScheduling.Cycle.AllocationCostFuncti
 import java.util.List;
 import java.util.function.Function;
 
-public interface AllocationCostCalculator extends Function<CycleFactory, List<AllocationCostFunction>> {
+public interface CycleFactoryToAllocationCostFunctionListConvertor extends Function<CycleFactory, List<AllocationCostFunction>> {
 
 }

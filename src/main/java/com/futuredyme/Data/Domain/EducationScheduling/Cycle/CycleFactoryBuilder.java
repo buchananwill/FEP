@@ -21,7 +21,7 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
     private final TimetableQuery queryEngine;
     private final ServiceProductCycleCache cycleRegistry;
     private final CycleFactoryRegistry cycleFactoryRegistry = new CycleFactoryRegistry();
-    private final CycleAllocationCalculator allocationCalculator;
+    private final CachedAllocationDataAggregator allocationCalculator;
     private boolean defaultConstraintSetting;
 
     private final Schedule schedule;
@@ -36,7 +36,7 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
         AllocationData allocationData = new AllocationData(cycleRegistry, queryEngine);
         allocationData.setFactoryRegistry(cycleFactoryRegistry)
                 .setCoursePresets(courseCache);
-        allocationCalculator = new CycleAllocationCalculator(allocationData);
+        allocationCalculator = new CachedAllocationDataAggregator(allocationData);
     }
 
     @Override
@@ -123,7 +123,7 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
     }
 
     public void saveCycles(WorkProjectSeriesRepository workProjectSeriesRepository) {
-        workProjectSeriesRepository.saveAll(cycleRegistry.getAllLessonCycles());
+        workProjectSeriesRepository.saveAll(cycleRegistry.getWorkProjectSeriesSet());
     }
 }
 

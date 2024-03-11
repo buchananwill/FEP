@@ -16,18 +16,18 @@ import java.util.stream.Stream;
 
 public class ServiceProductCycleCache {
 
-    private final Map<KnowledgeDomain, Set<WorkProjectSeries>> allLessonCycles = new HashMap<>();
+    private final Map<KnowledgeDomain, Set<WorkProjectSeries>> knowledgeDomainWorkProjectSeriesMap = new HashMap<>();
 
     private final HashMap<KnowledgeDomain, Map<CycleSubspan, Set<WorkProjectSeries>>> exclusionCache = new HashMap<KnowledgeDomain, Map<CycleSubspan, Set<WorkProjectSeries>>>();
 
-    private LessonCyclesSnapshot currentSnapshot;
+    private LessonCyclesSnapshot currentSnapshot = null;
 
-    public Set<WorkProjectSeries> getAllLessonCycles() {
-        return new HashSet<>(allLessonCycles.values().stream().flatMap(Set::stream).toList());
+    public Set<WorkProjectSeries> getWorkProjectSeriesSet() {
+        return new HashSet<>(knowledgeDomainWorkProjectSeriesMap.values().stream().flatMap(Set::stream).toList());
     }
 
     public Stream<WorkProjectSeries> stream(){
-        return getAllLessonCycles().stream();
+        return getWorkProjectSeriesSet().stream();
     }
 
     public synchronized void enrollPersonInCycle(UserRole serviceUser, WorkProjectSeries workProjectSeries) {
@@ -37,10 +37,12 @@ public class ServiceProductCycleCache {
 
 
     public synchronized boolean addEntry(@NotNull WorkProjectSeries workProjectSeries) {
-        KnowledgeDomain subject = workProjectSeries.getSubject();
-        Set<WorkProjectSeries> workProjectSeriesSet = subject !=null ? allLessonCycles.computeIfAbsent(subject, k-> new HashSet<>()) : null;
+        KnowledgeDomain subject = workProjectSeries.getKnowledgeDomain();
+        Set<WorkProjectSeries> workProjectSeriesSet = subject !=null ? knowledgeDomainWorkProjectSeriesMap.computeIfAbsent(subject, k-> new HashSet<>()) : null;
         boolean stateChange = workProjectSeriesSet != null && workProjectSeriesSet.add(workProjectSeries);
-        if (stateChange) currentSnapshot = null;
+        if (stateChange) {
+            currentSnapshot = null;
+        };
         return stateChange;
     }
     public synchronized boolean removeLessonFromCycle(CycleSubspanGroup cycleSubSpanGroup, WorkProjectSeries workProjectSeries) {
@@ -54,7 +56,7 @@ public class ServiceProductCycleCache {
     }
 
     public synchronized boolean addLessonToCycle(CycleSubspanGroup cycleSubSpanGroup, WorkProjectSeries workProjectSeries) {
-        boolean stateChange = workProjectSeries.addProduct(cycleSubSpanGroup);
+        boolean stateChange = workProjectSeries.addTaskSeries(cycleSubSpanGroup);
         if (stateChange) {
             currentSnapshot = null;
             KnowledgeDomain knowledgeDomain = workProjectSeries.getServiceProductCycleSchema().getWorkTaskType().getKnowledgeDomain();
@@ -66,7 +68,7 @@ public class ServiceProductCycleCache {
 
 
     private void addTimetablePeriodToCache(CycleSubspan period, WorkProjectSeries workProjectSeries, HashMap<KnowledgeDomain, Map<CycleSubspan, Set<WorkProjectSeries>>> exclusionCache) {
-        KnowledgeDomain subject = workProjectSeries.getSubject();
+        KnowledgeDomain subject = workProjectSeries.getKnowledgeDomain();
         if (!exclusionCache.containsKey(subject)) exclusionCache.put(subject, new HashMap<>());
         Map<CycleSubspan, Set<WorkProjectSeries>> subjectExclusionCache = exclusionCache.get(subject);
 
@@ -101,8 +103,8 @@ public class ServiceProductCycleCache {
         for (KnowledgeDomain knowledgeDomain : existingSubjectCaches) {
             updatedExclusionCache.put(knowledgeDomain, this.exclusionCache.get(knowledgeDomain));
         }
-        Set<WorkProjectSeries> cyclesNeedingUpdating = getAllLessonCycles().stream()
-                .filter(lessonCycle -> !existingSubjectCaches.contains(lessonCycle.getSubject()))
+        Set<WorkProjectSeries> cyclesNeedingUpdating = getWorkProjectSeriesSet().stream()
+                .filter(lessonCycle -> !existingSubjectCaches.contains(lessonCycle.getKnowledgeDomain()))
                 .collect(Collectors.toSet());
 
         for (WorkProjectSeries workProjectSeries : cyclesNeedingUpdating
@@ -116,8 +118,8 @@ public class ServiceProductCycleCache {
         }
 
         currentSnapshot = new LessonCyclesSnapshot(
-                new HashSet<>(getAllLessonCycles()),
-                new HashMap<>(updatedExclusionCache)
+                new HashSet<>(getWorkProjectSeriesSet()),
+                Collections.unmodifiableMap(knowledgeDomainWorkProjectSeriesMap), new HashMap<>(updatedExclusionCache)
         );
     }
 

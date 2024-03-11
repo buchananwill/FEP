@@ -1,5 +1,7 @@
 package com.futuredyme.Data.Domain.EducationScheduling.Cycle;
 
+import com.futuredyme.Data.Domain.EducationScheduling.Cycle.AllocationCostFunctions.AllocationCostFunction;
+import com.futuredyme.Data.Domain.EducationScheduling.Cycle.AllocationCostFunctions.SubjectConcurrencyLimitFunction;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
@@ -14,14 +16,40 @@ import java.util.stream.Collectors;
 public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
 
     private final Set<WorkProjectSeries> workProjectSeriessSnapshot;
+
+    private final Map<KnowledgeDomain, Set<WorkProjectSeries>> knowledgeDomainSetMap;
     private final Map<KnowledgeDomain, Map<CycleSubspan, Set<WorkProjectSeries>>> exclusionCacheSnapshot;
     private final Map<KnowledgeDomain, Map<CycleSubspanGroup, Set<WorkProjectSeries>>> lessonTimeCycleOverlapCache = new HashMap<>();
 
+    private final Map<KnowledgeDomain, Map<Integer, Map<Integer, SubjectConcurrencyLimitFunction>>> concurrencyLimitTriMap = new HashMap<>();
+
+    @Override
+    public AllocationCostFunction getKnowledgeDomainConcurrencyLimitFunction(KnowledgeDomain knowledgeDomain, int limit, int bandwidth) {
+        Map<Integer, Map<Integer, SubjectConcurrencyLimitFunction>> knowledgeDomainMapValue = getKnowledgeDomainMapValue(concurrencyLimitTriMap, knowledgeDomain);
+        Map<Integer, SubjectConcurrencyLimitFunction> limitMapValue = getLimitMapValue(knowledgeDomainMapValue, limit);
+        return getBandwidthValue(limitMapValue, knowledgeDomain, limit, bandwidth);
+    }
+
+    private Map<Integer, Map<Integer, SubjectConcurrencyLimitFunction>> getKnowledgeDomainMapValue(Map<KnowledgeDomain, Map<Integer, Map<Integer, SubjectConcurrencyLimitFunction>>> concurrencyLimitTriMap, KnowledgeDomain knowledgeDomain) {
+        return concurrencyLimitTriMap.computeIfAbsent(knowledgeDomain, k -> new HashMap<>());
+    }
+
+    private Map<Integer, SubjectConcurrencyLimitFunction> getLimitMapValue(Map<Integer, Map<Integer, SubjectConcurrencyLimitFunction>> limitMap, int limit) {
+        return limitMap.computeIfAbsent(limit, k -> new HashMap<>());
+    }
+
+    private SubjectConcurrencyLimitFunction getBandwidthValue(Map<Integer, SubjectConcurrencyLimitFunction> bandwidthMap, KnowledgeDomain knowledgeDomain, int limit, int bandwidth) {
+        return bandwidthMap.computeIfAbsent(bandwidth, k -> new SubjectConcurrencyLimitFunction(this, knowledgeDomain, limit, bandwidth));
+    }
+
+
+
     public LessonCyclesSnapshot(
             Set<WorkProjectSeries> workProjectSeriessSnapshot,
-            HashMap<KnowledgeDomain, Map<CycleSubspan, Set<WorkProjectSeries>>> exclusionCacheSnapshot
+            Map<KnowledgeDomain, Set<WorkProjectSeries>> knowledgeDomainSetMap, HashMap<KnowledgeDomain, Map<CycleSubspan, Set<WorkProjectSeries>>> exclusionCacheSnapshot
     ) {
         this.workProjectSeriessSnapshot = workProjectSeriessSnapshot;
+        this.knowledgeDomainSetMap = knowledgeDomainSetMap;
         this.exclusionCacheSnapshot = exclusionCacheSnapshot;
     }
 
@@ -31,7 +59,7 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
 
 
     @Override
-    public int getPeakConcurrencyAcrossThisCombinedCycleSubSpan(KnowledgeDomain subject, CycleSubspanGroup cycleSubSpanGroup) {
+    public int getPeakConcurrencyAcrossCycleSubspanGroup(KnowledgeDomain subject, CycleSubspanGroup cycleSubSpanGroup) {
         Optional<Integer> maxConcurrency = cycleSubSpanGroup.streamPeriods()
                 .map(timetablePeriod -> this.getConcurrency(subject, timetablePeriod))
                 .max(Comparator.naturalOrder());
@@ -64,17 +92,23 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
                 .stream().toList();
     }
 
+
+
     @Override
-    public int getConcurrency(KnowledgeDomain subject, CycleSubspan cycleSubSpan) {
+    public int getConcurrency(KnowledgeDomain knowledgeDomain, CycleSubspan cycleSubSpan) {
         Set<WorkTaskTypeBandwidthToken> tokenSet = new HashSet<>();
-        for (WorkProjectSeries lessonCycle : workProjectSeriessSnapshot) {
-            if (lessonCycle.getSubject().equals(subject)) {
-                if (lessonCycle.stream().anyMatch(timetablePeriod2 -> timetablePeriod2.equals(cycleSubSpan))) {
+        Set<WorkProjectSeries> workProjectSeriesSet = getWorkProjectSeriesSet(knowledgeDomain);
+        for (WorkProjectSeries lessonCycle : workProjectSeriesSet) {
+
+                if (lessonCycle.getCycleSubspansCache().contains(cycleSubSpan)) {
                     tokenSet.add(lessonCycle.getKnowledgeDomainBandwidthToken());
                 }
-            }
         }
         return tokenSet.stream().mapToInt(WorkTaskTypeBandwidthToken::getValue).sum();
+    }
+
+    private Set<WorkProjectSeries> getWorkProjectSeriesSet(KnowledgeDomain knowledgeDomain) {
+        return knowledgeDomainSetMap.get(knowledgeDomain);
     }
 
 }

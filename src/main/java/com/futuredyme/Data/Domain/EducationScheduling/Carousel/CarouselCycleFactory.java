@@ -10,7 +10,7 @@ import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import com.futuredyme.Data.Generic.Time.CycleSubspanJoin;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.AbstractCycleBox;
-import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleAllocationCalculator;
+import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CachedAllocationDataAggregator;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.ServiceProductCycleCache;
@@ -389,7 +389,7 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
     }
 
     @Override
-    public void setAllocationCostCalculator(CycleAllocationCalculator allocationCalculator) {
+    public void setAllocationCostCalculator(CachedAllocationDataAggregator allocationCalculator) {
         super.setAllocationCostCalculator(allocationCalculator);
         cycleFactories.forEach(cycleFactory -> cycleFactory.setAllocationCostCalculator(allocationCalculator));
     }

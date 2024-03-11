@@ -2,7 +2,6 @@ package com.futuredyme.Data.Domain.EducationScheduling.Cycle;
 
 import com.futuredyme.Data.Domain.EducationScheduling.Cache.AllocationData;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.AllocationCostFunctions.AllocationCostFunction;
-import com.futuredyme.Data.Domain.EducationScheduling.Cycle.AllocationCostFunctions.SubjectConcurrencyLimitFunction;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.AllocationCostFunctions.DeltaOverlapCostFunction;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.AllocationCostFunctions.PhaseCostFunction;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
@@ -35,11 +34,11 @@ import java.util.List;
 /** Requires constructing with a concrete data source to supply to the cost functions.
  * Applies the specific CycleFactory injected to the active set of CostFunctions and returns the list.
  * */
-public class CycleAllocationCalculator implements AllocationCostCalculator{
+public class CachedAllocationDataAggregator implements CycleFactoryToAllocationCostFunctionListConvertor {
 
     private final AllocationData allocationData;
 
-    public CycleAllocationCalculator(AllocationData registriesWithAllocationData) {
+    public CachedAllocationDataAggregator(AllocationData registriesWithAllocationData) {
         this.allocationData = registriesWithAllocationData;
     }
 
@@ -54,13 +53,17 @@ public class CycleAllocationCalculator implements AllocationCostCalculator{
 
 
         PhaseCostFunction phaseCostFunction = new PhaseCostFunction(cycleFactory, this.allocationData.getTimetableQuery());
-        DeltaOverlapCostFunction deltaOverlapCostFunction = new DeltaOverlapCostFunction(cycleFactory.workProjectSeries, allocationData.getLessonCycles().getRegistrySnapshot(), teachersPerSubject,10D );
-        SubjectConcurrencyLimitFunction subjectConcurrencyLimitFunction = new SubjectConcurrencyLimitFunction(
-                allocationData.getLessonCycles().getRegistrySnapshot(),
-                cycleFactory.workProjectSeries.getSubject(),
+        DeltaOverlapCostFunction deltaOverlapCostFunction = new DeltaOverlapCostFunction(cycleFactory.workProjectSeries, allocationData.getWorkProjectSeriesCache().getRegistrySnapshot(), teachersPerSubject,10D );
+        AllocationCostFunction subjectConcurrencyLimitFunction = allocationData.getWorkProjectSeriesCache().getRegistrySnapshot().getKnowledgeDomainConcurrencyLimitFunction(
+                cycleFactory.getServiceProductCycleSchema().getKnowledgeDomain(),
                 allocationData.getCoursePresets().getBandwidthLimit(cycleFactory.getServiceProductCycleSchema()),
-                cycleFactory.getTotalTaskBandwidth()
-                );
+                cycleFactory.getTotalTaskBandwidth());
+//        SubjectConcurrencyLimitFunction subjectConcurrencyLimitFunction = new SubjectConcurrencyLimitFunction(
+//                allocationData.getLessonCycles().getRegistrySnapshot(),
+//                cycleFactory.workProjectSeries.getKnowledgeDomain(),
+//                allocationData.getCoursePresets().getBandwidthLimit(cycleFactory.getServiceProductCycleSchema()),
+//                cycleFactory.getTotalTaskBandwidth()
+//                );
 
         return List.of(
                 subjectConcurrencyLimitFunction,

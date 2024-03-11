@@ -147,7 +147,7 @@ public class AssignServiceProviders {
                                 .stream()
                                 .map(cycleFactoryCanTessellate -> (CycleTessellatable) cycleFactoryCanTessellate)
                                 .map(CycleTessellatable::getServiceProductSeries)
-                                .forEach(serviceProductSeries -> serviceProductSeries.getServiceProducts().forEach(serviceProduct -> {
+                                .forEach(serviceProductSeries -> serviceProductSeries.getWorkTaskSeriesSetView().forEach(serviceProduct -> {
                                     clearanceList.addAll(serviceProduct.clearDeliveries());
                                 }));
                     }
@@ -162,7 +162,7 @@ public class AssignServiceProviders {
                                 .getContents()
                                 .stream()
                                 .map(cycleFactoryCanTessellate -> (WorkProjectSeries) cycleFactoryCanTessellate)
-                                .forEach(serviceProductSeries -> serviceProductSeries.getServiceProducts().forEach(workTaskSeries -> {
+                                .forEach(serviceProductSeries -> serviceProductSeries.getWorkTaskSeriesSetView().forEach(workTaskSeries -> {
                                     workTaskSeries.setProviderPartyRole(poll);
                                 }));
                     }

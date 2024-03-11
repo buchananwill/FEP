@@ -36,14 +36,14 @@ public class CycleTessellatable implements CanTessellate<CycleFactory, CycleWork
         Comparator<CycleWorker> cycleWorkerComparator = Comparator.comparing(CycleWorker::getCycleSubSpan);
         TreeSet<CycleWorker> cycleWorkers = new TreeSet<>(cycleWorkerComparator);
         LinkedHashSet<Worker<CycleFactory, CycleWorkerGrouping>> workers = new LinkedHashSet<>();
-        workProjectSeries.getAllCycleSubspans().stream().map(CycleWorker::new).forEach(cycleWorkers::add);
+        workProjectSeries.getCycleSubspansCache().stream().map(CycleWorker::new).forEach(cycleWorkers::add);
         workers.addAll(cycleWorkers);
         return workers;
     }
 
     @Override
     public int getSize() {
-        return workProjectSeries.getAllCycleSubspans().size();
+        return workProjectSeries.getCycleSubspansCache().size();
     }
 
     @Override

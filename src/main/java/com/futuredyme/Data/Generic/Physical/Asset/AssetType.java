@@ -36,7 +36,7 @@ public class AssetType implements ClosureNode<AssetType, AssetTypeClosure> {
     @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth asc")
     private List<AssetTypeClosure> closuresAsChild = new ArrayList<>();
-    @OneToMany(mappedBy = "assetType")
+    @OneToMany(mappedBy = "assetType", cascade = CascadeType.REMOVE)
     private Collection<Asset> asset = new ArrayList<>();
 
 

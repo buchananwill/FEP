@@ -50,7 +50,7 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
     private final Deque<CycleSubspan> assignedIdealPeriods = new ArrayDeque<>();
     protected final TimetableQuery timetableQuery;
     private AbstractCycleBox boxToConstrainCycle;
-    private CycleAllocationCalculator allocationCostCalculator;
+    private CachedAllocationDataAggregator allocationCostCalculator;
     private List<AllocationCostFunction> allocationCostFunctionList;
     private ResourceMonitor resourceMonitor;
     private boolean costConstraints = true;
@@ -112,7 +112,7 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
     }
 
     private void setIdealPeriods(List<Integer> lessonAllocationTokens) {
-        KnowledgeDomain subject = workProjectSeries.getSubject();
+        KnowledgeDomain subject = workProjectSeries.getKnowledgeDomain();
         AtomicInteger atomicInteger = serviceProductBasisLessonCounterMap.computeIfAbsent(subject, k -> new AtomicInteger());
         for (int idealLessonIndex = 0; idealLessonIndex < lessonAllocationTokens.size(); idealLessonIndex++) {
             idealPeriods.add(timetableQuery.getIdealPeriod(atomicInteger.getAndIncrement()));
@@ -278,7 +278,7 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
     public WorkProjectSeries build() {
         if (!this.workProjectSeries.getCompletedStatus()) {
 
-            if (workProjectSeriesSchema.getDeliveryAllocationsPerCycle() != workProjectSeries.getAllCycleSubspans().size())
+            if (workProjectSeriesSchema.getDeliveryAllocationsPerCycle() != workProjectSeries.getCycleSubspansCache().size())
                 throw new IllegalStateException(
                         "Cannot build " +
                                 this.workProjectSeries +
@@ -380,7 +380,7 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
         this.costConstraints = constraintsActive;
     }
 
-    public void setAllocationCostCalculator(CycleAllocationCalculator allocationCalculator) {
+    public void setAllocationCostCalculator(CachedAllocationDataAggregator allocationCalculator) {
         this.allocationCostCalculator = allocationCalculator;
     }
 

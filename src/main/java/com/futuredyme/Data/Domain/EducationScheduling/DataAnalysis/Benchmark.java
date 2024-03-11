@@ -43,7 +43,7 @@ public class Benchmark {
         ArrayList<TessellationBox<CycleFactory, CycleWorkerGrouping>> masterTeacherBoxList = new ArrayList<>();
 
         Map<KnowledgeDomain, Set<WorkProjectSeries>> groupedCycles = cycleRegistry.stream()
-                .collect(Collectors.groupingBy(WorkProjectSeries::getSubject, Collectors.toSet()
+                .collect(Collectors.groupingBy(WorkProjectSeries::getKnowledgeDomain, Collectors.toSet()
                         )
                 );
 

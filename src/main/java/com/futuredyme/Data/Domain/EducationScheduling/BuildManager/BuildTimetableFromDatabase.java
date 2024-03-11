@@ -151,7 +151,7 @@ public class BuildTimetableFromDatabase {
             if (buildMetric.getFinalState().equals(Auction.AuctionState.SUCCESS)) {
                 enrollStudents();
                 manuallyCheckProductEnrollments();
-                workProjectSeriesRepository.saveAll(cycleRegistry.getAllLessonCycles());
+                workProjectSeriesRepository.saveAll(cycleRegistry.getWorkProjectSeriesSet());
                 result = true;
             }
 
@@ -167,7 +167,7 @@ public class BuildTimetableFromDatabase {
     }
 
     private void manuallyCheckProductEnrollments() {
-        Map<Party, List<WorkTaskSeriesUnitEnrollment>> collect = cycleRegistry.getAllLessonCycles().stream()
+        Map<Party, List<WorkTaskSeriesUnitEnrollment>> collect = cycleRegistry.getWorkProjectSeriesSet().stream()
                 .map(WorkProjectSeries::getServiceProductCycleEnrollments)
                 .flatMap(List::stream)
                 .map(WorkProjectSeriesEnrollment::getServiceProductEnrollments)
@@ -377,7 +377,7 @@ public class BuildTimetableFromDatabase {
         buildMetric = preComputedQueueProcessor.getBuildMetric();
         buildMetric.setSchedule(schedule);
 
-        Auction.AuctionState auctionState = preComputedQueueProcessor.processTaskBatchQueue(5, 600_000);
+        Auction.AuctionState auctionState = preComputedQueueProcessor.processTaskBatchQueue(5, 30_000);
 
 
 

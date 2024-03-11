@@ -47,7 +47,7 @@ public class DeltaOverlapCostFunction extends AllocationCostFunction {
     private double calculateExclusionIncrease(CycleSubspanGroup prospectiveCycleSubspanGroup) {
 
         Set<WorkProjectSeries> prospectiveOverlaps = subjectConcurrencySnapshot.getCycleOverlaps(
-                workProjectSeries.getSubject(),
+                workProjectSeries.getKnowledgeDomain(),
                 prospectiveCycleSubspanGroup
         );
 
@@ -69,8 +69,8 @@ public class DeltaOverlapCostFunction extends AllocationCostFunction {
     private Collection<WorkProjectSeries> getExistingExclusions(WorkProjectSeries workProjectSeries, SubjectConcurrencySnapshot registrySnapshot) {
 
         Collection<WorkProjectSeries> existingExclusions = new HashSet<>();
-        workProjectSeries.getServiceProducts().forEach(lessonTime -> {
-            Set<WorkProjectSeries> exclusions = registrySnapshot.getCycleOverlaps(workProjectSeries.getSubject(), lessonTime.getCycleSubspanGroup());
+        workProjectSeries.getWorkTaskSeriesSetView().forEach(lessonTime -> {
+            Set<WorkProjectSeries> exclusions = registrySnapshot.getCycleOverlaps(workProjectSeries.getKnowledgeDomain(), lessonTime.getCycleSubspanGroup());
             existingExclusions.addAll(exclusions);
         });
         return existingExclusions;

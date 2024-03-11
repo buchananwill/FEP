@@ -110,13 +110,8 @@ public class WorkProjectSeries {
     @OneToMany(mappedBy = "workProjectSeries", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Set<WorkProjectSeriesMetric> workProjectSeriesMetric = new HashSet<>();
 
-    public Schedule getSchedule() {
-        return schedule;
-    }
-
-    public void setSchedule(Schedule schedule) {
-        this.schedule = schedule;
-    }
+    @Transient
+    private Set<CycleSubspan> cycleSubspanCache = null;
 
     public WorkProjectSeries(WorkProjectSeriesSchema workProjectSeriesSchema, Schedule schedule) {
         if (workProjectSeriesSchema == null) {
@@ -137,15 +132,21 @@ public class WorkProjectSeries {
         // for Hibernate
     }
 
-    /**
-     * Returns a new TreeSet containing the current service products. Cannot be used to modify the ServiceProductSeries.
-     * */
-    public Set<WorkTaskSeries> getServiceProducts() {
-        return new TreeSet<>(workTaskSeries);
+    public Schedule getSchedule() {
+        return schedule;
     }
 
-    private void setServiceProducts(Set<WorkTaskSeries> workTaskSeries) {
-        this.workTaskSeries = workTaskSeries;
+    public void setSchedule(Schedule schedule) {
+        this.schedule = schedule;
+    }
+
+
+    protected Set<WorkTaskSeries> getWorkTaskSeries() {
+        return workTaskSeries;
+    }
+
+    public Set<WorkTaskSeries> getWorkTaskSeriesSetView() {
+        return Collections.unmodifiableSet(workTaskSeries);
     }
 
     public PartyProxy getPartyProxy() {
@@ -154,14 +155,6 @@ public class WorkProjectSeries {
 
     protected void setPartyProxy(PartyProxy partyProxy) {
         this.partyProxy = partyProxy;
-    }
-
-    public ProviderRole getProviderPartyRoleProxy() {
-        return providerRoleProxy;
-    }
-
-    protected void setProviderPartyRoleProxy(ProviderRole providerRoleProxy) {
-        this.providerRoleProxy = providerRoleProxy;
     }
 
     /**
@@ -187,7 +180,8 @@ public class WorkProjectSeries {
         WorkProjectSeries workProjectSeriesCopy = new WorkProjectSeries(this.getServiceProductCycleSchema(), schedule);
         this.workTaskSeries.stream()
                 .map(copyWorkTaskSeries(workProjectSeriesCopy))
-                .forEach(workProjectSeriesCopy.getServiceProducts()::add);
+                .forEach(workProjectSeriesCopy.getWorkTaskSeries()::add);
+        workProjectSeriesCopy.cycleSubspanCache = null;
         workProjectSeriesCopy.setKnowledgeDomainBandwidthToken(this.getKnowledgeDomainBandwidthToken());
         workProjectSeriesCopy.setCompletedStatus(this.completedStatus);
         return workProjectSeriesCopy;
@@ -202,21 +196,18 @@ public class WorkProjectSeries {
         return this.workTaskTypeBandwidthToken;
     }
 
+    public ProviderRole getProviderPartyRoleProxy() {
+        return providerRoleProxy;
+    }
+
+    protected void setProviderPartyRoleProxy(ProviderRole providerRoleProxy) {
+        this.providerRoleProxy = providerRoleProxy;
+    }
+
     public void setKnowledgeDomainBandwidthToken(WorkTaskTypeBandwidthToken workTaskTypeBandwidthToken) {
         this.workTaskTypeBandwidthToken = workTaskTypeBandwidthToken;
     }
 
-//    public void setScheduleAllWorkTaskSeries(Schedule schedule) {
-//
-//        if (!workTaskSeries.isEmpty()){
-//            Set<WorkTaskSeries> updatedWorkTaskSeriesList = new HashSet<>();
-//            workTaskSeries.forEach(workTaskSeries -> {
-////                workTaskSeries.setSchedule(schedule);
-//                updatedWorkTaskSeriesList.add(workTaskSeries);
-//            });
-//            this.setServiceProducts(updatedWorkTaskSeriesList);
-//        }
-//    }
 
     public List<WorkProjectSeriesEnrollment> getServiceProductCycleEnrollments() {
         return workProjectSeriesEnrollments;
@@ -234,21 +225,25 @@ public class WorkProjectSeries {
         return workTaskSeries.stream().sorted().map(WorkTaskSeries::getCycleSubspanGroup).flatMap(CycleSubspanGroup::streamPeriods);
     }
 
-    public boolean addProduct(CycleSubspanGroup cycleSubSpanGroup) {
-        Set<CycleSubspan> allPeriodsCurrent = getAllCycleSubspans();
+    public boolean addTaskSeries(CycleSubspanGroup cycleSubSpanGroup) {
+        Set<CycleSubspan> allPeriodsCurrent = getCycleSubspansCache();
         if (cycleSubSpanGroup.streamPeriods().anyMatch(allPeriodsCurrent::contains)) return false;
         this.workTaskSeries.add(new WorkTaskSeries(cycleSubSpanGroup, providerRoleProxy, this));
+        cycleSubspanCache = null;
         return true;
     }
 
-    public Set<CycleSubspan> getAllCycleSubspans() {
-        return workTaskSeries.stream().sorted()
-                .map(WorkTaskSeries::getCycleSubspans)
-                .flatMap(Set::stream)
-                .collect(Collectors.toCollection(TreeSet::new));
+    public Set<CycleSubspan> getCycleSubspansCache() {
+        if (this.cycleSubspanCache == null) {
+            this.cycleSubspanCache = workTaskSeries.stream()
+                    .map(WorkTaskSeries::getCycleSubspans)
+                    .flatMap(Set::stream)
+                    .collect(Collectors.toSet());
+        }
+        return cycleSubspanCache;
     }
 
-    public void addProduct(WorkTaskSeries workTaskSeries) {
+    public void addTaskSeries(WorkTaskSeries workTaskSeries) {
         this.workTaskSeries.add(workTaskSeries);
     }
 
@@ -257,7 +252,14 @@ public class WorkProjectSeries {
     }
 
     public int getSize() {
-        return getAllCycleSubspans().size();
+        return getCycleSubspansCache().size();
+    }
+
+    public Set<CycleSubspan> getCycleSubspansTreeSet() {
+        return workTaskSeries.stream().sorted()
+                .map(WorkTaskSeries::getCycleSubspans)
+                .flatMap(Set::stream)
+                .collect(Collectors.toCollection(TreeSet::new));
     }
 
     public boolean getCompletedStatus() {
@@ -268,7 +270,7 @@ public class WorkProjectSeries {
         this.completedStatus = buildStatus;
     }
 
-    public KnowledgeDomain getSubject() {
+    public KnowledgeDomain getKnowledgeDomain() {
         return workProjectSeriesSchema.getWorkTaskType().getKnowledgeDomain();
     }
 

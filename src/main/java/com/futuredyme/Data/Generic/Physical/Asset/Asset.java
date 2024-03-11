@@ -40,7 +40,7 @@ public class Asset implements ClosureNode<Asset, AssetClosure>, SelfSerializing<
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "asset_type_id")
     private AssetType assetType;
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "owner_id", nullable = false)
     private Party owner;
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)

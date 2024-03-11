@@ -70,7 +70,7 @@ public class AllocationData {
         return this;
     }
 
-    public ServiceProductCycleCache getLessonCycles() {
+    public ServiceProductCycleCache getWorkProjectSeriesCache() {
         return lessonCycles;
     }
 

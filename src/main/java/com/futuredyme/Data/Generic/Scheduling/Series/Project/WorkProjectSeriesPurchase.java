@@ -59,7 +59,7 @@ public class WorkProjectSeriesPurchase implements LongIdentifiable {
 
     protected void setUserPartyRole(UserRole userRole) {
         this.userRole = userRole;
-        workProjectSeries.getServiceProducts().forEach(serviceProduct -> {
+        workProjectSeries.getWorkTaskSeriesSetView().forEach(serviceProduct -> {
                     serviceProduct.getCycleSubspanGroup().getCycleSubSpans().forEach(cycleSubspan -> workProjectPurchases.add(
                                     new WorkTaskSeriesUnitPurchase(
                                             this,

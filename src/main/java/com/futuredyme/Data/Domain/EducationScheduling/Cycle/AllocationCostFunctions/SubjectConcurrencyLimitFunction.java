@@ -5,11 +5,16 @@ import com.futuredyme.Data.Generic.Time.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class SubjectConcurrencyLimitFunction extends AllocationCostFunction{
     private final SubjectConcurrencySnapshot concurrencySnapshot;
     private final KnowledgeDomain knowledgeDomain;
     private final int limit;
     private final int bandwidth;
+
+    private final Map<CycleSubspanGroup, Double> currentCostCache = new HashMap<>();
 
     public SubjectConcurrencyLimitFunction(SubjectConcurrencySnapshot concurrencySnapshot, KnowledgeDomain knowledgeDomain, int limit, int bandwidth) {
         this.concurrencySnapshot = concurrencySnapshot;
@@ -21,7 +26,11 @@ public class SubjectConcurrencyLimitFunction extends AllocationCostFunction{
     @SchedulingLogic.SchedulingConstraint("Hard: limits total concurrency per AcademicSubject per CycleSubSpan.")
     @Override
     public Double apply(CycleSubspanGroup cycleSubSpanGroup) {
-        int existingConcurrency = concurrencySnapshot.getPeakConcurrencyAcrossThisCombinedCycleSubSpan(knowledgeDomain, cycleSubSpanGroup);
+        return currentCostCache.computeIfAbsent(cycleSubSpanGroup, this::costComputation);
+    }
+
+    private double costComputation(CycleSubspanGroup cycleSubSpanGroup) {
+        int existingConcurrency = concurrencySnapshot.getPeakConcurrencyAcrossCycleSubspanGroup(knowledgeDomain, cycleSubSpanGroup);
         return existingConcurrency + bandwidth > limit ? Double.POSITIVE_INFINITY : limit - existingConcurrency;
     }
 }
