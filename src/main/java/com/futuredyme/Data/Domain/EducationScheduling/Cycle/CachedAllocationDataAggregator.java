@@ -4,6 +4,7 @@ import com.futuredyme.Data.Domain.EducationScheduling.Cache.AllocationData;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.AllocationCostFunctions.AllocationCostFunction;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.AllocationCostFunctions.DeltaOverlapCostFunction;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.AllocationCostFunctions.PhaseCostFunction;
+import com.futuredyme.Data.Domain.EducationScheduling.Cycle.AllocationCostFunctions.SubjectConcurrencyLimitFunction;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 
@@ -54,16 +55,11 @@ public class CachedAllocationDataAggregator implements CycleFactoryToAllocationC
 
         PhaseCostFunction phaseCostFunction = new PhaseCostFunction(cycleFactory, this.allocationData.getTimetableQuery());
         DeltaOverlapCostFunction deltaOverlapCostFunction = new DeltaOverlapCostFunction(cycleFactory.workProjectSeries, allocationData.getWorkProjectSeriesCache().getRegistrySnapshot(), teachersPerSubject,10D );
-        AllocationCostFunction subjectConcurrencyLimitFunction = allocationData.getWorkProjectSeriesCache().getRegistrySnapshot().getKnowledgeDomainConcurrencyLimitFunction(
+        SubjectConcurrencyLimitFunction subjectConcurrencyLimitFunction = allocationData.getWorkProjectSeriesCache().getRegistrySnapshot().getKnowledgeDomainConcurrencyLimitFunction(
                 cycleFactory.getServiceProductCycleSchema().getKnowledgeDomain(),
-                allocationData.getCoursePresets().getBandwidthLimit(cycleFactory.getServiceProductCycleSchema()),
+                allocationData.getBandwidthLimit(cycleFactory.getServiceProductCycleSchema()),
                 cycleFactory.getTotalTaskBandwidth());
-//        SubjectConcurrencyLimitFunction subjectConcurrencyLimitFunction = new SubjectConcurrencyLimitFunction(
-//                allocationData.getLessonCycles().getRegistrySnapshot(),
-//                cycleFactory.workProjectSeries.getKnowledgeDomain(),
-//                allocationData.getCoursePresets().getBandwidthLimit(cycleFactory.getServiceProductCycleSchema()),
-//                cycleFactory.getTotalTaskBandwidth()
-//                );
+
 
         return List.of(
                 subjectConcurrencyLimitFunction,

@@ -1,10 +1,11 @@
 package com.futuredyme.Data.Domain.EducationScheduling.Cache;
 
-import com.futuredyme.Data.Domain.EducationScheduling.Boxes.BoxTools.CycleBoxCache;
+import com.futuredyme.Data.Domain.EducationScheduling.BuildManager.WorkProjectSeriesSchemaBandwidthLimitSource;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleFactoryRegistry;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.ServiceProductCycleCache;
 import com.futuredyme.Data.Domain.EducationScheduling.BuildManager.CourseCache;
 import com.futuredyme.Data.Domain.EducationScheduling.Functions.TimetableQuery;
+import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 
 /*
  * AllocationData Class Review:
@@ -42,25 +43,31 @@ import com.futuredyme.Data.Domain.EducationScheduling.Functions.TimetableQuery;
  */
 
 
-public class AllocationData {
+public class AllocationData implements AllocationParameters, AllocationLiveData {
 
     private CourseCache courseCache;
     private ServiceProductCycleCache lessonCycles;
     private PersonCache personCache;
-    private CycleBoxCache cycleBoxCache;
     private TimetableQuery timetableQuery;
     private CycleFactoryRegistry cycleFactoryRegistry;
 
-    public AllocationData(ServiceProductCycleCache lessonCycles, TimetableQuery timetableQuery) {
+    private final WorkProjectSeriesSchemaBandwidthLimitSource bandwidthLimitSource;
+
+    public AllocationData(ServiceProductCycleCache lessonCycles, TimetableQuery timetableQuery, WorkProjectSeriesSchemaBandwidthLimitSource bandwidthLimitSource) {
+        this.bandwidthLimitSource = bandwidthLimitSource;
         setLessonCycles(lessonCycles);
         setTimetableQuery(timetableQuery);
     }
 
+    public void setLessonCycles(ServiceProductCycleCache lessonCycles) {
+        this.lessonCycles = lessonCycles;
+    }
 
     public void setStudents(PersonCache personCache) {
         this.personCache = personCache;
     }
 
+    @Override
     public CourseCache getCoursePresets() {
         return courseCache;
     }
@@ -70,32 +77,12 @@ public class AllocationData {
         return this;
     }
 
-    public ServiceProductCycleCache getWorkProjectSeriesCache() {
-        return lessonCycles;
-    }
-
-
-
+    @Override
     public PersonCache getStudentRegistry() {
         return personCache;
     }
 
-    public void setStudentRegistry(PersonCache personCache) {
-        this.personCache = personCache;
-    }
-
-    public CycleBoxCache getCycleBoxRegistry() {
-        return cycleBoxCache;
-    }
-
-    public void setCycleBoxRegistry(CycleBoxCache cycleBoxCache) {
-        this.cycleBoxCache = cycleBoxCache;
-    }
-
-    public void setLessonCycles(ServiceProductCycleCache lessonCycles) {
-        this.lessonCycles = lessonCycles;
-    }
-
+    @Override
     public TimetableQuery getTimetableQuery() {
         return timetableQuery;
     }
@@ -104,6 +91,14 @@ public class AllocationData {
         this.timetableQuery = timetableQuery;
     }
 
+    @Override
+    public ServiceProductCycleCache getWorkProjectSeriesCache() {
+        return lessonCycles;
+    }
+
+
+
+    @Override
     public CycleFactoryRegistry getFactoryRegistry() {
         return cycleFactoryRegistry;
     }
@@ -111,5 +106,10 @@ public class AllocationData {
     public AllocationData setFactoryRegistry(CycleFactoryRegistry cycleFactoryRegistry) {
         this.cycleFactoryRegistry = cycleFactoryRegistry;
         return this;
+    }
+
+    @Override
+    public int getBandwidthLimit(WorkProjectSeriesSchema workProjectSeriesSchema) {
+        return bandwidthLimitSource.getBandwidthLimit(workProjectSeriesSchema);
     }
 }

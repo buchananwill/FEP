@@ -7,7 +7,7 @@ import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel
 import java.util.List;
 import java.util.Set;
 
-public interface CourseCache {
+public interface CourseCache extends WorkProjectSeriesSchemaBandwidthLimitSource {
 
     WorkProjectSeriesSchema getCourse(KnowledgeLevel knowledgeLevel, String subjectName);
 
@@ -18,8 +18,6 @@ public interface CourseCache {
     Set<WorkProjectSeriesSchema> getOptionalCourses(KnowledgeLevel knowledgeLevel);
 
     List<Integer> getCarouselLessonAllocation(KnowledgeLevel yearGroupProductCategory);
-
-    int getBandwidthLimit(WorkProjectSeriesSchema workProjectSeriesSchema);
 
     Set<KnowledgeDomain> getAllSubjects();
 

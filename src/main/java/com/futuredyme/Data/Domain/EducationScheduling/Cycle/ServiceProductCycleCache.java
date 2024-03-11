@@ -46,7 +46,7 @@ public class ServiceProductCycleCache {
         return stateChange;
     }
     public synchronized boolean removeLessonFromCycle(CycleSubspanGroup cycleSubSpanGroup, WorkProjectSeries workProjectSeries) {
-        boolean stateChange = workProjectSeries.removeProduct(cycleSubSpanGroup);
+        boolean stateChange = workProjectSeries.removeWorkTaskSeries(cycleSubSpanGroup);
         if (stateChange) {
             currentSnapshot = null;
             KnowledgeDomain knowledgeDomain = workProjectSeries.getServiceProductCycleSchema().getWorkTaskType().getKnowledgeDomain();

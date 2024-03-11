@@ -33,7 +33,7 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
         this.queryEngine = schoolTimetableModel;
         this.cycleRegistry = cycleRegistry;
         this.schedule = schedule;
-        AllocationData allocationData = new AllocationData(cycleRegistry, queryEngine);
+        AllocationData allocationData = new AllocationData(cycleRegistry, queryEngine, courseCache);
         allocationData.setFactoryRegistry(cycleFactoryRegistry)
                 .setCoursePresets(courseCache);
         allocationCalculator = new CachedAllocationDataAggregator(allocationData);

@@ -4,16 +4,17 @@ package com.futuredyme.Data.Generic.Scheduling.Series.Project;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectSeriesMetric;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Data.Generic.Calendar.Schedule;
-import com.futuredyme.Data.Generic.Party.PartyProxy;
 import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
+import com.futuredyme.Data.Generic.Party.PartyProxy;
 import com.futuredyme.Data.Generic.Roles.Party.ProviderRole;
 import com.futuredyme.Data.Generic.Roles.Party.ServiceCompetency;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole;
+import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeries;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import com.futuredyme.Data.Generic.Time.CycleSubspanGroup;
-import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Time.CycleSubspanJoin;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
@@ -157,16 +158,6 @@ public class WorkProjectSeries {
         this.partyProxy = partyProxy;
     }
 
-    /**
-     * Currently copies all the data - should it leave behind the relationships?
-     * */
-    public WorkProjectSeries shallowCopyThisCycle() {
-        WorkProjectSeries workProjectSeries = new WorkProjectSeries(this.getServiceProductCycleSchema(), schedule);
-        workProjectSeries.workTaskSeries = this.workTaskSeries;
-        workProjectSeries.workProjectSeriesEnrollments = this.workProjectSeriesEnrollments;
-        workProjectSeries.completedStatus = this.completedStatus;
-        return workProjectSeries;
-    }
 
     public WorkProjectSeriesSchema getServiceProductCycleSchema() {
         return this.workProjectSeriesSchema;
@@ -200,10 +191,6 @@ public class WorkProjectSeries {
         return providerRoleProxy;
     }
 
-    protected void setProviderPartyRoleProxy(ProviderRole providerRoleProxy) {
-        this.providerRoleProxy = providerRoleProxy;
-    }
-
     public void setKnowledgeDomainBandwidthToken(WorkTaskTypeBandwidthToken workTaskTypeBandwidthToken) {
         this.workTaskTypeBandwidthToken = workTaskTypeBandwidthToken;
     }
@@ -211,10 +198,6 @@ public class WorkProjectSeries {
 
     public List<WorkProjectSeriesEnrollment> getServiceProductCycleEnrollments() {
         return workProjectSeriesEnrollments;
-    }
-
-    protected void setServiceProductCycleEnrollments(List<WorkProjectSeriesEnrollment> workProjectSeriesEnrollments) {
-        this.workProjectSeriesEnrollments = workProjectSeriesEnrollments;
     }
 
     public void setCourse(WorkProjectSeriesSchema workProjectSeriesSchema) {
@@ -227,7 +210,9 @@ public class WorkProjectSeries {
 
     public boolean addTaskSeries(CycleSubspanGroup cycleSubSpanGroup) {
         Set<CycleSubspan> allPeriodsCurrent = getCycleSubspansCache();
-        if (cycleSubSpanGroup.streamPeriods().anyMatch(allPeriodsCurrent::contains)) return false;
+        for (CycleSubspanJoin cycleSubspanJoin : cycleSubSpanGroup.getCycleSubspanJoins()) {
+            if (allPeriodsCurrent.contains(cycleSubspanJoin.getCycleSubspan())) return false;
+        }
         this.workTaskSeries.add(new WorkTaskSeries(cycleSubSpanGroup, providerRoleProxy, this));
         cycleSubspanCache = null;
         return true;
@@ -243,12 +228,12 @@ public class WorkProjectSeries {
         return cycleSubspanCache;
     }
 
-    public void addTaskSeries(WorkTaskSeries workTaskSeries) {
-        this.workTaskSeries.add(workTaskSeries);
-    }
-
-    public boolean removeProduct(CycleSubspanGroup cycleSubSpanGroup) {
-        return this.workTaskSeries.removeIf(product -> product.getCycleSubspanGroup().equals(cycleSubSpanGroup));
+    public boolean removeWorkTaskSeries(CycleSubspanGroup cycleSubSpanGroup) {
+        boolean removed = this.workTaskSeries.removeIf(product -> product.getCycleSubspanGroup().equals(cycleSubSpanGroup));
+        if (removed) {
+            cycleSubspanCache = null;
+        }
+        return removed;
     }
 
     public int getSize() {

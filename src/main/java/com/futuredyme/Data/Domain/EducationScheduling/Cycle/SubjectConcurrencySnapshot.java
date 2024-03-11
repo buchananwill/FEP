@@ -1,6 +1,7 @@
 package com.futuredyme.Data.Domain.EducationScheduling.Cycle;
 
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.AllocationCostFunctions.AllocationCostFunction;
+import com.futuredyme.Data.Domain.EducationScheduling.Cycle.AllocationCostFunctions.SubjectConcurrencyLimitFunction;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Data.Generic.Time.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
@@ -10,7 +11,7 @@ import java.util.List;
 import java.util.Set;
 
 public interface SubjectConcurrencySnapshot {
-    AllocationCostFunction getKnowledgeDomainConcurrencyLimitFunction(KnowledgeDomain knowledgeDomain, int limit, int bandwidth);
+    SubjectConcurrencyLimitFunction getKnowledgeDomainConcurrencyLimitFunction(KnowledgeDomain knowledgeDomain, int limit, int bandwidth);
 
     int getPeakConcurrencyAcrossCycleSubspanGroup(KnowledgeDomain subject, CycleSubspanGroup cycleSubSpanGroup);
 

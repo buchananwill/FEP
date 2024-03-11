@@ -8,6 +8,9 @@ import com.futuredyme.Development.Annotations.SchedulingLogic;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * TODO Replace this with a WorkTaskTypeConcurrencyLimit Function
+ * */
 public class SubjectConcurrencyLimitFunction extends AllocationCostFunction{
     private final SubjectConcurrencySnapshot concurrencySnapshot;
     private final KnowledgeDomain knowledgeDomain;

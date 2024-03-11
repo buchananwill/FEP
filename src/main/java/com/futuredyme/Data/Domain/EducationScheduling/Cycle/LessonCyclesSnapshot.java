@@ -1,6 +1,5 @@
 package com.futuredyme.Data.Domain.EducationScheduling.Cycle;
 
-import com.futuredyme.Data.Domain.EducationScheduling.Cycle.AllocationCostFunctions.AllocationCostFunction;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.AllocationCostFunctions.SubjectConcurrencyLimitFunction;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
@@ -24,7 +23,7 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
     private final Map<KnowledgeDomain, Map<Integer, Map<Integer, SubjectConcurrencyLimitFunction>>> concurrencyLimitTriMap = new HashMap<>();
 
     @Override
-    public AllocationCostFunction getKnowledgeDomainConcurrencyLimitFunction(KnowledgeDomain knowledgeDomain, int limit, int bandwidth) {
+    public SubjectConcurrencyLimitFunction getKnowledgeDomainConcurrencyLimitFunction(KnowledgeDomain knowledgeDomain, int limit, int bandwidth) {
         Map<Integer, Map<Integer, SubjectConcurrencyLimitFunction>> knowledgeDomainMapValue = getKnowledgeDomainMapValue(concurrencyLimitTriMap, knowledgeDomain);
         Map<Integer, SubjectConcurrencyLimitFunction> limitMapValue = getLimitMapValue(knowledgeDomainMapValue, limit);
         return getBandwidthValue(limitMapValue, knowledgeDomain, limit, bandwidth);

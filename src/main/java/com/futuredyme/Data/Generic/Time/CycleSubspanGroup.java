@@ -24,7 +24,7 @@ public class CycleSubspanGroup implements Comparable<CycleSubspanGroup> {
     public static final String CYCLE_SUBSPAN_GROUP = "cycleSubspanGroup";
     @Column(name = "size", nullable = false)
     private Integer size;
-    @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY, mappedBy = "cycleSubspanGroup")
+    @OneToMany(cascade = {CascadeType.ALL}, fetch = FetchType.LAZY, mappedBy = "cycleSubspanGroup")
     private Set<CycleSubspanJoin> cycleSubspanJoins = new HashSet<>();
     @Id
     private Long id; // Generated from the constituent subspans at the moment of this object's instantiation.
