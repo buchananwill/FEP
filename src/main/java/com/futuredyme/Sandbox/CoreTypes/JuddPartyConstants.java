@@ -64,6 +64,8 @@ public class JuddPartyConstants {
         roomsPerSubjectMap.put(AcademicConstants.RS, 5); // 3
     }
 
+
+
     /*
     *
 Here is a list of departments and how many rooms they have.  If a room is too small for a KS3 class I have put it in as 0.5 but smaller KS4 groups can fit in them.

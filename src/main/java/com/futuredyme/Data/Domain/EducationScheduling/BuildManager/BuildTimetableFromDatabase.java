@@ -99,6 +99,8 @@ public class BuildTimetableFromDatabase {
     private final BuildMetricRepository buildMetricRepository;
     private final ScheduleRepository scheduleRepository;
 
+    private WorkProjectSeriesSchemaBandwidthLimitSource workProjectSeriesSchemaBandwidthLimitSource = null;
+
     public BuildTimetableFromDatabase(WorkProjectSeriesRepository workProjectSeriesRepository,
                                       CycleSubspanJoinRepository cycleSubspanJoinRepository,
                                       KnowledgeLevelRepository knowledgeLevelRepository,
@@ -287,7 +289,7 @@ public class BuildTimetableFromDatabase {
 
 
         // Generalised Workflow instantiation.
-        CycleFactoryBuilder juddCycleFactoryBuilder = new CycleFactoryBuilder(timetableQuery, cycleRegistry, courseCache, schedule);
+        CycleFactoryBuilder juddCycleFactoryBuilder = new CycleFactoryBuilder(timetableQuery, cycleRegistry, courseCache, schedule, workProjectSeriesSchemaBandwidthLimitSource);
         juddCycleFactoryBuilder.setDefaultConstraintSetting(true); // Putting back to constraints to see if it can build a timetable still.
 
 
@@ -518,5 +520,9 @@ public class BuildTimetableFromDatabase {
         }
 
         return responseObject;
+    }
+
+    public void setWorkProjectSeriesSchemaBandwidthLimitSource(WorkProjectSeriesSchemaBandwidthLimitSource workProjectSeriesSchemaBandwidthLimitSource) {
+        this.workProjectSeriesSchemaBandwidthLimitSource = workProjectSeriesSchemaBandwidthLimitSource;
     }
 }

@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Domain.EducationScheduling.Cycle;
 
+import com.futuredyme.Data.Domain.EducationScheduling.BuildManager.WorkProjectSeriesSchemaBandwidthLimitSource;
 import com.futuredyme.Data.Generic.Calendar.Schedule;
 import com.futuredyme.Data.Generic.CarouselScheduling.Carousel;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeriesRepository;
@@ -29,11 +30,11 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
     private Map<String, Boolean> specificConstraintSettings = new HashMap<>();
 
 
-    public CycleFactoryBuilder(TimetableQuery schoolTimetableModel, ServiceProductCycleCache cycleRegistry, CourseCache courseCache, @NotNull Schedule schedule) {
+    public CycleFactoryBuilder(TimetableQuery schoolTimetableModel, ServiceProductCycleCache cycleRegistry, CourseCache courseCache, @NotNull Schedule schedule,@NotNull WorkProjectSeriesSchemaBandwidthLimitSource bandwidthLimitSource) {
         this.queryEngine = schoolTimetableModel;
         this.cycleRegistry = cycleRegistry;
         this.schedule = schedule;
-        AllocationData allocationData = new AllocationData(cycleRegistry, queryEngine, courseCache);
+        AllocationData allocationData = new AllocationData(cycleRegistry, queryEngine, bandwidthLimitSource);
         allocationData.setFactoryRegistry(cycleFactoryRegistry)
                 .setCoursePresets(courseCache);
         allocationCalculator = new CachedAllocationDataAggregator(allocationData);
