@@ -178,7 +178,10 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
             }
         }
         CycleSubspanGroup cycleSubSpanGroup = workerGrouping.unboxWorkerGrouping(taskRequest).getCycleSubspanGroup();
-        cyclesRegistry.addLessonToCycle(cycleSubSpanGroup, workProjectSeries);
+        boolean registryCheck = cyclesRegistry.addLessonToCycle(cycleSubSpanGroup, workProjectSeries);
+        if (!registryCheck) {
+            throw new IllegalArgumentException(String.format("Attempted to add overlapping period, %s,  to WorkProjectSeries: %s", workerGrouping, workProjectSeries));
+        }
         removeDomainAvailability(cycleSubSpanGroup);
 
         // TODO SORT OUT FIXED CYCLE CREATION TO AVOID BACK DOOR BUGS.
