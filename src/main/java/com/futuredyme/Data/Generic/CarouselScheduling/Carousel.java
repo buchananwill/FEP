@@ -210,7 +210,7 @@ public class Carousel implements Comparable<Carousel>, Nameable {
         copiedCarousel.setCarouselOrdinal(this.getCarouselOrdinal());
         copiedCarousel.setName(buildName(carouselOrdinal, carouselGroup));
         copiedCarousel.setWorkProjectSeriesSchema(workProjectSeriesSchema.shallowCopy());
-        workProjectSeriesSchema.setName(String.format("Schema for %s", copiedCarousel.getName()));
+        copiedCarousel.getWorkProjectSeriesSchema().setName(String.format("Carousel Schema for %s", copiedCarousel.getName()));
         this.getOptions().forEach(carouselOption -> carouselOption.copyToCarousel(copiedCarousel));
 
 

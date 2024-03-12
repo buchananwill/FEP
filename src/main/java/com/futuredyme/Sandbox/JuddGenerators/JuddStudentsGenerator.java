@@ -153,7 +153,7 @@ public class JuddStudentsGenerator {
             for (int i = 9; i < 14; i++) {
                 if (i == 12)continue;
                 List<UserRole> userRoleList = new ArrayList<>(this.getStudentsInCohort(i));
-                int howMany = i == 9 ? 5 : 4;
+                int howMany = i < 11 ? 5 : 4;
                 Map<UserRole, List<WorkProjectSeriesSchema>> nextElectives = Utils.randomiseElectives(userRoleList, randomElectiveSubjects, this.yearGroupServiceCategoryMap.get(i), howMany, personElectiveRankingMap);
 
             }

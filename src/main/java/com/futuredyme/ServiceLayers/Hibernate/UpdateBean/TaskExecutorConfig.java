@@ -16,10 +16,10 @@ public class TaskExecutorConfig {
         executor.setCorePoolSize(4); // Initial pool size
         executor.setMaxPoolSize(10); // Maximum pool size
         executor.setQueueCapacity(500); // Queue capacity
-        executor.setKeepAliveSeconds(600); // Keep alive seconds for idle threads
+        executor.setKeepAliveSeconds(7200); // Keep alive seconds for idle threads
         executor.setThreadNamePrefix("MyExecutor-");
-//        executor.setAwaitTerminationSeconds(1200);
-//        executor.setWaitForTasksToCompleteOnShutdown(true);
+        executor.setAwaitTerminationSeconds(7200);
+        executor.setWaitForTasksToCompleteOnShutdown(true);
         executor.initialize();
         return executor;
     }

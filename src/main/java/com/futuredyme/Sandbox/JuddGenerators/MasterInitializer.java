@@ -51,7 +51,7 @@ public class MasterInitializer {
         this.juddTeachersGenerator.run();
         this.juddVenueAssetCreation.run();
         this.juddStudentsGenerator.run();
-//        runInit(this.hierarchyTestGenerator);
+        runInit(this.hierarchyTestGenerator);
     }
 
     public void runInit(Consumer<Session> initConsumer) {

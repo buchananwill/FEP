@@ -140,7 +140,7 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
         HashSet<WorkProjectSeriesSchema> optionalCourses = new HashSet<>(yearSubjectCourseMap.get(knowledgeLevel).values());
         Set<WorkProjectSeriesSchema> obligatoryCourses = getObligatoryCourses(knowledgeLevel);
         if (obligatoryCourses != null) optionalCourses.removeAll(obligatoryCourses);
-        Set<String> neverOptional = Set.of(AcademicConstants.GAMES, AcademicConstants.REGISTRATION, AcademicConstants.LEARNING_DEVELOPMENT, AcademicConstants.FORM_PERIOD);
+        Set<String> neverOptional = Set.of(AcademicConstants.GAMES, AcademicConstants.REGISTRATION, AcademicConstants.FORM_PERIOD);
         optionalCourses.removeIf(course -> neverOptional.contains(course.getWorkTaskType().getKnowledgeDomain().getName()));
         return optionalCourses;
     }
@@ -152,12 +152,16 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
         return obligatoryCourses;
     }
 
-    private Set<WorkProjectSeriesSchema> obligatoryGCSECourses(KnowledgeLevel serviceProductGroup) {
+    private Set<WorkProjectSeriesSchema> obligatoryGCSECourses(KnowledgeLevel knowledgeLevel) {
         Set<WorkProjectSeriesSchema> obligatoryCourses = new HashSet<>();
         List<String> subjectNames;
 //        if (serviceProductGroup.getLevelOrdinal() == 9) subjectNames = List.of(AcademicConstants.MATHS, AcademicConstants.PE, AcademicConstants.RS, AcademicConstants.BIOLOGY, AcademicConstants.CHEMISTRY, AcademicConstants.PHYSICS);
-        subjectNames = List.of(ENGLISH, AcademicConstants.MATHS, AcademicConstants.PE, AcademicConstants.RS, AcademicConstants.BIOLOGY, AcademicConstants.CHEMISTRY, AcademicConstants.PHYSICS);
-        subjectNames.forEach(subjectName -> obligatoryCourses.add(yearSubjectCourseMap.get(serviceProductGroup).get(subjectName)));
+        subjectNames = List.of(ENGLISH, AcademicConstants.MATHS, AcademicConstants.PE, AcademicConstants.BIOLOGY, AcademicConstants.CHEMISTRY, AcademicConstants.PHYSICS);
+        if (knowledgeLevel.getLevelOrdinal() == 11) {
+            WorkProjectSeriesSchema rsSchemaObligatoryForYear11 = yearSubjectCourseMap.get(knowledgeLevel).get(RS);
+            obligatoryCourses.add(rsSchemaObligatoryForYear11);
+        }
+        subjectNames.forEach(subjectName -> obligatoryCourses.add(yearSubjectCourseMap.get(knowledgeLevel).get(subjectName)));
         obligatoryCourses.removeIf(Objects::isNull);
         obligatoryCourses.removeIf(course -> course.getWorkTaskType().getKnowledgeDomain().getName().equals(AcademicConstants.GAMES));
         obligatoryCourses.removeIf(course -> course.getWorkTaskType().getKnowledgeDomain().getName().equals(AcademicConstants.REGISTRATION));

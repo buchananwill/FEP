@@ -15,8 +15,11 @@ import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.MATHS;
 public class RandomElectiveSubjects {
     private final CourseCache courseCache;
 
-    private final static Map<String, Integer> GCSEpools = Map.of(
-            AcademicConstants.RS, 174,
+
+    private final Map<String, Integer> GCSEpools = new HashMap<>();
+
+    private final static Map<String, Integer> GCSEpools1 = Map.of(
+            AcademicConstants.RS, 200,
             AcademicConstants.GEOGRAPHY, 127,
             AcademicConstants.GERMAN, 99,
             AcademicConstants.HISTORY, 128,
@@ -26,6 +29,11 @@ public class RandomElectiveSubjects {
             AcademicConstants.MUSIC, 48,
             AcademicConstants.ART, 26,
             AcademicConstants.LATIN, 26
+    );
+    private final static Map<String, Integer> GCSEpools2 = Map.of(
+            AcademicConstants.LEARNING_DEVELOPMENT, 75,
+            AcademicConstants.DRAMA, 25,
+            AcademicConstants.PE_AS_AN_OPTION, 50
     );
 
     private final static Map<String, Integer> ALevelPools1 = Map.of(
@@ -61,6 +69,8 @@ public class RandomElectiveSubjects {
 
     public RandomElectiveSubjects(CourseCache courseCache) {
         this.courseCache = courseCache;
+        this.GCSEpools.putAll(GCSEpools1);
+        this.GCSEpools.putAll(GCSEpools2);
 
     }
 

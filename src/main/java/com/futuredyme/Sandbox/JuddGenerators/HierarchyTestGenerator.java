@@ -105,7 +105,7 @@ public class HierarchyTestGenerator implements Consumer<Session> {
                 List<String> schemaBundleAssignmentList = allRowsAsStringsForSchemas.get(i);
                 String optionalBundleKey = null;
                 if (schemaBundleAssignmentList.size() >= 2) {
-                    for (int bundleAssignment = 1; bundleAssignment < schemaBundleAssignmentList.size() - 2; bundleAssignment++) {
+                    for (int bundleAssignment = 1; bundleAssignment < schemaBundleAssignmentList.size() - 1; bundleAssignment++) {
                         optionalBundleKey = schemaBundleAssignmentList.get(bundleAssignment);
                         if (optionalBundleKey == null) continue;
                         String bundleKey = optionalBundleKey;

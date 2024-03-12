@@ -47,7 +47,7 @@ public class KnowledgeDomainLimitReference {
               "Design and T": 4,
               "Drama": 5,
               "Economics": 3,
-              "English": 5,
+              "English": 7,
               "French": 4,
               "Form Period": 60,
               "Games": 10,
