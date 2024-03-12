@@ -15,7 +15,9 @@ import com.futuredyme.Data.Generic.Roles.Party.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Poi.Xssf.CourseSummaryXlsxWriter;
 import com.futuredyme.Poi.Xssf.OptionsParser;
+import com.futuredyme.Poi.Xssf.XssfReadWrite;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
 import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
@@ -31,6 +33,7 @@ import org.hibernate.Transaction;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
+import java.io.IOException;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
@@ -181,6 +184,18 @@ public class JuddStudentsGenerator {
                 }
 
             }
+        }
+
+        try (Session openSession = sessionFactory.openSession()) {
+            List<WorkProjectSeriesSchema> actuallyAllCourses = openSession.createSelectionQuery("from WorkProjectSeriesSchema ", WorkProjectSeriesSchema.class)
+                    .getResultList();
+            XssfReadWrite xssfReadWrite = XssfReadWrite.openWorkBook("D:\\Coding\\FEP\\Other Resources\\organization hierarchy.xlsx");
+//            actuallyAllCourses.addAll(carouselMap);
+            Map<KnowledgeLevel, List<WorkProjectSeriesSchema>> collect = actuallyAllCourses.stream().collect(Collectors.groupingBy(WorkProjectSeriesSchema::getKnowledgeLevel));
+            CourseSummaryXlsxWriter courseSummaryXlsxWriter = new CourseSummaryXlsxWriter(collect, xssfReadWrite);
+            courseSummaryXlsxWriter.write();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
 
 

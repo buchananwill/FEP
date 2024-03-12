@@ -91,4 +91,11 @@ public class DeliveryAllocation {
     }
 
 
+    public DeliveryAllocation copyTo(WorkProjectSeriesSchema schema) {
+        DeliveryAllocation deliveryAllocation = new DeliveryAllocation();
+        deliveryAllocation.setCount(getCount());
+        deliveryAllocation.setSize(getSize());
+        deliveryAllocation.setCourse(schema);
+        return deliveryAllocation;
+    }
 }

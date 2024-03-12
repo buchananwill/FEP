@@ -90,7 +90,7 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable {
     private WorkTaskType workTaskType;
 
     // TODO Decide a solution to make it easy to transmit new delivery allocations for a size that was previously "undefined"
-    @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = {CascadeType.ALL}, fetch = FetchType.LAZY)
     private List<DeliveryAllocation> deliveryAllocations = new ArrayList<>();
 
     @Column(name = "work_project_bandwidth")
@@ -215,5 +215,17 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable {
 
     public KnowledgeLevel getKnowledgeLevel() {
         return workTaskType.getKnowledgeLevel();
+    }
+
+    public WorkProjectSeriesSchema shallowCopy() {
+        WorkProjectSeriesSchema schema = new WorkProjectSeriesSchema();
+        schema.setName(this.getName() + "(Copy)");
+        schema.setWorkProjectBandwidth(getDefaultSchemaBandwidth());
+        schema.setId(UUID.randomUUID());
+        List<DeliveryAllocation> list = deliveryAllocations.stream().map(devAl -> devAl.copyTo(schema)).toList();
+        schema.getDeliveryAllocations().addAll(list);
+        schema.setUserToProviderRatio(getUserToProviderRatio());
+        schema.setWorkTaskType(getWorkTaskType());
+        return schema;
     }
 }

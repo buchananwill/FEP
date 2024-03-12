@@ -92,23 +92,27 @@ public class HierarchyTestGenerator implements Consumer<Session> {
             organizationMap.values().stream().map(Organization::getAllClosures).flatMap(List::stream).forEach(session::persist);
 
             List<List<String>> allRowsAsStringsForSchemas = workbookReader.getAllRowsAsStrings(year*2+1);
-            List<String> list = allRowsAsStringsForSchemas.stream().map(l -> l.get(0)).toList();
+            List<String> schemaNameList = allRowsAsStringsForSchemas.stream().map(l -> l.get(0)).toList();
 
-            Map<String, WorkProjectSeriesSchema> nameToSchemaMap = Find.findWorkProjectSchemasByName(session, new HashSet<>(list)).stream().collect(Collectors.toMap(
+            Map<String, WorkProjectSeriesSchema> nameToSchemaMap = Find.findWorkProjectSchemasByName(session, new HashSet<>(schemaNameList)).stream().collect(Collectors.toMap(
                     WorkProjectSeriesSchema::getName,
                     workProjectSeriesSchema -> workProjectSeriesSchema
             ));
 
             Map<String, WorkSeriesSchemaBundle> workSeriesSchemaBundleMap = new HashMap<>();
-            for (int i = 0; i < list.size(); i++) {
-                WorkProjectSeriesSchema workProjectSeriesSchema = nameToSchemaMap.get(list.get(i));
-                List<String> stringList = allRowsAsStringsForSchemas.get(i);
+            for (int i = 0; i < schemaNameList.size(); i++) {
+                WorkProjectSeriesSchema workProjectSeriesSchema = nameToSchemaMap.get(schemaNameList.get(i));
+                List<String> schemaBundleAssignmentList = allRowsAsStringsForSchemas.get(i);
                 String optionalBundleKey = null;
-                if (stringList.size() >= 2) optionalBundleKey = stringList.get(1);
-                if (optionalBundleKey == null) continue;
-                String bundleKey = optionalBundleKey;
-                WorkSeriesSchemaBundle workSeriesSchemaBundle = workSeriesSchemaBundleMap.computeIfAbsent(bundleKey, k -> new WorkSeriesSchemaBundle(String.format("Year %s: Bundle %s",currentYear, bundleKey)));
-                addToBundle(workProjectSeriesSchema, workSeriesSchemaBundle);
+                if (schemaBundleAssignmentList.size() >= 2) {
+                    for (int bundleAssignment = 1; bundleAssignment < schemaBundleAssignmentList.size() - 2; bundleAssignment++) {
+                        optionalBundleKey = schemaBundleAssignmentList.get(bundleAssignment);
+                        if (optionalBundleKey == null) continue;
+                        String bundleKey = optionalBundleKey;
+                        WorkSeriesSchemaBundle workSeriesSchemaBundle = workSeriesSchemaBundleMap.computeIfAbsent(bundleKey, k -> new WorkSeriesSchemaBundle(String.format("Year %s: Bundle %s",currentYear, bundleKey)));
+                        addToBundle(workProjectSeriesSchema, workSeriesSchemaBundle);
+                    }
+                }
 
 
             }

@@ -49,7 +49,7 @@ public class Carousel implements Comparable<Carousel>, Nameable {
     private UUID id;
     private String name;
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "work_project_series_schema_id")
     private WorkProjectSeriesSchema workProjectSeriesSchema;
 
@@ -161,7 +161,11 @@ public class Carousel implements Comparable<Carousel>, Nameable {
 
     public void setCarouselOrdinal(Integer carouselOrdinal) {
         this.carouselOrdinal = carouselOrdinal;
-        setName(String.format("%s - %s", getCarouselGroup(), carouselOrdinal));
+        setName(buildName(carouselOrdinal, getCarouselGroup()));
+    }
+
+    private String buildName(Integer carouselOrdinal, CarouselGroup carouselGroup1) {
+        return String.format("%s - %s", carouselGroup1.getName(), carouselOrdinal);
     }
 
     @Override
@@ -204,8 +208,11 @@ public class Carousel implements Comparable<Carousel>, Nameable {
         Carousel copiedCarousel = new Carousel(this.getKnowledgeLevel());
         copiedCarousel.setCarouselGroup(carouselGroup);
         copiedCarousel.setCarouselOrdinal(this.getCarouselOrdinal());
-        copiedCarousel.setName(this.getName());
+        copiedCarousel.setName(buildName(carouselOrdinal, carouselGroup));
+        copiedCarousel.setWorkProjectSeriesSchema(workProjectSeriesSchema.shallowCopy());
+        workProjectSeriesSchema.setName(String.format("Schema for %s", copiedCarousel.getName()));
         this.getOptions().forEach(carouselOption -> carouselOption.copyToCarousel(copiedCarousel));
+
 
     }
 }
