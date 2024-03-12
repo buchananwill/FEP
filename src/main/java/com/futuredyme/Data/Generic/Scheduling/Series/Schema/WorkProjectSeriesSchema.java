@@ -98,14 +98,6 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable {
     @Column(name = "user_to_provider_ratio")
     private float userToProviderRatio = 1;
 
-    public String getShortCode() {
-        return shortCode;
-    }
-
-    public void setShortCode(String shortCode) {
-        this.shortCode = shortCode;
-    }
-
     /**
      * Constructor for use by application logic, via Builder.
      */
@@ -123,39 +115,19 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable {
     protected WorkProjectSeriesSchema() {
     }
 
+    public String getShortCode() {
+        return shortCode;
+    }
+
+    public void setShortCode(String shortCode) {
+        this.shortCode = shortCode;
+    }
+
     /**
      * Returns the Product Category of the ServiceProductCycleSchema immediate Type, which corresponds to the academic subject in general (e.g. Maths)
      */
     public KnowledgeDomain getKnowledgeDomain() {
         return workTaskType.getKnowledgeDomain();
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public List<DeliveryAllocation> getDeliveryAllocations() {
-        return deliveryAllocations;
-    }
-
-    public void setDeliveryAllocations(List<DeliveryAllocation> deliveryAllocations) {
-        this.deliveryAllocations = deliveryAllocations;
-    }
-
-    /**
-     * Returns the immediate type of the ServiceProductCycleSchema, which corresponds to teaching a specific subject type (e.g. Pure Maths, or Orgnanic Chemistry, distinct from Maths or Chemistry) to a specific year group.
-     */
-    public WorkTaskType getWorkTaskType() {
-        return workTaskType;
-    }
-
-    protected void setWorkTaskType(WorkTaskType serviceType) {
-        this.workTaskType = serviceType;
-
     }
 
     public List<EntryToken<CycleFactory, CycleWorkerGrouping>> getAllocationEntryTokens() {
@@ -197,22 +169,6 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable {
         return "Course{" + workTaskType + ", allocationTokens=" + deliveryAllocations + '}';
     }
 
-    public float getUserToProviderRatio() {
-        return userToProviderRatio;
-    }
-
-    public void setUserToProviderRatio(float personToTeacherRatio) {
-        this.userToProviderRatio = personToTeacherRatio;
-    }
-
-    public int getDefaultSchemaBandwidth() {
-        return this.workProjectBandwidth;
-    }
-
-    public void setWorkProjectBandwidth(int projectBandwidth) {
-        this.workProjectBandwidth = projectBandwidth;
-    }
-
     public KnowledgeLevel getKnowledgeLevel() {
         return workTaskType.getKnowledgeLevel();
     }
@@ -227,5 +183,49 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable {
         schema.setUserToProviderRatio(getUserToProviderRatio());
         schema.setWorkTaskType(getWorkTaskType());
         return schema;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setWorkProjectBandwidth(int projectBandwidth) {
+        this.workProjectBandwidth = projectBandwidth;
+    }
+
+    public int getDefaultSchemaBandwidth() {
+        return this.workProjectBandwidth;
+    }
+
+    public List<DeliveryAllocation> getDeliveryAllocations() {
+        return deliveryAllocations;
+    }
+
+    public void setDeliveryAllocations(List<DeliveryAllocation> deliveryAllocations) {
+        this.deliveryAllocations = deliveryAllocations;
+    }
+
+    public float getUserToProviderRatio() {
+        return userToProviderRatio;
+    }
+
+    /**
+     * Returns the immediate type of the ServiceProductCycleSchema, which corresponds to teaching a specific subject type (e.g. Pure Maths, or Orgnanic Chemistry, distinct from Maths or Chemistry) to a specific year group.
+     */
+    public WorkTaskType getWorkTaskType() {
+        return workTaskType;
+    }
+
+    protected void setWorkTaskType(WorkTaskType serviceType) {
+        this.workTaskType = serviceType;
+
+    }
+
+    public void setUserToProviderRatio(float personToTeacherRatio) {
+        this.userToProviderRatio = personToTeacherRatio;
     }
 }
