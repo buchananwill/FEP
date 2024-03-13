@@ -7,6 +7,8 @@ import java.util.Set;
 
 /**
  * NOTE: This implementation skips over the case of choosing no elements.
+ * Given a set of elements of type T, this algorithm will generate every subset of elements of minimum size 1.
+ * To designate a particular order for the sets to be generated, pass a TreeSet as the constructor argument.
  */
 public class BinSearchCombAdvanced<T> extends BinarySearchCombinatorial<T>{
 

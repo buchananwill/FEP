@@ -31,6 +31,8 @@ public class Benchmark {
 
     public static void benchmarkFacultySizeEfficiency(TimetableQuery queryEngine, ServiceProductCycleCache cycleRegistry) {
 
+
+
         Set<String> nonBenchmarkedSubjects = Set.of(GAMES,
                 FORM_PERIOD,
                 LEARNING_DEVELOPMENT,
@@ -127,14 +129,14 @@ public class Benchmark {
                         timetableQuery::getPhase
                 ));
 
-        timetableQuery.getAllPeriods().stream().sorted().forEach(timetablePeriod -> System.out.println(timetablePeriod + " has phase: " + phaseMap.get(timetablePeriod)));
+        timetableQuery.getAllPeriods().stream().sorted().forEach(timetablePeriod -> logger.debug(timetablePeriod + " has phase: " + phaseMap.get(timetablePeriod)));
         CartesianProduct<CycleSubspan> timetablePeriodCartesianProduct = new CartesianProduct<>(List.of(timetableQuery.getAllPeriods().stream().sorted().toList(), timetableQuery.getAllPeriods().stream().sorted().toList()));
         while (timetablePeriodCartesianProduct.hasNextList()) {
             List<CycleSubspan> nextList = timetablePeriodCartesianProduct.getNextList();
             CycleSubspan period1 = nextList.get(0);
             CycleSubspan period2 = nextList.get(1);
             if (timetableQuery.getPhaseDifference(period1, period2) > 0.5)
-                System.out.println("Phase difference greater than 0.5: " + period1 + period2);
+                logger.debug("Phase difference greater than 0.5: " + period1 + period2);
         }
     }
 
@@ -152,7 +154,7 @@ public class Benchmark {
             boolean violation = timetableQuery.proximityViolation(cycleSubspan1, cycleSubspan2, Duration.ofHours(12));
             if (cycleSubspan1.getZeroIndexedCycleDay() == (cycleSubspan2.getZeroIndexedCycleDay()) &&
                     !violation) {
-                System.out.println("Violation? " + cycleSubspan1 + cycleSubspan2 + violation);
+                logger.debug("Violation? " + cycleSubspan1 + cycleSubspan2 + violation);
                 timetableQuery.proximityViolation(cycleSubspan1, cycleSubspan2, Duration.ofHours(12));
             }
         }

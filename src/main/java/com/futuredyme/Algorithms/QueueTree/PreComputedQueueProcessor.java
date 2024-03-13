@@ -8,6 +8,8 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerPool;
 import org.jetbrains.annotations.NotNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
 import java.time.LocalTime;
@@ -17,6 +19,8 @@ import java.util.Deque;
 import java.util.List;
 
 public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>, B extends GenericBuildMetric<T,W>> {
+
+    private static final Logger logger = LoggerFactory.getLogger(PreComputedQueueProcessor.class);
     private final AuctionHouse<T,W> auctionHouse = new FixedQueueAuctionHouse<>();
     private final Deque<TaskBatch<T,W>> forwardsQueue;
     private final Deque<TaskBatch<T,W>> backwardsQueue = new ArrayDeque<>();

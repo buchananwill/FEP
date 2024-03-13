@@ -13,13 +13,14 @@ public class TaskExecutorConfig {
     @Bean
     public ThreadPoolTaskExecutor taskExecutor() {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        executor.setCorePoolSize(4); // Initial pool size
-        executor.setMaxPoolSize(10); // Maximum pool size
+        executor.setCorePoolSize(8); // Initial pool size
+        executor.setMaxPoolSize(12); // Maximum pool size
         executor.setQueueCapacity(500); // Queue capacity
         executor.setKeepAliveSeconds(7200); // Keep alive seconds for idle threads
         executor.setThreadNamePrefix("MyExecutor-");
         executor.setAwaitTerminationSeconds(7200);
         executor.setWaitForTasksToCompleteOnShutdown(true);
+        executor.setAcceptTasksAfterContextClose(true);
         executor.initialize();
         return executor;
     }

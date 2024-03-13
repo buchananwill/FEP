@@ -3,11 +3,15 @@ package com.futuredyme.Algorithms.Tessellation;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import org.jetbrains.annotations.NotNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
 public abstract class TessellationBoxSolver<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> implements TessellationSolver<T, W>{
+
+    private static final Logger logger = LoggerFactory.getLogger(TessellationBoxSolver.class);
 
     protected final LinkedList<CanTessellate<T,W>> tessellationQueue = new LinkedList<>();
 
@@ -38,11 +42,11 @@ public abstract class TessellationBoxSolver<T extends TaskSource<T,W>, W extends
         tessellationQueue.addAll(itemsToBeTessellated);
         startingNumberOfWorkerUnits = itemsToBeTessellated.stream().mapToInt(CanTessellate::getSize).sum();
 
-        System.out.println("Number of periods needing tessellating: " + startingNumberOfWorkerUnits);
+        logger.debug("Number of periods needing tessellating: " + startingNumberOfWorkerUnits);
 
         int minimumNumberOfBoxes = (int) Math.ceil((double) this.startingNumberOfWorkerUnits / maxSizePerBox);
 
-        System.out.println("Therefore minimum boxes: " + minimumNumberOfBoxes);
+        logger.debug("Therefore minimum boxes: " + minimumNumberOfBoxes);
 
         for (int i = 0; i < minimumNumberOfBoxes; i++) {
             this.createBox();
