@@ -15,9 +15,9 @@ public class TimetableMultiBuilderApp {
 
         ConfigurableApplicationContext runningApp = applicationContext.run(args);
 
-        runningApp.getBean(TerminateBean.class);
+//        runningApp.getBean(TerminateBean.class);
 
-        runningApp.close();
+//        runningApp.close();
 
     }
 }

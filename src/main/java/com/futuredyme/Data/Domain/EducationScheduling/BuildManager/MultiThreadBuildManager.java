@@ -101,16 +101,6 @@ public class MultiThreadBuildManager implements SmartLifecycle {
         CompletableFuture<String> stringCompletableFuture = voidCompletableFuture.thenApplyAsync(outcome -> launchParameterCombinator(taskExecutor, applicationContext));
         stringCompletableFuture.thenAcceptAsync(logger::info);
 
-//        List<CompletableFuture<Void>> list = completableFutures.stream().map(future -> future.thenAccept(result -> {
-//            if (searchCompleteMap.values().stream().allMatch(Boolean::booleanValue)) {
-//                combinatorialReady = true;
-//            } else {
-//                long remainingSearches = searchCompleteMap.values().stream().filter(bool -> !bool).count();
-//                logger.info(String.format("Completed but not last. %s remaining.", remainingSearches));
-//            }
-//        })).toList();
-
-
 
     }
 
@@ -193,7 +183,7 @@ public class MultiThreadBuildManager implements SmartLifecycle {
         Set<String> successfulParameters = new HashSet<>(bestLimitMap.keySet());
         BinSearchCombAdvanced<String> stringBinSearchCombAdvanced = new BinSearchCombAdvanced<>(successfulParameters);
         List<CompletableFuture<Void>> completableFutures = new ArrayList<>();
-        while (stringBinSearchCombAdvanced.hasNext()) {
+        while (stringBinSearchCombAdvanced.hasNext() && executor.getQueueSize() < executor.getQueueCapacity()) {
             combinationCounter.incrementAndGet();
             BuildTimetableFromDatabase bean = context.getBean(BuildTimetableFromDatabase.class);
             Set<String> next = stringBinSearchCombAdvanced.next();
