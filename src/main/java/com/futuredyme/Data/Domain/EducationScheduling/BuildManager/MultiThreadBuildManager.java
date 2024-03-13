@@ -53,10 +53,9 @@ public class MultiThreadBuildManager implements SmartLifecycle {
         this.taskExecutor = taskExecutor;
         taskExecutor.setApplicationContext(applicationContext);
 
-//        taskExecutor.setAcceptTasksAfterContextClose(true);
         initialLimitMap = knowledgeDomainLimitReference.getInitialLimitMap();
-        targetLimitMap = knowledgeDomainLimitReference.getInitialLimitMap();
-//        targetLimitMap = knowledgeDomainLimitReference.getTargetLimitMap();
+        targetLimitMap = knowledgeDomainLimitReference.getTargetLimitMap();
+
         initializeBestLimitMap();
 
         meaningfulMaxLoops = initialLimitMap.values().stream().mapToInt(Integer::intValue).sum();
@@ -181,28 +180,33 @@ public class MultiThreadBuildManager implements SmartLifecycle {
     private String launchParameterCombinator(ThreadPoolTaskExecutor executor, ApplicationContext context) {
         logger.info("Ready to combine successful hyper-parameters...");
         Set<String> successfulParameters = new HashSet<>(bestLimitMap.keySet());
-        BinSearchCombAdvanced<String> stringBinSearchCombAdvanced = new BinSearchCombAdvanced<>(successfulParameters);
+        Set<String> currentParams = new HashSet<>();
         List<CompletableFuture<Void>> completableFutures = new ArrayList<>();
-        while (stringBinSearchCombAdvanced.hasNext() && executor.getQueueSize() < executor.getQueueCapacity()) {
+        ArrayDeque<String> strings = new ArrayDeque<>(successfulParameters);
+        while (!strings.isEmpty()) {
+            String param = strings.pollFirst();
+            currentParams.add(param);
             combinationCounter.incrementAndGet();
             BuildTimetableFromDatabase bean = context.getBean(BuildTimetableFromDatabase.class);
-            Set<String> next = stringBinSearchCombAdvanced.next();
+
             Map<String, Integer> stringIntegerMap = initialLimitMap.entrySet().stream().collect(Collectors.toMap(
                     Map.Entry::getKey,
                     entry -> {
-                        if (next.contains(entry.getKey())) return bestLimitMap.get(entry.getKey()).get();
+                        if (currentParams.contains(entry.getKey())) return bestLimitMap.get(entry.getKey()).get();
                         else return entry.getValue();
                     }
             ));
             bean.setWorkProjectSeriesSchemaBandwidthLimitSource(new BandwidthLimitFromKnowledgeDomainStringMap(stringIntegerMap, 30));
             CompletableFuture<Boolean> booleanCompletableFuture = executor.submitCompletable(bean::buildTimetableFromDatabase);
             CompletableFuture<Void> voidCompletableFuture = booleanCompletableFuture.thenAccept(outcome -> {
-                parameterCombinationOutcomeMap.put(next, outcome);
+                parameterCombinationOutcomeMap.put(new HashSet<>(currentParams), outcome);
                 int remainingCombinations = combinationCounter.decrementAndGet();
                 if (remainingCombinations == 0) {
                     logger.info("All combinations tested");
                     Map<Boolean, List<Boolean>> collect = parameterCombinationOutcomeMap.values().stream().collect(Collectors.partitioningBy(Boolean::booleanValue));
                     logger.info(String.format("Successful combinations: %s, Failed combinations: %s", collect.get(true), collect.get(false)));
+                } else {
+                    logger.info(String.format("Remaining combinations: %s", successfulParameters.size() - parameterCombinationOutcomeMap.size()));
                 }
             });
             completableFutures.add(voidCompletableFuture);

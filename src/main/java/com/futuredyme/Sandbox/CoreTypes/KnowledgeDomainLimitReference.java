@@ -40,8 +40,8 @@ public class KnowledgeDomainLimitReference {
     private static final String START_JSON = """
             {
               "Art": 3,
-              "Biology": 6,
-              "Chemistry": 6,
+              "Biology": 5,
+              "Chemistry": 5,
               "Classical Civ": 2,
               "Computing": 3,
               "Design and T": 4,
@@ -94,7 +94,7 @@ public class KnowledgeDomainLimitReference {
               "PE as an Option": 5,
               "Philosophy": 3,
               "Physics": 5,
-              "Private Study": 30,
+              "Private Study": 60,
               "RS": 3
             }
             """;
