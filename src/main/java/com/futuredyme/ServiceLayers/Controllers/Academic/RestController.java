@@ -123,7 +123,7 @@ public class RestController {
     }
 
     @GetMapping("/get-build-metric-dto")
-    public BuildMetricDto getBuildMetricDto(@RequestParam(value = "scheduleId") Integer scheduleId) {
+    public BuildMetricDto getBuildMetricDto(@RequestParam(value = "scheduleId") Long scheduleId) {
         return cycleMetricsService.getBuildMetricDto(scheduleId);
     }
 

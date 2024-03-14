@@ -38,7 +38,9 @@ public interface WorkTaskTypeRepository extends JpaRepository<WorkTaskType, Long
 
     List<WorkTaskType> findByKnowledgeLevelIn(Collection<KnowledgeLevel> knowledgeLevels);
 
-    WorkTaskType findByNameLike(String name);
+
 
     WorkTaskType findByName(String name);
+
+    List<WorkTaskType> findByNameLikeIgnoreCase(String name);
 }

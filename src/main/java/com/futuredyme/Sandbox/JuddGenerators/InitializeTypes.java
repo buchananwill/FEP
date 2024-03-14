@@ -164,23 +164,36 @@ public class InitializeTypes {
                         .build();
                 session.persist(pastoralSupport);
 
-
                 // Work Task Types
                 KnowledgeDomain generalKnowledge = new KnowledgeDomain(GENERAL, secondaryEducation);
                 session.persist(generalKnowledge);
+
+                WorkTaskType secondaryTeaching = new WorkTaskType.Builder()
+                        .setKnowledgeDomain(generalKnowledge)
+                        .setKnowledgeLevel(knowledgeLevels.get(2))
+                        .setServiceCategory(secondaryEducation)
+                        .setDeliveryValidationType(attendance)
+                        .setName(TEACHING)
+                        .build();
+
+
                 knowledgeLevels.clear();
                 knowledgeDomains.clear();
                 for (String subject : SUBJECTS) {
                     knowledgeDomains.add(new KnowledgeDomain(subject, secondaryEducation));
                 }
 
+
+
                 List<WorkTaskType> workTaskTypes = new ArrayList<>();
+                workTaskTypes.add(secondaryTeaching);
                 int yearOrdinal = 7;
                 for (String academicYear : ACADEMIC_YEARS) {
                     KnowledgeLevel knowledgeLevel = new KnowledgeLevel(academicYear, secondaryEducation, yearOrdinal);
                     knowledgeLevels.add(knowledgeLevel);
                     yearOrdinal++;
                     WorkTaskType generalYearGroupProductType = new WorkTaskType.Builder()
+                            .setParentType(secondaryTeaching)
                             .setKnowledgeDomain(generalKnowledge)
                             .setKnowledgeLevel(knowledgeLevel)
                             .setServiceCategory(secondaryEducation)

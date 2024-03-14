@@ -17,7 +17,11 @@ import java.util.stream.Stream;
 public class GraphDtoBuilder<N extends ClosureNode<N, C> & SelfSerializing<N, W>, C extends Closure<N, C>, W extends DtoWrapper<N, W>> {
     public GraphDto<W> getGraphDto(Collection<N> nodes) {
         Set<N> allNodes = new HashSet<>(nodes);
-        Set<C> allClosures = allNodes.stream().map(ClosureNode::getAllClosures).flatMap(List::stream).collect(Collectors.toSet());
+        Set<C> allClosures = allNodes.stream()
+                .map(ClosureNode::getAllClosures)
+                .flatMap(List::stream)
+                .filter(c -> allNodes.contains(c.getParent()) && allNodes.contains(c.getChild()))
+                .collect(Collectors.toSet());
         List<ClosureDto> closureDtoList = allClosures.stream().map(ClosureDto::extractWithLongId).toList();
         List<W> nodeDtoWrapperList = allNodes.stream().map(N::convertToDto).toList();
         Map<Long, Integer> depthFromRootMap = getDepthFromRootMap(allClosures);

@@ -37,7 +37,7 @@ public class CycleMetricsService {
     }
 
 
-    public BuildMetricDto getBuildMetricDto(Integer scheduleId) {
+    public BuildMetricDto getBuildMetricDto(Long scheduleId) {
         BuildMetricDto buildMetricDto = null;
         try (Session session = sessionFactory.openSession()) {
             BuildMetric buildMetric = session.createSelectionQuery("from BuildMetric bm " +

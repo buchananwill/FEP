@@ -16,10 +16,10 @@ public class BuildMetricDto implements Serializable {
     private final String finalState;
     private final Integer totalAllocationLoops;
 
-    private final Integer scheduleId;
+    private final Long scheduleId;
     private final List<QueueTreeNodeDto> queueTreeNodes;
 
-    public BuildMetricDto(UUID id, String finalState, Integer totalAllocationLoops, Integer scheduleId, List<QueueTreeNodeDto> queueTreeNodes) {
+    public BuildMetricDto(UUID id, String finalState, Integer totalAllocationLoops, Long scheduleId, List<QueueTreeNodeDto> queueTreeNodes) {
         this.id = id;
         this.finalState = finalState;
         this.totalAllocationLoops = totalAllocationLoops;
@@ -66,7 +66,7 @@ public class BuildMetricDto implements Serializable {
                 "totalAllocationLoops = " + totalAllocationLoops + ")";
     }
 
-    public Integer getScheduleId() {
+    public Long getScheduleId() {
         return scheduleId;
     }
 }

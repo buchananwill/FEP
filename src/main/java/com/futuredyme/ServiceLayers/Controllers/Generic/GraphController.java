@@ -41,11 +41,19 @@ public class GraphController {
     @GetMapping(value = "/workTaskTypes")
     @Transactional
     public ResponseEntity<GraphDto<WorkTaskTypeDto>> getWorkTaskTypes() {
-        Optional<WorkTaskType> byId = workTaskTypeRepository.findById(17L);
-        if (byId.isEmpty()) return new ResponseEntity<>(HttpStatusCode.valueOf(404));
+        List<WorkTaskType> teachingLessonTypes = workTaskTypeRepository.findByNameLikeIgnoreCase("Teaching%")
+                .stream()
+                .filter(wtt -> !wtt.getClosuresAsParent().stream()
+                        .map(WorkTaskTypeClosure::getChild)
+                        .map(WorkTaskType::getWorkProjectSeriesSchemas)
+                        .flatMap(Collection::stream)
+                        .toList().isEmpty())
+                .toList();
+
+
         Function<WorkTaskType, WorkTaskTypeDto> dtoMapper = WorkTaskType::convertToDto;
         GraphDtoBuilder<WorkTaskType, WorkTaskTypeClosure, WorkTaskTypeDto> workTaskTypeGraphDtoBuilder = new GraphDtoBuilder<>();
-        GraphDto<WorkTaskTypeDto> graphDto = workTaskTypeGraphDtoBuilder.getGraphDto(byId.get().getAllNodes());
+        GraphDto<WorkTaskTypeDto> graphDto = workTaskTypeGraphDtoBuilder.getGraphDto(teachingLessonTypes);
         return ResponseEntity.ok(graphDto);
     }
 

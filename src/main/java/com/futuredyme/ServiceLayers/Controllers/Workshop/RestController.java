@@ -194,14 +194,14 @@ public class RestController {
         return scheduleService.invertPeriodsInADouble(swapData);
     }
 
-    @GetMapping("/get-build-metric-dto")
-    public BuildMetricDto getBuildMetricDto(@RequestParam(value = "scheduleId") Integer scheduleId) {
-        return cycleMetricsService.getBuildMetricDto(scheduleId);
-    }
-
     @GetMapping("/get-list-of-schedule-ids")
     public List<Long> getListOfScheduleIds() {
         return scheduleService.getListOfScheduleIds();
+    }
+
+    @GetMapping("/get-build-metric-dto")
+    public BuildMetricDto getBuildMetricDto(@RequestParam(value = "scheduleId") Long scheduleId) {
+        return cycleMetricsService.getBuildMetricDto(scheduleId);
     }
 
     @GetMapping("/get-list-of-lesson-cycle-metrics-with-infinity-costs")
