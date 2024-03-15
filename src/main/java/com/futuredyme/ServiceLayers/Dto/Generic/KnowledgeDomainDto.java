@@ -16,11 +16,14 @@ public class KnowledgeDomainDto implements Serializable {
     private final String knowledgeDomainDescriptor;
     private final String name;
 
-    public KnowledgeDomainDto(Long id, Long serviceCategoryId, String serviceCategoryKnowledgeDomainDescriptor, String name) {
+    private final int workTaskTypeCount;
+
+    public KnowledgeDomainDto(Long id, Long serviceCategoryId, String serviceCategoryKnowledgeDomainDescriptor, String name, int workTaskTypeCount) {
         this.id = id;
         this.serviceCategoryId = serviceCategoryId;
         this.knowledgeDomainDescriptor = serviceCategoryKnowledgeDomainDescriptor;
         this.name = name;
+        this.workTaskTypeCount = workTaskTypeCount;
     }
 
     public Long getId() {
@@ -62,5 +65,18 @@ public class KnowledgeDomainDto implements Serializable {
                 "serviceCategoryId = " + serviceCategoryId + ", " +
                 "serviceCategoryKnowledgeDomainDescriptor = " + knowledgeDomainDescriptor + ", " +
                 "name = " + name + ")";
+    }
+
+    public static KnowledgeDomainDto extract(KnowledgeDomain knowledgeDomain) {
+        return new KnowledgeDomainDto(
+                knowledgeDomain.getId(),
+                knowledgeDomain.getServiceCategory().getId(),
+                knowledgeDomain.getServiceCategory().getKnowledgeDomainDescriptor(),
+                knowledgeDomain.getName(),
+                knowledgeDomain.getWorkTaskTypes().size());
+    }
+
+    public int getWorkTaskTypeCount() {
+        return workTaskTypeCount;
     }
 }

@@ -9,4 +9,6 @@ public interface KnowledgeLevelRepository extends JpaRepository<KnowledgeLevel, 
     List<KnowledgeLevel> findByServiceCategory_IdOrderByLevelOrdinalAsc(Long id);
 
     List<KnowledgeLevel> findByServiceCategory_Name(String name);
+
+    List<KnowledgeLevel> findByServiceCategory_NameIgnoreCase(String name);
 }

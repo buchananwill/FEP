@@ -2,6 +2,7 @@ package com.futuredyme.Data.Generic.Services;
 
 
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
+import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
@@ -12,7 +13,7 @@ import java.util.*;
 
 @Entity
 @Table(name = "service_category")
-public class ServiceCategory implements LongIdentifiable {
+public class ServiceCategory implements LongIdentifiable, Nameable {
 
     @Column(unique = true)
     String name;

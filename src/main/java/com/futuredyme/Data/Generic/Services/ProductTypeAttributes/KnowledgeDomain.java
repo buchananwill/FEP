@@ -108,7 +108,7 @@ public class KnowledgeDomain implements LongIdentifiable {
         return this;
     }
 
-    public Collection<WorkTaskType> getServiceProductTypes() {
+    public Collection<WorkTaskType> getWorkTaskTypes() {
         return workTaskTypes;
     }
 

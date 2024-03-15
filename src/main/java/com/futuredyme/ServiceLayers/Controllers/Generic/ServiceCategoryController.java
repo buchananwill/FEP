@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.Controllers.Generic;
 
+import com.futuredyme.ServiceLayers.Dto.Generic.KnowledgeDomainDto;
 import com.futuredyme.ServiceLayers.Dto.Generic.KnowledgeLevelDto;
 import com.futuredyme.ServiceLayers.Dto.Generic.ServiceCategoryDto;
 import com.futuredyme.ServiceLayers.Services.Generic.ServiceCategoryService;
@@ -27,16 +28,33 @@ public class ServiceCategoryController {
         List<KnowledgeLevelDto> list = serviceCategoryService.getKnowledgeLevels();
         return ResponseEntity.ok(list);
     }
-    @GetMapping(value = "/{id}/knowledgeLevels")
+    @GetMapping(value = "/{identifier}/knowledgeLevels")
+    public ResponseEntity<List<KnowledgeLevelDto>> getAllKnowledgeLevelsByServiceCategoryId(@PathVariable String identifier) {
+        List<KnowledgeLevelDto> list = serviceCategoryService.getKnowledgeLevelsByServiceCategoryIdentifier(identifier);
+        return ResponseEntity.ok(list);
+    }
+    @GetMapping(value = "/knowledgeDomains")
 
-    public ResponseEntity<List<KnowledgeLevelDto>> getAllKnowledgeLevelsByServiceCategoryId(@PathVariable Long id) {
-        List<KnowledgeLevelDto> list = serviceCategoryService.getKnowledgeLevelsByServiceCategoryId(id);
+    public ResponseEntity<List<KnowledgeDomainDto>> getAllKnowledgeDomains() {
+        List<KnowledgeDomainDto> list = serviceCategoryService.getKnowledgeDomains();
+        return ResponseEntity.ok(list);
+    }
+    @GetMapping(value = "/{identifier}/knowledgeDomains")
+
+    public ResponseEntity<List<KnowledgeDomainDto>> getAllKnowledgeDomainsByServiceCategoryId(@PathVariable String identifier) {
+        List<KnowledgeDomainDto> list = serviceCategoryService.getKnowledgeDomainsByServiceCategoryIdentifier(identifier);
         return ResponseEntity.ok(list);
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<ServiceCategoryDto> getServiceCategoryById(@PathVariable Long id) {
-        return ResponseEntity.ok(serviceCategoryService.getById(id));
+    @GetMapping("/{identifier}")
+    public ResponseEntity<ServiceCategoryDto> getServiceCategoryById(@PathVariable String identifier) {
+        return ResponseEntity.ok(serviceCategoryService.getByIdentifier(identifier));
+    }
+
+
+    @GetMapping("/names")
+    public ResponseEntity<List<String>> getServiceCategoryNames() {
+        return ResponseEntity.ok(serviceCategoryService.getServiceCategoryNames());
     }
 
 

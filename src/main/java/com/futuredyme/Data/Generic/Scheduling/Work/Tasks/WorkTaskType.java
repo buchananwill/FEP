@@ -147,7 +147,7 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
         // Once all the fields are set up, add self to other side collections.
         if (serviceCategory != null) this.serviceCategory.getServiceProductTypes().add(this);
         if (knowledgeLevel != null) this.knowledgeLevel.getServiceProductTypes().add(this);
-        if (knowledgeDomain != null) this.knowledgeDomain.getServiceProductTypes().add(this);
+        if (knowledgeDomain != null) this.knowledgeDomain.getWorkTaskTypes().add(this);
         if (validationType != null) this.validationType.getServiceProductTypes().add(this);
         closureManager.addRecursiveRelationship();
     }
