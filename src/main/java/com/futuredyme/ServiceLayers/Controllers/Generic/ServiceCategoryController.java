@@ -5,10 +5,7 @@ import com.futuredyme.ServiceLayers.Dto.Generic.KnowledgeLevelDto;
 import com.futuredyme.ServiceLayers.Dto.Generic.ServiceCategoryDto;
 import com.futuredyme.ServiceLayers.Services.Generic.ServiceCategoryService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -44,6 +41,11 @@ public class ServiceCategoryController {
     public ResponseEntity<List<KnowledgeDomainDto>> getAllKnowledgeDomainsByServiceCategoryId(@PathVariable String identifier) {
         List<KnowledgeDomainDto> list = serviceCategoryService.getKnowledgeDomainsByServiceCategoryIdentifier(identifier);
         return ResponseEntity.ok(list);
+    }
+    @PatchMapping(value = "/{identifier}/knowledgeDomains")
+    public ResponseEntity<KnowledgeDomainDto> patchKnowledgeDomainByServiceCategoryId(@PathVariable String identifier, @RequestBody KnowledgeDomainDto knowledgeDomainDto) {
+        KnowledgeDomainDto patchedEntity = serviceCategoryService.patchKnowledgeDomain(identifier, knowledgeDomainDto);
+        return ResponseEntity.ok(patchedEntity);
     }
 
     @GetMapping("/{identifier}")

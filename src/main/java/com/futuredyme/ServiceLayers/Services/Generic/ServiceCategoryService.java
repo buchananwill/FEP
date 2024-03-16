@@ -10,8 +10,10 @@ import com.futuredyme.ServiceLayers.Repositories.KnowledgeDomainRepository;
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeLevelRepository;
 import com.futuredyme.ServiceLayers.Repositories.ServiceCategoryRepository;
 import com.futuredyme.ServiceLayers.Services.Utils.IdentifierParser;
+import org.hibernate.HibernateException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.HttpClientErrorException;
 
 import java.util.*;
 
@@ -68,7 +70,7 @@ public class ServiceCategoryService {
         } else {
             knowledgeDomains = knowledgeDomainRepository.findByServiceCategory_NameIgnoreCase(identifier);
         }
-        return knowledgeDomains.stream().map(KnowledgeDomainDto::extract).toList();
+        return knowledgeDomains.stream().map(KnowledgeDomainDto::extract).sorted(Comparator.comparing(KnowledgeDomainDto::getName)).toList();
     }
 
     public ServiceCategoryDto getById(Long id) {
@@ -91,6 +93,20 @@ public class ServiceCategoryService {
             return (getById(identifierParser.parseId(identifier)));
         } else {
             return getByName(identifier);
+        }
+    }
+
+    @Transactional
+    public KnowledgeDomainDto patchKnowledgeDomain(String identifier, KnowledgeDomainDto knowledgeDomainDto) {
+        Optional<KnowledgeDomain> byId = knowledgeDomainRepository.findById(knowledgeDomainDto.getId());
+        if (byId.isPresent()) {
+            KnowledgeDomain knowledgeDomain = byId.get();
+            knowledgeDomain.setName(knowledgeDomainDto.getName());
+//            knowledgeDomain.setServiceCategory(knowledgeDomain.getServiceCategory());
+            knowledgeDomainRepository.saveAndFlush(knowledgeDomain);
+            return KnowledgeDomainDto.extract(knowledgeDomain);
+        } else {
+            throw new NoSuchElementException(String.format("Could not find knowledgeDomain with ID: %s", knowledgeDomainDto.getId()));
         }
     }
 }
