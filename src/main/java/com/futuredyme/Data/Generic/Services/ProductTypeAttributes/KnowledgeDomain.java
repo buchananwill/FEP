@@ -11,7 +11,9 @@ import java.util.*;
 
 
 @Entity
-@Table(name = "knowledge_domain")
+@Table(name = "knowledge_domain", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_knowledgedomain", columnNames = {"service_category_id", "name"})
+})
 @NamedEntityGraph(
         name = "KnowledgeDomain",
         attributeNodes = {

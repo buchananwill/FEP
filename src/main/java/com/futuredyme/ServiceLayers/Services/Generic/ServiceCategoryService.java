@@ -10,12 +10,13 @@ import com.futuredyme.ServiceLayers.Repositories.KnowledgeDomainRepository;
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeLevelRepository;
 import com.futuredyme.ServiceLayers.Repositories.ServiceCategoryRepository;
 import com.futuredyme.ServiceLayers.Services.Utils.IdentifierParser;
-import org.hibernate.HibernateException;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.client.HttpClientErrorException;
 
 import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class ServiceCategoryService {
@@ -73,15 +74,6 @@ public class ServiceCategoryService {
         return knowledgeDomains.stream().map(KnowledgeDomainDto::extract).sorted(Comparator.comparing(KnowledgeDomainDto::getName)).toList();
     }
 
-    public ServiceCategoryDto getById(Long id) {
-        Optional<ServiceCategory> byId = serviceCategoryRepository.findById(id);
-        return ServiceCategoryDto.extract(byId.orElseThrow());
-    }
-
-    public ServiceCategoryDto getByName(String name) {
-        return ServiceCategoryDto.extract(serviceCategoryRepository.findByNameIgnoreCase(name));
-    }
-
     @Transactional
     public List<String> getServiceCategoryNames() {
         return serviceCategoryRepository.findAll().stream().map(ServiceCategory::getName).filter(Objects::nonNull).toList();
@@ -89,11 +81,8 @@ public class ServiceCategoryService {
 
     @Transactional
     public ServiceCategoryDto getByIdentifier(String identifier) {
-        if (identifierParser.isId(identifier)) {
-            return (getById(identifierParser.parseId(identifier)));
-        } else {
-            return getByName(identifier);
-        }
+        return ServiceCategoryDto.extract(getServiceCategory(identifier));
+
     }
 
     @Transactional
@@ -108,5 +97,74 @@ public class ServiceCategoryService {
         } else {
             throw new NoSuchElementException(String.format("Could not find knowledgeDomain with ID: %s", knowledgeDomainDto.getId()));
         }
+    }
+
+    @Transactional
+    public KnowledgeDomainDto postKnowledgeDomain(String identifier, KnowledgeDomainDto knowledgeDomainDto) {
+        ServiceCategory serviceCategoryFound = getServiceCategory(identifier);
+        Optional<KnowledgeDomain> byServiceCategoryIdAndName = knowledgeDomainRepository.findByServiceCategory_IdAndName(serviceCategoryFound.getId(), knowledgeDomainDto.getName());
+        if (byServiceCategoryIdAndName.isPresent()) {
+            throw new IllegalArgumentException(String.format("Knowledge Domain with name {%s} already exists in category %s.", knowledgeDomainDto.getName(), serviceCategoryFound.getName()));
+        }
+        KnowledgeDomain knowledgeDomain = new KnowledgeDomain(knowledgeDomainDto.getName(), serviceCategoryFound);
+        knowledgeDomainRepository.saveAndFlush(knowledgeDomain);
+        return KnowledgeDomainDto.extract(knowledgeDomain);
+    }
+    @Transactional
+    public List<KnowledgeDomainDto> deleteKnowledgeDomains(String identifier, List<KnowledgeDomainDto> knowledgeDomainDtoList) {
+        List<Long> list = knowledgeDomainDtoList.stream().map(KnowledgeDomainDto::getId).toList();
+        knowledgeDomainRepository.deleteAllById(list);
+        return new ArrayList<>();
+    }
+
+    @Transactional
+    public List<KnowledgeLevelDto> patchKnowledgeLevelsByServiceCategoryIdentifier(String identifier, List<KnowledgeLevelDto> knowledgeLevelDtoList) {
+        Map<Long, KnowledgeLevelDto> idToDtoMap = knowledgeLevelDtoList.stream().collect(Collectors.toMap(
+                KnowledgeLevelDto::getId,
+                Function.identity()
+        ));
+        List<KnowledgeLevel> allById = knowledgeLevelRepository.findAllById(idToDtoMap.keySet());
+        for (KnowledgeLevel knowledgeLevel : allById) {
+            KnowledgeLevelDto knowledgeLevelDto = idToDtoMap.get(knowledgeLevel.getId());
+            knowledgeLevel.setName(knowledgeLevelDto.getName());
+            knowledgeLevel.setLevelOrdinal(knowledgeLevelDto.getLevelOrdinal());
+//            knowledgeLevel.setServiceCategory(knowledgeLevel.getServiceCategory());
+        } 
+        knowledgeLevelRepository.saveAllAndFlush(allById);
+        return allById.stream().map(KnowledgeLevelDto::extract).toList();
+    }
+
+    @Transactional
+    public KnowledgeLevelDto postKnowledgeLevel(String identifier, KnowledgeLevelDto knowledgeLevelDto) {
+        ServiceCategory serviceCategoryFound = getServiceCategory(identifier);
+        Optional<KnowledgeLevel> byServiceCategoryIdAndName = knowledgeLevelRepository.findByServiceCategory_IdAndName(serviceCategoryFound.getId(), knowledgeLevelDto.getName());
+        if (byServiceCategoryIdAndName.isPresent()) {
+            throw new IllegalArgumentException(String.format("Knowledge Domain with name {%s} already exists in category %s.", knowledgeLevelDto.getName(), serviceCategoryFound.getName()));
+        }
+        OptionalInt currentKnowledgeLevelCount = serviceCategoryFound.getKnowledgeLevels().stream().mapToInt(KnowledgeLevel::getLevelOrdinal).max();
+        KnowledgeLevel knowledgeLevel = new KnowledgeLevel(knowledgeLevelDto.getName(), serviceCategoryFound, currentKnowledgeLevelCount.orElse(0)+1);
+        knowledgeLevelRepository.saveAndFlush(knowledgeLevel);
+        return KnowledgeLevelDto.extract(knowledgeLevel);
+    }
+
+    @NotNull
+    private ServiceCategory getServiceCategory(String identifier) {
+        Optional<ServiceCategory> serviceCategory;
+        if (identifierParser.isId(identifier)) {
+            serviceCategory = serviceCategoryRepository.findById(identifierParser.parseId(identifier));
+        } else {
+            serviceCategory = Optional.ofNullable(serviceCategoryRepository.findByNameIgnoreCase(identifier));
+        }
+        if (serviceCategory.isEmpty()) {
+            throw new NoSuchElementException(String.format("Could not find ServiceCategory with identifier %s to create new KnowledgeDomain.", identifier));
+        }
+        return serviceCategory.get();
+    }
+
+    @Transactional
+    public List<KnowledgeLevelDto> deleteKnowledgeLevels(String identifier, List<KnowledgeLevelDto> knowledgeLevelDtoList) {
+        List<Long> list = knowledgeLevelDtoList.stream().map(KnowledgeLevelDto::getId).toList();
+        knowledgeLevelRepository.deleteAllById(list);
+        return new ArrayList<>();
     }
 }

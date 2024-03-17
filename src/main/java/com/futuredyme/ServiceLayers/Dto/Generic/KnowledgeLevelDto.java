@@ -17,12 +17,15 @@ public class KnowledgeLevelDto implements Serializable {
     private final Long serviceCategoryId;
     private final String knowledgeLevelDescriptor;
 
-    public KnowledgeLevelDto(String name, Long id, Integer levelOrdinal, Long serviceCategoryId, String knowledgeLevelDescriptor) {
+    private final Integer workTaskTypeCount;
+
+    public KnowledgeLevelDto(String name, Long id, Integer levelOrdinal, Long serviceCategoryId, String knowledgeLevelDescriptor, Integer workTaskTypeCount) {
         this.name = name;
         this.id = id;
         this.levelOrdinal = levelOrdinal;
         this.serviceCategoryId = serviceCategoryId;
         this.knowledgeLevelDescriptor = knowledgeLevelDescriptor;
+        this.workTaskTypeCount = workTaskTypeCount;
     }
 
     public String getName() {
@@ -78,7 +81,11 @@ public class KnowledgeLevelDto implements Serializable {
                 knowledgeLevel.getId(),
                 knowledgeLevel.getLevelOrdinal(),
                 knowledgeLevel.getServiceCategory().getId(),
-                knowledgeLevel.getServiceCategory().getKnowledgeLevelDescriptor()
-        );
+                knowledgeLevel.getServiceCategory().getKnowledgeLevelDescriptor(),
+                knowledgeLevel.getWorkTaskTypes().size());
+    }
+
+    public Integer getWorkTaskTypeCount() {
+        return workTaskTypeCount;
     }
 }

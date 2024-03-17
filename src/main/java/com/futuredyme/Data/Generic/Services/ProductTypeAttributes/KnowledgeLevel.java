@@ -71,7 +71,7 @@ public class KnowledgeLevel implements LongIdentifiable {
     protected KnowledgeLevel() {
     }
 
-    public Set<WorkTaskType> getServiceProductTypes() {
+    public Set<WorkTaskType> getWorkTaskTypes() {
         return workTaskTypes;
     }
 

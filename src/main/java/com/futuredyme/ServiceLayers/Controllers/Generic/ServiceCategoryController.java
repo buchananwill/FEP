@@ -30,22 +30,53 @@ public class ServiceCategoryController {
         List<KnowledgeLevelDto> list = serviceCategoryService.getKnowledgeLevelsByServiceCategoryIdentifier(identifier);
         return ResponseEntity.ok(list);
     }
-    @GetMapping(value = "/knowledgeDomains")
 
+    @PatchMapping(value = "/{identifier}/knowledgeLevels")
+    public ResponseEntity<List<KnowledgeLevelDto>> patchKnowledgeLevelByServiceCategoryId(@PathVariable String identifier, @RequestBody List<KnowledgeLevelDto> knowledgeLevelDto) {
+        List<KnowledgeLevelDto> knowledgeLevelDtoResponse = serviceCategoryService.patchKnowledgeLevelsByServiceCategoryIdentifier(identifier, knowledgeLevelDto);
+        return ResponseEntity.ok(knowledgeLevelDtoResponse);
+    }
+
+    @PostMapping(value = "/{identifier}/knowledgeLevels")
+    public ResponseEntity<KnowledgeLevelDto> postKnowledgeLevelByServiceCategoryId(@PathVariable String identifier, @RequestBody KnowledgeLevelDto knowledgeLevelDto) {
+        KnowledgeLevelDto knowledgeLevelDtoResponse = serviceCategoryService.postKnowledgeLevel(identifier, knowledgeLevelDto);
+        return ResponseEntity.ok(knowledgeLevelDtoResponse);
+    }
+
+    @DeleteMapping(value = "/{identifier}/knowledgeLevels")
+    public ResponseEntity<List<KnowledgeLevelDto>> deleteKnowledgeLevelsByServiceCategoryId(@PathVariable String identifier, @RequestBody List<KnowledgeLevelDto> knowledgeLevelDtoList) {
+        List<KnowledgeLevelDto> list = serviceCategoryService.deleteKnowledgeLevels(identifier, knowledgeLevelDtoList);
+        return ResponseEntity.ok(list);
+    }
+
+    @GetMapping(value = "/knowledgeDomains")
     public ResponseEntity<List<KnowledgeDomainDto>> getAllKnowledgeDomains() {
         List<KnowledgeDomainDto> list = serviceCategoryService.getKnowledgeDomains();
         return ResponseEntity.ok(list);
     }
-    @GetMapping(value = "/{identifier}/knowledgeDomains")
 
+    @GetMapping(value = "/{identifier}/knowledgeDomains")
     public ResponseEntity<List<KnowledgeDomainDto>> getAllKnowledgeDomainsByServiceCategoryId(@PathVariable String identifier) {
         List<KnowledgeDomainDto> list = serviceCategoryService.getKnowledgeDomainsByServiceCategoryIdentifier(identifier);
         return ResponseEntity.ok(list);
     }
+
     @PatchMapping(value = "/{identifier}/knowledgeDomains")
     public ResponseEntity<KnowledgeDomainDto> patchKnowledgeDomainByServiceCategoryId(@PathVariable String identifier, @RequestBody KnowledgeDomainDto knowledgeDomainDto) {
         KnowledgeDomainDto patchedEntity = serviceCategoryService.patchKnowledgeDomain(identifier, knowledgeDomainDto);
         return ResponseEntity.ok(patchedEntity);
+    }
+
+    @PostMapping(value = "/{identifier}/knowledgeDomains")
+    public ResponseEntity<KnowledgeDomainDto> postKnowledgeDomainByServiceCategoryId(@PathVariable String identifier, @RequestBody KnowledgeDomainDto knowledgeDomainDto) {
+        KnowledgeDomainDto patchedEntity = serviceCategoryService.postKnowledgeDomain(identifier, knowledgeDomainDto);
+        return ResponseEntity.ok(patchedEntity);
+    }
+
+    @DeleteMapping(value = "/{identifier}/knowledgeDomains")
+    public ResponseEntity<List<KnowledgeDomainDto>> deleteKnowledgeDomainsByServiceCategoryId(@PathVariable String identifier, @RequestBody List<KnowledgeDomainDto> knowledgeDomainDto) {
+        List<KnowledgeDomainDto> undeletedKnowledgeDomainDtos = serviceCategoryService.deleteKnowledgeDomains(identifier, knowledgeDomainDto);
+        return ResponseEntity.ok(undeletedKnowledgeDomainDtos);
     }
 
     @GetMapping("/{identifier}")

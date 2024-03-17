@@ -298,7 +298,7 @@ public class JuddCourseGenerator implements CourseCache {
                     integerToAcademicYearMap.put(knowledgeLevel.getLevelOrdinal(), knowledgeLevel);
                 });
         integerToAcademicYearMap.values().stream()
-                .map(KnowledgeLevel::getServiceProductTypes)
+                .map(KnowledgeLevel::getWorkTaskTypes)
                 .flatMap(Set::stream)
                 .filter(type -> type.getKnowledgeDomain().getName().equals(AcademicConstants.GENERAL))
                 .distinct()
