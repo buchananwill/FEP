@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation;
 
+import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import jakarta.persistence.*;
 
@@ -10,7 +11,7 @@ import java.util.Set;
 @Entity
 @Table(name = "delivery_validation_type")
 @Inheritance(strategy = InheritanceType.JOINED)
-public abstract class ValidationType {
+public abstract class ValidationType implements LongIdentifiable {
 
     @Basic
     String name;

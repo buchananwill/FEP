@@ -6,11 +6,11 @@ import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
 import com.futuredyme.Data.Generic.Roles.Asset.WorkTaskAssetRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Data.Generic.Scheduling.Work.Projects.TaskSequenceSchemaItem;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.ValidationType;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
-import com.futuredyme.Data.Generic.Scheduling.Work.Projects.TaskSequenceSchemaItem;
 import com.futuredyme.ServiceLayers.Dto.Generic.WorkTaskTypeDto;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -121,22 +121,6 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkTaskAssetRole> workTaskAssetRoles = new LinkedHashSet<>();
 
-    public Set<WorkTaskAssetRole> getWorkTaskAssetRoles() {
-        return workTaskAssetRoles;
-    }
-
-    public void setWorkTaskAssetRoles(Set<WorkTaskAssetRole> workTaskAssetRoles) {
-        this.workTaskAssetRoles = workTaskAssetRoles;
-    }
-
-    public Set<WorkTaskTypeBandwidthToken> getWorkTaskTypeBandwidthTokens() {
-        return workTaskTypeBandwidthTokens;
-    }
-
-    public void setWorkTaskTypeBandwidthTokens(Set<WorkTaskTypeBandwidthToken> workTaskTypeBandwidthTokens) {
-        this.workTaskTypeBandwidthTokens = workTaskTypeBandwidthTokens;
-    }
-
     private WorkTaskType(Builder builder) {
         this.serviceCategory = builder.getServiceCategory();
         this.validationType = builder.getDeliveryValidationType();
@@ -151,10 +135,19 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
         if (validationType != null) this.validationType.getServiceProductTypes().add(this);
         closureManager.addRecursiveRelationship();
     }
+
     /**
      * For <strong>Hibernate</strong>.
      */
     protected WorkTaskType() {
+    }
+
+    public Set<WorkTaskAssetRole> getWorkTaskAssetRoles() {
+        return workTaskAssetRoles;
+    }
+
+    public Set<WorkTaskTypeBandwidthToken> getWorkTaskTypeBandwidthTokens() {
+        return workTaskTypeBandwidthTokens;
     }
 
     public Integer getDurationInMinutes() {
@@ -177,16 +170,8 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
         return workTaskInputs;
     }
 
-    public void setWorkTaskInputs(Set<WorkTaskInput> workTaskInputs) {
-        this.workTaskInputs = workTaskInputs;
-    }
-
     public Collection<TaskSequenceSchemaItem> getWorkProjectSchemaItems() {
         return taskSequenceSchemaItems;
-    }
-
-    public void setWorkProjectSchemaItems(Collection<TaskSequenceSchemaItem> taskSequenceSchemaItems) {
-        this.taskSequenceSchemaItems = taskSequenceSchemaItems;
     }
 
     @Override
@@ -198,7 +183,8 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof WorkTaskType that)) return false;
-        return Objects.equals(name, that.getName()) && Objects.equals(serviceCategory, that.getServiceCategory()) && Objects.equals(knowledgeDomain, that.getKnowledgeDomain()) && Objects.equals(knowledgeLevel, that.getKnowledgeLevel()) && Objects.equals(validationType, that.getDeliveryValidationType());
+        if (id != null && that.getId() != null) return id.equals(that.getId());
+        return Objects.equals(serviceCategory, that.getServiceCategory()) && Objects.equals(knowledgeDomain, that.getKnowledgeDomain()) && Objects.equals(knowledgeLevel, that.getKnowledgeLevel()) && Objects.equals(validationType, that.getDeliveryValidationType());
     }
 
     @Override
@@ -206,12 +192,36 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
         return getName();
     }
 
-public String getName() {
-        return name;
+    public Long getId() {
+        return id;
     }
 
     public void setName(String curriculumDescription) {
         this.name = curriculumDescription;
+    }
+
+    protected void setId(Long id) {
+        this.id = id;
+    }
+
+    public ServiceCategory getServiceCategory() {
+        return serviceCategory;
+    }
+
+    public KnowledgeDomain getKnowledgeDomain() {
+        return knowledgeDomain;
+    }
+
+    public KnowledgeLevel getKnowledgeLevel() {
+        return knowledgeLevel;
+    }
+
+    public ValidationType getDeliveryValidationType() {
+        return validationType;
+    }
+
+    public String getName() {
+        return name;
     }
 
     public List<WorkTaskTypeClosure> getClosuresAsParent() {
@@ -236,11 +246,10 @@ public String getName() {
     public void addClosure(WorkTaskTypeClosure closure) {
         closureManager.addClosure(closure);
     }
+
     @Override
     public void attachToParent(WorkTaskType parent) {
         closureManager.attachParent(parent);
-    }public KnowledgeLevel getKnowledgeLevel() {
-        return knowledgeLevel;
     }
 
     @Override
@@ -251,14 +260,6 @@ public String getName() {
     @Override
     public Set<WorkTaskType> getAllNodes() {
         return closureManager.getAllNodes();
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    protected void setId(Long id) {
-        this.id = id;
     }
 
     public Collection<WorkProjectSeriesSchema> getWorkProjectSeriesSchemas() {
@@ -365,34 +366,6 @@ public String getName() {
         public String generateName(WorkTaskType workTaskType) {
             return workTaskType.getKnowledgeLevel().getName() + " " + workTaskType.getKnowledgeDomain().getName();
         }
-    }
-
-        public void setKnowledgeLevel(KnowledgeLevel knowledgeLevel) {
-        this.knowledgeLevel = knowledgeLevel;
-    }
-
-
-
-
-
-    public ValidationType getDeliveryValidationType() {
-        return validationType;
-    }
-
-    public void setDeliveryValidationType(ValidationType validationType) {
-        this.validationType = validationType;
-    }
-
-    public ServiceCategory getServiceCategory() {
-        return serviceCategory;
-    }
-
-    public void setServiceCategory(ServiceCategory serviceCategory) {
-        this.serviceCategory = serviceCategory;
-    }
-
-    public KnowledgeDomain getKnowledgeDomain() {
-        return knowledgeDomain;
     }
 
 

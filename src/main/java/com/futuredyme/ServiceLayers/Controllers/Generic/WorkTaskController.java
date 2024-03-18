@@ -1,7 +1,9 @@
 package com.futuredyme.ServiceLayers.Controllers.Generic;
 
 import com.futuredyme.ServiceLayers.Dto.Generic.GraphDto;
-import com.futuredyme.ServiceLayers.Services.Generic.WorkTaskService;
+import com.futuredyme.ServiceLayers.Dto.Generic.GraphDtoPutRequestBody;
+import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
+import com.futuredyme.ServiceLayers.Services.Generic.WorkTaskTypeService;
 import com.futuredyme.ServiceLayers.Dto.Generic.WorkTaskTypeDto;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,26 +16,31 @@ import java.util.List;
 public class WorkTaskController {
 
 
-    private final WorkTaskService workTaskService;
 
-    public WorkTaskController(WorkTaskService workTaskService) {
-        this.workTaskService = workTaskService;
+
+    private final WorkTaskTypeService workTaskTypeService;
+
+    public WorkTaskController(WorkTaskTypeService workTaskTypeService, WorkTaskTypeRepository workTaskTypeRepository, WorkTaskTypeClosureRepository workTaskTypeClosureRepository) {
+        this.workTaskTypeService = workTaskTypeService;
+
     }
+
+
 
     @GetMapping("/{serviceCategoryId}/types")
     ResponseEntity<List<WorkTaskTypeDto>> getWorkTaskTypesByServiceCategoryAndKnowledgeLevelOrdinal(@PathVariable Long serviceCategoryId, @RequestParam(value = "knowledgeLevelOrdinal") Integer levelOrdinal) {
-        return ResponseEntity.ok(workTaskService.getWorkTaskTypesByServiceCategoryAndKnowledgeLevelOrdinal(serviceCategoryId, levelOrdinal));
+        return ResponseEntity.ok(workTaskTypeService.getWorkTaskTypesByServiceCategoryAndKnowledgeLevelOrdinal(serviceCategoryId, levelOrdinal));
     }
 
     @GetMapping(value = "/types/graph")
     public ResponseEntity<GraphDto<WorkTaskTypeDto>> getWorkTaskTypeGraph(@RequestParam(value = "typeNameLike") String typeNameLike) {
-        GraphDto<WorkTaskTypeDto> graphDto = workTaskService.getWorkTaskTypeDtoGraphDto(typeNameLike);
+        GraphDto<WorkTaskTypeDto> graphDto = workTaskTypeService.getWorkTaskTypeDtoGraphDto(typeNameLike);
         return ResponseEntity.ok(graphDto);
     }
 
     @PutMapping(value = "/types/graph")
-    public ResponseEntity<GraphDto<WorkTaskTypeDto>> putWorkTaskTypeGraph(@RequestBody GraphDto<WorkTaskTypeDto> graphDto) {
-        workTaskService.putWorkTaskTypeGraphDto(graphDto);
-        return ResponseEntity.ok(graphDto);
+    public ResponseEntity<GraphDto<WorkTaskTypeDto>> putWorkTaskTypeGraph(@RequestBody GraphDtoPutRequestBody<WorkTaskTypeDto> graphDto) {
+        GraphDto<WorkTaskTypeDto> workTaskTypeDtoGraphDto = workTaskTypeService.putWorkTaskTypeGraphDto(graphDto);
+        return ResponseEntity.ok(workTaskTypeDtoGraphDto);
     }
 }
