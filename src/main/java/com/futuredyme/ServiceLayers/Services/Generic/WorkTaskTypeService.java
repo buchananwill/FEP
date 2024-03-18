@@ -124,11 +124,11 @@ public class WorkTaskTypeService {
     public GraphDto<WorkTaskTypeDto> getWorkTaskTypeDtoGraphDto(String typeNameLike) {
         List<WorkTaskType> teachingLessonTypes = workTaskTypeRepository.findByNameLikeIgnoreCase(String.format("%%%s%%", typeNameLike))
                 .stream()
-                .filter(wtt -> !wtt.getClosuresAsParent().stream()
-                        .map(WorkTaskTypeClosure::getChild)
-                        .map(WorkTaskType::getWorkProjectSeriesSchemas)
-                        .flatMap(Collection::stream)
-                        .toList().isEmpty())
+//                .filter(wtt -> !wtt.getClosuresAsParent().stream()
+//                        .map(WorkTaskTypeClosure::getChild)
+//                        .map(WorkTaskType::getWorkProjectSeriesSchemas)
+//                        .flatMap(Collection::stream)
+//                        .toList().isEmpty())
                 .toList();
 
 
