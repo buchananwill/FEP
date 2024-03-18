@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.Controllers.Generic;
 
+import com.futuredyme.ServiceLayers.Dto.Generic.GraphDtoPutRequestBody;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.ServiceLayers.Dto.Generic.GraphDto;
 import com.futuredyme.ServiceLayers.Dto.Generic.OrganizationDto;
@@ -56,8 +57,9 @@ public class OrganizationController {
         GraphDto<OrganizationDto> graphDto = organizationsService.getGraphDto(organizationTypeName);
         return ResponseEntity.ok(graphDto);
     }
+
     @PutMapping
-    public ResponseEntity<GraphDto<OrganizationDto>> putOrganizations(@RequestBody GraphDto<OrganizationDto> organizationGraphDto) {
+    public ResponseEntity<GraphDto<OrganizationDto>> putOrganizations(@RequestBody GraphDtoPutRequestBody<OrganizationDto> organizationGraphDto) {
         GraphDto<OrganizationDto> graphDto = organizationsService.putGraphDto(organizationGraphDto);
         return ResponseEntity.ok(graphDto);
     }
@@ -75,7 +77,7 @@ public class OrganizationController {
     @DeleteMapping(value = "/relationships")
     public ResponseEntity<String> deleteLinkOrganizations(@RequestBody List<Long> linkIds) {
         try {
-            organizationsService.deleteLinks(linkIds);
+            organizationsService.deleteClosures(linkIds);
         } catch (Exception e) {
             System.out.println(e);
             throw new RuntimeException(e);

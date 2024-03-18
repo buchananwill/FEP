@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.Services.Generic;
+package com.futuredyme.ServiceLayers.Services.Processing;
 
 import com.futuredyme.Data.Generic.Interfaces.Identifiable;
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 public class GraphFunctions {
     public static final Long TRANSIENT_NODE_OFFSET = (long) Math.pow(2, 50);
 
-    static GraphDto<OrganizationDto> getOrganizationDtoGraphDto(List<Organization> organization) {
+    public static GraphDto<OrganizationDto> getOrganizationDtoGraphDto(List<Organization> organization) {
         Function<Organization, OrganizationDto> dtoMapper = OrganizationDto::extract;
         GraphDtoBuilder<Organization, OrganizationRelationship, OrganizationDto> organizationGraphBuilder = new GraphDtoBuilder<>();
         return organizationGraphBuilder.getGraphDto(organization);
@@ -36,11 +36,9 @@ public class GraphFunctions {
     }
 
     @NotNull
-    static <T extends LongIdentifiable> T getEntityNonNull(Map<Long, T> idToOrganizationMap, Long source, List<Long> transientIds, List<T> newEntities) {
-        return Optional.ofNullable(idToOrganizationMap.get(source)).orElseGet(() -> {
-            int unsavedNodeIndex = transientIds.indexOf(source);
-            return newEntities.get(unsavedNodeIndex);
-        });
+    static <T extends LongIdentifiable> T getEntityNonNull(Map<Long, T> idToOrganizationMap, Long source, Map<Long, T> newEntities) {
+        return Optional.ofNullable(idToOrganizationMap.get(source)).orElseGet(() ->
+            newEntities.get(source));
     }
 
 

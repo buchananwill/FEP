@@ -1,12 +1,10 @@
 package com.futuredyme.ServiceLayers.Controllers.Generic;
 
+import com.futuredyme.ServiceLayers.Dto.Generic.GraphDto;
 import com.futuredyme.ServiceLayers.Services.Generic.WorkTaskService;
 import com.futuredyme.ServiceLayers.Dto.Generic.WorkTaskTypeDto;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -25,5 +23,17 @@ public class WorkTaskController {
     @GetMapping("/{serviceCategoryId}/types")
     ResponseEntity<List<WorkTaskTypeDto>> getWorkTaskTypesByServiceCategoryAndKnowledgeLevelOrdinal(@PathVariable Long serviceCategoryId, @RequestParam(value = "knowledgeLevelOrdinal") Integer levelOrdinal) {
         return ResponseEntity.ok(workTaskService.getWorkTaskTypesByServiceCategoryAndKnowledgeLevelOrdinal(serviceCategoryId, levelOrdinal));
+    }
+
+    @GetMapping(value = "/types/graph")
+    public ResponseEntity<GraphDto<WorkTaskTypeDto>> getWorkTaskTypeGraph(@RequestParam(value = "typeNameLike") String typeNameLike) {
+        GraphDto<WorkTaskTypeDto> graphDto = workTaskService.getWorkTaskTypeDtoGraphDto(typeNameLike);
+        return ResponseEntity.ok(graphDto);
+    }
+
+    @PutMapping(value = "/types/graph")
+    public ResponseEntity<GraphDto<WorkTaskTypeDto>> putWorkTaskTypeGraph(@RequestBody GraphDto<WorkTaskTypeDto> graphDto) {
+        workTaskService.putWorkTaskTypeGraphDto(graphDto);
+        return ResponseEntity.ok(graphDto);
     }
 }

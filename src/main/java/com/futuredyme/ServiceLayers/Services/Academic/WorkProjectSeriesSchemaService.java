@@ -15,7 +15,7 @@ import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.ServiceLayers.Dto.Generic.WorkProjectSeriesSchemaDto;
 import com.futuredyme.ServiceLayers.Dto.Academic.WorkSeriesBundleDeliveryDto;
 import com.futuredyme.ServiceLayers.Dto.Academic.WorkSeriesSchemaBundleLeanDto;
-import com.futuredyme.ServiceLayers.Services.Generic.GraphFunctions;
+import com.futuredyme.ServiceLayers.Services.Processing.GraphFunctions;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

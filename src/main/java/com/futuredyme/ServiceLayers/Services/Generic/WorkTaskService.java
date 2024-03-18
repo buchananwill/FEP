@@ -6,6 +6,7 @@ import com.futuredyme.ServiceLayers.Dto.Generic.GraphDto;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.ServiceLayers.Dto.Generic.WorkTaskTypeDto;
+import com.futuredyme.ServiceLayers.Services.Processing.GraphDtoBuilder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,5 +48,9 @@ public class WorkTaskService {
         GraphDtoBuilder<WorkTaskType, WorkTaskTypeClosure, WorkTaskTypeDto> workTaskTypeGraphDtoBuilder = new GraphDtoBuilder<>();
         GraphDto<WorkTaskTypeDto> graphDto = workTaskTypeGraphDtoBuilder.getGraphDto(teachingLessonTypes);
         return graphDto;
+    }
+    @Transactional
+    public GraphDto<WorkTaskTypeDto> putWorkTaskTypeGraphDto(GraphDto<WorkTaskTypeDto> graphDto) {
+        return null;
     }
 }
