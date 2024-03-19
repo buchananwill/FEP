@@ -68,6 +68,7 @@ import java.util.*;
 @Table(name = "work_task_type")
 @Audited
 public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosure>, SelfSerializing<WorkTaskType, WorkTaskTypeDto> {
+
     public static final String WORK_TASK_TYPE = "workTaskType";
     @Transient
     private final ClosureManager<WorkTaskType, WorkTaskTypeClosure> closureManager = new ClosureManager<>(this);

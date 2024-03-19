@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.Controllers.Generic;
 
+import com.futuredyme.Data.Generic.MetaData.CircularHierarchyException;
 import com.futuredyme.ServiceLayers.Dto.Generic.GraphDtoPutRequestBody;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.ServiceLayers.Dto.Generic.GraphDto;
@@ -9,7 +10,9 @@ import com.futuredyme.ServiceLayers.Services.Generic.OrganizationsService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @RestController
@@ -59,30 +62,20 @@ public class OrganizationController {
     }
 
     @PutMapping
-    public ResponseEntity<GraphDto<OrganizationDto>> putOrganizations(@RequestBody GraphDtoPutRequestBody<OrganizationDto> organizationGraphDto) {
-        GraphDto<OrganizationDto> graphDto = organizationsService.putGraphDto(organizationGraphDto);
-        return ResponseEntity.ok(graphDto);
+    public ResponseEntity<Object> putOrganizations(@RequestBody GraphDtoPutRequestBody<OrganizationDto> organizationGraphDto) {
+        try {
+            GraphDto<OrganizationDto> graphDto = organizationsService.putGraphDto(organizationGraphDto);
+            return ResponseEntity.ok(graphDto);
+        } catch (CircularHierarchyException e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("message", e.getMessage());
+            errorResponse.put("originalGraph", organizationGraphDto.getGraphDto());
+
+            // Returning the error response with a 400 Bad Request status
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
     }
 
-    @DeleteMapping
-    public ResponseEntity<String> deleteOrganizations(@RequestBody List<Long> nodeIds) {
-        try {
-            organizationsService.deleteNodes(nodeIds);
-        } catch (Exception e) {
-            System.out.println(e);
-            throw new RuntimeException(e);
-        }
-        return ResponseEntity.ok("Success");
-    }
-    @DeleteMapping(value = "/relationships")
-    public ResponseEntity<String> deleteLinkOrganizations(@RequestBody List<Long> linkIds) {
-        try {
-            organizationsService.deleteClosures(linkIds);
-        } catch (Exception e) {
-            System.out.println(e);
-            throw new RuntimeException(e);
-        }
-        return ResponseEntity.ok("Success");
-    }
+
 
 }

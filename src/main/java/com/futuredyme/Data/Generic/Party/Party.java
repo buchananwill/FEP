@@ -3,6 +3,7 @@ package com.futuredyme.Data.Generic.Party;
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyNode;
+import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnit;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -60,4 +61,14 @@ public abstract class Party implements Nameable, LongIdentifiable {
         return workTaskSeriesUnit;
     }
 
+    @OneToOne(mappedBy = "party", optional = false, cascade = CascadeType.ALL)
+    private WorkSeriesBundleDelivery workSeriesBundleDelivery;
+
+    public WorkSeriesBundleDelivery getWorkSeriesBundleDelivery() {
+        return workSeriesBundleDelivery;
+    }
+
+    public void setWorkSeriesBundleDelivery(WorkSeriesBundleDelivery workSeriesBundleDelivery) {
+        this.workSeriesBundleDelivery = workSeriesBundleDelivery;
+    }
 }

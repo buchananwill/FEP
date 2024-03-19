@@ -6,9 +6,12 @@ import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
 import java.util.List;
+import java.util.Objects;
 
 @Entity
-@Table(name = "organization_relationship")
+@Table(name = "organization_relationship", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_organization_relationship", columnNames = {"parent_id", "child_id"})
+})
 @Audited
 public class OrganizationRelationship implements Closure<Organization, OrganizationRelationship> {
     @Id
@@ -22,15 +25,28 @@ public class OrganizationRelationship implements Closure<Organization, Organizat
     @Column(name = "weighting", nullable = false)
     private Float weighting = 1F;
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "parent_id", nullable = false)
     private Organization parent;
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "child_id", nullable = false)
     private Organization child;
 
     protected OrganizationRelationship() {
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof OrganizationRelationship that)) return false;
+        if (id != null && that.getId() != null) return id.equals(that.getId());
+        return Objects.equals(parent, that.getParent()) && Objects.equals(child, that.getChild());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(parent, child);
     }
 
     public OrganizationRelationship(Organization parent, Organization child, Integer depth) {

@@ -14,6 +14,7 @@ import java.util.Set;
 @Entity
 @Table(name = "product_component_state")
 public class ProductComponentState implements ReferencedState<ProductComponent>, ClosureNode<ProductComponentState, ProductComponentStateDependency> {
+
     @Transient
     private final ClosureManager<ProductComponentState, ProductComponentStateDependency> closureManager;
     @Column(name = "description")

@@ -55,6 +55,7 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
     }
 
     public void attachParent(N parent) {
+        if (child.getClosuresAsChild().stream().anyMatch(c -> c.getDepth()<=1 && c.getParent().equals(parent))) return; // If the parent is already directly attached, do nothing.
         List<C> proposedHierarchy = parent.getClosuresAsChild();
         validateNewClosures(proposedHierarchy);
 
@@ -72,7 +73,9 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
         for (Closure<N, C> tClosure : proposedHierarchy) {
             if (tClosure.getParent().equals(child) && !tClosure.getDepth().equals(0)) {
                 throw new CircularHierarchyException(String.format("Node {%s} already parent of {%s} in the proposed hierarchy.", this.child, tClosure.getChild()));
-            } else if (!tClosure.getChild().equals(child)) {
+            } else
+//                if (!tClosure.getChild().equals(child))
+                {
                 // Get the depth
                 int depthCounter = tClosure.getDepth() + 1;
                 N parent = tClosure.getParent();
@@ -101,15 +104,15 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
                     c -> c
             ));
             if (childOfChild.equals(child)) continue;
-            int childDepthCounter = tClosure.getDepth() + 1;
+            int childDepthOffset = tClosure.getDepth() + 1;
             for (C closure : proposedHierarchy) {
                 C closureOrNull = mapOfExistingClosures.get(closure.getParent());
                 if (closureOrNull != null) {
                     Integer currentDepth = closureOrNull.getDepth();
-                    int updatedPath = pathCompression ? Math.min(childDepthCounter, currentDepth) : Math.max(childDepthCounter, currentDepth);
+                    int updatedPath = pathCompression ? Math.min(childDepthOffset, currentDepth) : Math.max(childDepthOffset, currentDepth);
                     closureOrNull.setDepth(updatedPath);
                 } else {
-                newClosures.add(tClosure.getChild().attachToClosure(closure.getParent(), childDepthCounter));
+                newClosures.add(tClosure.getChild().attachToClosure(closure.getParent(), childDepthOffset));
 
                 }
 
@@ -162,4 +165,5 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
     public N findRoot() {
         return child.getClosuresAsChild().stream().min((c1, c2) -> c2.getParent().getClosuresAsParent().size() - c1.getParent().getClosuresAsParent().size()).map(Closure::getParent).orElse(child);
     }
+
 }

@@ -18,6 +18,7 @@ import java.util.Set;
 @Audited
 public class AssetComponent implements ClosureNode<AssetComponent, AssetComponentClosure>, LongIdentifiable {
 
+
     @Transient
     private final ClosureManager<AssetComponent, AssetComponentClosure> closureManager;
     @Id

@@ -16,6 +16,8 @@ import java.util.stream.Collectors;
 @Entity
 @Table(name = "commodity_type")
 public class CommodityType implements ClosureNodeWithGraph<CommodityType, CommodityTypeClosure, CommodityTypeGraph> {
+
+
     @OneToOne(mappedBy = "root", cascade = CascadeType.ALL, optional = false, orphanRemoval = true)
     private CommodityTypeGraph rootGraph;
 

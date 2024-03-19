@@ -24,6 +24,7 @@ import java.util.*;
 @Inheritance(strategy = InheritanceType.JOINED)
 @Audited
 public class Asset implements ClosureNode<Asset, AssetClosure>, SelfSerializing<Asset, AssetDto> {
+
     @Transient
     ClosureManager<Asset, AssetClosure> closureManager = new ClosureManager<>(this);
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})

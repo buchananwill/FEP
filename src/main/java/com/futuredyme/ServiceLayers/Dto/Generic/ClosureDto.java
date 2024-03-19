@@ -7,14 +7,21 @@ import org.javatozod.GenerateZodSchema;
 import java.util.Objects;
 
 /**
- * <strong>This naming convention mirrors the D3 Links objects.</strong>
+ * <strong>This naming convention mirrors the D3 Links objects.</strong><br>
+ * Don't ask me why, but I decided source is child and parent is target.
+ * I think because it seemed logical to represent:<br><br>
+ * <p style="text-align: center"><span>[child]</span>
+ * <span>--depends on--></span>
+ * <span>[parent]</span></p>
+ * <br>
  */
+
 @GenerateZodSchema
 public final class ClosureDto implements LongIdentifiable{
     private final Long id;
     private final String closureType;
-    private final Long target;
-    private final Long source;
+    private final Long target; // Parent
+    private final Long source; // Child
     private final Integer value;
     private final Float weighting;
 
@@ -74,21 +81,19 @@ public final class ClosureDto implements LongIdentifiable{
     }
 
     @Override
+    public int hashCode() {
+        return Objects.hash(target, source, value, closureType);
+    }
+
+    @Override
     public boolean equals(Object obj) {
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
         var that = (ClosureDto) obj;
-        return Objects.equals(this.id, that.id) &&
-                Objects.equals(this.closureType, that.closureType) &&
-                Objects.equals(this.target, that.target) &&
+        return Objects.equals(this.target, that.target) &&
                 Objects.equals(this.source, that.source) &&
                 Objects.equals(this.value, that.value) &&
-                Objects.equals(this.weighting, that.weighting);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, closureType, target, source, value, weighting);
+                Objects.equals(this.closureType, that.closureType);
     }
 
     @Override

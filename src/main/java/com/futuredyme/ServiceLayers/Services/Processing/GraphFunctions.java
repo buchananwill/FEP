@@ -8,6 +8,7 @@ import com.futuredyme.ServiceLayers.Dto.Generic.GraphDto;
 import com.futuredyme.ServiceLayers.Dto.Generic.OrganizationDto;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -28,7 +29,7 @@ public class GraphFunctions {
     }
 
     @NotNull
-    public static <T extends Identifiable<I>, I> Map<I, T> mapIdsToEntities(List<T> allById) {
+    public static <T extends Identifiable<I>, I> Map<I, T> mapIdsToEntities(Collection<T> allById) {
         return allById.stream().collect(Collectors.toMap(
                 T::getId,
                 Function.identity()
@@ -36,9 +37,9 @@ public class GraphFunctions {
     }
 
     @NotNull
-    static <T extends LongIdentifiable> T getEntityNonNull(Map<Long, T> idToOrganizationMap, Long source, Map<Long, T> newEntities) {
-        return Optional.ofNullable(idToOrganizationMap.get(source)).orElseGet(() ->
-            newEntities.get(source));
+    static <T extends LongIdentifiable> T getEntityNonNull(Map<Long, T> idToOrganizationMap, Long sourceOrTarget, Map<Long, T> newEntities) {
+        return Optional.ofNullable(idToOrganizationMap.get(sourceOrTarget)).orElseGet(() ->
+            newEntities.get(sourceOrTarget));
     }
 
 

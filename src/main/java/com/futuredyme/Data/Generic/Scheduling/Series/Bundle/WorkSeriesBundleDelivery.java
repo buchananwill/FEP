@@ -11,7 +11,7 @@ public class WorkSeriesBundleDelivery {
     @Column(name = "id", nullable = false)
     private Long id;
 
-    @OneToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, optional = false)
+    @OneToOne(optional = false)
     @JoinColumn(name = "party_id")
     private Party party;
 

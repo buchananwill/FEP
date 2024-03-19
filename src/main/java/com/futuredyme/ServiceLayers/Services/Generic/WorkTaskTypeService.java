@@ -12,13 +12,12 @@ import com.futuredyme.ServiceLayers.Dto.Generic.GraphDtoPutRequestBody;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.ServiceLayers.Dto.Generic.WorkTaskTypeDto;
 import com.futuredyme.ServiceLayers.Services.Processing.GraphDtoBuilder;
-import com.futuredyme.ServiceLayers.Services.Processing.GraphDtoSaver;
+import com.futuredyme.ServiceLayers.Services.Processing.GraphDtoUpdater;
 import com.futuredyme.ServiceLayers.Services.Processing.GraphFunctions;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,7 +26,7 @@ import java.util.function.Function;
 @Service
 public class WorkTaskTypeService {
 
-    private final GraphDtoSaver<WorkTaskType, WorkTaskTypeClosure, WorkTaskTypeDto> graphDtoSaver;
+    private final GraphDtoUpdater<WorkTaskType, WorkTaskTypeClosure, WorkTaskTypeDto> graphDtoUpdater;
 
     private final WorkTaskTypeRepository workTaskTypeRepository;
 
@@ -51,7 +50,7 @@ public class WorkTaskTypeService {
         this.validationTypeRepository = deliveryValidationTypeRepository;
         this.workTaskRepository = workTaskRepository;
 
-        graphDtoSaver = new GraphDtoSaver<>(workTaskTypeClosureRepository, workTaskTypeRepository, this::createNewWorkTaskTypesFromDtoList, this::updateWorkTaskTypesFromDtoList);
+        graphDtoUpdater = new GraphDtoUpdater<>(workTaskTypeClosureRepository, workTaskTypeRepository, this::createNewWorkTaskTypesFromDtoList, this::updateWorkTaskTypesFromDtoList);
     }
 
     private Map<Long, WorkTaskType> createNewWorkTaskTypesFromDtoList(List<WorkTaskTypeDto> workTaskTypeDtoList) {
@@ -137,10 +136,8 @@ public class WorkTaskTypeService {
         GraphDto<WorkTaskTypeDto> graphDto = workTaskTypeGraphDtoBuilder.getGraphDto(teachingLessonTypes);
         return graphDto;
     }
-    @Transactional
+
     public GraphDto<WorkTaskTypeDto> putWorkTaskTypeGraphDto(GraphDtoPutRequestBody<WorkTaskTypeDto> graphDtoPutRequestBody) {
-        workTaskTypeClosureRepository.deleteAllById(graphDtoPutRequestBody.getDeletedClosureIdList());
-        workTaskTypeRepository.deleteAllById(graphDtoPutRequestBody.getDeletedNodeIdList());
-        return graphDtoSaver.putGraphDto(graphDtoPutRequestBody.getGraphDto());
+        return graphDtoUpdater.putGraphDto(graphDtoPutRequestBody);
     }
 }

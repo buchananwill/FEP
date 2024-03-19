@@ -20,7 +20,6 @@ import java.util.*;
 @Table(name = "product")
 public class Product implements ClosureNode<Product, ProductClosure>, Nameable, SelfSerializing<Product, ProductDto> {
 
-
     @Transient
     private final ClosureManager<Product, ProductClosure> closureManager = new ClosureManager<>(this);
     @Id

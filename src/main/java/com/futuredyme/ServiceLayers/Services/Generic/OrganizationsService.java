@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.Services.Generic;
 
+import com.futuredyme.Data.Generic.MetaData.CircularHierarchyException;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.OrganizationRelationship;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.OrganizationRelationshipRepository;
 import com.futuredyme.Data.Generic.MetaData.Types.OrganizationTypeClosure;
@@ -10,7 +11,7 @@ import com.futuredyme.ServiceLayers.Repositories.OrganizationRepository;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationTypeClosureRepository;
 import com.futuredyme.ServiceLayers.Dto.Generic.*;
 import com.futuredyme.ServiceLayers.Services.Processing.GraphDtoBuilder;
-import com.futuredyme.ServiceLayers.Services.Processing.GraphDtoSaver;
+import com.futuredyme.ServiceLayers.Services.Processing.GraphDtoUpdater;
 import com.futuredyme.ServiceLayers.Services.Processing.GraphFunctions;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
@@ -24,7 +25,7 @@ import java.util.stream.Stream;
 @Service
 public class OrganizationsService {
 
-    private final GraphDtoSaver<Organization, OrganizationRelationship, OrganizationDto> graphDtoSaver;
+    private final GraphDtoUpdater<Organization, OrganizationRelationship, OrganizationDto> graphDtoUpdater;
 
     private final OrganizationRepository organizationRepository;
 
@@ -39,7 +40,7 @@ public class OrganizationsService {
         this.organizationTypeRepository = organizationTypeRepository;
         this.organizationRelationshipRepository = organizationRelationshipRepository;
         this.organizationTypeClosureRepository = organizationTypeClosureRepository;
-        graphDtoSaver = new GraphDtoSaver<>(organizationRelationshipRepository, organizationRepository, this::createNewOrganizationsFromDtos, this::updateExistingOrganizationsFromDtos);
+        graphDtoUpdater = new GraphDtoUpdater<>(organizationRelationshipRepository, organizationRepository, this::createNewOrganizationsFromDtos, this::updateExistingOrganizationsFromDtos);
     }
 
     @Transactional
@@ -106,26 +107,10 @@ public class OrganizationsService {
     }
 
 
-    @Transactional
-    public GraphDto<OrganizationDto> putGraphDto(GraphDtoPutRequestBody<OrganizationDto> graphDtoPutRequestBody) {
-        GraphDto<OrganizationDto> graphDto = graphDtoPutRequestBody.getGraphDto();
-        List<Long> deletedClosureIdList = graphDtoPutRequestBody.getDeletedClosureIdList();
-        List<Long> deletedNodeIdList = graphDtoPutRequestBody.getDeletedNodeIdList();
-        deleteNodes(deletedNodeIdList);
-        deleteClosures(deletedClosureIdList);
-        return graphDtoSaver.putGraphDto(graphDto);
-    }
 
-    @Transactional
-    public void deleteNodes(List<Long> nodeIds) {
-        organizationRepository.deleteAllById(nodeIds);
+    public GraphDto<OrganizationDto> putGraphDto(GraphDtoPutRequestBody<OrganizationDto> graphDtoPutRequestBody) throws CircularHierarchyException {
+        return graphDtoUpdater.putGraphDto(graphDtoPutRequestBody);
     }
-
-    @Transactional
-    public void deleteClosures(List<Long> linkIds) {
-        organizationRelationshipRepository.deleteAllById(linkIds);
-    }
-
 
 
     @Transactional
