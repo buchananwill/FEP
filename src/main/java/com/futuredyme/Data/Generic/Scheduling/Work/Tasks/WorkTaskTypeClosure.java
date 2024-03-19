@@ -52,11 +52,11 @@ public class WorkTaskTypeClosure implements Closure<WorkTaskType, WorkTaskTypeCl
     @GeneratedValue
     private Long id;
 
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @ManyToOne
     @JoinColumn(name = "parent")
     private WorkTaskType parent;
 
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @ManyToOne
     @JoinColumn(name = "child")
     private WorkTaskType child;
     private int depth;
@@ -88,7 +88,7 @@ public class WorkTaskTypeClosure implements Closure<WorkTaskType, WorkTaskTypeCl
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof WorkTaskTypeClosure that)) return false;
-
+        if (id != null && that.getId() != null) return id.equals(that.getId());
         return Objects.equals(parent, that.getParent()) && Objects.equals(child, that.getChild());
     }
 

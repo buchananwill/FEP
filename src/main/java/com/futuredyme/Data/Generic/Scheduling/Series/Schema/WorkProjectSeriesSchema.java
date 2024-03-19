@@ -107,6 +107,7 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable {
         }
         setWorkTaskType(workTaskType);
         setId(UUID.randomUUID());
+        workTaskType.getWorkProjectSeriesSchemas().add(this);
     }
 
     /**

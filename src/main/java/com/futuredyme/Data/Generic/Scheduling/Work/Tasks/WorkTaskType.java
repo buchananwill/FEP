@@ -102,13 +102,13 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
     @NotAudited
     private Set<WorkTaskInput> workTaskInputs = new LinkedHashSet<>();
-    @OneToMany(mappedBy = "workTaskType")
+    @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL)
     @NotAudited
     private Collection<WorkTaskOutput> workTaskOutputs;
-    @OneToMany(mappedBy = "parent", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @OrderBy("depth asc")
     private List<WorkTaskTypeClosure> closuresAsParent = new ArrayList<>();
-    @OneToMany(mappedBy = "child", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @OrderBy("depth asc")
     private List<WorkTaskTypeClosure> closuresAsChild = new ArrayList<>();
     @OneToMany(mappedBy = "workTaskType")

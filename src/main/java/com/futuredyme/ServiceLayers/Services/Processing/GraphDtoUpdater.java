@@ -74,11 +74,7 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W>
         // Add to the deletion set.
         setOfClosuresForDeletion.addAll(invalidClosuresForDeletion);
 
-        for (C c : setOfClosuresForDeletion) {
-            c.getChild().getClosuresAsChild().remove(c);
-            c.getParent().getClosuresAsParent().remove(c);
-        }
-
+        removeClosuresFromNodeLists(setOfClosuresForDeletion);
 
         // Carry out the node and link deletions.
         closureRepository.deleteAll(setOfClosuresForDeletion);
@@ -102,11 +98,6 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W>
         // Update the existing nodes.
         List<W> nodeDtosExisting = partitionByIsNotTransient.get(true);
         List<N> updatedNodes = updateDtoListToExistingEntityList.apply(nodeDtosExisting);
-
-//        List<Long> existingNodeIds = GraphFunctions.getIds(nodeDtosExisting);
-//        List<N> alreadyExistingNodes = nodeRepository.findAllById(existingNodeIds);
-//        List<C> relationships = alreadyExistingNodes.stream().map(N::detachFromParents).flatMap(List::stream).toList();
-//        closureRepository.deleteAll(relationships);
 
         // Create the new nodes.
         List<W> unPersistedNodes = partitionByIsNotTransient.get(false);
@@ -134,6 +125,13 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W>
         return graphDtoBuilder.getGraphDto(allNodes);
 
 
+    }
+
+    public static <N extends ClosureNode<N, C> & SelfSerializing<N, W>, C extends Closure<N, C>, W extends DtoWrapper<N, W>> void removeClosuresFromNodeLists(Set<C> setOfClosuresForDeletion) {
+        for (C c : setOfClosuresForDeletion) {
+            c.getChild().getClosuresAsChild().remove(c);
+            c.getParent().getClosuresAsParent().remove(c);
+        }
     }
 
 }

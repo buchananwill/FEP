@@ -163,6 +163,7 @@ public class JuddCourseGenerator implements CourseCache {
 
 
                 Create.persistEntityList(session, this.carouselMap);
+
                 session.flush();
                 tx.commit();
             } catch (HibernateException e) {

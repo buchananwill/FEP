@@ -14,6 +14,7 @@ import com.futuredyme.Data.Generic.Roles.Party.ServiceRequirement;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
+import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskTypeClosure;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Poi.Xssf.CourseSummaryXlsxWriter;
 import com.futuredyme.Poi.Xssf.OptionsParser;
@@ -24,12 +25,16 @@ import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
 import com.futuredyme.Sandbox.RandomElectiveSubjects;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
+import com.futuredyme.ServiceLayers.Dto.Generic.WorkTaskTypeDto;
 import com.futuredyme.ServiceLayers.Hibernate.Find;
 import com.futuredyme.ServiceLayers.Services.Academic.StudentService;
+import com.futuredyme.ServiceLayers.Services.Processing.GraphDtoUpdater;
 import org.hibernate.HibernateException;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
@@ -45,7 +50,7 @@ import static com.futuredyme.ServiceLayers.Hibernate.Create.persistEntityList;
 @Profile("init-judd")
 public class JuddStudentsGenerator {
 
-
+    private static final Logger logger = LoggerFactory.getLogger(JuddStudentsGenerator.class);
     private static final String optionsFilePath = "D:\\Coding\\FEP\\Other Resources\\Options for Will.xlsx";
 
     private final SessionFactory sessionFactory;
@@ -186,6 +191,31 @@ public class JuddStudentsGenerator {
             }
         }
 
+        try (Session session = sessionFactory.openSession()) {
+            Transaction transaction = session.beginTransaction();
+            try {
+
+                List<WorkTaskType> allWorkTaskTypes = Find.findAllWorkTaskTypes(session);
+                Set<WorkTaskType> superfluousWtt = allWorkTaskTypes.stream()
+                        .filter(wtt -> wtt.getWorkProjectSeriesSchemas().isEmpty())
+                        .filter(wtt -> wtt.getClosuresAsParent().size() == 1)
+                        .collect(Collectors.toSet());
+                Set<WorkTaskTypeClosure> workTaskTypeClosures = superfluousWtt.stream().map(WorkTaskType::getAllClosures).flatMap(List::stream).collect(Collectors.toSet());
+                GraphDtoUpdater.removeClosuresFromNodeLists(workTaskTypeClosures);
+                for (WorkTaskTypeClosure workTaskTypeClosure : workTaskTypeClosures) {
+                    session.remove(workTaskTypeClosure);
+                }
+                for (WorkTaskType workTaskType : superfluousWtt) {
+                    session.remove(workTaskType);
+                }
+                session.flush();
+                transaction.commit();
+            }catch (Exception e) {
+                if (transaction.isActive()) transaction.rollback();
+                logger.error(e.getMessage());
+            }
+        }
+
         try (Session openSession = sessionFactory.openSession()) {
             List<WorkProjectSeriesSchema> actuallyAllCourses = openSession.createSelectionQuery("from WorkProjectSeriesSchema ", WorkProjectSeriesSchema.class)
                     .getResultList();
@@ -197,6 +227,8 @@ public class JuddStudentsGenerator {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+
+
 
 
 
