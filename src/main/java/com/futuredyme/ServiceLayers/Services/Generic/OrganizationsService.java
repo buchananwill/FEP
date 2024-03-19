@@ -85,8 +85,8 @@ public class OrganizationsService {
     private List<Organization> updateExistingOrganizationsFromDtos(List<OrganizationDto> organizationDtoList) {
         Map<Long, OrganizationDto> alreadyExistingEntitiesIdMap = GraphFunctions.mapIdsToEntities(organizationDtoList);
         List<Organization> alreadyExistingNodes = organizationRepository.findAllById(new ArrayList<>(alreadyExistingEntitiesIdMap.keySet()));
-        List<OrganizationRelationship> relationships = alreadyExistingNodes.stream().map(Organization::detachFromParents).flatMap(List::stream).toList();
-        organizationRelationshipRepository.deleteAll(relationships);
+//        List<OrganizationRelationship> relationships = alreadyExistingNodes.stream().map(Organization::detachFromParents).flatMap(List::stream).toList();
+//        organizationRelationshipRepository.deleteAll(relationships);
         List<Long> typeIds = getTypeIds(organizationDtoList);
         Map<Long, OrganizationType> organizationTypeMap = organizationTypeRepository.findAllById(typeIds).stream().collect(Collectors.toMap(
                 OrganizationType::getId,
