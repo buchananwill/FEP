@@ -34,27 +34,27 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W>
 
 
     @Transactional
-    public GraphDto<W> putGraphDto(GraphDtoPutRequestBody<W> graphDtoPutRequestBody) throws CircularHierarchyException {
+    public GraphDto<W> putGraphDto(GraphDtoPutRequestBody<W> graphDtoPutRequestBody) {
         List<N> nodesForDeletion = nodeRepository.findAllById(graphDtoPutRequestBody.getDeletedNodeIdList());
         Set<N> setOfNodesForDeletion = new HashSet<>(nodesForDeletion);
 
-        // Add any non-direct closures to the user-deleted ones.
-        Set<Long> closureDeletionIdSet = new HashSet<>(graphDtoPutRequestBody.getDeletedClosureIdList());
-        setOfNodesForDeletion.stream().map(ClosureNode::getAllClosures).flatMap(List::stream).map(Closure::getId).forEach(closureDeletionIdSet::add);
-        List<C> closuresForDeletion = closureRepository.findAllById(closureDeletionIdSet);
-        Set<C> setOfClosuresForDeletion = new HashSet<>(closuresForDeletion);
+        List<C> listOfClosuresForDeletion = closureRepository.findAllById(graphDtoPutRequestBody.getDeletedClosureIdList());
+        Set<C> setOfClosuresForDeletion = new HashSet<>(listOfClosuresForDeletion);
+
 
         // Find the direct children of the deleted nodes and links, which are not themselves deleted.
-        Set<N> childrenNodesNotGettingDeleted = setOfClosuresForDeletion.stream()
+        Set<N> childrenNodesNotGettingDeleted = nodesForDeletion.stream()
+                .map(ClosureNode::getClosuresAsParent)
+                .flatMap(List::stream)
                 .filter(c -> c.getDepth() == 1)
                 .map(Closure::getChild)
                 .filter(n -> !setOfNodesForDeletion.contains(n))
                 .collect(Collectors.toCollection(HashSet::new));
 
-//        closuresForDeletion.stream()
-//                .map(Closure::getChild)
-//                .filter(n -> !setOfNodesForDeletion.contains(n))
-//                .forEach(childrenNodesNotGettingDeleted::add);
+        listOfClosuresForDeletion.stream()
+                .map(Closure::getChild)
+                .filter(n -> !setOfNodesForDeletion.contains(n))
+                .forEach(childrenNodesNotGettingDeleted::add);
 
         // Make transient (DTO) copies of the surviving direct upstream connections these surviving nodes have.
         List<ClosureDto> survivingClosuresForReattachment = childrenNodesNotGettingDeleted.stream()
@@ -62,7 +62,7 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W>
                 .flatMap(List::stream)
                 .filter(c -> c.getDepth() == 1)
                 .filter(c -> !setOfClosuresForDeletion.contains(c))
-                .filter(c -> !setOfNodesForDeletion.contains(c.getParent())) // Should be screened already but double check
+                .filter(c -> !setOfNodesForDeletion.contains(c.getParent()))
                 .map(ClosureDto::extractWithLongId)
                 .toList();
 
@@ -71,24 +71,15 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W>
                 .map(ClosureNode::detachFromParents)
                 .flatMap(List::stream)
                 .toList();
+        // Add to the deletion set.
         setOfClosuresForDeletion.addAll(invalidClosuresForDeletion);
 
-//        closureRepository.deleteAll(invalidClosuresForDeletion); // Now covered by aggregated delete
-
-        setOfClosuresForDeletion.forEach(c -> {
-            c.getParent().getClosuresAsParent().remove(c);
-            c.getChild().getClosuresAsChild().remove(c);
-        });
-
-        List<Long> list = setOfClosuresForDeletion.stream().map(Closure::getId).toList();
 
         // Carry out the node and link deletions.
-//        closureRepository.deleteAll(setOfClosuresForDeletion);
-        closureRepository.deleteAllById(list);
+        closureRepository.deleteAll(listOfClosuresForDeletion);
         closureRepository.flush();
         nodeRepository.deleteAll(nodesForDeletion);
         nodeRepository.flush();
-
 
         // Re-attach the surviving child nodes according to the DTO copies
         Set<Long> parentIdsToReattachTo = survivingClosuresForReattachment.stream().map(ClosureDto::getTarget).collect(Collectors.toSet());
@@ -100,11 +91,12 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W>
             child.attachToParent(parent);
         }
 
-
+        // Get the new nodes and closures from the request body.
         GraphDto<W> graphDto = graphDtoPutRequestBody.getGraphDto();
         Map<Boolean, List<W>> partitionByIsNotTransient = graphDto.nodes().stream().map(DataNode::data).collect(Collectors.partitioningBy(dto -> dto.getId() < GraphFunctions.TRANSIENT_NODE_OFFSET));
         List<ClosureDto> closureDtos = graphDto.closureDtos().stream().filter(closure -> closure.getValue() == 1).toList();
 
+        // Update the existing nodes.
         List<W> nodeDtosExisting = partitionByIsNotTransient.get(true);
         List<N> updatedNodes = updateDtoListToExistingEntityList.apply(nodeDtosExisting);
 
@@ -113,6 +105,7 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W>
 //        List<C> relationships = alreadyExistingNodes.stream().map(N::detachFromParents).flatMap(List::stream).toList();
 //        closureRepository.deleteAll(relationships);
 
+        // Create the new nodes.
         List<W> unPersistedNodes = partitionByIsNotTransient.get(false);
         Map<Long, N> newNodesMap = unPersistedDtoListToNewEntityList.apply(unPersistedNodes);
         nodeRepository.saveAll(newNodesMap.values());
@@ -121,6 +114,7 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W>
         List<N> allNodes = new ArrayList<>(updatedNodes);
         allNodes.addAll(newNodesMap.values());
 
+        // Make any new direct attachments.
         for (ClosureDto closureDto : closureDtos) {
             Long source = closureDto.getSource();
             Long target = closureDto.getTarget();
@@ -129,11 +123,8 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W>
             sourceNonNull.attachToParent(targetNonNull);
         }
 
-        List<C> allClosures = allNodes.stream().map(ClosureNode::getAllClosures).flatMap(List::stream).toList();
 
-
-        nodeRepository.flush();
-//        closureRepository.flush();
+        nodeRepository.saveAllAndFlush(allNodes);
         N organizationRoot = allNodes.stream().sorted(Comparator.comparingInt(n -> n.getClosuresAsChild().size())).toList().get(0);
 
         GraphDtoBuilder<N,C,W> graphDtoBuilder = new GraphDtoBuilder<>();
