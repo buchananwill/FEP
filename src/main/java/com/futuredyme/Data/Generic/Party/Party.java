@@ -26,6 +26,8 @@ public abstract class Party implements Nameable, LongIdentifiable {
     private List<PartyNode> partyNodes = new ArrayList<>();
     @OneToMany(mappedBy = "party")
     private Set<WorkTaskSeriesUnit> workTaskSeriesUnit = new HashSet<>();
+    @OneToOne(mappedBy = "party", optional = false, cascade = CascadeType.ALL)
+    private WorkSeriesBundleDelivery workSeriesBundleDelivery;
 
     public List<PartyNode> getPartyGraphNodes() {
         return partyNodes;
@@ -60,9 +62,6 @@ public abstract class Party implements Nameable, LongIdentifiable {
     public Collection<WorkTaskSeriesUnit> getWorkTaskSeriesUnits() {
         return workTaskSeriesUnit;
     }
-
-    @OneToOne(mappedBy = "party", optional = false, cascade = CascadeType.ALL)
-    private WorkSeriesBundleDelivery workSeriesBundleDelivery;
 
     public WorkSeriesBundleDelivery getWorkSeriesBundleDelivery() {
         return workSeriesBundleDelivery;

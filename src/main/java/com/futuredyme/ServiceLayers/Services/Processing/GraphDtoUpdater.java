@@ -74,12 +74,15 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W>
         // Add to the deletion set.
         setOfClosuresForDeletion.addAll(invalidClosuresForDeletion);
 
+        for (C c : setOfClosuresForDeletion) {
+            c.getChild().getClosuresAsChild().remove(c);
+            c.getParent().getClosuresAsParent().remove(c);
+        }
+
 
         // Carry out the node and link deletions.
-        closureRepository.deleteAll(listOfClosuresForDeletion);
-        closureRepository.flush();
+        closureRepository.deleteAll(setOfClosuresForDeletion);
         nodeRepository.deleteAll(nodesForDeletion);
-        nodeRepository.flush();
 
         // Re-attach the surviving child nodes according to the DTO copies
         Set<Long> parentIdsToReattachTo = survivingClosuresForReattachment.stream().map(ClosureDto::getTarget).collect(Collectors.toSet());
@@ -124,9 +127,9 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W>
         }
 
 
-        nodeRepository.saveAllAndFlush(allNodes);
-        N organizationRoot = allNodes.stream().sorted(Comparator.comparingInt(n -> n.getClosuresAsChild().size())).toList().get(0);
 
+        N organizationRoot = allNodes.stream().sorted(Comparator.comparingInt(n -> n.getClosuresAsChild().size())).toList().get(0);
+        nodeRepository.flush();
         GraphDtoBuilder<N,C,W> graphDtoBuilder = new GraphDtoBuilder<>();
         return graphDtoBuilder.getGraphDto(allNodes);
 
