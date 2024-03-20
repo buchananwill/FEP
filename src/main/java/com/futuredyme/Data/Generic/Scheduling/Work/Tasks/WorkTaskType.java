@@ -18,7 +18,10 @@ import org.hibernate.envers.NotAudited;
 
 import java.util.*;
 
-
+/**
+ * To allow flexibility in structuring and categorizing WorkTaskTypes, the ID field alone is used for identity.<br>
+ * <strong>New WorkTaskTypes must therefore be immediately persisted, before adding to a graph or otherwise processing.</strong>
+ * */
 @NamedEntityGraph(
         name = WorkTaskType.WORK_TASK_TYPE,
         attributeNodes = {
