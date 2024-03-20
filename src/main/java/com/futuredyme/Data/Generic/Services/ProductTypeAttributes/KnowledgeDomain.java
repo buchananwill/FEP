@@ -45,7 +45,7 @@ public class KnowledgeDomain implements LongIdentifiable {
     @OneToMany(mappedBy = "knowledgeDomain", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ProviderRole> providerRoles = new LinkedHashSet<>();
     @OneToMany(mappedBy = "knowledgeDomain", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Collection<WorkTaskType> workTaskTypes = new HashSet<>();
+    private Collection<WorkTaskType> workTaskTypes = new ArrayList<>();
 
     public KnowledgeDomain(String name, ServiceCategory serviceCategory) {
         setName(name);

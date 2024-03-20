@@ -27,7 +27,7 @@ public class ServiceCategory implements LongIdentifiable, Nameable {
     @OneToMany(mappedBy = "serviceCategory", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private Collection<KnowledgeLevel> knowledgeLevels = new HashSet<>();
     @OneToMany(mappedBy = "serviceCategory", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    private Collection<WorkTaskType> workTaskTypes = new HashSet<>();
+    private Collection<WorkTaskType> workTaskTypes = new ArrayList<>();
 
     @OneToMany(mappedBy = "serviceCategory", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<UserRole> userRoles = new LinkedHashSet<>();

@@ -6,9 +6,7 @@ import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.LinkedHashSet;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 
 @Entity
@@ -54,7 +52,7 @@ public class KnowledgeLevel implements LongIdentifiable {
     private ServiceCategory serviceCategory;
 
     @OneToMany(mappedBy = "knowledgeLevel", orphanRemoval = true, cascade = CascadeType.ALL)
-    private Set<WorkTaskType> workTaskTypes = new LinkedHashSet<>();
+    private List<WorkTaskType> workTaskTypes = new ArrayList<>();
 
     public KnowledgeLevel(String name, ServiceCategory serviceCategory, int levelOrdinal) {
         this.setName(name);
@@ -71,12 +69,8 @@ public class KnowledgeLevel implements LongIdentifiable {
     protected KnowledgeLevel() {
     }
 
-    public Set<WorkTaskType> getWorkTaskTypes() {
+    public List<WorkTaskType> getWorkTaskTypes() {
         return workTaskTypes;
-    }
-
-    public void setServiceProductTypes(Set<WorkTaskType> workTaskTypes) {
-        this.workTaskTypes = workTaskTypes;
     }
 
     public Integer getLevelOrdinal() {

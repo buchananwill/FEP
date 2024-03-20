@@ -4,9 +4,7 @@ import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import jakarta.persistence.*;
 
-import java.util.LinkedHashSet;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 @Entity
 @Table(name = "delivery_validation_type")
@@ -22,14 +20,10 @@ public abstract class ValidationType implements LongIdentifiable {
     private Long id;
 
     @OneToMany(mappedBy = "validationType", orphanRemoval = true, cascade = CascadeType.ALL)
-    private Set<WorkTaskType> workTaskTypes = new LinkedHashSet<>();
+    private List<WorkTaskType> workTaskTypes = new ArrayList<>();
 
-    public Set<WorkTaskType> getServiceProductTypes() {
+    public List<WorkTaskType> getServiceProductTypes() {
         return workTaskTypes;
-    }
-
-    public void setServiceProductTypes(Set<WorkTaskType> workTaskTypes) {
-        this.workTaskTypes = workTaskTypes;
     }
 
     @Override

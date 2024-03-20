@@ -53,7 +53,7 @@ public class JuddCourseGenerator implements CourseCache {
     private final Set<WorkProjectSeriesSchema> allCourses = new HashSet<>();
     private final Map<String, Integer> teachersPerSubjectMap = new HashMap<>();
     private final Map<Integer, Map<String, WorkProjectSeriesSchema>> yearSubjectCourseMap = new HashMap<>();
-    private final Map<WorkTaskType, Set<WorkTaskType>> workTaskTypeSetHashMap = new HashMap<>();
+    private final Map<WorkTaskType, List<WorkTaskType>> workTaskTypeListHashMap = new HashMap<>();
     private final List<WorkProjectSeriesSchema> carouselMap = new ArrayList<>();
 
     private ServiceCategory secondaryEducationService;
@@ -96,11 +96,11 @@ public class JuddCourseGenerator implements CourseCache {
                 integerServiceProductTypeMap.values().forEach(this::compileWorkTaskTypeToSetMap);
 
 
-                for (WorkTaskType workTaskType : workTaskTypeSetHashMap.keySet()) {
+                for (WorkTaskType workTaskType : workTaskTypeListHashMap.keySet()) {
                     compileCourseMap(workTaskType);
                 }
 
-                Set<WorkTaskType> workTaskTypeSet = workTaskTypeSetHashMap.entrySet().stream().map((entry) -> {
+                Set<WorkTaskType> workTaskTypeSet = workTaskTypeListHashMap.entrySet().stream().map((entry) -> {
                             HashSet<WorkTaskType> workTaskTypes = new HashSet<>(entry.getValue());
                             workTaskTypes.add(entry.getKey());
                             return workTaskTypes;
@@ -300,7 +300,7 @@ public class JuddCourseGenerator implements CourseCache {
                 });
         integerToAcademicYearMap.values().stream()
                 .map(KnowledgeLevel::getWorkTaskTypes)
-                .flatMap(Set::stream)
+                .flatMap(List::stream)
                 .filter(type -> type.getKnowledgeDomain().getName().equals(AcademicConstants.GENERAL))
                 .distinct()
                 .forEach(spt -> integerServiceProductTypeMap.put(spt.getKnowledgeLevel().getLevelOrdinal(), spt));
@@ -308,7 +308,7 @@ public class JuddCourseGenerator implements CourseCache {
     }
 
     private void compileWorkTaskTypeToSetMap(WorkTaskType parentType) {
-        Set<WorkTaskType> yearGroupProductTypeSet = this.workTaskTypeSetHashMap.computeIfAbsent(parentType, k -> new HashSet<>());
+        List<WorkTaskType> yearGroupProductTypeSet = this.workTaskTypeListHashMap.computeIfAbsent(parentType, k -> new ArrayList<>());
 
 
         for (KnowledgeDomain subject : this.nameToSubjectMap.values()) {
@@ -359,7 +359,7 @@ public class JuddCourseGenerator implements CourseCache {
     }
 
     private void compileCourseMap(WorkTaskType yearGroupProductType) {
-        Set<WorkTaskType> workTaskTypes = workTaskTypeSetHashMap.get(yearGroupProductType);
+        List<WorkTaskType> workTaskTypes = workTaskTypeListHashMap.get(yearGroupProductType);
         Map<String, WorkProjectSeriesSchema> subjectNameCourseMap = new HashMap<>();
         for (WorkTaskType subjectWorkTaskType : workTaskTypes) {
             if (subjectWorkTaskType.getName().contains(AcademicConstants.CAROUSEL_WORK_TASK_TYPE)) {

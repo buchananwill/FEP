@@ -176,16 +176,15 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
     }
 
     @Override
-    public int hashCode() {
-        return Objects.hash(name, serviceCategory, knowledgeDomain, knowledgeLevel, validationType);
-    }
-
-    @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof WorkTaskType that)) return false;
-        if (id != null && that.getId() != null) return id.equals(that.getId());
-        return Objects.equals(serviceCategory, that.getServiceCategory()) && Objects.equals(knowledgeDomain, that.getKnowledgeDomain()) && Objects.equals(knowledgeLevel, that.getKnowledgeLevel()) && Objects.equals(validationType, that.getDeliveryValidationType());
+        return Objects.equals(id, that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
     }
 
     @Override
