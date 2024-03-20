@@ -139,16 +139,9 @@ public class BuildTimetableFromDatabase {
         boolean result = false;
         logger.info("Starting buildTimetableFromDatabase");
         try {
-
-
             prepareBuild();
 
             BuildMetric buildMetric = doBuild();
-
-
-
-
-
 
             if (buildMetric.getFinalState().equals(Auction.AuctionState.SUCCESS)) {
                 enrollStudents();
@@ -227,41 +220,34 @@ public class BuildTimetableFromDatabase {
     }
 
     private void prepareBuild() {
-
-
-
         this.schedule = new Schedule(LocalDateTime.now());
 
         scheduleRepository.save(schedule);
 
-
-
-
-//        List<CycleSubspanJoin> fromCycleSubspanJoin = Find.findAllCycleSubspanJoins(openSession);
         List<CycleSubspanJoin> fromCycleSubspanJoin = cycleSubspanJoinRepository.findAllWithGraph();
 
 
         // Fetch Academic Year Knowledge Level list.
-//        List<KnowledgeLevel> knowledgeLevelByServiceCategoryName = Find.findKnowledgeLevelByServiceCategoryName(openSession, AcademicConstants.SECONDARY);
+
         List<KnowledgeLevel> knowledgeLevelByServiceCategoryName = knowledgeLevelRepository.findByServiceCategory_Name(AcademicConstants.SECONDARY);
 
         this.knowledgeLevelSet = new HashSet<>(knowledgeLevelByServiceCategoryName);
         // For each year group, fetch and map the Level to the Set of ProductTypes
-//        Map<KnowledgeLevel, Set<WorkTaskType>> knowledgeLevelToWorkTaskTypesMap = Find.findWorkTaskTypesByKnowledgeLevel(openSession, new HashSet<>(knowledgeLevelByServiceCategoryName));
+
         Map<KnowledgeLevel, List<WorkTaskType>> knowledgeLevelToWorkTaskTypesMap = workTaskTypeRepository.findByKnowledgeLevelIn(knowledgeLevelByServiceCategoryName).stream().collect(Collectors.groupingBy(WorkTaskType::getKnowledgeLevel));
 
         Set<WorkTaskType> workTaskTypeSet = knowledgeLevelToWorkTaskTypesMap.values().stream().flatMap(Collection::stream).collect(Collectors.toSet());
 
-//        Map<WorkTaskType, Set<WorkProjectSeriesSchema>> workProjectSchemasByWorkTaskType = Find.findWorkProjectSchemasByWorkTaskType(openSession, workTaskTypeSet);
+
         Map<WorkTaskType, List<WorkProjectSeriesSchema>> workProjectSchemasByWorkTaskType = workProjectSeriesSchemaRepository.findByWorkTaskTypeIn(workTaskTypeSet).stream().collect(Collectors.groupingBy(WorkProjectSeriesSchema::getWorkTaskType));
 
-//        List<UserRole> studentRoleList = Find.findStudentRoles(openSession);
+
         List<UserRole> studentRoleList = userRoleRepository.findByName(PartyAndRoleTypes.STUDENT_USER_ROLE_NAME);
 
         Set<UserRole> userRoles = new HashSet<>(studentRoleList);
         Set<Long> userRoleIds = userRoles.stream().map(UserRole::getId).collect(Collectors.toSet());
 
-//        List<CarouselOrderItem> carouselOrderItemsFromUserRoleIds = Find.findServiceProductOrderItemsFromUserRoleIds(openSession, userRoleIds).stream().filter(CarouselOrderItem::isActive).toList();
+
         List<CarouselOrderItem> carouselOrderItemsFromUserRoleIds = carouselOrderItemRepository.findByCarouselOrder_ServiceUser_IdIn(userRoleIds);
 
         userPartyRoleCarouselGroupMap = new HashMap<>();
@@ -274,7 +260,7 @@ public class BuildTimetableFromDatabase {
             userPartyRoleCarouselGroupMap.putIfAbsent(carouselOrderItemFromUserRoleId.getCarouselOrder().getUserPartyRole(), carousel.getCarouselGroup());
         }
 
-//        List<Carousel> carouselList = openSession.createSelectionQuery("from Carousel ", Carousel.class).getResultList();
+
         List<Carousel> carouselList = carouselSet.stream().toList();
 
         carouselListMap = carouselOrderItemsFromUserRoleIds.stream().filter(CarouselOrderItem::isActive).filter(CarouselOrderItem::hasAssignedCarousel).collect(Collectors.groupingBy(CarouselOrderItem::getAssignedCarousel));
