@@ -6,13 +6,17 @@ import com.futuredyme.ServiceLayers.Dto.Academic.WorkSeriesBundleDeliveryDto;
 import com.futuredyme.ServiceLayers.Dto.Academic.WorkSeriesSchemaBundleLeanDto;
 import com.futuredyme.ServiceLayers.Services.Academic.WorkProjectSeriesSchemaService;
 import org.springframework.context.annotation.Profile;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static com.futuredyme.ServiceLayers.Controllers.Generic.PartyController.UPDATE_ACADEMIC;
 
@@ -53,6 +57,20 @@ public class WorkProjectSeriesSchemaController {
     @PutMapping
     public ResponseEntity<List<WorkProjectSeriesSchemaDto>> updateSchemas(@RequestBody List<WorkProjectSeriesSchemaDto> schemaDtos) {
         return ResponseEntity.ok(workProjectSeriesSchemaService.updateSchemasTransactionally(schemaDtos));
+    }
+    @DeleteMapping
+    public ResponseEntity<Object> deleteSchemas(@RequestBody List<String> schemaIdList) {
+        try {
+            return ResponseEntity.ok(workProjectSeriesSchemaService.deleteSchemas(schemaIdList));
+        } catch (DataIntegrityViolationException e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("message", e.getMessage());
+            errorResponse.put("requestBody", schemaIdList);
+
+            // Returning the error response with a 400 Bad Request status
+            return ResponseEntity.badRequest().body(errorResponse);
+
+        }
     }
 
 
