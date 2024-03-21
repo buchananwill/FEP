@@ -82,10 +82,11 @@ public class JuddCourseGenerator implements CourseCache {
                 teachingWorkTaskType = Find.findUniquelyNamedEntityByName(session, TEACHING, WorkTaskType.class);
 
                 carouselMasterType = new WorkTaskType.Builder()
-//                        .setParentType(teachingWorkTaskType) // TODO check if this is ok to add.
+                        .setParentType(teachingWorkTaskType) // TODO check if this is ok to add.
                         .setName(CAROUSEL_WORK_TASK_TYPE)
                         .setServiceCategory(secondaryEducationService).setDeliveryValidationType(attendanceValidationType).build();
                 session.persist(carouselMasterType);
+                carouselMasterType.attachToParent(teachingWorkTaskType);
 
 
                 compileAllocationMaps();
@@ -307,49 +308,50 @@ public class JuddCourseGenerator implements CourseCache {
 
     }
 
-    private void compileWorkTaskTypeToSetMap(WorkTaskType parentType, Session session) {
-        List<WorkTaskType> yearGroupProductTypeList = this.workTaskTypeListHashMap.computeIfAbsent(parentType, k -> new ArrayList<>());
+    private void compileWorkTaskTypeToSetMap(WorkTaskType yearGroupLessonType, Session session) {
+        List<WorkTaskType> yearGroupLessonTypeList = this.workTaskTypeListHashMap.computeIfAbsent(yearGroupLessonType, k -> new ArrayList<>());
 
         for (KnowledgeDomain subject : this.nameToSubjectMap.values()) {
             if (subject.getName().equals(AcademicConstants.GENERAL)) continue;
             WorkTaskType subjectLessonBaseType = nameToTeachingSubjectWorkTaskTypeMap.computeIfAbsent(subject.getName(), k -> createSubjectLessonRootType(subject, teachingWorkTaskType, session));
             WorkTaskType workTaskType = new WorkTaskType.Builder()
                     .setKnowledgeDomain(subject)
-                    .setParentType(parentType)
-                    .setName(parentType.getName() + ": " + subject.getName())
+                    .setParentType(yearGroupLessonType)
+                    .setKnowledgeLevel(yearGroupLessonType.getKnowledgeLevel())
+                    .setName(yearGroupLessonType.getName() + ": " + subject.getName())
                     .build();
             session.persist(workTaskType);
             workTaskType.attachToParent(subjectLessonBaseType);
-            yearGroupProductTypeList.add(workTaskType);
-            if (subject.getName().equalsIgnoreCase(AcademicConstants.MATHS) && (parentType.getName().contains(AcademicConstants.YEAR_12.toString()) || parentType.getName().contains(AcademicConstants.YEAR_13.toString()))) {
+            yearGroupLessonTypeList.add(workTaskType);
+            if (subject.getName().equalsIgnoreCase(AcademicConstants.MATHS) && (yearGroupLessonType.getName().contains(AcademicConstants.YEAR_12.toString()) || yearGroupLessonType.getName().contains(AcademicConstants.YEAR_13.toString()))) {
                 WorkTaskType fMaths1 = new WorkTaskType.Builder()
                         .setKnowledgeDomain(nameToSubjectMap.get(AcademicConstants.MATHS))
                         .setParentType(workTaskType)
-                        .setName(parentType.getName() + ": " + AcademicConstants.FURTHER_MATHS_1)
+                        .setName(yearGroupLessonType.getName() + ": " + AcademicConstants.FURTHER_MATHS_1)
                         .build();
                 session.persist(fMaths1);
                 fMaths1.attachToParent(workTaskType);
                 WorkTaskType fMaths2 = new WorkTaskType.Builder()
                         .setKnowledgeDomain(nameToSubjectMap.get(AcademicConstants.MATHS))
                         .setParentType(workTaskType)
-                        .setName(parentType.getName() + ": " + AcademicConstants.FURTHER_MATHS_2)
+                        .setName(yearGroupLessonType.getName() + ": " + AcademicConstants.FURTHER_MATHS_2)
                         .build();
                 session.persist(fMaths2);
                 fMaths2.attachToParent(workTaskType);
-                yearGroupProductTypeList.add(fMaths1);
-                yearGroupProductTypeList.add(fMaths2);
+                yearGroupLessonTypeList.add(fMaths1);
+                yearGroupLessonTypeList.add(fMaths2);
             }
         }
 
         WorkTaskType carouselWorkTaskType = new WorkTaskType.Builder()
-                .setParentType(parentType)
-                .setName(String.format("%s via %s", parentType.getName(), AcademicConstants.CAROUSEL_WORK_TASK_TYPE))
+                .setParentType(yearGroupLessonType)
+                .setName(String.format("%s via %s", yearGroupLessonType.getName(), AcademicConstants.CAROUSEL_WORK_TASK_TYPE))
                 .build();
         session.persist(carouselWorkTaskType);
 
         carouselWorkTaskType.attachToParent(carouselMasterType);
 
-        yearGroupProductTypeList.add(carouselWorkTaskType);
+        yearGroupLessonTypeList.add(carouselWorkTaskType);
 
     }
 
@@ -360,6 +362,7 @@ public class JuddCourseGenerator implements CourseCache {
                 .setName(String.format("%s %s", TEACHING, subject.getName()))
                 .build();
         session.persist(workTaskType);
+        workTaskType.attachToParent(teachingWorkTaskType);
         return workTaskType;
     }
 

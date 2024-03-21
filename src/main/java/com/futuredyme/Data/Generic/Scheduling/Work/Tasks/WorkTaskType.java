@@ -350,7 +350,7 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
 
             if (parentType != null) {
 //                workTaskType.setParentType(parentType);
-                workTaskType.attachToParent(parentType);
+//                workTaskType.attachToParent(parentType);
             }
 
 
