@@ -7,7 +7,7 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Data.Generic.Calendar.Event;
 import com.futuredyme.Data.Generic.Calendar.EventAttendance;
 import com.futuredyme.Data.Generic.Roles.Party.ProviderAvailability;
-import com.futuredyme.Data.Generic.Roles.Party.ServiceCompetency;
+import com.futuredyme.Data.Generic.Roles.Party.WorkTaskCompetency;
 import com.futuredyme.Data.Generic.Time.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Calendar.Schedule;
 
@@ -20,7 +20,7 @@ public class WorkshopTime implements WorkerGrouping<WorkshopProjectBuilder, Work
 
     private final Schedule schedule;
 
-    private final ServiceCompetency serviceCompetency;
+    private final WorkTaskCompetency workTaskCompetency;
 
     private final CycleSubspanGroup cycleSubspanGroup;
 
@@ -28,12 +28,12 @@ public class WorkshopTime implements WorkerGrouping<WorkshopProjectBuilder, Work
     private final Set<Worker<WorkshopProjectBuilder, WorkshopTime>> workerSet = new HashSet<>();
     private final EventAttendance eventAttendance;
 
-    public WorkshopTime(Schedule schedule, ServiceCompetency serviceCompetency, CycleSubspanGroup cycleSubspanGroup, List<ProviderAvailability> providerAvailabilityList) {
+    public WorkshopTime(Schedule schedule, WorkTaskCompetency workTaskCompetency, CycleSubspanGroup cycleSubspanGroup, List<ProviderAvailability> providerAvailabilityList) {
         this.schedule = schedule;
-        this.serviceCompetency = serviceCompetency;
+        this.workTaskCompetency = workTaskCompetency;
         this.cycleSubspanGroup = cycleSubspanGroup;
         event = new Event(schedule, cycleSubspanGroup);
-        eventAttendance = new EventAttendance(event, serviceCompetency.getProviderRole().getParty());
+        eventAttendance = new EventAttendance(event, workTaskCompetency.getProviderRole().getParty());
         providerAvailabilityList.stream().map(WorkshopTimeUnit::new).forEach(workerSet::add);
     }
 
@@ -90,8 +90,8 @@ public class WorkshopTime implements WorkerGrouping<WorkshopProjectBuilder, Work
         return this;
     }
 
-    public ServiceCompetency getServiceCompetency() {
-        return serviceCompetency;
+    public WorkTaskCompetency getServiceCompetency() {
+        return workTaskCompetency;
     }
 
     public Event getScheduleEvent() {

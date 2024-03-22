@@ -5,7 +5,7 @@ import com.futuredyme.Data.Generic.Party.Person;
 import com.futuredyme.Data.Generic.Roles.AvailabilityCode;
 import com.futuredyme.Data.Generic.Roles.Party.ProviderAvailability;
 import com.futuredyme.Data.Generic.Roles.Party.ProviderRole;
-import com.futuredyme.Data.Generic.Roles.Party.ServiceCompetency;
+import com.futuredyme.Data.Generic.Roles.Party.WorkTaskCompetency;
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
@@ -83,12 +83,12 @@ public class RmWorkshopGenerator implements Consumer<Session> {
             KnowledgeDomain knowledgeDomain = i == 1 ? electricBikes : pedalBikes;
             ProviderRole providerRole = new ProviderRole(knowledgeDomain, newPerson).setName(MECHANIC);
             providerRoles.add(providerRole);
-            List<ServiceCompetency> serviceCompetencies = new ArrayList<>();
+            List<WorkTaskCompetency> serviceCompetencies = new ArrayList<>();
             int skillIndex = 0;
             List<Integer> integers = SKILLS_LIST.get(i);
             for (WorkTaskType workTaskType : workTaskTypes) {
                 serviceCompetencies.add(
-                        new ServiceCompetency(providerRole)
+                        new WorkTaskCompetency(providerRole)
                                 .setWorkTaskType(workTaskType)
                                 .setCompetencyRating((float) integers.get(skillIndex))
                 );

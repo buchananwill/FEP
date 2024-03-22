@@ -6,7 +6,7 @@ import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomai
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.ValidationType;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
-import com.futuredyme.ServiceLayers.Controllers.Generic.WorkTaskTypeClosureRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeClosureRepository;
 import com.futuredyme.ServiceLayers.Dto.Generic.GraphDto;
 import com.futuredyme.ServiceLayers.Dto.Generic.GraphDtoPutRequestBody;
 import com.futuredyme.ServiceLayers.Repositories.*;
@@ -21,7 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 
 @Service
 public class WorkTaskTypeService {
@@ -116,6 +115,11 @@ public class WorkTaskTypeService {
     @Transactional
     public List<WorkTaskTypeDto> getWorkTaskTypesByServiceCategoryAndKnowledgeLevelOrdinal(Long serviceCategoryId, Integer levelOrdinal) {
         List<WorkTaskType> workTaskTypes = workTaskTypeRepository.findByServiceCategory_IdAndKnowledgeLevel_LevelOrdinalOrderByNameAsc(serviceCategoryId, levelOrdinal);
+        return workTaskTypes.stream().map(WorkTaskTypeDto::new).toList();
+    }
+    @Transactional
+    public List<WorkTaskTypeDto> getWorkTaskTypesByServiceCategory(Long serviceCategoryId) {
+        List<WorkTaskType> workTaskTypes = workTaskTypeRepository.findByServiceCategory_Id(serviceCategoryId);
         return workTaskTypes.stream().map(WorkTaskTypeDto::new).toList();
     }
 

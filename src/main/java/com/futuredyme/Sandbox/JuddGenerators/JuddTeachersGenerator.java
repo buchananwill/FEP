@@ -2,22 +2,26 @@ package com.futuredyme.Sandbox.JuddGenerators;
 
 
 import com.futuredyme.Data.Domain.EducationScheduling.BuildManager.CourseCache;
+import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.Data.Generic.Party.Organization;
 import com.futuredyme.Data.Generic.Party.OrganizationType;
 import com.futuredyme.Data.Generic.Party.Person;
-import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
+import com.futuredyme.Data.Generic.Roles.AvailabilityCode;
+import com.futuredyme.Data.Generic.Roles.Party.ProviderAvailability;
 import com.futuredyme.Data.Generic.Roles.Party.ProviderRole;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole;
+import com.futuredyme.Data.Generic.Roles.Party.WorkTaskCompetency;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
+import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
-import com.futuredyme.Data.Generic.Roles.Party.ServiceCompetency;
 import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
 import com.futuredyme.ServiceLayers.Hibernate.Find;
+import com.futuredyme.ServiceLayers.Services.Generic.CycleService;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
@@ -51,8 +55,8 @@ public class JuddTeachersGenerator {
             Organization juddFaculty = new Organization(PartyAndRoleTypes.FACULTY_GROUP_NAME, this.division);
 
             juddPresetDepartments.forEach(departmentInitContainer -> {
-                persistEntityList(session, departmentInitContainer.getEmploymentRelationships());
                 persistEntityList(session, departmentInitContainer.getTeachers());
+                persistEntityList(session, departmentInitContainer.getEmploymentRelationships());
                 persistEntityList(session, departmentInitContainer.getPartyRoles());
                 session.persist(departmentInitContainer.getDepartment());
             });
@@ -60,6 +64,43 @@ public class JuddTeachersGenerator {
             session.flush();
             transaction.commit();
         }
+
+        try (Session session = sessionFactory.openSession()) {
+            Transaction transaction = session.beginTransaction();
+            List<WorkTaskCompetency> competencies = new ArrayList<>();
+            List<WorkTaskType> allWorkTaskTypes = Find.findAllWorkTaskTypes(session);
+            List<ProviderRole> fromProviderRolePr = session.createSelectionQuery("from ProviderRole pr", ProviderRole.class).getResultList();
+            for (ProviderRole providerRole : fromProviderRolePr) {
+                Set<WorkTaskType> workTaskTypes = new HashSet<>(providerRole.getWorkTaskCompetencies().stream().map(WorkTaskCompetency::getWorkTaskType).toList());
+                for (WorkTaskType workTaskType : allWorkTaskTypes) {
+                    if (!workTaskTypes.contains(workTaskType)) {
+                        WorkTaskCompetency workTaskCompetency = new WorkTaskCompetency(providerRole, workTaskType);
+                        workTaskCompetency.setCompetencyRating(0F);
+                        competencies.add(workTaskCompetency);
+                    }
+                }
+            }
+            competencies.forEach(session::persist);
+            session.flush();
+            transaction.commit();
+        }
+
+        try (Session session = sessionFactory.openSession()) {
+            Transaction transaction = session.beginTransaction();
+            List<ProviderAvailability> availabilities = new ArrayList<>();
+            List<ProviderRole> fromProviderRolePr = session.createSelectionQuery("from ProviderRole pr", ProviderRole.class).getResultList();
+            List<CycleSubspan> cycleSubspanList = Find.findAllCycleSubspans(session, 1L);
+            for (ProviderRole providerRole : fromProviderRolePr) {
+                for (CycleSubspan cycleSubspan : cycleSubspanList) {
+                    ProviderAvailability providerAvailability = new ProviderAvailability(providerRole, cycleSubspan, AvailabilityCode.TRUE);
+                    availabilities.add(providerAvailability);
+                }
+            }
+            availabilities.forEach(session::persist);
+            session.flush();
+            transaction.commit();
+        }
+
 
     }
 
@@ -132,8 +173,8 @@ public class JuddTeachersGenerator {
                         )
                 ).toList();
 
-        providerRoleList.forEach(providerPartyRole -> providerPartyRole.getServiceCompetencies().add(
-                new ServiceCompetency(providerPartyRole).setWorkTaskType(workTaskType)
+            providerRoleList.forEach(providerPartyRole -> providerPartyRole.getWorkTaskCompetencies().add(
+                    new WorkTaskCompetency(providerPartyRole).setWorkTaskType(workTaskType)
         ));
 
         responseObject.getEmploymentRelationships().addAll(principleEmployerRelationships);

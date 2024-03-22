@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers.Controllers.Generic;
 
 import com.futuredyme.ServiceLayers.Dto.Generic.GraphDto;
 import com.futuredyme.ServiceLayers.Dto.Generic.GraphDtoPutRequestBody;
+import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeClosureRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.ServiceLayers.Services.Generic.WorkTaskTypeService;
 import com.futuredyme.ServiceLayers.Dto.Generic.WorkTaskTypeDto;
@@ -20,7 +21,7 @@ public class WorkTaskController {
 
     private final WorkTaskTypeService workTaskTypeService;
 
-    public WorkTaskController(WorkTaskTypeService workTaskTypeService, WorkTaskTypeRepository workTaskTypeRepository, WorkTaskTypeClosureRepository workTaskTypeClosureRepository) {
+    public WorkTaskController(WorkTaskTypeService workTaskTypeService) {
         this.workTaskTypeService = workTaskTypeService;
 
     }
@@ -28,8 +29,10 @@ public class WorkTaskController {
 
 
     @GetMapping("/{serviceCategoryId}/types")
-    ResponseEntity<List<WorkTaskTypeDto>> getWorkTaskTypesByServiceCategoryAndKnowledgeLevelOrdinal(@PathVariable Long serviceCategoryId, @RequestParam(value = "knowledgeLevelOrdinal") Integer levelOrdinal) {
-        return ResponseEntity.ok(workTaskTypeService.getWorkTaskTypesByServiceCategoryAndKnowledgeLevelOrdinal(serviceCategoryId, levelOrdinal));
+    ResponseEntity<List<WorkTaskTypeDto>> getWorkTaskTypesByServiceCategoryAndKnowledgeLevelOrdinal(@PathVariable Long serviceCategoryId, @RequestParam(value = "knowledgeLevelOrdinal", required = false) Integer levelOrdinal) {
+        if (levelOrdinal != null)
+            return ResponseEntity.ok(workTaskTypeService.getWorkTaskTypesByServiceCategoryAndKnowledgeLevelOrdinal(serviceCategoryId, levelOrdinal));
+        else return ResponseEntity.ok(workTaskTypeService.getWorkTaskTypesByServiceCategory(serviceCategoryId));
     }
 
     @GetMapping(value = "/types/graph")

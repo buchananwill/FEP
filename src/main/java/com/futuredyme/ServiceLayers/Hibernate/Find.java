@@ -446,10 +446,10 @@ public class Find {
                 .getResultList();
     }
 
-    public static List<ServiceCompetency> findServiceCompetenciesByServiceProductTypes(Session session, Set<WorkTaskType> workTaskTypes) {
-        return session.createSelectionQuery("from ServiceCompetency sc " +
+    public static List<WorkTaskCompetency> findServiceCompetenciesByServiceProductTypes(Session session, Set<WorkTaskType> workTaskTypes) {
+        return session.createSelectionQuery("from WorkTaskCompetency sc " +
                         "where sc.workTaskType in :workTaskSeriesTypes " +
-                        "and sc.providerRole.party.class != :partyProxy", ServiceCompetency.class)
+                        "and sc.providerRole.party.class != :partyProxy", WorkTaskCompetency.class)
                 .setParameter("workTaskSeriesTypes", workTaskTypes)
                 .setParameter("partyProxy", PartyProxy.class)
                 .getResultList();
@@ -545,9 +545,9 @@ public class Find {
 
     }
 
-    public static List<ServiceCompetency> findServiceCompetenciesByIdSet(Session session, Set<Long> idSet) {
-        return session.createSelectionQuery("from ServiceCompetency sc " +
-                "where sc.id in :idSet", ServiceCompetency.class)
+    public static List<WorkTaskCompetency> findServiceCompetenciesByIdSet(Session session, Set<Long> idSet) {
+        return session.createSelectionQuery("from WorkTaskCompetency sc " +
+                "where sc.id in :idSet", WorkTaskCompetency.class)
                 .setParameter("idSet", idSet)
                 .getResultList();
     }

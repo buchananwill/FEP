@@ -40,19 +40,21 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole> {
     @OneToMany(mappedBy = "fromPartyRole")
     private Collection<PartyRoleRelationship> partyRoleRelationships = new HashSet<>();
     @OneToMany(mappedBy = "providerRole", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<ServiceCompetency> serviceCompetencies = new LinkedHashSet<>();
+    private Set<WorkTaskCompetency> workTaskCompetencies = new LinkedHashSet<>();
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "party_id")
+    @JoinColumn(name = "party_id", nullable = false)
     private Party party;
     @OneToMany(mappedBy = "providerRole")
-    private Collection<WorkTaskSeries> workTaskSeries;
+    private Collection<WorkTaskSeries> workTaskSeries = new ArrayList<>();
+    @OneToMany(mappedBy = "providerRole", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Collection<ProviderAvailability> providerAvailability = new ArrayList<>();
 
     public ProviderRole(KnowledgeDomain knowledgeDomain, Party party) {
         setKnowledgeDomain(knowledgeDomain);
         setParty(party);
         setStartDate(LocalDateTime.now());
         getCalendars().add(new Calendar(this));
-
+        party.getProviderRoles().add(this);
     }
 
     protected ProviderRole() {
@@ -63,13 +65,8 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole> {
         return this;
     }
 
-    public Set<ServiceCompetency> getServiceCompetencies() {
-        return serviceCompetencies;
-    }
-
-    protected ProviderRole setServiceCompetencies(Set<ServiceCompetency> serviceCompetencies) {
-        this.serviceCompetencies = serviceCompetencies;
-        return this;
+    public Set<WorkTaskCompetency> getWorkTaskCompetencies() {
+        return workTaskCompetencies;
     }
 
     @Override
@@ -127,5 +124,13 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole> {
 
     public void setWorkTaskSeries(Collection<WorkTaskSeries> workTaskSeries) {
         this.workTaskSeries = workTaskSeries;
+    }
+
+    public Collection<ProviderAvailability> getProviderAvailabilities() {
+        return providerAvailability;
+    }
+
+    public void setProviderAvailability(Collection<ProviderAvailability> providerAvailability) {
+        this.providerAvailability = providerAvailability;
     }
 }

@@ -7,7 +7,7 @@ import com.futuredyme.Data.Generic.Calendar.Schedule;
 import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.Data.Generic.Party.PartyProxy;
 import com.futuredyme.Data.Generic.Roles.Party.ProviderRole;
-import com.futuredyme.Data.Generic.Roles.Party.ServiceCompetency;
+import com.futuredyme.Data.Generic.Roles.Party.WorkTaskCompetency;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeries;
@@ -124,9 +124,9 @@ public class WorkProjectSeries {
         this.partyProxy.setDateOfBirth(LocalDate.now());
         this.partyProxy.setName("Proxy " + workProjectSeriesSchema.getWorkTaskType().getName());
         providerRoleProxy = new ProviderRole(workProjectSeriesSchema.getWorkTaskType().getKnowledgeDomain(), partyProxy).setName("Provider " + partyProxy.getName());
-        ServiceCompetency serviceCompetency = new ServiceCompetency(providerRoleProxy);
-        serviceCompetency.setWorkTaskType(workProjectSeriesSchema.getWorkTaskType());
-        providerRoleProxy.getServiceCompetencies().add(serviceCompetency);
+        WorkTaskCompetency workTaskCompetency = new WorkTaskCompetency(providerRoleProxy);
+        workTaskCompetency.setWorkTaskType(workProjectSeriesSchema.getWorkTaskType());
+        providerRoleProxy.getWorkTaskCompetencies().add(workTaskCompetency);
     }
 
     protected WorkProjectSeries() {

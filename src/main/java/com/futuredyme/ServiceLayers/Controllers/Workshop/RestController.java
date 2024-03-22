@@ -116,17 +116,6 @@ public class RestController {
     public List<ProviderAvailabilityDto> getProviderAvailability(@PathVariable Integer mechanicId) {
         return mechanicsService.getProviderAvailability(mechanicId);
     }
-
-    @GetMapping(value = "/cycleSubspans")
-    public CycleDto getAllCycleSubspans() {
-        return workshopService.getAllCycleSubspans(1L);
-    }
-
-    @GetMapping(value = "/service-product-types")
-    public List<WorkTaskTypeDto> getAllServiceProductTypes() {
-        return workshopService.getAllServiceProductTypes();
-    }
-
     @PutMapping(value = "/mechanics/availabilities")
     public List<ProviderAvailabilityDto> putProviderAvailabilities(@RequestBody List<ProviderAvailabilityDto> providerAvailabilityDtoList) {
         return mechanicsService.putProviderAvailabilities(providerAvailabilityDtoList);
@@ -141,6 +130,17 @@ public class RestController {
     public ProviderRoleDto createMechanic(@RequestBody NewProviderRoleDto providerRoleDto) {
         return mechanicsService.createMechanic(providerRoleDto);
     }
+
+    @GetMapping(value = "/cycleSubspans")
+    public CycleDto getAllCycleSubspans() {
+        return workshopService.getAllCycleSubspans(1L);
+    }
+
+    @GetMapping(value = "/service-product-types")
+    public List<WorkTaskTypeDto> getAllServiceProductTypes() {
+        return workshopService.getAllServiceProductTypes();
+    }
+
 
 
 

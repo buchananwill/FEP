@@ -5,12 +5,12 @@ import com.futuredyme.Data.Generic.Roles.*;
 import com.futuredyme.Data.Generic.Roles.Party.ProviderAvailability;
 import com.futuredyme.Data.Generic.Roles.Party.ProviderRole;
 import com.futuredyme.Data.Generic.Roles.Party.Role;
-import com.futuredyme.Data.Generic.Roles.Party.ServiceCompetency;
+import com.futuredyme.Data.Generic.Roles.Party.WorkTaskCompetency;
 import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import com.futuredyme.Sandbox.CycleWorkshopGenerators.WorkshopConstants;
-import com.futuredyme.ServiceLayers.Dto.Generic.ServiceCompetencyDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.WorkTaskCompetencyDto;
 import com.futuredyme.ServiceLayers.Dto.Generic.NewProviderRoleDto;
 import com.futuredyme.ServiceLayers.Dto.Workshop.ProviderAvailabilityDto;
 import com.futuredyme.ServiceLayers.Hibernate.Find;
@@ -131,20 +131,20 @@ public class MechanicsService {
                         Role::getId,
                         Function.identity()
                 ));
-                Set<Long> collect = providerRoleDtos.stream().map(ProviderRoleDto::serviceCompetencyDtoList).flatMap(List::stream).map(ServiceCompetencyDto::id).collect(Collectors.toSet());
-                Map<Long, ServiceCompetency> idToCompetencyMap = Find.findServiceCompetenciesByIdSet(session, collect)
+                Set<Long> collect = providerRoleDtos.stream().map(ProviderRoleDto::workTaskCompetencyDtoList).flatMap(List::stream).map(WorkTaskCompetencyDto::id).collect(Collectors.toSet());
+                Map<Long, WorkTaskCompetency> idToCompetencyMap = Find.findServiceCompetenciesByIdSet(session, collect)
                         .stream()
                         .collect(Collectors.toMap(
-                                ServiceCompetency::getId,
+                                WorkTaskCompetency::getId,
                                 serviceCompetency -> serviceCompetency
                         ));
                 for (ProviderRoleDto providerRoleDto : providerRoleDtos) {
                     ProviderRole providerRole = providerRoleMap.get(providerRoleDto.id());
                     this.updateProviderRole(providerRole, providerRoleDto);
-                    List<ServiceCompetencyDto> serviceCompetencyDtos = providerRoleDto.serviceCompetencyDtoList();
-                    for (ServiceCompetencyDto serviceCompetencyDto : serviceCompetencyDtos) {
-                        ServiceCompetency serviceCompetency = idToCompetencyMap.get(serviceCompetencyDto.id());
-                        serviceCompetency.setCompetencyRating(serviceCompetencyDto.competencyRating());
+                    List<WorkTaskCompetencyDto> workTaskCompetencyDtos = providerRoleDto.workTaskCompetencyDtoList();
+                    for (WorkTaskCompetencyDto workTaskCompetencyDto : workTaskCompetencyDtos) {
+                        WorkTaskCompetency workTaskCompetency = idToCompetencyMap.get(workTaskCompetencyDto.id());
+                        workTaskCompetency.setCompetencyRating(workTaskCompetencyDto.competencyRating());
 
                     }
                 }
@@ -195,9 +195,9 @@ public class MechanicsService {
                         .setName(WorkshopConstants.MECHANIC);
                 session.persist(providerRole);
                 List<WorkTaskType> allWorkTaskTypes = Find.findAllWorkTaskTypes(session);
-                List<ServiceCompetency> serviceCompetencyList = allWorkTaskTypes.stream().map(spt -> new ServiceCompetency(providerRole).setCompetencyRating(0F).setWorkTaskType(spt)).toList();
-                providerRole.getServiceCompetencies().addAll(serviceCompetencyList);
-                serviceCompetencyList.forEach(session::persist);
+                List<WorkTaskCompetency> workTaskCompetencyList = allWorkTaskTypes.stream().map(spt -> new WorkTaskCompetency(providerRole).setCompetencyRating(0F).setWorkTaskType(spt)).toList();
+                providerRole.getWorkTaskCompetencies().addAll(workTaskCompetencyList);
+                workTaskCompetencyList.forEach(session::persist);
                 Find.findAllCycleSubspans(session, 1L).stream().map(cs -> new ProviderAvailability(providerRole, cs, AvailabilityCode.FALSE)).forEach(session::persist);
 
                 session.flush();

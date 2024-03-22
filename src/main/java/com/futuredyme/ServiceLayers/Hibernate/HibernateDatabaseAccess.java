@@ -61,8 +61,6 @@ import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.cfg.Configuration;
 import org.hibernate.tool.schema.Action;
 
-import static java.lang.Boolean.TRUE;
-
 public class HibernateDatabaseAccess {
 
     private static final String DATABASE_URL = System.getenv("DB_URL");
@@ -170,7 +168,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(WorkTaskType.class)
                 .addAnnotatedClass(WorkTaskTypeClosure.class)
                 .addAnnotatedClass(ServiceRequirement.class)
-                .addAnnotatedClass(ServiceCompetency.class)
+                .addAnnotatedClass(WorkTaskCompetency.class)
                 .addAnnotatedClass(Schedule.class)
                 .addAnnotatedClass(TimeDivision.class)
                 .addAnnotatedClass(TimeSpan.class)

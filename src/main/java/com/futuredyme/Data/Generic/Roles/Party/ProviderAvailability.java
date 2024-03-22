@@ -4,25 +4,27 @@ import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Roles.AvailabilityCode;
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 @Entity
 @Table(name = "provider_availability", uniqueConstraints = {
         @UniqueConstraint(name = "uc_provideravailability", columnNames = {"party_id", "cycle_subspan_id"})
 })
+@Audited
 public class ProviderAvailability {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
     private Long id;
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false, fetch = FetchType.LAZY)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "provider_party_role_id", nullable = false)
     private ProviderRole providerRole;
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "party_id", nullable = false)
     private Party party;
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false, fetch = FetchType.LAZY)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "cycle_subspan_id", nullable = false)
     private CycleSubspan cycleSubspan;
     @Enumerated(EnumType.ORDINAL)
@@ -39,6 +41,9 @@ public class ProviderAvailability {
         this.cycleSubspan = cycleSubspan;
         this.availabilityCode = availabilityCode;
         this.party = providerRole.getParty();
+        this.party.getProviderAvailabilities().add(this);
+        this.providerRole.getProviderAvailabilities().add(this);
+
     }
 
     public AvailabilityCode getAvailabilityCode() {

@@ -4,6 +4,7 @@ import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
 import com.futuredyme.Data.Generic.Roles.Asset.WorkTaskAssetRole;
+import com.futuredyme.Data.Generic.Roles.Party.WorkTaskCompetency;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Scheduling.Work.Projects.TaskSequenceSchemaItem;
@@ -124,6 +125,8 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
 
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkTaskAssetRole> workTaskAssetRoles = new LinkedHashSet<>();
+    @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Collection<WorkTaskCompetency> workTaskCompetencies = new ArrayList<>();
 
     private WorkTaskType(Builder builder) {
         this.serviceCategory = builder.getServiceCategory();
@@ -179,6 +182,11 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
     }
 
     @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
+
+    @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof WorkTaskType that)) return false;
@@ -186,21 +194,20 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
     }
 
     @Override
-    public int hashCode() {
-        return Objects.hash(id);
-    }
-
-    @Override
     public String toString() {
         return getName();
     }
 
-    public Long getId() {
-        return id;
+    public String getName() {
+        return name;
     }
 
     public void setName(String curriculumDescription) {
         this.name = curriculumDescription;
+    }
+
+    public Long getId() {
+        return id;
     }
 
     protected void setId(Long id) {
@@ -221,10 +228,6 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
 
     public ValidationType getDeliveryValidationType() {
         return validationType;
-    }
-
-    public String getName() {
-        return name;
     }
 
     public List<WorkTaskTypeClosure> getClosuresAsParent() {
@@ -284,6 +287,10 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
     @Override
     public WorkTaskTypeDto convertToDto() {
         return new WorkTaskTypeDto(this);
+    }
+
+    public Collection<WorkTaskCompetency> getWorkTaskCompetencies() {
+        return workTaskCompetencies;
     }
 
     public static class Builder {
@@ -370,6 +377,4 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
             return workTaskType.getKnowledgeLevel().getName() + " " + workTaskType.getKnowledgeDomain().getName();
         }
     }
-
-
 }

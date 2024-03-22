@@ -14,7 +14,7 @@ public class Person extends Party {
 
     public static final String PERSON = "Person";
     @OneToMany(
-            mappedBy = "person", orphanRemoval = true, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+            mappedBy = "person", orphanRemoval = true, cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     @OrderBy("nameOrdinal")
     private List<PersonNameJoin> personNameJoins = new ArrayList<>();
 

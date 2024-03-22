@@ -3,6 +3,8 @@ package com.futuredyme.Data.Generic.Party;
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyNode;
+import com.futuredyme.Data.Generic.Roles.Party.ProviderAvailability;
+import com.futuredyme.Data.Generic.Roles.Party.ProviderRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnit;
 import jakarta.persistence.*;
@@ -13,6 +15,7 @@ import java.util.*;
 
 
 @Entity
+@Table(name = "party")
 @Inheritance(strategy = InheritanceType.JOINED)
 @Audited
 public abstract class Party implements Nameable, LongIdentifiable {
@@ -22,12 +25,16 @@ public abstract class Party implements Nameable, LongIdentifiable {
     protected Long id;
     private LocalDate dateOfBirth;
 
-    @OneToMany(mappedBy = "party", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "party", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<PartyNode> partyNodes = new ArrayList<>();
-    @OneToMany(mappedBy = "party")
+    @OneToMany(mappedBy = "party", fetch = FetchType.LAZY)
     private Set<WorkTaskSeriesUnit> workTaskSeriesUnit = new HashSet<>();
-    @OneToOne(mappedBy = "party", optional = false, cascade = CascadeType.ALL)
+    @OneToOne(mappedBy = "party", cascade = CascadeType.ALL, orphanRemoval = true)
     private WorkSeriesBundleDelivery workSeriesBundleDelivery;
+    @OneToMany(mappedBy = "party", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    private Collection<ProviderRole> providerRoles = new ArrayList<>();
+    @OneToMany(mappedBy = "party", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    private Collection<ProviderAvailability> providerAvailability = new ArrayList<>();
 
     public List<PartyNode> getPartyGraphNodes() {
         return partyNodes;
@@ -53,6 +60,7 @@ public abstract class Party implements Nameable, LongIdentifiable {
         return Objects.equals(id, party.getId());
     }
 
+    @Override
     public Long getId() {
         return id;
     }
@@ -67,7 +75,15 @@ public abstract class Party implements Nameable, LongIdentifiable {
         return workSeriesBundleDelivery;
     }
 
-    public void setWorkSeriesBundleDelivery(WorkSeriesBundleDelivery workSeriesBundleDelivery) {
-        this.workSeriesBundleDelivery = workSeriesBundleDelivery;
+    public Collection<ProviderRole> getProviderRoles() {
+        return providerRoles;
+    }
+
+    public Collection<ProviderAvailability> getProviderAvailabilities() {
+        return providerAvailability;
+    }
+
+    public void setProviderAvailability(Collection<ProviderAvailability> providerAvailability) {
+        this.providerAvailability = providerAvailability;
     }
 }

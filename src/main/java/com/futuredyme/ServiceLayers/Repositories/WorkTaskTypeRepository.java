@@ -6,6 +6,7 @@ import com.futuredyme.ServiceLayers.Dto.Generic.WorkProjectSeriesSchemaDto;
 import com.futuredyme.ServiceLayers.Dto.Generic.WorkTaskTypeDto;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.lang.Nullable;
 
 import java.util.Collection;
 import java.util.List;
@@ -43,4 +44,7 @@ public interface WorkTaskTypeRepository extends JpaRepository<WorkTaskType, Long
     WorkTaskType findByName(String name);
 
     List<WorkTaskType> findByNameLikeIgnoreCase(String name);
+
+    List<WorkTaskType> findByServiceCategory_Id(Long id);
+
 }

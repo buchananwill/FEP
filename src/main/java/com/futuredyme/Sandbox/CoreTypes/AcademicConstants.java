@@ -120,9 +120,9 @@ public class AcademicConstants {
     public static final String GENERAL = "General";
     public static final String SERVICEREQUIREMENT_TABLE_NAME = "service_requirement";
     public static final String SERVICEREQUIREMENT_COLUMN_ID_NAME = "id";
-    public static final String SERVICECOMPETENCY_TABLE_NAME = "service_competency";
-    public static final String SERVICECOMPETENCY_COLUMN_ID_NAME = "id";
-    public static final String SERVICECOMPETENCY_COLUMN_COMPETENCYRATING_NAME = "competency_rating";
+    public static final String WORK_TASK_COMPETENCY = "work_task_competency";
+    public static final String WORK_TASK_COMPETENCY_COLUMN_ID_NAME = "id";
+    public static final String WORK_TASK_COMPETENCY_COLUMN_COMPETENCYRATING_NAME = "competency_rating";
     public static final String PERSONNAMEJOIN_TABLE_NAME = "person_name_join";
     public static final String SERVICEPRODUCTCYCLEMETRIC_COLUMN_ID_NAME = "id";
     public static final String SERVICEPRODUCTCYCLEMETRIC_COLUMN_INFINITYCOSTCOUNT_NAME = "infinity_cost_count";

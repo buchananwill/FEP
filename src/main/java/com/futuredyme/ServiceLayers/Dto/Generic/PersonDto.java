@@ -13,9 +13,9 @@ import java.time.LocalDate;
 public record PersonDto(
         Long id,
         LocalDate dateOfBirth,
-        String personalNamePersonalName,
+        String personalName,
 
-        String familyNameFamilyName
+        String familyName
 ) implements Serializable {
 
     @Override
@@ -23,7 +23,7 @@ public record PersonDto(
         return getClass().getSimpleName() + "(" +
                 "party_id = " + id + ", " +
                 "dateOfBirth = " + dateOfBirth + ", " +
-                "personalNamePersonalName = " + personalNamePersonalName + ", " +
-                "familyNameFamilyName = " + familyNameFamilyName + ")";
+                "personalNamePersonalName = " + personalName + ", " +
+                "familyNameFamilyName = " + familyName + ")";
     }
 }
