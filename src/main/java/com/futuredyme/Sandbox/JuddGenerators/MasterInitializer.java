@@ -37,8 +37,6 @@ public class MasterInitializer {
         this.juddVenueAssetCreation = juddVenueAssetCreation;
         this.juddStudentsGenerator = juddStudentsGenerator;
         this.juddTimetableConstants = juddTimetableConstants;
-
-
         this.sessionFactory = sessionFactory;
         this.hierarchyTestGenerator = hierarchyTestGenerator;
     }

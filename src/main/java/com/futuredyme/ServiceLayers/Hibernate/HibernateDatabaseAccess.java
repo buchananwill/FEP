@@ -4,7 +4,7 @@ package com.futuredyme.ServiceLayers.Hibernate;
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRole;
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleType;
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleTypeClosure;
-import com.futuredyme.Data.Generic.Roles.Asset.WorkTaskAssetRole;
+import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleWorkTaskSuitability;
 import com.futuredyme.Data.Generic.Roles.Party.*;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.BuildMetric;
@@ -178,7 +178,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(TaskSequenceSchemaItem.class)
                 .addAnnotatedClass(Transformation.class)
                 .addAnnotatedClass(WorkTask.class)
-                .addAnnotatedClass(WorkTaskAssetRole.class)
+                .addAnnotatedClass(AssetRoleWorkTaskSuitability.class)
 
                 .addAnnotatedClass(WorkTaskInput.class)
                 .addAnnotatedClass(WorkTaskOutput.class)

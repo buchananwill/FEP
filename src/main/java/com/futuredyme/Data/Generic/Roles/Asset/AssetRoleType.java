@@ -28,20 +28,16 @@ public class AssetRoleType implements LongIdentifiable, ClosureNode<AssetRoleTyp
     @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth asc")
     private List<AssetRoleTypeClosure> closuresAsChild = new ArrayList<>();
-
     @OneToMany(mappedBy = "assetRoleType", orphanRemoval = true)
-    private Set<WorkTaskAssetRole> workTaskAssetRoles = new LinkedHashSet<>();
+    private List<AssetRoleWorkTaskSuitability> assetRoleWorkTaskSuitabilities = new ArrayList<>();
 
-    public Set<WorkTaskAssetRole> getWorkTaskAssetRoles() {
-        return workTaskAssetRoles;
+    public List<AssetRoleWorkTaskSuitability> getAssetRoleWorkTaskSuitabilities() {
+        return assetRoleWorkTaskSuitabilities;
     }
 
-    public void setWorkTaskAssetRoles(Set<WorkTaskAssetRole> workTaskAssetRoles) {
-        this.workTaskAssetRoles = workTaskAssetRoles;
+    protected AssetRoleType() {
     }
 
-    public AssetRoleType() {
-    }
 
     public AssetRoleType(String name) {
         this.name = name;

@@ -3,7 +3,7 @@ package com.futuredyme.Data.Generic.Scheduling.Work.Tasks;
 import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
-import com.futuredyme.Data.Generic.Roles.Asset.WorkTaskAssetRole;
+import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleWorkTaskSuitability;
 import com.futuredyme.Data.Generic.Roles.Party.WorkTaskCompetency;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
@@ -124,7 +124,7 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
     private Set<WorkTaskTypeBandwidthToken> workTaskTypeBandwidthTokens = new LinkedHashSet<>();
 
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<WorkTaskAssetRole> workTaskAssetRoles = new LinkedHashSet<>();
+    private Set<AssetRoleWorkTaskSuitability> workTaskAssetRoleSuitabilities = new LinkedHashSet<>();
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
     private Collection<WorkTaskCompetency> workTaskCompetencies = new ArrayList<>();
 
@@ -149,8 +149,8 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
     protected WorkTaskType() {
     }
 
-    public Set<WorkTaskAssetRole> getWorkTaskAssetRoles() {
-        return workTaskAssetRoles;
+    public Set<AssetRoleWorkTaskSuitability> getAssetRoleWorkTaskSuitabilities() {
+        return workTaskAssetRoleSuitabilities;
     }
 
     public Set<WorkTaskTypeBandwidthToken> getWorkTaskTypeBandwidthTokens() {

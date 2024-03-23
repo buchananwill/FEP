@@ -16,7 +16,8 @@ import java.util.List;
  */
 @GenerateZodSchema
 public record AssetDto(Long id, String name, Long assetTypeId, String assetTypeName, boolean assetTypeIsMoveable,
-                       Long ownerId, Integer distanceFromRoot) implements Serializable, DtoWrapper<Asset, AssetDto> {
+                       Long ownerId, Integer distanceFromRoot,
+                       List<AssetRoleWorkTaskSuitabilityDto> assetRoleWorkTaskSuitabilities) implements Serializable, DtoWrapper<Asset, AssetDto> {
 
     @Override
     public String toString() {
@@ -34,6 +35,7 @@ public record AssetDto(Long id, String name, Long assetTypeId, String assetTypeN
         List<AssetClosure> closuresAsChild = asset.getClosuresAsChild();
         AssetClosure assetClosure = closuresAsChild.get(closuresAsChild.size() - 1);
         Integer distanceFromRoot = assetClosure.getDepth();
+        List<AssetRoleWorkTaskSuitabilityDto> list = asset.getAssetRoleWorkTaskSuitabilities().stream().map(AssetRoleWorkTaskSuitabilityDto::extract).toList();
         return new AssetDto(
                 asset.getId(),
                 asset.getName(),
@@ -41,7 +43,8 @@ public record AssetDto(Long id, String name, Long assetTypeId, String assetTypeN
                 assetType.getName(),
                 assetType.getMoveable(),
                 asset.getOwner().getId(),
-                distanceFromRoot
+                distanceFromRoot,
+                list
         );
     }
 

@@ -4,6 +4,7 @@ import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.MetaData.Relationships.*;
 import com.futuredyme.Data.Generic.Physical.Product.Product;
+import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleWorkTaskSuitability;
 import com.futuredyme.ServiceLayers.Dto.Generic.AssetDto;
 import jakarta.persistence.*;
 import org.hibernate.annotations.NaturalId;
@@ -52,6 +53,17 @@ public class Asset implements ClosureNode<Asset, AssetClosure>, SelfSerializing<
     private List<AssetClosure> closuresAsChild = new ArrayList<>();
     @OneToMany(mappedBy = "asset", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<AssetComponent> assetComponents = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "asset", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<AssetRoleWorkTaskSuitability> assetRoleWorkTaskSuitabilities = new ArrayList<>();
+
+    public List<AssetRoleWorkTaskSuitability> getAssetRoleWorkTaskSuitabilities() {
+        return assetRoleWorkTaskSuitabilities;
+    }
+
+    public void setAssetRoleWorkTaskSuitabilities(List<AssetRoleWorkTaskSuitability> assetRoleWorkTaskSuitabilities) {
+        this.assetRoleWorkTaskSuitabilities = assetRoleWorkTaskSuitabilities;
+    }
 
     protected Asset() {
     }

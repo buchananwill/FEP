@@ -5,7 +5,11 @@ import com.futuredyme.Data.Generic.Party.OrganizationType;
 import com.futuredyme.Data.Generic.Physical.Asset.Asset;
 import com.futuredyme.Data.Generic.Physical.Asset.AssetType;
 import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
+import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleType;
+import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleWorkTaskSuitability;
+import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
+import com.futuredyme.ServiceLayers.Hibernate.Find;
 import com.futuredyme.ServiceLayers.Services.Academic.PremisesService;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -107,6 +111,21 @@ public class JuddVenueAssetCreation {
             assetList.forEach(addToCampus);
 
             session.persist(theJuddSchool);
+
+            Set<Asset> allNodes = theJuddSchool.getAllNodes();
+
+            AssetRoleType classRoomRoleType = new AssetRoleType(AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME);
+            session.persist(classRoomRoleType);
+            List<AssetRoleWorkTaskSuitability> assetRoleWorkTaskSuitabilities = new ArrayList<>();
+            List<WorkTaskType> allWorkTaskTypes = Find.findAllWorkTaskTypes(session);
+            for (WorkTaskType workTaskType : allWorkTaskTypes) {
+                for (Asset asset : allNodes) {
+                    AssetRoleWorkTaskSuitability assetRoleWorkTaskSuitability = new AssetRoleWorkTaskSuitability(classRoomRoleType, workTaskType, asset);
+                    if (asset.getAssetType().equals(classRoom)) assetRoleWorkTaskSuitability.setSuitabilityRating(5F);
+                    assetRoleWorkTaskSuitabilities.add(assetRoleWorkTaskSuitability);
+                }
+            }
+            assetRoleWorkTaskSuitabilities.forEach(session::persist);
 
             tx.commit();
 

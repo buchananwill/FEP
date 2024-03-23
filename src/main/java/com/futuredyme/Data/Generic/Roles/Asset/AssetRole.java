@@ -5,9 +5,7 @@ import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskUtilization;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
-import java.util.LinkedHashSet;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 @Entity
 @Table(name = "asset_role")
@@ -24,14 +22,10 @@ public class AssetRole {
     private Long id;
 
     @OneToMany(mappedBy = "assetRole", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<WorkTaskUtilization> workTaskUtilizations = new LinkedHashSet<>();
+    private List<WorkTaskUtilization> workTaskUtilizations = new ArrayList<>();
 
-    public Set<WorkTaskUtilization> getWorkTaskUtilizations() {
+    public List<WorkTaskUtilization> getWorkTaskUtilizations() {
         return workTaskUtilizations;
-    }
-
-    public void setWorkTaskUtilizations(Set<WorkTaskUtilization> workTaskUtilizations) {
-        this.workTaskUtilizations = workTaskUtilizations;
     }
 
     public AssetRole(Asset asset, String name, AssetRoleType assetRoleType) {

@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Generic.Roles.Asset;
 
+import com.futuredyme.Data.Generic.Physical.Asset.Asset;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -7,9 +8,9 @@ import org.hibernate.envers.Audited;
 import java.util.Objects;
 
 @Entity
-@Table(name = "work_task_asset_role")
+@Table(name = "asset_role_work_task_suitability")
 @Audited
-public class WorkTaskAssetRole {
+public class AssetRoleWorkTaskSuitability {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -18,7 +19,7 @@ public class WorkTaskAssetRole {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof WorkTaskAssetRole that)) return false;
+        if (!(o instanceof AssetRoleWorkTaskSuitability that)) return false;
         return Objects.equals(id, that.getId());
     }
 
@@ -27,8 +28,8 @@ public class WorkTaskAssetRole {
         return Objects.hash(id);
     }
 
-    @Column(name = "name")
-    private String name;
+    @Column(name = "suitability_rating", nullable = false)
+    private Float suitabilityRating = 0F;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "asset_role_type_id", nullable = false)
@@ -38,12 +39,36 @@ public class WorkTaskAssetRole {
     @JoinColumn(name = "work_task_type_id", nullable = false)
     private WorkTaskType workTaskType;
 
-    public String getName() {
-        return name;
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "asset_id", nullable = false)
+    private Asset asset;
+
+    public Float getSuitabilityRating() {
+        return suitabilityRating;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setSuitabilityRating(Float suitabilityRating) {
+        this.suitabilityRating = suitabilityRating;
+    }
+
+    public Asset getAsset() {
+        return asset;
+    }
+
+    public void setAsset(Asset asset) {
+        this.asset = asset;
+    }
+
+    protected AssetRoleWorkTaskSuitability() {
+    }
+
+    public AssetRoleWorkTaskSuitability(AssetRoleType assetRoleType, WorkTaskType workTaskType, Asset asset) {
+        this.assetRoleType = assetRoleType;
+        this.workTaskType = workTaskType;
+        this.asset = asset;
+        assetRoleType.getAssetRoleWorkTaskSuitabilities().add(this);
+        workTaskType.getAssetRoleWorkTaskSuitabilities().add(this);
+        asset.getAssetRoleWorkTaskSuitabilities().add(this);
     }
 
     public WorkTaskType getWorkTaskType() {
