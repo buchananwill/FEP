@@ -2,7 +2,7 @@ package com.futuredyme.Data.Domain.EducationScheduling.Cycle.AllocationCostFunct
 
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.SubjectConcurrencySnapshot;
 import com.futuredyme.Data.Generic.Time.CycleSubspanGroup;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 
 import java.util.HashMap;

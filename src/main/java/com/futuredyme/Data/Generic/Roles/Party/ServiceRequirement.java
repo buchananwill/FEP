@@ -1,7 +1,7 @@
 package com.futuredyme.Data.Generic.Roles.Party;
 
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;

@@ -13,7 +13,7 @@ import com.futuredyme.Data.Domain.EducationScheduling.Cycle.AllocationCostFuncti
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.*;
 import com.futuredyme.Data.Generic.Time.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Time.CycleSubspan;

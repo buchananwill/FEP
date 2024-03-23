@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.Dto.Generic;
 
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;

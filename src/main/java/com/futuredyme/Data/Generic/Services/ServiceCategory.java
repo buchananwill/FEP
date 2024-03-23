@@ -5,8 +5,8 @@ import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
 import jakarta.persistence.*;
 
 import java.util.*;

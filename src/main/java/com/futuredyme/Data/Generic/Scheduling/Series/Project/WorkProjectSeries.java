@@ -11,7 +11,7 @@ import com.futuredyme.Data.Generic.Roles.Party.WorkTaskCompetency;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeries;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import com.futuredyme.Data.Generic.Time.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Time.CycleSubspanJoin;

@@ -5,7 +5,7 @@ import com.futuredyme.Data.Generic.Party.Person;
 import com.futuredyme.Data.Generic.Party.PersonNameJoin;
 import com.futuredyme.Data.Generic.Roles.Party.ServiceRequirement;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
 import com.futuredyme.ServiceLayers.Hibernate.Find;

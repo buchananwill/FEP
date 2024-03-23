@@ -49,11 +49,11 @@ import com.futuredyme.Data.Generic.Time.*;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.DeliveryAllocation;
 
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.ValidationType;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.InteractionBasedValidation;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation.OutcomeBasedValidation;
+import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.Validation.ValidationType;
+import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.Validation.InteractionBasedValidation;
+import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.Validation.OutcomeBasedValidation;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Data.Generic.Scheduling.Work.Projects.TaskSequenceSchema;
 import org.hibernate.SessionFactory;

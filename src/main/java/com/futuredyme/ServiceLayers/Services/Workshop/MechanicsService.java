@@ -6,7 +6,7 @@ import com.futuredyme.Data.Generic.Roles.Party.ProviderAvailability;
 import com.futuredyme.Data.Generic.Roles.Party.ProviderRole;
 import com.futuredyme.Data.Generic.Roles.Party.Role;
 import com.futuredyme.Data.Generic.Roles.Party.WorkTaskCompetency;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import com.futuredyme.Sandbox.CycleWorkshopGenerators.WorkshopConstants;

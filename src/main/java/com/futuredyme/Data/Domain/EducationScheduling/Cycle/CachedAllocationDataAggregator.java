@@ -5,7 +5,7 @@ import com.futuredyme.Data.Domain.EducationScheduling.Cycle.AllocationCostFuncti
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.AllocationCostFunctions.DeltaOverlapCostFunction;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.AllocationCostFunctions.PhaseCostFunction;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.AllocationCostFunctions.SubjectConcurrencyLimitFunction;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 
 import java.util.List;

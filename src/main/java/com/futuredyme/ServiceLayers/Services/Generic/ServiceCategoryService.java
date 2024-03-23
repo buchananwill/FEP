@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.Services.Generic;
 
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.ServiceLayers.Dto.Generic.KnowledgeDomainDto;
 import com.futuredyme.ServiceLayers.Dto.Generic.KnowledgeLevelDto;

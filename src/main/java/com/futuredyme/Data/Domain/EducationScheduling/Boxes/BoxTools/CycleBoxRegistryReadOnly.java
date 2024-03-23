@@ -4,7 +4,7 @@ import com.futuredyme.Data.Domain.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.SingleLayerCycleBox;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

@@ -3,7 +3,7 @@ package com.futuredyme.ServiceLayers.Dto.Academic;
 import com.futuredyme.Data.Generic.Party.Person;
 import com.futuredyme.Data.Generic.Roles.Party.ServiceRequirement;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.ServiceLayers.Services.Academic.StudentService;
 import org.javatozod.GenerateZodSchema;
 

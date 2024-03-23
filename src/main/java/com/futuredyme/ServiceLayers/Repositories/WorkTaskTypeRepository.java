@@ -1,12 +1,11 @@
 package com.futuredyme.ServiceLayers.Repositories;
 
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.ServiceLayers.Dto.Generic.WorkProjectSeriesSchemaDto;
 import com.futuredyme.ServiceLayers.Dto.Generic.WorkTaskTypeDto;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.lang.Nullable;
 
 import java.util.Collection;
 import java.util.List;

@@ -1,7 +1,7 @@
 package com.futuredyme.Data.Domain.EducationScheduling.BuildManager;
 
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
 
 import java.util.Set;
 

@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation;
+package com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.Validation;
 
 import jakarta.persistence.*;
 

@@ -5,7 +5,7 @@ import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSch
 import com.futuredyme.Data.Generic.Party.Person;
 import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOrderItem;
 import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOrder;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
 
 import java.util.*;
 import java.util.stream.Stream;

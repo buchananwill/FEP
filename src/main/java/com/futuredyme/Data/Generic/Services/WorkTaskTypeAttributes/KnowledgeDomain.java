@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Generic.Services.ProductTypeAttributes;
+package com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes;
 
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.Roles.Party.ProviderRole;

@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.Dto.Generic;
 
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;

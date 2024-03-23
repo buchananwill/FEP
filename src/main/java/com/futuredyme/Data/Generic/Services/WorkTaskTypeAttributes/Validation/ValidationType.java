@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Generic.Services.ProductTypeAttributes.Validation;
+package com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.Validation;
 
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;

@@ -4,9 +4,8 @@ import com.futuredyme.Data.Domain.EducationScheduling.Boxes.BoxTools.CycleBoxCac
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleFactoryRegistryReadOnly;
-import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleTessellatable;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.Data.Generic.Services.ProductTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
 
 import java.util.List;
 
