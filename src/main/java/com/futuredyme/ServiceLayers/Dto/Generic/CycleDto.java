@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.Dto.Workshop;
+package com.futuredyme.ServiceLayers.Dto.Generic;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.futuredyme.Data.Generic.Time.Cycle;

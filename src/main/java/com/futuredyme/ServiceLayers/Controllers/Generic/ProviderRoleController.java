@@ -33,7 +33,7 @@ public class ProviderRoleController {
     }
 
     @PatchMapping(value = "/teachers")
-    public List<ProviderRoleDto> putProviderRoles(@RequestBody List<ProviderRoleDto> providerRoleDtos) {
+    public List<ProviderRoleDto> patchProviderRoles(@RequestBody List<ProviderRoleDto> providerRoleDtos) {
         return providerRoleService.patchProviderRoles(providerRoleDtos);
     }
 
