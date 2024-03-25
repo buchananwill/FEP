@@ -15,13 +15,24 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class GraphDtoBuilder<N extends ClosureNode<N, C> & SelfSerializing<N, W>, C extends Closure<N, C>, W extends DtoWrapper<N, W>> {
-    public GraphDto<W> getGraphDto(Collection<N> nodes) {
+    public GraphDto<W> getExhaustiveGraphDto(Collection<N> nodes) {
         Set<N> allNodes = new HashSet<>(nodes);
         Set<C> allClosures = allNodes.stream()
                 .map(ClosureNode::getAllClosures)
                 .flatMap(List::stream)
                 .filter(c -> allNodes.contains(c.getParent()) && allNodes.contains(c.getChild()))
                 .collect(Collectors.toSet());
+        return getGraphDto(allClosures, allNodes);
+    }
+
+    public GraphDto<W> getGraphFromRoot(N rootNode) {
+        Set<N> nodes = rootNode.getClosuresAsParent().stream().map(C::getChild).collect(Collectors.toSet());
+        Set<C> closures = nodes.stream().map(N::getClosuresAsParent).flatMap(List::stream).collect(Collectors.toSet());
+        return getGraphDto(closures, nodes);
+    }
+
+    @NotNull
+    private GraphDto<W> getGraphDto(Set<C> allClosures, Set<N> allNodes) {
         List<ClosureDto> closureDtoList = allClosures.stream().map(ClosureDto::extractWithLongId).toList();
         List<W> nodeDtoWrapperList = allNodes.stream().map(N::convertToDto).toList();
         Map<Long, Integer> depthFromRootMap = getDepthFromRootMap(allClosures);

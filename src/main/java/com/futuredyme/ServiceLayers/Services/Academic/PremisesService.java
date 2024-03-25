@@ -1,33 +1,49 @@
 package com.futuredyme.ServiceLayers.Services.Academic;
 
+import com.futuredyme.Data.Generic.Interfaces.Identifiable;
+import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.Physical.Asset.*;
+import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleWorkTaskSuitability;
+import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleWorkTaskSuitabilityRepository;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
 import com.futuredyme.ServiceLayers.Dto.Generic.AssetDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.AssetRoleWorkTaskSuitabilityDto;
 import com.futuredyme.ServiceLayers.Dto.Generic.GraphDto;
+import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.ServiceLayers.Repositories.PartyRepository;
 import com.futuredyme.ServiceLayers.Services.Processing.GraphDtoBuilder;
+import com.futuredyme.ServiceLayers.Services.Processing.GraphFunctions;
 import org.hibernate.Session;
-import org.hibernate.SessionFactory;
+import org.jetbrains.annotations.NotNull;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import java.util.*;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class PremisesService {
 
-    private final SessionFactory sessionFactory;
     private final AssetRepository assetRepository;
     private final AssetTypeRepository assetTypeRepository;
+    private final PartyRepository partyRepository;
+    private final AssetRoleWorkTaskSuitabilityRepository assetRoleWorkTaskSuitabilityRepository;
 
-    public PremisesService(SessionFactory sessionFactory,
-                           AssetRepository assetRepository,
-                           AssetTypeRepository assetTypeRepository) {
-        this.sessionFactory = sessionFactory;
+    public PremisesService(AssetRepository assetRepository,
+                           AssetTypeRepository assetTypeRepository,
+                           PartyRepository partyRepository,
+                           AssetRoleWorkTaskSuitabilityRepository assetRoleWorkTaskSuitabilityRepository) {
         this.assetRepository = assetRepository;
         this.assetTypeRepository = assetTypeRepository;
+        this.partyRepository = partyRepository;
+        this.assetRoleWorkTaskSuitabilityRepository = assetRoleWorkTaskSuitabilityRepository;
     }
 
 
-
+    @Transactional
     public GraphDto<AssetDto> getPremises() {
 
         AssetType premises = assetTypeRepository.findByName(AssetTypes.PREMISES_ASSET_TYPE_NAME);
@@ -38,7 +54,7 @@ public class PremisesService {
 
         GraphDtoBuilder<Asset, AssetClosure, AssetDto> ncwGraphDtoBuilder = new GraphDtoBuilder<>();
 
-        return ncwGraphDtoBuilder.getGraphDto(byAssetTypeIn);
+        return ncwGraphDtoBuilder.getExhaustiveGraphDto(byAssetTypeIn);
     }
 
     public static Asset getAsset(Session session, String assetName) {
@@ -55,5 +71,73 @@ public class PremisesService {
                 "where at.name = :assetTypeName", AssetType.class)
                 .setParameter("assetTypeName", assetTypeName)
                 .uniqueResult();
+    }
+
+    @Transactional
+    public List<AssetDto> patchPremises(List<AssetDto> assetDtoList) {
+        @NotNull Map<Long, AssetDto> idToDtoMap = GraphFunctions.mapIdsToEntities(assetDtoList);
+        List<Asset> allById = assetRepository.findAllById(idToDtoMap.keySet());
+        Set<Asset> modifiedAssets = new HashSet<>();
+        Set<Long> assetTypesNeeded = new HashSet<>();
+        Set<Asset> assetsNeedingTypeUpdate = new HashSet<>();
+        Set<Long> partyOwnersNeeded = new HashSet<>();
+        Set<Asset> assetsNeedingOwnerUpdate = new HashSet<>();
+        Set<AssetRoleWorkTaskSuitability> modifiedSuitabilities = new HashSet<>();
+        for (Asset asset : allById) {
+            boolean assetModified = false;
+            AssetDto assetDto = idToDtoMap.get(asset.getId());
+            Long assetTypeIdFromDto = assetDto.assetTypeId();
+            if (!assetTypeIdFromDto.equals(asset.getAssetType().getId())) {
+                assetTypesNeeded.add(assetTypeIdFromDto);
+                assetsNeedingTypeUpdate.add(asset);
+            }
+            String nameFromDto = assetDto.name();
+            if (!asset.getName().equals(nameFromDto)) {
+                asset.setName(nameFromDto);
+                assetModified = true;
+            }
+            Long ownerIdFromDto = assetDto.ownerId();
+            if (!ownerIdFromDto.equals(asset.getOwner().getId())) {
+                partyOwnersNeeded.add(ownerIdFromDto);
+                assetsNeedingOwnerUpdate.add(asset);
+            }
+            List<AssetRoleWorkTaskSuitability> assetRoleWorkTaskSuitabilities = asset.getAssetRoleWorkTaskSuitabilities();
+            Map<Long, AssetRoleWorkTaskSuitabilityDto> suitabilityDtoMap = GraphFunctions.mapIdsToEntities(assetDto.assetRoleWorkTaskSuitabilities());
+            for (AssetRoleWorkTaskSuitability assetRoleWorkTaskSuitability : assetRoleWorkTaskSuitabilities) {
+                AssetRoleWorkTaskSuitabilityDto assetRoleWorkTaskSuitabilityDto = suitabilityDtoMap.get(assetRoleWorkTaskSuitability.getId());
+                if (assetRoleWorkTaskSuitabilityDto == null) continue;
+                Float updatedRating = assetRoleWorkTaskSuitabilityDto.getSuitabilityRating();
+                if (!updatedRating.equals(assetRoleWorkTaskSuitability.getSuitabilityRating())) {
+                    assetRoleWorkTaskSuitability.setSuitabilityRating(updatedRating);
+                    modifiedSuitabilities.add(assetRoleWorkTaskSuitability);
+                }
+            }
+            if (assetModified) modifiedAssets.add(asset);
+        }
+        setFieldFromIdReference(partyOwnersNeeded, assetsNeedingOwnerUpdate, idToDtoMap, modifiedAssets, partyRepository, AssetDto::ownerId, Asset::setOwner);
+        setFieldFromIdReference(assetTypesNeeded, assetsNeedingTypeUpdate, idToDtoMap, modifiedAssets, assetTypeRepository, AssetDto::assetTypeId, Asset::setAssetType);
+        assetRoleWorkTaskSuitabilityRepository.saveAll(modifiedSuitabilities);
+        assetRepository.saveAllAndFlush(modifiedAssets);
+
+        return assetDtoList;
+    }
+
+    private static <S extends SelfSerializing<S, U> & Identifiable<T>, T, U extends DtoWrapper<S, U>, V extends Identifiable<W>, W> void setFieldFromIdReference(Set<W> partyOwnersNeeded, Set<S> entitiesNeedingReferenceUpdate, @NotNull Map<T, U> idToDtoMap, Set<S> modifiedEntities, JpaRepository<V, W> vwJpaRepository, Function<U, W> referenceIdAccessor, BiConsumer<S, V> referenceSetter) {
+        Map<W, V> longPartyMap = GraphFunctions.mapIdsToEntities(vwJpaRepository.findAllById(partyOwnersNeeded));
+        for (S sEntity : entitiesNeedingReferenceUpdate) {
+            U assetDto = idToDtoMap.get(sEntity.getId());
+            V vEntity = longPartyMap.get(referenceIdAccessor.apply(assetDto));
+            referenceSetter.accept(sEntity, vEntity);
+            modifiedEntities.add(sEntity);
+        }
+    }
+
+    @Transactional
+    public GraphDto<AssetDto> getPremisesGraphByRootName(String name) {
+        Optional<Asset> byName = assetRepository.findByName(name);
+        if (byName.isEmpty()) return null;
+        Asset assetRoot = byName.get();
+        GraphDtoBuilder<Asset, AssetClosure, AssetDto> graphDtoBuilder = new GraphDtoBuilder<>();
+        return graphDtoBuilder.getGraphFromRoot(assetRoot);
     }
 }

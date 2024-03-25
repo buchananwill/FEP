@@ -136,7 +136,7 @@ public class WorkTaskTypeService {
 
 
         GraphDtoBuilder<WorkTaskType, WorkTaskTypeClosure, WorkTaskTypeDto> workTaskTypeGraphDtoBuilder = new GraphDtoBuilder<>();
-        GraphDto<WorkTaskTypeDto> graphDto = workTaskTypeGraphDtoBuilder.getGraphDto(teachingLessonTypes);
+        GraphDto<WorkTaskTypeDto> graphDto = workTaskTypeGraphDtoBuilder.getExhaustiveGraphDto(teachingLessonTypes);
         return graphDto;
     }
 

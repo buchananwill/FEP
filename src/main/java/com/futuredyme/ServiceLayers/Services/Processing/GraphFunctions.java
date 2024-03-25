@@ -21,7 +21,7 @@ public class GraphFunctions {
     public static GraphDto<OrganizationDto> getOrganizationDtoGraphDto(List<Organization> organization) {
         Function<Organization, OrganizationDto> dtoMapper = OrganizationDto::extract;
         GraphDtoBuilder<Organization, OrganizationRelationship, OrganizationDto> organizationGraphBuilder = new GraphDtoBuilder<>();
-        return organizationGraphBuilder.getGraphDto(organization);
+        return organizationGraphBuilder.getExhaustiveGraphDto(organization);
     }
 
     public static <T extends LongIdentifiable> List<Long> getIds(List<T> elementsWithLongIds) {

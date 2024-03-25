@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.Dto.Generic;
 
+import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleWorkTaskSuitability;
 import org.javatozod.GenerateZodSchema;
 
@@ -10,7 +11,7 @@ import java.util.Objects;
  * DTO for {@link AssetRoleWorkTaskSuitability}
  */
 @GenerateZodSchema
-public class AssetRoleWorkTaskSuitabilityDto implements Serializable {
+public class AssetRoleWorkTaskSuitabilityDto implements Serializable, LongIdentifiable {
     private final Long id;
     private final Float suitabilityRating;
     private final String assetRoleTypeName;

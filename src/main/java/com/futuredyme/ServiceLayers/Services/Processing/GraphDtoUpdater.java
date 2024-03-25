@@ -1,7 +1,6 @@
 package com.futuredyme.ServiceLayers.Services.Processing;
 
 import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
-import com.futuredyme.Data.Generic.MetaData.CircularHierarchyException;
 import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
 import com.futuredyme.ServiceLayers.Dto.Generic.*;
@@ -122,7 +121,7 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W>
         N organizationRoot = allNodes.stream().sorted(Comparator.comparingInt(n -> n.getClosuresAsChild().size())).toList().get(0);
         nodeRepository.flush();
         GraphDtoBuilder<N,C,W> graphDtoBuilder = new GraphDtoBuilder<>();
-        return graphDtoBuilder.getGraphDto(allNodes);
+        return graphDtoBuilder.getExhaustiveGraphDto(allNodes);
 
 
     }

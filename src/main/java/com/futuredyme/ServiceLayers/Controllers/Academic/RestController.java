@@ -81,10 +81,7 @@ public class RestController {
     }
 
 
-    @GetMapping("/premises")
-    public GraphDto<AssetDto> getPremises() {
-        return premisesService.getPremises();
-    }
+
 
         @GetMapping("/all-subjects-contact-time")
     public AllSubjectsContactTimeDTO getAllSubjectsContactTime() {
