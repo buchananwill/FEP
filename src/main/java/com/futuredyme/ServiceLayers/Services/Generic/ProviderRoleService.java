@@ -18,7 +18,7 @@ import com.futuredyme.ServiceLayers.Repositories.KnowledgeDomainRepository;
 import com.futuredyme.ServiceLayers.Repositories.PartyRepository;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
-import com.futuredyme.ServiceLayers.Services.Processing.GraphFunctions;
+import com.futuredyme.ServiceLayers.Dto.Utils.GraphFunctions;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.springframework.stereotype.Service;

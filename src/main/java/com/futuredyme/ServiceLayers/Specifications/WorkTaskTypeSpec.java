@@ -4,7 +4,7 @@ import org.springframework.data.jpa.domain.Specification;
 
 import static com.futuredyme.ServiceLayers.Repositories.SpecificationUtils.createSpecification;
 
-public class WorkTaskType {
+public class WorkTaskTypeSpec {
     public static Specification<com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType> hasServiceCategoryId(Long id) {
         return createSpecification((root -> root.get("serviceCategory").get("id")), id);
     }

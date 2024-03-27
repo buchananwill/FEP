@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers.Dto.Generic;
 
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleWorkTaskSuitability;
+import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
@@ -11,7 +12,7 @@ import java.util.Objects;
  * DTO for {@link AssetRoleWorkTaskSuitability}
  */
 @GenerateZodSchema
-public class AssetRoleWorkTaskSuitabilityDto implements Serializable, LongIdentifiable {
+public class AssetRoleWorkTaskSuitabilityDto implements Serializable, LongIdentifiable, DtoWrapper<AssetRoleWorkTaskSuitability, AssetRoleWorkTaskSuitabilityDto> {
     private final Long id;
     private final Float suitabilityRating;
     private final String assetRoleTypeName;
@@ -108,5 +109,10 @@ public class AssetRoleWorkTaskSuitabilityDto implements Serializable, LongIdenti
                 assetRoleWorkTaskSuitability.getAsset().getId(),
                 assetRoleWorkTaskSuitability.getAsset().getName()
         );
+    }
+
+    @Override
+    public AssetRoleWorkTaskSuitabilityDto unWrapDto() {
+        return this;
     }
 }

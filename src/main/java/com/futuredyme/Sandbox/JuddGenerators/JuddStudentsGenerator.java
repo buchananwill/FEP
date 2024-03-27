@@ -27,7 +27,7 @@ import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
 import com.futuredyme.ServiceLayers.Hibernate.Find;
 import com.futuredyme.ServiceLayers.Services.Academic.StudentService;
-import com.futuredyme.ServiceLayers.Services.Processing.GraphDtoUpdater;
+import com.futuredyme.ServiceLayers.Dto.Utils.GraphDtoUpdater;
 import org.hibernate.HibernateException;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;

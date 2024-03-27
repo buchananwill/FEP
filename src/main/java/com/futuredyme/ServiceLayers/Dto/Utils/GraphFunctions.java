@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.Services.Processing;
+package com.futuredyme.ServiceLayers.Dto.Utils;
 
 import com.futuredyme.Data.Generic.Interfaces.Identifiable;
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;

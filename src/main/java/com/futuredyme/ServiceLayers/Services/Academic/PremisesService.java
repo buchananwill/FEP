@@ -9,12 +9,16 @@ import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
 import com.futuredyme.ServiceLayers.Dto.Generic.AssetDto;
 import com.futuredyme.ServiceLayers.Dto.Generic.AssetRoleWorkTaskSuitabilityDto;
 import com.futuredyme.ServiceLayers.Dto.Generic.GraphDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.IdReferencedIntersectionTableDto;
 import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.ServiceLayers.Dto.Utils.IntersectionTableDtoBuilder;
 import com.futuredyme.ServiceLayers.Repositories.PartyRepository;
-import com.futuredyme.ServiceLayers.Services.Processing.GraphDtoBuilder;
-import com.futuredyme.ServiceLayers.Services.Processing.GraphFunctions;
+import com.futuredyme.ServiceLayers.Dto.Utils.GraphDtoBuilder;
+import com.futuredyme.ServiceLayers.Dto.Utils.GraphFunctions;
+import com.futuredyme.ServiceLayers.Specifications.AssetRoleWorkTaskSuitabilitySpec;
 import org.hibernate.Session;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +35,8 @@ public class PremisesService {
     private final AssetTypeRepository assetTypeRepository;
     private final PartyRepository partyRepository;
     private final AssetRoleWorkTaskSuitabilityRepository assetRoleWorkTaskSuitabilityRepository;
+
+    private final IntersectionTableDtoBuilder<Asset, Long, AssetRoleWorkTaskSuitability, AssetRoleWorkTaskSuitabilityDto> intersectionTableDtoBuilder = new IntersectionTableDtoBuilder<>();
 
     public PremisesService(AssetRepository assetRepository,
                            AssetTypeRepository assetTypeRepository,
@@ -139,5 +145,16 @@ public class PremisesService {
         Asset assetRoot = byName.get();
         GraphDtoBuilder<Asset, AssetClosure, AssetDto> graphDtoBuilder = new GraphDtoBuilder<>();
         return graphDtoBuilder.getGraphFromRoot(assetRoot);
+    }
+
+    @Transactional(readOnly = true)
+    public IdReferencedIntersectionTableDto<Long, AssetRoleWorkTaskSuitabilityDto> getAssetRoleSuitabilitiesByIntersection(List<Long> assetIdList, List<Long> workTaskTypeIdList) {
+        Specification<AssetRoleWorkTaskSuitability> spec = Specification.where(null);
+        spec = spec.and(AssetRoleWorkTaskSuitabilitySpec.hasAssetIdIn(new HashSet<>((assetIdList))))
+                   .and(AssetRoleWorkTaskSuitabilitySpec.hasWorkTaskTypeIdIn(new HashSet<>(workTaskTypeIdList)));
+        List<AssetRoleWorkTaskSuitability> all = assetRoleWorkTaskSuitabilityRepository.findAll(spec);
+        Map<Asset, List<AssetRoleWorkTaskSuitability>> collect = all.stream().collect(Collectors.groupingBy(AssetRoleWorkTaskSuitability::getAsset));
+        return intersectionTableDtoBuilder.buildTable(collect);
+
     }
 }

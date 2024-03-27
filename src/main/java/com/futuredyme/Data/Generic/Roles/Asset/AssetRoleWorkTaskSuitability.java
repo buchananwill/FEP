@@ -1,7 +1,9 @@
 package com.futuredyme.Data.Generic.Roles.Asset;
 
+import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.Physical.Asset.Asset;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
+import com.futuredyme.ServiceLayers.Dto.Generic.AssetRoleWorkTaskSuitabilityDto;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -10,7 +12,7 @@ import java.util.Objects;
 @Entity
 @Table(name = "asset_role_work_task_suitability")
 @Audited
-public class AssetRoleWorkTaskSuitability {
+public class AssetRoleWorkTaskSuitability implements SelfSerializing<AssetRoleWorkTaskSuitability, AssetRoleWorkTaskSuitabilityDto> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -95,4 +97,8 @@ public class AssetRoleWorkTaskSuitability {
         this.id = id;
     }
 
+    @Override
+    public AssetRoleWorkTaskSuitabilityDto convertToDto() {
+        return AssetRoleWorkTaskSuitabilityDto.extract(this);
+    }
 }

@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.Services.Generic;
 
+import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskTypeClosure;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
@@ -10,10 +11,10 @@ import com.futuredyme.ServiceLayers.Dto.Generic.GraphDto;
 import com.futuredyme.ServiceLayers.Dto.Generic.GraphDtoPutRequestBody;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.ServiceLayers.Dto.Generic.WorkTaskTypeDto;
-import com.futuredyme.ServiceLayers.Services.Processing.GraphDtoBuilder;
-import com.futuredyme.ServiceLayers.Services.Processing.GraphDtoUpdater;
-import com.futuredyme.ServiceLayers.Services.Processing.GraphFunctions;
-import com.futuredyme.ServiceLayers.Specifications.WorkTaskType;
+import com.futuredyme.ServiceLayers.Dto.Utils.GraphDtoBuilder;
+import com.futuredyme.ServiceLayers.Dto.Utils.GraphDtoUpdater;
+import com.futuredyme.ServiceLayers.Dto.Utils.GraphFunctions;
+import com.futuredyme.ServiceLayers.Specifications.WorkTaskTypeSpec;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -75,12 +76,12 @@ public class WorkTaskTypeService {
 
     @Transactional
     public List<WorkTaskTypeDto> findWithAndFilters(Long serviceCategoryId, Long knowledgeDomainId, Integer knowledgeLevelOrdinal, Long validationTypeId) {
-        Specification<com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType> spec = Specification.where(null);
-        spec = spec.and(WorkTaskType.hasServiceCategoryId(serviceCategoryId))
-                .and(WorkTaskType.hasKnowledgeLevelOrdinal(knowledgeLevelOrdinal))
-                .and(WorkTaskType.hasKnowledgeDomainId(knowledgeDomainId))
-                .and(WorkTaskType.hasValidationTypeId(validationTypeId));
-        List<com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType> workTaskTypeList = workTaskTypeRepository.findAll(spec);
+        Specification<WorkTaskType> spec = Specification.where(null);
+        spec = spec.and(WorkTaskTypeSpec.hasServiceCategoryId(serviceCategoryId))
+                .and(WorkTaskTypeSpec.hasKnowledgeLevelOrdinal(knowledgeLevelOrdinal))
+                .and(WorkTaskTypeSpec.hasKnowledgeDomainId(knowledgeDomainId))
+                .and(WorkTaskTypeSpec.hasValidationTypeId(validationTypeId));
+        List<WorkTaskType> workTaskTypeList = workTaskTypeRepository.findAll(spec);
         return workTaskTypeList.stream().map(com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType::convertToDto).toList();
     }
 

@@ -3,7 +3,7 @@ package com.futuredyme.Data.Generic.MetaData.Intersections;
 import com.futuredyme.Data.Generic.Interfaces.*;
 
 import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
-import com.futuredyme.ServiceLayers.Services.Processing.GraphFunctions;
+import com.futuredyme.ServiceLayers.Dto.Utils.GraphFunctions;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 

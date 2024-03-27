@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.Services.Processing;
+package com.futuredyme.ServiceLayers.Dto.Utils;
 
 import com.futuredyme.ServiceLayers.Dto.Generic.Fragments.HasTypeDto;
 
