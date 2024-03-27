@@ -15,6 +15,7 @@ import com.futuredyme.ServiceLayers.Services.Processing.GraphDtoBuilder;
 import com.futuredyme.ServiceLayers.Services.Processing.GraphDtoUpdater;
 import com.futuredyme.ServiceLayers.Services.Processing.GraphFunctions;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -70,6 +71,17 @@ public class WorkTaskTypeService {
             newWorkTaskTypeMap.put(workTaskTypeDto.getId(), newWorkTaskType);
         }
         return newWorkTaskTypeMap;
+    }
+
+    @Transactional
+    public List<WorkTaskTypeDto> findWithAndFilters(Long serviceCategoryId, Long knowledgeDomainId, Integer knowledgeLevelOrdinal, Long validationTypeId) {
+        Specification<WorkTaskType> spec = Specification.where(null);
+        spec = spec.and(WorkTaskTypeRepository.hasServiceCategoryId(serviceCategoryId))
+                .and(WorkTaskTypeRepository.hasKnowledgeLevelOrdinal(knowledgeLevelOrdinal))
+                .and(WorkTaskTypeRepository.hasKnowledgeDomainId(knowledgeDomainId))
+                .and(WorkTaskTypeRepository.hasValidationTypeId(validationTypeId));
+        List<WorkTaskType> workTaskTypeList = workTaskTypeRepository.findAll(spec);
+        return workTaskTypeList.stream().map(WorkTaskType::convertToDto).toList();
     }
 
 

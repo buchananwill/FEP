@@ -2,11 +2,11 @@ package com.futuredyme.ServiceLayers.Services.Generic;
 
 import com.futuredyme.Data.Generic.MetaData.CircularHierarchyException;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.OrganizationRelationship;
-import com.futuredyme.Data.Generic.MetaData.PartyRelationships.OrganizationRelationshipRepository;
+import com.futuredyme.ServiceLayers.Repositories.OrganizationRelationshipRepository;
 import com.futuredyme.Data.Generic.MetaData.Types.OrganizationTypeClosure;
 import com.futuredyme.Data.Generic.Party.Organization;
 import com.futuredyme.Data.Generic.Party.OrganizationType;
-import com.futuredyme.Data.Generic.Party.OrganizationTypeRepository;
+import com.futuredyme.ServiceLayers.Repositories.OrganizationTypeRepository;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationRepository;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationTypeClosureRepository;
 import com.futuredyme.ServiceLayers.Dto.Generic.*;

@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.Services.Generic;
+package com.futuredyme.ServiceLayers.Repositories;
 
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.Validation.ValidationType;
 import org.springframework.data.jpa.repository.JpaRepository;
