@@ -1,6 +1,5 @@
 package com.futuredyme.ServiceLayers.Services.Generic;
 
-import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskTypeClosure;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
@@ -14,6 +13,7 @@ import com.futuredyme.ServiceLayers.Dto.Generic.WorkTaskTypeDto;
 import com.futuredyme.ServiceLayers.Services.Processing.GraphDtoBuilder;
 import com.futuredyme.ServiceLayers.Services.Processing.GraphDtoUpdater;
 import com.futuredyme.ServiceLayers.Services.Processing.GraphFunctions;
+import com.futuredyme.ServiceLayers.Specifications.WorkTaskType;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -26,7 +26,7 @@ import java.util.Map;
 @Service
 public class WorkTaskTypeService {
 
-    private final GraphDtoUpdater<WorkTaskType, WorkTaskTypeClosure, WorkTaskTypeDto> graphDtoUpdater;
+    private final GraphDtoUpdater<com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType, WorkTaskTypeClosure, WorkTaskTypeDto> graphDtoUpdater;
 
     private final WorkTaskTypeRepository workTaskTypeRepository;
 
@@ -53,15 +53,15 @@ public class WorkTaskTypeService {
         graphDtoUpdater = new GraphDtoUpdater<>(workTaskTypeClosureRepository, workTaskTypeRepository, this::createNewWorkTaskTypesFromDtoList, this::updateWorkTaskTypesFromDtoList);
     }
 
-    private Map<Long, WorkTaskType> createNewWorkTaskTypesFromDtoList(List<WorkTaskTypeDto> workTaskTypeDtoList) {
+    private Map<Long, com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType> createNewWorkTaskTypesFromDtoList(List<WorkTaskTypeDto> workTaskTypeDtoList) {
 
         Map<Long, ValidationType> idToValidationTypeMap = getIdToValidationTypeMap(workTaskTypeDtoList);
         Map<Long, KnowledgeDomain> idToKnowledgeDomainMap = getIdToKnowledgeDomainMap(workTaskTypeDtoList);
         Map<Long, KnowledgeLevel> idToKnowledgeLevelMap = getIdToKnowledgeLevelMap(workTaskTypeDtoList);
         Map<Long, ServiceCategory> idToServiceCategoryMap = getIdToServiceCategoryMap(workTaskTypeDtoList);
-        Map<Long, WorkTaskType> newWorkTaskTypeMap = new HashMap<>();
+        Map<Long, com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType> newWorkTaskTypeMap = new HashMap<>();
         for (WorkTaskTypeDto workTaskTypeDto : workTaskTypeDtoList) {
-            WorkTaskType newWorkTaskType = new WorkTaskType.Builder()
+            com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType newWorkTaskType = new com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType.Builder()
                     .setName(workTaskTypeDto.getName())
                     .setKnowledgeDomain(idToKnowledgeDomainMap.get(workTaskTypeDto.getKnowledgeDomainId()))
                     .setKnowledgeLevel(idToKnowledgeLevelMap.get(workTaskTypeDto.getKnowledgeLevelId()))
@@ -75,13 +75,13 @@ public class WorkTaskTypeService {
 
     @Transactional
     public List<WorkTaskTypeDto> findWithAndFilters(Long serviceCategoryId, Long knowledgeDomainId, Integer knowledgeLevelOrdinal, Long validationTypeId) {
-        Specification<WorkTaskType> spec = Specification.where(null);
-        spec = spec.and(WorkTaskTypeRepository.hasServiceCategoryId(serviceCategoryId))
-                .and(WorkTaskTypeRepository.hasKnowledgeLevelOrdinal(knowledgeLevelOrdinal))
-                .and(WorkTaskTypeRepository.hasKnowledgeDomainId(knowledgeDomainId))
-                .and(WorkTaskTypeRepository.hasValidationTypeId(validationTypeId));
-        List<WorkTaskType> workTaskTypeList = workTaskTypeRepository.findAll(spec);
-        return workTaskTypeList.stream().map(WorkTaskType::convertToDto).toList();
+        Specification<com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType> spec = Specification.where(null);
+        spec = spec.and(WorkTaskType.hasServiceCategoryId(serviceCategoryId))
+                .and(WorkTaskType.hasKnowledgeLevelOrdinal(knowledgeLevelOrdinal))
+                .and(WorkTaskType.hasKnowledgeDomainId(knowledgeDomainId))
+                .and(WorkTaskType.hasValidationTypeId(validationTypeId));
+        List<com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType> workTaskTypeList = workTaskTypeRepository.findAll(spec);
+        return workTaskTypeList.stream().map(com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType::convertToDto).toList();
     }
 
 
@@ -112,13 +112,13 @@ public class WorkTaskTypeService {
     /**
      * Only updates the name, because all other fields are treated as immutable.
      * */
-    private List<WorkTaskType> updateWorkTaskTypesFromDtoList(List<WorkTaskTypeDto> workTaskTypeDtoList) {
+    private List<com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType> updateWorkTaskTypesFromDtoList(List<WorkTaskTypeDto> workTaskTypeDtoList) {
         List<Long> existingWorkTaskTypeIdList = workTaskTypeDtoList.stream().map(WorkTaskTypeDto::getId).distinct().toList();
-        List<WorkTaskType> allById = workTaskTypeRepository.findAllById(existingWorkTaskTypeIdList);
-        Map<Long, WorkTaskType> longWorkTaskTypeMap = GraphFunctions.mapIdsToEntities(allById);
+        List<com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType> allById = workTaskTypeRepository.findAllById(existingWorkTaskTypeIdList);
+        Map<Long, com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType> longWorkTaskTypeMap = GraphFunctions.mapIdsToEntities(allById);
 
         for (WorkTaskTypeDto workTaskTypeDto : workTaskTypeDtoList) {
-            WorkTaskType workTaskType = longWorkTaskTypeMap.get(workTaskTypeDto.getId());
+            com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType workTaskType = longWorkTaskTypeMap.get(workTaskTypeDto.getId());
            workTaskType.setName(workTaskTypeDto.getName());
         }
         return allById;
@@ -126,18 +126,18 @@ public class WorkTaskTypeService {
 
     @Transactional
     public List<WorkTaskTypeDto> getWorkTaskTypesByServiceCategoryAndKnowledgeLevelOrdinal(Long serviceCategoryId, Integer levelOrdinal) {
-        List<WorkTaskType> workTaskTypes = workTaskTypeRepository.findByServiceCategory_IdAndKnowledgeLevel_LevelOrdinalOrderByNameAsc(serviceCategoryId, levelOrdinal);
+        List<com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType> workTaskTypes = workTaskTypeRepository.findByServiceCategory_IdAndKnowledgeLevel_LevelOrdinalOrderByNameAsc(serviceCategoryId, levelOrdinal);
         return workTaskTypes.stream().map(WorkTaskTypeDto::new).toList();
     }
     @Transactional
     public List<WorkTaskTypeDto> getWorkTaskTypesByServiceCategory(Long serviceCategoryId) {
-        List<WorkTaskType> workTaskTypes = workTaskTypeRepository.findByServiceCategory_Id(serviceCategoryId);
+        List<com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType> workTaskTypes = workTaskTypeRepository.findByServiceCategory_Id(serviceCategoryId);
         return workTaskTypes.stream().map(WorkTaskTypeDto::new).toList();
     }
 
     @Transactional
     public GraphDto<WorkTaskTypeDto> getWorkTaskTypeDtoGraphDto(String typeNameLike) {
-        List<WorkTaskType> teachingLessonTypes = workTaskTypeRepository.findByNameLikeIgnoreCase(String.format("%%%s%%", typeNameLike))
+        List<com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType> teachingLessonTypes = workTaskTypeRepository.findByNameLikeIgnoreCase(String.format("%%%s%%", typeNameLike))
                 .stream()
 //                .filter(wtt -> !wtt.getClosuresAsParent().stream()
 //                        .map(WorkTaskTypeClosure::getChild)
@@ -147,7 +147,7 @@ public class WorkTaskTypeService {
                 .toList();
 
 
-        GraphDtoBuilder<WorkTaskType, WorkTaskTypeClosure, WorkTaskTypeDto> workTaskTypeGraphDtoBuilder = new GraphDtoBuilder<>();
+        GraphDtoBuilder<com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType, WorkTaskTypeClosure, WorkTaskTypeDto> workTaskTypeGraphDtoBuilder = new GraphDtoBuilder<>();
         GraphDto<WorkTaskTypeDto> graphDto = workTaskTypeGraphDtoBuilder.getExhaustiveGraphDto(teachingLessonTypes);
         return graphDto;
     }
