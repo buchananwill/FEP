@@ -21,7 +21,7 @@ public class Templates {
         """;
 
      public static final String IMPORT_SELECTIVE_LISTENERS = """
-     import { useSelectiveContextListenerNumber } from '../../components/selective-context/selective-context-manager-number';
+     import { useSelectiveContextListenerNumber } from '../../generic/components/selective-context/selective-context-manager-number';
      import { useNormalizeForceRange } from '../../graphing/components/force-attributes-meta-data';
      """;
 

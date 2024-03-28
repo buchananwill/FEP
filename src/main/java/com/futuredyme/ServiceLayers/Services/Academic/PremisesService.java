@@ -147,13 +147,26 @@ public class PremisesService {
         return graphDtoBuilder.getGraphFromRoot(assetRoot);
     }
 
+    /**
+     * The returned lists are sorted to match the order of the incoming ID list for Suitabilities.
+     * */
     @Transactional(readOnly = true)
     public IdReferencedIntersectionTableDto<Long, AssetRoleWorkTaskSuitabilityDto> getAssetRoleSuitabilitiesByIntersection(List<Long> assetIdList, List<Long> workTaskTypeIdList) {
         Specification<AssetRoleWorkTaskSuitability> spec = Specification.where(null);
         spec = spec.and(AssetRoleWorkTaskSuitabilitySpec.hasAssetIdIn(new HashSet<>((assetIdList))))
                    .and(AssetRoleWorkTaskSuitabilitySpec.hasWorkTaskTypeIdIn(new HashSet<>(workTaskTypeIdList)));
         List<AssetRoleWorkTaskSuitability> all = assetRoleWorkTaskSuitabilityRepository.findAll(spec);
-        Map<Asset, List<AssetRoleWorkTaskSuitability>> collect = all.stream().collect(Collectors.groupingBy(AssetRoleWorkTaskSuitability::getAsset));
+        Map<Asset, List<AssetRoleWorkTaskSuitability>> collect = all.stream()
+                .collect(Collectors.groupingBy(AssetRoleWorkTaskSuitability::getAsset))
+                .entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> entry.getValue()
+                                .stream()
+                                .sorted(Comparator.comparingInt(suitability -> workTaskTypeIdList.indexOf(suitability.getWorkTaskType().getId())))
+                                .toList()
+        ));
+
         return intersectionTableDtoBuilder.buildTable(collect);
 
     }

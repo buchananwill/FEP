@@ -1,9 +1,6 @@
 package com.futuredyme.ServiceLayers.Controllers.Generic;
 
-import com.futuredyme.ServiceLayers.Dto.Generic.AssetDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.AssetRoleWorkTaskSuitabilityDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.GraphDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.IdReferencedIntersectionTableDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.*;
 import com.futuredyme.ServiceLayers.Services.Academic.PremisesService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -30,8 +27,8 @@ public class AssetController {
         return ResponseEntity.ok(premisesService.getPremisesGraphByRootName(name));
     }
     @PostMapping("/assetRoleSuitabilities/intersectionTable")
-    public ResponseEntity<IdReferencedIntersectionTableDto<Long, AssetRoleWorkTaskSuitabilityDto>> getPremisesGraphByRootName(@RequestBody List<Long> assetIdList, @RequestBody List<Long> workTaskTypeIdList) {
-        return ResponseEntity.ok(premisesService.getAssetRoleSuitabilitiesByIntersection(assetIdList, workTaskTypeIdList));
+    public ResponseEntity<IdReferencedIntersectionTableDto<Long, AssetRoleWorkTaskSuitabilityDto>> getPremisesByIntersectionTableBodyRequest(@RequestBody IntersectionTableRequestBody<Long, Long> assetIdAndWorkTaskTypeIdRequest) {
+        return ResponseEntity.ok(premisesService.getAssetRoleSuitabilitiesByIntersection(assetIdAndWorkTaskTypeIdRequest.idListTypeT(), assetIdAndWorkTaskTypeIdRequest.idListTypeU()));
     }
 
     @PatchMapping("/premises")
