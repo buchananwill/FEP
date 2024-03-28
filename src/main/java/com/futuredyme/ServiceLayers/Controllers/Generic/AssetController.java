@@ -22,9 +22,9 @@ public class AssetController {
         return premisesService.getPremises();
     }
 
-    @GetMapping("/premises/graph/byRootName/{name}")
-    public ResponseEntity<GraphDto<AssetDto>> getPremisesGraphByRootName(@PathVariable String name) {
-        return ResponseEntity.ok(premisesService.getPremisesGraphByRootName(name));
+    @GetMapping("/premises/graph/byRootId/{id}")
+    public ResponseEntity<GraphDto<AssetDto>> getPremisesGraphByRootName(@PathVariable Long id) {
+        return ResponseEntity.ok(premisesService.getPremisesGraphByRootId(id));
     }
     @PostMapping("/assetRoleSuitabilities/intersectionTable")
     public ResponseEntity<IdReferencedIntersectionTableDto<Long, AssetRoleWorkTaskSuitabilityDto>> getPremisesByIntersectionTableBodyRequest(@RequestBody IntersectionTableRequestBody<Long, Long> assetIdAndWorkTaskTypeIdRequest) {

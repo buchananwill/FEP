@@ -139,8 +139,8 @@ public class PremisesService {
     }
 
     @Transactional
-    public GraphDto<AssetDto> getPremisesGraphByRootName(String name) {
-        Optional<Asset> byName = assetRepository.findByName(name);
+    public GraphDto<AssetDto> getPremisesGraphByRootId(Long id) {
+        Optional<Asset> byName = assetRepository.findById(id);
         if (byName.isEmpty()) return null;
         Asset assetRoot = byName.get();
         GraphDtoBuilder<Asset, AssetClosure, AssetDto> graphDtoBuilder = new GraphDtoBuilder<>();
