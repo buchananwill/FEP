@@ -1,9 +1,9 @@
 package com.futuredyme.ServiceLayers.Controllers.Generic;
 
-import com.futuredyme.ServiceLayers.Dto.Generic.NewProviderRoleDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.ProviderRoleDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.*;
 import com.futuredyme.ServiceLayers.Dto.Workshop.ProviderAvailabilityDto;
 import com.futuredyme.ServiceLayers.Services.Generic.ProviderRoleService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -40,6 +40,11 @@ public class ProviderRoleController {
     @PostMapping(value = "/teachers")
     public ProviderRoleDto createTeacher(@RequestBody NewProviderRoleDto providerRoleDto) {
         return providerRoleService.createTeacher(providerRoleDto);
+    }
+
+    @PostMapping(value = "/workTaskCompetencies/intersectionTable")
+    public ResponseEntity<IdReferencedIntersectionTableDto<Long, WorkTaskCompetencyDto>> getWorkTaskCompetenciesByIntersectionTableBodyRequest(@RequestBody IntersectionTableRequestBody<Long, Long> providerRoleIdWorkTaskTypeIdRequest) {
+        return ResponseEntity.ok(providerRoleService.getWorkTaskCompetenciesByIntersection(providerRoleIdWorkTaskTypeIdRequest.idListTypeT(), providerRoleIdWorkTaskTypeIdRequest.idListTypeU()));
     }
 
 }

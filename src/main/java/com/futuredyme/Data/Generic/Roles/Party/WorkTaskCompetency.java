@@ -1,7 +1,9 @@
 package com.futuredyme.Data.Generic.Roles.Party;
 
+import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
+import com.futuredyme.ServiceLayers.Dto.Generic.WorkTaskCompetencyDto;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
@@ -13,7 +15,7 @@ import java.util.Objects;
         @UniqueConstraint(name = "uc_work_task_competency", columnNames = {"provider_role_id", "work_task_type_id"})
 })
 @Audited
-public class WorkTaskCompetency {
+public class WorkTaskCompetency implements SelfSerializing<WorkTaskCompetency, WorkTaskCompetencyDto> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = AcademicConstants.WORK_TASK_COMPETENCY_COLUMN_ID_NAME, nullable = false)
@@ -92,4 +94,8 @@ public class WorkTaskCompetency {
         return this;
     }
 
+    @Override
+    public WorkTaskCompetencyDto convertToDto() {
+        return new WorkTaskCompetencyDto(this);
+    }
 }

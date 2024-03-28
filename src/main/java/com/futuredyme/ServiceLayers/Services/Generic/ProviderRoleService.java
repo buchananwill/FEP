@@ -2,6 +2,10 @@ package com.futuredyme.ServiceLayers.Services.Generic;
 
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Party.Person;
+import com.futuredyme.Data.Generic.Physical.Asset.Asset;
+import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleWorkTaskSuitability;
+import com.futuredyme.ServiceLayers.Dto.Generic.IdReferencedIntersectionTableDto;
+import com.futuredyme.ServiceLayers.Dto.Utils.IntersectionTableDtoBuilder;
 import com.futuredyme.ServiceLayers.Repositories.PersonRepository;
 import com.futuredyme.Data.Generic.Roles.AvailabilityCode;
 import com.futuredyme.Data.Generic.Roles.Party.*;
@@ -19,8 +23,11 @@ import com.futuredyme.ServiceLayers.Repositories.PartyRepository;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.ServiceLayers.Dto.Utils.GraphFunctions;
+import com.futuredyme.ServiceLayers.Specifications.AssetRoleWorkTaskSuitabilitySpec;
+import com.futuredyme.ServiceLayers.Specifications.WorkTaskCompetencySpec;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,6 +50,7 @@ public class ProviderRoleService {
     private final PersonService personService;
     private final KnowledgeDomainRepository knowledgeDomainRepository;
     private final WorkTaskTypeRepository workTaskTypeRepository;
+    private final IntersectionTableDtoBuilder<ProviderRole, Long, WorkTaskCompetency, WorkTaskCompetencyDto> intersectionTableDtoBuilder = new IntersectionTableDtoBuilder<>();
 
     public ProviderRoleService(SessionFactory sessionFactory, ProviderRoleRepository providerRoleRepository,
                                ProviderAvailabilityRepository providerAvailabilityRepository,
@@ -221,9 +229,6 @@ public class ProviderRoleService {
                     party = personService.createNewPerson(providerRoleDto.firstName(), providerRoleDto.lastName());
                 }
 
-
-
-
                 Optional<KnowledgeDomain> byId = knowledgeDomainRepository.findById(providerRoleDto.knowledgeDomain().id());
                 KnowledgeDomain knowledgeDomain = byId.orElseThrow();
                 ProviderRole providerRole = new ProviderRole(knowledgeDomain, party)
@@ -246,4 +251,23 @@ public class ProviderRoleService {
 
     }
 
+    public IdReferencedIntersectionTableDto<Long, WorkTaskCompetencyDto> getWorkTaskCompetenciesByIntersection(List<Long> providerRoleIds, List<Long> workTaskTypeIds) {
+        Specification<WorkTaskCompetency> spec = Specification.where(null);
+        spec = spec.and(WorkTaskCompetencySpec.hasProviderRoleIdIn(new HashSet<>((providerRoleIds))))
+                .and(WorkTaskCompetencySpec.hasWorkTaskTypeIdIn(new HashSet<>(workTaskTypeIds)));
+        List<WorkTaskCompetency> all = workTaskCompetencyRepository.findAll(spec);
+
+        Map<ProviderRole, List<WorkTaskCompetency>> collect = all.stream()
+                .collect(Collectors.groupingBy(WorkTaskCompetency::getProviderRole))
+                .entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> entry.getValue()
+                                .stream()
+                                .sorted(Comparator.comparingInt(workTaskCompetency -> workTaskTypeIds.indexOf(workTaskCompetency.getWorkTaskType().getId())))
+                                .toList()
+                ));
+
+        return intersectionTableDtoBuilder.buildTable(collect);
+    }
 }

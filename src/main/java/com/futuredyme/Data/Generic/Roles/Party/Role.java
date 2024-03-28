@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Generic.Roles.Party;
 
+import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.Data.Generic.Calendar.Calendar;
@@ -13,7 +14,7 @@ import java.util.Collection;
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
 @Audited
-public abstract class Role {
+public abstract class Role implements LongIdentifiable {
     @Id
     @GeneratedValue
     private Long id;
