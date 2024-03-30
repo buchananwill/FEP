@@ -42,8 +42,8 @@ public class Asset implements ClosureNode<Asset, AssetClosure>, SelfSerializing<
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "asset_type_id")
     private AssetType assetType;
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "owner_id", nullable = false)
+    @ManyToOne()
+    @JoinColumn(name = "owner_id")
     private Party owner;
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth ASC")
@@ -66,6 +66,11 @@ public class Asset implements ClosureNode<Asset, AssetClosure>, SelfSerializing<
     }
 
     protected Asset() {
+    }
+
+    public Asset(String name) {
+        this.name = name;
+        closureManager.addRecursiveRelationship();
     }
 
     public Asset(String name, AssetType assetType, Party owner) {

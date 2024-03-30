@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.Dto.Generic;
 
+import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Physical.Asset.Asset;
 import com.futuredyme.Data.Generic.Physical.Asset.AssetClosure;
 import com.futuredyme.Data.Generic.Physical.Asset.AssetType;
@@ -10,14 +11,14 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.Serializable;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * DTO for {@link Asset}
  */
 @GenerateZodSchema
 public record AssetDto(Long id, String name, Long assetTypeId, String assetTypeName, boolean assetTypeIsMoveable,
-                       Long ownerId, Integer distanceFromRoot,
-                       List<AssetRoleWorkTaskSuitabilityDto> assetRoleWorkTaskSuitabilities) implements Serializable, DtoWrapper<Asset, AssetDto> {
+                       Long ownerId, Integer distanceFromRoot) implements Serializable, DtoWrapper<Asset, AssetDto> {
 
     @Override
     public String toString() {
@@ -35,16 +36,16 @@ public record AssetDto(Long id, String name, Long assetTypeId, String assetTypeN
         List<AssetClosure> closuresAsChild = asset.getClosuresAsChild();
         AssetClosure assetClosure = closuresAsChild.get(closuresAsChild.size() - 1);
         Integer distanceFromRoot = assetClosure.getDepth();
-        List<AssetRoleWorkTaskSuitabilityDto> list = asset.getAssetRoleWorkTaskSuitabilities().stream().map(AssetRoleWorkTaskSuitabilityDto::extract).toList();
+
         return new AssetDto(
                 asset.getId(),
                 asset.getName(),
                 assetType.getId(),
                 assetType.getName(),
                 assetType.getMoveable(),
-                asset.getOwner().getId(),
-                distanceFromRoot,
-                list
+                Optional.ofNullable(asset.getOwner()).map(Party::getId).orElse(null),
+                distanceFromRoot
+
         );
     }
 

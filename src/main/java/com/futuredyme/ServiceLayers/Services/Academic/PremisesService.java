@@ -2,19 +2,19 @@ package com.futuredyme.ServiceLayers.Services.Academic;
 
 import com.futuredyme.Data.Generic.Interfaces.Identifiable;
 import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
+import com.futuredyme.Data.Generic.MetaData.CircularHierarchyException;
 import com.futuredyme.Data.Generic.Physical.Asset.*;
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleWorkTaskSuitability;
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleWorkTaskSuitabilityRepository;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
-import com.futuredyme.ServiceLayers.Dto.Generic.AssetDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.AssetRoleWorkTaskSuitabilityDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.GraphDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.IdReferencedIntersectionTableDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.*;
 import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.ServiceLayers.Dto.Utils.GraphDtoUpdater;
 import com.futuredyme.ServiceLayers.Dto.Utils.IntersectionTableDtoBuilder;
 import com.futuredyme.ServiceLayers.Repositories.PartyRepository;
 import com.futuredyme.ServiceLayers.Dto.Utils.GraphDtoBuilder;
 import com.futuredyme.ServiceLayers.Dto.Utils.GraphFunctions;
+import com.futuredyme.ServiceLayers.Services.Utils.CreateEntityFromDto;
 import com.futuredyme.ServiceLayers.Specifications.AssetRoleWorkTaskSuitabilitySpec;
 import org.hibernate.Session;
 import org.jetbrains.annotations.NotNull;
@@ -32,21 +32,37 @@ import java.util.stream.Collectors;
 public class PremisesService {
 
     private final AssetRepository assetRepository;
+
+    private final AssetClosureRepository assetClosureRepository;
     private final AssetTypeRepository assetTypeRepository;
     private final PartyRepository partyRepository;
     private final AssetRoleWorkTaskSuitabilityRepository assetRoleWorkTaskSuitabilityRepository;
 
     private final IntersectionTableDtoBuilder<Asset, Long, AssetRoleWorkTaskSuitability, AssetRoleWorkTaskSuitabilityDto> intersectionTableDtoBuilder = new IntersectionTableDtoBuilder<>();
+    private GraphDtoUpdater<Asset, AssetClosure, AssetDto> graphDtoUpdater;
 
     public PremisesService(AssetRepository assetRepository,
-                           AssetTypeRepository assetTypeRepository,
+                           AssetClosureRepository assetClosureRepository, AssetTypeRepository assetTypeRepository,
                            PartyRepository partyRepository,
                            AssetRoleWorkTaskSuitabilityRepository assetRoleWorkTaskSuitabilityRepository) {
         this.assetRepository = assetRepository;
+        this.assetClosureRepository = assetClosureRepository;
         this.assetTypeRepository = assetTypeRepository;
         this.partyRepository = partyRepository;
         this.assetRoleWorkTaskSuitabilityRepository = assetRoleWorkTaskSuitabilityRepository;
+        graphDtoUpdater = new GraphDtoUpdater<>(assetClosureRepository, assetRepository, this::createNewAssetsFromDtoList, this::updateAssets);
     }
+
+    private Map<Long, Asset> createNewAssetsFromDtoList(List<AssetDto> assetDtoList) {
+        return CreateEntityFromDto.createEntitiesWithType(
+                assetDtoList,
+                assetTypeRepository,
+                AssetDto::assetTypeId,
+                assetDto -> new Asset(assetDto.name()),
+                Asset::setAssetType
+        );
+    }
+
 
 
     @Transactional
@@ -81,6 +97,13 @@ public class PremisesService {
 
     @Transactional
     public List<AssetDto> patchPremises(List<AssetDto> assetDtoList) {
+        List<Asset> allById = updateAssets(assetDtoList);
+
+        return allById.stream().map(Asset::convertToDto).toList();
+    }
+
+    @NotNull
+    private List<Asset> updateAssets(List<AssetDto> assetDtoList) {
         @NotNull Map<Long, AssetDto> idToDtoMap = GraphFunctions.mapIdsToEntities(assetDtoList);
         List<Asset> allById = assetRepository.findAllById(idToDtoMap.keySet());
         Set<Asset> modifiedAssets = new HashSet<>();
@@ -108,24 +131,23 @@ public class PremisesService {
                 assetsNeedingOwnerUpdate.add(asset);
             }
             List<AssetRoleWorkTaskSuitability> assetRoleWorkTaskSuitabilities = asset.getAssetRoleWorkTaskSuitabilities();
-            Map<Long, AssetRoleWorkTaskSuitabilityDto> suitabilityDtoMap = GraphFunctions.mapIdsToEntities(assetDto.assetRoleWorkTaskSuitabilities());
-            for (AssetRoleWorkTaskSuitability assetRoleWorkTaskSuitability : assetRoleWorkTaskSuitabilities) {
-                AssetRoleWorkTaskSuitabilityDto assetRoleWorkTaskSuitabilityDto = suitabilityDtoMap.get(assetRoleWorkTaskSuitability.getId());
-                if (assetRoleWorkTaskSuitabilityDto == null) continue;
-                Float updatedRating = assetRoleWorkTaskSuitabilityDto.getSuitabilityRating();
-                if (!updatedRating.equals(assetRoleWorkTaskSuitability.getSuitabilityRating())) {
-                    assetRoleWorkTaskSuitability.setSuitabilityRating(updatedRating);
-                    modifiedSuitabilities.add(assetRoleWorkTaskSuitability);
-                }
-            }
+//            Map<Long, AssetRoleWorkTaskSuitabilityDto> suitabilityDtoMap = GraphFunctions.mapIdsToEntities(assetDto.assetRoleWorkTaskSuitabilities());
+//            for (AssetRoleWorkTaskSuitability assetRoleWorkTaskSuitability : assetRoleWorkTaskSuitabilities) {
+//                AssetRoleWorkTaskSuitabilityDto assetRoleWorkTaskSuitabilityDto = suitabilityDtoMap.get(assetRoleWorkTaskSuitability.getId());
+//                if (assetRoleWorkTaskSuitabilityDto == null) continue;
+//                Float updatedRating = assetRoleWorkTaskSuitabilityDto.getSuitabilityRating();
+//                if (!updatedRating.equals(assetRoleWorkTaskSuitability.getSuitabilityRating())) {
+//                    assetRoleWorkTaskSuitability.setSuitabilityRating(updatedRating);
+//                    modifiedSuitabilities.add(assetRoleWorkTaskSuitability);
+//                }
+//            }
             if (assetModified) modifiedAssets.add(asset);
         }
         setFieldFromIdReference(partyOwnersNeeded, assetsNeedingOwnerUpdate, idToDtoMap, modifiedAssets, partyRepository, AssetDto::ownerId, Asset::setOwner);
         setFieldFromIdReference(assetTypesNeeded, assetsNeedingTypeUpdate, idToDtoMap, modifiedAssets, assetTypeRepository, AssetDto::assetTypeId, Asset::setAssetType);
-        assetRoleWorkTaskSuitabilityRepository.saveAll(modifiedSuitabilities);
+//        assetRoleWorkTaskSuitabilityRepository.saveAll(modifiedSuitabilities);
         assetRepository.saveAllAndFlush(modifiedAssets);
-
-        return assetDtoList;
+        return allById;
     }
 
     private static <S extends SelfSerializing<S, U> & Identifiable<T>, T, U extends DtoWrapper<S, U>, V extends Identifiable<W>, W> void setFieldFromIdReference(Set<W> partyOwnersNeeded, Set<S> entitiesNeedingReferenceUpdate, @NotNull Map<T, U> idToDtoMap, Set<S> modifiedEntities, JpaRepository<V, W> vwJpaRepository, Function<U, W> referenceIdAccessor, BiConsumer<S, V> referenceSetter) {
@@ -169,5 +191,22 @@ public class PremisesService {
 
         return intersectionTableDtoBuilder.buildTable(collect);
 
+    }
+
+    @Transactional
+    public GraphDto<AssetDto> putGraphDto(GraphDtoPutRequestBody<AssetDto> graphDtoPutRequestBody) throws CircularHierarchyException {
+        return graphDtoUpdater.putGraphDto(graphDtoPutRequestBody);
+    }
+
+    @Transactional
+    public List<AssetRoleWorkTaskSuitabilityDto> patchAssetRoleSuitabilities(List<AssetRoleWorkTaskSuitabilityDto> assetRoleWorkTaskSuitabilityDtoList) {
+        Map<Long, AssetRoleWorkTaskSuitabilityDto> suitabilityDtoMap = GraphFunctions.mapIdsToEntities(assetRoleWorkTaskSuitabilityDtoList);
+        List<AssetRoleWorkTaskSuitability> allById = assetRoleWorkTaskSuitabilityRepository.findAllById(suitabilityDtoMap.keySet());
+        for (AssetRoleWorkTaskSuitability assetRoleWorkTaskSuitability : allById) {
+            AssetRoleWorkTaskSuitabilityDto assetRoleWorkTaskSuitabilityDto = suitabilityDtoMap.get(assetRoleWorkTaskSuitability.getId());
+            assetRoleWorkTaskSuitability.setSuitabilityRating(assetRoleWorkTaskSuitabilityDto.getSuitabilityRating());
+        }
+        assetRoleWorkTaskSuitabilityRepository.flush();
+        return allById.stream().map(AssetRoleWorkTaskSuitability::convertToDto).toList();
     }
 }

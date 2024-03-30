@@ -21,9 +21,11 @@ public class Templates {
         """;
 
      public static final String IMPORT_SELECTIVE_LISTENERS = """
-     import { useSelectiveContextListenerNumber } from '../../generic/components/selective-context/selective-context-manager-number';
-     import { useNormalizeForceRange } from '../../graphing/components/force-attributes-meta-data';
-     """;
+            import {
+                       useSelectiveContextListenerNumber
+                     } from '../../selective-context/components/typed/selective-context-manager-number';
+             import { useNormalizeForceRange } from '../../graphing/components/force-attributes-meta-data';
+             """;
 
      public static final String SELECTIVE_DISPATCH_INIT = """
                const { currentState, dispatchUpdate } = useSelectiveContextDispatchNumber(
