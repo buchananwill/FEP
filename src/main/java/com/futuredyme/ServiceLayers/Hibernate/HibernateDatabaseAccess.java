@@ -20,7 +20,6 @@ import com.futuredyme.Data.Generic.Physical.Component.ComponentTypeGraph;
 import com.futuredyme.Data.Generic.Physical.Product.Product;
 import com.futuredyme.Data.Generic.Physical.Product.ProductClosure;
 import com.futuredyme.Data.Generic.Physical.Product.ProductType;
-import com.futuredyme.Data.Generic.Physical.State.Transformation;
 import com.futuredyme.Data.Generic.Physical.State.Vector;
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRole;
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleType;
@@ -78,8 +77,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(AssetClosure.class)
                 .addAnnotatedClass(AssetType.class)
                 .addAnnotatedClass(AssetTypeClosure.class)
-
-
                 .addAnnotatedClass(AttachmentProperties.class)
                 .addAnnotatedClass(AssetRole.class)
                 .addAnnotatedClass(AssetRoleType.class)
@@ -94,7 +91,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(CarouselOrderItem.class)
                 .addAnnotatedClass(CarouselOption.class)
                 .addAnnotatedClass(Calendar.class)
-
                 .addAnnotatedClass(ComponentType.class)
                 .addAnnotatedClass(ComponentTypeClosure.class)
                 .addAnnotatedClass(ComponentTypeGraph.class)
@@ -128,7 +124,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(ProviderAvailability.class)
                 .addAnnotatedClass(Product.class)
                 .addAnnotatedClass(ProductClosure.class)
-
                 .addAnnotatedClass(ProductType.class)
                 .addAnnotatedClass(Organization.class)
                 .addAnnotatedClass(OrganizationRelationship.class)
@@ -161,7 +156,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(WorkProject.class)
                 .addAnnotatedClass(TaskSequenceSchema.class)
                 .addAnnotatedClass(TaskSequenceSchemaItem.class)
-                .addAnnotatedClass(Transformation.class)
                 .addAnnotatedClass(WorkTask.class)
                 .addAnnotatedClass(WorkTaskInput.class)
                 .addAnnotatedClass(WorkTaskOutput.class)
