@@ -4,7 +4,7 @@ import com.futuredyme.Data.Generic.MetaData.Intersections.IntersectionHandler;
 import com.futuredyme.Data.Generic.Party.Organization;
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
-import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDeliveryRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkSeriesBundleDeliveryRepository;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleItem;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.DeliveryAllocation;

@@ -1,10 +1,10 @@
 package com.futuredyme.Data.Generic.Scheduling.Work.Projects;
 
-import com.futuredyme.Data.Generic.MetaData.Enums.AbstractionLevel;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTask;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
+import java.util.ArrayList;
 import java.util.Collection;
 
 @Entity
@@ -16,32 +16,30 @@ public class WorkProject {
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     private Long id;
 
-    @Column(name = "name", length = 36)
+    @Column(name = "name")
     private String name;
 
-    @Column(name = "description")
-    private String description;
-
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    @JoinColumn(name = "work_project_type_id", nullable = false)
-    private TaskSequenceSchema taskSequenceSchema;
+    @Lob
+    @Basic(fetch = FetchType.LAZY)
+    @Column(name = "notes")
+    private String notes;
 
     @OneToMany(mappedBy = "workProject")
-    private Collection<WorkTask> workTasks;
+    private Collection<WorkTask> workTasks = new ArrayList<>();
 
     protected WorkProject() {
     }
 
-    public WorkProject(TaskSequenceSchema taskSequenceSchema, WorkProject workProjectParent) {
-        this.taskSequenceSchema = taskSequenceSchema;
+    public WorkProject(String name) {
+        this.name = name;
     }
 
-    public String getDescription() {
-        return description;
+    public String getNotes() {
+        return notes;
     }
 
-    public void setDescription(String description) {
-        this.description = description;
+    public void setNotes(String notes) {
+        this.notes = notes;
     }
 
     public String getName() {
@@ -52,13 +50,6 @@ public class WorkProject {
         this.name = name;
     }
 
-    public TaskSequenceSchema getWorkProjectType() {
-        return taskSequenceSchema;
-    }
-
-    public void setWorkProjectType(TaskSequenceSchema taskSequenceSchema) {
-        this.taskSequenceSchema = taskSequenceSchema;
-    }
 
     public Long getId() {
         return id;

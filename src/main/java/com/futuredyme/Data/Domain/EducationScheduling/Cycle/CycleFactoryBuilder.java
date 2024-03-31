@@ -3,7 +3,7 @@ package com.futuredyme.Data.Domain.EducationScheduling.Cycle;
 import com.futuredyme.Data.Domain.EducationScheduling.BuildManager.WorkProjectSeriesSchemaBandwidthLimitSource;
 import com.futuredyme.Data.Generic.Calendar.Schedule;
 import com.futuredyme.Data.Generic.CarouselScheduling.Carousel;
-import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeriesRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesRepository;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Domain.EducationScheduling.Cache.AllocationData;
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.MultiLayerCycleBox;
