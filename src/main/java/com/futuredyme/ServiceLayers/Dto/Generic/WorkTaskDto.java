@@ -19,14 +19,10 @@ public record WorkTaskDto(Long id,
                           List<EventDto> events,
                           LocalDateTime dueDate,
                           Long serviceProductSeriesSchemaId,
-                          String serviceProductSeriesSchemaName,
-                          WorkTaskTypeDto serviceProductTypeDto,
+                          String workProjectSeriesSchemaName,
+                          WorkTaskTypeDto workTaskTypeDto,
                           Integer taskLength,
-                          Long targetAssetId,
-                          String targetAssetName,
-                          String targetAssetTypeName,
                           LocalDateTime completedDate,
-                          Long customerOrderNumber,
                           String notes) implements Serializable {
     public static WorkTaskDto extract(WorkTask workTask) {
         return new WorkTaskDto(
@@ -37,11 +33,7 @@ public record WorkTaskDto(Long id,
                 workTask.getWorkTaskType().getName(),
                 new WorkTaskTypeDto(workTask.getWorkTaskType()),
                 workTask.getWorkTaskType().getDurationInCycleSubspans(),
-                workTask.getTargetAsset().getId(),
-                workTask.getTargetAsset().getName(),
-                workTask.getTargetAsset().getAssetType().getName(),
                 workTask.getCompletedDate(),
-                workTask.getCustomerOrderNumber(),
                 workTask.getNotes()
 
         );

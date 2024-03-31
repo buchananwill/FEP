@@ -112,18 +112,4 @@ public class WorkTaskSeriesUnit {
         return workTaskSeries;
     }
 
-    protected void setServiceProduct(WorkTaskSeries workTaskSeries) {
-        this.workTaskSeries = workTaskSeries;
-    }
-
-    /**
-     * USED WHEN CHANGING THE PROVIDER ASSIGNED TO A PRODUCT.
-     * CALLED WITHIN THE SERVICE PRODUCT OBJECT SO CANNOT MODIFY BACK IN THAT DIRECTION.
-     * */
-    public void setToNull() {
-        this.workTaskSeries = null;
-        if (this.schedule != null)
-            this.schedule.getWorkTaskSeriesUnits().remove(this);
-        this.schedule = null;
-    }
 }

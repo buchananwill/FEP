@@ -7,7 +7,7 @@ import java.util.Collection;
 import java.util.List;
 
 @Entity
-@Table(name = "work_project_type")
+@Table(name = "task_sequence_schema")
 @Audited
 public class TaskSequenceSchema {
     @Id

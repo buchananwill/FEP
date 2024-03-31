@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
 @Entity
-@Table(name = "work_project_schema_item")
+@Table(name = "task_sequence_schema_item")
 @Audited
 public class TaskSequenceSchemaItem {
     @Id
@@ -20,7 +20,7 @@ public class TaskSequenceSchemaItem {
     private Integer sequencePosition;
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
-    @JoinColumn(name = "work_project_schema_id", nullable = false)
+    @JoinColumn(name = "task_sequence_schema_id", nullable = false)
     private TaskSequenceSchema taskSequenceSchema;
 
     public Integer getSequencePosition() {

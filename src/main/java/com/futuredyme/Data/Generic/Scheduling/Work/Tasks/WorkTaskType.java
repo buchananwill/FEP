@@ -103,12 +103,6 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
     private Integer durationInCycleSubspans = 1;
     @Column(name = "duration_in_minutes")
     private Integer durationInMinutes;
-    @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
-    @NotAudited
-    private Set<WorkTaskInput> workTaskInputs = new LinkedHashSet<>();
-    @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL)
-    @NotAudited
-    private Collection<WorkTaskOutput> workTaskOutputs;
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @OrderBy("depth asc")
     private List<WorkTaskTypeClosure> closuresAsParent = new ArrayList<>();
@@ -171,10 +165,6 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
 
     public void setDurationInCycleSubspans(Integer durationInCycleSubspans) {
         this.durationInCycleSubspans = durationInCycleSubspans;
-    }
-
-    public Set<WorkTaskInput> getWorkTaskInputs() {
-        return workTaskInputs;
     }
 
     public Collection<TaskSequenceSchemaItem> getWorkProjectSchemaItems() {
@@ -274,14 +264,6 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
 
     public void setServiceProductCycleSchemas(Collection<WorkProjectSeriesSchema> workProjectSeriesSchemas) {
         this.workProjectSeriesSchemas = workProjectSeriesSchemas;
-    }
-
-    public Collection<WorkTaskOutput> getWorkTaskOutputs() {
-        return workTaskOutputs;
-    }
-
-    public void setWorkTaskOutputs(Collection<WorkTaskOutput> workTaskOutputs) {
-        this.workTaskOutputs = workTaskOutputs;
     }
 
     @Override

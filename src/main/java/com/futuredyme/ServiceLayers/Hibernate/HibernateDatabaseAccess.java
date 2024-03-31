@@ -31,14 +31,12 @@ import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleItem
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
-import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeriesPurchase;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnit;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment;
-import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnitPurchase;
 import com.futuredyme.Data.Generic.Scheduling.Work.Projects.TaskSequenceSchema;
 import com.futuredyme.Data.Generic.Scheduling.Work.Projects.TaskSequenceSchemaItem;
 import com.futuredyme.Data.Generic.Scheduling.Work.Projects.WorkProject;
@@ -72,7 +70,6 @@ public class HibernateDatabaseAccess {
     public static Configuration getSessionFactory() {
         return new Configuration()
                 // Add the annotated classes here
-
                 .addAnnotatedClass(Asset.class)
                 .addAnnotatedClass(AssetClosure.class)
                 .addAnnotatedClass(AssetType.class)
@@ -144,8 +141,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(WorkTaskSeries.class)
                 .addAnnotatedClass(WorkProjectSeriesSchema.class)
                 .addAnnotatedClass(WorkTaskSeriesUnit.class)
-                .addAnnotatedClass(WorkTaskSeriesUnitPurchase.class)
-                .addAnnotatedClass(WorkProjectSeriesPurchase.class)
                 .addAnnotatedClass(WorkTaskType.class)
                 .addAnnotatedClass(WorkTaskTypeClosure.class)
                 .addAnnotatedClass(WorkTaskCompetency.class)
@@ -157,8 +152,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(TaskSequenceSchema.class)
                 .addAnnotatedClass(TaskSequenceSchemaItem.class)
                 .addAnnotatedClass(WorkTask.class)
-                .addAnnotatedClass(WorkTaskInput.class)
-                .addAnnotatedClass(WorkTaskOutput.class)
                 .addAnnotatedClass(WorkTaskType.class)
                 .addAnnotatedClass(WorkTaskUtilization.class)
                 // PostgreSQL
@@ -166,11 +159,7 @@ public class HibernateDatabaseAccess {
                 // Credentials
                 .setProperty("hibernate.connection.username", DATABASE_USERNAME)
                 .setProperty("hibernate.connection.password", DATABASE_PASSWORD);
-                // SQL statement logging
-//                .setProperty(AvailableSettings.SHOW_SQL, TRUE.toString())
-//                .setProperty(AvailableSettings.FORMAT_SQL, TRUE.toString())
-//                .setProperty(AvailableSettings.HIGHLIGHT_SQL, TRUE.toString());
-        // Automatic schema export
+
 
 
     }

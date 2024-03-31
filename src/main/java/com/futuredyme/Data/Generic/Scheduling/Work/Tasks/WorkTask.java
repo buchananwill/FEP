@@ -3,14 +3,11 @@ package com.futuredyme.Data.Generic.Scheduling.Work.Tasks;
 
 import com.futuredyme.Data.Domain.WorkshopScheduling.ReasonInterface;
 import com.futuredyme.Data.Generic.Calendar.EventReason;
-import com.futuredyme.Data.Generic.MetaData.Enums.AbstractionLevel;
-import com.futuredyme.Data.Generic.Physical.Asset.Asset;
 import com.futuredyme.Data.Generic.Roles.Party.Role;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Work.Projects.WorkProject;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
-import org.hibernate.envers.RelationTargetAuditMode;
 
 import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
@@ -21,9 +18,6 @@ import java.util.Set;
 @DiscriminatorValue("T")
 @Audited
 public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
-    @Enumerated
-    @Column(name = "abstraction_level", nullable = false)
-    private AbstractionLevel abstractionLevel = AbstractionLevel.INSTANCE;
     @Column(name = "due_date", nullable = false)
     private LocalDateTime dueDate;
 
@@ -31,11 +25,6 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
     @JoinColumn(name = "work_task_type_id")
     private WorkTaskType workTaskType;
 
-
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    @JoinColumn(name = "target_asset_id")
-    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
-    private Asset targetAsset;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "commissioning_user_id", nullable = false)
     private Role creator;
@@ -45,9 +34,6 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
 
     @Column(name = "completed_date")
     private LocalDateTime completedDate;
-
-    @Column(name = "customer_order_number")
-    private Long customerOrderNumber;
 
     @Lob
     @Basic(fetch = FetchType.LAZY)
@@ -73,11 +59,10 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
     public WorkTask() {
     }
 
-    public WorkTask(LocalDateTime dueDate, WorkTaskType workTaskType, Asset targetAsset, UserRole creator) {
+    public WorkTask(LocalDateTime dueDate, WorkTaskType workTaskType, UserRole creator) {
         this.workTaskType = workTaskType;
         this.dueDate = dueDate;
         this.createdDate = LocalDateTime.now();
-        this.targetAsset = targetAsset;
         this.creator = creator;
     }
 
@@ -88,17 +73,6 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
     public void setServiceProductType(WorkTaskType workTaskType) {
         this.workTaskType = workTaskType;
     }
-
-    public AbstractionLevel getAbstractionLevel() {
-        return abstractionLevel;
-    }
-
-    public void setAbstractionLevel(AbstractionLevel abstractionLevel) {
-
-        this.abstractionLevel = abstractionLevel;
-
-    }
-
 
 
     public WorkProject getWorkProject() {
@@ -112,14 +86,6 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
     @Override
     public Float getNormalisedOutcomeMeasure() {
         return completedDate != null ? 1F : 0F;
-    }
-
-    public Long getCustomerOrderNumber() {
-        return customerOrderNumber;
-    }
-
-    public void setCustomerOrderNumber(Long customerOrderNumber) {
-        this.customerOrderNumber = customerOrderNumber;
     }
 
     public String getNotes() {
@@ -157,14 +123,6 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
 
     public void setCreator(UserRole creator) {
         this.creator = creator;
-    }
-
-    public Asset getTargetAsset() {
-        return targetAsset;
-    }
-
-    public void setTargetAsset(Asset targetAsset) {
-        this.targetAsset = targetAsset;
     }
 
     public LocalDateTime getDueDate() {
