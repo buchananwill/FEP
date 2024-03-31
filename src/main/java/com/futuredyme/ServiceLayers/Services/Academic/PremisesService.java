@@ -204,7 +204,7 @@ public class PremisesService {
         List<AssetRoleWorkTaskSuitability> allById = assetRoleWorkTaskSuitabilityRepository.findAllById(suitabilityDtoMap.keySet());
         for (AssetRoleWorkTaskSuitability assetRoleWorkTaskSuitability : allById) {
             AssetRoleWorkTaskSuitabilityDto assetRoleWorkTaskSuitabilityDto = suitabilityDtoMap.get(assetRoleWorkTaskSuitability.getId());
-            assetRoleWorkTaskSuitability.setSuitabilityRating(assetRoleWorkTaskSuitabilityDto.getSuitabilityRating());
+            assetRoleWorkTaskSuitability.setRating(assetRoleWorkTaskSuitabilityDto.getRating());
         }
         assetRoleWorkTaskSuitabilityRepository.flush();
         return allById.stream().map(AssetRoleWorkTaskSuitability::convertToDto).toList();

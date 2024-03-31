@@ -121,7 +121,7 @@ public class JuddVenueAssetCreation {
             for (WorkTaskType workTaskType : allWorkTaskTypes) {
                 for (Asset asset : allNodes) {
                     AssetRoleWorkTaskSuitability assetRoleWorkTaskSuitability = new AssetRoleWorkTaskSuitability(classRoomRoleType, workTaskType, asset);
-                    if (asset.getAssetType().equals(classRoom)) assetRoleWorkTaskSuitability.setSuitabilityRating(5F);
+                    if (asset.getAssetType().equals(classRoom)) assetRoleWorkTaskSuitability.setRating(5F);
                     assetRoleWorkTaskSuitabilities.add(assetRoleWorkTaskSuitability);
                 }
             }

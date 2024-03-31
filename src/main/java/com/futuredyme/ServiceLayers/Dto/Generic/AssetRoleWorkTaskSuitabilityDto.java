@@ -14,7 +14,7 @@ import java.util.Objects;
 @GenerateZodSchema
 public class AssetRoleWorkTaskSuitabilityDto implements Serializable, LongIdentifiable, DtoWrapper<AssetRoleWorkTaskSuitability, AssetRoleWorkTaskSuitabilityDto> {
     private final Long id;
-    private final Float suitabilityRating;
+    private final Float rating;
     private final String assetRoleTypeName;
     private final Long assetRoleTypeId;
     private final String workTaskTypeName;
@@ -22,9 +22,9 @@ public class AssetRoleWorkTaskSuitabilityDto implements Serializable, LongIdenti
     private final Long assetId;
     private final String assetName;
 
-    public AssetRoleWorkTaskSuitabilityDto(Long id, Float suitabilityRating, String assetRoleTypeName, Long assetRoleTypeId, String workTaskTypeName, Long workTaskTypeId, Long assetId, String assetName) {
+    public AssetRoleWorkTaskSuitabilityDto(Long id, Float rating, String assetRoleTypeName, Long assetRoleTypeId, String workTaskTypeName, Long workTaskTypeId, Long assetId, String assetName) {
         this.id = id;
-        this.suitabilityRating = suitabilityRating;
+        this.rating = rating;
         this.assetRoleTypeName = assetRoleTypeName;
         this.assetRoleTypeId = assetRoleTypeId;
         this.workTaskTypeName = workTaskTypeName;
@@ -37,8 +37,8 @@ public class AssetRoleWorkTaskSuitabilityDto implements Serializable, LongIdenti
         return id;
     }
 
-    public Float getSuitabilityRating() {
-        return suitabilityRating;
+    public Float getRating() {
+        return rating;
     }
 
     public String getAssetRoleTypeName() {
@@ -71,7 +71,7 @@ public class AssetRoleWorkTaskSuitabilityDto implements Serializable, LongIdenti
         if (o == null || getClass() != o.getClass()) return false;
         AssetRoleWorkTaskSuitabilityDto entity = (AssetRoleWorkTaskSuitabilityDto) o;
         return Objects.equals(this.id, entity.id) &&
-                Objects.equals(this.suitabilityRating, entity.suitabilityRating) &&
+                Objects.equals(this.rating, entity.rating) &&
                 Objects.equals(this.assetRoleTypeName, entity.assetRoleTypeName) &&
                 Objects.equals(this.assetRoleTypeId, entity.assetRoleTypeId) &&
                 Objects.equals(this.workTaskTypeName, entity.workTaskTypeName) &&
@@ -82,14 +82,14 @@ public class AssetRoleWorkTaskSuitabilityDto implements Serializable, LongIdenti
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, suitabilityRating, assetRoleTypeName, assetRoleTypeId, workTaskTypeName, workTaskTypeId, assetId, assetName);
+        return Objects.hash(id, rating, assetRoleTypeName, assetRoleTypeId, workTaskTypeName, workTaskTypeId, assetId, assetName);
     }
 
     @Override
     public String toString() {
         return getClass().getSimpleName() + "(" +
                 "id = " + id + ", " +
-                "suitabilityRating = " + suitabilityRating + ", " +
+                "suitabilityRating = " + rating + ", " +
                 "assetRoleTypeName = " + assetRoleTypeName + ", " +
                 "assetRoleTypeId = " + assetRoleTypeId + ", " +
                 "workTaskTypeName = " + workTaskTypeName + ", " +
@@ -101,7 +101,7 @@ public class AssetRoleWorkTaskSuitabilityDto implements Serializable, LongIdenti
     public static AssetRoleWorkTaskSuitabilityDto extract(AssetRoleWorkTaskSuitability assetRoleWorkTaskSuitability) {
         return new AssetRoleWorkTaskSuitabilityDto(
                 assetRoleWorkTaskSuitability.getId(),
-                assetRoleWorkTaskSuitability.getSuitabilityRating(),
+                assetRoleWorkTaskSuitability.getRating(),
                 assetRoleWorkTaskSuitability.getAssetRoleType().getName(),
                 assetRoleWorkTaskSuitability.getAssetRoleType().getId(),
                 assetRoleWorkTaskSuitability.getWorkTaskType().getName(),

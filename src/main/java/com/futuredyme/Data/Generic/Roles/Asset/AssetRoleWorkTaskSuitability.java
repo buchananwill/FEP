@@ -31,7 +31,7 @@ public class AssetRoleWorkTaskSuitability implements SelfSerializing<AssetRoleWo
     }
 
     @Column(name = "suitability_rating", nullable = false)
-    private Float suitabilityRating = 0F;
+    private Float rating = 0F;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "asset_role_type_id", nullable = false)
@@ -45,12 +45,12 @@ public class AssetRoleWorkTaskSuitability implements SelfSerializing<AssetRoleWo
     @JoinColumn(name = "asset_id", nullable = false)
     private Asset asset;
 
-    public Float getSuitabilityRating() {
-        return suitabilityRating;
+    public Float getRating() {
+        return rating;
     }
 
-    public void setSuitabilityRating(Float suitabilityRating) {
-        this.suitabilityRating = suitabilityRating;
+    public void setRating(Float rating) {
+        this.rating = rating;
     }
 
     public Asset getAsset() {
