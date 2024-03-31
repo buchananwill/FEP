@@ -3,8 +3,8 @@ package com.futuredyme.Data.Generic.Scheduling.Work.Tasks;
 import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
-import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleWorkTaskSuitability;
-import com.futuredyme.Data.Generic.Roles.Party.WorkTaskCompetency;
+import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
+import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Scheduling.Work.Projects.TaskSequenceSchemaItem;
@@ -118,9 +118,9 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
     private Set<WorkTaskTypeBandwidthToken> workTaskTypeBandwidthTokens = new LinkedHashSet<>();
 
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<AssetRoleWorkTaskSuitability> workTaskAssetRoleSuitabilities = new LinkedHashSet<>();
+    private Set<AssetRoleTypeWorkTaskTypeSuitability> assetRoleTypeWorkTaskTypeSuitabilities = new LinkedHashSet<>();
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Collection<WorkTaskCompetency> workTaskCompetencies = new ArrayList<>();
+    private Collection<ProviderRoleTypeWorkTaskTypeSuitability> providerRoleTypeWorkTaskTypeSuitabilities = new ArrayList<>();
 
     private WorkTaskType(Builder builder) {
         this.serviceCategory = builder.getServiceCategory();
@@ -143,8 +143,8 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
     protected WorkTaskType() {
     }
 
-    public Set<AssetRoleWorkTaskSuitability> getAssetRoleWorkTaskSuitabilities() {
-        return workTaskAssetRoleSuitabilities;
+    public Set<AssetRoleTypeWorkTaskTypeSuitability> getAssetRoleTypeWorkTaskTypeSuitabilities() {
+        return assetRoleTypeWorkTaskTypeSuitabilities;
     }
 
     public Set<WorkTaskTypeBandwidthToken> getWorkTaskTypeBandwidthTokens() {
@@ -271,8 +271,8 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
         return new WorkTaskTypeDto(this);
     }
 
-    public Collection<WorkTaskCompetency> getWorkTaskCompetencies() {
-        return workTaskCompetencies;
+    public Collection<ProviderRoleTypeWorkTaskTypeSuitability> getProviderRoleTypeWorkTaskTypeSuitabilities() {
+        return providerRoleTypeWorkTaskTypeSuitabilities;
     }
 
     public static class Builder {

@@ -9,8 +9,8 @@ import com.futuredyme.Data.Generic.Party.Organization;
 import com.futuredyme.Data.Generic.Party.OrganizationType;
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Party.Person;
-import com.futuredyme.Data.Generic.Roles.Party.ProviderRole;
-import com.futuredyme.Data.Generic.Roles.Party.UserRole;
+import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRole;
+import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskTypeClosure;
@@ -37,7 +37,6 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.time.DateTimeException;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;

@@ -12,7 +12,7 @@ import java.util.Objects;
 @Entity
 @Table(name = "asset_role_work_task_suitability")
 @Audited
-public class AssetRoleWorkTaskSuitability implements SelfSerializing<AssetRoleWorkTaskSuitability, AssetRoleWorkTaskSuitabilityDto> {
+public class AssetRoleTypeWorkTaskTypeSuitability implements SelfSerializing<AssetRoleTypeWorkTaskTypeSuitability, AssetRoleWorkTaskSuitabilityDto> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -21,7 +21,7 @@ public class AssetRoleWorkTaskSuitability implements SelfSerializing<AssetRoleWo
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof AssetRoleWorkTaskSuitability that)) return false;
+        if (!(o instanceof AssetRoleTypeWorkTaskTypeSuitability that)) return false;
         return Objects.equals(id, that.getId());
     }
 
@@ -61,15 +61,15 @@ public class AssetRoleWorkTaskSuitability implements SelfSerializing<AssetRoleWo
         this.asset = asset;
     }
 
-    protected AssetRoleWorkTaskSuitability() {
+    protected AssetRoleTypeWorkTaskTypeSuitability() {
     }
 
-    public AssetRoleWorkTaskSuitability(AssetRoleType assetRoleType, WorkTaskType workTaskType, Asset asset) {
+    public AssetRoleTypeWorkTaskTypeSuitability(AssetRoleType assetRoleType, WorkTaskType workTaskType, Asset asset) {
         this.assetRoleType = assetRoleType;
         this.workTaskType = workTaskType;
         this.asset = asset;
         assetRoleType.getAssetRoleWorkTaskSuitabilities().add(this);
-        workTaskType.getAssetRoleWorkTaskSuitabilities().add(this);
+        workTaskType.getAssetRoleTypeWorkTaskTypeSuitabilities().add(this);
         asset.getAssetRoleWorkTaskSuitabilities().add(this);
     }
 

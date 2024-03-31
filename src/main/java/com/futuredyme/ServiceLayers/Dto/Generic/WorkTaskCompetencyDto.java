@@ -1,39 +1,39 @@
 package com.futuredyme.ServiceLayers.Dto.Generic;
 
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
-import com.futuredyme.Data.Generic.Roles.Party.WorkTaskCompetency;
+import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
 
 /**
- * DTO for {@link WorkTaskCompetency}
+ * DTO for {@link ProviderRoleTypeWorkTaskTypeSuitability}
  */
 @GenerateZodSchema
 public record WorkTaskCompetencyDto (
         Long id,
-        Float competencyRating,
-        Long providerRoleId,
+        Float rating,
+        Long partyRoleId,
 
         String workTaskType,
         Long workTaskTypeId
-) implements Serializable, LongIdentifiable, DtoWrapper<WorkTaskCompetency, WorkTaskCompetencyDto> {
-    public WorkTaskCompetencyDto(Long id, Float competencyRating, Long providerRoleId, String workTaskType, Long workTaskTypeId) {
+) implements Serializable, LongIdentifiable, DtoWrapper<ProviderRoleTypeWorkTaskTypeSuitability, WorkTaskCompetencyDto> {
+    public WorkTaskCompetencyDto(Long id, Float rating, Long partyRoleId, String workTaskType, Long workTaskTypeId) {
         this.id = id;
-        this.competencyRating = competencyRating;
+        this.rating = rating;
         this.workTaskType = workTaskType;
         this.workTaskTypeId = workTaskTypeId;
-        this.providerRoleId = providerRoleId;
+        this.partyRoleId = partyRoleId;
     }
 
-    public WorkTaskCompetencyDto(WorkTaskCompetency workTaskCompetency) {
+    public WorkTaskCompetencyDto(ProviderRoleTypeWorkTaskTypeSuitability providerRoleTypeWorkTaskTypeSuitability) {
         this(
-                workTaskCompetency.getId(),
-                workTaskCompetency.getCompetencyRating(),
-                workTaskCompetency.getProviderRole().getId(),
-                workTaskCompetency.getWorkTaskType().getName(),
-                workTaskCompetency.getWorkTaskType().getId()
+                providerRoleTypeWorkTaskTypeSuitability.getId(),
+                providerRoleTypeWorkTaskTypeSuitability.getRating(),
+                providerRoleTypeWorkTaskTypeSuitability.getParty().getId(),
+                providerRoleTypeWorkTaskTypeSuitability.getWorkTaskType().getName(),
+                providerRoleTypeWorkTaskTypeSuitability.getWorkTaskType().getId()
         );
     }
 

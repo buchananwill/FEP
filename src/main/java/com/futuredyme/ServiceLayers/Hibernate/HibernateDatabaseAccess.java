@@ -24,8 +24,11 @@ import com.futuredyme.Data.Generic.Physical.State.Vector;
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRole;
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleType;
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleTypeClosure;
-import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleWorkTaskSuitability;
+import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Data.Generic.Roles.Party.*;
+import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRole;
+import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
+import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleItem;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
@@ -78,7 +81,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(AssetRole.class)
                 .addAnnotatedClass(AssetRoleType.class)
                 .addAnnotatedClass(AssetRoleTypeClosure.class)
-                .addAnnotatedClass(AssetRoleWorkTaskSuitability.class)
+                .addAnnotatedClass(AssetRoleTypeWorkTaskTypeSuitability.class)
                 .addAnnotatedClass(BuildMetric.class)
                 .addAnnotatedClass(EventReason.class)
                 .addAnnotatedClass(QueueTreeNode.class)
@@ -118,7 +121,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(PersonName.class)
                 .addAnnotatedClass(PersonNameJoin.class)
                 .addAnnotatedClass(ProviderRole.class)
-                .addAnnotatedClass(ProviderAvailability.class)
+                .addAnnotatedClass(RoleAvailability.class)
                 .addAnnotatedClass(Product.class)
                 .addAnnotatedClass(ProductClosure.class)
                 .addAnnotatedClass(ProductType.class)
@@ -143,7 +146,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(WorkTaskSeriesUnit.class)
                 .addAnnotatedClass(WorkTaskType.class)
                 .addAnnotatedClass(WorkTaskTypeClosure.class)
-                .addAnnotatedClass(WorkTaskCompetency.class)
+                .addAnnotatedClass(ProviderRoleTypeWorkTaskTypeSuitability.class)
                 .addAnnotatedClass(Schedule.class)
                 .addAnnotatedClass(TimeDivision.class)
                 .addAnnotatedClass(TimeSpan.class)

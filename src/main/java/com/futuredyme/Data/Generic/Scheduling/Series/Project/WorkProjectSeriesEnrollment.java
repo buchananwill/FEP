@@ -1,7 +1,7 @@
 package com.futuredyme.Data.Generic.Scheduling.Series.Project;
 
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
-import com.futuredyme.Data.Generic.Roles.Party.UserRole;
+import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;

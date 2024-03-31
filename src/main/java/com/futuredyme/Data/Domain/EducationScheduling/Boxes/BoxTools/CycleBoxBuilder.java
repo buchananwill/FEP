@@ -2,7 +2,7 @@ package com.futuredyme.Data.Domain.EducationScheduling.Boxes.BoxTools;
 
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.MultiLayerCycleBox;
 import com.futuredyme.Data.Domain.EducationScheduling.Boxes.SingleLayerCycleBox;
-import com.futuredyme.Data.Generic.Roles.Party.UserRole;
+import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleDomainFactory;
 
 import com.futuredyme.Data.Domain.EducationScheduling.Functions.TimetableQuery;

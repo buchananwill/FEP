@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.Dto.Generic;
 
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
-import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleWorkTaskSuitability;
+import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
 import org.javatozod.GenerateZodSchema;
 
@@ -9,10 +9,10 @@ import java.io.Serializable;
 import java.util.Objects;
 
 /**
- * DTO for {@link AssetRoleWorkTaskSuitability}
+ * DTO for {@link AssetRoleTypeWorkTaskTypeSuitability}
  */
 @GenerateZodSchema
-public class AssetRoleWorkTaskSuitabilityDto implements Serializable, LongIdentifiable, DtoWrapper<AssetRoleWorkTaskSuitability, AssetRoleWorkTaskSuitabilityDto> {
+public class AssetRoleWorkTaskSuitabilityDto implements Serializable, LongIdentifiable, DtoWrapper<AssetRoleTypeWorkTaskTypeSuitability, AssetRoleWorkTaskSuitabilityDto> {
     private final Long id;
     private final Float rating;
     private final String assetRoleTypeName;
@@ -98,16 +98,16 @@ public class AssetRoleWorkTaskSuitabilityDto implements Serializable, LongIdenti
                 "assetName = " + assetName + ")";
     }
 
-    public static AssetRoleWorkTaskSuitabilityDto extract(AssetRoleWorkTaskSuitability assetRoleWorkTaskSuitability) {
+    public static AssetRoleWorkTaskSuitabilityDto extract(AssetRoleTypeWorkTaskTypeSuitability assetRoleTypeWorkTaskTypeSuitability) {
         return new AssetRoleWorkTaskSuitabilityDto(
-                assetRoleWorkTaskSuitability.getId(),
-                assetRoleWorkTaskSuitability.getRating(),
-                assetRoleWorkTaskSuitability.getAssetRoleType().getName(),
-                assetRoleWorkTaskSuitability.getAssetRoleType().getId(),
-                assetRoleWorkTaskSuitability.getWorkTaskType().getName(),
-                assetRoleWorkTaskSuitability.getWorkTaskType().getId(),
-                assetRoleWorkTaskSuitability.getAsset().getId(),
-                assetRoleWorkTaskSuitability.getAsset().getName()
+                assetRoleTypeWorkTaskTypeSuitability.getId(),
+                assetRoleTypeWorkTaskTypeSuitability.getRating(),
+                assetRoleTypeWorkTaskTypeSuitability.getAssetRoleType().getName(),
+                assetRoleTypeWorkTaskTypeSuitability.getAssetRoleType().getId(),
+                assetRoleTypeWorkTaskTypeSuitability.getWorkTaskType().getName(),
+                assetRoleTypeWorkTaskTypeSuitability.getWorkTaskType().getId(),
+                assetRoleTypeWorkTaskTypeSuitability.getAsset().getId(),
+                assetRoleTypeWorkTaskTypeSuitability.getAsset().getName()
         );
     }
 

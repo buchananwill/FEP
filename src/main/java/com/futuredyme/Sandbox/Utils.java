@@ -1,6 +1,6 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Data.Generic.Roles.Party.UserRole;
+import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Party.Person;
 import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOrderItem;

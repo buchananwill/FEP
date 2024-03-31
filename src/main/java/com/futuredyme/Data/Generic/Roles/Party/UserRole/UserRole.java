@@ -1,8 +1,10 @@
-package com.futuredyme.Data.Generic.Roles.Party;
+package com.futuredyme.Data.Generic.Roles.Party.UserRole;
 
 import com.futuredyme.Data.Generic.Calendar.Calendar;
 import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.Data.Generic.Party.Party;
+import com.futuredyme.Data.Generic.Roles.Party.PartyRole;
+import com.futuredyme.Data.Generic.Roles.Party.Role;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;

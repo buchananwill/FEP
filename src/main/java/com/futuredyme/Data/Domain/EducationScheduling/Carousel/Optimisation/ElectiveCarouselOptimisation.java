@@ -4,7 +4,7 @@ import com.futuredyme.Data.Domain.EducationScheduling.Carousel.Matrix.CarouselEl
 import com.futuredyme.Data.Domain.EducationScheduling.Carousel.Matrix.CarouselMatrix;
 import com.futuredyme.Data.Domain.EducationScheduling.Carousel.Matrix.GraphAffinityCarouselMatrix;
 import com.futuredyme.Data.Generic.CarouselScheduling.*;
-import com.futuredyme.Data.Generic.Roles.Party.UserRole;
+import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskTypeClosure;

@@ -24,7 +24,7 @@ import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOrderItem;
 import com.futuredyme.Data.Generic.Party.Organization;
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleRepository;
-import com.futuredyme.Data.Generic.Roles.Party.UserRole;
+import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
 import com.futuredyme.ServiceLayers.Repositories.UserRoleRepository;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
 import com.futuredyme.ServiceLayers.Repositories.WorkSeriesBundleDeliveryRepository;

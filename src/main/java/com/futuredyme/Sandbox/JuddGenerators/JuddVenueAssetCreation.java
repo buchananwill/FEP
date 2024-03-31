@@ -6,7 +6,7 @@ import com.futuredyme.Data.Generic.Physical.Asset.Asset;
 import com.futuredyme.Data.Generic.Physical.Asset.AssetType;
 import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleType;
-import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleWorkTaskSuitability;
+import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
 import com.futuredyme.ServiceLayers.Hibernate.Find;
@@ -116,13 +116,13 @@ public class JuddVenueAssetCreation {
 
             AssetRoleType classRoomRoleType = new AssetRoleType(AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME);
             session.persist(classRoomRoleType);
-            List<AssetRoleWorkTaskSuitability> assetRoleWorkTaskSuitabilities = new ArrayList<>();
+            List<AssetRoleTypeWorkTaskTypeSuitability> assetRoleWorkTaskSuitabilities = new ArrayList<>();
             List<WorkTaskType> allWorkTaskTypes = Find.findAllWorkTaskTypes(session);
             for (WorkTaskType workTaskType : allWorkTaskTypes) {
                 for (Asset asset : allNodes) {
-                    AssetRoleWorkTaskSuitability assetRoleWorkTaskSuitability = new AssetRoleWorkTaskSuitability(classRoomRoleType, workTaskType, asset);
-                    if (asset.getAssetType().equals(classRoom)) assetRoleWorkTaskSuitability.setRating(5F);
-                    assetRoleWorkTaskSuitabilities.add(assetRoleWorkTaskSuitability);
+                    AssetRoleTypeWorkTaskTypeSuitability assetRoleTypeWorkTaskTypeSuitability = new AssetRoleTypeWorkTaskTypeSuitability(classRoomRoleType, workTaskType, asset);
+                    if (asset.getAssetType().equals(classRoom)) assetRoleTypeWorkTaskTypeSuitability.setRating(5F);
+                    assetRoleWorkTaskSuitabilities.add(assetRoleTypeWorkTaskTypeSuitability);
                 }
             }
             assetRoleWorkTaskSuitabilities.forEach(session::persist);

@@ -1,11 +1,10 @@
 package com.futuredyme.ServiceLayers.Services.Academic;
 
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyNode;
-import com.futuredyme.Data.Generic.Party.Organization;
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Party.Person;
 import com.futuredyme.Data.Generic.Party.PersonNameJoin;
-import com.futuredyme.Data.Generic.Roles.Party.UserRole;
+import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.ServiceLayers.Dto.Academic.StudentDTO;
 import org.hibernate.Session;

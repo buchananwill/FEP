@@ -2,6 +2,9 @@ package com.futuredyme.ServiceLayers.Hibernate;
 
 import com.futuredyme.Data.Generic.Calendar.Event;
 import com.futuredyme.Data.Generic.Roles.Party.*;
+import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRole;
+import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
+import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTask;
 import com.futuredyme.Data.Generic.CarouselScheduling.CarouselGroup;
@@ -427,10 +430,10 @@ public class Find {
                 .getResultList();
     }
 
-    public static List<WorkTaskCompetency> findServiceCompetenciesByServiceProductTypes(Session session, Set<WorkTaskType> workTaskTypes) {
-        return session.createSelectionQuery("from WorkTaskCompetency sc " +
+    public static List<ProviderRoleTypeWorkTaskTypeSuitability> findServiceCompetenciesByServiceProductTypes(Session session, Set<WorkTaskType> workTaskTypes) {
+        return session.createSelectionQuery("from ProviderRoleTypeWorkTaskTypeSuitability sc " +
                         "where sc.workTaskType in :workTaskSeriesTypes " +
-                        "and sc.providerRole.party.class != :partyProxy", WorkTaskCompetency.class)
+                        "and sc.providerRole.party.class != :partyProxy", ProviderRoleTypeWorkTaskTypeSuitability.class)
                 .setParameter("workTaskSeriesTypes", workTaskTypes)
                 .setParameter("partyProxy", PartyProxy.class)
                 .getResultList();
@@ -481,17 +484,17 @@ public class Find {
                 .getResultList();
     }
 
-    public static List<ProviderAvailability> findProviderAvailabilitiesFromProviderRoleSet(Session session, Set<ProviderRole> providerRoleSet) {
-        return session.createSelectionQuery("from ProviderAvailability pa " +
-                        "where pa.providerRole in :providerRole", ProviderAvailability.class)
+    public static List<RoleAvailability> findProviderAvailabilitiesFromProviderRoleSet(Session session, Set<ProviderRole> providerRoleSet) {
+        return session.createSelectionQuery("from RoleAvailability pa " +
+                        "where pa.providerRole in :providerRole", RoleAvailability.class)
                 .setParameter("providerRole", providerRoleSet)
                 .getResultList();
     }
 
 
-    public static List<ProviderAvailability> findProviderAvailabilitiesFromProviderRoleId(Session session, Integer providerRoleId) {
-        return session.createSelectionQuery("from ProviderAvailability pa " +
-                        "where pa.providerRole.id = :id", ProviderAvailability.class)
+    public static List<RoleAvailability> findProviderAvailabilitiesFromProviderRoleId(Session session, Integer providerRoleId) {
+        return session.createSelectionQuery("from RoleAvailability pa " +
+                        "where pa.providerRole.id = :id", RoleAvailability.class)
                 .setParameter("id", providerRoleId)
                 .getResultList();
     }
@@ -504,9 +507,9 @@ public class Find {
                 .getResultList();
     }
 
-    public static List<ProviderAvailability> findProviderAvailabilitiesFromProviderRoleIdSet(Session session, Set<Long> integers) {
-        return session.createSelectionQuery("from ProviderAvailability pr " +
-                "where providerRole.id in :idSet", ProviderAvailability.class)
+    public static List<RoleAvailability> findProviderAvailabilitiesFromProviderRoleIdSet(Session session, Set<Long> integers) {
+        return session.createSelectionQuery("from RoleAvailability pr " +
+                "where providerRole.id in :idSet", RoleAvailability.class)
                 .setParameter("idSet", integers)
                 .getResultList();
     }
@@ -526,9 +529,9 @@ public class Find {
 
     }
 
-    public static List<WorkTaskCompetency> findServiceCompetenciesByIdSet(Session session, Set<Long> idSet) {
-        return session.createSelectionQuery("from WorkTaskCompetency sc " +
-                "where sc.id in :idSet", WorkTaskCompetency.class)
+    public static List<ProviderRoleTypeWorkTaskTypeSuitability> findServiceCompetenciesByIdSet(Session session, Set<Long> idSet) {
+        return session.createSelectionQuery("from ProviderRoleTypeWorkTaskTypeSuitability sc " +
+                "where sc.id in :idSet", ProviderRoleTypeWorkTaskTypeSuitability.class)
                 .setParameter("idSet", idSet)
                 .getResultList();
     }

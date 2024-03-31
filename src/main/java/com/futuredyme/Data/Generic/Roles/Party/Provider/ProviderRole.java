@@ -1,8 +1,11 @@
-package com.futuredyme.Data.Generic.Roles.Party;
+package com.futuredyme.Data.Generic.Roles.Party.Provider;
 
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.Data.Generic.Calendar.Calendar;
+import com.futuredyme.Data.Generic.Roles.Party.PartyRole;
+import com.futuredyme.Data.Generic.Roles.Party.Role;
+import com.futuredyme.Data.Generic.Roles.Party.RoleAvailability;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
 import jakarta.persistence.*;
@@ -33,21 +36,33 @@ import java.util.*;
 @Audited
 public class ProviderRole extends Role implements PartyRole<ProviderRole> {
 
+
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "knowledge_domain_id", nullable = false)
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private KnowledgeDomain knowledgeDomain;
     @OneToMany(mappedBy = "fromPartyRole")
     private Collection<PartyRoleRelationship> partyRoleRelationships = new HashSet<>();
-    @OneToMany(mappedBy = "providerRole", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<WorkTaskCompetency> workTaskCompetencies = new LinkedHashSet<>();
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "party_id", nullable = false)
     private Party party;
     @OneToMany(mappedBy = "providerRole")
     private Collection<WorkTaskSeries> workTaskSeries = new ArrayList<>();
     @OneToMany(mappedBy = "providerRole", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Collection<ProviderAvailability> providerAvailability = new ArrayList<>();
+    private Collection<RoleAvailability> roleAvailability = new ArrayList<>();
+
+    @ManyToOne
+    @JoinColumn(name = "provider_role_type_id")
+    private ProviderRoleType providerRoleType;
+
+    public ProviderRoleType getProviderRoleType() {
+        return providerRoleType;
+    }
+
+    public void setProviderRoleType(ProviderRoleType providerRoleType) {
+        this.providerRoleType = providerRoleType;
+    }
 
     public ProviderRole(KnowledgeDomain knowledgeDomain, Party party) {
         setKnowledgeDomain(knowledgeDomain);
@@ -63,10 +78,6 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole> {
     @Override
     public ProviderRole getRoleType() {
         return this;
-    }
-
-    public Set<WorkTaskCompetency> getWorkTaskCompetencies() {
-        return workTaskCompetencies;
     }
 
     @Override
@@ -126,11 +137,11 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole> {
         this.workTaskSeries = workTaskSeries;
     }
 
-    public Collection<ProviderAvailability> getProviderAvailabilities() {
-        return providerAvailability;
+    public Collection<RoleAvailability> getProviderAvailabilities() {
+        return roleAvailability;
     }
 
-    public void setProviderAvailability(Collection<ProviderAvailability> providerAvailability) {
-        this.providerAvailability = providerAvailability;
+    public void setProviderAvailability(Collection<RoleAvailability> roleAvailability) {
+        this.roleAvailability = roleAvailability;
     }
 }

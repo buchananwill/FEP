@@ -1,23 +1,23 @@
 package com.futuredyme.ServiceLayers.Dto.Generic;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.futuredyme.Data.Generic.Roles.Party.ProviderAvailability;
+import com.futuredyme.Data.Generic.Roles.Party.RoleAvailability;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
 
 /**
- * DTO for {@link ProviderAvailability}
+ * DTO for {@link RoleAvailability}
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 @GenerateZodSchema
 public record ProviderAvailabilityDto(Long providerRoleId, CycleSubspanDto cycleSubspanDto,
                                       Integer availabilityCode) implements Serializable {
-    public static ProviderAvailabilityDto extract(ProviderAvailability providerAvailability) {
+    public static ProviderAvailabilityDto extract(RoleAvailability roleAvailability) {
         return new ProviderAvailabilityDto(
-                providerAvailability.getProviderRole().getId(),
-                CycleSubspanDto.extract(providerAvailability.getCycleSubspan()),
-                providerAvailability.getAvailabilityCode().ordinal()
+                roleAvailability.getProviderRole().getId(),
+                CycleSubspanDto.extract(roleAvailability.getCycleSubspan()),
+                roleAvailability.getAvailabilityCode().ordinal()
                 );
     }
 }

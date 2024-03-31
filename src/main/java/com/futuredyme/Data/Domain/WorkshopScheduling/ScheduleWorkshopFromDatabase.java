@@ -2,12 +2,13 @@ package com.futuredyme.Data.Domain.WorkshopScheduling;
 
 import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Algorithms.QueueTree.PreComputedQueueProcessor;
+import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTask;
 import com.futuredyme.Data.Generic.Calendar.Event;
 import com.futuredyme.Data.Generic.Party.PartyProxy;
-import com.futuredyme.Data.Generic.Roles.Party.ProviderAvailability;
-import com.futuredyme.Data.Generic.Roles.Party.ProviderRole;
-import com.futuredyme.Data.Generic.Roles.Party.WorkTaskCompetency;
+import com.futuredyme.Data.Generic.Roles.Party.RoleAvailability;
+import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRole;
+import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Data.Domain.EducationScheduling.Functions.TimetableQuery;
 import com.futuredyme.Data.Generic.Time.CycleSubspanJoin;
@@ -85,11 +86,11 @@ public class ScheduleWorkshopFromDatabase {
         timetableQuery = new TimetableQuery(allCycleSubspanJoins);
         List<WorkTask> allOpenWorkTasks = Find.findAllOpenWorkshopTasks(session);
         Set<WorkTaskType> workTaskTypes = allOpenWorkTasks.stream().map(WorkTask::getWorkTaskType).collect(Collectors.toSet());
-        List<WorkTaskCompetency> workTaskCompetencyList = Find.findServiceCompetenciesByServiceProductTypes(session, workTaskTypes).stream().filter(serviceCompetency -> !(serviceCompetency.getProviderRole().getParty() instanceof PartyProxy partyProxy)).toList();
-        Set<ProviderRole> providerRoleSet = workTaskCompetencyList.stream().map(WorkTaskCompetency::getProviderRole).collect(Collectors.toSet());
-        List<ProviderAvailability> providerAvailabilityList = Find.findProviderAvailabilitiesFromProviderRoleSet(session, providerRoleSet);
-        Map<ProviderRole, List<ProviderAvailability>> providerRoleAvailabilityMap = providerAvailabilityList.stream().collect(Collectors.groupingBy(ProviderAvailability::getProviderRole));
-        Map<WorkTaskType, List<WorkTaskCompetency>> productTypeListMap = workTaskCompetencyList.stream().collect(Collectors.groupingBy(WorkTaskCompetency::getWorkTaskType));
+        List<ProviderRoleTypeWorkTaskTypeSuitability> providerRoleTypeWorkTaskTypeSuitabilityList = Find.findServiceCompetenciesByServiceProductTypes(session, workTaskTypes).stream().filter(providerRoleTypeWorkTaskTypeSuitability -> !(providerRoleTypeWorkTaskTypeSuitability.getParty() instanceof PartyProxy)).toList();
+        Set<ProviderRole> providerRoleSet = providerRoleTypeWorkTaskTypeSuitabilityList.stream().map(ProviderRoleTypeWorkTaskTypeSuitability::getParty).map(Party::getProviderRoles).flatMap(Collection::stream).collect(Collectors.toSet());
+        List<RoleAvailability> roleAvailabilityList = Find.findProviderAvailabilitiesFromProviderRoleSet(session, providerRoleSet);
+        Map<ProviderRole, List<RoleAvailability>> providerRoleAvailabilityMap = roleAvailabilityList.stream().collect(Collectors.groupingBy(RoleAvailability::getProviderRole));
+        Map<WorkTaskType, List<ProviderRoleTypeWorkTaskTypeSuitability>> productTypeListMap = providerRoleTypeWorkTaskTypeSuitabilityList.stream().collect(Collectors.groupingBy(ProviderRoleTypeWorkTaskTypeSuitability::getWorkTaskType));
         WorkshopWorkerPoolManager workshopWorkerPoolManager = new WorkshopWorkerPoolManager(productTypeListMap, providerRoleAvailabilityMap, timetableQuery, startTime);
         List<WorkshopProjectBuilder> workshopTaskBuilderList = allOpenWorkTasks.stream().map(workshopTask -> new WorkshopProjectBuilder(workshopWorkerPoolManager, workshopTask)).toList();
 

@@ -5,7 +5,7 @@ import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRole;
-import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleWorkTaskSuitability;
+import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.ServiceLayers.Dto.Generic.AssetDto;
 import jakarta.persistence.*;
 import org.hibernate.annotations.NaturalId;
@@ -49,7 +49,7 @@ public class Asset implements ClosureNode<Asset, AssetClosure>, SelfSerializing<
     private List<AssetClosure> closuresAsChild = new ArrayList<>();
 
     @OneToMany(mappedBy = "asset", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<AssetRoleWorkTaskSuitability> assetRoleWorkTaskSuitabilities = new ArrayList<>();
+    private List<AssetRoleTypeWorkTaskTypeSuitability> assetRoleWorkTaskSuitabilities = new ArrayList<>();
     @OneToMany(mappedBy = "asset")
     private Collection<AssetRole> assetRoles = new ArrayList<>();
 
@@ -69,11 +69,11 @@ public class Asset implements ClosureNode<Asset, AssetClosure>, SelfSerializing<
         this.assetType.getAssets().add(this);
     }
 
-    public List<AssetRoleWorkTaskSuitability> getAssetRoleWorkTaskSuitabilities() {
+    public List<AssetRoleTypeWorkTaskTypeSuitability> getAssetRoleWorkTaskSuitabilities() {
         return assetRoleWorkTaskSuitabilities;
     }
 
-    public void setAssetRoleWorkTaskSuitabilities(List<AssetRoleWorkTaskSuitability> assetRoleWorkTaskSuitabilities) {
+    public void setAssetRoleWorkTaskSuitabilities(List<AssetRoleTypeWorkTaskTypeSuitability> assetRoleWorkTaskSuitabilities) {
         this.assetRoleWorkTaskSuitabilities = assetRoleWorkTaskSuitabilities;
     }
 

@@ -4,7 +4,7 @@ import com.futuredyme.Data.Generic.Interfaces.Identifiable;
 import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.MetaData.CircularHierarchyException;
 import com.futuredyme.Data.Generic.Physical.Asset.*;
-import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleWorkTaskSuitability;
+import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleWorkTaskSuitabilityRepository;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
 import com.futuredyme.ServiceLayers.Dto.Generic.*;
@@ -38,7 +38,7 @@ public class PremisesService {
     private final PartyRepository partyRepository;
     private final AssetRoleWorkTaskSuitabilityRepository assetRoleWorkTaskSuitabilityRepository;
 
-    private final IntersectionTableDtoBuilder<Asset, Long, AssetRoleWorkTaskSuitability, AssetRoleWorkTaskSuitabilityDto> intersectionTableDtoBuilder = new IntersectionTableDtoBuilder<>();
+    private final IntersectionTableDtoBuilder<Asset, Long, AssetRoleTypeWorkTaskTypeSuitability, AssetRoleWorkTaskSuitabilityDto> intersectionTableDtoBuilder = new IntersectionTableDtoBuilder<>();
     private GraphDtoUpdater<Asset, AssetClosure, AssetDto> graphDtoUpdater;
 
     public PremisesService(AssetRepository assetRepository,
@@ -111,7 +111,7 @@ public class PremisesService {
         Set<Asset> assetsNeedingTypeUpdate = new HashSet<>();
         Set<Long> partyOwnersNeeded = new HashSet<>();
         Set<Asset> assetsNeedingOwnerUpdate = new HashSet<>();
-        Set<AssetRoleWorkTaskSuitability> modifiedSuitabilities = new HashSet<>();
+        Set<AssetRoleTypeWorkTaskTypeSuitability> modifiedSuitabilities = new HashSet<>();
         for (Asset asset : allById) {
             boolean assetModified = false;
             AssetDto assetDto = idToDtoMap.get(asset.getId());
@@ -130,7 +130,7 @@ public class PremisesService {
                 partyOwnersNeeded.add(ownerIdFromDto);
                 assetsNeedingOwnerUpdate.add(asset);
             }
-            List<AssetRoleWorkTaskSuitability> assetRoleWorkTaskSuitabilities = asset.getAssetRoleWorkTaskSuitabilities();
+            List<AssetRoleTypeWorkTaskTypeSuitability> assetRoleWorkTaskSuitabilities = asset.getAssetRoleWorkTaskSuitabilities();
 //            Map<Long, AssetRoleWorkTaskSuitabilityDto> suitabilityDtoMap = GraphFunctions.mapIdsToEntities(assetDto.assetRoleWorkTaskSuitabilities());
 //            for (AssetRoleWorkTaskSuitability assetRoleWorkTaskSuitability : assetRoleWorkTaskSuitabilities) {
 //                AssetRoleWorkTaskSuitabilityDto assetRoleWorkTaskSuitabilityDto = suitabilityDtoMap.get(assetRoleWorkTaskSuitability.getId());
@@ -174,12 +174,12 @@ public class PremisesService {
      * */
     @Transactional(readOnly = true)
     public IdReferencedIntersectionTableDto<Long, AssetRoleWorkTaskSuitabilityDto> getAssetRoleSuitabilitiesByIntersection(List<Long> assetIdList, List<Long> workTaskTypeIdList) {
-        Specification<AssetRoleWorkTaskSuitability> spec = Specification.where(null);
+        Specification<AssetRoleTypeWorkTaskTypeSuitability> spec = Specification.where(null);
         spec = spec.and(AssetRoleWorkTaskSuitabilitySpec.hasAssetIdIn(new HashSet<>((assetIdList))))
                    .and(AssetRoleWorkTaskSuitabilitySpec.hasWorkTaskTypeIdIn(new HashSet<>(workTaskTypeIdList)));
-        List<AssetRoleWorkTaskSuitability> all = assetRoleWorkTaskSuitabilityRepository.findAll(spec);
-        Map<Asset, List<AssetRoleWorkTaskSuitability>> collect = all.stream()
-                .collect(Collectors.groupingBy(AssetRoleWorkTaskSuitability::getAsset))
+        List<AssetRoleTypeWorkTaskTypeSuitability> all = assetRoleWorkTaskSuitabilityRepository.findAll(spec);
+        Map<Asset, List<AssetRoleTypeWorkTaskTypeSuitability>> collect = all.stream()
+                .collect(Collectors.groupingBy(AssetRoleTypeWorkTaskTypeSuitability::getAsset))
                 .entrySet().stream()
                 .collect(Collectors.toMap(
                         Map.Entry::getKey,
@@ -201,12 +201,12 @@ public class PremisesService {
     @Transactional
     public List<AssetRoleWorkTaskSuitabilityDto> patchAssetRoleSuitabilities(List<AssetRoleWorkTaskSuitabilityDto> assetRoleWorkTaskSuitabilityDtoList) {
         Map<Long, AssetRoleWorkTaskSuitabilityDto> suitabilityDtoMap = MappingFunctions.mapIdsToEntities(assetRoleWorkTaskSuitabilityDtoList);
-        List<AssetRoleWorkTaskSuitability> allById = assetRoleWorkTaskSuitabilityRepository.findAllById(suitabilityDtoMap.keySet());
-        for (AssetRoleWorkTaskSuitability assetRoleWorkTaskSuitability : allById) {
-            AssetRoleWorkTaskSuitabilityDto assetRoleWorkTaskSuitabilityDto = suitabilityDtoMap.get(assetRoleWorkTaskSuitability.getId());
-            assetRoleWorkTaskSuitability.setRating(assetRoleWorkTaskSuitabilityDto.getRating());
+        List<AssetRoleTypeWorkTaskTypeSuitability> allById = assetRoleWorkTaskSuitabilityRepository.findAllById(suitabilityDtoMap.keySet());
+        for (AssetRoleTypeWorkTaskTypeSuitability assetRoleTypeWorkTaskTypeSuitability : allById) {
+            AssetRoleWorkTaskSuitabilityDto assetRoleWorkTaskSuitabilityDto = suitabilityDtoMap.get(assetRoleTypeWorkTaskTypeSuitability.getId());
+            assetRoleTypeWorkTaskTypeSuitability.setRating(assetRoleWorkTaskSuitabilityDto.getRating());
         }
         assetRoleWorkTaskSuitabilityRepository.flush();
-        return allById.stream().map(AssetRoleWorkTaskSuitability::convertToDto).toList();
+        return allById.stream().map(AssetRoleTypeWorkTaskTypeSuitability::convertToDto).toList();
     }
 }

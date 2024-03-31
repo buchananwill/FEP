@@ -5,12 +5,14 @@ import com.futuredyme.Data.Domain.EducationScheduling.BuildManager.CourseCache;
 import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.Data.Generic.Party.Organization;
 import com.futuredyme.Data.Generic.Party.OrganizationType;
+import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Party.Person;
 import com.futuredyme.Data.Generic.Roles.AvailabilityCode;
-import com.futuredyme.Data.Generic.Roles.Party.ProviderAvailability;
-import com.futuredyme.Data.Generic.Roles.Party.ProviderRole;
-import com.futuredyme.Data.Generic.Roles.Party.UserRole;
-import com.futuredyme.Data.Generic.Roles.Party.WorkTaskCompetency;
+import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleType;
+import com.futuredyme.Data.Generic.Roles.Party.RoleAvailability;
+import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRole;
+import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
+import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
@@ -40,11 +42,20 @@ public class JuddTeachersGenerator {
     private final SessionFactory sessionFactory;
     private OrganizationType division;
     private OrganizationType department;
+    private ProviderRoleType teacher;
+    private ProviderRoleType faculty;
 
     public void run() {
 
         try (Session session = sessionFactory.openSession()) {
             Transaction transaction = session.beginTransaction();
+
+            teacher = new ProviderRoleType(PartyAndRoleTypes.TEACHER_PROVIDER_ROLE_TYPE_NAME);
+            session.persist(teacher);
+
+            faculty = new ProviderRoleType(PartyAndRoleTypes.FACULTY_GROUP_NAME);
+            session.persist(faculty);
+
             List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = session.createSelectionQuery("from WorkProjectSeriesSchema ", WorkProjectSeriesSchema.class).getResultList();
             CourseCache courseCache = new JuddCourseCacheFromDatabase(workProjectSeriesSchemaList);
             division = Find.findUniquelyNamedEntityByName(session, PartyAndRoleTypes.ORGANISATION_DIVISION_GROUP_TYPE_NAME, OrganizationType.class);
@@ -66,16 +77,18 @@ public class JuddTeachersGenerator {
 
         try (Session session = sessionFactory.openSession()) {
             Transaction transaction = session.beginTransaction();
-            List<WorkTaskCompetency> competencies = new ArrayList<>();
+
+            List<ProviderRoleTypeWorkTaskTypeSuitability> competencies = new ArrayList<>();
             List<WorkTaskType> allWorkTaskTypes = Find.findAllWorkTaskTypes(session);
             List<ProviderRole> fromProviderRolePr = session.createSelectionQuery("from ProviderRole pr", ProviderRole.class).getResultList();
             for (ProviderRole providerRole : fromProviderRolePr) {
-                Set<WorkTaskType> workTaskTypes = new HashSet<>(providerRole.getWorkTaskCompetencies().stream().map(WorkTaskCompetency::getWorkTaskType).toList());
+                Party party = providerRole.getParty();
+                Set<WorkTaskType> workTaskTypes = new HashSet<>(party.getWorkTaskTypeProviderRoleTypeSuitabilities().stream().map(ProviderRoleTypeWorkTaskTypeSuitability::getWorkTaskType).toList());
                 for (WorkTaskType workTaskType : allWorkTaskTypes) {
                     if (!workTaskTypes.contains(workTaskType)) {
-                        WorkTaskCompetency workTaskCompetency = new WorkTaskCompetency(providerRole, workTaskType);
-                        workTaskCompetency.setCompetencyRating(0F);
-                        competencies.add(workTaskCompetency);
+                        ProviderRoleTypeWorkTaskTypeSuitability providerRoleTypeWorkTaskTypeSuitability = new ProviderRoleTypeWorkTaskTypeSuitability(party, teacher, workTaskType);
+                        providerRoleTypeWorkTaskTypeSuitability.setRating(0F);
+                        competencies.add(providerRoleTypeWorkTaskTypeSuitability);
                     }
                 }
             }
@@ -86,13 +99,13 @@ public class JuddTeachersGenerator {
 
         try (Session session = sessionFactory.openSession()) {
             Transaction transaction = session.beginTransaction();
-            List<ProviderAvailability> availabilities = new ArrayList<>();
+            List<RoleAvailability> availabilities = new ArrayList<>();
             List<ProviderRole> fromProviderRolePr = session.createSelectionQuery("from ProviderRole pr", ProviderRole.class).getResultList();
             List<CycleSubspan> cycleSubspanList = Find.findAllCycleSubspans(session, 1L);
             for (ProviderRole providerRole : fromProviderRolePr) {
                 for (CycleSubspan cycleSubspan : cycleSubspanList) {
-                    ProviderAvailability providerAvailability = new ProviderAvailability(providerRole, cycleSubspan, AvailabilityCode.TRUE);
-                    availabilities.add(providerAvailability);
+                    RoleAvailability roleAvailability = new RoleAvailability(providerRole, cycleSubspan, AvailabilityCode.TRUE);
+                    availabilities.add(roleAvailability);
                 }
             }
             availabilities.forEach(session::persist);
@@ -149,37 +162,46 @@ public class JuddTeachersGenerator {
 
         DepartmentInitContainer responseObject = new DepartmentInitContainer(department);
 
-        ProviderRole departmentTeachingProvider = new ProviderRole(knowledgeDomain, department).setName(knowledgeDomain.getName() + " " + PartyAndRoleTypes.DEPARTMENT_TYPE_NAME + " as Teaching Provider");
-            UserRole departmentEmployer = new UserRole(knowledgeDomain.getServiceCategory(), department)
+        ProviderRole departmentTeachingProvider = new ProviderRole(knowledgeDomain, department);
+        departmentTeachingProvider.setName(knowledgeDomain.getName() + " " + PartyAndRoleTypes.DEPARTMENT_TYPE_NAME + " as Teaching Provider");
+        departmentTeachingProvider.setProviderRoleType(faculty);
+        UserRole departmentEmployer = new UserRole(knowledgeDomain.getServiceCategory(), department)
                     .setName(department.getName() + " as employer");
 
         List<Person> people = Utils.generatePersons(howMany, randomNameGenerator);
 //        people.forEach(p -> p.attachToParent(department)); No longer valid without encapsulating in a PartyNode
 //        department.getMembersOfGroup().addAll(people);
         responseObject.getTeachers().addAll(people);
-            List<ProviderRole> providerRoleList = people.stream().map(person -> new ProviderRole(knowledgeDomain, person)
-                .setName(PartyAndRoleTypes.TEACHER_PROVIDER_ROLE_NAME))
+            List<ProviderRole> providerRoleList = people.stream().map(person -> {
+                        ProviderRole providerRole = new ProviderRole(knowledgeDomain, person);
+                                providerRole.setName(PartyAndRoleTypes.TEACHER_PROVIDER_ROLE_TYPE_NAME);
+                                providerRole.setProviderRoleType(teacher);
+                                return providerRole;
+                    })
                 .toList();
 
         for (WorkTaskType workTaskType : workTaskTypeSet) {
 
-        // Set up the department as, with provider roles for teaching and employing.
-        List<PartyRoleRelationship> principleEmployerRelationships = providerRoleList.stream()
-                .map(partyRoleInstance -> new PartyRoleRelationship(
-                        workTaskType,
-                                partyRoleInstance,
-                                departmentEmployer
-                        )
-                ).toList();
+            // Set up the department as, with provider roles for teaching and employing.
+            List<PartyRoleRelationship> principleEmployerRelationships = providerRoleList.stream()
+                    .map(partyRoleInstance -> new PartyRoleRelationship(
+                                    workTaskType,
+                                    partyRoleInstance,
+                                    departmentEmployer
+                            )
+                    ).toList();
+            // Designate every teacher in this department as suitable for every task type.
+            providerRoleList.stream().map(ProviderRole::getParty).forEach(party -> {
+                Set<ProviderRoleTypeWorkTaskTypeSuitability> workTaskTypeSuitabilities = party.getWorkTaskTypeProviderRoleTypeSuitabilities();
+                ProviderRoleTypeWorkTaskTypeSuitability providerRoleTypeWorkTaskTypeSuitability = new ProviderRoleTypeWorkTaskTypeSuitability(party, teacher, workTaskType);
+                workTaskTypeSuitabilities.add(providerRoleTypeWorkTaskTypeSuitability);
+                    }
+            );
 
-            providerRoleList.forEach(providerPartyRole -> providerPartyRole.getWorkTaskCompetencies().add(
-                    new WorkTaskCompetency(providerPartyRole).setWorkTaskType(workTaskType)
-        ));
-
-        responseObject.getEmploymentRelationships().addAll(principleEmployerRelationships);
-        List<ProviderRole> partyRoles = responseObject.getPartyRoles();
-        partyRoles.add(departmentTeachingProvider);
-        partyRoles.addAll(providerRoleList);
+            responseObject.getEmploymentRelationships().addAll(principleEmployerRelationships);
+            List<ProviderRole> partyRoles = responseObject.getPartyRoles();
+            partyRoles.add(departmentTeachingProvider);
+            partyRoles.addAll(providerRoleList);
         }
 
 

@@ -3,20 +3,20 @@ package com.futuredyme.Data.Domain.WorkshopScheduling;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskCost;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
-import com.futuredyme.Data.Generic.Roles.Party.ProviderAvailability;
+import com.futuredyme.Data.Generic.Roles.Party.RoleAvailability;
 
 import java.util.Objects;
 
 public class WorkshopTimeUnit implements Worker<WorkshopProjectBuilder, WorkshopTime> {
 
-    public ProviderAvailability getProviderAvailability() {
-        return providerAvailability;
+    public RoleAvailability getProviderAvailability() {
+        return roleAvailability;
     }
 
-    private final ProviderAvailability providerAvailability;
+    private final RoleAvailability roleAvailability;
 
-    public WorkshopTimeUnit(ProviderAvailability providerAvailability) {
-        this.providerAvailability = providerAvailability;
+    public WorkshopTimeUnit(RoleAvailability roleAvailability) {
+        this.roleAvailability = roleAvailability;
     }
 
     @Override
@@ -31,11 +31,11 @@ public class WorkshopTimeUnit implements Worker<WorkshopProjectBuilder, Workshop
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         WorkshopTimeUnit that = (WorkshopTimeUnit) o;
-        return Objects.equals(providerAvailability, that.getProviderAvailability());
+        return Objects.equals(roleAvailability, that.getProviderAvailability());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(providerAvailability);
+        return Objects.hash(roleAvailability);
     }
 }

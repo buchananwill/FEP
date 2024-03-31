@@ -45,8 +45,8 @@ public class AssetClosure implements Closure<Asset, AssetClosure> {
     }
 
     @Override
-    public void setChild(Asset assetChild) {
-        this.child = assetChild;
+    public void setChild(Asset child) {
+        this.child = child;
     }
 
     @Override
@@ -70,8 +70,8 @@ public class AssetClosure implements Closure<Asset, AssetClosure> {
     }
 
     @Override
-    public void setParent(Asset assetParent) {
-        this.parent = assetParent;
+    public void setParent(Asset parent) {
+        this.parent = parent;
     }
 
     @Override

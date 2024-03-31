@@ -4,7 +4,7 @@ package com.futuredyme.Data.Generic.Scheduling.Work.Tasks;
 import com.futuredyme.Data.Domain.WorkshopScheduling.ReasonInterface;
 import com.futuredyme.Data.Generic.Calendar.EventReason;
 import com.futuredyme.Data.Generic.Roles.Party.Role;
-import com.futuredyme.Data.Generic.Roles.Party.UserRole;
+import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Work.Projects.WorkProject;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;

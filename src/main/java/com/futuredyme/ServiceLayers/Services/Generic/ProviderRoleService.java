@@ -2,9 +2,13 @@ package com.futuredyme.ServiceLayers.Services.Generic;
 
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Party.Person;
+import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRole;
+import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleType;
+import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleTypeRepository;
+import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.ServiceLayers.Dto.Generic.IdReferencedIntersectionTableDto;
 import com.futuredyme.ServiceLayers.Dto.Utils.IntersectionTableDtoBuilder;
-import com.futuredyme.ServiceLayers.Repositories.PersonRepository;
+import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.Data.Generic.Roles.AvailabilityCode;
 import com.futuredyme.Data.Generic.Roles.Party.*;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
@@ -16,10 +20,6 @@ import com.futuredyme.ServiceLayers.Dto.Generic.NewProviderRoleDto;
 import com.futuredyme.ServiceLayers.Dto.Generic.ProviderRoleDto;
 import com.futuredyme.ServiceLayers.Dto.Generic.WorkTaskCompetencyDto;
 import com.futuredyme.ServiceLayers.Dto.Generic.ProviderAvailabilityDto;
-import com.futuredyme.ServiceLayers.Repositories.KnowledgeDomainRepository;
-import com.futuredyme.ServiceLayers.Repositories.PartyRepository;
-import com.futuredyme.ServiceLayers.Repositories.ProviderRoleRepository;
-import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.ServiceLayers.Dto.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.Specifications.WorkTaskCompetencySpec;
 import org.hibernate.Session;
@@ -47,7 +47,8 @@ public class ProviderRoleService {
     private final PersonService personService;
     private final KnowledgeDomainRepository knowledgeDomainRepository;
     private final WorkTaskTypeRepository workTaskTypeRepository;
-    private final IntersectionTableDtoBuilder<ProviderRole, Long, WorkTaskCompetency, WorkTaskCompetencyDto> intersectionTableDtoBuilder = new IntersectionTableDtoBuilder<>();
+    private final IntersectionTableDtoBuilder<Party, Long, ProviderRoleTypeWorkTaskTypeSuitability, WorkTaskCompetencyDto> intersectionTableDtoBuilder = new IntersectionTableDtoBuilder<>();
+    private final ProviderRoleTypeRepository providerRoleTypeRepository;
 
     public ProviderRoleService(SessionFactory sessionFactory, ProviderRoleRepository providerRoleRepository,
                                ProviderAvailabilityRepository providerAvailabilityRepository,
@@ -56,7 +57,8 @@ public class ProviderRoleService {
                                PartyRepository partyRepository,
                                PersonRepository personRepository, PersonService personService,
                                KnowledgeDomainRepository knowledgeDomainRepository,
-                               WorkTaskTypeRepository workTaskTypeRepository) {
+                               WorkTaskTypeRepository workTaskTypeRepository,
+                               ProviderRoleTypeRepository providerRoleTypeRepository) {
         this.sessionFactory = sessionFactory;
         this.providerRoleRepository = providerRoleRepository;
         this.providerAvailabilityRepository = providerAvailabilityRepository;
@@ -67,6 +69,7 @@ public class ProviderRoleService {
         this.personService = personService;
         this.knowledgeDomainRepository = knowledgeDomainRepository;
         this.workTaskTypeRepository = workTaskTypeRepository;
+        this.providerRoleTypeRepository = providerRoleTypeRepository;
     }
 
     @Transactional
@@ -88,7 +91,7 @@ public class ProviderRoleService {
 
     @Transactional
     public List<ProviderAvailabilityDto> getProviderAvailability(Long teacherId) {
-        List<ProviderAvailability> providerAvailabilitiesFromProviderRoleId = providerAvailabilityRepository.findProviderAvailabilitiesByProviderRole_Id(teacherId);
+        List<RoleAvailability> providerAvailabilitiesFromProviderRoleId = providerAvailabilityRepository.findProviderAvailabilitiesByProviderRole_Id(teacherId);
         return providerAvailabilitiesFromProviderRoleId.stream().map(ProviderAvailabilityDto::extract).toList();
 
     }
@@ -115,16 +118,16 @@ public class ProviderRoleService {
                         cs -> cs
                 ));
 
-                List<ProviderAvailability> providerAvailabilitiesFromProviderRoleIdSet = providerAvailabilityRepository.findByProviderRole_IdIn(roleIdDtoListMap.keySet());
-                Map<Long, List<ProviderAvailability>> providerRoleListMap = providerAvailabilitiesFromProviderRoleIdSet.stream().collect(Collectors.groupingBy(providerAvailability -> providerAvailability.getProviderRole().getId()));
-                List<ProviderAvailability> toPersist = new ArrayList<>();
+                List<RoleAvailability> providerAvailabilitiesFromProviderRoleIdSet = providerAvailabilityRepository.findByProviderRole_IdIn(roleIdDtoListMap.keySet());
+                Map<Long, List<RoleAvailability>> providerRoleListMap = providerAvailabilitiesFromProviderRoleIdSet.stream().collect(Collectors.groupingBy(providerAvailability -> providerAvailability.getProviderRole().getId()));
+                List<RoleAvailability> toPersist = new ArrayList<>();
                 for (Long integer : roleIdDtoListMap.keySet()) {
                     ProviderRole providerRole = idToRoleMap.get(integer);
-                    List<ProviderAvailability> providerAvailabilities = providerRoleListMap.get(integer);
+                    List<RoleAvailability> providerAvailabilities = providerRoleListMap.get(integer);
                     if (providerAvailabilities == null)
                         providerAvailabilities = new ArrayList<>();
                     List<ProviderAvailabilityDto> providerAvailabilityDtos = roleIdDtoListMap.get(integer);
-                    Map<Long, ProviderAvailability> cycleSubspanIdToAvailabilityMap = providerAvailabilities.stream().collect(Collectors.toMap(
+                    Map<Long, RoleAvailability> cycleSubspanIdToAvailabilityMap = providerAvailabilities.stream().collect(Collectors.toMap(
                             providerAvailability -> providerAvailability.getCycleSubspan().getId(),
                             providerAvailability -> providerAvailability
                     ));
@@ -134,15 +137,15 @@ public class ProviderRoleService {
                         Long cycleSubspanId = providerAvailabilityDto.cycleSubspanDto().id();
                         if (!cycleSubspanIdToAvailabilityMap.containsKey(cycleSubspanId)) {
                             CycleSubspan cycleSubspan = idToCycleSubspanMap.get(cycleSubspanId);
-                            toPersist.add(new ProviderAvailability(
+                            toPersist.add(new RoleAvailability(
                                     providerRole,
                                     cycleSubspan,
                                     AvailabilityCode.values()[providerAvailabilityDto.availabilityCode()]
                             ));
                             change = true;
                         } else {
-                            ProviderAvailability providerAvailability = cycleSubspanIdToAvailabilityMap.get(cycleSubspanId);
-                            boolean nextChange = providerAvailability.setAvailabilityCode(AvailabilityCode.values()[providerAvailabilityDto.availabilityCode()]);
+                            RoleAvailability roleAvailability = cycleSubspanIdToAvailabilityMap.get(cycleSubspanId);
+                            boolean nextChange = roleAvailability.setAvailabilityCode(AvailabilityCode.values()[providerAvailabilityDto.availabilityCode()]);
                             change = change || nextChange;
                         }
                     }
@@ -173,10 +176,10 @@ public class ProviderRoleService {
                         Function.identity()
                 ));
                 Set<Long> workTaskCompetencyIds = providerRoleDtos.stream().map(ProviderRoleDto::workTaskCompetencyDtoList).flatMap(List::stream).map(WorkTaskCompetencyDto::id).collect(Collectors.toSet());
-                Map<Long, WorkTaskCompetency> idToCompetencyMap = workTaskCompetencyRepository.findAllById(workTaskCompetencyIds)
+                Map<Long, ProviderRoleTypeWorkTaskTypeSuitability> idToCompetencyMap = workTaskCompetencyRepository.findAllById(workTaskCompetencyIds)
                         .stream()
                         .collect(Collectors.toMap(
-                                WorkTaskCompetency::getId,
+                                ProviderRoleTypeWorkTaskTypeSuitability::getId,
                                 serviceCompetency -> serviceCompetency
                         ));
                 for (ProviderRoleDto providerRoleDto : providerRoleDtos) {
@@ -184,8 +187,8 @@ public class ProviderRoleService {
                     this.updateProviderRole(providerRole, providerRoleDto);
                     List<WorkTaskCompetencyDto> workTaskCompetencyDtos = providerRoleDto.workTaskCompetencyDtoList();
                     for (WorkTaskCompetencyDto workTaskCompetencyDto : workTaskCompetencyDtos) {
-                        WorkTaskCompetency workTaskCompetency = idToCompetencyMap.get(workTaskCompetencyDto.id());
-                        workTaskCompetency.setCompetencyRating(workTaskCompetencyDto.competencyRating());
+                        ProviderRoleTypeWorkTaskTypeSuitability providerRoleTypeWorkTaskTypeSuitability = idToCompetencyMap.get(workTaskCompetencyDto.id());
+                        providerRoleTypeWorkTaskTypeSuitability.setRating(workTaskCompetencyDto.rating());
 
                     }
                 }
@@ -225,19 +228,23 @@ public class ProviderRoleService {
                 } else {
                     party = personService.createNewPerson(providerRoleDto.firstName(), providerRoleDto.lastName());
                 }
+                final Party definedParty = party;
+                ProviderRoleType teacherType = providerRoleTypeRepository.findByName(PartyAndRoleTypes.TEACHER_PROVIDER_ROLE_TYPE_NAME);
 
                 Optional<KnowledgeDomain> byId = knowledgeDomainRepository.findById(providerRoleDto.knowledgeDomain().id());
                 KnowledgeDomain knowledgeDomain = byId.orElseThrow();
-                ProviderRole providerRole = new ProviderRole(knowledgeDomain, party)
-                        .setName(PartyAndRoleTypes.TEACHER_PROVIDER_ROLE_NAME);
+                ProviderRole providerRole = new ProviderRole(knowledgeDomain, party);
+
+                providerRole.setName(PartyAndRoleTypes.TEACHER_PROVIDER_ROLE_TYPE_NAME);
+                providerRole.setProviderRoleType(teacherType);
                 providerRoleRepository.save(providerRole);
                 List<WorkTaskType> allWorkTaskTypes = workTaskTypeRepository.findAll();
-                List<WorkTaskCompetency> workTaskCompetencyList = allWorkTaskTypes.stream().map(spt -> new WorkTaskCompetency(providerRole).setCompetencyRating(0F).setWorkTaskType(spt)).toList();
-                providerRole.getWorkTaskCompetencies().addAll(workTaskCompetencyList);
+                List<ProviderRoleTypeWorkTaskTypeSuitability> providerRoleTypeWorkTaskTypeSuitabilityList = allWorkTaskTypes.stream().map(workTaskType -> new ProviderRoleTypeWorkTaskTypeSuitability(definedParty, teacherType, workTaskType).setRating(0F).setWorkTaskType(workTaskType)).toList();
+                definedParty.getWorkTaskTypeProviderRoleTypeSuitabilities().addAll(providerRoleTypeWorkTaskTypeSuitabilityList);
 
-                workTaskCompetencyRepository.saveAll(workTaskCompetencyList);
-                List<ProviderAvailability> providerAvailabilityList = cycleSubspanRepository.findAll().stream().map(cs -> new ProviderAvailability(providerRole, cs, AvailabilityCode.FALSE)).toList();
-                providerAvailabilityRepository.saveAllAndFlush(providerAvailabilityList);
+                workTaskCompetencyRepository.saveAll(providerRoleTypeWorkTaskTypeSuitabilityList);
+                List<RoleAvailability> roleAvailabilityList = cycleSubspanRepository.findAll().stream().map(cs -> new RoleAvailability(providerRole, cs, AvailabilityCode.FALSE)).toList();
+                providerAvailabilityRepository.saveAllAndFlush(roleAvailabilityList);
 
 
                 return ProviderRoleDto.extract(providerRole);
@@ -248,14 +255,14 @@ public class ProviderRoleService {
 
     }
 
-    public IdReferencedIntersectionTableDto<Long, WorkTaskCompetencyDto> getWorkTaskCompetenciesByIntersection(List<Long> providerRoleIds, List<Long> workTaskTypeIds) {
-        Specification<WorkTaskCompetency> spec = Specification.where(null);
-        spec = spec.and(WorkTaskCompetencySpec.hasProviderRoleIdIn(new HashSet<>((providerRoleIds))))
+    public IdReferencedIntersectionTableDto<Long, WorkTaskCompetencyDto> getWorkTaskCompetenciesByIntersection(List<Long> partyRoleIdList, List<Long> workTaskTypeIds) {
+        Specification<ProviderRoleTypeWorkTaskTypeSuitability> spec = Specification.where(null);
+        spec = spec.and(WorkTaskCompetencySpec.hasProviderRoleIdIn(new HashSet<>((partyRoleIdList))))
                 .and(WorkTaskCompetencySpec.hasWorkTaskTypeIdIn(new HashSet<>(workTaskTypeIds)));
-        List<WorkTaskCompetency> all = workTaskCompetencyRepository.findAll(spec);
+        List<ProviderRoleTypeWorkTaskTypeSuitability> all = workTaskCompetencyRepository.findAll(spec);
 
-        Map<ProviderRole, List<WorkTaskCompetency>> collect = all.stream()
-                .collect(Collectors.groupingBy(WorkTaskCompetency::getProviderRole))
+        Map<Party, List<ProviderRoleTypeWorkTaskTypeSuitability>> collect = all.stream()
+                .collect(Collectors.groupingBy(ProviderRoleTypeWorkTaskTypeSuitability::getParty))
                 .entrySet().stream()
                 .collect(Collectors.toMap(
                         Map.Entry::getKey,

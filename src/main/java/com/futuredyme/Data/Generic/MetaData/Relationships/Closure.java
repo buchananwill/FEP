@@ -12,7 +12,9 @@ import java.util.List;
 public interface Closure<N extends ClosureNode<N, C>, C extends Closure<N, C>> extends LongIdentifiable {
     N getChild();
 
-    void setChild(N assetChild);
+    void setWeighting(Float weighting);
+
+    void setChild(N child);
 
     Integer getDepth();
 
@@ -22,7 +24,7 @@ public interface Closure<N extends ClosureNode<N, C>, C extends Closure<N, C>> e
 
     N getParent();
 
-    void setParent(N assetParent);
+    void setParent(N parent);
 
 
     List<N> getNodes();

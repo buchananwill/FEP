@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.Dto.Academic;
 
-import com.futuredyme.Data.Generic.Roles.Party.ProviderRole;
+import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.DeliveryAllocation;

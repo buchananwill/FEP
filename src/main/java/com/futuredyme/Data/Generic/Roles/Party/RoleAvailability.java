@@ -2,16 +2,17 @@ package com.futuredyme.Data.Generic.Roles.Party;
 
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Roles.AvailabilityCode;
+import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
 @Entity
-@Table(name = "provider_availability", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_provideravailability", columnNames = {"party_id", "cycle_subspan_id"})
+@Table(name = "role_availability", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_provider_availability", columnNames = {"party_id", "cycle_subspan_id"})
 })
 @Audited
-public class ProviderAvailability {
+public class RoleAvailability {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -33,10 +34,10 @@ public class ProviderAvailability {
     /**
      * Hibernate ONLY
      * */
-    protected ProviderAvailability() {
+    protected RoleAvailability() {
     }
 
-    public ProviderAvailability(ProviderRole providerRole, CycleSubspan cycleSubspan, AvailabilityCode availabilityCode) {
+    public RoleAvailability(ProviderRole providerRole, CycleSubspan cycleSubspan, AvailabilityCode availabilityCode) {
         this.providerRole = providerRole;
         this.cycleSubspan = cycleSubspan;
         this.availabilityCode = availabilityCode;

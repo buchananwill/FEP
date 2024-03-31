@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.Dto.Generic;
 
 import com.futuredyme.Data.Generic.Party.Party;
-import com.futuredyme.Data.Generic.Roles.Party.ProviderRole;
+import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRole;
 import org.javatozod.GenerateZodSchema;
 
 import java.util.Comparator;
@@ -17,8 +17,7 @@ public record ProviderRoleDto(
         String partyName,
         Long partyId,
         Long knowledgeDomainId,
-        String knowledgeDomainName,
-        List<WorkTaskCompetencyDto> workTaskCompetencyDtoList
+        String knowledgeDomainName
 ) {
 
     public static ProviderRoleDto extract(ProviderRole providerRole) {
@@ -29,15 +28,14 @@ public record ProviderRoleDto(
         Long partyId = party.getId();
         Long knowledgeDomainId = providerRole.getKnowledgeDomain().getId();
         String knowledgeDomainName = providerRole.getKnowledgeDomain().getName();
-        List<WorkTaskCompetencyDto> list = providerRole.getWorkTaskCompetencies().stream().map(WorkTaskCompetencyDto::new).sorted(Comparator.comparing(WorkTaskCompetencyDto::workTaskTypeId)).toList();
+
         return new ProviderRoleDto(
                 providerRoleName,
                 providerId,
                 partyName,
                 partyId,
                 knowledgeDomainId,
-                knowledgeDomainName,
-                list
+                knowledgeDomainName
         );
     }
 

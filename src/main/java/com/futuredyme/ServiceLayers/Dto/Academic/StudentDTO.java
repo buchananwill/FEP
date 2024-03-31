@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.Dto.Academic;
 
-import com.futuredyme.Data.Generic.Roles.Party.UserRole;
+import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
 import org.javatozod.GenerateZodSchema;
 
 @GenerateZodSchema

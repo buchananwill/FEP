@@ -3,8 +3,9 @@ package com.futuredyme.Data.Generic.Party;
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyNode;
-import com.futuredyme.Data.Generic.Roles.Party.ProviderAvailability;
-import com.futuredyme.Data.Generic.Roles.Party.ProviderRole;
+import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
+import com.futuredyme.Data.Generic.Roles.Party.RoleAvailability;
+import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnit;
 import jakarta.persistence.*;
@@ -34,7 +35,18 @@ public abstract class Party implements Nameable, LongIdentifiable {
     @OneToMany(mappedBy = "party", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private Collection<ProviderRole> providerRoles = new ArrayList<>();
     @OneToMany(mappedBy = "party", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
-    private Collection<ProviderAvailability> providerAvailability = new ArrayList<>();
+    private Collection<RoleAvailability> roleAvailability = new ArrayList<>();
+
+    @OneToMany(mappedBy = "party", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<ProviderRoleTypeWorkTaskTypeSuitability> workTaskTypeProviderRoleTypeSuitabilities = new LinkedHashSet<>();
+
+    public Set<ProviderRoleTypeWorkTaskTypeSuitability> getWorkTaskTypeProviderRoleTypeSuitabilities() {
+        return workTaskTypeProviderRoleTypeSuitabilities;
+    }
+
+    public void setWorkTaskTypeProviderRoleTypeSuitabilities(Set<ProviderRoleTypeWorkTaskTypeSuitability> workTaskTypeProviderRoleTypeSuitabilities) {
+        this.workTaskTypeProviderRoleTypeSuitabilities = workTaskTypeProviderRoleTypeSuitabilities;
+    }
 
     public List<PartyNode> getPartyGraphNodes() {
         return partyNodes;
@@ -79,11 +91,11 @@ public abstract class Party implements Nameable, LongIdentifiable {
         return providerRoles;
     }
 
-    public Collection<ProviderAvailability> getProviderAvailabilities() {
-        return providerAvailability;
+    public Collection<RoleAvailability> getProviderAvailabilities() {
+        return roleAvailability;
     }
 
-    public void setProviderAvailability(Collection<ProviderAvailability> providerAvailability) {
-        this.providerAvailability = providerAvailability;
+    public void setProviderAvailability(Collection<RoleAvailability> roleAvailability) {
+        this.roleAvailability = roleAvailability;
     }
 }

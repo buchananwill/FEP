@@ -98,7 +98,7 @@ public class WorkTaskTypeClosure implements Closure<WorkTaskType, WorkTaskTypeCl
     }
 
     @Override
-    public void setChild(WorkTaskType assetChild) {
+    public void setChild(WorkTaskType child) {
 
     }
 

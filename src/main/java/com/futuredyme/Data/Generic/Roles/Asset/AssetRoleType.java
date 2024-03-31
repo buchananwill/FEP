@@ -29,9 +29,9 @@ public class AssetRoleType implements LongIdentifiable, ClosureNode<AssetRoleTyp
     @OrderBy("depth asc")
     private List<AssetRoleTypeClosure> closuresAsChild = new ArrayList<>();
     @OneToMany(mappedBy = "assetRoleType", orphanRemoval = true)
-    private List<AssetRoleWorkTaskSuitability> assetRoleWorkTaskSuitabilities = new ArrayList<>();
+    private List<AssetRoleTypeWorkTaskTypeSuitability> assetRoleWorkTaskSuitabilities = new ArrayList<>();
 
-    public List<AssetRoleWorkTaskSuitability> getAssetRoleWorkTaskSuitabilities() {
+    public List<AssetRoleTypeWorkTaskTypeSuitability> getAssetRoleWorkTaskSuitabilities() {
         return assetRoleWorkTaskSuitabilities;
     }
 

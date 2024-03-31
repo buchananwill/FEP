@@ -3,7 +3,7 @@ package com.futuredyme.Sandbox.JuddGenerators;
 import com.futuredyme.Data.Generic.Party.Organization;
 import com.futuredyme.Data.Generic.Party.Person;
 import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
-import com.futuredyme.Data.Generic.Roles.Party.ProviderRole;
+import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRole;
 
 import java.util.ArrayList;
 import java.util.List;
