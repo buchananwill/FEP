@@ -1,12 +1,6 @@
 package com.futuredyme.ServiceLayers.Hibernate;
 
 
-import com.futuredyme.Data.Generic.Roles.Asset.AssetRole;
-import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleType;
-import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleTypeClosure;
-import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleWorkTaskSuitability;
-import com.futuredyme.Data.Generic.Roles.Party.*;
-import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.BuildMetric;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.QueueTreeNode;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectSeriesMetric;
@@ -15,47 +9,53 @@ import com.futuredyme.Data.Generic.Calendar.*;
 import com.futuredyme.Data.Generic.CarouselScheduling.*;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.*;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ForceGraphAttributes;
+import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.Data.Generic.MetaData.Types.OrganizationTypeClosure;
 import com.futuredyme.Data.Generic.Party.*;
 import com.futuredyme.Data.Generic.Physical.Asset.*;
 import com.futuredyme.Data.Generic.Physical.AttachmentProperties;
-import com.futuredyme.Data.Generic.Physical.Commodity.Commodity;
-import com.futuredyme.Data.Generic.Physical.Commodity.CommodityType;
-import com.futuredyme.Data.Generic.Physical.Commodity.CommodityTypeClosure;
-import com.futuredyme.Data.Generic.Physical.Commodity.CommodityTypeGraph;
-import com.futuredyme.Data.Generic.Physical.Component.*;
+import com.futuredyme.Data.Generic.Physical.Component.Component;
+import com.futuredyme.Data.Generic.Physical.Component.ComponentType;
+import com.futuredyme.Data.Generic.Physical.Component.ComponentTypeClosure;
+import com.futuredyme.Data.Generic.Physical.Component.ComponentTypeGraph;
 import com.futuredyme.Data.Generic.Physical.Product.Component.ProductComponent;
 import com.futuredyme.Data.Generic.Physical.Product.Component.ProductComponentAttachment;
 import com.futuredyme.Data.Generic.Physical.Product.Component.ProductComponentState;
 import com.futuredyme.Data.Generic.Physical.Product.Component.ProductComponentStateDependency;
+import com.futuredyme.Data.Generic.Physical.Product.Product;
+import com.futuredyme.Data.Generic.Physical.Product.ProductClosure;
+import com.futuredyme.Data.Generic.Physical.Product.ProductType;
 import com.futuredyme.Data.Generic.Physical.State.Transformation;
 import com.futuredyme.Data.Generic.Physical.State.Vector;
-import com.futuredyme.Data.Generic.Physical.Product.*;
+import com.futuredyme.Data.Generic.Roles.Asset.AssetRole;
+import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleType;
+import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleTypeClosure;
+import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleWorkTaskSuitability;
+import com.futuredyme.Data.Generic.Roles.Party.*;
+import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleItem;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeriesPurchase;
-import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
+import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
+import com.futuredyme.Data.Generic.Scheduling.Series.Schema.DeliveryAllocation;
+import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnit;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnitPurchase;
+import com.futuredyme.Data.Generic.Scheduling.Work.Projects.TaskSequenceSchema;
 import com.futuredyme.Data.Generic.Scheduling.Work.Projects.TaskSequenceSchemaItem;
 import com.futuredyme.Data.Generic.Scheduling.Work.Projects.WorkProject;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.*;
-import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
-import com.futuredyme.Data.Generic.Time.*;
-import com.futuredyme.Data.Generic.Scheduling.Series.Schema.DeliveryAllocation;
-
-import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.Validation.ValidationType;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.Validation.InteractionBasedValidation;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.Validation.OutcomeBasedValidation;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
-import com.futuredyme.Data.Generic.Scheduling.Work.Projects.TaskSequenceSchema;
+import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.Validation.ValidationType;
+import com.futuredyme.Data.Generic.Time.*;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.cfg.Configuration;
@@ -89,6 +89,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(AssetRole.class)
                 .addAnnotatedClass(AssetRoleType.class)
                 .addAnnotatedClass(AssetRoleTypeClosure.class)
+                .addAnnotatedClass(AssetRoleWorkTaskSuitability.class)
                 .addAnnotatedClass(BuildMetric.class)
                 .addAnnotatedClass(EventReason.class)
                 .addAnnotatedClass(QueueTreeNode.class)
@@ -98,10 +99,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(CarouselOrderItem.class)
                 .addAnnotatedClass(CarouselOption.class)
                 .addAnnotatedClass(Calendar.class)
-                .addAnnotatedClass(Commodity.class)
-                .addAnnotatedClass(CommodityType.class)
-                .addAnnotatedClass(CommodityTypeClosure.class)
-                .addAnnotatedClass(CommodityTypeGraph.class)
                 .addAnnotatedClass(Component.class)
                 .addAnnotatedClass(ComponentType.class)
                 .addAnnotatedClass(ComponentTypeClosure.class)
@@ -120,11 +117,9 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(KnowledgeLevel.class)
                 .addAnnotatedClass(WorkTaskTypeBandwidthToken.class)
                 .addAnnotatedClass(OutcomeBasedValidation.class)
-
                 .addAnnotatedClass(Party.class)
                 .addAnnotatedClass(PartyGraph.class)
                 .addAnnotatedClass(PartyNode.class)
-
                 .addAnnotatedClass(PartyProxy.class)
                 .addAnnotatedClass(PartyRole.class)
                 .addAnnotatedClass(PartyRelationship.class)
@@ -147,7 +142,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(OrganizationRelationship.class)
                 .addAnnotatedClass(OrganizationType.class)
                 .addAnnotatedClass(OrganizationTypeClosure.class)
-
                 .addAnnotatedClass(Role.class)
                 .addAnnotatedClass(WorkTaskSeries.class)
                 .addAnnotatedClass(ServiceCategory.class)
@@ -177,8 +171,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(TaskSequenceSchemaItem.class)
                 .addAnnotatedClass(Transformation.class)
                 .addAnnotatedClass(WorkTask.class)
-                .addAnnotatedClass(AssetRoleWorkTaskSuitability.class)
-
                 .addAnnotatedClass(WorkTaskInput.class)
                 .addAnnotatedClass(WorkTaskOutput.class)
                 .addAnnotatedClass(WorkTaskType.class)

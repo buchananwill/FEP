@@ -4,6 +4,7 @@ import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.MetaData.Relationships.*;
 import com.futuredyme.Data.Generic.Physical.Product.Product;
+import com.futuredyme.Data.Generic.Roles.Asset.AssetRole;
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleWorkTaskSuitability;
 import com.futuredyme.ServiceLayers.Dto.Generic.AssetDto;
 import jakarta.persistence.*;
@@ -56,14 +57,8 @@ public class Asset implements ClosureNode<Asset, AssetClosure>, SelfSerializing<
 
     @OneToMany(mappedBy = "asset", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<AssetRoleWorkTaskSuitability> assetRoleWorkTaskSuitabilities = new ArrayList<>();
-
-    public List<AssetRoleWorkTaskSuitability> getAssetRoleWorkTaskSuitabilities() {
-        return assetRoleWorkTaskSuitabilities;
-    }
-
-    public void setAssetRoleWorkTaskSuitabilities(List<AssetRoleWorkTaskSuitability> assetRoleWorkTaskSuitabilities) {
-        this.assetRoleWorkTaskSuitabilities = assetRoleWorkTaskSuitabilities;
-    }
+    @OneToMany(mappedBy = "asset")
+    private Collection<AssetRole> assetRoles = new ArrayList<>();
 
     protected Asset() {
     }
@@ -79,6 +74,14 @@ public class Asset implements ClosureNode<Asset, AssetClosure>, SelfSerializing<
         this.owner = owner;
         closureManager.addRecursiveRelationship();
         this.assetType.getAssets().add(this);
+    }
+
+    public List<AssetRoleWorkTaskSuitability> getAssetRoleWorkTaskSuitabilities() {
+        return assetRoleWorkTaskSuitabilities;
+    }
+
+    public void setAssetRoleWorkTaskSuitabilities(List<AssetRoleWorkTaskSuitability> assetRoleWorkTaskSuitabilities) {
+        this.assetRoleWorkTaskSuitabilities = assetRoleWorkTaskSuitabilities;
     }
 
     public Set<AssetComponent> getAssetComponents() {
@@ -208,5 +211,13 @@ public class Asset implements ClosureNode<Asset, AssetClosure>, SelfSerializing<
     @Override
     public AssetDto convertToDto() {
         return AssetDto.extract(this);
+    }
+
+    public Collection<AssetRole> getAssetRoles() {
+        return assetRoles;
+    }
+
+    public void setAssetRoles(Collection<AssetRole> assetRoles) {
+        this.assetRoles = assetRoles;
     }
 }

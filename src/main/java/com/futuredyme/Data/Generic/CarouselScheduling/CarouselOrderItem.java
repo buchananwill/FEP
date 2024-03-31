@@ -21,7 +21,7 @@ import java.util.Objects;
                 @NamedSubgraph(
                         name = "carouselOrder.subgraph",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "serviceUser")
+                                @NamedAttributeNode(value = "userRole")
                         }
                 ),
                 @NamedSubgraph(
@@ -46,7 +46,7 @@ import java.util.Objects;
         @UniqueConstraint(name = "uc_carouselorderitem", columnNames = {"carousel_order_id", "work_project_series_schema_id"})
 })
 @NamedQueries({
-        @NamedQuery(name = "CarouselOrderItem.findByServiceProductCycleOrder_ServiceUser_Id", query = "select s from CarouselOrderItem s where s.carouselOrder.serviceUser.id in :idSet")
+        @NamedQuery(name = "CarouselOrderItem.findByServiceProductCycleOrder_ServiceUser_Id", query = "select s from CarouselOrderItem s where s.carouselOrder.userRole.id in :idSet")
 })
 
 

@@ -62,6 +62,9 @@ public class Carousel implements Comparable<Carousel>, Nameable {
     @JoinColumn(name = "carousel_group_id", nullable = false)
     private CarouselGroup carouselGroup;
 
+    /**
+     * What is this doing here?? Doesn't contribute necessarily to the entity.
+     * */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "knowledge_level_id")
     private KnowledgeLevel knowledgeLevel;

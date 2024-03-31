@@ -289,12 +289,12 @@ public class WorkProjectSeries {
         return workProjectSeriesEnrollments.stream().anyMatch(serviceProductSeriesEnrollment -> serviceProductSeriesEnrollment.getUserPartyRole().equals(person));
     }
 
-    public void addServiceUser(UserRole serviceUser) {
+    public void addServiceUser(UserRole userRole) {
         workTaskSeries.stream()
                 .map(WorkTaskSeries::getProviderRole)
                 .distinct()
-                .forEach(providerPartyRole -> new PartyRoleRelationship(workProjectSeriesSchema.getWorkTaskType(), providerPartyRole, serviceUser));
-        this.workProjectSeriesEnrollments.add(new WorkProjectSeriesEnrollment(serviceUser, this, LocalDate.now()));
+                .forEach(providerPartyRole -> new PartyRoleRelationship(workProjectSeriesSchema.getWorkTaskType(), providerPartyRole, userRole));
+        this.workProjectSeriesEnrollments.add(new WorkProjectSeriesEnrollment(userRole, this, LocalDate.now()));
     }
 
     public Set<WorkProjectSeriesNodeLink> getWorkProjectSeriesNodeLinks() {

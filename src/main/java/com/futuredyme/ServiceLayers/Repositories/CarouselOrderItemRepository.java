@@ -11,5 +11,5 @@ public interface CarouselOrderItemRepository extends JpaRepository<CarouselOrder
     List<CarouselOrderItem> findByWorkProjectSeriesSchema_WorkTaskType_KnowledgeLevel_LevelOrdinal(Integer levelOrdinal);
 
     @EntityGraph(value = CarouselOrderItem.CAROUSEL_ORDER_ITEM_GRAPH, type = EntityGraph.EntityGraphType.LOAD)
-    List<CarouselOrderItem> findByCarouselOrder_ServiceUser_IdIn(Collection<Long> ids);
+    List<CarouselOrderItem> findByCarouselOrder_UserRole_IdIn(Collection<Long> ids);
 }

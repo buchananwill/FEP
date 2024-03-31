@@ -13,7 +13,7 @@ import java.util.*;
 public class AssetRole {
 
     @ManyToOne
-    private Asset asset; // The assets associated with this role.
+    private Asset asset; // The asset associated with this role.
     private String name; // The role this asset is playing.
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private AssetRoleType assetRoleType;

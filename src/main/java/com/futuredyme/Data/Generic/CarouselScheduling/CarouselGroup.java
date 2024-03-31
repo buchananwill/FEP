@@ -28,14 +28,6 @@ public class CarouselGroup {
     @OneToMany(mappedBy = "carouselGroup", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<Carousel> carousels = new LinkedHashSet<>();
 
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
     public CarouselGroup(UUID uuid) {
         setId(uuid);
     }
@@ -46,6 +38,19 @@ public class CarouselGroup {
     protected CarouselGroup() {
     }
 
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -53,9 +58,12 @@ public class CarouselGroup {
         return Objects.equals(id, that.getId());
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(id);
+    public UUID getId() {
+        return id;
+    }
+
+    public void setId(UUID id) {
+        this.id = id;
     }
 
     public Set<Carousel> getCarousels() {
@@ -64,15 +72,6 @@ public class CarouselGroup {
 
     public void setCarousels(Set<Carousel> carousels) {
         this.carousels = carousels;
-    }
-
-
-    public UUID getId() {
-        return id;
-    }
-
-    public void setId(UUID id) {
-        this.id = id;
     }
 
 }

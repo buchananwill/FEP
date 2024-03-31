@@ -13,17 +13,17 @@ import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "carousel_order", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_id", columnNames = {"service_user_id"})
+        @UniqueConstraint(name = "uc_id", columnNames = {"user_role_id"})
 })
 @NamedQueries({
-        @NamedQuery(name = "CarouselOrder.findByServiceUserId", query = "select s from CarouselOrder s where s.serviceUser.id in :serviceUserIdSet")
+        @NamedQuery(name = "CarouselOrder.findByServiceUserId", query = "select s from CarouselOrder s where s.userRole.id in :serviceUserIdSet")
 })
 @NamedEntityGraph(
         name = "graph.workProjectSeriesOrder",
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "carouselOrderItems", subgraph = "subgraph.carouselOrderItems"),
-                @NamedAttributeNode(value = "serviceUser")
+                @NamedAttributeNode(value = "userRole")
         },
         subgraphs = {
                 @NamedSubgraph(
@@ -48,8 +48,8 @@ public class CarouselOrder {
     private List<CarouselOrderItem> carouselOrderItems = new ArrayList<>();
 
     @OneToOne
-    @JoinColumn(name = "service_user_id")
-    private UserRole serviceUser;
+    @JoinColumn(name = "user_role_id")
+    private UserRole userRole;
 
     /**
      * Available exclusively for Hibernate.
@@ -60,9 +60,9 @@ public class CarouselOrder {
     /**
      * All native code instances must use this constructor to ensure UUID is set.
      * */
-    public CarouselOrder(@NotNull UserRole serviceUser) {
+    public CarouselOrder(@NotNull UserRole userRole) {
         setId(UUID.randomUUID());
-        this.serviceUser = serviceUser;
+        this.userRole = userRole;
     }
 
     public UUID getId() {
@@ -74,11 +74,11 @@ public class CarouselOrder {
     }
 
     public UserRole getUserPartyRole() {
-        return serviceUser;
+        return userRole;
     }
 
-    public void setServiceUser(UserRole serviceUser) {
-        this.serviceUser = serviceUser;
+    public void setUserRole(UserRole userRole) {
+        this.userRole = userRole;
     }
 
     public List<CarouselOrderItem> getOrderItems() {

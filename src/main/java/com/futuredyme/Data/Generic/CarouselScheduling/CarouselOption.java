@@ -51,7 +51,7 @@ public class CarouselOption implements LongIdentifiable {
     @Id
     private Long id;
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    @JoinColumn(name = "carousel_id")
+    @JoinColumn(name = "carousel_id", nullable = false)
     private Carousel carousel;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "workProjectSeriesSchema_id")

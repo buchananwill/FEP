@@ -248,7 +248,7 @@ public class BuildTimetableFromDatabase {
         Set<Long> userRoleIds = userRoles.stream().map(UserRole::getId).collect(Collectors.toSet());
 
 
-        List<CarouselOrderItem> carouselOrderItemsFromUserRoleIds = carouselOrderItemRepository.findByCarouselOrder_ServiceUser_IdIn(userRoleIds);
+        List<CarouselOrderItem> carouselOrderItemsFromUserRoleIds = carouselOrderItemRepository.findByCarouselOrder_UserRole_IdIn(userRoleIds);
 
         userPartyRoleCarouselGroupMap = new HashMap<>();
         Set<Carousel> carouselSet = new HashSet<>();

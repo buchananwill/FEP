@@ -123,7 +123,7 @@ public class Find {
 
         return session.createSelectionQuery("from WorkProjectSeries spc " +
                         "join WorkTaskSeries sp on sp.workProjectSeries = spc " +
-                        "join Schedule s on sp.schedule = s " +
+                        "join Schedule s on spc.schedule = s " +
                 "where s.id = :id", WorkProjectSeries.class)
                 .setParameter("id", scheduleId)
                 .setEntityGraph(entityGraph, GraphSemantic.LOAD)
@@ -260,7 +260,7 @@ public class Find {
         RootGraph<WorkTaskSeries> entityGraph = session.createEntityGraph(WorkTaskSeries.class, WorkTaskSeries.SERVICE_PRODUCT_GRAPH);
         return session.createSelectionQuery("from WorkTaskSeries sp " +
                         "join CycleSubspanGroup csg on sp.cycleSubSpanGroup = csg " +
-                        "join Schedule s on sp.schedule = s " +
+                        "join Schedule s on sp.workProjectSeries.schedule = s " +
                         "where csg = :group1 " +
                         "and s.id = :scheduleId", WorkTaskSeries.class)
                 .setParameter("group1", firstCycleSubspanGroup)
@@ -324,7 +324,7 @@ public class Find {
         RootGraph<CarouselOrderItem> entityGraph = session.createEntityGraph(CarouselOrderItem.class, "ServiceProductCycleOrderItem.Graph");
         List<CarouselOrderItem> idSet = session.createSelectionQuery("from CarouselOrderItem spcoi " +
                         "inner join CarouselOrder spco on spcoi.carouselOrder = spco " +
-                        "where spco.serviceUser.id in :idSet", CarouselOrderItem.class)
+                        "where spco.userRole.id in :idSet", CarouselOrderItem.class)
                 .setParameter("idSet", userRoleIdSet)
                 .setEntityGraph(entityGraph, GraphSemantic.LOAD)
                 .getResultList();
@@ -334,7 +334,7 @@ public class Find {
     public static List<CarouselOrder> findCarouselOrdersFromUserRoleIds(Session session, Set<Long> idSet) {
         RootGraph<CarouselOrder> entityGraph = session.createEntityGraph(CarouselOrder.class, "graph.workProjectSeriesOrder");
         SelectionQuery<CarouselOrder> selectionQuery = session.createSelectionQuery("from CarouselOrder spco " +
-                "inner join UserRole upr on upr = spco.serviceUser " +
+                "inner join UserRole upr on upr = spco.userRole " +
                 "where upr.id in :serviceUserIdSet", CarouselOrder.class);
         selectionQuery.setParameter("serviceUserIdSet", idSet);
         selectionQuery.setEntityGraph(entityGraph, GraphSemantic.LOAD);

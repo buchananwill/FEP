@@ -3,6 +3,8 @@ package com.futuredyme.Data.Generic.Physical;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 
+/** TODO Remove this class and related manufacturing models that have no purpose in service business administration?
+ * */
 @Embeddable
 public class AttachmentProperties {
     @Column(name = "time_to_attach")
