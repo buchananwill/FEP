@@ -11,6 +11,9 @@ import org.hibernate.envers.RelationTargetAuditMode;
 
 import java.util.Objects;
 
+/**
+ * Describes the suitability of a given party to perform a given role type within a given task type.
+ * */
 @Entity
 @Table(name = AcademicConstants.WORK_TASK_COMPETENCY, uniqueConstraints = {
         @UniqueConstraint(name = "uc_provider_role_type_work_task_type_suitability", columnNames = {"party_id", "provider_role_type_id", "work_task_type_id"})

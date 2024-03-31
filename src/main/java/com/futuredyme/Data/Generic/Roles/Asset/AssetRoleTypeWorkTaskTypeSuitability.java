@@ -9,6 +9,10 @@ import org.hibernate.envers.Audited;
 
 import java.util.Objects;
 
+
+/**
+ * Describes the suitability of a given asset to perform a given role type within a given task type.
+ * */
 @Entity
 @Table(name = "asset_role_work_task_suitability")
 @Audited
