@@ -1,6 +1,7 @@
 package com.futuredyme.Data.Generic.Roles.Party;
 
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
+import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.Data.Generic.Calendar.Calendar;
@@ -14,13 +15,13 @@ import java.util.Collection;
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
 @Audited
-public abstract class Role implements LongIdentifiable {
+public abstract class Role implements LongIdentifiable, Nameable {
     @Id
     @GeneratedValue
     private Long id;
 
-    @Column(name = "color_id", length = 6)
-    private String colorId;
+    @Column(name = "color_code", length = 6)
+    private String colorCode;
 
     @Basic(fetch = FetchType.EAGER)
     private String name = "";
@@ -32,12 +33,12 @@ public abstract class Role implements LongIdentifiable {
     @OneToMany(mappedBy = "ownerRole", cascade = {CascadeType.MERGE})
     private Collection<Calendar> calendarList = new ArrayList<>();
 
-    public String getColorId() {
-        return colorId;
+    public String getColorCode() {
+        return colorCode;
     }
 
-    public void setColorId(String colorId) {
-        this.colorId = colorId;
+    public void setColorCode(String colorCode) {
+        this.colorCode = colorCode;
     }
 
     public abstract Collection<PartyRoleRelationship> getPartyRoleRelationships();
@@ -70,9 +71,8 @@ public abstract class Role implements LongIdentifiable {
         return this.name;
     }
 
-    protected Role setName(String name) {
+    public void setName(String name) {
         this.name = name;
-        return this;
     }
 
     public abstract Party getParty();

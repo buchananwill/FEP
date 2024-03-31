@@ -14,7 +14,7 @@ public class AssetRole {
 
     @ManyToOne
     private Asset asset; // The asset associated with this role.
-    private String name; // The role this asset is playing.
+    private String name; // Useful if this asset performs this role intermittently, and the distinct eras need separate records.
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private AssetRoleType assetRoleType;
     @Id

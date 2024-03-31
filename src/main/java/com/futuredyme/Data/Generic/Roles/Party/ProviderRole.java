@@ -103,9 +103,9 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole> {
         super.setId(id);
     }
 
-    public ProviderRole setName(String name) {
+    public void setName(String name) {
         super.setName(name);
-        return this;
+
     }
 
     @Override
