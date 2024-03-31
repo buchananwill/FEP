@@ -81,8 +81,8 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W>
 
         // Re-attach the surviving child nodes according to the DTO copies
         Set<Long> parentIdsToReattachTo = survivingClosuresForReattachment.stream().map(ClosureDto::getTarget).collect(Collectors.toSet());
-        Map<Long, N> parentMap = GraphFunctions.mapIdsToEntities(nodeRepository.findAllById(parentIdsToReattachTo));
-        Map<Long, N> childMap = GraphFunctions.mapIdsToEntities(childrenNodesNotGettingDeleted);
+        Map<Long, N> parentMap = MappingFunctions.mapIdsToEntities(nodeRepository.findAllById(parentIdsToReattachTo));
+        Map<Long, N> childMap = MappingFunctions.mapIdsToEntities(childrenNodesNotGettingDeleted);
         for (ClosureDto closureDto : survivingClosuresForReattachment) {
             N parent = parentMap.get(closureDto.getTarget());
             N child = childMap.get(closureDto.getSource());
@@ -91,7 +91,7 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W>
 
         // Get the new nodes and closures from the request body.
         GraphDto<W> graphDto = graphDtoPutRequestBody.getGraphDto();
-        Map<Boolean, List<W>> partitionByIsNotTransient = graphDto.nodes().stream().map(DataNode::data).collect(Collectors.partitioningBy(dto -> dto.getId() < GraphFunctions.TRANSIENT_NODE_OFFSET));
+        Map<Boolean, List<W>> partitionByIsNotTransient = graphDto.nodes().stream().map(DataNode::data).collect(Collectors.partitioningBy(dto -> dto.getId() < MappingFunctions.TRANSIENT_NODE_OFFSET));
         List<ClosureDto> closureDtos = graphDto.closureDtos().stream().filter(closure -> closure.getValue() == 1).toList();
 
         // Update the existing nodes.
@@ -103,7 +103,7 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W>
         Map<Long, N> newNodesMap = unPersistedDtoListToNewEntityList.apply(unPersistedNodes);
         nodeRepository.saveAll(newNodesMap.values());
 
-        Map<Long, N> existingNodesMap = GraphFunctions.mapIdsToEntities(updatedNodes);
+        Map<Long, N> existingNodesMap = MappingFunctions.mapIdsToEntities(updatedNodes);
         List<N> allNodes = new ArrayList<>(updatedNodes);
         allNodes.addAll(newNodesMap.values());
 
@@ -111,8 +111,8 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W>
         for (ClosureDto closureDto : closureDtos) {
             Long source = closureDto.getSource();
             Long target = closureDto.getTarget();
-            N sourceNonNull = GraphFunctions.getEntityNonNull(existingNodesMap, source, newNodesMap);
-            N targetNonNull = GraphFunctions.getEntityNonNull(existingNodesMap, target, newNodesMap);
+            N sourceNonNull = MappingFunctions.getEntityNonNull(existingNodesMap, source, newNodesMap);
+            N targetNonNull = MappingFunctions.getEntityNonNull(existingNodesMap, target, newNodesMap);
             sourceNonNull.attachToParent(targetNonNull);
         }
 

@@ -1,8 +1,7 @@
-package com.futuredyme.ServiceLayers.Dto.Workshop;
+package com.futuredyme.ServiceLayers.Dto.Generic;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.futuredyme.Data.Generic.Roles.Party.ProviderAvailability;
-import com.futuredyme.ServiceLayers.Dto.Generic.CycleSubspanDto;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;

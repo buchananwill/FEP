@@ -13,7 +13,7 @@ import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.ServiceLayers.Dto.Generic.WorkTaskTypeDto;
 import com.futuredyme.ServiceLayers.Dto.Utils.GraphDtoBuilder;
 import com.futuredyme.ServiceLayers.Dto.Utils.GraphDtoUpdater;
-import com.futuredyme.ServiceLayers.Dto.Utils.GraphFunctions;
+import com.futuredyme.ServiceLayers.Dto.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.Specifications.WorkTaskTypeSpec;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
@@ -89,25 +89,25 @@ public class WorkTaskTypeService {
     private @NotNull Map<Long, ServiceCategory> getIdToServiceCategoryMap(List<WorkTaskTypeDto> workTaskTypeDtoList) {
         List<Long> serviceCategoryIdList = workTaskTypeDtoList.stream().map(WorkTaskTypeDto::getServiceCategoryId).distinct().toList();
         List<ServiceCategory> allById = serviceCategoryRepository.findAllById(serviceCategoryIdList);
-        return GraphFunctions.mapIdsToEntities(allById);
+        return MappingFunctions.mapIdsToEntities(allById);
     }
 
     private @NotNull Map<Long, KnowledgeLevel> getIdToKnowledgeLevelMap(List<WorkTaskTypeDto> workTaskTypeDtoList) {
         List<Long> knowledgeLevelIdList = workTaskTypeDtoList.stream().map(WorkTaskTypeDto::getKnowledgeLevelId).distinct().toList();
         List<KnowledgeLevel> allById = knowledgeLevelRepository.findAllById(knowledgeLevelIdList);
-        return GraphFunctions.mapIdsToEntities(allById);
+        return MappingFunctions.mapIdsToEntities(allById);
     }
 
     private @NotNull Map<Long, KnowledgeDomain> getIdToKnowledgeDomainMap(List<WorkTaskTypeDto> workTaskTypeDtoList) {
         List<Long> knowledgeDomainIdList = workTaskTypeDtoList.stream().map(WorkTaskTypeDto::getKnowledgeDomainId).distinct().toList();
         List<KnowledgeDomain> allById = knowledgeDomainRepository.findAllById(knowledgeDomainIdList);
-        return GraphFunctions.mapIdsToEntities(allById);
+        return MappingFunctions.mapIdsToEntities(allById);
     }
 
     private @NotNull Map<Long, ValidationType> getIdToValidationTypeMap(List<WorkTaskTypeDto> workTaskTypeDtoList) {
         List<Long> deliveryValidationTypeIds = workTaskTypeDtoList.stream().map(WorkTaskTypeDto::getDeliveryValidationTypeId).distinct().toList();
         List<ValidationType> allById = validationTypeRepository.findAllById(deliveryValidationTypeIds);
-        return GraphFunctions.mapIdsToEntities(allById);
+        return MappingFunctions.mapIdsToEntities(allById);
     }
 
     /**
@@ -116,7 +116,7 @@ public class WorkTaskTypeService {
     private List<com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType> updateWorkTaskTypesFromDtoList(List<WorkTaskTypeDto> workTaskTypeDtoList) {
         List<Long> existingWorkTaskTypeIdList = workTaskTypeDtoList.stream().map(WorkTaskTypeDto::getId).distinct().toList();
         List<com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType> allById = workTaskTypeRepository.findAllById(existingWorkTaskTypeIdList);
-        Map<Long, com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType> longWorkTaskTypeMap = GraphFunctions.mapIdsToEntities(allById);
+        Map<Long, com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType> longWorkTaskTypeMap = MappingFunctions.mapIdsToEntities(allById);
 
         for (WorkTaskTypeDto workTaskTypeDto : workTaskTypeDtoList) {
             com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType workTaskType = longWorkTaskTypeMap.get(workTaskTypeDto.getId());

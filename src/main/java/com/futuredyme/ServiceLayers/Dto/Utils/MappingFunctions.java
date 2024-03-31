@@ -15,7 +15,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-public class GraphFunctions {
+public class MappingFunctions {
     public static final Long TRANSIENT_NODE_OFFSET = (long) Math.pow(2, 50);
 
     public static GraphDto<OrganizationDto> getOrganizationDtoGraphDto(List<Organization> organization) {

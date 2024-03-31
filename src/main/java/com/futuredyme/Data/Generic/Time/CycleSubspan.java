@@ -67,22 +67,6 @@ public class CycleSubspan implements Comparable<CycleSubspan> {
     public CycleSubspan() {
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public TimeSpan getTimeSpan() {
-        return timeSpan;
-    }
-
-    public Cycle getParentCycle() {
-        return parentCycle;
-    }
-
-    private void setParentCycle(Cycle parentCycle) {
-        this.parentCycle = parentCycle;
-    }
-
     public String getDescription() {
         return description;
     }
@@ -103,6 +87,22 @@ public class CycleSubspan implements Comparable<CycleSubspan> {
 
     public int getZeroIndexedCycleDay() {
         return zeroIndexedCycleDay;
+    }
+
+    public TimeSpan getTimeSpan() {
+        return timeSpan;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public Cycle getParentCycle() {
+        return parentCycle;
+    }
+
+    private void setParentCycle(Cycle parentCycle) {
+        this.parentCycle = parentCycle;
     }
 
     public Duration getDuration() {

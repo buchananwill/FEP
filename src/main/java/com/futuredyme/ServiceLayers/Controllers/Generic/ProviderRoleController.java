@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.Controllers.Generic;
 
 import com.futuredyme.ServiceLayers.Dto.Generic.*;
-import com.futuredyme.ServiceLayers.Dto.Workshop.ProviderAvailabilityDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.ProviderAvailabilityDto;
 import com.futuredyme.ServiceLayers.Services.Generic.ProviderRoleService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

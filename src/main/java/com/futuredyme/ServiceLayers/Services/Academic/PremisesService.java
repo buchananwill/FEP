@@ -13,7 +13,7 @@ import com.futuredyme.ServiceLayers.Dto.Utils.GraphDtoUpdater;
 import com.futuredyme.ServiceLayers.Dto.Utils.IntersectionTableDtoBuilder;
 import com.futuredyme.ServiceLayers.Repositories.PartyRepository;
 import com.futuredyme.ServiceLayers.Dto.Utils.GraphDtoBuilder;
-import com.futuredyme.ServiceLayers.Dto.Utils.GraphFunctions;
+import com.futuredyme.ServiceLayers.Dto.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.Services.Utils.CreateEntityFromDto;
 import com.futuredyme.ServiceLayers.Specifications.AssetRoleWorkTaskSuitabilitySpec;
 import org.hibernate.Session;
@@ -104,7 +104,7 @@ public class PremisesService {
 
     @NotNull
     private List<Asset> updateAssets(List<AssetDto> assetDtoList) {
-        @NotNull Map<Long, AssetDto> idToDtoMap = GraphFunctions.mapIdsToEntities(assetDtoList);
+        @NotNull Map<Long, AssetDto> idToDtoMap = MappingFunctions.mapIdsToEntities(assetDtoList);
         List<Asset> allById = assetRepository.findAllById(idToDtoMap.keySet());
         Set<Asset> modifiedAssets = new HashSet<>();
         Set<Long> assetTypesNeeded = new HashSet<>();
@@ -151,7 +151,7 @@ public class PremisesService {
     }
 
     private static <S extends SelfSerializing<S, U> & Identifiable<T>, T, U extends DtoWrapper<S, U>, V extends Identifiable<W>, W> void setFieldFromIdReference(Set<W> partyOwnersNeeded, Set<S> entitiesNeedingReferenceUpdate, @NotNull Map<T, U> idToDtoMap, Set<S> modifiedEntities, JpaRepository<V, W> vwJpaRepository, Function<U, W> referenceIdAccessor, BiConsumer<S, V> referenceSetter) {
-        Map<W, V> longPartyMap = GraphFunctions.mapIdsToEntities(vwJpaRepository.findAllById(partyOwnersNeeded));
+        Map<W, V> longPartyMap = MappingFunctions.mapIdsToEntities(vwJpaRepository.findAllById(partyOwnersNeeded));
         for (S sEntity : entitiesNeedingReferenceUpdate) {
             U assetDto = idToDtoMap.get(sEntity.getId());
             V vEntity = longPartyMap.get(referenceIdAccessor.apply(assetDto));
@@ -200,7 +200,7 @@ public class PremisesService {
 
     @Transactional
     public List<AssetRoleWorkTaskSuitabilityDto> patchAssetRoleSuitabilities(List<AssetRoleWorkTaskSuitabilityDto> assetRoleWorkTaskSuitabilityDtoList) {
-        Map<Long, AssetRoleWorkTaskSuitabilityDto> suitabilityDtoMap = GraphFunctions.mapIdsToEntities(assetRoleWorkTaskSuitabilityDtoList);
+        Map<Long, AssetRoleWorkTaskSuitabilityDto> suitabilityDtoMap = MappingFunctions.mapIdsToEntities(assetRoleWorkTaskSuitabilityDtoList);
         List<AssetRoleWorkTaskSuitability> allById = assetRoleWorkTaskSuitabilityRepository.findAllById(suitabilityDtoMap.keySet());
         for (AssetRoleWorkTaskSuitability assetRoleWorkTaskSuitability : allById) {
             AssetRoleWorkTaskSuitabilityDto assetRoleWorkTaskSuitabilityDto = suitabilityDtoMap.get(assetRoleWorkTaskSuitability.getId());

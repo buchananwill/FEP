@@ -2,8 +2,6 @@ package com.futuredyme.ServiceLayers.Services.Generic;
 
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Party.Person;
-import com.futuredyme.Data.Generic.Physical.Asset.Asset;
-import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleWorkTaskSuitability;
 import com.futuredyme.ServiceLayers.Dto.Generic.IdReferencedIntersectionTableDto;
 import com.futuredyme.ServiceLayers.Dto.Utils.IntersectionTableDtoBuilder;
 import com.futuredyme.ServiceLayers.Repositories.PersonRepository;
@@ -17,13 +15,12 @@ import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
 import com.futuredyme.ServiceLayers.Dto.Generic.NewProviderRoleDto;
 import com.futuredyme.ServiceLayers.Dto.Generic.ProviderRoleDto;
 import com.futuredyme.ServiceLayers.Dto.Generic.WorkTaskCompetencyDto;
-import com.futuredyme.ServiceLayers.Dto.Workshop.ProviderAvailabilityDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.ProviderAvailabilityDto;
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeDomainRepository;
 import com.futuredyme.ServiceLayers.Repositories.PartyRepository;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
-import com.futuredyme.ServiceLayers.Dto.Utils.GraphFunctions;
-import com.futuredyme.ServiceLayers.Specifications.AssetRoleWorkTaskSuitabilitySpec;
+import com.futuredyme.ServiceLayers.Dto.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.Specifications.WorkTaskCompetencySpec;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -221,7 +218,7 @@ public class ProviderRoleService {
             try {
                 Party party = null;
 
-                if (providerRoleDto.partyId() != null && providerRoleDto.partyId() < GraphFunctions.TRANSIENT_NODE_OFFSET) {
+                if (providerRoleDto.partyId() != null && providerRoleDto.partyId() < MappingFunctions.TRANSIENT_NODE_OFFSET) {
                     Long partyId = providerRoleDto.partyId();
                     Optional<Party> byId = partyRepository.findById(partyId);
                     party = byId.orElseThrow();

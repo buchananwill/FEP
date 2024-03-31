@@ -61,7 +61,7 @@ public class Schedule {
     /**
      * HIBERNATE ONLY
      * */
-    public Schedule() {
+    protected Schedule() {
     }
 
     public Schedule(LocalDateTime localDateTime) {

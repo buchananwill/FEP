@@ -3,7 +3,7 @@ package com.futuredyme.Data.Generic.MetaData.Intersections;
 import com.futuredyme.Data.Generic.Interfaces.*;
 
 import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
-import com.futuredyme.ServiceLayers.Dto.Utils.GraphFunctions;
+import com.futuredyme.ServiceLayers.Dto.Utils.MappingFunctions;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -38,15 +38,15 @@ public class IntersectionHandler<
     @NotNull
     private Map<J, E> getIdToElementMap(List<D> bundleList) {
         Set<J> schemaIds = bundleList.stream().map(D::getElementIdList).flatMap(List::stream).collect(Collectors.toSet());
-        return GraphFunctions.mapIdsToEntities(ejJpaRepository.findAllById(schemaIds));
+        return MappingFunctions.mapIdsToEntities(ejJpaRepository.findAllById(schemaIds));
     }
 
 
     public List<D> putCollections(List<D> dtoList) {
-        List<Long> ids = GraphFunctions.getIds(dtoList);
+        List<Long> ids = MappingFunctions.getIds(dtoList);
         List<C> allById = cLongJpaRepository.findAllById(ids);
         Map<J, E> idToSchemaMap = getIdToElementMap(dtoList);
-        Map<Long, C> idToBundleMap = GraphFunctions.mapIdsToEntities(allById);
+        Map<Long, C> idToBundleMap = MappingFunctions.mapIdsToEntities(allById);
         Set<I> deletionSet = new HashSet<>();
 
         for (D collectionDto : dtoList) {

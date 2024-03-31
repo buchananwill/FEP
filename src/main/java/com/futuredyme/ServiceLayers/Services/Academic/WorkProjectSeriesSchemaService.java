@@ -15,7 +15,7 @@ import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
 import com.futuredyme.ServiceLayers.Dto.Generic.WorkProjectSeriesSchemaDto;
 import com.futuredyme.ServiceLayers.Dto.Academic.WorkSeriesBundleDeliveryDto;
 import com.futuredyme.ServiceLayers.Dto.Academic.WorkSeriesSchemaBundleLeanDto;
-import com.futuredyme.ServiceLayers.Dto.Utils.GraphFunctions;
+import com.futuredyme.ServiceLayers.Dto.Utils.MappingFunctions;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -195,7 +195,7 @@ public class WorkProjectSeriesSchemaService {
     @NotNull
     private Map<UUID, WorkProjectSeriesSchema> getUuidWorkProjectSeriesSchemaMap(List<WorkSeriesSchemaBundleLeanDto> bundleList) {
         Set<UUID> schemaIds = bundleList.stream().map(WorkSeriesSchemaBundleLeanDto::getWorkProjectSeriesSchemaIds).flatMap(List::stream).map(UUID::fromString).collect(Collectors.toSet());
-        return GraphFunctions.mapIdsToEntities(workProjectSeriesSchemaRepository.findAllById(schemaIds));
+        return MappingFunctions.mapIdsToEntities(workProjectSeriesSchemaRepository.findAllById(schemaIds));
     }
 
 

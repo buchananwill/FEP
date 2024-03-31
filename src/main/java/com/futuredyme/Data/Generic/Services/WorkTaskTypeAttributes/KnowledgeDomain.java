@@ -37,7 +37,6 @@ public class KnowledgeDomain implements LongIdentifiable {
     @Column(name = "id")
     private Long id;
 
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "service_category_id")
     private ServiceCategory serviceCategory;

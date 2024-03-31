@@ -1,11 +1,7 @@
 package com.futuredyme.ServiceLayers.Services.Generic;
 
-import com.futuredyme.Data.Generic.Interfaces.Identifiable;
-import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
-import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.MetaData.CircularHierarchyException;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.OrganizationRelationship;
-import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationRelationshipRepository;
 import com.futuredyme.Data.Generic.MetaData.Types.OrganizationTypeClosure;
 import com.futuredyme.Data.Generic.Party.Organization;
@@ -16,15 +12,12 @@ import com.futuredyme.ServiceLayers.Repositories.OrganizationTypeClosureReposito
 import com.futuredyme.ServiceLayers.Dto.Generic.*;
 import com.futuredyme.ServiceLayers.Dto.Utils.GraphDtoBuilder;
 import com.futuredyme.ServiceLayers.Dto.Utils.GraphDtoUpdater;
-import com.futuredyme.ServiceLayers.Dto.Utils.GraphFunctions;
+import com.futuredyme.ServiceLayers.Dto.Utils.MappingFunctions;
 import org.jetbrains.annotations.NotNull;
-import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
-import java.util.function.BiFunction;
-import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -53,17 +46,17 @@ public class OrganizationsService {
     @Transactional
     public GraphDto<OrganizationDto> getGraphDto(Long organizationTypeId) {
         List<Organization> organization = organizationRepository.findByOrganizationType_Id(organizationTypeId);
-        return GraphFunctions.getOrganizationDtoGraphDto(organization);
+        return MappingFunctions.getOrganizationDtoGraphDto(organization);
     }
     @Transactional
     public GraphDto<OrganizationDto> getGraphDto(String organizationTypeName) {
         List<Organization> organization = organizationRepository.findByOrganizationType_Name(organizationTypeName);
-        return GraphFunctions.getOrganizationDtoGraphDto(organization);
+        return MappingFunctions.getOrganizationDtoGraphDto(organization);
     }
     @Transactional
     public GraphDto<OrganizationDto> getGraphDto() {
         List<Organization> organizations = organizationRepository.findAll();
-        return GraphFunctions.getOrganizationDtoGraphDto(organizations);
+        return MappingFunctions.getOrganizationDtoGraphDto(organizations);
     }
 
     private Map<Long, Organization> createNewOrganizationsFromDtos(List<OrganizationDto> unPersistedNodes) {
@@ -92,7 +85,7 @@ public class OrganizationsService {
     }
 
     private List<Organization> updateExistingOrganizationsFromDtos(List<OrganizationDto> organizationDtoList) {
-        Map<Long, OrganizationDto> alreadyExistingEntitiesIdMap = GraphFunctions.mapIdsToEntities(organizationDtoList);
+        Map<Long, OrganizationDto> alreadyExistingEntitiesIdMap = MappingFunctions.mapIdsToEntities(organizationDtoList);
         List<Organization> alreadyExistingNodes = organizationRepository.findAllById(new ArrayList<>(alreadyExistingEntitiesIdMap.keySet()));
 //        List<OrganizationRelationship> relationships = alreadyExistingNodes.stream().map(Organization::detachFromParents).flatMap(List::stream).toList();
 //        organizationRelationshipRepository.deleteAll(relationships);
