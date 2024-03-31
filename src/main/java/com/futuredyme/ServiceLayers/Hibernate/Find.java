@@ -118,25 +118,6 @@ public class Find {
 
     }
 
-    public static Set<ServiceRequirement> findServiceRequirements(Session openSession, Set<UserRole> userRoles, Set<KnowledgeLevel> knowledgeLevelSet) {
-        return openSession.createSelectionQuery("select sr from ServiceRequirement sr " +
-                "where sr.userRole in :userPartyRoles " +
-                "and sr.knowledgeLevel in :knowledgeLevelSet", ServiceRequirement.class)
-                .setParameter("userPartyRoles", userRoles)
-                .setParameter("knowledgeLevelSet", knowledgeLevelSet)
-                .getResultStream().collect(Collectors.toSet());
-    }
-
-    public static Set<ServiceRequirement> findServiceRequirements(Session session, List<UserRole> studentRoles) {
-        RootGraph<ServiceRequirement> serviceRequirementRootGraph = session.createEntityGraph(ServiceRequirement.class, "serviceRequirement.graph");
-
-        return session.createSelectionQuery("select sr from ServiceRequirement sr " +
-                        "where sr.userRole in :userPartyRoles ", ServiceRequirement.class)
-                .setParameter("userPartyRoles", studentRoles)
-                .setEntityGraph(serviceRequirementRootGraph, GraphSemantic.LOAD)
-                .getResultStream().collect(Collectors.toSet());
-    }
-
     public static List<WorkProjectSeries> findServiceProductCyclesByScheduleId(Session session, Integer scheduleId) {
         RootGraph<WorkProjectSeries> entityGraph = session.createEntityGraph(WorkProjectSeries.class, WorkProjectSeries.GRAPH);
 

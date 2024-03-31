@@ -167,7 +167,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(WorkProjectSeriesPurchase.class)
                 .addAnnotatedClass(WorkTaskType.class)
                 .addAnnotatedClass(WorkTaskTypeClosure.class)
-                .addAnnotatedClass(ServiceRequirement.class)
                 .addAnnotatedClass(WorkTaskCompetency.class)
                 .addAnnotatedClass(Schedule.class)
                 .addAnnotatedClass(TimeDivision.class)

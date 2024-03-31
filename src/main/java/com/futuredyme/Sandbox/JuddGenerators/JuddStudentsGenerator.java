@@ -10,7 +10,6 @@ import com.futuredyme.Data.Generic.Party.OrganizationType;
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Party.Person;
 import com.futuredyme.Data.Generic.Roles.Party.ProviderRole;
-import com.futuredyme.Data.Generic.Roles.Party.ServiceRequirement;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
@@ -25,9 +24,9 @@ import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
 import com.futuredyme.Sandbox.RandomElectiveSubjects;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
+import com.futuredyme.ServiceLayers.Dto.Utils.GraphDtoUpdater;
 import com.futuredyme.ServiceLayers.Hibernate.Find;
 import com.futuredyme.ServiceLayers.Services.Academic.StudentService;
-import com.futuredyme.ServiceLayers.Dto.Utils.GraphDtoUpdater;
 import org.hibernate.HibernateException;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -38,6 +37,8 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.time.DateTimeException;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
@@ -51,6 +52,8 @@ public class JuddStudentsGenerator {
 
     private static final Logger logger = LoggerFactory.getLogger(JuddStudentsGenerator.class);
     private static final String optionsFilePath = "D:\\Coding\\FEP\\Other Resources\\Options for Will.xlsx";
+    /** If it's Sep-Dec, add 7, otherwise add 6, to determine the graduation reference point. */
+    public static final int FURTHEST_GRADUATION_YEAR = LocalDateTime.now().getMonth().getValue() > 8 ? LocalDateTime.now().getYear() + 7 : LocalDateTime.now().getYear() + 6;
 
     private final SessionFactory sessionFactory;
     private final Map<Integer, KnowledgeLevel> yearGroupServiceCategoryMap = new HashMap<>();
@@ -121,7 +124,7 @@ public class JuddStudentsGenerator {
                     continue;
                 }
                 int studentCount = i <= 11 ? numberOfPersonsPerYearLowerSchool : numberOfSixthFormPerYear;
-                int entryYear = 2030 - i;
+                int entryYear = FURTHEST_GRADUATION_YEAR - i;
                 Organization studentYearGroupCohort = new Organization(PartyAndRoleTypes.ENTRY_YEAR_COHORT_GROUP_NAME_PREFIX + " " + entryYear, yearGroupCohort);
                 allOrganizations.add(studentYearGroupCohort);
                 yearGroupCohortMap.put(i, studentYearGroupCohort);
@@ -179,7 +182,7 @@ public class JuddStudentsGenerator {
             try (Session openSession = sessionFactory.openSession()) {
                 Transaction tx = openSession.beginTransaction();
                 try{
-                    ElectiveCarouselOptimisation.initialiseAndPersistCarousels(openSession, i);
+                    ElectiveCarouselOptimisation.initialiseAndPersistCarousels(openSession, FURTHEST_GRADUATION_YEAR - i, i);
                     openSession.flush();
                     tx.commit();
                 }catch (HibernateException e) {
@@ -301,11 +304,9 @@ public class JuddStudentsGenerator {
     private UserRole registerStudent(Person person) {
         KnowledgeLevel knowledgeLevel = this.yearGroupServiceCategoryMap.get(this.currentYearGroupInit);
         WorkTaskType workTaskType = knowledgeLevelServiceProductTypeHashMap.get(knowledgeLevel);
-        UserRole userRole = new UserRole(workTaskType.getServiceCategory(), person)
-                .setName(PartyAndRoleTypes.STUDENT_USER_ROLE_NAME);
-        userRole.getServiceRequirements().add(new ServiceRequirement(knowledgeLevel, workTaskType.getKnowledgeDomain(), userRole));
 
-        return userRole;
+        return new UserRole(workTaskType.getServiceCategory(), person)
+                .setName(PartyAndRoleTypes.STUDENT_USER_ROLE_NAME);
 
     }
 //

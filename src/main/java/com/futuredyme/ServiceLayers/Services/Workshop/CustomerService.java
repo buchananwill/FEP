@@ -79,35 +79,6 @@ public class CustomerService {
         return customerDtoList;
     }
 
-    private static Map<Integer, String> extractUserIdToStringNameMap(Map<Integer, List<PersonNameJoin>> userRoleIdToNameJoinListMap) {
-        Map<Integer, String> integerStringMap = new HashMap<>();
-        userRoleIdToNameJoinListMap.forEach((key, value) -> integerStringMap.put(key, getDisplayNameFromList(userRoleIdToNameJoinListMap.get(key))));
-        return integerStringMap;
-    }
-
-
-    public static List<UserRole> getUserPartyRolesByKnowledgeLevel(Session session, KnowledgeLevel knowledgeLevel) {
-
-        SelectionQuery<UserRole> userPartyRoles = session.createSelectionQuery("from UserRole upr " +
-                        "join ServiceRequirement sr on sr.userRole = upr " +
-                        "where sr.knowledgeLevel = :knowledgeLevel", UserRole.class)
-                .setParameter("knowledgeLevel", knowledgeLevel);
-
-
-        return getUserRoleEntityGraph(userPartyRoles, session).getResultList();
-    }
-
-    public static int convertYearGroupIntToEntryYear(Integer yearGroupRankInt) {
-        return LocalDate.now().getYear() - yearGroupRankInt + AcademicConstants.ENTRY_YEAR_AT_SECONDARY_UK;
-    }
-
-    @NotNull
-    public static Function<Party, Person> convertPartyToPersonOrNull() {
-        return party -> {
-            if (party instanceof Person person) return person;
-            else return null;
-        };
-    }
 
     public UserRoleDto getCustomerById(Long id) {
         try (Session session = sessionFactory.openSession()) {

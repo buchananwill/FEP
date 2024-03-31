@@ -47,7 +47,6 @@ public class AllocationData implements AllocationParameters, AllocationLiveData 
 
     private CourseCache courseCache;
     private ServiceProductCycleCache lessonCycles;
-    private PersonCache personCache;
     private TimetableQuery timetableQuery;
     private CycleFactoryRegistry cycleFactoryRegistry;
 
@@ -63,10 +62,6 @@ public class AllocationData implements AllocationParameters, AllocationLiveData 
         this.lessonCycles = lessonCycles;
     }
 
-    public void setStudents(PersonCache personCache) {
-        this.personCache = personCache;
-    }
-
     @Override
     public CourseCache getCoursePresets() {
         return courseCache;
@@ -75,11 +70,6 @@ public class AllocationData implements AllocationParameters, AllocationLiveData 
     public AllocationData setCoursePresets(CourseCache courseCache) {
         this.courseCache = courseCache;
         return this;
-    }
-
-    @Override
-    public PersonCache getStudentRegistry() {
-        return personCache;
     }
 
     @Override

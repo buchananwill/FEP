@@ -41,8 +41,6 @@ public class UserRole extends Role implements PartyRole<UserRole> {
     @OneToMany(mappedBy = "toPartyRole")
 
     private Collection<PartyRoleRelationship> partyRoleRelationships = new HashSet<>();
-    @OneToMany(mappedBy = "userRole", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<ServiceRequirement> serviceRequirements = new LinkedHashSet<>();
 
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
@@ -81,15 +79,6 @@ public class UserRole extends Role implements PartyRole<UserRole> {
 
     protected UserRole setParty(Party partyAssignedToRole) {
         this.party = partyAssignedToRole;
-        return this;
-    }
-
-    public Set<ServiceRequirement> getServiceRequirements() {
-        return serviceRequirements;
-    }
-
-    protected UserRole setServiceRequirements(Set<ServiceRequirement> serviceRequirements) {
-        this.serviceRequirements = serviceRequirements;
         return this;
     }
 

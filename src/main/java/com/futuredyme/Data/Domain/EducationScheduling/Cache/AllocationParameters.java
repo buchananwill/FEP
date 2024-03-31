@@ -7,7 +7,5 @@ import com.futuredyme.Data.Domain.EducationScheduling.Functions.TimetableQuery;
 public interface AllocationParameters extends WorkProjectSeriesSchemaBandwidthLimitSource {
     CourseCache getCoursePresets();
 
-    PersonCache getStudentRegistry();
-
     TimetableQuery getTimetableQuery();
 }

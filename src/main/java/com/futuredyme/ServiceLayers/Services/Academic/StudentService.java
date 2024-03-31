@@ -1,19 +1,15 @@
 package com.futuredyme.ServiceLayers.Services.Academic;
 
+import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyNode;
+import com.futuredyme.Data.Generic.Party.Organization;
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Party.Person;
 import com.futuredyme.Data.Generic.Party.PersonNameJoin;
-import com.futuredyme.Data.Generic.Roles.Party.ServiceRequirement;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole;
-import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
-import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
-import com.futuredyme.ServiceLayers.Hibernate.Find;
 import com.futuredyme.ServiceLayers.Dto.Academic.StudentDTO;
-import com.futuredyme.ServiceLayers.Database.Utils;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
-import org.hibernate.Transaction;
 import org.hibernate.query.SelectionQuery;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
@@ -21,11 +17,9 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
-import static com.futuredyme.Sandbox.JuddCourseCacheFromDatabase.getYearGroupInt;
-import static com.futuredyme.ServiceLayers.Database.Utils.getUserRoleEntityGraph;
 import static com.futuredyme.ServiceLayers.Database.Utils.getDisplayNameFromList;
+import static com.futuredyme.ServiceLayers.Database.Utils.getUserRoleEntityGraph;
 
 @Service
 public class StudentService {
@@ -38,90 +32,24 @@ public class StudentService {
 
     public  List<StudentDTO> getStudents() {
         List<StudentDTO> studentDTOList = new ArrayList<>();
-        Transaction tx = null;
-        try (Session session = sessionFactory.openSession()) {
-            tx = session.beginTransaction();
-            List<UserRole> studentRoles = Find.findStudentRoles(session);
-            List<StudentDTO> list = getStudentDTOs(studentRoles, session);
-            studentDTOList.addAll(list);
-        } catch (Exception e) {
-            if (tx != null) tx.rollback();
-        }
+
         return studentDTOList;
     }
 
     public List<StudentDTO> getStudentsByFirstOrLastName(String nameValue) {
         List<StudentDTO> studentDTOList = new ArrayList<>();
-        Transaction tx = null;
-        try (Session session = sessionFactory.openSession()) {
-            tx = session.beginTransaction();
-            List<PersonNameJoin> personNameJoinsByNameValue = Find.findPersonNameJoinsByNameValue(session, nameValue);
-            Map<Long, List<PersonNameJoin>> partyIdToPnjListMap = personNameJoinsByNameValue.stream().collect(Collectors.groupingBy(personNameJoin -> personNameJoin.getPerson().getId()));
-            List<PersonNameJoin> firstAndLastNamesByPartyIds = Find.findFirstAndLastNamesByPartyIds(session, partyIdToPnjListMap.keySet());
-            Map<Long, List<PersonNameJoin>> firstAndLastNamesByPersonId = firstAndLastNamesByPartyIds.stream().collect(Collectors.groupingBy(personNameJoin -> personNameJoin.getPerson().getId()));
-            List<UserRole> userRolesByPartyIdSet = Find.findUserRolesByPartyIdSet(session, partyIdToPnjListMap.keySet());
-            List<UserRole> studentRoles = userRolesByPartyIdSet.stream().filter(userRole -> userRole.getName().equals(PartyAndRoleTypes.STUDENT_USER_ROLE_NAME)).toList();
-            Map<Long, List<PersonNameJoin>> userIdToPersonNameJoinListMap = studentRoles.stream().collect(Collectors.toMap(
-                    UserRole::getId,
-                    studentRole -> firstAndLastNamesByPersonId.get(studentRole.getParty().getId())
-            ));
-            Map<Long, String> longToString = extractUserIdToStringNameMap(userIdToPersonNameJoinListMap);
-            Map<Long, Integer> userIdToMaxKnowledgeLevelInt = getUserIdToMaxKnowledgeLevelInt(studentRoles, session);
-            for (UserRole studentRole : studentRoles) {
-                StudentDTO studentDTO = StudentDTO.extractFromUserRoleAndName(studentRole, longToString.get(studentRole.getId()), userIdToMaxKnowledgeLevelInt.get(studentRole.getId()));
-                studentDTOList.add(studentDTO);
-            }
-            studentDTOList.sort(Comparator.comparing(StudentDTO::name));
-        } catch (Exception e) {
-            if (tx != null) tx.rollback();
-        }
+
         return studentDTOList;
     }
 
     @NotNull
     public static List<StudentDTO> getStudentDTOs(List<UserRole> studentRoles, Session session) {
-        Map<Long, Long> roleIdPartyIdMap = studentRoles.stream().collect(Collectors.toMap(
-                UserRole::getId,
-                role -> role.getParty().getId()
-        ));
-        Map<Long, List<PersonNameJoin>> partyIdToNameMap = Utils.getPartyIdToNameMap(session, roleIdPartyIdMap);
-
-        Map<Long, List<PersonNameJoin>> userIdToPersonNameListMap = studentRoles.stream().collect(Collectors.toMap(
-                UserRole::getId,
-                userPartyRole -> partyIdToNameMap.get(userPartyRole.getParty().getId())
-        ));
-
-        Map<Long, String> userIdToNameMap = extractUserIdToStringNameMap(userIdToPersonNameListMap);
-
-
-        Map<Long, Integer> userIdToMaxKnowledgeLevelInt = getUserIdToMaxKnowledgeLevelInt(studentRoles, session);
 
         List<StudentDTO> list = new ArrayList<>();
-        for (UserRole studentRole : studentRoles) {
-            Long id = studentRole.getId();
-            String string = userIdToNameMap.get(id);
-            Integer yearGroup = userIdToMaxKnowledgeLevelInt.get(id);
-            StudentDTO studentDTO = StudentDTO.extractFromUserRoleAndName(studentRole, string, yearGroup);
-            list.add(studentDTO);
-        }
-        list.sort(Comparator.comparing(StudentDTO::name));
+
         return list;
     }
 
-    @NotNull
-    private static Map<Long, Integer> getUserIdToMaxKnowledgeLevelInt(List<UserRole> studentRoles, Session session) {
-        Set<ServiceRequirement> serviceRequirements = Find.findServiceRequirements(session, studentRoles);
-
-        Map<Long, List<ServiceRequirement>> collect = serviceRequirements.stream().collect(Collectors.groupingBy(serviceRequirement -> serviceRequirement.getUserPartyRole().getId()));
-
-        Map<Long, Integer> userIdToMaxKnowledgeLevelInt = new HashMap<>();
-
-        for (Map.Entry<Long, List<ServiceRequirement>> integerListEntry : collect.entrySet()) {
-            int maxLevelInt = integerListEntry.getValue().stream().map(ServiceRequirement::getKnowledgeLevel).mapToInt(KnowledgeLevel::getLevelOrdinal).max().orElse(0);
-            userIdToMaxKnowledgeLevelInt.put(integerListEntry.getKey(), maxLevelInt);
-        }
-        return userIdToMaxKnowledgeLevelInt;
-    }
 
     private static Map<Long, String> extractUserIdToStringNameMap(Map<Long, List<PersonNameJoin>> userRoleIdToNameJoinListMap) {
         Map<Long, String> longToStringMap = new HashMap<>();
@@ -130,13 +58,19 @@ public class StudentService {
     }
 
 
-    public static List<UserRole> getUserPartyRolesByKnowledgeLevel(Session session, KnowledgeLevel knowledgeLevel) {
+    public static List<UserRole> getUserRolesByYearGroupCohort(Session session, Integer yearGroupCohortInt) {
+        PartyNode organizationNode = session.createSelectionQuery("from PartyNode pn join " +
+                        "Organization o on pn.party = o " +
+                        "where o.name = :yearGroupCohort", PartyNode.class)
+                .setParameter("yearGroupCohort", String.format("Entry Year %s", yearGroupCohortInt))
+                .uniqueResult();
 
-        SelectionQuery<UserRole> userPartyRoles = session.createSelectionQuery("from UserRole upr " +
-                        "join ServiceRequirement sr on sr.userRole = upr " +
-                        "where sr.knowledgeLevel = :knowledgeLevel", UserRole.class)
-                .setParameter("knowledgeLevel", knowledgeLevel);
-
+        SelectionQuery<UserRole> userPartyRoles = session.createSelectionQuery("from UserRole ur " +
+                        "join Person p on ur.party = p " +
+                        "join PartyNode pn on pn.party = p " +
+                        "join PartyRelationship pr on pr.child = pn " +
+                        "where pr.parent = :parentNode", UserRole.class)
+                .setParameter("parentNode", organizationNode);
 
         return getUserRoleEntityGraph(userPartyRoles, session).getResultList();
     }
