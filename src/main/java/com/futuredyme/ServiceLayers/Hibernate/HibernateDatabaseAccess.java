@@ -13,10 +13,6 @@ import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelations
 import com.futuredyme.Data.Generic.MetaData.Types.OrganizationTypeClosure;
 import com.futuredyme.Data.Generic.Party.*;
 import com.futuredyme.Data.Generic.Physical.Asset.*;
-import com.futuredyme.Data.Generic.Physical.AttachmentProperties;
-import com.futuredyme.Data.Generic.Physical.Component.ComponentType;
-import com.futuredyme.Data.Generic.Physical.Component.ComponentTypeClosure;
-import com.futuredyme.Data.Generic.Physical.Component.ComponentTypeGraph;
 import com.futuredyme.Data.Generic.Physical.Product.Product;
 import com.futuredyme.Data.Generic.Physical.Product.ProductClosure;
 import com.futuredyme.Data.Generic.Physical.Product.ProductType;
@@ -27,6 +23,8 @@ import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleTypeClosure;
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Data.Generic.Roles.Party.*;
 import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRole;
+import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleType;
+import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleTypeClosure;
 import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
@@ -77,7 +75,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(AssetClosure.class)
                 .addAnnotatedClass(AssetType.class)
                 .addAnnotatedClass(AssetTypeClosure.class)
-                .addAnnotatedClass(AttachmentProperties.class)
                 .addAnnotatedClass(AssetRole.class)
                 .addAnnotatedClass(AssetRoleType.class)
                 .addAnnotatedClass(AssetRoleTypeClosure.class)
@@ -91,9 +88,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(CarouselOrderItem.class)
                 .addAnnotatedClass(CarouselOption.class)
                 .addAnnotatedClass(Calendar.class)
-                .addAnnotatedClass(ComponentType.class)
-                .addAnnotatedClass(ComponentTypeClosure.class)
-                .addAnnotatedClass(ComponentTypeGraph.class)
                 .addAnnotatedClass(CycleSubspan.class)
                 .addAnnotatedClass(CycleSubspanGroup.class)
                 .addAnnotatedClass(CycleSubspanJoin.class)
@@ -121,6 +115,8 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(PersonName.class)
                 .addAnnotatedClass(PersonNameJoin.class)
                 .addAnnotatedClass(ProviderRole.class)
+                .addAnnotatedClass(ProviderRoleType.class)
+                .addAnnotatedClass(ProviderRoleTypeClosure.class)
                 .addAnnotatedClass(RoleAvailability.class)
                 .addAnnotatedClass(Product.class)
                 .addAnnotatedClass(ProductClosure.class)

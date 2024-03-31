@@ -175,22 +175,11 @@ public class ProviderRoleService {
                         Role::getId,
                         Function.identity()
                 ));
-                Set<Long> workTaskCompetencyIds = providerRoleDtos.stream().map(ProviderRoleDto::workTaskCompetencyDtoList).flatMap(List::stream).map(WorkTaskCompetencyDto::id).collect(Collectors.toSet());
-                Map<Long, ProviderRoleTypeWorkTaskTypeSuitability> idToCompetencyMap = workTaskCompetencyRepository.findAllById(workTaskCompetencyIds)
-                        .stream()
-                        .collect(Collectors.toMap(
-                                ProviderRoleTypeWorkTaskTypeSuitability::getId,
-                                serviceCompetency -> serviceCompetency
-                        ));
+
                 for (ProviderRoleDto providerRoleDto : providerRoleDtos) {
                     ProviderRole providerRole = providerRoleMap.get(providerRoleDto.id());
                     this.updateProviderRole(providerRole, providerRoleDto);
-                    List<WorkTaskCompetencyDto> workTaskCompetencyDtos = providerRoleDto.workTaskCompetencyDtoList();
-                    for (WorkTaskCompetencyDto workTaskCompetencyDto : workTaskCompetencyDtos) {
-                        ProviderRoleTypeWorkTaskTypeSuitability providerRoleTypeWorkTaskTypeSuitability = idToCompetencyMap.get(workTaskCompetencyDto.id());
-                        providerRoleTypeWorkTaskTypeSuitability.setRating(workTaskCompetencyDto.rating());
 
-                    }
                 }
                 workTaskCompetencyRepository.flush();
 

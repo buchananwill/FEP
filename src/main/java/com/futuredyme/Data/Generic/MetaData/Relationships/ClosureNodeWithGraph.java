@@ -1,6 +1,5 @@
 package com.futuredyme.Data.Generic.MetaData.Relationships;
 
-import com.futuredyme.Data.Generic.Physical.Component.ComponentTypeGraph;
 
 import java.util.List;
 import java.util.Set;

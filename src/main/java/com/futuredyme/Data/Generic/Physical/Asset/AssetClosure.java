@@ -29,6 +29,8 @@ public class AssetClosure implements Closure<Asset, AssetClosure> {
     private Asset child;
     @Column(name = "depth", nullable = false)
     private Integer depth = 0;
+    @Column(name = "weighting", nullable = false)
+    private Float weighting = 1F;
 
     protected AssetClosure() {
     }
@@ -56,8 +58,15 @@ public class AssetClosure implements Closure<Asset, AssetClosure> {
 
     @Override
     public Float getWeighting() {
-        return 1F;
+        return this.weighting;
     }
+
+    @Override
+    public void setWeighting(Float weighting) {
+        this.weighting = weighting;
+    }
+
+
 
     @Override
     public void setDepth(Integer depth) {
@@ -75,18 +84,17 @@ public class AssetClosure implements Closure<Asset, AssetClosure> {
     }
 
     @Override
+    public List<Asset> getNodes() {
+        return List.of(parent, child);
+    }
+
+    @Override
     public Long getId() {
         return id;
     }
 
-
     protected void setId(Long id) {
         this.id = id;
-    }
-
-    @Override
-    public List<Asset> getNodes() {
-        return List.of(parent, child);
     }
 
 

@@ -304,8 +304,9 @@ public class JuddStudentsGenerator {
         KnowledgeLevel knowledgeLevel = this.yearGroupServiceCategoryMap.get(this.currentYearGroupInit);
         WorkTaskType workTaskType = knowledgeLevelServiceProductTypeHashMap.get(knowledgeLevel);
 
-        return new UserRole(workTaskType.getServiceCategory(), person)
-                .setName(PartyAndRoleTypes.STUDENT_USER_ROLE_NAME);
+        UserRole userRole = new UserRole(workTaskType.getServiceCategory(), person);
+                userRole.setName(PartyAndRoleTypes.STUDENT_USER_ROLE_NAME);
+        return userRole;
 
     }
 //

@@ -70,9 +70,8 @@ public class UserRole extends Role implements PartyRole<UserRole> {
         this.partyRoleRelationships = partyRoleRelationships;
     }
 
-    public UserRole setName(String name) {
+    public void setName(String name) {
         super.setName(name);
-        return this;
     }
 
     public Party getParty() {

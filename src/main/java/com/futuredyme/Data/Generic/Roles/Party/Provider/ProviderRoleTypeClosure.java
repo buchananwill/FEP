@@ -2,10 +2,12 @@ package com.futuredyme.Data.Generic.Roles.Party.Provider;
 
 import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 import java.util.List;
 
 @Entity
+@Audited
 public class ProviderRoleTypeClosure implements Closure<ProviderRoleType, ProviderRoleTypeClosure> {
 
     @Id

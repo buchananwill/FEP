@@ -4,11 +4,13 @@ import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 import java.util.*;
 
 @Entity
 @Table(name = "provider_role_type")
+@Audited
 public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderRoleTypeClosure>, Nameable {
 
     @Transient

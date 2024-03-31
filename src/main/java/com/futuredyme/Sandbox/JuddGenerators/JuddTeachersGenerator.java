@@ -165,8 +165,8 @@ public class JuddTeachersGenerator {
         ProviderRole departmentTeachingProvider = new ProviderRole(knowledgeDomain, department);
         departmentTeachingProvider.setName(knowledgeDomain.getName() + " " + PartyAndRoleTypes.DEPARTMENT_TYPE_NAME + " as Teaching Provider");
         departmentTeachingProvider.setProviderRoleType(faculty);
-        UserRole departmentEmployer = new UserRole(knowledgeDomain.getServiceCategory(), department)
-                    .setName(department.getName() + " as employer");
+        UserRole departmentEmployer = new UserRole(knowledgeDomain.getServiceCategory(), department);
+        departmentEmployer.setName(department.getName() + " as employer");
 
         List<Person> people = Utils.generatePersons(howMany, randomNameGenerator);
 //        people.forEach(p -> p.attachToParent(department)); No longer valid without encapsulating in a PartyNode
