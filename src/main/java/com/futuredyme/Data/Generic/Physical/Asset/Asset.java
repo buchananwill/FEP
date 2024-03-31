@@ -1,16 +1,15 @@
 package com.futuredyme.Data.Generic.Physical.Asset;
 
 import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
+import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
+import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
 import com.futuredyme.Data.Generic.Party.Party;
-import com.futuredyme.Data.Generic.MetaData.Relationships.*;
-import com.futuredyme.Data.Generic.Physical.Product.Product;
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRole;
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleWorkTaskSuitability;
 import com.futuredyme.ServiceLayers.Dto.Generic.AssetDto;
 import jakarta.persistence.*;
 import org.hibernate.annotations.NaturalId;
 import org.hibernate.envers.Audited;
-import org.hibernate.envers.NotAudited;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -29,10 +28,6 @@ public class Asset implements ClosureNode<Asset, AssetClosure>, SelfSerializing<
 
     @Transient
     ClosureManager<Asset, AssetClosure> closureManager = new ClosureManager<>(this);
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    @JoinColumn(name = "product_archetype_id")
-    @NotAudited
-    private Product productArchetype;
     @Id
     @GeneratedValue
     private Long id;
@@ -52,8 +47,6 @@ public class Asset implements ClosureNode<Asset, AssetClosure>, SelfSerializing<
     @OneToMany(mappedBy = "child", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @OrderBy("depth ASC")
     private List<AssetClosure> closuresAsChild = new ArrayList<>();
-    @OneToMany(mappedBy = "asset", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<AssetComponent> assetComponents = new LinkedHashSet<>();
 
     @OneToMany(mappedBy = "asset", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<AssetRoleWorkTaskSuitability> assetRoleWorkTaskSuitabilities = new ArrayList<>();
@@ -82,22 +75,6 @@ public class Asset implements ClosureNode<Asset, AssetClosure>, SelfSerializing<
 
     public void setAssetRoleWorkTaskSuitabilities(List<AssetRoleWorkTaskSuitability> assetRoleWorkTaskSuitabilities) {
         this.assetRoleWorkTaskSuitabilities = assetRoleWorkTaskSuitabilities;
-    }
-
-    public Set<AssetComponent> getAssetComponents() {
-        return assetComponents;
-    }
-
-    public void setAssetComponents(Set<AssetComponent> assetComponents) {
-        this.assetComponents = assetComponents;
-    }
-
-    public Product getProductArchetype() {
-        return productArchetype;
-    }
-
-    public void setProductArchetype(Product productArchetype) {
-        this.productArchetype = productArchetype;
     }
 
     public String getAssetCode() {
@@ -146,14 +123,6 @@ public class Asset implements ClosureNode<Asset, AssetClosure>, SelfSerializing<
     @Override
     public Set<Asset> getAllNodes() {
         return closureManager.getAllNodes();
-    }
-
-    protected void setClosuresAsChild(List<AssetClosure> closuresAsChild) {
-        this.closuresAsChild = closuresAsChild;
-    }
-
-    protected void setClosuresAsParent(List<AssetClosure> closuresAsParent) {
-        this.closuresAsParent = closuresAsParent;
     }
 
     public Party getOwner() {
@@ -217,7 +186,4 @@ public class Asset implements ClosureNode<Asset, AssetClosure>, SelfSerializing<
         return assetRoles;
     }
 
-    public void setAssetRoles(Collection<AssetRole> assetRoles) {
-        this.assetRoles = assetRoles;
-    }
 }

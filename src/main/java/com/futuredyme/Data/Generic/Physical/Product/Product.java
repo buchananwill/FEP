@@ -4,9 +4,6 @@ import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
-import com.futuredyme.Data.Generic.Physical.Asset.Asset;
-import com.futuredyme.Data.Generic.Physical.Product.Component.ProductComponent;
-import com.futuredyme.Data.Generic.Physical.Product.Component.ProductComponentState;
 import com.futuredyme.Data.Generic.Physical.State.Vector;
 import com.futuredyme.ServiceLayers.Dto.Workshop.ProductDto;
 import jakarta.persistence.*;
@@ -46,16 +43,12 @@ public class Product implements ClosureNode<Product, ProductClosure>, Nameable, 
     private List<ProductClosure> closuresAsParent = new ArrayList<>();
     @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductClosure> closuresAsChild = new ArrayList<>();
-    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<ProductComponent> productComponents = new LinkedHashSet<>();
-    @OneToMany(mappedBy = "productArchetype")
-    private Set<Asset> registeredAssets = new LinkedHashSet<>();
+
 
     @Column(name = "weight")
     private Double weight;
 
-    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<ProductComponentState> productComponentStates = new LinkedHashSet<>();
+
 
     public Double getWeight() {
         return weight;
@@ -65,13 +58,7 @@ public class Product implements ClosureNode<Product, ProductClosure>, Nameable, 
         this.weight = weight;
     }
 
-    public Set<ProductComponentState> getProductComponentStates() {
-        return productComponentStates;
-    }
 
-    public void setProductComponentStates(Set<ProductComponentState> productComponentStates) {
-        this.productComponentStates = productComponentStates;
-    }
 
     protected Product() {
     }
@@ -105,28 +92,12 @@ public class Product implements ClosureNode<Product, ProductClosure>, Nameable, 
         physicalAttributes.setDeltaZ(depth);
     }
 
-    public Set<Asset> getRegisteredAssets() {
-        return registeredAssets;
-    }
-
-    public void setRegisteredAssets(Set<Asset> registeredAssets) {
-        this.registeredAssets = registeredAssets;
-    }
-
     public Vector getPhysicalAttributes() {
         return physicalAttributes;
     }
 
     public void setPhysicalAttributes(Vector physicalAttributes) {
         this.physicalAttributes = physicalAttributes;
-    }
-
-    public Set<ProductComponent> getProductComponents() {
-        return productComponents;
-    }
-
-    public void setProductComponents(Set<ProductComponent> productComponents) {
-        this.productComponents = productComponents;
     }
 
     public String getName() {

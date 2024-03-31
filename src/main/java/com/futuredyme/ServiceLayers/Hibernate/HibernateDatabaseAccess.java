@@ -14,14 +14,9 @@ import com.futuredyme.Data.Generic.MetaData.Types.OrganizationTypeClosure;
 import com.futuredyme.Data.Generic.Party.*;
 import com.futuredyme.Data.Generic.Physical.Asset.*;
 import com.futuredyme.Data.Generic.Physical.AttachmentProperties;
-import com.futuredyme.Data.Generic.Physical.Component.Component;
 import com.futuredyme.Data.Generic.Physical.Component.ComponentType;
 import com.futuredyme.Data.Generic.Physical.Component.ComponentTypeClosure;
 import com.futuredyme.Data.Generic.Physical.Component.ComponentTypeGraph;
-import com.futuredyme.Data.Generic.Physical.Product.Component.ProductComponent;
-import com.futuredyme.Data.Generic.Physical.Product.Component.ProductComponentAttachment;
-import com.futuredyme.Data.Generic.Physical.Product.Component.ProductComponentState;
-import com.futuredyme.Data.Generic.Physical.Product.Component.ProductComponentStateDependency;
 import com.futuredyme.Data.Generic.Physical.Product.Product;
 import com.futuredyme.Data.Generic.Physical.Product.ProductClosure;
 import com.futuredyme.Data.Generic.Physical.Product.ProductType;
@@ -83,8 +78,8 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(AssetClosure.class)
                 .addAnnotatedClass(AssetType.class)
                 .addAnnotatedClass(AssetTypeClosure.class)
-                .addAnnotatedClass(AssetComponent.class)
-                .addAnnotatedClass(AssetComponentClosure.class)
+
+
                 .addAnnotatedClass(AttachmentProperties.class)
                 .addAnnotatedClass(AssetRole.class)
                 .addAnnotatedClass(AssetRoleType.class)
@@ -99,7 +94,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(CarouselOrderItem.class)
                 .addAnnotatedClass(CarouselOption.class)
                 .addAnnotatedClass(Calendar.class)
-                .addAnnotatedClass(Component.class)
+
                 .addAnnotatedClass(ComponentType.class)
                 .addAnnotatedClass(ComponentTypeClosure.class)
                 .addAnnotatedClass(ComponentTypeGraph.class)
@@ -133,10 +128,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(ProviderAvailability.class)
                 .addAnnotatedClass(Product.class)
                 .addAnnotatedClass(ProductClosure.class)
-                .addAnnotatedClass(ProductComponent.class)
-                .addAnnotatedClass(ProductComponentState.class)
-                .addAnnotatedClass(ProductComponentStateDependency.class)
-                .addAnnotatedClass(ProductComponentAttachment.class)
+
                 .addAnnotatedClass(ProductType.class)
                 .addAnnotatedClass(Organization.class)
                 .addAnnotatedClass(OrganizationRelationship.class)
