@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Generic.Scheduling.Work.Type;
 
+import com.futuredyme.Data.Generic.Interfaces.IntersectionEntity;
 import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleType;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -7,7 +8,7 @@ import org.hibernate.envers.Audited;
 @Entity
 @Table(name = "work_task_type_provider_role_type_requirement")
 @Audited
-public class WorkTaskTypeProviderRoleTypeRequirement {
+public class WorkTaskTypeProviderRoleTypeRequirement implements IntersectionEntity<WorkTaskType, ProviderRoleType> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -45,4 +46,13 @@ public class WorkTaskTypeProviderRoleTypeRequirement {
         this.id = id;
     }
 
+    @Override
+    public WorkTaskType getFirstType() {
+        return getWorkTaskType();
+    }
+
+    @Override
+    public ProviderRoleType getSecondType() {
+        return getProviderRoleType();
+    }
 }

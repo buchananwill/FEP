@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.Services.Academic;
 
-import com.futuredyme.Data.Generic.MetaData.Intersections.IntersectionHandler;
+import com.futuredyme.Data.Generic.MetaData.Intersections.IntersectionCollectionHandler;
 import com.futuredyme.Data.Generic.Party.Organization;
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
@@ -172,8 +172,15 @@ public class WorkProjectSeriesSchemaService {
 
     @Transactional
     public List<WorkSeriesSchemaBundleLeanDto> putBundles(List<WorkSeriesSchemaBundleLeanDto> bundleList) {
-        IntersectionHandler<WorkSeriesSchemaBundle, WorkSeriesBundleItem, WorkProjectSeriesSchema, UUID, WorkSeriesSchemaBundleLeanDto> bundleHandler = new IntersectionHandler<>(workSeriesSchemaBundleRepository, workSeriesSchemaBundleItemRepository, workProjectSeriesSchemaRepository, WorkSeriesBundleItem::new);
-        return bundleHandler.putCollections(bundleList);
+        IntersectionCollectionHandler<
+                WorkSeriesSchemaBundle,
+                Long,
+                WorkSeriesBundleItem,
+                WorkProjectSeriesSchema,
+                UUID,
+                WorkSeriesSchemaBundleLeanDto
+                > bundleHandler = new IntersectionCollectionHandler<>(workSeriesSchemaBundleRepository, workSeriesSchemaBundleItemRepository, workProjectSeriesSchemaRepository, WorkSeriesBundleItem::new);
+        return bundleHandler.putCollections(bundleList, (bundle, bundleDto) -> bundle.setName(bundleDto.getName()));
 
     }
 

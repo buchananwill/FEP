@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Generic.Scheduling.Work.Type;
 
+import com.futuredyme.Data.Generic.Interfaces.IntersectionEntity;
 import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
@@ -27,7 +28,6 @@ import java.util.*;
         name = WorkTaskType.WORK_TASK_TYPE,
         attributeNodes = {
                 @NamedAttributeNode(value = "name"),
-                @NamedAttributeNode(value = "serviceCategory", subgraph = "serviceCategory.subgraph"),
                 @NamedAttributeNode(value = "knowledgeDomain", subgraph = "knowledgeDomain.subgraph"),
                 @NamedAttributeNode(value = "knowledgeLevel", subgraph = "knowledgeLevel.subgraph"),
                 @NamedAttributeNode(value = "validationType", subgraph = "deliveryValidationType.subgraph")
@@ -71,7 +71,7 @@ import java.util.*;
 @Entity
 @Table(name = "work_task_type")
 @Audited
-public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosure>, SelfSerializing<WorkTaskType, WorkTaskTypeDto> {
+public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosure>, SelfSerializing<WorkTaskType, WorkTaskTypeDto, Long>, IntersectionEntity<KnowledgeDomain, KnowledgeLevel> {
 
     public static final String WORK_TASK_TYPE = "workTaskType";
     @Transient
@@ -83,10 +83,6 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
     @Id
     @GeneratedValue
     private Long id;
-    @ManyToOne(optional = false, fetch = FetchType.LAZY)
-    @NotAudited
-    @JoinColumn(name = "service_category_id")
-    private ServiceCategory serviceCategory;
     @ManyToOne(fetch = FetchType.LAZY)
     @NotAudited
     @JoinColumn(name = "knowledge_domain_id")
@@ -129,14 +125,13 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
     private Set<WorkTaskTypeAssetRoleTypeRequirement> workTaskTypeAssetRoleTypeRequirements = new LinkedHashSet<>();
 
     private WorkTaskType(Builder builder) {
-        this.serviceCategory = builder.getServiceCategory();
         this.validationType = builder.getDeliveryValidationType();
         this.knowledgeLevel = builder.getKnowledgeLevel();
         this.knowledgeDomain = builder.getKnowledgeDomain();
         name = builder.getName() != null ? builder.getName() : builder.generateName(this);
 
         // Once all the fields are set up, add self to other side collections.
-        if (serviceCategory != null) this.serviceCategory.getServiceProductTypes().add(this);
+
         if (knowledgeLevel != null) this.knowledgeLevel.getWorkTaskTypes().add(this);
         if (knowledgeDomain != null) this.knowledgeDomain.getWorkTaskTypes().add(this);
         if (validationType != null) this.validationType.getServiceProductTypes().add(this);
@@ -227,7 +222,7 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
     }
 
     public ServiceCategory getServiceCategory() {
-        return serviceCategory;
+        return knowledgeDomain.getServiceCategory();
     }
 
     public KnowledgeDomain getKnowledgeDomain() {
@@ -302,6 +297,16 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
         return providerRoleTypeWorkTaskTypeSuitabilities;
     }
 
+    @Override
+    public KnowledgeDomain getFirstType() {
+        return getKnowledgeDomain();
+    }
+
+    @Override
+    public KnowledgeLevel getSecondType() {
+        return getKnowledgeLevel();
+    }
+
     public static class Builder {
         private KnowledgeLevel knowledgeLevel;
         private WorkTaskType parentType = null;
@@ -309,7 +314,6 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
         private KnowledgeDomain knowledgeDomain = null;
 
         private ValidationType validationType = null;
-        private ServiceCategory serviceCategory = null;
 
         public Builder() {
         }
@@ -348,13 +352,10 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
         }
 
         private ServiceCategory getServiceCategory() {
-            return serviceCategory != null ?
-                    serviceCategory
-                    : parentType.getServiceCategory();
+            return knowledgeDomain.getServiceCategory();
         }
 
         public Builder setServiceCategory(ServiceCategory serviceCategory) {
-            this.serviceCategory = serviceCategory;
             return this;
         }
 

@@ -302,9 +302,8 @@ public class JuddStudentsGenerator {
 
     private UserRole registerStudent(Person person) {
         KnowledgeLevel knowledgeLevel = this.yearGroupServiceCategoryMap.get(this.currentYearGroupInit);
-        WorkTaskType workTaskType = knowledgeLevelServiceProductTypeHashMap.get(knowledgeLevel);
 
-        UserRole userRole = new UserRole(workTaskType.getServiceCategory(), person);
+        UserRole userRole = new UserRole(knowledgeLevel.getServiceCategory(), person);
                 userRole.setName(PartyAndRoleTypes.STUDENT_USER_ROLE_NAME);
         return userRole;
 

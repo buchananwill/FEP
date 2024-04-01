@@ -218,7 +218,7 @@ public class Find {
                 .setParameter("idSet", workProjectSeriesSchemaIds)
                 .getResultList();
 
-        return deliveryAllocationList.stream().distinct().collect(Collectors.groupingBy(deliveryAllocation -> deliveryAllocation.getServiceProductCycleSchema().getId()));
+        return deliveryAllocationList.stream().distinct().collect(Collectors.groupingBy(deliveryAllocation -> deliveryAllocation.getWorkProjectSeriesSchema().getId()));
     }
 
     public static List<CycleSubspanJoin> findCycleSubspanJoinsBySubspanId(Session session, Long cycleSubspanId) {

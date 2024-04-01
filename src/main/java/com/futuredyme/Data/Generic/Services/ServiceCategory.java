@@ -26,8 +26,6 @@ public class ServiceCategory implements LongIdentifiable, Nameable {
     private String knowledgeLevelDescriptor;
     @OneToMany(mappedBy = "serviceCategory", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private Collection<KnowledgeLevel> knowledgeLevels = new HashSet<>();
-    @OneToMany(mappedBy = "serviceCategory", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    private Collection<WorkTaskType> workTaskTypes = new ArrayList<>();
 
     @OneToMany(mappedBy = "serviceCategory", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<UserRole> userRoles = new LinkedHashSet<>();
@@ -111,13 +109,7 @@ public class ServiceCategory implements LongIdentifiable, Nameable {
         if (name.isEmpty()) name = "unnamed service category";
     }
 
-    public Collection<WorkTaskType> getServiceProductTypes() {
-        return workTaskTypes;
-    }
 
-    protected void setServiceProductTypes(Collection<WorkTaskType> workTaskTypes) {
-        this.workTaskTypes = workTaskTypes;
-    }
 
     public Collection<KnowledgeLevel> getKnowledgeLevels() {
         return knowledgeLevels;

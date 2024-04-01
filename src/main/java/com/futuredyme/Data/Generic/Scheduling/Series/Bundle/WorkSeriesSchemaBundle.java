@@ -1,19 +1,17 @@
 package com.futuredyme.Data.Generic.Scheduling.Series.Bundle;
 
 import com.futuredyme.Data.Generic.Interfaces.CollectionEntity;
-import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
-import com.futuredyme.Data.Generic.Interfaces.Nameable;
+import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.Dto.Academic.WorkSeriesSchemaBundleLeanDto;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 @Entity
 @Table(name = "work_series_schema_bundle")
-public class WorkSeriesSchemaBundle implements CollectionEntity<WorkSeriesSchemaBundle, WorkSeriesBundleItem, WorkProjectSeriesSchema, UUID, WorkSeriesSchemaBundleLeanDto> {
+public class WorkSeriesSchemaBundle implements CollectionEntity<WorkSeriesSchemaBundle, Long, WorkSeriesBundleItem, WorkProjectSeriesSchema>, SelfSerializing<WorkSeriesSchemaBundle, WorkSeriesSchemaBundleLeanDto, Long> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)

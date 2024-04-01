@@ -1,11 +1,12 @@
 package com.futuredyme.Data.Generic.Scheduling.Series.Bundle;
 
+import com.futuredyme.Data.Generic.Interfaces.IntersectionEntity;
 import com.futuredyme.Data.Generic.Party.Party;
 import jakarta.persistence.*;
 
 @Entity
 @Table(name = "work_series_bundle_delivery")
-public class WorkSeriesBundleDelivery {
+public class WorkSeriesBundleDelivery implements IntersectionEntity<Party, WorkSeriesSchemaBundle> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -51,4 +52,13 @@ public class WorkSeriesBundleDelivery {
         this.id = id;
     }
 
+    @Override
+    public Party getFirstType() {
+        return getParty();
+    }
+
+    @Override
+    public WorkSeriesSchemaBundle getSecondType() {
+        return getSeriesSchemaBundle();
+    }
 }

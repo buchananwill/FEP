@@ -20,7 +20,7 @@ import java.util.UUID;
  * DTO for {@link WorkSeriesSchemaBundle}
  */
 @GenerateZodSchema
-public class WorkSeriesSchemaBundleLeanDto implements Serializable, Nameable, LongIdentifiable, DtoWrapper<WorkSeriesSchemaBundle, WorkSeriesSchemaBundleLeanDto>, CollectionDto<UUID> {
+public class WorkSeriesSchemaBundleLeanDto implements Serializable, Nameable, LongIdentifiable, DtoWrapper<WorkSeriesSchemaBundle, WorkSeriesSchemaBundleLeanDto, Long>, CollectionDto<UUID> {
     private final Long id;
 
     private final List<String> workProjectSeriesSchemaIds;

@@ -145,9 +145,9 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(WorkProjectSeriesSchema.class)
                 .addAnnotatedClass(WorkTaskSeriesUnit.class)
                 .addAnnotatedClass(WorkTaskType.class)
+                .addAnnotatedClass(WorkTaskTypeClosure.class)
                 .addAnnotatedClass(WorkTaskTypeAssetRoleTypeRequirement.class)
                 .addAnnotatedClass(WorkTaskTypeProviderRoleTypeRequirement.class)
-                .addAnnotatedClass(WorkTaskTypeClosure.class)
                 .addAnnotatedClass(ProviderRoleTypeWorkTaskTypeSuitability.class)
                 .addAnnotatedClass(Schedule.class)
                 .addAnnotatedClass(TimeDivision.class)
@@ -157,7 +157,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(TaskSequenceSchema.class)
                 .addAnnotatedClass(TaskSequenceSchemaItem.class)
                 .addAnnotatedClass(WorkTask.class)
-                .addAnnotatedClass(WorkTaskType.class)
                 .addAnnotatedClass(WorkTaskUtilization.class)
                 // PostgreSQL
                 .setProperty("hibernate.connection.url", DATABASE_URL)

@@ -8,19 +8,21 @@ import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.*;
+import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-public class IntersectionHandler<
-        C extends CollectionEntity<C, I, E, J, D>,
-        I extends IntersectionEntity<C, I, E, J> & LongIdentifiable,
+public class IntersectionCollectionHandler<
+        C extends CollectionEntity<C, U, I, E> & SelfSerializing<C, D, U>,
+        U,
+        I extends ItemEntity<C, U, I, E> & LongIdentifiable & IntersectionEntity<C, E>,
         E extends Identifiable<J>,
         J,
-        D extends DtoWrapper<C, D> & CollectionDto<J> & Nameable
+        D extends DtoWrapper<C, D, U> & CollectionDto<J>
         > {
     
-    private final JpaRepository<C, Long> cLongJpaRepository;
+    private final JpaRepository<C, U> cLongJpaRepository;
 
     private final JpaRepository<I, Long> iLongJpaRepository;
 
@@ -28,7 +30,7 @@ public class IntersectionHandler<
 
     private final BiFunction<C, E, I> collectionElementItemFunction;
 
-    public IntersectionHandler(JpaRepository<C, Long> cLongJpaRepository, JpaRepository<I, Long> iLongJpaRepository, JpaRepository<E, J> ejJpaRepository, BiFunction<C, E, I> collectionElementItemFunction) {
+    public IntersectionCollectionHandler(JpaRepository<C, U> cLongJpaRepository, JpaRepository<I, Long> iLongJpaRepository, JpaRepository<E, J> ejJpaRepository, BiFunction<C, E, I> collectionElementItemFunction) {
         this.cLongJpaRepository = cLongJpaRepository;
         this.iLongJpaRepository = iLongJpaRepository;
         this.ejJpaRepository = ejJpaRepository;
@@ -42,23 +44,23 @@ public class IntersectionHandler<
     }
 
 
-    public List<D> putCollections(List<D> dtoList) {
-        List<Long> ids = MappingFunctions.getIds(dtoList);
+    public List<D> putCollections(List<D> dtoList, BiConsumer<C, D> patchingFunction) {
+        List<U> ids = MappingFunctions.getIds(dtoList);
         List<C> allById = cLongJpaRepository.findAllById(ids);
         Map<J, E> idToSchemaMap = getIdToElementMap(dtoList);
-        Map<Long, C> idToBundleMap = MappingFunctions.mapIdsToEntities(allById);
+        Map<U, C> idToCollectionMap = MappingFunctions.mapIdsToEntities(allById);
         Set<I> deletionSet = new HashSet<>();
 
         for (D collectionDto : dtoList) {
-            C collectionEntity = idToBundleMap.get(collectionDto.getId());
+            C collectionEntity = idToCollectionMap.get(collectionDto.getId());
             Set<J> elementIds = new HashSet<>(collectionDto.getElementIdList());
             List<I> intersectionItems = collectionEntity.getIntersectionItems();
             Map<J, I> schemaIdToItemMap = intersectionItems.stream().collect(Collectors.toMap(
-                            item -> item.getElementEntity().getId(),
+                            item -> item.getSecondType().getId(),
                             Function.identity()
                     )
             );
-            Map<Boolean, List<I>> deleteIfTrue = intersectionItems.stream().collect(Collectors.partitioningBy(item -> !elementIds.contains(item.getElementEntity().getId())));
+            Map<Boolean, List<I>> deleteIfTrue = intersectionItems.stream().collect(Collectors.partitioningBy(item -> !elementIds.contains(item.getSecondType().getId())));
             List<I> notDeleting = new ArrayList<>(deleteIfTrue.get(false));
             intersectionItems.clear();
             intersectionItems.addAll(notDeleting);
@@ -69,8 +71,7 @@ public class IntersectionHandler<
                     intersectionItems.add(collectionElementItemFunction.apply(collectionEntity, idToSchemaMap.get(elementId)));
                 }
             }
-
-            collectionEntity.setName(collectionDto.getName());
+            patchingFunction.accept(collectionEntity, collectionDto);
 
         }
         iLongJpaRepository.deleteAll(deletionSet);

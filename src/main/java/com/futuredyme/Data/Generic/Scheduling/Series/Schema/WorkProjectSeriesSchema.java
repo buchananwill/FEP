@@ -3,6 +3,8 @@ package com.futuredyme.Data.Generic.Scheduling.Series.Schema;
 
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleWorkerGrouping;
+import com.futuredyme.Data.Generic.Interfaces.CollectionEntity;
+import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import com.futuredyme.Data.Generic.Interfaces.UuidIdentifiable;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
@@ -27,8 +29,7 @@ import java.util.stream.Stream;
                 @NamedSubgraph(
                         name = "subgraph.deliveryAllocations",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "size"),
-                                @NamedAttributeNode(value = "count")
+                                @NamedAttributeNode(value = "allocationArea")
                         }
                 ),
                 @NamedSubgraph(
@@ -72,7 +73,7 @@ import java.util.stream.Stream;
         @NamedQuery(name = WorkProjectSeriesSchema.WORK_PROJECT_SERIES_SCHEMA_FIND_BY_SERVICE_PRODUCT_TYPE, query = "select s from WorkProjectSeriesSchema s where s.workTaskType in :workTaskSeriesTypeSet")
 })
 @Audited
-public class WorkProjectSeriesSchema implements UuidIdentifiable {
+public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, CollectionEntity<WorkProjectSeriesSchema, UUID, DeliveryAllocation, IntegerScalarProduct> {
 
     public static final String GRAPH = "workProjectSeriesSchema";
     public static final String WORK_PROJECT_SERIES_SCHEMA_FIND_BY_SERVICE_PRODUCT_TYPE = "WorkProjectSeriesSchema.findByWorkTaskType";
@@ -228,5 +229,10 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable {
 
     public void setUserToProviderRatio(float personToTeacherRatio) {
         this.userToProviderRatio = personToTeacherRatio;
+    }
+
+    @Override
+    public List<DeliveryAllocation> getIntersectionItems() {
+        return getDeliveryAllocations();
     }
 }

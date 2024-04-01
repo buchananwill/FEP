@@ -1,18 +1,19 @@
 package com.futuredyme.Data.Generic.Scheduling.Series.Schema;
 
+import com.futuredyme.Data.Generic.Interfaces.ItemEntity;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.UUID;
 
 @NamedEntityGraph(
         name = DeliveryAllocation.SPAN_ALLOCATION_GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "workProjectSeriesSchema", subgraph = "workProjectSeriesSchema.subgraph"),
-                @NamedAttributeNode(value = "size"),
-                @NamedAttributeNode(value = "count")
+
         },
         subgraphs = {
                 @NamedSubgraph(
@@ -27,7 +28,7 @@ import java.util.List;
 @Entity
 @Table(name = "delivery_allocation")
 @Audited
-public class DeliveryAllocation {
+public class DeliveryAllocation implements ItemEntity<WorkProjectSeriesSchema, UUID, DeliveryAllocation, IntegerScalarProduct> {
 
     public static final String SPAN_ALLOCATION_GRAPH = "deliveryAllocation";
     @Id
@@ -35,10 +36,23 @@ public class DeliveryAllocation {
     private Long id;
     @ManyToOne(fetch = FetchType.LAZY)
     private WorkProjectSeriesSchema workProjectSeriesSchema;
-    @Basic
-    private Integer size;
-    @Basic
-    private Integer count;
+
+
+    @Embedded
+    @AttributeOverrides({
+            @AttributeOverride(name = "dimensionX", column = @Column(name = "count")),
+            @AttributeOverride(name = "dimensionY", column = @Column(name = "size"))
+    })
+    private IntegerScalarProduct allocationArea;
+
+    public IntegerScalarProduct getAllocationArea() {
+        return allocationArea;
+    }
+
+    public void setAllocationArea(IntegerScalarProduct allocationArea) {
+        this.allocationArea = allocationArea;
+    }
+
     public DeliveryAllocation() {
     }
 
@@ -54,11 +68,11 @@ public class DeliveryAllocation {
     }
 
     public Integer getCount() {
-        return count;
+        return getAllocationArea().getDimensionX();
     }
 
     public void setCount(Integer count) {
-        this.count = count;
+        getAllocationArea().setDimensionX(count);
     }
 
     public Long getId() {
@@ -66,7 +80,7 @@ public class DeliveryAllocation {
     }
 
 
-    public WorkProjectSeriesSchema getServiceProductCycleSchema() {
+    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
         return workProjectSeriesSchema;
     }
 
@@ -75,11 +89,11 @@ public class DeliveryAllocation {
     }
 
     public Integer getSize() {
-        return size;
+        return getAllocationArea().getDimensionY();
     }
 
     public void setSize(Integer size) {
-        this.size = size;
+        getAllocationArea().setDimensionY(size);
     }
 
     @Override
@@ -97,5 +111,15 @@ public class DeliveryAllocation {
         deliveryAllocation.setSize(getSize());
         deliveryAllocation.setCourse(schema);
         return deliveryAllocation;
+    }
+
+    @Override
+    public WorkProjectSeriesSchema getFirstType() {
+        return getWorkProjectSeriesSchema();
+    }
+
+    @Override
+    public IntegerScalarProduct getSecondType() {
+        return getAllocationArea();
     }
 }

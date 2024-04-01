@@ -2,8 +2,8 @@ package com.futuredyme.Data.Generic.Interfaces;
 
 import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
 
-public interface SelfSerializing<T extends SelfSerializing<T, U>, U extends DtoWrapper<T, U>> {
+public interface SelfSerializing<E extends SelfSerializing<E, D, I>, D extends DtoWrapper<E, D, I>, I> extends Identifiable<I> {
 
-    U convertToDto();
+    D convertToDto();
 
 }

@@ -1,6 +1,8 @@
 package com.futuredyme.Data.Generic.CarouselScheduling;
 
+import com.futuredyme.Data.Generic.Interfaces.CollectionEntity;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
+import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
 
@@ -39,7 +41,7 @@ import java.util.stream.Collectors;
 
         }
 )
-public class CarouselOrder {
+public class CarouselOrder implements CollectionEntity<CarouselOrder, UUID, CarouselOrderItem, WorkProjectSeriesSchema, UUID> {
     @Id
     private UUID id;
     // Generically speaking, an order for a service product.
@@ -103,5 +105,10 @@ public class CarouselOrder {
 
     public Set<Carousel> getSubscribedCarousels() {
         return carouselOrderItems.stream().map(CarouselOrderItem::getAssignedCarousel).collect(Collectors.toSet());
+    }
+
+    @Override
+    public List<CarouselOrderItem> getIntersectionItems() {
+        return getOrderItems();
     }
 }

@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Generic.Scheduling.Work.Type;
 
+import com.futuredyme.Data.Generic.Interfaces.IntersectionEntity;
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleType;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -7,7 +8,7 @@ import org.hibernate.envers.Audited;
 @Entity
 @Table(name = "work_task_type_asset_role_type_requirement")
 @Audited
-public class WorkTaskTypeAssetRoleTypeRequirement {
+public class WorkTaskTypeAssetRoleTypeRequirement implements IntersectionEntity<WorkTaskType, AssetRoleType> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -45,4 +46,13 @@ public class WorkTaskTypeAssetRoleTypeRequirement {
         this.id = id;
     }
 
+    @Override
+    public WorkTaskType getFirstType() {
+        return getWorkTaskType();
+    }
+
+    @Override
+    public AssetRoleType getSecondType() {
+        return getAssetRoleType();
+    }
 }

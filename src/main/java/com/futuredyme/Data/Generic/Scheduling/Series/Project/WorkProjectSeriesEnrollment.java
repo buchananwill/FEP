@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Generic.Scheduling.Series.Project;
 
+import com.futuredyme.Data.Generic.Interfaces.IntersectionEntity;
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment;
@@ -15,7 +16,7 @@ import java.util.Set;
 @Table(name = "work_project_series_enrollment"
 )
 @Audited
-public class WorkProjectSeriesEnrollment implements LongIdentifiable {
+public class WorkProjectSeriesEnrollment implements LongIdentifiable, IntersectionEntity<UserRole, WorkProjectSeries> {
     @OneToMany(mappedBy = "workProjectSeriesEnrollment", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkTaskSeriesUnitEnrollment> workTaskSeriesUnitEnrollments = new LinkedHashSet<>();
     @Id
@@ -50,10 +51,10 @@ public class WorkProjectSeriesEnrollment implements LongIdentifiable {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof WorkProjectSeriesEnrollment that)) return false;
-        return Objects.equals(userRole, that.getUserPartyRole()) && Objects.equals(workProjectSeries, that.getServiceProductCycle()) && Objects.equals(fromDate, that.getFromDate());
+        return Objects.equals(userRole, that.getUserRole()) && Objects.equals(workProjectSeries, that.getWorkProjectSeries()) && Objects.equals(fromDate, that.getFromDate());
     }
 
-    public UserRole getUserPartyRole() {
+    public UserRole getUserRole() {
         return userRole;
     }
 
@@ -72,7 +73,7 @@ public class WorkProjectSeriesEnrollment implements LongIdentifiable {
         );
     }
 
-    public WorkProjectSeries getServiceProductCycle() {
+    public WorkProjectSeries getWorkProjectSeries() {
         return workProjectSeries;
     }
 
@@ -106,5 +107,15 @@ public class WorkProjectSeriesEnrollment implements LongIdentifiable {
 
     public Long getId() {
         return id;
+    }
+
+    @Override
+    public UserRole getFirstType() {
+        return getUserRole();
+    }
+
+    @Override
+    public WorkProjectSeries getSecondType() {
+        return getWorkProjectSeries();
     }
 }

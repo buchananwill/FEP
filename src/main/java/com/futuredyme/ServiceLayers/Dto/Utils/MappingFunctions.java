@@ -28,8 +28,8 @@ public class MappingFunctions {
         return organizationGraphBuilder.getExhaustiveGraphDto(organization);
     }
 
-    public static <T extends LongIdentifiable> List<Long> getIds(List<T> elementsWithLongIds) {
-        return elementsWithLongIds.stream().map(LongIdentifiable::getId).distinct().toList();
+    public static <T extends Identifiable<U>, U> List<U> getIds(List<T> elementsWithLongIds) {
+        return elementsWithLongIds.stream().map(Identifiable::getId).distinct().toList();
     }
 
     @NotNull

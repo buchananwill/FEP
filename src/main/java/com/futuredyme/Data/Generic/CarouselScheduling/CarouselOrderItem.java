@@ -1,9 +1,11 @@
 package com.futuredyme.Data.Generic.CarouselScheduling;
 
+import com.futuredyme.Data.Generic.Interfaces.ItemEntity;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import jakarta.persistence.*;
 
 import java.util.Objects;
+import java.util.UUID;
 
 /**
  * ServiceProductCycleOrderItem
@@ -50,7 +52,7 @@ import java.util.Objects;
 })
 
 
-public class CarouselOrderItem {
+public class CarouselOrderItem implements ItemEntity<CarouselOrder, UUID, CarouselOrderItem, WorkProjectSeriesSchema> {
     public static final String CAROUSEL_ORDER_ITEM_GRAPH = "CarouselOrderItem.Graph";
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
@@ -156,5 +158,15 @@ public class CarouselOrderItem {
     @Override
     public int hashCode() {
         return Objects.hash(carouselOrder, workProjectSeriesSchema);
+    }
+
+    @Override
+    public CarouselOrder getFirstType() {
+        return getCarouselOrder();
+    }
+
+    @Override
+    public WorkProjectSeriesSchema getSecondType() {
+        return getWorkProjectSeriesSchema();
     }
 }

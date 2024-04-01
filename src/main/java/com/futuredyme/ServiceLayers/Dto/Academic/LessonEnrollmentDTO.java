@@ -8,7 +8,7 @@ public record LessonEnrollmentDTO(Long id, String lessonCycleId, Long periodId, 
     public static LessonEnrollmentDTO extract(WorkTaskSeriesUnitEnrollment workTaskSeriesUnitEnrollment) {
         return new LessonEnrollmentDTO(
                 workTaskSeriesUnitEnrollment.getId(),
-                workTaskSeriesUnitEnrollment.getServiceProductCycleEnrollment().getServiceProductCycle().getId().toString(),
+                workTaskSeriesUnitEnrollment.getServiceProductCycleEnrollment().getWorkProjectSeries().getId().toString(),
                 workTaskSeriesUnitEnrollment.getCycleSubspan().getId(),
                 workTaskSeriesUnitEnrollment.getUserPartyRole().getId()
         );

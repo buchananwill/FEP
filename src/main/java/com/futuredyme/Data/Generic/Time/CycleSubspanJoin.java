@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Generic.Time;
 
+import com.futuredyme.Data.Generic.Interfaces.IntersectionEntity;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
@@ -78,7 +79,7 @@ import java.util.Objects;
         @UniqueConstraint(name = "uc_cyclesubspanjoin", columnNames = {"cycle_subspan_id", "cycle_subspan_group_id"})
 })
 @Audited
-public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>{
+public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>, IntersectionEntity<CycleSubspanGroup, CycleSubspan> {
     public static final String CYCLE_SUBSPAN_JOINS_GRAPH = "cycleSubspanJoinsGraph";
 
     public void setId(Long id) {
@@ -160,5 +161,15 @@ public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>{
         if (o.equals(this)) return 0;
         if (o.getCycleSubspanGroup().equals(this.cycleSubspanGroup)) return this.getCycleSubspan().compareTo(o.getCycleSubspan());
         else return (this.cycleSubspanGroup.compareTo(o.getCycleSubspanGroup()));
+    }
+
+    @Override
+    public CycleSubspanGroup getFirstType() {
+        return getCycleSubspanGroup();
+    }
+
+    @Override
+    public CycleSubspan getSecondType() {
+        return getCycleSubspan();
     }
 }

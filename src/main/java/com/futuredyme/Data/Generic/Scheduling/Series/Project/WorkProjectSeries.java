@@ -7,7 +7,6 @@ import com.futuredyme.Data.Generic.Calendar.Schedule;
 import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.Data.Generic.Party.PartyProxy;
 import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRole;
-import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeries;
@@ -284,7 +283,7 @@ public class WorkProjectSeries {
     }
 
     public boolean hasEnrolledUser(UserRole person) {
-        return workProjectSeriesEnrollments.stream().anyMatch(serviceProductSeriesEnrollment -> serviceProductSeriesEnrollment.getUserPartyRole().equals(person));
+        return workProjectSeriesEnrollments.stream().anyMatch(serviceProductSeriesEnrollment -> serviceProductSeriesEnrollment.getUserRole().equals(person));
     }
 
     public void addServiceUser(UserRole userRole) {

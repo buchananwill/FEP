@@ -14,7 +14,7 @@ import java.util.Objects;
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 @GenerateZodSchema
-public final class WorkTaskTypeDto implements Serializable, DtoWrapper<WorkTaskType, WorkTaskTypeDto> {
+public final class WorkTaskTypeDto implements Serializable, DtoWrapper<WorkTaskType, WorkTaskTypeDto, Long> {
     @Serial
     private static final long serialVersionUID = 0L;
     private final String name;

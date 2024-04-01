@@ -1,6 +1,7 @@
 package com.futuredyme.Data.Generic.Scheduling.Series.Task;
 
 import com.futuredyme.Data.Generic.Calendar.Schedule;
+import com.futuredyme.Data.Generic.Interfaces.IntersectionEntity;
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
@@ -10,7 +11,7 @@ import org.hibernate.envers.Audited;
 
 import java.util.Objects;
 
-@SuppressWarnings("JpaEntityGraphsInspection")
+//@SuppressWarnings("JpaEntityGraphsInspection")
 @Entity
 @Table(name = "work_task_series_unit_enrollment", uniqueConstraints = {
         @UniqueConstraint(name = "uc_work_task_series_unit_enrollment", columnNames = {"schedule_id", "cycle_subspan_id", "party_id"})
@@ -27,10 +28,10 @@ import java.util.Objects;
         @NamedEntityGraph(
                 name = WorkTaskSeriesUnitEnrollment.WORK_TASK_SERIES_UNIT_GRAPH,
                 attributeNodes = {
-                        @NamedAttributeNode(value = "schedule", subgraph = "schedule.subgraph"),
-                        @NamedAttributeNode(value = "userRole", subgraph = "userPartyRole.subgraph"),
+                        @NamedAttributeNode(value = "schedule"),
+                        @NamedAttributeNode(value = "userRole"),
                         @NamedAttributeNode(value = "workProjectSeriesEnrollment", subgraph = "workProjectSeriesEnrollment.subgraph"),
-                        @NamedAttributeNode(value = "cycleSubspan", subgraph = "cycleSubspan.subgraph")
+                        @NamedAttributeNode(value = "cycleSubspan")
                 },
                 subgraphs = {
                         @NamedSubgraph(
@@ -44,7 +45,7 @@ import java.util.Objects;
         )
 )
 @Audited
-public class WorkTaskSeriesUnitEnrollment {
+public class WorkTaskSeriesUnitEnrollment implements IntersectionEntity<Party, CycleSubspan> {
     public static final String FIND_BY_SCHEDULE_ID_AND_USER_ROLE_PARTY_ID = "WorkTaskSeriesUnitEnrollment.findByScheduleIdAndUserPartyRoleId";
     public static final String WORK_TASK_SERIES_UNIT_GRAPH = "WorkTaskSeriesUnitEnrollment.graph";
     @ManyToOne(cascade = CascadeType.PERSIST, optional = false)
@@ -149,4 +150,13 @@ public class WorkTaskSeriesUnitEnrollment {
         this.id = id;
     }
 
+    @Override
+    public Party getFirstType() {
+        return getParty();
+    }
+
+    @Override
+    public CycleSubspan getSecondType() {
+        return getCycleSubspan();
+    }
 }
