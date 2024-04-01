@@ -18,7 +18,7 @@ import java.util.*;
 public class AssetType implements ClosureNode<AssetType, AssetTypeClosure> {
 
     @Transient
-    private final ClosureManager<AssetType, AssetTypeClosure> closureManager = new ClosureManager<>(this);
+    private final ClosureManager<AssetType, AssetTypeClosure> closureManager = new ClosureManager<>(this, AssetTypeClosure::new);
 
     @Id
     @GeneratedValue
@@ -59,31 +59,36 @@ public class AssetType implements ClosureNode<AssetType, AssetTypeClosure> {
     }
 
     @Override
+    public ClosureManager<AssetType, AssetTypeClosure> getClosureManager() {
+        return closureManager;
+    }
+
+
     public List<AssetTypeClosure> getAllClosures() {
         return closureManager.getAllClosures();
     }
 
-    @Override
+
     public AssetTypeClosure attachToClosure(AssetType parent, int depth) {
         return new AssetTypeClosure(parent, this, depth);
     }
 
-    @Override
+
     public void addClosure(AssetTypeClosure closure) {
         closureManager.addClosure(closure);
     }
 
-    @Override
+
     public void attachToParent(AssetType parent) {
-        closureManager.attachParent(parent);
+        closureManager.attachToParent(parent);
     }
 
-    @Override
+
     public List<AssetTypeClosure> detachFromParents() {
-        return closureManager.detachParents();
+        return closureManager.detachFromParents();
     }
 
-    @Override
+
     public Set<AssetType> getAllNodes() {
         return closureManager.getAllNodes();
     }

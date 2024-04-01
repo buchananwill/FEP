@@ -15,7 +15,7 @@ import java.util.*;
 public class AssetRoleType implements LongIdentifiable, ClosureNode<AssetRoleType, AssetRoleTypeClosure> {
 
     @Transient
-    private final ClosureManager<AssetRoleType, AssetRoleTypeClosure> closureManager = new ClosureManager<>(this);
+    private final ClosureManager<AssetRoleType, AssetRoleTypeClosure> closureManager = new ClosureManager<>(this, AssetRoleTypeClosure::new);
     @Column(unique = true)
     String name = "";
     @OneToMany(mappedBy = "assetRoleType", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
@@ -64,31 +64,36 @@ public class AssetRoleType implements LongIdentifiable, ClosureNode<AssetRoleTyp
     }
 
     @Override
+    public ClosureManager<AssetRoleType, AssetRoleTypeClosure> getClosureManager() {
+        return closureManager;
+    }
+
+
     public List<AssetRoleTypeClosure> getAllClosures() {
         return closureManager.getAllClosures();
     }
 
-    @Override
+
     public AssetRoleTypeClosure attachToClosure(AssetRoleType parent, int depth) {
         return new AssetRoleTypeClosure(parent, this, depth);
     }
 
-    @Override
+
     public void addClosure(AssetRoleTypeClosure closure) {
         closureManager.addClosure(closure);
     }
 
-    @Override
+
     public void attachToParent(AssetRoleType parent) {
-        closureManager.attachParent(parent);
+        closureManager.attachToParent(parent);
     }
 
-    @Override
+
     public List<AssetRoleTypeClosure> detachFromParents() {
-        return closureManager.detachParents();
+        return closureManager.detachFromParents();
     }
 
-    @Override
+
     public Set<AssetRoleType> getAllNodes() {
         return closureManager.getAllNodes();
     }

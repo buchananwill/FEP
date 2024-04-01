@@ -18,7 +18,7 @@ import java.util.*;
 public class Product implements ClosureNode<Product, ProductClosure>, Nameable, SelfSerializing<Product, ProductDto> {
 
     @Transient
-    private final ClosureManager<Product, ProductClosure> closureManager = new ClosureManager<>(this);
+    private final ClosureManager<Product, ProductClosure> closureManager = new ClosureManager<>(this, ProductClosure::new);
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -118,36 +118,41 @@ public class Product implements ClosureNode<Product, ProductClosure>, Nameable, 
         return closuresAsChild;
     }
 
+    @Override
+    public ClosureManager<Product, ProductClosure> getClosureManager() {
+        return closureManager;
+    }
+
     public void setClosuresAsChild(List<ProductClosure> closuresAsChild) {
         this.closuresAsChild = closuresAsChild;
     }
 
-    @Override
+
     public List<ProductClosure> getAllClosures() {
         return closureManager.getAllClosures();
     }
 
-    @Override
+
     public ProductClosure attachToClosure(Product parent, int depth) {
         return new ProductClosure(parent, this, depth);
     }
 
-    @Override
+
     public void addClosure(ProductClosure closure) {
         closureManager.addClosure(closure);
     }
 
-    @Override
+
     public void attachToParent(Product parent) {
-        closureManager.attachParent(parent);
+        closureManager.attachToParent(parent);
     }
 
-    @Override
+
     public List<ProductClosure> detachFromParents() {
-        return closureManager.detachParents();
+        return closureManager.detachFromParents();
     }
 
-    @Override
+
     public Set<Product> getAllNodes() {
         return closureManager.getAllNodes();
     }

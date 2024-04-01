@@ -17,7 +17,7 @@ import java.util.*;
 public class OrganizationType implements ClosureNode<OrganizationType, OrganizationTypeClosure>, SelfSerializing<OrganizationType, OrganizationTypeDto> {
 
     @Transient
-    private final ClosureManager<OrganizationType, OrganizationTypeClosure> closureManager = new ClosureManager<>(this);
+    private final ClosureManager<OrganizationType, OrganizationTypeClosure> closureManager = new ClosureManager<>(this, OrganizationTypeClosure::new);
     @Column(unique = true)
     String name = "";
     @OneToMany(mappedBy = "organizationType", fetch = FetchType.LAZY)
@@ -41,7 +41,7 @@ public class OrganizationType implements ClosureNode<OrganizationType, Organizat
     public OrganizationType(String name, OrganizationType parentType) {
         this.name = name;
         closureManager.addRecursiveRelationship();
-        closureManager.attachParent(parentType);
+        closureManager.attachToParent(parentType);
     }
 
     public List<OrganizationTypeClosure> getClosuresAsParent() {
@@ -53,32 +53,37 @@ public class OrganizationType implements ClosureNode<OrganizationType, Organizat
     }
 
     @Override
+    public ClosureManager<OrganizationType, OrganizationTypeClosure> getClosureManager() {
+        return closureManager;
+    }
+
+
     public List<OrganizationTypeClosure> getAllClosures() {
         return closureManager.getAllClosures();
     }
 
-    @Override
+
     public OrganizationTypeClosure attachToClosure(OrganizationType parent, int depth) {
         return new OrganizationTypeClosure(parent, this, depth);
 
     }
 
-    @Override
+
     public void addClosure(OrganizationTypeClosure closure) {
         closureManager.addClosure(closure);
     }
 
-    @Override
+
     public void attachToParent(OrganizationType parent) {
-        closureManager.attachParent(parent);
+        closureManager.attachToParent(parent);
     }
 
-    @Override
+
     public List<OrganizationTypeClosure> detachFromParents() {
-        return closureManager.detachParents();
+        return closureManager.detachFromParents();
     }
 
-    @Override
+
     public Set<OrganizationType> getAllNodes() {
         return closureManager.getAllNodes();
     }

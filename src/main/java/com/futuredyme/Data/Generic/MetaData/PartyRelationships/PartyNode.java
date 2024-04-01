@@ -16,7 +16,7 @@ import java.util.Set;
 public class PartyNode implements ClosureNode<PartyNode, PartyRelationship> {
 
     @Transient
-    protected final ClosureManager<PartyNode, PartyRelationship> closureManager = new ClosureManager<>(this);
+    protected final ClosureManager<PartyNode, PartyRelationship> closureManager = new ClosureManager<>(this, PartyRelationship::new);
 
 
     @Id
@@ -70,31 +70,36 @@ public class PartyNode implements ClosureNode<PartyNode, PartyRelationship> {
     }
 
     @Override
+    public ClosureManager<PartyNode, PartyRelationship> getClosureManager() {
+        return closureManager;
+    }
+
+
     public List<PartyRelationship> getAllClosures() {
         return closureManager.getAllClosures();
     }
 
-    @Override
+
     public PartyRelationship attachToClosure(PartyNode parent, int depth) {
         return new PartyRelationship(this, parent, depth);
     }
 
-    @Override
+
     public void addClosure(PartyRelationship closure) {
         closureManager.addClosure(closure);
     }
 
-    @Override
+
     public void attachToParent(PartyNode parent) {
-        closureManager.attachParent(parent);
+        closureManager.attachToParent(parent);
     }
 
-    @Override
+
     public List<PartyRelationship> detachFromParents() {
-        return closureManager.detachParents();
+        return closureManager.detachFromParents();
     }
 
-    @Override
+
     public Set<PartyNode> getAllNodes() {
         return closureManager.getAllNodes();
     }

@@ -19,7 +19,7 @@ public class Organization extends Party implements ClosureNode<Organization, Org
 
     public static final String ORGANIZATION = "Organization";
     @Transient
-    private final ClosureManager<Organization, OrganizationRelationship> closureManager = new ClosureManager<>(this);
+    private final ClosureManager<Organization, OrganizationRelationship> closureManager = new ClosureManager<>(this, OrganizationRelationship::new);
     @Basic
     @Column(unique = true)
     private String name;
@@ -70,31 +70,34 @@ public class Organization extends Party implements ClosureNode<Organization, Org
     }
 
     @Override
+    public ClosureManager<Organization, OrganizationRelationship> getClosureManager() {
+        return closureManager;
+    }
+
+
     public List<OrganizationRelationship> getAllClosures() {
         return closureManager.getAllClosures();
     }
 
-    @Override
-    public OrganizationRelationship attachToClosure(Organization parent, int depth) {
-        return new OrganizationRelationship(parent, this, depth);
-    }
 
-    @Override
+
+
+
     public void addClosure(OrganizationRelationship closure) {
         closureManager.addClosure(closure);
     }
 
-    @Override
+
     public void attachToParent(Organization parent) {
-        closureManager.attachParent(parent);
+        closureManager.attachToParent(parent);
     }
 
-    @Override
+
     public List<OrganizationRelationship> detachFromParents() {
-        return closureManager.detachParents();
+        return closureManager.detachFromParents();
     }
 
-    @Override
+
     public Set<Organization> getAllNodes() {
         return closureManager.getAllNodes();
     }

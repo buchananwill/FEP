@@ -15,7 +15,7 @@ import java.util.*;
 public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderRoleTypeClosure>, Nameable {
 
     @Transient
-    private final ClosureManager<ProviderRoleType, ProviderRoleTypeClosure> closureManager;
+    private final ClosureManager<ProviderRoleType, ProviderRoleTypeClosure> closureManager = new ClosureManager<>(this, ProviderRoleTypeClosure::new);
 
     @Column(name = "name", nullable = false, unique = true)
     private String name;
@@ -43,12 +43,10 @@ public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderR
      * HIBERNATE ONLY
      * */
     protected ProviderRoleType() {
-        closureManager = new ClosureManager<>(this);
     }
 
     public ProviderRoleType(String name) {
         this.name = name;
-        closureManager = new ClosureManager<>(this);
         closureManager.addRecursiveRelationship();
     }
 
@@ -63,31 +61,36 @@ public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderR
     }
 
     @Override
+    public ClosureManager<ProviderRoleType, ProviderRoleTypeClosure> getClosureManager() {
+        return closureManager;
+    }
+
+
     public List<ProviderRoleTypeClosure> getAllClosures() {
         return closureManager.getAllClosures();
     }
 
-    @Override
+
     public ProviderRoleTypeClosure attachToClosure(ProviderRoleType parent, int depth) {
         return new ProviderRoleTypeClosure(parent, this, depth);
     }
 
-    @Override
+
     public void addClosure(ProviderRoleTypeClosure closure) {
         closureManager.addClosure(closure);
     }
 
-    @Override
+
     public void attachToParent(ProviderRoleType parent) {
-        closureManager.attachParent(parent);
+        closureManager.attachToParent(parent);
     }
 
-    @Override
+
     public List<ProviderRoleTypeClosure> detachFromParents() {
-        return closureManager.detachParents();
+        return closureManager.detachFromParents();
     }
 
-    @Override
+
     public Set<ProviderRoleType> getAllNodes() {
         return closureManager.getAllNodes();
     }

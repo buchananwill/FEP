@@ -75,7 +75,7 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
 
     public static final String WORK_TASK_TYPE = "workTaskType";
     @Transient
-    private final ClosureManager<WorkTaskType, WorkTaskTypeClosure> closureManager = new ClosureManager<>(this);
+    private final ClosureManager<WorkTaskType, WorkTaskTypeClosure> closureManager = new ClosureManager<>(this, WorkTaskTypeClosure::new);
 
     @Basic
     @Column(name = "name", unique = true)
@@ -251,31 +251,36 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
     }
 
     @Override
+    public ClosureManager<WorkTaskType, WorkTaskTypeClosure> getClosureManager() {
+        return closureManager;
+    }
+
+
     public List<WorkTaskTypeClosure> getAllClosures() {
         return closureManager.getAllClosures();
     }
 
-    @Override
+
     public WorkTaskTypeClosure attachToClosure(WorkTaskType parent, int depth) {
         return new WorkTaskTypeClosure(parent, this, depth);
     }
 
-        @Override
+
     public void addClosure(WorkTaskTypeClosure closure) {
         closureManager.addClosure(closure);
     }
 
-    @Override
+
     public void attachToParent(WorkTaskType parent) {
-        closureManager.attachParent(parent);
+        closureManager.attachToParent(parent);
     }
 
-    @Override
+
     public List<WorkTaskTypeClosure> detachFromParents() {
-        return closureManager.detachParents();
+        return closureManager.detachFromParents();
     }
 
-    @Override
+
     public Set<WorkTaskType> getAllNodes() {
         return closureManager.getAllNodes();
     }

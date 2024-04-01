@@ -27,7 +27,7 @@ import java.util.*;
 public class Asset implements ClosureNode<Asset, AssetClosure>, SelfSerializing<Asset, AssetDto> {
 
     @Transient
-    ClosureManager<Asset, AssetClosure> closureManager = new ClosureManager<>(this);
+    private final ClosureManager<Asset, AssetClosure> closureManager = new ClosureManager<>(this, AssetClosure::new);
     @Id
     @GeneratedValue
     private Long id;
@@ -96,31 +96,31 @@ public class Asset implements ClosureNode<Asset, AssetClosure>, SelfSerializing<
     }
 
     @Override
+    public ClosureManager<Asset, AssetClosure> getClosureManager() {
+        return this.closureManager;
+    }
+
+
     public List<AssetClosure> getAllClosures() {
         return closureManager.getAllClosures();
     }
 
-    @Override
-    public AssetClosure attachToClosure(Asset parent, int depth) {
-        return new AssetClosure(parent, this, depth);
-    }
 
-    @Override
     public void addClosure(@NotNull AssetClosure closure) {
         closureManager.addClosure(closure);
     }
 
-    @Override
+
     public void attachToParent(Asset parent) {
-        closureManager.attachParent(parent);
+        closureManager.attachToParent(parent);
     }
 
-    @Override
+
     public List<AssetClosure> detachFromParents() {
-        return closureManager.detachParents();
+        return closureManager.detachFromParents();
     }
 
-    @Override
+
     public Set<Asset> getAllNodes() {
         return closureManager.getAllNodes();
     }

@@ -53,7 +53,7 @@ public class ClosureManagerWithGraph<N extends ClosureNodeWithGraph<N, C, G>, C 
     }
 
     @Override
-    public List<C> detachParents() {
+    public List<C> detachFromParents() {
         return getChild().getClosuresAsChild().stream().filter(c -> !c.getParent().equals(getChild()))
                 .toList()
                 .stream()

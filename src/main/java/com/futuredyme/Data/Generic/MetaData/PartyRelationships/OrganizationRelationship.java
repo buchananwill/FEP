@@ -33,7 +33,7 @@ public class OrganizationRelationship implements Closure<Organization, Organizat
     @JoinColumn(name = "child_id", nullable = false)
     private Organization child;
 
-    protected OrganizationRelationship() {
+    public OrganizationRelationship() {
     }
 
     @Override

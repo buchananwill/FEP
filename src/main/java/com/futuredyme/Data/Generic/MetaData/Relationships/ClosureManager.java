@@ -4,15 +4,26 @@ import com.futuredyme.Data.Generic.MetaData.CircularHierarchyException;
 
 import java.util.*;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
-public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>> {
+public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>> implements ClosureManagerInterface<N, C>{
     private final N child;
+    private final Supplier<C> closureConstructor;
     private boolean pathCompression = true;
 
-    public ClosureManager(N child) {
+    public ClosureManager(N child, Supplier<C> closureConstructor) {
         this.child = child;
+        this.closureConstructor = closureConstructor;
+    }
 
+
+    private C attachToClosure(N parent, int depth) {
+        C c = closureConstructor.get();
+        c.setParent(parent);
+        c.setChild(child);
+        c.setDepth(depth);
+        return c;
     }
 
     public boolean isPathCompression() {
@@ -24,8 +35,8 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
     }
 
     public void addRecursiveRelationship() {
-        C closure = child.attachToClosure(child, 0);
-        addClosure(closure);
+        C c = this.attachToClosure(child, 0);
+        addClosure(c);
     }
 
     public void addClosure(C closure) {
@@ -54,7 +65,8 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
         return closures;
     }
 
-    public void attachParent(N parent) {
+    @Override
+    public void attachToParent(N parent) {
         if (child.getClosuresAsChild().stream().anyMatch(c -> c.getDepth()<=1 && c.getParent().equals(parent))) return; // If the parent is already directly attached, do nothing.
         List<C> proposedHierarchy = parent.getClosuresAsChild();
         validateNewClosures(proposedHierarchy);
@@ -87,12 +99,12 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
                     closureOrNull.setDepth(depthCounter);
                 } else {
                     // Or cache a new closure until the hierarchy is loop-free
-                    newClosures.add(child.attachToClosure(parent, depthCounter));
+                    newClosures.add(this.attachToClosure(parent, depthCounter));
                 }
             }
 
         }
-        newClosures.forEach(child::addClosure);
+        newClosures.forEach(this::addClosure);
     }
 
     protected void propagateClosuresToChildren(List<C> closuresAsParent, List<C> proposedHierarchy) {
@@ -112,12 +124,12 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
                     int updatedPath = pathCompression ? Math.min(childDepthOffset, currentDepth) : Math.max(childDepthOffset, currentDepth);
                     closureOrNull.setDepth(updatedPath);
                 } else {
-                newClosures.add(tClosure.getChild().attachToClosure(closure.getParent(), childDepthOffset));
+                newClosures.add(tClosure.getChild().getClosureManager().attachToClosure(closure.getParent(), childDepthOffset));
 
                 }
 
             }
-            newClosures.forEach(childOfChild::addClosure);
+            newClosures.forEach(closure -> childOfChild.getClosureManager().addClosure(closure));
         }
     }
 
@@ -133,7 +145,8 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
      * Removal must be handled by persistence layer.
      * !TODO method for detaching from a specific parent.
      * */
-    public List<C> detachParents() {
+    @Override
+    public List<C> detachFromParents() {
         List<C> closuresAsChild = child.getClosuresAsChild();
         List<C> childNotToSelf = closuresAsChild.stream().filter(c -> !c.getParent().equals(child)).toList();
         Set<N> erstwhileParents = childNotToSelf.stream().map(Closure::getParent).collect(Collectors.toSet());
@@ -154,7 +167,7 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
             collect.add(this.child);
             return collect;
         } else {
-            return closuresAsChild.stream().filter(c -> c.getParent().getClosuresAsChild().size()==1).map(Closure::getParent).map(ClosureNode::getAllNodes).flatMap(Set::stream).collect(Collectors.toSet());
+            return closuresAsChild.stream().filter(c -> c.getParent().getClosuresAsChild().size()==1).map(Closure::getParent).map(ClosureNode::getClosureManager).map(ClosureManagerInterface::getAllNodes).flatMap(Set::stream).collect(Collectors.toSet());
         }
     }
 
