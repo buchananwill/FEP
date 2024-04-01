@@ -8,7 +8,7 @@ import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDoma
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.Validation.InteractionBasedValidation;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
-import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
+import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
 import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;

@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.Dto.Generic;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
+import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
 import org.javatozod.GenerateZodSchema;
 

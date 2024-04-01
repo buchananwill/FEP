@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.Dto.Academic;
 
-import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
+import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Utils.StringUtils;
 import org.jetbrains.annotations.NotNull;
 

@@ -2,7 +2,7 @@ package com.futuredyme.Data.Generic.Roles.Asset;
 
 import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.Physical.Asset.Asset;
-import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
+import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.ServiceLayers.Dto.Generic.AssetRoleWorkTaskSuitabilityDto;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;

@@ -1,4 +1,4 @@
-package com.futuredyme.Data.Generic.Scheduling.Work.Tasks;
+package com.futuredyme.Data.Generic.Scheduling.Work.Type;
 
 import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;

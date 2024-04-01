@@ -26,7 +26,7 @@ import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnit;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
+import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
 import com.futuredyme.ServiceLayers.Database.Utils;
 import org.hibernate.Session;
@@ -484,17 +484,17 @@ public class Find {
                 .getResultList();
     }
 
-    public static List<RoleAvailability> findProviderAvailabilitiesFromProviderRoleSet(Session session, Set<ProviderRole> providerRoleSet) {
-        return session.createSelectionQuery("from RoleAvailability pa " +
-                        "where pa.providerRole in :providerRole", RoleAvailability.class)
+    public static List<ProviderRoleAvailability> findProviderAvailabilitiesFromProviderRoleSet(Session session, Set<ProviderRole> providerRoleSet) {
+        return session.createSelectionQuery("from ProviderRoleAvailability pa " +
+                        "where pa.providerRole in :providerRole", ProviderRoleAvailability.class)
                 .setParameter("providerRole", providerRoleSet)
                 .getResultList();
     }
 
 
-    public static List<RoleAvailability> findProviderAvailabilitiesFromProviderRoleId(Session session, Integer providerRoleId) {
-        return session.createSelectionQuery("from RoleAvailability pa " +
-                        "where pa.providerRole.id = :id", RoleAvailability.class)
+    public static List<ProviderRoleAvailability> findProviderAvailabilitiesFromProviderRoleId(Session session, Integer providerRoleId) {
+        return session.createSelectionQuery("from ProviderRoleAvailability pa " +
+                        "where pa.providerRole.id = :id", ProviderRoleAvailability.class)
                 .setParameter("id", providerRoleId)
                 .getResultList();
     }
@@ -507,9 +507,9 @@ public class Find {
                 .getResultList();
     }
 
-    public static List<RoleAvailability> findProviderAvailabilitiesFromProviderRoleIdSet(Session session, Set<Long> integers) {
-        return session.createSelectionQuery("from RoleAvailability pr " +
-                "where providerRole.id in :idSet", RoleAvailability.class)
+    public static List<ProviderRoleAvailability> findProviderAvailabilitiesFromProviderRoleIdSet(Session session, Set<Long> integers) {
+        return session.createSelectionQuery("from ProviderRoleAvailability pr " +
+                "where providerRole.id in :idSet", ProviderRoleAvailability.class)
                 .setParameter("idSet", integers)
                 .getResultList();
     }

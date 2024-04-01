@@ -42,6 +42,8 @@ import com.futuredyme.Data.Generic.Scheduling.Work.Projects.TaskSequenceSchema;
 import com.futuredyme.Data.Generic.Scheduling.Work.Projects.TaskSequenceSchemaItem;
 import com.futuredyme.Data.Generic.Scheduling.Work.Projects.WorkProject;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.*;
+import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskTypeClosure;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
@@ -117,7 +119,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(ProviderRole.class)
                 .addAnnotatedClass(ProviderRoleType.class)
                 .addAnnotatedClass(ProviderRoleTypeClosure.class)
-                .addAnnotatedClass(RoleAvailability.class)
+                .addAnnotatedClass(ProviderRoleAvailability.class)
                 .addAnnotatedClass(Product.class)
                 .addAnnotatedClass(ProductClosure.class)
                 .addAnnotatedClass(ProductType.class)

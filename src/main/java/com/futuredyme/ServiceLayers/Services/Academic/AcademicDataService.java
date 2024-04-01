@@ -4,7 +4,7 @@ import com.futuredyme.Data.Generic.Party.Person;
 import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
+import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
 
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;

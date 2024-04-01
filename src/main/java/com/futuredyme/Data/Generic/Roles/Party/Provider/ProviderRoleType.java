@@ -3,6 +3,7 @@ package com.futuredyme.Data.Generic.Roles.Party.Provider;
 import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
+import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskTypeProviderRoleTypeRequirement;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -34,6 +35,9 @@ public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderR
 
     @OneToMany(mappedBy = "providerRoleType", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ProviderRoleTypeWorkTaskTypeSuitability> workTaskTypeProviderRoleTypeSuitabilities = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "providerRoleType", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<WorkTaskTypeProviderRoleTypeRequirement> workTaskTypeProviderRoleTypeRequirements = new LinkedHashSet<>();
 
     /**
      * HIBERNATE ONLY
@@ -107,6 +111,14 @@ public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderR
 
     @OneToMany(mappedBy = "providerRoleType")
     private Collection<ProviderRole> providerRoles;
+
+    public Set<WorkTaskTypeProviderRoleTypeRequirement> getWorkTaskTypeProviderRoleTypeRequirements() {
+        return workTaskTypeProviderRoleTypeRequirements;
+    }
+
+    public void setWorkTaskTypeProviderRoleTypeRequirements(Set<WorkTaskTypeProviderRoleTypeRequirement> workTaskTypeProviderRoleTypeRequirements) {
+        this.workTaskTypeProviderRoleTypeRequirements = workTaskTypeProviderRoleTypeRequirements;
+    }
 
     public Set<ProviderRoleTypeWorkTaskTypeSuitability> getWorkTaskTypeProviderRoleTypeSuitabilities() {
         return workTaskTypeProviderRoleTypeSuitabilities;

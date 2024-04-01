@@ -11,7 +11,7 @@ import com.futuredyme.ServiceLayers.Dto.Utils.IntersectionTableDtoBuilder;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.Data.Generic.Roles.AvailabilityCode;
 import com.futuredyme.Data.Generic.Roles.Party.*;
-import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
+import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import com.futuredyme.Data.Generic.Time.CycleSubspanRepository;
@@ -91,7 +91,7 @@ public class ProviderRoleService {
 
     @Transactional
     public List<ProviderAvailabilityDto> getProviderAvailability(Long teacherId) {
-        List<RoleAvailability> providerAvailabilitiesFromProviderRoleId = providerAvailabilityRepository.findProviderAvailabilitiesByProviderRole_Id(teacherId);
+        List<ProviderRoleAvailability> providerAvailabilitiesFromProviderRoleId = providerAvailabilityRepository.findProviderAvailabilitiesByProviderRole_Id(teacherId);
         return providerAvailabilitiesFromProviderRoleId.stream().map(ProviderAvailabilityDto::extract).toList();
 
     }
@@ -118,16 +118,16 @@ public class ProviderRoleService {
                         cs -> cs
                 ));
 
-                List<RoleAvailability> providerAvailabilitiesFromProviderRoleIdSet = providerAvailabilityRepository.findByProviderRole_IdIn(roleIdDtoListMap.keySet());
-                Map<Long, List<RoleAvailability>> providerRoleListMap = providerAvailabilitiesFromProviderRoleIdSet.stream().collect(Collectors.groupingBy(providerAvailability -> providerAvailability.getProviderRole().getId()));
-                List<RoleAvailability> toPersist = new ArrayList<>();
+                List<ProviderRoleAvailability> providerAvailabilitiesFromProviderRoleIdSet = providerAvailabilityRepository.findByProviderRole_IdIn(roleIdDtoListMap.keySet());
+                Map<Long, List<ProviderRoleAvailability>> providerRoleListMap = providerAvailabilitiesFromProviderRoleIdSet.stream().collect(Collectors.groupingBy(providerAvailability -> providerAvailability.getProviderRole().getId()));
+                List<ProviderRoleAvailability> toPersist = new ArrayList<>();
                 for (Long integer : roleIdDtoListMap.keySet()) {
                     ProviderRole providerRole = idToRoleMap.get(integer);
-                    List<RoleAvailability> providerAvailabilities = providerRoleListMap.get(integer);
+                    List<ProviderRoleAvailability> providerAvailabilities = providerRoleListMap.get(integer);
                     if (providerAvailabilities == null)
                         providerAvailabilities = new ArrayList<>();
                     List<ProviderAvailabilityDto> providerAvailabilityDtos = roleIdDtoListMap.get(integer);
-                    Map<Long, RoleAvailability> cycleSubspanIdToAvailabilityMap = providerAvailabilities.stream().collect(Collectors.toMap(
+                    Map<Long, ProviderRoleAvailability> cycleSubspanIdToAvailabilityMap = providerAvailabilities.stream().collect(Collectors.toMap(
                             providerAvailability -> providerAvailability.getCycleSubspan().getId(),
                             providerAvailability -> providerAvailability
                     ));
@@ -137,15 +137,15 @@ public class ProviderRoleService {
                         Long cycleSubspanId = providerAvailabilityDto.cycleSubspanDto().id();
                         if (!cycleSubspanIdToAvailabilityMap.containsKey(cycleSubspanId)) {
                             CycleSubspan cycleSubspan = idToCycleSubspanMap.get(cycleSubspanId);
-                            toPersist.add(new RoleAvailability(
+                            toPersist.add(new ProviderRoleAvailability(
                                     providerRole,
                                     cycleSubspan,
                                     AvailabilityCode.values()[providerAvailabilityDto.availabilityCode()]
                             ));
                             change = true;
                         } else {
-                            RoleAvailability roleAvailability = cycleSubspanIdToAvailabilityMap.get(cycleSubspanId);
-                            boolean nextChange = roleAvailability.setAvailabilityCode(AvailabilityCode.values()[providerAvailabilityDto.availabilityCode()]);
+                            ProviderRoleAvailability providerRoleAvailability = cycleSubspanIdToAvailabilityMap.get(cycleSubspanId);
+                            boolean nextChange = providerRoleAvailability.setAvailabilityCode(AvailabilityCode.values()[providerAvailabilityDto.availabilityCode()]);
                             change = change || nextChange;
                         }
                     }
@@ -232,8 +232,8 @@ public class ProviderRoleService {
                 definedParty.getWorkTaskTypeProviderRoleTypeSuitabilities().addAll(providerRoleTypeWorkTaskTypeSuitabilityList);
 
                 workTaskCompetencyRepository.saveAll(providerRoleTypeWorkTaskTypeSuitabilityList);
-                List<RoleAvailability> roleAvailabilityList = cycleSubspanRepository.findAll().stream().map(cs -> new RoleAvailability(providerRole, cs, AvailabilityCode.FALSE)).toList();
-                providerAvailabilityRepository.saveAllAndFlush(roleAvailabilityList);
+                List<ProviderRoleAvailability> providerRoleAvailabilityList = cycleSubspanRepository.findAll().stream().map(cs -> new ProviderRoleAvailability(providerRole, cs, AvailabilityCode.FALSE)).toList();
+                providerAvailabilityRepository.saveAllAndFlush(providerRoleAvailabilityList);
 
 
                 return ProviderRoleDto.extract(providerRole);

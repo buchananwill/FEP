@@ -2,7 +2,7 @@ package com.futuredyme.Data.Domain.EducationScheduling.Carousel;
 
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.Builder;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
+import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
 
 import java.util.List;
 

@@ -6,8 +6,8 @@ import com.futuredyme.Data.Domain.EducationScheduling.Carousel.Matrix.GraphAffin
 import com.futuredyme.Data.Generic.CarouselScheduling.*;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
-import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskTypeClosure;
+import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskTypeClosure;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.ServiceLayers.Hibernate.Find;

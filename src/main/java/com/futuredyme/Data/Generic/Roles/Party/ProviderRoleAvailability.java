@@ -12,7 +12,7 @@ import org.hibernate.envers.Audited;
         @UniqueConstraint(name = "uc_provider_availability", columnNames = {"party_id", "cycle_subspan_id"})
 })
 @Audited
-public class RoleAvailability {
+public class ProviderRoleAvailability {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -34,10 +34,10 @@ public class RoleAvailability {
     /**
      * Hibernate ONLY
      * */
-    protected RoleAvailability() {
+    protected ProviderRoleAvailability() {
     }
 
-    public RoleAvailability(ProviderRole providerRole, CycleSubspan cycleSubspan, AvailabilityCode availabilityCode) {
+    public ProviderRoleAvailability(ProviderRole providerRole, CycleSubspan cycleSubspan, AvailabilityCode availabilityCode) {
         this.providerRole = providerRole;
         this.cycleSubspan = cycleSubspan;
         this.availabilityCode = availabilityCode;

@@ -1,7 +1,7 @@
 package com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.Validation;
 
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
-import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
+import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
 import jakarta.persistence.*;
 
 import java.util.*;

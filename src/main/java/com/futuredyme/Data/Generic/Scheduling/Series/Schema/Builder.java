@@ -1,7 +1,7 @@
 package com.futuredyme.Data.Generic.Scheduling.Series.Schema;
 
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
+import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;

@@ -2,7 +2,7 @@ package com.futuredyme.Data.Generic.Roles.Party.Provider;
 
 import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.Party.Party;
-import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
+import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.ServiceLayers.Dto.Generic.WorkTaskCompetencyDto;
 import jakarta.persistence.*;

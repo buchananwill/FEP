@@ -6,7 +6,7 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Data.Generic.Calendar.Event;
 import com.futuredyme.Data.Generic.Calendar.EventAttendance;
-import com.futuredyme.Data.Generic.Roles.Party.RoleAvailability;
+import com.futuredyme.Data.Generic.Roles.Party.ProviderRoleAvailability;
 import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Data.Generic.Time.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Calendar.Schedule;
@@ -28,13 +28,13 @@ public class WorkshopTime implements WorkerGrouping<WorkshopProjectBuilder, Work
     private final Set<Worker<WorkshopProjectBuilder, WorkshopTime>> workerSet = new HashSet<>();
     private final EventAttendance eventAttendance;
 
-    public WorkshopTime(Schedule schedule, ProviderRoleTypeWorkTaskTypeSuitability providerRoleTypeWorkTaskTypeSuitability, CycleSubspanGroup cycleSubspanGroup, List<RoleAvailability> roleAvailabilityList) {
+    public WorkshopTime(Schedule schedule, ProviderRoleTypeWorkTaskTypeSuitability providerRoleTypeWorkTaskTypeSuitability, CycleSubspanGroup cycleSubspanGroup, List<ProviderRoleAvailability> providerRoleAvailabilityList) {
         this.schedule = schedule;
         this.providerRoleTypeWorkTaskTypeSuitability = providerRoleTypeWorkTaskTypeSuitability;
         this.cycleSubspanGroup = cycleSubspanGroup;
         event = new Event(schedule, cycleSubspanGroup);
         eventAttendance = new EventAttendance(event, providerRoleTypeWorkTaskTypeSuitability.getParty());
-        roleAvailabilityList.stream().map(WorkshopTimeUnit::new).forEach(workerSet::add);
+        providerRoleAvailabilityList.stream().map(WorkshopTimeUnit::new).forEach(workerSet::add);
     }
 
     public Schedule getSchedule() {

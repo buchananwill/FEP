@@ -4,7 +4,7 @@ import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyNode;
 import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
-import com.futuredyme.Data.Generic.Roles.Party.RoleAvailability;
+import com.futuredyme.Data.Generic.Roles.Party.ProviderRoleAvailability;
 import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnit;
@@ -35,7 +35,7 @@ public abstract class Party implements Nameable, LongIdentifiable {
     @OneToMany(mappedBy = "party", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private Collection<ProviderRole> providerRoles = new ArrayList<>();
     @OneToMany(mappedBy = "party", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
-    private Collection<RoleAvailability> roleAvailability = new ArrayList<>();
+    private Collection<ProviderRoleAvailability> providerRoleAvailability = new ArrayList<>();
 
     @OneToMany(mappedBy = "party", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ProviderRoleTypeWorkTaskTypeSuitability> workTaskTypeProviderRoleTypeSuitabilities = new LinkedHashSet<>();
@@ -91,11 +91,11 @@ public abstract class Party implements Nameable, LongIdentifiable {
         return providerRoles;
     }
 
-    public Collection<RoleAvailability> getProviderAvailabilities() {
-        return roleAvailability;
+    public Collection<ProviderRoleAvailability> getProviderAvailabilities() {
+        return providerRoleAvailability;
     }
 
-    public void setProviderAvailability(Collection<RoleAvailability> roleAvailability) {
-        this.roleAvailability = roleAvailability;
+    public void setProviderAvailability(Collection<ProviderRoleAvailability> providerRoleAvailability) {
+        this.providerRoleAvailability = providerRoleAvailability;
     }
 }

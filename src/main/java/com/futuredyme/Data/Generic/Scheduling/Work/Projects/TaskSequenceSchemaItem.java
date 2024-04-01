@@ -1,6 +1,6 @@
 package com.futuredyme.Data.Generic.Scheduling.Work.Projects;
 
-import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTaskType;
+import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 

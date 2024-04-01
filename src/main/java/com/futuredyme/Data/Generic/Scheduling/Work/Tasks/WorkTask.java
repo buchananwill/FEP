@@ -6,6 +6,7 @@ import com.futuredyme.Data.Generic.Calendar.EventReason;
 import com.futuredyme.Data.Generic.Roles.Party.Role;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Work.Projects.WorkProject;
+import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 

@@ -74,6 +74,7 @@ public class UserRole extends Role implements PartyRole<UserRole> {
         super.setName(name);
     }
 
+    @Override
     public Party getParty() {
         return this.party;
     }

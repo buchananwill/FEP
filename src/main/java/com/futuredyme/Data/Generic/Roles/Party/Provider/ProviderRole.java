@@ -5,7 +5,7 @@ import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelations
 import com.futuredyme.Data.Generic.Calendar.Calendar;
 import com.futuredyme.Data.Generic.Roles.Party.PartyRole;
 import com.futuredyme.Data.Generic.Roles.Party.Role;
-import com.futuredyme.Data.Generic.Roles.Party.RoleAvailability;
+import com.futuredyme.Data.Generic.Roles.Party.ProviderRoleAvailability;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
 import jakarta.persistence.*;
@@ -50,7 +50,7 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole> {
     @OneToMany(mappedBy = "providerRole")
     private Collection<WorkTaskSeries> workTaskSeries = new ArrayList<>();
     @OneToMany(mappedBy = "providerRole", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Collection<RoleAvailability> roleAvailability = new ArrayList<>();
+    private Collection<ProviderRoleAvailability> providerRoleAvailability = new ArrayList<>();
 
     @ManyToOne
     @JoinColumn(name = "provider_role_type_id")
@@ -137,11 +137,11 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole> {
         this.workTaskSeries = workTaskSeries;
     }
 
-    public Collection<RoleAvailability> getProviderAvailabilities() {
-        return roleAvailability;
+    public Collection<ProviderRoleAvailability> getProviderAvailabilities() {
+        return providerRoleAvailability;
     }
 
-    public void setProviderAvailability(Collection<RoleAvailability> roleAvailability) {
-        this.roleAvailability = roleAvailability;
+    public void setProviderAvailability(Collection<ProviderRoleAvailability> providerRoleAvailability) {
+        this.providerRoleAvailability = providerRoleAvailability;
     }
 }
