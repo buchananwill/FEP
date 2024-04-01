@@ -11,7 +11,7 @@ import java.util.Objects;
  * DTO for {@link Product}
  */
 @GenerateZodSchema
-public class ProductDto implements Serializable, DtoWrapper<Product, ProductDto> {
+public class ProductDto implements Serializable, DtoWrapper<Product, ProductDto, Long> {
     private final Long id;
     private final Integer quantityInStock;
     private final String productCode;

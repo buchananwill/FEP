@@ -13,7 +13,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W>, C extends Closure<N, C>, W extends DtoWrapper<N, W>> {
+public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W, Long>, C extends Closure<N, C>, W extends DtoWrapper<N, W, Long>> {
 
         private final JpaRepository<C, Long> closureRepository;
 
@@ -128,7 +128,7 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W>
 
     }
 
-    public static <N extends ClosureNode<N, C> & SelfSerializing<N, W>, C extends Closure<N, C>, W extends DtoWrapper<N, W>> void removeClosuresFromNodeLists(Set<C> setOfClosuresForDeletion) {
+    public static <N extends ClosureNode<N, C> & SelfSerializing<N, W, Long>, C extends Closure<N, C>, W extends DtoWrapper<N, W, Long>> void removeClosuresFromNodeLists(Set<C> setOfClosuresForDeletion) {
         for (C c : setOfClosuresForDeletion) {
             c.getChild().getClosuresAsChild().remove(c);
             c.getParent().getClosuresAsParent().remove(c);

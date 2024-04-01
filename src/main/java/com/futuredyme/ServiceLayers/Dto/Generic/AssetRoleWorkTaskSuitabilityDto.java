@@ -12,7 +12,7 @@ import java.util.Objects;
  * DTO for {@link AssetRoleTypeWorkTaskTypeSuitability}
  */
 @GenerateZodSchema
-public class AssetRoleWorkTaskSuitabilityDto implements Serializable, LongIdentifiable, DtoWrapper<AssetRoleTypeWorkTaskTypeSuitability, AssetRoleWorkTaskSuitabilityDto> {
+public class AssetRoleWorkTaskSuitabilityDto implements Serializable, LongIdentifiable, DtoWrapper<AssetRoleTypeWorkTaskTypeSuitability, AssetRoleWorkTaskSuitabilityDto, Long> {
     private final Long id;
     private final Float rating;
     private final String assetRoleTypeName;

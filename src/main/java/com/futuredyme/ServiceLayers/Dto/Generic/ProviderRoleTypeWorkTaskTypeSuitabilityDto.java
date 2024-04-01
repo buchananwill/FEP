@@ -18,7 +18,7 @@ public record ProviderRoleTypeWorkTaskTypeSuitabilityDto(
 
         String workTaskType,
         Long workTaskTypeId
-) implements Serializable, LongIdentifiable, DtoWrapper<ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleTypeWorkTaskTypeSuitabilityDto> {
+) implements Serializable, LongIdentifiable, DtoWrapper<ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleTypeWorkTaskTypeSuitabilityDto, Long> {
     public ProviderRoleTypeWorkTaskTypeSuitabilityDto(Long id, Float rating, Long partyId, String workTaskType, Long workTaskTypeId) {
         this.id = id;
         this.rating = rating;

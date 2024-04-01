@@ -12,7 +12,7 @@ import java.util.Objects;
  * DTO for {@link Organization}
  */
 @GenerateZodSchema
-public class OrganizationDto implements Serializable, DtoWrapper<Organization, OrganizationDto> {
+public class OrganizationDto implements Serializable, DtoWrapper<Organization, OrganizationDto, Long> {
     private final Long id;
     private final String name;
     private final OrganizationTypeDto organizationType;

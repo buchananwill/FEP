@@ -18,7 +18,7 @@ import java.util.Optional;
  */
 @GenerateZodSchema
 public record AssetDto(Long id, String name, Long assetTypeId, String assetTypeName, boolean assetTypeIsMoveable,
-                       Long ownerId, Integer distanceFromRoot) implements Serializable, DtoWrapper<Asset, AssetDto> {
+                       Long ownerId, Integer distanceFromRoot) implements Serializable, DtoWrapper<Asset, AssetDto, Long> {
 
     @Override
     public String toString() {

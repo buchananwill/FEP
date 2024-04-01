@@ -15,7 +15,7 @@ import java.util.*;
 @Table(name = "organization")
 @Inheritance(strategy = InheritanceType.JOINED)
 @Audited
-public class Organization extends Party implements ClosureNode<Organization, OrganizationRelationship>, SelfSerializing<Organization, OrganizationDto> {
+public class Organization extends Party implements ClosureNode<Organization, OrganizationRelationship>, SelfSerializing<Organization, OrganizationDto, Long> {
 
     public static final String ORGANIZATION = "Organization";
     @Transient

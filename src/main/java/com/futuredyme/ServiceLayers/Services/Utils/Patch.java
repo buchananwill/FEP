@@ -1,0 +1,31 @@
+package com.futuredyme.ServiceLayers.Services.Utils;
+
+import com.futuredyme.Data.Generic.Interfaces.Identifiable;
+import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
+import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.ServiceLayers.Dto.Utils.MappingFunctions;
+import org.jetbrains.annotations.NotNull;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Map;
+import java.util.Set;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
+
+public class Patch {
+    public static <S extends SelfSerializing<S, U, T>, T, U extends DtoWrapper<S, U, T>, V extends Identifiable<W>, W> void setFieldFromIdReference(
+            Set<W> referencedEntities,
+            Set<S> entitiesNeedingReferenceUpdate,
+            @NotNull Map<T, U> idToDtoMap,
+            JpaRepository<V, W> vwJpaRepository,
+            Function<U, W> referenceIdAccessor,
+            BiConsumer<S, V> referenceSetter
+    ) {
+        Map<W, V> longPartyMap = MappingFunctions.mapIdsToEntities(vwJpaRepository.findAllById(referencedEntities));
+        for (S sEntity : entitiesNeedingReferenceUpdate) {
+            U assetDto = idToDtoMap.get(sEntity.getId());
+            V vEntity = longPartyMap.get(referenceIdAccessor.apply(assetDto));
+            referenceSetter.accept(sEntity, vEntity);
+        }
+    }
+}

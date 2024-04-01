@@ -16,7 +16,7 @@ import java.util.Objects;
 @Entity
 @Table(name = "asset_role_work_task_suitability")
 @Audited
-public class AssetRoleTypeWorkTaskTypeSuitability implements SelfSerializing<AssetRoleTypeWorkTaskTypeSuitability, AssetRoleWorkTaskSuitabilityDto> {
+public class AssetRoleTypeWorkTaskTypeSuitability implements SelfSerializing<AssetRoleTypeWorkTaskTypeSuitability, AssetRoleWorkTaskSuitabilityDto, Long> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)

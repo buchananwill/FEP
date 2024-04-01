@@ -22,7 +22,7 @@ public class AssetController {
 
     @GetMapping("/premises/graph")
     public GraphDto<AssetDto> getPremises() {
-        return premisesService.getPremises();
+        return premisesService.getPremisesGraph();
     }
 
     @PutMapping("/premises/graph")

@@ -13,7 +13,7 @@ import java.util.function.Function;
 
 import static com.futuredyme.ServiceLayers.Dto.Utils.MappingFunctions.TRANSIENT_ID_OFFSET;
 
-public class IntersectionTableDtoHandler<RowEntity extends Identifiable<U>, U, CellEntity extends SelfSerializing<CellEntity, W>, W extends DtoWrapper<CellEntity, W>, ColumnEntity extends Identifiable<I>, I> {
+public class IntersectionTableDtoHandler<RowEntity extends Identifiable<U>, U, CellEntity extends SelfSerializing<CellEntity, W, Long>, W extends DtoWrapper<CellEntity, W, Long>, ColumnEntity extends Identifiable<I>, I> {
 
     private final JpaRepository<ColumnEntity, I> columnEntityJpaRepository;
 

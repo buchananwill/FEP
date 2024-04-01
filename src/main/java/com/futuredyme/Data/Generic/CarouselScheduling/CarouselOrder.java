@@ -41,7 +41,7 @@ import java.util.stream.Collectors;
 
         }
 )
-public class CarouselOrder implements CollectionEntity<CarouselOrder, UUID, CarouselOrderItem, WorkProjectSeriesSchema, UUID> {
+public class CarouselOrder implements CollectionEntity<CarouselOrder, UUID, CarouselOrderItem, WorkProjectSeriesSchema> {
     @Id
     private UUID id;
     // Generically speaking, an order for a service product.

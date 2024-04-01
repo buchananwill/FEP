@@ -1,20 +1,14 @@
 package com.futuredyme.ServiceLayers.Services.Academic;
 
-import com.futuredyme.Data.Generic.Interfaces.Identifiable;
-import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.MetaData.CircularHierarchyException;
-import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Physical.Asset.*;
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleType;
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleTypeRepository;
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleWorkTaskSuitabilityRepository;
-import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleType;
-import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
 import com.futuredyme.ServiceLayers.Dto.Generic.*;
-import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.ServiceLayers.Dto.Utils.GraphDtoUpdater;
 import com.futuredyme.ServiceLayers.Dto.Utils.IntersectionTableDtoHandler;
 import com.futuredyme.ServiceLayers.Repositories.PartyRepository;
@@ -22,19 +16,17 @@ import com.futuredyme.ServiceLayers.Dto.Utils.GraphDtoBuilder;
 import com.futuredyme.ServiceLayers.Dto.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.ServiceLayers.Services.Utils.CreateEntityFromDto;
+import com.futuredyme.ServiceLayers.Services.Utils.Patch;
 import com.futuredyme.ServiceLayers.Specifications.AssetRoleWorkTaskSuitabilitySpec;
 import org.hibernate.Session;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.futuredyme.ServiceLayers.Dto.Utils.MappingFunctions.TRANSIENT_ID_OFFSET;
@@ -86,8 +78,11 @@ public class PremisesService {
 
 
 
+    /**
+     * Could apply to any asset with a parameter for assetType.
+     * */
     @Transactional
-    public GraphDto<AssetDto> getPremises() {
+    public GraphDto<AssetDto> getPremisesGraph() {
 
         AssetType premises = assetTypeRepository.findByName(AssetTypes.PREMISES_ASSET_TYPE_NAME);
 
@@ -153,21 +148,12 @@ public class PremisesService {
 
             if (assetModified) modifiedAssets.add(asset);
         }
-        setFieldFromIdReference(partyOwnersNeeded, assetsNeedingOwnerUpdate, idToDtoMap, modifiedAssets, partyRepository, AssetDto::ownerId, Asset::setOwner);
-        setFieldFromIdReference(assetTypesNeeded, assetsNeedingTypeUpdate, idToDtoMap, modifiedAssets, assetTypeRepository, AssetDto::assetTypeId, Asset::setAssetType);
-
+        Patch.setFieldFromIdReference(partyOwnersNeeded, assetsNeedingOwnerUpdate, idToDtoMap, partyRepository, AssetDto::ownerId, Asset::setOwner);
+        Patch.setFieldFromIdReference(assetTypesNeeded, assetsNeedingTypeUpdate, idToDtoMap, assetTypeRepository, AssetDto::assetTypeId, Asset::setAssetType);
+        modifiedAssets.addAll(assetsNeedingOwnerUpdate);
+        modifiedAssets.addAll(assetsNeedingTypeUpdate);
         assetRepository.saveAllAndFlush(modifiedAssets);
         return allById;
-    }
-
-    private static <S extends SelfSerializing<S, U> & Identifiable<T>, T, U extends DtoWrapper<S, U>, V extends Identifiable<W>, W> void setFieldFromIdReference(Set<W> partyOwnersNeeded, Set<S> entitiesNeedingReferenceUpdate, @NotNull Map<T, U> idToDtoMap, Set<S> modifiedEntities, JpaRepository<V, W> vwJpaRepository, Function<U, W> referenceIdAccessor, BiConsumer<S, V> referenceSetter) {
-        Map<W, V> longPartyMap = MappingFunctions.mapIdsToEntities(vwJpaRepository.findAllById(partyOwnersNeeded));
-        for (S sEntity : entitiesNeedingReferenceUpdate) {
-            U assetDto = idToDtoMap.get(sEntity.getId());
-            V vEntity = longPartyMap.get(referenceIdAccessor.apply(assetDto));
-            referenceSetter.accept(sEntity, vEntity);
-            modifiedEntities.add(sEntity);
-        }
     }
 
     @Transactional

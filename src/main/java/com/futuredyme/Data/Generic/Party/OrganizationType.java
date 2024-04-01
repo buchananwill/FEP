@@ -14,7 +14,7 @@ import java.util.*;
 @Table(name = "organization_type", uniqueConstraints = {
         @UniqueConstraint(name = "uc_organization_type_name", columnNames = {"name"})
 })
-public class OrganizationType implements ClosureNode<OrganizationType, OrganizationTypeClosure>, SelfSerializing<OrganizationType, OrganizationTypeDto> {
+public class OrganizationType implements ClosureNode<OrganizationType, OrganizationTypeClosure>, SelfSerializing<OrganizationType, OrganizationTypeDto, Long> {
 
     @Transient
     private final ClosureManager<OrganizationType, OrganizationTypeClosure> closureManager = new ClosureManager<>(this, OrganizationTypeClosure::new);
