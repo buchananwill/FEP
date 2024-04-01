@@ -43,7 +43,9 @@ import com.futuredyme.Data.Generic.Scheduling.Work.Projects.TaskSequenceSchemaIt
 import com.futuredyme.Data.Generic.Scheduling.Work.Projects.WorkProject;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.*;
 import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskTypeAssetRoleTypeRequirement;
 import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskTypeClosure;
+import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskTypeProviderRoleTypeRequirement;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
@@ -143,6 +145,8 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(WorkProjectSeriesSchema.class)
                 .addAnnotatedClass(WorkTaskSeriesUnit.class)
                 .addAnnotatedClass(WorkTaskType.class)
+                .addAnnotatedClass(WorkTaskTypeAssetRoleTypeRequirement.class)
+                .addAnnotatedClass(WorkTaskTypeProviderRoleTypeRequirement.class)
                 .addAnnotatedClass(WorkTaskTypeClosure.class)
                 .addAnnotatedClass(ProviderRoleTypeWorkTaskTypeSuitability.class)
                 .addAnnotatedClass(Schedule.class)

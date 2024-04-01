@@ -2,12 +2,9 @@ package com.futuredyme.ServiceLayers.Services.Generic;
 
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Party.Person;
-import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRole;
-import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleType;
-import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleTypeRepository;
-import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
-import com.futuredyme.ServiceLayers.Dto.Generic.IdReferencedIntersectionTableDto;
-import com.futuredyme.ServiceLayers.Dto.Utils.IntersectionTableDtoBuilder;
+import com.futuredyme.Data.Generic.Roles.Party.Provider.*;
+import com.futuredyme.ServiceLayers.Dto.Utils.IntersectionTableDtoHandler;
+import com.futuredyme.ServiceLayers.Dto.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.Data.Generic.Roles.AvailabilityCode;
 import com.futuredyme.Data.Generic.Roles.Party.*;
@@ -18,9 +15,8 @@ import com.futuredyme.Data.Generic.Time.CycleSubspanRepository;
 import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
 import com.futuredyme.ServiceLayers.Dto.Generic.NewProviderRoleDto;
 import com.futuredyme.ServiceLayers.Dto.Generic.ProviderRoleDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.WorkTaskCompetencyDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.ProviderRoleTypeWorkTaskTypeSuitabilityDto;
 import com.futuredyme.ServiceLayers.Dto.Generic.ProviderAvailabilityDto;
-import com.futuredyme.ServiceLayers.Dto.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.Specifications.WorkTaskCompetencySpec;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -29,12 +25,17 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+
+import static com.futuredyme.ServiceLayers.Dto.Utils.MappingFunctions.TRANSIENT_ID_OFFSET;
 
 @Service
 public class ProviderRoleService {
 
+    public static final long ROLE_TYPE_ID_OF_TEACHER_OR_CLASSROOM = 1L;
     private final SessionFactory sessionFactory;
 
     private final ProviderRoleRepository providerRoleRepository;
@@ -47,8 +48,9 @@ public class ProviderRoleService {
     private final PersonService personService;
     private final KnowledgeDomainRepository knowledgeDomainRepository;
     private final WorkTaskTypeRepository workTaskTypeRepository;
-    private final IntersectionTableDtoBuilder<Party, Long, ProviderRoleTypeWorkTaskTypeSuitability, WorkTaskCompetencyDto> intersectionTableDtoBuilder = new IntersectionTableDtoBuilder<>();
+    private final IntersectionTableDtoHandler<Party, Long, ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleTypeWorkTaskTypeSuitabilityDto, WorkTaskType, Long> intersectionTableDtoHandler;
     private final ProviderRoleTypeRepository providerRoleTypeRepository;
+    private final ProviderRoleTypeWorkTaskTypeSuitabilityRepository providerRoleTypeWorkTaskTypeSuitabilityRepository;
 
     public ProviderRoleService(SessionFactory sessionFactory, ProviderRoleRepository providerRoleRepository,
                                ProviderAvailabilityRepository providerAvailabilityRepository,
@@ -58,7 +60,8 @@ public class ProviderRoleService {
                                PersonRepository personRepository, PersonService personService,
                                KnowledgeDomainRepository knowledgeDomainRepository,
                                WorkTaskTypeRepository workTaskTypeRepository,
-                               ProviderRoleTypeRepository providerRoleTypeRepository) {
+                               ProviderRoleTypeRepository providerRoleTypeRepository,
+                               ProviderRoleTypeWorkTaskTypeSuitabilityRepository providerRoleTypeWorkTaskTypeSuitabilityRepository) {
         this.sessionFactory = sessionFactory;
         this.providerRoleRepository = providerRoleRepository;
         this.providerAvailabilityRepository = providerAvailabilityRepository;
@@ -70,6 +73,12 @@ public class ProviderRoleService {
         this.knowledgeDomainRepository = knowledgeDomainRepository;
         this.workTaskTypeRepository = workTaskTypeRepository;
         this.providerRoleTypeRepository = providerRoleTypeRepository;
+        intersectionTableDtoHandler = new IntersectionTableDtoHandler<>(partyRepository, workTaskTypeRepository, providerRoleTypeWorkTaskTypeSuitabilityRepository, this::columnAlignmentBiPredicate);
+        this.providerRoleTypeWorkTaskTypeSuitabilityRepository = providerRoleTypeWorkTaskTypeSuitabilityRepository;
+    }
+
+    private Boolean columnAlignmentBiPredicate(WorkTaskType columnEntity, ProviderRoleTypeWorkTaskTypeSuitability cellEntity) {
+        return cellEntity.getWorkTaskType().equals(columnEntity);
     }
 
     @Transactional
@@ -161,8 +170,37 @@ public class ProviderRoleService {
             throw new RuntimeException(e);
 
             }
+    }
 
+    @Transactional
+    public List<ProviderRoleTypeWorkTaskTypeSuitabilityDto> patchProviderRoleSuitabilityList(List<ProviderRoleTypeWorkTaskTypeSuitabilityDto> dtoList) {
+        Map<Boolean, List<ProviderRoleTypeWorkTaskTypeSuitabilityDto>> isExistingPartitionMap = dtoList.stream().collect(Collectors.partitioningBy(dto -> dto.id() < TRANSIENT_ID_OFFSET));
+        List<ProviderRoleTypeWorkTaskTypeSuitabilityDto> list = isExistingPartitionMap.get(false).stream().filter(dto -> dto.rating() > 0).distinct().toList();
+        final ProviderRoleType providerRoleType = providerRoleTypeRepository.findById(ROLE_TYPE_ID_OF_TEACHER_OR_CLASSROOM).orElseThrow();
+        BiFunction<WorkTaskType, Party, ProviderRoleTypeWorkTaskTypeSuitability> intersectionMapper = (workTaskType, party) -> new ProviderRoleTypeWorkTaskTypeSuitability(party, providerRoleType, workTaskType);
 
+        List<ProviderRoleTypeWorkTaskTypeSuitabilityDto> newEntitiesFromDtoList = intersectionTableDtoHandler.createNewEntitiesFromDtoList(
+                list,
+                intersectionMapper,
+                ProviderRoleTypeWorkTaskTypeSuitabilityDto::workTaskTypeId,
+                ProviderRoleTypeWorkTaskTypeSuitabilityDto::partyId,
+                this::patchProviderRoleTypeSuitability
+        );
+        List<ProviderRoleTypeWorkTaskTypeSuitabilityDto> providerRoleTypeWorkTaskTypeSuitabilityDtos = isExistingPartitionMap.get(true);
+        Map<Long, ProviderRoleTypeWorkTaskTypeSuitabilityDto> longProviderRoleTypeWorkTaskTypeSuitabilityDtoMap = MappingFunctions.mapIdsToEntities(providerRoleTypeWorkTaskTypeSuitabilityDtos);
+        List<ProviderRoleTypeWorkTaskTypeSuitability> allById = providerRoleTypeWorkTaskTypeSuitabilityRepository.findAllById(longProviderRoleTypeWorkTaskTypeSuitabilityDtoMap.keySet());
+        for (ProviderRoleTypeWorkTaskTypeSuitability providerRoleTypeWorkTaskTypeSuitability : allById) {
+            patchProviderRoleTypeSuitability(longProviderRoleTypeWorkTaskTypeSuitabilityDtoMap.get(providerRoleTypeWorkTaskTypeSuitability.getId()), providerRoleTypeWorkTaskTypeSuitability);
+        }
+        List<ProviderRoleTypeWorkTaskTypeSuitabilityDto> updatedDtoList = allById.stream().map(ProviderRoleTypeWorkTaskTypeSuitability::convertToDto).toList();
+        providerRoleTypeWorkTaskTypeSuitabilityRepository.flush();
+        List<ProviderRoleTypeWorkTaskTypeSuitabilityDto> allPatchedDtoList = new ArrayList<>(updatedDtoList);
+        allPatchedDtoList.addAll(newEntitiesFromDtoList);
+        return allPatchedDtoList;
+    }
+    
+    private void patchProviderRoleTypeSuitability(ProviderRoleTypeWorkTaskTypeSuitabilityDto dto, ProviderRoleTypeWorkTaskTypeSuitability providerRoleTypeWorkTaskTypeSuitability) {
+        providerRoleTypeWorkTaskTypeSuitability.setRating(dto.rating());
     }
 
     @Transactional(rollbackForClassName = "RuntimeException.class")
@@ -210,7 +248,7 @@ public class ProviderRoleService {
             try {
                 Party party = null;
 
-                if (providerRoleDto.partyId() != null && providerRoleDto.partyId() < MappingFunctions.TRANSIENT_NODE_OFFSET) {
+                if (providerRoleDto.partyId() != null && providerRoleDto.partyId() < TRANSIENT_ID_OFFSET) {
                     Long partyId = providerRoleDto.partyId();
                     Optional<Party> byId = partyRepository.findById(partyId);
                     party = byId.orElseThrow();
@@ -228,10 +266,10 @@ public class ProviderRoleService {
                 providerRole.setProviderRoleType(teacherType);
                 providerRoleRepository.save(providerRole);
                 List<WorkTaskType> allWorkTaskTypes = workTaskTypeRepository.findAll();
-                List<ProviderRoleTypeWorkTaskTypeSuitability> providerRoleTypeWorkTaskTypeSuitabilityList = allWorkTaskTypes.stream().map(workTaskType -> new ProviderRoleTypeWorkTaskTypeSuitability(definedParty, teacherType, workTaskType).setRating(0F).setWorkTaskType(workTaskType)).toList();
-                definedParty.getWorkTaskTypeProviderRoleTypeSuitabilities().addAll(providerRoleTypeWorkTaskTypeSuitabilityList);
+//                List<ProviderRoleTypeWorkTaskTypeSuitability> providerRoleTypeWorkTaskTypeSuitabilityList = allWorkTaskTypes.stream().map(workTaskType -> new ProviderRoleTypeWorkTaskTypeSuitability(definedParty, teacherType, workTaskType).setRating(0F).setWorkTaskType(workTaskType)).toList();
+//                definedParty.getWorkTaskTypeProviderRoleTypeSuitabilities().addAll(providerRoleTypeWorkTaskTypeSuitabilityList);
 
-                workTaskCompetencyRepository.saveAll(providerRoleTypeWorkTaskTypeSuitabilityList);
+//                workTaskCompetencyRepository.saveAll(providerRoleTypeWorkTaskTypeSuitabilityList);
                 List<ProviderRoleAvailability> providerRoleAvailabilityList = cycleSubspanRepository.findAll().stream().map(cs -> new ProviderRoleAvailability(providerRole, cs, AvailabilityCode.FALSE)).toList();
                 providerAvailabilityRepository.saveAllAndFlush(providerRoleAvailabilityList);
 
@@ -244,10 +282,15 @@ public class ProviderRoleService {
 
     }
 
-    public IdReferencedIntersectionTableDto<Long, WorkTaskCompetencyDto> getWorkTaskCompetenciesByIntersection(List<Long> partyRoleIdList, List<Long> workTaskTypeIds) {
+    public Map<Long, List<ProviderRoleTypeWorkTaskTypeSuitabilityDto>> getWorkTaskCompetenciesByIntersection(List<Long> partyIdList, List<Long> workTaskTypeIds) {
+
+        final ProviderRoleType byId = providerRoleTypeRepository.findById(ROLE_TYPE_ID_OF_TEACHER_OR_CLASSROOM).orElseThrow();
+        final AtomicLong transientIdCounter = new AtomicLong(TRANSIENT_ID_OFFSET);
+
         Specification<ProviderRoleTypeWorkTaskTypeSuitability> spec = Specification.where(null);
-        spec = spec.and(WorkTaskCompetencySpec.hasProviderRoleIdIn(new HashSet<>((partyRoleIdList))))
-                .and(WorkTaskCompetencySpec.hasWorkTaskTypeIdIn(new HashSet<>(workTaskTypeIds)));
+        spec = spec.and(WorkTaskCompetencySpec.hasPartyIdIn(new HashSet<>((partyIdList))))
+                .and(WorkTaskCompetencySpec.hasWorkTaskTypeIdIn(new HashSet<>(workTaskTypeIds)))
+                .and(WorkTaskCompetencySpec.hasProviderRoleTypeId(ROLE_TYPE_ID_OF_TEACHER_OR_CLASSROOM)); // TEMPORARY WORKAROUND TO ONLY LOOK FOR TEACHER ROLE TYPES
         List<ProviderRoleTypeWorkTaskTypeSuitability> all = workTaskCompetencyRepository.findAll(spec);
 
         Map<Party, List<ProviderRoleTypeWorkTaskTypeSuitability>> collect = all.stream()
@@ -260,7 +303,12 @@ public class ProviderRoleService {
                                 .sorted(Comparator.comparingInt(workTaskCompetency -> workTaskTypeIds.indexOf(workTaskCompetency.getWorkTaskType().getId())))
                                 .toList()
                 ));
-
-        return intersectionTableDtoBuilder.buildTable(collect);
+        BiFunction<WorkTaskType, Party, ProviderRoleTypeWorkTaskTypeSuitability> intersectionMapper = ((workTaskType, party) -> {
+            ProviderRoleTypeWorkTaskTypeSuitability providerRoleTypeWorkTaskTypeSuitability = new ProviderRoleTypeWorkTaskTypeSuitability(party, byId, workTaskType);
+            providerRoleTypeWorkTaskTypeSuitability.setRating(0F);
+            providerRoleTypeWorkTaskTypeSuitability.setId(transientIdCounter.incrementAndGet());
+            return providerRoleTypeWorkTaskTypeSuitability;
+        });
+        return intersectionTableDtoHandler.buildTable(collect, partyIdList, workTaskTypeIds, intersectionMapper);
     }
 }

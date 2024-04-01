@@ -70,6 +70,11 @@ public class WorkTaskTypeClosure implements Closure<WorkTaskType, WorkTaskTypeCl
         this.depth = depth;
     }
 
+    public WorkTaskTypeClosure(WorkTaskType parent, WorkTaskType child) {
+        this.parent = parent;
+        this.child = child;
+    }
+
     protected WorkTaskTypeClosure() {
     }
 
@@ -99,7 +104,7 @@ public class WorkTaskTypeClosure implements Closure<WorkTaskType, WorkTaskTypeCl
 
     @Override
     public void setChild(WorkTaskType child) {
-
+        this.child = child;
     }
 
     @Override

@@ -37,6 +37,11 @@ public class AssetRoleTypeClosure implements Closure<AssetRoleType, AssetRoleTyp
         this.child = child;
     }
 
+    public AssetRoleTypeClosure(AssetRoleType parent, AssetRoleType child) {
+        this.parent = parent;
+        this.child = child;
+    }
+
     @Override
     public int hashCode() {
         return Objects.hash(parent, child);

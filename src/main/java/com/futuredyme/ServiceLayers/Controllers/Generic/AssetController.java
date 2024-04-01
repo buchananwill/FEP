@@ -45,7 +45,7 @@ public class AssetController {
         return ResponseEntity.ok(premisesService.getPremisesGraphByRootId(id));
     }
     @PostMapping("/assetRoleSuitabilities/intersectionTable")
-    public ResponseEntity<IdReferencedIntersectionTableDto<Long, AssetRoleWorkTaskSuitabilityDto>> getPremisesByIntersectionTableBodyRequest(@RequestBody IntersectionTableRequestBody<Long, Long> assetIdAndWorkTaskTypeIdRequest) {
+    public ResponseEntity<Map<Long, List<AssetRoleWorkTaskSuitabilityDto>>> getPremisesByIntersectionTableBodyRequest(@RequestBody IntersectionTableRequestBody<Long, Long> assetIdAndWorkTaskTypeIdRequest) {
         return ResponseEntity.ok(premisesService.getAssetRoleSuitabilitiesByIntersection(assetIdAndWorkTaskTypeIdRequest.idListTypeT(), assetIdAndWorkTaskTypeIdRequest.idListTypeU()));
     }
 

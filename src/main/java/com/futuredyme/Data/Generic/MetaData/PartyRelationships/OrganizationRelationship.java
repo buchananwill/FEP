@@ -36,6 +36,11 @@ public class OrganizationRelationship implements Closure<Organization, Organizat
     public OrganizationRelationship() {
     }
 
+    public OrganizationRelationship(Organization parent, Organization child) {
+        this.parent = parent;
+        this.child = child;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers.Dto.Utils;
 
 import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
+import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
 import com.futuredyme.ServiceLayers.Dto.Generic.ClosureDto;
 import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
@@ -18,7 +19,8 @@ public class GraphDtoBuilder<N extends ClosureNode<N, C> & SelfSerializing<N, W>
     public GraphDto<W> getExhaustiveGraphDto(Collection<N> nodes) {
         Set<N> allNodes = new HashSet<>(nodes);
         Set<C> allClosures = allNodes.stream()
-                .map(ClosureNode::getAllClosures)
+                .map(ClosureNode::getClosureManager)
+                .map(ClosureManager::getAllClosures)
                 .flatMap(List::stream)
                 .filter(c -> allNodes.contains(c.getParent()) && allNodes.contains(c.getChild()))
                 .collect(Collectors.toSet());

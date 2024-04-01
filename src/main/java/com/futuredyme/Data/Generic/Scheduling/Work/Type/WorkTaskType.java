@@ -128,22 +128,6 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkTaskTypeAssetRoleTypeRequirement> workTaskTypeAssetRoleTypeRequirements = new LinkedHashSet<>();
 
-    public Set<WorkTaskTypeAssetRoleTypeRequirement> getWorkTaskTypeAssetRoleTypeRequirements() {
-        return workTaskTypeAssetRoleTypeRequirements;
-    }
-
-    public void setWorkTaskTypeAssetRoleTypeRequirements(Set<WorkTaskTypeAssetRoleTypeRequirement> workTaskTypeAssetRoleTypeRequirements) {
-        this.workTaskTypeAssetRoleTypeRequirements = workTaskTypeAssetRoleTypeRequirements;
-    }
-
-    public Set<WorkTaskTypeProviderRoleTypeRequirement> getWorkTaskTypeProviderRoleTypeRequirements() {
-        return workTaskTypeProviderRoleTypeRequirements;
-    }
-
-    public void setWorkTaskTypeProviderRoleTypeRequirements(Set<WorkTaskTypeProviderRoleTypeRequirement> workTaskTypeProviderRoleTypeRequirements) {
-        this.workTaskTypeProviderRoleTypeRequirements = workTaskTypeProviderRoleTypeRequirements;
-    }
-
     private WorkTaskType(Builder builder) {
         this.serviceCategory = builder.getServiceCategory();
         this.validationType = builder.getDeliveryValidationType();
@@ -163,6 +147,22 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
      * For <strong>Hibernate</strong>.
      */
     protected WorkTaskType() {
+    }
+
+    public Set<WorkTaskTypeAssetRoleTypeRequirement> getWorkTaskTypeAssetRoleTypeRequirements() {
+        return workTaskTypeAssetRoleTypeRequirements;
+    }
+
+    public void setWorkTaskTypeAssetRoleTypeRequirements(Set<WorkTaskTypeAssetRoleTypeRequirement> workTaskTypeAssetRoleTypeRequirements) {
+        this.workTaskTypeAssetRoleTypeRequirements = workTaskTypeAssetRoleTypeRequirements;
+    }
+
+    public Set<WorkTaskTypeProviderRoleTypeRequirement> getWorkTaskTypeProviderRoleTypeRequirements() {
+        return workTaskTypeProviderRoleTypeRequirements;
+    }
+
+    public void setWorkTaskTypeProviderRoleTypeRequirements(Set<WorkTaskTypeProviderRoleTypeRequirement> workTaskTypeProviderRoleTypeRequirements) {
+        this.workTaskTypeProviderRoleTypeRequirements = workTaskTypeProviderRoleTypeRequirements;
     }
 
     public Set<AssetRoleTypeWorkTaskTypeSuitability> getAssetRoleTypeWorkTaskTypeSuitabilities() {

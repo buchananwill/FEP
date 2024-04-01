@@ -68,7 +68,7 @@ public class AssetRoleTypeWorkTaskTypeSuitability implements SelfSerializing<Ass
     protected AssetRoleTypeWorkTaskTypeSuitability() {
     }
 
-    public AssetRoleTypeWorkTaskTypeSuitability(AssetRoleType assetRoleType, WorkTaskType workTaskType, Asset asset) {
+    public AssetRoleTypeWorkTaskTypeSuitability(Asset asset, AssetRoleType assetRoleType, WorkTaskType workTaskType) {
         this.assetRoleType = assetRoleType;
         this.workTaskType = workTaskType;
         this.asset = asset;

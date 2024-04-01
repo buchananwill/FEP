@@ -11,23 +11,23 @@ import java.io.Serializable;
  * DTO for {@link ProviderRoleTypeWorkTaskTypeSuitability}
  */
 @GenerateZodSchema
-public record WorkTaskCompetencyDto (
+public record ProviderRoleTypeWorkTaskTypeSuitabilityDto(
         Long id,
         Float rating,
-        Long partyRoleId,
+        Long partyId,
 
         String workTaskType,
         Long workTaskTypeId
-) implements Serializable, LongIdentifiable, DtoWrapper<ProviderRoleTypeWorkTaskTypeSuitability, WorkTaskCompetencyDto> {
-    public WorkTaskCompetencyDto(Long id, Float rating, Long partyRoleId, String workTaskType, Long workTaskTypeId) {
+) implements Serializable, LongIdentifiable, DtoWrapper<ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleTypeWorkTaskTypeSuitabilityDto> {
+    public ProviderRoleTypeWorkTaskTypeSuitabilityDto(Long id, Float rating, Long partyId, String workTaskType, Long workTaskTypeId) {
         this.id = id;
         this.rating = rating;
         this.workTaskType = workTaskType;
         this.workTaskTypeId = workTaskTypeId;
-        this.partyRoleId = partyRoleId;
+        this.partyId = partyId;
     }
 
-    public WorkTaskCompetencyDto(ProviderRoleTypeWorkTaskTypeSuitability providerRoleTypeWorkTaskTypeSuitability) {
+    public ProviderRoleTypeWorkTaskTypeSuitabilityDto(ProviderRoleTypeWorkTaskTypeSuitability providerRoleTypeWorkTaskTypeSuitability) {
         this(
                 providerRoleTypeWorkTaskTypeSuitability.getId(),
                 providerRoleTypeWorkTaskTypeSuitability.getRating(),
@@ -43,7 +43,7 @@ public record WorkTaskCompetencyDto (
     }
 
     @Override
-    public WorkTaskCompetencyDto unWrapDto() {
+    public ProviderRoleTypeWorkTaskTypeSuitabilityDto unWrapDto() {
         return this;
     }
 }

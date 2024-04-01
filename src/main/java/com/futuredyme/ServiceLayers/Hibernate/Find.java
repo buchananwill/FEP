@@ -433,7 +433,7 @@ public class Find {
     public static List<ProviderRoleTypeWorkTaskTypeSuitability> findServiceCompetenciesByServiceProductTypes(Session session, Set<WorkTaskType> workTaskTypes) {
         return session.createSelectionQuery("from ProviderRoleTypeWorkTaskTypeSuitability sc " +
                         "where sc.workTaskType in :workTaskSeriesTypes " +
-                        "and sc.providerRole.party.class != :partyProxy", ProviderRoleTypeWorkTaskTypeSuitability.class)
+                        "and sc.party.class != :partyProxy", ProviderRoleTypeWorkTaskTypeSuitability.class)
                 .setParameter("workTaskSeriesTypes", workTaskTypes)
                 .setParameter("partyProxy", PartyProxy.class)
                 .getResultList();

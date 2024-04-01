@@ -2,9 +2,11 @@ package com.futuredyme.Data.Generic.Scheduling.Work.Type;
 
 import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleType;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 @Entity
 @Table(name = "work_task_type_provider_role_type_requirement")
+@Audited
 public class WorkTaskTypeProviderRoleTypeRequirement {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)

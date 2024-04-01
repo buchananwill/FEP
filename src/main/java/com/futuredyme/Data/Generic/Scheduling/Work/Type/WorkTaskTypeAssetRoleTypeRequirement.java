@@ -2,9 +2,11 @@ package com.futuredyme.Data.Generic.Scheduling.Work.Type;
 
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleType;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 @Entity
 @Table(name = "work_task_type_asset_role_type_requirement")
+@Audited
 public class WorkTaskTypeAssetRoleTypeRequirement {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)

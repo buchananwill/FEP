@@ -120,9 +120,11 @@ public class JuddVenueAssetCreation {
             List<WorkTaskType> allWorkTaskTypes = Find.findAllWorkTaskTypes(session);
             for (WorkTaskType workTaskType : allWorkTaskTypes) {
                 for (Asset asset : allNodes) {
-                    AssetRoleTypeWorkTaskTypeSuitability assetRoleTypeWorkTaskTypeSuitability = new AssetRoleTypeWorkTaskTypeSuitability(classRoomRoleType, workTaskType, asset);
-                    if (asset.getAssetType().equals(classRoom)) assetRoleTypeWorkTaskTypeSuitability.setRating(5F);
-                    assetRoleWorkTaskSuitabilities.add(assetRoleTypeWorkTaskTypeSuitability);
+                    if (asset.getAssetType().equals(classRoom)) {
+                        AssetRoleTypeWorkTaskTypeSuitability assetRoleTypeWorkTaskTypeSuitability = new AssetRoleTypeWorkTaskTypeSuitability(asset, classRoomRoleType, workTaskType);
+                        assetRoleTypeWorkTaskTypeSuitability.setRating(5F);
+                        assetRoleWorkTaskSuitabilities.add(assetRoleTypeWorkTaskTypeSuitability);
+                    }
                 }
             }
             assetRoleWorkTaskSuitabilities.forEach(session::persist);

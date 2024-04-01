@@ -46,6 +46,11 @@ public class PartyRelationship implements Closure<PartyNode, PartyRelationship> 
     public PartyRelationship() {
     }
 
+    public PartyRelationship(PartyNode parent, PartyNode child) {
+        this.child = child;
+        this.parent = parent;
+    }
+
     public Long getId() {
         return id;
     }

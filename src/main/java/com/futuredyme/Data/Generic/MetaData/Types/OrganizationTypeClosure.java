@@ -36,6 +36,11 @@ public class OrganizationTypeClosure implements Closure<OrganizationType, Organi
     public OrganizationTypeClosure() {
     }
 
+    public OrganizationTypeClosure(OrganizationType parent, OrganizationType child) {
+        this.parent = parent;
+        this.child = child;
+    }
+
     public OrganizationType getChild() {
         return child;
     }

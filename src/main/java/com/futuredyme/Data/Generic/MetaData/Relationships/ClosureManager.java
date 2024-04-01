@@ -3,27 +3,19 @@ package com.futuredyme.Data.Generic.MetaData.Relationships;
 import com.futuredyme.Data.Generic.MetaData.CircularHierarchyException;
 
 import java.util.*;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>> implements ClosureManagerInterface<N, C>{
     private final N child;
-    private final Supplier<C> closureConstructor;
+    private final BiFunction<N, N, C> closureConstructor;
     private boolean pathCompression = true;
 
-    public ClosureManager(N child, Supplier<C> closureConstructor) {
+    public ClosureManager(N child, BiFunction<N, N, C> parentChildClosureConstructor) {
         this.child = child;
-        this.closureConstructor = closureConstructor;
-    }
-
-
-    private C attachToClosure(N parent, int depth) {
-        C c = closureConstructor.get();
-        c.setParent(parent);
-        c.setChild(child);
-        c.setDepth(depth);
-        return c;
+        this.closureConstructor = parentChildClosureConstructor;
     }
 
     public boolean isPathCompression() {
@@ -39,17 +31,10 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
         addClosure(c);
     }
 
-    public void addClosure(C closure) {
-        N closureParent = closure.getParent();
-        N closureChild = closure.getChild();
-        if (this.child.equals(closureChild)) {
-            this.child.getClosuresAsChild().add(closure);
-            closureParent.getClosuresAsParent().add(closure);
-        } else if (closureParent.equals(child)) {
-            this.child.getClosuresAsParent().add(closure);
-            closureChild.getClosuresAsChild().add(closure);
-
-        } else throw new IllegalArgumentException(String.format("Cannot add {%s}: this object {%s} is not a child or parent", closure, this));
+    private C attachToClosure(N parent, int depth) {
+        C c = closureConstructor.apply(parent, child);
+        c.setDepth(depth);
+        return c;
     }
 
     /**
@@ -63,6 +48,19 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
         }
         closures.addAll(child.getClosuresAsChild());
         return closures;
+    }
+
+    public void addClosure(C closure) {
+        N closureParent = closure.getParent();
+        N closureChild = closure.getChild();
+        if (this.child.equals(closureChild)) {
+            this.child.getClosuresAsChild().add(closure);
+            closureParent.getClosuresAsParent().add(closure);
+        } else if (closureParent.equals(child)) {
+            this.child.getClosuresAsParent().add(closure);
+            closureChild.getClosuresAsChild().add(closure);
+
+        } else throw new IllegalArgumentException(String.format("Cannot add {%s}: this object {%s} is not a child or parent", closure, this));
     }
 
     @Override
@@ -133,13 +131,6 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
         }
     }
 
-    private void checkIsNotChild(List<C> closuresAsChild, N parent) {
-        if (closuresAsChild.size() > 1) {
-            System.out.println("Waiting");
-            throw new IllegalStateException(String.format("Node {%s} already child of {%s}.", this.child, closuresAsChild.get(0).getParent()));
-        }
-    }
-
     /**
      * Finds all the Closure relating to parents above this child and returns them.
      * Removal must be handled by persistence layer.
@@ -168,6 +159,13 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
             return collect;
         } else {
             return closuresAsChild.stream().filter(c -> c.getParent().getClosuresAsChild().size()==1).map(Closure::getParent).map(ClosureNode::getClosureManager).map(ClosureManagerInterface::getAllNodes).flatMap(Set::stream).collect(Collectors.toSet());
+        }
+    }
+
+    private void checkIsNotChild(List<C> closuresAsChild, N parent) {
+        if (closuresAsChild.size() > 1) {
+            System.out.println("Waiting");
+            throw new IllegalStateException(String.format("Node {%s} already child of {%s}.", this.child, closuresAsChild.get(0).getParent()));
         }
     }
 

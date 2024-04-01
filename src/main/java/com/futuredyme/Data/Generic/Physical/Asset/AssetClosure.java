@@ -35,6 +35,11 @@ public class AssetClosure implements Closure<Asset, AssetClosure> {
     protected AssetClosure() {
     }
 
+    public AssetClosure(Asset parent, Asset child) {
+        this.parent = parent;
+        this.child = child;
+    }
+
     protected AssetClosure(Asset parent, Asset child, Integer depth) {
         this.parent = parent;
         this.child = child;

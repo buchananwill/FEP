@@ -3,19 +3,21 @@ package com.futuredyme.Data.Generic.MetaData.Relationships;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BiFunction;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 public class ClosureManagerWithGraph<N extends ClosureNodeWithGraph<N, C, G>, C extends ClosureWithGraph<N, C, G>, G extends ClosureGraph<N,C,G>> extends ClosureManager<N, C>{
 
     private G attachmentGraph;
 
-    public ClosureManagerWithGraph(N child, G attachmentGraph) {
-        super(child);
+    public ClosureManagerWithGraph(N child, G attachmentGraph, BiFunction<N, N, C> parentChildClosureConstructor) {
+        super(child, parentChildClosureConstructor);
         this.attachmentGraph = attachmentGraph;
     }
 
-    public ClosureManagerWithGraph(N child) {
-        super(child);
+    public ClosureManagerWithGraph(N child, BiFunction<N, N, C> parentChildClosureConstructor) {
+        super(child, parentChildClosureConstructor);
     }
 
     @Override

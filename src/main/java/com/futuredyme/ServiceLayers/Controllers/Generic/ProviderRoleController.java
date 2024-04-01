@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/providers")
@@ -43,8 +44,13 @@ public class ProviderRoleController {
     }
 
     @PostMapping(value = "/workTaskCompetencies/intersectionTable")
-    public ResponseEntity<IdReferencedIntersectionTableDto<Long, WorkTaskCompetencyDto>> getWorkTaskCompetenciesByIntersectionTableBodyRequest(@RequestBody IntersectionTableRequestBody<Long, Long> providerRoleIdWorkTaskTypeIdRequest) {
-        return ResponseEntity.ok(providerRoleService.getWorkTaskCompetenciesByIntersection(providerRoleIdWorkTaskTypeIdRequest.idListTypeT(), providerRoleIdWorkTaskTypeIdRequest.idListTypeU()));
+    public ResponseEntity<Map<Long, List<ProviderRoleTypeWorkTaskTypeSuitabilityDto>>> getWorkTaskCompetenciesByIntersectionTableBodyRequest(@RequestBody IntersectionTableRequestBody<Long, Long> partyIdWorkTaskTypeIdRequest) {
+        return ResponseEntity.ok(providerRoleService.getWorkTaskCompetenciesByIntersection(partyIdWorkTaskTypeIdRequest.idListTypeT(), partyIdWorkTaskTypeIdRequest.idListTypeU()));
+    }
+
+    @PatchMapping(value = "/workTaskTypeSuitabilityRatings")
+    public ResponseEntity<List<ProviderRoleTypeWorkTaskTypeSuitabilityDto>> patchProviderRoleTypeWorkTaskTypSuitabilityRatings(@RequestBody List<ProviderRoleTypeWorkTaskTypeSuitabilityDto> providerRoleTypeWorkTaskTypeSuitabilityDtos){
+        return ResponseEntity.ok(providerRoleService.patchProviderRoleSuitabilityList(providerRoleTypeWorkTaskTypeSuitabilityDtos));
     }
 
 }

@@ -34,6 +34,11 @@ public class ProductClosure implements Closure<Product, ProductClosure> {
     @Column(name = "weighting")
     private Float weighting = 0F;
 
+    public ProductClosure(Product parent, Product child) {
+        this.parent = parent;
+        this.child = child;
+    }
+
     @Override
     public Float getWeighting() {
         return weighting;

@@ -31,7 +31,12 @@ public class ProviderRoleTypeClosure implements Closure<ProviderRoleType, Provid
         this.child = child;
     }
 
-    public ProviderRoleTypeClosure() {
+    protected ProviderRoleTypeClosure() {
+    }
+
+    public ProviderRoleTypeClosure(ProviderRoleType parent, ProviderRoleType child) {
+        this.parent = parent;
+        this.child = child;
     }
 
 

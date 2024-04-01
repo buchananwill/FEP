@@ -39,6 +39,11 @@ public class AssetTypeClosure implements Closure<AssetType, AssetTypeClosure> {
     public AssetTypeClosure() {
     }
 
+    public AssetTypeClosure(AssetType parent, AssetType child) {
+        this.parent = parent;
+        this.child = child;
+    }
+
     public Float getWeighting() {
         return weighting;
     }

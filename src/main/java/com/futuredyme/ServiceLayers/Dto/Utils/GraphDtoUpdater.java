@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers.Dto.Utils;
 
 import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
+import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
 import com.futuredyme.ServiceLayers.Dto.Generic.*;
 import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
@@ -67,7 +68,8 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W>
 
         // Detach these nodes and put the invalid closures in a collection.
         List<C> invalidClosuresForDeletion = childrenNodesNotGettingDeleted.stream()
-                .map(ClosureNode::detachFromParents)
+                .map(ClosureNode::getClosureManager)
+                .map(ClosureManager::detachFromParents)
                 .flatMap(List::stream)
                 .toList();
         // Add to the deletion set.
@@ -86,12 +88,12 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W>
         for (ClosureDto closureDto : survivingClosuresForReattachment) {
             N parent = parentMap.get(closureDto.getTarget());
             N child = childMap.get(closureDto.getSource());
-            child.attachToParent(parent);
+            child.getClosureManager().attachToParent(parent);
         }
 
         // Get the new nodes and closures from the request body.
         GraphDto<W> graphDto = graphDtoPutRequestBody.getGraphDto();
-        Map<Boolean, List<W>> partitionByIsNotTransient = graphDto.nodes().stream().map(DataNode::data).collect(Collectors.partitioningBy(dto -> dto.getId() < MappingFunctions.TRANSIENT_NODE_OFFSET));
+        Map<Boolean, List<W>> partitionByIsNotTransient = graphDto.nodes().stream().map(DataNode::data).collect(Collectors.partitioningBy(dto -> dto.getId() < MappingFunctions.TRANSIENT_ID_OFFSET));
         List<ClosureDto> closureDtos = graphDto.closureDtos().stream().filter(closure -> closure.getValue() == 1).toList();
 
         // Update the existing nodes.
@@ -113,7 +115,7 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W>
             Long target = closureDto.getTarget();
             N sourceNonNull = MappingFunctions.getEntityNonNull(existingNodesMap, source, newNodesMap);
             N targetNonNull = MappingFunctions.getEntityNonNull(existingNodesMap, target, newNodesMap);
-            sourceNonNull.attachToParent(targetNonNull);
+            sourceNonNull.getClosureManager().attachToParent(targetNonNull);
         }
 
 
