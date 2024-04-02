@@ -3,7 +3,7 @@ package com.futuredyme.ServiceLayers.Services.Generic;
 import com.futuredyme.Data.Generic.MetaData.CircularHierarchyException;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.OrganizationRelationship;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationRelationshipRepository;
-import com.futuredyme.Data.Generic.MetaData.Types.OrganizationTypeClosure;
+import com.futuredyme.Data.Generic.Party.OrganizationTypeClosure;
 import com.futuredyme.Data.Generic.Party.Organization;
 import com.futuredyme.Data.Generic.Party.OrganizationType;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationTypeRepository;
@@ -45,12 +45,12 @@ public class OrganizationsService {
 
     @Transactional
     public GraphDto<OrganizationDto> getGraphDto(Long organizationTypeId) {
-        List<Organization> organization = organizationRepository.findByOrganizationType_Id(organizationTypeId);
+        List<Organization> organization = organizationRepository.findByType_Id(organizationTypeId);
         return MappingFunctions.getOrganizationDtoGraphDto(organization);
     }
     @Transactional
     public GraphDto<OrganizationDto> getGraphDto(String organizationTypeName) {
-        List<Organization> organization = organizationRepository.findByOrganizationType_Name(organizationTypeName);
+        List<Organization> organization = organizationRepository.findByType_Name(organizationTypeName);
         return MappingFunctions.getOrganizationDtoGraphDto(organization);
     }
     @Transactional
@@ -69,7 +69,7 @@ public class OrganizationsService {
         unPersistedNodes.forEach(dto -> {
             Organization organization = new Organization(
                     dto.getName(),
-                    organizationTypeMap.get(dto.getOrganizationType().getId())
+                    organizationTypeMap.get(dto.getType().getId())
             );
             transientIdToEntityMap.put(dto.getId(), organization);
 
@@ -81,7 +81,7 @@ public class OrganizationsService {
 
     @NotNull
     private static List<Long> getTypeIds(List<OrganizationDto> unPersistedNodes) {
-        return unPersistedNodes.stream().map(OrganizationDto::getOrganizationType).map(OrganizationTypeDto::getId).distinct().toList();
+        return unPersistedNodes.stream().map(OrganizationDto::getType).map(OrganizationTypeDto::getId).distinct().toList();
     }
 
     private List<Organization> updateExistingOrganizationsFromDtos(List<OrganizationDto> organizationDtoList) {
@@ -99,10 +99,10 @@ public class OrganizationsService {
             Long id = alreadyExistingNode.getId();
             OrganizationDto organizationDto = alreadyExistingEntitiesIdMap.get(id);
             alreadyExistingNode.setName(organizationDto.getName());
-            Long typeId = organizationDto.getOrganizationType().getId();
-            if (!alreadyExistingNode.getOrganizationType().getId().equals(typeId)) {
+            Long typeId = organizationDto.getType().getId();
+            if (!alreadyExistingNode.getType().getId().equals(typeId)) {
                 OrganizationType organizationType = organizationTypeMap.get(typeId);
-                alreadyExistingNode.setOrganizationType(organizationType);
+                alreadyExistingNode.setType(organizationType);
             }
         }
         return alreadyExistingNodes;

@@ -25,7 +25,7 @@ public class WorkshopProjectBuilder implements TaskSource<WorkshopProjectBuilder
     private final WorkshopWorkerPoolManager workshopWorkerPoolManager;
 
     public WorkTaskType getWorkTaskType() {
-        return workTask.getWorkTaskType();
+        return workTask.getType();
     }
 
     private final Map<WorkTask, Event> productScheduleEventMap = new HashMap<>();
@@ -41,7 +41,7 @@ public class WorkshopProjectBuilder implements TaskSource<WorkshopProjectBuilder
         this.workshopWorkerPoolManager = workshopWorkerPoolManager;
         this.workTask = workTask;
         List<EntryToken<WorkshopProjectBuilder, WorkshopTime>> entryTokenList =new ArrayList<>();
-        Integer durationInCycleSubspans = workTask.getWorkTaskType().getDurationInCycleSubspans();
+        Integer durationInCycleSubspans = workTask.getType().getDurationInCycleSubspans();
         EntryToken<WorkshopProjectBuilder, WorkshopTime> workshopTimeEntryToken = new EntryToken<>(durationInCycleSubspans);
         entryTokenList.add(workshopTimeEntryToken);
         tokenManager.addAll(entryTokenList);
@@ -67,7 +67,7 @@ public class WorkshopProjectBuilder implements TaskSource<WorkshopProjectBuilder
         WorkshopTime workshopTime = workerGrouping.unboxWorkerGrouping(taskRequest);
         CycleSubspanGroup cycleSubspanGroup = workshopTime.getCycleSubspanGroup();
         Schedule schedule = workshopTime.getSchedule();
-        ProviderRole providerRole = workshopTime.getServiceCompetency().getParty().getProviderRoles().stream().filter(providerRole1 -> providerRole1.getProviderRoleType().equals(workshopTime.getServiceCompetency().getProviderRoleType())).findFirst().orElseThrow();
+        ProviderRole providerRole = workshopTime.getServiceCompetency().getParty().getProviderRoles().stream().filter(providerRole1 -> providerRole1.getType().equals(workshopTime.getServiceCompetency().getProviderRoleType())).findFirst().orElseThrow();
 
         workerGroupingServiceProductMap.put(workerGrouping, workTask);
         tokenManager.setTokenCompleted(taskRequest.getEntryToken());
@@ -77,7 +77,7 @@ public class WorkshopProjectBuilder implements TaskSource<WorkshopProjectBuilder
         scheduleWorkshopTime.setEventReason(this.workTask);
         scheduleWorkshopTime.setCalendar(providerRole.getDefaultCalendar());
         scheduleWorkshopTime.setName("Workshop Job");
-        scheduleWorkshopTime.setDescription(workTask.getWorkTaskType().getName());
+        scheduleWorkshopTime.setDescription(workTask.getType().getName());
         productScheduleEventMap.put(workTask, scheduleWorkshopTime);
     }
 

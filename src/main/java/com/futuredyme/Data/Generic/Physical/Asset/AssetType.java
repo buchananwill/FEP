@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Generic.Physical.Asset;
 
+import com.futuredyme.Data.Generic.Interfaces.TypeFor;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
 import jakarta.persistence.*;
@@ -15,7 +16,7 @@ import java.util.*;
         @UniqueConstraint(columnNames = {"name", "is_moveable"})
 })
 @Audited
-public class AssetType implements ClosureNode<AssetType, AssetTypeClosure> {
+public class AssetType implements ClosureNode<AssetType, AssetTypeClosure>, TypeFor<Asset, AssetType> {
 
     @Transient
     private final ClosureManager<AssetType, AssetTypeClosure> closureManager = new ClosureManager<>(this, AssetTypeClosure::new);
@@ -36,8 +37,8 @@ public class AssetType implements ClosureNode<AssetType, AssetTypeClosure> {
     @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth asc")
     private List<AssetTypeClosure> closuresAsChild = new ArrayList<>();
-    @OneToMany(mappedBy = "assetType", cascade = CascadeType.REMOVE)
-    private Collection<Asset> asset = new ArrayList<>();
+    @OneToMany(mappedBy = "type", cascade = CascadeType.REMOVE)
+    private Collection<Asset> entities = new ArrayList<>();
 
 
 
@@ -150,11 +151,9 @@ public class AssetType implements ClosureNode<AssetType, AssetTypeClosure> {
                 '}';
     }
 
-    public Collection<Asset> getAssets() {
-        return asset;
+    @Override
+    public Collection<Asset> getEntities() {
+        return entities;
     }
 
-    public void setAsset(Collection<Asset> asset) {
-        this.asset = asset;
-    }
 }

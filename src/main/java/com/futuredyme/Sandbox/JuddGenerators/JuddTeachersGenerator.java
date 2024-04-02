@@ -5,7 +5,6 @@ import com.futuredyme.Data.Domain.EducationScheduling.BuildManager.CourseCache;
 import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.Data.Generic.Party.Organization;
 import com.futuredyme.Data.Generic.Party.OrganizationType;
-import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Party.Person;
 import com.futuredyme.Data.Generic.Roles.AvailabilityCode;
 import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleType;
@@ -165,7 +164,7 @@ public class JuddTeachersGenerator {
 
         ProviderRole departmentTeachingProvider = new ProviderRole(knowledgeDomain, department);
         departmentTeachingProvider.setName(knowledgeDomain.getName() + " " + PartyAndRoleTypes.DEPARTMENT_TYPE_NAME + " as Teaching Provider");
-        departmentTeachingProvider.setProviderRoleType(faculty);
+        departmentTeachingProvider.setType(faculty);
         UserRole departmentEmployer = new UserRole(knowledgeDomain.getServiceCategory(), department);
         departmentEmployer.setName(department.getName() + " as employer");
 
@@ -176,7 +175,7 @@ public class JuddTeachersGenerator {
             List<ProviderRole> providerRoleList = people.stream().map(person -> {
                         ProviderRole providerRole = new ProviderRole(knowledgeDomain, person);
                                 providerRole.setName(PartyAndRoleTypes.TEACHER_PROVIDER_ROLE_TYPE_NAME);
-                                providerRole.setProviderRoleType(teacher);
+                                providerRole.setType(teacher);
                                 return providerRole;
                     })
                 .toList();

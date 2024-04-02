@@ -31,12 +31,12 @@ public class GenerateOptionCorrelationMap {
 
     @Transactional
         public void createOptionsAsOrganizationsMap() {
-        ProductType organizationType = new ProductType(CURRICULUM_AS_PRODUCT);
+        ProductType productType = new ProductType(CURRICULUM_AS_PRODUCT);
         List<CarouselOrderItem> carouselOrderItems = carouselOrderItemRepository.findByWorkProjectSeriesSchema_WorkTaskType_KnowledgeLevel_LevelOrdinal(12);
         Map<WorkProjectSeriesSchema, List<CarouselOrderItem>> schemasToOrdersMap = carouselOrderItems.stream().collect(Collectors.groupingBy(CarouselOrderItem::getWorkProjectSeriesSchema));
         Map<WorkProjectSeriesSchema, Product> schemaToProduct = schemasToOrdersMap.keySet().stream().collect(Collectors.toMap(
                 Function.identity(),
-                schema -> new Product(schema.getName().substring(9,Math.min(45, schema.getName().length())), organizationType)
+                schema -> new Product(schema.getName().substring(9,Math.min(45, schema.getName().length())), productType)
         ));
         for (Map.Entry<WorkProjectSeriesSchema, Product> workProjectSeriesSchemaProductEntry : schemaToProduct.entrySet()) {
             List<CarouselOrderItem> carouselOrderItems1 = schemasToOrdersMap.get(workProjectSeriesSchemaProductEntry.getKey());

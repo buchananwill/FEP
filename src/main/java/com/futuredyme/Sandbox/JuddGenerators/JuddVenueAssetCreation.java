@@ -120,7 +120,7 @@ public class JuddVenueAssetCreation {
             List<WorkTaskType> allWorkTaskTypes = Find.findAllWorkTaskTypes(session);
             for (WorkTaskType workTaskType : allWorkTaskTypes) {
                 for (Asset asset : allNodes) {
-                    if (asset.getAssetType().equals(classRoom)) {
+                    if (asset.getType().equals(classRoom)) {
                         AssetRoleTypeWorkTaskTypeSuitability assetRoleTypeWorkTaskTypeSuitability = new AssetRoleTypeWorkTaskTypeSuitability(asset, classRoomRoleType, workTaskType);
                         assetRoleTypeWorkTaskTypeSuitability.setRating(5F);
                         assetRoleWorkTaskSuitabilities.add(assetRoleTypeWorkTaskTypeSuitability);
@@ -154,7 +154,7 @@ public class JuddVenueAssetCreation {
 
             assets.forEach(System.out::println);
 
-            List<Asset> classrooms = assets.stream().filter(asset -> asset.getAssetType().equals(this.classRoom)).toList();
+            List<Asset> classrooms = assets.stream().filter(asset -> asset.getType().equals(this.classRoom)).toList();
 
             classrooms.forEach(System.out::println);
 

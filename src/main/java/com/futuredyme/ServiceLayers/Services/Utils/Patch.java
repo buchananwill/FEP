@@ -1,7 +1,9 @@
 package com.futuredyme.ServiceLayers.Services.Utils;
 
+import com.futuredyme.Data.Generic.Interfaces.EntityWithType;
 import com.futuredyme.Data.Generic.Interfaces.Identifiable;
 import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
+import com.futuredyme.Data.Generic.Interfaces.TypeFor;
 import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -26,5 +28,10 @@ public class Patch {
             V vEntity = longPartyMap.get(referenceIdAccessor.apply(assetDto));
             referenceSetter.accept(sEntity, vEntity);
         }
+    }
+
+    public static <E extends EntityWithType<E,T>, T extends TypeFor<E,T>> E patchTypeOfEntity(E entity, T type) {
+        entity.setType(type);
+        return entity;
     }
 }

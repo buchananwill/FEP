@@ -85,7 +85,7 @@ public class ScheduleWorkshopFromDatabase {
         List<CycleSubspanJoin> allCycleSubspanJoins = Find.findAllCycleSubspanJoins(session);
         timetableQuery = new TimetableQuery(allCycleSubspanJoins);
         List<WorkTask> allOpenWorkTasks = Find.findAllOpenWorkshopTasks(session);
-        Set<WorkTaskType> workTaskTypes = allOpenWorkTasks.stream().map(WorkTask::getWorkTaskType).collect(Collectors.toSet());
+        Set<WorkTaskType> workTaskTypes = allOpenWorkTasks.stream().map(WorkTask::getType).collect(Collectors.toSet());
         List<ProviderRoleTypeWorkTaskTypeSuitability> providerRoleTypeWorkTaskTypeSuitabilityList = Find.findServiceCompetenciesByServiceProductTypes(session, workTaskTypes).stream().filter(providerRoleTypeWorkTaskTypeSuitability -> !(providerRoleTypeWorkTaskTypeSuitability.getParty() instanceof PartyProxy)).toList();
         Set<ProviderRole> providerRoleSet = providerRoleTypeWorkTaskTypeSuitabilityList.stream().map(ProviderRoleTypeWorkTaskTypeSuitability::getParty).map(Party::getProviderRoles).flatMap(Collection::stream).collect(Collectors.toSet());
         List<ProviderRoleAvailability> providerRoleAvailabilityList = Find.findProviderAvailabilitiesFromProviderRoleSet(session, providerRoleSet);

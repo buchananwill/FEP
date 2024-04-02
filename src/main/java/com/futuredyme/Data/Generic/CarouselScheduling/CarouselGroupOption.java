@@ -1,7 +1,7 @@
 package com.futuredyme.Data.Generic.CarouselScheduling;
 
-import com.futuredyme.Data.Generic.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Data.Generic.Interfaces.ItemEntityRead;
+import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -13,7 +13,7 @@ import java.util.UUID;
         @UniqueConstraint(name = "uc_carousel_group_option", columnNames = {"carousel_group_id", "work_project_series_schema_id"})
 })
 @Audited
-public class CarouselGroupOption implements ItemEntityRead<CarouselGroup, UUID, CarouselGroupOption, WorkProjectSeriesSchema> {
+public class CarouselGroupOption implements ItemEntityRead<CarouselGroup, UUID, CarouselGroupOption, WorkProjectSeriesSchema>, SelfSerializing<CarouselGroupOption, CarouselGroupOptionDto, Long> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -30,11 +30,11 @@ public class CarouselGroupOption implements ItemEntityRead<CarouselGroup, UUID, 
     protected CarouselGroupOption() {
     }
 
-    public CarouselGroupOption(CarouselGroup carouselGroup, WorkProjectSeriesSchema wpss) {
+    public CarouselGroupOption(CarouselGroup carouselGroup, WorkProjectSeriesSchema workProjectSeriesSchema) {
         this.carouselGroup = carouselGroup;
-        this.workProjectSeriesSchema = wpss;
+        this.workProjectSeriesSchema = workProjectSeriesSchema;
         carouselGroup.getCarouselGroupOptions().add(this);
-        workProjectSeriesSchema.getCarouselGroupOptions().add(this);
+        this.workProjectSeriesSchema.getCarouselGroupOptions().add(this);
     }
 
     public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
@@ -69,5 +69,10 @@ public class CarouselGroupOption implements ItemEntityRead<CarouselGroup, UUID, 
     @Override
     public WorkProjectSeriesSchema getSecondType() {
         return getWorkProjectSeriesSchema();
+    }
+
+    @Override
+    public CarouselGroupOptionDto convertToDto() {
+        return CarouselGroupOptionDto.extract(this);
     }
 }

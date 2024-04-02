@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Generic.Physical.Asset;
 
+import com.futuredyme.Data.Generic.Interfaces.EntityWithType;
 import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
@@ -24,7 +25,7 @@ import java.util.*;
 @Table(name = "asset")
 @Inheritance(strategy = InheritanceType.JOINED)
 @Audited
-public class Asset implements ClosureNode<Asset, AssetClosure>, SelfSerializing<Asset, AssetDto, Long> {
+public class Asset implements ClosureNode<Asset, AssetClosure>, SelfSerializing<Asset, AssetDto, Long>, EntityWithType<Asset, AssetType> {
 
     @Transient
     private final ClosureManager<Asset, AssetClosure> closureManager = new ClosureManager<>(this, AssetClosure::new);
@@ -36,8 +37,8 @@ public class Asset implements ClosureNode<Asset, AssetClosure>, SelfSerializing<
     private String assetCode;
     private String name;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    @JoinColumn(name = "asset_type_id")
-    private AssetType assetType;
+    @JoinColumn(name = "type_id")
+    private AssetType type;
     @ManyToOne()
     @JoinColumn(name = "owner_id")
     private Party owner;
@@ -61,12 +62,12 @@ public class Asset implements ClosureNode<Asset, AssetClosure>, SelfSerializing<
         closureManager.addRecursiveRelationship();
     }
 
-    public Asset(String name, AssetType assetType, Party owner) {
+    public Asset(String name, AssetType type, Party owner) {
         this.name = name;
-        this.assetType = assetType;
+        this.type = type;
         this.owner = owner;
         closureManager.addRecursiveRelationship();
-        this.assetType.getAssets().add(this);
+        this.type.getEntities().add(this);
     }
 
     public List<AssetRoleTypeWorkTaskTypeSuitability> getAssetRoleWorkTaskSuitabilities() {
@@ -141,12 +142,12 @@ public class Asset implements ClosureNode<Asset, AssetClosure>, SelfSerializing<
         this.name = name;
     }
 
-    public AssetType getAssetType() {
-        return assetType;
+    public AssetType getType() {
+        return type;
     }
 
-    public void setAssetType(AssetType assetType) {
-        this.assetType = assetType;
+    public void setType(AssetType type) {
+        this.type = type;
     }
 
     @Override
@@ -172,7 +173,7 @@ public class Asset implements ClosureNode<Asset, AssetClosure>, SelfSerializing<
     @Override
     public String toString() {
         return "Asset{" +
-                assetType +
+                type +
                 ": '" + name + "'" +
                 '}';
     }

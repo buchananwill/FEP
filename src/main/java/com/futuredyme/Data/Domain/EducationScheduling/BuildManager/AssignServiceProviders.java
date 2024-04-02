@@ -163,7 +163,7 @@ public class AssignServiceProviders {
                                 .stream()
                                 .map(cycleFactoryCanTessellate -> (WorkProjectSeries) cycleFactoryCanTessellate)
                                 .forEach(serviceProductSeries -> serviceProductSeries.getWorkTaskSeriesSetView().forEach(workTaskSeries -> {
-                                    workTaskSeries.setProviderPartyRole(poll);
+                                    workTaskSeries.setProviderRole(poll);
                                 }));
                     }
                 }

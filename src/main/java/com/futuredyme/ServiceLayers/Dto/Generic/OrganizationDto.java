@@ -15,21 +15,21 @@ import java.util.Objects;
 public class OrganizationDto implements Serializable, DtoWrapper<Organization, OrganizationDto, Long> {
     private final Long id;
     private final String name;
-    private final OrganizationTypeDto organizationType;
+    private final OrganizationTypeDto type;
 
     @Override
     public OrganizationDto unWrapDto() {
         return this;
     }
 
-    public OrganizationDto(Long id, String name, OrganizationTypeDto organizationType) {
+    public OrganizationDto(Long id, String name, OrganizationTypeDto type) {
         this.id = id;
         this.name = name;
-        this.organizationType = organizationType;
+        this.type = type;
     }
 
     public static OrganizationDto extract(Organization organization) {
-        OrganizationType organizationType = organization.getOrganizationType();
+        OrganizationType organizationType = organization.getType();
         OrganizationTypeDto typeDto = null;
         if (organizationType!= null) {
                 typeDto = new OrganizationTypeDto(
@@ -53,8 +53,8 @@ public class OrganizationDto implements Serializable, DtoWrapper<Organization, O
         return name;
     }
 
-    public OrganizationTypeDto getOrganizationType() {
-        return organizationType;
+    public OrganizationTypeDto getType() {
+        return type;
     }
 
     @Override
@@ -64,12 +64,12 @@ public class OrganizationDto implements Serializable, DtoWrapper<Organization, O
         OrganizationDto entity = (OrganizationDto) o;
         return Objects.equals(this.id, entity.id) &&
                 Objects.equals(this.name, entity.name) &&
-                Objects.equals(this.organizationType, entity.organizationType);
+                Objects.equals(this.type, entity.type);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, organizationType);
+        return Objects.hash(id, name, type);
     }
 
     @Override
@@ -77,6 +77,6 @@ public class OrganizationDto implements Serializable, DtoWrapper<Organization, O
         return getClass().getSimpleName() + "(" +
                 "getId = " + id + ", " +
                 "name = " + name + ", " +
-                "organizationType = " + organizationType + ")";
+                "organizationType = " + type + ")";
     }
 }

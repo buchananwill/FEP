@@ -1,0 +1,88 @@
+package com.futuredyme.Data.Generic.CarouselScheduling;
+
+import com.futuredyme.Data.Generic.Interfaces.CollectionDto;
+import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
+
+import java.io.Serializable;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+
+/**
+ * DTO for {@link CarouselGroup}
+ */
+public class CarouselGroupDto implements Serializable, DtoWrapper<CarouselGroup, CarouselGroupDto, UUID>, CollectionDto<UUID> {
+    private final UUID id;
+    private final String name;
+    private final List<CarouselLeanDto> carousels;
+    private final List<CarouselGroupOptionDto> carouselGroupOptions;
+
+    public CarouselGroupDto(UUID id, String name, List<CarouselLeanDto> carousels, List<CarouselGroupOptionDto> carouselGroupOptions) {
+        this.id = id;
+        this.name = name;
+        this.carousels = carousels;
+        this.carouselGroupOptions = carouselGroupOptions;
+    }
+
+    static public CarouselGroupDto extract(CarouselGroup carouselGroup) {
+        List<CarouselLeanDto> leanDtoList = carouselGroup.getCarousels().stream().map(CarouselLeanDto::extract).toList();
+        List<CarouselGroupOptionDto> list = carouselGroup.getCarouselGroupOptions().stream().map(CarouselGroupOption::convertToDto).toList();
+        return new CarouselGroupDto(
+                carouselGroup.getId(),
+                carouselGroup.getName(),
+                leanDtoList,
+                list
+        );
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public List<CarouselLeanDto> getCarousels() {
+        return carousels;
+    }
+
+    public List<CarouselGroupOptionDto> getCarouselGroupOptions() {
+        return carouselGroupOptions;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        CarouselGroupDto entity = (CarouselGroupDto) o;
+        return Objects.equals(this.id, entity.id) &&
+                Objects.equals(this.name, entity.name) &&
+                Objects.equals(this.carousels, entity.carousels) &&
+                Objects.equals(this.carouselGroupOptions, entity.carouselGroupOptions);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, name, carousels, carouselGroupOptions);
+    }
+
+    @Override
+    public String toString() {
+        return getClass().getSimpleName() + "(" +
+                "id = " + id + ", " +
+                "name = " + name + ", " +
+                "carousels = " + carousels + ", " +
+                "carouselGroupOptions = " + carouselGroupOptions + ")";
+    }
+
+    @Override
+    public CarouselGroupDto unWrapDto() {
+        return this;
+    }
+
+    @Override
+    public List<UUID> getElementIdList() {
+        return getCarouselGroupOptions().stream().map(CarouselGroupOptionDto::getWorkProjectSeriesSchemaId).toList();
+    }
+}

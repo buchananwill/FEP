@@ -13,7 +13,7 @@ import java.util.function.Function;
 
 import static com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions.TRANSIENT_ID_OFFSET;
 
-public class IntersectionTableDtoHandler<RowEntity extends Identifiable<U>, U, CellEntity extends SelfSerializing<CellEntity, W, Long>, W extends DtoWrapper<CellEntity, W, Long>, ColumnEntity extends Identifiable<I>, I> {
+public class IntersectionEntityHandler<RowEntity extends Identifiable<U>, U, CellEntity extends SelfSerializing<CellEntity, W, Long>, W extends DtoWrapper<CellEntity, W, Long>, ColumnEntity extends Identifiable<I>, I> {
 
     private final JpaRepository<ColumnEntity, I> columnEntityJpaRepository;
 
@@ -23,14 +23,14 @@ public class IntersectionTableDtoHandler<RowEntity extends Identifiable<U>, U, C
 
     private final BiFunction<ColumnEntity, CellEntity, Boolean> columnAlignmentBiPredicate;
 
-    public IntersectionTableDtoHandler(JpaRepository<RowEntity, U> rowEntityUJpaRepository, JpaRepository<ColumnEntity, I> columnEntityJpaRepository, JpaRepository<CellEntity, Long> cellEntityLongJpaRepository, BiFunction<ColumnEntity, CellEntity, Boolean> columnAlignmentBiPredicate) {
+    public IntersectionEntityHandler(JpaRepository<RowEntity, U> rowEntityUJpaRepository, JpaRepository<ColumnEntity, I> columnEntityJpaRepository, JpaRepository<CellEntity, Long> cellEntityLongJpaRepository, BiFunction<ColumnEntity, CellEntity, Boolean> columnAlignmentBiPredicate) {
         this.rowEntityUJpaRepository = rowEntityUJpaRepository;
         this.columnEntityJpaRepository = columnEntityJpaRepository;
         this.cellEntityLongJpaRepository = cellEntityLongJpaRepository;
         this.columnAlignmentBiPredicate = columnAlignmentBiPredicate;
     }
 
-    public List<W> createNewEntitiesFromDtoList(List<W> dtoList, BiFunction<ColumnEntity, RowEntity, CellEntity> intersectionMapper, Function<W, I> columnIdPath, Function<W, U> rowIdPath, BiConsumer<W, CellEntity> patchingFunction) {
+    public List<W> createIntersectionEntitiesFromDtoList(List<W> dtoList, BiFunction<ColumnEntity, RowEntity, CellEntity> intersectionMapper, Function<W, I> columnIdPath, Function<W, U> rowIdPath, BiConsumer<W, CellEntity> patchingFunction) {
         Map<I, ColumnEntity> iColumnEntityMap = MappingFunctions.mapIdsToEntities(columnEntityJpaRepository.findAllById(dtoList.stream().map(columnIdPath).toList()));
         Map<U, RowEntity> uRowEntityMap = MappingFunctions.mapIdsToEntities(rowEntityUJpaRepository.findAllById(dtoList.stream().map(rowIdPath).toList()));
         List<CellEntity> newEntityList = new ArrayList<>();
@@ -46,6 +46,9 @@ public class IntersectionTableDtoHandler<RowEntity extends Identifiable<U>, U, C
         return newEntityList.stream().map(CellEntity::convertToDto).toList();
     }
 
+    /**
+     * Inserts transient entities in place of null values for the cross-product.
+     * */
     public Map<U, List<W>> buildTable(@NotNull Map<RowEntity, List<CellEntity>> map, @NotNull List<U> rowIdList, List<I> columnIdList, @NotNull BiFunction<ColumnEntity, RowEntity, CellEntity> intersectionMapper) {
         Map<I, ColumnEntity> iColumnEntityMap = MappingFunctions.mapIdsToEntities((columnEntityJpaRepository.findAllById(columnIdList)));
         Map<U, RowEntity> uRowEntityMap = MappingFunctions.mapIdsToEntities(rowEntityUJpaRepository.findAllById(rowIdList));

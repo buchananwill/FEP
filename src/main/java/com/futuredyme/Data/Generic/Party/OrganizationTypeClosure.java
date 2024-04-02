@@ -1,7 +1,6 @@
-package com.futuredyme.Data.Generic.MetaData.Types;
+package com.futuredyme.Data.Generic.Party;
 
 import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
-import com.futuredyme.Data.Generic.Party.OrganizationType;
 import jakarta.persistence.*;
 
 import java.util.List;

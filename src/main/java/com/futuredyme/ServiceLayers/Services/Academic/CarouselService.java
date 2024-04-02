@@ -1,0 +1,47 @@
+package com.futuredyme.ServiceLayers.Services.Academic;
+
+import com.futuredyme.Data.Generic.CarouselScheduling.CarouselGroup;
+import com.futuredyme.Data.Generic.CarouselScheduling.CarouselGroupDto;
+import com.futuredyme.Data.Generic.CarouselScheduling.CarouselGroupOption;
+import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
+import com.futuredyme.ServiceLayers.Services.Utils.IntersectionCollectionHandler;
+import org.springframework.stereotype.Service;
+
+import java.util.UUID;
+
+@Service
+public class CarouselService {
+
+
+
+    private final CarouselGroupOptionRepository carouselGroupOptionRepository;
+
+    private final CarouselGroupRepository carouselGroupRepository;
+
+    private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
+
+    private final IntersectionCollectionHandler<
+                CarouselGroup,
+                UUID,
+                CarouselGroupOption,
+                WorkProjectSeriesSchema,
+                UUID,
+            CarouselGroupDto
+            > intersectionCollectionHandler;
+
+    public CarouselService(CarouselGroupOptionRepository carouselGroupOptionRepository, CarouselGroupRepository carouselGroupRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository) {
+        this.carouselGroupOptionRepository = carouselGroupOptionRepository;
+        this.carouselGroupRepository = carouselGroupRepository;
+        this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
+
+        intersectionCollectionHandler = new IntersectionCollectionHandler<>(
+                carouselGroupRepository,
+                carouselGroupOptionRepository,
+                workProjectSeriesSchemaRepository,
+                CarouselGroupOption::new
+        );
+    }
+
+
+}

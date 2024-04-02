@@ -3,7 +3,7 @@ package com.futuredyme.ServiceLayers.Services.Generic;
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Party.Person;
 import com.futuredyme.Data.Generic.Roles.Party.Provider.*;
-import com.futuredyme.ServiceLayers.Services.Utils.IntersectionTableDtoHandler;
+import com.futuredyme.ServiceLayers.Services.Utils.IntersectionEntityHandler;
 import com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.Data.Generic.Roles.AvailabilityCode;
@@ -48,7 +48,7 @@ public class ProviderRoleService {
     private final PersonService personService;
     private final KnowledgeDomainRepository knowledgeDomainRepository;
     private final WorkTaskTypeRepository workTaskTypeRepository;
-    private final IntersectionTableDtoHandler<Party, Long, ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleTypeWorkTaskTypeSuitabilityDto, WorkTaskType, Long> intersectionTableDtoHandler;
+    private final IntersectionEntityHandler<Party, Long, ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleTypeWorkTaskTypeSuitabilityDto, WorkTaskType, Long> intersectionEntityHandler;
     private final ProviderRoleTypeRepository providerRoleTypeRepository;
     private final ProviderRoleTypeWorkTaskTypeSuitabilityRepository providerRoleTypeWorkTaskTypeSuitabilityRepository;
 
@@ -73,7 +73,7 @@ public class ProviderRoleService {
         this.knowledgeDomainRepository = knowledgeDomainRepository;
         this.workTaskTypeRepository = workTaskTypeRepository;
         this.providerRoleTypeRepository = providerRoleTypeRepository;
-        intersectionTableDtoHandler = new IntersectionTableDtoHandler<>(partyRepository, workTaskTypeRepository, providerRoleTypeWorkTaskTypeSuitabilityRepository, this::columnAlignmentBiPredicate);
+        intersectionEntityHandler = new IntersectionEntityHandler<>(partyRepository, workTaskTypeRepository, providerRoleTypeWorkTaskTypeSuitabilityRepository, this::columnAlignmentBiPredicate);
         this.providerRoleTypeWorkTaskTypeSuitabilityRepository = providerRoleTypeWorkTaskTypeSuitabilityRepository;
     }
 
@@ -179,7 +179,7 @@ public class ProviderRoleService {
         final ProviderRoleType providerRoleType = providerRoleTypeRepository.findById(ROLE_TYPE_ID_OF_TEACHER_OR_CLASSROOM).orElseThrow();
         BiFunction<WorkTaskType, Party, ProviderRoleTypeWorkTaskTypeSuitability> intersectionMapper = (workTaskType, party) -> new ProviderRoleTypeWorkTaskTypeSuitability(party, providerRoleType, workTaskType);
 
-        List<ProviderRoleTypeWorkTaskTypeSuitabilityDto> newEntitiesFromDtoList = intersectionTableDtoHandler.createNewEntitiesFromDtoList(
+        List<ProviderRoleTypeWorkTaskTypeSuitabilityDto> newEntitiesFromDtoList = intersectionEntityHandler.createIntersectionEntitiesFromDtoList(
                 list,
                 intersectionMapper,
                 ProviderRoleTypeWorkTaskTypeSuitabilityDto::workTaskTypeId,
@@ -263,7 +263,7 @@ public class ProviderRoleService {
                 ProviderRole providerRole = new ProviderRole(knowledgeDomain, party);
 
                 providerRole.setName(PartyAndRoleTypes.TEACHER_PROVIDER_ROLE_TYPE_NAME);
-                providerRole.setProviderRoleType(teacherType);
+                providerRole.setType(teacherType);
                 providerRoleRepository.save(providerRole);
                 List<WorkTaskType> allWorkTaskTypes = workTaskTypeRepository.findAll();
 //                List<ProviderRoleTypeWorkTaskTypeSuitability> providerRoleTypeWorkTaskTypeSuitabilityList = allWorkTaskTypes.stream().map(workTaskType -> new ProviderRoleTypeWorkTaskTypeSuitability(definedParty, teacherType, workTaskType).setRating(0F).setWorkTaskType(workTaskType)).toList();
@@ -309,6 +309,6 @@ public class ProviderRoleService {
             providerRoleTypeWorkTaskTypeSuitability.setId(transientIdCounter.incrementAndGet());
             return providerRoleTypeWorkTaskTypeSuitability;
         });
-        return intersectionTableDtoHandler.buildTable(collect, partyIdList, workTaskTypeIds, intersectionMapper);
+        return intersectionEntityHandler.buildTable(collect, partyIdList, workTaskTypeIds, intersectionMapper);
     }
 }

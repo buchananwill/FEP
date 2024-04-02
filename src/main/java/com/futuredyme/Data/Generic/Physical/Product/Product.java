@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Generic.Physical.Product;
 
+import com.futuredyme.Data.Generic.Interfaces.EntityWithType;
 import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
@@ -15,7 +16,7 @@ import java.util.*;
  * */
 @Entity
 @Table(name = "product")
-public class Product implements ClosureNode<Product, ProductClosure>, Nameable, SelfSerializing<Product, ProductDto, Long> {
+public class Product implements ClosureNode<Product, ProductClosure>, Nameable, SelfSerializing<Product, ProductDto, Long>, EntityWithType<Product, ProductType> {
 
     @Transient
     private final ClosureManager<Product, ProductClosure> closureManager = new ClosureManager<>(this, ProductClosure::new);
@@ -36,9 +37,9 @@ public class Product implements ClosureNode<Product, ProductClosure>, Nameable, 
             @AttributeOverride(name="deltaZ", column=@Column(name="sizeZ"))
     })
     private Vector physicalAttributes = new Vector();
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @ManyToOne()
     @JoinColumn(name = "product_type_id")
-    private ProductType productType;
+    private ProductType type;
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductClosure> closuresAsParent = new ArrayList<>();
     @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -62,9 +63,9 @@ public class Product implements ClosureNode<Product, ProductClosure>, Nameable, 
 
     protected Product() {
     }
-    public Product(String name, ProductType productType) {
+    public Product(String name, ProductType type) {
         this.name = name;
-        this.productType = productType;
+        this.type = type;
         closureManager.addRecursiveRelationship();
     }
 
@@ -161,12 +162,12 @@ public class Product implements ClosureNode<Product, ProductClosure>, Nameable, 
         this.closuresAsParent = closuresAsParent;
     }
 
-    public ProductType getProductType() {
-        return productType;
+    public ProductType getType() {
+        return type;
     }
 
-    public void setProductType(ProductType productType) {
-        this.productType = productType;
+    public void setType(ProductType type) {
+        this.type = type;
     }
 
     public String getProductCode() {

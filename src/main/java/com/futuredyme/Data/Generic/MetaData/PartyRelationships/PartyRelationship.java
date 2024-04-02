@@ -1,6 +1,7 @@
 package com.futuredyme.Data.Generic.MetaData.PartyRelationships;
 
 
+import com.futuredyme.Data.Generic.Interfaces.EntityWithType;
 import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -14,16 +15,16 @@ import java.util.Objects;
 })
 @Entity
 @Audited
-public class PartyRelationship implements Closure<PartyNode, PartyRelationship> {
+public class PartyRelationship implements Closure<PartyNode, PartyRelationship>, EntityWithType<PartyRelationship, PartyRelationshipType> {
     @Id
     @GeneratedValue
     @Column(name = "id")
     private Long id;
     private String name;
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "party_relationship_type")
     @NotAudited
-    private PartyRelationshipType partyRelationshipType;
+    private PartyRelationshipType type;
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "child_id")
     private PartyNode child;
@@ -75,8 +76,8 @@ public class PartyRelationship implements Closure<PartyNode, PartyRelationship> 
         return name;
     }
 
-    public PartyRelationshipType getPartyRelationshipType() {
-        return partyRelationshipType;
+    public PartyRelationshipType getType() {
+        return type;
     }
 
     public PartyNode getChild() {
@@ -120,8 +121,8 @@ public class PartyRelationship implements Closure<PartyNode, PartyRelationship> 
         return null;
     }
 
-    public void setPartyRelationshipType(PartyRelationshipType partyRelationshipType) {
-        this.partyRelationshipType = partyRelationshipType;
+    public void setType(PartyRelationshipType type) {
+        this.type = type;
 
     }
 
@@ -132,7 +133,7 @@ public class PartyRelationship implements Closure<PartyNode, PartyRelationship> 
     @Override
     public String toString() {
         return "DirectionalRelationshipInstance{" +
-                partyRelationshipType +
+                type +
                 ": '" + name + "'" +
                 '}';
     }

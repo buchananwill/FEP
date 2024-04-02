@@ -1,6 +1,6 @@
 package com.futuredyme.Data.Generic.Roles.Party.Provider;
 
-import com.futuredyme.Data.Generic.Interfaces.Nameable;
+import com.futuredyme.Data.Generic.Interfaces.TypeFor;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
 import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskTypeProviderRoleTypeRequirement;
@@ -12,7 +12,7 @@ import java.util.*;
 @Entity
 @Table(name = "provider_role_type")
 @Audited
-public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderRoleTypeClosure>, Nameable {
+public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderRoleTypeClosure>, TypeFor<ProviderRole, ProviderRoleType> {
 
     @Transient
     private final ClosureManager<ProviderRoleType, ProviderRoleTypeClosure> closureManager = new ClosureManager<>(this, ProviderRoleTypeClosure::new);
@@ -38,6 +38,8 @@ public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderR
 
     @OneToMany(mappedBy = "providerRoleType", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkTaskTypeProviderRoleTypeRequirement> workTaskTypeProviderRoleTypeRequirements = new LinkedHashSet<>();
+    @OneToMany(mappedBy = "type")
+    private Collection<ProviderRole> entities = new ArrayList<>();
 
     /**
      * HIBERNATE ONLY
@@ -65,36 +67,29 @@ public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderR
         return closureManager;
     }
 
-
     public List<ProviderRoleTypeClosure> getAllClosures() {
         return closureManager.getAllClosures();
     }
-
 
     public ProviderRoleTypeClosure attachToClosure(ProviderRoleType parent, int depth) {
         return new ProviderRoleTypeClosure(parent, this, depth);
     }
 
-
     public void addClosure(ProviderRoleTypeClosure closure) {
         closureManager.addClosure(closure);
     }
-
 
     public void attachToParent(ProviderRoleType parent) {
         closureManager.attachToParent(parent);
     }
 
-
     public List<ProviderRoleTypeClosure> detachFromParents() {
         return closureManager.detachFromParents();
     }
 
-
     public Set<ProviderRoleType> getAllNodes() {
         return closureManager.getAllNodes();
     }
-
 
     public String getName() {
         return name;
@@ -112,9 +107,6 @@ public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderR
         this.id = id;
     }
 
-    @OneToMany(mappedBy = "providerRoleType")
-    private Collection<ProviderRole> providerRoles;
-
     public Set<WorkTaskTypeProviderRoleTypeRequirement> getWorkTaskTypeProviderRoleTypeRequirements() {
         return workTaskTypeProviderRoleTypeRequirements;
     }
@@ -131,11 +123,11 @@ public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderR
         this.workTaskTypeProviderRoleTypeSuitabilities = workTaskTypeProviderRoleTypeSuitabilities;
     }
 
-    public Collection<ProviderRole> getProviderRoles() {
-        return providerRoles;
+    public Collection<ProviderRole> getEntities() {
+        return entities;
     }
 
-    public void setProviderRoles(Collection<ProviderRole> providerRoles) {
-        this.providerRoles = providerRoles;
+    public void setEntities(Collection<ProviderRole> entities) {
+        this.entities = entities;
     }
 }

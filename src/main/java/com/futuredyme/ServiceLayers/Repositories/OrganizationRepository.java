@@ -9,7 +9,7 @@ import java.util.Optional;
 public interface OrganizationRepository extends JpaRepository<Organization, Long> {
     Optional<Organization> findByName(String name);
 
-    List<Organization> findByOrganizationType_Name(String name);
+    List<Organization> findByType_Name(String name);
 
-    List<Organization> findByOrganizationType_Id(Long id);
+    List<Organization> findByType_Id(Long id);
 }

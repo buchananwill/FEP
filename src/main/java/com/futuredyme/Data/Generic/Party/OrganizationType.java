@@ -2,9 +2,9 @@ package com.futuredyme.Data.Generic.Party;
 
 
 import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
+import com.futuredyme.Data.Generic.Interfaces.TypeFor;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
-import com.futuredyme.Data.Generic.MetaData.Types.OrganizationTypeClosure;
 import com.futuredyme.ServiceLayers.Dto.Generic.OrganizationTypeDto;
 import jakarta.persistence.*;
 
@@ -14,17 +14,20 @@ import java.util.*;
 @Table(name = "organization_type", uniqueConstraints = {
         @UniqueConstraint(name = "uc_organization_type_name", columnNames = {"name"})
 })
-public class OrganizationType implements ClosureNode<OrganizationType, OrganizationTypeClosure>, SelfSerializing<OrganizationType, OrganizationTypeDto, Long> {
+public class OrganizationType implements
+        ClosureNode<OrganizationType, OrganizationTypeClosure>,
+        SelfSerializing<OrganizationType, OrganizationTypeDto, Long>,
+        TypeFor<Organization, OrganizationType> {
 
     @Transient
     private final ClosureManager<OrganizationType, OrganizationTypeClosure> closureManager = new ClosureManager<>(this, OrganizationTypeClosure::new);
-    @Column(unique = true)
-    String name = "";
-    @OneToMany(mappedBy = "organizationType", fetch = FetchType.LAZY)
-    Set<Organization> organizations = new HashSet<>();
     @Id
     @GeneratedValue
     private Long id;
+    @Column(unique = true)
+    String name = "";
+    @OneToMany(mappedBy = "type", fetch = FetchType.LAZY)
+    Set<Organization> entities = new HashSet<>();
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth ASC")
     private List<OrganizationTypeClosure> closuresAsParent = new ArrayList<>();
@@ -57,37 +60,6 @@ public class OrganizationType implements ClosureNode<OrganizationType, Organizat
         return closureManager;
     }
 
-
-    public List<OrganizationTypeClosure> getAllClosures() {
-        return closureManager.getAllClosures();
-    }
-
-
-    public OrganizationTypeClosure attachToClosure(OrganizationType parent, int depth) {
-        return new OrganizationTypeClosure(parent, this, depth);
-
-    }
-
-
-    public void addClosure(OrganizationTypeClosure closure) {
-        closureManager.addClosure(closure);
-    }
-
-
-    public void attachToParent(OrganizationType parent) {
-        closureManager.attachToParent(parent);
-    }
-
-
-    public List<OrganizationTypeClosure> detachFromParents() {
-        return closureManager.detachFromParents();
-    }
-
-
-    public Set<OrganizationType> getAllNodes() {
-        return closureManager.getAllNodes();
-    }
-
     public void setClosuresAsChild(List<OrganizationTypeClosure> closuresAsChild) {
         this.closuresAsChild = closuresAsChild;
     }
@@ -96,12 +68,37 @@ public class OrganizationType implements ClosureNode<OrganizationType, Organizat
         this.closuresAsParent = closuresAsParent;
     }
 
-    public Set<Organization> getOrganizations() {
-        return organizations;
+    public List<OrganizationTypeClosure> getAllClosures() {
+        return closureManager.getAllClosures();
     }
 
-    public void setOrganizations(Set<Organization> organizations) {
-        this.organizations = organizations;
+    public OrganizationTypeClosure attachToClosure(OrganizationType parent, int depth) {
+        return new OrganizationTypeClosure(parent, this, depth);
+
+    }
+
+    public void addClosure(OrganizationTypeClosure closure) {
+        closureManager.addClosure(closure);
+    }
+
+    public void attachToParent(OrganizationType parent) {
+        closureManager.attachToParent(parent);
+    }
+
+    public List<OrganizationTypeClosure> detachFromParents() {
+        return closureManager.detachFromParents();
+    }
+
+    public Set<OrganizationType> getAllNodes() {
+        return closureManager.getAllNodes();
+    }
+
+    public Set<Organization> getEntities() {
+        return entities;
+    }
+
+    public void setEntities(Set<Organization> entities) {
+        this.entities = entities;
     }
 
     public Long getId() {

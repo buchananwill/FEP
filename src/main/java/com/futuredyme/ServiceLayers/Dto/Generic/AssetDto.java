@@ -33,7 +33,7 @@ public record AssetDto(Long id, String name, Long assetTypeId, String assetTypeN
     }
 
     public static AssetDto extract(@NotNull Asset asset) {
-        AssetType assetType = asset.getAssetType();
+        AssetType assetType = asset.getType();
         List<AssetClosure> closuresAsChild = asset.getClosuresAsChild();
         AssetClosure assetClosure = closuresAsChild.get(closuresAsChild.size() - 1);
         Integer distanceFromRoot = assetClosure.getDepth();

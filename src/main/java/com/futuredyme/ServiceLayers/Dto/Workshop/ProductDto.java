@@ -48,8 +48,8 @@ public class ProductDto implements Serializable, DtoWrapper<Product, ProductDto,
                 product.getHeight(),
                 product.getDepth(),
                 product.getWeight(),
-                product.getProductType().getId(),
-                product.getProductType().getName()
+                product.getType().getId(),
+                product.getType().getName()
         );
     }
 

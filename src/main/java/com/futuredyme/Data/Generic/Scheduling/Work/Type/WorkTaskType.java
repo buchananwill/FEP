@@ -2,6 +2,7 @@ package com.futuredyme.Data.Generic.Scheduling.Work.Type;
 
 import com.futuredyme.Data.Generic.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
+import com.futuredyme.Data.Generic.Interfaces.TypeFor;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
@@ -9,7 +10,9 @@ import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleTypeWorkTask
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Data.Generic.Scheduling.Work.Projects.TaskSequenceSchemaItem;
+import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTask;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.Validation.ValidationType;
@@ -65,7 +68,12 @@ import java.util.*;
 @Entity
 @Table(name = "work_task_type")
 @Audited
-public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosure>, SelfSerializing<WorkTaskType, WorkTaskTypeDto, Long>, IntersectionEntityRead<KnowledgeDomain, KnowledgeLevel> {
+public class WorkTaskType implements
+        ClosureNode<WorkTaskType, WorkTaskTypeClosure>,
+        SelfSerializing<WorkTaskType, WorkTaskTypeDto, Long>,
+        IntersectionEntityRead<KnowledgeDomain, KnowledgeLevel>,
+        TypeFor<WorkTask, WorkTaskType>
+{
 
     public static final String WORK_TASK_TYPE = "workTaskType";
     @Transient
@@ -120,13 +128,18 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
 
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<DeliveryAllocation> deliveryAllocations = new LinkedHashSet<>();
+    @OneToMany(mappedBy = "type")
+    private Collection<WorkTask> entities = new ArrayList<>();
 
-    public Set<DeliveryAllocation> getDeliveryAllocations() {
-        return deliveryAllocations;
+    @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<WorkTaskSeries> workTaskSeries = new LinkedHashSet<>();
+
+    public Set<WorkTaskSeries> getWorkTaskSeries() {
+        return workTaskSeries;
     }
 
-    public void setDeliveryAllocations(Set<DeliveryAllocation> deliveryAllocations) {
-        this.deliveryAllocations = deliveryAllocations;
+    public void setWorkTaskSeries(Set<WorkTaskSeries> workTaskSeries) {
+        this.workTaskSeries = workTaskSeries;
     }
 
     private WorkTaskType(Builder builder) {
@@ -147,6 +160,14 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
      * For <strong>Hibernate</strong>.
      */
     protected WorkTaskType() {
+    }
+
+    public Set<DeliveryAllocation> getDeliveryAllocations() {
+        return deliveryAllocations;
+    }
+
+    public void setDeliveryAllocations(Set<DeliveryAllocation> deliveryAllocations) {
+        this.deliveryAllocations = deliveryAllocations;
     }
 
     public Set<WorkTaskTypeAssetRoleTypeRequirement> getWorkTaskTypeAssetRoleTypeRequirements() {
@@ -230,14 +251,6 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
         return knowledgeDomain.getServiceCategory();
     }
 
-    public KnowledgeDomain getKnowledgeDomain() {
-        return knowledgeDomain;
-    }
-
-    public KnowledgeLevel getKnowledgeLevel() {
-        return knowledgeLevel;
-    }
-
     public ValidationType getDeliveryValidationType() {
         return validationType;
     }
@@ -255,31 +268,25 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
         return closureManager;
     }
 
-
     public List<WorkTaskTypeClosure> getAllClosures() {
         return closureManager.getAllClosures();
     }
-
 
     public WorkTaskTypeClosure attachToClosure(WorkTaskType parent, int depth) {
         return new WorkTaskTypeClosure(parent, this, depth);
     }
 
-
     public void addClosure(WorkTaskTypeClosure closure) {
         closureManager.addClosure(closure);
     }
-
 
     public void attachToParent(WorkTaskType parent) {
         closureManager.attachToParent(parent);
     }
 
-
     public List<WorkTaskTypeClosure> detachFromParents() {
         return closureManager.detachFromParents();
     }
-
 
     public Set<WorkTaskType> getAllNodes() {
         return closureManager.getAllNodes();
@@ -307,9 +314,21 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
         return getKnowledgeDomain();
     }
 
+    public KnowledgeDomain getKnowledgeDomain() {
+        return knowledgeDomain;
+    }
+
     @Override
     public KnowledgeLevel getSecondType() {
         return getKnowledgeLevel();
+    }
+
+    public KnowledgeLevel getKnowledgeLevel() {
+        return knowledgeLevel;
+    }
+
+    public Collection<WorkTask> getEntities() {
+        return entities;
     }
 
     public static class Builder {

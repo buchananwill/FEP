@@ -10,7 +10,7 @@ import com.futuredyme.Data.Generic.CarouselScheduling.*;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.*;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ForceGraphAttributes;
 import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
-import com.futuredyme.Data.Generic.MetaData.Types.OrganizationTypeClosure;
+import com.futuredyme.Data.Generic.Party.OrganizationTypeClosure;
 import com.futuredyme.Data.Generic.Party.*;
 import com.futuredyme.Data.Generic.Physical.Asset.*;
 import com.futuredyme.Data.Generic.Physical.Product.Product;

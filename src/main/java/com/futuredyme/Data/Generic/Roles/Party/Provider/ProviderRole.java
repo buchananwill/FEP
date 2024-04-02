@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Generic.Roles.Party.Provider;
 
+import com.futuredyme.Data.Generic.Interfaces.EntityWithType;
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.Data.Generic.Calendar.Calendar;
@@ -34,9 +35,7 @@ import java.util.*;
 @Entity
 @Table(name = "provider_role")
 @Audited
-public class ProviderRole extends Role implements PartyRole<ProviderRole> {
-
-
+public class ProviderRole extends Role implements PartyRole<ProviderRole>, EntityWithType<ProviderRole, ProviderRoleType> {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "knowledge_domain_id", nullable = false)
@@ -53,15 +52,15 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole> {
     private Collection<ProviderRoleAvailability> providerRoleAvailability = new ArrayList<>();
 
     @ManyToOne
-    @JoinColumn(name = "provider_role_type_id")
-    private ProviderRoleType providerRoleType;
+    @JoinColumn(name = "type_id")
+    private ProviderRoleType type;
 
-    public ProviderRoleType getProviderRoleType() {
-        return providerRoleType;
+    public ProviderRoleType getType() {
+        return type;
     }
 
-    public void setProviderRoleType(ProviderRoleType providerRoleType) {
-        this.providerRoleType = providerRoleType;
+    public void setType(ProviderRoleType type) {
+        this.type = type;
     }
 
     public ProviderRole(KnowledgeDomain knowledgeDomain, Party party) {
@@ -89,6 +88,7 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ProviderRole that)) return false;
+        if (getId() != null && that.getId() != null) return getId().equals(that.getId());
         return Objects.equals(knowledgeDomain, that.getKnowledgeDomain()) && Objects.equals(getStartDate(), that.getStartDate()) && Objects.equals(party, that.getParty());
     }
 

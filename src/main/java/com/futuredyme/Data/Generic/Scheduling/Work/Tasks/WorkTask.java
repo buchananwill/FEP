@@ -3,6 +3,7 @@ package com.futuredyme.Data.Generic.Scheduling.Work.Tasks;
 
 import com.futuredyme.Data.Domain.WorkshopScheduling.ReasonInterface;
 import com.futuredyme.Data.Generic.Calendar.EventReason;
+import com.futuredyme.Data.Generic.Interfaces.EntityWithType;
 import com.futuredyme.Data.Generic.Roles.Party.Role;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Work.Projects.WorkProject;
@@ -18,13 +19,13 @@ import java.util.Set;
 @Table(name = "work_task")
 @DiscriminatorValue("T")
 @Audited
-public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
+public class WorkTask extends EventReason implements ReasonInterface<WorkTask>, EntityWithType<WorkTask, WorkTaskType> {
     @Column(name = "due_date", nullable = false)
     private LocalDateTime dueDate;
 
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    @JoinColumn(name = "work_task_type_id")
-    private WorkTaskType workTaskType;
+    @JoinColumn(name = "type_id")
+    private WorkTaskType type;
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "commissioning_user_id", nullable = false)
@@ -60,19 +61,24 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask> {
     public WorkTask() {
     }
 
-    public WorkTask(LocalDateTime dueDate, WorkTaskType workTaskType, UserRole creator) {
-        this.workTaskType = workTaskType;
+    public WorkTask(LocalDateTime dueDate, WorkTaskType type, UserRole creator) {
+        this.type = type;
         this.dueDate = dueDate;
         this.createdDate = LocalDateTime.now();
         this.creator = creator;
     }
 
-    public WorkTaskType getWorkTaskType() {
-        return workTaskType;
+    public WorkTaskType getType() {
+        return type;
+    }
+
+    @Override
+    public void setType(WorkTaskType type) {
+        this.type = type;
     }
 
     public void setServiceProductType(WorkTaskType workTaskType) {
-        this.workTaskType = workTaskType;
+        this.type = workTaskType;
     }
 
 

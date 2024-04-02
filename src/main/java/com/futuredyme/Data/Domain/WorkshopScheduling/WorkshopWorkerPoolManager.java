@@ -112,7 +112,7 @@ public class WorkshopWorkerPoolManager implements WorkerPoolManager<WorkshopProj
 
             Set<CycleSubspanGroup> cycleSubspanGroups = new TreeSet<>(timetableQuery.getAllCycleSubspanGroups());
             for (ProviderRoleTypeWorkTaskTypeSuitability providerRoleTypeWorkTaskTypeSuitability : serviceCompetencies) {
-                ProviderRole providerRole = providerRoleTypeWorkTaskTypeSuitability.getParty().getProviderRoles().stream().filter(pr -> pr.getProviderRoleType().equals(providerRoleTypeWorkTaskTypeSuitability.getProviderRoleType())).findFirst().orElseThrow();
+                ProviderRole providerRole = providerRoleTypeWorkTaskTypeSuitability.getParty().getProviderRoles().stream().filter(pr -> pr.getType().equals(providerRoleTypeWorkTaskTypeSuitability.getProviderRoleType())).findFirst().orElseThrow();
                 Set<CycleSubspan> cycleSubspanSet = value.get(providerRole);
                 if (cycleSubspanSet == null ) continue;
                 Map<CycleSubspan, ProviderRoleAvailability> cycleSubspanProviderAvailabilityMap = providerAvailabilityMapMap.get(providerRole);
@@ -175,12 +175,12 @@ public class WorkshopWorkerPoolManager implements WorkerPoolManager<WorkshopProj
     }
 
     private WorkshopTime getEarliestWorkshopTime(ProviderRoleTypeWorkTaskTypeSuitability providerRoleTypeWorkTaskTypeSuitability, List<CycleSubspanGroup> cycleSubspanGroups) {
-        List<ProviderRoleAvailability> providerAvailabilities = providerAvailabilityMap.get(providerRoleTypeWorkTaskTypeSuitability.getParty().getProviderRoles().stream().filter(pr -> pr.getProviderRoleType().equals(providerRoleTypeWorkTaskTypeSuitability.getProviderRoleType())).findFirst().orElseThrow());
+        List<ProviderRoleAvailability> providerAvailabilities = providerAvailabilityMap.get(providerRoleTypeWorkTaskTypeSuitability.getParty().getProviderRoles().stream().filter(pr -> pr.getType().equals(providerRoleTypeWorkTaskTypeSuitability.getProviderRoleType())).findFirst().orElseThrow());
         if (providerAvailabilities == null) return null;
         Set<CycleSubspan> cycleSubspans = providerAvailabilities.stream().map(ProviderRoleAvailability::getCycleSubspan).collect(Collectors.toSet());
         boolean potentialWorkshopTimeMatch = cycleSubspanGroups.stream().anyMatch(cycleSubspanGroup -> cycleSubspans.containsAll(cycleSubspanGroup.getCycleSubSpans()));
         if (!potentialWorkshopTimeMatch) return null;
-        ProviderRole providerRole = providerRoleTypeWorkTaskTypeSuitability.getParty().getProviderRoles().stream().filter(pr -> pr.getProviderRoleType().equals(providerRoleTypeWorkTaskTypeSuitability.getProviderRoleType())).findFirst().orElseThrow();
+        ProviderRole providerRole = providerRoleTypeWorkTaskTypeSuitability.getParty().getProviderRoles().stream().filter(pr -> pr.getType().equals(providerRoleTypeWorkTaskTypeSuitability.getProviderRoleType())).findFirst().orElseThrow();
         for (Map.Entry<Schedule, Map<ProviderRole, Set<CycleSubspan>>> scheduleMapEntry : scheduleAvailabilityMap.entrySet()) {
             Schedule schedule = scheduleMapEntry.getKey();
             Set<CycleSubspan> cycleSubspansAvailable = scheduleMapEntry.getValue().get(providerRole);
@@ -207,7 +207,7 @@ public class WorkshopWorkerPoolManager implements WorkerPoolManager<WorkshopProj
         for (CycleSubspanGroup cycleSubspanGroup : cycleSubspanGroups) {
             Set<CycleSubspan> cycleSubspansNeeded = cycleSubspanGroup.getCycleSubSpans();
             if (cycleSubspansAvailable.containsAll(cycleSubspansNeeded)) {
-                Map<CycleSubspan, ProviderRoleAvailability> cycleSubspanProviderAvailabilityMap = providerAvailabilityMapMap.get(providerRoleTypeWorkTaskTypeSuitability.getParty().getProviderRoles().stream().filter(pr -> pr.getProviderRoleType().equals(providerRoleTypeWorkTaskTypeSuitability.getProviderRoleType())).findFirst().orElseThrow());
+                Map<CycleSubspan, ProviderRoleAvailability> cycleSubspanProviderAvailabilityMap = providerAvailabilityMapMap.get(providerRoleTypeWorkTaskTypeSuitability.getParty().getProviderRoles().stream().filter(pr -> pr.getType().equals(providerRoleTypeWorkTaskTypeSuitability.getProviderRoleType())).findFirst().orElseThrow());
                 List<ProviderRoleAvailability> providerRoleAvailabilityList = cycleSubspansNeeded.stream().map(cycleSubspanProviderAvailabilityMap::get).toList();
                 return new WorkshopTime(schedule, providerRoleTypeWorkTaskTypeSuitability, cycleSubspanGroup, providerRoleAvailabilityList);
             }
@@ -229,7 +229,7 @@ public class WorkshopWorkerPoolManager implements WorkerPoolManager<WorkshopProj
 
     public void removeWorkshopTimeFromPool(WorkshopTime workshopTime) {
         Schedule schedule = workshopTime.getSchedule();
-        ProviderRole providerRole = workshopTime.getServiceCompetency().getParty().getProviderRoles().stream().filter(pr -> pr.getProviderRoleType().equals(workshopTime.getServiceCompetency().getProviderRoleType())).findFirst().orElseThrow();
+        ProviderRole providerRole = workshopTime.getServiceCompetency().getParty().getProviderRoles().stream().filter(pr -> pr.getType().equals(workshopTime.getServiceCompetency().getProviderRoleType())).findFirst().orElseThrow();
         Set<CycleSubspan> cycleSubSpans = workshopTime.getCycleSubspanGroup().getCycleSubSpans();
         scheduleAvailabilityMap.get(schedule).get(providerRole).removeAll(cycleSubSpans);
         clearTypeSizeTimeCache();
@@ -241,7 +241,7 @@ public class WorkshopWorkerPoolManager implements WorkerPoolManager<WorkshopProj
 
     public void returnWorkshopTimeToPool(WorkshopTime workshopTime) {
         Schedule schedule = workshopTime.getSchedule();
-        ProviderRole providerRole = workshopTime.getServiceCompetency().getParty().getProviderRoles().stream().filter(pr -> pr.getProviderRoleType().equals(workshopTime.getServiceCompetency().getProviderRoleType())).findFirst().orElseThrow();
+        ProviderRole providerRole = workshopTime.getServiceCompetency().getParty().getProviderRoles().stream().filter(pr -> pr.getType().equals(workshopTime.getServiceCompetency().getProviderRoleType())).findFirst().orElseThrow();
         Set<CycleSubspan> cycleSubSpans = workshopTime.getCycleSubspanGroup().getCycleSubSpans();
         scheduleAvailabilityMap.get(schedule).get(providerRole).addAll(cycleSubSpans);
         clearTypeSizeTimeCache();

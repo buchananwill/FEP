@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Generic.Party;
 
+import com.futuredyme.Data.Generic.Interfaces.EntityWithType;
 import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.OrganizationRelationship;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
@@ -15,7 +16,7 @@ import java.util.*;
 @Table(name = "organization")
 @Inheritance(strategy = InheritanceType.JOINED)
 @Audited
-public class Organization extends Party implements ClosureNode<Organization, OrganizationRelationship>, SelfSerializing<Organization, OrganizationDto, Long> {
+public class Organization extends Party implements ClosureNode<Organization, OrganizationRelationship>, SelfSerializing<Organization, OrganizationDto, Long>, EntityWithType<Organization, OrganizationType> {
 
     public static final String ORGANIZATION = "Organization";
     @Transient
@@ -34,7 +35,7 @@ public class Organization extends Party implements ClosureNode<Organization, Org
     // Todo: replace this with a OneToMany "PartyGroupCharacteristics" collection, with the intersection entity providing a common table, or table_per_class for various characteristics of groups.
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     @NotAudited
-    private OrganizationType organizationType;
+    private OrganizationType type;
 
     protected Organization() {
     }
@@ -42,9 +43,9 @@ public class Organization extends Party implements ClosureNode<Organization, Org
     /**
      * Use this constructor if the "membership" type already exists in the database.
      * */
-    public Organization(String name, OrganizationType organizationType) {
+    public Organization(String name, OrganizationType type) {
         this.name = name;
-        this.organizationType = organizationType;
+        this.type = type;
         this.closureManager.addRecursiveRelationship();
     }
 
@@ -110,13 +111,12 @@ public class Organization extends Party implements ClosureNode<Organization, Org
         this.closuresAsParent = closuresAsParent;
     }
 
-    public OrganizationType getOrganizationType() {
-        return organizationType;
+    public OrganizationType getType() {
+        return type;
     }
 
-    public Organization setOrganizationType(OrganizationType organizationType) {
-        this.organizationType = organizationType;
-        return this;
+    public void setType(OrganizationType type) {
+        this.type = type;
     }
 
 

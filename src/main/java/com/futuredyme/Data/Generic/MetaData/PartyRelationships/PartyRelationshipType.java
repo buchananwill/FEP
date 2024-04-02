@@ -1,19 +1,22 @@
 package com.futuredyme.Data.Generic.MetaData.PartyRelationships;
 
 
+import com.futuredyme.Data.Generic.Interfaces.TypeFor;
 import jakarta.persistence.*;
 
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 @Entity
 @Table(name = "party_relationship_type")
-public class PartyRelationshipType {
+public class PartyRelationshipType implements TypeFor<PartyRelationship, PartyRelationshipType> {
 
     @Column(unique = true)
-    String name = "";
-    @OneToMany(mappedBy = "partyRelationshipType", fetch = FetchType.LAZY)
-    Set<PartyRelationship> partyRelationships = new HashSet<>();
+    private String name = "";
+    @OneToMany(mappedBy = "type", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    private Collection<PartyRelationship> entities = new HashSet<>();
+
     @Id
     @GeneratedValue
     private Long id;
@@ -40,13 +43,9 @@ public class PartyRelationshipType {
         this.name = name;
     }
 
-    public Set<PartyRelationship> getRelationshipInstances() {
-        return partyRelationships;
-    }
-
-    public PartyRelationshipType setPartyRelationshipInstances(Set<PartyRelationship> partyRelationships) {
-        this.partyRelationships = partyRelationships;
-        return this;
+    @Override
+    public Collection<PartyRelationship> getEntities() {
+        return entities;
     }
 
     public PartyRelationshipType getParentType() {

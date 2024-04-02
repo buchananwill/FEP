@@ -10,7 +10,7 @@ import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
 import com.futuredyme.ServiceLayers.Dto.Generic.*;
 import com.futuredyme.ServiceLayers.Services.Utils.GraphDtoUpdater;
-import com.futuredyme.ServiceLayers.Services.Utils.IntersectionTableDtoHandler;
+import com.futuredyme.ServiceLayers.Services.Utils.IntersectionEntityHandler;
 import com.futuredyme.ServiceLayers.Repositories.PartyRepository;
 import com.futuredyme.ServiceLayers.Services.Utils.GraphDtoBuilder;
 import com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions;
@@ -42,7 +42,7 @@ public class PremisesService {
     private final PartyRepository partyRepository;
     private final AssetRoleWorkTaskSuitabilityRepository assetRoleWorkTaskSuitabilityRepository;
 
-    private final IntersectionTableDtoHandler<Asset, Long, AssetRoleTypeWorkTaskTypeSuitability, AssetRoleWorkTaskSuitabilityDto, WorkTaskType, Long> intersectionTableDtoHandler;
+    private final IntersectionEntityHandler<Asset, Long, AssetRoleTypeWorkTaskTypeSuitability, AssetRoleWorkTaskSuitabilityDto, WorkTaskType, Long> intersectionEntityHandler;
     private GraphDtoUpdater<Asset, AssetClosure, AssetDto> graphDtoUpdater;
     private final AssetRoleTypeRepository assetRoleTypeRepository;
 
@@ -58,7 +58,7 @@ public class PremisesService {
         this.partyRepository = partyRepository;
         this.assetRoleWorkTaskSuitabilityRepository = assetRoleWorkTaskSuitabilityRepository;
         graphDtoUpdater = new GraphDtoUpdater<>(assetClosureRepository, assetRepository, this::createNewAssetsFromDtoList, this::updateAssets);
-        intersectionTableDtoHandler = new IntersectionTableDtoHandler<>(assetRepository, workTaskTypeRepository, assetRoleWorkTaskSuitabilityRepository, this::columnAlignmentBiPredicate);
+        intersectionEntityHandler = new IntersectionEntityHandler<>(assetRepository, workTaskTypeRepository, assetRoleWorkTaskSuitabilityRepository, this::columnAlignmentBiPredicate);
         this.assetRoleTypeRepository = assetRoleTypeRepository;
     }
 
@@ -72,7 +72,7 @@ public class PremisesService {
                 assetTypeRepository,
                 AssetDto::assetTypeId,
                 assetDto -> new Asset(assetDto.name()),
-                Asset::setAssetType
+                Asset::setType
         );
     }
 
@@ -88,7 +88,7 @@ public class PremisesService {
 
         List<AssetType> list = premises.getClosuresAsParent().stream().map(AssetTypeClosure::getChild).toList();
 
-        List<Asset> byAssetTypeIn = assetRepository.findByAssetTypeIn(list);
+        List<Asset> byAssetTypeIn = assetRepository.findByTypeIn(list);
 
         GraphDtoBuilder<Asset, AssetClosure, AssetDto> ncwGraphDtoBuilder = new GraphDtoBuilder<>();
 
@@ -131,7 +131,7 @@ public class PremisesService {
             boolean assetModified = false;
             AssetDto assetDto = idToDtoMap.get(asset.getId());
             Long assetTypeIdFromDto = assetDto.assetTypeId();
-            if (!assetTypeIdFromDto.equals(asset.getAssetType().getId())) {
+            if (!assetTypeIdFromDto.equals(asset.getType().getId())) {
                 assetTypesNeeded.add(assetTypeIdFromDto);
                 assetsNeedingTypeUpdate.add(asset);
             }
@@ -149,7 +149,7 @@ public class PremisesService {
             if (assetModified) modifiedAssets.add(asset);
         }
         Patch.setFieldFromIdReference(partyOwnersNeeded, assetsNeedingOwnerUpdate, idToDtoMap, partyRepository, AssetDto::ownerId, Asset::setOwner);
-        Patch.setFieldFromIdReference(assetTypesNeeded, assetsNeedingTypeUpdate, idToDtoMap, assetTypeRepository, AssetDto::assetTypeId, Asset::setAssetType);
+        Patch.setFieldFromIdReference(assetTypesNeeded, assetsNeedingTypeUpdate, idToDtoMap, assetTypeRepository, AssetDto::assetTypeId, Patch::patchTypeOfEntity);
         modifiedAssets.addAll(assetsNeedingOwnerUpdate);
         modifiedAssets.addAll(assetsNeedingTypeUpdate);
         assetRepository.saveAllAndFlush(modifiedAssets);
@@ -196,7 +196,7 @@ public class PremisesService {
             return assetRoleTypeWorkTaskTypeSuitability;
         });
 
-        return intersectionTableDtoHandler.buildTable(collect, assetIdList, workTaskTypeIdList, intersectionMapper);
+        return intersectionEntityHandler.buildTable(collect, assetIdList, workTaskTypeIdList, intersectionMapper);
 
     }
 
@@ -212,7 +212,7 @@ public class PremisesService {
         final AssetRoleType assetRoleType = assetRoleTypeRepository.findById(ROLE_TYPE_ID_OF_TEACHER_OR_CLASSROOM).orElseThrow();
         BiFunction<WorkTaskType, Asset, AssetRoleTypeWorkTaskTypeSuitability> intersectionMapper = (workTaskType, asset) -> new AssetRoleTypeWorkTaskTypeSuitability(asset, assetRoleType, workTaskType);
 
-        List<AssetRoleWorkTaskSuitabilityDto> newEntitiesFromDtoList = intersectionTableDtoHandler.createNewEntitiesFromDtoList(
+        List<AssetRoleWorkTaskSuitabilityDto> newEntitiesFromDtoList = intersectionEntityHandler.createIntersectionEntitiesFromDtoList(
                 list,
                 intersectionMapper,
                 AssetRoleWorkTaskSuitabilityDto::getWorkTaskTypeId,

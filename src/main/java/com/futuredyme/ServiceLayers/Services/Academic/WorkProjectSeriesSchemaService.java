@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.Services.Academic;
 
-import com.futuredyme.Data.Generic.MetaData.Intersections.IntersectionCollectionHandler;
+import com.futuredyme.ServiceLayers.Services.Utils.IntersectionCollectionHandler;
 import com.futuredyme.Data.Generic.Party.Organization;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
 import com.futuredyme.ServiceLayers.Repositories.WorkSeriesBundleAssignmentRepository;
@@ -178,7 +178,6 @@ public class WorkProjectSeriesSchemaService {
                 WorkSeriesSchemaBundleLeanDto
                 > bundleHandler = new IntersectionCollectionHandler<>(workSeriesSchemaBundleRepository, workSeriesSchemaBundleItemRepository, workProjectSeriesSchemaRepository, WorkSeriesBundleItem::new);
         return bundleHandler.putCollections(bundleList, (bundle, bundleDto) -> bundle.setName(bundleDto.getName()));
-
     }
 
     @Transactional
@@ -223,7 +222,7 @@ public class WorkProjectSeriesSchemaService {
 
     @Transactional
     public List<WorkSeriesBundleDeliveryDto> getDeliveriesByOrgTypeName(String typeName) {
-        List<Organization> byOrganizationTypeName = organizationRepository.findByOrganizationType_Name(typeName);
+        List<Organization> byOrganizationTypeName = organizationRepository.findByType_Name(typeName);
         List<Long> list = byOrganizationTypeName.stream().map(Organization::getId).toList();
         List<WorkSeriesBundleAssignment> bundleDeliveries = workSeriesBundleAssignmentRepository.findByOrganization_IdIn(list);
         return bundleDeliveries.stream().map(WorkSeriesBundleDeliveryDto::extract).toList();

@@ -1,6 +1,8 @@
 package com.futuredyme.Data.Generic.Roles.Party.Provider;
 
+import com.futuredyme.Data.Generic.Interfaces.RatingEntity;
 import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
+import com.futuredyme.Data.Generic.Interfaces.TriIntersectionEntityRead;
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.ServiceLayers.Dto.Generic.ProviderRoleTypeWorkTaskTypeSuitabilityDto;
@@ -18,7 +20,11 @@ import java.util.Objects;
         @UniqueConstraint(name = "uc_provider_role_type_work_task_type_suitability", columnNames = {"party_id", "provider_role_type_id", "work_task_type_id"})
 })
 @Audited
-public class ProviderRoleTypeWorkTaskTypeSuitability implements SelfSerializing<ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleTypeWorkTaskTypeSuitabilityDto, Long> {
+public class ProviderRoleTypeWorkTaskTypeSuitability implements
+        SelfSerializing<ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleTypeWorkTaskTypeSuitabilityDto, Long> ,
+        TriIntersectionEntityRead<Party, ProviderRoleType, WorkTaskType>,
+        RatingEntity
+{
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -94,13 +100,27 @@ public class ProviderRoleTypeWorkTaskTypeSuitability implements SelfSerializing<
         return rating;
     }
 
-    public ProviderRoleTypeWorkTaskTypeSuitability setRating(Float rating) {
+    public void setRating(Float rating) {
         this.rating = rating;
-        return this;
     }
 
     @Override
     public ProviderRoleTypeWorkTaskTypeSuitabilityDto convertToDto() {
         return new ProviderRoleTypeWorkTaskTypeSuitabilityDto(this);
+    }
+
+    @Override
+    public Party getEntityA() {
+        return getParty();
+    }
+
+    @Override
+    public ProviderRoleType getEntityB() {
+        return getProviderRoleType();
+    }
+
+    @Override
+    public WorkTaskType getEntityC() {
+        return getWorkTaskType();
     }
 }

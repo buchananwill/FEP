@@ -2,6 +2,7 @@ package com.futuredyme.Data.Generic.Scheduling.Series.Task;
 
 import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
+import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import com.futuredyme.Data.Generic.Time.CycleSubspanGroup;
 import jakarta.persistence.*;
@@ -38,10 +39,16 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
     @Id
     @GeneratedValue
     private Long id;
+
+    /**
+     * Allows the <strong>WorkTaskType</strong> to be overridden for a specific WorkTaskSeries. Otherwise, defers to the project.
+     * */
+    @ManyToOne
+    @JoinColumn(name = "work_task_type_id")
+    private WorkTaskType workTaskType;
+
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(
-            name = "work_project_series_id"
-    )
+    @JoinColumn(name = "work_project_series_id")
     private WorkProjectSeries workProjectSeries;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cycle_subspan_group_id")
@@ -51,6 +58,15 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
     private ProviderRole providerRole;
     @OneToMany(mappedBy = "workTaskSeries", cascade = {CascadeType.ALL})
     private List<WorkTaskSeriesUnit> workTaskSeriesUnits = new ArrayList<>();
+
+    public WorkTaskType getWorkTaskType() {
+        return workTaskType != null ? workTaskType : getWorkProjectSeries().getServiceProductCycleSchema().getWorkTaskType();
+    }
+
+    public void setWorkTaskType(WorkTaskType workTaskType) {
+        this.workTaskType = workTaskType;
+    }
+
     protected WorkTaskSeries() {
     }
     public WorkTaskSeries(CycleSubspanGroup cycleSubSpanGroup, ProviderRole providerRole, WorkProjectSeries workProjectSeries) {
@@ -83,7 +99,7 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
         return providerRole;
     }
 
-    public void setProviderPartyRole(ProviderRole providerRole) {
+    public void setProviderRole(ProviderRole providerRole) {
         assert this.workTaskSeriesUnits.isEmpty();
         this.providerRole = providerRole;
         providerRole.getWorkTaskSeries().add(this);

@@ -1,6 +1,7 @@
 package com.futuredyme.Data.Generic.CarouselScheduling;
 
 import com.futuredyme.Data.Generic.Interfaces.CollectionEntity;
+import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -17,7 +18,7 @@ import java.util.*;
 @Entity
 @Table(name = "carousel_group")
 @Audited
-public class CarouselGroup implements CollectionEntity<CarouselGroup, UUID, CarouselGroupOption, WorkProjectSeriesSchema> {
+public class CarouselGroup implements CollectionEntity<CarouselGroup, UUID, CarouselGroupOption, WorkProjectSeriesSchema>, SelfSerializing<CarouselGroup, CarouselGroupDto, UUID> {
     public static final String GRAPH = "CarouselGroup.graph";
     @Id
     @Column(name = "id", nullable = false)
@@ -83,5 +84,10 @@ public class CarouselGroup implements CollectionEntity<CarouselGroup, UUID, Caro
 
     public List<CarouselGroupOption> getCarouselGroupOptions() {
         return carouselGroupOptions;
+    }
+
+    @Override
+    public CarouselGroupDto convertToDto() {
+        return CarouselGroupDto.extract(this);
     }
 }

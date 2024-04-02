@@ -1,6 +1,8 @@
 package com.futuredyme.Data.Generic.Roles.Asset;
 
+import com.futuredyme.Data.Generic.Interfaces.RatingEntity;
 import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
+import com.futuredyme.Data.Generic.Interfaces.TriIntersectionEntityRead;
 import com.futuredyme.Data.Generic.Physical.Asset.Asset;
 import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.ServiceLayers.Dto.Generic.AssetRoleWorkTaskSuitabilityDto;
@@ -16,7 +18,11 @@ import java.util.Objects;
 @Entity
 @Table(name = "asset_role_work_task_suitability")
 @Audited
-public class AssetRoleTypeWorkTaskTypeSuitability implements SelfSerializing<AssetRoleTypeWorkTaskTypeSuitability, AssetRoleWorkTaskSuitabilityDto, Long> {
+public class AssetRoleTypeWorkTaskTypeSuitability implements
+        SelfSerializing<AssetRoleTypeWorkTaskTypeSuitability, AssetRoleWorkTaskSuitabilityDto, Long>,
+        TriIntersectionEntityRead<Asset, AssetRoleType, WorkTaskType>,
+        RatingEntity
+{
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -104,5 +110,20 @@ public class AssetRoleTypeWorkTaskTypeSuitability implements SelfSerializing<Ass
     @Override
     public AssetRoleWorkTaskSuitabilityDto convertToDto() {
         return AssetRoleWorkTaskSuitabilityDto.extract(this);
+    }
+
+    @Override
+    public Asset getEntityA() {
+        return getAsset();
+    }
+
+    @Override
+    public AssetRoleType getEntityB() {
+        return getAssetRoleType();
+    }
+
+    @Override
+    public WorkTaskType getEntityC() {
+        return getWorkTaskType();
     }
 }
