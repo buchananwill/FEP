@@ -7,7 +7,7 @@ import com.futuredyme.Data.Domain.EducationScheduling.Cycle.SchemaToFactoryConve
 import com.futuredyme.Data.Generic.CarouselScheduling.Carousel;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.OrganizationRelationship;
 import com.futuredyme.Data.Generic.Party.Organization;
-import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
+import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleItem;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
@@ -23,7 +23,7 @@ public class GroundworksFromHierarchy implements Groundworks{
     private static final String normalSchema = "Normal Schema";
     private static final String carouselSchema = "Carousel Schema";
 
-    private final Map<Organization, WorkSeriesBundleDelivery> organizationToBundleMap;
+    private final Map<Organization, WorkSeriesBundleAssignment> organizationToBundleMap;
 
     private final OrganizationToBoxAssigner organizationToBoxAssigner;
 
@@ -35,7 +35,7 @@ public class GroundworksFromHierarchy implements Groundworks{
 
     private final WorkTaskType carouselWorkTaskType;
 
-    public GroundworksFromHierarchy(Map<Organization, WorkSeriesBundleDelivery> organizationToBundleMap, OrganizationToBoxAssigner organizationToBoxAssigner, CycleFactoryBuilder schemaToFactoryConvertor, Map<KnowledgeLevel, List<Organization>> knowledgeLevelOrganizationListMap, Map<WorkProjectSeriesSchema, Carousel> workProjectSeriesSchemaCarouselMap, WorkTaskType carouselWorkTaskType) {
+    public GroundworksFromHierarchy(Map<Organization, WorkSeriesBundleAssignment> organizationToBundleMap, OrganizationToBoxAssigner organizationToBoxAssigner, CycleFactoryBuilder schemaToFactoryConvertor, Map<KnowledgeLevel, List<Organization>> knowledgeLevelOrganizationListMap, Map<WorkProjectSeriesSchema, Carousel> workProjectSeriesSchemaCarouselMap, WorkTaskType carouselWorkTaskType) {
         this.organizationToBundleMap = organizationToBundleMap;
         this.organizationToBoxAssigner = organizationToBoxAssigner;
         this.schemaToFactoryConvertor = schemaToFactoryConvertor;
@@ -49,10 +49,10 @@ public class GroundworksFromHierarchy implements Groundworks{
         List<Organization> organizations = knowledgeLevelOrganizationListMap.get(knowledgeLevel);
         Map<Organization, MultiLayerCycleBox> organizationMultiLayerCycleBoxMap = new HashMap<>();
         for (Organization organization : organizations) {
-            WorkSeriesBundleDelivery workSeriesBundleDelivery = organizationToBundleMap.get(organization);
+            WorkSeriesBundleAssignment workSeriesBundleAssignment = organizationToBundleMap.get(organization);
             MultiLayerCycleBox multiLayerCycleBox = organizationToBoxAssigner.assignBox(organization);
             organizationMultiLayerCycleBoxMap.put(organization, multiLayerCycleBox);
-            Map<String, List<WorkProjectSeriesSchema>> collect = workSeriesBundleDelivery.getSeriesSchemaBundle().getWorkSeriesBundleItems().stream().map(WorkSeriesBundleItem::getWorkProjectSeriesSchema).collect(Collectors.groupingBy(this::groupFactoryTypes));
+            Map<String, List<WorkProjectSeriesSchema>> collect = workSeriesBundleAssignment.getSeriesSchemaBundle().getWorkSeriesBundleItems().stream().map(WorkSeriesBundleItem::getWorkProjectSeriesSchema).collect(Collectors.groupingBy(this::groupFactoryTypes));
 
             List<WorkProjectSeriesSchema> normalSchemas = collect.get(normalSchema);
             if (normalSchemas != null) {

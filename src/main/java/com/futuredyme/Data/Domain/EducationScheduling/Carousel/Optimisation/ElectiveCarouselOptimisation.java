@@ -21,39 +21,40 @@ import java.util.stream.Collectors;
 import static com.futuredyme.ServiceLayers.Hibernate.Create.persistEntityList;
 
 public class ElectiveCarouselOptimisation {
-    public static CarouselMatrix<WorkProjectSeriesSchema> convertElectiveRankingsToMatrix(List<CarouselOrder> carouselOrderList, Integer electiveCarouselLength) {
+    public static CarouselMatrix<WorkProjectSeriesSchema> convertElectiveRankingsToMatrix(List<CarouselOrder> carouselOrderList, CarouselGroup carouselGroup) {
         List<List<WorkProjectSeriesSchema>> courseElectiveList = carouselOrderList.stream()
                 .map(ElectiveCarouselOptimisation::convertElectiveRankingToCourseList)
                 .toList();
 
         Map<WorkProjectSeriesSchema, CarouselElement<WorkProjectSeriesSchema>> courseCarouselElementMap = new HashMap<>();
-        Set<WorkProjectSeriesSchema> uniqueValues = new HashSet<>();
-        for (List<WorkProjectSeriesSchema> workProjectSeriesSchemas : courseElectiveList) {
-            for (WorkProjectSeriesSchema course : workProjectSeriesSchemas) {
-                if (course == null) {
-                    System.out.println("Null again!");
-                }
-                if (uniqueValues.add(course)) {
-                    if (courseCarouselElementMap.put(course, new CarouselElement<>(course)) != null) {
-                        throw new IllegalStateException("Duplicate key");
-                    }
-                }
-            }
-        }
+        Set<WorkProjectSeriesSchema> uniqueValues = new HashSet<>(carouselGroup.getCarouselGroupOptions().stream().map(CarouselGroupOption::getWorkProjectSeriesSchema).toList());
+        uniqueValues.forEach(course -> courseCarouselElementMap.put(course, new CarouselElement<>(course)));
+//        for (List<WorkProjectSeriesSchema> workProjectSeriesSchemas : courseElectiveList) {
+//            for (WorkProjectSeriesSchema course : workProjectSeriesSchemas) {
+//                if (course == null) {
+//                    System.out.println("Null again!");
+//                }
+//                if (uniqueValues.add(course)) {
+//                    if (courseCarouselElementMap.put(course, new CarouselElement<>(course)) != null) {
+//                        throw new IllegalStateException("Duplicate key");
+//                    }
+//                }
+//            }
+//        }
 
 
         List<LinkedHashSet<CarouselElement<WorkProjectSeriesSchema>>> carouselElementSetList = courseElectiveList.stream().map(courses -> courses.stream().map(courseCarouselElementMap::get).collect(Collectors.toCollection(LinkedHashSet::new))).toList();
 
-        HashSet<CarouselElement<WorkProjectSeriesSchema>> carouselElements = new HashSet<>(courseCarouselElementMap.values());
+        Set<CarouselElement<WorkProjectSeriesSchema>> carouselElements = new HashSet<>(courseCarouselElementMap.values());
         Map<CarouselElement<WorkProjectSeriesSchema>, Integer> carouselElementIntegerMap = carouselElements.stream().collect(Collectors.toMap(
                 Function.identity(),
                 cElement -> Math.round(cElement.getMappedElement().getUserToProviderRatio())
         ));
 
 
-        return new GraphAffinityCarouselMatrix<>(carouselElements, electiveCarouselLength, carouselElementSetList, carouselElementIntegerMap);
+        return new GraphAffinityCarouselMatrix<>(carouselElements, carouselGroup.getCarousels().size(), carouselElementSetList, carouselElementIntegerMap);
 
-//        return new GraphAffinityCarouselMatrix<>(carouselElements, electiveCarouselLength, carouselElementSetList, carouselElementIntegerMap);
+//        return new GraphAffinityCarouselMatrix<>(carouselElements, numberOfCarousels, carouselElementSetList, carouselElementIntegerMap);
     }
 
     private static List<WorkProjectSeriesSchema> convertElectiveRankingToCourseList(CarouselOrder carouselOrder) {
@@ -63,18 +64,22 @@ public class ElectiveCarouselOptimisation {
 
     }
 
-    public static List<Carousel> assignElectivesToCarousel(CarouselMatrix<WorkProjectSeriesSchema> matrix, List<CarouselOrder> carouselOrderList, KnowledgeLevel knowledgeLevel) {
-        CarouselGroup carouselGroup = new CarouselGroup(UUID.randomUUID());
-        carouselGroup.setName("Year " + knowledgeLevel.getLevelOrdinal());
-        List<Carousel> carouselList = matrix.getFullGroupingsList().stream().map(list -> list.stream()
-                        .map(CarouselElement::getMappedElement).toList())
-                .map(list -> {
-                    Carousel carousel = new Carousel(knowledgeLevel);
+    public static void assignElectivesToCarousel(CarouselMatrix<WorkProjectSeriesSchema> matrix, List<CarouselOrder> carouselOrderList, List<Carousel> carousels) {
+//        CarouselGroup carouselGroup = new CarouselGroup(UUID.randomUUID());
+//        carouselGroup.setName("Year " + knowledgeLevel.getLevelOrdinal());
+        ArrayDeque<Carousel> carouselArrayDeque = new ArrayDeque<>(carousels);
+        List<List<CarouselElement<WorkProjectSeriesSchema>>> fullGroupingsList = matrix.getFullGroupingsList();
+        if (fullGroupingsList.size() != carouselArrayDeque.size()) throw new IllegalArgumentException(String.format("Carousel number and grouping number not matching: %s, %s", carouselArrayDeque, fullGroupingsList));
+        fullGroupingsList.stream()
+                .map(list -> list.stream()
+                        .map(CarouselElement::getMappedElement)
+                        .toList()
+                )
+                .forEach(list -> {
+                    Carousel carousel = carouselArrayDeque.pollFirst();
+                    assert carousel != null;
                     carousel.addAll(list);
-                    carousel.setCarouselGroup(carouselGroup);
-                    return carousel;
-                })
-                .toList();
+                });
 
         Map<Set<WorkProjectSeriesSchema>, List<WorkProjectSeriesSchema>> carouselElementSequenceMap = matrix.getElementSequenceMap();
 
@@ -87,17 +92,16 @@ public class ElectiveCarouselOptimisation {
             if (course.stream().anyMatch(Objects::isNull)) {
                 System.out.println("About to error!");
             }
-            for (int i = 0; i < carouselList.size(); i++) {
-                Carousel carousel = carouselList.get(i);
+            for (int i = 0; i < carousels.size(); i++) {
+                Carousel carousel = carousels.get(i);
                 carousel.setCarouselOrdinal(i+1);
                 CarouselOrderItem carouselOrderItem = courseElectiveMap.get(course.get(i));
                 carouselOrderItem.setAssignedCarousel(carousel);
             }
         });
-        return carouselList;
     }
 
-    public static void initialiseAndPersistCarousels(Session session, Integer yearGroupCohortInt, int knowledgeLevelOrdinal) {
+    public static void initialiseAndPersistCarousels(Session session, Integer yearGroupCohortInt, int knowledgeLevelOrdinal, CarouselGroup carouselGroup) {
         List<KnowledgeLevel> knowledgeLevelByServiceCategoryName = Find.findKnowledgeLevelByServiceCategoryName(session, AcademicConstants.SECONDARY);
 
         Optional<KnowledgeLevel> first = knowledgeLevelByServiceCategoryName.stream().filter(kl -> kl.getLevelOrdinal().equals(knowledgeLevelOrdinal)).findFirst();
@@ -109,12 +113,8 @@ public class ElectiveCarouselOptimisation {
         Set<Long> idSet = yearGroupsByServiceProductTypeSet.stream().map(UserRole::getId).collect(Collectors.toSet());
 
         List<CarouselOrder> carouselOrders = Find.findCarouselOrdersFromUserRoleIds(session, idSet);
-        int activeElectiveCount = carouselOrders.stream()
-                .mapToInt(order -> order.getListOfActiveElectives().size())
-                .max()
-                .orElse(0);
-        CarouselMatrix<WorkProjectSeriesSchema> carouselMatrix = convertElectiveRankingsToMatrix(carouselOrders, activeElectiveCount);
-        List<Carousel> carousels;
+        CarouselMatrix<WorkProjectSeriesSchema> carouselMatrix = convertElectiveRankingsToMatrix(carouselOrders, carouselGroup);
+        List<Carousel> carousels = carouselGroup.getCarousels();
 
 
         WorkTaskType workTaskTypeByName = Find.findWorkTaskTypeByName(session, AcademicConstants.CAROUSEL_WORK_TASK_TYPE);
@@ -126,7 +126,7 @@ public class ElectiveCarouselOptimisation {
                 .toList();
 
 
-        carousels = assignElectivesToCarousel(carouselMatrix, carouselOrders, knowledgeLevel);
+        assignElectivesToCarousel(carouselMatrix, carouselOrders, carousels);
         if (carousels.size() > schemaList.size()) {
             throw new IllegalArgumentException("Not enough schemas for carousels!");
         };

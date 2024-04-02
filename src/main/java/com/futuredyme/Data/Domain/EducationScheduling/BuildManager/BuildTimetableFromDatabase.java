@@ -26,7 +26,7 @@ import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleRepository;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
 import com.futuredyme.ServiceLayers.Repositories.UserRoleRepository;
-import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
+import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
 import com.futuredyme.ServiceLayers.Repositories.WorkSeriesBundleDeliveryRepository;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
@@ -310,9 +310,9 @@ public class BuildTimetableFromDatabase {
     @NotNull
     private Groundworks getGroundworks(List<Carousel> carouselList, CycleFactoryBuilder juddCycleFactoryBuilder) {
 
-        List<WorkSeriesBundleDelivery> bundleDeliveries = workSeriesBundleDeliveryRepository.findAll();
-        Map<Long, WorkSeriesBundleDelivery> collect = bundleDeliveries.stream().collect(Collectors.toMap(
-                delivery -> delivery.getParty().getId(),
+        List<WorkSeriesBundleAssignment> bundleDeliveries = workSeriesBundleDeliveryRepository.findAll();
+        Map<Long, WorkSeriesBundleAssignment> collect = bundleDeliveries.stream().collect(Collectors.toMap(
+                delivery -> delivery.getOrganization().getId(),
                 Function.identity()
         ));
 
@@ -322,7 +322,7 @@ public class BuildTimetableFromDatabase {
                 Party::getId,
                 Function.identity()
         ));
-        Map<Organization, WorkSeriesBundleDelivery> organizationWorkSeriesBundleDeliveryMap = organizations.stream().collect(Collectors.toMap(
+        Map<Organization, WorkSeriesBundleAssignment> organizationWorkSeriesBundleDeliveryMap = organizations.stream().collect(Collectors.toMap(
                 Function.identity(),
                 organization -> collect.get(organization.getId())
         ));
@@ -332,7 +332,7 @@ public class BuildTimetableFromDatabase {
                             .filter(delivery ->
                                     delivery.getSeriesSchemaBundle().getWorkSeriesBundleItems().stream()
                                             .anyMatch(item -> item.getWorkProjectSeriesSchema().getWorkTaskType().getKnowledgeLevel().equals(kl)))
-                            .map(WorkSeriesBundleDelivery::getParty)
+                            .map(WorkSeriesBundleAssignment::getOrganization)
                             .map(Party::getId)
                             .map(longOrganizationMap::get)
                             .toList();

@@ -1,5 +1,6 @@
-package com.futuredyme.ServiceLayers.Dto.Utils;
+package com.futuredyme.ServiceLayers.Services.Utils;
 
+import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
@@ -15,7 +16,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public class GraphDtoBuilder<N extends ClosureNode<N, C> & SelfSerializing<N, W>, C extends Closure<N, C>, W extends DtoWrapper<N, W>> {
+public class GraphDtoBuilder<N extends ClosureNode<N, C> & SelfSerializing<N, W, Long>, C extends Closure<N, C>, W extends DtoWrapper<N, W, Long>> {
     public GraphDto<W> getExhaustiveGraphDto(Collection<N> nodes) {
         Set<N> allNodes = new HashSet<>(nodes);
         Set<C> allClosures = allNodes.stream()
@@ -39,12 +40,17 @@ public class GraphDtoBuilder<N extends ClosureNode<N, C> & SelfSerializing<N, W>
         List<W> nodeDtoWrapperList = allNodes.stream().map(N::convertToDto).toList();
         Map<Long, Integer> depthFromRootMap = getDepthFromRootMap(allClosures);
         Map<Long, Integer> numberOfChildrenMap = getNumberOfChildrenMap(allClosures);
-        Function<W, DataNode<W>> nodeMappingFunction = DataNode.getNodeMappingFunction(depthFromRootMap);
+
+        Function<W, DataNode<W>> nodeMappingFunction = getNodeMappingFunction(depthFromRootMap);
         List<DataNode<W>> dataNodeList = nodeDtoWrapperList.stream().map(nodeMappingFunction).sorted((n1, n2) -> {
             int childrenComparison = numberOfChildrenMap.get(n2.id()) - numberOfChildrenMap.get(n1.id());
             return childrenComparison != 0 ? childrenComparison : (int) (n1.id() - n2.id());
         }).toList();
         return new GraphDto<>(dataNodeList, closureDtoList);
+    }
+
+    private Function<W, DataNode<W>> getNodeMappingFunction(Map<Long, Integer> depthFromRootMap) {
+        return (W data) -> new DataNode<>(data, data.getId(), depthFromRootMap.get(data.getId()));
     }
 
     private Map<Long, Integer> getNumberOfChildrenMap(Set<C> allClosures) {

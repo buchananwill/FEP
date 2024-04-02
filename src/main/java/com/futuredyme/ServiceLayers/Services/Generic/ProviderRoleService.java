@@ -3,8 +3,8 @@ package com.futuredyme.ServiceLayers.Services.Generic;
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Party.Person;
 import com.futuredyme.Data.Generic.Roles.Party.Provider.*;
-import com.futuredyme.ServiceLayers.Dto.Utils.IntersectionTableDtoHandler;
-import com.futuredyme.ServiceLayers.Dto.Utils.MappingFunctions;
+import com.futuredyme.ServiceLayers.Services.Utils.IntersectionTableDtoHandler;
+import com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.Data.Generic.Roles.AvailabilityCode;
 import com.futuredyme.Data.Generic.Roles.Party.*;
@@ -30,7 +30,7 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.ServiceLayers.Dto.Utils.MappingFunctions.TRANSIENT_ID_OFFSET;
+import static com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions.TRANSIENT_ID_OFFSET;
 
 @Service
 public class ProviderRoleService {

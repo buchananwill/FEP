@@ -1,11 +1,11 @@
 package com.futuredyme.Data.Generic.CarouselScheduling;
 
+import com.futuredyme.Data.Generic.Interfaces.CollectionEntity;
+import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
-import java.util.LinkedHashSet;
-import java.util.Objects;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 @NamedEntityGraph(
         name = CarouselGroup.GRAPH,
@@ -16,7 +16,8 @@ import java.util.UUID;
 )
 @Entity
 @Table(name = "carousel_group")
-public class CarouselGroup {
+@Audited
+public class CarouselGroup implements CollectionEntity<CarouselGroup, UUID, CarouselGroupOption, WorkProjectSeriesSchema> {
     public static final String GRAPH = "CarouselGroup.graph";
     @Id
     @Column(name = "id", nullable = false)
@@ -26,7 +27,10 @@ public class CarouselGroup {
     private String name;
 
     @OneToMany(mappedBy = "carouselGroup", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private Set<Carousel> carousels = new LinkedHashSet<>();
+    private List<Carousel> carousels = new ArrayList<>();
+
+    @OneToMany(mappedBy = "carouselGroup", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CarouselGroupOption> carouselGroupOptions = new ArrayList<>();
 
     public CarouselGroup(UUID uuid) {
         setId(uuid);
@@ -58,6 +62,7 @@ public class CarouselGroup {
         return Objects.equals(id, that.getId());
     }
 
+    @Override
     public UUID getId() {
         return id;
     }
@@ -66,12 +71,17 @@ public class CarouselGroup {
         this.id = id;
     }
 
-    public Set<Carousel> getCarousels() {
+    public List<Carousel> getCarousels() {
         return carousels;
     }
 
-    public void setCarousels(Set<Carousel> carousels) {
-        this.carousels = carousels;
+
+    @Override
+    public List<CarouselGroupOption> getIntersectionItems() {
+        return getCarouselGroupOptions();
     }
 
+    public List<CarouselGroupOption> getCarouselGroupOptions() {
+        return carouselGroupOptions;
+    }
 }

@@ -6,7 +6,7 @@ import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyNode;
 import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Data.Generic.Roles.Party.ProviderRoleAvailability;
 import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRole;
-import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
+import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnit;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -30,8 +30,8 @@ public abstract class Party implements Nameable, LongIdentifiable {
     private List<PartyNode> partyNodes = new ArrayList<>();
     @OneToMany(mappedBy = "party", fetch = FetchType.LAZY)
     private Set<WorkTaskSeriesUnit> workTaskSeriesUnit = new HashSet<>();
-    @OneToOne(mappedBy = "party", cascade = CascadeType.ALL, orphanRemoval = true)
-    private WorkSeriesBundleDelivery workSeriesBundleDelivery;
+    @OneToOne(mappedBy = "organization", cascade = CascadeType.ALL, orphanRemoval = true)
+    private WorkSeriesBundleAssignment workSeriesBundleAssignment;
     @OneToMany(mappedBy = "party", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private Collection<ProviderRole> providerRoles = new ArrayList<>();
     @OneToMany(mappedBy = "party", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
@@ -83,8 +83,8 @@ public abstract class Party implements Nameable, LongIdentifiable {
         return workTaskSeriesUnit;
     }
 
-    public WorkSeriesBundleDelivery getWorkSeriesBundleDelivery() {
-        return workSeriesBundleDelivery;
+    public WorkSeriesBundleAssignment getWorkSeriesBundleDelivery() {
+        return workSeriesBundleAssignment;
     }
 
     public Collection<ProviderRole> getProviderRoles() {

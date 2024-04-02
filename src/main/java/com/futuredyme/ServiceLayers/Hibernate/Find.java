@@ -5,7 +5,7 @@ import com.futuredyme.Data.Generic.Roles.Party.*;
 import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
-import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
+import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
 import com.futuredyme.Data.Generic.Scheduling.Work.Tasks.WorkTask;
 import com.futuredyme.Data.Generic.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOption;
@@ -581,8 +581,8 @@ public class Find {
                 .uniqueResult();
     }
 
-    public static List<WorkSeriesBundleDelivery> workSeriesBundleDeliveries(Session session) {
-        return session.createSelectionQuery("from WorkSeriesBundleDelivery ", WorkSeriesBundleDelivery.class)
+    public static List<WorkSeriesBundleAssignment> workSeriesBundleDeliveries(Session session) {
+        return session.createSelectionQuery("from WorkSeriesBundleAssignment ", WorkSeriesBundleAssignment.class)
                 .getResultList();
     }
 

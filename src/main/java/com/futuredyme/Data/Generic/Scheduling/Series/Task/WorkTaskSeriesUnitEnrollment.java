@@ -1,7 +1,7 @@
 package com.futuredyme.Data.Generic.Scheduling.Series.Task;
 
 import com.futuredyme.Data.Generic.Calendar.Schedule;
-import com.futuredyme.Data.Generic.Interfaces.IntersectionEntity;
+import com.futuredyme.Data.Generic.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
@@ -45,7 +45,7 @@ import java.util.Objects;
         )
 )
 @Audited
-public class WorkTaskSeriesUnitEnrollment implements IntersectionEntity<Party, CycleSubspan> {
+public class WorkTaskSeriesUnitEnrollment implements IntersectionEntityRead<Party, CycleSubspan> {
     public static final String FIND_BY_SCHEDULE_ID_AND_USER_ROLE_PARTY_ID = "WorkTaskSeriesUnitEnrollment.findByScheduleIdAndUserPartyRoleId";
     public static final String WORK_TASK_SERIES_UNIT_GRAPH = "WorkTaskSeriesUnitEnrollment.graph";
     @ManyToOne(cascade = CascadeType.PERSIST, optional = false)

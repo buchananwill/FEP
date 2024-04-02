@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.Dto.Utils;
+package com.futuredyme.ServiceLayers.Services.Utils;
 
 import com.futuredyme.Data.Generic.Interfaces.Identifiable;
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
@@ -23,7 +23,6 @@ public class MappingFunctions {
     public static final Long TRANSIENT_ID_OFFSET = (long) Math.pow(2, 50);
 
     public static GraphDto<OrganizationDto> getOrganizationDtoGraphDto(List<Organization> organization) {
-        Function<Organization, OrganizationDto> dtoMapper = OrganizationDto::extract;
         GraphDtoBuilder<Organization, OrganizationRelationship, OrganizationDto> organizationGraphBuilder = new GraphDtoBuilder<>();
         return organizationGraphBuilder.getExhaustiveGraphDto(organization);
     }

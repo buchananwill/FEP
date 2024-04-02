@@ -1,6 +1,6 @@
 package com.futuredyme.Data.Generic.Interfaces;
 
-public interface IntersectionEntity<T, U> {
+public interface IntersectionEntityRead<T, U> {
     T getFirstType();
 
     U getSecondType();

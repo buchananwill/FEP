@@ -1,6 +1,7 @@
 package com.futuredyme.Data.Generic.Scheduling.Series.Schema;
 
-import com.futuredyme.Data.Generic.Interfaces.ItemEntity;
+import com.futuredyme.Data.Generic.Interfaces.ItemEntityRead;
+import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -28,7 +29,7 @@ import java.util.UUID;
 @Entity
 @Table(name = "delivery_allocation")
 @Audited
-public class DeliveryAllocation implements ItemEntity<WorkProjectSeriesSchema, UUID, DeliveryAllocation, IntegerScalarProduct> {
+public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchema, UUID, DeliveryAllocation, IntegerScalarProduct> {
 
     public static final String SPAN_ALLOCATION_GRAPH = "deliveryAllocation";
     @Id
@@ -37,13 +38,35 @@ public class DeliveryAllocation implements ItemEntity<WorkProjectSeriesSchema, U
     @ManyToOne(fetch = FetchType.LAZY)
     private WorkProjectSeriesSchema workProjectSeriesSchema;
 
+    @ManyToOne
+    @JoinColumn(name = "work_task_type_id")
+    private WorkTaskType workTaskType;
+
+    @Column(name = "priority", nullable = false)
+    private Integer priority = 1;
 
     @Embedded
     @AttributeOverrides({
             @AttributeOverride(name = "dimensionX", column = @Column(name = "count")),
             @AttributeOverride(name = "dimensionY", column = @Column(name = "size"))
     })
-    private IntegerScalarProduct allocationArea;
+    private IntegerScalarProduct allocationArea = new IntegerScalarProduct();
+
+    public Integer getPriority() {
+        return priority;
+    }
+
+    public void setPriority(Integer priority) {
+        this.priority = priority;
+    }
+
+    public WorkTaskType getWorkTaskType() {
+        return workTaskType != null ? workTaskType : getWorkProjectSeriesSchema().getWorkTaskType();
+    }
+
+    public void setWorkTaskType(WorkTaskType workTaskType) {
+        this.workTaskType = workTaskType;
+    }
 
     public IntegerScalarProduct getAllocationArea() {
         return allocationArea;

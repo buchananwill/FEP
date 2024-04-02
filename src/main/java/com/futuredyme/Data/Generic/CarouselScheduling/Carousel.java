@@ -8,6 +8,8 @@ import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLeve
 import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.NotAudited;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -40,10 +42,8 @@ import java.util.stream.Collectors;
                 )
         }
 )
-
+@Audited
 public class Carousel implements Comparable<Carousel>, Nameable {
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "carousel", orphanRemoval = true)
-    Set<CarouselOption> carouselOptions = new HashSet<>();
 
     @Id
     private UUID id;
@@ -52,6 +52,8 @@ public class Carousel implements Comparable<Carousel>, Nameable {
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "work_project_series_schema_id")
     private WorkProjectSeriesSchema workProjectSeriesSchema;
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "carousel", orphanRemoval = true)
+    Set<CarouselOption> carouselOptions = new HashSet<>();
 
     /** Carousel Ordinal is one-indexed
      * */
@@ -67,47 +69,16 @@ public class Carousel implements Comparable<Carousel>, Nameable {
      * */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "knowledge_level_id")
+    @NotAudited
     private KnowledgeLevel knowledgeLevel;
-
-    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
-        return workProjectSeriesSchema;
-    }
-
-    public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        this.workProjectSeriesSchema = workProjectSeriesSchema;
-//        workProjectSeriesSchema.setName(workProjectSeriesSchema.getName() + " " + carouselOrdinal);
-    }
-
-    public CarouselGroup getCarouselGroup() {
-        return carouselGroup;
-    }
-
-    public void setCarouselGroup(CarouselGroup carouselGroup) {
-        if (this.carouselGroup != null) {
-            this.carouselGroup.getCarousels().remove(this);
-        }
-        this.carouselGroup = carouselGroup;
-        carouselGroup.getCarousels().add(this);
-
-    }
 
     protected Carousel() {
     }
 
-    public Carousel(KnowledgeLevel knowledgeDomain) {
-        this.setKnowledgeLevel(knowledgeDomain);
+    public Carousel(CarouselGroup carouselGroup) {
         this.id = UUID.randomUUID();
-    }
-
-    public KnowledgeLevel getKnowledgeLevel() {
-        return knowledgeLevel;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Carousel carousel)) return false;
-        return Objects.equals(id, carousel.getId());
+        carouselGroup.getCarousels().add(this);
+        this.carouselGroup = carouselGroup;
     }
 
     @Override
@@ -115,12 +86,11 @@ public class Carousel implements Comparable<Carousel>, Nameable {
         return Objects.hash(id);
     }
 
-    private void setKnowledgeLevel(KnowledgeLevel knowledgeLevel) {
-        this.knowledgeLevel = knowledgeLevel;
-    }
-
-    public UUID getId() {
-        return id;
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Carousel carousel)) return false;
+        return Objects.equals(id, carousel.getId());
     }
 
     public Set<WorkProjectSeriesSchema> getCarouselCourses() {
@@ -162,23 +132,21 @@ public class Carousel implements Comparable<Carousel>, Nameable {
         return carouselOrdinal;
     }
 
+    public KnowledgeLevel getKnowledgeLevel() {
+        return knowledgeLevel;
+    }
+
+    private void setKnowledgeLevel(KnowledgeLevel knowledgeLevel) {
+        this.knowledgeLevel = knowledgeLevel;
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
     public void setCarouselOrdinal(Integer carouselOrdinal) {
         this.carouselOrdinal = carouselOrdinal;
         setName(buildName(carouselOrdinal, getCarouselGroup()));
-    }
-
-    private String buildName(Integer carouselOrdinal, CarouselGroup carouselGroup1) {
-        return String.format("%s - %s", carouselGroup1.getName(), carouselOrdinal);
-    }
-
-    @Override
-    public String getName() {
-        return name;
-    }
-
-    @Override
-    public void setName(String name) {
-        this.name = name;
     }
 
     public void addAll(List<WorkProjectSeriesSchema> list) {
@@ -203,12 +171,8 @@ public class Carousel implements Comparable<Carousel>, Nameable {
         return Optional.<CarouselOption>empty().orElseThrow();
     }
 
-    public Set<CarouselOption> getOptions() {
-        return carouselOptions;
-    }
-
     public void copyToCarouselGroup(CarouselGroup carouselGroup) {
-        Carousel copiedCarousel = new Carousel(this.getKnowledgeLevel());
+        Carousel copiedCarousel = new Carousel();
         copiedCarousel.setCarouselGroup(carouselGroup);
         copiedCarousel.setCarouselOrdinal(this.getCarouselOrdinal());
         copiedCarousel.setName(buildName(carouselOrdinal, carouselGroup));
@@ -216,6 +180,46 @@ public class Carousel implements Comparable<Carousel>, Nameable {
         copiedCarousel.getWorkProjectSeriesSchema().setName(String.format("Carousel Schema for %s", copiedCarousel.getName()));
         this.getOptions().forEach(carouselOption -> carouselOption.copyToCarousel(copiedCarousel));
 
+
+    }
+
+    private String buildName(Integer carouselOrdinal, CarouselGroup carouselGroup1) {
+        return String.format("%s - %s", carouselGroup1.getName(), carouselOrdinal);
+    }
+
+    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
+        return workProjectSeriesSchema;
+    }
+
+    public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
+        this.workProjectSeriesSchema = workProjectSeriesSchema;
+//        workProjectSeriesSchema.setName(workProjectSeriesSchema.getName() + " " + carouselOrdinal);
+    }
+
+    @Override
+    public String getName() {
+        return name;
+    }
+
+    @Override
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public Set<CarouselOption> getOptions() {
+        return carouselOptions;
+    }
+
+    public CarouselGroup getCarouselGroup() {
+        return carouselGroup;
+    }
+
+    public void setCarouselGroup(CarouselGroup carouselGroup) {
+        if (this.carouselGroup != null) {
+            this.carouselGroup.getCarousels().remove(this);
+        }
+        this.carouselGroup = carouselGroup;
+        carouselGroup.getCarousels().add(this);
 
     }
 }

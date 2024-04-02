@@ -4,6 +4,7 @@ import com.futuredyme.Data.Generic.Interfaces.CollectionEntity;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -41,6 +42,7 @@ import java.util.stream.Collectors;
 
         }
 )
+@Audited
 public class CarouselOrder implements CollectionEntity<CarouselOrder, UUID, CarouselOrderItem, WorkProjectSeriesSchema> {
     @Id
     private UUID id;

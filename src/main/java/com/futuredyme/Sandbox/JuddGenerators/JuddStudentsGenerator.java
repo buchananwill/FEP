@@ -1,6 +1,9 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
 import com.futuredyme.Data.Domain.EducationScheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
+import com.futuredyme.Data.Generic.CarouselScheduling.Carousel;
+import com.futuredyme.Data.Generic.CarouselScheduling.CarouselGroup;
+import com.futuredyme.Data.Generic.CarouselScheduling.CarouselGroupOption;
 import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOrder;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyNode;
 import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
@@ -24,7 +27,7 @@ import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
 import com.futuredyme.Sandbox.RandomElectiveSubjects;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
-import com.futuredyme.ServiceLayers.Dto.Utils.GraphDtoUpdater;
+import com.futuredyme.ServiceLayers.Services.Utils.GraphDtoUpdater;
 import com.futuredyme.ServiceLayers.Hibernate.Find;
 import com.futuredyme.ServiceLayers.Services.Academic.StudentService;
 import org.hibernate.HibernateException;
@@ -155,18 +158,29 @@ public class JuddStudentsGenerator {
 
             }*/
 
+            List<CarouselGroup> carouselGroupList = new ArrayList<>();
+
             // Returning this to 4 subjects for everyone but year 9. A-Level no longer 5 blocks.
             for (int i = 9; i < 14; i++) {
+                int howMany = i < 11 ? 5 : 4;
+                KnowledgeLevel knowledgeLevel = juddCourses.getKnowledgeLevel(i);
+                Set<WorkProjectSeriesSchema> optionalCourses = juddCourses.getOptionalCourses(knowledgeLevel);
+                CarouselGroup carouselGroup = new CarouselGroup(UUID.randomUUID());
+                carouselGroupList.add(carouselGroup);
+                carouselGroup.setName(getCarouseGroupName(i));
+                for (int j = 0; j < howMany; j++) {
+                    new Carousel(carouselGroup);
+                }
+                optionalCourses
+                        .forEach(wpss -> new CarouselGroupOption(carouselGroup, wpss));
                 if (i == 12)continue;
                 List<UserRole> userRoleList = new ArrayList<>(this.getStudentsInCohort(i));
-                int howMany = i < 11 ? 5 : 4;
                 Map<UserRole, List<WorkProjectSeriesSchema>> nextElectives = Utils.randomiseElectives(userRoleList, randomElectiveSubjects, this.yearGroupServiceCategoryMap.get(i), howMany, personElectiveRankingMap);
-
             }
 
             ArrayList<CarouselOrder> carouselOrders = new ArrayList<>(personElectiveRankingMap.values());
 
-
+            persistEntityList(openSession, carouselGroupList);
             persistEntityList(openSession, carouselOrders);
             persistEntityList(openSession, this.relationshipList);
             persistEntityList(openSession, yearGroupCohortMap.values().stream().toList());
@@ -181,7 +195,11 @@ public class JuddStudentsGenerator {
             try (Session openSession = sessionFactory.openSession()) {
                 Transaction tx = openSession.beginTransaction();
                 try{
-                    ElectiveCarouselOptimisation.initialiseAndPersistCarousels(openSession, FURTHEST_GRADUATION_YEAR - i, i);
+                    CarouselGroup carouselGroup = openSession.createSelectionQuery("from CarouselGroup c " +
+                                    "where c.name = :name", CarouselGroup.class)
+                            .setParameter("name", getCarouseGroupName(i))
+                            .uniqueResult();
+                    ElectiveCarouselOptimisation.initialiseAndPersistCarousels(openSession, FURTHEST_GRADUATION_YEAR - i, i, carouselGroup);
                     openSession.flush();
                     tx.commit();
                 }catch (HibernateException e) {
@@ -233,6 +251,10 @@ public class JuddStudentsGenerator {
 
 
 
+    }
+
+    private static String getCarouseGroupName(int i) {
+        return String.format("Year %s", i);
     }
 
     private void getStudentsFromOptionsFile(int i, Session openSession) {

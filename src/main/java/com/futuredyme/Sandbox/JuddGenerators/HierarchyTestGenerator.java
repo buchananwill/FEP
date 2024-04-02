@@ -2,7 +2,7 @@ package com.futuredyme.Sandbox.JuddGenerators;
 
 import com.futuredyme.Data.Generic.Party.Organization;
 import com.futuredyme.Data.Generic.Party.OrganizationType;
-import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
+import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleItem;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
@@ -119,7 +119,7 @@ public class HierarchyTestGenerator implements Consumer<Session> {
 
             workSeriesSchemaBundleMap.values().forEach(session::persist);
 
-            List<WorkSeriesBundleDelivery> bundleDeliveries = new ArrayList<>();
+            List<WorkSeriesBundleAssignment> bundleDeliveries = new ArrayList<>();
 
             for (int i = 0; i < organizationNames.size(); i++) {
                 String s = organizationNames.get(i);
@@ -130,7 +130,7 @@ public class HierarchyTestGenerator implements Consumer<Session> {
                 if (workSeriesSchemaBundle == null) {
                     System.out.println(String.format("Year: %s, bundleStringKey: %s, organization: %s", currentYear, bundleStringKey, s));
                 }
-                bundleDeliveries.add(new WorkSeriesBundleDelivery(organization, workSeriesSchemaBundle));
+                bundleDeliveries.add(new WorkSeriesBundleAssignment(organization, workSeriesSchemaBundle));
             }
 
             bundleDeliveries.forEach(session::persist);

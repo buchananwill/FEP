@@ -3,6 +3,7 @@ package com.futuredyme.Data.Generic.Scheduling.Series.Schema;
 
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Data.Domain.EducationScheduling.Cycle.CycleWorkerGrouping;
+import com.futuredyme.Data.Generic.CarouselScheduling.CarouselGroupOption;
 import com.futuredyme.Data.Generic.Interfaces.CollectionEntity;
 import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import com.futuredyme.Data.Generic.Interfaces.UuidIdentifiable;
@@ -34,13 +35,6 @@ import java.util.stream.Stream;
                 ),
                 @NamedSubgraph(
                         name = "workTaskType.subgraph",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "name"),
-                                @NamedAttributeNode(value = "serviceCategory", subgraph = "serviceCategory.subgraph")
-                        }
-                ),
-                @NamedSubgraph(
-                        name = "serviceCategory.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "name"),
                         }
@@ -86,8 +80,11 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     @Column(name = "short_code", unique = true, length = 4)
     private String shortCode;
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
-    @JoinColumn(name = "work_task_type_id")
+    /**
+     * Default value: can be overridden by individual delivery allocations.
+     * */
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "work_task_type_id", nullable = false)
     private WorkTaskType workTaskType;
 
     // TODO Decide a solution to make it easy to transmit new delivery allocations for a size that was previously "undefined"
@@ -99,12 +96,19 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     @Column(name = "user_to_provider_ratio")
     private float userToProviderRatio = 1;
 
+    @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CarouselGroupOption> carouselGroupOptions = new ArrayList<>();
+
+    public List<CarouselGroupOption> getCarouselGroupOptions() {
+        return carouselGroupOptions;
+    }
+
     /**
      * Constructor for use by application logic, via Builder.
      */
     protected WorkProjectSeriesSchema(WorkTaskType workTaskType) {
         if (workTaskType == null) {
-            throw new IllegalArgumentException("Service Product Type must be provided.");
+            throw new IllegalArgumentException("Work Task Type must be provided.");
         }
         setWorkTaskType(workTaskType);
         setId(UUID.randomUUID());

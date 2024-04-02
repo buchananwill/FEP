@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.Dto.Generic;
 
+import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Physical.Asset.Asset;
 import com.futuredyme.Data.Generic.Physical.Asset.AssetClosure;
@@ -18,7 +19,7 @@ import java.util.Optional;
  */
 @GenerateZodSchema
 public record AssetDto(Long id, String name, Long assetTypeId, String assetTypeName, boolean assetTypeIsMoveable,
-                       Long ownerId, Integer distanceFromRoot) implements Serializable, DtoWrapper<Asset, AssetDto, Long> {
+                       Long ownerId, Integer distanceFromRoot) implements Serializable, DtoWrapper<Asset, AssetDto, Long>, LongIdentifiable {
 
     @Override
     public String toString() {

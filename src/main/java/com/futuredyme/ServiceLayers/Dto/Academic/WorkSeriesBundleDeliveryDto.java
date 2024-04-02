@@ -1,8 +1,7 @@
 package com.futuredyme.ServiceLayers.Dto.Academic;
 
-import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
+import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleItem;
-import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
@@ -10,7 +9,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * DTO for {@link WorkSeriesBundleDelivery}
+ * DTO for {@link WorkSeriesBundleAssignment}
  */
 @GenerateZodSchema
 public class WorkSeriesBundleDeliveryDto implements Serializable {
@@ -59,13 +58,13 @@ public class WorkSeriesBundleDeliveryDto implements Serializable {
                 "workSeriesSchemaBundle = " + workSeriesSchemaBundle + ")";
     }
 
-    public static WorkSeriesBundleDeliveryDto extract(WorkSeriesBundleDelivery workSeriesBundleDelivery) {
-        List<WorkSeriesBundleItem> itemList = workSeriesBundleDelivery.getSeriesSchemaBundle().getWorkSeriesBundleItems();
+    public static WorkSeriesBundleDeliveryDto extract(WorkSeriesBundleAssignment workSeriesBundleAssignment) {
+        List<WorkSeriesBundleItem> itemList = workSeriesBundleAssignment.getSeriesSchemaBundle().getWorkSeriesBundleItems();
         List<String> strings = WorkSeriesSchemaBundleLeanDto.getStrings(itemList);
-        WorkSeriesSchemaBundleLeanDto workSeriesSchemaBundleLeanDto = new WorkSeriesSchemaBundleLeanDto(workSeriesBundleDelivery.getSeriesSchemaBundle().getId(), workSeriesBundleDelivery.getSeriesSchemaBundle().getName(), strings);
+        WorkSeriesSchemaBundleLeanDto workSeriesSchemaBundleLeanDto = new WorkSeriesSchemaBundleLeanDto(workSeriesBundleAssignment.getSeriesSchemaBundle().getId(), workSeriesBundleAssignment.getSeriesSchemaBundle().getName(), strings);
         return new WorkSeriesBundleDeliveryDto(
-                workSeriesBundleDelivery.getId(),
-                workSeriesBundleDelivery.getParty().getId(),
+                workSeriesBundleAssignment.getId(),
+                workSeriesBundleAssignment.getOrganization().getId(),
                 workSeriesSchemaBundleLeanDto
         );
     }

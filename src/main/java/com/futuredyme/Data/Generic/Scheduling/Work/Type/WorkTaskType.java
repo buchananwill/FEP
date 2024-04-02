@@ -1,12 +1,13 @@
 package com.futuredyme.Data.Generic.Scheduling.Work.Type;
 
-import com.futuredyme.Data.Generic.Interfaces.IntersectionEntity;
+import com.futuredyme.Data.Generic.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
+import com.futuredyme.Data.Generic.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Scheduling.Work.Projects.TaskSequenceSchemaItem;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
@@ -53,13 +54,6 @@ import java.util.*;
                         }
                 ),
                 @NamedSubgraph(
-                        name = "serviceCategory.subgraph",
-                        type = ServiceCategory.class,
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "name")
-                        }
-                ),
-                @NamedSubgraph(
                         name = "deliveryValidationType.subgraph",
                         type = ValidationType.class,
                         attributeNodes = {
@@ -71,7 +65,7 @@ import java.util.*;
 @Entity
 @Table(name = "work_task_type")
 @Audited
-public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosure>, SelfSerializing<WorkTaskType, WorkTaskTypeDto, Long>, IntersectionEntity<KnowledgeDomain, KnowledgeLevel> {
+public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosure>, SelfSerializing<WorkTaskType, WorkTaskTypeDto, Long>, IntersectionEntityRead<KnowledgeDomain, KnowledgeLevel> {
 
     public static final String WORK_TASK_TYPE = "workTaskType";
     @Transient
@@ -123,6 +117,17 @@ public class WorkTaskType implements ClosureNode<WorkTaskType, WorkTaskTypeClosu
 
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkTaskTypeAssetRoleTypeRequirement> workTaskTypeAssetRoleTypeRequirements = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<DeliveryAllocation> deliveryAllocations = new LinkedHashSet<>();
+
+    public Set<DeliveryAllocation> getDeliveryAllocations() {
+        return deliveryAllocations;
+    }
+
+    public void setDeliveryAllocations(Set<DeliveryAllocation> deliveryAllocations) {
+        this.deliveryAllocations = deliveryAllocations;
+    }
 
     private WorkTaskType(Builder builder) {
         this.validationType = builder.getDeliveryValidationType();

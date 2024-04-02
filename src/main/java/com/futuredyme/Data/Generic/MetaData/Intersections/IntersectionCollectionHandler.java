@@ -3,7 +3,7 @@ package com.futuredyme.Data.Generic.MetaData.Intersections;
 import com.futuredyme.Data.Generic.Interfaces.*;
 
 import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
-import com.futuredyme.ServiceLayers.Dto.Utils.MappingFunctions;
+import com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
 public class IntersectionCollectionHandler<
         C extends CollectionEntity<C, U, I, E> & SelfSerializing<C, D, U>,
         U,
-        I extends ItemEntity<C, U, I, E> & LongIdentifiable & IntersectionEntity<C, E>,
+        I extends ItemEntityRead<C, U, I, E> & LongIdentifiable & IntersectionEntityRead<C, E>,
         E extends Identifiable<J>,
         J,
         D extends DtoWrapper<C, D, U> & CollectionDto<J>

@@ -1,8 +1,9 @@
 package com.futuredyme.Data.Generic.CarouselScheduling;
 
-import com.futuredyme.Data.Generic.Interfaces.ItemEntity;
+import com.futuredyme.Data.Generic.Interfaces.ItemEntityRead;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 import java.util.Objects;
 import java.util.UUID;
@@ -51,8 +52,8 @@ import java.util.UUID;
         @NamedQuery(name = "CarouselOrderItem.findByServiceProductCycleOrder_ServiceUser_Id", query = "select s from CarouselOrderItem s where s.carouselOrder.userRole.id in :idSet")
 })
 
-
-public class CarouselOrderItem implements ItemEntity<CarouselOrder, UUID, CarouselOrderItem, WorkProjectSeriesSchema> {
+@Audited
+public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, UUID, CarouselOrderItem, WorkProjectSeriesSchema> {
     public static final String CAROUSEL_ORDER_ITEM_GRAPH = "CarouselOrderItem.Graph";
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)

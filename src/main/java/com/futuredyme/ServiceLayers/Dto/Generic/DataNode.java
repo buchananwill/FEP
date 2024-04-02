@@ -10,7 +10,5 @@ public record DataNode<T>(
         Long id,
         Integer distanceFromRoot
 ) {
-    public static <T extends LongIdentifiable> Function<T, DataNode<T>> getNodeMappingFunction(Map<Long, Integer> depthFromRootMap) {
-        return (T data) -> new DataNode<>(data, data.getId(), depthFromRootMap.get(data.getId()));
-    }
+
 }

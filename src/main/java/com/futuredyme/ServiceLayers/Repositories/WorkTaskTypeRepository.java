@@ -36,7 +36,7 @@ public interface WorkTaskTypeRepository extends JpaRepository<WorkTaskType, Long
                 ));
     }
 
-    List<WorkTaskType> findByServiceCategory_IdAndKnowledgeLevel_LevelOrdinalOrderByNameAsc(Long id, Integer levelOrdinal);
+    List<WorkTaskType> findByKnowledgeLevel_LevelOrdinalOrderByNameAsc(Integer levelOrdinal);
 
     List<WorkTaskType> findByKnowledgeLevelIn(Collection<KnowledgeLevel> knowledgeLevels);
 
@@ -46,6 +46,6 @@ public interface WorkTaskTypeRepository extends JpaRepository<WorkTaskType, Long
 
     List<WorkTaskType> findByNameLikeIgnoreCase(String name);
 
-    List<WorkTaskType> findByServiceCategory_Id(Long id);
+
 
 }

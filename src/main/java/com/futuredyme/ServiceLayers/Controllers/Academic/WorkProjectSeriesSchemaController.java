@@ -13,7 +13,6 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -76,7 +75,7 @@ public class WorkProjectSeriesSchemaController {
 
     @PostMapping(value = "/deliveries/by-party-id")
     public ResponseEntity<List<WorkSeriesBundleDeliveryDto>> getByPartyId(@RequestBody List<Long> partyIdList) {
-        List<WorkSeriesBundleDeliveryDto> list = workProjectSeriesSchemaService.getByPartyId(partyIdList);
+        List<WorkSeriesBundleDeliveryDto> list = workProjectSeriesSchemaService.getByOrganizationId(partyIdList);
         return ResponseEntity.ok(list);
     }
     @PostMapping(value = "/deliveries")

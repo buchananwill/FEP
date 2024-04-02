@@ -1,12 +1,12 @@
 package com.futuredyme.Data.Generic.Scheduling.Series.Bundle;
 
-import com.futuredyme.Data.Generic.Interfaces.IntersectionEntity;
-import com.futuredyme.Data.Generic.Party.Party;
+import com.futuredyme.Data.Generic.Interfaces.IntersectionEntityRead;
+import com.futuredyme.Data.Generic.Party.Organization;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "work_series_bundle_delivery")
-public class WorkSeriesBundleDelivery implements IntersectionEntity<Party, WorkSeriesSchemaBundle> {
+@Table(name = "work_series_bundle_assignment")
+public class WorkSeriesBundleAssignment implements IntersectionEntityRead<Organization, WorkSeriesSchemaBundle> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -14,7 +14,7 @@ public class WorkSeriesBundleDelivery implements IntersectionEntity<Party, WorkS
 
     @OneToOne(optional = false)
     @JoinColumn(name = "party_id")
-    private Party party;
+    private Organization organization;
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "work_series_schema_bundle_id", nullable = false)
@@ -28,20 +28,20 @@ public class WorkSeriesBundleDelivery implements IntersectionEntity<Party, WorkS
         this.workSeriesSchemaBundle = workSeriesSchemaBundle;
     }
 
-    public WorkSeriesBundleDelivery(Party party, WorkSeriesSchemaBundle workSeriesSchemaBundle) {
-        this.party = party;
+    public WorkSeriesBundleAssignment(Organization organization, WorkSeriesSchemaBundle workSeriesSchemaBundle) {
+        this.organization = organization;
         this.workSeriesSchemaBundle = workSeriesSchemaBundle;
     }
 
-    protected WorkSeriesBundleDelivery() {
+    protected WorkSeriesBundleAssignment() {
     }
 
-    public Party getParty() {
-        return party;
+    public Organization getOrganization() {
+        return organization;
     }
 
-    public void setParty(Party party) {
-        this.party = party;
+    public void setOrganization(Organization organization) {
+        this.organization = organization;
     }
 
     public Long getId() {
@@ -53,8 +53,8 @@ public class WorkSeriesBundleDelivery implements IntersectionEntity<Party, WorkS
     }
 
     @Override
-    public Party getFirstType() {
-        return getParty();
+    public Organization getFirstType() {
+        return getOrganization();
     }
 
     @Override

@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.Dto.Utils;
+package com.futuredyme.ServiceLayers.Services.Utils;
 
 import com.futuredyme.Data.Generic.Interfaces.Identifiable;
 import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
@@ -11,7 +11,7 @@ import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
-import static com.futuredyme.ServiceLayers.Dto.Utils.MappingFunctions.TRANSIENT_ID_OFFSET;
+import static com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions.TRANSIENT_ID_OFFSET;
 
 public class IntersectionTableDtoHandler<RowEntity extends Identifiable<U>, U, CellEntity extends SelfSerializing<CellEntity, W, Long>, W extends DtoWrapper<CellEntity, W, Long>, ColumnEntity extends Identifiable<I>, I> {
 

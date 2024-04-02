@@ -9,11 +9,11 @@ import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleWorkTaskSuitabilityRepos
 import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
 import com.futuredyme.ServiceLayers.Dto.Generic.*;
-import com.futuredyme.ServiceLayers.Dto.Utils.GraphDtoUpdater;
-import com.futuredyme.ServiceLayers.Dto.Utils.IntersectionTableDtoHandler;
+import com.futuredyme.ServiceLayers.Services.Utils.GraphDtoUpdater;
+import com.futuredyme.ServiceLayers.Services.Utils.IntersectionTableDtoHandler;
 import com.futuredyme.ServiceLayers.Repositories.PartyRepository;
-import com.futuredyme.ServiceLayers.Dto.Utils.GraphDtoBuilder;
-import com.futuredyme.ServiceLayers.Dto.Utils.MappingFunctions;
+import com.futuredyme.ServiceLayers.Services.Utils.GraphDtoBuilder;
+import com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.ServiceLayers.Services.Utils.CreateEntityFromDto;
 import com.futuredyme.ServiceLayers.Services.Utils.Patch;
@@ -29,7 +29,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BiFunction;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.ServiceLayers.Dto.Utils.MappingFunctions.TRANSIENT_ID_OFFSET;
+import static com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions.TRANSIENT_ID_OFFSET;
 import static com.futuredyme.ServiceLayers.Services.Generic.ProviderRoleService.ROLE_TYPE_ID_OF_TEACHER_OR_CLASSROOM;
 
 @Service

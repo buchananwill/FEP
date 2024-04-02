@@ -36,11 +36,11 @@ import java.util.stream.Stream;
                 @NamedSubgraph(
                         name = "workProjectSeriesSchema.subgraph",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "workTaskType", subgraph = "serviceProductType.subgraph")
+                                @NamedAttributeNode(value = "workTaskType", subgraph = "workTaskType.subgraph")
                         }
                 ),
                 @NamedSubgraph(
-                        name = "serviceProductType.subgraph",
+                        name = "workTaskType.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "name"),
                                 @NamedAttributeNode(value = "knowledgeDomain", subgraph = "knowledgeDomain.subgraph"),

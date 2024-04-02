@@ -7,7 +7,7 @@ import static com.futuredyme.ServiceLayers.Repositories.SpecificationUtils.creat
 
 public class WorkTaskTypeSpec {
     public static Specification<WorkTaskType> hasServiceCategoryId(Long id) {
-        return createSpecification((root -> root.get("serviceCategory").get("id")), id);
+        return createSpecification((root -> root.get("knowledgeDomain").get("serviceCategory").get("id")), id);
     }
 
     public static Specification<WorkTaskType> hasKnowledgeDomainId(Long id) {

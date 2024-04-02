@@ -11,9 +11,9 @@ import com.futuredyme.ServiceLayers.Dto.Generic.GraphDto;
 import com.futuredyme.ServiceLayers.Dto.Generic.GraphDtoPutRequestBody;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.ServiceLayers.Dto.Generic.WorkTaskTypeDto;
-import com.futuredyme.ServiceLayers.Dto.Utils.GraphDtoBuilder;
-import com.futuredyme.ServiceLayers.Dto.Utils.GraphDtoUpdater;
-import com.futuredyme.ServiceLayers.Dto.Utils.MappingFunctions;
+import com.futuredyme.ServiceLayers.Services.Utils.GraphDtoBuilder;
+import com.futuredyme.ServiceLayers.Services.Utils.GraphDtoUpdater;
+import com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.Specifications.WorkTaskTypeSpec;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
@@ -126,13 +126,8 @@ public class WorkTaskTypeService {
     }
 
     @Transactional
-    public List<WorkTaskTypeDto> getWorkTaskTypesByServiceCategoryAndKnowledgeLevelOrdinal(Long serviceCategoryId, Integer levelOrdinal) {
-        List<WorkTaskType> workTaskTypes = workTaskTypeRepository.findByServiceCategory_IdAndKnowledgeLevel_LevelOrdinalOrderByNameAsc(serviceCategoryId, levelOrdinal);
-        return workTaskTypes.stream().map(WorkTaskTypeDto::new).toList();
-    }
-    @Transactional
-    public List<WorkTaskTypeDto> getWorkTaskTypesByServiceCategory(Long serviceCategoryId) {
-        List<WorkTaskType> workTaskTypes = workTaskTypeRepository.findByServiceCategory_Id(serviceCategoryId);
+    public List<WorkTaskTypeDto> getWorkTaskTypesByServiceCategoryAndKnowledgeLevelOrdinal(Integer levelOrdinal) {
+        List<WorkTaskType> workTaskTypes = workTaskTypeRepository.findByKnowledgeLevel_LevelOrdinalOrderByNameAsc(levelOrdinal);
         return workTaskTypes.stream().map(WorkTaskTypeDto::new).toList();
     }
 

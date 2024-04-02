@@ -1,7 +1,7 @@
 package com.futuredyme.Data.Generic.Scheduling.Series.Bundle;
 
-import com.futuredyme.Data.Generic.Interfaces.IntersectionEntity;
-import com.futuredyme.Data.Generic.Interfaces.ItemEntity;
+import com.futuredyme.Data.Generic.Interfaces.IntersectionEntityRead;
+import com.futuredyme.Data.Generic.Interfaces.ItemEntityRead;
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import jakarta.persistence.*;
@@ -12,7 +12,7 @@ import java.util.Objects;
 @Table(name = "work_series_bundle_item", uniqueConstraints = {
         @UniqueConstraint(name = "uc_work_series_bundle_item", columnNames = {"work_project_series_schema_id", "work_series_schema_bundle_id"})
 })
-public class WorkSeriesBundleItem implements ItemEntity<WorkSeriesSchemaBundle, Long, WorkSeriesBundleItem, WorkProjectSeriesSchema>, IntersectionEntity<WorkSeriesSchemaBundle, WorkProjectSeriesSchema>, LongIdentifiable {
+public class WorkSeriesBundleItem implements ItemEntityRead<WorkSeriesSchemaBundle, Long, WorkSeriesBundleItem, WorkProjectSeriesSchema>, IntersectionEntityRead<WorkSeriesSchemaBundle, WorkProjectSeriesSchema>, LongIdentifiable {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)

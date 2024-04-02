@@ -3,7 +3,6 @@ package com.futuredyme.ServiceLayers.Services.Utils;
 import com.futuredyme.Data.Generic.Interfaces.Identifiable;
 import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
-import com.futuredyme.ServiceLayers.Dto.Utils.MappingFunctions;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 

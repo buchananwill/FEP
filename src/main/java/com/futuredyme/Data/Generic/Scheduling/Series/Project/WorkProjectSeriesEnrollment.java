@@ -1,6 +1,6 @@
 package com.futuredyme.Data.Generic.Scheduling.Series.Project;
 
-import com.futuredyme.Data.Generic.Interfaces.IntersectionEntity;
+import com.futuredyme.Data.Generic.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment;
@@ -16,7 +16,7 @@ import java.util.Set;
 @Table(name = "work_project_series_enrollment"
 )
 @Audited
-public class WorkProjectSeriesEnrollment implements LongIdentifiable, IntersectionEntity<UserRole, WorkProjectSeries> {
+public class WorkProjectSeriesEnrollment implements LongIdentifiable, IntersectionEntityRead<UserRole, WorkProjectSeries> {
     @OneToMany(mappedBy = "workProjectSeriesEnrollment", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkTaskSeriesUnitEnrollment> workTaskSeriesUnitEnrollments = new LinkedHashSet<>();
     @Id

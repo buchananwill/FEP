@@ -27,13 +27,14 @@ import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleTypeClosure;
 import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
-import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleDelivery;
+import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleItem;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.DeliveryAllocation;
+import com.futuredyme.Data.Generic.Scheduling.Series.Schema.IntegerScalarProduct;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Data.Generic.Scheduling.Series.Task.WorkTaskSeriesUnit;
@@ -91,6 +92,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(CarouselOrder.class)
                 .addAnnotatedClass(CarouselOrderItem.class)
                 .addAnnotatedClass(CarouselOption.class)
+                .addAnnotatedClass(CarouselGroupOption.class)
                 .addAnnotatedClass(Calendar.class)
                 .addAnnotatedClass(CycleSubspan.class)
                 .addAnnotatedClass(CycleSubspanGroup.class)
@@ -102,6 +104,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(EventAttendance.class)
                 .addAnnotatedClass(ForceGraphAttributes.class)
                 .addAnnotatedClass(InteractionBasedValidation.class)
+                .addAnnotatedClass(IntegerScalarProduct.class)
                 .addAnnotatedClass(KnowledgeDomain.class)
                 .addAnnotatedClass(KnowledgeLevel.class)
                 .addAnnotatedClass(WorkTaskTypeBandwidthToken.class)
@@ -133,8 +136,8 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(WorkTaskSeries.class)
                 .addAnnotatedClass(ServiceCategory.class)
                 .addAnnotatedClass(WorkProjectSeries.class)
-                .addAnnotatedClass(WorkSeriesBundleDelivery.class)
-                .addAnnotatedClass(WorkSeriesBundleDelivery.class)
+                .addAnnotatedClass(WorkSeriesBundleAssignment.class)
+                .addAnnotatedClass(WorkSeriesBundleAssignment.class)
                 .addAnnotatedClass(WorkSeriesBundleItem.class)
                 .addAnnotatedClass(WorkSeriesSchemaBundle.class)
                 .addAnnotatedClass(WorkProjectSeriesEnrollment.class)

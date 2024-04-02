@@ -3,6 +3,7 @@ package com.futuredyme.Data.Generic.CarouselScheduling;
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 import java.util.HashSet;
 import java.util.Objects;
@@ -44,6 +45,7 @@ import java.util.Set;
                 )
         }
 )
+@Audited
 public class CarouselOption implements LongIdentifiable {
 
     public static final String CAROUSEL_OPTION_GRAPH = "CarouselOption.graph";
