@@ -58,11 +58,11 @@ public class IntersectionCollectionHandler<
             Set<ReferencedIdType> elementIds = new HashSet<>(collectionDto.getElementIdList());
             List<ItemEntity> intersectionItems = collectionEntity.getIntersectionItems();
             Map<ReferencedIdType, ItemEntity> referencedIdTypeItemEntityMap = intersectionItems.stream().collect(Collectors.toMap(
-                            item -> item.getSecondType().getId(),
+                            item -> item.getEntityB().getId(),
                             Function.identity()
                     )
             );
-            Map<Boolean, List<ItemEntity>> deleteIfTrue = intersectionItems.stream().collect(Collectors.partitioningBy(item -> !elementIds.contains(item.getSecondType().getId())));
+            Map<Boolean, List<ItemEntity>> deleteIfTrue = intersectionItems.stream().collect(Collectors.partitioningBy(item -> !elementIds.contains(item.getEntityB().getId())));
             List<ItemEntity> notDeleting = new ArrayList<>(deleteIfTrue.get(false));
             intersectionItems.clear();
             intersectionItems.addAll(notDeleting);

@@ -20,7 +20,7 @@ import java.util.Objects;
 @Audited
 public class AssetRoleTypeWorkTaskTypeSuitability implements
         SelfSerializing<AssetRoleTypeWorkTaskTypeSuitability, AssetRoleWorkTaskSuitabilityDto, Long>,
-        TriIntersectionEntityRead<Asset, AssetRoleType, WorkTaskType>,
+        TriIntersectionEntityRead<Asset, WorkTaskType, AssetRoleType>,
         RatingEntity
 {
     @Id
@@ -118,12 +118,12 @@ public class AssetRoleTypeWorkTaskTypeSuitability implements
     }
 
     @Override
-    public AssetRoleType getEntityB() {
-        return getAssetRoleType();
+    public WorkTaskType getEntityB() {
+        return getWorkTaskType();
     }
 
     @Override
-    public WorkTaskType getEntityC() {
-        return getWorkTaskType();
+    public AssetRoleType getEntityC() {
+        return getAssetRoleType();
     }
 }

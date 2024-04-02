@@ -162,12 +162,12 @@ public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, UUID, Ca
     }
 
     @Override
-    public CarouselOrder getFirstType() {
+    public CarouselOrder getEntityA() {
         return getCarouselOrder();
     }
 
     @Override
-    public WorkProjectSeriesSchema getSecondType() {
+    public WorkProjectSeriesSchema getEntityB() {
         return getWorkProjectSeriesSchema();
     }
 }

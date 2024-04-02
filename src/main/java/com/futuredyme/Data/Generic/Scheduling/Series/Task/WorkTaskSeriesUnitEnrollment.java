@@ -151,12 +151,12 @@ public class WorkTaskSeriesUnitEnrollment implements IntersectionEntityRead<Part
     }
 
     @Override
-    public Party getFirstType() {
+    public Party getEntityA() {
         return getParty();
     }
 
     @Override
-    public CycleSubspan getSecondType() {
+    public CycleSubspan getEntityB() {
         return getCycleSubspan();
     }
 }

@@ -47,12 +47,12 @@ public class WorkTaskTypeProviderRoleTypeRequirement implements IntersectionEnti
     }
 
     @Override
-    public WorkTaskType getFirstType() {
+    public WorkTaskType getEntityA() {
         return getWorkTaskType();
     }
 
     @Override
-    public ProviderRoleType getSecondType() {
+    public ProviderRoleType getEntityB() {
         return getProviderRoleType();
     }
 }

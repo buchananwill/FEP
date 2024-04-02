@@ -53,12 +53,12 @@ public class WorkSeriesBundleAssignment implements IntersectionEntityRead<Organi
     }
 
     @Override
-    public Organization getFirstType() {
+    public Organization getEntityA() {
         return getOrganization();
     }
 
     @Override
-    public WorkSeriesSchemaBundle getSecondType() {
+    public WorkSeriesSchemaBundle getEntityB() {
         return getSeriesSchemaBundle();
     }
 }

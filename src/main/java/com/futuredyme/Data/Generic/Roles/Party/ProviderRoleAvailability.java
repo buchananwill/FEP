@@ -1,9 +1,13 @@
 package com.futuredyme.Data.Generic.Roles.Party;
 
+import com.futuredyme.Data.Generic.Interfaces.IntersectionEntityRead;
+import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
+import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Roles.AvailabilityCode;
 import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
+import com.futuredyme.ServiceLayers.Dto.Generic.ProviderRoleAvailabilityDto;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -12,7 +16,10 @@ import org.hibernate.envers.Audited;
         @UniqueConstraint(name = "uc_provider_availability", columnNames = {"party_id", "cycle_subspan_id"})
 })
 @Audited
-public class ProviderRoleAvailability {
+public class ProviderRoleAvailability implements
+        IntersectionEntityRead<ProviderRole, CycleSubspan>,
+        SelfSerializing<ProviderRoleAvailability, ProviderRoleAvailabilityDto, Long>,
+        LongIdentifiable {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -80,4 +87,18 @@ public class ProviderRoleAvailability {
         return cycleSubspan;
     }
 
+    @Override
+    public ProviderRole getEntityA() {
+        return getProviderRole();
+    }
+
+    @Override
+    public CycleSubspan getEntityB() {
+        return getCycleSubspan();
+    }
+
+    @Override
+    public ProviderRoleAvailabilityDto convertToDto() {
+        return ProviderRoleAvailabilityDto.extract(this);
+    }
 }

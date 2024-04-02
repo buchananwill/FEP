@@ -58,7 +58,7 @@ public class PremisesService {
         this.partyRepository = partyRepository;
         this.assetRoleWorkTaskSuitabilityRepository = assetRoleWorkTaskSuitabilityRepository;
         graphDtoUpdater = new GraphDtoUpdater<>(assetClosureRepository, assetRepository, this::createNewAssetsFromDtoList, this::updateAssets);
-        intersectionEntityHandler = new IntersectionEntityHandler<>(assetRepository, workTaskTypeRepository, assetRoleWorkTaskSuitabilityRepository, this::columnAlignmentBiPredicate);
+        intersectionEntityHandler = new IntersectionEntityHandler<>(assetRepository, workTaskTypeRepository, assetRoleWorkTaskSuitabilityRepository);
         this.assetRoleTypeRepository = assetRoleTypeRepository;
     }
 
@@ -215,8 +215,6 @@ public class PremisesService {
         List<AssetRoleWorkTaskSuitabilityDto> newEntitiesFromDtoList = intersectionEntityHandler.createIntersectionEntitiesFromDtoList(
                 list,
                 intersectionMapper,
-                AssetRoleWorkTaskSuitabilityDto::getWorkTaskTypeId,
-                AssetRoleWorkTaskSuitabilityDto::getAssetId,
                 this::patchAssetRoleSuitability
         );
         List<AssetRoleWorkTaskSuitabilityDto> assetRoleWorkTaskSuitabilityDtos = isExistingPartitionMap.get(true);

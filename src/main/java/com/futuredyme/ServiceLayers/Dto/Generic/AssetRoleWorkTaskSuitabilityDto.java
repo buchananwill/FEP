@@ -1,6 +1,8 @@
 package com.futuredyme.ServiceLayers.Dto.Generic;
 
+import com.futuredyme.Data.Generic.Interfaces.IntersectionDto;
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
+import com.futuredyme.Data.Generic.Interfaces.TriIntersectionDto;
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
 import org.javatozod.GenerateZodSchema;
@@ -12,7 +14,12 @@ import java.util.Objects;
  * DTO for {@link AssetRoleTypeWorkTaskTypeSuitability}
  */
 @GenerateZodSchema
-public class AssetRoleWorkTaskSuitabilityDto implements Serializable, LongIdentifiable, DtoWrapper<AssetRoleTypeWorkTaskTypeSuitability, AssetRoleWorkTaskSuitabilityDto, Long> {
+public class AssetRoleWorkTaskSuitabilityDto implements
+        Serializable,
+        LongIdentifiable,
+        DtoWrapper<AssetRoleTypeWorkTaskTypeSuitability, AssetRoleWorkTaskSuitabilityDto, Long>,
+        TriIntersectionDto<Long, Long, Long>
+{
     private final Long id;
     private final Float rating;
     private final String assetRoleTypeName;
@@ -114,5 +121,20 @@ public class AssetRoleWorkTaskSuitabilityDto implements Serializable, LongIdenti
     @Override
     public AssetRoleWorkTaskSuitabilityDto unWrapDto() {
         return this;
+    }
+
+    @Override
+    public Long getIdEntityA() {
+        return getAssetId();
+    }
+
+    @Override
+    public Long getIdEntityB() {
+        return getWorkTaskTypeId();
+    }
+
+    @Override
+    public Long getIdEntityC() {
+        return getAssetRoleTypeId();
     }
 }

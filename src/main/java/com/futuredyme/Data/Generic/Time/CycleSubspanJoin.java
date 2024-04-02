@@ -164,12 +164,12 @@ public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>, Intersect
     }
 
     @Override
-    public CycleSubspanGroup getFirstType() {
+    public CycleSubspanGroup getEntityA() {
         return getCycleSubspanGroup();
     }
 
     @Override
-    public CycleSubspan getSecondType() {
+    public CycleSubspan getEntityB() {
         return getCycleSubspan();
     }
 }

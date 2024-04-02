@@ -310,7 +310,7 @@ public class WorkTaskType implements
     }
 
     @Override
-    public KnowledgeDomain getFirstType() {
+    public KnowledgeDomain getEntityA() {
         return getKnowledgeDomain();
     }
 
@@ -319,7 +319,7 @@ public class WorkTaskType implements
     }
 
     @Override
-    public KnowledgeLevel getSecondType() {
+    public KnowledgeLevel getEntityB() {
         return getKnowledgeLevel();
     }
 

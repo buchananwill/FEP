@@ -47,12 +47,12 @@ public class WorkTaskTypeAssetRoleTypeRequirement implements IntersectionEntityR
     }
 
     @Override
-    public WorkTaskType getFirstType() {
+    public WorkTaskType getEntityA() {
         return getWorkTaskType();
     }
 
     @Override
-    public AssetRoleType getSecondType() {
+    public AssetRoleType getEntityB() {
         return getAssetRoleType();
     }
 }

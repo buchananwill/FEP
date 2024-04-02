@@ -1,5 +1,6 @@
 package com.futuredyme.Data.Generic.Time;
 
+import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import org.hibernate.envers.Audited;
@@ -35,7 +36,7 @@ import java.util.Set;
 @Entity
 @Table(name = "cycle_subspan")
 @Audited
-public class CycleSubspan implements Comparable<CycleSubspan> {
+public class CycleSubspan implements Comparable<CycleSubspan>, LongIdentifiable {
 
     public static final String GRAPH = "cycleSubspansAndTimeSpansAndParentCycle";
     @Basic

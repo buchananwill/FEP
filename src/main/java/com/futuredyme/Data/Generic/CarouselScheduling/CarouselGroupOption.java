@@ -62,12 +62,12 @@ public class CarouselGroupOption implements ItemEntityRead<CarouselGroup, UUID, 
     }
 
     @Override
-    public CarouselGroup getFirstType() {
+    public CarouselGroup getEntityA() {
         return getCarouselGroup();
     }
 
     @Override
-    public WorkProjectSeriesSchema getSecondType() {
+    public WorkProjectSeriesSchema getEntityB() {
         return getWorkProjectSeriesSchema();
     }
 

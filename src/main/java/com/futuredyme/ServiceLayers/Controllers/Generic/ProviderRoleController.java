@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.Controllers.Generic;
 
 import com.futuredyme.ServiceLayers.Dto.Generic.*;
-import com.futuredyme.ServiceLayers.Dto.Generic.ProviderAvailabilityDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.ProviderRoleAvailabilityDto;
 import com.futuredyme.ServiceLayers.Services.Generic.ProviderRoleService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -25,12 +25,12 @@ public class ProviderRoleController {
     }
 
     @GetMapping(value = "/teachers/{teacherId}/availability")
-    public List<ProviderAvailabilityDto> getProviderAvailability(@PathVariable Long teacherId) {
+    public List<ProviderRoleAvailabilityDto> getProviderAvailability(@PathVariable Long teacherId) {
         return providerRoleService.getProviderAvailability(teacherId);
     }
     @PutMapping(value = "/teachers/availabilities")
-    public List<ProviderAvailabilityDto> putProviderAvailabilities(@RequestBody List<ProviderAvailabilityDto> providerAvailabilityDtoList) {
-        return providerRoleService.putProviderAvailabilities(providerAvailabilityDtoList);
+    public List<ProviderRoleAvailabilityDto> putProviderAvailabilities(@RequestBody List<ProviderRoleAvailabilityDto> providerRoleAvailabilityDtoList) {
+        return providerRoleService.putProviderAvailabilities(providerRoleAvailabilityDtoList);
     }
 
     @PatchMapping(value = "/teachers")
@@ -45,7 +45,7 @@ public class ProviderRoleController {
 
     @PostMapping(value = "/workTaskCompetencies/intersectionTable")
     public ResponseEntity<Map<Long, List<ProviderRoleTypeWorkTaskTypeSuitabilityDto>>> getWorkTaskCompetenciesByIntersectionTableBodyRequest(@RequestBody IntersectionTableRequestBody<Long, Long> partyIdWorkTaskTypeIdRequest) {
-        return ResponseEntity.ok(providerRoleService.getWorkTaskCompetenciesByIntersection(partyIdWorkTaskTypeIdRequest.idListTypeT(), partyIdWorkTaskTypeIdRequest.idListTypeU()));
+        return ResponseEntity.ok(providerRoleService.getProviderRoleTypeWorkTaskTypeSuitabilityByIntersection(partyIdWorkTaskTypeIdRequest.idListTypeT(), partyIdWorkTaskTypeIdRequest.idListTypeU()));
     }
 
     @PatchMapping(value = "/workTaskTypeSuitabilityRatings")

@@ -22,7 +22,7 @@ import java.util.Objects;
 @Audited
 public class ProviderRoleTypeWorkTaskTypeSuitability implements
         SelfSerializing<ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleTypeWorkTaskTypeSuitabilityDto, Long> ,
-        TriIntersectionEntityRead<Party, ProviderRoleType, WorkTaskType>,
+        TriIntersectionEntityRead<Party, WorkTaskType, ProviderRoleType>,
         RatingEntity
 {
     @Id
@@ -115,12 +115,12 @@ public class ProviderRoleTypeWorkTaskTypeSuitability implements
     }
 
     @Override
-    public ProviderRoleType getEntityB() {
-        return getProviderRoleType();
+    public WorkTaskType getEntityB() {
+        return getWorkTaskType();
     }
 
     @Override
-    public WorkTaskType getEntityC() {
-        return getWorkTaskType();
+    public ProviderRoleType getEntityC() {
+        return getProviderRoleType();
     }
 }

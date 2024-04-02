@@ -84,12 +84,12 @@ public class WorkSeriesBundleItem implements ItemEntityRead<WorkSeriesSchemaBund
 
 
     @Override
-    public WorkSeriesSchemaBundle getFirstType() {
+    public WorkSeriesSchemaBundle getEntityA() {
         return getWorkSeriesSchemaBundle();
     }
 
     @Override
-    public WorkProjectSeriesSchema getSecondType() {
+    public WorkProjectSeriesSchema getEntityB() {
         return getWorkProjectSeriesSchema();
     }
 }

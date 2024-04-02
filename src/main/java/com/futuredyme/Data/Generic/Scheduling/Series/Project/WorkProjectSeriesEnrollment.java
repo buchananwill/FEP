@@ -110,12 +110,12 @@ public class WorkProjectSeriesEnrollment implements LongIdentifiable, Intersecti
     }
 
     @Override
-    public UserRole getFirstType() {
+    public UserRole getEntityA() {
         return getUserRole();
     }
 
     @Override
-    public WorkProjectSeries getSecondType() {
+    public WorkProjectSeries getEntityB() {
         return getWorkProjectSeries();
     }
 }

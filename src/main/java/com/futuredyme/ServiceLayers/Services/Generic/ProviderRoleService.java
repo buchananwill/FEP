@@ -4,7 +4,6 @@ import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Party.Person;
 import com.futuredyme.Data.Generic.Roles.Party.Provider.*;
 import com.futuredyme.ServiceLayers.Services.Utils.IntersectionEntityHandler;
-import com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.Data.Generic.Roles.AvailabilityCode;
 import com.futuredyme.Data.Generic.Roles.Party.*;
@@ -16,7 +15,7 @@ import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
 import com.futuredyme.ServiceLayers.Dto.Generic.NewProviderRoleDto;
 import com.futuredyme.ServiceLayers.Dto.Generic.ProviderRoleDto;
 import com.futuredyme.ServiceLayers.Dto.Generic.ProviderRoleTypeWorkTaskTypeSuitabilityDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.ProviderAvailabilityDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.ProviderRoleAvailabilityDto;
 import com.futuredyme.ServiceLayers.Specifications.WorkTaskCompetencySpec;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -28,6 +27,7 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import static com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions.TRANSIENT_ID_OFFSET;
@@ -48,9 +48,10 @@ public class ProviderRoleService {
     private final PersonService personService;
     private final KnowledgeDomainRepository knowledgeDomainRepository;
     private final WorkTaskTypeRepository workTaskTypeRepository;
-    private final IntersectionEntityHandler<Party, Long, ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleTypeWorkTaskTypeSuitabilityDto, WorkTaskType, Long> intersectionEntityHandler;
+    private final IntersectionEntityHandler<Party, Long, ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleTypeWorkTaskTypeSuitabilityDto, WorkTaskType, Long> suitabilityEntityHandler;
     private final ProviderRoleTypeRepository providerRoleTypeRepository;
-    private final ProviderRoleTypeWorkTaskTypeSuitabilityRepository providerRoleTypeWorkTaskTypeSuitabilityRepository;
+
+    private final IntersectionEntityHandler<ProviderRole, Long, ProviderRoleAvailability, ProviderRoleAvailabilityDto, CycleSubspan, Long> availabilityEntityHandler;
 
     public ProviderRoleService(SessionFactory sessionFactory, ProviderRoleRepository providerRoleRepository,
                                ProviderAvailabilityRepository providerAvailabilityRepository,
@@ -73,11 +74,23 @@ public class ProviderRoleService {
         this.knowledgeDomainRepository = knowledgeDomainRepository;
         this.workTaskTypeRepository = workTaskTypeRepository;
         this.providerRoleTypeRepository = providerRoleTypeRepository;
-        intersectionEntityHandler = new IntersectionEntityHandler<>(partyRepository, workTaskTypeRepository, providerRoleTypeWorkTaskTypeSuitabilityRepository, this::columnAlignmentBiPredicate);
-        this.providerRoleTypeWorkTaskTypeSuitabilityRepository = providerRoleTypeWorkTaskTypeSuitabilityRepository;
+        suitabilityEntityHandler = new IntersectionEntityHandler<>(
+                partyRepository,
+                workTaskTypeRepository,
+                providerRoleTypeWorkTaskTypeSuitabilityRepository
+        );
+        availabilityEntityHandler = new IntersectionEntityHandler<>(
+                providerRoleRepository,
+                cycleSubspanRepository,
+                providerAvailabilityRepository
+        );
     }
 
-    private Boolean columnAlignmentBiPredicate(WorkTaskType columnEntity, ProviderRoleTypeWorkTaskTypeSuitability cellEntity) {
+    private Boolean cycleSubspanColumnAlignmentBiPredicate(CycleSubspan cycleSubspan, ProviderRoleAvailability providerRoleAvailability) {
+        return providerRoleAvailability.getCycleSubspan().equals(cycleSubspan);
+    }
+
+    private Boolean workTaskTypeColumnAlignmentBiPredicate(WorkTaskType columnEntity, ProviderRoleTypeWorkTaskTypeSuitability cellEntity) {
         return cellEntity.getWorkTaskType().equals(columnEntity);
     }
 
@@ -99,72 +112,82 @@ public class ProviderRoleService {
     }
 
     @Transactional
-    public List<ProviderAvailabilityDto> getProviderAvailability(Long teacherId) {
+    public List<ProviderRoleAvailabilityDto> getProviderAvailability(Long teacherId) {
         List<ProviderRoleAvailability> providerAvailabilitiesFromProviderRoleId = providerAvailabilityRepository.findProviderAvailabilitiesByProviderRole_Id(teacherId);
-        return providerAvailabilitiesFromProviderRoleId.stream().map(ProviderAvailabilityDto::extract).toList();
+        return providerAvailabilitiesFromProviderRoleId.stream().map(ProviderRoleAvailabilityDto::extract).toList();
 
     }
 
     @Transactional(rollbackForClassName = "RuntimeException.class")
-    public List<ProviderAvailabilityDto> putProviderAvailabilities(List<ProviderAvailabilityDto> providerAvailabilityDtoList) {
+    public List<ProviderRoleAvailabilityDto> putProviderAvailabilities(List<ProviderRoleAvailabilityDto> providerRoleAvailabilityDtoList) {
 
 
             try {
+                Map<Boolean, List<ProviderRoleAvailabilityDto>> isExistingPartitionMap = providerRoleAvailabilityDtoList.stream().collect(Collectors.partitioningBy(dto -> dto.getId() < TRANSIENT_ID_OFFSET));
+                Predicate<ProviderRoleAvailabilityDto> saveAvailabilityPredicate = ProviderRoleService::saveAvailabilityPredicate;
 
-                boolean change = false;
-                Map<Long, List<ProviderAvailabilityDto>> roleIdDtoListMap = providerAvailabilityDtoList.stream().collect(Collectors.groupingBy(ProviderAvailabilityDto::providerRoleId));
-                List<ProviderRole> providerRolesFromIdSet = providerRoleRepository.findAllById(roleIdDtoListMap.keySet());
+                BiFunction<CycleSubspan, ProviderRole, ProviderRoleAvailability> intersectionMapper = (cycleSubspan, providerRole) -> new ProviderRoleAvailability(providerRole, cycleSubspan, AvailabilityCode.FALSE);
+                return availabilityEntityHandler.getPatchedIntersectionEntityDtos(
+                        isExistingPartitionMap,
+                        saveAvailabilityPredicate,
+                        intersectionMapper,
+                        (dto, providerAvailability) -> providerAvailability.setAvailabilityCode(AvailabilityCode.values()[dto.availabilityCode()])
+                );
 
-                Map<Long, ProviderRole> idToRoleMap = providerRolesFromIdSet.stream().collect(Collectors.toMap(
-                        Role::getId,
-                        role -> role
-                ));
+//                boolean change = false;
+//                Map<Long, List<ProviderRoleAvailabilityDto>> roleIdDtoListMap = providerRoleAvailabilityDtoList.stream().collect(Collectors.groupingBy(ProviderRoleAvailabilityDto::providerRoleId));
+//                List<ProviderRole> providerRolesFromIdSet = providerRoleRepository.findAllById(roleIdDtoListMap.keySet());
+//
+//                Map<Long, ProviderRole> idToRoleMap = providerRolesFromIdSet.stream().collect(Collectors.toMap(
+//                        Role::getId,
+//                        role -> role
+//                ));
+//
+//                Set<Long> cycleSubspanIdSet = providerRoleAvailabilityDtoList.stream().map(providerRoleAvailabilityDto -> providerRoleAvailabilityDto.cycleSubspanDto().id()).collect(Collectors.toSet());
+//
+//                Map<Long, CycleSubspan> idToCycleSubspanMap = cycleSubspanRepository.findAllById(cycleSubspanIdSet).stream().collect(Collectors.toMap(
+//                        CycleSubspan::getId,
+//                        cs -> cs
+//                ));
+//
+//                List<ProviderRoleAvailability> providerAvailabilitiesFromProviderRoleIdSet = providerAvailabilityRepository.findByProviderRole_IdIn(roleIdDtoListMap.keySet());
+//                Map<Long, List<ProviderRoleAvailability>> providerRoleListMap = providerAvailabilitiesFromProviderRoleIdSet.stream().collect(Collectors.groupingBy(providerAvailability -> providerAvailability.getProviderRole().getId()));
+//                List<ProviderRoleAvailability> toPersist = new ArrayList<>();
+//                for (Long integer : roleIdDtoListMap.keySet()) {
+//                    ProviderRole providerRole = idToRoleMap.get(integer);
+//                    List<ProviderRoleAvailability> providerAvailabilities = providerRoleListMap.get(integer);
+//                    if (providerAvailabilities == null)
+//                        providerAvailabilities = new ArrayList<>();
+//                    List<ProviderRoleAvailabilityDto> providerRoleAvailabilityDtos = roleIdDtoListMap.get(integer);
+//                    Map<Long, ProviderRoleAvailability> cycleSubspanIdToAvailabilityMap = providerAvailabilities.stream().collect(Collectors.toMap(
+//                            providerAvailability -> providerAvailability.getCycleSubspan().getId(),
+//                            providerAvailability -> providerAvailability
+//                    ));
+//
+//
+//                    for (ProviderRoleAvailabilityDto providerRoleAvailabilityDto : providerRoleAvailabilityDtos) {
+//                        Long cycleSubspanId = providerRoleAvailabilityDto.cycleSubspanDto().id();
+//                        if (!cycleSubspanIdToAvailabilityMap.containsKey(cycleSubspanId)) {
+//                            CycleSubspan cycleSubspan = idToCycleSubspanMap.get(cycleSubspanId);
+//                            toPersist.add(new ProviderRoleAvailability(
+//                                    providerRole,
+//                                    cycleSubspan,
+//                                    AvailabilityCode.values()[providerRoleAvailabilityDto.availabilityCode()]
+//                            ));
+//                            change = true;
+//                        } else {
+//                            ProviderRoleAvailability providerRoleAvailability = cycleSubspanIdToAvailabilityMap.get(cycleSubspanId);
+//                            boolean nextChange = providerRoleAvailability.setAvailabilityCode(AvailabilityCode.values()[providerRoleAvailabilityDto.availabilityCode()]);
+//                            change = change || nextChange;
+//                        }
+//                    }
 
-                Set<Long> cycleSubspanIdSet = providerAvailabilityDtoList.stream().map(providerAvailabilityDto -> providerAvailabilityDto.cycleSubspanDto().id()).collect(Collectors.toSet());
 
-                Map<Long, CycleSubspan> idToCycleSubspanMap = cycleSubspanRepository.findAllById(cycleSubspanIdSet).stream().collect(Collectors.toMap(
-                        CycleSubspan::getId,
-                        cs -> cs
-                ));
+//                }
 
-                List<ProviderRoleAvailability> providerAvailabilitiesFromProviderRoleIdSet = providerAvailabilityRepository.findByProviderRole_IdIn(roleIdDtoListMap.keySet());
-                Map<Long, List<ProviderRoleAvailability>> providerRoleListMap = providerAvailabilitiesFromProviderRoleIdSet.stream().collect(Collectors.groupingBy(providerAvailability -> providerAvailability.getProviderRole().getId()));
-                List<ProviderRoleAvailability> toPersist = new ArrayList<>();
-                for (Long integer : roleIdDtoListMap.keySet()) {
-                    ProviderRole providerRole = idToRoleMap.get(integer);
-                    List<ProviderRoleAvailability> providerAvailabilities = providerRoleListMap.get(integer);
-                    if (providerAvailabilities == null)
-                        providerAvailabilities = new ArrayList<>();
-                    List<ProviderAvailabilityDto> providerAvailabilityDtos = roleIdDtoListMap.get(integer);
-                    Map<Long, ProviderRoleAvailability> cycleSubspanIdToAvailabilityMap = providerAvailabilities.stream().collect(Collectors.toMap(
-                            providerAvailability -> providerAvailability.getCycleSubspan().getId(),
-                            providerAvailability -> providerAvailability
-                    ));
+//                providerAvailabilityRepository.saveAllAndFlush(toPersist);
 
-
-                    for (ProviderAvailabilityDto providerAvailabilityDto : providerAvailabilityDtos) {
-                        Long cycleSubspanId = providerAvailabilityDto.cycleSubspanDto().id();
-                        if (!cycleSubspanIdToAvailabilityMap.containsKey(cycleSubspanId)) {
-                            CycleSubspan cycleSubspan = idToCycleSubspanMap.get(cycleSubspanId);
-                            toPersist.add(new ProviderRoleAvailability(
-                                    providerRole,
-                                    cycleSubspan,
-                                    AvailabilityCode.values()[providerAvailabilityDto.availabilityCode()]
-                            ));
-                            change = true;
-                        } else {
-                            ProviderRoleAvailability providerRoleAvailability = cycleSubspanIdToAvailabilityMap.get(cycleSubspanId);
-                            boolean nextChange = providerRoleAvailability.setAvailabilityCode(AvailabilityCode.values()[providerAvailabilityDto.availabilityCode()]);
-                            change = change || nextChange;
-                        }
-                    }
-
-
-                }
-
-                providerAvailabilityRepository.saveAllAndFlush(toPersist);
-
-                return providerAvailabilityDtoList;
+//                return providerRoleAvailabilityDtoList;
             } catch (Exception e) {
                 System.out.println(e.getMessage());
             throw new RuntimeException(e);
@@ -172,33 +195,25 @@ public class ProviderRoleService {
             }
     }
 
+    private static boolean saveAvailabilityPredicate(ProviderRoleAvailabilityDto dto) {
+        return true;
+    }
+
     @Transactional
     public List<ProviderRoleTypeWorkTaskTypeSuitabilityDto> patchProviderRoleSuitabilityList(List<ProviderRoleTypeWorkTaskTypeSuitabilityDto> dtoList) {
         Map<Boolean, List<ProviderRoleTypeWorkTaskTypeSuitabilityDto>> isExistingPartitionMap = dtoList.stream().collect(Collectors.partitioningBy(dto -> dto.id() < TRANSIENT_ID_OFFSET));
-        List<ProviderRoleTypeWorkTaskTypeSuitabilityDto> list = isExistingPartitionMap.get(false).stream().filter(dto -> dto.rating() > 0).distinct().toList();
+        Predicate<ProviderRoleTypeWorkTaskTypeSuitabilityDto> saveRatingPredicate = ProviderRoleService::saveRatingPredicate;
         final ProviderRoleType providerRoleType = providerRoleTypeRepository.findById(ROLE_TYPE_ID_OF_TEACHER_OR_CLASSROOM).orElseThrow();
         BiFunction<WorkTaskType, Party, ProviderRoleTypeWorkTaskTypeSuitability> intersectionMapper = (workTaskType, party) -> new ProviderRoleTypeWorkTaskTypeSuitability(party, providerRoleType, workTaskType);
-
-        List<ProviderRoleTypeWorkTaskTypeSuitabilityDto> newEntitiesFromDtoList = intersectionEntityHandler.createIntersectionEntitiesFromDtoList(
-                list,
-                intersectionMapper,
-                ProviderRoleTypeWorkTaskTypeSuitabilityDto::workTaskTypeId,
-                ProviderRoleTypeWorkTaskTypeSuitabilityDto::partyId,
-                this::patchProviderRoleTypeSuitability
-        );
-        List<ProviderRoleTypeWorkTaskTypeSuitabilityDto> providerRoleTypeWorkTaskTypeSuitabilityDtos = isExistingPartitionMap.get(true);
-        Map<Long, ProviderRoleTypeWorkTaskTypeSuitabilityDto> longProviderRoleTypeWorkTaskTypeSuitabilityDtoMap = MappingFunctions.mapIdsToEntities(providerRoleTypeWorkTaskTypeSuitabilityDtos);
-        List<ProviderRoleTypeWorkTaskTypeSuitability> allById = providerRoleTypeWorkTaskTypeSuitabilityRepository.findAllById(longProviderRoleTypeWorkTaskTypeSuitabilityDtoMap.keySet());
-        for (ProviderRoleTypeWorkTaskTypeSuitability providerRoleTypeWorkTaskTypeSuitability : allById) {
-            patchProviderRoleTypeSuitability(longProviderRoleTypeWorkTaskTypeSuitabilityDtoMap.get(providerRoleTypeWorkTaskTypeSuitability.getId()), providerRoleTypeWorkTaskTypeSuitability);
-        }
-        List<ProviderRoleTypeWorkTaskTypeSuitabilityDto> updatedDtoList = allById.stream().map(ProviderRoleTypeWorkTaskTypeSuitability::convertToDto).toList();
-        providerRoleTypeWorkTaskTypeSuitabilityRepository.flush();
-        List<ProviderRoleTypeWorkTaskTypeSuitabilityDto> allPatchedDtoList = new ArrayList<>(updatedDtoList);
-        allPatchedDtoList.addAll(newEntitiesFromDtoList);
-        return allPatchedDtoList;
+        return suitabilityEntityHandler.getPatchedIntersectionEntityDtos(isExistingPartitionMap, saveRatingPredicate, intersectionMapper, this::patchProviderRoleTypeSuitability);
     }
-    
+
+
+
+    private static boolean saveRatingPredicate(ProviderRoleTypeWorkTaskTypeSuitabilityDto dto) {
+        return dto.rating() > 0;
+    }
+
     private void patchProviderRoleTypeSuitability(ProviderRoleTypeWorkTaskTypeSuitabilityDto dto, ProviderRoleTypeWorkTaskTypeSuitability providerRoleTypeWorkTaskTypeSuitability) {
         providerRoleTypeWorkTaskTypeSuitability.setRating(dto.rating());
     }
@@ -282,7 +297,7 @@ public class ProviderRoleService {
 
     }
 
-    public Map<Long, List<ProviderRoleTypeWorkTaskTypeSuitabilityDto>> getWorkTaskCompetenciesByIntersection(List<Long> partyIdList, List<Long> workTaskTypeIds) {
+    public Map<Long, List<ProviderRoleTypeWorkTaskTypeSuitabilityDto>> getProviderRoleTypeWorkTaskTypeSuitabilityByIntersection(List<Long> partyIdList, List<Long> workTaskTypeIds) {
 
         final ProviderRoleType byId = providerRoleTypeRepository.findById(ROLE_TYPE_ID_OF_TEACHER_OR_CLASSROOM).orElseThrow();
         final AtomicLong transientIdCounter = new AtomicLong(TRANSIENT_ID_OFFSET);
@@ -309,6 +324,6 @@ public class ProviderRoleService {
             providerRoleTypeWorkTaskTypeSuitability.setId(transientIdCounter.incrementAndGet());
             return providerRoleTypeWorkTaskTypeSuitability;
         });
-        return intersectionEntityHandler.buildTable(collect, partyIdList, workTaskTypeIds, intersectionMapper);
+        return suitabilityEntityHandler.buildTable(collect, partyIdList, workTaskTypeIds, intersectionMapper);
     }
 }

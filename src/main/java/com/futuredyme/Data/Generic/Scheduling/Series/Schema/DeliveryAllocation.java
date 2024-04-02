@@ -137,12 +137,12 @@ public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchem
     }
 
     @Override
-    public WorkProjectSeriesSchema getFirstType() {
+    public WorkProjectSeriesSchema getEntityA() {
         return getWorkProjectSeriesSchema();
     }
 
     @Override
-    public IntegerScalarProduct getSecondType() {
+    public IntegerScalarProduct getEntityB() {
         return getAllocationArea();
     }
 }
