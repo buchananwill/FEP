@@ -140,7 +140,7 @@ public class CarouselManipulation {
         while (carouselOptionCartesianProduct.hasNextList()) {
             Set<CarouselOption> carouselOptionsSet = carouselOptionCartesianProduct.getNextList().stream().filter(Objects::nonNull).collect(Collectors.toSet());
             if (carouselOptionsSet.isEmpty()) continue;
-            Set<WorkProjectSeriesSchema> workProjectSeriesSchemaSet = carouselOptionsSet.stream().map(CarouselOption::getServiceProductCycleSchema).collect(Collectors.toSet());
+            Set<WorkProjectSeriesSchema> workProjectSeriesSchemaSet = carouselOptionsSet.stream().map(CarouselOption::getWorkProjectSeriesSchema).collect(Collectors.toSet());
             fungibleOptionSetMap.computeIfAbsent(workProjectSeriesSchemaSet, k -> new HashSet<>()).add(carouselOptionsSet);
         }
     }
@@ -237,7 +237,7 @@ public class CarouselManipulation {
                 carouselOptionSet = setArrayList.get(0);
             }
             for (CarouselOption carouselOption : carouselOptionSet) {
-                CarouselOrderItem carouselOrderItem = schemaOrderItemMap.get(carouselOption.getServiceProductCycleSchema());
+                CarouselOrderItem carouselOrderItem = schemaOrderItemMap.get(carouselOption.getWorkProjectSeriesSchema());
                 balancedCarouselOptionMap.computeIfAbsent(carouselOption, k -> new HashSet<>()).add(carouselOrderItem);
             }
         }
@@ -285,13 +285,13 @@ public class CarouselManipulation {
     // Two-pence seaside arcade machine test
     private int calculateBreakPointDistance(CarouselOption carouselOption) {
         int currentOrderCount = Optional.ofNullable(balancedCarouselOptionMap.get(carouselOption)).map(Set::size).orElse(0);
-        int breakPoint = (int) carouselOption.getServiceProductCycleSchema().getUserToProviderRatio();
+        int breakPoint = (int) carouselOption.getWorkProjectSeriesSchema().getUserToProviderRatio();
         return breakPoint - (currentOrderCount % breakPoint);
     }
 
     private int calculateBreakpointsCrossed(CarouselOption carouselOption) {
         int size = Optional.ofNullable(balancedCarouselOptionMap.get(carouselOption)).map(Set::size).orElse(0);
-        float breakPoint = carouselOption.getServiceProductCycleSchema().getUserToProviderRatio();
+        float breakPoint = carouselOption.getWorkProjectSeriesSchema().getUserToProviderRatio();
         return (int) Math.ceil(size / breakPoint);
     }
 

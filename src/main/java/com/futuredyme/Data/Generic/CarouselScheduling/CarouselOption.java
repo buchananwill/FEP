@@ -79,7 +79,7 @@ public class CarouselOption implements LongIdentifiable {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof CarouselOption that)) return false;
-        return Objects.equals(carousel, that.getCarousel()) && Objects.equals(workProjectSeriesSchema, that.getServiceProductCycleSchema());
+        return Objects.equals(carousel, that.getCarousel()) && Objects.equals(workProjectSeriesSchema, that.getWorkProjectSeriesSchema());
     }
 
     public Carousel getCarousel() {
@@ -90,7 +90,7 @@ public class CarouselOption implements LongIdentifiable {
         this.carousel = carousel;
     }
 
-    public WorkProjectSeriesSchema getServiceProductCycleSchema() {
+    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
         return workProjectSeriesSchema;
     }
 
@@ -104,7 +104,7 @@ public class CarouselOption implements LongIdentifiable {
     }
 
     public void copyToCarousel(Carousel copiedCarousel) {
-        CarouselOption copiedCarouselOption = new CarouselOption(copiedCarousel, this.getServiceProductCycleSchema());
+        CarouselOption copiedCarouselOption = new CarouselOption(copiedCarousel, this.getWorkProjectSeriesSchema());
         copiedCarousel.getOptions().add(copiedCarouselOption);
     }
 }

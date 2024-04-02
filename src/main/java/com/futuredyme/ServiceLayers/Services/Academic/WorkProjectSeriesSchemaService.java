@@ -3,7 +3,7 @@ package com.futuredyme.ServiceLayers.Services.Academic;
 import com.futuredyme.Data.Generic.MetaData.Intersections.IntersectionCollectionHandler;
 import com.futuredyme.Data.Generic.Party.Organization;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
-import com.futuredyme.ServiceLayers.Repositories.WorkSeriesBundleDeliveryRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkSeriesBundleAssignmentRepository;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleItem;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.DeliveryAllocation;
@@ -40,12 +40,12 @@ public class WorkProjectSeriesSchemaService {
 
     private final WorkSeriesSchemaBundleRepository workSeriesSchemaBundleRepository;
     private final OrganizationRepository organizationRepository;
-    private final WorkSeriesBundleDeliveryRepository workSeriesBundleDeliveryRepository;
+    private final WorkSeriesBundleAssignmentRepository workSeriesBundleAssignmentRepository;
 
     public WorkProjectSeriesSchemaService(WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, WorkProjectSeriesDeliveryRepository workProjectSeriesDeliveryRepository, WorkSeriesBundleItemRepository workSeriesSchemaBundleItemRepository, WorkTaskTypeRepository workTaskTypeRepository, DeliveryAllocationRepository deliveryAllocationRepository, PartyRepository partyRepository,
                                           WorkSeriesSchemaBundleRepository workSeriesSchemaBundleRepository,
                                           OrganizationRepository organizationRepository,
-                                          WorkSeriesBundleDeliveryRepository workSeriesBundleDeliveryRepository) {
+                                          WorkSeriesBundleAssignmentRepository workSeriesBundleAssignmentRepository) {
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.workProjectSeriesDeliveryRepository = workProjectSeriesDeliveryRepository;
         this.workSeriesSchemaBundleItemRepository = workSeriesSchemaBundleItemRepository;
@@ -53,7 +53,7 @@ public class WorkProjectSeriesSchemaService {
         this.deliveryAllocationRepository = deliveryAllocationRepository;
         this.workSeriesSchemaBundleRepository = workSeriesSchemaBundleRepository;
         this.organizationRepository = organizationRepository;
-        this.workSeriesBundleDeliveryRepository = workSeriesBundleDeliveryRepository;
+        this.workSeriesBundleAssignmentRepository = workSeriesBundleAssignmentRepository;
     }
 
     @Transactional
@@ -225,7 +225,7 @@ public class WorkProjectSeriesSchemaService {
     public List<WorkSeriesBundleDeliveryDto> getDeliveriesByOrgTypeName(String typeName) {
         List<Organization> byOrganizationTypeName = organizationRepository.findByOrganizationType_Name(typeName);
         List<Long> list = byOrganizationTypeName.stream().map(Organization::getId).toList();
-        List<WorkSeriesBundleAssignment> bundleDeliveries = workSeriesBundleDeliveryRepository.findByParty_IdIn(list);
+        List<WorkSeriesBundleAssignment> bundleDeliveries = workSeriesBundleAssignmentRepository.findByOrganization_IdIn(list);
         return bundleDeliveries.stream().map(WorkSeriesBundleDeliveryDto::extract).toList();
     }
 

@@ -73,6 +73,11 @@ public abstract class AbstractCarouselMatrix<T> implements CarouselMatrix<T> {
         electivePreferences.forEach(set -> set.forEach(
                 item -> itemCountMap.computeIfAbsent(item, k -> new AtomicInteger()).getAndIncrement()
         ));
+        // If some electives weren't chosen, be sure to add them anyway with count = 0.
+        // Otherwise, an incomplete matrix error will occur.
+        electives.forEach(
+                elective -> itemCountMap.computeIfAbsent(elective, k -> new AtomicInteger(0))
+        );
         return itemCountMap;
     }
 

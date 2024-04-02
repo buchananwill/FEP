@@ -140,8 +140,13 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
         HashSet<WorkProjectSeriesSchema> optionalCourses = new HashSet<>(yearSubjectCourseMap.get(knowledgeLevel).values());
         Set<WorkProjectSeriesSchema> obligatoryCourses = getObligatoryCourses(knowledgeLevel);
         if (obligatoryCourses != null) optionalCourses.removeAll(obligatoryCourses);
-        Set<String> neverOptional = Set.of(AcademicConstants.GAMES, AcademicConstants.REGISTRATION, AcademicConstants.FORM_PERIOD);
-        optionalCourses.removeIf(course -> neverOptional.contains(course.getWorkTaskType().getKnowledgeDomain().getName()));
+        Set<String> neverOptional = Set.of(AcademicConstants.GAMES, AcademicConstants.REGISTRATION, AcademicConstants.FORM_PERIOD, PE, CAROUSEL_WORK_TASK_TYPE, GENERAL);
+        if (knowledgeLevel.getLevelOrdinal() < 12) {
+            neverOptional = new HashSet<>(neverOptional);
+            neverOptional.add(PRIVATE_STUDY);
+        }
+        final Set<String> neverOptionalFinal = neverOptional;
+        optionalCourses.removeIf(course -> neverOptionalFinal.contains(course.getWorkTaskType().getKnowledgeDomain().getName()));
         return optionalCourses;
     }
 

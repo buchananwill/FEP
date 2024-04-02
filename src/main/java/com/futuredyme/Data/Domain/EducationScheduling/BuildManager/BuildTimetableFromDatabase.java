@@ -27,7 +27,7 @@ import com.futuredyme.ServiceLayers.Repositories.ProviderRoleRepository;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
 import com.futuredyme.ServiceLayers.Repositories.UserRoleRepository;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
-import com.futuredyme.ServiceLayers.Repositories.WorkSeriesBundleDeliveryRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkSeriesBundleAssignmentRepository;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesRepository;
@@ -92,7 +92,7 @@ public class BuildTimetableFromDatabase {
     private final WorkTaskTypeRepository workTaskTypeRepository;
     private final UserRoleRepository userRoleRepository;
     private final CarouselOrderItemRepository carouselOrderItemRepository;
-    private final WorkSeriesBundleDeliveryRepository workSeriesBundleDeliveryRepository;
+    private final WorkSeriesBundleAssignmentRepository workSeriesBundleAssignmentRepository;
     private final OrganizationRepository organizationRepository;
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
     private final ProviderRoleRepository providerRoleRepository;
@@ -107,7 +107,7 @@ public class BuildTimetableFromDatabase {
                                       WorkTaskTypeRepository workTaskTypeRepository,
                                       UserRoleRepository userRoleRepository,
                                       CarouselOrderItemRepository carouselOrderItemRepository,
-                                      WorkSeriesBundleDeliveryRepository workSeriesBundleDeliveryRepository,
+                                      WorkSeriesBundleAssignmentRepository workSeriesBundleAssignmentRepository,
                                       OrganizationRepository organizationRepository,
                                       WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository,
                                       ProviderRoleRepository providerRoleRepository,
@@ -120,7 +120,7 @@ public class BuildTimetableFromDatabase {
         this.workTaskTypeRepository = workTaskTypeRepository;
         this.userRoleRepository = userRoleRepository;
         this.carouselOrderItemRepository = carouselOrderItemRepository;
-        this.workSeriesBundleDeliveryRepository = workSeriesBundleDeliveryRepository;
+        this.workSeriesBundleAssignmentRepository = workSeriesBundleAssignmentRepository;
         this.organizationRepository = organizationRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.providerRoleRepository = providerRoleRepository;
@@ -310,7 +310,7 @@ public class BuildTimetableFromDatabase {
     @NotNull
     private Groundworks getGroundworks(List<Carousel> carouselList, CycleFactoryBuilder juddCycleFactoryBuilder) {
 
-        List<WorkSeriesBundleAssignment> bundleDeliveries = workSeriesBundleDeliveryRepository.findAll();
+        List<WorkSeriesBundleAssignment> bundleDeliveries = workSeriesBundleAssignmentRepository.findAll();
         Map<Long, WorkSeriesBundleAssignment> collect = bundleDeliveries.stream().collect(Collectors.toMap(
                 delivery -> delivery.getOrganization().getId(),
                 Function.identity()

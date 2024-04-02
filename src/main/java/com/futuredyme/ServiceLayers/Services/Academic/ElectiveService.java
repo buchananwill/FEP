@@ -38,28 +38,24 @@ public class ElectiveService {
             List<CarouselOrderItem> carouselOrderItemsByCarouselGroupId = Find.findCarouselOrderItemsByCarouselGroupId(session, carouselGroupId);
 
             Set<Long> userPartyRoleIds = carouselOrderItemsByCarouselGroupId.stream().map(CarouselOrderItem::getCarouselOrder).map(CarouselOrder::getUserPartyRole).map(UserRole::getId).collect(Collectors.toSet());
-
-//            KnowledgeLevel knowledgeLevel = AcademicDataService.getKnowledgeLevel(carouselGroupId, session);
-
-//            List<UserPartyRole> userPartyRoles = StudentService.getUserPartyRolesByKnowledgeLevel(session, knowledgeLevel).stream().filter(role -> role.getName().equals(PartyTypes.STUDENT_USER_ROLE_NAME)).toList();
-            ;
+         ;
             List<UserRole> userRoles = Find.findUserPartyRolesByIdSet(session, userPartyRoleIds);
 
             List<StudentDTO> studentDTOList = StudentService.getStudentDTOs(userRoles, session);
 
-//            Set<Integer> studentIdList = studentDTOList.stream().map(StudentDTO::getId).collect(Collectors.toSet());
             List<CarouselOrderItem> electiveRankingsFromUserRoleIds = Find.findServiceProductOrderItemsFromUserRoleIds(session, userPartyRoleIds);
 
-            Set<UUID> serviceProductSeriesSchemaUuidSet = getSchemaUuidSet(electiveRankingsFromUserRoleIds);
-
-            RootGraph<WorkProjectSeriesSchema> cycleSchemaRootGraph = session.createEntityGraph(WorkProjectSeriesSchema.class, "ServiceProductCycleSchemaAndServiceProductType");
-
-            Map<UUID, WorkProjectSeriesSchema> idMap = session.createNamedQuery(WorkProjectSeriesSchema.WORK_PROJECT_SERIES_SCHEMA_FIND_BY_ID_SET, WorkProjectSeriesSchema.class)
-                    .setEntityGraph(cycleSchemaRootGraph, GraphSemantic.FETCH)
-                    .setParameter("idSet", serviceProductSeriesSchemaUuidSet)
-                    .stream().collect(Collectors.toMap(
+            Map<UUID, WorkProjectSeriesSchema> idMap = electiveRankingsFromUserRoleIds.stream()
+                    .map(CarouselOrderItem::getAssignedCarousel)
+                    .filter(Objects::nonNull)
+                    .map(Carousel::getCarouselGroup)
+                    .map(CarouselGroup::getCarouselGroupOptions)
+                    .flatMap(List::stream)
+                    .map(CarouselGroupOption::getWorkProjectSeriesSchema)
+                    .distinct()
+                    .collect(Collectors.toMap(
                             WorkProjectSeriesSchema::getId,
-                            schema -> schema
+                            Function.identity()
                     ));
 
             Map<Carousel, List<CarouselOrderItem>> orderItemsGroupedByCarousel = groupByCarousel(electiveRankingsFromUserRoleIds);
@@ -116,7 +112,7 @@ public class ElectiveService {
             List<ElectiveDTO> intermediateList = new ArrayList<>();
             for (CarouselOption option : carousel.getOptions()) {
                 Long optionId = option.getId();
-                UUID courseUuid = option.getServiceProductCycleSchema().getId();
+                UUID courseUuid = option.getWorkProjectSeriesSchema().getId();
                 String courseDescription = ElectiveDTO.getSubjectDescription(idMap.get(courseUuid).getWorkTaskType());
                 Integer carouselOrdinal = option.getCarousel().getCarouselOrdinal();
                 ElectiveDTO nextElectiveDTO = new ElectiveDTO().setId(optionId).setCarouselOrdinal(carouselOrdinal).setCourseId(courseUuid.toString()).setName(courseDescription);
@@ -244,8 +240,8 @@ public class ElectiveService {
             };
             Function<CarouselOption, CarouselOption> carouselOptionMapper = (CarouselOption carouselOption) -> {
                 UUID carouselId = carouselIdMapper.apply(carouselOption);
-                UUID schemaId = carouselOption.getServiceProductCycleSchema().getId();
-                return carouselIdToOptionListMap.get(carouselId).stream().filter(carOp -> carOp.getServiceProductCycleSchema().getId().equals(schemaId)).findAny().orElseThrow();
+                UUID schemaId = carouselOption.getWorkProjectSeriesSchema().getId();
+                return carouselIdToOptionListMap.get(carouselId).stream().filter(carOp -> carOp.getWorkProjectSeriesSchema().getId().equals(schemaId)).findAny().orElseThrow();
             };
             List<CarouselOrderItem> updatedOrderItemList = new ArrayList<>();
             for (CarouselOption carouselOption : carouselOptionsByIdSet) {
