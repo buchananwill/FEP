@@ -12,6 +12,9 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/**
+ * Handles updating of the collections themselves. Adds or removes items based on the list of referenced IDs in the CollectionDto.
+ * */
 public class IntersectionCollectionHandler<
         CollectionEntity extends com.futuredyme.Data.Generic.Interfaces.CollectionEntity<CollectionEntity, CollectionIdType, ItemEntity, EntityReferencedByItem> & SelfSerializing<CollectionEntity, DtoForCollection, CollectionIdType>,
         CollectionIdType,
