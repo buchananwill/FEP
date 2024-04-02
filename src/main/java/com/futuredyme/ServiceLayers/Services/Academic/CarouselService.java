@@ -6,8 +6,11 @@ import com.futuredyme.Data.Generic.CarouselScheduling.CarouselGroupOption;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
 import com.futuredyme.ServiceLayers.Services.Utils.IntersectionCollectionHandler;
+import com.futuredyme.ServiceLayers.Services.Utils.Patch;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -40,6 +43,14 @@ public class CarouselService {
                 carouselGroupOptionRepository,
                 workProjectSeriesSchemaRepository,
                 CarouselGroupOption::new
+        );
+    }
+
+    @Transactional
+    public List<CarouselGroupDto> putCarouselGroups(List<CarouselGroupDto> dtoList) {
+        return intersectionCollectionHandler.putCollections(
+                dtoList,
+                Patch::patchEntityName
         );
     }
 

@@ -1,6 +1,8 @@
 package com.futuredyme.Data.Generic.CarouselScheduling;
 
 import com.futuredyme.Data.Generic.Interfaces.CollectionDto;
+import com.futuredyme.Data.Generic.Interfaces.HasName;
+import com.futuredyme.Data.Generic.Interfaces.Nameable;
 import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
 
 import java.io.Serializable;
@@ -11,7 +13,7 @@ import java.util.UUID;
 /**
  * DTO for {@link CarouselGroup}
  */
-public class CarouselGroupDto implements Serializable, DtoWrapper<CarouselGroup, CarouselGroupDto, UUID>, CollectionDto<UUID> {
+public class CarouselGroupDto implements Serializable, DtoWrapper<CarouselGroup, CarouselGroupDto, UUID>, CollectionDto<UUID>, HasName {
     private final UUID id;
     private final String name;
     private final List<CarouselLeanDto> carousels;

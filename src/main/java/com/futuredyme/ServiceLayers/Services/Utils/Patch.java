@@ -1,9 +1,6 @@
 package com.futuredyme.ServiceLayers.Services.Utils;
 
-import com.futuredyme.Data.Generic.Interfaces.EntityWithType;
-import com.futuredyme.Data.Generic.Interfaces.Identifiable;
-import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
-import com.futuredyme.Data.Generic.Interfaces.TypeFor;
+import com.futuredyme.Data.Generic.Interfaces.*;
 import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -32,6 +29,11 @@ public class Patch {
 
     public static <E extends EntityWithType<E,T>, T extends TypeFor<E,T>> E patchTypeOfEntity(E entity, T type) {
         entity.setType(type);
+        return entity;
+    }
+
+    public static <E extends Nameable & SelfSerializing<E, D, I>, D extends DtoWrapper<E, D, I> & HasName, I> E patchEntityName(E entity, D dto) {
+        entity.setName(dto.getName());
         return entity;
     }
 }
