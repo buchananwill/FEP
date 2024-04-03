@@ -62,13 +62,13 @@ public class WorkTaskTypeService {
         Map<Long, ServiceCategory> idToServiceCategoryMap = getIdToServiceCategoryMap(workTaskTypeDtoList);
         Map<Long, WorkTaskType> newWorkTaskTypeMap = new HashMap<>();
         for (WorkTaskTypeDto workTaskTypeDto : workTaskTypeDtoList) {
-            WorkTaskType newWorkTaskType = new WorkTaskType.Builder()
-                    .setName(workTaskTypeDto.getName())
-                    .setKnowledgeDomain(idToKnowledgeDomainMap.get(workTaskTypeDto.getKnowledgeDomainId()))
-                    .setKnowledgeLevel(idToKnowledgeLevelMap.get(workTaskTypeDto.getKnowledgeLevelId()))
-                    .setDeliveryValidationType(idToValidationTypeMap.get(workTaskTypeDto.getDeliveryValidationTypeId()))
-                    .setServiceCategory(idToServiceCategoryMap.get(workTaskTypeDto.getServiceCategoryId()))
-                    .build();
+            WorkTaskType newWorkTaskType = new WorkTaskType(
+                    workTaskTypeDto.getName(),
+                    idToKnowledgeDomainMap.get(workTaskTypeDto.getKnowledgeDomainId()),
+                    idToKnowledgeLevelMap.get(workTaskTypeDto.getKnowledgeLevelId()),
+                    idToValidationTypeMap.get(workTaskTypeDto.getDeliveryValidationTypeId())
+            );
+
             newWorkTaskTypeMap.put(workTaskTypeDto.getId(), newWorkTaskType);
         }
         return newWorkTaskTypeMap;

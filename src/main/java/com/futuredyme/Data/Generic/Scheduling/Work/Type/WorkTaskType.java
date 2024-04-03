@@ -134,32 +134,27 @@ public class WorkTaskType implements
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkTaskSeries> workTaskSeries = new LinkedHashSet<>();
 
+
+    /**
+     * For <strong>Hibernate</strong>.
+     */
+    protected WorkTaskType() {
+    }
+
+    public WorkTaskType(String name, KnowledgeDomain knowledgeDomain, KnowledgeLevel knowledgeLevel, ValidationType validationType) {
+        this.name = name;
+        this.knowledgeDomain = knowledgeDomain;
+        this.knowledgeLevel = knowledgeLevel;
+        this.validationType = validationType;
+        closureManager.addRecursiveRelationship();
+    }
+
     public Set<WorkTaskSeries> getWorkTaskSeries() {
         return workTaskSeries;
     }
 
     public void setWorkTaskSeries(Set<WorkTaskSeries> workTaskSeries) {
         this.workTaskSeries = workTaskSeries;
-    }
-
-    private WorkTaskType(Builder builder) {
-        this.validationType = builder.getDeliveryValidationType();
-        this.knowledgeLevel = builder.getKnowledgeLevel();
-        this.knowledgeDomain = builder.getKnowledgeDomain();
-        name = builder.getName() != null ? builder.getName() : builder.generateName(this);
-
-        // Once all the fields are set up, add self to other side collections.
-
-        if (knowledgeLevel != null) this.knowledgeLevel.getWorkTaskTypes().add(this);
-        if (knowledgeDomain != null) this.knowledgeDomain.getWorkTaskTypes().add(this);
-        if (validationType != null) this.validationType.getServiceProductTypes().add(this);
-        closureManager.addRecursiveRelationship();
-    }
-
-    /**
-     * For <strong>Hibernate</strong>.
-     */
-    protected WorkTaskType() {
     }
 
     public Set<DeliveryAllocation> getDeliveryAllocations() {
@@ -331,84 +326,4 @@ public class WorkTaskType implements
         return entities;
     }
 
-    public static class Builder {
-        private KnowledgeLevel knowledgeLevel;
-        private WorkTaskType parentType = null;
-        private String name = null;
-        private KnowledgeDomain knowledgeDomain = null;
-
-        private ValidationType validationType = null;
-
-        public Builder() {
-        }
-
-        private KnowledgeLevel getKnowledgeLevel() {
-
-            return knowledgeLevel != null ? knowledgeLevel : parentType != null ? parentType.getKnowledgeLevel() : null;
-        }
-
-        public Builder setKnowledgeLevel(KnowledgeLevel knowledgeLevel) {
-            this.knowledgeLevel = knowledgeLevel;
-            return this;
-        }
-
-        public Builder setParentType(WorkTaskType parentType) {
-            this.parentType = parentType;
-            return this;
-        }
-
-        private KnowledgeDomain getKnowledgeDomain() {
-            return knowledgeDomain != null ? knowledgeDomain : parentType != null ? parentType.getKnowledgeDomain() : null;
-        }
-
-        public Builder setKnowledgeDomain(KnowledgeDomain knowledgeDomain) {
-            this.knowledgeDomain = knowledgeDomain;
-            return this;
-        }
-
-        private ValidationType getDeliveryValidationType() {
-            return validationType != null ? validationType : parentType != null ?  parentType.getDeliveryValidationType() : null;
-        }
-
-        public Builder setDeliveryValidationType(ValidationType validationType) {
-            this.validationType = validationType;
-            return this;
-        }
-
-        private ServiceCategory getServiceCategory() {
-            return knowledgeDomain.getServiceCategory();
-        }
-
-        public Builder setServiceCategory(ServiceCategory serviceCategory) {
-            return this;
-        }
-
-        public WorkTaskType build() {
-//            if (parentType == null && (knowledgeDomain == null || knowledgeLevel == null || validationType == null || serviceCategory == null))
-//                throw new IllegalArgumentException("No Service Product Category or Parent Type Supplied" + this);
-
-            WorkTaskType workTaskType = new WorkTaskType(this);
-
-            if (parentType != null) {
-//                workTaskType.setParentType(parentType);
-//                workTaskType.attachToParent(parentType);
-            }
-
-
-            return workTaskType;
-        }
-
-        public String getName() {
-            return name;
-        }
-
-        public WorkTaskType.Builder setName(String name) {
-            this.name = name;
-            return this;
-        }
-
-        public String generateName(WorkTaskType workTaskType) {
-            return workTaskType.getKnowledgeLevel().getName() + " " + workTaskType.getKnowledgeDomain().getName();
-        }
-    }
 }

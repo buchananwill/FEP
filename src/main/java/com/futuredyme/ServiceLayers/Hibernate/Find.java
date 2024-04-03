@@ -592,4 +592,14 @@ public class Find {
                 .setParameter("longSet", longs)
                 .getResultList();
     }
+
+    public static List<KnowledgeDomain> findAllKnowledgeDomains(Session session) {
+        return session.createSelectionQuery("from KnowledgeDomain ", KnowledgeDomain.class)
+                .getResultList();
+    }
+
+    public static List<KnowledgeLevel> findAllKnowledgeLevels(Session session) {
+        return session.createSelectionQuery("from KnowledgeLevel ", KnowledgeLevel.class)
+                .getResultList();
+    }
 }

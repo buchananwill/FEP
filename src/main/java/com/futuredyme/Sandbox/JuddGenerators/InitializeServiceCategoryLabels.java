@@ -54,16 +54,6 @@ public class InitializeServiceCategoryLabels implements Consumer<Session> {
         InteractionBasedValidation attendance = new InteractionBasedValidation(ServiceConstants.ATTENDANCE);
         session.persist(attendance);
 
-        for (KnowledgeLevel knowledgeLevel : ukEducationServiceCategory.getKnowledgeLevels()) {
-            for (KnowledgeDomain knowledgeDomain : ukEducationServiceCategory.getKnowledgeDomains()) {
-                new WorkTaskType.Builder()
-                        .setDeliveryValidationType(attendance)
-                        .setServiceCategory(ukEducationServiceCategory)
-                        .setKnowledgeLevel(knowledgeLevel)
-                        .setKnowledgeDomain(knowledgeDomain)
-                        .build();
-            }
-        }
 
 
         // Secondary Education specifically
@@ -86,13 +76,6 @@ public class InitializeServiceCategoryLabels implements Consumer<Session> {
         KnowledgeDomain generalKnowledge = new KnowledgeDomain(GENERAL, secondaryEducation);
         session.persist(generalKnowledge);
 
-        WorkTaskType secondaryTeaching = new WorkTaskType.Builder()
-                .setKnowledgeDomain(generalKnowledge)
-                .setKnowledgeLevel(knowledgeLevels.get(2))
-                .setServiceCategory(secondaryEducation)
-                .setDeliveryValidationType(attendance)
-                .setName(TEACHING)
-                .build();
 
 
         knowledgeLevels.clear();
@@ -101,28 +84,19 @@ public class InitializeServiceCategoryLabels implements Consumer<Session> {
             knowledgeDomains.add(new KnowledgeDomain(subject, secondaryEducation));
         }
 
-
-
-        List<WorkTaskType> workTaskTypes = new ArrayList<>();
-        workTaskTypes.add(secondaryTeaching);
         int yearOrdinal = 7;
         for (String academicYear : ACADEMIC_YEARS) {
             KnowledgeLevel knowledgeLevel = new KnowledgeLevel(academicYear, secondaryEducation, yearOrdinal);
             knowledgeLevels.add(knowledgeLevel);
             yearOrdinal++;
-            WorkTaskType generalYearGroupProductType = new WorkTaskType.Builder()
-                    .setParentType(secondaryTeaching)
-                    .setKnowledgeDomain(generalKnowledge)
-                    .setKnowledgeLevel(knowledgeLevel)
-                    .setServiceCategory(secondaryEducation)
-                    .setDeliveryValidationType(attendance)
-                    .setName(AcademicConstants.TEACHING + " Year " + knowledgeLevel.getName())
-                    .build();
-            workTaskTypes.add(generalYearGroupProductType);
+
         }
+
+
+
         Create.persistEntityList(session, knowledgeDomains);
         Create.persistEntityList(session, knowledgeLevels);
-        Create.persistEntityList(session, workTaskTypes);
+
 
 
 

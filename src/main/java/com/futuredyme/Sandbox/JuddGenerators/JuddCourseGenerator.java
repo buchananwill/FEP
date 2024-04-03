@@ -81,12 +81,7 @@ public class JuddCourseGenerator implements CourseCache {
                 this.attendanceValidationType = Find.findUniquelyNamedEntityByName(session, ServiceConstants.ATTENDANCE, InteractionBasedValidation.class);
                 teachingWorkTaskType = Find.findUniquelyNamedEntityByName(session, TEACHING, WorkTaskType.class);
 
-                carouselMasterType = new WorkTaskType.Builder()
-                        .setParentType(teachingWorkTaskType) // TODO check if this is ok to add.
-                        .setName(CAROUSEL_WORK_TASK_TYPE)
-                        .setServiceCategory(secondaryEducationService).setDeliveryValidationType(attendanceValidationType).build();
-                session.persist(carouselMasterType);
-                carouselMasterType.attachToParent(teachingWorkTaskType);
+                carouselMasterType = Find.findUniquelyNamedEntityByName(session, CAROUSEL_WORK_TASK_TYPE, WorkTaskType.class);
 
 
                 compileAllocationMaps();
@@ -309,61 +304,8 @@ public class JuddCourseGenerator implements CourseCache {
     }
 
     private void compileWorkTaskTypeToSetMap(WorkTaskType yearGroupLessonType, Session session) {
-        List<WorkTaskType> yearGroupLessonTypeList = this.workTaskTypeListHashMap.computeIfAbsent(yearGroupLessonType, k -> new ArrayList<>());
 
-        for (KnowledgeDomain subject : this.nameToSubjectMap.values()) {
-            if (subject.getName().equals(AcademicConstants.GENERAL)) continue;
-            WorkTaskType subjectLessonBaseType = nameToTeachingSubjectWorkTaskTypeMap.computeIfAbsent(subject.getName(), k -> createSubjectLessonRootType(subject, teachingWorkTaskType, session));
-            WorkTaskType workTaskType = new WorkTaskType.Builder()
-                    .setKnowledgeDomain(subject)
-                    .setParentType(yearGroupLessonType)
-                    .setKnowledgeLevel(yearGroupLessonType.getKnowledgeLevel())
-                    .setName(yearGroupLessonType.getName() + ": " + subject.getName())
-                    .build();
-            session.persist(workTaskType);
-            workTaskType.attachToParent(subjectLessonBaseType);
-            yearGroupLessonTypeList.add(workTaskType);
-            if (subject.getName().equalsIgnoreCase(AcademicConstants.MATHS) && (yearGroupLessonType.getName().contains(AcademicConstants.YEAR_12.toString()) || yearGroupLessonType.getName().contains(AcademicConstants.YEAR_13.toString()))) {
-                WorkTaskType fMaths1 = new WorkTaskType.Builder()
-                        .setKnowledgeDomain(nameToSubjectMap.get(AcademicConstants.MATHS))
-                        .setParentType(workTaskType)
-                        .setName(yearGroupLessonType.getName() + ": " + AcademicConstants.FURTHER_MATHS_1)
-                        .build();
-                session.persist(fMaths1);
-                fMaths1.attachToParent(workTaskType);
-                WorkTaskType fMaths2 = new WorkTaskType.Builder()
-                        .setKnowledgeDomain(nameToSubjectMap.get(AcademicConstants.MATHS))
-                        .setParentType(workTaskType)
-                        .setName(yearGroupLessonType.getName() + ": " + AcademicConstants.FURTHER_MATHS_2)
-                        .build();
-                session.persist(fMaths2);
-                fMaths2.attachToParent(workTaskType);
-                yearGroupLessonTypeList.add(fMaths1);
-                yearGroupLessonTypeList.add(fMaths2);
-            }
-        }
 
-        WorkTaskType carouselWorkTaskType = new WorkTaskType.Builder()
-                .setParentType(yearGroupLessonType)
-                .setName(String.format("%s via %s", yearGroupLessonType.getName(), AcademicConstants.CAROUSEL_WORK_TASK_TYPE))
-                .build();
-        session.persist(carouselWorkTaskType);
-
-        carouselWorkTaskType.attachToParent(carouselMasterType);
-
-        yearGroupLessonTypeList.add(carouselWorkTaskType);
-
-    }
-
-    private WorkTaskType createSubjectLessonRootType(KnowledgeDomain subject, WorkTaskType teachingWorkTaskType, Session session) {
-        WorkTaskType workTaskType = new WorkTaskType.Builder()
-                .setParentType(teachingWorkTaskType)
-                .setKnowledgeDomain(subject)
-                .setName(String.format("%s %s", TEACHING, subject.getName()))
-                .build();
-        session.persist(workTaskType);
-        workTaskType.attachToParent(teachingWorkTaskType);
-        return workTaskType;
     }
 
     private void compileCourseMap(WorkTaskType yearGroupProductType) {

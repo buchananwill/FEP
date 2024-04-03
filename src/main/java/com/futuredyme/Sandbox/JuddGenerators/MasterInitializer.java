@@ -31,7 +31,9 @@ public class MasterInitializer {
 
     private final InitializeServiceCategoryLabels initializeServiceCategoryLabels;
 
-    public MasterInitializer(InitializeTypes initializeTypes, JuddCourseGenerator juddCoursePresets, JuddTeachersGenerator juddTeachersGenerator, JuddVenueAssetCreation juddVenueAssetCreation, JuddStudentsGenerator juddStudentsGenerator, JuddTimetableConstants juddTimetableConstants, SessionFactory sessionFactory, HierarchyTestGenerator hierarchyTestGenerator, InitializeServiceCategoryLabels initializeServiceCategoryLabels) {
+    private final InitializeWorkTaskTypes initializeWorkTaskTypes;
+
+    public MasterInitializer(InitializeTypes initializeTypes, JuddCourseGenerator juddCoursePresets, JuddTeachersGenerator juddTeachersGenerator, JuddVenueAssetCreation juddVenueAssetCreation, JuddStudentsGenerator juddStudentsGenerator, JuddTimetableConstants juddTimetableConstants, SessionFactory sessionFactory, HierarchyTestGenerator hierarchyTestGenerator, InitializeServiceCategoryLabels initializeServiceCategoryLabels, InitializeWorkTaskTypes initializeWorkTaskTypes) {
 
         this.initializeTypes = initializeTypes;
         this.juddCoursePresets = juddCoursePresets;
@@ -42,18 +44,20 @@ public class MasterInitializer {
         this.sessionFactory = sessionFactory;
         this.hierarchyTestGenerator = hierarchyTestGenerator;
         this.initializeServiceCategoryLabels = initializeServiceCategoryLabels;
+        this.initializeWorkTaskTypes = initializeWorkTaskTypes;
     }
 
     @PostConstruct
     public void init() {
         this.initializeTypes.run();
         runInit(this.initializeServiceCategoryLabels);
-        this.juddTimetableConstants.run();
-        this.juddCoursePresets.run();
-        this.juddTeachersGenerator.run();
-        this.juddVenueAssetCreation.run();
-        this.juddStudentsGenerator.run();
-        runInit(this.hierarchyTestGenerator);
+        runInit(this.initializeWorkTaskTypes);
+//        this.juddTimetableConstants.run();
+//        this.juddCoursePresets.run();
+//        this.juddTeachersGenerator.run();
+//        this.juddVenueAssetCreation.run();
+//        this.juddStudentsGenerator.run();
+//        runInit(this.hierarchyTestGenerator);
     }
 
     public void runInit(Consumer<Session> initConsumer) {
