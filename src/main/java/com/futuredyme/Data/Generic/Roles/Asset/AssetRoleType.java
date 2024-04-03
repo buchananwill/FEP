@@ -35,6 +35,14 @@ public class AssetRoleType implements LongIdentifiable, ClosureNode<AssetRoleTyp
     @OneToMany(mappedBy = "assetRoleType", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkTaskTypeAssetRoleTypeRequirement> workTaskTypeAssetRoleTypeRequirements = new LinkedHashSet<>();
 
+    protected AssetRoleType() {
+    }
+
+    public AssetRoleType(String name) {
+        this.name = name;
+        closureManager.addRecursiveRelationship();
+    }
+
     public Set<WorkTaskTypeAssetRoleTypeRequirement> getWorkTaskTypeAssetRoleTypeRequirements() {
         return workTaskTypeAssetRoleTypeRequirements;
     }
@@ -45,14 +53,6 @@ public class AssetRoleType implements LongIdentifiable, ClosureNode<AssetRoleTyp
 
     public List<AssetRoleTypeWorkTaskTypeSuitability> getAssetRoleWorkTaskSuitabilities() {
         return assetRoleWorkTaskSuitabilities;
-    }
-
-    protected AssetRoleType() {
-    }
-
-
-    public AssetRoleType(String name) {
-        this.name = name;
     }
 
     public List<AssetRoleTypeClosure> getClosuresAsParent() {
@@ -68,42 +68,36 @@ public class AssetRoleType implements LongIdentifiable, ClosureNode<AssetRoleTyp
         return closureManager;
     }
 
-
-    public List<AssetRoleTypeClosure> getAllClosures() {
-        return closureManager.getAllClosures();
-    }
-
-
-    public AssetRoleTypeClosure attachToClosure(AssetRoleType parent, int depth) {
-        return new AssetRoleTypeClosure(parent, this, depth);
-    }
-
-
-    public void addClosure(AssetRoleTypeClosure closure) {
-        closureManager.addClosure(closure);
-    }
-
-
-    public void attachToParent(AssetRoleType parent) {
-        closureManager.attachToParent(parent);
-    }
-
-
-    public List<AssetRoleTypeClosure> detachFromParents() {
-        return closureManager.detachFromParents();
-    }
-
-
-    public Set<AssetRoleType> getAllNodes() {
-        return closureManager.getAllNodes();
-    }
-
     public void setClosuresAsChild(List<AssetRoleTypeClosure> closuresAsChild) {
         this.closuresAsChild = closuresAsChild;
     }
 
     public void setClosuresAsParent(List<AssetRoleTypeClosure> closuresAsParent) {
         this.closuresAsParent = closuresAsParent;
+    }
+
+    public List<AssetRoleTypeClosure> getAllClosures() {
+        return closureManager.getAllClosures();
+    }
+
+    public AssetRoleTypeClosure attachToClosure(AssetRoleType parent, int depth) {
+        return new AssetRoleTypeClosure(parent, this, depth);
+    }
+
+    public void addClosure(AssetRoleTypeClosure closure) {
+        closureManager.addClosure(closure);
+    }
+
+    public void attachToParent(AssetRoleType parent) {
+        closureManager.attachToParent(parent);
+    }
+
+    public List<AssetRoleTypeClosure> detachFromParents() {
+        return closureManager.detachFromParents();
+    }
+
+    public Set<AssetRoleType> getAllNodes() {
+        return closureManager.getAllNodes();
     }
 
     public Set<AssetRole> getAssetRolesOfType() {

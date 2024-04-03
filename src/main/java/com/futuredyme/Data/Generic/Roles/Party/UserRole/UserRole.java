@@ -1,6 +1,7 @@
 package com.futuredyme.Data.Generic.Roles.Party.UserRole;
 
 import com.futuredyme.Data.Generic.Calendar.Calendar;
+import com.futuredyme.Data.Generic.Interfaces.EntityWithType;
 import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Roles.Party.PartyRole;
@@ -33,7 +34,7 @@ import java.util.*;
 @Entity
 @Table(name = "user_role")
 @Audited
-public class UserRole extends Role implements PartyRole<UserRole> {
+public class UserRole extends Role implements PartyRole<UserRole>, EntityWithType<UserRole, UserRoleType> {
 
     public static final String USER_PARTY_ROLE_GRAPH = "userPartyRole";
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -45,8 +46,23 @@ public class UserRole extends Role implements PartyRole<UserRole> {
     private Collection<PartyRoleRelationship> partyRoleRelationships = new HashSet<>();
 
 
+
+
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     private Party party;
+
+    @ManyToOne
+    @JoinColumn(name = "user_role_type_id")
+    private UserRoleType userRoleType;
+
+    public UserRoleType getUserRoleType() {
+        return userRoleType;
+    }
+
+    public void setUserRoleType(UserRoleType userRoleType) {
+        this.userRoleType = userRoleType;
+    }
+
     public UserRole(ServiceCategory serviceCategory, Party party) {
         setServiceCategory(serviceCategory);
         setParty(party);
@@ -103,5 +119,15 @@ public class UserRole extends Role implements PartyRole<UserRole> {
     protected UserRole setServiceCategory(ServiceCategory serviceCategory) {
         this.serviceCategory = serviceCategory;
         return this;
+    }
+
+    @Override
+    public UserRoleType getType() {
+        return userRoleType;
+    }
+
+    @Override
+    public void setType(UserRoleType type) {
+        this.userRoleType = type;
     }
 }

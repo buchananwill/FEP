@@ -43,7 +43,7 @@ public class Find {
     public static List<UserRole> findStudentRoles(Session openSession) {
         return openSession.createSelectionQuery("select upr from UserRole upr " +
                         "where upr.name = :name ", UserRole.class)
-                .setParameter("name", PartyAndRoleTypes.STUDENT_USER_ROLE_NAME)
+                .setParameter("name", PartyAndRoleTypes.STUDENT_USER_ROLE_TYPE_NAME)
                 .setEntityGraph(Utils.getUserPartyRoleGraph(openSession), GraphSemantic.LOAD)
                 .getResultList();
     }

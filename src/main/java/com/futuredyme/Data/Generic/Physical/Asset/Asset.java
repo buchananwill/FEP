@@ -25,7 +25,10 @@ import java.util.*;
 @Table(name = "asset")
 @Inheritance(strategy = InheritanceType.JOINED)
 @Audited
-public class Asset implements ClosureNode<Asset, AssetClosure>, SelfSerializing<Asset, AssetDto, Long>, EntityWithType<Asset, AssetType> {
+public class Asset implements
+        ClosureNode<Asset, AssetClosure>,
+        SelfSerializing<Asset, AssetDto, Long>,
+        EntityWithType<Asset, AssetType> {
 
     @Transient
     private final ClosureManager<Asset, AssetClosure> closureManager = new ClosureManager<>(this, AssetClosure::new);

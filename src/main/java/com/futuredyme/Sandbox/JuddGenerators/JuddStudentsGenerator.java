@@ -14,6 +14,7 @@ import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Party.Person;
 import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
+import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRoleType;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskTypeClosure;
@@ -27,9 +28,9 @@ import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
 import com.futuredyme.Sandbox.RandomElectiveSubjects;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
-import com.futuredyme.ServiceLayers.Services.Utils.GraphDtoUpdater;
 import com.futuredyme.ServiceLayers.Hibernate.Find;
 import com.futuredyme.ServiceLayers.Services.Academic.StudentService;
+import com.futuredyme.ServiceLayers.Services.Utils.GraphDtoUpdater;
 import org.hibernate.HibernateException;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -82,6 +83,8 @@ public class JuddStudentsGenerator {
     private final Map<UserRole, CarouselOrder> personElectiveRankingMap = new HashMap<>();
     private JuddCourseCacheFromDatabase juddCourses;
 
+    private UserRoleType studentUserRoleType;
+
     public JuddStudentsGenerator(SessionFactory sessionFactory) {
 
         this.sessionFactory = sessionFactory;
@@ -92,7 +95,8 @@ public class JuddStudentsGenerator {
             Transaction transaction = openSession.beginTransaction();
 
             // Types of Organization already in the database.
-            this.studentGroupType = Find.findUniquelyNamedEntityByName(openSession, PartyAndRoleTypes.STUDENT_USER_ROLE_NAME, OrganizationType.class);
+            this.studentGroupType = Find.findUniquelyNamedEntityByName(openSession, PartyAndRoleTypes.STUDENT_USER_ROLE_TYPE_NAME, OrganizationType.class);
+            this.studentUserRoleType = Find.findUniquelyNamedEntityByName(openSession, PartyAndRoleTypes.STUDENT_USER_ROLE_TYPE_NAME, UserRoleType.class);
             this.yearGroupCohort = Find.findUniquelyNamedEntityByName(openSession, PartyAndRoleTypes.YEAR_GROUP_COHORT_TYPE_NAME, OrganizationType.class);
 
 
@@ -326,7 +330,8 @@ public class JuddStudentsGenerator {
         KnowledgeLevel knowledgeLevel = this.yearGroupServiceCategoryMap.get(this.currentYearGroupInit);
 
         UserRole userRole = new UserRole(knowledgeLevel.getServiceCategory(), person);
-                userRole.setName(PartyAndRoleTypes.STUDENT_USER_ROLE_NAME);
+        userRole.setName(PartyAndRoleTypes.STUDENT_USER_ROLE_TYPE_NAME);
+        userRole.setUserRoleType(studentUserRoleType);
         return userRole;
 
     }

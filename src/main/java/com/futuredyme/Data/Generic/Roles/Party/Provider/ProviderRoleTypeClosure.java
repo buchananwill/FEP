@@ -10,6 +10,7 @@ import java.util.List;
 @Audited
 public class ProviderRoleTypeClosure implements Closure<ProviderRoleType, ProviderRoleTypeClosure> {
 
+    private ClosureAttributes closureAttributes = new ClosureAttributes();
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -17,17 +18,13 @@ public class ProviderRoleTypeClosure implements Closure<ProviderRoleType, Provid
     @ManyToOne(optional = false)
     @JoinColumn(name = "parent_id", nullable = false)
     private ProviderRoleType parent;
-    @Column(name = "depth", nullable = false)
-    private Integer depth;
-    @Column(name = "weighting", nullable = false)
-    private Float weighting = 1F;
     @ManyToOne(optional = false)
     @JoinColumn(name = "child_id", nullable = false)
     private ProviderRoleType child;
 
     public ProviderRoleTypeClosure(ProviderRoleType parent, ProviderRoleType child, Integer depth) {
         this.parent = parent;
-        this.depth = depth;
+        this.closureAttributes.setDepth(depth);
         this.child = child;
     }
 
@@ -57,12 +54,12 @@ public class ProviderRoleTypeClosure implements Closure<ProviderRoleType, Provid
 
     @Override
     public Integer getDepth() {
-        return depth;
+        return closureAttributes.getDepth();
     }
 
     @Override
     public void setDepth(Integer depth) {
-        this.depth = depth;
+        this.closureAttributes.setDepth(depth);
     }
 
     @Override
@@ -82,11 +79,11 @@ public class ProviderRoleTypeClosure implements Closure<ProviderRoleType, Provid
 
     @Override
     public Float getWeighting() {
-        return weighting;
+        return closureAttributes.getWeighting();
     }
 
     @Override
     public void setWeighting(Float weighting) {
-        this.weighting = weighting;
+        this.closureAttributes.setWeighting(weighting);
     }
 }

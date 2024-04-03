@@ -115,7 +115,7 @@ public class JuddVenueAssetCreation {
 
             Set<Asset> allNodes = theJuddSchool.getAllNodes();
 
-            AssetRoleType classRoomRoleType = new AssetRoleType(AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME);
+            AssetRoleType classRoomRoleType = Find.findUniquelyNamedEntityByName(session, AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME, AssetRoleType.class);
             session.persist(classRoomRoleType);
             List<AssetRoleTypeWorkTaskTypeSuitability> assetRoleWorkTaskSuitabilities = new ArrayList<>();
             List<WorkTaskType> allWorkTaskTypes = Find.findAllWorkTaskTypes(session);

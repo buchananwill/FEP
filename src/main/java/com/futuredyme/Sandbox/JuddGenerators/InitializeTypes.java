@@ -4,6 +4,9 @@ import com.futuredyme.Data.Generic.Party.OrganizationType;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyRelationshipType;
 import com.futuredyme.Data.Generic.Physical.Asset.AssetType;
 import com.futuredyme.Data.Generic.Physical.Asset.AssetTypeClosure;
+import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleType;
+import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleType;
+import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRoleType;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.Validation.InteractionBasedValidation;
@@ -43,9 +46,20 @@ public class InitializeTypes {
     // Party Types
     private  final OrganizationType DIVISION = new OrganizationType(PartyAndRoleTypes.ORGANISATION_DIVISION_GROUP_TYPE_NAME);
     private  final OrganizationType DEPARTMENT = new OrganizationType(PartyAndRoleTypes.DEPARTMENT_TYPE_NAME);
-    private  final OrganizationType STUDENT_GROUP = new OrganizationType(PartyAndRoleTypes.STUDENT_USER_ROLE_NAME);
+    private  final OrganizationType STUDENT_GROUP = new OrganizationType(PartyAndRoleTypes.STUDENT_USER_ROLE_TYPE_NAME);
     private  final OrganizationType YEAR_GROUP = new OrganizationType(PartyAndRoleTypes.YEAR_GROUP_TYPE_NAME, STUDENT_GROUP);
     private  final OrganizationType YEAR_GROUP_COHORT = new OrganizationType(PartyAndRoleTypes.YEAR_GROUP_COHORT_TYPE_NAME, STUDENT_GROUP);
+
+    // Role Types
+
+    private final UserRoleType STUDENT_USER_ROLE_TYPE = new UserRoleType(PartyAndRoleTypes.STUDENT_USER_ROLE_TYPE_NAME);
+
+    private final AssetRoleType CLASSROOM_ROLE_TYPE = new AssetRoleType(AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME);
+
+    private final ProviderRoleType TEACHER_ROLE_TYPE = new ProviderRoleType(PartyAndRoleTypes.TEACHER_PROVIDER_ROLE_TYPE_NAME);
+
+
+    private final ProviderRoleType FACULTY_ROLE_TYPE = new ProviderRoleType(PartyAndRoleTypes.FACULTY_GROUP_NAME);
 
 
 
@@ -57,7 +71,6 @@ public class InitializeTypes {
     private  final AssetType PREMISES = new AssetType(AssetTypes.PREMISES_ASSET_TYPE_NAME, false);
     private  final AssetType LEARNING_SPACE = new AssetType(AssetTypes.LEARNING_SPACE_ASSET_TYPE_NAME, false);
     private  final AssetType CLASS_ROOM = new AssetType(AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME, false);
-    // AssetGroupType
     private  final AssetType BUILDING = new AssetType(AssetTypes.BUILDING_ASSET_TYPE_NAME, false);
     private  final AssetType FLOOR = new AssetType(AssetTypes.FLOOR_OF_BUILDING_ASSET_TYPE_NAME, false);
     private  final AssetType CAMPUS = new AssetType(AssetTypes.CAMPUS_ASSET_TYPE_NAME, false);
@@ -126,7 +139,12 @@ public class InitializeTypes {
                 OrganizationType secondarySchoolOrgType = new OrganizationType(SECONDARY_SCHOOL);
                 session.persist(secondarySchoolOrgType);
 
+                // Role Types
 
+                session.persist(STUDENT_USER_ROLE_TYPE);
+                session.persist(CLASSROOM_ROLE_TYPE);
+                session.persist(TEACHER_ROLE_TYPE);
+                session.persist(FACULTY_ROLE_TYPE);
 
                 InteractionBasedValidation attendance = new InteractionBasedValidation(ServiceConstants.ATTENDANCE);
                 session.persist(attendance);

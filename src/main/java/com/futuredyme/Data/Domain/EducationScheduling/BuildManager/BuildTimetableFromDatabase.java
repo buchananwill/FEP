@@ -242,7 +242,7 @@ public class BuildTimetableFromDatabase {
         Map<WorkTaskType, List<WorkProjectSeriesSchema>> workProjectSchemasByWorkTaskType = workProjectSeriesSchemaRepository.findByWorkTaskTypeIn(workTaskTypeSet).stream().collect(Collectors.groupingBy(WorkProjectSeriesSchema::getWorkTaskType));
 
 
-        List<UserRole> studentRoleList = userRoleRepository.findByName(PartyAndRoleTypes.STUDENT_USER_ROLE_NAME);
+        List<UserRole> studentRoleList = userRoleRepository.findByName(PartyAndRoleTypes.STUDENT_USER_ROLE_TYPE_NAME);
 
         Set<UserRole> userRoles = new HashSet<>(studentRoleList);
         Set<Long> userRoleIds = userRoles.stream().map(UserRole::getId).collect(Collectors.toSet());

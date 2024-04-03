@@ -49,11 +49,8 @@ public class JuddTeachersGenerator {
         try (Session session = sessionFactory.openSession()) {
             Transaction transaction = session.beginTransaction();
 
-            teacher = new ProviderRoleType(PartyAndRoleTypes.TEACHER_PROVIDER_ROLE_TYPE_NAME);
-            session.persist(teacher);
-
-            faculty = new ProviderRoleType(PartyAndRoleTypes.FACULTY_GROUP_NAME);
-            session.persist(faculty);
+            teacher = Find.findUniquelyNamedEntityByName(session, PartyAndRoleTypes.TEACHER_PROVIDER_ROLE_TYPE_NAME, ProviderRoleType.class);
+            faculty = Find.findUniquelyNamedEntityByName(session, PartyAndRoleTypes.FACULTY_GROUP_NAME, ProviderRoleType.class);
 
             List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = session.createSelectionQuery("from WorkProjectSeriesSchema ", WorkProjectSeriesSchema.class).getResultList();
             CourseCache courseCache = new JuddCourseCacheFromDatabase(workProjectSeriesSchemaList);
