@@ -29,7 +29,9 @@ public class MasterInitializer {
 
     private final HierarchyTestGenerator hierarchyTestGenerator;
 
-    public MasterInitializer(InitializeTypes initializeTypes, JuddCourseGenerator juddCoursePresets, JuddTeachersGenerator juddTeachersGenerator, JuddVenueAssetCreation juddVenueAssetCreation, JuddStudentsGenerator juddStudentsGenerator, JuddTimetableConstants juddTimetableConstants, SessionFactory sessionFactory, HierarchyTestGenerator hierarchyTestGenerator) {
+    private final InitializeServiceCategoryLabels initializeServiceCategoryLabels;
+
+    public MasterInitializer(InitializeTypes initializeTypes, JuddCourseGenerator juddCoursePresets, JuddTeachersGenerator juddTeachersGenerator, JuddVenueAssetCreation juddVenueAssetCreation, JuddStudentsGenerator juddStudentsGenerator, JuddTimetableConstants juddTimetableConstants, SessionFactory sessionFactory, HierarchyTestGenerator hierarchyTestGenerator, InitializeServiceCategoryLabels initializeServiceCategoryLabels) {
 
         this.initializeTypes = initializeTypes;
         this.juddCoursePresets = juddCoursePresets;
@@ -39,11 +41,13 @@ public class MasterInitializer {
         this.juddTimetableConstants = juddTimetableConstants;
         this.sessionFactory = sessionFactory;
         this.hierarchyTestGenerator = hierarchyTestGenerator;
+        this.initializeServiceCategoryLabels = initializeServiceCategoryLabels;
     }
 
     @PostConstruct
     public void init() {
         this.initializeTypes.run();
+        runInit(this.initializeServiceCategoryLabels);
         this.juddTimetableConstants.run();
         this.juddCoursePresets.run();
         this.juddTeachersGenerator.run();
