@@ -97,8 +97,8 @@ public class WorkProjectSeries {
     private Set<WorkTaskSeries> workTaskSeries = new HashSet<>();
     @OneToMany(mappedBy = "workProjectSeries", fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
     private List<WorkProjectSeriesEnrollment> workProjectSeriesEnrollments = new ArrayList<>();
-    @ManyToOne(cascade = {CascadeType.PERSIST}, fetch = FetchType.LAZY)
-    @JoinColumn(name = "work_project_series_schema")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "work_project_series_schema", nullable = false)
     private WorkProjectSeriesSchema workProjectSeriesSchema;
     private boolean completedStatus = false;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)

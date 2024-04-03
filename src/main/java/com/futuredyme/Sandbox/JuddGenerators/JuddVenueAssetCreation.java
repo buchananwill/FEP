@@ -61,8 +61,9 @@ public class JuddVenueAssetCreation {
             this.building = PremisesService.getAssetType(session, AssetTypes.BUILDING_ASSET_TYPE_NAME);
             this.campus = PremisesService.getAssetType(session, AssetTypes.CAMPUS_ASSET_TYPE_NAME);
             this.floor = PremisesService.getAssetType(session, AssetTypes.FLOOR_OF_BUILDING_ASSET_TYPE_NAME);
+            OrganizationType secondarySchoolOrgType = Find.findUniquelyNamedEntityByName(session, InitializeTypes.SECONDARY_SCHOOL, OrganizationType.class);
 
-            theSchool = new Organization("The Judd School", new OrganizationType("Secondary School"));
+            theSchool = new Organization("The Judd School", secondarySchoolOrgType);
 
             session.persist(theSchool);
 

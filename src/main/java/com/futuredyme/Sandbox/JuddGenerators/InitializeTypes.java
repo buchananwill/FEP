@@ -34,6 +34,8 @@ import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.*;
 public class InitializeTypes {
 
     private static final Logger logger = LoggerFactory.getLogger(InitializeTypes.class);
+    public static final String CLASS_BLOCK = "Class Block";
+    public static final String SECONDARY_SCHOOL = "Secondary School";
 
     private final SessionFactory sessionFactory;
 
@@ -44,6 +46,8 @@ public class InitializeTypes {
     private  final OrganizationType STUDENT_GROUP = new OrganizationType(PartyAndRoleTypes.STUDENT_USER_ROLE_NAME);
     private  final OrganizationType YEAR_GROUP = new OrganizationType(PartyAndRoleTypes.YEAR_GROUP_TYPE_NAME, STUDENT_GROUP);
     private  final OrganizationType YEAR_GROUP_COHORT = new OrganizationType(PartyAndRoleTypes.YEAR_GROUP_COHORT_TYPE_NAME, STUDENT_GROUP);
+
+
 
     // Relationship Types
     private  final PartyRelationshipType MEMBERSHIP = new PartyRelationshipType(PartyAndRoleTypes.MEMBERSHIP_RELATIONSHIP_TYPE_NAME);
@@ -100,12 +104,29 @@ public class InitializeTypes {
 
                 Create.persistEntityList(session, assetTypeClosures);
 
+                // Rel Types
                 session.persist(MEMBERSHIP);
                 session.persist(YEAR_GROUP_MEMBERSHIP);
 
+                // Org Types
                 session.persist(STUDENT_GROUP);
                 session.persist(YEAR_GROUP);
                 session.persist(YEAR_GROUP_COHORT);
+
+                OrganizationType classBlock = new OrganizationType(CLASS_BLOCK, STUDENT_GROUP);
+                session.persist(classBlock);
+
+                List<OrganizationType> yearBlockTypeList = new ArrayList<>();
+                for (int i = 0; i < 7; i++) {
+                    String yearBlockTypeName = String.format("Year %s", i + 7);
+                    OrganizationType organizationType = new OrganizationType(yearBlockTypeName, classBlock);
+                    yearBlockTypeList.add(organizationType);
+                }
+                Create.persistEntityList(session, yearBlockTypeList);
+                OrganizationType secondarySchoolOrgType = new OrganizationType(SECONDARY_SCHOOL);
+                session.persist(secondarySchoolOrgType);
+
+
 
                 InteractionBasedValidation attendance = new InteractionBasedValidation(ServiceConstants.ATTENDANCE);
                 session.persist(attendance);

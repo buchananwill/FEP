@@ -44,14 +44,11 @@ public class HierarchyTestGenerator implements Consumer<Session> {
             throw new RuntimeException(e);
         }
 
-        OrganizationType studentGroupType = Find.findUniquelyNamedEntityByName(session, PartyAndRoleTypes.STUDENT_USER_ROLE_NAME, OrganizationType.class);
-        OrganizationType yearGroupCohort = Find.findUniquelyNamedEntityByName(session, PartyAndRoleTypes.YEAR_GROUP_COHORT_TYPE_NAME, OrganizationType.class);
 
-        OrganizationType classBlock = new OrganizationType("Class Block", studentGroupType);
-        session.persist(classBlock);
         for (int year = 0; year < 7; year++) {
             int currentYear = year + 7;
-            OrganizationType yearBlock = new OrganizationType(String.format("Year %s", year+7), classBlock);
+            String yearBlockTypeName = String.format("Year %s", year + 7);
+            OrganizationType yearBlock = Find.findUniquelyNamedEntityByName(session, yearBlockTypeName, OrganizationType.class);
 
             organizationMap = new HashMap<>();
             List<List<String>> organizationSheet = workbookReader.getAllRowsAsStrings(year*2);

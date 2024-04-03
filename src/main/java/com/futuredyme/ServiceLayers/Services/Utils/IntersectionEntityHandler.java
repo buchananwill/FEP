@@ -21,6 +21,10 @@ import java.util.function.Predicate;
 
 import static com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions.TRANSIENT_ID_OFFSET;
 
+/**
+ * Facilitates the data access for intersection tables.
+ * Agnostic about tri-intersection entities, but can be applied to them providing that the arguments encapsulate any necessary references.
+ * */
 public class IntersectionEntityHandler<
         RowEntity extends Identifiable<U>, U,
         CellEntity extends SelfSerializing<CellEntity, W, Long> & IntersectionEntityRead<RowEntity, ColumnEntity>,
