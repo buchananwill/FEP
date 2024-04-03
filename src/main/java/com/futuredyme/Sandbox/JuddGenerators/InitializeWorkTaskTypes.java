@@ -59,7 +59,7 @@ public class InitializeWorkTaskTypes implements Consumer<Session> {
             for (KnowledgeDomain knowledgeDomain : knowledgeDomainMap.values()) {
                 if (knowledgeDomain.getName().equals(AcademicConstants.GENERAL)) continue;
                 WorkTaskType subjectLessonBaseType = subjectBaseTypeMap.computeIfAbsent(knowledgeDomain, k -> {
-                    WorkTaskType workTaskType = new WorkTaskType(String.format("%s: %s", TEACHING, knowledgeDomain.getName()), k, knowledgeLevel, attendance);
+                    WorkTaskType workTaskType = new WorkTaskType(String.format("%s: %s", TEACHING, knowledgeDomain.getName()), k, null, attendance);
                     session.persist(workTaskType);
                     workTaskType.attachToParent(secondaryTeaching);
                     return workTaskType;

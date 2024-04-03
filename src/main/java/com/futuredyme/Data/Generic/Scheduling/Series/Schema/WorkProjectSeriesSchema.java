@@ -12,6 +12,7 @@ import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLeve
 import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import org.hibernate.annotations.NaturalId;
 import org.hibernate.envers.Audited;
 
@@ -94,7 +95,7 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     @Column(name = "work_project_bandwidth")
     private int workProjectBandwidth = 1;
     @Column(name = "user_to_provider_ratio")
-    private float userToProviderRatio = 1;
+    private float userToProviderRatio = 30;
 
     @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CarouselGroupOption> carouselGroupOptions = new ArrayList<>();
@@ -106,12 +107,9 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     /**
      * Constructor for use by application logic, via Builder.
      */
-    protected WorkProjectSeriesSchema(WorkTaskType workTaskType) {
-        if (workTaskType == null) {
-            throw new IllegalArgumentException("Work Task Type must be provided.");
-        }
-        setWorkTaskType(workTaskType);
+    public WorkProjectSeriesSchema(@NotNull WorkTaskType workTaskType) {
         setId(UUID.randomUUID());
+        setWorkTaskType(workTaskType);
         workTaskType.getWorkProjectSeriesSchemas().add(this);
     }
 
@@ -143,7 +141,7 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     public void addDeliveryAllocations(List<Integer> lessonsTokens) {
         List<DeliveryAllocation> deliveryAllocationList = DeliveryAllocation.convertIntegerListToDeliveryAllocations(lessonsTokens);
         deliveryAllocationList.forEach(deliveryAllocation -> deliveryAllocation.setCourse(this));
-        this.setDeliveryAllocations(new ArrayList<>(deliveryAllocationList));
+        this.setDeliveryAllocations(deliveryAllocationList);
     }
 
     public int getDeliveryAllocationsPerCycle() {
@@ -211,8 +209,9 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
         return deliveryAllocations;
     }
 
-    public void setDeliveryAllocations(List<DeliveryAllocation> deliveryAllocations) {
-        this.deliveryAllocations = deliveryAllocations;
+    protected void setDeliveryAllocations(List<DeliveryAllocation> deliveryAllocations) {
+        this.deliveryAllocations.clear();
+        this.deliveryAllocations.addAll(deliveryAllocations);
     }
 
     public float getUserToProviderRatio() {
@@ -238,5 +237,25 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     @Override
     public List<DeliveryAllocation> getIntersectionItems() {
         return getDeliveryAllocations();
+    }
+
+    @org.jetbrains.annotations.NotNull
+    public void constructSchemaName() {
+        String wttName = getWorkTaskType().getName();
+        String subjectPart;
+        String yearPart;
+//        if (wttName.contains("Carousel")) {
+//            int lastIndexOfVia = wttName.lastIndexOf("via");
+//            subjectPart = wttName.substring(lastIndexOfVia+4);
+//            yearPart = wttName.substring(0, lastIndexOfVia);
+//        } else {
+////            int lastIndexOfColon = wttName.lastIndexOf(":");
+////            subjectPart = wttName.substring(lastIndexOfColon+2);
+////            yearPart = wttName.substring(0, lastIndexOfColon);
+//            subjectPart = wttName;
+//            yearPart = "";
+//        }
+        String constructedName = wttName + " " + getDeliveryAllocationsPerCycle() + " periods per cycle as: " + getDeliveryAllocations();
+        setName(constructedName);
     }
 }

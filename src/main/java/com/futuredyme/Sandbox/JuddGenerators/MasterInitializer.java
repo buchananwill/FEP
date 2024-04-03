@@ -52,8 +52,8 @@ public class MasterInitializer {
         this.initializeTypes.run();
         runInit(this.initializeServiceCategoryLabels);
         runInit(this.initializeWorkTaskTypes);
+        this.juddCoursePresets.run();
 //        this.juddTimetableConstants.run();
-//        this.juddCoursePresets.run();
 //        this.juddTeachersGenerator.run();
 //        this.juddVenueAssetCreation.run();
 //        this.juddStudentsGenerator.run();

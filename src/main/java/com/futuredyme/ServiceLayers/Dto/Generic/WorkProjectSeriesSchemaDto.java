@@ -1,6 +1,5 @@
 package com.futuredyme.ServiceLayers.Dto.Generic;
 
-import com.futuredyme.Data.Generic.Scheduling.Series.Schema.Builder;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.ServiceLayers.Dto.Academic.DeliveryAllocationDto;
@@ -43,11 +42,11 @@ public record WorkProjectSeriesSchemaDto(UUID id,
         return (WorkProjectSeriesSchemaDto schemaDto) -> {
             List<Integer> deliveryAllocations = schemaDto.convertAllocationToIntegerList();
 
-            return new Builder(workTaskTypeMap.get(schemaDto.workTaskType().getId()))
-                    .setDeliveryAllocation(deliveryAllocations)
-                    .setWorkProjectBandwidth(schemaDto.workProjectBandwidth())
-                    .setUserToProviderRatio(schemaDto.userToProviderRatio())
-                    .build();
+            WorkProjectSeriesSchema schema = new WorkProjectSeriesSchema(workTaskTypeMap.get(schemaDto.workTaskType().getId()));
+                    schema.addDeliveryAllocations(deliveryAllocations);
+                    schema.setWorkProjectBandwidth(schemaDto.workProjectBandwidth());
+                    schema.setUserToProviderRatio(schemaDto.userToProviderRatio());
+            return schema;
         };
     }
 
