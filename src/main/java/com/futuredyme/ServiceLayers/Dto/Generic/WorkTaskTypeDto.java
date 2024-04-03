@@ -2,12 +2,14 @@ package com.futuredyme.ServiceLayers.Dto.Generic;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * DTO for {@link WorkTaskType}
@@ -40,9 +42,9 @@ public final class WorkTaskTypeDto implements Serializable, DtoWrapper<WorkTaskT
                 workTaskType.getKnowledgeDomain().getName(),
                 workTaskType.getKnowledgeDomain().getId(),
                 workTaskType.getServiceCategory().getKnowledgeLevelDescriptor(),
-                workTaskType.getKnowledgeLevel().getName(),
-                workTaskType.getKnowledgeLevel().getLevelOrdinal(),
-                workTaskType.getKnowledgeLevel().getId(),
+                Optional.ofNullable(workTaskType.getKnowledgeLevel()).map(KnowledgeLevel::getName).orElse(""),
+                Optional.ofNullable(workTaskType.getKnowledgeLevel()).map(KnowledgeLevel::getLevelOrdinal).orElse(null),
+                Optional.ofNullable(workTaskType.getKnowledgeLevel()).map(KnowledgeLevel::getId).orElse(null),
                 workTaskType.getDeliveryValidationType().getName(),
                 workTaskType.getDeliveryValidationType().getId()
         );

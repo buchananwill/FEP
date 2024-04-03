@@ -53,11 +53,11 @@ public class MasterInitializer {
         runInit(this.initializeServiceCategoryLabels);
         runInit(this.initializeWorkTaskTypes);
         this.juddCoursePresets.run();
-//        this.juddTimetableConstants.run();
-//        this.juddTeachersGenerator.run();
-//        this.juddVenueAssetCreation.run();
-//        this.juddStudentsGenerator.run();
-//        runInit(this.hierarchyTestGenerator);
+        this.juddTimetableConstants.run();
+        this.juddTeachersGenerator.run();
+        this.juddVenueAssetCreation.run();
+        this.juddStudentsGenerator.run();
+        runInit(this.hierarchyTestGenerator);
     }
 
     public void runInit(Consumer<Session> initConsumer) {
