@@ -27,6 +27,8 @@ import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleTypeClosure;
 import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
+import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRoleType;
+import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRoleTypeClosure;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleItem;
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
@@ -156,6 +158,8 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(TimeDivision.class)
                 .addAnnotatedClass(TimeSpan.class)
                 .addAnnotatedClass(UserRole.class)
+                .addAnnotatedClass(UserRoleType.class)
+                .addAnnotatedClass(UserRoleTypeClosure.class)
                 .addAnnotatedClass(WorkProject.class)
                 .addAnnotatedClass(TaskSequenceSchema.class)
                 .addAnnotatedClass(TaskSequenceSchemaItem.class)

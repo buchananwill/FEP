@@ -3,11 +3,13 @@ package com.futuredyme.Data.Generic.Roles.Party.UserRole;
 import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
 import com.futuredyme.Data.Generic.Roles.Party.Provider.ClosureAttributes;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 import java.util.List;
 
 @Entity
 @Table(name = "user_role_type_closure")
+@Audited
 public class UserRoleTypeClosure implements Closure<UserRoleType, UserRoleTypeClosure> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)

@@ -4,6 +4,7 @@ import com.futuredyme.Data.Generic.Interfaces.TypeFor;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -11,6 +12,7 @@ import java.util.List;
 
 @Entity
 @Table(name = "user_role_type")
+@Audited
 public class UserRoleType implements TypeFor<UserRole, UserRoleType>, ClosureNode<UserRoleType, UserRoleTypeClosure> {
     @Transient
     private final ClosureManager<UserRoleType, UserRoleTypeClosure> closureManager = new ClosureManager<>(this, UserRoleTypeClosure::new);
