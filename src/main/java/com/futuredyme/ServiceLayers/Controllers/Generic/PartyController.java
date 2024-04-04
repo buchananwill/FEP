@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.Controllers.Generic;
 
 import com.futuredyme.ServiceLayers.Repositories.OrganizationRepository;
-import com.futuredyme.ServiceLayers.Dto.Generic.OrganizationDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.Primary.OrganizationDto;
 import org.springframework.context.annotation.Profile;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;

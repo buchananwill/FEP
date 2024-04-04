@@ -4,8 +4,8 @@ import com.futuredyme.Data.Generic.Interfaces.Identifiable;
 import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
 import com.futuredyme.Data.Generic.MetaData.PartyRelationships.OrganizationRelationship;
 import com.futuredyme.Data.Generic.Party.Organization;
-import com.futuredyme.ServiceLayers.Dto.Generic.GraphDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.OrganizationDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.Graph.GraphDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.Primary.OrganizationDto;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;

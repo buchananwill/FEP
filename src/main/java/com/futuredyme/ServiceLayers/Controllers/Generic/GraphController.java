@@ -1,8 +1,8 @@
 package com.futuredyme.ServiceLayers.Controllers.Generic;
 
-import com.futuredyme.ServiceLayers.Dto.Generic.GraphDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.Graph.GraphDto;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
-import com.futuredyme.ServiceLayers.Dto.Generic.WorkTaskTypeDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.ServiceLayers.Services.Generic.OrganizationsService;
 import com.futuredyme.ServiceLayers.Services.Generic.WorkTaskTypeService;
 import org.springframework.context.annotation.Profile;

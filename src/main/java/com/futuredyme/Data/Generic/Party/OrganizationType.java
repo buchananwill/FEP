@@ -5,7 +5,7 @@ import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.Interfaces.TypeFor;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
 import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
-import com.futuredyme.ServiceLayers.Dto.Generic.OrganizationTypeDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.Types.OrganizationTypeDto;
 import jakarta.persistence.*;
 
 import java.util.*;

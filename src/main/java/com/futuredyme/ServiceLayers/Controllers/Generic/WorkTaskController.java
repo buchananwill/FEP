@@ -1,9 +1,9 @@
 package com.futuredyme.ServiceLayers.Controllers.Generic;
 
-import com.futuredyme.ServiceLayers.Dto.Generic.GraphDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.GraphDtoPutRequestBody;
+import com.futuredyme.ServiceLayers.Dto.Generic.Graph.GraphDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.Graph.GraphDtoPutRequestBody;
 import com.futuredyme.ServiceLayers.Services.Generic.WorkTaskTypeService;
-import com.futuredyme.ServiceLayers.Dto.Generic.WorkTaskTypeDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.Types.WorkTaskTypeDto;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 

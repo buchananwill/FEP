@@ -3,8 +3,8 @@ package com.futuredyme.ServiceLayers.Services.Generic;
 import com.futuredyme.Data.Generic.Time.Cycle;
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import com.futuredyme.Data.Generic.Time.CycleSubspanRepository;
-import com.futuredyme.ServiceLayers.Dto.Generic.CycleDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.CycleSubspanDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.Primary.CycleDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.Secondary.CycleSubspanDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

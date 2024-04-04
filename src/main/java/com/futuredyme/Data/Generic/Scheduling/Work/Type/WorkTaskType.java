@@ -17,7 +17,7 @@ import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDoma
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.Validation.ValidationType;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
-import com.futuredyme.ServiceLayers.Dto.Generic.WorkTaskTypeDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.Types.WorkTaskTypeDto;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;

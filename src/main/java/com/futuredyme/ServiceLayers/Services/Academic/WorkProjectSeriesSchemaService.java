@@ -8,12 +8,12 @@ import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleItem
 import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.ServiceLayers.Dto.Academic.PartyIdBundleIdTuple;
+import com.futuredyme.ServiceLayers.Dto.Generic.Utility.LongLongTuple;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.ServiceLayers.Dto.Generic.WorkProjectSeriesSchemaDto;
-import com.futuredyme.ServiceLayers.Dto.Academic.WorkSeriesBundleDeliveryDto;
-import com.futuredyme.ServiceLayers.Dto.Academic.WorkSeriesSchemaBundleLeanDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.Primary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.Secondary.WorkSeriesBundleAssignmentDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.Secondary.WorkSeriesSchemaBundleLeanDto;
 import com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
@@ -108,9 +108,9 @@ public class WorkProjectSeriesSchemaService {
     }
 
     @Transactional
-    public List<WorkSeriesBundleDeliveryDto> getByOrganizationId(List<Long> organizationIdList) {
+    public List<WorkSeriesBundleAssignmentDto> getByOrganizationId(List<Long> organizationIdList) {
         List<WorkSeriesBundleAssignment> byOrganizationIdIn = workProjectSeriesDeliveryRepository.findByOrganization_IdIn(organizationIdList);
-        return byOrganizationIdIn.stream().map(WorkSeriesBundleDeliveryDto::extract).toList();
+        return byOrganizationIdIn.stream().map(WorkSeriesBundleAssignmentDto::extract).toList();
     }
 
     @Transactional
@@ -126,10 +126,10 @@ public class WorkProjectSeriesSchemaService {
      * This is a generalizable logic pattern. Write a type-generic method taking functional parameters if necessary.
      * */
     @Transactional
-    public List<WorkSeriesBundleDeliveryDto> postDeliveries(List<PartyIdBundleIdTuple> deliveryList) {
-        Set<Long> partyIdSet = deliveryList.stream().map(PartyIdBundleIdTuple::partyId).collect(Collectors.toCollection(HashSet::new));
+    public List<WorkSeriesBundleAssignmentDto> postAssignments(List<LongLongTuple> deliveryList) {
+        Set<Long> partyIdSet = deliveryList.stream().map(LongLongTuple::longOne).collect(Collectors.toCollection(HashSet::new));
         List<Long> partyIdList = new ArrayList<>(partyIdSet);
-        List<Long> list = deliveryList.stream().map(PartyIdBundleIdTuple::bundleId).toList();
+        List<Long> list = deliveryList.stream().map(LongLongTuple::longTwo).toList();
         Map<WorkSeriesSchemaBundle, List<WorkSeriesBundleItem>> schemaBundleListMap = workSeriesSchemaBundleItemRepository.findByWorkSeriesSchemaBundle_IdIn(list).stream().collect(Collectors.groupingBy(WorkSeriesBundleItem::getWorkSeriesSchemaBundle));
         Map<Long, WorkSeriesSchemaBundle> bundleIdToBundleMap = schemaBundleListMap.keySet().stream().collect(Collectors.toMap(
                 WorkSeriesSchemaBundle::getId,
@@ -140,12 +140,12 @@ public class WorkProjectSeriesSchemaService {
                 Function.identity()
         ));
         List<WorkSeriesBundleAssignment> postedDeliveries = new ArrayList<>();
-        for (PartyIdBundleIdTuple partyIdBundleIdTuple : deliveryList) {
-            WorkSeriesSchemaBundle workSeriesSchemaBundle = bundleIdToBundleMap.get(partyIdBundleIdTuple.bundleId());
-            Optional.ofNullable(partyIdToDeliveryMap.get(partyIdBundleIdTuple.partyId()))
+        for (LongLongTuple longLongTuple : deliveryList) {
+            WorkSeriesSchemaBundle workSeriesSchemaBundle = bundleIdToBundleMap.get(longLongTuple.longTwo());
+            Optional.ofNullable(partyIdToDeliveryMap.get(longLongTuple.longOne()))
                     .ifPresent(delivery -> {
                         delivery.setSeriesSchemaBundle(workSeriesSchemaBundle);
-                        partyIdSet.remove(partyIdBundleIdTuple.partyId());
+                        partyIdSet.remove(longLongTuple.longOne());
                         postedDeliveries.add(delivery);
                     });
         }
@@ -154,16 +154,16 @@ public class WorkProjectSeriesSchemaService {
                 Organization::getId,
                 Function.identity()
         ));
-        for (PartyIdBundleIdTuple tuple : deliveryList) {
-            Long l = tuple.partyId();
+        for (LongLongTuple tuple : deliveryList) {
+            Long l = tuple.longOne();
             if (!partyIdSet.contains(l)) continue;
             Organization organization = partyMap.get(l);
-            WorkSeriesSchemaBundle schemaBundle = bundleIdToBundleMap.get(tuple.bundleId());
+            WorkSeriesSchemaBundle schemaBundle = bundleIdToBundleMap.get(tuple.longTwo());
             WorkSeriesBundleAssignment workSeriesBundleAssignment = new WorkSeriesBundleAssignment(organization, schemaBundle);
             postedDeliveries.add(workSeriesBundleAssignment);
         }
         List<WorkSeriesBundleAssignment> bundleDeliveries = workProjectSeriesDeliveryRepository.saveAllAndFlush(postedDeliveries);
-        return bundleDeliveries.stream().map(WorkSeriesBundleDeliveryDto::extract).toList();
+        return bundleDeliveries.stream().map(WorkSeriesBundleAssignmentDto::extract).toList();
 
     }
 
@@ -221,11 +221,11 @@ public class WorkProjectSeriesSchemaService {
     }
 
     @Transactional
-    public List<WorkSeriesBundleDeliveryDto> getDeliveriesByOrgTypeName(String typeName) {
+    public List<WorkSeriesBundleAssignmentDto> getAssignmentsByOrgTypeName(String typeName) {
         List<Organization> byOrganizationTypeName = organizationRepository.findByType_Name(typeName);
         List<Long> list = byOrganizationTypeName.stream().map(Organization::getId).toList();
         List<WorkSeriesBundleAssignment> bundleDeliveries = workSeriesBundleAssignmentRepository.findByOrganization_IdIn(list);
-        return bundleDeliveries.stream().map(WorkSeriesBundleDeliveryDto::extract).toList();
+        return bundleDeliveries.stream().map(WorkSeriesBundleAssignmentDto::extract).toList();
     }
 
     @Transactional

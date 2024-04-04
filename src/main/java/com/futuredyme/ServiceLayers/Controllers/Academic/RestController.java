@@ -1,8 +1,12 @@
 package com.futuredyme.ServiceLayers.Controllers.Academic;
 
-import com.futuredyme.ServiceLayers.Dto.Academic.*;
+import com.futuredyme.ServiceLayers.Dto.Bespoke.*;
 
-import com.futuredyme.ServiceLayers.Dto.Generic.*;
+import com.futuredyme.ServiceLayers.Dto.Generic.Parameterized.TabularDTO;
+import com.futuredyme.ServiceLayers.Dto.Generic.Primary.CarouselGroupDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.Secondary.BuildMetricDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.Utility.NameIdStringTuple;
+import com.futuredyme.ServiceLayers.Dto.Generic.Utility.NamedNumberRecord;
 import com.futuredyme.ServiceLayers.Services.Academic.*;
 import com.futuredyme.ServiceLayers.Services.Generic.AuthenticationService;
 import org.springframework.context.annotation.Profile;

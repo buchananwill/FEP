@@ -12,10 +12,10 @@ import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDoma
 import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import com.futuredyme.Data.Generic.Time.CycleSubspanRepository;
 import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
-import com.futuredyme.ServiceLayers.Dto.Generic.NewProviderRoleDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.ProviderRoleDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.ProviderRoleTypeWorkTaskTypeSuitabilityDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.ProviderRoleAvailabilityDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.Primary.NewProviderRoleDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.Secondary.ProviderRoleDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.Secondary.ProviderRoleTypeWorkTaskTypeSuitabilityDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.Secondary.ProviderRoleAvailabilityDto;
 import com.futuredyme.ServiceLayers.Specifications.WorkTaskCompetencySpec;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;

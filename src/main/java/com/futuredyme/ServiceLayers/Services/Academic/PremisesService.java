@@ -8,7 +8,10 @@ import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitabil
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleWorkTaskSuitabilityRepository;
 import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
-import com.futuredyme.ServiceLayers.Dto.Generic.*;
+import com.futuredyme.ServiceLayers.Dto.Generic.Graph.GraphDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.Graph.GraphDtoPutRequestBody;
+import com.futuredyme.ServiceLayers.Dto.Generic.Primary.AssetDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.Secondary.AssetRoleWorkTaskSuitabilityDto;
 import com.futuredyme.ServiceLayers.Services.Utils.GraphDtoUpdater;
 import com.futuredyme.ServiceLayers.Services.Utils.IntersectionEntityHandler;
 import com.futuredyme.ServiceLayers.Repositories.PartyRepository;

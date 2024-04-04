@@ -6,7 +6,7 @@ import com.futuredyme.Data.Generic.Party.Person;
 import com.futuredyme.Data.Generic.Party.PersonNameJoin;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
-import com.futuredyme.ServiceLayers.Dto.Academic.StudentDTO;
+import com.futuredyme.ServiceLayers.Dto.Bespoke.StudentDTO;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.query.SelectionQuery;

@@ -3,7 +3,7 @@ package com.futuredyme.Data.Generic.Scheduling.Series.Bundle;
 import com.futuredyme.Data.Generic.Interfaces.CollectionEntity;
 import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.ServiceLayers.Dto.Academic.WorkSeriesSchemaBundleLeanDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.Secondary.WorkSeriesSchemaBundleLeanDto;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;

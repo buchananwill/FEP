@@ -7,10 +7,10 @@ import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLeve
 import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.Validation.ValidationType;
 import com.futuredyme.Data.Generic.Services.ServiceCategory;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeClosureRepository;
-import com.futuredyme.ServiceLayers.Dto.Generic.GraphDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.GraphDtoPutRequestBody;
+import com.futuredyme.ServiceLayers.Dto.Generic.Graph.GraphDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.Graph.GraphDtoPutRequestBody;
 import com.futuredyme.ServiceLayers.Repositories.*;
-import com.futuredyme.ServiceLayers.Dto.Generic.WorkTaskTypeDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.ServiceLayers.Services.Utils.GraphDtoBuilder;
 import com.futuredyme.ServiceLayers.Services.Utils.GraphDtoUpdater;
 import com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions;

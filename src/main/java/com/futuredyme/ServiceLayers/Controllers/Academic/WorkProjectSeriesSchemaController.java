@@ -1,9 +1,9 @@
 package com.futuredyme.ServiceLayers.Controllers.Academic;
 
-import com.futuredyme.ServiceLayers.Dto.Academic.PartyIdBundleIdTuple;
-import com.futuredyme.ServiceLayers.Dto.Generic.WorkProjectSeriesSchemaDto;
-import com.futuredyme.ServiceLayers.Dto.Academic.WorkSeriesBundleDeliveryDto;
-import com.futuredyme.ServiceLayers.Dto.Academic.WorkSeriesSchemaBundleLeanDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.Utility.LongLongTuple;
+import com.futuredyme.ServiceLayers.Dto.Generic.Primary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.Secondary.WorkSeriesBundleAssignmentDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.Secondary.WorkSeriesSchemaBundleLeanDto;
 import com.futuredyme.ServiceLayers.Services.Academic.WorkProjectSeriesSchemaService;
 import org.springframework.context.annotation.Profile;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -73,19 +73,19 @@ public class WorkProjectSeriesSchemaController {
     }
 
 
-    @PostMapping(value = "/deliveries/by-party-id")
-    public ResponseEntity<List<WorkSeriesBundleDeliveryDto>> getByPartyId(@RequestBody List<Long> partyIdList) {
-        List<WorkSeriesBundleDeliveryDto> list = workProjectSeriesSchemaService.getByOrganizationId(partyIdList);
+    @PostMapping(value = "/assignments/by-party-id")
+    public ResponseEntity<List<WorkSeriesBundleAssignmentDto>> getByPartyId(@RequestBody List<Long> partyIdList) {
+        List<WorkSeriesBundleAssignmentDto> list = workProjectSeriesSchemaService.getByOrganizationId(partyIdList);
         return ResponseEntity.ok(list);
     }
-    @PostMapping(value = "/deliveries")
-    public ResponseEntity<List<WorkSeriesBundleDeliveryDto>> postDeliveries(@RequestBody List<PartyIdBundleIdTuple> deliveryList) {
-        List<WorkSeriesBundleDeliveryDto> list = workProjectSeriesSchemaService.postDeliveries(deliveryList);
+    @PostMapping(value = "/assignments")
+    public ResponseEntity<List<WorkSeriesBundleAssignmentDto>> postAssignments(@RequestBody List<LongLongTuple> deliveryList) {
+        List<WorkSeriesBundleAssignmentDto> list = workProjectSeriesSchemaService.postAssignments(deliveryList);
         return ResponseEntity.ok(list);
     }
-    @GetMapping(value = "/deliveries/organizationType/{typeName}")
-    public ResponseEntity<List<WorkSeriesBundleDeliveryDto>> postDeliveries(@PathVariable String typeName) {
-        List<WorkSeriesBundleDeliveryDto> list = workProjectSeriesSchemaService.getDeliveriesByOrgTypeName(typeName);
+    @GetMapping(value = "/assignments/organizationType/{typeName}")
+    public ResponseEntity<List<WorkSeriesBundleAssignmentDto>> postAssignments(@PathVariable String typeName) {
+        List<WorkSeriesBundleAssignmentDto> list = workProjectSeriesSchemaService.getAssignmentsByOrgTypeName(typeName);
         return ResponseEntity.ok(list);
     }
 

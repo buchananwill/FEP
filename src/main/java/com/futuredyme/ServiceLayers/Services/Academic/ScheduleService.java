@@ -9,10 +9,10 @@ import com.futuredyme.Data.Generic.Time.CycleSubspan;
 import com.futuredyme.Data.Generic.Time.CycleSubspanGroup;
 import com.futuredyme.Data.Generic.Time.CycleSubspanJoin;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.DeliveryAllocation;
-import com.futuredyme.ServiceLayers.Dto.Academic.*;
+import com.futuredyme.ServiceLayers.Dto.Bespoke.*;
 import com.futuredyme.ServiceLayers.Hibernate.Find;
-import com.futuredyme.ServiceLayers.Dto.Generic.CellDataAndMetaData;
-import com.futuredyme.ServiceLayers.Dto.Generic.TabularDTO;
+import com.futuredyme.ServiceLayers.Dto.Generic.Parameterized.CellDataAndMetaData;
+import com.futuredyme.ServiceLayers.Dto.Generic.Parameterized.TabularDTO;
 import com.futuredyme.Utils.StringUtils;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -240,12 +240,12 @@ public class ScheduleService {
                     .setParameter("id", userRoleId)
                     .getResultList();
 
-            List<ScheduleCell> scheduleCellList = cellContentList.stream().map(subjectName -> {
-                ScheduleCell scheduleCell = new ScheduleCell();
-                scheduleCell.setPrincipalValue(StringUtils.toTitleCase(subjectName));
-                scheduleCell.setLeftBottom("Te.");
-                scheduleCell.setRightBottom("Rm.");
-                return scheduleCell;
+            List<ScheduleCellDTO> scheduleCellDTOList = cellContentList.stream().map(subjectName -> {
+                ScheduleCellDTO scheduleCellDTO = new ScheduleCellDTO();
+                scheduleCellDTO.setPrincipalValue(StringUtils.toTitleCase(subjectName));
+                scheduleCellDTO.setLeftBottom("Te.");
+                scheduleCellDTO.setRightBottom("Rm.");
+                return scheduleCellDTO;
             }).toList();
 
             List<String> headerCells = new ArrayList<>();
@@ -256,10 +256,10 @@ public class ScheduleService {
             }
             scheduleInstance = new ScheduleInstance();
             scheduleInstance.setHeaderLabels(headerCells);
-            List<List<ScheduleCell>> tableRows = scheduleInstance.getTableRows();
+            List<List<ScheduleCellDTO>> tableRows = scheduleInstance.getTableRows();
             for (int i = 0; i < 6; i++) {
-                List<ScheduleCell> scheduleCells = getRowOfCells(i, scheduleCellList);
-                tableRows.add(scheduleCells);
+                List<ScheduleCellDTO> scheduleCellDTOS = getRowOfCells(i, scheduleCellDTOList);
+                tableRows.add(scheduleCellDTOS);
             }
         } catch (Exception e) {
             throw new RuntimeException(e);
@@ -273,18 +273,18 @@ public class ScheduleService {
     }
 
     @NotNull
-    private static List<ScheduleCell> getRowOfCells(int rowIndex, List<ScheduleCell> scheduleCellList) {
-        List<ScheduleCell> scheduleCells = new ArrayList<>();
-        ScheduleCell rowLabelCell = new ScheduleCell();
+    private static List<ScheduleCellDTO> getRowOfCells(int rowIndex, List<ScheduleCellDTO> scheduleCellDTOList) {
+        List<ScheduleCellDTO> scheduleCellDTOS = new ArrayList<>();
+        ScheduleCellDTO rowLabelCell = new ScheduleCellDTO();
         rowLabelCell.setPrincipalValue(String.valueOf(rowIndex +1));
         rowLabelCell.setLeftBottom("Te.");
         rowLabelCell.setRightBottom("Rm.");
-        scheduleCells.add(rowLabelCell);
+        scheduleCellDTOS.add(rowLabelCell);
         for (int j = 0; j < 10; j++) {
-            ScheduleCell scheduleCell = scheduleCellList.get(rowIndex + j * 6);
-            scheduleCells.add(scheduleCell);
+            ScheduleCellDTO scheduleCellDTO = scheduleCellDTOList.get(rowIndex + j * 6);
+            scheduleCellDTOS.add(scheduleCellDTO);
         }
-        return scheduleCells;
+        return scheduleCellDTOS;
     }
 
     public List<Long> getListOfScheduleIds() {

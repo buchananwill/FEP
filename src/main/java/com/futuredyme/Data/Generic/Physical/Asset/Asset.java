@@ -7,7 +7,7 @@ import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
 import com.futuredyme.Data.Generic.Party.Party;
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRole;
 import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
-import com.futuredyme.ServiceLayers.Dto.Generic.AssetDto;
+import com.futuredyme.ServiceLayers.Dto.Generic.Primary.AssetDto;
 import jakarta.persistence.*;
 import org.hibernate.annotations.NaturalId;
 import org.hibernate.envers.Audited;
