@@ -72,7 +72,7 @@ public class WorkTaskType implements
         ClosureNode<WorkTaskType, WorkTaskTypeClosure>,
         SelfSerializing<WorkTaskType, WorkTaskTypeDto, Long>,
         IntersectionEntityRead<KnowledgeDomain, KnowledgeLevel>,
-        TypeFor<WorkTask, WorkTaskType>
+        TypeFor<WorkTask, WorkTaskType, WorkTaskTypeDto>
 {
 
     public static final String WORK_TASK_TYPE = "workTaskType";

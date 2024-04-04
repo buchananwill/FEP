@@ -1,0 +1,53 @@
+package com.futuredyme.ServiceLayers.Controllers.V2;
+
+import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Dto.Interfaces.TypeDto;
+import com.futuredyme.Entities.Interfaces.EntityWithType;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.Entities.Interfaces.TypeFor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+public abstract class AbstractCrudControllerWithType<
+        Entity extends SelfSerializing<Entity, Dto, IdClass> & EntityWithType<Entity, TypeForE, DtoForType>,
+        Dto extends DtoWrapper<Entity, Dto, IdClass>,
+        IdClass,
+        TypeForE extends TypeFor<Entity, TypeForE, DtoForType>,
+        DtoForType extends TypeDto<TypeForE, DtoForType>
+        > extends AbstractCrudController<Entity, Dto, IdClass> {
+
+    protected abstract TypeService<Entity, TypeForE, DtoForType> getTypeService();
+
+
+    // GET a single type by ID
+    @GetMapping("/types/{id}")
+    public ResponseEntity<?> getEntityType(@PathVariable Long id) {
+        try {
+            return ResponseEntity.ok(getTypeService().getDtoById(id));
+        } catch (Exception e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    // POST a new type
+    @PostMapping("/types")
+    public ResponseEntity<?> createEntityType(@RequestBody DtoForType entityTypeDto) {
+        DtoForType entityTypeDtoResponse = getTypeService().createEntity(entityTypeDto);
+        return ResponseEntity.ok(entityTypeDtoResponse);
+    }
+
+    // PUT update an existing type
+    @PutMapping("/types/{id}")
+    public ResponseEntity<?> updateEntityType(@PathVariable Long id, @RequestBody DtoForType dto) {
+        DtoForType updatedEntityType = getTypeService().updateEntity(id, dto);
+        return ResponseEntity.ok(updatedEntityType);
+    }
+
+    // DELETE a type
+    @DeleteMapping("/types/{id}")
+    public ResponseEntity<?> deleteEntityType(@PathVariable Long id) {
+        getTypeService().deleteEntity(id);
+        return ResponseEntity.noContent().build();
+    }
+
+}

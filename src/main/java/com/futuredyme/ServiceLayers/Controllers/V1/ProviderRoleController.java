@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.Controllers.Generic;
+package com.futuredyme.ServiceLayers.Controllers.V1;
 
 import com.futuredyme.Dto.Generic.Parameterized.IntersectionTableRequestBody;
 import com.futuredyme.Dto.Generic.Primary.NewProviderRoleDto;
@@ -27,8 +27,8 @@ public class ProviderRoleController {
         return providerRoleService.getAllTeachers();
     }
 
-    @GetMapping(value = "/teachers/{teacherId}/availability")
-    public List<ProviderRoleAvailabilityDto> getProviderAvailability(@PathVariable Long teacherId) {
+    @GetMapping(value = "/teachers/{teacherId}/availabilities")
+    public List<ProviderRoleAvailabilityDto> getProviderAvailabilities(@PathVariable Long teacherId) {
         return providerRoleService.getProviderAvailability(teacherId);
     }
     @PutMapping(value = "/teachers/availabilities")

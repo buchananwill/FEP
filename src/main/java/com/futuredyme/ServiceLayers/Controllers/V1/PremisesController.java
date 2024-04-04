@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.Controllers.Generic;
+package com.futuredyme.ServiceLayers.Controllers.V1;
 
 import com.futuredyme.Entities.Closures.CircularHierarchyException;
 import com.futuredyme.Dto.Generic.Graph.GraphDto;
@@ -16,11 +16,11 @@ import java.util.Map;
 
 @RestController
 @RequestMapping(value = "/api/assets")
-public class AssetController {
+public class PremisesController {
 
     private final PremisesService premisesService;
 
-    public AssetController(PremisesService premisesService) {
+    public PremisesController(PremisesService premisesService) {
         this.premisesService = premisesService;
     }
 

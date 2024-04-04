@@ -1,7 +1,7 @@
 package com.futuredyme.Entities.Roles.Party.UserRole;
 
 import com.futuredyme.Entities.Closures.Closure;
-import com.futuredyme.Entities.Roles.Party.Provider.ClosureAttributes;
+import com.futuredyme.Entities.Closures.ClosureAttributes;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 

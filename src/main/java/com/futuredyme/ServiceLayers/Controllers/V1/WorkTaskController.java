@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.Controllers.Generic;
+package com.futuredyme.ServiceLayers.Controllers.V1;
 
 import com.futuredyme.Dto.Generic.Graph.GraphDto;
 import com.futuredyme.Dto.Generic.Graph.GraphDtoPutRequestBody;

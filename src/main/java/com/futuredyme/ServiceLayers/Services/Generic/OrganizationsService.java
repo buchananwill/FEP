@@ -1,11 +1,14 @@
 package com.futuredyme.ServiceLayers.Services.Generic;
 
+import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Closures.CircularHierarchyException;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.Dto.Generic.Graph.GraphDto;
 import com.futuredyme.Dto.Generic.Graph.GraphDtoPutRequestBody;
 import com.futuredyme.Dto.Generic.Primary.OrganizationDto;
 import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
+import com.futuredyme.ServiceLayers.Controllers.V2.BaseService;
+import com.futuredyme.ServiceLayers.Controllers.V2.GraphService;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationRelationshipRepository;
 import com.futuredyme.Entities.Party.Organization.OrganizationTypeClosure;
 import com.futuredyme.Entities.Party.Organization.Organization;
@@ -26,7 +29,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Service
-public class OrganizationsService {
+public class OrganizationsService implements BaseService<Organization, OrganizationDto, Long>, GraphService<Organization, OrganizationDto, OrganizationRelationship> {
 
     private final GraphDtoUpdater<Organization, OrganizationRelationship, OrganizationDto> graphDtoUpdater;
 
@@ -112,6 +115,11 @@ public class OrganizationsService {
     }
 
 
+    @Transactional
+    @Override
+    public GraphDto<OrganizationDto> getGraph() {
+        return getGraphDto();
+    }
 
     public GraphDto<OrganizationDto> putGraphDto(GraphDtoPutRequestBody<OrganizationDto> graphDtoPutRequestBody) throws CircularHierarchyException {
         return graphDtoUpdater.putGraphDto(graphDtoPutRequestBody);
@@ -133,4 +141,28 @@ public class OrganizationsService {
         return closureStream.map(OrganizationTypeClosure::getChild).map(OrganizationTypeDto::extract).toList();
     }
 
+    @Override
+    public OrganizationDto getDtoById(Long id) {
+        return null;
+    }
+
+    @Override
+    public OrganizationDto createEntity(DtoWrapper<Organization, OrganizationDto, Long> entityDto) {
+        return null;
+    }
+
+    @Override
+    public OrganizationDto updateEntity(Long id, OrganizationDto organizationDto) {
+        return null;
+    }
+
+    @Override
+    public void deleteEntity(Long id) {
+
+    }
+
+    @Override
+    public List<OrganizationDto> getDtoList() {
+        return null;
+    }
 }

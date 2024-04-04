@@ -1,4 +1,4 @@
-package com.futuredyme.Entities.Roles.Party.Provider;
+package com.futuredyme.Entities.Closures;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;

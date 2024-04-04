@@ -15,7 +15,7 @@ import java.util.Set;
 @Table(name = "party_relationship_type", uniqueConstraints = {
         @UniqueConstraint(name = "uc_party_relationship_type_name", columnNames = {"name"})
 })
-public class PartyNodeRelationshipType implements TypeFor<PartyNodeRelationship, PartyNodeRelationshipType>, SelfSerializing<PartyNodeRelationshipType, PartyNodeRelationshipTypeDto, Long> {
+public class PartyNodeRelationshipType implements TypeFor<PartyNodeRelationship, PartyNodeRelationshipType, PartyNodeRelationshipTypeDto>, SelfSerializing<PartyNodeRelationshipType, PartyNodeRelationshipTypeDto, Long> {
 
     @Column(nullable = false)
     private String name;

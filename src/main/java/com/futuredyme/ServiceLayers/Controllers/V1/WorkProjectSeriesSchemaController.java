@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.Controllers.Academic;
+package com.futuredyme.ServiceLayers.Controllers.V1;
 
 import com.futuredyme.Dto.Generic.Utility.LongLongTuple;
 import com.futuredyme.Dto.Generic.Primary.WorkProjectSeriesSchemaDto;
@@ -17,7 +17,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static com.futuredyme.ServiceLayers.Controllers.Generic.PartyController.UPDATE_ACADEMIC;
+import static com.futuredyme.ServiceLayers.Controllers.V1.PartyController.UPDATE_ACADEMIC;
 
 @org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api/workProjectSeriesSchemas")

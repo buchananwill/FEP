@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.Controllers.Generic;
+package com.futuredyme.ServiceLayers.Controllers.V1;
 
 import com.futuredyme.Entities.Closures.CircularHierarchyException;
 import com.futuredyme.Dto.Generic.Graph.GraphDtoPutRequestBody;
@@ -17,14 +17,14 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/graphs/organizations")
-public class OrganizationController {
+public class OrganizationGraphController {
 
     public static final List<String> EQUALITY_COMPARISON_OPERATORS = List.of("<", "<=", "=", ">=", ">");
     private final WorkTaskTypeRepository workTaskTypeRepository;
 
     private final OrganizationsService organizationsService;
 
-    public OrganizationController(WorkTaskTypeRepository workTaskTypeRepository, OrganizationsService organizationsService) {
+    public OrganizationGraphController(WorkTaskTypeRepository workTaskTypeRepository, OrganizationsService organizationsService) {
         this.workTaskTypeRepository = workTaskTypeRepository;
         this.organizationsService = organizationsService;
     }

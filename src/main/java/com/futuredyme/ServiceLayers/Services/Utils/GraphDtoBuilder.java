@@ -15,7 +15,10 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public class GraphDtoBuilder<N extends ClosureNode<N, C> & SelfSerializing<N, W, Long>, C extends Closure<N, C>, W extends DtoWrapper<N, W, Long>> {
+public class GraphDtoBuilder<
+        N extends ClosureNode<N, C> & SelfSerializing<N, W, Long>,
+        C extends Closure<N, C>, W extends DtoWrapper<N, W, Long>
+        > {
     public GraphDto<W> getExhaustiveGraphDto(Collection<N> nodes) {
         Set<N> allNodes = new HashSet<>(nodes);
         Set<C> allClosures = allNodes.stream()

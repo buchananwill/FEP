@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Roles.Party.Provider;
 
+import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
@@ -35,7 +36,7 @@ import java.util.*;
 @Entity
 @Table(name = "provider_role")
 @Audited
-public class ProviderRole extends Role implements PartyRole<ProviderRole>, EntityWithType<ProviderRole, ProviderRoleType> {
+public class ProviderRole extends Role implements PartyRole<ProviderRole>, EntityWithType<ProviderRole, ProviderRoleType, ProviderRoleTypeDto> {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "knowledge_domain_id", nullable = false)

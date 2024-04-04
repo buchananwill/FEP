@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Physical.Asset;
 
+import com.futuredyme.Dto.Generic.Types.AssetTypeDto;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Closures.ClosureManager;
@@ -28,7 +29,7 @@ import java.util.*;
 public class Asset implements
         ClosureNode<Asset, AssetClosure>,
         SelfSerializing<Asset, AssetDto, Long>,
-        EntityWithType<Asset, AssetType> {
+        EntityWithType<Asset, AssetType, AssetTypeDto> {
 
     @Transient
     private final ClosureManager<Asset, AssetClosure> closureManager = new ClosureManager<>(this, AssetClosure::new);

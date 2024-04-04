@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Roles.Party.UserRole;
 
+import com.futuredyme.Dto.Generic.Types.UserRoleTypeDto;
 import com.futuredyme.Entities.Calendar.Calendar;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
@@ -34,7 +35,7 @@ import java.util.*;
 @Entity
 @Table(name = "user_role")
 @Audited
-public class UserRole extends Role implements PartyRole<UserRole>, EntityWithType<UserRole, UserRoleType> {
+public class UserRole extends Role implements PartyRole<UserRole>, EntityWithType<UserRole, UserRoleType, UserRoleTypeDto> {
 
     public static final String USER_PARTY_ROLE_GRAPH = "userPartyRole";
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

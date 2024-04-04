@@ -1,6 +1,7 @@
 package com.futuredyme.Entities.Scheduling.Work.Tasks;
 
 
+import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.WorkshopScheduling.ReasonInterface;
 import com.futuredyme.Entities.Calendar.EventReason;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
@@ -19,7 +20,7 @@ import java.util.Set;
 @Table(name = "work_task")
 @DiscriminatorValue("T")
 @Audited
-public class WorkTask extends EventReason implements ReasonInterface<WorkTask>, EntityWithType<WorkTask, WorkTaskType> {
+public class WorkTask extends EventReason implements ReasonInterface<WorkTask>, EntityWithType<WorkTask, WorkTaskType, WorkTaskTypeDto> {
     @Column(name = "due_date", nullable = false)
     private LocalDateTime dueDate;
 

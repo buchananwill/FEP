@@ -1,6 +1,7 @@
 package com.futuredyme.Entities.Party.Graph;
 
 
+import com.futuredyme.Dto.Generic.Types.PartyNodeRelationshipTypeDto;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Closures.Closure;
 import jakarta.persistence.*;
@@ -15,7 +16,7 @@ import java.util.Objects;
 })
 @Entity
 @Audited
-public class PartyNodeRelationship implements Closure<PartyNode, PartyNodeRelationship>, EntityWithType<PartyNodeRelationship, PartyNodeRelationshipType> {
+public class PartyNodeRelationship implements Closure<PartyNode, PartyNodeRelationship>, EntityWithType<PartyNodeRelationship, PartyNodeRelationshipType, PartyNodeRelationshipTypeDto> {
     @Id
     @GeneratedValue
     @Column(name = "id")

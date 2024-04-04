@@ -14,7 +14,7 @@ import java.util.*;
 @Entity
 @Table(name = "provider_role_type")
 @Audited
-public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderRoleTypeClosure>, TypeFor<ProviderRole, ProviderRoleType>, SelfSerializing<ProviderRole, ProviderRoleTypeDto, Long> {
+public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderRoleTypeClosure>, TypeFor<ProviderRole, ProviderRoleType, ProviderRoleTypeDto>{
 
     @Transient
     private final ClosureManager<ProviderRoleType, ProviderRoleTypeClosure> closureManager = new ClosureManager<>(this, ProviderRoleTypeClosure::new);

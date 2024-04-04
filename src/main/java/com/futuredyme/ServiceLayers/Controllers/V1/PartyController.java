@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.Controllers.Generic;
+package com.futuredyme.ServiceLayers.Controllers.V1;
 
 import com.futuredyme.ServiceLayers.Repositories.OrganizationRepository;
 import com.futuredyme.Dto.Generic.Primary.OrganizationDto;

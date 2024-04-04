@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Physical.Product;
 
+import com.futuredyme.Dto.Generic.Types.ProductTypeDto;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
@@ -15,7 +16,7 @@ import java.util.*;
  * */
 @Entity
 @Table(name = "product")
-public class Product implements ClosureNode<Product, ProductClosure>, Nameable, SelfSerializing<Product, ProductDto, Long>, EntityWithType<Product, ProductType> {
+public class Product implements ClosureNode<Product, ProductClosure>, Nameable, SelfSerializing<Product, ProductDto, Long>, EntityWithType<Product, ProductType, ProductTypeDto> {
 
     @Transient
     private final ClosureManager<Product, ProductClosure> closureManager = new ClosureManager<>(this, ProductClosure::new);

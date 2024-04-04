@@ -1,6 +1,8 @@
 package com.futuredyme.Entities.Interfaces;
 
-public interface EntityWithType<E extends EntityWithType<E,T>,T extends TypeFor<E,T>> {
+import com.futuredyme.Dto.Interfaces.TypeDto;
+
+public interface EntityWithType<E extends EntityWithType<E,T, DT>,T extends TypeFor<E,T, DT>, DT extends TypeDto<T, DT>> {
 
     T getType();
 

@@ -18,7 +18,7 @@ import java.util.*;
         @UniqueConstraint(columnNames = {"name", "is_moveable"})
 })
 @Audited
-public class AssetType implements ClosureNode<AssetType, AssetTypeClosure>, TypeFor<Asset, AssetType>, SelfSerializing<AssetType, AssetTypeDto, Long> {
+public class AssetType implements ClosureNode<AssetType, AssetTypeClosure>, TypeFor<Asset, AssetType, AssetTypeDto>, SelfSerializing<AssetType, AssetTypeDto, Long> {
 
     @Transient
     private final ClosureManager<AssetType, AssetTypeClosure> closureManager = new ClosureManager<>(this, AssetTypeClosure::new);

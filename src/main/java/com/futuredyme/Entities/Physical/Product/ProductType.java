@@ -16,7 +16,7 @@ import java.util.Collection;
  * */
 @Entity
 @Table(name = "product_type")
-public class ProductType implements Nameable, LongIdentifiable, TypeFor<Product, ProductType>, SelfSerializing<ProductType, ProductTypeDto, Long> {
+public class ProductType implements Nameable, LongIdentifiable, TypeFor<Product, ProductType, ProductTypeDto>, SelfSerializing<ProductType, ProductTypeDto, Long> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)

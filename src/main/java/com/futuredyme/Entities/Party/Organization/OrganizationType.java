@@ -17,7 +17,7 @@ import java.util.*;
 public class OrganizationType implements
         ClosureNode<OrganizationType, OrganizationTypeClosure>,
         SelfSerializing<OrganizationType, OrganizationTypeDto, Long>,
-        TypeFor<Organization, OrganizationType> {
+        TypeFor<Organization, OrganizationType, OrganizationTypeDto> {
 
     @Transient
     private final ClosureManager<OrganizationType, OrganizationTypeClosure> closureManager = new ClosureManager<>(this, OrganizationTypeClosure::new);

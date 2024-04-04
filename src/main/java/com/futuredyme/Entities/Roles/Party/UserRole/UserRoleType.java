@@ -15,7 +15,7 @@ import java.util.List;
 @Entity
 @Table(name = "user_role_type")
 @Audited
-public class UserRoleType implements TypeFor<UserRole, UserRoleType>, ClosureNode<UserRoleType, UserRoleTypeClosure>, SelfSerializing<UserRoleType, UserRoleTypeDto, Long> {
+public class UserRoleType implements TypeFor<UserRole, UserRoleType,UserRoleTypeDto>, ClosureNode<UserRoleType, UserRoleTypeClosure>, SelfSerializing<UserRoleType, UserRoleTypeDto, Long> {
     @Transient
     private final ClosureManager<UserRoleType, UserRoleTypeClosure> closureManager = new ClosureManager<>(this, UserRoleTypeClosure::new);
     @Id

@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Party.Organization;
 
+import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Closures.ClosureManager;
@@ -16,7 +17,7 @@ import java.util.*;
 @Table(name = "organization")
 @Inheritance(strategy = InheritanceType.JOINED)
 @Audited
-public class Organization extends Party implements ClosureNode<Organization, OrganizationRelationship>, SelfSerializing<Organization, OrganizationDto, Long>, EntityWithType<Organization, OrganizationType> {
+public class Organization extends Party implements ClosureNode<Organization, OrganizationRelationship>, SelfSerializing<Organization, OrganizationDto, Long>, EntityWithType<Organization, OrganizationType, OrganizationTypeDto> {
 
     public static final String ORGANIZATION = "Organization";
     @Transient

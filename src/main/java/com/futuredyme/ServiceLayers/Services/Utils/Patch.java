@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.Services.Utils;
 
+import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Entities.Interfaces.*;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import org.jetbrains.annotations.NotNull;
@@ -27,7 +28,7 @@ public class Patch {
         }
     }
 
-    public static <E extends EntityWithType<E,T>, T extends TypeFor<E,T>> E patchTypeOfEntity(E entity, T type) {
+    public static <E extends EntityWithType<E,T, D>, T extends TypeFor<E,T, D>, D extends TypeDto<T, D>> E patchTypeOfEntity(E entity, T type) {
         entity.setType(type);
         return entity;
     }

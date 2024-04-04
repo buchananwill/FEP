@@ -86,26 +86,9 @@ public class ProviderRoleService {
         );
     }
 
-    private Boolean cycleSubspanColumnAlignmentBiPredicate(CycleSubspan cycleSubspan, ProviderRoleAvailability providerRoleAvailability) {
-        return providerRoleAvailability.getCycleSubspan().equals(cycleSubspan);
-    }
-
-    private Boolean workTaskTypeColumnAlignmentBiPredicate(WorkTaskType columnEntity, ProviderRoleTypeWorkTaskTypeSuitability cellEntity) {
-        return cellEntity.getWorkTaskType().equals(columnEntity);
-    }
-
     @Transactional
     public List<ProviderRoleDto> getAllTeachers() {
-        try (Session session = sessionFactory.openSession()) {
-            Party party = session.createSelectionQuery("from Party p where p.id = :id", Party.class)
-                    .setParameter("id", 2L)
-                    .uniqueResult();
-            System.out.println(party);
-        }
 
-        Optional<Party> isItThere = partyRepository.findById(2L);
-        Optional<Person> isItThereYet = personRepository.findById(2L);
-//        List<ProviderRole> providerRoleList = providerRoleRepository.findByName("Teacher");
         List<ProviderRole> byNameLike = providerRoleRepository.findByNameLike("%Teacher%");
         return byNameLike.stream().map(ProviderRoleDto::extract).toList();
 
@@ -120,8 +103,6 @@ public class ProviderRoleService {
 
     @Transactional(rollbackForClassName = "RuntimeException.class")
     public List<ProviderRoleAvailabilityDto> putProviderAvailabilities(List<ProviderRoleAvailabilityDto> providerRoleAvailabilityDtoList) {
-
-
             try {
                 Map<Boolean, List<ProviderRoleAvailabilityDto>> isExistingPartitionMap = providerRoleAvailabilityDtoList.stream().collect(Collectors.partitioningBy(dto -> dto.getId() < TRANSIENT_ID_OFFSET));
                 Predicate<ProviderRoleAvailabilityDto> saveAvailabilityPredicate = ProviderRoleService::saveAvailabilityPredicate;
@@ -134,60 +115,6 @@ public class ProviderRoleService {
                         (dto, providerAvailability) -> providerAvailability.setAvailabilityCode(AvailabilityCode.values()[dto.availabilityCode()])
                 );
 
-//                boolean change = false;
-//                Map<Long, List<ProviderRoleAvailabilityDto>> roleIdDtoListMap = providerRoleAvailabilityDtoList.stream().collect(Collectors.groupingBy(ProviderRoleAvailabilityDto::providerRoleId));
-//                List<ProviderRole> providerRolesFromIdSet = providerRoleRepository.findAllById(roleIdDtoListMap.keySet());
-//
-//                Map<Long, ProviderRole> idToRoleMap = providerRolesFromIdSet.stream().collect(Collectors.toMap(
-//                        Role::getId,
-//                        role -> role
-//                ));
-//
-//                Set<Long> cycleSubspanIdSet = providerRoleAvailabilityDtoList.stream().map(providerRoleAvailabilityDto -> providerRoleAvailabilityDto.cycleSubspanDto().id()).collect(Collectors.toSet());
-//
-//                Map<Long, CycleSubspan> idToCycleSubspanMap = cycleSubspanRepository.findAllById(cycleSubspanIdSet).stream().collect(Collectors.toMap(
-//                        CycleSubspan::getId,
-//                        cs -> cs
-//                ));
-//
-//                List<ProviderRoleAvailability> providerAvailabilitiesFromProviderRoleIdSet = providerAvailabilityRepository.findByProviderRole_IdIn(roleIdDtoListMap.keySet());
-//                Map<Long, List<ProviderRoleAvailability>> providerRoleListMap = providerAvailabilitiesFromProviderRoleIdSet.stream().collect(Collectors.groupingBy(providerAvailability -> providerAvailability.getProviderRole().getId()));
-//                List<ProviderRoleAvailability> toPersist = new ArrayList<>();
-//                for (Long integer : roleIdDtoListMap.keySet()) {
-//                    ProviderRole providerRole = idToRoleMap.get(integer);
-//                    List<ProviderRoleAvailability> providerAvailabilities = providerRoleListMap.get(integer);
-//                    if (providerAvailabilities == null)
-//                        providerAvailabilities = new ArrayList<>();
-//                    List<ProviderRoleAvailabilityDto> providerRoleAvailabilityDtos = roleIdDtoListMap.get(integer);
-//                    Map<Long, ProviderRoleAvailability> cycleSubspanIdToAvailabilityMap = providerAvailabilities.stream().collect(Collectors.toMap(
-//                            providerAvailability -> providerAvailability.getCycleSubspan().getId(),
-//                            providerAvailability -> providerAvailability
-//                    ));
-//
-//
-//                    for (ProviderRoleAvailabilityDto providerRoleAvailabilityDto : providerRoleAvailabilityDtos) {
-//                        Long cycleSubspanId = providerRoleAvailabilityDto.cycleSubspanDto().id();
-//                        if (!cycleSubspanIdToAvailabilityMap.containsKey(cycleSubspanId)) {
-//                            CycleSubspan cycleSubspan = idToCycleSubspanMap.get(cycleSubspanId);
-//                            toPersist.add(new ProviderRoleAvailability(
-//                                    providerRole,
-//                                    cycleSubspan,
-//                                    AvailabilityCode.values()[providerRoleAvailabilityDto.availabilityCode()]
-//                            ));
-//                            change = true;
-//                        } else {
-//                            ProviderRoleAvailability providerRoleAvailability = cycleSubspanIdToAvailabilityMap.get(cycleSubspanId);
-//                            boolean nextChange = providerRoleAvailability.setAvailabilityCode(AvailabilityCode.values()[providerRoleAvailabilityDto.availabilityCode()]);
-//                            change = change || nextChange;
-//                        }
-//                    }
-
-
-//                }
-
-//                providerAvailabilityRepository.saveAllAndFlush(toPersist);
-
-//                return providerRoleAvailabilityDtoList;
             } catch (Exception e) {
                 System.out.println(e.getMessage());
             throw new RuntimeException(e);
