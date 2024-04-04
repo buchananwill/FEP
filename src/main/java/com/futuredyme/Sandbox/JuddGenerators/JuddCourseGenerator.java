@@ -1,11 +1,11 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
-import com.futuredyme.Data.Domain.EducationScheduling.BuildManager.CourseCache;
-import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
-import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
+import com.futuredyme.EducationScheduling.BuildManager.CourseCache;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
+import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Poi.Xssf.CourseSummaryXlsxWriter;
 import com.futuredyme.Poi.Xssf.ShortCodeParser;
 import com.futuredyme.Poi.Xssf.XssfReadWrite;

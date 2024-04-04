@@ -1,13 +1,12 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
-import com.futuredyme.Data.Generic.Party.Organization;
-import com.futuredyme.Data.Generic.Party.OrganizationType;
-import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
-import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleItem;
-import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
-import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Party.Organization.Organization;
+import com.futuredyme.Entities.Party.Organization.OrganizationType;
+import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
+import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleItem;
+import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Poi.Xssf.XssfReadWrite;
-import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
 import com.futuredyme.ServiceLayers.Hibernate.Find;
 import org.hibernate.Session;
 import org.jetbrains.annotations.NotNull;

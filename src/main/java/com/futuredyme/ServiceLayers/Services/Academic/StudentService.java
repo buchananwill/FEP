@@ -1,12 +1,12 @@
 package com.futuredyme.ServiceLayers.Services.Academic;
 
-import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyNode;
-import com.futuredyme.Data.Generic.Party.Party;
-import com.futuredyme.Data.Generic.Party.Person;
-import com.futuredyme.Data.Generic.Party.PersonNameJoin;
-import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
+import com.futuredyme.Entities.Party.Graph.PartyNode;
+import com.futuredyme.Entities.Party.Party;
+import com.futuredyme.Entities.Party.Person.Person;
+import com.futuredyme.Entities.Party.Person.PersonNameJoin;
+import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
-import com.futuredyme.ServiceLayers.Dto.Bespoke.StudentDTO;
+import com.futuredyme.Dto.Bespoke.StudentDTO;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.query.SelectionQuery;
@@ -42,11 +42,11 @@ public class StudentService {
     }
 
     @NotNull
-    public static List<StudentDTO> getStudentDTOs(List<UserRole> studentRoles, Session session) {
+    public static List<StudentDTO> getStudentDTOs(List<UserRole> studentRoles, Session session, int yearGroup) {
+        return studentRoles.stream().map(role ->
+            new StudentDTO(role.getId(), role.getParty().getName(), yearGroup)
+        ).toList();
 
-        List<StudentDTO> list = new ArrayList<>();
-
-        return list;
     }
 
 
@@ -67,7 +67,7 @@ public class StudentService {
         SelectionQuery<UserRole> userPartyRoles = session.createSelectionQuery("from UserRole ur " +
                         "join Person p on ur.party = p " +
                         "join PartyNode pn on pn.party = p " +
-                        "join PartyRelationship pr on pr.child = pn " +
+                        "join PartyNodeRelationship pr on pr.child = pn " +
                         "where pr.parent = :parentNode", UserRole.class)
                 .setParameter("parentNode", organizationNode);
 

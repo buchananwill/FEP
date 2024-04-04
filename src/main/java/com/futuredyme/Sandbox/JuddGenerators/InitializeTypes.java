@@ -1,21 +1,15 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
-import com.futuredyme.Data.Generic.Party.OrganizationType;
-import com.futuredyme.Data.Generic.MetaData.PartyRelationships.PartyRelationshipType;
-import com.futuredyme.Data.Generic.Physical.Asset.AssetType;
-import com.futuredyme.Data.Generic.Physical.Asset.AssetTypeClosure;
-import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleType;
-import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleType;
-import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRoleType;
-import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.Validation.InteractionBasedValidation;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
-import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
+import com.futuredyme.Entities.Party.Organization.OrganizationType;
+import com.futuredyme.Entities.Party.Graph.PartyNodeRelationshipType;
+import com.futuredyme.Entities.Physical.Asset.AssetType;
+import com.futuredyme.Entities.Physical.Asset.AssetTypeClosure;
+import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
+import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
+import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
 import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
-import com.futuredyme.Sandbox.CoreTypes.ServiceConstants;
 import com.futuredyme.ServiceLayers.Hibernate.Create;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -27,9 +21,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
-
-
-import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.*;
 
 
 @Component
@@ -64,8 +55,8 @@ public class InitializeTypes {
 
 
     // Relationship Types
-    private  final PartyRelationshipType MEMBERSHIP = new PartyRelationshipType(PartyAndRoleTypes.MEMBERSHIP_RELATIONSHIP_TYPE_NAME);
-    private  final PartyRelationshipType YEAR_GROUP_MEMBERSHIP = new PartyRelationshipType(PartyAndRoleTypes.YEAR_GROUP_MEMBERSHIP_TYPE_NAME).setParentType(MEMBERSHIP);
+    private  final PartyNodeRelationshipType MEMBERSHIP = new PartyNodeRelationshipType(PartyAndRoleTypes.MEMBERSHIP_RELATIONSHIP_TYPE_NAME);
+    private  final PartyNodeRelationshipType YEAR_GROUP_MEMBERSHIP = new PartyNodeRelationshipType(PartyAndRoleTypes.YEAR_GROUP_MEMBERSHIP_TYPE_NAME).setParentType(MEMBERSHIP);
 
     // Asset Type
     private  final AssetType PREMISES = new AssetType(AssetTypes.PREMISES_ASSET_TYPE_NAME, false);

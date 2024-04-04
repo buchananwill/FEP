@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.Services.Utils;
 
-import com.futuredyme.Data.Generic.Interfaces.*;
-import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Entities.Interfaces.*;
+import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 

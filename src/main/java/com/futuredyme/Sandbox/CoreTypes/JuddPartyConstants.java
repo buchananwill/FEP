@@ -33,7 +33,7 @@ public class JuddPartyConstants {
     }
 
     /**
-     * Used by {@link com.futuredyme.Data.Domain.EducationScheduling.Cycle.AllocationCostFunctions.SubjectConcurrencyLimitFunction}
+     * Used by {@link com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctions.SubjectConcurrencyLimitFunction}
      */
     public static void compileRoomsPerSubjectMap(Map<String, Integer> roomsPerSubjectMap) {
         roomsPerSubjectMap.put(AcademicConstants.ART, 4); // 3

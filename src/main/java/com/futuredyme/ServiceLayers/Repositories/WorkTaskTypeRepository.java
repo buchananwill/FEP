@@ -1,9 +1,9 @@
 package com.futuredyme.ServiceLayers.Repositories;
 
-import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
-import com.futuredyme.ServiceLayers.Dto.Generic.Primary.WorkProjectSeriesSchemaDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.Types.WorkTaskTypeDto;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Dto.Generic.Primary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;

@@ -1,9 +1,9 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
-import com.futuredyme.Data.Generic.Party.Organization;
-import com.futuredyme.Data.Generic.Party.Person;
-import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
-import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRole;
+import com.futuredyme.Entities.Party.Organization.Organization;
+import com.futuredyme.Entities.Party.Person.Person;
+import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 
 import java.util.ArrayList;
 import java.util.List;

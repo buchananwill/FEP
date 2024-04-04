@@ -1,21 +1,21 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
 
-import com.futuredyme.Data.Domain.EducationScheduling.BuildManager.CourseCache;
-import com.futuredyme.Data.Generic.MetaData.RoleRelationships.PartyRoleRelationship;
-import com.futuredyme.Data.Generic.Party.Organization;
-import com.futuredyme.Data.Generic.Party.OrganizationType;
-import com.futuredyme.Data.Generic.Party.Person;
-import com.futuredyme.Data.Generic.Roles.AvailabilityCode;
-import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleType;
-import com.futuredyme.Data.Generic.Roles.Party.ProviderRoleAvailability;
-import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRole;
-import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
-import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
-import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Data.Generic.Time.CycleSubspan;
+import com.futuredyme.EducationScheduling.BuildManager.CourseCache;
+import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
+import com.futuredyme.Entities.Party.Organization.Organization;
+import com.futuredyme.Entities.Party.Organization.OrganizationType;
+import com.futuredyme.Entities.Party.Person.Person;
+import com.futuredyme.Entities.Roles.AvailabilityCode;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
+import com.futuredyme.Entities.Roles.Party.ProviderRoleAvailability;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
+import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
 import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;

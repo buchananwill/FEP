@@ -27,8 +27,6 @@ public class DtoParser {
 
     private static final Logger dtoParserLogger = LoggerFactory.getLogger(DtoParser.class);
 
-    private static final Path outputDirectory = Paths.get("src", "ZodSchemas");
-
     private final String ZOD_PATH = System.getenv("ZOD_OUTPUT");
     private final Path FRONT_END_DTO_DIRECTORY = Paths.get(ZOD_PATH);
     public static final String IMPORT_Z_FROM_ZOD = "import { z } from 'zod';\n";
@@ -67,7 +65,7 @@ public class DtoParser {
 
     public void parseDtoRecords() throws IOException {
         // Pseudocode for generating a Zod schema from a Java DTO
-        for (Class<?> dtoClass : findAnnotationsIn("com.futuredyme.ServiceLayers")) {
+        for (Class<?> dtoClass : findAnnotationsIn("com.futuredyme.Dto")) {
             StringBuilder tsCode = new StringBuilder();
             Set<String> importStatements = new HashSet<>();
             String dtoName = dtoClass.getSimpleName();

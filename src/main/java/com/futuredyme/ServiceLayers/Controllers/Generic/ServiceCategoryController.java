@@ -1,8 +1,8 @@
 package com.futuredyme.ServiceLayers.Controllers.Generic;
 
-import com.futuredyme.ServiceLayers.Dto.Generic.Primary.KnowledgeDomainDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.Primary.KnowledgeLevelDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.Primary.ServiceCategoryDto;
+import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
+import com.futuredyme.Dto.Generic.Primary.KnowledgeLevelDto;
+import com.futuredyme.Dto.Generic.Primary.ServiceCategoryDto;
 import com.futuredyme.ServiceLayers.Services.Generic.ServiceCategoryService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

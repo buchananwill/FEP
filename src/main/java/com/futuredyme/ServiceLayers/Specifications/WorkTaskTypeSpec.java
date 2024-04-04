@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.Specifications;
 
-import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import org.springframework.data.jpa.domain.Specification;
 
 import static com.futuredyme.ServiceLayers.Repositories.SpecificationUtils.createSpecification;

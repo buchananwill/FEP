@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.Repositories;
 
-import com.futuredyme.Data.Generic.MetaData.PartyRelationships.OrganizationRelationship;
-import com.futuredyme.Data.Generic.Party.Organization;
+import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
+import com.futuredyme.Entities.Party.Organization.Organization;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

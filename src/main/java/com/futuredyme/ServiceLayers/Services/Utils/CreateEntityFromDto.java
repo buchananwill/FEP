@@ -1,15 +1,14 @@
 package com.futuredyme.ServiceLayers.Services.Utils;
 
-import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
-import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
-import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Entities.Interfaces.LongIdentifiable;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 

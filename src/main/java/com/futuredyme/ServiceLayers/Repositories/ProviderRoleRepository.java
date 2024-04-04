@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.Repositories;
 
-import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRole;
-import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
+import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

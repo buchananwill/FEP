@@ -1,6 +1,6 @@
 package com.futuredyme.Utils;
 
-import com.futuredyme.Data.Domain.EducationScheduling.Functions.TimetableQuery;
+import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
 
 import java.util.ArrayList;
 import java.util.List;

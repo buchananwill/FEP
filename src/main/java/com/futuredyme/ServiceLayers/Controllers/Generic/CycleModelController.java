@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.Controllers.Generic;
 
-import com.futuredyme.ServiceLayers.Dto.Generic.Primary.CycleDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.Secondary.CycleSubspanDto;
+import com.futuredyme.Dto.Generic.Primary.CycleDto;
+import com.futuredyme.Dto.Generic.Secondary.CycleSubspanDto;
 import com.futuredyme.ServiceLayers.Services.Generic.CycleService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;

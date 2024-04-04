@@ -1,13 +1,13 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
-import com.futuredyme.Data.Generic.Party.Organization;
-import com.futuredyme.Data.Generic.Party.OrganizationType;
-import com.futuredyme.Data.Generic.Physical.Asset.Asset;
-import com.futuredyme.Data.Generic.Physical.Asset.AssetType;
-import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
-import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleType;
-import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
-import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Party.Organization.Organization;
+import com.futuredyme.Entities.Party.Organization.OrganizationType;
+import com.futuredyme.Entities.Physical.Asset.Asset;
+import com.futuredyme.Entities.Physical.Asset.AssetType;
+import com.futuredyme.Entities.Closures.Closure;
+import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
+import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
 import com.futuredyme.ServiceLayers.Hibernate.Find;
 import com.futuredyme.ServiceLayers.Services.Academic.PremisesService;

@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.Repositories;
 
-import com.futuredyme.Data.Generic.Party.PersonName;
+import com.futuredyme.Entities.Party.Person.PersonName;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

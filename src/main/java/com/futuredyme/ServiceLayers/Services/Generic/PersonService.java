@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.Services.Generic;
 
-import com.futuredyme.Data.Generic.Party.Person;
-import com.futuredyme.Data.Generic.Party.PersonName;
+import com.futuredyme.Entities.Party.Person.Person;
+import com.futuredyme.Entities.Party.Person.PersonName;
 import com.futuredyme.ServiceLayers.Repositories.PersonNameRepository;
 import com.futuredyme.ServiceLayers.Repositories.PersonRepository;
 import org.springframework.stereotype.Service;

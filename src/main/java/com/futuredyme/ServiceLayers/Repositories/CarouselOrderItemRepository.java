@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.Repositories;
 
-import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOrderItem;
+import com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 

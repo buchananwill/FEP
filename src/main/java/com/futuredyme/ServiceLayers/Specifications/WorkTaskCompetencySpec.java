@@ -1,7 +1,6 @@
 package com.futuredyme.ServiceLayers.Specifications;
 
-import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleType;
-import com.futuredyme.Data.Generic.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.util.Set;

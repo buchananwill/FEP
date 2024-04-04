@@ -1,0 +1,135 @@
+package com.futuredyme.Entities.Party.Organization;
+
+import com.futuredyme.Entities.Interfaces.EntityWithType;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.Entities.Closures.ClosureManager;
+import com.futuredyme.Entities.Closures.ClosureNode;
+import com.futuredyme.Dto.Generic.Primary.OrganizationDto;
+import com.futuredyme.Entities.Party.Party;
+import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.NotAudited;
+
+import java.util.*;
+
+@Entity
+@Table(name = "organization")
+@Inheritance(strategy = InheritanceType.JOINED)
+@Audited
+public class Organization extends Party implements ClosureNode<Organization, OrganizationRelationship>, SelfSerializing<Organization, OrganizationDto, Long>, EntityWithType<Organization, OrganizationType> {
+
+    public static final String ORGANIZATION = "Organization";
+    @Transient
+    private final ClosureManager<Organization, OrganizationRelationship> closureManager = new ClosureManager<>(this, OrganizationRelationship::new);
+    @Basic
+    @Column(unique = true)
+    private String name;
+
+    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("depth ASC")
+    private List<OrganizationRelationship> closuresAsParent = new ArrayList<>();
+
+    @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("depth ASC")
+    private List<OrganizationRelationship> closuresAsChild = new ArrayList<>();
+    // Todo: replace this with a OneToMany "PartyGroupCharacteristics" collection, with the intersection entity providing a common table, or table_per_class for various characteristics of groups.
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
+    @NotAudited
+    private OrganizationType type;
+
+    protected Organization() {
+    }
+
+    /**
+     * Use this constructor if the "membership" type already exists in the database.
+     * */
+    public Organization(String name, OrganizationType type) {
+        this.name = name;
+        this.type = type;
+        this.closureManager.addRecursiveRelationship();
+    }
+
+    /**
+     * Use this constructor in a database initialisation scenario.
+     * */
+    public Organization(String name) {
+        this.name = name;
+        closureManager.addRecursiveRelationship();
+    }
+
+    @Override
+    public String getPartyType() {
+        return ORGANIZATION;
+    }
+
+    public List<OrganizationRelationship> getClosuresAsParent() {
+        return closuresAsParent;
+    }
+
+    public List<OrganizationRelationship> getClosuresAsChild() {
+        return closuresAsChild;
+    }
+
+    @Override
+    public ClosureManager<Organization, OrganizationRelationship> getClosureManager() {
+        return closureManager;
+    }
+
+
+    public List<OrganizationRelationship> getAllClosures() {
+        return closureManager.getAllClosures();
+    }
+
+
+
+
+
+    public void addClosure(OrganizationRelationship closure) {
+        closureManager.addClosure(closure);
+    }
+
+
+    public void attachToParent(Organization parent) {
+        closureManager.attachToParent(parent);
+    }
+
+
+    public List<OrganizationRelationship> detachFromParents() {
+        return closureManager.detachFromParents();
+    }
+
+
+    public Set<Organization> getAllNodes() {
+        return closureManager.getAllNodes();
+    }
+
+    public void setClosuresAsChild(List<OrganizationRelationship> closuresAsChild) {
+        this.closuresAsChild = closuresAsChild;
+    }
+
+    public void setClosuresAsParent(List<OrganizationRelationship> closuresAsParent) {
+        this.closuresAsParent = closuresAsParent;
+    }
+
+    public OrganizationType getType() {
+        return type;
+    }
+
+    public void setType(OrganizationType type) {
+        this.type = type;
+    }
+
+
+    public String getName() {
+        return name;
+    }
+    
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    @Override
+    public OrganizationDto convertToDto() {
+        return OrganizationDto.extract(this);
+    }
+}

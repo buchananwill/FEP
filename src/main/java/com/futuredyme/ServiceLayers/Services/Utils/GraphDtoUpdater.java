@@ -1,14 +1,14 @@
 package com.futuredyme.ServiceLayers.Services.Utils;
 
-import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
-import com.futuredyme.Data.Generic.MetaData.Relationships.Closure;
-import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureManager;
-import com.futuredyme.Data.Generic.MetaData.Relationships.ClosureNode;
-import com.futuredyme.ServiceLayers.Dto.Generic.Graph.ClosureDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.Graph.DataNode;
-import com.futuredyme.ServiceLayers.Dto.Generic.Graph.GraphDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.Graph.GraphDtoPutRequestBody;
-import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.Entities.Closures.Closure;
+import com.futuredyme.Entities.Closures.ClosureManager;
+import com.futuredyme.Entities.Closures.ClosureNode;
+import com.futuredyme.Dto.Generic.Graph.ClosureDto;
+import com.futuredyme.Dto.Generic.Graph.DataNode;
+import com.futuredyme.Dto.Generic.Graph.GraphDto;
+import com.futuredyme.Dto.Generic.Graph.GraphDtoPutRequestBody;
+import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
 

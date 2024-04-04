@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.Specifications;
 
-import com.futuredyme.Data.Generic.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
+import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.util.Set;

@@ -1,9 +1,7 @@
 package com.futuredyme.ServiceLayers.Repositories;
 
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
 import org.springframework.data.jpa.repository.JpaRepository;
-
-import java.util.List;
 
 public interface ServiceCategoryRepository extends JpaRepository<ServiceCategory, Long> {
     ServiceCategory findByName(String name);

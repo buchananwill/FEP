@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.Repositories;
 
-import com.futuredyme.Data.Generic.Scheduling.Series.Bundle.WorkSeriesBundleItem;
-import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleItem;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Collection;

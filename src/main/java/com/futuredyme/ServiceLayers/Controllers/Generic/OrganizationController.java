@@ -1,11 +1,11 @@
 package com.futuredyme.ServiceLayers.Controllers.Generic;
 
-import com.futuredyme.Data.Generic.MetaData.CircularHierarchyException;
-import com.futuredyme.ServiceLayers.Dto.Generic.Graph.GraphDtoPutRequestBody;
+import com.futuredyme.Entities.Closures.CircularHierarchyException;
+import com.futuredyme.Dto.Generic.Graph.GraphDtoPutRequestBody;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
-import com.futuredyme.ServiceLayers.Dto.Generic.Graph.GraphDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.Primary.OrganizationDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.Types.OrganizationTypeDto;
+import com.futuredyme.Dto.Generic.Graph.GraphDto;
+import com.futuredyme.Dto.Generic.Primary.OrganizationDto;
+import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
 import com.futuredyme.ServiceLayers.Services.Generic.OrganizationsService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

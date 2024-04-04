@@ -1,10 +1,12 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
-import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOrder;
-import com.futuredyme.Data.Generic.CarouselScheduling.CarouselOrderItem;
-import com.futuredyme.Data.Generic.Physical.Product.*;
-import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.CarouselScheduling.CarouselOrder;
+import com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem;
+import com.futuredyme.Entities.Physical.Product.*;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.Repositories.CarouselOrderItemRepository;
+import com.futuredyme.ServiceLayers.Repositories.ProductClosureRepository;
+import com.futuredyme.ServiceLayers.Repositories.ProductRepository;
 import com.futuredyme.Utils.CartesianProduct;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

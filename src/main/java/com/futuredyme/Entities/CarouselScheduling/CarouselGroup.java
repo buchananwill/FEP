@@ -1,0 +1,98 @@
+package com.futuredyme.Entities.CarouselScheduling;
+
+import com.futuredyme.Entities.Interfaces.CollectionEntity;
+import com.futuredyme.Entities.Interfaces.Nameable;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Dto.Generic.Primary.CarouselGroupDto;
+import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
+
+import java.util.*;
+
+@NamedEntityGraph(
+        name = CarouselGroup.GRAPH,
+        attributeNodes = {
+                @NamedAttributeNode(value = "id"),
+                @NamedAttributeNode(value = "name")
+        }
+)
+@Entity
+@Table(name = "carousel_group")
+@Audited
+public class CarouselGroup implements
+        CollectionEntity<CarouselGroup, UUID, CarouselGroupOption, WorkProjectSeriesSchema>,
+        SelfSerializing<CarouselGroup, CarouselGroupDto, UUID>,
+        Nameable {
+    public static final String GRAPH = "CarouselGroup.graph";
+    @Id
+    @Column(name = "id", nullable = false)
+    private UUID id;
+
+    @Column(name = "name", unique = true)
+    private String name;
+
+    @OneToMany(mappedBy = "carouselGroup", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<Carousel> carousels = new ArrayList<>();
+
+    @OneToMany(mappedBy = "carouselGroup", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CarouselGroupOption> carouselGroupOptions = new ArrayList<>();
+
+    public CarouselGroup(UUID uuid) {
+        setId(uuid);
+    }
+
+    /**
+     * Hibernate
+     * */
+    protected CarouselGroup() {
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof CarouselGroup that)) return false;
+        return Objects.equals(id, that.getId());
+    }
+
+    @Override
+    public UUID getId() {
+        return id;
+    }
+
+    public void setId(UUID id) {
+        this.id = id;
+    }
+
+    public List<Carousel> getCarousels() {
+        return carousels;
+    }
+
+
+    @Override
+    public List<CarouselGroupOption> getIntersectionItems() {
+        return getCarouselGroupOptions();
+    }
+
+    public List<CarouselGroupOption> getCarouselGroupOptions() {
+        return carouselGroupOptions;
+    }
+
+    @Override
+    public CarouselGroupDto convertToDto() {
+        return CarouselGroupDto.extract(this);
+    }
+}

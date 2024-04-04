@@ -1,13 +1,14 @@
 package com.futuredyme.ServiceLayers.Services.Academic;
 
-import com.futuredyme.Data.Domain.EducationScheduling.Carousel.Matrix.CarouselElement;
-import com.futuredyme.Data.Domain.EducationScheduling.Carousel.Matrix.GraphAffinityCarouselMatrix;
-import com.futuredyme.Data.Domain.EducationScheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
-import com.futuredyme.ServiceLayers.Dto.Generic.Primary.CarouselGroupDto;
-import com.futuredyme.Data.Generic.CarouselScheduling.*;
-import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
-import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.ServiceLayers.Dto.Bespoke.*;
+import com.futuredyme.Dto.Generic.Primary.CarouselGroupDto;
+import com.futuredyme.EducationScheduling.Carousel.Matrix.CarouselElement;
+import com.futuredyme.EducationScheduling.Carousel.Matrix.GraphAffinityCarouselMatrix;
+import com.futuredyme.EducationScheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
+
+import com.futuredyme.Entities.CarouselScheduling.*;
+import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Dto.Bespoke.*;
 import com.futuredyme.ServiceLayers.Hibernate.Find;
 import com.futuredyme.ServiceLayers.Repositories.CarouselOrderItemRepository;
 import org.hibernate.Session;
@@ -52,7 +53,6 @@ public class ElectiveService {
          ;
             List<UserRole> userRoles = Find.findUserPartyRolesByIdSet(session, userPartyRoleIds);
 
-            List<StudentDTO> studentDTOList = StudentService.getStudentDTOs(userRoles, session);
 
             List<CarouselOrderItem> electiveRankingsFromUserRoleIds = Find.findServiceProductOrderItemsFromUserRoleIds(session, userPartyRoleIds);
 
@@ -74,7 +74,10 @@ public class ElectiveService {
             List<Carousel> carouselList = getCarousels(session, orderItemsGroupedByCarousel.keySet().stream().map(Carousel::getId).collect(Collectors.toSet()));
 
             String carouselGroupName = carouselList.stream().map(Carousel::getCarouselGroup).findFirst().map(CarouselGroup::getName).orElse("No Name");
-
+            // HACK TO FIND THE YEARGROUP NUMBER IN THE CAROUSEL GROUP NAME
+            int spaceIndex = carouselGroupName.lastIndexOf(" ");
+            int i = Integer.parseInt(carouselGroupName.substring(spaceIndex + 1));
+            List<StudentDTO> studentDTOList = StudentService.getStudentDTOs(userRoles, session, i);
             List<ElectiveDTO> electiveDTOs = createElectiveDTOFlatList(idMap, carouselList, orderItemsGroupedByCarousel);
             List<ElectivePreferenceDTO> electivePreferenceDTOList = getElectivePreferenceDTOList(electiveRankingsFromUserRoleIds);
             List<Integer> rowsAndColumns = getRowsAndColumns(carouselList);
@@ -278,7 +281,7 @@ public class ElectiveService {
         List<CarouselGroupDto> responseList = new ArrayList<>();
         try (Session session = sessionFactory.openSession()) {
             List<CarouselGroup> allCarouselGroups = Find.findAllCarouselGroups(session);
-            allCarouselGroups.stream().map(carouselGroup -> new CarouselGroupDto(carouselGroup.getId(), carouselGroup.getName())).forEach(responseList::add);
+            allCarouselGroups.stream().map(CarouselGroup::convertToDto).forEach(responseList::add);
         }
         return responseList;
     }

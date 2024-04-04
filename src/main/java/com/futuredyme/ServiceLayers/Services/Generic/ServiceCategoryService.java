@@ -1,11 +1,11 @@
 package com.futuredyme.ServiceLayers.Services.Generic;
 
-import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
-import com.futuredyme.ServiceLayers.Dto.Generic.Primary.KnowledgeDomainDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.Primary.KnowledgeLevelDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.Primary.ServiceCategoryDto;
+import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
+import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
+import com.futuredyme.Dto.Generic.Primary.KnowledgeLevelDto;
+import com.futuredyme.Dto.Generic.Primary.ServiceCategoryDto;
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeDomainRepository;
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeLevelRepository;
 import com.futuredyme.ServiceLayers.Repositories.ServiceCategoryRepository;

@@ -1,10 +1,10 @@
 package com.futuredyme.ServiceLayers.Services.Utils;
 
-import com.futuredyme.Data.Generic.Interfaces.Identifiable;
-import com.futuredyme.Data.Generic.Interfaces.IntersectionDto;
-import com.futuredyme.Data.Generic.Interfaces.IntersectionEntityRead;
-import com.futuredyme.Data.Generic.Interfaces.SelfSerializing;
-import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Entities.Interfaces.Identifiable;
+import com.futuredyme.Dto.Interfaces.IntersectionDto;
+import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 

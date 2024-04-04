@@ -1,11 +1,11 @@
 package com.futuredyme.ServiceLayers.Services.Utils;
 
-import com.futuredyme.Data.Generic.Interfaces.Identifiable;
-import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
-import com.futuredyme.Data.Generic.MetaData.PartyRelationships.OrganizationRelationship;
-import com.futuredyme.Data.Generic.Party.Organization;
-import com.futuredyme.ServiceLayers.Dto.Generic.Graph.GraphDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.Primary.OrganizationDto;
+import com.futuredyme.Entities.Interfaces.Identifiable;
+import com.futuredyme.Entities.Interfaces.LongIdentifiable;
+import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
+import com.futuredyme.Entities.Party.Organization.Organization;
+import com.futuredyme.Dto.Generic.Graph.GraphDto;
+import com.futuredyme.Dto.Generic.Primary.OrganizationDto;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;

@@ -1,8 +1,7 @@
 package com.futuredyme.ServiceLayers.Services.Academic;
 
-import com.futuredyme.Data.Generic.Physical.Asset.AssetClosure;
+import com.futuredyme.Entities.Physical.Asset.AssetClosure;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.repository.history.RevisionRepository;
 
 public interface AssetClosureRepository extends JpaRepository<AssetClosure, Long> {
 }

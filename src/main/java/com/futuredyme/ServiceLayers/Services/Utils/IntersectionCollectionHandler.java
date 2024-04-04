@@ -1,8 +1,9 @@
 package com.futuredyme.ServiceLayers.Services.Utils;
 
-import com.futuredyme.Data.Generic.Interfaces.*;
+import com.futuredyme.Dto.Interfaces.CollectionDto;
+import com.futuredyme.Entities.Interfaces.*;
 
-import com.futuredyme.ServiceLayers.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -16,7 +17,7 @@ import java.util.stream.Collectors;
  * Handles updating of the collections themselves. Adds or removes items based on the list of referenced IDs in the CollectionDto.
  * */
 public class IntersectionCollectionHandler<
-        CollectionEntity extends com.futuredyme.Data.Generic.Interfaces.CollectionEntity<CollectionEntity, CollectionIdType, ItemEntity, EntityReferencedByItem> & SelfSerializing<CollectionEntity, DtoForCollection, CollectionIdType>,
+        CollectionEntity extends com.futuredyme.Entities.Interfaces.CollectionEntity<CollectionEntity, CollectionIdType, ItemEntity, EntityReferencedByItem> & SelfSerializing<CollectionEntity, DtoForCollection, CollectionIdType>,
         CollectionIdType,
         ItemEntity extends ItemEntityRead<CollectionEntity, CollectionIdType, ItemEntity, EntityReferencedByItem> & LongIdentifiable & IntersectionEntityRead<CollectionEntity, EntityReferencedByItem>,
         EntityReferencedByItem extends Identifiable<ReferencedIdType>,

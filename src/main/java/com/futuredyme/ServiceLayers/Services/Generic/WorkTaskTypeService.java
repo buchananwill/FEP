@@ -1,16 +1,16 @@
 package com.futuredyme.ServiceLayers.Services.Generic;
 
-import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Data.Generic.Scheduling.Work.Type.WorkTaskTypeClosure;
-import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Data.Generic.Services.WorkTaskTypeAttributes.Validation.ValidationType;
-import com.futuredyme.Data.Generic.Services.ServiceCategory;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeClosure;
+import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation.ValidationType;
+import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeClosureRepository;
-import com.futuredyme.ServiceLayers.Dto.Generic.Graph.GraphDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.Graph.GraphDtoPutRequestBody;
+import com.futuredyme.Dto.Generic.Graph.GraphDto;
+import com.futuredyme.Dto.Generic.Graph.GraphDtoPutRequestBody;
 import com.futuredyme.ServiceLayers.Repositories.*;
-import com.futuredyme.ServiceLayers.Dto.Generic.Types.WorkTaskTypeDto;
+import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.ServiceLayers.Services.Utils.GraphDtoBuilder;
 import com.futuredyme.ServiceLayers.Services.Utils.GraphDtoUpdater;
 import com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions;

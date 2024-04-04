@@ -1,9 +1,9 @@
 package com.futuredyme.ServiceLayers.Services.Academic;
 
-import com.futuredyme.Data.Generic.CarouselScheduling.CarouselGroup;
-import com.futuredyme.Data.Generic.CarouselScheduling.CarouselGroupDto;
-import com.futuredyme.Data.Generic.CarouselScheduling.CarouselGroupOption;
-import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
+import com.futuredyme.Dto.Generic.Primary.CarouselGroupDto;
+import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
 import com.futuredyme.ServiceLayers.Services.Utils.IntersectionCollectionHandler;
 import com.futuredyme.ServiceLayers.Services.Utils.Patch;

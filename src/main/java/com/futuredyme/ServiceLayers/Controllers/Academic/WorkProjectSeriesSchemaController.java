@@ -1,9 +1,9 @@
 package com.futuredyme.ServiceLayers.Controllers.Academic;
 
-import com.futuredyme.ServiceLayers.Dto.Generic.Utility.LongLongTuple;
-import com.futuredyme.ServiceLayers.Dto.Generic.Primary.WorkProjectSeriesSchemaDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.Secondary.WorkSeriesBundleAssignmentDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.Secondary.WorkSeriesSchemaBundleLeanDto;
+import com.futuredyme.Dto.Generic.Utility.LongLongTuple;
+import com.futuredyme.Dto.Generic.Primary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.Dto.Generic.Secondary.WorkSeriesBundleAssignmentDto;
+import com.futuredyme.Dto.Generic.Secondary.WorkSeriesSchemaBundleLeanDto;
 import com.futuredyme.ServiceLayers.Services.Academic.WorkProjectSeriesSchemaService;
 import org.springframework.context.annotation.Profile;
 import org.springframework.dao.DataIntegrityViolationException;

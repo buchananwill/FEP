@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.Services.Utils;
 
-import com.futuredyme.Data.Generic.Interfaces.LongIdentifiable;
-import com.futuredyme.Data.Generic.Interfaces.Nameable;
+import com.futuredyme.Entities.Interfaces.LongIdentifiable;
+import com.futuredyme.Entities.Interfaces.Nameable;
 
 public class IdentifierParser<T extends LongIdentifiable & Nameable> {
     public boolean isId(String idOrName) {

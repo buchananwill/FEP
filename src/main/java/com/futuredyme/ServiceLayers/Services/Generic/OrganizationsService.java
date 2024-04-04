@@ -1,15 +1,15 @@
 package com.futuredyme.ServiceLayers.Services.Generic;
 
-import com.futuredyme.Data.Generic.MetaData.CircularHierarchyException;
-import com.futuredyme.Data.Generic.MetaData.PartyRelationships.OrganizationRelationship;
-import com.futuredyme.ServiceLayers.Dto.Generic.Graph.GraphDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.Graph.GraphDtoPutRequestBody;
-import com.futuredyme.ServiceLayers.Dto.Generic.Primary.OrganizationDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.Types.OrganizationTypeDto;
+import com.futuredyme.Entities.Closures.CircularHierarchyException;
+import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
+import com.futuredyme.Dto.Generic.Graph.GraphDto;
+import com.futuredyme.Dto.Generic.Graph.GraphDtoPutRequestBody;
+import com.futuredyme.Dto.Generic.Primary.OrganizationDto;
+import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationRelationshipRepository;
-import com.futuredyme.Data.Generic.Party.OrganizationTypeClosure;
-import com.futuredyme.Data.Generic.Party.Organization;
-import com.futuredyme.Data.Generic.Party.OrganizationType;
+import com.futuredyme.Entities.Party.Organization.OrganizationTypeClosure;
+import com.futuredyme.Entities.Party.Organization.Organization;
+import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationTypeRepository;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationRepository;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationTypeClosureRepository;

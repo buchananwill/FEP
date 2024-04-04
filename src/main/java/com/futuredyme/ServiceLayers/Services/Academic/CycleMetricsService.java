@@ -1,21 +1,21 @@
 package com.futuredyme.ServiceLayers.Services.Academic;
 
 
-import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.BuildMetric;
-import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.QueueTreeNode;
-import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectSeriesMetric;
-import com.futuredyme.Data.Domain.EducationScheduling.Cycle.Metrics.WorkProjectSeriesNodeLink;
-import com.futuredyme.Data.Domain.EducationScheduling.BuildManager.BuildTimetableFromDatabase;
-import com.futuredyme.Data.Generic.Time.CycleSubspan;
-import com.futuredyme.Data.Generic.Time.CycleSubspanGroup;
-import com.futuredyme.Data.Generic.Time.CycleSubspanJoin;
-import com.futuredyme.Data.Generic.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.ServiceLayers.Dto.Bespoke.*;
-import com.futuredyme.ServiceLayers.Dto.Generic.Secondary.BuildMetricDto;
-import com.futuredyme.ServiceLayers.Dto.Generic.Secondary.QueueTreeNodeDto;
+import com.futuredyme.Entities.Metrics.BuildMetric;
+import com.futuredyme.Entities.Metrics.QueueTreeNode;
+import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric;
+import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
+import com.futuredyme.EducationScheduling.BuildManager.BuildTimetableFromDatabase;
+import com.futuredyme.Entities.Time.CycleSubspan;
+import com.futuredyme.Entities.Time.CycleSubspanGroup;
+import com.futuredyme.Entities.Time.CycleSubspanJoin;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
+import com.futuredyme.Dto.Bespoke.*;
+import com.futuredyme.Dto.Generic.Secondary.BuildMetricDto;
+import com.futuredyme.Dto.Generic.Secondary.QueueTreeNodeDto;
 import com.futuredyme.ServiceLayers.Hibernate.Find;
-import com.futuredyme.ServiceLayers.Dto.Generic.Utility.NameIdStringTuple;
-import com.futuredyme.ServiceLayers.Dto.Generic.Utility.NamedNumberRecord;
+import com.futuredyme.Dto.Generic.Utility.NameIdStringTuple;
+import com.futuredyme.Dto.Generic.Utility.NamedNumberRecord;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.graph.GraphSemantic;
