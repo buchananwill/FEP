@@ -13,6 +13,7 @@ import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.ServiceLayers.Hibernate.Find;
 import com.futuredyme.ServiceLayers.Services.Academic.StudentService;
 import org.hibernate.Session;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.function.Function;
@@ -26,9 +27,7 @@ public class ElectiveCarouselOptimisation {
                 .map(ElectiveCarouselOptimisation::convertElectiveRankingToCourseList)
                 .toList();
 
-        Map<WorkProjectSeriesSchema, CarouselElement<WorkProjectSeriesSchema>> courseCarouselElementMap = new HashMap<>();
-        Set<WorkProjectSeriesSchema> uniqueValues = new HashSet<>(carouselGroup.getCarouselGroupOptions().stream().map(CarouselGroupOption::getWorkProjectSeriesSchema).toList());
-        uniqueValues.forEach(course -> courseCarouselElementMap.put(course, new CarouselElement<>(course)));
+        Map<WorkProjectSeriesSchema, CarouselElement<WorkProjectSeriesSchema>> courseCarouselElementMap = getWorkProjectSeriesSchemaCarouselElementMap(carouselGroup);
 //        for (List<WorkProjectSeriesSchema> workProjectSeriesSchemas : courseElectiveList) {
 //            for (WorkProjectSeriesSchema course : workProjectSeriesSchemas) {
 //                if (course == null) {
@@ -46,15 +45,28 @@ public class ElectiveCarouselOptimisation {
         List<LinkedHashSet<CarouselElement<WorkProjectSeriesSchema>>> carouselElementSetList = courseElectiveList.stream().map(courses -> courses.stream().map(courseCarouselElementMap::get).collect(Collectors.toCollection(LinkedHashSet::new))).toList();
 
         Set<CarouselElement<WorkProjectSeriesSchema>> carouselElements = new HashSet<>(courseCarouselElementMap.values());
-        Map<CarouselElement<WorkProjectSeriesSchema>, Integer> carouselElementIntegerMap = carouselElements.stream().collect(Collectors.toMap(
-                Function.identity(),
-                cElement -> Math.round(cElement.getMappedElement().getUserToProviderRatio())
-        ));
+        Map<CarouselElement<WorkProjectSeriesSchema>, Integer> carouselElementIntegerMap = getSplitPointMap(carouselElements);
 
 
         return new GraphAffinityCarouselMatrix<>(carouselElements, carouselGroup.getCarousels().size(), carouselElementSetList, carouselElementIntegerMap);
 
 //        return new GraphAffinityCarouselMatrix<>(carouselElements, numberOfCarousels, carouselElementSetList, carouselElementIntegerMap);
+    }
+
+    @NotNull
+    public static Map<WorkProjectSeriesSchema, CarouselElement<WorkProjectSeriesSchema>> getWorkProjectSeriesSchemaCarouselElementMap(CarouselGroup carouselGroup) {
+        Map<WorkProjectSeriesSchema, CarouselElement<WorkProjectSeriesSchema>> courseCarouselElementMap = new HashMap<>();
+        Set<WorkProjectSeriesSchema> uniqueValues = new HashSet<>(carouselGroup.getCarouselGroupOptions().stream().map(CarouselGroupOption::getWorkProjectSeriesSchema).toList());
+        uniqueValues.forEach(course -> courseCarouselElementMap.put(course, new CarouselElement<>(course)));
+        return courseCarouselElementMap;
+    }
+
+    @NotNull
+    public static Map<CarouselElement<WorkProjectSeriesSchema>, Integer> getSplitPointMap(Set<CarouselElement<WorkProjectSeriesSchema>> carouselElements) {
+        return carouselElements.stream().collect(Collectors.toMap(
+                Function.identity(),
+                cElement -> Math.round(cElement.getMappedElement().getUserToProviderRatio())
+        ));
     }
 
     private static List<WorkProjectSeriesSchema> convertElectiveRankingToCourseList(CarouselOrder carouselOrder) {

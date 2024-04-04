@@ -27,10 +27,10 @@ public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderR
 
 
     @OneToMany(mappedBy = "parent")
-    @OrderBy(value = "depth asc")
+    @OrderBy(value = "closureAttributes.depth asc")
     private List<ProviderRoleTypeClosure> closuresAsParent = new ArrayList<>();
     @OneToMany(mappedBy = "child")
-    @OrderBy(value = "depth asc")
+    @OrderBy(value = "closureAttributes.depth asc")
     private List<ProviderRoleTypeClosure> closuresAsChild = new ArrayList<>();
 
     @OneToMany(mappedBy = "providerRoleType", cascade = CascadeType.ALL, orphanRemoval = true)

@@ -49,15 +49,15 @@ public class MasterInitializer {
 
     @PostConstruct
     public void init() {
-        this.initializeTypes.run();
-        runInit(this.initializeServiceCategoryLabels);
-        runInit(this.initializeWorkTaskTypes);
-        this.juddCoursePresets.run();
-        this.juddTimetableConstants.run();
-        this.juddTeachersGenerator.run();
-        this.juddVenueAssetCreation.run();
-        this.juddStudentsGenerator.run();
-        runInit(this.hierarchyTestGenerator);
+        this.initializeTypes.run(); // 1
+        runInit(this.initializeServiceCategoryLabels); // 2
+        runInit(this.initializeWorkTaskTypes); // 3
+        this.juddCoursePresets.run(); // 4
+        this.juddTimetableConstants.run(); // 5
+        this.juddTeachersGenerator.run(); // 6
+        this.juddVenueAssetCreation.run(); // 7
+        this.juddStudentsGenerator.run(); // 9
+        runInit(this.hierarchyTestGenerator); // 8
     }
 
     public void runInit(Consumer<Session> initConsumer) {

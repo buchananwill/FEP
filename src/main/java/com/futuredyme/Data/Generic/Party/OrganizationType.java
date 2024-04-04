@@ -97,10 +97,6 @@ public class OrganizationType implements
         return entities;
     }
 
-    public void setEntities(Set<Organization> entities) {
-        this.entities = entities;
-    }
-
     public Long getId() {
         return id;
     }
@@ -119,6 +115,7 @@ public class OrganizationType implements
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof OrganizationType that)) return false;
+        if (id != null && that.getId() != null) return id.equals(that.getId());
         return Objects.equals(name, that.getName());
     }
 

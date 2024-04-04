@@ -1,18 +1,24 @@
 package com.futuredyme.ServiceLayers.Services.Academic;
 
+import com.futuredyme.Data.Domain.EducationScheduling.Carousel.Matrix.CarouselElement;
+import com.futuredyme.Data.Domain.EducationScheduling.Carousel.Matrix.GraphAffinityCarouselMatrix;
+import com.futuredyme.Data.Domain.EducationScheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
 import com.futuredyme.ServiceLayers.Dto.Academic.CarouselGroupDto;
 import com.futuredyme.Data.Generic.CarouselScheduling.*;
 import com.futuredyme.Data.Generic.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Data.Generic.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.Dto.Academic.*;
 import com.futuredyme.ServiceLayers.Hibernate.Find;
+import com.futuredyme.ServiceLayers.Repositories.CarouselOrderItemRepository;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.hibernate.graph.GraphSemantic;
 import org.hibernate.graph.RootGraph;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.function.Function;
@@ -23,8 +29,13 @@ public class ElectiveService {
 
     private final SessionFactory sessionFactory;
 
-    public ElectiveService(SessionFactory sessionFactory) {
+    private final CarouselOrderItemRepository carouselOrderItemRepository;
+
+
+
+    public ElectiveService(SessionFactory sessionFactory, CarouselOrderItemRepository carouselOrderItemRepository) {
         this.sessionFactory = sessionFactory;
+        this.carouselOrderItemRepository = carouselOrderItemRepository;
     }
 
     public YearGroupWithElectivesDTO getYearGroupWithElectives(String carouselGroupId) {
@@ -270,5 +281,22 @@ public class ElectiveService {
             allCarouselGroups.stream().map(carouselGroup -> new CarouselGroupDto(carouselGroup.getId(), carouselGroup.getName())).forEach(responseList::add);
         }
         return responseList;
+    }
+
+    @Transactional
+    public ResponseEntity<List<List<Integer>>> getCoAppearanceMatrix(Integer levelOrdinal) {
+        List<CarouselOrderItem> byWorkProjectSeriesSchemaWorkTaskTypeKnowledgeLevelLevelOrdinal = carouselOrderItemRepository.findByWorkProjectSeriesSchema_WorkTaskType_KnowledgeLevel_LevelOrdinal(levelOrdinal);
+        Map<Long, List<CarouselOrderItem>> collect = byWorkProjectSeriesSchemaWorkTaskTypeKnowledgeLevelLevelOrdinal.stream().collect(Collectors.groupingBy(carouselOrderItem -> carouselOrderItem.getCarouselOrder().getUserPartyRole().getId()));
+        List<Set<CarouselOrderItem>> list = collect.values().stream().map(HashSet::new).map(set -> set.stream().filter(CarouselOrderItem::isActive).collect(Collectors.toSet())).toList();
+        CarouselGroup carouselGroup = list.stream().flatMap(Set::stream).map(CarouselOrderItem::getAssignedCarousel).filter(Objects::nonNull).map(Carousel::getCarouselGroup).findFirst().orElse(null);
+               if (carouselGroup == null) return ResponseEntity.notFound().build();
+        int numberOfCarousels = carouselGroup.getCarousels().size();
+        Map<WorkProjectSeriesSchema, CarouselElement<WorkProjectSeriesSchema>> elementMap = ElectiveCarouselOptimisation.getWorkProjectSeriesSchemaCarouselElementMap(carouselGroup);
+        List<Set<CarouselElement<WorkProjectSeriesSchema>>> elementSetList = list.stream().map(set -> set.stream().map(carouselOrderItem -> elementMap.get(carouselOrderItem.getWorkProjectSeriesSchema())).collect(Collectors.toSet())).toList();
+        Map<CarouselElement<WorkProjectSeriesSchema>, Integer> splitPointMap = ElectiveCarouselOptimisation.getSplitPointMap(new HashSet<>(elementMap.values()));
+        GraphAffinityCarouselMatrix<WorkProjectSeriesSchema> workProjectSeriesSchemaGraphAffinityCarouselMatrix = new GraphAffinityCarouselMatrix<>(new HashSet<>(elementMap.values()), numberOfCarousels, elementSetList, splitPointMap);
+        List<List<Integer>> coAppearanceCountMatrix = workProjectSeriesSchemaGraphAffinityCarouselMatrix.getCoAppearanceCountMatrix();
+
+        return ResponseEntity.ok(coAppearanceCountMatrix);
     }
 }

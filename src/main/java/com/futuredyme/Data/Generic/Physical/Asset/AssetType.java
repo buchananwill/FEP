@@ -25,8 +25,8 @@ public class AssetType implements ClosureNode<AssetType, AssetTypeClosure>, Type
     @GeneratedValue
     private Long id;
 
-    @Column(name = "name")
-    private String name = "";
+    @Column(name = "name", unique = true)
+    private String name;
 
     @Column(name = "is_moveable")
     private boolean isMoveable = true;

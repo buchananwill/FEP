@@ -1,5 +1,8 @@
 package com.futuredyme.Data.Domain.EducationScheduling.Carousel.Matrix;
 
+import com.futuredyme.Algorithms.HungarianAuction.Combinatorials.IterativeNumericalCombinatorial;
+import com.futuredyme.DataStructures.BiMap;
+
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
@@ -30,6 +33,8 @@ public class GraphAffinityCarouselMatrix<T> extends AbstractCarouselMatrix<T> {
         Map<CarouselElement<T>, AtomicInteger> elementAtomicIntegerMap = getItemCountMap();
 
         Map<CarouselElement<T>, Set<CarouselElement<T>>> connectionDiversityMap = getConnectionDiversityMap();
+
+
         // Create a treeset with a custom comparator
         Set<CarouselElement<T>> queueTreeSet =
                 new TreeSet<>((e1, e2) -> {
@@ -61,6 +66,9 @@ public class GraphAffinityCarouselMatrix<T> extends AbstractCarouselMatrix<T> {
     }
 
 
+    /**
+     * For each element, builds the set of elements it appears within in an elective preference set at least one time.
+     * */
     private Map<CarouselElement<T>, Set<CarouselElement<T>>> getConnectionDiversityMap() {
         if (connectionDiversityMap.isEmpty()) {
             List<Set<CarouselElement<T>>> electivePreferences = getElectivePreferences();
@@ -137,4 +145,31 @@ public class GraphAffinityCarouselMatrix<T> extends AbstractCarouselMatrix<T> {
     }
 
 
+    public List<List<Integer>> getCoAppearanceCountMatrix() {
+        List<List<Integer>> responseList = new ArrayList<>();
+        BiMap<CarouselElement<T>, CarouselElement<T>, AtomicInteger> coAppearanceCountMap1 = getCoAppearanceCountMap();
+        List<CarouselElement<T>> carouselElements = new ArrayList<>(getElectives());
+        int[][] arrayArray = new int[carouselElements.size()][carouselElements.size()];
+        for (int i = 0; i < carouselElements.size(); i++) {
+            responseList.add(new ArrayList<>());
+        }
+        IterativeNumericalCombinatorial iterativeNumericalCombinatorial = new IterativeNumericalCombinatorial(carouselElements.size(), 2);
+        while (iterativeNumericalCombinatorial.hasNext()) {
+            int[] next = iterativeNumericalCombinatorial.getNext();
+            int index1 = next[0];
+            int index2 = next[1];
+            CarouselElement<T> tCarouselElement1 = carouselElements.get(index1);
+            CarouselElement<T> tCarouselElement2 = carouselElements.get(index2);
+            Integer rowColumnValue = Optional.ofNullable(coAppearanceCountMap1.get(tCarouselElement1, tCarouselElement2)).map(AtomicInteger::get).orElse(0);
+            arrayArray[index1][index2] = rowColumnValue;
+            arrayArray[index2][index1] = rowColumnValue;
+        }
+        for (int i = 0; i < responseList.size(); i++) {
+            List<Integer> integerList = responseList.get(i);
+            for (int j = 0; j < responseList.size(); j++) {
+                integerList.add(arrayArray[i][j]);
+            }
+        }
+        return responseList;
+    }
 }

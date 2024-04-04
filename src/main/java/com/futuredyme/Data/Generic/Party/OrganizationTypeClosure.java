@@ -6,19 +6,21 @@ import jakarta.persistence.*;
 import java.util.List;
 
 @Entity
-@Table(name = "organization_type_closure")
+@Table(name = "organization_type_closure", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_organization_type_closure", columnNames = {"parent_id", "child_id"})
+})
 public class OrganizationTypeClosure implements Closure<OrganizationType, OrganizationTypeClosure> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
     private Long id;
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
-    @JoinColumn(name = "organization_type_id", nullable = false)
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "parent_id", nullable = false)
     private OrganizationType parent;
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    @JoinColumn(name = "child_id")
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "child_id", nullable = false)
     private OrganizationType child;
 
     @Column(name = "depth", nullable = false)

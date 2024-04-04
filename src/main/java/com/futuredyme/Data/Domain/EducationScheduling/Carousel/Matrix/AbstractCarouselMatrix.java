@@ -1,8 +1,10 @@
 package com.futuredyme.Data.Domain.EducationScheduling.Carousel.Matrix;
 
+import com.futuredyme.Algorithms.HungarianAuction.Combinatorials.IterativeNumericalCombinatorial;
+import com.futuredyme.DataStructures.BiMap;
+import com.futuredyme.DataStructures.HashBiMap;
 import org.jetbrains.annotations.NotNull;
 
-import java.lang.reflect.Constructor;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
@@ -11,7 +13,9 @@ public abstract class AbstractCarouselMatrix<T> implements CarouselMatrix<T> {
     protected static final int CORNER_CONSTANT = 1;
     protected static final int AVOID_ARRAY_OUT_OF_BOUNDS = 1;
     protected final int carouselColumns;
-    protected final Integer[][] matrix;
+    protected final Integer[][] carouselPlacementMatrix;
+
+    protected final BiMap<CarouselElement<T>, CarouselElement<T>, AtomicInteger> coAppearanceCountMap;
     protected final Map<Integer, CarouselElement<T>> hashToElementMap = new HashMap<>();
     protected final Map<Set<CarouselElement<T>>, List<CarouselElement<T>>> carouselSequenceMap = new HashMap<>();
     private final Set<CarouselElement<T>> electives;
@@ -49,7 +53,8 @@ public abstract class AbstractCarouselMatrix<T> implements CarouselMatrix<T> {
         this.electives = electives;
         this.carouselColumns = numberOfCarousels;
         this.electivePreferences = List.copyOf(electivePreferences);
-        this.matrix = initializeMatrix();
+        this.carouselPlacementMatrix = initializeMatrix();
+        coAppearanceCountMap = new HashBiMap<>();
     }
 
 
@@ -67,6 +72,9 @@ public abstract class AbstractCarouselMatrix<T> implements CarouselMatrix<T> {
         return electives;
     }
 
+    /**
+     * Counts how many times each CarouselElement occurs across all electivePreferences.
+     * */
     @NotNull
     protected Map<CarouselElement<T>, AtomicInteger> getItemCountMap() {
         Map<CarouselElement<T>, AtomicInteger> itemCountMap = new HashMap<>();
@@ -87,7 +95,7 @@ public abstract class AbstractCarouselMatrix<T> implements CarouselMatrix<T> {
 
         Queue<CarouselElement<T>> electiveQueue = getElectiveQueue();
 
-        fillMatrixFromQueue(matrix, electiveQueue);
+        fillMatrixFromQueue(carouselPlacementMatrix, electiveQueue);
 
 //    Check if every combination exists in the matrix using Cartesian products
         Set<Set<CarouselElement<T>>> uniqueElectiveCombinationChoices = new HashSet<>(electivePreferences);
@@ -177,7 +185,7 @@ public abstract class AbstractCarouselMatrix<T> implements CarouselMatrix<T> {
         // Sanity check:
         for (int i = 0; i < totalRows; i++) {
             for (int j = 0; j < carouselColumns; j++) {
-                if (matrix[i][j] == null) {
+                if (carouselPlacementMatrix[i][j] == null) {
                     throw new IllegalStateException("Incomplete matrix error!");
                 }
             }
@@ -202,8 +210,8 @@ public abstract class AbstractCarouselMatrix<T> implements CarouselMatrix<T> {
         List<CarouselElement<T>> nextCarouselSequence = new ArrayList<>();
         HashSet<CarouselElement<T>> setCopy = new HashSet<>(nextSet);
         for (int column = 0; column < nextSet.size(); column++) {
-            for (int row = 0; row < matrix.length; row++) {
-                int hashcode = matrix[row][column];
+            for (int row = 0; row < carouselPlacementMatrix.length; row++) {
+                int hashcode = carouselPlacementMatrix[row][column];
                 CarouselElement<T> currentElement = hashToElementMap.get(hashcode);
                 if (setCopy.contains(currentElement)) {
                     nextRowList.add(row);
@@ -236,14 +244,31 @@ public abstract class AbstractCarouselMatrix<T> implements CarouselMatrix<T> {
         List<List<CarouselElement<T>>> listOfGroupings = new ArrayList<>();
         for (int column = 0; column < carouselColumns; column++) {
             List<CarouselElement<T>> nextSet = new ArrayList<>();
-            for (int row = 0; row < matrix.length; row++) {
-                int hashcode = matrix[row][column];
+            for (int row = 0; row < carouselPlacementMatrix.length; row++) {
+                int hashcode = carouselPlacementMatrix[row][column];
                 CarouselElement<T> tCarouselElement = hashToElementMap.get(hashcode);
                 nextSet.add(tCarouselElement);
             }
             listOfGroupings.add(nextSet);
         }
         return listOfGroupings;
+    }
+
+    public BiMap<CarouselElement<T>, CarouselElement<T>, AtomicInteger> getCoAppearanceCountMap() {
+        if (coAppearanceCountMap.isReallyEmpty()) {
+            for (Set<CarouselElement<T>> electivePreference : electivePreferences) {
+                List<CarouselElement<T>> carouselElements = new ArrayList<>(electivePreference);
+                IterativeNumericalCombinatorial iterativeNumericalCombinatorial = new IterativeNumericalCombinatorial(carouselElements.size(), 2);
+                while (iterativeNumericalCombinatorial.hasNext()) {
+                    int[] next = iterativeNumericalCombinatorial.getNext();
+                    CarouselElement<T> tCarouselElement1 = carouselElements.get(next[0]);
+                    CarouselElement<T> tCarouselElement2 = carouselElements.get(next[1]);
+                    coAppearanceCountMap.computeIfAbsent(tCarouselElement1, tCarouselElement2, key -> new AtomicInteger(0)).incrementAndGet();
+                    coAppearanceCountMap.computeIfAbsent(tCarouselElement2, tCarouselElement1, key -> new AtomicInteger(0)).incrementAndGet();
+                }
+            }
+        }
+        return coAppearanceCountMap;
     }
 
 

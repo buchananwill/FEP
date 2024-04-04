@@ -7,6 +7,7 @@ import com.futuredyme.ServiceLayers.Services.Academic.*;
 import com.futuredyme.ServiceLayers.Services.Generic.AuthenticationService;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -74,6 +75,11 @@ public class RestController {
     public List<ElectivePreferenceDTO> putUpdatedCarouselAssignments(@RequestBody List<ElectivePreferenceDTO> updatedCarouselAssignments) {
         return electiveService.putCarouselAssignments(updatedCarouselAssignments);
 
+    }
+
+    @GetMapping("/electives/coAppearanceMatrix")
+    public ResponseEntity<List<List<Integer>>> getCoAppearanceMatrix(@RequestParam Integer yearGroupCohort) {
+        return electiveService.getCoAppearanceMatrix(yearGroupCohort);
     }
 
 

@@ -71,28 +71,6 @@ public class JuddTeachersGenerator {
             transaction.commit();
         }
 
-        // Legacy code generating the suitability rating cross-product.
-//        try (Session session = sessionFactory.openSession()) {
-//            Transaction transaction = session.beginTransaction();
-//
-//            List<ProviderRoleTypeWorkTaskTypeSuitability> competencies = new ArrayList<>();
-//            List<WorkTaskType> allWorkTaskTypes = Find.findAllWorkTaskTypes(session);
-//            List<ProviderRole> fromProviderRolePr = session.createSelectionQuery("from ProviderRole pr", ProviderRole.class).getResultList();
-//            for (ProviderRole providerRole : fromProviderRolePr) {
-//                Party party = providerRole.getParty();
-//                Set<WorkTaskType> workTaskTypes = new HashSet<>(party.getWorkTaskTypeProviderRoleTypeSuitabilities().stream().map(ProviderRoleTypeWorkTaskTypeSuitability::getWorkTaskType).toList());
-//                for (WorkTaskType workTaskType : allWorkTaskTypes) {
-//                    if (!workTaskTypes.contains(workTaskType)) {
-//                        ProviderRoleTypeWorkTaskTypeSuitability providerRoleTypeWorkTaskTypeSuitability = new ProviderRoleTypeWorkTaskTypeSuitability(party, teacher, workTaskType);
-//                        providerRoleTypeWorkTaskTypeSuitability.setRating(0F);
-//                        competencies.add(providerRoleTypeWorkTaskTypeSuitability);
-//                    }
-//                }
-//            }
-//            competencies.forEach(session::persist);
-//            session.flush();
-//            transaction.commit();
-//        }
 
         try (Session session = sessionFactory.openSession()) {
             Transaction transaction = session.beginTransaction();

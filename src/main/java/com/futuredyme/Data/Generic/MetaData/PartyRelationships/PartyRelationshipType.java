@@ -9,11 +9,13 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 @Entity
-@Table(name = "party_relationship_type")
+@Table(name = "party_relationship_type", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_party_relationship_type_name", columnNames = {"name"})
+})
 public class PartyRelationshipType implements TypeFor<PartyRelationship, PartyRelationshipType> {
 
-    @Column(unique = true)
-    private String name = "";
+    @Column(nullable = false)
+    private String name;
     @OneToMany(mappedBy = "type", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private Collection<PartyRelationship> entities = new HashSet<>();
 
@@ -28,19 +30,19 @@ public class PartyRelationshipType implements TypeFor<PartyRelationship, PartyRe
     @Column(name = "hierarchical", nullable = false)
     private Boolean hierarchical = false;
 
+    protected PartyRelationshipType() {
+    }
+
+    public PartyRelationshipType(String name) {
+        this.name = name;
+    }
+
     public Boolean getHierarchical() {
         return hierarchical;
     }
 
     public void setHierarchical(Boolean hierarchical) {
         this.hierarchical = hierarchical;
-    }
-
-    public PartyRelationshipType() {
-    }
-
-    public PartyRelationshipType(String name) {
-        this.name = name;
     }
 
     @Override
@@ -70,18 +72,14 @@ public class PartyRelationshipType implements TypeFor<PartyRelationship, PartyRe
         return id;
     }
 
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-
-    }
-
     @PrePersist
     public void setGenericName() {
         if (name.isEmpty()) name = "unnamed entity type";
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(name);
     }
 
     @Override
@@ -91,9 +89,13 @@ public class PartyRelationshipType implements TypeFor<PartyRelationship, PartyRe
         return Objects.equals(name, that.getName());
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(name);
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+
     }
 
     @Override
