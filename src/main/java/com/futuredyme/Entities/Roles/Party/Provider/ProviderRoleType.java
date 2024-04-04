@@ -1,5 +1,7 @@
 package com.futuredyme.Entities.Roles.Party.Provider;
 
+import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.TypeFor;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
@@ -12,7 +14,7 @@ import java.util.*;
 @Entity
 @Table(name = "provider_role_type")
 @Audited
-public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderRoleTypeClosure>, TypeFor<ProviderRole, ProviderRoleType> {
+public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderRoleTypeClosure>, TypeFor<ProviderRole, ProviderRoleType>, SelfSerializing<ProviderRole, ProviderRoleTypeDto, Long> {
 
     @Transient
     private final ClosureManager<ProviderRoleType, ProviderRoleTypeClosure> closureManager = new ClosureManager<>(this, ProviderRoleTypeClosure::new);
@@ -129,5 +131,10 @@ public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderR
 
     public void setEntities(Collection<ProviderRole> entities) {
         this.entities = entities;
+    }
+
+    @Override
+    public ProviderRoleTypeDto convertToDto() {
+        return new ProviderRoleTypeDto(getName(), getId());
     }
 }

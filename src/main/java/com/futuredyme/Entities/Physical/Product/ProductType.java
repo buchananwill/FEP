@@ -1,7 +1,9 @@
 package com.futuredyme.Entities.Physical.Product;
 
+import com.futuredyme.Dto.Generic.Types.ProductTypeDto;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.Nameable;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.TypeFor;
 import jakarta.persistence.*;
 import org.hibernate.annotations.NaturalId;
@@ -14,7 +16,7 @@ import java.util.Collection;
  * */
 @Entity
 @Table(name = "product_type")
-public class ProductType implements Nameable, LongIdentifiable, TypeFor<Product, ProductType> {
+public class ProductType implements Nameable, LongIdentifiable, TypeFor<Product, ProductType>, SelfSerializing<ProductType, ProductTypeDto, Long> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -55,5 +57,10 @@ public class ProductType implements Nameable, LongIdentifiable, TypeFor<Product,
 
     public void setEntities(Collection<Product> entities) {
         this.entities = entities;
+    }
+
+    @Override
+    public ProductTypeDto convertToDto() {
+        return new ProductTypeDto(getId(), getName());
     }
 }

@@ -1,5 +1,7 @@
 package com.futuredyme.Entities.Physical.Asset;
 
+import com.futuredyme.Dto.Generic.Types.AssetTypeDto;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.TypeFor;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
@@ -16,7 +18,7 @@ import java.util.*;
         @UniqueConstraint(columnNames = {"name", "is_moveable"})
 })
 @Audited
-public class AssetType implements ClosureNode<AssetType, AssetTypeClosure>, TypeFor<Asset, AssetType> {
+public class AssetType implements ClosureNode<AssetType, AssetTypeClosure>, TypeFor<Asset, AssetType>, SelfSerializing<AssetType, AssetTypeDto, Long> {
 
     @Transient
     private final ClosureManager<AssetType, AssetTypeClosure> closureManager = new ClosureManager<>(this, AssetTypeClosure::new);
@@ -156,4 +158,8 @@ public class AssetType implements ClosureNode<AssetType, AssetTypeClosure>, Type
         return entities;
     }
 
+    @Override
+    public AssetTypeDto convertToDto() {
+        return new AssetTypeDto(getId(), getName(), getMoveable());
+    }
 }

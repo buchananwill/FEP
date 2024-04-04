@@ -1,5 +1,7 @@
 package com.futuredyme.Entities.Roles.Party.UserRole;
 
+import com.futuredyme.Dto.Generic.Types.UserRoleTypeDto;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.TypeFor;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
@@ -13,7 +15,7 @@ import java.util.List;
 @Entity
 @Table(name = "user_role_type")
 @Audited
-public class UserRoleType implements TypeFor<UserRole, UserRoleType>, ClosureNode<UserRoleType, UserRoleTypeClosure> {
+public class UserRoleType implements TypeFor<UserRole, UserRoleType>, ClosureNode<UserRoleType, UserRoleTypeClosure>, SelfSerializing<UserRoleType, UserRoleTypeDto, Long> {
     @Transient
     private final ClosureManager<UserRoleType, UserRoleTypeClosure> closureManager = new ClosureManager<>(this, UserRoleTypeClosure::new);
     @Id
@@ -92,5 +94,10 @@ public class UserRoleType implements TypeFor<UserRole, UserRoleType>, ClosureNod
 
     public void setUserRole(Collection<UserRole> userRole) {
         this.userRole = userRole;
+    }
+
+    @Override
+    public UserRoleTypeDto convertToDto() {
+        return new UserRoleTypeDto(getId(), getName());
     }
 }

@@ -1,7 +1,9 @@
 package com.futuredyme.Entities.Party.Graph;
 
 
+import com.futuredyme.Dto.Generic.Types.PartyNodeRelationshipTypeDto;
 import com.futuredyme.Entities.Closures.ClosureNode;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.TypeFor;
 import jakarta.persistence.*;
 
@@ -13,7 +15,7 @@ import java.util.Set;
 @Table(name = "party_relationship_type", uniqueConstraints = {
         @UniqueConstraint(name = "uc_party_relationship_type_name", columnNames = {"name"})
 })
-public class PartyNodeRelationshipType implements TypeFor<PartyNodeRelationship, PartyNodeRelationshipType>{
+public class PartyNodeRelationshipType implements TypeFor<PartyNodeRelationship, PartyNodeRelationshipType>, SelfSerializing<PartyNodeRelationshipType, PartyNodeRelationshipTypeDto, Long> {
 
     @Column(nullable = false)
     private String name;
@@ -104,5 +106,10 @@ public class PartyNodeRelationshipType implements TypeFor<PartyNodeRelationship,
         return "DirectionalRelationshipType{" +
                 "'" + name + '\'' +
                 '}';
+    }
+
+    @Override
+    public PartyNodeRelationshipTypeDto convertToDto() {
+        return new PartyNodeRelationshipTypeDto(getId(), getName(), getHierarchical());
     }
 }

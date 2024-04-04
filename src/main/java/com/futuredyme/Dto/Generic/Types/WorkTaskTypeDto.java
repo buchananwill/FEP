@@ -1,6 +1,7 @@
 package com.futuredyme.Dto.Generic.Types;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
@@ -16,7 +17,7 @@ import java.util.Optional;
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 @GenerateZodSchema
-public final class WorkTaskTypeDto implements Serializable, DtoWrapper<WorkTaskType, WorkTaskTypeDto, Long> {
+public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType, WorkTaskTypeDto> {
     @Serial
     private static final long serialVersionUID = 0L;
     private final String name;
