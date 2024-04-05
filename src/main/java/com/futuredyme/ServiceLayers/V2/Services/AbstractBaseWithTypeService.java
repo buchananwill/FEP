@@ -20,16 +20,16 @@ public abstract class AbstractBaseWithTypeService<
         DtoForType extends TypeDto<TypeForEntity, DtoForType>
         > extends AbstractBaseService<Entity, Dto, IdClass> implements BaseWithTypeService<Entity, Dto, IdClass, TypeForEntity, DtoForType> {
 
-    abstract TypeService<Entity, TypeForEntity, DtoForType> getTypeService();
+    protected abstract TypeService<Entity, TypeForEntity, DtoForType> getTypeService();
 
-    abstract BiFunction<TypeForEntity, Dto, Entity> getCreateEntityWithTypeAndDtoFunction();
+    protected abstract BiFunction<TypeForEntity, Dto, Entity> getCreateEntityWithTypeAndDtoFunction();
 
-    abstract Function<Dto, DtoForType> getTypeDtoFromDtoExtractor();
+    protected abstract Function<Dto, DtoForType> getTypeDtoFromDtoExtractor();
 
-    abstract PatchFromDto<Entity, Dto> getPatchWithoutType();
+    protected abstract PatchFromDto<Entity, Dto> getPatchWithoutType();
 
     @Override
-    Function<Dto, Entity> getEntityCreationFunction() {
+    protected Function<Dto, Entity> getEntityCreationFunction() {
         Function<Dto, DtoForType> typeIdFromDtoExtractor = getTypeDtoFromDtoExtractor();
         return (dto) -> {
             DtoForType dtoForType = typeIdFromDtoExtractor.apply(dto);

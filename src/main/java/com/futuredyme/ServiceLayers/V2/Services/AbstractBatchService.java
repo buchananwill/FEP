@@ -33,7 +33,7 @@ public abstract class AbstractBatchService<Entity extends SelfSerializing<Entity
         return getAbstractBaseService().getRepository().saveAll(list);
     }
 
-    abstract AbstractBaseService<Entity, Dto, IdClass> getAbstractBaseService();
+    protected abstract AbstractBaseService<Entity, Dto, IdClass> getAbstractBaseService();
 
     @Transactional
     @Override

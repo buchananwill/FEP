@@ -1,9 +1,12 @@
-package com.futuredyme.ServiceLayers.V2.Services;
+package com.futuredyme.ServiceLayers.V2.Services.Organization;
 
 import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.Entities.Party.Organization.OrganizationTypeClosure;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationTypeClosureRepository;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractGraphService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 

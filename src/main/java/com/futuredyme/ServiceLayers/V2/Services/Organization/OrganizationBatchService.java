@@ -1,9 +1,13 @@
-package com.futuredyme.ServiceLayers.V2.Services;
+package com.futuredyme.ServiceLayers.V2.Services.Organization;
 
 import com.futuredyme.Dto.Generic.Primary.OrganizationDto;
 import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchWithTypeService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 
@@ -29,32 +33,29 @@ public class OrganizationBatchService extends AbstractBatchWithTypeService<
     }
 
     @Override
-    AbstractBaseWithTypeService<Organization, OrganizationDto, Long, OrganizationType, OrganizationTypeDto> getBaseWithTypeService() {
+    protected AbstractBaseWithTypeService<Organization, OrganizationDto, Long, OrganizationType, OrganizationTypeDto> getBaseWithTypeService() {
         return organizationService;
     }
 
     @Override
-    AbstractBatchService<OrganizationType, OrganizationTypeDto, Long> getBatchServiceForType() {
+    protected AbstractBatchService<OrganizationType, OrganizationTypeDto, Long> getBatchServiceForType() {
         return organizationTypeBatchService;
     }
 
-    @Override
-    JpaRepository<OrganizationType, Long> getTypeRepository() {
-        return organizationTypeBatchService.getAbstractBaseService().getRepository();
-    }
+    
 
     @Override
-    Function<OrganizationDto, OrganizationTypeDto> getTypeDtoAccessor() {
+    protected Function<OrganizationDto, OrganizationTypeDto> getTypeDtoAccessor() {
         return OrganizationDto::getType;
     }
 
     @Override
-    BiConsumer<Organization, OrganizationType> getEntityTypeSetter() {
+    protected BiConsumer<Organization, OrganizationType> getEntityTypeSetter() {
         return (Organization::setType);
     }
 
     @Override
-    AbstractBaseService<Organization, OrganizationDto, Long> getAbstractBaseService() {
+    protected AbstractBaseService<Organization, OrganizationDto, Long> getAbstractBaseService() {
         return organizationService;
     }
 

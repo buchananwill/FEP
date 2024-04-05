@@ -47,7 +47,7 @@ public class IntersectionCollectionHandler<
     }
 
 
-    public List<DtoForCollection> putCollections(List<DtoForCollection> dtoList, BiConsumer<CollectionEntity, DtoForCollection> collectionPatchingFunction) {
+    public List<DtoForCollection> putCollections(List<DtoForCollection> dtoList, PatchFromDto<CollectionEntity, DtoForCollection> collectionPatchingFunction) {
         List<CollectionIdType> ids = MappingFunctions.getIds(dtoList);
         List<CollectionEntity> allById = collectionJpaRepository.findAllById(ids);
         Map<ReferencedIdType, EntityReferencedByItem> idToSchemaMap = getIdToElementMap(dtoList);
@@ -74,7 +74,7 @@ public class IntersectionCollectionHandler<
                     intersectionItems.add(collectionElementItemMapper.apply(collectionEntity, idToSchemaMap.get(elementId)));
                 }
             }
-            collectionPatchingFunction.accept(collectionEntity, collectionDto);
+            collectionPatchingFunction.apply(collectionEntity, collectionDto);
 
         }
         itemJpaRepository.deleteAll(deletionSet);

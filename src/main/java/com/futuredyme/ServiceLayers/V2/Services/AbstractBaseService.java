@@ -16,15 +16,15 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
         Dto extends DtoWrapper<Entity, Dto, IdClass>,
         IdClass> implements BaseService<Entity, Dto, IdClass> {
 
-        abstract JpaRepository<Entity, IdClass> getRepository();
+    protected abstract Function<Dto, Entity> getEntityCreationFunction();
 
-        abstract Function<Dto, Entity> getEntityCreationFunction();
+    protected abstract PatchFromDto<Entity, Dto> getPatchingFunction();
 
-        abstract PatchFromDto<Entity, Dto> getPatchingFunction();
+    protected Function<Entity, Entity> getCurriedPatchingFunction(Dto dto) {
+        return entity -> getPatchingFunction().apply(entity, dto);
+    }
 
-        protected Function<Entity, Entity> getCurriedPatchingFunction(Dto dto) {
-            return entity -> getPatchingFunction().apply(entity, dto);
-        }
+    protected abstract JpaRepository<Entity, IdClass> getRepository();
 
     @Override
     public Dto getDtoById(IdClass id) {

@@ -5,7 +5,7 @@ import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Interfaces.GraphService;
-import com.futuredyme.ServiceLayers.V2.Services.OrganizationGraphService;
+import com.futuredyme.ServiceLayers.V2.Services.Organization.OrganizationGraphService;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 

@@ -26,18 +26,20 @@ public abstract class AbstractBatchWithTypeService<
         DtoForType extends TypeDto<TypeForEntity, DtoForType>
         > extends AbstractBatchService<Entity, Dto, IdClass> implements BatchWithTypeService<Entity, Dto, IdClass, TypeForEntity, DtoForType> {
 
-    abstract AbstractBaseWithTypeService<Entity, Dto, IdClass, TypeForEntity, DtoForType> getBaseWithTypeService();
+    protected abstract AbstractBaseWithTypeService<Entity, Dto, IdClass, TypeForEntity, DtoForType> getBaseWithTypeService();
 
-    abstract AbstractBatchService<TypeForEntity, DtoForType, Long> getBatchServiceForType();
+    protected abstract AbstractBatchService<TypeForEntity, DtoForType, Long> getBatchServiceForType();
 
-    abstract JpaRepository<TypeForEntity, Long> getTypeRepository();
+    protected JpaRepository<TypeForEntity, Long> getTypeRepository() {
+        return getBatchServiceForType().getAbstractBaseService().getRepository();
+    };
 
-    abstract Function<Dto, DtoForType> getTypeDtoAccessor();
+    protected abstract Function<Dto, DtoForType> getTypeDtoAccessor();
 
-    abstract BiConsumer<Entity, TypeForEntity> getEntityTypeSetter();
+    protected abstract BiConsumer<Entity, TypeForEntity> getEntityTypeSetter();
 
     @Override
-    AbstractBaseService<Entity, Dto, IdClass> getAbstractBaseService() {
+    protected AbstractBaseService<Entity, Dto, IdClass> getAbstractBaseService() {
         return getBaseWithTypeService();
     }
 

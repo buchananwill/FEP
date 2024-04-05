@@ -177,7 +177,10 @@ public class WorkProjectSeriesSchemaService {
                 UUID,
                 WorkSeriesSchemaBundleLeanDto
                 > bundleHandler = new IntersectionCollectionHandler<>(workSeriesSchemaBundleRepository, workSeriesSchemaBundleItemRepository, workProjectSeriesSchemaRepository, WorkSeriesBundleItem::new);
-        return bundleHandler.putCollections(bundleList, (bundle, bundleDto) -> bundle.setName(bundleDto.getName()));
+        return bundleHandler.putCollections(bundleList, (bundle, bundleDto) -> {
+            bundle.setName(bundleDto.getName());
+            return bundle;
+        });
     }
 
     @Transactional

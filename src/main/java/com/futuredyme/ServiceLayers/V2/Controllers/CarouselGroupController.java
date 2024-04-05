@@ -1,0 +1,36 @@
+package com.futuredyme.ServiceLayers.V2.Controllers;
+
+import com.futuredyme.Dto.Generic.Primary.CarouselGroupDto;
+import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
+import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.ServiceLayers.V2.ApiV2;
+import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionService;
+import com.futuredyme.ServiceLayers.V2.Services.CarouselGroup.CarouselGroupService;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.UUID;
+
+@RestController
+@RequestMapping(ApiV2.API_V_2 + "/carouselGroups")
+public class CarouselGroupController extends AbstractCrudControllerForCollections<
+        CarouselGroup,
+        CarouselGroupDto,
+        UUID,
+        CarouselGroupOption,
+        WorkProjectSeriesSchema,
+        UUID
+        > {
+
+    private final CarouselGroupService carouselGroupService;
+
+    public CarouselGroupController(CarouselGroupService carouselGroupService) {
+        this.carouselGroupService = carouselGroupService;
+    }
+
+    @Override
+    protected CollectionService<CarouselGroup, UUID, CarouselGroupOption, WorkProjectSeriesSchema, UUID, CarouselGroupDto> getService() {
+        return carouselGroupService;
+    }
+}

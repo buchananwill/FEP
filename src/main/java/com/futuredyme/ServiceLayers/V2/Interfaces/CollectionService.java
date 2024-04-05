@@ -1,11 +1,20 @@
 package com.futuredyme.ServiceLayers.V2.Interfaces;
 
+import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
-import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.Entities.Interfaces.*;
+
+import java.util.List;
 
 public interface CollectionService<
-        Entity extends SelfSerializing<Entity, Dto, IdClass>,
-        Dto extends DtoWrapper<Entity, Dto, IdClass>,
-        IdClass, ItemEntity, ReferencedEntity>
+        CollectionE extends CollectionEntity<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem> & SelfSerializing<CollectionE, DtoForCollection, CollectionIdType>,
+        CollectionIdType,
+        ItemEntity extends ItemEntityRead<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem> & LongIdentifiable & IntersectionEntityRead<CollectionE, EntityReferencedByItem>,
+        EntityReferencedByItem extends Identifiable<ReferencedIdType>,
+        ReferencedIdType,
+        DtoForCollection extends DtoWrapper<CollectionE, DtoForCollection, CollectionIdType> & CollectionDto<ReferencedIdType>
+        >
          {
+
+             List<DtoForCollection> putCollections(List<DtoForCollection> dtoForCollectionList);
 }

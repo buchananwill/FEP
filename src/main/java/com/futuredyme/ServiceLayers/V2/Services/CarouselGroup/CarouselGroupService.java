@@ -1,0 +1,78 @@
+package com.futuredyme.ServiceLayers.V2.Services.CarouselGroup;
+
+import com.futuredyme.Dto.Generic.Primary.CarouselGroupDto;
+import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
+import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
+import com.futuredyme.Entities.Interfaces.PatchFromDto;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.ServiceLayers.Repositories.CarouselGroupOptionRepository;
+import com.futuredyme.ServiceLayers.Repositories.CarouselGroupRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionService;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.UUID;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+
+@Service
+public class CarouselGroupService extends AbstractCollectionService<
+        CarouselGroup,
+        UUID,
+        CarouselGroupOption,
+        WorkProjectSeriesSchema,
+        UUID,
+        CarouselGroupDto
+        > {
+
+    private final CarouselGroupRepository carouselGroupRepository;
+
+    private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
+
+    private final CarouselGroupOptionRepository carouselGroupOptionRepository;
+
+    public CarouselGroupService(CarouselGroupRepository carouselGroupRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, CarouselGroupOptionRepository carouselGroupOptionRepository) {
+        this.carouselGroupRepository = carouselGroupRepository;
+        this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
+        this.carouselGroupOptionRepository = carouselGroupOptionRepository;
+    }
+
+
+    @Override
+    protected Function<CarouselGroupDto, CarouselGroup> getEntityCreationFunction() {
+        return dto -> {
+            CarouselGroup carouselGroup = new CarouselGroup(UUID.randomUUID());
+            carouselGroup.setName(dto.getName());
+            return carouselGroup;
+        };
+    }
+
+    @Override
+    protected PatchFromDto<CarouselGroup, CarouselGroupDto> getPatchingFunction() {
+        return (carouselGroup, carouselGroupDto) -> {
+            carouselGroup.setName(carouselGroupDto.getName());
+            return carouselGroup;
+        };
+    }
+
+    @Override
+    protected JpaRepository<CarouselGroup, UUID> getRepository() {
+        return carouselGroupRepository;
+    }
+
+    @Override
+    protected JpaRepository<WorkProjectSeriesSchema, UUID> getEntityReferencedRepository() {
+        return workProjectSeriesSchemaRepository;
+    }
+
+    @Override
+    protected JpaRepository<CarouselGroupOption, Long> getItemRepository() {
+        return carouselGroupOptionRepository;
+    }
+
+    @Override
+    protected BiFunction<CarouselGroup, WorkProjectSeriesSchema, CarouselGroupOption> getCollectionElementItemMapper() {
+        return CarouselGroupOption::new;
+    }
+}

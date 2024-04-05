@@ -1,10 +1,11 @@
-package com.futuredyme.ServiceLayers.V2.Services;
+package com.futuredyme.ServiceLayers.V2.Services.Organization;
 
 import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationTypeRepository;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractTypeService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 
@@ -22,7 +23,7 @@ public class OrganizationTypeService extends AbstractTypeService<Organization, O
 
 
     @Override
-    JpaRepository<OrganizationType, Long> getRepository() {
+    public JpaRepository<OrganizationType, Long> getRepository() {
         return organizationTypeRepository;
     }
 
@@ -49,12 +50,12 @@ public class OrganizationTypeService extends AbstractTypeService<Organization, O
      * Ignores id field. Logic could be extracted to take advantage or interfaces?
      * */
     @Override
-    Function<OrganizationTypeDto, OrganizationType> getEntityCreationFunction() {
+    protected Function<OrganizationTypeDto, OrganizationType> getEntityCreationFunction() {
         return this::getOrCreateType;
     }
 
     @Override
-    PatchFromDto<OrganizationType, OrganizationTypeDto> getPatchingFunction() {
+    protected PatchFromDto<OrganizationType, OrganizationTypeDto> getPatchingFunction() {
         return (organizationType, organizationTypeDto) -> {
             organizationType.setName(organizationTypeDto.getName());
             return organizationType;
