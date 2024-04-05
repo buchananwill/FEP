@@ -77,7 +77,7 @@ public class GraphDtoBuilder<
         return depthFromRootMap;
     }
 
-    public Stream<C> getTypeClosureList(N parent, Integer depth, String depthOp){
+    public Stream<C> getClosureStream(N parent, Integer depth, String depthOp){
         Stream<C> stream = parent.getClosuresAsParent().stream();
         switch (depthOp) {
             case ">" -> {

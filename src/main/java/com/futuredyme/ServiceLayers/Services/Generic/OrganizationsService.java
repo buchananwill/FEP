@@ -1,14 +1,13 @@
 package com.futuredyme.ServiceLayers.Services.Generic;
 
-import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Closures.CircularHierarchyException;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.Dto.Generic.Graph.GraphDto;
 import com.futuredyme.Dto.Generic.Graph.GraphDtoPutRequestBody;
 import com.futuredyme.Dto.Generic.Primary.OrganizationDto;
 import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
-import com.futuredyme.ServiceLayers.Controllers.V2.BaseService;
-import com.futuredyme.ServiceLayers.Controllers.V2.GraphService;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
+import com.futuredyme.ServiceLayers.V2.Interfaces.GraphService;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationRelationshipRepository;
 import com.futuredyme.Entities.Party.Organization.OrganizationTypeClosure;
 import com.futuredyme.Entities.Party.Organization.Organization;
@@ -38,6 +37,11 @@ public class OrganizationsService implements BaseService<Organization, Organizat
     private final OrganizationRepository organizationRepository;
 
     private final OrganizationTypeRepository organizationTypeRepository;
+
+    @Override
+    public GraphDto<OrganizationDto> getGraphByRootId(Long id) {
+        return null;
+    }
 
     private final OrganizationRelationshipRepository organizationRelationshipRepository;
     private final OrganizationTypeClosureRepository organizationTypeClosureRepository;
@@ -74,6 +78,7 @@ public class OrganizationsService implements BaseService<Organization, Organizat
                 Function.identity()
         ));
         Map<Long, Organization> transientIdToEntityMap = new HashMap<>();
+
         unPersistedNodes.forEach(dto -> {
             Organization organization = new Organization(
                     dto.getName(),
@@ -138,7 +143,7 @@ public class OrganizationsService implements BaseService<Organization, Organizat
         if (depth.isEmpty()) {
             closureStream = organizationType.getClosuresAsParent().stream();
         } else {
-            closureStream = ncwGraphDtoBuilder.getTypeClosureList(organizationType, depth.get(), depthOp);
+            closureStream = ncwGraphDtoBuilder.getClosureStream(organizationType, depth.get(), depthOp);
         }
         return closureStream.map(OrganizationTypeClosure::getChild).map(OrganizationTypeDto::extract).toList();
     }

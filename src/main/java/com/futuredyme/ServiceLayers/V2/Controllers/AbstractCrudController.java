@@ -1,10 +1,16 @@
-package com.futuredyme.ServiceLayers.Controllers.V2;
+package com.futuredyme.ServiceLayers.V2.Controllers;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 
 public abstract class AbstractCrudController<
@@ -15,20 +21,38 @@ public abstract class AbstractCrudController<
 
     protected abstract BaseService<Entity, Dto, IdClass> getService();
 
+    static ResponseEntity<?> processResponseWithErrorHandling(Supplier<ResponseEntity<?>> happyPath, Function<Exception, ResponseEntity<?>> sadPath) {
+        try {
+            return happyPath.get();
+        } catch (Exception e) {
+            return sadPath.apply(e);
+        }
+    }
 
+    static ResponseEntity<?> processResponseWithNotFoundSadPath(Supplier<ResponseEntity<?>> happyPath) {
+        return processResponseWithErrorHandling(
+                happyPath,
+                getResponseNotFoundEntityFunction()
+        );
+    }
 
     // GET a single entity by ID
     @GetMapping("/{id}")
     public ResponseEntity<?> getEntity(@PathVariable IdClass id) {
-        try {
-            return ResponseEntity.ok(getService().getDtoById(id));
-        } catch (Exception e) {
-            return ResponseEntity.notFound().build();
-        }
+        return processResponseWithNotFoundSadPath(
+                () -> ResponseEntity.ok(getService().getDtoById(id))
+        );
+
     }
-    // GET a list of entities
+
+    @NotNull
+    static Function<Exception, ResponseEntity<?>> getResponseNotFoundEntityFunction() {
+        return (e) -> ResponseEntity.notFound().build();
+    }
+
+    // GET a page of entities
     @GetMapping()
-    public ResponseEntity<?> getEntityListPage(@RequestBody Pageable pageable) {
+    public ResponseEntity<?> getEntityPage(@PageableDefault Pageable pageable) {
         try {
             return ResponseEntity.ok(getService().getDtoPage(pageable));
         } catch (Exception e) {

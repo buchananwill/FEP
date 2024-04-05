@@ -1,8 +1,9 @@
-package com.futuredyme.ServiceLayers.Controllers.V2;
+package com.futuredyme.ServiceLayers.V2.Services;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -35,8 +36,7 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
     public Dto createEntity(Dto entityDto) {
         return getRepository()
                     .saveAndFlush(
-                            getEntityCreationFunction().apply(entityDto.unWrapDto()
-                            )
+                            getEntityCreationFunction().apply(entityDto)
             ).convertToDto();
     }
 

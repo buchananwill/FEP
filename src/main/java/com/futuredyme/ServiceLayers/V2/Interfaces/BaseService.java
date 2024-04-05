@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.Controllers.V2;
+package com.futuredyme.ServiceLayers.V2.Interfaces;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;

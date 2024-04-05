@@ -1,10 +1,11 @@
-package com.futuredyme.ServiceLayers.Controllers.V2;
+package com.futuredyme.ServiceLayers.V2.Controllers;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.TypeFor;
+import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 

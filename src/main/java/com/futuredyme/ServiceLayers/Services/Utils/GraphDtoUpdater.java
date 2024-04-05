@@ -26,10 +26,10 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W,
 
         private final Function<List<W>, List<N>> updateDtoListToExistingEntityList;
 
-    public GraphDtoUpdater(JpaRepository<C, Long> closureRepository, JpaRepository<N, Long> nodeRepository, Function<List<W>, Map<Long, N>> unPersistedDtoListToNewEntityList, Function<List<W>, List<N>> updateDtoListToExistingEntityList) {
+    public GraphDtoUpdater(JpaRepository<C, Long> closureRepository, JpaRepository<N, Long> nodeRepository, Function<List<W>, Map<Long, N>> unPersistedDtoListToNewEntityMap, Function<List<W>, List<N>> updateDtoListToExistingEntityList) {
         this.closureRepository = closureRepository;
         this.nodeRepository = nodeRepository;
-        this.unPersistedDtoListToNewEntityList = unPersistedDtoListToNewEntityList;
+        this.unPersistedDtoListToNewEntityList = unPersistedDtoListToNewEntityMap;
         this.updateDtoListToExistingEntityList = updateDtoListToExistingEntityList;
     }
 

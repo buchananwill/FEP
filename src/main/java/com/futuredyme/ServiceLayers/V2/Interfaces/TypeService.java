@@ -1,9 +1,8 @@
-package com.futuredyme.ServiceLayers.Controllers.V2;
+package com.futuredyme.ServiceLayers.V2.Interfaces;
 
 import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.TypeFor;
-import org.apache.poi.ss.formula.functions.T;
 
 public interface TypeService<
         Entity extends EntityWithType<Entity, TypeForE, DtoForType>,
@@ -11,5 +10,6 @@ public interface TypeService<
         DtoForType extends TypeDto<TypeForE, DtoForType>
         > extends BaseService<TypeForE, DtoForType, Long>
 {
+    TypeForE getOrCreateType(DtoForType dto);
 
 }

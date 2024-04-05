@@ -1,13 +1,13 @@
-package com.futuredyme.ServiceLayers.Controllers.V2;
+package com.futuredyme.ServiceLayers.V2.Controllers;
 
 import com.futuredyme.Dto.Generic.Graph.GraphDto;
 import com.futuredyme.Dto.Generic.Graph.GraphDtoPutRequestBody;
-import com.futuredyme.Dto.Generic.Primary.OrganizationDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Closures.CircularHierarchyException;
 import com.futuredyme.Entities.Closures.Closure;
 import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.ServiceLayers.V2.Interfaces.GraphService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,26 +21,31 @@ public abstract class AbstractCrudControllerForGraphs<
         EntityClosure extends Closure<Entity, EntityClosure>
         > {
 
-    protected abstract GraphService<Entity, Dto, EntityClosure> getService();
+    protected abstract GraphService<Entity, Dto, EntityClosure> getGraphService();
 
 
 
-    // GET a single organization by ID
+    // GET the entire graph
     @GetMapping("/graphs")
     public ResponseEntity<?> getGraph() {
-        try {
-            return ResponseEntity.ok(getService().getGraph());
-        } catch (Exception e) {
-            return ResponseEntity.notFound().build();
-        }
+        return AbstractCrudController.processResponseWithNotFoundSadPath(
+                () -> ResponseEntity.ok(getGraphService().getGraph())
+        );
+    }
+
+    @GetMapping("/graphs/byRootId/{id}")
+    public ResponseEntity<?> getGraphByRootName(@PathVariable Long id) {
+        return AbstractCrudController.processResponseWithNotFoundSadPath(
+                () -> ResponseEntity.ok(getGraphService().getGraphByRootId(id))
+        );
     }
 
 
     // PUT a graph
     @PutMapping("/graphs")
-    public ResponseEntity<Object> putOrganizations(@RequestBody GraphDtoPutRequestBody<Dto> graphDtoPutRequestBody) {
+    public ResponseEntity<Object> putEntityGraph(@RequestBody GraphDtoPutRequestBody<Dto> graphDtoPutRequestBody) {
         try {
-            GraphDto<Dto> graphDto = getService().putGraphDto(graphDtoPutRequestBody);
+            GraphDto<Dto> graphDto = getGraphService().putGraphDto(graphDtoPutRequestBody);
             return ResponseEntity.ok(graphDto);
         } catch (CircularHierarchyException e) {
             Map<String, Object> errorResponse = new HashMap<>();

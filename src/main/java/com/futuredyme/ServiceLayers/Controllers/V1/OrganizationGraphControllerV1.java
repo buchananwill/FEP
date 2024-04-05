@@ -17,14 +17,14 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/graphs/organizations")
-public class OrganizationGraphController {
+public class OrganizationGraphControllerV1 {
 
     public static final List<String> EQUALITY_COMPARISON_OPERATORS = List.of("<", "<=", "=", ">=", ">");
     private final WorkTaskTypeRepository workTaskTypeRepository;
 
     private final OrganizationsService organizationsService;
 
-    public OrganizationGraphController(WorkTaskTypeRepository workTaskTypeRepository, OrganizationsService organizationsService) {
+    public OrganizationGraphControllerV1(WorkTaskTypeRepository workTaskTypeRepository, OrganizationsService organizationsService) {
         this.workTaskTypeRepository = workTaskTypeRepository;
         this.organizationsService = organizationsService;
     }
