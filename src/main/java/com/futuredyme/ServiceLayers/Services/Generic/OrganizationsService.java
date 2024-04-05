@@ -94,7 +94,7 @@ public class OrganizationsService implements BaseService<Organization, Organizat
 
     @NotNull
     private static List<Long> getTypeIds(List<OrganizationDto> unPersistedNodes) {
-        return unPersistedNodes.stream().map(OrganizationDto::getType).map(OrganizationTypeDto::getId).distinct().toList();
+        return unPersistedNodes.stream().map(OrganizationDto::getType).filter(Objects::nonNull).map(OrganizationTypeDto::getId).distinct().toList();
     }
 
     private List<Organization> updateExistingOrganizationsFromDtos(List<OrganizationDto> organizationDtoList) {
@@ -112,10 +112,13 @@ public class OrganizationsService implements BaseService<Organization, Organizat
             Long id = alreadyExistingNode.getId();
             OrganizationDto organizationDto = alreadyExistingEntitiesIdMap.get(id);
             alreadyExistingNode.setName(organizationDto.getName());
-            Long typeId = organizationDto.getType().getId();
-            if (!alreadyExistingNode.getType().getId().equals(typeId)) {
-                OrganizationType organizationType = organizationTypeMap.get(typeId);
+            OrganizationTypeDto type = organizationDto.getType();
+            if (type != null){
+                Long id1 = type.getId();
+                if (!alreadyExistingNode.getType().getId().equals(id1)) {
+                OrganizationType organizationType = organizationTypeMap.get(id1);
                 alreadyExistingNode.setType(organizationType);
+            }
             }
         }
         return alreadyExistingNodes;
