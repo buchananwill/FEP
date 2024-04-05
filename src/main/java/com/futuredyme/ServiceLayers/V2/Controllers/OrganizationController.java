@@ -5,11 +5,13 @@ import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchingService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BatchWithTypeService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import com.futuredyme.ServiceLayers.V2.Services.OrganizationBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.OrganizationService;
+import com.futuredyme.ServiceLayers.V2.Services.OrganizationTypeBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.OrganizationTypeService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,10 +36,13 @@ public class OrganizationController extends AbstractCrudBatchWithTypeController<
 
     private final OrganizationTypeService organizationTypeService;
 
-    public OrganizationController(OrganizationService organizationService, OrganizationBatchService organizationBatchService, OrganizationTypeService organizationTypeService) {
+    private final OrganizationTypeBatchService organizationTypeBatchService;
+
+    public OrganizationController(OrganizationService organizationService, OrganizationBatchService organizationBatchService, OrganizationTypeService organizationTypeService, OrganizationTypeBatchService organizationTypeBatchService) {
         this.organizationService = organizationService;
         this.organizationBatchService = organizationBatchService;
         this.organizationTypeService = organizationTypeService;
+        this.organizationTypeBatchService = organizationTypeBatchService;
     }
 
 
@@ -59,5 +64,10 @@ public class OrganizationController extends AbstractCrudBatchWithTypeController<
     @Override
     BatchWithTypeService<Organization, OrganizationDto, Long, OrganizationType, OrganizationTypeDto> getBatchingService() {
         return organizationBatchService;
+    }
+
+    @Override
+    BaseBatchingService<OrganizationType, OrganizationTypeDto, Long> getTypeBatchingService() {
+        return organizationTypeBatchService;
     }
 }

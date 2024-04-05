@@ -6,6 +6,9 @@ import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.TypeFor;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -50,5 +53,17 @@ public abstract class AbstractCrudControllerWithType<
         getTypeService().deleteEntity(id);
         return ResponseEntity.noContent().build();
     }
+
+    // In AbstractCrudControllerWithType.java
+
+    // GET a paginated list of types
+    @GetMapping("/types")
+    public ResponseEntity<?> getAllTypes(@PageableDefault Pageable pageable) {
+        return AbstractCrudController.processResponseWithErrorHandling(
+                () -> ResponseEntity.ok(getTypeService().getDtoPage(pageable)),
+                e -> ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage())
+        );
+    }
+
 
 }

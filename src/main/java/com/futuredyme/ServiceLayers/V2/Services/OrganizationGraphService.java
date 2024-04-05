@@ -1,0 +1,40 @@
+package com.futuredyme.ServiceLayers.V2.Services;
+
+import com.futuredyme.Dto.Generic.Primary.OrganizationDto;
+import com.futuredyme.Entities.Party.Organization.Organization;
+import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
+import com.futuredyme.ServiceLayers.Repositories.OrganizationRelationshipRepository;
+import com.futuredyme.ServiceLayers.Repositories.OrganizationTypeRepository;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Service;
+
+@Service
+public class OrganizationGraphService extends AbstractGraphService<Organization, OrganizationDto, OrganizationRelationship> {
+
+    private final OrganizationService organizationService;
+
+    private final OrganizationBatchService organizationBatchService;
+
+    private final OrganizationRelationshipRepository organizationRelationshipRepository;
+
+    public OrganizationGraphService(OrganizationService organizationService, OrganizationBatchService organizationBatchService, OrganizationTypeRepository organizationTypeRepository, OrganizationRelationshipRepository organizationRelationshipRepository) {
+        this.organizationService = organizationService;
+        this.organizationBatchService = organizationBatchService;
+        this.organizationRelationshipRepository = organizationRelationshipRepository;
+    }
+
+    @Override
+    protected AbstractBaseService<Organization, OrganizationDto, Long> getBaseService() {
+        return organizationService;
+    }
+
+    @Override
+    protected AbstractBatchService<Organization, OrganizationDto, Long> getBatchingService() {
+        return organizationBatchService;
+    }
+
+    @Override
+    protected JpaRepository<OrganizationRelationship, Long> getClosureRepository() {
+        return organizationRelationshipRepository;
+    }
+}

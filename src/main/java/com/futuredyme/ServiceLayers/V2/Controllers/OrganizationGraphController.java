@@ -5,7 +5,7 @@ import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Interfaces.GraphService;
-import com.futuredyme.ServiceLayers.Services.Generic.OrganizationsService;
+import com.futuredyme.ServiceLayers.V2.Services.OrganizationGraphService;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -13,10 +13,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping(ApiV2.API_V_2 + "/organizations")
 public class OrganizationGraphController extends AbstractCrudControllerForGraphs<Organization, OrganizationDto, OrganizationRelationship> {
 
-    private final OrganizationsService organizationsService;
+    private final OrganizationGraphService organizationsService;
 
-    public OrganizationGraphController(OrganizationsService organizationsService) {
-        this.organizationsService = organizationsService;
+    public OrganizationGraphController(OrganizationGraphService organizationService) {
+        this.organizationsService = organizationService;
     }
 
     @Override

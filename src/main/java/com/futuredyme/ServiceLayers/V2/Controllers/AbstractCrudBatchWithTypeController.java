@@ -5,6 +5,7 @@ import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.TypeFor;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchingService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BatchWithTypeService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -23,6 +24,9 @@ public abstract class AbstractCrudBatchWithTypeController<
         > extends AbstractCrudControllerWithType<Entity, Dto, IdClass, TypeForE, DtoForType>{
 
     abstract BatchWithTypeService<Entity, Dto, IdClass, TypeForE, DtoForType> getBatchingService();
+
+    abstract BaseBatchingService<TypeForE, DtoForType, Long> getTypeBatchingService();
+
 
     @PostMapping("/batch")
     public ResponseEntity<?> createEntitiesFromDtoList(@RequestBody List<Dto> dtoList) {
@@ -48,5 +52,36 @@ public abstract class AbstractCrudBatchWithTypeController<
                 getExceptionResponseEntityFunction()
         );
     }
+
+    // POST: Create types in batch
+    @PostMapping("/types/batch")
+    public ResponseEntity<?> createTypesFromDtoList(@RequestBody List<DtoForType> typeDtoList) {
+        return AbstractCrudController.processResponseWithErrorHandling(
+                () -> ResponseEntity.ok(getTypeBatchingService().createEntitiesFromDtoList(typeDtoList)),
+                getExceptionResponseEntityFunction()
+        );
+    }
+
+    // PUT: Update types in batch
+    @PutMapping("/types/batch")
+    public ResponseEntity<?> updateTypesFromDtoList(@RequestBody List<DtoForType> typeDtoList) {
+        return AbstractCrudController.processResponseWithErrorHandling(
+                () -> ResponseEntity.ok(getTypeBatchingService().updateEntitiesFromDtoList(typeDtoList)),
+                getExceptionResponseEntityFunction()
+        );
+    }
+
+    // DELETE: Delete types in batch
+    @DeleteMapping("/types/batch")
+    public ResponseEntity<?> deleteTypesFromIdList(@RequestBody List<Long> typeIdList) {
+        return AbstractCrudController.processResponseWithErrorHandling(
+                () -> {
+                    getTypeBatchingService().deleteEntitiesFromIdList(typeIdList);
+                    return ResponseEntity.ok().build();
+                },
+                getExceptionResponseEntityFunction()
+        );
+    }
+
 
 }
