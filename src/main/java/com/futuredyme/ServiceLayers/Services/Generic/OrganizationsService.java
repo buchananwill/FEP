@@ -20,6 +20,8 @@ import com.futuredyme.ServiceLayers.Services.Utils.GraphDtoBuilder;
 import com.futuredyme.ServiceLayers.Services.Utils.GraphDtoUpdater;
 import com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -147,7 +149,7 @@ public class OrganizationsService implements BaseService<Organization, Organizat
     }
 
     @Override
-    public OrganizationDto createEntity(DtoWrapper<Organization, OrganizationDto, Long> entityDto) {
+    public OrganizationDto createEntity(OrganizationDto entityDto) {
         return null;
     }
 
@@ -159,6 +161,11 @@ public class OrganizationsService implements BaseService<Organization, Organizat
     @Override
     public void deleteEntity(Long id) {
 
+    }
+
+    @Override
+    public Page<OrganizationDto> getDtoPage(Pageable pageable) {
+        return null;
     }
 
     @Override

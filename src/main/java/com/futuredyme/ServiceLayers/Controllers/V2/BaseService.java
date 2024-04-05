@@ -2,6 +2,8 @@ package com.futuredyme.ServiceLayers.Controllers.V2;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
@@ -11,11 +13,12 @@ public interface BaseService<
         IdClass> {
     Dto getDtoById(IdClass id);
 
-    Dto createEntity(DtoWrapper<Entity, Dto, IdClass> entityDto);
+    Dto createEntity(Dto entityDto);
 
     Dto updateEntity(IdClass id, Dto dto);
 
     void deleteEntity(IdClass id);
 
+    Page<Dto> getDtoPage(Pageable pageable);
     List<Dto> getDtoList();
 }

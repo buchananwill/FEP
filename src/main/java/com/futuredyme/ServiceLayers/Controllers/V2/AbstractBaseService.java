@@ -1,0 +1,67 @@
+package com.futuredyme.ServiceLayers.Controllers.V2;
+
+import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Entities.Interfaces.PatchFromDto;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.function.Function;
+
+public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity, Dto, IdClass>,
+        Dto extends DtoWrapper<Entity, Dto, IdClass>,
+        IdClass> implements BaseService<Entity, Dto, IdClass> {
+
+        abstract JpaRepository<Entity, IdClass> getRepository();
+
+        abstract Function<Dto, Entity> getEntityCreationFunction();
+
+        abstract PatchFromDto<Entity, Dto> getPatchingFunction();
+
+        protected Function<Entity, Entity> getCurriedPatchingFunction(Dto dto) {
+            return entity -> getPatchingFunction().apply(entity, dto);
+        }
+
+    @Override
+    public Dto getDtoById(IdClass id) {
+        return getRepository().findById(id).map(Entity::convertToDto).orElseThrow();
+    }
+
+    @Transactional
+    @Override
+    public Dto createEntity(Dto entityDto) {
+        return getRepository()
+                    .saveAndFlush(
+                            getEntityCreationFunction().apply(entityDto.unWrapDto()
+                            )
+            ).convertToDto();
+    }
+
+    @Transactional
+    @Override
+    public Dto updateEntity(IdClass id, Dto dto) {
+        return getRepository().findById(id).map(getCurriedPatchingFunction(dto)).map(Entity::convertToDto).orElseThrow();
+
+    }
+
+    @Transactional
+    @Override
+    public void deleteEntity(IdClass id) {
+        getRepository().deleteById(id);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Page<Dto> getDtoPage(Pageable pageable) {
+        return getRepository().findAll(pageable).map(Entity::convertToDto);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<Dto> getDtoList() {
+        return getRepository().findAll().stream().map(Entity::convertToDto).toList();
+    }
+}

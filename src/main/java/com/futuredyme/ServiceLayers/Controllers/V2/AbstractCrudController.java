@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers.Controllers.V2;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,9 +28,9 @@ public abstract class AbstractCrudController<
     }
     // GET a list of entities
     @GetMapping()
-    public ResponseEntity<?> getEntityList() {
+    public ResponseEntity<?> getEntityListPage(@RequestBody Pageable pageable) {
         try {
-            return ResponseEntity.ok(getService().getDtoList());
+            return ResponseEntity.ok(getService().getDtoPage(pageable));
         } catch (Exception e) {
             return ResponseEntity.notFound().build();
         }
@@ -37,7 +38,7 @@ public abstract class AbstractCrudController<
 
     // POST a new entity
     @PostMapping
-    public ResponseEntity<?> createEntity(@RequestBody DtoWrapper<Entity, Dto, IdClass> entityDto) {
+    public ResponseEntity<?> createEntity(@RequestBody Dto entityDto) {
         Dto wrapperResponseEntity = getService().createEntity(entityDto);
         return ResponseEntity.ok(wrapperResponseEntity);
     }

@@ -6,10 +6,10 @@ import jakarta.persistence.Embeddable;
 @Embeddable
 public class IntegerScalarProduct {
     @Column(name = "dimension_y", nullable = false)
-    private Integer dimensionY;
+    private Integer dimensionY = 0;
 
     @Column(name = "dimension_x", nullable = false)
-    private Integer dimensionX;
+    private Integer dimensionX = 0;
 
     public Integer getDimensionY() {
         return dimensionY;
