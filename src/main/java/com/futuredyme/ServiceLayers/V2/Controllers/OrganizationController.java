@@ -6,15 +6,19 @@ import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BatchWithTypeService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
+import com.futuredyme.ServiceLayers.V2.Services.OrganizationBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.OrganizationService;
 import com.futuredyme.ServiceLayers.V2.Services.OrganizationTypeService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping(ApiV2.API_V_2 + "/organizations")
-public class OrganizationController extends AbstractCrudControllerWithType<
+public class OrganizationController extends AbstractCrudBatchWithTypeController<
         Organization,
         OrganizationDto,
         Long,
@@ -22,12 +26,17 @@ public class OrganizationController extends AbstractCrudControllerWithType<
         OrganizationTypeDto
         > {
 
+    private static final Logger logger = LoggerFactory.getLogger(OrganizationController.class);
+
     private final OrganizationService organizationService;
+
+    private final OrganizationBatchService organizationBatchService;
 
     private final OrganizationTypeService organizationTypeService;
 
-    public OrganizationController(OrganizationService organizationService, OrganizationTypeService organizationTypeService) {
+    public OrganizationController(OrganizationService organizationService, OrganizationBatchService organizationBatchService, OrganizationTypeService organizationTypeService) {
         this.organizationService = organizationService;
+        this.organizationBatchService = organizationBatchService;
         this.organizationTypeService = organizationTypeService;
     }
 
@@ -38,7 +47,17 @@ public class OrganizationController extends AbstractCrudControllerWithType<
     }
 
     @Override
+    Logger getLogger() {
+        return logger;
+    }
+
+    @Override
     protected TypeService<Organization, OrganizationType, OrganizationTypeDto> getTypeService() {
         return organizationTypeService;
+    }
+
+    @Override
+    BatchWithTypeService<Organization, OrganizationDto, Long, OrganizationType, OrganizationTypeDto> getBatchingService() {
+        return organizationBatchService;
     }
 }

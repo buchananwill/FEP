@@ -1,0 +1,92 @@
+package com.futuredyme.ServiceLayers.V2.Services;
+
+import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Dto.Interfaces.TypeDto;
+import com.futuredyme.Entities.Interfaces.EntityWithType;
+import com.futuredyme.Entities.Interfaces.PatchFromDto;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.Entities.Interfaces.TypeFor;
+import com.futuredyme.ServiceLayers.Services.Utils.CreateEntityFromDto;
+import com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BatchWithTypeService;
+import org.jetbrains.annotations.NotNull;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+import java.util.Map;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
+
+public abstract class AbstractBatchWithTypeService<
+        Entity extends SelfSerializing<Entity, Dto, IdClass> & EntityWithType<Entity, TypeForEntity, DtoForType>,
+        Dto extends DtoWrapper<Entity, Dto, IdClass>,
+        IdClass,
+        TypeForEntity extends TypeFor<Entity, TypeForEntity, DtoForType>,
+        DtoForType extends TypeDto<TypeForEntity, DtoForType>
+        > extends AbstractBatchService<Entity, Dto, IdClass> implements BatchWithTypeService<Entity, Dto, IdClass, TypeForEntity, DtoForType> {
+
+    abstract AbstractBaseWithTypeService<Entity, Dto, IdClass, TypeForEntity, DtoForType> getBaseWithTypeService();
+
+    abstract AbstractBatchService<TypeForEntity, DtoForType, Long> getBatchServiceForType();
+
+    abstract JpaRepository<TypeForEntity, Long> getTypeRepository();
+
+    abstract Function<Dto, Long> getTypeIdAccessor();
+
+    abstract BiConsumer<Entity, TypeForEntity> getEntityTypeSetter();
+
+    @Override
+    AbstractBaseService<Entity, Dto, IdClass> getAbstractBaseService() {
+        return getBaseWithTypeService();
+    }
+
+    @Override
+    public List<Dto> createEntitiesFromDtoList(List<Dto> entityDto) {
+        List<Dto> list = createEntities(entityDto).stream().map(Entity::convertToDto).toList();
+        getAbstractBaseService().getRepository().flush();
+        return list;
+    }
+
+    @Override
+    protected @NotNull List<Entity> createEntities(List<Dto> entityDto) {
+        Function<Dto, Entity> entityCreationFunction = getAbstractBaseService().getEntityCreationFunction();
+        Map<IdClass, Entity> entitiesWithType = CreateEntityFromDto.createEntitiesWithType(
+                entityDto,
+                getTypeRepository(),
+                getTypeIdAccessor(),
+                entityCreationFunction,
+                getEntityTypeSetter()
+        );
+        getAbstractBaseService().getRepository().saveAll(entitiesWithType.values());
+        return entitiesWithType.values().stream().toList();
+    }
+
+    @Override
+    public List<Dto> updateEntitiesFromDtoList(List<Dto> dtos) {
+        List<Entity> entities = updateEntities(dtos);
+        getAbstractBaseService().getRepository().saveAllAndFlush(entities);
+        return entities.stream().map(Entity::convertToDto).toList();
+    }
+
+    @Override
+    protected @NotNull List<Entity> updateEntities(List<Dto> dtos) {
+        Function<Dto, Long> typeIdAccessor = getTypeIdAccessor();
+
+        List<Long> typeIdList = dtos.stream().map(typeIdAccessor).toList();
+        List<TypeForEntity> allById = getBatchServiceForType().getAbstractBaseService().getRepository().findAllById(typeIdList);
+        Map<Long, TypeForEntity> typeIdTypeEntityMap = MappingFunctions.mapIdsToEntities(allById);
+        PatchFromDto<Entity, Dto> patchWithoutType = getBaseWithTypeService().getPatchWithoutType();
+        BiConsumer<Entity, TypeForEntity> entityTypeSetter = getEntityTypeSetter();
+        Map<IdClass, Dto> idClassDtoMap = MappingFunctions.mapIdsToEntities(dtos);
+        List<Entity> entityList = getAbstractBaseService().getRepository().findAllById(idClassDtoMap.keySet());
+
+        return entityList.stream().map(entity -> {
+            Dto dto = idClassDtoMap.get(entity.getId());
+            Long typeId = typeIdAccessor.apply(dto);
+            TypeForEntity typeForEntity = typeIdTypeEntityMap.get(typeId);
+            Entity updatedEntity = patchWithoutType.apply(entity, dto);
+            entityTypeSetter.accept(updatedEntity, typeForEntity);
+            return updatedEntity;
+        }).toList();
+    }
+}

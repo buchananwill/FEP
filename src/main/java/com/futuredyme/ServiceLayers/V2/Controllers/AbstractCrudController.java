@@ -4,6 +4,7 @@ import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
 import org.jetbrains.annotations.NotNull;
+import org.slf4j.Logger;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
@@ -81,4 +82,13 @@ public abstract class AbstractCrudController<
         return ResponseEntity.noContent().build();
     }
 
+    abstract Logger getLogger();
+
+    @NotNull
+    protected Function<Exception, ResponseEntity<?>> getExceptionResponseEntityFunction() {
+        return e -> {
+            getLogger().error(e.getMessage());
+            return ResponseEntity.badRequest().build();
+        };
+    }
 }

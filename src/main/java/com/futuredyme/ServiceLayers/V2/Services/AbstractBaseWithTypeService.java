@@ -3,10 +3,13 @@ package com.futuredyme.ServiceLayers.V2.Services;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
+import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.TypeFor;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BaseWithTypeService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 
+import java.util.function.BiFunction;
 import java.util.function.Function;
 
 public abstract class AbstractBaseWithTypeService<
@@ -15,13 +18,15 @@ public abstract class AbstractBaseWithTypeService<
         IdClass,
         TypeForEntity extends TypeFor<Entity, TypeForEntity, DtoForType>,
         DtoForType extends TypeDto<TypeForEntity, DtoForType>
-        > extends AbstractBaseService<Entity, Dto, IdClass> {
+        > extends AbstractBaseService<Entity, Dto, IdClass> implements BaseWithTypeService<Entity, Dto, IdClass, TypeForEntity, DtoForType> {
 
     abstract TypeService<Entity, TypeForEntity, DtoForType> getTypeService();
 
-    abstract Function<TypeForEntity, Entity> getCreateEntityWithTypeFunction();
+    abstract BiFunction<TypeForEntity, Dto, Entity> getCreateEntityWithTypeAndDtoFunction();
 
     abstract Function<Dto, DtoForType> getTypeDtoFromDtoExtractor();
+
+    abstract PatchFromDto<Entity, Dto> getPatchWithoutType();
 
     @Override
     Function<Dto, Entity> getEntityCreationFunction() {
@@ -29,7 +34,9 @@ public abstract class AbstractBaseWithTypeService<
         return (dto) -> {
             DtoForType dtoForType = typeIdFromDtoExtractor.apply(dto);
             TypeForEntity typeFoundOrMade = getTypeService().getOrCreateType(dtoForType);
-            return getCreateEntityWithTypeFunction().apply(typeFoundOrMade);
+            return getCreateEntityWithTypeAndDtoFunction().apply(typeFoundOrMade, dto);
         };
     }
+
+
 }

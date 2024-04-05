@@ -14,22 +14,22 @@ import java.util.stream.Collectors;
 
 public class CreateEntityFromDto {
 
-    public static <E extends SelfSerializing<E, W, Long>, T extends LongIdentifiable, W extends DtoWrapper<E, W, Long>> Map<Long, E> createEntitiesWithType(
+    public static <E extends SelfSerializing<E, W, I>, T extends LongIdentifiable, W extends DtoWrapper<E, W, I>, I> Map<I, E> createEntitiesWithType(
             List<W> unPersistedEntityDtoList,
             JpaRepository<T, Long> typeRepository,
-            Function<W, Long> dtoTypeAccessor,
+            Function<W, Long> dtoTypeIdAccessor,
             Function<W, E> entityConstructor,
             BiConsumer<E, T> entityTypeSetter
     ) {
-        List<Long> typeIds = unPersistedEntityDtoList.stream().map(dtoTypeAccessor).toList();
+        List<Long> typeIds = unPersistedEntityDtoList.stream().map(dtoTypeIdAccessor).toList();
         Map<Long, T> typeMap = typeRepository.findAllById(typeIds).stream().collect(Collectors.toMap(
                 T::getId,
                 Function.identity()
         ));
-        Map<Long, E> transientIdToEntityMap = new HashMap<>();
+        Map<I, E> transientIdToEntityMap = new HashMap<>();
         unPersistedEntityDtoList.forEach(dto -> {
             E entity =  entityConstructor.apply(dto);
-            T type = typeMap.get(dtoTypeAccessor.apply(dto));
+            T type = typeMap.get(dtoTypeIdAccessor.apply(dto));
             entityTypeSetter.accept(entity, type);
 
             transientIdToEntityMap.put(dto.getId(), entity);

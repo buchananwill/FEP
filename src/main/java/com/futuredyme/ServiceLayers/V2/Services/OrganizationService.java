@@ -1,21 +1,30 @@
 package com.futuredyme.ServiceLayers.V2.Services;
 
 import com.futuredyme.Dto.Generic.Primary.OrganizationDto;
+import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
+import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationRepository;
+import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.function.BiFunction;
 import java.util.function.Function;
 
 @Service
-public class OrganizationService extends AbstractBaseService<Organization, OrganizationDto, Long> {
+public class OrganizationService extends AbstractBaseWithTypeService<
+        Organization, OrganizationDto, Long, OrganizationType, OrganizationTypeDto
+        > {
 
     private final OrganizationRepository organizationRepository;
 
-    public OrganizationService(OrganizationRepository organizationRepository) {
+    private final OrganizationTypeService organizationTypeService;
+
+    public OrganizationService(OrganizationRepository organizationRepository, OrganizationTypeService organizationTypeService) {
         this.organizationRepository = organizationRepository;
+        this.organizationTypeService = organizationTypeService;
     }
 
     @Override
@@ -24,13 +33,38 @@ public class OrganizationService extends AbstractBaseService<Organization, Organ
     }
 
     @Override
-    Function<OrganizationDto, Organization> getEntityCreationFunction() {
-        return null;
+    TypeService<Organization, OrganizationType, OrganizationTypeDto> getTypeService() {
+        return organizationTypeService;
     }
 
     @Override
+    BiFunction<OrganizationType, OrganizationDto, Organization> getCreateEntityWithTypeAndDtoFunction() {
+        return (type, dto) -> new Organization(dto.getName(), type);
+    }
+
+    @Override
+    Function<OrganizationDto, OrganizationTypeDto> getTypeDtoFromDtoExtractor() {
+        return OrganizationDto::getType;
+    }
+
+    @Override
+    PatchFromDto<Organization, OrganizationDto> getPatchWithoutType() {
+        return (organization, organizationDto) -> {
+            organization.setName(organizationDto.getName());
+            return organization;
+        };
+
+    }
+
+
+    @Override
     PatchFromDto<Organization, OrganizationDto> getPatchingFunction() {
-        return null;
+        return (organization, organizationDto) -> {
+            OrganizationType organizationType = getTypeService().getOrCreateType(organizationDto.getType());
+            organization.setName(organizationDto.getName());
+            organization.setType(organizationType);
+            return organization;
+        };
     }
 
 
