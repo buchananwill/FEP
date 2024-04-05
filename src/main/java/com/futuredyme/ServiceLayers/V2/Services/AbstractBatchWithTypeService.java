@@ -11,6 +11,7 @@ import com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BatchWithTypeService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
@@ -31,7 +32,7 @@ public abstract class AbstractBatchWithTypeService<
 
     abstract JpaRepository<TypeForEntity, Long> getTypeRepository();
 
-    abstract Function<Dto, Long> getTypeIdAccessor();
+    abstract Function<Dto, DtoForType> getTypeDtoAccessor();
 
     abstract BiConsumer<Entity, TypeForEntity> getEntityTypeSetter();
 
@@ -40,6 +41,7 @@ public abstract class AbstractBatchWithTypeService<
         return getBaseWithTypeService();
     }
 
+    @Transactional
     @Override
     public List<Dto> createEntitiesFromDtoList(List<Dto> entityDto) {
         List<Dto> list = createEntities(entityDto).stream().map(Entity::convertToDto).toList();
@@ -48,19 +50,21 @@ public abstract class AbstractBatchWithTypeService<
     }
 
     @Override
-    protected @NotNull List<Entity> createEntities(List<Dto> entityDto) {
+    protected @NotNull List<Entity> createEntities(List<Dto> entityDtoList) {
         Function<Dto, Entity> entityCreationFunction = getAbstractBaseService().getEntityCreationFunction();
         Map<IdClass, Entity> entitiesWithType = CreateEntityFromDto.createEntitiesWithType(
-                entityDto,
+                entityDtoList,
                 getTypeRepository(),
-                getTypeIdAccessor(),
+                getTypeDtoAccessor(),
                 entityCreationFunction,
-                getEntityTypeSetter()
+                getEntityTypeSetter(),
+                getBatchServiceForType()
         );
         getAbstractBaseService().getRepository().saveAll(entitiesWithType.values());
         return entitiesWithType.values().stream().toList();
     }
 
+    @Transactional
     @Override
     public List<Dto> updateEntitiesFromDtoList(List<Dto> dtos) {
         List<Entity> entities = updateEntities(dtos);
@@ -70,9 +74,9 @@ public abstract class AbstractBatchWithTypeService<
 
     @Override
     protected @NotNull List<Entity> updateEntities(List<Dto> dtos) {
-        Function<Dto, Long> typeIdAccessor = getTypeIdAccessor();
+        Function<Dto, DtoForType> typeIdAccessor = getTypeDtoAccessor();
 
-        List<Long> typeIdList = dtos.stream().map(typeIdAccessor).toList();
+        List<Long> typeIdList = dtos.stream().map(typeIdAccessor).map(DtoForType::getId).toList();
         List<TypeForEntity> allById = getBatchServiceForType().getAbstractBaseService().getRepository().findAllById(typeIdList);
         Map<Long, TypeForEntity> typeIdTypeEntityMap = MappingFunctions.mapIdsToEntities(allById);
         PatchFromDto<Entity, Dto> patchWithoutType = getBaseWithTypeService().getPatchWithoutType();
@@ -82,7 +86,7 @@ public abstract class AbstractBatchWithTypeService<
 
         return entityList.stream().map(entity -> {
             Dto dto = idClassDtoMap.get(entity.getId());
-            Long typeId = typeIdAccessor.apply(dto);
+            Long typeId = typeIdAccessor.apply(dto).getId();
             TypeForEntity typeForEntity = typeIdTypeEntityMap.get(typeId);
             Entity updatedEntity = patchWithoutType.apply(entity, dto);
             entityTypeSetter.accept(updatedEntity, typeForEntity);

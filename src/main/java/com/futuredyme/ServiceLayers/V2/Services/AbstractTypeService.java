@@ -13,10 +13,6 @@ public abstract class AbstractTypeService<
         > extends AbstractBaseService<TypeForE, DtoForType, Long> implements TypeService<Entity, TypeForE, DtoForType> {
 
 
-    @Override
-    public TypeForE getOrCreateType(DtoForType dto) {
-        return getRepository().findById(dto.getId()).orElse(getEntityCreationFunction().apply(dto));
-    }
 
 
     /**

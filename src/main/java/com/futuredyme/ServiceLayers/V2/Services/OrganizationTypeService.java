@@ -8,6 +8,7 @@ import com.futuredyme.ServiceLayers.Repositories.OrganizationTypeRepository;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
 import java.util.function.Function;
 
 @Service
@@ -25,12 +26,31 @@ public class OrganizationTypeService extends AbstractTypeService<Organization, O
         return organizationTypeRepository;
     }
 
+    @Override
+    public OrganizationType getOrCreateType(OrganizationTypeDto dto) {
+        // Try to find by ID first
+        Optional<OrganizationType> existingTypeById = getRepository().findById(dto.getId());
+        if (existingTypeById.isPresent()) {
+            return existingTypeById.get();
+        }
+
+        // If not found, try to find by name
+        Optional<OrganizationType> existingTypeByName = organizationTypeRepository.findByName(dto.getName());
+        if (existingTypeByName.isPresent()) {
+            return existingTypeByName.get();
+        }
+
+        // If neither, create a new entity
+        OrganizationType newType = new OrganizationType(dto.getName());
+        return organizationTypeRepository.save(newType);
+    }
+
     /**
      * Ignores id field. Logic could be extracted to take advantage or interfaces?
      * */
     @Override
     Function<OrganizationTypeDto, OrganizationType> getEntityCreationFunction() {
-        return dto -> new OrganizationType(dto.getName());
+        return this::getOrCreateType;
     }
 
     @Override

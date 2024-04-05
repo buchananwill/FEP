@@ -64,8 +64,13 @@ public abstract class AbstractCrudController<
     // POST a new entity
     @PostMapping
     public ResponseEntity<?> createEntity(@RequestBody Dto entityDto) {
-        Dto wrapperResponseEntity = getService().createEntity(entityDto);
-        return ResponseEntity.ok(wrapperResponseEntity);
+        return processResponseWithErrorHandling(
+                () -> {
+                    Dto wrapperResponseEntity = getService().createEntity(entityDto);
+                    return ResponseEntity.ok(wrapperResponseEntity);
+                },
+                getExceptionResponseEntityFunction());
+
     }
 
     // PUT update an existing entity

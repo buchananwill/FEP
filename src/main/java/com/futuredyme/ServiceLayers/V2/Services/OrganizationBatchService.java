@@ -44,8 +44,8 @@ public class OrganizationBatchService extends AbstractBatchWithTypeService<
     }
 
     @Override
-    Function<OrganizationDto, Long> getTypeIdAccessor() {
-        return dto -> dto.getType().getId();
+    Function<OrganizationDto, OrganizationTypeDto> getTypeDtoAccessor() {
+        return OrganizationDto::getType;
     }
 
     @Override

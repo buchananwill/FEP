@@ -69,14 +69,17 @@ public class PremisesService {
         return assetRoleTypeWorkTaskTypeSuitability.getWorkTaskType().equals(workTaskType);
     }
 
+    // TODO Fix broken reference!
     private Map<Long, Asset> createNewAssetsFromDtoList(List<AssetDto> assetDtoList) {
-        return CreateEntityFromDto.createEntitiesWithType(
-                assetDtoList,
-                assetTypeRepository,
-                AssetDto::assetTypeId,
-                assetDto -> new Asset(assetDto.name()),
-                Asset::setType
-        );
+        return new HashMap<>();
+//        return CreateEntityFromDto.createEntitiesWithType(
+//                assetDtoList,
+//                assetTypeRepository,
+//                AssetDto::assetTypeId,
+//                assetDto -> new Asset(assetDto),
+//                Asset::setType,
+//
+//        );
     }
 
 
