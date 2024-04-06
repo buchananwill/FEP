@@ -19,7 +19,7 @@ public abstract class AbstractTypeService<
      * This is a default, minimalist implementation, which may need augmenting in more complex types.
      * */
     @Override
-    protected PatchFromDto<TypeForE, DtoForType> getPatchingFunction() {
+    protected PatchFromDto<TypeForE, DtoForType> getPuttingFunction() {
         return ((typeForE, dto) -> {
             typeForE.setName(dto.getName());
             return typeForE;

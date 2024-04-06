@@ -29,7 +29,7 @@ public abstract class AbstractBaseWithTypeService<
     protected abstract PatchFromDto<Entity, Dto> getPatchWithoutType();
 
     @Override
-    protected Function<Dto, Entity> getEntityCreationFunction() {
+    protected Function<Dto, Entity> getEntityCreateFunction() {
         Function<Dto, DtoForType> typeIdFromDtoExtractor = getTypeDtoFromDtoExtractor();
         return (dto) -> {
             DtoForType dtoForType = typeIdFromDtoExtractor.apply(dto);
@@ -38,5 +38,8 @@ public abstract class AbstractBaseWithTypeService<
         };
     }
 
-
+    @Override
+    protected Function<Dto, Entity> getEntityCreateAndSaveFunction() {
+        return getEntityCreateFunction().andThen(getRepository()::save);
+    }
 }

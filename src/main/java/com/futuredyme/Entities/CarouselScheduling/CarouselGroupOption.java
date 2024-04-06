@@ -42,17 +42,12 @@ public class CarouselGroupOption implements ItemEntityRead<CarouselGroup, UUID, 
         return workProjectSeriesSchema;
     }
 
-    public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        this.workProjectSeriesSchema = workProjectSeriesSchema;
-    }
+
 
     public CarouselGroup getCarouselGroup() {
         return carouselGroup;
     }
 
-    public void setCarouselGroup(CarouselGroup carouselGroup) {
-        this.carouselGroup = carouselGroup;
-    }
 
     public Long getId() {
         return id;

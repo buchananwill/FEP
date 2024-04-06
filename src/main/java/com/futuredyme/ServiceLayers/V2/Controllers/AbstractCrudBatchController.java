@@ -15,7 +15,7 @@ public abstract class AbstractCrudBatchController<Entity extends SelfSerializing
         Dto extends DtoWrapper<Entity, Dto, IdClass>,
         IdClass> extends AbstractCrudController<Entity, Dto, IdClass> {
 
-    abstract BaseBatchingService<Entity, Dto, IdClass> getBatchingService();
+    protected abstract BaseBatchingService<Entity, Dto, IdClass> getBatchingService();
 
     @PostMapping("/batch")
     public ResponseEntity<?> createEntitiesFromDtoList(@RequestBody List<Dto> dtoList) {

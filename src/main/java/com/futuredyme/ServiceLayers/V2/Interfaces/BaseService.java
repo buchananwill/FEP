@@ -4,7 +4,6 @@ import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 
@@ -18,7 +17,7 @@ public interface BaseService<
 
     Dto createEntity(Dto entityDto);
 
-    Dto updateEntity(IdClass id, Dto dto);
+    Dto putEntity(IdClass id, Dto dto);
 
     void deleteEntity(IdClass id);
 

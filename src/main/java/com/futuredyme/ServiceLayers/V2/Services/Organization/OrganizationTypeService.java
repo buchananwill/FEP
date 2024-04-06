@@ -21,10 +21,24 @@ public class OrganizationTypeService extends AbstractTypeService<Organization, O
         this.organizationTypeRepository = organizationTypeRepository;
     }
 
+    /**
+     * Ignores id field. Logic could be extracted to take advantage or interfaces?
+     * */
+    @Override
+    protected Function<OrganizationTypeDto, OrganizationType> getEntityCreateAndSaveFunction() {
+        return this::getOrCreateType;
+    }
 
     @Override
     public JpaRepository<OrganizationType, Long> getRepository() {
         return organizationTypeRepository;
+    }
+
+    @Override
+    protected Function<OrganizationTypeDto, OrganizationType> getEntityCreateFunction() {
+
+        return (dto) ->
+                new OrganizationType(dto.getName());
     }
 
     @Override
@@ -42,20 +56,12 @@ public class OrganizationTypeService extends AbstractTypeService<Organization, O
         }
 
         // If neither, create a new entity
-        OrganizationType newType = new OrganizationType(dto.getName());
+        OrganizationType newType = getEntityCreateFunction().apply(dto);
         return organizationTypeRepository.save(newType);
     }
 
-    /**
-     * Ignores id field. Logic could be extracted to take advantage or interfaces?
-     * */
     @Override
-    protected Function<OrganizationTypeDto, OrganizationType> getEntityCreationFunction() {
-        return this::getOrCreateType;
-    }
-
-    @Override
-    protected PatchFromDto<OrganizationType, OrganizationTypeDto> getPatchingFunction() {
+    protected PatchFromDto<OrganizationType, OrganizationTypeDto> getPuttingFunction() {
         return (organizationType, organizationTypeDto) -> {
             organizationType.setName(organizationTypeDto.getName());
             return organizationType;

@@ -76,7 +76,7 @@ public abstract class AbstractCrudController<
     // PUT update an existing entity
     @PutMapping("/{id}")
     public ResponseEntity<?> updateEntity(@PathVariable IdClass id, @RequestBody Dto dto) {
-        Dto updatedOrganization = getService().updateEntity(id, dto);
+        Dto updatedOrganization = getService().putEntity(id, dto);
         return ResponseEntity.ok(updatedOrganization);
     }
 

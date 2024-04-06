@@ -28,7 +28,7 @@ public abstract class AbstractBatchService<Entity extends SelfSerializing<Entity
 
     @NotNull
     protected List<Entity> createEntities(List<Dto> entityDto) {
-        Function<Dto, Entity> entityCreationFunction = getAbstractBaseService().getEntityCreationFunction();
+        Function<Dto, Entity> entityCreationFunction = getAbstractBaseService().getEntityCreateFunction();
         List<Entity> list = entityDto.stream().map(entityCreationFunction).toList();
         return getAbstractBaseService().getRepository().saveAll(list);
     }
@@ -51,7 +51,7 @@ public abstract class AbstractBatchService<Entity extends SelfSerializing<Entity
         List<Entity> allById = repository.findAllById(idToDtoMap.keySet());
         List<Entity> updatedList = new ArrayList<>();
         AbstractBaseService<Entity, Dto, IdClass> entityDtoIdClassAbstractBaseService = getAbstractBaseService();
-        PatchFromDto<Entity, Dto> patchingFunction = entityDtoIdClassAbstractBaseService.getPatchingFunction();
+        PatchFromDto<Entity, Dto> patchingFunction = entityDtoIdClassAbstractBaseService.getPuttingFunction();
         for (Entity nextEntity : allById) {
             Dto dto = idToDtoMap.get(nextEntity.getId());
             Entity apply = patchingFunction.apply(nextEntity, dto);

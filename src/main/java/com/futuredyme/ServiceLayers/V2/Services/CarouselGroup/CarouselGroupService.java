@@ -1,6 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Services.CarouselGroup;
 
 import com.futuredyme.Dto.Generic.Primary.CarouselGroupDto;
+import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
@@ -8,16 +9,18 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.Repositories.CarouselGroupOptionRepository;
 import com.futuredyme.ServiceLayers.Repositories.CarouselGroupRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
 @Service
-public class CarouselGroupService extends AbstractCollectionService<
+public class CarouselGroupService extends AbstractCollectionBatchService<
         CarouselGroup,
         UUID,
         CarouselGroupOption,
@@ -40,21 +43,27 @@ public class CarouselGroupService extends AbstractCollectionService<
 
 
     @Override
-    protected Function<CarouselGroupDto, CarouselGroup> getEntityCreationFunction() {
-        return dto -> {
-            CarouselGroup carouselGroup = new CarouselGroup(UUID.randomUUID());
-            carouselGroup.setName(dto.getName());
-            return carouselGroup;
-        };
-    }
-
-    @Override
-    protected PatchFromDto<CarouselGroup, CarouselGroupDto> getPatchingFunction() {
+    protected PatchFromDto<CarouselGroup, CarouselGroupDto> getPutEntityItselfFunction() {
         return (carouselGroup, carouselGroupDto) -> {
             carouselGroup.setName(carouselGroupDto.getName());
             return carouselGroup;
         };
     }
+
+    @Override
+    protected Function<CarouselGroupDto, CarouselGroup> getEntityCreationWithoutItemsFunction() {
+        return dto -> {
+            UUID id = dto.getId() == null ? UUID.randomUUID() : dto.getId();
+            CarouselGroup carouselGroup = new CarouselGroup(id);
+            carouselGroup.setName(dto.getName());
+            dto.getCarousels().forEach(carouselLeanDto -> {
+                UUID carouselId = Optional.ofNullable(carouselLeanDto.getId()).orElse(UUID.randomUUID());
+                new Carousel(carouselId, carouselGroup);
+            });
+            return carouselGroup;
+        };
+    }
+
 
     @Override
     protected JpaRepository<CarouselGroup, UUID> getRepository() {

@@ -6,6 +6,9 @@ import com.futuredyme.Entities.Interfaces.CollectionEntity;
 import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.Entities.Interfaces.ItemEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchingService;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
+import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionBatchService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionService;
 
 public abstract class AbstractCrudControllerForCollections<
@@ -15,18 +18,27 @@ public abstract class AbstractCrudControllerForCollections<
         ItemEntity extends ItemEntityRead<Entity, IdClass, ItemEntity, ReferencedEntity>,
         ReferencedEntity extends Identifiable<ReferencedIdType>,
         ReferencedIdType
-        > {
+        > extends AbstractCrudBatchController<Entity, Dto, IdClass> {
 
-    public static final String COLLECTION_ID = "collectionId";
 
-    protected abstract CollectionService<
+    @Override
+    protected BaseBatchingService<Entity, Dto, IdClass> getBatchingService() {
+        return getCollectionBatchService();
+    }
+
+    @Override
+    protected BaseService<Entity, Dto, IdClass> getService() {
+        return getCollectionBatchService();
+    }
+
+    protected abstract CollectionBatchService<
             Entity,
             IdClass,
             ItemEntity,
             ReferencedEntity,
             ReferencedIdType,
             Dto
-            > getService();
+            > getCollectionBatchService();
 
 
 

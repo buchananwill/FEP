@@ -16,12 +16,13 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
         Dto extends DtoWrapper<Entity, Dto, IdClass>,
         IdClass> implements BaseService<Entity, Dto, IdClass> {
 
-    protected abstract Function<Dto, Entity> getEntityCreationFunction();
+    protected abstract Function<Dto, Entity> getEntityCreateAndSaveFunction();
+    protected abstract Function<Dto, Entity> getEntityCreateFunction();
 
-    protected abstract PatchFromDto<Entity, Dto> getPatchingFunction();
+    protected abstract PatchFromDto<Entity, Dto> getPuttingFunction();
 
     protected Function<Entity, Entity> getCurriedPatchingFunction(Dto dto) {
-        return entity -> getPatchingFunction().apply(entity, dto);
+        return entity -> getPuttingFunction().apply(entity, dto);
     }
 
     protected abstract JpaRepository<Entity, IdClass> getRepository();
@@ -34,15 +35,15 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
     @Transactional
     @Override
     public Dto createEntity(Dto entityDto) {
-        return getRepository()
-                    .saveAndFlush(
-                            getEntityCreationFunction().apply(entityDto)
-            ).convertToDto();
+        Entity createdEntity = getEntityCreateAndSaveFunction().apply(entityDto);
+        getRepository().flush();
+        return createdEntity.convertToDto();
+
     }
 
     @Transactional
     @Override
-    public Dto updateEntity(IdClass id, Dto dto) {
+    public Dto putEntity(IdClass id, Dto dto) {
         return getRepository().findById(id).map(getCurriedPatchingFunction(dto)).map(Entity::convertToDto).orElseThrow();
 
     }

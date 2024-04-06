@@ -5,10 +5,12 @@ import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.*;
 import com.futuredyme.ServiceLayers.Services.Utils.IntersectionCollectionHandler;
 import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionService;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 import java.util.function.BiFunction;
+import java.util.function.Function;
 
 public abstract class AbstractCollectionService<
         CollectionE extends CollectionEntity<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem> & SelfSerializing<CollectionE, DtoForCollection, CollectionIdType>,
@@ -21,23 +23,63 @@ public abstract class AbstractCollectionService<
         extends AbstractBaseService<CollectionE, DtoForCollection, CollectionIdType>
         implements CollectionService<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem, ReferencedIdType, DtoForCollection> {
 
-    abstract protected JpaRepository<EntityReferencedByItem, ReferencedIdType> getEntityReferencedRepository();
-    abstract protected JpaRepository<ItemEntity, Long> getItemRepository();
-
-    abstract protected BiFunction<CollectionE, EntityReferencedByItem, ItemEntity> getCollectionElementItemMapper();
+    @Override
+    protected Function<DtoForCollection, CollectionE> getEntityCreateAndSaveFunction() {
+        return (dto) -> {
+            CollectionE createdEntity = getEntityCreationWithoutItemsFunction().apply(dto);
+            CollectionE savedE = getRepository().save(createdEntity);
+            if (!dto.getElementIdList().isEmpty()) {
+                savedE = getCollectionHandler().addOrRemoveItems(savedE, dto);
+            }
+            return savedE;
+        };
+    }
 
     @Override
-    public List<DtoForCollection> putCollections(List<DtoForCollection> dtoForCollectionList) {
+    protected Function<DtoForCollection, CollectionE> getEntityCreateFunction() {
+        return getEntityCreationWithoutItemsFunction();
+    }
 
-        IntersectionCollectionHandler<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem, ReferencedIdType, DtoForCollection> collectionHandler = new IntersectionCollectionHandler<>(
+    abstract protected Function<DtoForCollection, CollectionE> getEntityCreationWithoutItemsFunction();
+
+    @NotNull
+    protected IntersectionCollectionHandler<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem, ReferencedIdType, DtoForCollection> getCollectionHandler() {
+        return new IntersectionCollectionHandler<>(
                 getRepository(),
                 getItemRepository(),
                 getEntityReferencedRepository(),
                 getCollectionElementItemMapper()
         );
-        return collectionHandler.putCollections(
-                dtoForCollectionList,
-                getPatchingFunction()
+    }
+
+    abstract protected JpaRepository<ItemEntity, Long> getItemRepository();
+
+    abstract protected JpaRepository<EntityReferencedByItem, ReferencedIdType> getEntityReferencedRepository();
+
+    abstract protected BiFunction<CollectionE, EntityReferencedByItem, ItemEntity> getCollectionElementItemMapper();
+
+    @Override
+    protected PatchFromDto<CollectionE, DtoForCollection> getPuttingFunction() {
+        return ((collectionE, dtoForCollection) -> {
+            CollectionE collectionWithUpdatedItems = getCollectionHandler().addOrRemoveItems(collectionE, dtoForCollection);
+            return getPutEntityItselfFunction().apply(collectionWithUpdatedItems, dtoForCollection);
+        });
+    }
+
+    abstract protected PatchFromDto<CollectionE, DtoForCollection> getPutEntityItselfFunction();
+
+    private @NotNull List<CollectionE> updateEntityList(List<DtoForCollection> dtoForCollectionList) {
+
+        IntersectionCollectionHandler<
+                CollectionE,
+                CollectionIdType,
+                ItemEntity,
+                EntityReferencedByItem,
+                ReferencedIdType,
+                DtoForCollection
+                > collectionHandler = getCollectionHandler();
+        return collectionHandler.addOrRemoveItems(
+                dtoForCollectionList
         );
     }
 }

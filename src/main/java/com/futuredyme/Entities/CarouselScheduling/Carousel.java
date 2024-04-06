@@ -63,6 +63,13 @@ public class Carousel implements Nameable {
     protected Carousel() {
     }
 
+
+    public Carousel(UUID id, CarouselGroup carouselGroup) {
+        this.id = id;
+        this.carouselGroup = carouselGroup;
+        carouselGroup.getCarousels().add(this);
+    }
+
     public Carousel(CarouselGroup carouselGroup) {
         this.id = UUID.randomUUID();
         carouselGroup.getCarousels().add(this);
@@ -166,7 +173,7 @@ public class Carousel implements Nameable {
 
     public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
         this.workProjectSeriesSchema = workProjectSeriesSchema;
-//        workProjectSeriesSchema.setName(workProjectSeriesSchema.getName() + " " + carouselOrdinal);
+
     }
 
     @Override

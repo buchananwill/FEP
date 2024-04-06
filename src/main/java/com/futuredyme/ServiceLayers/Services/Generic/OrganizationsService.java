@@ -162,7 +162,7 @@ public class OrganizationsService implements BaseService<Organization, Organizat
     }
 
     @Override
-    public OrganizationDto updateEntity(Long id, OrganizationDto organizationDto) {
+    public OrganizationDto putEntity(Long id, OrganizationDto organizationDto) {
         return null;
     }
 

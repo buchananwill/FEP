@@ -43,7 +43,7 @@ public abstract class AbstractCrudControllerWithType<
     // PUT update an existing type
     @PutMapping("/types/{id}")
     public ResponseEntity<?> updateEntityType(@PathVariable Long id, @RequestBody DtoForType dto) {
-        DtoForType updatedEntityType = getTypeService().updateEntity(id, dto);
+        DtoForType updatedEntityType = getTypeService().putEntity(id, dto);
         return ResponseEntity.ok(updatedEntityType);
     }
 

@@ -14,7 +14,7 @@ public interface CollectionService<
         ReferencedIdType,
         DtoForCollection extends DtoWrapper<CollectionE, DtoForCollection, CollectionIdType> & CollectionDto<ReferencedIdType>
         >
-         {
+         extends BaseService<CollectionE, DtoForCollection, CollectionIdType> {
 
-             List<DtoForCollection> putCollections(List<DtoForCollection> dtoForCollectionList);
+
 }
