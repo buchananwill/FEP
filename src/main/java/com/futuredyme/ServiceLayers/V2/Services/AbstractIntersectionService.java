@@ -99,7 +99,9 @@ public abstract class AbstractIntersectionService<
      * Inserts transient entities in place of null values for the cross-product.
      * */
     @Override
-    public Map<U, List<W>> getIntersectionTable(@NotNull Map<RowEntity, List<CellEntity>> map, @NotNull List<U> rowIdList, List<I> columnIdList) {
+    public Map<U, List<W>> getIntersectionTable(@NotNull List<U> rowIdList, List<I> columnIdList) {
+        Specification<CellEntity> specificationInRowList = getSpecificationInRowList(rowIdList);
+        Map<RowEntity, List<CellEntity>> map = getCellEntitiesWithSpecification(specificationInRowList).stream().collect(Collectors.groupingBy(cellEntity -> cellEntity.getEntityA()));
         return getIntersectionHandler().buildTable(map, rowIdList, columnIdList, getIntersectionMapper());
     }
 
@@ -134,7 +136,7 @@ public abstract class AbstractIntersectionService<
     protected abstract JpaSpecificationExecutor<CellEntity> getCellEntitySpecificationExecutor();
 
     @Override
-    public Map<U, List<W>> getCompleteIntersectionLists(List<U> rowIdList) {
+    public Map<U, List<W>> getRowLists(List<U> rowIdList) {
         return getDtoMapGroupedByU(getCellEntitiesWithSpecification(getSpecificationInRowList(rowIdList)));
     }
 }

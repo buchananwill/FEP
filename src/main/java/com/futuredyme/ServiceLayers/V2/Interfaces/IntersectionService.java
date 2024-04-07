@@ -18,10 +18,10 @@ public interface IntersectionService<
         ColumnEntity extends Identifiable<I>,
         I
         > extends BaseService<CellEntity, W, Long>, BaseBatchingService<CellEntity, W, Long> {
-    Map<U, List<W>> getIntersectionTable(@NotNull Map<RowEntity, List<CellEntity>> map, @NotNull List<U> rowIdList, List<I> columnIdList);
+    Map<U, List<W>> getIntersectionTable(@NotNull List<U> rowIdList, List<I> columnIdList);
 
     Map<U, List<W>> getFilteredIntersectionLists(@NotNull List<U> rowIdList, List<I> columnIdList);
-    Map<U, List<W>> getCompleteIntersectionLists(@NotNull List<U> rowIdList);
+    Map<U, List<W>> getRowLists(@NotNull List<U> rowIdList);
 
 
 }
