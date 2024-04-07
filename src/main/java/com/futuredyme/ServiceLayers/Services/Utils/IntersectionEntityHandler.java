@@ -18,6 +18,9 @@ import static com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions.TRANS
 /**
  * Facilitates the data access for intersection tables.
  * Agnostic about tri-intersection entities, but can be applied to them providing that the arguments encapsulate any necessary references.
+ * The difference between IntersectionEntityHandler and IntersectionCollectionHandler is mostly one of presentation/perspective.
+ * CollectionEntity implies that from a pool of items, we are collecting a subset, potentially with metadata about the inclusion of each item in the set.
+ * IntersectionEntity implies that from two pools of items, we want store metadata about the cross-product. Hence, the spreadsheet terminology.
  * */
 public class IntersectionEntityHandler<
         RowEntity extends Identifiable<U>, U,
@@ -38,7 +41,7 @@ public class IntersectionEntityHandler<
         this.cellEntityLongJpaRepository = cellEntityLongJpaRepository;
     }
 
-    public List<W> createIntersectionEntitiesFromDtoList(List<W> dtoList, BiFunction<ColumnEntity, RowEntity, CellEntity> intersectionMapper, BiConsumer<W, CellEntity> patchingFunction) {
+    public List<W> createIntersectionEntitiesFromDtoList(List<W> dtoList, BiFunction<ColumnEntity, RowEntity, CellEntity> intersectionMapper, BiConsumer<CellEntity, W> patchingFunction) {
         List<I> columnIdList = getColumnIdList(dtoList);
         Map<I, ColumnEntity> iColumnEntityMap = getIdToColumnEntityMap(columnIdList);
         List<U> getRowIdList = getRowIdList(dtoList);
@@ -49,7 +52,7 @@ public class IntersectionEntityHandler<
             ColumnEntity columnEntity = iColumnEntityMap.get(w.getIdEntityB());
             RowEntity rowEntity = uRowEntityMap.get(w.getIdEntityA());
             CellEntity newCellEntity = intersectionMapper.apply(columnEntity, rowEntity);
-            patchingFunction.accept(w, newCellEntity);
+            patchingFunction.accept(newCellEntity, w);
             newEntityList.add(newCellEntity);
         }
         cellEntityLongJpaRepository.saveAll(newEntityList);
@@ -57,7 +60,7 @@ public class IntersectionEntityHandler<
     }
 
     @org.jetbrains.annotations.NotNull
-    public List<W> getPatchedIntersectionEntityDtos(Map<Boolean, List<W>> isExistingPartitionMap, Predicate<W> saveEntityPredicate, BiFunction<ColumnEntity, RowEntity, CellEntity> intersectionMapper, BiConsumer<W, CellEntity> patchingFunction) {
+    public List<W> getPatchedIntersectionEntityDtos(Map<Boolean, List<W>> isExistingPartitionMap, Predicate<W> saveEntityPredicate, BiFunction<ColumnEntity, RowEntity, CellEntity> intersectionMapper, BiConsumer<CellEntity, W> patchingFunction) {
         List<W> list = isExistingPartitionMap.get(false).stream().filter(saveEntityPredicate).distinct().toList();
 
         List<W> newEntitiesFromDtoList = this.createIntersectionEntitiesFromDtoList(
@@ -69,7 +72,7 @@ public class IntersectionEntityHandler<
         Map<Long, W> idToDtoMap = MappingFunctions.mapIdsToEntities(existingEntityDtosToPatch);
         List<CellEntity> allById = cellEntityLongJpaRepository.findAllById(idToDtoMap.keySet());
         for (CellEntity cellEntity : allById) {
-            patchingFunction.accept(idToDtoMap.get(cellEntity.getId()), cellEntity);
+            patchingFunction.accept(cellEntity, idToDtoMap.get(cellEntity.getId()));
         }
         List<W> updatedDtoList = convertCellEntityListToDtoList(allById);
         cellEntityLongJpaRepository.flush();
@@ -77,7 +80,6 @@ public class IntersectionEntityHandler<
         allPatchedDtoList.addAll(newEntitiesFromDtoList);
         return allPatchedDtoList;
     }
-
 
     /**
      * Inserts transient entities in place of null values for the cross-product.

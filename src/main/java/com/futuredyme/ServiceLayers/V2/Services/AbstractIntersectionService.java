@@ -1,0 +1,107 @@
+package com.futuredyme.ServiceLayers.V2.Services;
+
+import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Dto.Interfaces.IntersectionDto;
+import com.futuredyme.Entities.Interfaces.Identifiable;
+import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.ServiceLayers.Services.Utils.IntersectionEntityHandler;
+import com.futuredyme.ServiceLayers.V2.Interfaces.IntersectionService;
+import jakarta.validation.constraints.NotNull;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.*;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+
+import static com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions.TRANSIENT_ID_OFFSET;
+
+/**
+ * Facilitates the data access for intersection tables.
+ * Agnostic about tri-intersection entities, but can be applied to them providing that the arguments encapsulate any necessary references.
+ * The difference between IntersectionEntityHandler and IntersectionCollectionHandler is mostly one of presentation/perspective.
+ * CollectionEntity implies that from a pool of items, we are collecting a subset, potentially with metadata about the inclusion of each item in the set.
+ * IntersectionEntity implies that from two pools of items, we want store metadata about the cross-product. Hence, the spreadsheet terminology.
+ * */
+public abstract class AbstractIntersectionService<
+        RowEntity extends Identifiable<U>,
+        U,
+        CellEntity extends SelfSerializing<CellEntity, W, Long> & IntersectionEntityRead<RowEntity, ColumnEntity>,
+        W extends DtoWrapper<CellEntity, W, Long> & IntersectionDto<U, I>,
+        ColumnEntity extends Identifiable<I>,
+        I
+        >
+        extends AbstractBaseService<CellEntity, W, Long>
+        implements IntersectionService<RowEntity, U, CellEntity, W, ColumnEntity, I> {
+
+    protected abstract JpaRepository<ColumnEntity, I> getColumnEntityJpaRepository();
+
+    protected abstract JpaRepository<RowEntity, U> getRowEntityUJpaRepository();
+
+    protected abstract BiFunction<ColumnEntity, RowEntity, CellEntity> getIntersectionMapper();
+
+    protected abstract Predicate<W> getSaveEntityPredicate();
+
+    @Override
+    protected Function<W, CellEntity> getEntityCreateAndSaveFunction() {
+        return dto -> getRepository().save(getEntityCreationFunction().apply(dto));
+    }
+
+    @Override
+    protected Function<W, CellEntity> getEntityCreationFunction() {
+        return (w -> {
+            BiFunction<ColumnEntity, RowEntity, CellEntity> intersectionMapper = getIntersectionMapper();
+            RowEntity rowEntity = getRowEntityUJpaRepository().getReferenceById(w.getIdEntityA());
+            ColumnEntity columnEntity = getColumnEntityJpaRepository().getReferenceById(w.getIdEntityB());
+            return intersectionMapper.apply(columnEntity, rowEntity);
+        });
+    }
+
+    protected IntersectionEntityHandler<RowEntity, U, CellEntity, W, ColumnEntity, I> getIntersectionHandler() {
+        return new IntersectionEntityHandler<>(
+                getRowEntityUJpaRepository(),
+                getColumnEntityJpaRepository(),
+                getRepository()
+        );
+    }
+
+
+    @Override
+    public List<W> createEntitiesFromDtoList(List<W> dtoList) {
+        return getIntersectionHandler().createIntersectionEntitiesFromDtoList(
+                dtoList,
+                getIntersectionMapper(),
+                (dto, cellEntity) -> getPuttingFunction().apply(dto, cellEntity)
+        );
+    }
+
+    @Override
+    public List<W> updateEntitiesFromDtoList(List<W> ws) {
+        Map<Boolean, List<W>> isExistingAlreadyMap = ws.stream().collect(Collectors.partitioningBy(w -> w.getId() < TRANSIENT_ID_OFFSET));
+        return getIntersectionHandler().getPatchedIntersectionEntityDtos(
+                isExistingAlreadyMap,
+                getSaveEntityPredicate(),
+                getIntersectionMapper(),
+                (entity, dto) -> getPuttingFunction().apply(entity, dto)
+        );
+    }
+
+    @Override
+    public void deleteEntitiesFromIdList(List<Long> dtoList) {
+        getRepository().deleteAllByIdInBatch(dtoList);
+    }
+
+
+
+
+    /**
+     * Inserts transient entities in place of null values for the cross-product.
+     * */
+    @Override
+    public Map<U, List<W>> getIntersectionTable(@NotNull Map<RowEntity, List<CellEntity>> map, @NotNull List<U> rowIdList, List<I> columnIdList) {
+        return getIntersectionHandler().buildTable(map, rowIdList, columnIdList, getIntersectionMapper());
+    }
+
+}

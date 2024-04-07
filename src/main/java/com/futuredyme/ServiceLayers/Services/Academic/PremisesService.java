@@ -227,7 +227,7 @@ public class PremisesService {
         Map<Long, AssetRoleWorkTaskSuitabilityDto> longProviderRoleTypeWorkTaskTypeSuitabilityDtoMap = MappingFunctions.mapIdsToEntities(assetRoleWorkTaskSuitabilityDtos);
         List<AssetRoleTypeWorkTaskTypeSuitability> allById = assetRoleWorkTaskSuitabilityRepository.findAllById(longProviderRoleTypeWorkTaskTypeSuitabilityDtoMap.keySet());
         for (AssetRoleTypeWorkTaskTypeSuitability workTaskTypeSuitability : allById) {
-            patchAssetRoleSuitability(longProviderRoleTypeWorkTaskTypeSuitabilityDtoMap.get(workTaskTypeSuitability.getId()), workTaskTypeSuitability);
+            patchAssetRoleSuitability(workTaskTypeSuitability, longProviderRoleTypeWorkTaskTypeSuitabilityDtoMap.get(workTaskTypeSuitability.getId()));
         }
         List<AssetRoleWorkTaskSuitabilityDto> updatedDtoList = allById.stream().map(AssetRoleTypeWorkTaskTypeSuitability::convertToDto).toList();
         assetRoleWorkTaskSuitabilityRepository.flush();
@@ -236,7 +236,7 @@ public class PremisesService {
         return allPatchedDtoList;
     }
 
-    private void patchAssetRoleSuitability(AssetRoleWorkTaskSuitabilityDto assetRoleWorkTaskSuitabilityDto, AssetRoleTypeWorkTaskTypeSuitability assetRoleTypeWorkTaskTypeSuitability) {
+    private void patchAssetRoleSuitability(AssetRoleTypeWorkTaskTypeSuitability assetRoleTypeWorkTaskTypeSuitability, AssetRoleWorkTaskSuitabilityDto assetRoleWorkTaskSuitabilityDto) {
         assetRoleTypeWorkTaskTypeSuitability.setRating(assetRoleWorkTaskSuitabilityDto.getRating());
     }
 

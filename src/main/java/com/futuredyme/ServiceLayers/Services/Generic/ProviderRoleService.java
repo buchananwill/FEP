@@ -1,7 +1,6 @@
 package com.futuredyme.ServiceLayers.Services.Generic;
 
 import com.futuredyme.Entities.Party.Party;
-import com.futuredyme.Entities.Party.Person.Person;
 import com.futuredyme.Entities.Roles.Party.Provider.*;
 import com.futuredyme.ServiceLayers.Services.Utils.IntersectionEntityHandler;
 import com.futuredyme.ServiceLayers.Repositories.*;
@@ -17,7 +16,6 @@ import com.futuredyme.Dto.Generic.Secondary.ProviderRoleDto;
 import com.futuredyme.Dto.Generic.Secondary.ProviderRoleTypeWorkTaskTypeSuitabilityDto;
 import com.futuredyme.Dto.Generic.Secondary.ProviderRoleAvailabilityDto;
 import com.futuredyme.ServiceLayers.Specifications.WorkTaskCompetencySpec;
-import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -112,7 +110,7 @@ public class ProviderRoleService {
                         isExistingPartitionMap,
                         saveAvailabilityPredicate,
                         intersectionMapper,
-                        (dto, providerAvailability) -> providerAvailability.setAvailabilityCode(AvailabilityCode.values()[dto.availabilityCode()])
+                        (providerAvailability, dto) -> providerAvailability.setAvailabilityCode(AvailabilityCode.values()[dto.availabilityCode()])
                 );
 
             } catch (Exception e) {
@@ -141,7 +139,7 @@ public class ProviderRoleService {
         return dto.rating() > 0;
     }
 
-    private void patchProviderRoleTypeSuitability(ProviderRoleTypeWorkTaskTypeSuitabilityDto dto, ProviderRoleTypeWorkTaskTypeSuitability providerRoleTypeWorkTaskTypeSuitability) {
+    private void patchProviderRoleTypeSuitability(ProviderRoleTypeWorkTaskTypeSuitability providerRoleTypeWorkTaskTypeSuitability, ProviderRoleTypeWorkTaskTypeSuitabilityDto dto) {
         providerRoleTypeWorkTaskTypeSuitability.setRating(dto.rating());
     }
 

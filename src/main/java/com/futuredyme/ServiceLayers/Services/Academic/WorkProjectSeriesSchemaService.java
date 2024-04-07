@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.Services.Academic;
 
-import com.futuredyme.ServiceLayers.Services.Utils.IntersectionCollectionHandler;
+import com.futuredyme.ServiceLayers.Services.Utils.CollectionEntityHandler;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
 import com.futuredyme.ServiceLayers.Repositories.WorkSeriesBundleAssignmentRepository;
@@ -169,14 +169,14 @@ public class WorkProjectSeriesSchemaService {
 
     @Transactional
     public List<WorkSeriesSchemaBundleLeanDto> putBundles(List<WorkSeriesSchemaBundleLeanDto> bundleList) {
-        IntersectionCollectionHandler<
-                WorkSeriesSchemaBundle,
-                Long,
-                WorkSeriesBundleItem,
-                WorkProjectSeriesSchema,
-                UUID,
-                WorkSeriesSchemaBundleLeanDto
-                > bundleHandler = new IntersectionCollectionHandler<>(workSeriesSchemaBundleRepository, workSeriesSchemaBundleItemRepository, workProjectSeriesSchemaRepository, WorkSeriesBundleItem::new);
+        CollectionEntityHandler<
+                        WorkSeriesSchemaBundle,
+                        Long,
+                        WorkSeriesBundleItem,
+                        WorkProjectSeriesSchema,
+                        UUID,
+                        WorkSeriesSchemaBundleLeanDto
+                        > bundleHandler = new CollectionEntityHandler<>(workSeriesSchemaBundleRepository, workSeriesSchemaBundleItemRepository, workProjectSeriesSchemaRepository, WorkSeriesBundleItem::new);
         return bundleHandler.putCollections(bundleList, (bundle, bundleDto) -> {
             bundle.setName(bundleDto.getName());
             return bundle;

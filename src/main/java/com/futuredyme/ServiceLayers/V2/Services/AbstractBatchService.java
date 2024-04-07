@@ -28,7 +28,7 @@ public abstract class AbstractBatchService<Entity extends SelfSerializing<Entity
 
     @NotNull
     protected List<Entity> createEntities(List<Dto> entityDto) {
-        Function<Dto, Entity> entityCreationFunction = getAbstractBaseService().getEntityCreateFunction();
+        Function<Dto, Entity> entityCreationFunction = getAbstractBaseService().getEntityCreationFunction();
         List<Entity> list = entityDto.stream().map(entityCreationFunction).toList();
         return getAbstractBaseService().getRepository().saveAll(list);
     }

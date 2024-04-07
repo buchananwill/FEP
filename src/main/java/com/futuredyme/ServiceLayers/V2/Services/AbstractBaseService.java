@@ -17,7 +17,7 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
         IdClass> implements BaseService<Entity, Dto, IdClass> {
 
     protected abstract Function<Dto, Entity> getEntityCreateAndSaveFunction();
-    protected abstract Function<Dto, Entity> getEntityCreateFunction();
+    protected abstract Function<Dto, Entity> getEntityCreationFunction();
 
     protected abstract PatchFromDto<Entity, Dto> getPuttingFunction();
 

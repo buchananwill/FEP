@@ -15,7 +15,12 @@ import java.util.stream.Collectors;
 
 public class CreateEntityFromDto {
 
-    public static <E extends SelfSerializing<E, W, I> & EntityWithType<E, T, DT>, T extends LongIdentifiable & SelfSerializing<T, DT, Long> & TypeFor<E, T, DT>, W extends DtoWrapper<E, W, I>, I, DT extends TypeDto<T, DT>> Map<I, E> createEntitiesWithType(
+    public static <
+            E extends SelfSerializing<E, W, I> & EntityWithType<E, T, DT>,
+            T extends LongIdentifiable & SelfSerializing<T, DT, Long> & TypeFor<E, T, DT>,
+            W extends DtoWrapper<E, W, I>, I,
+            DT extends TypeDto<T, DT>
+            > Map<I, E> createEntitiesWithType(
             List<W> unPersistedEntityDtoList,
             JpaRepository<T, Long> typeRepository,
             Function<W, DT> dtoTypeAccessor,

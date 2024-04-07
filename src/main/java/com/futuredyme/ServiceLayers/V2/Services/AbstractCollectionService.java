@@ -3,7 +3,7 @@ package com.futuredyme.ServiceLayers.V2.Services;
 import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.*;
-import com.futuredyme.ServiceLayers.Services.Utils.IntersectionCollectionHandler;
+import com.futuredyme.ServiceLayers.Services.Utils.CollectionEntityHandler;
 import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -36,15 +36,15 @@ public abstract class AbstractCollectionService<
     }
 
     @Override
-    protected Function<DtoForCollection, CollectionE> getEntityCreateFunction() {
+    protected Function<DtoForCollection, CollectionE> getEntityCreationFunction() {
         return getEntityCreationWithoutItemsFunction();
     }
 
     abstract protected Function<DtoForCollection, CollectionE> getEntityCreationWithoutItemsFunction();
 
     @NotNull
-    protected IntersectionCollectionHandler<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem, ReferencedIdType, DtoForCollection> getCollectionHandler() {
-        return new IntersectionCollectionHandler<>(
+    protected CollectionEntityHandler<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem, ReferencedIdType, DtoForCollection> getCollectionHandler() {
+        return new CollectionEntityHandler<>(
                 getRepository(),
                 getItemRepository(),
                 getEntityReferencedRepository(),
@@ -70,14 +70,14 @@ public abstract class AbstractCollectionService<
 
     private @NotNull List<CollectionE> updateEntityList(List<DtoForCollection> dtoForCollectionList) {
 
-        IntersectionCollectionHandler<
-                CollectionE,
-                CollectionIdType,
-                ItemEntity,
-                EntityReferencedByItem,
-                ReferencedIdType,
-                DtoForCollection
-                > collectionHandler = getCollectionHandler();
+        CollectionEntityHandler<
+                        CollectionE,
+                        CollectionIdType,
+                        ItemEntity,
+                        EntityReferencedByItem,
+                        ReferencedIdType,
+                        DtoForCollection
+                        > collectionHandler = getCollectionHandler();
         return collectionHandler.addOrRemoveItems(
                 dtoForCollectionList
         );

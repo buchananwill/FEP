@@ -7,7 +7,7 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.Repositories.CarouselGroupOptionRepository;
 import com.futuredyme.ServiceLayers.Repositories.CarouselGroupRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
-import com.futuredyme.ServiceLayers.Services.Utils.IntersectionCollectionHandler;
+import com.futuredyme.ServiceLayers.Services.Utils.CollectionEntityHandler;
 import com.futuredyme.ServiceLayers.Services.Utils.Patch;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,21 +26,21 @@ public class CarouselService {
 
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
 
-    private final IntersectionCollectionHandler<
-                CarouselGroup,
-                UUID,
-                CarouselGroupOption,
-                WorkProjectSeriesSchema,
-                UUID,
-            CarouselGroupDto
-            > intersectionCollectionHandler;
+    private final CollectionEntityHandler<
+                    CarouselGroup,
+                    UUID,
+                    CarouselGroupOption,
+                    WorkProjectSeriesSchema,
+                    UUID,
+                CarouselGroupDto
+                > collectionEntityHandler;
 
     public CarouselService(CarouselGroupOptionRepository carouselGroupOptionRepository, CarouselGroupRepository carouselGroupRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository) {
         this.carouselGroupOptionRepository = carouselGroupOptionRepository;
         this.carouselGroupRepository = carouselGroupRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
 
-        intersectionCollectionHandler = new IntersectionCollectionHandler<>(
+        collectionEntityHandler = new CollectionEntityHandler<>(
                 carouselGroupRepository,
                 carouselGroupOptionRepository,
                 workProjectSeriesSchemaRepository,
@@ -50,7 +50,7 @@ public class CarouselService {
 
     @Transactional
     public List<CarouselGroupDto> putCarouselGroups(List<CarouselGroupDto> dtoList) {
-        return intersectionCollectionHandler.putCollections(
+        return collectionEntityHandler.putCollections(
                 dtoList,
                 Patch::patchEntityName
         );

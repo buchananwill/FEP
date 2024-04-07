@@ -35,7 +35,7 @@ public class OrganizationTypeService extends AbstractTypeService<Organization, O
     }
 
     @Override
-    protected Function<OrganizationTypeDto, OrganizationType> getEntityCreateFunction() {
+    protected Function<OrganizationTypeDto, OrganizationType> getEntityCreationFunction() {
 
         return (dto) ->
                 new OrganizationType(dto.getName());
@@ -56,7 +56,7 @@ public class OrganizationTypeService extends AbstractTypeService<Organization, O
         }
 
         // If neither, create a new entity
-        OrganizationType newType = getEntityCreateFunction().apply(dto);
+        OrganizationType newType = getEntityCreationFunction().apply(dto);
         return organizationTypeRepository.save(newType);
     }
 

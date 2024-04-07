@@ -1,6 +1,7 @@
 package com.futuredyme.Entities.CarouselScheduling;
 
 import com.futuredyme.Entities.Interfaces.ItemEntityRead;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -53,7 +54,7 @@ import java.util.UUID;
 })
 
 @Audited
-public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, UUID, CarouselOrderItem, WorkProjectSeriesSchema> {
+public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, UUID, CarouselOrderItem, WorkProjectSeriesSchema>, SelfSerializing<CarouselOrderItem, CarouselOrderItemDto, Long> {
     public static final String CAROUSEL_ORDER_ITEM_GRAPH = "CarouselOrderItem.Graph";
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
@@ -169,5 +170,10 @@ public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, UUID, Ca
     @Override
     public WorkProjectSeriesSchema getEntityB() {
         return getWorkProjectSeriesSchema();
+    }
+
+    @Override
+    public CarouselOrderItemDto convertToDto() {
+        return CarouselOrderItemDto.extract(this);
     }
 }
