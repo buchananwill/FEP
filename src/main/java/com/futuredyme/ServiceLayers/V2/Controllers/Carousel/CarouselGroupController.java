@@ -1,10 +1,11 @@
-package com.futuredyme.ServiceLayers.V2.Controllers;
+package com.futuredyme.ServiceLayers.V2.Controllers.Carousel;
 
 import com.futuredyme.Dto.Generic.Primary.CarouselGroupDto;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
+import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForCollections;
 import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionBatchService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionService;
 import com.futuredyme.ServiceLayers.V2.Services.CarouselGroup.CarouselGroupService;
@@ -45,7 +46,7 @@ public class CarouselGroupController extends AbstractCrudControllerForCollection
     }
 
     @Override
-    Logger getLogger() {
+    protected Logger getLogger() {
         return logger;
     }
 }

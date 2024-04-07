@@ -1,10 +1,11 @@
-package com.futuredyme.ServiceLayers.V2.Controllers;
+package com.futuredyme.ServiceLayers.V2.Controllers.Organization;
 
 import com.futuredyme.Dto.Generic.Primary.OrganizationDto;
 import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
+import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudBatchWithTypeController;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchingService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BatchWithTypeService;
@@ -52,7 +53,7 @@ public class OrganizationController extends AbstractCrudBatchWithTypeController<
     }
 
     @Override
-    Logger getLogger() {
+    protected Logger getLogger() {
         return logger;
     }
 
@@ -62,12 +63,12 @@ public class OrganizationController extends AbstractCrudBatchWithTypeController<
     }
 
     @Override
-    BatchWithTypeService<Organization, OrganizationDto, Long, OrganizationType, OrganizationTypeDto> getBatchingService() {
+    protected BatchWithTypeService<Organization, OrganizationDto, Long, OrganizationType, OrganizationTypeDto> getBatchingService() {
         return organizationBatchService;
     }
 
     @Override
-    BaseBatchingService<OrganizationType, OrganizationTypeDto, Long> getTypeBatchingService() {
+    protected BaseBatchingService<OrganizationType, OrganizationTypeDto, Long> getTypeBatchingService() {
         return organizationTypeBatchService;
     }
 }

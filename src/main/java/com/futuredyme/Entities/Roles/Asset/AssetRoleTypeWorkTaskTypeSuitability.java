@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Roles.Asset;
 
+import com.futuredyme.Entities.Interfaces.IdSettable;
 import com.futuredyme.Entities.Interfaces.RatingEntity;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.TriIntersectionEntityRead;
@@ -21,7 +22,8 @@ import java.util.Objects;
 public class AssetRoleTypeWorkTaskTypeSuitability implements
         SelfSerializing<AssetRoleTypeWorkTaskTypeSuitability, AssetRoleWorkTaskSuitabilityDto, Long>,
         TriIntersectionEntityRead<Asset, WorkTaskType, AssetRoleType>,
-        RatingEntity
+        RatingEntity,
+        IdSettable<Long>
 {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)

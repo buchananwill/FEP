@@ -38,8 +38,8 @@ public class InitializeTypes {
     private  final OrganizationType DIVISION = new OrganizationType(PartyAndRoleTypes.ORGANISATION_DIVISION_GROUP_TYPE_NAME);
     private  final OrganizationType DEPARTMENT = new OrganizationType(PartyAndRoleTypes.DEPARTMENT_TYPE_NAME);
     private  final OrganizationType STUDENT_GROUP = new OrganizationType(PartyAndRoleTypes.STUDENT_USER_ROLE_TYPE_NAME);
-    private  final OrganizationType YEAR_GROUP = new OrganizationType(PartyAndRoleTypes.YEAR_GROUP_TYPE_NAME, STUDENT_GROUP);
-    private  final OrganizationType YEAR_GROUP_COHORT = new OrganizationType(PartyAndRoleTypes.YEAR_GROUP_COHORT_TYPE_NAME, STUDENT_GROUP);
+    private  final OrganizationType YEAR_GROUP = new OrganizationType(PartyAndRoleTypes.YEAR_GROUP_TYPE_NAME);
+    private  final OrganizationType YEAR_GROUP_COHORT = new OrganizationType(PartyAndRoleTypes.YEAR_GROUP_COHORT_TYPE_NAME);
 
     // Role Types
 
@@ -116,6 +116,10 @@ public class InitializeTypes {
                 session.persist(STUDENT_GROUP);
                 session.persist(YEAR_GROUP);
                 session.persist(YEAR_GROUP_COHORT);
+
+                YEAR_GROUP.attachToParent(STUDENT_GROUP);
+                YEAR_GROUP_COHORT.attachToParent(STUDENT_GROUP);
+
 
                 OrganizationType classBlock = new OrganizationType(CLASS_BLOCK, STUDENT_GROUP);
                 session.persist(classBlock);

@@ -3,6 +3,7 @@ package com.futuredyme.ServiceLayers.V2.Controllers;
 import com.futuredyme.Dto.Generic.Parameterized.IntersectionTableRequestBody;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Dto.Interfaces.IntersectionDto;
+import com.futuredyme.Entities.Interfaces.IdSettable;
 import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
@@ -10,13 +11,16 @@ import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchingService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.IntersectionService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+
+import java.util.List;
 
 public abstract class AbstractCrudControllerForIntersections<
         RowEntity extends Identifiable<U>,
         U,
-        CellEntity extends SelfSerializing<CellEntity, W, Long> & IntersectionEntityRead<RowEntity, ColumnEntity>,
+        CellEntity extends SelfSerializing<CellEntity, W, Long> & IntersectionEntityRead<RowEntity, ColumnEntity> & IdSettable<Long>,
         W extends DtoWrapper<CellEntity, W, Long> & IntersectionDto<U, I>,
         ColumnEntity extends Identifiable<I>,
         I
@@ -33,16 +37,63 @@ public abstract class AbstractCrudControllerForIntersections<
     protected BaseService<CellEntity, W, Long> getService() {
         return getIntersectionService();
     }
-
+    /**
+     * Returns a full table, with each row equal length and padded with transient values.
+     * */
+    @Transactional(readOnly = true)
     @PostMapping(value = "/intersectionTable")
     public ResponseEntity<?> getIntersectionTable(@RequestBody IntersectionTableRequestBody<U, I> rowIdColumnIdRequestBody) {
-        return processResponseWithErrorHandling(
+        return processResponseWithDefaultErrorHandling(
                 () -> ResponseEntity.ok(
                         getIntersectionService().getIntersectionTable(
                                 rowIdColumnIdRequestBody.idListTypeT(),
                                 rowIdColumnIdRequestBody.idListTypeU())
-                ),
-                getExceptionResponseEntityFunction()
+                )
         );
     }
+
+
+    /**
+     * Returns the rows for the give row IDs, but without guarantees about row length or transient values.
+     * */
+    @Transactional(readOnly = true)
+    @PostMapping(value = "/byRowIdList")
+    public ResponseEntity<?> getCellListsByRowIdList(@RequestBody List<U> rowIdList) {
+        return processResponseWithDefaultErrorHandling(
+                () -> ResponseEntity.ok(
+                        getIntersectionService().getRowLists(rowIdList)
+                )
+        );
+    }
+
+    /**
+     * Returns all rows filtered to only include the given columns, but without transient padding.
+     * */
+    @Transactional(readOnly = true)
+    @PostMapping(value = "/byColumnIdList")
+    public ResponseEntity<?> getCellListsByColumnIdList(@RequestBody List<I> columnIdList) {
+        return processResponseWithDefaultErrorHandling(
+                () -> ResponseEntity.ok(
+                        getIntersectionService().getColumnLists(columnIdList)
+                )
+        );
+    }
+
+    /**
+     * Returns the given rows filtered to only include the given columns, but without transient padding.
+     * */
+    @Transactional(readOnly = true)
+    @PostMapping(value = "/byRowIdListAndColumnIdList")
+    public ResponseEntity<?> getCellListsByRowIdListAndColumnIdList(@RequestBody IntersectionTableRequestBody<U, I> rowIdColumnIdRequestBody) {
+        return processResponseWithDefaultErrorHandling(
+                () -> ResponseEntity.ok(
+                        getIntersectionService().getFilteredIntersectionLists(
+                                rowIdColumnIdRequestBody.idListTypeT(),
+                                rowIdColumnIdRequestBody.idListTypeU()
+                        )
+                )
+        );
+    }
+
+
 }

@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 @Profile("init-judd")
 public class HierarchyTestGenerator implements Consumer<Session> {
 
-    private static String workbookPath = "D:\\Coding\\FEP\\Other Resources\\organization hierarchy.xlsx";
+    public static String workbookPath = System.getenv("HIERARCHY_XLSX");
 
     private final Logger logger = LoggerFactory.getLogger(HierarchyTestGenerator.class);
 

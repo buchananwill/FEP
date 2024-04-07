@@ -23,9 +23,9 @@ public abstract class AbstractCrudBatchWithTypeController<
         DtoForType extends TypeDto<TypeForE, DtoForType>
         > extends AbstractCrudControllerWithType<Entity, Dto, IdClass, TypeForE, DtoForType>{
 
-    abstract BatchWithTypeService<Entity, Dto, IdClass, TypeForE, DtoForType> getBatchingService();
+    protected abstract BatchWithTypeService<Entity, Dto, IdClass, TypeForE, DtoForType> getBatchingService();
 
-    abstract BaseBatchingService<TypeForE, DtoForType, Long> getTypeBatchingService();
+    protected abstract BaseBatchingService<TypeForE, DtoForType, Long> getTypeBatchingService();
 
 
     @PostMapping("/batch")

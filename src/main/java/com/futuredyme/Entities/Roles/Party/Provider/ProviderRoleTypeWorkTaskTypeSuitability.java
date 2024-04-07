@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Roles.Party.Provider;
 
+import com.futuredyme.Entities.Interfaces.IdSettable;
 import com.futuredyme.Entities.Interfaces.RatingEntity;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.TriIntersectionEntityRead;
@@ -23,7 +24,8 @@ import java.util.Objects;
 public class ProviderRoleTypeWorkTaskTypeSuitability implements
         SelfSerializing<ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleTypeWorkTaskTypeSuitabilityDto, Long> ,
         TriIntersectionEntityRead<Party, WorkTaskType, ProviderRoleType>,
-        RatingEntity
+        RatingEntity,
+        IdSettable<Long>
 {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
@@ -91,9 +93,8 @@ public class ProviderRoleTypeWorkTaskTypeSuitability implements
         return id;
     }
 
-    public ProviderRoleTypeWorkTaskTypeSuitability setId(Long id) {
+    public void setId(Long id) {
         this.id = id;
-        return this;
     }
 
     public Float getRating() {

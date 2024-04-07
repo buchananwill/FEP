@@ -22,6 +22,7 @@ public interface IntersectionService<
 
     Map<U, List<W>> getFilteredIntersectionLists(@NotNull List<U> rowIdList, List<I> columnIdList);
     Map<U, List<W>> getRowLists(@NotNull List<U> rowIdList);
+    Map<U, List<W>> getColumnLists(@NotNull List<I> columnIdList);
 
 
 }

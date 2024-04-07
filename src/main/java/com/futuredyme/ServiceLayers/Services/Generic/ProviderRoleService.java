@@ -16,6 +16,7 @@ import com.futuredyme.Dto.Generic.Secondary.ProviderRoleDto;
 import com.futuredyme.Dto.Generic.Secondary.ProviderRoleTypeWorkTaskTypeSuitabilityDto;
 import com.futuredyme.Dto.Generic.Secondary.ProviderRoleAvailabilityDto;
 import com.futuredyme.ServiceLayers.Specifications.WorkTaskCompetencySpec;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractIntersectionService;
 import org.hibernate.SessionFactory;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -225,7 +226,7 @@ public class ProviderRoleService {
     public Map<Long, List<ProviderRoleTypeWorkTaskTypeSuitabilityDto>> getProviderRoleTypeWorkTaskTypeSuitabilityByIntersection(List<Long> partyIdList, List<Long> workTaskTypeIds) {
 
         final ProviderRoleType byId = providerRoleTypeRepository.findById(ROLE_TYPE_ID_OF_TEACHER_OR_CLASSROOM).orElseThrow();
-        final AtomicLong transientIdCounter = new AtomicLong(TRANSIENT_ID_OFFSET);
+        final AtomicLong transientIdCounter = AbstractIntersectionService.getTransientIdCounter();
 
         Specification<ProviderRoleTypeWorkTaskTypeSuitability> spec = Specification.where(null);
         spec = spec.and(WorkTaskCompetencySpec.hasPartyIdIn(new HashSet<>((partyIdList))))
@@ -251,4 +252,5 @@ public class ProviderRoleService {
         });
         return suitabilityEntityHandler.buildTable(collect, partyIdList, workTaskTypeIds, intersectionMapper);
     }
+
 }

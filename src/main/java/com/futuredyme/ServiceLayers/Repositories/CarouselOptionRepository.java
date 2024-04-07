@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.V2.Services.CarouselGroup;
+package com.futuredyme.ServiceLayers.Repositories;
 
 import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
 import org.springframework.data.jpa.repository.JpaRepository;

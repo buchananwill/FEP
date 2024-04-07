@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Roles.Party;
 
+import com.futuredyme.Entities.Interfaces.IdSettable;
 import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
@@ -19,7 +20,7 @@ import org.hibernate.envers.Audited;
 public class ProviderRoleAvailability implements
         IntersectionEntityRead<ProviderRole, CycleSubspan>,
         SelfSerializing<ProviderRoleAvailability, ProviderRoleAvailabilityDto, Long>,
-        LongIdentifiable {
+        LongIdentifiable, IdSettable<Long> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -100,5 +101,10 @@ public class ProviderRoleAvailability implements
     @Override
     public ProviderRoleAvailabilityDto convertToDto() {
         return ProviderRoleAvailabilityDto.extract(this);
+    }
+
+    @Override
+    public void setId(Long idValue) {
+        this.id = idValue;
     }
 }

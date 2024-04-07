@@ -22,6 +22,14 @@ public abstract class AbstractCrudController<
 
     protected abstract BaseService<Entity, Dto, IdClass> getService();
 
+    protected ResponseEntity<?> processResponseWithDefaultErrorHandling(Supplier<ResponseEntity<?>> happyPath) {
+        return processResponseWithErrorHandling(
+                happyPath,
+                getExceptionResponseEntityFunction()
+        );
+    }
+
+
     static ResponseEntity<?> processResponseWithErrorHandling(Supplier<ResponseEntity<?>> happyPath, Function<Exception, ResponseEntity<?>> sadPath) {
         try {
             return happyPath.get();
@@ -87,7 +95,7 @@ public abstract class AbstractCrudController<
         return ResponseEntity.noContent().build();
     }
 
-    abstract Logger getLogger();
+    protected abstract Logger getLogger();
 
     @NotNull
     protected Function<Exception, ResponseEntity<?>> getExceptionResponseEntityFunction() {

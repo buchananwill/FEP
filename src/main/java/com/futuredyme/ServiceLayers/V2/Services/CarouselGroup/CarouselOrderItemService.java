@@ -6,17 +6,21 @@ import com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrderItemDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.ServiceLayers.Repositories.CarouselOptionRepository;
 import com.futuredyme.ServiceLayers.Repositories.CarouselOrderItemRepository;
+import com.futuredyme.ServiceLayers.Repositories.CarouselOrderRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractIntersectionService;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.stereotype.Service;
 
 import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Predicate;
 
+@Service
 public class CarouselOrderItemService extends AbstractIntersectionService<
         CarouselOrder,
         UUID,
@@ -57,7 +61,8 @@ public class CarouselOrderItemService extends AbstractIntersectionService<
                                 }
                         );
             }
-            carouselOrderItem.setPreferencePosition(carouselOrderItemDto.getPreferencePosition());
+            Integer preferencePosition = carouselOrderItemDto.getPreferencePosition();
+            carouselOrderItem.setPreferencePosition(preferencePosition);
             return carouselOrderItem;
         });
     }
@@ -67,10 +72,6 @@ public class CarouselOrderItemService extends AbstractIntersectionService<
         return carouselOrderItemRepository;
     }
 
-    @Override
-    protected BiFunction<WorkProjectSeriesSchema, CarouselOrder, CarouselOrderItem> getIntersectionMapper() {
-        return (workProjectSeriesSchema, carouselOrder) -> new CarouselOrderItem(carouselOrder, workProjectSeriesSchema);
-    }
 
     @Override
     protected JpaRepository<CarouselOrder, UUID> getRowEntityUJpaRepository() {
@@ -81,10 +82,14 @@ public class CarouselOrderItemService extends AbstractIntersectionService<
     protected JpaRepository<WorkProjectSeriesSchema, UUID> getColumnEntityJpaRepository() {
         return workProjectSeriesSchemaRepository;
     }
+    @Override
+    protected BiFunction<WorkProjectSeriesSchema, CarouselOrder, CarouselOrderItem> getIntersectionMapper() {
+        return (workProjectSeriesSchema, carouselOrder) -> new CarouselOrderItem(carouselOrder, workProjectSeriesSchema);
+    }
 
     @Override
     protected Predicate<CarouselOrderItemDto> getSaveEntityPredicate() {
-        return carouselOrderItemDto -> true;
+        return carouselOrderItemDto -> carouselOrderItemDto.getPreferencePosition() != null;
     }
 
     @Override

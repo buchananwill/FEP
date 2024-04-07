@@ -54,7 +54,7 @@ import static com.futuredyme.ServiceLayers.Hibernate.Create.persistEntityList;
 public class JuddStudentsGenerator {
 
     private static final Logger logger = LoggerFactory.getLogger(JuddStudentsGenerator.class);
-    private static final String optionsFilePath = "D:\\Coding\\FEP\\Other Resources\\Options for Will.xlsx";
+    private static final String optionsFilePath = System.getenv("OPTIONS_FILE_PATH");
     /** If it's Sep-Dec, add 7, otherwise add 6, to determine the graduation reference point. */
     public static final int FURTHEST_GRADUATION_YEAR = LocalDateTime.now().getMonth().getValue() > 8 ? LocalDateTime.now().getYear() + 7 : LocalDateTime.now().getYear() + 6;
 
@@ -242,7 +242,7 @@ public class JuddStudentsGenerator {
         try (Session openSession = sessionFactory.openSession()) {
             List<WorkProjectSeriesSchema> actuallyAllCourses = openSession.createSelectionQuery("from WorkProjectSeriesSchema ", WorkProjectSeriesSchema.class)
                     .getResultList();
-            XssfReadWrite xssfReadWrite = XssfReadWrite.openWorkBook("D:\\Coding\\FEP\\Other Resources\\organization hierarchy.xlsx");
+            XssfReadWrite xssfReadWrite = XssfReadWrite.openWorkBook(HierarchyTestGenerator.workbookPath);
 //            actuallyAllCourses.addAll(carouselMap);
             Map<KnowledgeLevel, List<WorkProjectSeriesSchema>> collect = actuallyAllCourses.stream().collect(Collectors.groupingBy(WorkProjectSeriesSchema::getKnowledgeLevel));
             CourseSummaryXlsxWriter courseSummaryXlsxWriter = new CourseSummaryXlsxWriter(collect, xssfReadWrite);

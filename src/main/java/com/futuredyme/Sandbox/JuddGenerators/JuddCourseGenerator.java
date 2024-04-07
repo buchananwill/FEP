@@ -31,6 +31,7 @@ import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.*;
 @Profile("init-judd")
 public class JuddCourseGenerator implements CourseCache {
 
+    public static final String OPTIONS_SHORT_CODE_CONVERTOR = System.getenv("OPTIONS_SHORT_CODE_CONVERTOR");
 
     private final SessionFactory sessionFactory;
     private final Map<Integer, KnowledgeLevel> integerToAcademicYearMap = new HashMap<>();
@@ -92,7 +93,7 @@ public class JuddCourseGenerator implements CourseCache {
                         }
                     }
                 }
-                Optional<ShortCodeParser> shortCodeParser = ShortCodeParser.getInstance("D:\\Coding\\FEP\\Other Resources\\Options short code converter.xlsx");
+                Optional<ShortCodeParser> shortCodeParser = ShortCodeParser.getInstance(OPTIONS_SHORT_CODE_CONVERTOR);
 
                 if (shortCodeParser.isPresent()) {
                     Map<String, String> shortCodeMap = shortCodeParser.get().getShortCodeMap();
@@ -142,7 +143,7 @@ public class JuddCourseGenerator implements CourseCache {
         }
 
         try {
-            XssfReadWrite xssfReadWrite = XssfReadWrite.openWorkBook("D:\\Coding\\FEP\\Other Resources\\organization hierarchy.xlsx");
+            XssfReadWrite xssfReadWrite = XssfReadWrite.openWorkBook(HierarchyTestGenerator.workbookPath);
             List<WorkProjectSeriesSchema> actuallyAllCourses = new ArrayList<>(allCourses);
             actuallyAllCourses.addAll(carouselMap);
             Map<KnowledgeLevel, List<WorkProjectSeriesSchema>> collect = actuallyAllCourses.stream().collect(Collectors.groupingBy(WorkProjectSeriesSchema::getKnowledgeLevel));

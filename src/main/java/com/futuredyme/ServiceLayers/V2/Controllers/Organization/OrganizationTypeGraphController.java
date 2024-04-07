@@ -1,9 +1,10 @@
-package com.futuredyme.ServiceLayers.V2.Controllers;
+package com.futuredyme.ServiceLayers.V2.Controllers.Organization;
 
 import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.Entities.Party.Organization.OrganizationTypeClosure;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
+import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForGraphs;
 import com.futuredyme.ServiceLayers.V2.Interfaces.GraphService;
 import com.futuredyme.ServiceLayers.V2.Services.Organization.OrganizationTypeGraphService;
 import org.springframework.web.bind.annotation.RequestMapping;

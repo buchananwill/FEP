@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers.V2.Services;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Dto.Interfaces.IntersectionDto;
+import com.futuredyme.Entities.Interfaces.IdSettable;
 import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
@@ -14,6 +15,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 import java.util.*;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -31,13 +33,18 @@ import static com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions.TRANS
 public abstract class AbstractIntersectionService<
         RowEntity extends Identifiable<U>,
         U,
-        CellEntity extends SelfSerializing<CellEntity, W, Long> & IntersectionEntityRead<RowEntity, ColumnEntity>,
+        CellEntity extends SelfSerializing<CellEntity, W, Long> & IntersectionEntityRead<RowEntity, ColumnEntity> & IdSettable<Long>,
         W extends DtoWrapper<CellEntity, W, Long> & IntersectionDto<U, I>,
         ColumnEntity extends Identifiable<I>,
         I
         >
         extends AbstractBaseService<CellEntity, W, Long>
         implements IntersectionService<RowEntity, U, CellEntity, W, ColumnEntity, I> {
+
+    @org.jetbrains.annotations.NotNull
+    public static AtomicLong getTransientIdCounter() {
+        return new AtomicLong(TRANSIENT_ID_OFFSET);
+    }
 
     @Override
     protected Function<W, CellEntity> getEntityCreateAndSaveFunction() {
@@ -108,10 +115,15 @@ public abstract class AbstractIntersectionService<
     @Override
     public Map<U, List<W>> getFilteredIntersectionLists(List<U> rowIdList, List<I> columnIdList) {
         Specification<CellEntity> specificationInRowList = getSpecificationInRowList(rowIdList);
-        Specification<CellEntity> specificationInColumnList = SpecificationUtils.createSpecificationIn(root -> root.get(getEntityBFieldName()).get("id"), columnIdList);
+        Specification<CellEntity> specificationInColumnList = getSpecificationInColumnList(columnIdList);
         Specification<CellEntity> combinedSpec = specificationInRowList.and(specificationInColumnList);
         List<CellEntity> cellEntityList = getCellEntitiesWithSpecification(combinedSpec);
         return getDtoMapGroupedByU(cellEntityList);
+    }
+
+    @org.jetbrains.annotations.NotNull
+    private Specification<CellEntity> getSpecificationInColumnList(List<I> columnIdList) {
+        return SpecificationUtils.createSpecificationIn(root -> root.get(getEntityBFieldName()).get("id"), columnIdList);
     }
 
     @org.jetbrains.annotations.NotNull
@@ -138,5 +150,12 @@ public abstract class AbstractIntersectionService<
     @Override
     public Map<U, List<W>> getRowLists(List<U> rowIdList) {
         return getDtoMapGroupedByU(getCellEntitiesWithSpecification(getSpecificationInRowList(rowIdList)));
+    }
+
+    @Override
+    public Map<U, List<W>> getColumnLists(List<I> columnIdList) {
+        Specification<CellEntity> specificationInColumnList = getSpecificationInColumnList(columnIdList);
+        List<CellEntity> cellEntitiesWithSpecification = getCellEntitiesWithSpecification(specificationInColumnList);
+        return getDtoMapGroupedByU(cellEntitiesWithSpecification);
     }
 }

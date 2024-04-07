@@ -19,12 +19,13 @@ public class CarouselOrderItemDto implements Serializable, LongIdentifiable, Dto
     private final Long id;
     private final UUID carouselOrderId;
     private final UUID workProjectSeriesSchemaId;
-    private final int preferencePosition;
+    @Nullable
+    private final Integer preferencePosition;
     private final Boolean active;
     @Nullable
     private final Long carouselOptionId;
 
-    public CarouselOrderItemDto(Long id, UUID carouselOrderId, UUID workProjectSeriesSchemaId, int preferencePosition, Boolean active, Long carouselOptionId) {
+    public CarouselOrderItemDto(Long id, UUID carouselOrderId, UUID workProjectSeriesSchemaId, @Nullable Integer preferencePosition, Boolean active, @Nullable Long carouselOptionId) {
         this.id = id;
         this.carouselOrderId = carouselOrderId;
         this.workProjectSeriesSchemaId = workProjectSeriesSchemaId;
@@ -55,7 +56,7 @@ public class CarouselOrderItemDto implements Serializable, LongIdentifiable, Dto
         return workProjectSeriesSchemaId;
     }
 
-    public int getPreferencePosition() {
+    public Integer getPreferencePosition() {
         return preferencePosition;
     }
 

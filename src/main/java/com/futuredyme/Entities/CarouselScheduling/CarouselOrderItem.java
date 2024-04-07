@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.CarouselScheduling;
 
+import com.futuredyme.Entities.Interfaces.IdSettable;
 import com.futuredyme.Entities.Interfaces.ItemEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
@@ -54,7 +55,7 @@ import java.util.UUID;
 })
 
 @Audited
-public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, UUID, CarouselOrderItem, WorkProjectSeriesSchema>, SelfSerializing<CarouselOrderItem, CarouselOrderItemDto, Long> {
+public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, UUID, CarouselOrderItem, WorkProjectSeriesSchema>, SelfSerializing<CarouselOrderItem, CarouselOrderItemDto, Long>, IdSettable<Long> {
     public static final String CAROUSEL_ORDER_ITEM_GRAPH = "CarouselOrderItem.Graph";
     public static final String ENTITY_A = CarouselOrder.CAMEL_CASE;
     public static final String ENTITY_B = WorkProjectSeriesSchema.CAMEL_CASE;
@@ -76,7 +77,7 @@ public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, UUID, Ca
      * Preference Position is one-indexed.
      * */
     @Column(name = "preference_position")
-    private int preferencePosition;
+    private Integer preferencePosition;
     private Boolean active;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     @JoinColumn(name = "assigned_carousel_option_id")
@@ -108,7 +109,7 @@ public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, UUID, Ca
         return id;
     }
 
-    protected void setId(Long id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
@@ -128,11 +129,11 @@ public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, UUID, Ca
         return assignedCarouselOption != null;
     }
 
-    public int getPreferencePosition() {
+    public Integer getPreferencePosition() {
         return preferencePosition;
     }
 
-    public void setPreferencePosition(int sequencePosition) {
+    public void setPreferencePosition(Integer sequencePosition) {
         this.preferencePosition = sequencePosition;
     }
 

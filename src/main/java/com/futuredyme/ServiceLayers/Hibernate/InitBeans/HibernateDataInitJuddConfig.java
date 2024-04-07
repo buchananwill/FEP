@@ -12,7 +12,6 @@ import org.springframework.context.annotation.Profile;
 public class HibernateDataInitJuddConfig {
 
     @Bean
-    @Primary
     public SessionFactory sessionFactory() {
         return HibernateDatabaseAccess.getDropAndCreateSession();
     }
