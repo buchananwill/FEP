@@ -20,7 +20,7 @@ import java.util.*;
 import java.util.stream.Stream;
 
 @NamedEntityGraph(
-        name = WorkProjectSeriesSchema.GRAPH,
+        name = WorkProjectSeriesSchema.CAMEL_CASE,
         attributeNodes = {
                 @NamedAttributeNode(value = "workProjectBandwidth"),
                 @NamedAttributeNode(value = "userToProviderRatio"),
@@ -70,7 +70,7 @@ import java.util.stream.Stream;
 @Audited
 public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, CollectionEntity<WorkProjectSeriesSchema, UUID, DeliveryAllocation, IntegerScalarProduct> {
 
-    public static final String GRAPH = "workProjectSeriesSchema";
+    public static final String CAMEL_CASE = "workProjectSeriesSchema";
     public static final String WORK_PROJECT_SERIES_SCHEMA_FIND_BY_SERVICE_PRODUCT_TYPE = "WorkProjectSeriesSchema.findByWorkTaskType";
     public static final String WORK_PROJECT_SERIES_SCHEMA_FIND_BY_ID_SET = "WorkProjectSeriesSchema.findByIdSet";
     @Id

@@ -56,6 +56,8 @@ import java.util.UUID;
 @Audited
 public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, UUID, CarouselOrderItem, WorkProjectSeriesSchema>, SelfSerializing<CarouselOrderItem, CarouselOrderItemDto, Long> {
     public static final String CAROUSEL_ORDER_ITEM_GRAPH = "CarouselOrderItem.Graph";
+    public static final String ENTITY_A = CarouselOrder.CAMEL_CASE;
+    public static final String ENTITY_B = WorkProjectSeriesSchema.CAMEL_CASE;
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -80,14 +82,6 @@ public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, UUID, Ca
     @JoinColumn(name = "assigned_carousel_option_id")
     private CarouselOption assignedCarouselOption;
 
-    public Long getId() {
-        return id;
-    }
-
-    protected void setId(Long id) {
-        this.id = id;
-    }
-
     protected CarouselOrderItem() {
     }
 
@@ -96,6 +90,26 @@ public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, UUID, Ca
         setServiceProductCycleOrder(carouselOrder);
         carouselOrder.getOrderItems().add(this);
         setActive(true);
+    }
+
+    public void setCourse(WorkProjectSeriesSchema workProjectSeriesSchema) {
+        this.workProjectSeriesSchema = workProjectSeriesSchema;
+    }
+
+    public void setServiceProductCycleOrder(CarouselOrder carouselOrder) {
+        this.carouselOrder = carouselOrder;
+    }
+
+    public void setActive(Boolean active) {
+        this.active = active;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    protected void setId(Long id) {
+        this.id = id;
     }
 
     public Carousel getAssignedCarousel() {
@@ -110,28 +124,8 @@ public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, UUID, Ca
         return active;
     }
 
-    public void setActive(Boolean active) {
-        this.active = active;
-    }
-
     public boolean hasAssignedCarousel() {
         return assignedCarouselOption != null;
-    }
-
-    public CarouselOrder getCarouselOrder() {
-        return carouselOrder;
-    }
-
-    public void setServiceProductCycleOrder(CarouselOrder carouselOrder) {
-        this.carouselOrder = carouselOrder;
-    }
-
-    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
-        return workProjectSeriesSchema;
-    }
-
-    public void setCourse(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        this.workProjectSeriesSchema = workProjectSeriesSchema;
     }
 
     public int getPreferencePosition() {
@@ -151,15 +145,23 @@ public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, UUID, Ca
     }
 
     @Override
+    public int hashCode() {
+        return Objects.hash(carouselOrder, workProjectSeriesSchema);
+    }
+
+    @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof CarouselOrderItem that)) return false;
         return Objects.equals(carouselOrder, that.getCarouselOrder()) && Objects.equals(workProjectSeriesSchema, that.getWorkProjectSeriesSchema());
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(carouselOrder, workProjectSeriesSchema);
+    public CarouselOrder getCarouselOrder() {
+        return carouselOrder;
+    }
+
+    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
+        return workProjectSeriesSchema;
     }
 
     @Override

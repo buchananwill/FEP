@@ -5,10 +5,13 @@ import com.futuredyme.Dto.Interfaces.IntersectionDto;
 import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.Services.Utils.IntersectionEntityHandler;
 import com.futuredyme.ServiceLayers.V2.Interfaces.IntersectionService;
 import jakarta.validation.constraints.NotNull;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 import java.util.*;
 import java.util.function.BiFunction;
@@ -36,18 +39,16 @@ public abstract class AbstractIntersectionService<
         extends AbstractBaseService<CellEntity, W, Long>
         implements IntersectionService<RowEntity, U, CellEntity, W, ColumnEntity, I> {
 
-    protected abstract JpaRepository<ColumnEntity, I> getColumnEntityJpaRepository();
-
-    protected abstract JpaRepository<RowEntity, U> getRowEntityUJpaRepository();
-
-    protected abstract BiFunction<ColumnEntity, RowEntity, CellEntity> getIntersectionMapper();
-
-    protected abstract Predicate<W> getSaveEntityPredicate();
-
     @Override
     protected Function<W, CellEntity> getEntityCreateAndSaveFunction() {
         return dto -> getRepository().save(getEntityCreationFunction().apply(dto));
     }
+
+    protected abstract BiFunction<ColumnEntity, RowEntity, CellEntity> getIntersectionMapper();
+
+    protected abstract JpaRepository<RowEntity, U> getRowEntityUJpaRepository();
+
+    protected abstract JpaRepository<ColumnEntity, I> getColumnEntityJpaRepository();
 
     @Override
     protected Function<W, CellEntity> getEntityCreationFunction() {
@@ -59,21 +60,20 @@ public abstract class AbstractIntersectionService<
         });
     }
 
-    protected IntersectionEntityHandler<RowEntity, U, CellEntity, W, ColumnEntity, I> getIntersectionHandler() {
-        return new IntersectionEntityHandler<>(
-                getRowEntityUJpaRepository(),
-                getColumnEntityJpaRepository(),
-                getRepository()
-        );
-    }
-
-
     @Override
     public List<W> createEntitiesFromDtoList(List<W> dtoList) {
         return getIntersectionHandler().createIntersectionEntitiesFromDtoList(
                 dtoList,
                 getIntersectionMapper(),
                 (dto, cellEntity) -> getPuttingFunction().apply(dto, cellEntity)
+        );
+    }
+
+    protected IntersectionEntityHandler<RowEntity, U, CellEntity, W, ColumnEntity, I> getIntersectionHandler() {
+        return new IntersectionEntityHandler<>(
+                getRowEntityUJpaRepository(),
+                getColumnEntityJpaRepository(),
+                getRepository()
         );
     }
 
@@ -88,13 +88,12 @@ public abstract class AbstractIntersectionService<
         );
     }
 
+    protected abstract Predicate<W> getSaveEntityPredicate();
+
     @Override
     public void deleteEntitiesFromIdList(List<Long> dtoList) {
         getRepository().deleteAllByIdInBatch(dtoList);
     }
-
-
-
 
     /**
      * Inserts transient entities in place of null values for the cross-product.
@@ -104,4 +103,38 @@ public abstract class AbstractIntersectionService<
         return getIntersectionHandler().buildTable(map, rowIdList, columnIdList, getIntersectionMapper());
     }
 
+    @Override
+    public Map<U, List<W>> getFilteredIntersectionLists(List<U> rowIdList, List<I> columnIdList) {
+        Specification<CellEntity> specificationInRowList = getSpecificationInRowList(rowIdList);
+        Specification<CellEntity> specificationInColumnList = SpecificationUtils.createSpecificationIn(root -> root.get(getEntityBFieldName()).get("id"), columnIdList);
+        Specification<CellEntity> combinedSpec = specificationInRowList.and(specificationInColumnList);
+        List<CellEntity> cellEntityList = getCellEntitiesWithSpecification(combinedSpec);
+        return getDtoMapGroupedByU(cellEntityList);
+    }
+
+    @org.jetbrains.annotations.NotNull
+    private Specification<CellEntity> getSpecificationInRowList(List<U> rowIdList) {
+        return SpecificationUtils.createSpecificationIn(root -> root.get(getEntityAFieldName()).get("id"), rowIdList);
+    }
+
+    abstract protected String  getEntityBFieldName();
+
+    @org.jetbrains.annotations.NotNull
+    private List<CellEntity> getCellEntitiesWithSpecification(Specification<CellEntity> combinedSpec) {
+        return getCellEntitySpecificationExecutor().findAll(combinedSpec);
+    }
+
+    @org.jetbrains.annotations.NotNull
+    private Map<U, List<W>> getDtoMapGroupedByU(List<CellEntity> cellEntityList) {
+        return cellEntityList.stream().map(CellEntity::convertToDto).collect(Collectors.groupingBy(W::getIdEntityA));
+    }
+
+    abstract protected String getEntityAFieldName();
+
+    protected abstract JpaSpecificationExecutor<CellEntity> getCellEntitySpecificationExecutor();
+
+    @Override
+    public Map<U, List<W>> getCompleteIntersectionLists(List<U> rowIdList) {
+        return getDtoMapGroupedByU(getCellEntitiesWithSpecification(getSpecificationInRowList(rowIdList)));
+    }
 }

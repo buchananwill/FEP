@@ -25,6 +25,7 @@ public class CarouselGroup implements
         SelfSerializing<CarouselGroup, CarouselGroupDto, UUID>,
         Nameable {
     public static final String GRAPH = "CarouselGroup.graph";
+    public static final String CAMEL_CASE = "carouselGroup";
     @Id
     @Column(name = "id", nullable = false)
     private UUID id;

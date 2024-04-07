@@ -44,6 +44,9 @@ import java.util.stream.Collectors;
 )
 @Audited
 public class CarouselOrder implements CollectionEntity<CarouselOrder, UUID, CarouselOrderItem, WorkProjectSeriesSchema> {
+
+    public static final String CAMEL_CASE = "carouselOrder";
+
     @Id
     private UUID id;
     // Generically speaking, an order for a service product.

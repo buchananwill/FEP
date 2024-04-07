@@ -11,10 +11,17 @@ import java.util.List;
 import java.util.Map;
 
 public interface IntersectionService<
-        RowEntity extends Identifiable<U>, U,
+        RowEntity extends Identifiable<U>,
+        U,
         CellEntity extends SelfSerializing<CellEntity, W, Long> & IntersectionEntityRead<RowEntity, ColumnEntity>,
         W extends DtoWrapper<CellEntity, W, Long> & IntersectionDto<U, I>,
-        ColumnEntity extends Identifiable<I>, I
+        ColumnEntity extends Identifiable<I>,
+        I
         > extends BaseService<CellEntity, W, Long>, BaseBatchingService<CellEntity, W, Long> {
     Map<U, List<W>> getIntersectionTable(@NotNull Map<RowEntity, List<CellEntity>> map, @NotNull List<U> rowIdList, List<I> columnIdList);
+
+    Map<U, List<W>> getFilteredIntersectionLists(@NotNull List<U> rowIdList, List<I> columnIdList);
+    Map<U, List<W>> getCompleteIntersectionLists(@NotNull List<U> rowIdList);
+
+
 }

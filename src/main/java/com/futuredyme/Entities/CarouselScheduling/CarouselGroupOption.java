@@ -15,6 +15,8 @@ import java.util.UUID;
 })
 @Audited
 public class CarouselGroupOption implements ItemEntityRead<CarouselGroup, UUID, CarouselGroupOption, WorkProjectSeriesSchema>, SelfSerializing<CarouselGroupOption, CarouselGroupOptionDto, Long> {
+    public static final String ENTITY_A = CarouselGroup.CAMEL_CASE;
+    public static final String ENTITY_B = WorkProjectSeriesSchema.CAMEL_CASE;
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -38,17 +40,6 @@ public class CarouselGroupOption implements ItemEntityRead<CarouselGroup, UUID, 
         this.workProjectSeriesSchema.getCarouselGroupOptions().add(this);
     }
 
-    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
-        return workProjectSeriesSchema;
-    }
-
-
-
-    public CarouselGroup getCarouselGroup() {
-        return carouselGroup;
-    }
-
-
     public Long getId() {
         return id;
     }
@@ -62,13 +53,23 @@ public class CarouselGroupOption implements ItemEntityRead<CarouselGroup, UUID, 
         return getCarouselGroup();
     }
 
+    public CarouselGroup getCarouselGroup() {
+        return carouselGroup;
+    }
+
     @Override
     public WorkProjectSeriesSchema getEntityB() {
         return getWorkProjectSeriesSchema();
+    }
+
+    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
+        return workProjectSeriesSchema;
     }
 
     @Override
     public CarouselGroupOptionDto convertToDto() {
         return CarouselGroupOptionDto.extract(this);
     }
+
+
 }

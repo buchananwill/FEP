@@ -21,7 +21,7 @@ public interface WorkProjectSeriesSchemaRepository extends JpaRepository<WorkPro
     @Query("select w from WorkProjectSeriesSchema w where w.workTaskType.knowledgeLevel.levelOrdinal = :knowledgeLevelOrdinal")
     Page<WorkProjectSeriesSchema> findByKnowledgeLevelOrdinal(@Param("knowledgeLevelOrdinal") Integer knowledgeLevelOrdinal, Pageable pageable);
 
-    @EntityGraph(value = WorkProjectSeriesSchema.GRAPH, type = EntityGraph.EntityGraphType.LOAD)
+    @EntityGraph(value = WorkProjectSeriesSchema.CAMEL_CASE, type = EntityGraph.EntityGraphType.LOAD)
     List<WorkProjectSeriesSchema> findByWorkTaskTypeIn(Collection<WorkTaskType> workTaskTypes);
 
 }

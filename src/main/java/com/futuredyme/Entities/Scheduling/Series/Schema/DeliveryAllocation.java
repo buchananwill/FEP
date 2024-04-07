@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.UUID;
 
 @NamedEntityGraph(
-        name = DeliveryAllocation.SPAN_ALLOCATION_GRAPH,
+        name = DeliveryAllocation.CAMEL_CASE,
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "workProjectSeriesSchema", subgraph = "workProjectSeriesSchema.subgraph"),
@@ -31,7 +31,12 @@ import java.util.UUID;
 @Audited
 public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchema, UUID, DeliveryAllocation, IntegerScalarProduct> {
 
-    public static final String SPAN_ALLOCATION_GRAPH = "deliveryAllocation";
+    private static final String ENTITY_A = WorkProjectSeriesSchema.CAMEL_CASE;
+
+    // TODO Should this be WorkTaskType, with the internal attribute classed as metadata?
+    private static final String ENTITY_B = DeliveryAllocation.CAMEL_CASE;
+
+    public static final String CAMEL_CASE = "deliveryAllocation";
     @Id
     @GeneratedValue
     private Long id;
@@ -145,4 +150,6 @@ public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchem
     public IntegerScalarProduct getEntityB() {
         return getAllocationArea();
     }
+
+
 }

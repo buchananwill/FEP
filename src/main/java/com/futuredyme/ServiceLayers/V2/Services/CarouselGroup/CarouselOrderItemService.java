@@ -9,9 +9,10 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.Repositories.CarouselOrderItemRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractIntersectionService;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
-import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Predicate;
@@ -42,11 +43,19 @@ public class CarouselOrderItemService extends AbstractIntersectionService<
     @Override
     protected PatchFromDto<CarouselOrderItem, CarouselOrderItemDto> getPuttingFunction() {
         return ((carouselOrderItem, carouselOrderItemDto) -> {
-            carouselOrderItem.setActive(carouselOrderItem.isActive());
-            Long assignedCarouselOptionId = carouselOrderItemDto.getAssignedCarouselOptionId();
-            if (assignedCarouselOptionId != null) {
-                Optional<CarouselOption> byId = carouselOptionRepository.findById(assignedCarouselOptionId);
-                byId.ifPresent(carouselOrderItem::setCarouselOption);
+            carouselOrderItem.setActive(carouselOrderItemDto.getActive());
+            Long carouselOptionIdFromDto = carouselOrderItemDto.getCarouselOptionId();
+            CarouselOption carouselOption = carouselOrderItem.getCarouselOption();
+            if (carouselOptionIdFromDto == null) {
+                carouselOrderItem.setCarouselOption(null);
+            } else if (carouselOption == null || !carouselOption.getId().equals(carouselOptionIdFromDto)) {
+                carouselOptionRepository.findById(carouselOptionIdFromDto)
+                        .ifPresentOrElse(
+                                carouselOrderItem::setCarouselOption,
+                                () -> {
+                                    throw new EntityNotFoundException("CarouselOption with ID " + carouselOptionIdFromDto + " does not exist.");
+                                }
+                        );
             }
             carouselOrderItem.setPreferencePosition(carouselOrderItemDto.getPreferencePosition());
             return carouselOrderItem;
@@ -59,8 +68,8 @@ public class CarouselOrderItemService extends AbstractIntersectionService<
     }
 
     @Override
-    protected JpaRepository<WorkProjectSeriesSchema, UUID> getColumnEntityJpaRepository() {
-        return workProjectSeriesSchemaRepository;
+    protected BiFunction<WorkProjectSeriesSchema, CarouselOrder, CarouselOrderItem> getIntersectionMapper() {
+        return (workProjectSeriesSchema, carouselOrder) -> new CarouselOrderItem(carouselOrder, workProjectSeriesSchema);
     }
 
     @Override
@@ -69,12 +78,28 @@ public class CarouselOrderItemService extends AbstractIntersectionService<
     }
 
     @Override
-    protected BiFunction<WorkProjectSeriesSchema, CarouselOrder, CarouselOrderItem> getIntersectionMapper() {
-        return (workProjectSeriesSchema, carouselOrder) -> new CarouselOrderItem(carouselOrder, workProjectSeriesSchema);
+    protected JpaRepository<WorkProjectSeriesSchema, UUID> getColumnEntityJpaRepository() {
+        return workProjectSeriesSchemaRepository;
     }
 
     @Override
     protected Predicate<CarouselOrderItemDto> getSaveEntityPredicate() {
         return carouselOrderItemDto -> true;
     }
+
+    @Override
+    public String getEntityBFieldName() {
+        return CarouselOrderItem.ENTITY_B;
+    }
+
+    @Override
+    public String getEntityAFieldName() {
+        return CarouselOrderItem.ENTITY_A;
+    }
+
+    @Override
+    protected JpaSpecificationExecutor<CarouselOrderItem> getCellEntitySpecificationExecutor() {
+        return carouselOrderItemRepository;
+    }
+
 }

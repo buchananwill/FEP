@@ -4,6 +4,7 @@ import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Dto.Interfaces.IntersectionDto;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import org.javatozod.GenerateZodSchema;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -20,15 +21,16 @@ public class CarouselOrderItemDto implements Serializable, LongIdentifiable, Dto
     private final UUID workProjectSeriesSchemaId;
     private final int preferencePosition;
     private final Boolean active;
-    private final Long assignedCarouselOptionId;
+    @Nullable
+    private final Long carouselOptionId;
 
-    public CarouselOrderItemDto(Long id, UUID carouselOrderId, UUID workProjectSeriesSchemaId, int preferencePosition, Boolean active, Long assignedCarouselOptionId) {
+    public CarouselOrderItemDto(Long id, UUID carouselOrderId, UUID workProjectSeriesSchemaId, int preferencePosition, Boolean active, Long carouselOptionId) {
         this.id = id;
         this.carouselOrderId = carouselOrderId;
         this.workProjectSeriesSchemaId = workProjectSeriesSchemaId;
         this.preferencePosition = preferencePosition;
         this.active = active;
-        this.assignedCarouselOptionId = assignedCarouselOptionId;
+        this.carouselOptionId = carouselOptionId;
     }
 
     public static CarouselOrderItemDto extract(CarouselOrderItem carouselOrderItem) {
@@ -61,8 +63,8 @@ public class CarouselOrderItemDto implements Serializable, LongIdentifiable, Dto
         return active;
     }
 
-    public Long getAssignedCarouselOptionId() {
-        return assignedCarouselOptionId;
+    public Long getCarouselOptionId() {
+        return carouselOptionId;
     }
 
     @Override
@@ -75,12 +77,12 @@ public class CarouselOrderItemDto implements Serializable, LongIdentifiable, Dto
                 Objects.equals(this.workProjectSeriesSchemaId, entity.workProjectSeriesSchemaId) &&
                 Objects.equals(this.preferencePosition, entity.preferencePosition) &&
                 Objects.equals(this.active, entity.active) &&
-                Objects.equals(this.assignedCarouselOptionId, entity.assignedCarouselOptionId);
+                Objects.equals(this.carouselOptionId, entity.carouselOptionId);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, carouselOrderId, workProjectSeriesSchemaId, preferencePosition, active, assignedCarouselOptionId);
+        return Objects.hash(id, carouselOrderId, workProjectSeriesSchemaId, preferencePosition, active, carouselOptionId);
     }
 
     @Override
@@ -91,7 +93,7 @@ public class CarouselOrderItemDto implements Serializable, LongIdentifiable, Dto
                 "workProjectSeriesSchemaId = " + workProjectSeriesSchemaId + ", " +
                 "preferencePosition = " + preferencePosition + ", " +
                 "active = " + active + ", " +
-                "assignedCarouselOptionId = " + assignedCarouselOptionId + ")";
+                "assignedCarouselOptionId = " + carouselOptionId + ")";
     }
 
     @Override

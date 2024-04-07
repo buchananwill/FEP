@@ -102,7 +102,7 @@ public class Find {
     public static Map<WorkTaskType, Set<WorkProjectSeriesSchema>> findWorkProjectSchemasByWorkTaskType(Session openSession, Set<WorkTaskType> waskTaskSeriesTypeSet) {
         Map<WorkTaskType, Set<WorkProjectSeriesSchema>> productTypeSetMap = new HashMap<>();
 
-        RootGraph<WorkProjectSeriesSchema> cycleSchemaRootGraph = openSession.createEntityGraph(WorkProjectSeriesSchema.class, WorkProjectSeriesSchema.GRAPH);
+        RootGraph<WorkProjectSeriesSchema> cycleSchemaRootGraph = openSession.createEntityGraph(WorkProjectSeriesSchema.class, WorkProjectSeriesSchema.CAMEL_CASE);
         Query<WorkProjectSeriesSchema> namedQuery = openSession.createNamedQuery(WorkProjectSeriesSchema.WORK_PROJECT_SERIES_SCHEMA_FIND_BY_SERVICE_PRODUCT_TYPE, WorkProjectSeriesSchema.class);
         namedQuery.setParameter("workTaskSeriesTypeSet", waskTaskSeriesTypeSet);
         namedQuery.setEntityGraph(cycleSchemaRootGraph, GraphSemantic.LOAD);
@@ -115,7 +115,7 @@ public class Find {
     }
     public static List<WorkProjectSeriesSchema> findWorkProjectSchemasByName(Session openSession, Set<String> workProjectSeriesNames) {
 
-        RootGraph<WorkProjectSeriesSchema> cycleSchemaRootGraph = openSession.createEntityGraph(WorkProjectSeriesSchema.class, WorkProjectSeriesSchema.GRAPH);
+        RootGraph<WorkProjectSeriesSchema> cycleSchemaRootGraph = openSession.createEntityGraph(WorkProjectSeriesSchema.class, WorkProjectSeriesSchema.CAMEL_CASE);
         SelectionQuery<WorkProjectSeriesSchema> query = openSession.createSelectionQuery("from WorkProjectSeriesSchema wpss " +
                 "where wpss.name in :workProjectSeriesNameSet", WorkProjectSeriesSchema.class);
         query.setParameter("workProjectSeriesNameSet", workProjectSeriesNames);
@@ -214,7 +214,7 @@ public class Find {
     }
 
     public static Map<UUID, List<DeliveryAllocation>> findDeliveryAllocationsByServiceProductCycleSchemaIds(Session session, Set<UUID> workProjectSeriesSchemaIds) {
-        RootGraph<DeliveryAllocation> entityGraph = session.createEntityGraph(DeliveryAllocation.class, DeliveryAllocation.SPAN_ALLOCATION_GRAPH);
+        RootGraph<DeliveryAllocation> entityGraph = session.createEntityGraph(DeliveryAllocation.class, DeliveryAllocation.CAMEL_CASE);
         List<DeliveryAllocation> deliveryAllocationList = session.createSelectionQuery("from DeliveryAllocation sa " +
                         "join WorkProjectSeriesSchema spcs on sa.workProjectSeriesSchema.id = spcs.id " +
                         "where spcs.id in :idSet", DeliveryAllocation.class)
@@ -444,7 +444,7 @@ public class Find {
     }
 
     public static List<WorkProjectSeriesSchema> findAllServiceProductSeriesSchemas(Session session) {
-        RootGraph<WorkProjectSeriesSchema> entityGraph = session.createEntityGraph(WorkProjectSeriesSchema.class, WorkProjectSeriesSchema.GRAPH);
+        RootGraph<WorkProjectSeriesSchema> entityGraph = session.createEntityGraph(WorkProjectSeriesSchema.class, WorkProjectSeriesSchema.CAMEL_CASE);
         return session.createSelectionQuery("from WorkProjectSeriesSchema ", WorkProjectSeriesSchema.class)
                 .setEntityGraph(entityGraph, GraphSemantic.LOAD)
                 .getResultList();
