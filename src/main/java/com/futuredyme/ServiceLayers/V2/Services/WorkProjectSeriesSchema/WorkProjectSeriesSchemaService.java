@@ -9,13 +9,16 @@ import com.futuredyme.ServiceLayers.Repositories.DeliveryAllocationRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.stereotype.Service;
 
 import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
+@Service
 public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchService<
         WorkProjectSeriesSchema,
         UUID,
@@ -31,12 +34,15 @@ public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchServi
 
     private final WorkTaskTypeRepository workTaskTypeRepository;
 
+    private final WorkTaskTypeService workTaskTypeService;
 
 
-    public WorkProjectSeriesSchemaService(WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, DeliveryAllocationRepository deliveryAllocationRepository, WorkTaskTypeRepository workTaskTypeRepository) {
+
+    public WorkProjectSeriesSchemaService(WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, DeliveryAllocationRepository deliveryAllocationRepository, WorkTaskTypeRepository workTaskTypeRepository, WorkTaskTypeService workTaskTypeService) {
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.deliveryAllocationRepository = deliveryAllocationRepository;
         this.workTaskTypeRepository = workTaskTypeRepository;
+        this.workTaskTypeService = workTaskTypeService;
     }
 
     @Override
@@ -51,7 +57,10 @@ public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchServi
 
     @Override
     protected Function<WorkProjectSeriesSchemaDto, WorkProjectSeriesSchema> getEntityCreationWithoutItemsFunction() {
-        return ;
+        return (workProjectSeriesSchemaDto -> {
+            WorkTaskType orCreateType = workTaskTypeService.getOrCreateType(workProjectSeriesSchemaDto.workTaskType());
+            return new WorkProjectSeriesSchema(orCreateType);
+        });
     }
 
     @Override

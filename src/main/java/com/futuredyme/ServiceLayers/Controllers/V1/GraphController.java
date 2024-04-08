@@ -4,7 +4,7 @@ import com.futuredyme.Dto.Generic.Graph.GraphDto;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.ServiceLayers.Services.Generic.OrganizationsService;
-import com.futuredyme.ServiceLayers.Services.Generic.WorkTaskTypeService;
+import com.futuredyme.ServiceLayers.Services.Generic.WorkTaskTypeServiceV1;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,14 +21,14 @@ public class GraphController {
 
     private final WorkTaskTypeRepository workTaskTypeRepository;
 
-    private final WorkTaskTypeService workTaskTypeService;
+    private final WorkTaskTypeServiceV1 workTaskTypeServiceV1;
 
     private final OrganizationsService organizationsService;
 
-    public GraphController(WorkTaskTypeRepository workTaskTypeRepository, WorkTaskTypeService workTaskTypeService, OrganizationsService organizationsService) {
+    public GraphController(WorkTaskTypeRepository workTaskTypeRepository, WorkTaskTypeServiceV1 workTaskTypeServiceV1, OrganizationsService organizationsService) {
 
         this.workTaskTypeRepository = workTaskTypeRepository;
-        this.workTaskTypeService = workTaskTypeService;
+        this.workTaskTypeServiceV1 = workTaskTypeServiceV1;
         this.organizationsService = organizationsService;
     }
 
@@ -38,7 +38,7 @@ public class GraphController {
     @GetMapping(value = "/workTaskTypes")
     @Transactional
     public ResponseEntity<GraphDto<WorkTaskTypeDto>> getWorkTaskTypes(@RequestParam(value = "typeNameLike") String typeNameLike) {
-        GraphDto<WorkTaskTypeDto> graphDto = workTaskTypeService.getWorkTaskTypeDtoGraphDto(typeNameLike);
+        GraphDto<WorkTaskTypeDto> graphDto = workTaskTypeServiceV1.getWorkTaskTypeDtoGraphDto(typeNameLike);
         return ResponseEntity.ok(graphDto);
     }
 

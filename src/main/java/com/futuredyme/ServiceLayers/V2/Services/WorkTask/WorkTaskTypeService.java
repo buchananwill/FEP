@@ -6,9 +6,10 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractTypeService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.stereotype.Service;
 
 import java.util.function.Function;
-
+@Service
 public class WorkTaskTypeService extends AbstractTypeService<
         WorkTask,
         WorkTaskType,

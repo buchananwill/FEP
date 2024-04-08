@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 @Service
-public class WorkTaskTypeService {
+public class WorkTaskTypeServiceV1 {
 
     private final GraphDtoUpdater<WorkTaskType, WorkTaskTypeClosure, WorkTaskTypeDto> graphDtoUpdater;
 
@@ -42,7 +42,7 @@ public class WorkTaskTypeService {
 
     private final WorkTaskRepository workTaskRepository;
 
-    public WorkTaskTypeService(WorkTaskTypeRepository workTaskTypeRepository, KnowledgeDomainRepository knowledgeDomainRepository, KnowledgeLevelRepository knowledgeLevelRepository, ServiceCategoryRepository serviceCategoryRepository, WorkTaskTypeClosureRepository workTaskTypeClosureRepository, ValidationTypeRepository deliveryValidationTypeRepository, WorkTaskRepository workTaskRepository) {
+    public WorkTaskTypeServiceV1(WorkTaskTypeRepository workTaskTypeRepository, KnowledgeDomainRepository knowledgeDomainRepository, KnowledgeLevelRepository knowledgeLevelRepository, ServiceCategoryRepository serviceCategoryRepository, WorkTaskTypeClosureRepository workTaskTypeClosureRepository, ValidationTypeRepository deliveryValidationTypeRepository, WorkTaskRepository workTaskRepository) {
         this.workTaskTypeRepository = workTaskTypeRepository;
         this.knowledgeDomainRepository = knowledgeDomainRepository;
         this.knowledgeLevelRepository = knowledgeLevelRepository;

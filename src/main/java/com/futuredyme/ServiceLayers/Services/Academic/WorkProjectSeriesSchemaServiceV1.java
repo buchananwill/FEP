@@ -28,9 +28,9 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
-public class WorkProjectSeriesSchemaService {
+public class WorkProjectSeriesSchemaServiceV1 {
 
-    private static final Logger logger = LoggerFactory.getLogger(WorkProjectSeriesSchemaService.class);
+    private static final Logger logger = LoggerFactory.getLogger(WorkProjectSeriesSchemaServiceV1.class);
 
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
     private final WorkProjectSeriesDeliveryRepository workProjectSeriesDeliveryRepository;
@@ -42,10 +42,10 @@ public class WorkProjectSeriesSchemaService {
     private final OrganizationRepository organizationRepository;
     private final WorkSeriesBundleAssignmentRepository workSeriesBundleAssignmentRepository;
 
-    public WorkProjectSeriesSchemaService(WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, WorkProjectSeriesDeliveryRepository workProjectSeriesDeliveryRepository, WorkSeriesBundleItemRepository workSeriesSchemaBundleItemRepository, WorkTaskTypeRepository workTaskTypeRepository, DeliveryAllocationRepository deliveryAllocationRepository, PartyRepository partyRepository,
-                                          WorkSeriesSchemaBundleRepository workSeriesSchemaBundleRepository,
-                                          OrganizationRepository organizationRepository,
-                                          WorkSeriesBundleAssignmentRepository workSeriesBundleAssignmentRepository) {
+    public WorkProjectSeriesSchemaServiceV1(WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, WorkProjectSeriesDeliveryRepository workProjectSeriesDeliveryRepository, WorkSeriesBundleItemRepository workSeriesSchemaBundleItemRepository, WorkTaskTypeRepository workTaskTypeRepository, DeliveryAllocationRepository deliveryAllocationRepository, PartyRepository partyRepository,
+                                            WorkSeriesSchemaBundleRepository workSeriesSchemaBundleRepository,
+                                            OrganizationRepository organizationRepository,
+                                            WorkSeriesBundleAssignmentRepository workSeriesBundleAssignmentRepository) {
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.workProjectSeriesDeliveryRepository = workProjectSeriesDeliveryRepository;
         this.workSeriesSchemaBundleItemRepository = workSeriesSchemaBundleItemRepository;

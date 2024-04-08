@@ -2,7 +2,7 @@ package com.futuredyme.ServiceLayers.Controllers.V1;
 
 import com.futuredyme.Dto.Generic.Graph.GraphDto;
 import com.futuredyme.Dto.Generic.Graph.GraphDtoPutRequestBody;
-import com.futuredyme.ServiceLayers.Services.Generic.WorkTaskTypeService;
+import com.futuredyme.ServiceLayers.Services.Generic.WorkTaskTypeServiceV1;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,10 +17,10 @@ public class WorkTaskController {
 
 
 
-    private final WorkTaskTypeService workTaskTypeService;
+    private final WorkTaskTypeServiceV1 workTaskTypeServiceV1;
 
-    public WorkTaskController(WorkTaskTypeService workTaskTypeService) {
-        this.workTaskTypeService = workTaskTypeService;
+    public WorkTaskController(WorkTaskTypeServiceV1 workTaskTypeServiceV1) {
+        this.workTaskTypeServiceV1 = workTaskTypeServiceV1;
 
     }
 
@@ -34,18 +34,18 @@ public class WorkTaskController {
             @RequestParam(value = "validationTypeId", required = false) Long validationTypeId
     ) {
 
-        return ResponseEntity.ok(workTaskTypeService.findWithAndFilters(serviceCategoryId, knowledgeDomainId, levelOrdinal, validationTypeId));
+        return ResponseEntity.ok(workTaskTypeServiceV1.findWithAndFilters(serviceCategoryId, knowledgeDomainId, levelOrdinal, validationTypeId));
     }
 
     @GetMapping(value = "/types/graph")
     public ResponseEntity<GraphDto<WorkTaskTypeDto>> getWorkTaskTypeGraph(@RequestParam(value = "typeNameLike") String typeNameLike) {
-        GraphDto<WorkTaskTypeDto> graphDto = workTaskTypeService.getWorkTaskTypeDtoGraphDto(typeNameLike);
+        GraphDto<WorkTaskTypeDto> graphDto = workTaskTypeServiceV1.getWorkTaskTypeDtoGraphDto(typeNameLike);
         return ResponseEntity.ok(graphDto);
     }
 
     @PutMapping(value = "/types/graph")
     public ResponseEntity<GraphDto<WorkTaskTypeDto>> putWorkTaskTypeGraph(@RequestBody GraphDtoPutRequestBody<WorkTaskTypeDto> graphDto) {
-        GraphDto<WorkTaskTypeDto> workTaskTypeDtoGraphDto = workTaskTypeService.putWorkTaskTypeGraphDto(graphDto);
+        GraphDto<WorkTaskTypeDto> workTaskTypeDtoGraphDto = workTaskTypeServiceV1.putWorkTaskTypeGraphDto(graphDto);
         return ResponseEntity.ok(workTaskTypeDtoGraphDto);
     }
 }
