@@ -34,7 +34,7 @@ public final class ElectivePreferenceDTO {
     }
 
     public static ElectivePreferenceDTO extract(CarouselOrderItem carouselOrderItem) {
-        Long extractedUserId = carouselOrderItem.getCarouselOrder().getUserPartyRole().getId();
+        Long extractedUserId = carouselOrderItem.getCarouselOrder().getUserRole().getId();
         String courseUUID = carouselOrderItem.getWorkProjectSeriesSchema().getId().toString();
         String electiveDescription = ElectiveDTO.getSubjectDescription(carouselOrderItem.getWorkProjectSeriesSchema().getWorkTaskType());
         Integer extractedPreferencePosition = carouselOrderItem.getPreferencePosition();

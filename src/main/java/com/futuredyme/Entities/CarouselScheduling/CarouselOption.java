@@ -1,9 +1,6 @@
 package com.futuredyme.Entities.CarouselScheduling;
 
-import com.futuredyme.Entities.Interfaces.IdSettable;
-import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
-import com.futuredyme.Entities.Interfaces.LongIdentifiable;
-import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.Entities.Interfaces.*;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -11,6 +8,7 @@ import org.hibernate.envers.Audited;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
+import java.util.UUID;
 
 @Entity
 @Table(name = "carousel_option", uniqueConstraints = {
@@ -49,7 +47,7 @@ import java.util.Set;
         }
 )
 @Audited
-public class CarouselOption implements LongIdentifiable, SelfSerializing<CarouselOption, CarouselOptionDto, Long>, IntersectionEntityRead<Carousel, WorkProjectSeriesSchema>, IdSettable<Long> {
+public class CarouselOption implements LongIdentifiable, SelfSerializing<CarouselOption, CarouselOptionDto, Long>, ItemEntityRead<Carousel, UUID, CarouselOption, WorkProjectSeriesSchema>, IdSettable<Long> {
 
 
     public static final String CAROUSEL_OPTION_GRAPH = "CarouselOption.graph";

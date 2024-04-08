@@ -1,6 +1,7 @@
 package com.futuredyme.Entities.CarouselScheduling;
 
 import com.futuredyme.Entities.Interfaces.CollectionEntity;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import jakarta.persistence.*;
@@ -43,7 +44,7 @@ import java.util.stream.Collectors;
         }
 )
 @Audited
-public class CarouselOrder implements CollectionEntity<CarouselOrder, UUID, CarouselOrderItem, WorkProjectSeriesSchema> {
+public class CarouselOrder implements CollectionEntity<CarouselOrder, UUID, CarouselOrderItem, WorkProjectSeriesSchema>, SelfSerializing<CarouselOrder, CarouselOrderDto, UUID> {
 
     public static final String CAMEL_CASE = "carouselOrder";
 
@@ -76,11 +77,11 @@ public class CarouselOrder implements CollectionEntity<CarouselOrder, UUID, Caro
         return id;
     }
 
-    public void setId(UUID electiveRankingId) {
-        this.id = electiveRankingId;
+    public void setId(UUID carouselOrderId) {
+        this.id = carouselOrderId;
     }
 
-    public UserRole getUserPartyRole() {
+    public UserRole getUserRole() {
         return userRole;
     }
 
@@ -115,5 +116,14 @@ public class CarouselOrder implements CollectionEntity<CarouselOrder, UUID, Caro
     @Override
     public List<CarouselOrderItem> getIntersectionItems() {
         return getOrderItems();
+    }
+
+    @Override
+    public CarouselOrderDto convertToDto() {
+        return new CarouselOrderDto(
+                getId(),
+                getOrderItems().stream().map(CarouselOrderItem::convertToDto).toList(),
+                getUserRole().getId()
+        );
     }
 }

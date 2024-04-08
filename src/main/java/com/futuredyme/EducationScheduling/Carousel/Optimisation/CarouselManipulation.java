@@ -16,7 +16,10 @@ public class CarouselManipulation {
     // Find all the other Options of these courses.
     // Starting with the Option that has the smallest distance to the next lowest break point, attempt to swap students via the carousel balancing algorithm
 
-    private final Map<Carousel, Set<CarouselOption>> carouselOptionHashMap = new HashMap<>();
+    /**
+     * Used to be a map of sets - had to change to align Carousel with other collections. TODO: check for side effects...
+     * */
+    private final Map<Carousel, List<CarouselOption>> carouselOptionHashMap = new HashMap<>();
 
     private final Map<WorkProjectSeriesSchema, Integer> individualSchemaPopularityMap = new HashMap<>();
 
@@ -28,7 +31,7 @@ public class CarouselManipulation {
     private final Map<CarouselOrder, List<CarouselOrderItem>> serviceProductSeriesOrderListMap;
 
     public CarouselManipulation(List<CarouselOption> carouselOptionList, List<CarouselOrderItem> activeOrderList) {
-        carouselOptionList.forEach(carouselOption -> carouselOptionHashMap.computeIfAbsent(carouselOption.getCarousel(), k-> new HashSet<>()).add(carouselOption));
+        carouselOptionList.forEach(carouselOption -> carouselOptionHashMap.computeIfAbsent(carouselOption.getCarousel(), k-> new ArrayList<>()).add(carouselOption));
 
         serviceProductSeriesOrderListMap = activeOrderList.stream().collect(Collectors.groupingBy(CarouselOrderItem::getCarouselOrder));
 
@@ -108,7 +111,7 @@ public class CarouselManipulation {
         for (Carousel carousel : carouselOptionHashMap.keySet()) {
             carouselGroups.forEach(carousel::copyToCarouselGroup);
         }
-        Map<CarouselGroup, Map<Carousel, Set<CarouselOption>>> carouselGroupMapMap = carouselGroups.stream().collect(Collectors.toMap(
+        Map<CarouselGroup, Map<Carousel, List<CarouselOption>>> carouselGroupMapMap = carouselGroups.stream().collect(Collectors.toMap(
                 carouselGroup -> carouselGroup,
                 carouselGroup -> carouselGroup.getCarousels().stream().collect(Collectors.toMap(
                         carousel -> carousel,
@@ -129,9 +132,9 @@ public class CarouselManipulation {
         }
     }
 
-    private void compileFungibleOptionSetMap(Map<Carousel, Set<CarouselOption>> carouselOptionHashMap) {
-        List<List<CarouselOption>> listList = carouselOptionHashMap.values().stream().map(set -> {
-                    List<CarouselOption> carouselOptionsList = new ArrayList<>(set);
+    private void compileFungibleOptionSetMap(Map<Carousel, List<CarouselOption>> carouselOptionHashMap) {
+        List<List<CarouselOption>> listList = carouselOptionHashMap.values().stream().map(list -> {
+                    List<CarouselOption> carouselOptionsList = new ArrayList<>(list);
                     carouselOptionsList.add(null);
                     return carouselOptionsList;
                 })

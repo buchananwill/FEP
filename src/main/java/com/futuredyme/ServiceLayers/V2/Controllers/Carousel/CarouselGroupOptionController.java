@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.UUID;
 
 @RestController
-@RequestMapping(CarouselGroupController.CAROUSEL_GROUPS_ENDPOINT + "/options")
+@RequestMapping(CarouselGroupController.CAROUSEL_GROUPS_ENDPOINT + "/{groupId}/options")
 public class CarouselGroupOptionController extends AbstractCrudControllerForIntersections<CarouselGroup, UUID, CarouselGroupOption, CarouselGroupOptionDto, WorkProjectSeriesSchema, UUID> {
 
     private static final Logger logger = LoggerFactory.getLogger(CarouselGroupOptionController.class);

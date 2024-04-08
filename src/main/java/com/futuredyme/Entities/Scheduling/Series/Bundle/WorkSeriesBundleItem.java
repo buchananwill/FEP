@@ -9,9 +9,7 @@ import jakarta.persistence.*;
 import java.util.Objects;
 
 @Entity
-@Table(name = "work_series_bundle_item", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_work_series_bundle_item", columnNames = {"work_project_series_schema_id", "work_series_schema_bundle_id"})
-})
+@Table(name = "work_series_bundle_item")
 public class WorkSeriesBundleItem implements ItemEntityRead<WorkSeriesSchemaBundle, Long, WorkSeriesBundleItem, WorkProjectSeriesSchema>, IntersectionEntityRead<WorkSeriesSchemaBundle, WorkProjectSeriesSchema>, LongIdentifiable {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)

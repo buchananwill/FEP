@@ -1,6 +1,9 @@
 package com.futuredyme.Entities.CarouselScheduling;
 
+import com.futuredyme.Dto.Generic.Secondary.CarouselDto;
+import com.futuredyme.Entities.Interfaces.CollectionEntity;
 import com.futuredyme.Entities.Interfaces.Identifiable;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
@@ -40,7 +43,7 @@ import java.util.stream.Collectors;
         }
 )
 @Audited
-public class Carousel implements Nameable, Identifiable<UUID> {
+public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<Carousel, UUID, CarouselOption, WorkProjectSeriesSchema>, SelfSerializing<Carousel, CarouselDto, UUID> {
 
     public static final String CAMEL_CASE = "carousel";
 
@@ -52,7 +55,7 @@ public class Carousel implements Nameable, Identifiable<UUID> {
     @JoinColumn(name = "work_project_series_schema_id")
     private WorkProjectSeriesSchema workProjectSeriesSchema;
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "carousel", orphanRemoval = true)
-    Set<CarouselOption> carouselOptions = new HashSet<>();
+    private List<CarouselOption> carouselOptions = new ArrayList<>();
 
     /** Carousel Ordinal is one-indexed
      * */
@@ -133,7 +136,7 @@ public class Carousel implements Nameable, Identifiable<UUID> {
     }
 
     public void addAll(List<WorkProjectSeriesSchema> list) {
-        Set<CarouselOption> carouselOptions1 = carouselOptions;
+        List<CarouselOption> carouselOptions1 = getIntersectionItems();
         for (WorkProjectSeriesSchema schema : list) {
             CarouselOption carouselOption = new CarouselOption(this, schema);
             carouselOptions1.add(carouselOption);
@@ -189,7 +192,7 @@ public class Carousel implements Nameable, Identifiable<UUID> {
         this.name = name;
     }
 
-    public Set<CarouselOption> getOptions() {
+    public List<CarouselOption> getOptions() {
         return carouselOptions;
     }
 
@@ -204,5 +207,23 @@ public class Carousel implements Nameable, Identifiable<UUID> {
         this.carouselGroup = carouselGroup;
         carouselGroup.getCarousels().add(this);
 
+    }
+
+    @Override
+    public List<CarouselOption> getIntersectionItems() {
+        return carouselOptions;
+    }
+
+    @Override
+    public CarouselDto convertToDto() {
+        return new CarouselDto(
+                getId(),
+                getName(),
+                Optional.ofNullable(getWorkProjectSeriesSchema()).map(WorkProjectSeriesSchema::getId).orElse(null),
+                Optional.ofNullable(getWorkProjectSeriesSchema()).map(WorkProjectSeriesSchema::getName).orElse(null),
+                getCarouselOrdinal(),
+                getCarouselGroup().getId(),
+                carouselOptions.stream().map(CarouselOption::convertToDto).toList()
+        );
     }
 }

@@ -1,0 +1,71 @@
+package com.futuredyme.ServiceLayers.V2.Services.Carousels;
+
+import com.futuredyme.Entities.CarouselScheduling.CarouselOrder;
+import com.futuredyme.Entities.CarouselScheduling.CarouselOrderDto;
+import com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem;
+import com.futuredyme.Entities.Interfaces.PatchFromDto;
+import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.ServiceLayers.Repositories.CarouselOrderItemRepository;
+import com.futuredyme.ServiceLayers.Repositories.CarouselOrderRepository;
+import com.futuredyme.ServiceLayers.Repositories.UserRoleRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.UUID;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+
+@Service
+public class CarouselOrderService extends AbstractCollectionBatchService<CarouselOrder, UUID, CarouselOrderItem, WorkProjectSeriesSchema, UUID, CarouselOrderDto> {
+
+    private final CarouselOrderRepository carouselOrderRepository;
+
+    private final CarouselOrderItemRepository carouselOrderItemRepository;
+
+    private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
+
+    private final UserRoleRepository userRoleRepository;
+
+    public CarouselOrderService(CarouselOrderRepository carouselOrderRepository, CarouselOrderItemRepository carouselOrderItemRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, UserRoleRepository userRoleRepository) {
+        this.carouselOrderRepository = carouselOrderRepository;
+        this.carouselOrderItemRepository = carouselOrderItemRepository;
+        this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
+        this.userRoleRepository = userRoleRepository;
+    }
+
+    @Override
+    protected JpaRepository<CarouselOrder, UUID> getRepository() {
+        return carouselOrderRepository;
+    }
+
+    @Override
+    protected Function<CarouselOrderDto, CarouselOrder> getEntityCreationWithoutItemsFunction() {
+        return carouselOrderDto -> {
+            UserRole referenceById = userRoleRepository.getReferenceById(carouselOrderDto.getUserRoleId());
+            return new CarouselOrder(referenceById);
+        };
+    }
+
+    @Override
+    protected JpaRepository<CarouselOrderItem, Long> getItemRepository() {
+        return carouselOrderItemRepository;
+    }
+
+    @Override
+    protected JpaRepository<WorkProjectSeriesSchema, UUID> getEntityReferencedRepository() {
+        return workProjectSeriesSchemaRepository;
+    }
+
+    @Override
+    protected BiFunction<CarouselOrder, WorkProjectSeriesSchema, CarouselOrderItem> getCollectionElementItemMapper() {
+        return (CarouselOrderItem::new);
+    }
+
+    @Override
+    protected PatchFromDto<CarouselOrder, CarouselOrderDto> getPutEntityItselfFunction() {
+        return (carouselOrder, carouselOrderDto) -> carouselOrder;
+    }
+}

@@ -201,7 +201,7 @@ public class BuildTimetableFromDatabase {
                                     else throw new IllegalStateException("Should be a carousel factory...");
                                 }).filter(carouselCycleFactory -> carouselCycleFactory.build().equals(workProjectSeries)).findFirst().orElseThrow();
                                 Carousel carousel = carouselFactory.getCarousel();
-                                Optional<CarouselOrderItem> orderOptional = carouselListMap.get(carousel).stream().filter(serviceProductSeriesOrderItem -> serviceProductSeriesOrderItem.getCarouselOrder().getUserPartyRole().equals(userRole)).findFirst();
+                                Optional<CarouselOrderItem> orderOptional = carouselListMap.get(carousel).stream().filter(serviceProductSeriesOrderItem -> serviceProductSeriesOrderItem.getCarouselOrder().getUserRole().equals(userRole)).findFirst();
                                 if (orderOptional.isPresent()){
                                     CarouselOrderItem orderMatchedToUser = orderOptional.get();
                                     CarouselOption carouselOption = orderMatchedToUser.getCarouselOption();
@@ -257,7 +257,7 @@ public class BuildTimetableFromDatabase {
             if (carouselOption == null) continue;
             Carousel carousel = carouselOption.getCarousel();
             carouselSet.add(carousel);
-            userPartyRoleCarouselGroupMap.putIfAbsent(carouselOrderItemFromUserRoleId.getCarouselOrder().getUserPartyRole(), carousel.getCarouselGroup());
+            userPartyRoleCarouselGroupMap.putIfAbsent(carouselOrderItemFromUserRoleId.getCarouselOrder().getUserRole(), carousel.getCarouselGroup());
         }
 
 

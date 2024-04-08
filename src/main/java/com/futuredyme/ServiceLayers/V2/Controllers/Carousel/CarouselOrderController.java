@@ -1,0 +1,38 @@
+package com.futuredyme.ServiceLayers.V2.Controllers.Carousel;
+
+import com.futuredyme.Entities.CarouselScheduling.CarouselOrder;
+import com.futuredyme.Entities.CarouselScheduling.CarouselOrderDto;
+import com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForCollections;
+import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionBatchService;
+import com.futuredyme.ServiceLayers.V2.Services.Carousels.CarouselOrderService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import java.util.UUID;
+
+@Service
+@RequestMapping(value = CarouselGroupController.CAROUSEL_GROUPS_ENDPOINT + "/orders")
+public class CarouselOrderController extends AbstractCrudControllerForCollections<CarouselOrder, CarouselOrderDto, UUID, CarouselOrderItem, WorkProjectSeriesSchema, UUID> {
+
+    private final Logger logger = LoggerFactory.getLogger(CarouselOrderController.class);
+
+    private final CarouselOrderService carouselOrderService;
+
+    public CarouselOrderController(CarouselOrderService carouselOrderService) {
+        this.carouselOrderService = carouselOrderService;
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+
+    @Override
+    protected CollectionBatchService<CarouselOrder, UUID, CarouselOrderItem, WorkProjectSeriesSchema, UUID, CarouselOrderDto> getCollectionBatchService() {
+        return carouselOrderService;
+    }
+}

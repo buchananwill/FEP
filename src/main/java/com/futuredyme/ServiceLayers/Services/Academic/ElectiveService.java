@@ -49,7 +49,7 @@ public class ElectiveService {
 
             List<CarouselOrderItem> carouselOrderItemsByCarouselGroupId = Find.findCarouselOrderItemsByCarouselGroupId(session, carouselGroupId);
 
-            Set<Long> userPartyRoleIds = carouselOrderItemsByCarouselGroupId.stream().map(CarouselOrderItem::getCarouselOrder).map(CarouselOrder::getUserPartyRole).map(UserRole::getId).collect(Collectors.toSet());
+            Set<Long> userPartyRoleIds = carouselOrderItemsByCarouselGroupId.stream().map(CarouselOrderItem::getCarouselOrder).map(CarouselOrder::getUserRole).map(UserRole::getId).collect(Collectors.toSet());
          ;
             List<UserRole> userRoles = Find.findUserPartyRolesByIdSet(session, userPartyRoleIds);
 
@@ -135,7 +135,7 @@ public class ElectiveService {
             }
             orderItemsGroupedByCarousel.get(carousel).forEach(serviceProductSeriesOrderItem -> {
                 Long id = serviceProductSeriesOrderItem.getCarouselOption().getId();
-                responseMap.get(id).addSubscriber(serviceProductSeriesOrderItem.getCarouselOrder().getUserPartyRole().getId());
+                responseMap.get(id).addSubscriber(serviceProductSeriesOrderItem.getCarouselOrder().getUserRole().getId());
             });
             intermediateList.sort(ElectiveService::sortDtoListBySubscriberNumber);
             for (int i = 0; i < intermediateList.size(); i++) {
@@ -156,7 +156,7 @@ public class ElectiveService {
     }
 
     private List<Integer> getRowsAndColumns(List<Carousel> carouselList) {
-        Integer rows = carouselList.stream().map(Carousel::getOptions).max(Comparator.comparing(Set::size)).map(Set::size).orElse(0);
+        Integer rows = carouselList.stream().map(Carousel::getOptions).max(Comparator.comparing(List::size)).map(List::size).orElse(0);
         int columns = carouselList.isEmpty() ? 0 : carouselList.size();
         return List.of(rows, columns);
     }
@@ -179,7 +179,7 @@ public class ElectiveService {
 
             // Order Items have a composite key so we need a nested map of service user ID, then schema UUID.
             Map<Long, Map<Integer, CarouselOrderItem>> userRoleIdPreferencePositionMap = electiveRankingsFromPartyIds.stream().collect(Collectors.toMap(
-                    serviceProductSeriesOrder -> serviceProductSeriesOrder.getUserPartyRole().getId(),
+                    serviceProductSeriesOrder -> serviceProductSeriesOrder.getUserRole().getId(),
                     electiveRanking -> electiveRanking.getOrderItems().stream().collect(Collectors.toMap(
                             CarouselOrderItem::getPreferencePosition,
                             Function.identity()
@@ -232,7 +232,7 @@ public class ElectiveService {
                     carouselOption -> carouselOption
             ));
             List<Integer> orderedOrdinalList = carouselOrdinalTorCarouselOptionMap.keySet().stream().sorted(Comparator.naturalOrder()).toList();
-            Map<Long, List<CarouselOrderItem>> studentIdToOrderItemList = Find.findServiceProductOrderItemsFromUserRoleIds(session, new HashSet<>(studentIdList)).stream().collect(Collectors.groupingBy(spcoi -> spcoi.getCarouselOrder().getUserPartyRole().getId()));
+            Map<Long, List<CarouselOrderItem>> studentIdToOrderItemList = Find.findServiceProductOrderItemsFromUserRoleIds(session, new HashSet<>(studentIdList)).stream().collect(Collectors.groupingBy(spcoi -> spcoi.getCarouselOrder().getUserRole().getId()));
             Set<UUID> carouselIdSet = carouselOptionsByIdSet.stream().map(CarouselOption::getCarousel).map(Carousel::getId).collect(Collectors.toSet());
             List<CarouselOption> carouselOptionsByCarouselIdSet = Find.findCarouselOptionsByCarouselIdSet(session, carouselIdSet);
             Map<UUID, List<CarouselOption>> carouselIdToOptionListMap = carouselOptionsByCarouselIdSet.stream().collect(Collectors.groupingBy(carouselOption -> carouselOption.getCarousel().getId()));
@@ -289,7 +289,7 @@ public class ElectiveService {
     @Transactional
     public ResponseEntity<List<List<Integer>>> getCoAppearanceMatrix(Integer levelOrdinal) {
         List<CarouselOrderItem> byWorkProjectSeriesSchemaWorkTaskTypeKnowledgeLevelLevelOrdinal = carouselOrderItemRepository.findByWorkProjectSeriesSchema_WorkTaskType_KnowledgeLevel_LevelOrdinal(levelOrdinal);
-        Map<Long, List<CarouselOrderItem>> collect = byWorkProjectSeriesSchemaWorkTaskTypeKnowledgeLevelLevelOrdinal.stream().collect(Collectors.groupingBy(carouselOrderItem -> carouselOrderItem.getCarouselOrder().getUserPartyRole().getId()));
+        Map<Long, List<CarouselOrderItem>> collect = byWorkProjectSeriesSchemaWorkTaskTypeKnowledgeLevelLevelOrdinal.stream().collect(Collectors.groupingBy(carouselOrderItem -> carouselOrderItem.getCarouselOrder().getUserRole().getId()));
         List<Set<CarouselOrderItem>> list = collect.values().stream().map(HashSet::new).map(set -> set.stream().filter(CarouselOrderItem::isActive).collect(Collectors.toSet())).toList();
         CarouselGroup carouselGroup = list.stream().flatMap(Set::stream).map(CarouselOrderItem::getAssignedCarousel).filter(Objects::nonNull).map(Carousel::getCarouselGroup).findFirst().orElse(null);
                if (carouselGroup == null) return ResponseEntity.notFound().build();
