@@ -1,5 +1,6 @@
 package com.futuredyme.Dto.Generic.Secondary;
 
+import com.futuredyme.Dto.Interfaces.IntersectionDto;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 
@@ -10,7 +11,7 @@ import java.util.UUID;
 /**
  * DTO for {@link CarouselGroupOption}
  */
-public class CarouselGroupOptionDto implements Serializable, DtoWrapper<CarouselGroupOption, CarouselGroupOptionDto, Long> {
+public class CarouselGroupOptionDto implements Serializable, DtoWrapper<CarouselGroupOption, CarouselGroupOptionDto, Long>, IntersectionDto<UUID, UUID> {
     private final Long id;
     private final UUID carouselGroupId;
     private final String carouselGroupName;
@@ -85,5 +86,21 @@ public class CarouselGroupOptionDto implements Serializable, DtoWrapper<Carousel
     @Override
     public CarouselGroupOptionDto unWrapDto() {
         return this;
+    }
+
+    /**
+     * {@link com.futuredyme.Entities.CarouselScheduling.CarouselGroup}
+     * */
+    @Override
+    public UUID getIdEntityA() {
+        return getCarouselGroupId();
+    }
+
+    /**
+     * {@link com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema}
+     * */
+    @Override
+    public UUID getIdEntityB() {
+        return getWorkProjectSeriesSchemaId();
     }
 }

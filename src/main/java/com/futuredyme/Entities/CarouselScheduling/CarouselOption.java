@@ -1,6 +1,9 @@
 package com.futuredyme.Entities.CarouselScheduling;
 
+import com.futuredyme.Entities.Interfaces.IdSettable;
+import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -46,7 +49,8 @@ import java.util.Set;
         }
 )
 @Audited
-public class CarouselOption implements LongIdentifiable {
+public class CarouselOption implements LongIdentifiable, SelfSerializing<CarouselOption, CarouselOptionDto, Long>, IntersectionEntityRead<Carousel, WorkProjectSeriesSchema>, IdSettable<Long> {
+
 
     public static final String CAROUSEL_OPTION_GRAPH = "CarouselOption.graph";
     public static final String CAROUSEL_OPTION_FIND_BY_CAROUSEL_ID_SET = "CarouselOption.findByCarouselIdSet";
@@ -106,5 +110,24 @@ public class CarouselOption implements LongIdentifiable {
     public void copyToCarousel(Carousel copiedCarousel) {
         CarouselOption copiedCarouselOption = new CarouselOption(copiedCarousel, this.getWorkProjectSeriesSchema());
         copiedCarousel.getOptions().add(copiedCarouselOption);
+    }
+
+    @Override
+    public CarouselOptionDto convertToDto() {
+        return new CarouselOptionDto(getId(), getCarousel().getId(), getWorkProjectSeriesSchema().getId());
+    }
+
+    @Override
+    public Carousel getEntityA() {
+        return getCarousel();
+    }
+    @Override
+    public WorkProjectSeriesSchema getEntityB() {
+        return getWorkProjectSeriesSchema();
+    }
+
+    @Override
+    public void setId(Long idValue) {
+        this.id = idValue;
     }
 }

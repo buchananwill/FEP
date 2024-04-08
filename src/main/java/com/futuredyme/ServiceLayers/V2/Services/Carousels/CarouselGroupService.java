@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.V2.Services.CarouselGroup;
+package com.futuredyme.ServiceLayers.V2.Services.Carousels;
 
 import com.futuredyme.Dto.Generic.Primary.CarouselGroupDto;
 import com.futuredyme.Entities.CarouselScheduling.Carousel;
@@ -10,7 +10,6 @@ import com.futuredyme.ServiceLayers.Repositories.CarouselGroupOptionRepository;
 import com.futuredyme.ServiceLayers.Repositories.CarouselGroupRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
-import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 

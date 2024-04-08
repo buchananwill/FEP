@@ -16,16 +16,14 @@ public class CarouselDto implements Serializable {
     private final String name;
     private final UUID workProjectSeriesSchemaId;
     private final String workProjectSeriesSchemaName;
-    private final String workProjectSeriesSchemaShortCode;
     private final Integer carouselOrdinal;
     private final UUID carouselGroupId;
 
-    public CarouselDto(UUID id, String name, UUID workProjectSeriesSchemaId, String workProjectSeriesSchemaName, String workProjectSeriesSchemaShortCode, Integer carouselOrdinal, UUID carouselGroupId) {
+    public CarouselDto(UUID id, String name, UUID workProjectSeriesSchemaId, String workProjectSeriesSchemaName, Integer carouselOrdinal, UUID carouselGroupId) {
         this.id = id;
         this.name = name;
         this.workProjectSeriesSchemaId = workProjectSeriesSchemaId;
         this.workProjectSeriesSchemaName = workProjectSeriesSchemaName;
-        this.workProjectSeriesSchemaShortCode = workProjectSeriesSchemaShortCode;
         this.carouselOrdinal = carouselOrdinal;
         this.carouselGroupId = carouselGroupId;
     }
@@ -46,10 +44,6 @@ public class CarouselDto implements Serializable {
         return workProjectSeriesSchemaName;
     }
 
-    public String getWorkProjectSeriesSchemaShortCode() {
-        return workProjectSeriesSchemaShortCode;
-    }
-
     public Integer getCarouselOrdinal() {
         return carouselOrdinal;
     }
@@ -66,15 +60,13 @@ public class CarouselDto implements Serializable {
         return Objects.equals(this.id, entity.id) &&
                 Objects.equals(this.name, entity.name) &&
                 Objects.equals(this.workProjectSeriesSchemaId, entity.workProjectSeriesSchemaId) &&
-                Objects.equals(this.workProjectSeriesSchemaName, entity.workProjectSeriesSchemaName) &&
-                Objects.equals(this.workProjectSeriesSchemaShortCode, entity.workProjectSeriesSchemaShortCode) &&
                 Objects.equals(this.carouselOrdinal, entity.carouselOrdinal) &&
                 Objects.equals(this.carouselGroupId, entity.carouselGroupId);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, workProjectSeriesSchemaId, workProjectSeriesSchemaName, workProjectSeriesSchemaShortCode, carouselOrdinal, carouselGroupId);
+        return Objects.hash(id, name, workProjectSeriesSchemaId, workProjectSeriesSchemaName, carouselOrdinal, carouselGroupId);
     }
 
     @Override
@@ -84,7 +76,6 @@ public class CarouselDto implements Serializable {
                 "name = " + name + ", " +
                 "workProjectSeriesSchemaId = " + workProjectSeriesSchemaId + ", " +
                 "workProjectSeriesSchemaName = " + workProjectSeriesSchemaName + ", " +
-                "workProjectSeriesSchemaShortCode = " + workProjectSeriesSchemaShortCode + ", " +
                 "carouselOrdinal = " + carouselOrdinal + ", " +
                 "carouselGroupId = " + carouselGroupId + ")";
     }

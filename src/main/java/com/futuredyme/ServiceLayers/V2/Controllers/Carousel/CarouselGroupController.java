@@ -8,7 +8,7 @@ import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForCollections;
 import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionBatchService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionService;
-import com.futuredyme.ServiceLayers.V2.Services.CarouselGroup.CarouselGroupService;
+import com.futuredyme.ServiceLayers.V2.Services.Carousels.CarouselGroupService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.UUID;
 
 @RestController
-@RequestMapping(ApiV2.API_V_2 + "/carouselGroups")
+@RequestMapping(CarouselGroupController.CAROUSEL_GROUPS_ENDPOINT)
 public class CarouselGroupController extends AbstractCrudControllerForCollections<
         CarouselGroup,
         CarouselGroupDto,
@@ -28,6 +28,7 @@ public class CarouselGroupController extends AbstractCrudControllerForCollection
         > {
 
     private static final Logger logger = LoggerFactory.getLogger(CarouselGroupController.class);
+    public static final String CAROUSEL_GROUPS_ENDPOINT = ApiV2.API_V_2 + "/carouselGroups";
 
     private final CarouselGroupService carouselGroupService;
 

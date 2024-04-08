@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.CarouselScheduling;
 
+import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
@@ -39,7 +40,9 @@ import java.util.stream.Collectors;
         }
 )
 @Audited
-public class Carousel implements Nameable {
+public class Carousel implements Nameable, Identifiable<UUID> {
+
+    public static final String CAMEL_CASE = "carousel";
 
     @Id
     private UUID id;

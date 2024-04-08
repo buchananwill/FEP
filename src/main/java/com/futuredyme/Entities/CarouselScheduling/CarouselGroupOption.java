@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.CarouselScheduling;
 
+import com.futuredyme.Entities.Interfaces.IdSettable;
 import com.futuredyme.Entities.Interfaces.ItemEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
@@ -7,6 +8,7 @@ import com.futuredyme.Dto.Generic.Secondary.CarouselGroupOptionDto;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
+import java.util.Objects;
 import java.util.UUID;
 
 @Entity
@@ -14,7 +16,7 @@ import java.util.UUID;
         @UniqueConstraint(name = "uc_carousel_group_option", columnNames = {"carousel_group_id", "work_project_series_schema_id"})
 })
 @Audited
-public class CarouselGroupOption implements ItemEntityRead<CarouselGroup, UUID, CarouselGroupOption, WorkProjectSeriesSchema>, SelfSerializing<CarouselGroupOption, CarouselGroupOptionDto, Long> {
+public class CarouselGroupOption implements ItemEntityRead<CarouselGroup, UUID, CarouselGroupOption, WorkProjectSeriesSchema>, SelfSerializing<CarouselGroupOption, CarouselGroupOptionDto, Long>, IdSettable<Long> {
     public static final String ENTITY_A = CarouselGroup.CAMEL_CASE;
     public static final String ENTITY_B = WorkProjectSeriesSchema.CAMEL_CASE;
     @Id
@@ -29,6 +31,20 @@ public class CarouselGroupOption implements ItemEntityRead<CarouselGroup, UUID, 
     @ManyToOne(optional = false)
     @JoinColumn(name = "work_project_series_schema_id", nullable = false)
     private WorkProjectSeriesSchema workProjectSeriesSchema;
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        CarouselGroupOption that = (CarouselGroupOption) o;
+        if (id != null && that.getId() != null) return Objects.equals(id, that.getId());
+        return Objects.equals(carouselGroup, that.getCarouselGroup()) && Objects.equals(workProjectSeriesSchema, that.getWorkProjectSeriesSchema());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(carouselGroup, workProjectSeriesSchema);
+    }
 
     protected CarouselGroupOption() {
     }
