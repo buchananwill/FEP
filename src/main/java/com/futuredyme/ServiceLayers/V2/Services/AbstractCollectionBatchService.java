@@ -3,16 +3,10 @@ package com.futuredyme.ServiceLayers.V2.Services;
 import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.*;
-import com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions;
-import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchingService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionBatchService;
-import org.jetbrains.annotations.NotNull;
-import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Function;
 
 public abstract class AbstractCollectionBatchService<

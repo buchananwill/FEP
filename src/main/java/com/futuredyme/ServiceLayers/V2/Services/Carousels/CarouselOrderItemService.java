@@ -1,9 +1,9 @@
 package com.futuredyme.ServiceLayers.V2.Services.Carousels;
 
+import com.futuredyme.Dto.Generic.Secondary.CarouselOrderItemDto;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrder;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem;
-import com.futuredyme.Dto.Generic.Secondary.CarouselOrderItemDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.Repositories.CarouselOptionRepository;
@@ -72,6 +72,11 @@ public class CarouselOrderItemService extends AbstractIntersectionService<
         return carouselOrderItemRepository;
     }
 
+    @Override
+    protected JpaSpecificationExecutor<CarouselOrderItem> getSpecificationExecutor() {
+        return carouselOrderItemRepository;
+    }
+
 
     @Override
     protected JpaRepository<CarouselOrder, UUID> getRowEntityUJpaRepository() {
@@ -102,9 +107,6 @@ public class CarouselOrderItemService extends AbstractIntersectionService<
         return CarouselOrderItem.ENTITY_A;
     }
 
-    @Override
-    protected JpaSpecificationExecutor<CarouselOrderItem> getCellEntitySpecificationExecutor() {
-        return carouselOrderItemRepository;
-    }
+
 
 }

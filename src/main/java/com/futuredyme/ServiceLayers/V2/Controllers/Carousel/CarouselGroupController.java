@@ -37,7 +37,7 @@ public class CarouselGroupController extends AbstractCrudControllerForCollection
     }
 
     @Override
-    protected CollectionService<CarouselGroup, UUID, CarouselGroupOption, WorkProjectSeriesSchema, UUID, CarouselGroupDto> getService() {
+    protected CollectionService<CarouselGroup, UUID, CarouselGroupOption, WorkProjectSeriesSchema, UUID, CarouselGroupDto> getBaseService() {
         return carouselGroupService;
     }
 

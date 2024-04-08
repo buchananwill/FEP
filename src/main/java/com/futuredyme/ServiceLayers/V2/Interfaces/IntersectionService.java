@@ -17,7 +17,7 @@ public interface IntersectionService<
         W extends DtoWrapper<CellEntity, W, Long> & IntersectionDto<U, I>,
         ColumnEntity extends Identifiable<I>,
         I
-        > extends BaseService<CellEntity, W, Long>, BaseBatchingService<CellEntity, W, Long> {
+        > extends BaseService<CellEntity, W, Long>, BaseBatchService<CellEntity, W, Long> {
     Map<U, List<W>> getIntersectionTable(@NotNull List<U> rowIdList, List<I> columnIdList);
 
     Map<U, List<W>> getFilteredIntersectionLists(@NotNull List<U> rowIdList, List<I> columnIdList);

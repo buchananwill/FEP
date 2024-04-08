@@ -10,6 +10,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -20,7 +21,7 @@ public abstract class AbstractCrudController<
         IdClass
         > {
 
-    protected abstract BaseService<Entity, Dto, IdClass> getService();
+    protected abstract BaseService<Entity, Dto, IdClass> getBaseService();
 
     protected ResponseEntity<?> processResponseWithDefaultErrorHandling(Supplier<ResponseEntity<?>> happyPath) {
         return processResponseWithErrorHandling(
@@ -29,6 +30,78 @@ public abstract class AbstractCrudController<
         );
     }
 
+
+
+    // GET a single entity by ID
+    @GetMapping("/{id}")
+    public ResponseEntity<?> getEntity(@PathVariable IdClass id) {
+        return processResponseWithNotFoundSadPath(
+                () -> ResponseEntity.ok(getBaseService().getDtoById(id))
+        );
+
+    }
+
+    @GetMapping("/listById")
+    public ResponseEntity<?> getEntitiesFromIdList(@RequestParam List<IdClass> id) {
+        return AbstractCrudController.processResponseWithNotFoundSadPath(
+                () -> ResponseEntity.ok(getBaseService().getEntitiesFromIdList(id))
+        );
+    }
+
+
+
+    // GET a page of entities
+    @GetMapping()
+    public ResponseEntity<?> getEntityPage(@PageableDefault Pageable pageable) {
+        try {
+
+            return ResponseEntity.ok(getBaseService().getDtoPage(pageable));
+
+        } catch (Exception e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    // POST a new entity
+    @PostMapping
+    public ResponseEntity<?> createEntity(@RequestBody Dto entityDto) {
+        return processResponseWithErrorHandling(
+                () -> {
+                    Dto wrapperResponseEntity = getBaseService().createEntity(entityDto);
+                    return ResponseEntity.ok(wrapperResponseEntity);
+                },
+                getExceptionResponseEntityFunction());
+
+    }
+
+    // PUT update an existing entity
+    @PutMapping("/{id}")
+    public ResponseEntity<?> updateEntity(@PathVariable IdClass id, @RequestBody Dto dto) {
+        Dto updatedOrganization = getBaseService().putEntity(id, dto);
+        return ResponseEntity.ok(updatedOrganization);
+    }
+
+    // DELETE an entity
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteEntity(@PathVariable IdClass id) {
+        getBaseService().deleteEntity(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    protected abstract Logger getLogger();
+
+    @NotNull
+    protected Function<Exception, ResponseEntity<?>> getExceptionResponseEntityFunction() {
+        return e -> {
+            getLogger().error(e.getMessage());
+            return ResponseEntity.badRequest().build();
+        };
+    }
+
+    @NotNull
+    static Function<Exception, ResponseEntity<?>> getResponseNotFoundEntityFunction() {
+        return (e) -> ResponseEntity.notFound().build();
+    }
 
     static ResponseEntity<?> processResponseWithErrorHandling(Supplier<ResponseEntity<?>> happyPath, Function<Exception, ResponseEntity<?>> sadPath) {
         try {
@@ -45,63 +118,4 @@ public abstract class AbstractCrudController<
         );
     }
 
-    // GET a single entity by ID
-    @GetMapping("/{id}")
-    public ResponseEntity<?> getEntity(@PathVariable IdClass id) {
-        return processResponseWithNotFoundSadPath(
-                () -> ResponseEntity.ok(getService().getDtoById(id))
-        );
-
-    }
-
-    @NotNull
-    static Function<Exception, ResponseEntity<?>> getResponseNotFoundEntityFunction() {
-        return (e) -> ResponseEntity.notFound().build();
-    }
-
-    // GET a page of entities
-    @GetMapping()
-    public ResponseEntity<?> getEntityPage(@PageableDefault Pageable pageable) {
-        try {
-            return ResponseEntity.ok(getService().getDtoPage(pageable));
-        } catch (Exception e) {
-            return ResponseEntity.notFound().build();
-        }
-    }
-
-    // POST a new entity
-    @PostMapping
-    public ResponseEntity<?> createEntity(@RequestBody Dto entityDto) {
-        return processResponseWithErrorHandling(
-                () -> {
-                    Dto wrapperResponseEntity = getService().createEntity(entityDto);
-                    return ResponseEntity.ok(wrapperResponseEntity);
-                },
-                getExceptionResponseEntityFunction());
-
-    }
-
-    // PUT update an existing entity
-    @PutMapping("/{id}")
-    public ResponseEntity<?> updateEntity(@PathVariable IdClass id, @RequestBody Dto dto) {
-        Dto updatedOrganization = getService().putEntity(id, dto);
-        return ResponseEntity.ok(updatedOrganization);
-    }
-
-    // DELETE an entity
-    @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteEntity(@PathVariable IdClass id) {
-        getService().deleteEntity(id);
-        return ResponseEntity.noContent().build();
-    }
-
-    protected abstract Logger getLogger();
-
-    @NotNull
-    protected Function<Exception, ResponseEntity<?>> getExceptionResponseEntityFunction() {
-        return e -> {
-            getLogger().error(e.getMessage());
-            return ResponseEntity.badRequest().build();
-        };
-    }
 }

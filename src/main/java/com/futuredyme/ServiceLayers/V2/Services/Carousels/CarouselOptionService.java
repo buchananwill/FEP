@@ -11,11 +11,13 @@ import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaReposito
 import com.futuredyme.ServiceLayers.V2.Services.AbstractIntersectionService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.stereotype.Service;
 
 import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Predicate;
 
+@Service
 public class CarouselOptionService extends AbstractIntersectionService<Carousel, UUID, CarouselOption, CarouselOptionDto, WorkProjectSeriesSchema, UUID> {
 
     private final CarouselOptionRepository carouselOptionRepository;
@@ -28,6 +30,11 @@ public class CarouselOptionService extends AbstractIntersectionService<Carousel,
         this.carouselOptionRepository = carouselOptionRepository;
         this.carouselRepository = carouselRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
+    }
+
+    @Override
+    protected JpaSpecificationExecutor<CarouselOption> getSpecificationExecutor() {
+        return carouselOptionRepository;
     }
 
     @Override
@@ -70,8 +77,5 @@ public class CarouselOptionService extends AbstractIntersectionService<Carousel,
         return Carousel.CAMEL_CASE;
     }
 
-    @Override
-    protected JpaSpecificationExecutor<CarouselOption> getCellEntitySpecificationExecutor() {
-        return carouselOptionRepository;
-    }
+
 }

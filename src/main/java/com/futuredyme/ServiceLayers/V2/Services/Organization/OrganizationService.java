@@ -9,6 +9,7 @@ import com.futuredyme.ServiceLayers.Repositories.OrganizationRepository;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
 import java.util.function.BiFunction;
@@ -21,11 +22,18 @@ public class OrganizationService extends AbstractBaseWithTypeService<
 
     private final OrganizationRepository organizationRepository;
 
+
+
     private final OrganizationTypeService organizationTypeService;
 
     public OrganizationService(OrganizationRepository organizationRepository, OrganizationTypeService organizationTypeService) {
         this.organizationRepository = organizationRepository;
         this.organizationTypeService = organizationTypeService;
+    }
+
+    @Override
+    protected JpaSpecificationExecutor<Organization> getSpecificationExecutor() {
+        return organizationRepository;
     }
 
     @Override

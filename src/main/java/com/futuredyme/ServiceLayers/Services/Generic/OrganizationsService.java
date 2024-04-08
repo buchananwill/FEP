@@ -30,7 +30,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Service
-public class OrganizationsService implements BaseService<Organization, OrganizationDto, Long>, GraphService<Organization, OrganizationDto, OrganizationRelationship> {
+public class OrganizationsService {
 
     private final GraphDtoUpdater<Organization, OrganizationRelationship, OrganizationDto> graphDtoUpdater;
 
@@ -38,20 +38,11 @@ public class OrganizationsService implements BaseService<Organization, Organizat
 
     private final OrganizationTypeRepository organizationTypeRepository;
 
-    @Override
-    public GraphDto<OrganizationDto> getGraphByRootId(Long id) {
-        return null;
-    }
-
-    private final OrganizationRelationshipRepository organizationRelationshipRepository;
-    private final OrganizationTypeClosureRepository organizationTypeClosureRepository;
 
     public OrganizationsService(OrganizationRepository organizationRepository, OrganizationTypeRepository organizationTypeRepository, OrganizationRelationshipRepository organizationRelationshipRepository,
                                 OrganizationTypeClosureRepository organizationTypeClosureRepository) {
         this.organizationRepository = organizationRepository;
         this.organizationTypeRepository = organizationTypeRepository;
-        this.organizationRelationshipRepository = organizationRelationshipRepository;
-        this.organizationTypeClosureRepository = organizationTypeClosureRepository;
         graphDtoUpdater = new GraphDtoUpdater<>(organizationRelationshipRepository, organizationRepository, this::createNewOrganizationsFromDtos, this::updateExistingOrganizationsFromDtos);
     }
 
@@ -126,7 +117,6 @@ public class OrganizationsService implements BaseService<Organization, Organizat
 
 
     @Transactional
-    @Override
     public GraphDto<OrganizationDto> getGraph() {
         return getGraphDto();
     }
@@ -151,33 +141,4 @@ public class OrganizationsService implements BaseService<Organization, Organizat
         return closureStream.map(OrganizationTypeClosure::getChild).map(OrganizationTypeDto::extract).toList();
     }
 
-    @Override
-    public OrganizationDto getDtoById(Long id) {
-        return null;
-    }
-
-    @Override
-    public OrganizationDto createEntity(OrganizationDto entityDto) {
-        return null;
-    }
-
-    @Override
-    public OrganizationDto putEntity(Long id, OrganizationDto organizationDto) {
-        return null;
-    }
-
-    @Override
-    public void deleteEntity(Long id) {
-
-    }
-
-    @Override
-    public Page<OrganizationDto> getDtoPage(Pageable pageable) {
-        return null;
-    }
-
-    @Override
-    public List<OrganizationDto> getDtoList() {
-        return null;
-    }
 }

@@ -29,7 +29,7 @@ import java.util.UUID;
 @Entity
 @Table(name = "delivery_allocation")
 @Audited
-public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchema, UUID, DeliveryAllocation, IntegerScalarProduct> {
+public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchema, UUID, DeliveryAllocation, WorkTaskType> {
 
     private static final String ENTITY_A = WorkProjectSeriesSchema.CAMEL_CASE;
 
@@ -82,6 +82,11 @@ public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchem
     }
 
     public DeliveryAllocation() {
+    }
+
+    public DeliveryAllocation(WorkProjectSeriesSchema workProjectSeriesSchema, WorkTaskType workTaskType) {
+        this.workProjectSeriesSchema = workProjectSeriesSchema;
+        this.workTaskType = workTaskType;
     }
 
     public static List<DeliveryAllocation> convertIntegerListToDeliveryAllocations(List<Integer> lessonsTokens) {
@@ -147,8 +152,8 @@ public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchem
     }
 
     @Override
-    public IntegerScalarProduct getEntityB() {
-        return getAllocationArea();
+    public WorkTaskType getEntityB() {
+        return getWorkTaskType();
     }
 
 

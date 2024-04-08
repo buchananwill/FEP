@@ -1,5 +1,7 @@
 package com.futuredyme.Dto.Generic.Primary;
 
+import com.futuredyme.Dto.Interfaces.CollectionDto;
+import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
@@ -26,7 +28,7 @@ public record WorkProjectSeriesSchemaDto(UUID id,
                                          List<DeliveryAllocationDto> deliveryAllocations,
                                          int workProjectBandwidth,
                                          float userToProviderRatio,
-                                         String shortCode) implements Serializable {
+                                         String shortCode) implements Serializable, DtoWrapper<WorkProjectSeriesSchema, WorkProjectSeriesSchemaDto, UUID>, CollectionDto<Long> {
     public static WorkProjectSeriesSchemaDto extract(WorkProjectSeriesSchema workProjectSeriesSchema) {
         return new WorkProjectSeriesSchemaDto(
                 workProjectSeriesSchema.getId(),
@@ -60,5 +62,20 @@ public record WorkProjectSeriesSchemaDto(UUID id,
                 )
                 .boxed()
                 .collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    @Override
+    public WorkProjectSeriesSchemaDto unWrapDto() {
+        return this;
+    }
+
+    @Override
+    public UUID getId() {
+        return id;
+    }
+
+    @Override
+    public List<Long> getElementIdList() {
+        return deliveryAllocations.stream().map(DeliveryAllocationDto::id).toList();
     }
 }

@@ -3,20 +3,22 @@ package com.futuredyme.ServiceLayers.V2.Services;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
-import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchingService;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;
 import com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions;
+import jakarta.persistence.EntityNotFoundException;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
 public abstract class AbstractBatchService<Entity extends SelfSerializing<Entity, Dto, IdClass>,
         Dto extends DtoWrapper<Entity, Dto, IdClass>,
-        IdClass> implements BaseBatchingService<Entity, Dto, IdClass> {
+        IdClass> implements BaseBatchService<Entity, Dto, IdClass> {
 
     @Transactional
     @Override
@@ -65,4 +67,6 @@ public abstract class AbstractBatchService<Entity extends SelfSerializing<Entity
     public void deleteEntitiesFromIdList(List<IdClass> idList) {
         getAbstractBaseService().getRepository().deleteAllByIdInBatch(idList);
     }
+
+
 }

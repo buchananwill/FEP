@@ -5,13 +5,10 @@ import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.TypeFor;
-import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchingService;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BatchWithTypeService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -25,7 +22,7 @@ public abstract class AbstractCrudBatchWithTypeController<
 
     protected abstract BatchWithTypeService<Entity, Dto, IdClass, TypeForE, DtoForType> getBatchingService();
 
-    protected abstract BaseBatchingService<TypeForE, DtoForType, Long> getTypeBatchingService();
+    protected abstract BaseBatchService<TypeForE, DtoForType, Long> getTypeBatchingService();
 
 
     @PostMapping("/batch")
@@ -35,6 +32,24 @@ public abstract class AbstractCrudBatchWithTypeController<
                 getExceptionResponseEntityFunction()
         );
     }
+
+    @GetMapping("/batch")
+    public ResponseEntity<?> getEntitiesByIdList(@RequestParam List<IdClass> id) {
+        return AbstractCrudController.processResponseWithNotFoundSadPath(
+                () -> ResponseEntity.ok(getBaseService().getEntitiesFromIdList(id))
+        );
+    }
+
+    @GetMapping("/listByType")
+    public ResponseEntity<?> getEntitiesByTypeIdList(@RequestParam List<Long> id) {
+        return processResponseWithDefaultErrorHandling(
+                () -> {
+                    List<Dto> dtoListByTypeIdList = getBaseWithTypeService().getDtoListByTypeIdList(id);
+                    return ResponseEntity.ok(dtoListByTypeIdList);
+                }
+        );
+    }
+
     @PutMapping
     public ResponseEntity<?> putEntitiesFromDtoList(@RequestBody List<Dto> dtoList) {
         return AbstractCrudController.processResponseWithErrorHandling(

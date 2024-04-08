@@ -1,11 +1,13 @@
 package com.futuredyme.Entities.Scheduling.Series.Schema;
 
 
+import com.futuredyme.Dto.Generic.Primary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
 import com.futuredyme.Entities.Interfaces.CollectionEntity;
 import com.futuredyme.Entities.Interfaces.Nameable;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.UuidIdentifiable;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
@@ -68,7 +70,7 @@ import java.util.stream.Stream;
         @NamedQuery(name = WorkProjectSeriesSchema.WORK_PROJECT_SERIES_SCHEMA_FIND_BY_SERVICE_PRODUCT_TYPE, query = "select s from WorkProjectSeriesSchema s where s.workTaskType in :workTaskSeriesTypeSet")
 })
 @Audited
-public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, CollectionEntity<WorkProjectSeriesSchema, UUID, DeliveryAllocation, IntegerScalarProduct> {
+public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, CollectionEntity<WorkProjectSeriesSchema, UUID, DeliveryAllocation, WorkTaskType>, SelfSerializing<WorkProjectSeriesSchema, WorkProjectSeriesSchemaDto, UUID> {
 
     public static final String CAMEL_CASE = "workProjectSeriesSchema";
     public static final String WORK_PROJECT_SERIES_SCHEMA_FIND_BY_SERVICE_PRODUCT_TYPE = "WorkProjectSeriesSchema.findByWorkTaskType";
@@ -257,5 +259,10 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
 //        }
         String constructedName = wttName + " " + getDeliveryAllocationsPerCycle() + " periods per cycle as: " + getDeliveryAllocations();
         setName(constructedName);
+    }
+
+    @Override
+    public WorkProjectSeriesSchemaDto convertToDto() {
+        return WorkProjectSeriesSchemaDto.extract(this);
     }
 }

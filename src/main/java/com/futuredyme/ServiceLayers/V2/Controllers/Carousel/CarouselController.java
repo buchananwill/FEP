@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.UUID;
 
 @RestController
-@RequestMapping(value = CarouselGroupController.CAROUSEL_GROUPS_ENDPOINT + "/{groupId}/carousels")
+@RequestMapping(value = CarouselGroupController.CAROUSEL_GROUPS_ENDPOINT + "/carousels")
 public class CarouselController extends AbstractCrudControllerForCollections<
         Carousel,
         CarouselDto,

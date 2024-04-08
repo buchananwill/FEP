@@ -5,6 +5,8 @@ import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.TypeFor;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BaseWithTypeService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -22,6 +24,12 @@ public abstract class AbstractCrudControllerWithType<
 
     protected abstract TypeService<Entity, TypeForE, DtoForType> getTypeService();
 
+    protected abstract BaseWithTypeService<Entity, Dto, IdClass, TypeForE, DtoForType> getBaseWithTypeService();
+
+    @Override
+    protected BaseService<Entity, Dto, IdClass> getBaseService() {
+        return getBaseWithTypeService();
+    }
 
     // GET a single type by ID
     @GetMapping("/types/{id}")

@@ -1,0 +1,82 @@
+package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema;
+
+import com.futuredyme.Dto.Generic.Primary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.Entities.Interfaces.PatchFromDto;
+import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.ServiceLayers.Repositories.DeliveryAllocationRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+
+import java.util.UUID;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+
+public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchService<
+        WorkProjectSeriesSchema,
+        UUID,
+        DeliveryAllocation,
+        WorkTaskType,
+        Long,
+        WorkProjectSeriesSchemaDto
+        > {
+
+    private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
+
+    private final DeliveryAllocationRepository deliveryAllocationRepository;
+
+    private final WorkTaskTypeRepository workTaskTypeRepository;
+
+
+
+    public WorkProjectSeriesSchemaService(WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, DeliveryAllocationRepository deliveryAllocationRepository, WorkTaskTypeRepository workTaskTypeRepository) {
+        this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
+        this.deliveryAllocationRepository = deliveryAllocationRepository;
+        this.workTaskTypeRepository = workTaskTypeRepository;
+    }
+
+    @Override
+    protected JpaRepository<WorkProjectSeriesSchema, UUID> getRepository() {
+        return workProjectSeriesSchemaRepository;
+    }
+
+    @Override
+    protected JpaSpecificationExecutor<WorkProjectSeriesSchema> getSpecificationExecutor() {
+        return workProjectSeriesSchemaRepository;
+    }
+
+    @Override
+    protected Function<WorkProjectSeriesSchemaDto, WorkProjectSeriesSchema> getEntityCreationWithoutItemsFunction() {
+        return ;
+    }
+
+    @Override
+    protected JpaRepository<DeliveryAllocation, Long> getItemRepository() {
+        return deliveryAllocationRepository;
+    }
+
+    @Override
+    protected JpaRepository<WorkTaskType, Long> getEntityReferencedRepository() {
+        return workTaskTypeRepository;
+    }
+
+    @Override
+    protected BiFunction<WorkProjectSeriesSchema, WorkTaskType, DeliveryAllocation> getCollectionElementItemMapper() {
+        return (DeliveryAllocation::new);
+    }
+
+    @Override
+    protected PatchFromDto<WorkProjectSeriesSchema, WorkProjectSeriesSchemaDto> getPutEntityItselfFunction() {
+        return ((workProjectSeriesSchema, workProjectSeriesSchemaDto) -> {
+            workProjectSeriesSchema.setWorkProjectBandwidth(workProjectSeriesSchemaDto.workProjectBandwidth());
+            workProjectSeriesSchema.setName(workProjectSeriesSchemaDto.name());
+            workProjectSeriesSchema.setShortCode(workProjectSeriesSchemaDto.shortCode());
+            workProjectSeriesSchema.setUserToProviderRatio(workProjectSeriesSchemaDto.userToProviderRatio());
+            return workProjectSeriesSchema;
+        });
+    }
+}

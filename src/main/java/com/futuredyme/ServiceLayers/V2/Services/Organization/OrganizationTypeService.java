@@ -7,6 +7,7 @@ import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationTypeRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractTypeService;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -14,6 +15,10 @@ import java.util.function.Function;
 
 @Service
 public class OrganizationTypeService extends AbstractTypeService<Organization, OrganizationType, OrganizationTypeDto> {
+    @Override
+    protected JpaSpecificationExecutor<OrganizationType> getSpecificationExecutor() {
+        return organizationTypeRepository;
+    }
 
     private final OrganizationTypeRepository organizationTypeRepository;
 

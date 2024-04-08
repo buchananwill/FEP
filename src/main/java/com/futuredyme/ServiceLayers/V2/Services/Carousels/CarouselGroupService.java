@@ -11,6 +11,7 @@ import com.futuredyme.ServiceLayers.Repositories.CarouselGroupRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -63,6 +64,11 @@ public class CarouselGroupService extends AbstractCollectionBatchService<
         };
     }
 
+
+    @Override
+    protected JpaSpecificationExecutor<CarouselGroup> getSpecificationExecutor() {
+        return carouselGroupRepository;
+    }
 
     @Override
     protected JpaRepository<CarouselGroup, UUID> getRepository() {

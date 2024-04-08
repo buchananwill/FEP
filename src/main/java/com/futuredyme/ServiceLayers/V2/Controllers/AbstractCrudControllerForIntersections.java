@@ -7,7 +7,7 @@ import com.futuredyme.Entities.Interfaces.IdSettable;
 import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
-import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchingService;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.IntersectionService;
 import org.springframework.http.ResponseEntity;
@@ -29,12 +29,12 @@ public abstract class AbstractCrudControllerForIntersections<
     abstract protected IntersectionService<RowEntity, U, CellEntity, W, ColumnEntity, I> getIntersectionService();
 
     @Override
-    protected BaseBatchingService<CellEntity, W, Long> getBatchingService() {
+    protected BaseBatchService<CellEntity, W, Long> getBatchingService() {
         return getIntersectionService();
     }
 
     @Override
-    protected BaseService<CellEntity, W, Long> getService() {
+    protected BaseService<CellEntity, W, Long> getBaseService() {
         return getIntersectionService();
     }
     /**

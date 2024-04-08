@@ -3,7 +3,7 @@ package com.futuredyme.ServiceLayers.Services.Utils;
 import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Entities.Interfaces.*;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
-import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchingService;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.HashMap;
@@ -26,7 +26,7 @@ public class CreateEntityFromDto {
             Function<W, DT> dtoTypeAccessor,
             Function<W, E> entityConstructor,
             BiConsumer<E, T> entityTypeSetter,
-            BaseBatchingService<T, DT, Long> batchingServiceForType) {
+            BaseBatchService<T, DT, Long> batchingServiceForType) {
         List<DT> types = unPersistedEntityDtoList.stream().map(dtoTypeAccessor).toList();
         Map<Long, DT> incomingIdMap = MappingFunctions.mapIdsToEntities(types);
         List<DT> entitiesFromDtoList = batchingServiceForType.createEntitiesFromDtoList(types);

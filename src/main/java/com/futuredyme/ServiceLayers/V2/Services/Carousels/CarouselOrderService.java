@@ -12,6 +12,7 @@ import com.futuredyme.ServiceLayers.Repositories.UserRoleRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
@@ -20,6 +21,11 @@ import java.util.function.Function;
 
 @Service
 public class CarouselOrderService extends AbstractCollectionBatchService<CarouselOrder, UUID, CarouselOrderItem, WorkProjectSeriesSchema, UUID, CarouselOrderDto> {
+
+    @Override
+    protected JpaSpecificationExecutor<CarouselOrder> getSpecificationExecutor() {
+        return carouselOrderRepository;
+    }
 
     private final CarouselOrderRepository carouselOrderRepository;
 

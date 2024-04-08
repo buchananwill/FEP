@@ -38,6 +38,11 @@ public class CarouselGroupOptionService extends AbstractIntersectionService<Caro
     }
 
     @Override
+    protected JpaSpecificationExecutor<CarouselGroupOption> getSpecificationExecutor() {
+        return carouselGroupOptionRepository;
+    }
+
+    @Override
     protected JpaRepository<CarouselGroupOption, Long> getRepository() {
         return carouselGroupOptionRepository;
     }
@@ -72,8 +77,4 @@ public class CarouselGroupOptionService extends AbstractIntersectionService<Caro
         return CarouselGroupOption.ENTITY_A;
     }
 
-    @Override
-    protected JpaSpecificationExecutor<CarouselGroupOption> getCellEntitySpecificationExecutor() {
-        return carouselGroupOptionRepository;
-    }
 }

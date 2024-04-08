@@ -6,6 +6,8 @@ import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.TypeFor;
 
+import java.util.List;
+
 public interface BaseWithTypeService <
         Entity extends SelfSerializing<Entity, Dto, IdClass> & EntityWithType<Entity, TypeForEntity, DtoForType>,
         Dto extends DtoWrapper<Entity, Dto, IdClass>,
@@ -13,4 +15,5 @@ public interface BaseWithTypeService <
         TypeForEntity extends TypeFor<Entity, TypeForEntity, DtoForType>,
         DtoForType extends TypeDto<TypeForEntity, DtoForType>
         > extends BaseService<Entity, Dto, IdClass> {
+    List<Dto> getDtoListByTypeIdList(List<Long> id);
 }

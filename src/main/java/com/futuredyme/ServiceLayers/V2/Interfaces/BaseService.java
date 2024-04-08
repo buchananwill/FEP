@@ -14,6 +14,7 @@ public interface BaseService<
 
 
     Dto getDtoById(IdClass id);
+    List<Dto> getEntitiesFromIdList(List<IdClass> idList);
 
     Dto createEntity(Dto entityDto);
 
@@ -23,4 +24,5 @@ public interface BaseService<
 
     Page<Dto> getDtoPage(Pageable pageable);
     List<Dto> getDtoList();
+
 }

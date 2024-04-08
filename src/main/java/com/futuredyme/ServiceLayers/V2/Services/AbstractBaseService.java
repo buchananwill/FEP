@@ -4,11 +4,15 @@ import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.function.Function;
 
@@ -26,6 +30,10 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
     }
 
     protected abstract JpaRepository<Entity, IdClass> getRepository();
+
+    protected abstract JpaSpecificationExecutor<Entity> getSpecificationExecutor();
+
+
 
     @Override
     public Dto getDtoById(IdClass id) {
@@ -64,5 +72,22 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
     @Override
     public List<Dto> getDtoList() {
         return getRepository().findAll().stream().map(Entity::convertToDto).toList();
+    }
+
+    @Override
+    public List<Dto> getEntitiesFromIdList(List<IdClass> idList) {
+        HashSet<IdClass> idSet = new HashSet<>(idList);
+        List<Entity> allById = getRepository().findAllById(idSet);
+        if (allById.size() == idSet.size()) {
+            return allById.stream().map(Entity::convertToDto).toList();
+        } else {
+            throw new EntityNotFoundException();
+        }
+    }
+
+
+    @org.jetbrains.annotations.NotNull
+    protected List<Entity> getEntitiesWithSpecification(Specification<Entity> combinedSpec) {
+        return getSpecificationExecutor().findAll(combinedSpec);
     }
 }

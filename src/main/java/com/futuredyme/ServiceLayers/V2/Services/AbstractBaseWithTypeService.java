@@ -6,9 +6,14 @@ import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.TypeFor;
+import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseWithTypeService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
+import org.jetbrains.annotations.NotNull;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
+import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
@@ -41,5 +46,23 @@ public abstract class AbstractBaseWithTypeService<
     @Override
     protected Function<Dto, Entity> getEntityCreateAndSaveFunction() {
         return getEntityCreationFunction().andThen(getRepository()::save);
+    }
+
+
+    @Override
+    public List<Dto> getDtoListByTypeIdList(List<Long> id) {
+        List<Entity> all = getEntitiesByTypeIdList(id);
+        return all.stream().map(Entity::convertToDto).toList();
+    }
+
+    @NotNull
+    private List<Entity> getEntitiesByTypeIdList(List<Long> id) {
+        Specification<Entity> specificationIn = getSpecificationInTypeIdList(id);
+        return getEntitiesWithSpecification(specificationIn);
+    }
+
+    @NotNull
+    private Specification<Entity> getSpecificationInTypeIdList(List<Long> id) {
+        return SpecificationUtils.createSpecificationIn(root -> root.get("type").get("id"), id);
     }
 }

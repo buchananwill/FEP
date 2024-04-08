@@ -1,7 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services.Carousels;
 
 import com.futuredyme.Dto.Generic.Secondary.CarouselDto;
-import com.futuredyme.Dto.Generic.Secondary.CarouselLeanDto;
 import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
@@ -12,6 +11,7 @@ import com.futuredyme.ServiceLayers.Repositories.CarouselOptionRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -27,6 +27,11 @@ public class CarouselService extends AbstractCollectionBatchService<
         WorkProjectSeriesSchema,
         UUID,
         CarouselDto> {
+
+    @Override
+    protected JpaSpecificationExecutor<Carousel> getSpecificationExecutor() {
+        return carouselRepository;
+    }
 
     private final CarouselRepository carouselRepository;
 
