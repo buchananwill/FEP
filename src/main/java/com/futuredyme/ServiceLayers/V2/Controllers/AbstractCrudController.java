@@ -99,6 +99,14 @@ public abstract class AbstractCrudController<
     }
 
     @NotNull
+    static Function<Exception, ResponseEntity<?>> getExceptionResponseEntityFunction(Logger logger) {
+        return e -> {
+            logger.error(e.getMessage());
+            return ResponseEntity.badRequest().build();
+        };
+    }
+
+    @NotNull
     static Function<Exception, ResponseEntity<?>> getResponseNotFoundEntityFunction() {
         return (e) -> ResponseEntity.notFound().build();
     }

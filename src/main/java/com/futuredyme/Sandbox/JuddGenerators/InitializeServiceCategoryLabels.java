@@ -43,7 +43,7 @@ public class InitializeServiceCategoryLabels implements Consumer<Session> {
         List<KnowledgeLevel> knowledgeLevels = new ArrayList<>();
         int stageOrdinal = 1;
         for (String stage : List.of(EARLY_YEARS, PRIMARY, SECONDARY, FURTHER, HIGHER)) {
-            KnowledgeLevel knowledgeLevel = new KnowledgeLevel(stage, ukEducationServiceCategory, stageOrdinal);
+            KnowledgeLevel knowledgeLevel = new KnowledgeLevel(stage, stageOrdinal, ukEducationServiceCategory);
             stageOrdinal++;
             knowledgeLevels.add(knowledgeLevel);
         }
@@ -85,7 +85,7 @@ public class InitializeServiceCategoryLabels implements Consumer<Session> {
 
         int yearOrdinal = 7;
         for (String academicYear : ACADEMIC_YEARS) {
-            KnowledgeLevel knowledgeLevel = new KnowledgeLevel(academicYear, secondaryEducation, yearOrdinal);
+            KnowledgeLevel knowledgeLevel = new KnowledgeLevel(academicYear, yearOrdinal, secondaryEducation);
             knowledgeLevels.add(knowledgeLevel);
             yearOrdinal++;
 

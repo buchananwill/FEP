@@ -1,6 +1,8 @@
 package com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes;
 
+import com.futuredyme.Dto.Generic.Primary.KnowledgeLevelDto;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import jakarta.persistence.*;
@@ -33,7 +35,7 @@ import java.util.*;
         @UniqueConstraint(name = "uc_knowledge_level", columnNames = {"level_ordinal", "service_category_id"})
 })
 
-public class KnowledgeLevel implements LongIdentifiable {
+public class KnowledgeLevel implements LongIdentifiable, SelfSerializing<KnowledgeLevel, KnowledgeLevelDto, Long> {
     @Basic(fetch = FetchType.EAGER)
     String name;
     @Id
@@ -54,7 +56,7 @@ public class KnowledgeLevel implements LongIdentifiable {
     @OneToMany(mappedBy = "knowledgeLevel", orphanRemoval = true, cascade = CascadeType.ALL)
     private List<WorkTaskType> workTaskTypes = new ArrayList<>();
 
-    public KnowledgeLevel(String name, ServiceCategory serviceCategory, int levelOrdinal) {
+    public KnowledgeLevel(String name, int levelOrdinal, ServiceCategory serviceCategory) {
         this.setName(name);
         this.serviceCategory = serviceCategory;
         this.levelOrdinal = levelOrdinal;
@@ -67,30 +69,6 @@ public class KnowledgeLevel implements LongIdentifiable {
     }
 
     protected KnowledgeLevel() {
-    }
-
-    public List<WorkTaskType> getWorkTaskTypes() {
-        return workTaskTypes;
-    }
-
-    public Integer getLevelOrdinal() {
-        return levelOrdinal;
-    }
-
-    public void setLevelOrdinal(Integer levelOrdinal) {
-        this.levelOrdinal = levelOrdinal;
-    }
-
-    public void setServiceCategory(ServiceCategory serviceCategory) {
-        this.serviceCategory = serviceCategory;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long subjectId) {
-        this.id = subjectId;
     }
 
     @Override
@@ -113,7 +91,7 @@ public class KnowledgeLevel implements LongIdentifiable {
         return serviceCategory;
     }
 
-    public void setServiceProductCategoryType(ServiceCategory serviceCategory) {
+    public void setServiceCategory(ServiceCategory serviceCategory) {
         this.serviceCategory = serviceCategory;
     }
 
@@ -127,5 +105,37 @@ public class KnowledgeLevel implements LongIdentifiable {
                 serviceCategory +
                 ": '" + name + "'" +
                 '}';
+    }
+
+    @Override
+    public KnowledgeLevelDto convertToDto() {
+        return new KnowledgeLevelDto(
+                getId(),
+                getName(),
+                getLevelOrdinal(),
+                getServiceCategory().getId(),
+                getServiceCategory().getKnowledgeLevelDescriptor(),
+                getWorkTaskTypes().size()
+        );
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public Integer getLevelOrdinal() {
+        return levelOrdinal;
+    }
+
+    public List<WorkTaskType> getWorkTaskTypes() {
+        return workTaskTypes;
+    }
+
+    public void setLevelOrdinal(Integer levelOrdinal) {
+        this.levelOrdinal = levelOrdinal;
+    }
+
+    public void setId(Long subjectId) {
+        this.id = subjectId;
     }
 }

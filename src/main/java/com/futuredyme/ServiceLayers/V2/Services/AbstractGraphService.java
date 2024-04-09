@@ -10,6 +10,7 @@ import com.futuredyme.ServiceLayers.V2.Interfaces.GraphService;
 import com.futuredyme.ServiceLayers.Services.Utils.GraphDtoBuilder;
 import com.futuredyme.ServiceLayers.Services.Utils.GraphDtoUpdater;
 import com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions;
+import jakarta.persistence.EntityNotFoundException;
 import org.jetbrains.annotations.Nullable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
@@ -62,7 +63,7 @@ public abstract class AbstractGraphService<Entity extends SelfSerializing<Entity
         JpaRepository<Entity, Long> repository = getBaseService().getRepository();
         Function<List<Dto>, Map<Long, Entity>> dtoToNewEntityMapFunction =
                 (List<Dto> dtoList) -> {
-                    List<Entity> entities = getBatchingService().createEntities(dtoList);
+                    List<Entity> entities = getBatchingService().createAndSaveEntities(dtoList);
                     return MappingFunctions.mapIdsToEntities(entities);
                 };
         Function<List<Dto>, List<Entity>> dtoToUpdatedEntityMapFunction =
@@ -73,10 +74,11 @@ public abstract class AbstractGraphService<Entity extends SelfSerializing<Entity
 
     abstract protected JpaRepository<EntityClosure, Long> getClosureRepository();
 
+    @Override
     @Transactional
-    public List<Dto> getEntitiesWithDepthCondition(Long parentTypeId, @Nullable Integer depth, String depthOp) {
+    public GraphDto<Dto> getEntitiesWithDepthCondition(Long parentTypeId, @Nullable Integer depth, String depthOp) {
         Optional<Entity> byId = getBaseService().getRepository().findById(parentTypeId);
-        if (byId.isEmpty()) return new ArrayList<>();
+        if (byId.isEmpty()) throw new EntityNotFoundException();
         Entity entity = byId.get();
         Stream<EntityClosure> closureStream;
         GraphDtoBuilder<Entity, EntityClosure, Dto> graphDtoBuilder = getGraphDtoBuilder();
@@ -85,7 +87,8 @@ public abstract class AbstractGraphService<Entity extends SelfSerializing<Entity
         } else {
             closureStream = graphDtoBuilder.getClosureStream(entity, depth, depthOp);
         }
-        return closureStream.map(EntityClosure::getChild).map(Entity::convertToDto).toList();
+        List<Entity> list = closureStream.map(EntityClosure::getChild).toList();
+        return graphDtoBuilder.getExhaustiveGraphDto(list);
     }
 
 }

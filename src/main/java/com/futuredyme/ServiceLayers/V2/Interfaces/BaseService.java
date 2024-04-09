@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers.V2.Interfaces;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import jakarta.persistence.Id;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -14,6 +15,8 @@ public interface BaseService<
 
 
     Dto getDtoById(IdClass id);
+
+    Entity getEntityById(IdClass id);
     List<Dto> getEntitiesFromIdList(List<IdClass> idList);
 
     Dto createEntity(Dto entityDto);

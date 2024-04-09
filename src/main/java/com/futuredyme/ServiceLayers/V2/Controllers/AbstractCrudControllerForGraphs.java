@@ -8,11 +8,13 @@ import com.futuredyme.Entities.Closures.Closure;
 import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.ServiceLayers.V2.Interfaces.GraphService;
+import org.slf4j.Logger;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Supplier;
 
 
 public abstract class AbstractCrudControllerForGraphs<
@@ -21,9 +23,32 @@ public abstract class AbstractCrudControllerForGraphs<
         EntityClosure extends Closure<Entity, EntityClosure>
         > {
 
+    @GetMapping("/graphs/byRootId/{id}")
+    public ResponseEntity<?> getGraphByRootName(@PathVariable Long id, @RequestParam(required = false) Integer depth, @RequestParam(required = false) String depthOp) {
+        if (depth == null)
+            return AbstractCrudController.processResponseWithNotFoundSadPath(
+                    () -> ResponseEntity.ok(getGraphService().getGraphByRootId(id))
+            );
+        else {
+            return processWithDefaultExceptionHandling(
+                    () -> {
+                        GraphDto<Dto> entitiesWithDepthCondition = getGraphService().getEntitiesWithDepthCondition(id, depth, depthOp);
+                        return ResponseEntity.ok(entitiesWithDepthCondition);
+                    }
+            );
+        }
+    }
+
     protected abstract GraphService<Entity, Dto, EntityClosure> getGraphService();
 
+    protected ResponseEntity<?> processWithDefaultExceptionHandling(Supplier<ResponseEntity<?>> responseEntitySupplier) {
+        return AbstractCrudController.processResponseWithErrorHandling(
+                responseEntitySupplier,
+                (e) -> AbstractCrudController.getExceptionResponseEntityFunction(getLogger()).apply(e)
+        );
+    }
 
+    protected abstract Logger getLogger();
 
     // GET the entire graph
     @GetMapping("/graphs")
@@ -32,14 +57,6 @@ public abstract class AbstractCrudControllerForGraphs<
                 () -> ResponseEntity.ok(getGraphService().getGraph())
         );
     }
-
-    @GetMapping("/graphs/byRootId/{id}")
-    public ResponseEntity<?> getGraphByRootName(@PathVariable Long id) {
-        return AbstractCrudController.processResponseWithNotFoundSadPath(
-                () -> ResponseEntity.ok(getGraphService().getGraphByRootId(id))
-        );
-    }
-
 
     // PUT a graph
     @PutMapping("/graphs")

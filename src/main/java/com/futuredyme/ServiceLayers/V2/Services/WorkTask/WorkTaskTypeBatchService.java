@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.Services.Generic;
+package com.futuredyme.ServiceLayers.V2.Services.WorkTask;
 
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeClosure;
@@ -15,6 +15,9 @@ import com.futuredyme.ServiceLayers.Services.Utils.GraphDtoBuilder;
 import com.futuredyme.ServiceLayers.Services.Utils.GraphDtoUpdater;
 import com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.Specifications.WorkTaskTypeSpec;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -25,9 +28,14 @@ import java.util.List;
 import java.util.Map;
 
 @Service
-public class WorkTaskTypeServiceV1 {
+public class WorkTaskTypeBatchService extends AbstractBatchService<
+        WorkTaskType,
+        WorkTaskTypeDto,
+        Long> {
 
     private final GraphDtoUpdater<WorkTaskType, WorkTaskTypeClosure, WorkTaskTypeDto> graphDtoUpdater;
+
+    private final WorkTaskTypeService workTaskTypeService;
 
     private final WorkTaskTypeRepository workTaskTypeRepository;
 
@@ -36,30 +44,26 @@ public class WorkTaskTypeServiceV1 {
 
     private final ServiceCategoryRepository serviceCategoryRepository;
 
-    private final WorkTaskTypeClosureRepository workTaskTypeClosureRepository;
-
     private final ValidationTypeRepository validationTypeRepository;
 
-    private final WorkTaskRepository workTaskRepository;
-
-    public WorkTaskTypeServiceV1(WorkTaskTypeRepository workTaskTypeRepository, KnowledgeDomainRepository knowledgeDomainRepository, KnowledgeLevelRepository knowledgeLevelRepository, ServiceCategoryRepository serviceCategoryRepository, WorkTaskTypeClosureRepository workTaskTypeClosureRepository, ValidationTypeRepository deliveryValidationTypeRepository, WorkTaskRepository workTaskRepository) {
+    public WorkTaskTypeBatchService(WorkTaskTypeService workTaskTypeService, WorkTaskTypeRepository workTaskTypeRepository, KnowledgeDomainRepository knowledgeDomainRepository, KnowledgeLevelRepository knowledgeLevelRepository, ServiceCategoryRepository serviceCategoryRepository, WorkTaskTypeClosureRepository workTaskTypeClosureRepository, ValidationTypeRepository deliveryValidationTypeRepository, WorkTaskRepository workTaskRepository) {
+        this.workTaskTypeService = workTaskTypeService;
         this.workTaskTypeRepository = workTaskTypeRepository;
         this.knowledgeDomainRepository = knowledgeDomainRepository;
         this.knowledgeLevelRepository = knowledgeLevelRepository;
         this.serviceCategoryRepository = serviceCategoryRepository;
-        this.workTaskTypeClosureRepository = workTaskTypeClosureRepository;
         this.validationTypeRepository = deliveryValidationTypeRepository;
-        this.workTaskRepository = workTaskRepository;
 
         graphDtoUpdater = new GraphDtoUpdater<>(workTaskTypeClosureRepository, workTaskTypeRepository, this::createNewWorkTaskTypesFromDtoList, this::updateWorkTaskTypesFromDtoList);
     }
+
+
 
     private Map<Long, WorkTaskType> createNewWorkTaskTypesFromDtoList(List<WorkTaskTypeDto> workTaskTypeDtoList) {
 
         Map<Long, ValidationType> idToValidationTypeMap = getIdToValidationTypeMap(workTaskTypeDtoList);
         Map<Long, KnowledgeDomain> idToKnowledgeDomainMap = getIdToKnowledgeDomainMap(workTaskTypeDtoList);
         Map<Long, KnowledgeLevel> idToKnowledgeLevelMap = getIdToKnowledgeLevelMap(workTaskTypeDtoList);
-        Map<Long, ServiceCategory> idToServiceCategoryMap = getIdToServiceCategoryMap(workTaskTypeDtoList);
         Map<Long, WorkTaskType> newWorkTaskTypeMap = new HashMap<>();
         for (WorkTaskTypeDto workTaskTypeDto : workTaskTypeDtoList) {
             WorkTaskType newWorkTaskType = new WorkTaskType(
@@ -73,6 +77,8 @@ public class WorkTaskTypeServiceV1 {
         }
         return newWorkTaskTypeMap;
     }
+
+
 
     @Transactional
     public List<WorkTaskTypeDto> findWithAndFilters(Long serviceCategoryId, Long knowledgeDomainId, Integer knowledgeLevelOrdinal, Long validationTypeId) {
@@ -110,6 +116,16 @@ public class WorkTaskTypeServiceV1 {
         return MappingFunctions.mapIdsToEntities(allById);
     }
 
+    @Override
+    public List<WorkTaskTypeDto> updateEntitiesFromDtoList(List<WorkTaskTypeDto> workTaskTypeDtos) {
+        return updateEntities(workTaskTypeDtos).stream().map(WorkTaskType::convertToDto).toList();
+    }
+
+    @Override
+    protected @NotNull List<WorkTaskType> updateEntities(List<WorkTaskTypeDto> workTaskTypeDtos) {
+        return updateWorkTaskTypesFromDtoList(workTaskTypeDtos);
+    }
+
     /**
      * Only updates the name, because all other fields are treated as immutable.
      * */
@@ -125,30 +141,28 @@ public class WorkTaskTypeServiceV1 {
         return allById;
     }
 
-    @Transactional
-    public List<WorkTaskTypeDto> getWorkTaskTypesByServiceCategoryAndKnowledgeLevelOrdinal(Integer levelOrdinal) {
-        List<WorkTaskType> workTaskTypes = workTaskTypeRepository.findByKnowledgeLevel_LevelOrdinalOrderByNameAsc(levelOrdinal);
-        return workTaskTypes.stream().map(WorkTaskTypeDto::new).toList();
+    @Override
+    protected @NotNull List<WorkTaskType> createAndSaveEntities(List<WorkTaskTypeDto> entityDto) {
+        return createNewWorkTaskTypesFromDtoList(entityDto).values().stream().toList();
     }
 
     @Transactional
-    public GraphDto<WorkTaskTypeDto> getWorkTaskTypeDtoGraphDto(String typeNameLike) {
+    public GraphDto<WorkTaskTypeDto> getWorkTaskTypeDtoGraphDtoByNameLike(String typeNameLike) {
         List<WorkTaskType> teachingLessonTypes = workTaskTypeRepository.findByNameLikeIgnoreCase(String.format("%%%s%%", typeNameLike))
                 .stream()
-//                .filter(wtt -> !wtt.getClosuresAsParent().stream()
-//                        .map(WorkTaskTypeClosure::getChild)
-//                        .map(WorkTaskType::getWorkProjectSeriesSchemas)
-//                        .flatMap(Collection::stream)
-//                        .toList().isEmpty())
                 .toList();
 
 
         GraphDtoBuilder<WorkTaskType, WorkTaskTypeClosure, WorkTaskTypeDto> workTaskTypeGraphDtoBuilder = new GraphDtoBuilder<>();
-        GraphDto<WorkTaskTypeDto> graphDto = workTaskTypeGraphDtoBuilder.getExhaustiveGraphDto(teachingLessonTypes);
-        return graphDto;
+        return workTaskTypeGraphDtoBuilder.getExhaustiveGraphDto(teachingLessonTypes);
     }
 
     public GraphDto<WorkTaskTypeDto> putWorkTaskTypeGraphDto(GraphDtoPutRequestBody<WorkTaskTypeDto> graphDtoPutRequestBody) {
         return graphDtoUpdater.putGraphDto(graphDtoPutRequestBody);
+    }
+
+    @Override
+    protected AbstractBaseService<WorkTaskType, WorkTaskTypeDto, Long> getAbstractBaseService() {
+        return workTaskTypeService;
     }
 }

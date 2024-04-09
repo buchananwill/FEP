@@ -5,13 +5,11 @@ import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;
 import com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions;
-import jakarta.persistence.EntityNotFoundException;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -23,13 +21,13 @@ public abstract class AbstractBatchService<Entity extends SelfSerializing<Entity
     @Transactional
     @Override
     public List<Dto> createEntitiesFromDtoList(List<Dto> entityDto) {
-        List<Entity> createdEntities = createEntities(entityDto);
+        List<Entity> createdEntities = createAndSaveEntities(entityDto);
         getAbstractBaseService().getRepository().flush();
         return createdEntities.stream().map(Entity::convertToDto).toList();
     }
 
     @NotNull
-    protected List<Entity> createEntities(List<Dto> entityDto) {
+    protected List<Entity> createAndSaveEntities(List<Dto> entityDto) {
         Function<Dto, Entity> entityCreationFunction = getAbstractBaseService().getEntityCreationFunction();
         List<Entity> list = entityDto.stream().map(entityCreationFunction).toList();
         return getAbstractBaseService().getRepository().saveAll(list);

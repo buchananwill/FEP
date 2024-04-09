@@ -1,5 +1,6 @@
 package com.futuredyme.Dto.Generic.Primary;
 
+import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
 import org.javatozod.GenerateZodSchema;
 
@@ -10,13 +11,13 @@ import java.util.Objects;
  * DTO for {@link ServiceCategory}
  */
 @GenerateZodSchema
-public class ServiceCategoryDto implements Serializable {
+public class ServiceCategoryDto implements Serializable, DtoWrapper<ServiceCategory, ServiceCategoryDto,Long> {
     private final String name;
     private final Long id;
     private final String knowledgeDomainDescriptor;
     private final String knowledgeLevelDescriptor;
 
-    public ServiceCategoryDto(String name, Long id, String knowledgeDomainDescriptor, String knowledgeLevelDescriptor) {
+    public ServiceCategoryDto(Long id, String name, String knowledgeDomainDescriptor, String knowledgeLevelDescriptor) {
         this.name = name;
         this.id = id;
         this.knowledgeDomainDescriptor = knowledgeDomainDescriptor;
@@ -25,8 +26,7 @@ public class ServiceCategoryDto implements Serializable {
 
     public static ServiceCategoryDto extract(ServiceCategory serviceCategory) {
         return new ServiceCategoryDto(
-                serviceCategory.getName(),
-                serviceCategory.getId(),
+                serviceCategory.getId(), serviceCategory.getName(),
                 serviceCategory.getKnowledgeDomainDescriptor(),
                 serviceCategory.getKnowledgeLevelDescriptor()
         );
@@ -71,5 +71,10 @@ public class ServiceCategoryDto implements Serializable {
                 "id = " + id + ", " +
                 "knowledgeDomainDescriptor = " + knowledgeDomainDescriptor + ", " +
                 "knowledgeLevelDescriptor = " + knowledgeLevelDescriptor + ")";
+    }
+
+    @Override
+    public ServiceCategoryDto unWrapDto() {
+        return this;
     }
 }

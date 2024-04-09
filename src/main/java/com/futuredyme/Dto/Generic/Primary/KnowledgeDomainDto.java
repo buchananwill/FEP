@@ -1,5 +1,6 @@
 package com.futuredyme.Dto.Generic.Primary;
 
+import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import org.javatozod.GenerateZodSchema;
 
@@ -10,7 +11,7 @@ import java.util.Objects;
  * DTO for {@link KnowledgeDomain}
  */
 @GenerateZodSchema
-public class KnowledgeDomainDto implements Serializable {
+public class KnowledgeDomainDto implements Serializable, DtoWrapper<KnowledgeDomain, KnowledgeDomainDto, Long> {
     private final Long id;
     private final Long serviceCategoryId;
     private final String knowledgeDomainDescriptor;
@@ -78,5 +79,10 @@ public class KnowledgeDomainDto implements Serializable {
 
     public int getWorkTaskTypeCount() {
         return workTaskTypeCount;
+    }
+
+    @Override
+    public KnowledgeDomainDto unWrapDto() {
+        return this;
     }
 }

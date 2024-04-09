@@ -1,8 +1,10 @@
 package com.futuredyme.Entities.ServiceCategory;
 
 
+import com.futuredyme.Dto.Generic.Primary.ServiceCategoryDto;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.Nameable;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
@@ -12,7 +14,7 @@ import java.util.*;
 
 @Entity
 @Table(name = "service_category")
-public class ServiceCategory implements LongIdentifiable, Nameable {
+public class ServiceCategory implements LongIdentifiable, Nameable, SelfSerializing<ServiceCategory, ServiceCategoryDto, Long> {
 
     @Column(unique = true)
     String name;
@@ -41,9 +43,6 @@ public class ServiceCategory implements LongIdentifiable, Nameable {
     protected ServiceCategory() {
     }
 
-    /**
-     * Constructor must remain private and be accessed via the Builder, to ensure identity can be coupled to the persistence context.
-     */
     private ServiceCategory(Builder builder) {
         setName(builder.getName());
         setKnowledgeDomainDescriptor(builder.getKnowledgeDomainDescriptor());
@@ -124,6 +123,21 @@ public class ServiceCategory implements LongIdentifiable, Nameable {
 
     protected void setKnowledgeDomains(Collection<KnowledgeDomain> knowledgeDomains) {
         this.knowledgeDomains = knowledgeDomains;
+    }
+
+    public ServiceCategory(String name, String knowledgeDomainDescriptor, String knowledgeLevelDescriptor) {
+        this.name = name;
+        this.knowledgeDomainDescriptor = knowledgeDomainDescriptor;
+        this.knowledgeLevelDescriptor = knowledgeLevelDescriptor;
+    }
+
+    @Override
+    public ServiceCategoryDto convertToDto() {
+        return new ServiceCategoryDto(
+                this.getId(), this.getName(),
+                getKnowledgeDomainDescriptor(),
+                getKnowledgeLevelDescriptor()
+        );
     }
 
     public static class Builder{

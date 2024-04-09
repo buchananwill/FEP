@@ -19,7 +19,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
-public class ServiceCategoryService {
+public class ServiceCategoryServiceV1 {
 
     private final IdentifierParser<ServiceCategory> identifierParser = new IdentifierParser<>();
 
@@ -27,7 +27,7 @@ public class ServiceCategoryService {
     private final KnowledgeLevelRepository knowledgeLevelRepository;
     private final ServiceCategoryRepository serviceCategoryRepository;
 
-    public ServiceCategoryService(KnowledgeDomainRepository knowledgeDomainRepository, KnowledgeLevelRepository knowledgeLevelRepository, ServiceCategoryRepository serviceCategoryRepository) {
+    public ServiceCategoryServiceV1(KnowledgeDomainRepository knowledgeDomainRepository, KnowledgeLevelRepository knowledgeLevelRepository, ServiceCategoryRepository serviceCategoryRepository) {
         this.knowledgeDomainRepository = knowledgeDomainRepository;
         this.knowledgeLevelRepository = knowledgeLevelRepository;
         this.serviceCategoryRepository = serviceCategoryRepository;
@@ -142,7 +142,7 @@ public class ServiceCategoryService {
             throw new IllegalArgumentException(String.format("Knowledge Domain with name {%s} already exists in category %s.", knowledgeLevelDto.getName(), serviceCategoryFound.getName()));
         }
         OptionalInt currentKnowledgeLevelCount = serviceCategoryFound.getKnowledgeLevels().stream().mapToInt(KnowledgeLevel::getLevelOrdinal).max();
-        KnowledgeLevel knowledgeLevel = new KnowledgeLevel(knowledgeLevelDto.getName(), serviceCategoryFound, currentKnowledgeLevelCount.orElse(0)+1);
+        KnowledgeLevel knowledgeLevel = new KnowledgeLevel(knowledgeLevelDto.getName(), currentKnowledgeLevelCount.orElse(0)+1, serviceCategoryFound);
         knowledgeLevelRepository.saveAndFlush(knowledgeLevel);
         return KnowledgeLevelDto.extract(knowledgeLevel);
     }

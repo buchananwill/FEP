@@ -1,0 +1,63 @@
+package com.futuredyme.ServiceLayers.V2.Controllers.WorkTask;
+
+import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.ServiceLayers.V2.ApiV2;
+import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudBatchController;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeBatchService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping(ApiV2.API_V_2 + "/workTaskTypes")
+public class WorkTaskTypeController extends AbstractCrudBatchController<WorkTaskType, WorkTaskTypeDto, Long> {
+
+    private final WorkTaskTypeService workTaskTypeService;
+
+    public WorkTaskTypeController(WorkTaskTypeService workTaskTypeService, WorkTaskTypeBatchService workTaskTypeBatchService) {
+        this.workTaskTypeService = workTaskTypeService;
+        this.workTaskTypeBatchService = workTaskTypeBatchService;
+    }
+
+    private final WorkTaskTypeBatchService workTaskTypeBatchService;
+
+    private static final Logger logger = LoggerFactory.getLogger(WorkTaskTypeController.class);
+
+    @Override
+    protected BaseBatchService<WorkTaskType, WorkTaskTypeDto, Long> getBatchingService() {
+        return workTaskTypeBatchService;
+    }
+
+    @Override
+    protected BaseService<WorkTaskType, WorkTaskTypeDto, Long> getBaseService() {
+        return workTaskTypeService;
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+
+    @GetMapping("/withFilters")
+    ResponseEntity<List<WorkTaskTypeDto>> getWorkTaskTypesByFilterCriteria(
+            @RequestParam(value = "serviceCategoryId", required = false) Long serviceCategoryId,
+            @RequestParam(value = "knowledgeDomain", required = false) Long knowledgeDomainId,
+            @RequestParam(value = "knowledgeLevelOrdinal", required = false) Integer levelOrdinal,
+            @RequestParam(value = "validationTypeId", required = false) Long validationTypeId
+    ) {
+        return ResponseEntity.ok(workTaskTypeBatchService.findWithAndFilters(serviceCategoryId, knowledgeDomainId, levelOrdinal, validationTypeId));
+    }
+
+
+
+}

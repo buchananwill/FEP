@@ -1,5 +1,6 @@
 package com.futuredyme.Dto.Generic.Primary;
 
+import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import org.javatozod.GenerateZodSchema;
 
@@ -10,7 +11,7 @@ import java.util.Objects;
  * DTO for {@link KnowledgeLevel}
  */
 @GenerateZodSchema
-public class KnowledgeLevelDto implements Serializable {
+public class KnowledgeLevelDto implements Serializable, DtoWrapper<KnowledgeLevel, KnowledgeLevelDto, Long> {
     private final String name;
     private final Long id;
     private final Integer levelOrdinal;
@@ -19,7 +20,7 @@ public class KnowledgeLevelDto implements Serializable {
 
     private final Integer workTaskTypeCount;
 
-    public KnowledgeLevelDto(String name, Long id, Integer levelOrdinal, Long serviceCategoryId, String knowledgeLevelDescriptor, Integer workTaskTypeCount) {
+    public KnowledgeLevelDto(Long id, String name, Integer levelOrdinal, Long serviceCategoryId, String knowledgeLevelDescriptor, Integer workTaskTypeCount) {
         this.name = name;
         this.id = id;
         this.levelOrdinal = levelOrdinal;
@@ -77,8 +78,7 @@ public class KnowledgeLevelDto implements Serializable {
 
     public static KnowledgeLevelDto extract(KnowledgeLevel knowledgeLevel) {
         return new KnowledgeLevelDto(
-                knowledgeLevel.getName(),
-                knowledgeLevel.getId(),
+                knowledgeLevel.getId(), knowledgeLevel.getName(),
                 knowledgeLevel.getLevelOrdinal(),
                 knowledgeLevel.getServiceCategory().getId(),
                 knowledgeLevel.getServiceCategory().getKnowledgeLevelDescriptor(),
@@ -87,5 +87,10 @@ public class KnowledgeLevelDto implements Serializable {
 
     public Integer getWorkTaskTypeCount() {
         return workTaskTypeCount;
+    }
+
+    @Override
+    public KnowledgeLevelDto unWrapDto() {
+        return this;
     }
 }

@@ -37,7 +37,16 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
 
     @Override
     public Dto getDtoById(IdClass id) {
-        return getRepository().findById(id).map(Entity::convertToDto).orElseThrow();
+        return getById(id).convertToDto();
+    }
+
+    private Entity getById(IdClass id) {
+        return getRepository().findById(id).orElseThrow();
+    }
+
+    @Override
+    public Entity getEntityById(IdClass id) {
+        return null;
     }
 
     @Transactional

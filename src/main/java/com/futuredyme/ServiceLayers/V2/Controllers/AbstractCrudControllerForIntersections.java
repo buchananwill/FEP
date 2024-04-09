@@ -17,6 +17,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.List;
 
+/**
+ * Applies strictly to entities where each intersection allows only a single instance.
+ * */
 public abstract class AbstractCrudControllerForIntersections<
         RowEntity extends Identifiable<U>,
         U,

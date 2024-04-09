@@ -1,6 +1,8 @@
 package com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes;
 
+import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
@@ -29,7 +31,7 @@ import java.util.*;
                 )
         }
 )
-public class KnowledgeDomain implements LongIdentifiable {
+public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<KnowledgeDomain, KnowledgeDomainDto, Long> {
     @Basic(fetch = FetchType.EAGER)
     String name;
     @Id
@@ -115,5 +117,16 @@ public class KnowledgeDomain implements LongIdentifiable {
 
     public void setServiceProductTypes(Collection<WorkTaskType> workTaskTypes) {
         this.workTaskTypes = workTaskTypes;
+    }
+
+    @Override
+    public KnowledgeDomainDto convertToDto() {
+        return new KnowledgeDomainDto(
+                getId(),
+                getServiceCategory().getId(),
+                getServiceCategory().getKnowledgeDomainDescriptor(),
+                getName(),
+                getWorkTaskTypes().size()
+        );
     }
 }
