@@ -24,7 +24,7 @@ public abstract class AbstractCrudControllerForGraphs<
         > {
 
     @GetMapping("/graphs/byRootId/{id}")
-    public ResponseEntity<?> getGraphByRootName(@PathVariable Long id, @RequestParam(required = false) Integer depth, @RequestParam(required = false) String depthOp) {
+    public ResponseEntity<?> getGraphByRootId(@PathVariable Long id, @RequestParam(required = false) Integer depth, @RequestParam(required = false) String depthOp) {
         if (depth == null)
             return AbstractCrudController.processResponseWithNotFoundSadPath(
                     () -> ResponseEntity.ok(getGraphService().getGraphByRootId(id))

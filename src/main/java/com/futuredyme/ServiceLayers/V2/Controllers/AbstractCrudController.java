@@ -63,7 +63,7 @@ public abstract class AbstractCrudController<
     }
 
     // POST a new entity
-    @PostMapping
+    @PostMapping("/create")
     public ResponseEntity<?> createEntity(@RequestBody Dto entityDto) {
         return processResponseWithErrorHandling(
                 () -> {

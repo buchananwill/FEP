@@ -37,8 +37,9 @@ public class WorkTaskTypeGraphController extends AbstractCrudControllerForGraphs
         return logger;
     }
 
-    @GetMapping(value = "/graphs")
-    public ResponseEntity<?> getWorkTaskTypeGraph(@RequestParam(value = "typeNameLike", required = false) String typeNameLike) {
+
+    @GetMapping(value = "/graphs/byName")
+    public ResponseEntity<?> getGraph(@RequestParam(value = "typeNameLike", required = true) String typeNameLike) {
         return processWithDefaultExceptionHandling(
                 () -> {
                     if (typeNameLike == null) {
