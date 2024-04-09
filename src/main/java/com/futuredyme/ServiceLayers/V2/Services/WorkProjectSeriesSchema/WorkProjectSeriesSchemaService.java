@@ -6,14 +6,18 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.ServiceLayers.Repositories.DeliveryAllocationRepository;
+import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+import java.util.Spliterator;
 import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -87,5 +91,10 @@ public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchServi
             workProjectSeriesSchema.setUserToProviderRatio(workProjectSeriesSchemaDto.userToProviderRatio());
             return workProjectSeriesSchema;
         });
+    }
+
+    public List<WorkProjectSeriesSchemaDto> getWorkProjectSeriesSchemasByWorkTaskTypeIdList(List<Long> workTaskTypeIdList) {
+        Specification<WorkProjectSeriesSchema> specificationInWorkTaskTypeIdList = SpecificationUtils.createSpecificationIn(root -> root.get("workTaskType").get("id"), workTaskTypeIdList);
+        return getSpecificationExecutor().findAll(specificationInWorkTaskTypeIdList).stream().map(WorkProjectSeriesSchema::convertToDto).toList();
     }
 }

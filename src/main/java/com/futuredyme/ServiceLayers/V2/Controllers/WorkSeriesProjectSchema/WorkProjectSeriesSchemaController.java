@@ -1,17 +1,23 @@
-package com.futuredyme.ServiceLayers.V2.Controllers;
+package com.futuredyme.ServiceLayers.V2.Controllers.WorkSeriesProjectSchema;
 
 import com.futuredyme.Dto.Generic.Primary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
+import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudController;
+import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForCollections;
 import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -22,7 +28,7 @@ public class WorkProjectSeriesSchemaController extends AbstractCrudControllerFor
         UUID,
         DeliveryAllocation,
         WorkTaskType,
-        Long>{
+        Long> {
 
     private static final Logger logger = LoggerFactory.getLogger(WorkProjectSeriesSchemaController.class);
 
@@ -41,4 +47,13 @@ public class WorkProjectSeriesSchemaController extends AbstractCrudControllerFor
     protected CollectionBatchService<WorkProjectSeriesSchema, UUID, DeliveryAllocation, WorkTaskType, Long, WorkProjectSeriesSchemaDto> getCollectionBatchService() {
         return workProjectSeriesSchemaService;
     }
+
+    @GetMapping("/listByWorkTypeTypeId")
+    public ResponseEntity<?> getWorkProjectSeriesSchemaByWorkTypeIdList(@RequestParam List<Long> id) {
+        return AbstractCrudController.processResponseWithNotFoundSadPath(
+                () -> ResponseEntity.ok(workProjectSeriesSchemaService.getWorkProjectSeriesSchemasByWorkTaskTypeIdList(id))
+        );
+    }
+
+
 }

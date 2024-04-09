@@ -111,7 +111,7 @@ public abstract class AbstractCrudController<
         return (e) -> ResponseEntity.notFound().build();
     }
 
-    static ResponseEntity<?> processResponseWithErrorHandling(Supplier<ResponseEntity<?>> happyPath, Function<Exception, ResponseEntity<?>> sadPath) {
+    public static ResponseEntity<?> processResponseWithErrorHandling(Supplier<ResponseEntity<?>> happyPath, Function<Exception, ResponseEntity<?>> sadPath) {
         try {
             return happyPath.get();
         } catch (Exception e) {
@@ -119,7 +119,7 @@ public abstract class AbstractCrudController<
         }
     }
 
-    static ResponseEntity<?> processResponseWithNotFoundSadPath(Supplier<ResponseEntity<?>> happyPath) {
+    public static ResponseEntity<?> processResponseWithNotFoundSadPath(Supplier<ResponseEntity<?>> happyPath) {
         return processResponseWithErrorHandling(
                 happyPath,
                 getResponseNotFoundEntityFunction()
