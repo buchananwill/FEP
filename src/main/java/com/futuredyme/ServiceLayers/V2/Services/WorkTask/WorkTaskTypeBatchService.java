@@ -1,23 +1,18 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkTask;
 
+import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeClosure;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation.ValidationType;
-import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
-import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeClosureRepository;
-import com.futuredyme.Dto.Generic.Graph.GraphDto;
-import com.futuredyme.Dto.Generic.Graph.GraphDtoPutRequestBody;
-import com.futuredyme.ServiceLayers.Repositories.*;
-import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
-import com.futuredyme.ServiceLayers.Services.Utils.GraphDtoBuilder;
-import com.futuredyme.ServiceLayers.Services.Utils.GraphDtoUpdater;
+import com.futuredyme.ServiceLayers.Repositories.KnowledgeDomainRepository;
+import com.futuredyme.ServiceLayers.Repositories.KnowledgeLevelRepository;
+import com.futuredyme.ServiceLayers.Repositories.ValidationTypeRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.Specifications.WorkTaskTypeSpec;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -33,8 +28,6 @@ public class WorkTaskTypeBatchService extends AbstractBatchService<
         WorkTaskTypeDto,
         Long> {
 
-    private final GraphDtoUpdater<WorkTaskType, WorkTaskTypeClosure, WorkTaskTypeDto> graphDtoUpdater;
-
     private final WorkTaskTypeService workTaskTypeService;
 
     private final WorkTaskTypeRepository workTaskTypeRepository;
@@ -42,19 +35,15 @@ public class WorkTaskTypeBatchService extends AbstractBatchService<
     private final KnowledgeDomainRepository knowledgeDomainRepository;
     private final KnowledgeLevelRepository knowledgeLevelRepository;
 
-    private final ServiceCategoryRepository serviceCategoryRepository;
-
     private final ValidationTypeRepository validationTypeRepository;
 
-    public WorkTaskTypeBatchService(WorkTaskTypeService workTaskTypeService, WorkTaskTypeRepository workTaskTypeRepository, KnowledgeDomainRepository knowledgeDomainRepository, KnowledgeLevelRepository knowledgeLevelRepository, ServiceCategoryRepository serviceCategoryRepository, WorkTaskTypeClosureRepository workTaskTypeClosureRepository, ValidationTypeRepository deliveryValidationTypeRepository, WorkTaskRepository workTaskRepository) {
+    public WorkTaskTypeBatchService(WorkTaskTypeService workTaskTypeService, WorkTaskTypeRepository workTaskTypeRepository, KnowledgeDomainRepository knowledgeDomainRepository, KnowledgeLevelRepository knowledgeLevelRepository, ValidationTypeRepository deliveryValidationTypeRepository) {
         this.workTaskTypeService = workTaskTypeService;
         this.workTaskTypeRepository = workTaskTypeRepository;
         this.knowledgeDomainRepository = knowledgeDomainRepository;
         this.knowledgeLevelRepository = knowledgeLevelRepository;
-        this.serviceCategoryRepository = serviceCategoryRepository;
         this.validationTypeRepository = deliveryValidationTypeRepository;
 
-        graphDtoUpdater = new GraphDtoUpdater<>(workTaskTypeClosureRepository, workTaskTypeRepository, this::createNewWorkTaskTypesFromDtoList, this::updateWorkTaskTypesFromDtoList);
     }
 
 
@@ -91,12 +80,6 @@ public class WorkTaskTypeBatchService extends AbstractBatchService<
         return workTaskTypeList.stream().map(WorkTaskType::convertToDto).toList();
     }
 
-
-    private @NotNull Map<Long, ServiceCategory> getIdToServiceCategoryMap(List<WorkTaskTypeDto> workTaskTypeDtoList) {
-        List<Long> serviceCategoryIdList = workTaskTypeDtoList.stream().map(WorkTaskTypeDto::getServiceCategoryId).distinct().toList();
-        List<ServiceCategory> allById = serviceCategoryRepository.findAllById(serviceCategoryIdList);
-        return MappingFunctions.mapIdsToEntities(allById);
-    }
 
     private @NotNull Map<Long, KnowledgeLevel> getIdToKnowledgeLevelMap(List<WorkTaskTypeDto> workTaskTypeDtoList) {
         List<Long> knowledgeLevelIdList = workTaskTypeDtoList.stream().map(WorkTaskTypeDto::getKnowledgeLevelId).distinct().toList();
@@ -144,21 +127,6 @@ public class WorkTaskTypeBatchService extends AbstractBatchService<
     @Override
     protected @NotNull List<WorkTaskType> createAndSaveEntities(List<WorkTaskTypeDto> entityDto) {
         return createNewWorkTaskTypesFromDtoList(entityDto).values().stream().toList();
-    }
-
-    @Transactional
-    public GraphDto<WorkTaskTypeDto> getWorkTaskTypeDtoGraphDtoByNameLike(String typeNameLike) {
-        List<WorkTaskType> teachingLessonTypes = workTaskTypeRepository.findByNameLikeIgnoreCase(String.format("%%%s%%", typeNameLike))
-                .stream()
-                .toList();
-
-
-        GraphDtoBuilder<WorkTaskType, WorkTaskTypeClosure, WorkTaskTypeDto> workTaskTypeGraphDtoBuilder = new GraphDtoBuilder<>();
-        return workTaskTypeGraphDtoBuilder.getExhaustiveGraphDto(teachingLessonTypes);
-    }
-
-    public GraphDto<WorkTaskTypeDto> putWorkTaskTypeGraphDto(GraphDtoPutRequestBody<WorkTaskTypeDto> graphDtoPutRequestBody) {
-        return graphDtoUpdater.putGraphDto(graphDtoPutRequestBody);
     }
 
     @Override

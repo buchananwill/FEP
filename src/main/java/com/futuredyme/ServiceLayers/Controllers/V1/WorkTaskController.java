@@ -4,6 +4,7 @@ import com.futuredyme.Dto.Generic.Graph.GraphDto;
 import com.futuredyme.Dto.Generic.Graph.GraphDtoPutRequestBody;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeBatchService;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
+import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeGraphService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,11 +16,12 @@ import java.util.List;
 public class WorkTaskController {
 
 
-
+    private final WorkTaskTypeGraphService workTaskTypeGraphService;
 
     private final WorkTaskTypeBatchService workTaskTypeBatchService;
 
-    public WorkTaskController(WorkTaskTypeBatchService workTaskTypeBatchService) {
+    public WorkTaskController(WorkTaskTypeGraphService workTaskTypeGraphService, WorkTaskTypeBatchService workTaskTypeBatchService) {
+        this.workTaskTypeGraphService = workTaskTypeGraphService;
         this.workTaskTypeBatchService = workTaskTypeBatchService;
 
     }
@@ -39,13 +41,13 @@ public class WorkTaskController {
 
     @GetMapping(value = "/types/graph")
     public ResponseEntity<GraphDto<WorkTaskTypeDto>> getWorkTaskTypeGraph(@RequestParam(value = "typeNameLike") String typeNameLike) {
-        GraphDto<WorkTaskTypeDto> graphDto = workTaskTypeBatchService.getWorkTaskTypeDtoGraphDtoByNameLike(typeNameLike);
+        GraphDto<WorkTaskTypeDto> graphDto = workTaskTypeGraphService.getWorkTaskTypeDtoGraphDtoByNameLike(typeNameLike);
         return ResponseEntity.ok(graphDto);
     }
 
     @PutMapping(value = "/types/graph")
     public ResponseEntity<GraphDto<WorkTaskTypeDto>> putWorkTaskTypeGraph(@RequestBody GraphDtoPutRequestBody<WorkTaskTypeDto> graphDto) {
-        GraphDto<WorkTaskTypeDto> workTaskTypeDtoGraphDto = workTaskTypeBatchService.putWorkTaskTypeGraphDto(graphDto);
+        GraphDto<WorkTaskTypeDto> workTaskTypeDtoGraphDto = workTaskTypeGraphService.putGraphDto(graphDto);
         return ResponseEntity.ok(workTaskTypeDtoGraphDto);
     }
 }
