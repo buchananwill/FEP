@@ -35,12 +35,14 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-web:3.2.1")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-data-rest:3.2.3")
-//    // https://mvnrepository.com/artifact/org.springdoc/springdoc-openapi-ui
-//    implementation("org.springdoc:springdoc-openapi-ui:1.8.0")
+    // https://mvnrepository.com/artifact/com.cosium.spring.data/spring-data-jpa-entity-graph
+    implementation("com.cosium.spring.data:spring-data-jpa-entity-graph:3.2.2")
+// https://mvnrepository.com/artifact/com.cosium.spring.data/spring-data-jpa-entity-graph-generator
+
+
+
 // https://mvnrepository.com/artifact/org.springdoc/springdoc-openapi-starter-webmvc-ui
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.5.0")
-// https://mvnrepository.com/artifact/io.swagger.core.v3/swagger-core-jakarta
-//    implementation("io.swagger.core.v3:swagger-core-jakarta:2.2.21")
 
 
 

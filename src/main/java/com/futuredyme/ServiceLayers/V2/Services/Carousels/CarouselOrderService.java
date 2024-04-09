@@ -6,15 +6,15 @@ import com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.ServiceLayers.Repositories.CarouselOrderItemRepository;
-import com.futuredyme.ServiceLayers.Repositories.CarouselOrderRepository;
-import com.futuredyme.ServiceLayers.Repositories.UserRoleRepository;
-import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
+import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -66,6 +66,16 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
     }
 
     @Override
+    protected JpaSpecificationExecutor<CarouselOrderItem> getItemExecutor() {
+        return carouselOrderItemRepository;
+    }
+
+    @Override
+    protected Specification<CarouselOrderItem> getCollectionIdItemSpecification(List<UUID> idList) {
+        return SpecificationUtils.createSpecificationIn(root -> root.get("carouselOrder").get("id"), idList);
+    }
+
+    @Override
     protected BiFunction<CarouselOrder, WorkProjectSeriesSchema, CarouselOrderItem> getCollectionElementItemMapper() {
         return (CarouselOrderItem::new);
     }
@@ -73,5 +83,15 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
     @Override
     protected PatchFromDto<CarouselOrder, CarouselOrderDto> getPutEntityItselfFunction() {
         return (carouselOrder, carouselOrderDto) -> carouselOrder;
+    }
+
+    @Override
+    protected Function<Map<CarouselOrder, List<CarouselOrderItem>>, List<CarouselOrderDto>> getMapToDtoListFunction() {
+        return carouselOrderListMap -> carouselOrderListMap.keySet().stream()
+                .map(order -> new CarouselOrderDto(
+                        order.getId(),
+                        carouselOrderListMap.get(order).stream().map(CarouselOrderItem::convertToDto).toList(),
+                        order.getUserRole().getId()
+                )).toList();
     }
 }

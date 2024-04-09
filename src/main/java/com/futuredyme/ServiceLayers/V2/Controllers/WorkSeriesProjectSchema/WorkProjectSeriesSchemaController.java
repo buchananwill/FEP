@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping(ApiV2.API_V_2 + "/workProjectSeriesSchema")
+@RequestMapping(WorkProjectSeriesSchemaController.WORK_PROJECT_SERIES_SCHEMA_URL)
 public class WorkProjectSeriesSchemaController extends AbstractCrudControllerForCollections<
         WorkProjectSeriesSchema,
         WorkProjectSeriesSchemaDto,
@@ -31,6 +31,7 @@ public class WorkProjectSeriesSchemaController extends AbstractCrudControllerFor
         Long> {
 
     private static final Logger logger = LoggerFactory.getLogger(WorkProjectSeriesSchemaController.class);
+    public static final String WORK_PROJECT_SERIES_SCHEMA_URL = ApiV2.API_V_2 + "/workProjectSeriesSchema";
 
     private final WorkProjectSeriesSchemaService workProjectSeriesSchemaService;
 
@@ -50,7 +51,8 @@ public class WorkProjectSeriesSchemaController extends AbstractCrudControllerFor
 
     @GetMapping("/listByWorkTypeTypeId")
     public ResponseEntity<?> getWorkProjectSeriesSchemaByWorkTypeIdList(@RequestParam List<Long> id) {
-        return AbstractCrudController.processResponseWithNotFoundSadPath(
+        return AbstractCrudController.
+                processResponseWithNotFoundSadPath(
                 () -> ResponseEntity.ok(workProjectSeriesSchemaService.getWorkProjectSeriesSchemasByWorkTaskTypeIdList(id))
         );
     }

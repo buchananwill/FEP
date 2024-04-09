@@ -8,12 +8,16 @@ import com.futuredyme.Entities.CarouselScheduling.CarouselRepository;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.Repositories.CarouselOptionRepository;
+import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BiFunction;
@@ -75,6 +79,16 @@ public class CarouselService extends AbstractCollectionBatchService<
     }
 
     @Override
+    protected JpaSpecificationExecutor<CarouselOption> getItemExecutor() {
+        return carouselOptionRepository;
+    }
+
+    @Override
+    protected Specification<CarouselOption> getCollectionIdItemSpecification(List<UUID> idList) {
+        return SpecificationUtils.createSpecificationIn(root -> root.get("carousel").get("id"), idList);
+    }
+
+    @Override
     protected BiFunction<Carousel, WorkProjectSeriesSchema, CarouselOption> getCollectionElementItemMapper() {
         return (CarouselOption::new);
     }
@@ -94,5 +108,18 @@ public class CarouselService extends AbstractCollectionBatchService<
             carousel.setCarouselOrdinal(carouselDto.getCarouselOrdinal());
             return carousel;
         };
+    }
+
+    @Override
+    protected Function<Map<Carousel, List<CarouselOption>>, List<CarouselDto>> getMapToDtoListFunction() {
+        return map -> map.keySet().stream().map(carousel -> new CarouselDto(
+                carousel.getId(),
+                carousel.getName(),
+                Optional.ofNullable(carousel.getWorkProjectSeriesSchema()).map(WorkProjectSeriesSchema::getId).orElse(null),
+                Optional.ofNullable(carousel.getWorkProjectSeriesSchema()).map(WorkProjectSeriesSchema::getName).orElse(null),
+                carousel.getCarouselOrdinal(),
+                carousel.getCarouselGroup().getId(),
+                map.get(carousel).stream().map(CarouselOption::convertToDto).toList()
+        )).toList();
     }
 }

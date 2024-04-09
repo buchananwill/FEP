@@ -1,16 +1,24 @@
 package com.futuredyme.ServiceLayers.V2.Services;
 
+import com.cosium.spring.data.jpa.entity.graph.repository.EntityGraphJpaRepository;
+import com.cosium.spring.data.jpa.entity.graph.repository.EntityGraphJpaSpecificationExecutor;
 import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.*;
 import com.futuredyme.ServiceLayers.Services.Utils.CollectionEntityHandler;
 import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionService;
+import jakarta.persistence.EntityGraph;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.query.JpaEntityGraph;
 
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public abstract class AbstractCollectionService<
         CollectionE extends CollectionEntity<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem> & SelfSerializing<CollectionE, DtoForCollection, CollectionIdType>,
@@ -56,6 +64,10 @@ public abstract class AbstractCollectionService<
 
     abstract protected JpaRepository<EntityReferencedByItem, ReferencedIdType> getEntityReferencedRepository();
 
+    abstract protected JpaSpecificationExecutor<ItemEntity> getItemExecutor();
+
+    abstract protected Specification<ItemEntity> getCollectionIdItemSpecification(List<CollectionIdType> idList);
+
     abstract protected BiFunction<CollectionE, EntityReferencedByItem, ItemEntity> getCollectionElementItemMapper();
 
     @Override
@@ -66,20 +78,11 @@ public abstract class AbstractCollectionService<
         });
     }
 
+    protected Map<CollectionIdType, List<ItemEntity>> getCollectionIdToItemEntityList(List<CollectionIdType> idList) {
+        return getItemExecutor().findAll(
+                getCollectionIdItemSpecification(idList)).stream().collect(Collectors.groupingBy(itemEntity -> itemEntity.getEntityA().getId()));
+    }
+
     abstract protected PatchFromDto<CollectionE, DtoForCollection> getPutEntityItselfFunction();
 
-    private @NotNull List<CollectionE> updateEntityList(List<DtoForCollection> dtoForCollectionList) {
-
-        CollectionEntityHandler<
-                        CollectionE,
-                        CollectionIdType,
-                        ItemEntity,
-                        EntityReferencedByItem,
-                        ReferencedIdType,
-                        DtoForCollection
-                        > collectionHandler = getCollectionHandler();
-        return collectionHandler.addOrRemoveItems(
-                dtoForCollectionList
-        );
-    }
 }

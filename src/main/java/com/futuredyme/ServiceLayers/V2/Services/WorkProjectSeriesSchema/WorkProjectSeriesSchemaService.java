@@ -17,6 +17,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Spliterator;
 import java.util.UUID;
 import java.util.function.BiFunction;
@@ -78,6 +79,16 @@ public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchServi
     }
 
     @Override
+    protected JpaSpecificationExecutor<DeliveryAllocation> getItemExecutor() {
+        return deliveryAllocationRepository;
+    }
+
+    @Override
+    protected Specification<DeliveryAllocation> getCollectionIdItemSpecification(List<UUID> idList) {
+        return SpecificationUtils.createSpecificationIn(root -> root.get("workProjectSeriesSchema").get("id"), idList);
+    }
+
+    @Override
     protected BiFunction<WorkProjectSeriesSchema, WorkTaskType, DeliveryAllocation> getCollectionElementItemMapper() {
         return (DeliveryAllocation::new);
     }
@@ -96,5 +107,10 @@ public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchServi
     public List<WorkProjectSeriesSchemaDto> getWorkProjectSeriesSchemasByWorkTaskTypeIdList(List<Long> workTaskTypeIdList) {
         Specification<WorkProjectSeriesSchema> specificationInWorkTaskTypeIdList = SpecificationUtils.createSpecificationIn(root -> root.get("workTaskType").get("id"), workTaskTypeIdList);
         return getSpecificationExecutor().findAll(specificationInWorkTaskTypeIdList).stream().map(WorkProjectSeriesSchema::convertToDto).toList();
+    }
+
+    @Override
+    protected Function<Map<WorkProjectSeriesSchema, List<DeliveryAllocation>>, List<WorkProjectSeriesSchemaDto>> getMapToDtoListFunction() {
+        return map -> map.keySet().stream().map(WorkProjectSeriesSchema::convertToDto).toList();
     }
 }

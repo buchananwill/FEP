@@ -121,5 +121,4 @@ public class CollectionEntityHandler<
         return addOrRemoveItems(dto, collectionE, deletionSet, idToElementMap);
     }
 
-
 }

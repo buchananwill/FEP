@@ -7,7 +7,9 @@ import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionBatchService;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public abstract class AbstractCollectionBatchService<
         CollectionE extends CollectionEntity<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem> & SelfSerializing<CollectionE, DtoForCollection, CollectionIdType>,
@@ -29,6 +31,20 @@ public abstract class AbstractCollectionBatchService<
         EntityReferencedByItem,
         ReferencedIdType,
         DtoForCollection> {
+
+    protected abstract Function<Map<CollectionE, List<ItemEntity>>, List<DtoForCollection>> getMapToDtoListFunction();
+
+
+    @Override
+    public List<DtoForCollection> getEntitiesFromIdList(List<CollectionIdType> idList) {
+        Map<CollectionIdType, List<ItemEntity>> collectionIdToItemEntityList = getCollectionIdToItemEntityList(idList);
+        Map<CollectionE, List<ItemEntity>> collect = getRepository().findAllById(idList).stream().collect(Collectors.toMap(
+                Function.identity(),
+                collection -> collectionIdToItemEntityList.get(collection.getId())
+        ));
+        return getMapToDtoListFunction().apply(collect);
+
+    }
 
     @Transactional
     @Override

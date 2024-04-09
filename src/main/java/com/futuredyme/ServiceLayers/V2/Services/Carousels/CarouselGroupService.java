@@ -1,23 +1,27 @@
 package com.futuredyme.ServiceLayers.V2.Services.Carousels;
 
 import com.futuredyme.Dto.Generic.Primary.CarouselGroupDto;
+import com.futuredyme.Dto.Generic.Secondary.CarouselLeanDto;
 import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
+import com.futuredyme.Entities.CarouselScheduling.CarouselRepository;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.Repositories.CarouselGroupOptionRepository;
 import com.futuredyme.ServiceLayers.Repositories.CarouselGroupRepository;
+import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class CarouselGroupService extends AbstractCollectionBatchService<
@@ -35,10 +39,13 @@ public class CarouselGroupService extends AbstractCollectionBatchService<
 
     private final CarouselGroupOptionRepository carouselGroupOptionRepository;
 
-    public CarouselGroupService(CarouselGroupRepository carouselGroupRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, CarouselGroupOptionRepository carouselGroupOptionRepository) {
+    private final CarouselRepository carouselRepository;
+
+    public CarouselGroupService(CarouselGroupRepository carouselGroupRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, CarouselGroupOptionRepository carouselGroupOptionRepository, CarouselRepository carouselRepository) {
         this.carouselGroupRepository = carouselGroupRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.carouselGroupOptionRepository = carouselGroupOptionRepository;
+        this.carouselRepository = carouselRepository;
     }
 
 
@@ -81,6 +88,16 @@ public class CarouselGroupService extends AbstractCollectionBatchService<
     }
 
     @Override
+    protected JpaSpecificationExecutor<CarouselGroupOption> getItemExecutor() {
+        return carouselGroupOptionRepository;
+    }
+
+    @Override
+    protected Specification<CarouselGroupOption> getCollectionIdItemSpecification(List<UUID> idList) {
+        return SpecificationUtils.createSpecificationIn(root -> root.get("carouselGroup").get("id"), idList);
+    }
+
+    @Override
     protected JpaRepository<CarouselGroupOption, Long> getItemRepository() {
         return carouselGroupOptionRepository;
     }
@@ -88,5 +105,27 @@ public class CarouselGroupService extends AbstractCollectionBatchService<
     @Override
     protected BiFunction<CarouselGroup, WorkProjectSeriesSchema, CarouselGroupOption> getCollectionElementItemMapper() {
         return CarouselGroupOption::new;
+    }
+
+    @Override
+    protected Function<Map<CarouselGroup, List<CarouselGroupOption>>, List<CarouselGroupDto>> getMapToDtoListFunction() {
+        return (carouselGroupListMap -> {
+            Set<CarouselGroup> carouselGroups = carouselGroupListMap.keySet();
+            Set<UUID> uuidSet = carouselGroups.stream().map(CarouselGroup::getId).collect(Collectors.toSet());
+            Specification<Carousel> specificationIn = SpecificationUtils.createSpecificationIn(carouselRoot -> carouselRoot.get("carouselGroup").get("id"), uuidSet);
+            Map<UUID, List<CarouselLeanDto>> collect = carouselRepository.findAll(specificationIn).stream()
+                    .collect(Collectors.groupingBy(carousel -> carousel.getCarouselGroup().getId()))
+                    .entrySet().stream()
+                    .collect(Collectors.toMap(
+                            Map.Entry::getKey,
+                            entry -> entry.getValue().stream().map(carousel -> new CarouselLeanDto(carousel.getId(), carousel.getCarouselOrdinal())).toList()
+                    ));
+            return carouselGroups.stream().map(carouselGroup -> new CarouselGroupDto(
+                    carouselGroup.getId(),
+                    carouselGroup.getName(),
+                    collect.get(carouselGroup.getId()),
+                    carouselGroupListMap.get(carouselGroup).stream().map(CarouselGroupOption::convertToDto).toList()
+            )).toList();
+        });
     }
 }
