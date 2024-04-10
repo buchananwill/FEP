@@ -6,10 +6,12 @@ import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.TypeFor;
+import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.Services.Utils.CreateEntityFromDto;
 import com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BatchWithTypeService;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,6 +45,8 @@ public abstract class AbstractBatchWithTypeService<
         return getBaseWithTypeService();
     }
 
+
+
     @Transactional
     @Override
     public List<Dto> createEntitiesFromDtoList(List<Dto> entityDto) {
@@ -72,6 +76,19 @@ public abstract class AbstractBatchWithTypeService<
         List<Entity> entities = updateEntities(dtos);
         getAbstractBaseService().getRepository().saveAllAndFlush(entities);
         return entities.stream().map(Entity::convertToDto).toList();
+    }
+
+    @Override
+    public List<Dto> getDtosWithType(DtoForType dtoForType) {
+        Long typeId = dtoForType.getId();
+        List<Entity> entitiesWithSpecification = getWithTypeSpecification(typeId);
+        return entitiesWithSpecification.stream().map(Entity::convertToDto).toList();
+    }
+
+    @NotNull
+    public List<Entity> getWithTypeSpecification(Long typeId) {
+        Specification<Entity> specification = SpecificationUtils.createSpecification(root -> root.get("type").get("id"), typeId);
+        return getAbstractBaseService().getEntitiesWithSpecification(specification);
     }
 
     @Override

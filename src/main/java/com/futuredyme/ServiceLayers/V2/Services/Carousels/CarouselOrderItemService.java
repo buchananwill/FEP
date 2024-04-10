@@ -93,7 +93,7 @@ public class CarouselOrderItemService extends AbstractIntersectionService<
     }
 
     @Override
-    protected Predicate<CarouselOrderItemDto> getSaveEntityPredicate() {
+    protected Predicate<CarouselOrderItemDto> getSaveTransientEntityPredicate() {
         return carouselOrderItemDto -> carouselOrderItemDto.getPreferencePosition() != null;
     }
 

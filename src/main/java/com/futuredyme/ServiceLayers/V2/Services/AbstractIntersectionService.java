@@ -89,13 +89,13 @@ public abstract class AbstractIntersectionService<
         Map<Boolean, List<W>> isExistingAlreadyMap = ws.stream().collect(Collectors.partitioningBy(w -> w.getId() < TRANSIENT_ID_OFFSET));
         return getIntersectionHandler().getPatchedIntersectionEntityDtos(
                 isExistingAlreadyMap,
-                getSaveEntityPredicate(),
+                getSaveTransientEntityPredicate(),
                 getIntersectionMapper(),
                 (entity, dto) -> getPuttingFunction().apply(entity, dto)
         );
     }
 
-    protected abstract Predicate<W> getSaveEntityPredicate();
+    protected abstract Predicate<W> getSaveTransientEntityPredicate();
 
     @Override
     public void deleteEntitiesFromIdList(List<Long> dtoList) {

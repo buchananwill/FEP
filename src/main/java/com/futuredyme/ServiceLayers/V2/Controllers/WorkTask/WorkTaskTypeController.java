@@ -11,12 +11,10 @@ import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping(ApiV2.API_V_2 + "/workTaskTypes")
@@ -56,6 +54,13 @@ public class WorkTaskTypeController extends AbstractCrudBatchController<WorkTask
             @RequestParam(value = "validationTypeId", required = false) Long validationTypeId
     ) {
         return ResponseEntity.ok(workTaskTypeBatchService.findWithAndFilters(serviceCategoryId, knowledgeDomainId, levelOrdinal, validationTypeId));
+    }
+
+    @PostMapping("/byWorkProjectSeriesSchemaIdList")
+    ResponseEntity<?> getWorkTaskTypesBySchemaIdList(@RequestBody List<UUID> uuidList) {
+        return processResponseWithDefaultErrorHandling(
+                () -> ResponseEntity.ok(workTaskTypeBatchService.getWorkTaskTypesBySchemaIdList(uuidList))
+        );
     }
 
 

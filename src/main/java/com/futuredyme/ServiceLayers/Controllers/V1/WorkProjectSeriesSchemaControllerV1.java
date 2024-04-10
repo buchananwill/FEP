@@ -84,7 +84,7 @@ public class WorkProjectSeriesSchemaControllerV1 {
         return ResponseEntity.ok(list);
     }
     @GetMapping(value = "/assignments/organizationType/{typeName}")
-    public ResponseEntity<List<WorkSeriesBundleAssignmentDto>> postAssignments(@PathVariable String typeName) {
+    public ResponseEntity<List<WorkSeriesBundleAssignmentDto>> getAssignments(@PathVariable String typeName) {
         List<WorkSeriesBundleAssignmentDto> list = workProjectSeriesSchemaServiceV1.getAssignmentsByOrgTypeName(typeName);
         return ResponseEntity.ok(list);
     }

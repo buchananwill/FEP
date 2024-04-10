@@ -65,6 +65,12 @@ import java.util.*;
                 )
         }
 )
+@NamedQuery(
+        name = "WorkTaskType.findByWorkProjectSeriesSchemaIdList",
+        query = "from WorkTaskType wtt " +
+                "join WorkProjectSeriesSchema wpss on wpss.workTaskType = wtt " +
+                "where wpss.id in :idList"
+)
 @Entity
 @Table(name = "work_task_type")
 @Audited

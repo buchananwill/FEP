@@ -36,7 +36,7 @@ public abstract class AbstractCollectionBatchService<
 
 
     @Override
-    public List<DtoForCollection> getEntitiesFromIdList(List<CollectionIdType> idList) {
+    public List<DtoForCollection> getDtosFromIdList(List<CollectionIdType> idList) {
         Map<CollectionIdType, List<ItemEntity>> collectionIdToItemEntityList = getCollectionIdToItemEntityList(idList);
         Map<CollectionE, List<ItemEntity>> collect = getRepository().findAllById(idList).stream().collect(Collectors.toMap(
                 Function.identity(),

@@ -6,7 +6,7 @@ import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForCollections;
 import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionBatchService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaBundleService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSeriesSchemaBundleService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -18,12 +18,12 @@ import java.util.UUID;
 @RestController
 @RequestMapping(WorkProjectSeriesSchemaController.WORK_PROJECT_SERIES_SCHEMA_URL + "/bundles")
 public class WorkSeriesSchemaBundleController extends AbstractCrudControllerForCollections<WorkSeriesSchemaBundle,WorkSeriesSchemaBundleLeanDto, Long, WorkSeriesBundleItem, WorkProjectSeriesSchema, UUID> {
-    private final WorkProjectSeriesSchemaBundleService workProjectSeriesSchemaBundleService;
+    private final WorkSeriesSchemaBundleService workSeriesSchemaBundleService;
 
     private static final Logger logger = LoggerFactory.getLogger(WorkSeriesSchemaBundleController.class);
 
-    public WorkSeriesSchemaBundleController(WorkProjectSeriesSchemaBundleService workProjectSeriesSchemaBundleService) {
-        this.workProjectSeriesSchemaBundleService = workProjectSeriesSchemaBundleService;
+    public WorkSeriesSchemaBundleController(WorkSeriesSchemaBundleService workSeriesSchemaBundleService) {
+        this.workSeriesSchemaBundleService = workSeriesSchemaBundleService;
     }
 
     @Override
@@ -33,13 +33,13 @@ public class WorkSeriesSchemaBundleController extends AbstractCrudControllerForC
 
     @Override
     protected CollectionBatchService<WorkSeriesSchemaBundle, Long, WorkSeriesBundleItem, WorkProjectSeriesSchema, UUID, WorkSeriesSchemaBundleLeanDto> getCollectionBatchService() {
-        return workProjectSeriesSchemaBundleService;
+        return workSeriesSchemaBundleService;
     }
 
     @PostMapping(value = "/withItemSchemaIdInList")
     public ResponseEntity<?> getBundlesWithSchemasInSchemaIdList(@RequestBody List<UUID> id) {
         return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(workProjectSeriesSchemaBundleService.getBundlesByItemSchemaIdList(id))
+                () -> ResponseEntity.ok(workSeriesSchemaBundleService.getBundlesByItemSchemaIdList(id))
         );
     }
 

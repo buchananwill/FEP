@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 public class WorkTaskTypeBatchService extends AbstractBatchService<
@@ -132,5 +133,9 @@ public class WorkTaskTypeBatchService extends AbstractBatchService<
     @Override
     protected AbstractBaseService<WorkTaskType, WorkTaskTypeDto, Long> getAbstractBaseService() {
         return workTaskTypeService;
+    }
+
+    public List<WorkTaskTypeDto> getWorkTaskTypesBySchemaIdList(List<UUID> uuidList) {
+        return workTaskTypeRepository.findByWorkProjectSeriesSchemaIdList(uuidList).stream().map(WorkTaskType::convertToDto).toList();
     }
 }

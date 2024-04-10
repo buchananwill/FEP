@@ -24,7 +24,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
-public class WorkProjectSeriesSchemaBundleService extends AbstractCollectionBatchService<
+public class WorkSeriesSchemaBundleService extends AbstractCollectionBatchService<
         WorkSeriesSchemaBundle, Long, WorkSeriesBundleItem, WorkProjectSeriesSchema, UUID, WorkSeriesSchemaBundleLeanDto> {
     private final WorkSeriesSchemaBundleRepository workSeriesSchemaBundleRepository;
 
@@ -32,7 +32,7 @@ public class WorkProjectSeriesSchemaBundleService extends AbstractCollectionBatc
 
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
 
-    public WorkProjectSeriesSchemaBundleService(WorkSeriesSchemaBundleRepository workSeriesSchemaBundleRepository, WorkSeriesBundleItemRepository workSeriesBundleItemRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository) {
+    public WorkSeriesSchemaBundleService(WorkSeriesSchemaBundleRepository workSeriesSchemaBundleRepository, WorkSeriesBundleItemRepository workSeriesBundleItemRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository) {
         this.workSeriesSchemaBundleRepository = workSeriesSchemaBundleRepository;
         this.workSeriesBundleItemRepository = workSeriesBundleItemRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;

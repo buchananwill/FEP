@@ -14,12 +14,19 @@ import java.util.List;
 public interface GraphService<Entity extends SelfSerializing<Entity, Dto, Long> & ClosureNode<Entity, EntityClosure>,
         Dto extends DtoWrapper<Entity, Dto, Long>,
         EntityClosure extends Closure<Entity, EntityClosure>> {
+    @Transactional(readOnly = true)
     GraphDto<Dto> getGraph();
 
+    @Transactional
     GraphDto<Dto> putGraphDto(GraphDtoPutRequestBody<Dto> graphDtoPutRequestBody);
 
+    @Transactional(readOnly = true)
     GraphDto<Dto> getGraphByRootId(Long id);
 
-    @Transactional
+
+    @Transactional(readOnly = true)
     GraphDto<Dto> getEntitiesWithDepthCondition(Long parentTypeId, @Nullable Integer depth, String depthOp);
+
+    @Transactional(readOnly = true)
+    GraphDto<Dto> getGraph(List<Long> idList);
 }

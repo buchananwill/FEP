@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
@@ -55,6 +56,13 @@ public abstract class AbstractCrudControllerForGraphs<
     public ResponseEntity<?> getGraph() {
         return AbstractCrudController.processResponseWithNotFoundSadPath(
                 () -> ResponseEntity.ok(getGraphService().getGraph())
+        );
+    }
+
+    @PostMapping("/graphs/byNodeIdList")
+    public ResponseEntity<?> getGraphByNodeIdList(@RequestBody List<Long> idList) {
+        return processWithDefaultExceptionHandling(
+                () -> ResponseEntity.ok(getGraphService().getGraph(idList))
         );
     }
 

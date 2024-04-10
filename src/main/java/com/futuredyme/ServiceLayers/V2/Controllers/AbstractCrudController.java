@@ -44,7 +44,13 @@ public abstract class AbstractCrudController<
     @GetMapping("/listById")
     public ResponseEntity<?> getEntitiesFromIdList(@RequestParam List<IdClass> id) {
         return AbstractCrudController.processResponseWithNotFoundSadPath(
-                () -> ResponseEntity.ok(getBaseService().getEntitiesFromIdList(id))
+                () -> ResponseEntity.ok(getBaseService().getDtosFromIdList(id))
+        );
+    }
+    @PostMapping("/listById")
+    public ResponseEntity<?> getEntitiesFromIdListBody(@RequestBody List<IdClass> id) {
+        return AbstractCrudController.processResponseWithNotFoundSadPath(
+                () -> ResponseEntity.ok(getBaseService().getDtosFromIdList(id))
         );
     }
 

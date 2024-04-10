@@ -1,12 +1,15 @@
 package com.futuredyme.Entities.Scheduling.Series.Bundle;
 
+import com.futuredyme.Dto.Generic.Secondary.WorkSeriesBundleAssignmentDto;
+import com.futuredyme.Entities.Interfaces.IdSettable;
 import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import jakarta.persistence.*;
 
 @Entity
 @Table(name = "work_series_bundle_assignment")
-public class WorkSeriesBundleAssignment implements IntersectionEntityRead<Organization, WorkSeriesSchemaBundle> {
+public class WorkSeriesBundleAssignment implements IntersectionEntityRead<Organization, WorkSeriesSchemaBundle>, SelfSerializing<WorkSeriesBundleAssignment, WorkSeriesBundleAssignmentDto, Long>, IdSettable<Long> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -16,8 +19,8 @@ public class WorkSeriesBundleAssignment implements IntersectionEntityRead<Organi
     @JoinColumn(name = "party_id")
     private Organization organization;
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
-    @JoinColumn(name = "work_series_schema_bundle_id", nullable = false)
+    @ManyToOne
+    @JoinColumn(name = "work_series_schema_bundle_id")
     private WorkSeriesSchemaBundle workSeriesSchemaBundle;
 
     public WorkSeriesSchemaBundle getSeriesSchemaBundle() {
@@ -60,5 +63,10 @@ public class WorkSeriesBundleAssignment implements IntersectionEntityRead<Organi
     @Override
     public WorkSeriesSchemaBundle getEntityB() {
         return getSeriesSchemaBundle();
+    }
+
+    @Override
+    public WorkSeriesBundleAssignmentDto convertToDto() {
+        return WorkSeriesBundleAssignmentDto.extract(this);
     }
 }

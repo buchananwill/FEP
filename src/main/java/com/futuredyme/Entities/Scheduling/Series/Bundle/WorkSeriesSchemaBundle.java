@@ -12,6 +12,9 @@ import java.util.List;
 @Entity
 @Table(name = "work_series_schema_bundle")
 public class WorkSeriesSchemaBundle implements CollectionEntity<WorkSeriesSchemaBundle, Long, WorkSeriesBundleItem, WorkProjectSeriesSchema>, SelfSerializing<WorkSeriesSchemaBundle, WorkSeriesSchemaBundleLeanDto, Long> {
+
+    public static final String CAMEL_CASE = "workSeriesSchemaBundle";
+
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)

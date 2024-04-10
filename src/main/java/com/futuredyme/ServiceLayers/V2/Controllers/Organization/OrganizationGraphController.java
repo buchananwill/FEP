@@ -4,13 +4,14 @@ import com.futuredyme.Dto.Generic.Primary.OrganizationDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
+import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudController;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForGraphs;
 import com.futuredyme.ServiceLayers.V2.Interfaces.GraphService;
 import com.futuredyme.ServiceLayers.V2.Services.Organization.OrganizationGraphService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping(ApiV2.API_V_2 + "/organizations")
@@ -23,14 +24,24 @@ public class OrganizationGraphController extends AbstractCrudControllerForGraphs
         return logger;
     }
 
-    private final OrganizationGraphService organizationsService;
+    private final OrganizationGraphService organizationGraphService;
 
-    public OrganizationGraphController(OrganizationGraphService organizationService) {
-        this.organizationsService = organizationService;
+    public OrganizationGraphController(OrganizationGraphService organizationGraphService) {
+        this.organizationGraphService = organizationGraphService;
+
     }
 
     @Override
     protected GraphService<Organization, OrganizationDto, OrganizationRelationship> getGraphService() {
-        return organizationsService;
+        return organizationGraphService;
+    }
+
+    @GetMapping("/graphs/byOrganizationType/{organizationType}")
+    public ResponseEntity<?> getAssignmentsByOrganizationType(@PathVariable Long organizationType) {
+
+
+        return processWithDefaultExceptionHandling(
+                () -> ResponseEntity.ok(organizationGraphService.getGraphByOrgTypeId(organizationType))
+        );
     }
 }

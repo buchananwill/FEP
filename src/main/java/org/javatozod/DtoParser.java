@@ -35,7 +35,7 @@ public class DtoParser {
     public static final String DATE_ONLY = "zDateOnly";
     public static final String TIME_ONLY = "zTimeOnly";
     public static final String SCHEMA_DECLARATION_TERMINAL = "});\n";
-    public static final String SCHEMA_DECLARTION_START = "export const %s = z.object({\n";
+    public static final String SCHEMA_DECLARATION_START = "export const %s = z.object({\n";
     public static final String Z_DAY_OF_WEEK = "zDayOfWeek";
     public static final String IMPORT_SCHEMA_FROM_CURRENT_DIR = "import { %s } from './%s';\n";
     public static final String EXPORT_INFERRED_TYPE = "export type %s = z.infer<typeof %s>;";
@@ -71,7 +71,7 @@ public class DtoParser {
             String dtoName = dtoClass.getSimpleName();
             String schemaName = String.format("%sSchema", dtoName);
             tsCode.append(IMPORT_Z_FROM_ZOD);
-            tsCode.append(String.format(SCHEMA_DECLARTION_START, schemaName));
+            tsCode.append(String.format(SCHEMA_DECLARATION_START, schemaName));
             for (Field field : dtoClass.getDeclaredFields()) {
                 try {
                     // extraImport is passed as a reference to allow the import statement to be set at the end of the loop.

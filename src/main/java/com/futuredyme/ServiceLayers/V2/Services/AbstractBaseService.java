@@ -84,7 +84,7 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
     }
 
     @Override
-    public List<Dto> getEntitiesFromIdList(List<IdClass> idList) {
+    public List<Dto> getDtosFromIdList(List<IdClass> idList) {
         HashSet<IdClass> idSet = new HashSet<>(idList);
         List<Entity> allById = getRepository().findAllById(idSet);
         if (allById.size() == idSet.size()) {

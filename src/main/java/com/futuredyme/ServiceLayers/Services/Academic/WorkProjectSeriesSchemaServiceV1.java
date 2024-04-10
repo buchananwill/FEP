@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.Services.Academic;
 
+import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.ServiceLayers.Services.Utils.CollectionEntityHandler;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
@@ -56,6 +57,19 @@ public class WorkProjectSeriesSchemaServiceV1 {
         this.workSeriesBundleAssignmentRepository = workSeriesBundleAssignmentRepository;
     }
 
+    @NotNull
+    public static Map<Long, WorkTaskType> getLongWorkTaskTypeMap(WorkTaskTypeRepository workTaskTypeRepository, List<WorkProjectSeriesSchemaDto> workProjectSeriesSchemaDtoList) {
+        return workProjectSeriesSchemaDtoList.stream()
+                .map(WorkProjectSeriesSchemaDto::workTaskType)
+                .map(WorkTaskTypeDto::getId)
+                .distinct()
+                .map(workTaskTypeRepository::getReferenceById)
+                .collect(Collectors.toMap(
+                        WorkTaskType::getId,
+                        Function.identity()
+                ));
+    }
+
     @Transactional
     public List<WorkProjectSeriesSchemaDto> updateSchemasTransactionally(List<WorkProjectSeriesSchemaDto> schemaDtos) {
         Map<UUID, WorkProjectSeriesSchemaDto> dtoToIdMap = new HashMap<>();
@@ -103,7 +117,7 @@ public class WorkProjectSeriesSchemaServiceV1 {
 
     @NotNull
     public Function<WorkProjectSeriesSchemaDto, WorkProjectSeriesSchema> getSchemaHydrator(List<WorkProjectSeriesSchemaDto> seriesSchemaDtos) {
-        Map<Long, WorkTaskType> collect = workTaskTypeRepository.getLongWorkTaskTypeMap(seriesSchemaDtos);
+        Map<Long, WorkTaskType> collect = getLongWorkTaskTypeMap(workTaskTypeRepository, seriesSchemaDtos);
         return WorkProjectSeriesSchemaDto.getHydrator(collect);
     }
 

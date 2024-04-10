@@ -36,7 +36,7 @@ public abstract class AbstractCrudBatchWithTypeController<
     @GetMapping("/batch")
     public ResponseEntity<?> getEntitiesByIdList(@RequestParam List<IdClass> id) {
         return AbstractCrudController.processResponseWithNotFoundSadPath(
-                () -> ResponseEntity.ok(getBaseService().getEntitiesFromIdList(id))
+                () -> ResponseEntity.ok(getBaseService().getDtosFromIdList(id))
         );
     }
 

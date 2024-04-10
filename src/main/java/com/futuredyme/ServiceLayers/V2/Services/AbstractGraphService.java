@@ -15,7 +15,6 @@ import org.jetbrains.annotations.Nullable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -38,6 +37,10 @@ public abstract class AbstractGraphService<Entity extends SelfSerializing<Entity
     @Override
     public GraphDto<Dto> getGraph() {
         List<Entity> all = getBaseService().getRepository().findAll();
+        return getGraphDtoFromEntityList(all);
+    }
+
+    protected GraphDto<Dto> getGraphDtoFromEntityList(List<Entity> all) {
         return getGraphDtoBuilder().getExhaustiveGraphDto(all);
     }
 
@@ -89,6 +92,12 @@ public abstract class AbstractGraphService<Entity extends SelfSerializing<Entity
         }
         List<Entity> list = closureStream.map(EntityClosure::getChild).toList();
         return graphDtoBuilder.getExhaustiveGraphDto(list);
+    }
+
+    @Override
+    public GraphDto<Dto> getGraph(List<Long> idList) {
+        List<Entity> allById = getBaseService().getRepository().findAllById(idList);
+        return getGraphDtoFromEntityList(allById);
     }
 
 }

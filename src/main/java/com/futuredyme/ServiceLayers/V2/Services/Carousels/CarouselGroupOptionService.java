@@ -63,7 +63,7 @@ public class CarouselGroupOptionService extends AbstractIntersectionService<Caro
     }
 
     @Override
-    protected Predicate<CarouselGroupOptionDto> getSaveEntityPredicate() {
+    protected Predicate<CarouselGroupOptionDto> getSaveTransientEntityPredicate() {
         return carouselGroupOptionDto -> true;
     }
 

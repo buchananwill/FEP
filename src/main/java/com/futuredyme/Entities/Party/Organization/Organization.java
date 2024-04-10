@@ -20,6 +20,7 @@ import java.util.*;
 public class Organization extends Party implements ClosureNode<Organization, OrganizationRelationship>, SelfSerializing<Organization, OrganizationDto, Long>, EntityWithType<Organization, OrganizationType, OrganizationTypeDto> {
 
     public static final String ORGANIZATION = "Organization";
+    public static final String CAMEL_CASE = "organization";
     @Transient
     private final ClosureManager<Organization, OrganizationRelationship> closureManager = new ClosureManager<>(this, OrganizationRelationship::new);
     @Basic
