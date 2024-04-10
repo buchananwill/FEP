@@ -9,9 +9,10 @@ import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaBundleService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -34,4 +35,12 @@ public class WorkSeriesSchemaBundleController extends AbstractCrudControllerForC
     protected CollectionBatchService<WorkSeriesSchemaBundle, Long, WorkSeriesBundleItem, WorkProjectSeriesSchema, UUID, WorkSeriesSchemaBundleLeanDto> getCollectionBatchService() {
         return workProjectSeriesSchemaBundleService;
     }
+
+    @PostMapping(value = "/withItemSchemaIdInList")
+    public ResponseEntity<?> getBundlesWithSchemasInSchemaIdList(@RequestBody List<UUID> id) {
+        return processResponseWithDefaultErrorHandling(
+                () -> ResponseEntity.ok(workProjectSeriesSchemaBundleService.getBundlesByItemSchemaIdList(id))
+        );
+    }
+
 }

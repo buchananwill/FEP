@@ -31,7 +31,7 @@ public class WorkProjectSeriesSchemaController extends AbstractCrudControllerFor
         Long> {
 
     private static final Logger logger = LoggerFactory.getLogger(WorkProjectSeriesSchemaController.class);
-    public static final String WORK_PROJECT_SERIES_SCHEMA_URL = ApiV2.API_V_2 + "/workProjectSeriesSchema";
+    public static final String WORK_PROJECT_SERIES_SCHEMA_URL = ApiV2.API_V_2 + "/workProjectSeriesSchemas";
 
     private final WorkProjectSeriesSchemaService workProjectSeriesSchemaService;
 

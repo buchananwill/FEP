@@ -14,12 +14,14 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class WorkProjectSeriesSchemaBundleService extends AbstractCollectionBatchService<
@@ -95,5 +97,13 @@ public class WorkProjectSeriesSchemaBundleService extends AbstractCollectionBatc
                         workSeriesSchemaBundle.getName(),
                         workSeriesSchemaBundleListMap.get(workSeriesSchemaBundle).stream().map(workSeriesBundleItem -> workSeriesBundleItem.getWorkProjectSeriesSchema().getId()).map(UUID::toString).toList()
                 )).toList());
+    }
+
+    @Transactional
+    public List<WorkSeriesSchemaBundleLeanDto> getBundlesByItemSchemaIdList(List<UUID> schemaIdList) {
+        List<WorkSeriesBundleItem> byWorkProjectSeriesSchemaIdIn = workSeriesBundleItemRepository.findByWorkProjectSeriesSchema_IdIn(schemaIdList);
+        return byWorkProjectSeriesSchemaIdIn.stream().collect(Collectors.groupingBy(
+                WorkSeriesBundleItem::getWorkSeriesSchemaBundle
+        )).entrySet().stream().map(WorkSeriesSchemaBundleLeanDto::extract).toList();
     }
 }
