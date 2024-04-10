@@ -89,27 +89,6 @@ public class WorkProjectSeriesSchemaControllerV1 {
         return ResponseEntity.ok(list);
     }
 
-    @PostMapping(value ="/bundles/schema-id-list")
-    public ResponseEntity<List<WorkSeriesSchemaBundleLeanDto>> getByWorkProjectSeriesSchemaId(@RequestBody List<String> schemaIdList) {
-        List<WorkSeriesSchemaBundleLeanDto> schemaBundleLeanDtos = workProjectSeriesSchemaServiceV1.getBundlesByWorkProjectSeriesSchemaId(schemaIdList);
-        return ResponseEntity.ok(schemaBundleLeanDtos);
-    }
-
-    @PutMapping(value = "/bundles")
-    public ResponseEntity<List<WorkSeriesSchemaBundleLeanDto>> putWorkSeriesSchemaBundles(@RequestBody List<WorkSeriesSchemaBundleLeanDto> bundleList) {
-        List<WorkSeriesSchemaBundleLeanDto> schemaBundleLeanDtos = workProjectSeriesSchemaServiceV1.putBundles(bundleList);
-        return ResponseEntity.ok(schemaBundleLeanDtos);
-    }
-        @PostMapping(value = "/bundles")
-    public ResponseEntity<List<WorkSeriesSchemaBundleLeanDto>> postWorkSeriesSchemaBundles(@RequestBody List<WorkSeriesSchemaBundleLeanDto> bundleList) {
-        List<WorkSeriesSchemaBundleLeanDto> schemaBundleLeanDtos = workProjectSeriesSchemaServiceV1.postBundles(bundleList);
-        return ResponseEntity.ok(schemaBundleLeanDtos);
-    }
-    @DeleteMapping(value = "/bundles")
-    public ResponseEntity<List<Long>> deleteWorkSeriesSchemaBundles(@RequestBody List<Long> bundleIdList) {
-        List<Long> schemaBundleLeanDtos = workProjectSeriesSchemaServiceV1.deleteBundles(bundleIdList);
-        return ResponseEntity.ok(schemaBundleLeanDtos);
-    }
 
 
 
