@@ -17,10 +17,8 @@ import java.util.UUID;
 @RestController
 @RequestMapping(CarouselGroupController.CAROUSEL_GROUPS_ENDPOINT + "/carousels/options")
 public class CarouselOptionController extends AbstractCrudControllerForIntersections<
-        Carousel,
+        CarouselOption, CarouselOptionDto, Carousel,
         UUID,
-        CarouselOption,
-        CarouselOptionDto,
         WorkProjectSeriesSchema,
         UUID
         > {

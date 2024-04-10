@@ -21,10 +21,10 @@ import java.util.List;
  * Applies strictly to entities where each intersection allows only a single instance.
  * */
 public abstract class AbstractCrudControllerForIntersections<
-        RowEntity extends Identifiable<U>,
-        U,
         CellEntity extends SelfSerializing<CellEntity, W, Long> & IntersectionEntityRead<RowEntity, ColumnEntity> & IdSettable<Long>,
         W extends DtoWrapper<CellEntity, W, Long> & IntersectionDto<U, I>,
+        RowEntity extends Identifiable<U>,
+        U,
         ColumnEntity extends Identifiable<I>,
         I
         > extends AbstractCrudBatchController<CellEntity, W, Long> {

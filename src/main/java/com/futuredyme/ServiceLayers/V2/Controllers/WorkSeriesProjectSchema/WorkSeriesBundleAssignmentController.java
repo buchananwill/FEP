@@ -18,10 +18,8 @@ import java.util.List;
 @RestController
 @RequestMapping(WorkProjectSeriesSchemaController.WORK_PROJECT_SERIES_SCHEMA_URL + "/bundleAssignments")
 public class WorkSeriesBundleAssignmentController extends AbstractCrudControllerForIntersections<
-        Organization,
+        WorkSeriesBundleAssignment, WorkSeriesBundleAssignmentDto, Organization,
         Long,
-        WorkSeriesBundleAssignment,
-        WorkSeriesBundleAssignmentDto,
         WorkSeriesSchemaBundle,
         Long> {
 

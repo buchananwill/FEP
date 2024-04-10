@@ -16,7 +16,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping(CarouselGroupController.CAROUSEL_GROUPS_ENDPOINT + "/options")
-public class CarouselGroupOptionController extends AbstractCrudControllerForIntersections<CarouselGroup, UUID, CarouselGroupOption, CarouselGroupOptionDto, WorkProjectSeriesSchema, UUID> {
+public class CarouselGroupOptionController extends AbstractCrudControllerForIntersections<CarouselGroupOption, CarouselGroupOptionDto, CarouselGroup, UUID, WorkProjectSeriesSchema, UUID> {
 
     private static final Logger logger = LoggerFactory.getLogger(CarouselGroupOptionController.class);
 

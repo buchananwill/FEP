@@ -18,10 +18,8 @@ import java.util.UUID;
 @RestController
 @RequestMapping(ApiV2.API_V_2 + "/carousels/orders/items")
 public class CarouselOrderItemController extends AbstractCrudControllerForIntersections<
-        CarouselOrder,
+        CarouselOrderItem, CarouselOrderItemDto, CarouselOrder,
         UUID,
-        CarouselOrderItem,
-        CarouselOrderItemDto,
         WorkProjectSeriesSchema,
         UUID> {
 

@@ -49,7 +49,7 @@ public class WorkProjectSeriesSchemaController extends AbstractCrudControllerFor
         return workProjectSeriesSchemaService;
     }
 
-    @GetMapping("/listByWorkTypeTypeId")
+    @GetMapping("/listByWorkTaskTypeId")
     public ResponseEntity<?> getWorkProjectSeriesSchemaByWorkTypeIdList(@RequestParam List<Long> id) {
         return AbstractCrudController.
                 processResponseWithNotFoundSadPath(
