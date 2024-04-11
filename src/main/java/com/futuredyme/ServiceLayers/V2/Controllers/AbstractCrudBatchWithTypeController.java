@@ -25,7 +25,7 @@ public abstract class AbstractCrudBatchWithTypeController<
     protected abstract BaseBatchService<TypeForE, DtoForType, Long> getTypeBatchingService();
 
 
-    @PostMapping("/batch")
+    @PostMapping()
     public ResponseEntity<?> createEntitiesFromDtoList(@RequestBody List<Dto> dtoList) {
         return AbstractCrudController.processResponseWithErrorHandling(
                 () -> ResponseEntity.ok(getBatchingService().createAndSaveEntitiesFromDtoList(dtoList)),
@@ -69,7 +69,7 @@ public abstract class AbstractCrudBatchWithTypeController<
     }
 
     // POST: Create types in batch
-    @PostMapping("/types/batch")
+    @PostMapping("/types")
     public ResponseEntity<?> createTypesFromDtoList(@RequestBody List<DtoForType> typeDtoList) {
         return AbstractCrudController.processResponseWithErrorHandling(
                 () -> ResponseEntity.ok(getTypeBatchingService().createAndSaveEntitiesFromDtoList(typeDtoList)),

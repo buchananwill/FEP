@@ -24,6 +24,7 @@ public class TsActionFileGenerator {
 
     private static final Set<String> batchControllerDerivatives = Set.of(
             AbstractCrudBatchController.class.getTypeName(),
+            AbstractCrudBatchWithTypeController.class.getTypeName(),
             AbstractCrudControllerForCollections.class.getTypeName(),
             AbstractCrudControllerForIntersections.class.getTypeName()
     );
@@ -46,7 +47,7 @@ public class TsActionFileGenerator {
             boolean withType = typeControllerDerivatives.contains(classNameWithoutParameters);
 
             if (!(batch || collection || intersection || graphs
-//                    || withType
+                    || withType
             )) continue;
             
 
@@ -56,6 +57,10 @@ public class TsActionFileGenerator {
             String dtoName = "";
             String idType = "number"; // Defaulting to number, we'll adjust this as needed
             String fullPath = "";
+            String typeForE = "";
+            String typeForT = "";
+            String typeForU = "";
+            String dtoForType = "";
 
             // Access @RequestMapping annotation for the full path
             if (clazz.isAnnotationPresent(RequestMapping.class)) {
@@ -73,15 +78,35 @@ public class TsActionFileGenerator {
                             idType = "number";
                         } else {idType = getIdType(actualTypeArguments[2]);} // extract ID type.
                     }
+                    if (withType) {
+                        typeForE = getStringOfType(actualTypeArguments[3]);
+                        dtoForType = getStringOfType(actualTypeArguments[4]);
+                    }
+                    if (intersection) {
+                        typeForT = getIdType(actualTypeArguments[3]);
+                        typeForU = getIdType(actualTypeArguments[5]);
+                    }
                 }
 
-                cacheComposedFunctionCall(entityName, batch, graphs, dtoName, idType, fullPath);
+                cacheComposedFunctionCall(
+                        entityName,
+                        batch,
+                        graphs,
+                        withType,
+                        dtoName,
+                        idType,
+                        fullPath,
+                        typeForT,
+                        typeForU,
+                        intersection
+                );
+                if (withType) cacheComposedFunctionCall(typeForE, batch, false, false, dtoForType,"number" , fullPath, typeForT, typeForU, false);
 
             }
         }
     }
 
-    private static void cacheComposedFunctionCall(String entityName, boolean batch, boolean graphs, String dtoName, String idType, String fullPath) {
+    private static void cacheComposedFunctionCall(String entityName, boolean batch, boolean graphs, boolean withType, String dtoName, String idType, String fullPath, String typeForT, String typeForU, boolean intersection) {
         Set<String> fileContentBody;
         Set<String> fileContentHeader;
 
@@ -101,7 +126,8 @@ public class TsActionFileGenerator {
 
         if (batch) fileContentHeader.add(ActionTemplates.BASE_IMPORT);
         if (graphs) fileContentHeader.add(ActionTemplates.GRAPHS_IMPORT);
-
+        if (withType) fileContentHeader.add(ActionTemplates.WITH_TYPE_IMPORT);
+        if (intersection) fileContentHeader.add(ActionTemplates.INTERSECTION_IMPORT);
 
         if (batch) {
         fileContentBody.add(
@@ -116,6 +142,27 @@ public class TsActionFileGenerator {
                             ActionTemplates.GRAPHS,
                             dtoName,
                             fullPath
+                    )
+            );
+        }
+        if (withType) {
+            fileContentBody.add(
+                    String.format(
+                            ActionTemplates.WITH_TYPE,
+                            dtoName,
+                            fullPath
+                    )
+            );
+        }
+        if (intersection) {
+            fileContentBody.add(
+                    String.format(
+                            ActionTemplates.INTERSECTION,
+                            dtoName,
+                            fullPath,
+                            idType,
+                            typeForT,
+                            typeForU
                     )
             );
         }

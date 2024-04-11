@@ -42,7 +42,7 @@ public abstract class AbstractCrudControllerWithType<
     }
 
     // POST a new type
-    @PostMapping("/types")
+    @PostMapping("/types/create")
     public ResponseEntity<?> createEntityType(@RequestBody DtoForType entityTypeDto) {
         DtoForType entityTypeDtoResponse = getTypeService().createEntity(entityTypeDto);
         return ResponseEntity.ok(entityTypeDtoResponse);
@@ -66,7 +66,7 @@ public abstract class AbstractCrudControllerWithType<
 
     // GET a paginated list of types
     @GetMapping("/types")
-    public ResponseEntity<?> getAllTypes(@PageableDefault Pageable pageable) {
+    public ResponseEntity<?> getTypesPage(@PageableDefault Pageable pageable) {
         return AbstractCrudController.processResponseWithErrorHandling(
                 () -> ResponseEntity.ok(getTypeService().getDtoPage(pageable)),
                 e -> ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage())
