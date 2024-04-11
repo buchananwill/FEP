@@ -9,7 +9,7 @@ import com.futuredyme.Entities.Interfaces.TypeFor;
 import java.util.List;
 
 public interface BatchWithTypeService<Entity extends SelfSerializing<Entity, Dto, IdClass> & EntityWithType<Entity, TypeForEntity, DtoForType>, Dto extends DtoWrapper<Entity, Dto, IdClass>, IdClass, TypeForEntity extends TypeFor<Entity, TypeForEntity, DtoForType>, DtoForType extends TypeDto<TypeForEntity, DtoForType>> extends BaseBatchService<Entity, Dto, IdClass> {
-    List<Dto> createEntitiesFromDtoList(List<Dto> entityDto);
+    List<Dto> createAndSaveEntitiesFromDtoList(List<Dto> entityDto);
 
     List<Dto> updateEntitiesFromDtoList(List<Dto> dtos);
 

@@ -39,11 +39,7 @@ public class MappingFunctions {
         ));
     }
 
-    @NotNull
-    static <T extends LongIdentifiable> T getEntityNonNull(Map<Long, T> idToOrganizationMap, Long sourceOrTarget, Map<Long, T> newEntities) {
-        return Optional.ofNullable(idToOrganizationMap.get(sourceOrTarget)).orElseGet(() ->
-            newEntities.get(sourceOrTarget));
-    }
+
 
 
 }

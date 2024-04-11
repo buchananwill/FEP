@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public abstract class AbstractBatchService<Entity extends SelfSerializing<Entity, Dto, IdClass>,
         Dto extends DtoWrapper<Entity, Dto, IdClass>,
@@ -20,7 +21,7 @@ public abstract class AbstractBatchService<Entity extends SelfSerializing<Entity
 
     @Transactional
     @Override
-    public List<Dto> createEntitiesFromDtoList(List<Dto> entityDto) {
+    public List<Dto> createAndSaveEntitiesFromDtoList(List<Dto> entityDto) {
         List<Entity> createdEntities = createAndSaveEntities(entityDto);
         getAbstractBaseService().getRepository().flush();
         return createdEntities.stream().map(Entity::convertToDto).toList();
@@ -28,9 +29,17 @@ public abstract class AbstractBatchService<Entity extends SelfSerializing<Entity
 
     @NotNull
     protected List<Entity> createAndSaveEntities(List<Dto> entityDto) {
-        Function<Dto, Entity> entityCreationFunction = getAbstractBaseService().getEntityCreationFunction();
-        List<Entity> list = entityDto.stream().map(entityCreationFunction).toList();
+        List<Entity> list = createEntities(entityDto).values().stream().toList();
         return getAbstractBaseService().getRepository().saveAll(list);
+    }
+
+    @NotNull
+    protected Map<Dto, Entity> createEntities(List<Dto> entityDto) {
+        Function<Dto, Entity> entityCreationFunction = getAbstractBaseService().getEntityCreationFunction();
+        return entityDto.stream().collect(Collectors.toMap(
+                Function.identity(),
+                entityCreationFunction
+                ));
     }
 
     protected abstract AbstractBaseService<Entity, Dto, IdClass> getAbstractBaseService();

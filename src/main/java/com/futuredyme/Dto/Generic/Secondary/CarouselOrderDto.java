@@ -1,8 +1,9 @@
-package com.futuredyme.Entities.CarouselScheduling;
+package com.futuredyme.Dto.Generic.Secondary;
 
-import com.futuredyme.Dto.Generic.Secondary.CarouselOrderItemDto;
 import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Entities.CarouselScheduling.CarouselOrder;
+import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
 import java.util.List;
@@ -12,6 +13,7 @@ import java.util.UUID;
 /**
  * DTO for {@link CarouselOrder}
  */
+@GenerateZodSchema
 public class CarouselOrderDto implements Serializable, DtoWrapper<CarouselOrder, CarouselOrderDto, UUID>, CollectionDto<UUID> {
     private final UUID id;
     private final List<CarouselOrderItemDto> carouselOrderItems;

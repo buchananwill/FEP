@@ -10,7 +10,7 @@ public interface BaseBatchService<Entity extends SelfSerializing<Entity, Dto, Id
         Dto extends DtoWrapper<Entity, Dto, IdClass>,
         IdClass> {
 
-    List<Dto> createEntitiesFromDtoList(List<Dto> dtoList);
+    List<Dto> createAndSaveEntitiesFromDtoList(List<Dto> dtoList);
     List<Dto> updateEntitiesFromDtoList(List<Dto> dtoList);
     void deleteEntitiesFromIdList(List<IdClass> dtoList);
 

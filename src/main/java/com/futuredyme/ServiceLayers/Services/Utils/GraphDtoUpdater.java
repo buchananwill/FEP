@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.Services.Utils;
 
+import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Closures.Closure;
 import com.futuredyme.Entities.Closures.ClosureManager;
@@ -9,6 +10,7 @@ import com.futuredyme.Dto.Generic.Graph.DataNode;
 import com.futuredyme.Dto.Generic.Graph.GraphDto;
 import com.futuredyme.Dto.Generic.Graph.GraphDtoPutRequestBody;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,14 +24,14 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W,
 
         private final JpaRepository<N, Long> nodeRepository;
 
-        private final Function<List<W>, Map<Long, N>> unPersistedDtoListToNewEntityList;
+        private final Function<List<W>, Map<W, N>> unPersistedDtoListToNewEntityMap;
 
         private final Function<List<W>, List<N>> updateDtoListToExistingEntityList;
 
-    public GraphDtoUpdater(JpaRepository<C, Long> closureRepository, JpaRepository<N, Long> nodeRepository, Function<List<W>, Map<Long, N>> unPersistedDtoListToNewEntityMap, Function<List<W>, List<N>> updateDtoListToExistingEntityList) {
+    public GraphDtoUpdater(JpaRepository<C, Long> closureRepository, JpaRepository<N, Long> nodeRepository, Function<List<W>, Map<W, N>> unPersistedDtoListToNewEntityMap, Function<List<W>, List<N>> updateDtoListToExistingEntityList) {
         this.closureRepository = closureRepository;
         this.nodeRepository = nodeRepository;
-        this.unPersistedDtoListToNewEntityList = unPersistedDtoListToNewEntityMap;
+        this.unPersistedDtoListToNewEntityMap = unPersistedDtoListToNewEntityMap;
         this.updateDtoListToExistingEntityList = updateDtoListToExistingEntityList;
     }
 
@@ -96,7 +98,12 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W,
 
         // Get the new nodes and closures from the request body.
         GraphDto<W> graphDto = graphDtoPutRequestBody.getGraphDto();
-        Map<Boolean, List<W>> partitionByIsNotTransient = graphDto.nodes().stream().map(DataNode::data).collect(Collectors.partitioningBy(dto -> dto.getId() < MappingFunctions.TRANSIENT_ID_OFFSET));
+        List<DataNode<W>> nodes = graphDto.nodes();
+        Map<Long, W> dtoMap = nodes.stream().map(DataNode::data).collect(Collectors.toMap(
+                Identifiable::getId,
+                Function.identity()
+        ));
+        Map<Boolean, List<W>> partitionByIsNotTransient = nodes.stream().map(DataNode::data).collect(Collectors.partitioningBy(dto -> dto.getId() < MappingFunctions.TRANSIENT_ID_OFFSET));
         List<ClosureDto> closureDtos = graphDto.closureDtos().stream().filter(closure -> closure.getValue() == 1).toList();
 
         // Update the existing nodes.
@@ -105,7 +112,7 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W,
 
         // Create the new nodes.
         List<W> unPersistedNodes = partitionByIsNotTransient.get(false);
-        Map<Long, N> newNodesMap = unPersistedDtoListToNewEntityList.apply(unPersistedNodes);
+        Map<W, N> newNodesMap = unPersistedDtoListToNewEntityMap.apply(unPersistedNodes);
         nodeRepository.saveAll(newNodesMap.values());
 
         Map<Long, N> existingNodesMap = MappingFunctions.mapIdsToEntities(updatedNodes);
@@ -114,10 +121,10 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W,
 
         // Make any new direct attachments.
         for (ClosureDto closureDto : closureDtos) {
-            Long source = closureDto.getSource();
-            Long target = closureDto.getTarget();
-            N sourceNonNull = MappingFunctions.getEntityNonNull(existingNodesMap, source, newNodesMap);
-            N targetNonNull = MappingFunctions.getEntityNonNull(existingNodesMap, target, newNodesMap);
+            W source = dtoMap.get(closureDto.getSource());
+            W target = dtoMap.get(closureDto.getTarget());
+            N sourceNonNull = getEntityNonNull(existingNodesMap, source, newNodesMap);
+            N targetNonNull = getEntityNonNull(existingNodesMap, target, newNodesMap);
             sourceNonNull.getClosureManager().attachToParent(targetNonNull);
         }
 
@@ -136,6 +143,12 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W,
             c.getChild().getClosuresAsChild().remove(c);
             c.getParent().getClosuresAsParent().remove(c);
         }
+    }
+
+    @NotNull
+    private N getEntityNonNull(Map<Long, N> idToOrganizationMap, W sourceOrTarget, Map<W, N> newEntities) {
+        return Optional.ofNullable(idToOrganizationMap.get(sourceOrTarget.getId())).orElseGet(() ->
+                newEntities.get(sourceOrTarget));
     }
 
 }

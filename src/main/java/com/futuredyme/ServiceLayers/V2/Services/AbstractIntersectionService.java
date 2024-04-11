@@ -68,7 +68,7 @@ public abstract class AbstractIntersectionService<
     }
 
     @Override
-    public List<W> createEntitiesFromDtoList(List<W> dtoList) {
+    public List<W> createAndSaveEntitiesFromDtoList(List<W> dtoList) {
         return getIntersectionHandler().createIntersectionEntitiesFromDtoList(
                 dtoList,
                 getIntersectionMapper(),

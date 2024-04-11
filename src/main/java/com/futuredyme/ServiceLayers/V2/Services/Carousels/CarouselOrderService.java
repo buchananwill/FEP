@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Services.Carousels;
 
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrder;
-import com.futuredyme.Entities.CarouselScheduling.CarouselOrderDto;
+import com.futuredyme.Dto.Generic.Secondary.CarouselOrderDto;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;

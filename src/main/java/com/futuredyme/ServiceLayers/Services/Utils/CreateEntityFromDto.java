@@ -29,7 +29,7 @@ public class CreateEntityFromDto {
             BaseBatchService<T, DT, Long> batchingServiceForType) {
         List<DT> types = unPersistedEntityDtoList.stream().map(dtoTypeAccessor).toList();
         Map<Long, DT> incomingIdMap = MappingFunctions.mapIdsToEntities(types);
-        List<DT> entitiesFromDtoList = batchingServiceForType.createEntitiesFromDtoList(types);
+        List<DT> entitiesFromDtoList = batchingServiceForType.createAndSaveEntitiesFromDtoList(types);
         Map<Long, DT> longDTMap = MappingFunctions.mapIdsToEntities(entitiesFromDtoList);
         Map<String, DT> nameMap = entitiesFromDtoList.stream().collect(Collectors.toMap(
                 HasName::getName,

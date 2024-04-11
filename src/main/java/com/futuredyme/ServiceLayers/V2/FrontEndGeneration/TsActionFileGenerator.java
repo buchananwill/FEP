@@ -1,8 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.FrontEndGeneration;
 
-import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudBatchController;
-import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForCollections;
-import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForIntersections;
+import com.futuredyme.ServiceLayers.V2.Controllers.*;
 import org.jetbrains.annotations.NotNull;
 import org.reflections.Reflections;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -12,10 +10,11 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
-import java.util.Collection;
-import java.util.Set;
+import java.util.*;
 
 public class TsActionFileGenerator {
+    
+    private static final Map<String, List<Set<String>>> entityNameToStringSetMap = new HashMap<>();
 
     private static final String output_dest = System.getenv("ACTION_DEST_FOLDER");
 
@@ -28,12 +27,29 @@ public class TsActionFileGenerator {
             AbstractCrudControllerForCollections.class.getTypeName(),
             AbstractCrudControllerForIntersections.class.getTypeName()
     );
+    private static final Set<String> typeControllerDerivatives = Set.of(
+            AbstractCrudBatchWithTypeController.class.getTypeName(),
+            AbstractCrudControllerWithType.class.getTypeName()
+    );
+    
+    
 
-    public static void generateTsFiles(Collection<Class<?>> classes) {
+    public static void generateTsFileContent(Collection<Class<?>> classes) {
+        
+        
         for (Class<?> clazz : classes) {
             String classNameWithoutParameters = getClassNameWithoutParameters(clazz);
+            boolean batch = batchControllerDerivatives.contains(classNameWithoutParameters);
+            boolean collection = classNameWithoutParameters.equals(AbstractCrudControllerForCollections.class.getTypeName());
+            boolean intersection = classNameWithoutParameters.equals(AbstractCrudControllerForIntersections.class.getTypeName());
+            boolean graphs = classNameWithoutParameters.equals(AbstractCrudControllerForGraphs.class.getTypeName());
+            boolean withType = typeControllerDerivatives.contains(classNameWithoutParameters);
 
-            if (!batchControllerDerivatives.contains(classNameWithoutParameters)) continue;
+            if (!(batch || collection || intersection || graphs
+//                    || withType
+            )) continue;
+            
+
 
 
             String entityName = "";
@@ -53,37 +69,90 @@ public class TsActionFileGenerator {
                     if (actualTypeArguments.length >= 3) {
                         entityName = getStringOfType(actualTypeArguments[0]); // Extract entity name
                         dtoName = getStringOfType(actualTypeArguments[1]); // Extract dto name
-                        if (classNameWithoutParameters.equals(AbstractCrudControllerForIntersections.class.getTypeName())) {
+                        if (intersection || graphs) {
                             idType = "number";
                         } else {idType = getIdType(actualTypeArguments[2]);} // extract ID type.
                     }
                 }
 
-                // Ensure the destination directory ends with a file separator if not already
-                String outputPath = (output_dest != null ? (output_dest.endsWith("\\") ? output_dest : output_dest + "\\") : "");
-                String fileName = outputPath + entityName + ".ts";
+                cacheComposedFunctionCall(entityName, batch, graphs, dtoName, idType, fullPath);
 
-                // Ensure the directory exists
-                File outputFile = new File(fileName);
-                File outputDir = outputFile.getParentFile(); // Get the directory part of the path
-
-                if (outputDir != null && !outputDir.exists()) {
-                    outputDir.mkdirs(); // This will create the directory path if it doesn't exist
-                }
-
-
-                String content = String.format(
-                        ActionTemplate.COLLECTIONS,
-                        dtoName, idType, fullPath
-                );
-
-                try (FileWriter writer = new FileWriter(fileName)) {
-                    writer.write(content);
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
             }
         }
+    }
+
+    private static void cacheComposedFunctionCall(String entityName, boolean batch, boolean graphs, String dtoName, String idType, String fullPath) {
+        Set<String> fileContentBody;
+        Set<String> fileContentHeader;
+
+        List<Set<String>> stringSetList = entityNameToStringSetMap.computeIfAbsent(entityName, k -> new ArrayList<>());
+
+        if (stringSetList.isEmpty()) {
+            fileContentHeader = new LinkedHashSet<>();
+            fileContentHeader.add(String.format(ActionTemplates.HEADER, dtoName));
+            stringSetList.add(fileContentHeader);
+
+            fileContentBody = new LinkedHashSet<>();
+            stringSetList.add(fileContentBody);
+        } else {
+            fileContentHeader = stringSetList.get(0);
+            fileContentBody = stringSetList.get(1);
+        }
+
+        if (batch) fileContentHeader.add(ActionTemplates.BASE_IMPORT);
+        if (graphs) fileContentHeader.add(ActionTemplates.GRAPHS_IMPORT);
+
+
+        if (batch) {
+        fileContentBody.add(
+                String.format(
+                ActionTemplates.BASE,
+                        dtoName, idType, fullPath)
+        );
+        }
+        if (graphs) {
+            fileContentBody.add(
+                    String.format(
+                            ActionTemplates.GRAPHS,
+                            dtoName,
+                            fullPath
+                    )
+            );
+        }
+    }
+
+    private static void writeFile(Set<String> fileContentHeader, Set<String> fileContentBody, String fileName) {
+        StringBuilder contentBuilder = new StringBuilder();
+        for (String s : fileContentHeader) {
+            contentBuilder.append(s);
+        }
+        for (String s : fileContentBody) {
+            contentBuilder.append(s);
+        }
+
+        String content = contentBuilder.toString();
+
+        try (FileWriter writer = new FileWriter(fileName)) {
+            writer.write(content);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @NotNull
+    private static String getFileName(String entityName) {
+        // Ensure the destination directory ends with a file separator if not already
+        String outputPath = (output_dest != null ? (output_dest.endsWith("\\") ? output_dest : output_dest + "\\") : "");
+        String fileName = outputPath + entityName + ".ts";
+
+        // Ensure the directory exists
+        File outputFile = new File(fileName);
+        File outputDir = outputFile.getParentFile(); // Get the directory part of the path
+
+        if (outputDir != null && !outputDir.exists()) {
+            outputDir.mkdirs(); // This will create the directory path if it doesn't exist
+        }
+        return fileName;
     }
 
     @NotNull
@@ -120,6 +189,15 @@ public class TsActionFileGenerator {
 
     public static void main(String[] args) {
         Set<Class<?>> annotations = findAnnotationsIn(BASE_PACKAGE);
-        generateTsFiles(annotations); // Replace MyEntityClass with actual classes
+        generateTsFileContent(annotations); // Replace MyEntityClass with actual classes
+        writeFiles();
+    }
+
+    private static void writeFiles() {
+        for (String entityName : entityNameToStringSetMap.keySet()) {
+            List<Set<String>> sets = entityNameToStringSetMap.get(entityName);
+            String fileName = getFileName(entityName);
+            writeFile(sets.get(0), sets.get(1), fileName);
+        }
     }
 }

@@ -1,0 +1,65 @@
+package com.futuredyme.ServiceLayers.V2.FrontEndGeneration;
+
+public class ActionTemplates {
+
+    public static final String HEADER = """
+            'use server';
+            import { %1$s } from '../dtos/%1$sSchema';
+            """;
+
+    public static final String BASE_IMPORT = """
+            import { generateBaseEndpointSet } from '../actions/template-base-endpoints';
+            """;
+
+    public static final String GRAPHS_IMPORT = """
+            import { generateGraphEndpointSet } from '../actions/template-graph-endpoints';
+               """;
+
+    /**
+     * <ol>
+     *     <li>Dto class name</li>
+     *     <li>Id class type</li>
+     *     <li>Path string</li>
+     * </ol>
+     * */
+    public static final String BASE = """
+                       
+            export const {
+              getPage,
+              deleteIdList,
+              postList,
+              putList,
+              getOne,
+              postOne,
+              putOne,
+              deleteOne,
+              getDtoListByBodyList,
+              getDtoListByParamList
+            } = generateBaseEndpointSet<
+              %1$s,
+              %2$s
+            >(
+              '%3$s'
+            );
+                        
+                        
+            """;
+
+    /**
+     * <ol>
+     *     <li>Dto class name</li>
+     *     <li>Path string</li>
+     * </ol>
+     */
+    public static final String GRAPHS = """
+                       
+            export const { getGraph, getGraphByNodeList, getGraphByRootId, putGraph } =
+             generateGraphEndpointSet<
+              %1$s
+            >(
+              '%2$s'
+            );
+                        
+                        
+            """;
+}

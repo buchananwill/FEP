@@ -39,8 +39,7 @@ public class OrganizationsService {
     private final OrganizationTypeRepository organizationTypeRepository;
 
 
-    public OrganizationsService(OrganizationRepository organizationRepository, OrganizationTypeRepository organizationTypeRepository, OrganizationRelationshipRepository organizationRelationshipRepository,
-                                OrganizationTypeClosureRepository organizationTypeClosureRepository) {
+    public OrganizationsService(OrganizationRepository organizationRepository, OrganizationTypeRepository organizationTypeRepository, OrganizationRelationshipRepository organizationRelationshipRepository) {
         this.organizationRepository = organizationRepository;
         this.organizationTypeRepository = organizationTypeRepository;
         graphDtoUpdater = new GraphDtoUpdater<>(organizationRelationshipRepository, organizationRepository, this::createNewOrganizationsFromDtos, this::updateExistingOrganizationsFromDtos);
@@ -62,23 +61,23 @@ public class OrganizationsService {
         return MappingFunctions.getOrganizationDtoGraphDto(organizations);
     }
 
-    private Map<Long, Organization> createNewOrganizationsFromDtos(List<OrganizationDto> unPersistedNodes) {
+    private Map<OrganizationDto, Organization> createNewOrganizationsFromDtos(List<OrganizationDto> unPersistedNodes) {
         List<Long> typeIds = getTypeIds(unPersistedNodes);
         Map<Long, OrganizationType> organizationTypeMap = organizationTypeRepository.findAllById(typeIds).stream().collect(Collectors.toMap(
                 OrganizationType::getId,
                 Function.identity()
         ));
-        Map<Long, Organization> transientIdToEntityMap = new HashMap<>();
+        Map<OrganizationDto, Organization> transientDtoToEntityMap = new HashMap<>();
 
         unPersistedNodes.forEach(dto -> {
             Organization organization = new Organization(
                     dto.getName(),
                     organizationTypeMap.get(dto.getType().getId())
             );
-            transientIdToEntityMap.put(dto.getId(), organization);
+            transientDtoToEntityMap.put(dto, organization);
 
         });
-        return transientIdToEntityMap;
+        return transientDtoToEntityMap;
     }
 
 

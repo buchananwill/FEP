@@ -70,7 +70,7 @@ public class PremisesService {
     }
 
     // TODO Fix broken reference!
-    private Map<Long, Asset> createNewAssetsFromDtoList(List<AssetDto> assetDtoList) {
+    private Map<AssetDto, Asset> createNewAssetsFromDtoList(List<AssetDto> assetDtoList) {
         return new HashMap<>();
 //        return CreateEntityFromDto.createEntitiesWithType(
 //                assetDtoList,

@@ -48,7 +48,7 @@ public abstract class AbstractCollectionBatchService<
 
     @Transactional
     @Override
-    public List<DtoForCollection> createEntitiesFromDtoList(List<DtoForCollection> entityDtoList) {
+    public List<DtoForCollection> createAndSaveEntitiesFromDtoList(List<DtoForCollection> entityDtoList) {
         Function<DtoForCollection, CollectionE> creatorFunction = getEntityCreationWithoutItemsFunction();
         List<CollectionE> entityList = entityDtoList.stream().map(creatorFunction).toList();
         getRepository().saveAll(entityList);

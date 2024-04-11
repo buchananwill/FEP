@@ -24,6 +24,16 @@ public abstract class AbstractCrudControllerForGraphs<
         EntityClosure extends Closure<Entity, EntityClosure>
         > {
 
+
+    protected abstract GraphService<Entity, Dto, EntityClosure> getGraphService();
+    protected abstract Logger getLogger();
+
+    protected ResponseEntity<?> processWithDefaultExceptionHandling(Supplier<ResponseEntity<?>> responseEntitySupplier) {
+        return AbstractCrudController.processResponseWithErrorHandling(
+                responseEntitySupplier,
+                (e) -> AbstractCrudController.getExceptionResponseEntityFunction(getLogger()).apply(e)
+        );
+    }
     @GetMapping("/graphs/byRootId/{id}")
     public ResponseEntity<?> getGraphByRootId(@PathVariable Long id, @RequestParam(required = false) Integer depth, @RequestParam(required = false) String depthOp) {
         if (depth == null)
@@ -40,16 +50,6 @@ public abstract class AbstractCrudControllerForGraphs<
         }
     }
 
-    protected abstract GraphService<Entity, Dto, EntityClosure> getGraphService();
-
-    protected ResponseEntity<?> processWithDefaultExceptionHandling(Supplier<ResponseEntity<?>> responseEntitySupplier) {
-        return AbstractCrudController.processResponseWithErrorHandling(
-                responseEntitySupplier,
-                (e) -> AbstractCrudController.getExceptionResponseEntityFunction(getLogger()).apply(e)
-        );
-    }
-
-    protected abstract Logger getLogger();
 
     // GET the entire graph
     @GetMapping("/graphs")
@@ -59,6 +59,9 @@ public abstract class AbstractCrudControllerForGraphs<
         );
     }
 
+    /**
+     * GET a graph using the request body to specify a subset of nodes.
+     * */
     @PostMapping("/graphs/byNodeIdList")
     public ResponseEntity<?> getGraphByNodeIdList(@RequestBody List<Long> idList) {
         return processWithDefaultExceptionHandling(

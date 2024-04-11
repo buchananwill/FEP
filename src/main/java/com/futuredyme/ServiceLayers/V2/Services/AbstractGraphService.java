@@ -11,6 +11,7 @@ import com.futuredyme.ServiceLayers.Services.Utils.GraphDtoBuilder;
 import com.futuredyme.ServiceLayers.Services.Utils.GraphDtoUpdater;
 import com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions;
 import jakarta.persistence.EntityNotFoundException;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
@@ -64,11 +65,8 @@ public abstract class AbstractGraphService<Entity extends SelfSerializing<Entity
 
     protected GraphDtoUpdater<Entity, EntityClosure, Dto> getGraphDtoUpdater() {
         JpaRepository<Entity, Long> repository = getBaseService().getRepository();
-        Function<List<Dto>, Map<Long, Entity>> dtoToNewEntityMapFunction =
-                (List<Dto> dtoList) -> {
-                    List<Entity> entities = getBatchingService().createAndSaveEntities(dtoList);
-                    return MappingFunctions.mapIdsToEntities(entities);
-                };
+        Function<List<Dto>, Map<Dto, Entity>> dtoToNewEntityMapFunction =
+                (List<Dto> dtoList) -> getBatchingService().createEntities(dtoList);
         Function<List<Dto>, List<Entity>> dtoToUpdatedEntityMapFunction =
                 (List<Dto> dtoList) -> getBatchingService().updateEntities(dtoList);
 

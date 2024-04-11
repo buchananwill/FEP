@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.CarouselScheduling;
 
+import com.futuredyme.Dto.Generic.Secondary.CarouselOptionDto;
 import com.futuredyme.Entities.Interfaces.*;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import jakarta.persistence.*;

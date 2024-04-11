@@ -1,7 +1,10 @@
-package com.futuredyme.Entities.CarouselScheduling;
+package com.futuredyme.Dto.Generic.Secondary;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Dto.Interfaces.IntersectionDto;
+import com.futuredyme.Entities.CarouselScheduling.Carousel;
+import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
+import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -10,6 +13,7 @@ import java.util.UUID;
 /**
  * DTO for {@link CarouselOption}
  */
+@GenerateZodSchema
 public class CarouselOptionDto implements Serializable, IntersectionDto<UUID, UUID>, DtoWrapper<CarouselOption, CarouselOptionDto, Long> {
     private final UUID carouselId;
     private final Long id;
