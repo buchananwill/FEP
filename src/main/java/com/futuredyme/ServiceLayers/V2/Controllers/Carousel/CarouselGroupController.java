@@ -8,7 +8,7 @@ import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForCollections;
 import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionBatchService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionService;
-import com.futuredyme.ServiceLayers.V2.Services.Carousels.CarouselGroupService;
+import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselGroupService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.RequestMapping;

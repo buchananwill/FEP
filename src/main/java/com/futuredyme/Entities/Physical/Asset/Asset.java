@@ -31,6 +31,7 @@ public class Asset implements
         SelfSerializing<Asset, AssetDto, Long>,
         EntityWithType<Asset, AssetType, AssetTypeDto> {
 
+    public static final String CAMEL_CASE = "asset";
     @Transient
     private final ClosureManager<Asset, AssetClosure> closureManager = new ClosureManager<>(this, AssetClosure::new);
     @Id
@@ -64,6 +65,11 @@ public class Asset implements
     public Asset(String name) {
         this.name = name;
         closureManager.addRecursiveRelationship();
+    }
+
+    public Asset(String name, AssetType type) {
+        this.name = name;
+        this.type = type;
     }
 
     public Asset(String name, AssetType type, Party owner) {

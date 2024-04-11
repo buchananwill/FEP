@@ -6,7 +6,7 @@ import com.futuredyme.Dto.Generic.Secondary.CarouselOptionDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForBiIntersections;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BiIntersectionService;
-import com.futuredyme.ServiceLayers.V2.Services.Carousels.CarouselOptionServiceBiBi;
+import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselOptionServiceBiBi;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.RequestMapping;

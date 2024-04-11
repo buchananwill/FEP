@@ -66,7 +66,7 @@ public abstract class AbstractTriIntersectionService<
         Map<LayerIdClass, Layer> layerIdClassLayerMap = MappingFunctions.mapIdsToEntities(getLayerRepository().findAllById(layerIdList.keySet()));
         Map<Layer, List<W>> layerToListMap = MappingFunctions.joinMapsOnCommonKey(layerIdList, layerIdClassLayerMap);
 
-
+        getRepository().flush();
         return layerToListMap.entrySet().stream().map(layerMapper).flatMap(Collection::stream).toList();
     }
 

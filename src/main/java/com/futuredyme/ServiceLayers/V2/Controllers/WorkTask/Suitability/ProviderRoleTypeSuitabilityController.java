@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping(ApiV2.API_V_2 + "/workTaskType/providerRoleTypeSuitability")
+@RequestMapping(ApiV2.API_V_2 + "/workTaskType/providerRoleTypeSuitabilities")
 public class ProviderRoleTypeSuitabilityController extends AbstractCrudControllerForTriIntersections<
         ProviderRoleTypeWorkTaskTypeSuitability,
         ProviderRoleTypeWorkTaskTypeSuitabilityDto,

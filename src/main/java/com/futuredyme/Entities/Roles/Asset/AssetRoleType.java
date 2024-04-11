@@ -14,6 +14,7 @@ import java.util.*;
 @Audited
 public class AssetRoleType implements LongIdentifiable, ClosureNode<AssetRoleType, AssetRoleTypeClosure> {
 
+    public static final String CAMEL_CASE = "assetRoleType";
     @Transient
     private final ClosureManager<AssetRoleType, AssetRoleTypeClosure> closureManager = new ClosureManager<>(this, AssetRoleTypeClosure::new);
     @Column(unique = true)

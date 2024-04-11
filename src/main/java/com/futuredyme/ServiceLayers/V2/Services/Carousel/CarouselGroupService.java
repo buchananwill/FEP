@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.V2.Services.Carousels;
+package com.futuredyme.ServiceLayers.V2.Services.Carousel;
 
 import com.futuredyme.Dto.Generic.Primary.CarouselGroupDto;
 import com.futuredyme.Dto.Generic.Secondary.CarouselLeanDto;

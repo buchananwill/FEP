@@ -62,7 +62,7 @@ public class TsActionFileGenerator {
             String dtoName = "";
             String idType = "number"; // Defaulting to number, we'll adjust this as needed
             String fullPath = "";
-            String typeForE = "";
+            String typeForEntity = "";
             String typeForT = "";
             String typeForU = "";
             String dtoForType = "";
@@ -88,7 +88,7 @@ public class TsActionFileGenerator {
                         } // extract ID type.
                     }
                     if (withType) {
-                        typeForE = getStringOfType(actualTypeArguments[3]);
+                        typeForEntity = getStringOfType(actualTypeArguments[3]);
                         dtoForType = getStringOfType(actualTypeArguments[4]);
                     }
                     if (intersection || triIntersection) {
@@ -115,7 +115,7 @@ public class TsActionFileGenerator {
                         triIntersection
                 );
                 if (withType)
-                    cacheComposedFunctionCall(typeForE, batch, false, false, dtoForType, "number", fullPath, typeForT, typeForU, false, typeForV, triIntersection);
+                    cacheComposedFunctionCall(typeForEntity, batch, false, false, dtoForType, "number", fullPath+"/types", typeForT, typeForU, false, typeForV, triIntersection);
 
             }
         }
