@@ -23,6 +23,10 @@ public class ActionTemplates {
             import { generateIntersectionEndpointSet } from '../actions/template-intersection-endpoints';
             """;
 
+    public static final String TRI_INTERSECTION_IMPORT = """
+            import { generateTriIntersectionEndpointSet } from '../actions/template-tri-intersection-endpoints';
+            """;
+
     /**
      * <ol>
      *     <li>Dto class name</li>
@@ -34,6 +38,7 @@ public class ActionTemplates {
                        
             export const {
               getPage,
+              getAll,
               deleteIdList,
               postList,
               putList,
@@ -91,6 +96,21 @@ public static final String INTERSECTION = """
           '%2$s'
         );
                 
+        """;
+public static final String TRI_INTERSECTION = """
+
+        export const {
+          getByRowIdListAndColumnIdListAndLayerId,
+          getByRowIdListAndLayerId,
+          getColumnIdListAndLayerId,
+          getTriIntersectionTable
+        } = generateTriIntersectionEndpointSet<
+          %1$s,
+          %4$s,
+          %5$s,
+          %6$s
+        >('%2$s');
+
         """;
 
 }

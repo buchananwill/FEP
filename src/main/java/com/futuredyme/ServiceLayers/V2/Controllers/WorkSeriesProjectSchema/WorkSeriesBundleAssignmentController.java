@@ -5,9 +5,9 @@ import com.futuredyme.Dto.Generic.Utility.LongLongTuple;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
-import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForIntersections;
-import com.futuredyme.ServiceLayers.V2.Interfaces.IntersectionService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSeriesBundleAssignmentService;
+import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForBiIntersections;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BiIntersectionService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSeriesBundleAssignmentServiceBiBi;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -17,7 +17,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping(WorkProjectSeriesSchemaController.WORK_PROJECT_SERIES_SCHEMA_URL + "/bundleAssignments")
-public class WorkSeriesBundleAssignmentController extends AbstractCrudControllerForIntersections<
+public class WorkSeriesBundleAssignmentController extends AbstractCrudControllerForBiIntersections<
         WorkSeriesBundleAssignment,
         WorkSeriesBundleAssignmentDto,
         Organization,
@@ -27,9 +27,9 @@ public class WorkSeriesBundleAssignmentController extends AbstractCrudController
 
     private static final Logger logger = LoggerFactory.getLogger(WorkSeriesBundleAssignmentController.class);
 
-    private final WorkSeriesBundleAssignmentService workSeriesBundleAssignmentService;
+    private final WorkSeriesBundleAssignmentServiceBiBi workSeriesBundleAssignmentService;
 
-    public WorkSeriesBundleAssignmentController(WorkSeriesBundleAssignmentService workSeriesBundleAssignmentService) {
+    public WorkSeriesBundleAssignmentController(WorkSeriesBundleAssignmentServiceBiBi workSeriesBundleAssignmentService) {
         this.workSeriesBundleAssignmentService = workSeriesBundleAssignmentService;
     }
 
@@ -39,7 +39,7 @@ public class WorkSeriesBundleAssignmentController extends AbstractCrudController
     }
 
     @Override
-    protected IntersectionService<Organization, Long, WorkSeriesBundleAssignment, WorkSeriesBundleAssignmentDto, WorkSeriesSchemaBundle, Long> getIntersectionService() {
+    protected BiIntersectionService<WorkSeriesBundleAssignment, WorkSeriesBundleAssignmentDto, Organization, Long, WorkSeriesSchemaBundle, Long> getIntersectionService() {
         return workSeriesBundleAssignmentService;
     }
 

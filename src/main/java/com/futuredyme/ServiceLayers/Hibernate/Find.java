@@ -79,7 +79,7 @@ public class Find {
     }
 
     public static Map<KnowledgeLevel, Set<WorkTaskType>> findWorkTaskTypesByKnowledgeLevel(Session session, Set<KnowledgeLevel> knowledgeLevelSet) {
-        RootGraph<WorkTaskType> productTypeRootGraph = session.createEntityGraph(WorkTaskType.class, WorkTaskType.WORK_TASK_TYPE);
+        RootGraph<WorkTaskType> productTypeRootGraph = session.createEntityGraph(WorkTaskType.class, WorkTaskType.CAMEL_CASE);
         SelectionQuery<WorkTaskType> selectionQuery = session.createSelectionQuery(
                 "select spt from WorkTaskType spt " +
                         "where spt.knowledgeLevel in :knowledgeLevelSet ",
@@ -139,7 +139,7 @@ public class Find {
     }
 
     public static List<WorkTaskType> findServiceProductTypesByIdSet(Session session, Set<Long> workTaskSeriesTypeIdSet) {
-        RootGraph<WorkTaskType> productTypeRootGraph = session.createEntityGraph(WorkTaskType.class, WorkTaskType.WORK_TASK_TYPE);
+        RootGraph<WorkTaskType> productTypeRootGraph = session.createEntityGraph(WorkTaskType.class, WorkTaskType.CAMEL_CASE);
         return session.createSelectionQuery("select spt from WorkTaskType spt " +
                 "where spt.id in :idSet", WorkTaskType.class)
                 .setParameter("idSet", workTaskSeriesTypeIdSet)

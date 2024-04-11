@@ -1,5 +1,7 @@
 package com.futuredyme.Entities.Party.Person;
 
+import com.futuredyme.Dto.Generic.Primary.PersonDto;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Party.Party;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -11,9 +13,11 @@ import java.util.List;
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
 @Audited
-public class Person extends Party {
+public class Person extends Party implements SelfSerializing<Person, PersonDto, Long> {
 
     public static final String PERSON = "Person";
+    public static final int PERSONAL_NAME_ORDINAL = 1;
+    public static final int FAMILY_NAME_ORDINAL = 0;
     @OneToMany(
             mappedBy = "person", orphanRemoval = true, cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     @OrderBy("nameOrdinal")
@@ -22,14 +26,6 @@ public class Person extends Party {
     @Enumerated(EnumType.STRING)
     @Column(name = "person_name_splitting_strategy", nullable = false)
     private PersonName.PersonNameStrategy personNameStrategy = PersonName.PersonNameStrategy.FAMILY_NAME_FIRST_PERSONAL_NAME_SECOND;
-
-    public PersonName.PersonNameStrategy getPersonNameStrategy() {
-        return personNameStrategy;
-    }
-
-    public void setPersonNameStrategy(PersonName.PersonNameStrategy personNameStrategy) {
-        this.personNameStrategy = personNameStrategy;
-    }
 
     public Person(PersonName personalName, PersonName familyName) {
         personNameJoins.add(new PersonNameJoin(familyName, this, 0));
@@ -43,20 +39,20 @@ public class Person extends Party {
 
     }
 
-    protected Person() {
+    public Person() {
+    }
+
+    public PersonName.PersonNameStrategy getPersonNameStrategy() {
+        return personNameStrategy;
+    }
+
+    public void setPersonNameStrategy(PersonName.PersonNameStrategy personNameStrategy) {
+        this.personNameStrategy = personNameStrategy;
     }
 
     @Override
     public String getPartyType() {
         return PERSON;
-    }
-
-    public List<PersonNameJoin> getPersonNameJoins() {
-        return personNameJoins;
-    }
-
-    public void setPersonNameJoins(List<PersonNameJoin> personNameJoins) {
-        this.personNameJoins = personNameJoins;
     }
 
     public String getName() {
@@ -84,16 +80,24 @@ public class Person extends Party {
                 currentPersonNameJoins.get(1).setPersonName(new PersonName(familyName));
     }
 
+    public List<PersonNameJoin> getPersonNameJoins() {
+        return personNameJoins;
+    }
+
+    public void setPersonNameJoins(List<PersonNameJoin> personNameJoins) {
+        this.personNameJoins = personNameJoins;
+    }
+
     public String getPersonalAndFamilyNames() {
         return getPersonalName() + " " + getFamilyName();
     }
 
     public String getPersonalName() {
-        return personNameJoins.size() > 1 ? personNameJoins.get(1).getPersonName().toString() : "";
+        return personNameJoins.size() > 1 ? personNameJoins.get(PERSONAL_NAME_ORDINAL).getPersonName().toString() : "";
     }
 
     public String getFamilyName() {
-        return !personNameJoins.isEmpty() ? personNameJoins.get(0).getPersonName().toString() : "";
+        return !personNameJoins.isEmpty() ? personNameJoins.get(FAMILY_NAME_ORDINAL).getPersonName().toString() : "";
     }
 
     public void setFamilyName(String familyName) {
@@ -140,5 +144,15 @@ public class Person extends Party {
         return "{name='" + getPersonalAndFamilyNames() + "'" +
                 " getId=" + id +
                 '}';
+    }
+
+    @Override
+    public PersonDto convertToDto() {
+        return new PersonDto(
+                getId(),
+                getDateOfBirth(),
+                getPersonalName(),
+                getFamilyName()
+        );
     }
 }

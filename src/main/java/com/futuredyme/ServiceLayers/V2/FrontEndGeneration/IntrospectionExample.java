@@ -2,7 +2,7 @@ package com.futuredyme.ServiceLayers.V2.FrontEndGeneration;
 
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudBatchController;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForCollections;
-import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForIntersections;
+import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForBiIntersections;
 import org.reflections.Reflections;
 import org.springframework.web.bind.annotation.RequestMapping;
 
@@ -15,7 +15,7 @@ public class IntrospectionExample {
     private static final Set<String> batchControllerDerivatives = Set.of(
             AbstractCrudBatchController.class.getTypeName(),
             AbstractCrudControllerForCollections.class.getTypeName(),
-            AbstractCrudControllerForIntersections.class.getTypeName()
+            AbstractCrudControllerForBiIntersections.class.getTypeName()
     );
 
     public static void main(String[] args) {

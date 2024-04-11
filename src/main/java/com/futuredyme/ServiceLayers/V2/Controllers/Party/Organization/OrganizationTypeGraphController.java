@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.V2.Controllers.Organization;
+package com.futuredyme.ServiceLayers.V2.Controllers.Party.Organization;
 
 import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;

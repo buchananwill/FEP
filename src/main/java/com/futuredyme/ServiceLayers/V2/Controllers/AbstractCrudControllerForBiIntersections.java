@@ -9,7 +9,7 @@ import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
-import com.futuredyme.ServiceLayers.V2.Interfaces.IntersectionService;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BiIntersectionService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,7 +20,7 @@ import java.util.List;
 /**
  * Applies strictly to entities where each intersection allows only a single instance.
  * */
-public abstract class AbstractCrudControllerForIntersections<
+public abstract class AbstractCrudControllerForBiIntersections<
         CellEntity extends SelfSerializing<CellEntity, W, Long> & IntersectionEntityRead<RowEntity, ColumnEntity> & IdSettable<Long>,
         W extends DtoWrapper<CellEntity, W, Long> & IntersectionDto<U, I>,
         RowEntity extends Identifiable<U>,
@@ -29,7 +29,7 @@ public abstract class AbstractCrudControllerForIntersections<
         I
         > extends AbstractCrudBatchController<CellEntity, W, Long> {
 
-    abstract protected IntersectionService<RowEntity, U, CellEntity, W, ColumnEntity, I> getIntersectionService();
+    abstract protected BiIntersectionService<CellEntity, W, RowEntity, U, ColumnEntity, I> getIntersectionService();
 
     @Override
     protected BaseBatchService<CellEntity, W, Long> getBatchingService() {

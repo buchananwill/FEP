@@ -1,7 +1,9 @@
 package com.futuredyme.Entities.Roles.Party.Provider;
 
+import com.futuredyme.Dto.Generic.Secondary.ProviderRoleDto;
 import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
 import com.futuredyme.Entities.Calendar.Calendar;
@@ -36,7 +38,7 @@ import java.util.*;
 @Entity
 @Table(name = "provider_role")
 @Audited
-public class ProviderRole extends Role implements PartyRole<ProviderRole>, EntityWithType<ProviderRole, ProviderRoleType, ProviderRoleTypeDto> {
+public class ProviderRole extends Role implements PartyRole<ProviderRole>, EntityWithType<ProviderRole, ProviderRoleType, ProviderRoleTypeDto>, SelfSerializing<ProviderRole, ProviderRoleDto, Long> {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "knowledge_domain_id", nullable = false)
@@ -56,14 +58,6 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole>, Entit
     @JoinColumn(name = "type_id")
     private ProviderRoleType type;
 
-    public ProviderRoleType getType() {
-        return type;
-    }
-
-    public void setType(ProviderRoleType type) {
-        this.type = type;
-    }
-
     public ProviderRole(KnowledgeDomain knowledgeDomain, Party party) {
         setKnowledgeDomain(knowledgeDomain);
         setParty(party);
@@ -73,6 +67,14 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole>, Entit
     }
 
     protected ProviderRole() {
+    }
+
+    public ProviderRoleType getType() {
+        return type;
+    }
+
+    public void setType(ProviderRoleType type) {
+        this.type = type;
     }
 
     @Override
@@ -97,9 +99,8 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole>, Entit
         return knowledgeDomain;
     }
 
-    protected ProviderRole setKnowledgeDomain(KnowledgeDomain knowledgeDomain) {
+    public void setKnowledgeDomain(KnowledgeDomain knowledgeDomain) {
         this.knowledgeDomain = knowledgeDomain;
-        return this;
     }
 
     @Override
@@ -144,5 +145,10 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole>, Entit
 
     public void setProviderAvailability(Collection<ProviderRoleAvailability> providerRoleAvailability) {
         this.providerRoleAvailability = providerRoleAvailability;
+    }
+
+    @Override
+    public ProviderRoleDto convertToDto() {
+        return ProviderRoleDto.extract(this);
     }
 }

@@ -45,11 +45,11 @@ public class PersonNameJoin {
     @Column(name = "id", nullable = false)
     private Long id;
 
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.REMOVE})
-    @JoinColumn(name = "person_id")
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "person_id", nullable = false)
     private Person person;
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "person_name_id", nullable = false)
     private PersonName personName;
 

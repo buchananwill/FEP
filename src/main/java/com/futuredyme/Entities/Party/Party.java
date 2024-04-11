@@ -21,6 +21,7 @@ import java.util.*;
 @Audited
 public abstract class Party implements Nameable, LongIdentifiable {
 
+    public static final String CAMEL_CASE = "party";
     @Id
     @GeneratedValue
     protected Long id;

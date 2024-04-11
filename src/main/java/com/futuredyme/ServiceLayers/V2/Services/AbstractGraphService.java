@@ -22,7 +22,8 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
-public abstract class AbstractGraphService<Entity extends SelfSerializing<Entity, Dto, Long> & ClosureNode<Entity, EntityClosure>,
+public abstract class AbstractGraphService<
+        Entity extends SelfSerializing<Entity, Dto, Long> & ClosureNode<Entity, EntityClosure>,
         Dto extends DtoWrapper<Entity, Dto, Long>,
         EntityClosure extends Closure<Entity, EntityClosure>> implements GraphService<Entity, Dto, EntityClosure> {
 

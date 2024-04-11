@@ -8,10 +8,7 @@ import com.futuredyme.Dto.Generic.Graph.GraphDto;
 import com.futuredyme.Dto.Generic.Primary.OrganizationDto;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -40,6 +37,15 @@ public class MappingFunctions {
     }
 
 
-
-
+    @NotNull
+    public static <A, B, C> Map<A, List<B>> joinMapsOnCommonKey(Map<C, List<B>> layerIdList, Map<C, A> layerIdClassLayerMap) {
+        Map<A, List<B>> layerToListMap = new HashMap<>();
+        for (C layerIdClass : layerIdList.keySet()) {
+            List<B> ws = layerIdList.get(layerIdClass);
+            A layer = layerIdClassLayerMap.get(layerIdClass);
+            if (layer == null || ws == null) throw new IllegalArgumentException(String.format("Null matching: %s, %s", layer, ws));
+            layerToListMap.put(layer, ws);
+        }
+        return layerToListMap;
+    }
 }

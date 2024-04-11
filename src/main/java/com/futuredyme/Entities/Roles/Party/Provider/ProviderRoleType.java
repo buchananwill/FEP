@@ -8,6 +8,7 @@ import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeProviderRoleTypeRequirement;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
+import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.*;
 
@@ -16,6 +17,7 @@ import java.util.*;
 @Audited
 public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderRoleTypeClosure>, TypeFor<ProviderRole, ProviderRoleType, ProviderRoleTypeDto>{
 
+    public static final String CAMEL_CASE = "providerRoleType";
     @Transient
     private final ClosureManager<ProviderRoleType, ProviderRoleTypeClosure> closureManager = new ClosureManager<>(this, ProviderRoleTypeClosure::new);
 

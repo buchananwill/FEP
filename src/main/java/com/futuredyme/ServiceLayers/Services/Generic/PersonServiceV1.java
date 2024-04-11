@@ -10,13 +10,13 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
 @Service
-public class PersonService {
+public class PersonServiceV1 {
 
     private final PersonNameRepository personNameRepository;
     private final PersonRepository personRepository;
 
-    public PersonService(PersonNameRepository personNameRepository,
-                         PersonRepository personRepository) {
+    public PersonServiceV1(PersonNameRepository personNameRepository,
+                           PersonRepository personRepository) {
         this.personNameRepository = personNameRepository;
         this.personRepository = personRepository;
     }

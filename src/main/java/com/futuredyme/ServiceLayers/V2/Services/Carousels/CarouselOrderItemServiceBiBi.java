@@ -10,7 +10,7 @@ import com.futuredyme.ServiceLayers.Repositories.CarouselOptionRepository;
 import com.futuredyme.ServiceLayers.Repositories.CarouselOrderItemRepository;
 import com.futuredyme.ServiceLayers.Repositories.CarouselOrderRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
-import com.futuredyme.ServiceLayers.V2.Services.AbstractIntersectionService;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractBiIntersectionService;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -21,11 +21,9 @@ import java.util.function.BiFunction;
 import java.util.function.Predicate;
 
 @Service
-public class CarouselOrderItemService extends AbstractIntersectionService<
-        CarouselOrder,
+public class CarouselOrderItemServiceBiBi extends AbstractBiIntersectionService<
+        CarouselOrderItem, CarouselOrderItemDto, CarouselOrder,
         UUID,
-        CarouselOrderItem,
-        CarouselOrderItemDto,
         WorkProjectSeriesSchema,
         UUID> {
 
@@ -37,7 +35,7 @@ public class CarouselOrderItemService extends AbstractIntersectionService<
 
         private final CarouselOrderRepository carouselOrderRepository;
 
-    public CarouselOrderItemService(CarouselOrderItemRepository carouselOrderItemRepository, CarouselOptionRepository carouselOptionRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, CarouselOrderRepository carouselOrderRepository) {
+    public CarouselOrderItemServiceBiBi(CarouselOrderItemRepository carouselOrderItemRepository, CarouselOptionRepository carouselOptionRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, CarouselOrderRepository carouselOrderRepository) {
         this.carouselOrderItemRepository = carouselOrderItemRepository;
         this.carouselOptionRepository = carouselOptionRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;

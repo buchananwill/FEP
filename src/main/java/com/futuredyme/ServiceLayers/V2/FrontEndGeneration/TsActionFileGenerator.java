@@ -13,44 +13,49 @@ import java.lang.reflect.Type;
 import java.util.*;
 
 public class TsActionFileGenerator {
-    
-    private static final Map<String, List<Set<String>>> entityNameToStringSetMap = new HashMap<>();
-
-    private static final String output_dest = System.getenv("ACTION_DEST_FOLDER");
-
-    private static final String BASE_PACKAGE = "com.futuredyme.ServiceLayers.V2";
 
     public static final String JAVA_UTIL_UUID = "java.util.UUID";
-
+    private static final Map<String, List<Set<String>>> entityNameToStringSetMap = new HashMap<>();
+    private static final String output_dest = System.getenv("ACTION_DEST_FOLDER");
+    private static final String BASE_PACKAGE = "com.futuredyme.ServiceLayers.V2";
     private static final Set<String> batchControllerDerivatives = Set.of(
             AbstractCrudBatchController.class.getTypeName(),
             AbstractCrudBatchWithTypeController.class.getTypeName(),
             AbstractCrudControllerForCollections.class.getTypeName(),
-            AbstractCrudControllerForIntersections.class.getTypeName()
+            AbstractCrudControllerForBiIntersections.class.getTypeName(),
+            AbstractCrudControllerForTriIntersections.class.getTypeName()
     );
     private static final Set<String> typeControllerDerivatives = Set.of(
             AbstractCrudBatchWithTypeController.class.getTypeName(),
             AbstractCrudControllerWithType.class.getTypeName()
     );
-    
-    
+
+    public static void main(String[] args) {
+        Set<Class<?>> annotations = findAnnotationsIn(BASE_PACKAGE);
+        generateTsFileContent(annotations); // Replace MyEntityClass with actual classes
+        writeFiles();
+    }
+
+    private static Set<Class<?>> findAnnotationsIn(String basePackage) {
+        Reflections reflections = new Reflections(basePackage);
+        return reflections.getTypesAnnotatedWith(RequestMapping.class);
+    }
 
     public static void generateTsFileContent(Collection<Class<?>> classes) {
-        
-        
+
+
         for (Class<?> clazz : classes) {
             String classNameWithoutParameters = getClassNameWithoutParameters(clazz);
             boolean batch = batchControllerDerivatives.contains(classNameWithoutParameters);
             boolean collection = classNameWithoutParameters.equals(AbstractCrudControllerForCollections.class.getTypeName());
-            boolean intersection = classNameWithoutParameters.equals(AbstractCrudControllerForIntersections.class.getTypeName());
+            boolean intersection = classNameWithoutParameters.equals(AbstractCrudControllerForBiIntersections.class.getTypeName());
+            boolean triIntersection = classNameWithoutParameters.equals(AbstractCrudControllerForTriIntersections.class.getTypeName());
             boolean graphs = classNameWithoutParameters.equals(AbstractCrudControllerForGraphs.class.getTypeName());
             boolean withType = typeControllerDerivatives.contains(classNameWithoutParameters);
 
             if (!(batch || collection || intersection || graphs
-                    || withType
+                    || withType || triIntersection
             )) continue;
-            
-
 
 
             String entityName = "";
@@ -61,6 +66,8 @@ public class TsActionFileGenerator {
             String typeForT = "";
             String typeForU = "";
             String dtoForType = "";
+            String typeForV = "";
+
 
             // Access @RequestMapping annotation for the full path
             if (clazz.isAnnotationPresent(RequestMapping.class)) {
@@ -76,15 +83,20 @@ public class TsActionFileGenerator {
                         dtoName = getStringOfType(actualTypeArguments[1]); // Extract dto name
                         if (intersection || graphs) {
                             idType = "number";
-                        } else {idType = getIdType(actualTypeArguments[2]);} // extract ID type.
+                        } else {
+                            idType = getIdType(actualTypeArguments[2]);
+                        } // extract ID type.
                     }
                     if (withType) {
                         typeForE = getStringOfType(actualTypeArguments[3]);
                         dtoForType = getStringOfType(actualTypeArguments[4]);
                     }
-                    if (intersection) {
+                    if (intersection || triIntersection) {
                         typeForT = getIdType(actualTypeArguments[3]);
                         typeForU = getIdType(actualTypeArguments[5]);
+                    }
+                    if (triIntersection) {
+                        typeForV = getIdType(actualTypeArguments[7]);
                     }
                 }
 
@@ -98,15 +110,53 @@ public class TsActionFileGenerator {
                         fullPath,
                         typeForT,
                         typeForU,
-                        intersection
+                        intersection,
+                        typeForV,
+                        triIntersection
                 );
-                if (withType) cacheComposedFunctionCall(typeForE, batch, false, false, dtoForType,"number" , fullPath, typeForT, typeForU, false);
+                if (withType)
+                    cacheComposedFunctionCall(typeForE, batch, false, false, dtoForType, "number", fullPath, typeForT, typeForU, false, typeForV, triIntersection);
 
             }
         }
     }
 
-    private static void cacheComposedFunctionCall(String entityName, boolean batch, boolean graphs, boolean withType, String dtoName, String idType, String fullPath, String typeForT, String typeForU, boolean intersection) {
+    private static void writeFiles() {
+        for (String entityName : entityNameToStringSetMap.keySet()) {
+            List<Set<String>> sets = entityNameToStringSetMap.get(entityName);
+            String fileName = getFileName(entityName);
+            writeFile(sets.get(0), sets.get(1), fileName);
+        }
+    }
+
+    @NotNull
+    private static String getClassNameWithoutParameters(Class<?> clazz) {
+        Type genericSuperclass = clazz.getGenericSuperclass();
+        String stringGenericSuperclassName = genericSuperclass.toString();
+
+        int indexOfAngleBracket = stringGenericSuperclassName.indexOf("<");
+        return indexOfAngleBracket > 0 ? stringGenericSuperclassName.substring(0, indexOfAngleBracket) : "";
+    }
+
+    private static String getFullPath(Class<?> clazz) {
+        String fullPath;
+        RequestMapping mapping = clazz.getAnnotation(RequestMapping.class);
+        // Assuming single path for simplicity, adjust if your situation requires
+        fullPath = mapping.value().length > 0 ? mapping.value()[0] : "";
+        return fullPath;
+    }
+
+    @NotNull
+    private static String getStringOfType(Type dtoType) {
+        return dtoType.getTypeName().replaceAll(".*\\.", "");
+    }
+
+    @NotNull
+    private static String getIdType(Type idTypeArgument) {
+        return idTypeArgument.getTypeName().equals(JAVA_UTIL_UUID) ? "string" : "number";
+    }
+
+    private static void cacheComposedFunctionCall(String entityName, boolean batch, boolean graphs, boolean withType, String dtoName, String idType, String fullPath, String typeForT, String typeForU, boolean intersection, String typeForV, boolean triIntersection) {
         Set<String> fileContentBody;
         Set<String> fileContentHeader;
 
@@ -124,19 +174,17 @@ public class TsActionFileGenerator {
             fileContentBody = stringSetList.get(1);
         }
 
-        if (batch) fileContentHeader.add(ActionTemplates.BASE_IMPORT);
-        if (graphs) fileContentHeader.add(ActionTemplates.GRAPHS_IMPORT);
-        if (withType) fileContentHeader.add(ActionTemplates.WITH_TYPE_IMPORT);
-        if (intersection) fileContentHeader.add(ActionTemplates.INTERSECTION_IMPORT);
 
         if (batch) {
-        fileContentBody.add(
-                String.format(
-                ActionTemplates.BASE,
-                        dtoName, idType, fullPath)
-        );
+            fileContentHeader.add(ActionTemplates.BASE_IMPORT);
+            fileContentBody.add(
+                    String.format(
+                            ActionTemplates.BASE,
+                            dtoName, idType, fullPath)
+            );
         }
         if (graphs) {
+            fileContentHeader.add(ActionTemplates.GRAPHS_IMPORT);
             fileContentBody.add(
                     String.format(
                             ActionTemplates.GRAPHS,
@@ -146,6 +194,7 @@ public class TsActionFileGenerator {
             );
         }
         if (withType) {
+            fileContentHeader.add(ActionTemplates.WITH_TYPE_IMPORT);
             fileContentBody.add(
                     String.format(
                             ActionTemplates.WITH_TYPE,
@@ -155,6 +204,7 @@ public class TsActionFileGenerator {
             );
         }
         if (intersection) {
+            fileContentHeader.add(ActionTemplates.INTERSECTION_IMPORT);
             fileContentBody.add(
                     String.format(
                             ActionTemplates.INTERSECTION,
@@ -166,23 +216,19 @@ public class TsActionFileGenerator {
                     )
             );
         }
-    }
-
-    private static void writeFile(Set<String> fileContentHeader, Set<String> fileContentBody, String fileName) {
-        StringBuilder contentBuilder = new StringBuilder();
-        for (String s : fileContentHeader) {
-            contentBuilder.append(s);
-        }
-        for (String s : fileContentBody) {
-            contentBuilder.append(s);
-        }
-
-        String content = contentBuilder.toString();
-
-        try (FileWriter writer = new FileWriter(fileName)) {
-            writer.write(content);
-        } catch (IOException e) {
-            e.printStackTrace();
+        if (triIntersection) {
+            fileContentHeader.add(ActionTemplates.TRI_INTERSECTION_IMPORT);
+            fileContentBody.add(
+                    String.format(
+                            ActionTemplates.TRI_INTERSECTION,
+                            dtoName,
+                            fullPath,
+                            idType,
+                            typeForT,
+                            typeForU,
+                            typeForV
+                    )
+            );
         }
     }
 
@@ -202,49 +248,21 @@ public class TsActionFileGenerator {
         return fileName;
     }
 
-    @NotNull
-    private static String getClassNameWithoutParameters(Class<?> clazz) {
-        Type genericSuperclass = clazz.getGenericSuperclass();
-        String stringGenericSuperclassName = genericSuperclass.toString();
+    private static void writeFile(Set<String> fileContentHeader, Set<String> fileContentBody, String fileName) {
+        StringBuilder contentBuilder = new StringBuilder();
+        for (String s : fileContentHeader) {
+            contentBuilder.append(s);
+        }
+        for (String s : fileContentBody) {
+            contentBuilder.append(s);
+        }
 
-        int indexOfAngleBracket = stringGenericSuperclassName.indexOf("<");
-        return indexOfAngleBracket > 0 ? stringGenericSuperclassName.substring(0, indexOfAngleBracket) : "";
-    }
+        String content = contentBuilder.toString();
 
-    @NotNull
-    private static String getIdType(Type idTypeArgument) {
-        return idTypeArgument.getTypeName().equals(JAVA_UTIL_UUID) ? "string" : "number";
-    }
-
-    private static String getFullPath(Class<?> clazz) {
-        String fullPath;
-        RequestMapping mapping = clazz.getAnnotation(RequestMapping.class);
-        // Assuming single path for simplicity, adjust if your situation requires
-        fullPath = mapping.value().length > 0 ? mapping.value()[0] : "";
-        return fullPath;
-    }
-
-    @NotNull
-    private static String getStringOfType(Type dtoType) {
-        return dtoType.getTypeName().replaceAll(".*\\.", "");
-    }
-
-    private static Set<Class<?>> findAnnotationsIn(String basePackage) {
-        Reflections reflections = new Reflections(basePackage);
-        return reflections.getTypesAnnotatedWith(RequestMapping.class);
-    }
-
-    public static void main(String[] args) {
-        Set<Class<?>> annotations = findAnnotationsIn(BASE_PACKAGE);
-        generateTsFileContent(annotations); // Replace MyEntityClass with actual classes
-        writeFiles();
-    }
-
-    private static void writeFiles() {
-        for (String entityName : entityNameToStringSetMap.keySet()) {
-            List<Set<String>> sets = entityNameToStringSetMap.get(entityName);
-            String fileName = getFileName(entityName);
-            writeFile(sets.get(0), sets.get(1), fileName);
+        try (FileWriter writer = new FileWriter(fileName)) {
+            writer.write(content);
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
 }

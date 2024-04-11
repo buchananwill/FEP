@@ -1,0 +1,121 @@
+package com.futuredyme.ServiceLayers.V2.Services.Party.Roles;
+
+import com.futuredyme.Dto.Generic.Secondary.ProviderRoleDto;
+import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
+import com.futuredyme.Entities.Interfaces.PatchFromDto;
+import com.futuredyme.Entities.Party.Party;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
+import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.ServiceLayers.Repositories.KnowledgeDomainRepository;
+import com.futuredyme.ServiceLayers.Repositories.PartyRepository;
+import com.futuredyme.ServiceLayers.Repositories.ProviderRoleRepository;
+import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.stereotype.Service;
+
+import java.util.function.BiFunction;
+import java.util.function.Function;
+
+@Service
+public class ProviderRoleService extends AbstractBaseWithTypeService<
+        ProviderRole,
+        ProviderRoleDto,
+        Long,
+        ProviderRoleType,
+        ProviderRoleTypeDto
+        >{
+
+    private final ProviderRoleRepository providerRoleRepository;
+
+    private final ProviderRoleTypeService providerRoleTypeService;
+
+    private final KnowledgeDomainRepository knowledgeDomainRepository;
+
+    private final PartyRepository partyRepository;
+
+
+
+    public ProviderRoleService(ProviderRoleRepository providerRoleRepository, ProviderRoleTypeService providerRoleTypeService, KnowledgeDomainRepository knowledgeDomainRepository, PartyRepository partyRepository) {
+        this.providerRoleRepository = providerRoleRepository;
+        this.providerRoleTypeService = providerRoleTypeService;
+        this.knowledgeDomainRepository = knowledgeDomainRepository;
+        this.partyRepository = partyRepository;
+    }
+
+    @Override
+    protected PatchFromDto<ProviderRole, ProviderRoleDto> getPuttingFunction() {
+        return (providerRole, providerRoleDto) -> {
+            ProviderRole applied = getPatchWithoutType().apply(providerRole, providerRoleDto);
+            return updateType(applied, providerRoleDto);
+        };
+
+    }
+
+    private ProviderRole updateType(ProviderRole providerRole, ProviderRoleDto providerRoleDto) {
+        Long typeId = providerRole.getType().getId();
+        Long typeIdFromDto = providerRoleDto.type().getId();
+        if (!typeId.equals(typeIdFromDto)) {
+            ProviderRoleType providerRoleType = providerRoleTypeService.getOrCreateType(providerRoleDto.type());
+            providerRole.setType(providerRoleType);
+        }
+        return providerRole;
+    }
+
+    @Override
+    protected JpaRepository<ProviderRole, Long> getRepository() {
+        return providerRoleRepository;
+    }
+
+    @Override
+    protected JpaSpecificationExecutor<ProviderRole> getSpecificationExecutor() {
+        return providerRoleRepository;
+    }
+
+    @Override
+    protected TypeService<ProviderRole, ProviderRoleType, ProviderRoleTypeDto> getTypeService() {
+        return providerRoleTypeService;
+    }
+
+    @Override
+    protected BiFunction<ProviderRoleType, ProviderRoleDto, ProviderRole> getCreateEntityWithTypeAndDtoFunction() {
+        return ((providerRoleType, providerRoleDto) -> {
+            KnowledgeDomain knowledgeDomain = knowledgeDomainRepository.findById(providerRoleDto.knowledgeDomainId()).orElseThrow();
+            Party party = partyRepository.findById(providerRoleDto.partyId()).orElseThrow();
+            return new ProviderRole(knowledgeDomain, party);
+        });
+    }
+
+    @Override
+    protected Function<ProviderRoleDto, ProviderRoleTypeDto> getTypeDtoFromDtoExtractor() {
+        return ProviderRoleDto::type;
+    }
+
+    @Override
+    protected PatchFromDto<ProviderRole, ProviderRoleDto> getPatchWithoutType() {
+        return (providerRole, providerRoleDto) -> {
+            updateKnowledgeDomain(providerRole, providerRoleDto);
+            updateName(providerRole, providerRoleDto);
+            return providerRole;
+        };
+    }
+
+    private void updateKnowledgeDomain(ProviderRole providerRole, ProviderRoleDto providerRoleDto) {
+        Long kdId = providerRole.getKnowledgeDomain().getId();
+        Long kdIdFromDto = providerRoleDto.knowledgeDomainId();
+        if (!kdId.equals(kdIdFromDto)) {
+            KnowledgeDomain knowledgeDomain = knowledgeDomainRepository.findById(kdIdFromDto).orElseThrow();
+            providerRole.setKnowledgeDomain(knowledgeDomain);
+        }
+    }
+
+    private void updateName(ProviderRole providerRole, ProviderRoleDto providerRoleDto) {
+        String name = providerRole.getName();
+        String nameFromDto = providerRoleDto.name();
+        if (!nameFromDto.equals(name)) {
+            providerRole.setName(nameFromDto);
+        }
+    }
+}

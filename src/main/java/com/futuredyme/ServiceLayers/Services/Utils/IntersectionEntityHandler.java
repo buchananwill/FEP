@@ -6,7 +6,7 @@ import com.futuredyme.Dto.Interfaces.IntersectionDto;
 import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
-import com.futuredyme.ServiceLayers.V2.Services.AbstractIntersectionService;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractBiIntersectionService;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -88,7 +88,7 @@ public class IntersectionEntityHandler<
      * Inserts transient entities in place of null values for the cross-product.
      * */
     public Map<U, List<W>> buildTable(@NotNull Map<RowEntity, List<CellEntity>> map, @NotNull List<U> rowIdList, List<I> columnIdList, @NotNull BiFunction<ColumnEntity, RowEntity, CellEntity> intersectionMapper) {
-        AtomicLong transientIdCounter = AbstractIntersectionService.getTransientIdCounter();
+        AtomicLong transientIdCounter = AbstractBiIntersectionService.getTransientIdCounter();
         Map<I, ColumnEntity> iColumnEntityMap = getIdToColumnEntityMap(columnIdList);
         Map<U, RowEntity> uRowEntityMap = getIdToRowEntityMap(rowIdList);
         Map<U, List<W>> dtoMap = new HashMap<>();

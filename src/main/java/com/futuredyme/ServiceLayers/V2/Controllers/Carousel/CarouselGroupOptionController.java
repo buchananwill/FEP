@@ -4,9 +4,9 @@ import com.futuredyme.Dto.Generic.Secondary.CarouselGroupOptionDto;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForIntersections;
-import com.futuredyme.ServiceLayers.V2.Interfaces.IntersectionService;
-import com.futuredyme.ServiceLayers.V2.Services.Carousels.CarouselGroupOptionService;
+import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForBiIntersections;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BiIntersectionService;
+import com.futuredyme.ServiceLayers.V2.Services.Carousels.CarouselGroupOptionServiceBiBi;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,13 +16,13 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping(CarouselGroupController.CAROUSEL_GROUPS_ENDPOINT + "/options")
-public class CarouselGroupOptionController extends AbstractCrudControllerForIntersections<CarouselGroupOption, CarouselGroupOptionDto, CarouselGroup, UUID, WorkProjectSeriesSchema, UUID> {
+public class CarouselGroupOptionController extends AbstractCrudControllerForBiIntersections<CarouselGroupOption, CarouselGroupOptionDto, CarouselGroup, UUID, WorkProjectSeriesSchema, UUID> {
 
     private static final Logger logger = LoggerFactory.getLogger(CarouselGroupOptionController.class);
 
-    private final CarouselGroupOptionService carouselGroupOptionService;
+    private final CarouselGroupOptionServiceBiBi carouselGroupOptionService;
 
-    public CarouselGroupOptionController(CarouselGroupOptionService carouselGroupOptionService) {
+    public CarouselGroupOptionController(CarouselGroupOptionServiceBiBi carouselGroupOptionService) {
         this.carouselGroupOptionService = carouselGroupOptionService;
     }
 
@@ -32,7 +32,7 @@ public class CarouselGroupOptionController extends AbstractCrudControllerForInte
     }
 
     @Override
-    protected IntersectionService<CarouselGroup, UUID, CarouselGroupOption, CarouselGroupOptionDto, WorkProjectSeriesSchema, UUID> getIntersectionService() {
+    protected BiIntersectionService<CarouselGroupOption, CarouselGroupOptionDto, CarouselGroup, UUID, WorkProjectSeriesSchema, UUID> getIntersectionService() {
         return carouselGroupOptionService;
     }
 }

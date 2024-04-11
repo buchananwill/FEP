@@ -33,7 +33,7 @@ import java.util.function.BiFunction;
 import java.util.stream.Collectors;
 
 import static com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions.TRANSIENT_ID_OFFSET;
-import static com.futuredyme.ServiceLayers.Services.Generic.ProviderRoleService.ROLE_TYPE_ID_OF_TEACHER_OR_CLASSROOM;
+import static com.futuredyme.ServiceLayers.Services.Generic.ProviderRoleServiceV1.ROLE_TYPE_ID_OF_TEACHER_OR_CLASSROOM;
 
 @Service
 public class PremisesService {

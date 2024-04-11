@@ -8,7 +8,7 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.Repositories.CarouselGroupOptionRepository;
 import com.futuredyme.ServiceLayers.Repositories.CarouselGroupRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
-import com.futuredyme.ServiceLayers.V2.Services.AbstractIntersectionService;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractBiIntersectionService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
@@ -18,7 +18,7 @@ import java.util.function.BiFunction;
 import java.util.function.Predicate;
 
 @Service
-public class CarouselGroupOptionService extends AbstractIntersectionService<CarouselGroup, UUID, CarouselGroupOption, CarouselGroupOptionDto, WorkProjectSeriesSchema, UUID> {
+public class CarouselGroupOptionServiceBiBi extends AbstractBiIntersectionService<CarouselGroupOption, CarouselGroupOptionDto, CarouselGroup, UUID, WorkProjectSeriesSchema, UUID> {
 
     private final CarouselGroupOptionRepository carouselGroupOptionRepository;
 
@@ -26,7 +26,7 @@ public class CarouselGroupOptionService extends AbstractIntersectionService<Caro
 
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
 
-    public CarouselGroupOptionService(CarouselGroupOptionRepository carouselGroupOptionRepository, CarouselGroupRepository carouselGroupRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository) {
+    public CarouselGroupOptionServiceBiBi(CarouselGroupOptionRepository carouselGroupOptionRepository, CarouselGroupRepository carouselGroupRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository) {
         this.carouselGroupOptionRepository = carouselGroupOptionRepository;
         this.carouselGroupRepository = carouselGroupRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;

@@ -6,12 +6,11 @@ import com.futuredyme.Dto.Generic.Utility.LongLongTuple;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
-import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleItem;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkSeriesBundleAssignmentRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkSeriesSchemaBundleRepository;
-import com.futuredyme.ServiceLayers.V2.Services.AbstractIntersectionService;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractBiIntersectionService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
@@ -24,11 +23,9 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 @Service
-public class WorkSeriesBundleAssignmentService extends AbstractIntersectionService<
-        Organization,
+public class WorkSeriesBundleAssignmentServiceBiBi extends AbstractBiIntersectionService<
+        WorkSeriesBundleAssignment, WorkSeriesBundleAssignmentDto, Organization,
         Long,
-        WorkSeriesBundleAssignment,
-        WorkSeriesBundleAssignmentDto,
         WorkSeriesSchemaBundle,
         Long> {
 
@@ -38,7 +35,7 @@ public class WorkSeriesBundleAssignmentService extends AbstractIntersectionServi
 
     private final WorkSeriesSchemaBundleRepository workSeriesSchemaBundleRepository;
 
-    public WorkSeriesBundleAssignmentService(WorkSeriesBundleAssignmentRepository workSeriesBundleAssignmentRepository, OrganizationRepository organizationRepository, WorkSeriesSchemaBundleRepository workSeriesSchemaBundleRepository) {
+    public WorkSeriesBundleAssignmentServiceBiBi(WorkSeriesBundleAssignmentRepository workSeriesBundleAssignmentRepository, OrganizationRepository organizationRepository, WorkSeriesSchemaBundleRepository workSeriesSchemaBundleRepository) {
         this.workSeriesBundleAssignmentRepository = workSeriesBundleAssignmentRepository;
         this.organizationRepository = organizationRepository;
         this.workSeriesSchemaBundleRepository = workSeriesSchemaBundleRepository;

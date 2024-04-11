@@ -8,7 +8,7 @@ import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.Repositories.CarouselOptionRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
-import com.futuredyme.ServiceLayers.V2.Services.AbstractIntersectionService;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractBiIntersectionService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
@@ -18,7 +18,7 @@ import java.util.function.BiFunction;
 import java.util.function.Predicate;
 
 @Service
-public class CarouselOptionService extends AbstractIntersectionService<Carousel, UUID, CarouselOption, CarouselOptionDto, WorkProjectSeriesSchema, UUID> {
+public class CarouselOptionServiceBiBi extends AbstractBiIntersectionService<CarouselOption, CarouselOptionDto, Carousel, UUID, WorkProjectSeriesSchema, UUID> {
 
     private final CarouselOptionRepository carouselOptionRepository;
 
@@ -26,7 +26,7 @@ public class CarouselOptionService extends AbstractIntersectionService<Carousel,
 
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
 
-    public CarouselOptionService(CarouselOptionRepository carouselOptionRepository, CarouselRepository carouselRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository) {
+    public CarouselOptionServiceBiBi(CarouselOptionRepository carouselOptionRepository, CarouselRepository carouselRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository) {
         this.carouselOptionRepository = carouselOptionRepository;
         this.carouselRepository = carouselRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;

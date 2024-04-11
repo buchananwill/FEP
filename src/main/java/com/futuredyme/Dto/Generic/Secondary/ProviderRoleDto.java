@@ -1,11 +1,14 @@
 package com.futuredyme.Dto.Generic.Secondary;
 
+import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
+import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import org.javatozod.GenerateZodSchema;
 
 /**
  * A type of Provider Role
+ * Dto for {@link ProviderRole}
  * */
 @GenerateZodSchema
 public record ProviderRoleDto(
@@ -14,8 +17,8 @@ public record ProviderRoleDto(
         String partyName,
         Long partyId,
         Long knowledgeDomainId,
-        String knowledgeDomainName
-) {
+        String knowledgeDomainName,
+        ProviderRoleTypeDto type) implements DtoWrapper<ProviderRole, ProviderRoleDto, Long> {
 
     public static ProviderRoleDto extract(ProviderRole providerRole) {
         Long providerId = providerRole.getId();
@@ -25,6 +28,7 @@ public record ProviderRoleDto(
         Long partyId = party.getId();
         Long knowledgeDomainId = providerRole.getKnowledgeDomain().getId();
         String knowledgeDomainName = providerRole.getKnowledgeDomain().getName();
+        ProviderRoleTypeDto providerRoleTypeDto = providerRole.getType().convertToDto();
 
         return new ProviderRoleDto(
                 providerRoleName,
@@ -32,9 +36,19 @@ public record ProviderRoleDto(
                 partyName,
                 partyId,
                 knowledgeDomainId,
-                knowledgeDomainName
+                knowledgeDomainName,
+                providerRoleTypeDto
         );
     }
 
 
+    @Override
+    public ProviderRoleDto unWrapDto() {
+        return this;
+    }
+
+    @Override
+    public Long getId() {
+        return id();
+    }
 }

@@ -5,9 +5,9 @@ import com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem;
 import com.futuredyme.Dto.Generic.Secondary.CarouselOrderItemDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
-import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForIntersections;
-import com.futuredyme.ServiceLayers.V2.Interfaces.IntersectionService;
-import com.futuredyme.ServiceLayers.V2.Services.Carousels.CarouselOrderItemService;
+import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForBiIntersections;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BiIntersectionService;
+import com.futuredyme.ServiceLayers.V2.Services.Carousels.CarouselOrderItemServiceBiBi;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,7 +17,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping(ApiV2.API_V_2 + "/carousels/orders/items")
-public class CarouselOrderItemController extends AbstractCrudControllerForIntersections<
+public class CarouselOrderItemController extends AbstractCrudControllerForBiIntersections<
         CarouselOrderItem, CarouselOrderItemDto, CarouselOrder,
         UUID,
         WorkProjectSeriesSchema,
@@ -25,9 +25,9 @@ public class CarouselOrderItemController extends AbstractCrudControllerForInters
 
     private static final Logger logger = LoggerFactory.getLogger(CarouselOrderItemController.class);
 
-    private final CarouselOrderItemService carouselOrderItemService;
+    private final CarouselOrderItemServiceBiBi carouselOrderItemService;
 
-    public CarouselOrderItemController(CarouselOrderItemService carouselOrderItemService) {
+    public CarouselOrderItemController(CarouselOrderItemServiceBiBi carouselOrderItemService) {
         this.carouselOrderItemService = carouselOrderItemService;
     }
 
@@ -37,7 +37,7 @@ public class CarouselOrderItemController extends AbstractCrudControllerForInters
     }
 
     @Override
-    protected IntersectionService<CarouselOrder, UUID, CarouselOrderItem, CarouselOrderItemDto, WorkProjectSeriesSchema, UUID> getIntersectionService() {
+    protected BiIntersectionService<CarouselOrderItem, CarouselOrderItemDto, CarouselOrder, UUID, WorkProjectSeriesSchema, UUID> getIntersectionService() {
         return carouselOrderItemService;
     }
 }

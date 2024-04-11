@@ -40,6 +40,14 @@ public abstract class AbstractCrudController<
         );
 
     }
+    // GET all, no pagination.
+    @GetMapping("/listAll")
+    public ResponseEntity<?> getAll() {
+        return processResponseWithNotFoundSadPath(
+                () -> ResponseEntity.ok(getBaseService().getDtoList())
+        );
+
+    }
 
     /**
      * Accepts request parameters.

@@ -5,7 +5,7 @@ import com.futuredyme.Dto.Generic.Primary.NewProviderRoleDto;
 import com.futuredyme.Dto.Generic.Secondary.ProviderRoleAvailabilityDto;
 import com.futuredyme.Dto.Generic.Secondary.ProviderRoleDto;
 import com.futuredyme.Dto.Generic.Secondary.ProviderRoleTypeWorkTaskTypeSuitabilityDto;
-import com.futuredyme.ServiceLayers.Services.Generic.ProviderRoleService;
+import com.futuredyme.ServiceLayers.Services.Generic.ProviderRoleServiceV1;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,12 +14,12 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/providers")
-public class ProviderRoleController {
+public class ProviderRoleControllerV1 {
     
-    private final ProviderRoleService providerRoleService;
+    private final ProviderRoleServiceV1 providerRoleService;
 
-    public ProviderRoleController(ProviderRoleService providerRoleService) {
-        this.providerRoleService = providerRoleService;
+    public ProviderRoleControllerV1(ProviderRoleServiceV1 providerRoleServiceV1) {
+        this.providerRoleService = providerRoleServiceV1;
     }
 
     @GetMapping(value = "/teachers")

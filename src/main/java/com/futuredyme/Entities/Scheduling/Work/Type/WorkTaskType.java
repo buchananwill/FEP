@@ -29,7 +29,7 @@ import java.util.*;
  * <strong>New WorkTaskTypes must therefore be immediately persisted, before adding to a graph or otherwise processing.</strong>
  * */
 @NamedEntityGraph(
-        name = WorkTaskType.WORK_TASK_TYPE,
+        name = WorkTaskType.CAMEL_CASE,
         attributeNodes = {
                 @NamedAttributeNode(value = "name"),
                 @NamedAttributeNode(value = "knowledgeDomain", subgraph = "knowledgeDomain.subgraph"),
@@ -81,7 +81,7 @@ public class WorkTaskType implements
         TypeFor<WorkTask, WorkTaskType, WorkTaskTypeDto>
 {
 
-    public static final String WORK_TASK_TYPE = "workTaskType";
+    public static final String CAMEL_CASE = "workTaskType";
     @Transient
     private final ClosureManager<WorkTaskType, WorkTaskTypeClosure> closureManager = new ClosureManager<>(this, WorkTaskTypeClosure::new);
 
