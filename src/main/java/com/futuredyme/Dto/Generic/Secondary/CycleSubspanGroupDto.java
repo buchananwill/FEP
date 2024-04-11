@@ -1,0 +1,59 @@
+package com.futuredyme.Dto.Generic.Secondary;
+
+import com.futuredyme.Entities.Time.CycleSubspanGroup;
+import com.futuredyme.Entities.Time.CycleSubspanJoin;
+
+import java.io.Serializable;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * DTO for {@link CycleSubspanGroup}
+ */
+public class CycleSubspanGroupDto implements Serializable {
+    private final List<CycleSubspanJoinDto> cycleSubspanJoins;
+    private final Long id;
+
+    public CycleSubspanGroupDto(Long id, List<CycleSubspanJoinDto> cycleSubspanJoins) {
+        this.cycleSubspanJoins = cycleSubspanJoins;
+        this.id = id;
+    }
+
+    public static CycleSubspanGroupDto extract(CycleSubspanGroup cycleSubspanGroup) {
+        return new CycleSubspanGroupDto(
+                cycleSubspanGroup.getId(), cycleSubspanGroup.getCycleSubspanJoins().stream().map(CycleSubspanJoin::convertToDto).toList()
+        );
+    }
+
+    public List<CycleSubspanJoinDto> getCycleSubspanJoins() {
+        return cycleSubspanJoins;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        CycleSubspanGroupDto entity = (CycleSubspanGroupDto) o;
+        return Objects.equals(this.cycleSubspanJoins, entity.cycleSubspanJoins) &&
+                Objects.equals(this.id, entity.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(cycleSubspanJoins, id);
+    }
+
+    @Override
+    public String toString() {
+        return getClass().getSimpleName() + "(" +
+                "cycleSubspanJoins = " + cycleSubspanJoins + ", " +
+                "id = " + id + ")";
+    }
+
+
+
+}

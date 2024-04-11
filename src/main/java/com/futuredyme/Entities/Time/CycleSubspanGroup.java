@@ -1,5 +1,8 @@
 package com.futuredyme.Entities.Time;
 
+import com.futuredyme.Dto.Generic.Secondary.CycleSubspanGroupDto;
+import com.futuredyme.Entities.Interfaces.CollectionEntity;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -20,12 +23,12 @@ import java.util.stream.Stream;
 @Entity
 @Table(name = "cycle_subspan_group")
 @Audited
-public class CycleSubspanGroup implements Comparable<CycleSubspanGroup> {
+public class CycleSubspanGroup implements Comparable<CycleSubspanGroup>, CollectionEntity<CycleSubspanGroup, Long, CycleSubspanJoin, CycleSubspan>, SelfSerializing<CycleSubspanGroup, CycleSubspanGroupDto, Long> {
     public static final String CYCLE_SUBSPAN_GROUP = "cycleSubspanGroup";
     @Column(name = "size", nullable = false)
     private Integer size;
     @OneToMany(cascade = {CascadeType.ALL}, fetch = FetchType.LAZY, mappedBy = "cycleSubspanGroup")
-    private Set<CycleSubspanJoin> cycleSubspanJoins = new HashSet<>();
+    private List<CycleSubspanJoin> cycleSubspanJoins = new ArrayList<>();
     @Id
     private Long id; // Generated from the constituent subspans at the moment of this object's instantiation.
 
@@ -47,7 +50,7 @@ public class CycleSubspanGroup implements Comparable<CycleSubspanGroup> {
     public CycleSubspanGroup() {
     }
 
-    public Set<CycleSubspanJoin> getCycleSubspanJoins() {
+    public List<CycleSubspanJoin> getCycleSubspanJoins() {
         return cycleSubspanJoins;
     }
 
@@ -153,5 +156,15 @@ public class CycleSubspanGroup implements Comparable<CycleSubspanGroup> {
 
     public Cycle getParentCycle() {
         return cycleSubspanJoins.stream().findFirst().orElseThrow().getCycleSubspan().getParentCycle();
+    }
+
+    @Override
+    public List<CycleSubspanJoin> getIntersectionItems() {
+        return getCycleSubspanJoins();
+    }
+
+    @Override
+    public CycleSubspanGroupDto convertToDto() {
+        return CycleSubspanGroupDto.extract(this);
     }
 }

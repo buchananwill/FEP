@@ -1,6 +1,8 @@
 package com.futuredyme.Entities.Time;
 
-import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
+import com.futuredyme.Dto.Generic.Secondary.CycleSubspanJoinDto;
+import com.futuredyme.Entities.Interfaces.ItemEntityRead;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
@@ -79,41 +81,32 @@ import java.util.Objects;
         @UniqueConstraint(name = "uc_cyclesubspanjoin", columnNames = {"cycle_subspan_id", "cycle_subspan_group_id"})
 })
 @Audited
-public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>, IntersectionEntityRead<CycleSubspanGroup, CycleSubspan> {
+public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>, ItemEntityRead<CycleSubspanGroup, Long, CycleSubspanJoin, CycleSubspan>, SelfSerializing<CycleSubspanJoin, CycleSubspanJoinDto, Long> {
     public static final String CYCLE_SUBSPAN_JOINS_GRAPH = "cycleSubspanJoinsGraph";
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    protected void setCycleSubspan(CycleSubspan cycleSubspan) {
-        this.cycleSubspan = cycleSubspan;
-    }
-
-    protected void setCycleSubspanGroup(CycleSubspanGroup cycleSubspanGroup) {
-        this.cycleSubspanGroup = cycleSubspanGroup;
-    }
-
+    public static final String CYCLE_SUBSPAN_JOIN_WITH_GROUPS_AND_SPANS_ID_ONLY = "CycleSubspanJoin.withGroupsAndSpansIdOnly";
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
     private Long id;
-
-    public static final String CYCLE_SUBSPAN_JOIN_WITH_GROUPS_AND_SPANS_ID_ONLY = "CycleSubspanJoin.withGroupsAndSpansIdOnly";
-
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
-    @JoinColumn(name = "cycle_subspan_id")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "cycle_subspan_id", nullable = false)
     private CycleSubspan cycleSubspan;
-
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
-    @JoinColumn(name = "cycle_subspan_group_id")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "cycle_subspan_group_id", nullable = false)
     private CycleSubspanGroup cycleSubspanGroup;
-
     /**
      * joinOrdinal is one-indexed. E.g. 1 of 2 is the first of a pair, and 2 of 2 is the last.
      * */
     @Column(name = "join_ordinal", nullable = false)
     private Integer joinOrdinal;
+
+    protected CycleSubspanJoin() {
+    }
+
+    public CycleSubspanJoin(CycleSubspan cycleSubspan, CycleSubspanGroup cycleSubspanGroup) {
+        this.cycleSubspan = cycleSubspan;
+        this.cycleSubspanGroup = cycleSubspanGroup;
+    }
 
     public Integer getJoinOrdinal() {
         return joinOrdinal;
@@ -127,12 +120,13 @@ public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>, Intersect
         return id;
     }
 
-    protected CycleSubspanJoin() {
+    public void setId(Long id) {
+        this.id = id;
     }
 
-    public CycleSubspanJoin(CycleSubspan cycleSubspan, CycleSubspanGroup cycleSubspanGroup) {
-        this.cycleSubspan = cycleSubspan;
-        this.cycleSubspanGroup = cycleSubspanGroup;
+    @Override
+    public int hashCode() {
+        return Objects.hash(cycleSubspan, cycleSubspanGroup);
     }
 
     @Override
@@ -143,24 +137,22 @@ public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>, Intersect
     }
 
     @Override
-    public int hashCode() {
-        return Objects.hash(cycleSubspan, cycleSubspanGroup);
+    public int compareTo(@NotNull CycleSubspanJoin o) {
+        if (o.equals(this)) return 0;
+        if (o.getCycleSubspanGroup().equals(this.cycleSubspanGroup)) return this.getCycleSubspan().compareTo(o.getCycleSubspan());
+        else return (this.cycleSubspanGroup.compareTo(o.getCycleSubspanGroup()));
     }
-
-    public CycleSubspan getCycleSubspan() {
-        return cycleSubspan;
-    }
-
 
     public CycleSubspanGroup getCycleSubspanGroup() {
         return cycleSubspanGroup;
     }
 
-    @Override
-    public int compareTo(@NotNull CycleSubspanJoin o) {
-        if (o.equals(this)) return 0;
-        if (o.getCycleSubspanGroup().equals(this.cycleSubspanGroup)) return this.getCycleSubspan().compareTo(o.getCycleSubspan());
-        else return (this.cycleSubspanGroup.compareTo(o.getCycleSubspanGroup()));
+    protected void setCycleSubspanGroup(CycleSubspanGroup cycleSubspanGroup) {
+        this.cycleSubspanGroup = cycleSubspanGroup;
+    }
+
+    public CycleSubspan getCycleSubspan() {
+        return cycleSubspan;
     }
 
     @Override
@@ -171,5 +163,10 @@ public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>, Intersect
     @Override
     public CycleSubspan getEntityB() {
         return getCycleSubspan();
+    }
+
+    @Override
+    public CycleSubspanJoinDto convertToDto() {
+        return CycleSubspanJoinDto.extract(this);
     }
 }

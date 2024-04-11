@@ -1,6 +1,10 @@
 package com.futuredyme.Entities.Time;
 
+import com.futuredyme.Dto.Generic.Secondary.CycleSubspanDto;
+import com.futuredyme.Dto.Generic.Secondary.TimeSpanDto;
+import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import org.hibernate.envers.Audited;
@@ -36,7 +40,7 @@ import java.util.Set;
 @Entity
 @Table(name = "cycle_subspan")
 @Audited
-public class CycleSubspan implements Comparable<CycleSubspan>, LongIdentifiable {
+public class CycleSubspan implements Comparable<CycleSubspan>, LongIdentifiable, SelfSerializing<CycleSubspan, CycleSubspanDto, Long>, EntityWithType<CycleSubspan, TimeSpan, TimeSpanDto> {
 
     public static final String GRAPH = "cycleSubspansAndTimeSpansAndParentCycle";
     @Basic
@@ -45,7 +49,7 @@ public class CycleSubspan implements Comparable<CycleSubspan>, LongIdentifiable 
     @ManyToOne (cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     @NotNull
     private TimeSpan timeSpan;
-    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cycle_id")
     private Cycle parentCycle;
     @Basic
@@ -160,5 +164,20 @@ public class CycleSubspan implements Comparable<CycleSubspan>, LongIdentifiable 
         if (singletonGroup == null)
                 singletonGroup = cycleSubspanJoins.stream().filter(cycleSubspanJoin -> cycleSubspanJoin.getCycleSubspanGroup().getSize()==1).findFirst().orElseThrow().getCycleSubspanGroup();
         return singletonGroup;
+    }
+
+    @Override
+    public CycleSubspanDto convertToDto() {
+        return CycleSubspanDto.extract(this);
+    }
+
+    @Override
+    public TimeSpan getType() {
+        return getTimeSpan();
+    }
+
+    @Override
+    public void setType(TimeSpan type) {
+        // BLANK AS CYCLESUBSPANS ARE CONSIDERED BOUND TO THEIR TIMESPAN
     }
 }

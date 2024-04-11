@@ -9,7 +9,7 @@ import com.futuredyme.Entities.Roles.Party.*;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Time.CycleSubspan;
-import com.futuredyme.Entities.Time.CycleSubspanRepository;
+import com.futuredyme.ServiceLayers.Repositories.CycleSubspanRepository;
 import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
 import com.futuredyme.Dto.Generic.Primary.NewProviderRoleDto;
 import com.futuredyme.Dto.Generic.Secondary.ProviderRoleDto;

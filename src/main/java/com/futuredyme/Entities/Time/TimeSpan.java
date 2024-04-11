@@ -1,5 +1,7 @@
 package com.futuredyme.Entities.Time;
 
+import com.futuredyme.Dto.Generic.Secondary.TimeSpanDto;
+import com.futuredyme.Entities.Interfaces.TypeFor;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
@@ -22,7 +24,7 @@ import java.util.Objects;
         @UniqueConstraint(name = "uc_timespan_start_time_id", columnNames = {"start_time_division_id", "end_time_division_id"})
 })
 @Audited
-public class TimeSpan implements Comparable<TimeSpan> {
+public class TimeSpan implements Comparable<TimeSpan>, TypeFor<CycleSubspan, TimeSpan, TimeSpanDto> {
 
     @GeneratedValue
     @Id
@@ -43,6 +45,10 @@ public class TimeSpan implements Comparable<TimeSpan> {
         this.startTimeDivision = TimeDivision.Factory.getTimeDivision(startTimeDivision);
         this.endTimeDivision = TimeDivision.Factory.getTimeDivision(endTimeDivision);
     }
+
+    @Column(name = "name")
+    private String name;
+
 
     public TimeSpan() {
     }
@@ -121,5 +127,32 @@ public class TimeSpan implements Comparable<TimeSpan> {
 
     public void setCycleSubspans(Collection<CycleSubspan> cycleSubspan) {
         this.cycleSubspans = cycleSubspan;
+    }
+
+    @Override
+    public String getName() {
+        return name;
+    }
+
+    @Override
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    @Override
+    public TimeSpanDto convertToDto() {
+        return new TimeSpanDto(
+                getId(),
+                getStartTimeDivision().getId(),
+                getStartTimeDivision().getInstant(),
+                getEndTimeDivision().getId(),
+                getEndTimeDivision().getInstant(),
+                getName()
+        );
+    }
+
+    @Override
+    public Collection<CycleSubspan> getEntities() {
+        return null;
     }
 }

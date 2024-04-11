@@ -2,7 +2,7 @@ package com.futuredyme.ServiceLayers.Services.Generic;
 
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.Time.CycleSubspan;
-import com.futuredyme.Entities.Time.CycleSubspanRepository;
+import com.futuredyme.ServiceLayers.Repositories.CycleSubspanRepository;
 import com.futuredyme.Dto.Generic.Primary.CycleDto;
 import com.futuredyme.Dto.Generic.Secondary.CycleSubspanDto;
 import org.springframework.stereotype.Service;

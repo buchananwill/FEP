@@ -1,5 +1,6 @@
-package com.futuredyme.Entities.Time;
+package com.futuredyme.ServiceLayers.Repositories;
 
+import com.futuredyme.Entities.Time.CycleSubspanJoin;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;

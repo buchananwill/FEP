@@ -3,12 +3,12 @@ package com.futuredyme.Entities.Interfaces;
 import java.util.List;
 
 public interface CollectionEntity<
-        C extends CollectionEntity<C,U, I, E>,
-        U,
-        I extends ItemEntityRead<C, U, I, E>,
-        E
+        CollectionE extends CollectionEntity<CollectionE, IdClass, Item, EntityReferencedByItem>,
+        IdClass,
+        Item extends ItemEntityRead<CollectionE, IdClass, Item, EntityReferencedByItem>,
+        EntityReferencedByItem
         >
-        extends Identifiable<U> {
+        extends Identifiable<IdClass> {
 
-    List<I> getIntersectionItems();
+    List<Item> getIntersectionItems();
 }
