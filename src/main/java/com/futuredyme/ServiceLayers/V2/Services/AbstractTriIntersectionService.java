@@ -12,6 +12,7 @@ import com.futuredyme.ServiceLayers.V2.Interfaces.TriIntersectionService;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
 import java.util.List;
@@ -66,10 +67,12 @@ public abstract class AbstractTriIntersectionService<
         Map<LayerIdClass, Layer> layerIdClassLayerMap = MappingFunctions.mapIdsToEntities(getLayerRepository().findAllById(layerIdList.keySet()));
         Map<Layer, List<W>> layerToListMap = MappingFunctions.joinMapsOnCommonKey(layerIdList, layerIdClassLayerMap);
 
+        List<W> list = layerToListMap.entrySet().stream().map(layerMapper).flatMap(Collection::stream).toList();
         getRepository().flush();
-        return layerToListMap.entrySet().stream().map(layerMapper).flatMap(Collection::stream).toList();
+        return list;
     }
 
+    @Transactional
     @Override
     public List<W> updateEntitiesFromDtoList(List<W> ws) {
         Function<Map.Entry<Layer, List<W>>, List<W>> layerMapper = entry -> {

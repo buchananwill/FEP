@@ -2,6 +2,7 @@ package com.futuredyme.Sandbox.JuddGenerators;
 
 
 import com.futuredyme.EducationScheduling.BuildManager.CourseCache;
+import com.futuredyme.Entities.Party.Person.PersonNameJoin;
 import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
@@ -60,7 +61,10 @@ public class JuddTeachersGenerator {
             List<DepartmentInitContainer> juddPresetDepartments = this.getJuddPresetDepartments(courseCache, session);
             Organization juddFaculty = new Organization(PartyAndRoleTypes.FACULTY_GROUP_NAME, this.division);
 
+
             juddPresetDepartments.forEach(departmentInitContainer -> {
+
+                persistEntityList(session, departmentInitContainer.getTeachers().stream().map(Person::getPersonNameJoins).flatMap(Collection::stream).map(PersonNameJoin::getPersonName).toList());
                 persistEntityList(session, departmentInitContainer.getTeachers());
                 persistEntityList(session, departmentInitContainer.getEmploymentRelationships());
                 persistEntityList(session, departmentInitContainer.getPartyRoles());

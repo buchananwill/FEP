@@ -7,6 +7,7 @@ import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrder;
 import com.futuredyme.Entities.Party.Graph.PartyNode;
 import com.futuredyme.Entities.Closures.Closure;
+import com.futuredyme.Entities.Party.Person.PersonNameJoin;
 import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
@@ -300,6 +301,7 @@ public class JuddStudentsGenerator {
             studentPersons.add(person);
             personCounter++;
         }
+        persistEntityList(openSession, studentPersons.stream().map(Person::getPersonNameJoins).flatMap(Collection::stream).map(PersonNameJoin::getPersonName).toList());
         persistEntityList(openSession, studentPersons);
 
         studentPersons.forEach(this::addStudentToCohort);

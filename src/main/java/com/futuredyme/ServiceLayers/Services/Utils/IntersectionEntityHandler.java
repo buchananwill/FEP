@@ -78,7 +78,7 @@ public class IntersectionEntityHandler<
             patchingFunction.accept(cellEntity, idToDtoMap.get(cellEntity.getId()));
         }
         List<W> updatedDtoList = convertCellEntityListToDtoList(allById);
-        cellEntityLongJpaRepository.flush();
+
         List<W> allPatchedDtoList = new ArrayList<>(updatedDtoList);
         allPatchedDtoList.addAll(newEntitiesFromDtoList);
         return allPatchedDtoList;
@@ -95,7 +95,7 @@ public class IntersectionEntityHandler<
         for (U rowId : rowIdList) {
             RowEntity rowEntity = uRowEntityMap.get(rowId);
             List<CellEntity> cellEntityList = Optional.ofNullable(map.get(rowEntity)).orElse(new ArrayList<>());
-
+            cellEntityList.sort(Comparator.comparingInt(cell -> columnIdList.indexOf(cell.getEntityB().getId())));
             List<W> dtoList = new ArrayList<>();
 
             int nextCellIndex = 0;

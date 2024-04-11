@@ -4,6 +4,7 @@ import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -18,10 +19,13 @@ public interface BaseService<
     Entity getEntityById(IdClass id);
     List<Dto> getDtosFromIdList(List<IdClass> idList);
 
+    @Transactional
     Dto createEntity(Dto entityDto);
 
+    @Transactional
     Dto putEntity(IdClass id, Dto dto);
 
+    @Transactional
     void deleteEntity(IdClass id);
 
     Page<Dto> getDtoPage(Pageable pageable);

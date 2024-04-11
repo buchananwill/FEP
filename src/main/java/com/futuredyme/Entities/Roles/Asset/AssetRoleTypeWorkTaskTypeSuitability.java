@@ -17,7 +17,9 @@ import java.util.Objects;
  * Describes the suitability of a given asset to perform a given role type within a given task type.
  * */
 @Entity
-@Table(name = "asset_role_work_task_suitability")
+@Table(name = "asset_role_work_task_suitability", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_asset_role_type_work_task_type_suitability", columnNames = {"asset_role_type_id", "work_task_type_id", "asset_id"})
+})
 @Audited
 public class AssetRoleTypeWorkTaskTypeSuitability implements
         SelfSerializing<AssetRoleTypeWorkTaskTypeSuitability, AssetRoleWorkTaskSuitabilityDto, Long>,
