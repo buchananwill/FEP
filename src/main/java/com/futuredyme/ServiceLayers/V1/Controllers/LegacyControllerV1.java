@@ -23,7 +23,7 @@ import static com.futuredyme.AcademicServer.UPDATE_ACADEMIC;
 @org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api/academic")
 @Profile(UPDATE_ACADEMIC)
-public class RestController {
+public class LegacyControllerV1 {
 
 
     private final StudentService studentService;
@@ -32,7 +32,7 @@ public class RestController {
     private final CycleMetricsService cycleMetricsService;
 
 
-    public RestController(StudentService studentService, ScheduleService scheduleService, ElectiveService electiveService, CycleMetricsService cycleMetricsService) {
+    public LegacyControllerV1(StudentService studentService, ScheduleService scheduleService, ElectiveService electiveService, CycleMetricsService cycleMetricsService) {
         this.studentService = studentService;
         this.scheduleService = scheduleService;
         this.electiveService = electiveService;

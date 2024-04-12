@@ -41,6 +41,15 @@ public abstract class AbstractCrudControllerWithType<
         }
     }
 
+    // GET all, no pagination.
+    @GetMapping("/types/listAll")
+    public ResponseEntity<?> getAll() {
+        return processResponseWithNotFoundSadPath(
+                () -> ResponseEntity.ok(getBaseService().getDtoList())
+        );
+
+    }
+
     // POST a new type
     @PostMapping("/types/create")
     public ResponseEntity<?> createEntityType(@RequestBody DtoForType entityTypeDto) {
