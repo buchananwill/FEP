@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.Time;
 
-import com.futuredyme.Dto.Generic.Secondary.CycleSubspanLeanDto;
+import com.futuredyme.Dto.CycleSubspanDto;
 import com.futuredyme.Dto.Generic.Secondary.TimeSpanDto;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;

@@ -26,11 +26,10 @@ import java.util.stream.Collectors;
 @Service
 public class CarouselGroupService extends AbstractCollectionBatchService<
         CarouselGroup,
-        UUID,
+        CarouselGroupDto, UUID,
         CarouselGroupOption,
         WorkProjectSeriesSchema,
-        UUID,
-        CarouselGroupDto
+        UUID
         > {
 
     private final CarouselGroupRepository carouselGroupRepository;

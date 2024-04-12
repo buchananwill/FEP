@@ -1,6 +1,7 @@
-package com.futuredyme.Entities.Time;
+package com.futuredyme.Dto;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Entities.Time.TimeDivision;
 
 import java.io.Serializable;
 import java.time.LocalTime;

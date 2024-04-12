@@ -25,11 +25,10 @@ import java.util.function.Function;
 @Service
 public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchService<
         WorkProjectSeriesSchema,
-        UUID,
+        WorkProjectSeriesSchemaDto, UUID,
         DeliveryAllocation,
         WorkTaskType,
-        Long,
-        WorkProjectSeriesSchemaDto
+        Long
         > {
 
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;

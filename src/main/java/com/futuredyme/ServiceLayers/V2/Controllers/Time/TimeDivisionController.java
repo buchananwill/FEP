@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Time;
 
 import com.futuredyme.Entities.Time.TimeDivision;
-import com.futuredyme.Entities.Time.TimeDivisionDto;
+import com.futuredyme.Dto.TimeDivisionDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudBatchController;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;

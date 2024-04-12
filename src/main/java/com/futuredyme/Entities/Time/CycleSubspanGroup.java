@@ -23,7 +23,10 @@ import java.util.stream.Stream;
 @Entity
 @Table(name = "cycle_subspan_group")
 @Audited
-public class CycleSubspanGroup implements Comparable<CycleSubspanGroup>, CollectionEntity<CycleSubspanGroup, Long, CycleSubspanJoin, CycleSubspan>, SelfSerializing<CycleSubspanGroup, CycleSubspanGroupDto, Long> {
+public class CycleSubspanGroup implements
+        Comparable<CycleSubspanGroup>,
+        CollectionEntity<CycleSubspanGroup, Long, CycleSubspanJoin, CycleSubspan>,
+        SelfSerializing<CycleSubspanGroup, CycleSubspanGroupDto, Long> {
     public static final String CYCLE_SUBSPAN_GROUP = "cycleSubspanGroup";
     @Column(name = "size", nullable = false)
     private Integer size;

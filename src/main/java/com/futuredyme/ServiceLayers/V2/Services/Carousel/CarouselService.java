@@ -26,11 +26,11 @@ import java.util.function.Function;
 @Service
 public class CarouselService extends AbstractCollectionBatchService<
         Carousel,
-        UUID,
+        CarouselDto, UUID,
         CarouselOption,
         WorkProjectSeriesSchema,
-        UUID,
-        CarouselDto> {
+        UUID
+        > {
 
     @Override
     protected JpaSpecificationExecutor<Carousel> getSpecificationExecutor() {

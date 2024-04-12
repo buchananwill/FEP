@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Time;
 
+import com.futuredyme.Dto.TimeDivisionDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -25,7 +26,7 @@ import java.util.TreeMap;
         }
 )
 @Audited
-public class TimeDivision implements Comparable<TimeDivision>, SelfSerializing<TimeDivision,TimeDivisionDto, Long> {
+public class TimeDivision implements Comparable<TimeDivision>, SelfSerializing<TimeDivision, TimeDivisionDto, Long> {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

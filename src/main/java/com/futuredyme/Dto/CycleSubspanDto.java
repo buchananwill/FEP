@@ -1,7 +1,8 @@
-package com.futuredyme.Entities.Time;
+package com.futuredyme.Dto;
 
 import com.futuredyme.Dto.Generic.Secondary.TimeSpanDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Entities.Time.CycleSubspan;
 import jakarta.validation.constraints.NotNull;
 import org.javatozod.GenerateZodSchema;
 

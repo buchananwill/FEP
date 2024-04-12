@@ -4,7 +4,7 @@ import com.futuredyme.Dto.Generic.Secondary.TimeSpanDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.Time.CycleSubspan;
-import com.futuredyme.Entities.Time.CycleSubspanDto;
+import com.futuredyme.Dto.CycleSubspanDto;
 import com.futuredyme.Entities.Time.TimeSpan;
 import com.futuredyme.ServiceLayers.Repositories.CycleRepository;
 import com.futuredyme.ServiceLayers.Repositories.CycleSubspanRepository;

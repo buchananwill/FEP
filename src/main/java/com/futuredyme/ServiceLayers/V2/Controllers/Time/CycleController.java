@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Time;
 
 import com.futuredyme.Entities.Time.Cycle;
-import com.futuredyme.Entities.Time.CycleDto;
+import com.futuredyme.Dto.CycleDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudController;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;

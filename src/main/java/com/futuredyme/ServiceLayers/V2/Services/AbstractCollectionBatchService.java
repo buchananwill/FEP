@@ -13,18 +13,16 @@ import java.util.stream.Collectors;
 
 public abstract class AbstractCollectionBatchService<
         CollectionE extends CollectionEntity<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem> & SelfSerializing<CollectionE, DtoForCollection, CollectionIdType>,
-        CollectionIdType,
+        DtoForCollection extends DtoWrapper<CollectionE, DtoForCollection, CollectionIdType> & CollectionDto<ReferencedIdType>, CollectionIdType,
         ItemEntity extends ItemEntityRead<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem> & LongIdentifiable & IntersectionEntityRead<CollectionE, EntityReferencedByItem>,
         EntityReferencedByItem extends Identifiable<ReferencedIdType>,
-        ReferencedIdType,
-        DtoForCollection extends DtoWrapper<CollectionE, DtoForCollection, CollectionIdType> & CollectionDto<ReferencedIdType>
+        ReferencedIdType
         > extends AbstractCollectionService<
         CollectionE,
-        CollectionIdType,
+        DtoForCollection, CollectionIdType,
         ItemEntity,
         EntityReferencedByItem,
-        ReferencedIdType,
-        DtoForCollection
+        ReferencedIdType
         > implements CollectionBatchService<CollectionE,
         CollectionIdType,
         ItemEntity,

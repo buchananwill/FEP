@@ -1,0 +1,8 @@
+package com.futuredyme.ServiceLayers.Repositories;
+
+import com.futuredyme.Entities.Time.CycleSubspanGroup;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+
+public interface CycleSubspanGroupRepository extends JpaRepository<CycleSubspanGroup, Long>, JpaSpecificationExecutor<CycleSubspanGroup> {
+}

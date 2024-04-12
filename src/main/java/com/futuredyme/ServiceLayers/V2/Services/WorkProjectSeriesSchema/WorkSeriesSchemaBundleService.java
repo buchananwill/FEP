@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
 
 @Service
 public class WorkSeriesSchemaBundleService extends AbstractCollectionBatchService<
-        WorkSeriesSchemaBundle, Long, WorkSeriesBundleItem, WorkProjectSeriesSchema, UUID, WorkSeriesSchemaBundleLeanDto> {
+        WorkSeriesSchemaBundle, WorkSeriesSchemaBundleLeanDto, Long, WorkSeriesBundleItem, WorkProjectSeriesSchema, UUID> {
     private final WorkSeriesSchemaBundleRepository workSeriesSchemaBundleRepository;
 
     private final WorkSeriesBundleItemRepository workSeriesBundleItemRepository;

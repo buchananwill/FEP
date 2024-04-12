@@ -1,5 +1,7 @@
 package com.futuredyme.Dto.Generic.Secondary;
 
+import com.futuredyme.Dto.Interfaces.CollectionDto;
+import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Entities.Time.CycleSubspanJoin;
 
@@ -10,7 +12,7 @@ import java.util.Objects;
 /**
  * DTO for {@link CycleSubspanGroup}
  */
-public class CycleSubspanGroupDto implements Serializable {
+public class CycleSubspanGroupDto implements Serializable, DtoWrapper<CycleSubspanGroup, CycleSubspanGroupDto, Long>, CollectionDto<Long> {
     private final List<CycleSubspanJoinDto> cycleSubspanJoins;
     private final Long id;
 
@@ -55,5 +57,13 @@ public class CycleSubspanGroupDto implements Serializable {
     }
 
 
+    @Override
+    public CycleSubspanGroupDto unWrapDto() {
+        return this;
+    }
 
+    @Override
+    public List<Long> getElementIdList() {
+        return cycleSubspanJoins.stream().map(CycleSubspanJoinDto::getCycleSubspanId).toList();
+    }
 }
