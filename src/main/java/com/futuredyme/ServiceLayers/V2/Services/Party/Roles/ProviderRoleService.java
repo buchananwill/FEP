@@ -58,7 +58,7 @@ public class ProviderRoleService extends AbstractBaseWithTypeService<
         Long typeId = providerRole.getType().getId();
         Long typeIdFromDto = providerRoleDto.type().getId();
         if (!typeId.equals(typeIdFromDto)) {
-            ProviderRoleType providerRoleType = providerRoleTypeService.getOrCreateType(providerRoleDto.type());
+            ProviderRoleType providerRoleType = providerRoleTypeService.getOrCreateEntity(providerRoleDto.type());
             providerRole.setType(providerRoleType);
         }
         return providerRole;

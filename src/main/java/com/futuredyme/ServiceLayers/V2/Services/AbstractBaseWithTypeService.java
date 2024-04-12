@@ -11,7 +11,6 @@ import com.futuredyme.ServiceLayers.V2.Interfaces.BaseWithTypeService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 import java.util.List;
 import java.util.function.BiFunction;
@@ -38,14 +37,9 @@ public abstract class AbstractBaseWithTypeService<
         Function<Dto, DtoForType> typeIdFromDtoExtractor = getTypeDtoFromDtoExtractor();
         return (dto) -> {
             DtoForType dtoForType = typeIdFromDtoExtractor.apply(dto);
-            TypeForEntity typeFoundOrMade = getTypeService().getOrCreateType(dtoForType);
+            TypeForEntity typeFoundOrMade = getTypeService().getOrCreateEntity(dtoForType);
             return getCreateEntityWithTypeAndDtoFunction().apply(typeFoundOrMade, dto);
         };
-    }
-
-    @Override
-    protected Function<Dto, Entity> getEntityCreateAndSaveFunction() {
-        return getEntityCreationFunction().andThen(getRepository()::save);
     }
 
 

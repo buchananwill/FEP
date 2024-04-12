@@ -21,13 +21,6 @@ public class InteractionValidationService extends AbstractBaseService<Interactio
     }
 
     @Override
-    protected Function<InteractionBasedValidationDto, InteractionBasedValidation> getEntityCreateAndSaveFunction() {
-        return (interactionBasedValidationDto -> interactionBasedValidationRepository.save(
-                getEntityCreationFunction().apply(interactionBasedValidationDto)
-        ));
-    }
-
-    @Override
     protected Function<InteractionBasedValidationDto, InteractionBasedValidation> getEntityCreationFunction() {
         return interactionBasedValidationDto -> new InteractionBasedValidation(interactionBasedValidationDto.getName());
     }

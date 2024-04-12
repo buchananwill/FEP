@@ -20,15 +20,6 @@ public class AssetTypeService extends AbstractTypeService<Asset, AssetType, Asse
         this.assetTypeRepository = assetTypeRepository;
     }
 
-    @Override
-    public AssetType getOrCreateType(AssetTypeDto dto) {
-        return assetTypeRepository.findById(dto.getId()).orElseGet(() -> getEntityCreateAndSaveFunction().apply(dto));
-    }
-
-    @Override
-    protected Function<AssetTypeDto, AssetType> getEntityCreateAndSaveFunction() {
-        return (assetTypeDto) -> assetTypeRepository.save(getEntityCreationFunction().apply(assetTypeDto));
-    }
 
     @Override
     protected Function<AssetTypeDto, AssetType> getEntityCreationFunction() {

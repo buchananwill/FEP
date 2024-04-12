@@ -18,7 +18,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Spliterator;
 import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -63,7 +62,7 @@ public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchServi
     @Override
     protected Function<WorkProjectSeriesSchemaDto, WorkProjectSeriesSchema> getEntityCreationWithoutItemsFunction() {
         return (workProjectSeriesSchemaDto -> {
-            WorkTaskType orCreateType = workTaskTypeService.getOrCreateType(workProjectSeriesSchemaDto.workTaskType());
+            WorkTaskType orCreateType = workTaskTypeService.getOrCreateEntity(workProjectSeriesSchemaDto.workTaskType());
             return new WorkProjectSeriesSchema(orCreateType);
         });
     }

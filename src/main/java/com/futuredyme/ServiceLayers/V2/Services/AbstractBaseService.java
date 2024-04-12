@@ -20,7 +20,9 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
         Dto extends DtoWrapper<Entity, Dto, IdClass>,
         IdClass> implements BaseService<Entity, Dto, IdClass> {
 
-    protected abstract Function<Dto, Entity> getEntityCreateAndSaveFunction();
+    protected Function<Dto, Entity> getEntityCreateAndSaveFunction() {
+        return getEntityCreationFunction().andThen(getRepository()::save);
+    };
     protected abstract Function<Dto, Entity> getEntityCreationFunction();
 
     protected abstract PatchFromDto<Entity, Dto> getPuttingFunction();

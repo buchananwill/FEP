@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.Time;
 
-import com.futuredyme.Dto.Generic.Secondary.CycleSubspanDto;
+import com.futuredyme.Dto.Generic.Secondary.CycleSubspanLeanDto;
 import com.futuredyme.Dto.Generic.Secondary.TimeSpanDto;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
@@ -54,7 +54,7 @@ public class CycleSubspan implements Comparable<CycleSubspan>, LongIdentifiable,
     private Cycle parentCycle;
     @Basic
     private String description;
-    @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY, mappedBy = "cycleSubspan")
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "cycleSubspan")
     private Set<CycleSubspanJoin> cycleSubspanJoins = new HashSet<>();
     @Transient
     private CycleSubspanGroup singletonGroup = null;
@@ -68,6 +68,8 @@ public class CycleSubspan implements Comparable<CycleSubspan>, LongIdentifiable,
         this.setDescription(description);
         this.id = (long) (Objects.hash(timeSpan, zeroIndexedDayNumber, parentCycle));
     }
+
+
 
     public CycleSubspan() {
     }

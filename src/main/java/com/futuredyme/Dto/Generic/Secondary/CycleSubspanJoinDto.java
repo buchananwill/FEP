@@ -11,10 +11,10 @@ import java.util.Objects;
  */
 public class CycleSubspanJoinDto implements Serializable, DtoWrapper<CycleSubspanJoin, CycleSubspanJoinDto, Long> {
     private final Long id;
-    private final CycleSubspanDto cycleSubspan;
+    private final CycleSubspanLeanDto cycleSubspan;
     private final Integer joinOrdinal;
 
-    public CycleSubspanJoinDto(Long id, CycleSubspanDto cycleSubspan, Integer joinOrdinal) {
+    public CycleSubspanJoinDto(Long id, CycleSubspanLeanDto cycleSubspan, Integer joinOrdinal) {
         this.id = id;
         this.cycleSubspan = cycleSubspan;
         this.joinOrdinal = joinOrdinal;
@@ -32,7 +32,7 @@ public class CycleSubspanJoinDto implements Serializable, DtoWrapper<CycleSubspa
         return id;
     }
 
-    public CycleSubspanDto getCycleSubspan() {
+    public CycleSubspanLeanDto getCycleSubspan() {
         return cycleSubspan;
     }
 

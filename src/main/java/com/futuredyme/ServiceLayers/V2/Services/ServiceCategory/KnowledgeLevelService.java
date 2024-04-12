@@ -26,12 +26,6 @@ public class KnowledgeLevelService extends AbstractBaseService<KnowledgeLevel, K
     }
 
     @Override
-    protected Function<KnowledgeLevelDto, KnowledgeLevel> getEntityCreateAndSaveFunction() {
-        return (knowledgeLevelDto -> knowledgeLevelRepository.save(getEntityCreationFunction().apply(knowledgeLevelDto)));
-        
-    }
-
-    @Override
     protected Function<KnowledgeLevelDto, KnowledgeLevel> getEntityCreationFunction() {
         return (knowledgeLevelDto -> {
             Long serviceCategoryId = knowledgeLevelDto.getServiceCategoryId();

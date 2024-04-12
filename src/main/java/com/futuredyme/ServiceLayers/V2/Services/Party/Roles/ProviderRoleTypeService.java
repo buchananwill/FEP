@@ -20,10 +20,6 @@ public class ProviderRoleTypeService extends AbstractTypeService<ProviderRole, P
         this.providerRoleTypeRepository = providerRoleTypeRepository;
     }
 
-    @Override
-    public ProviderRoleType getOrCreateType(ProviderRoleTypeDto dto) {
-        return providerRoleTypeRepository.findByName(dto.getName()).orElseGet(() -> getEntityCreateAndSaveFunction().apply(dto));
-    }
 
     @Override
     protected Function<ProviderRoleTypeDto, ProviderRoleType> getEntityCreateAndSaveFunction() {

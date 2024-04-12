@@ -69,7 +69,7 @@ public class OrganizationService extends AbstractBaseWithTypeService<
     @Override
     protected PatchFromDto<Organization, OrganizationDto> getPuttingFunction() {
         return (organization, organizationDto) -> {
-            OrganizationType organizationType = getTypeService().getOrCreateType(organizationDto.getType());
+            OrganizationType organizationType = getTypeService().getOrCreateEntity(organizationDto.getType());
             organization.setName(organizationDto.getName());
             organization.setType(organizationType);
             return organization;

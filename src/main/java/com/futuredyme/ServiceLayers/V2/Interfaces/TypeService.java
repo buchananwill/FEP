@@ -12,7 +12,7 @@ public interface TypeService<
         > extends BaseService<TypeForE, DtoForType, Long>
 {
     @Transactional
-    TypeForE getOrCreateType(DtoForType dto);
+    TypeForE getOrCreateEntity(DtoForType dto);
 
 
 }

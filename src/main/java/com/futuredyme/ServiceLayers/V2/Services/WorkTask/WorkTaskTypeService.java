@@ -45,18 +45,6 @@ public class WorkTaskTypeService extends AbstractTypeService<
         nameSearchHandler = new NameSearchHandler<>(workTaskTypeRepository);
     }
 
-    @Override
-    public WorkTaskType getOrCreateType(WorkTaskTypeDto dto) {
-        Optional<WorkTaskType> byId = workTaskTypeRepository.findById(dto.getId());
-        return byId.orElseGet(() -> getEntityCreateAndSaveFunction().apply(dto));
-    }
-
-    @Override
-    protected Function<WorkTaskTypeDto, WorkTaskType> getEntityCreateAndSaveFunction() {
-        return dto -> workTaskTypeRepository.save(
-                getEntityCreationFunction().apply(dto)
-        );
-    }
 
     @Override
     protected Function<WorkTaskTypeDto, WorkTaskType> getEntityCreationFunction() {

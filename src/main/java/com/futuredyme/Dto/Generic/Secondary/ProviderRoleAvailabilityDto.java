@@ -14,7 +14,7 @@ import java.io.Serializable;
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 @GenerateZodSchema
-public record ProviderRoleAvailabilityDto(Long id, Long providerRoleId, CycleSubspanDto cycleSubspanDto,
+public record ProviderRoleAvailabilityDto(Long id, Long providerRoleId, CycleSubspanLeanDto cycleSubspanDto,
                                           Integer availabilityCode) implements
         Serializable,
         DtoWrapper<ProviderRoleAvailability, ProviderRoleAvailabilityDto, Long>,
@@ -34,7 +34,7 @@ public record ProviderRoleAvailabilityDto(Long id, Long providerRoleId, CycleSub
         return new ProviderRoleAvailabilityDto(
                 providerRoleAvailability.getId(),
                 providerRoleAvailability.getProviderRole().getId(),
-                CycleSubspanDto.extract(providerRoleAvailability.getCycleSubspan()),
+                CycleSubspanLeanDto.extract(providerRoleAvailability.getCycleSubspan()),
                 providerRoleAvailability.getAvailabilityCode().ordinal()
                 );
     }

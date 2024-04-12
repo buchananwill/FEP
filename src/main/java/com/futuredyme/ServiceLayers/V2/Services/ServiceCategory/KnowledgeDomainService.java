@@ -25,11 +25,6 @@ public class KnowledgeDomainService extends AbstractBaseService<KnowledgeDomain,
         this.serviceCategoryService = serviceCategoryService;
     }
 
-    @Override
-    protected Function<KnowledgeDomainDto, KnowledgeDomain> getEntityCreateAndSaveFunction() {
-        return (knowledgeDomainDto -> knowledgeDomainRepository.save(getEntityCreationFunction().apply(knowledgeDomainDto)));
-
-    }
 
     @Override
     protected Function<KnowledgeDomainDto, KnowledgeDomain> getEntityCreationFunction() {

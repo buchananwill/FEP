@@ -34,12 +34,6 @@ public abstract class AbstractIntersectionService<
         return new AtomicLong(TRANSIENT_ID_OFFSET);
     }
 
-    @Override
-    protected Function<W, CellEntity> getEntityCreateAndSaveFunction() {
-        return dto -> getRepository().save(getEntityCreationFunction().apply(dto));
-    }
-
-
 
     protected abstract JpaRepository<RowEntity, RowIdClass> getRowEntityUJpaRepository();
 
