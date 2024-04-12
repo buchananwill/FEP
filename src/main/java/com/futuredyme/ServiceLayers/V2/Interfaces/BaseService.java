@@ -33,4 +33,6 @@ public interface BaseService<
 
     @Transactional
     Entity getOrCreateEntity(Dto dto);
+
+    List<Dto> getDtosFromExampleList(List<Dto> exampleList);
 }

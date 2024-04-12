@@ -7,7 +7,7 @@ import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleAssignme
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForBiIntersections;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BiIntersectionService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSeriesBundleAssignmentServiceBiBi;
+import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSeriesBundleAssignmentService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -27,9 +27,9 @@ public class WorkSeriesBundleAssignmentController extends AbstractCrudController
 
     private static final Logger logger = LoggerFactory.getLogger(WorkSeriesBundleAssignmentController.class);
 
-    private final WorkSeriesBundleAssignmentServiceBiBi workSeriesBundleAssignmentService;
+    private final WorkSeriesBundleAssignmentService workSeriesBundleAssignmentService;
 
-    public WorkSeriesBundleAssignmentController(WorkSeriesBundleAssignmentServiceBiBi workSeriesBundleAssignmentService) {
+    public WorkSeriesBundleAssignmentController(WorkSeriesBundleAssignmentService workSeriesBundleAssignmentService) {
         this.workSeriesBundleAssignmentService = workSeriesBundleAssignmentService;
     }
 
@@ -43,12 +43,6 @@ public class WorkSeriesBundleAssignmentController extends AbstractCrudController
         return workSeriesBundleAssignmentService;
     }
 
-    @GetMapping("/byOrganizationType/{organizationType}")
-    public ResponseEntity<?> getAssignmentsByOrganizationType(@PathVariable Long organizationType) {
-        return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(workSeriesBundleAssignmentService.getAssignmentsByOrgTypeId(organizationType))
-        );
-    }
 
     @PostMapping("/byLongLongTupleList")
     public ResponseEntity<?> postAssignmentsByLongLongTupleList(@RequestBody List<LongLongTuple> assigmentList) {

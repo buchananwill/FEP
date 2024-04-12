@@ -5,6 +5,7 @@ import com.futuredyme.Entities.Physical.Asset.Asset;
 import com.futuredyme.Entities.Physical.Asset.AssetType;
 import com.futuredyme.Entities.Physical.Asset.AssetTypeRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractTypeService;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
@@ -34,5 +35,10 @@ public class AssetTypeService extends AbstractTypeService<Asset, AssetType, Asse
     @Override
     protected JpaSpecificationExecutor<AssetType> getSpecificationExecutor() {
         return assetTypeRepository;
+    }
+
+    @Override
+    protected Specification<AssetType> createSpecFromDto(AssetTypeDto assetTypeDto) {
+        throw new IllegalArgumentException("Not implemented");
     }
 }

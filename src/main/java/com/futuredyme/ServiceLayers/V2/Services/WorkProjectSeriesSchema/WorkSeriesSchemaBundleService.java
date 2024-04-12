@@ -1,6 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema;
 
 import com.futuredyme.Dto.Generic.Primary.WorkSeriesSchemaBundleLeanDto;
+import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleItem;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
@@ -10,6 +11,8 @@ import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaReposito
 import com.futuredyme.ServiceLayers.Repositories.WorkSeriesBundleItemRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkSeriesSchemaBundleRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
+import jakarta.persistence.criteria.Path;
+import jakarta.persistence.criteria.Root;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -18,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -26,6 +30,8 @@ import java.util.stream.Collectors;
 @Service
 public class WorkSeriesSchemaBundleService extends AbstractCollectionBatchService<
         WorkSeriesSchemaBundle, WorkSeriesSchemaBundleLeanDto, Long, WorkSeriesBundleItem, WorkProjectSeriesSchema, UUID> {
+
+
     private final WorkSeriesSchemaBundleRepository workSeriesSchemaBundleRepository;
 
     private final WorkSeriesBundleItemRepository workSeriesBundleItemRepository;
@@ -46,6 +52,14 @@ public class WorkSeriesSchemaBundleService extends AbstractCollectionBatchServic
     @Override
     protected JpaSpecificationExecutor<WorkSeriesSchemaBundle> getSpecificationExecutor() {
         return workSeriesSchemaBundleRepository;
+    }
+
+    @Override
+    protected Specification<WorkSeriesSchemaBundle> createSpecFromDto(WorkSeriesSchemaBundleLeanDto workSeriesSchemaBundleLeanDto) {
+        List<UUID> uuidList = workSeriesSchemaBundleLeanDto.getWorkProjectSeriesSchemaIds().stream().map(UUID::fromString).toList();
+        Specification<WorkSeriesBundleItem> itemSpec = SpecificationUtils.createSpecificationIn(root -> root.get("workProjectSeriesSchema").get("id"), uuidList);
+        Set<Long> collect = workSeriesBundleItemRepository.findAll(itemSpec).stream().map(WorkSeriesBundleItem::getWorkSeriesSchemaBundle).map(WorkSeriesSchemaBundle::getId).collect(Collectors.toSet());
+        return SpecificationUtils.createSpecificationIn(ID_PATH_FUNCTION, collect);
     }
 
     @Override

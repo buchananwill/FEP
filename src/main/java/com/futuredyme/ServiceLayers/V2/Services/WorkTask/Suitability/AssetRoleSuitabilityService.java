@@ -9,8 +9,10 @@ import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeRepository;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleWorkTaskSuitabilityRepository;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractTriIntersectionService;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
@@ -61,6 +63,25 @@ public class AssetRoleSuitabilityService extends AbstractTriIntersectionService<
     @Override
     protected JpaSpecificationExecutor<AssetRoleTypeWorkTaskTypeSuitability> getSpecificationExecutor() {
         return assetRoleWorkTaskSuitabilityRepository;
+    }
+
+    @Override
+    protected Specification<AssetRoleTypeWorkTaskTypeSuitability> createSpecFromDto(AssetRoleWorkTaskSuitabilityDto assetRoleWorkTaskSuitabilityDto) {
+        Long assetId = assetRoleWorkTaskSuitabilityDto.getAssetId();
+        String assetName = assetRoleWorkTaskSuitabilityDto.getAssetName();
+        Long assetRoleTypeId = assetRoleWorkTaskSuitabilityDto.getAssetRoleTypeId();
+        String assetRoleTypeName = assetRoleWorkTaskSuitabilityDto.getAssetRoleTypeName();
+        Long workTaskTypeId = assetRoleWorkTaskSuitabilityDto.getWorkTaskTypeId();
+        String workTaskTypeName = assetRoleWorkTaskSuitabilityDto.getWorkTaskTypeName();
+        Float rating = assetRoleWorkTaskSuitabilityDto.getRating();
+        Specification<AssetRoleTypeWorkTaskTypeSuitability> specAssId = SpecificationUtils.createSpecification(root -> root.get("asset").get("id"), assetId);
+        Specification<AssetRoleTypeWorkTaskTypeSuitability> specAssName = SpecificationUtils.createSpecification(root -> root.get("asset").get("id"), assetName);
+        Specification<AssetRoleTypeWorkTaskTypeSuitability> specRoleTypeId = SpecificationUtils.createSpecification(root -> root.get("assetRoleType").get("id"), assetRoleTypeId);
+        Specification<AssetRoleTypeWorkTaskTypeSuitability> specRoleTypeName = SpecificationUtils.createSpecification(root -> root.get("assetRoleType").get("id"), assetRoleTypeName);
+        Specification<AssetRoleTypeWorkTaskTypeSuitability> specTaskTypeId = SpecificationUtils.createSpecification(root -> root.get("workTaskType").get("id"), workTaskTypeId);
+        Specification<AssetRoleTypeWorkTaskTypeSuitability> specTaskTypeName = SpecificationUtils.createSpecification(root -> root.get("workTaskType").get("id"), workTaskTypeName);
+        Specification<AssetRoleTypeWorkTaskTypeSuitability> specRating = SpecificationUtils.createSpecification(root -> root.get("rating"), rating);
+        return specAssId.and(specAssName).and(specRoleTypeId).and(specRoleTypeName).and(specTaskTypeId).and(specTaskTypeName).and(specRating);
     }
 
     @Override

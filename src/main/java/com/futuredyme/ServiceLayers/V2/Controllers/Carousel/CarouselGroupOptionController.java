@@ -6,7 +6,7 @@ import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForBiIntersections;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BiIntersectionService;
-import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselGroupOptionServiceBiBi;
+import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselGroupOptionService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -20,9 +20,9 @@ public class CarouselGroupOptionController extends AbstractCrudControllerForBiIn
 
     private static final Logger logger = LoggerFactory.getLogger(CarouselGroupOptionController.class);
 
-    private final CarouselGroupOptionServiceBiBi carouselGroupOptionService;
+    private final CarouselGroupOptionService carouselGroupOptionService;
 
-    public CarouselGroupOptionController(CarouselGroupOptionServiceBiBi carouselGroupOptionService) {
+    public CarouselGroupOptionController(CarouselGroupOptionService carouselGroupOptionService) {
         this.carouselGroupOptionService = carouselGroupOptionService;
     }
 

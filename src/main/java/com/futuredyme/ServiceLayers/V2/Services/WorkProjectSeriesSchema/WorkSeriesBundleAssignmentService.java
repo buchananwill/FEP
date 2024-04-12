@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema;
 
-import com.futuredyme.Dto.Generic.Tertiary.WorkSeriesBundleAssignmentDto;
 import com.futuredyme.Dto.Generic.Primary.WorkSeriesSchemaBundleLeanDto;
+import com.futuredyme.Dto.Generic.Tertiary.WorkSeriesBundleAssignmentDto;
 import com.futuredyme.Dto.Generic.Utility.LongLongTuple;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
@@ -23,7 +23,7 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 @Service
-public class WorkSeriesBundleAssignmentServiceBiBi extends AbstractBiIntersectionService<
+public class WorkSeriesBundleAssignmentService extends AbstractBiIntersectionService<
         WorkSeriesBundleAssignment, WorkSeriesBundleAssignmentDto, Organization,
         Long,
         WorkSeriesSchemaBundle,
@@ -35,7 +35,7 @@ public class WorkSeriesBundleAssignmentServiceBiBi extends AbstractBiIntersectio
 
     private final WorkSeriesSchemaBundleRepository workSeriesSchemaBundleRepository;
 
-    public WorkSeriesBundleAssignmentServiceBiBi(WorkSeriesBundleAssignmentRepository workSeriesBundleAssignmentRepository, OrganizationRepository organizationRepository, WorkSeriesSchemaBundleRepository workSeriesSchemaBundleRepository) {
+    public WorkSeriesBundleAssignmentService(WorkSeriesBundleAssignmentRepository workSeriesBundleAssignmentRepository, OrganizationRepository organizationRepository, WorkSeriesSchemaBundleRepository workSeriesSchemaBundleRepository) {
         this.workSeriesBundleAssignmentRepository = workSeriesBundleAssignmentRepository;
         this.organizationRepository = organizationRepository;
         this.workSeriesSchemaBundleRepository = workSeriesSchemaBundleRepository;
@@ -60,14 +60,6 @@ public class WorkSeriesBundleAssignmentServiceBiBi extends AbstractBiIntersectio
         });
     }
 
-    @Transactional
-    public List<WorkSeriesBundleAssignmentDto> getAssignmentsByOrgTypeId(Long typeName) {
-        List<Organization> byOrganizationTypeName = organizationRepository.findByType_Id(typeName);
-        List<Long> list = byOrganizationTypeName.stream().map(Organization::getId).toList();
-        List<WorkSeriesBundleAssignment> bundleDeliveries = workSeriesBundleAssignmentRepository.findByOrganization_IdIn(list);
-        return bundleDeliveries.stream().map(WorkSeriesBundleAssignmentDto::extract).toList();
-    }
-
     @Override
     protected JpaRepository<WorkSeriesBundleAssignment, Long> getRepository() {
         return workSeriesBundleAssignmentRepository;
@@ -77,6 +69,8 @@ public class WorkSeriesBundleAssignmentServiceBiBi extends AbstractBiIntersectio
     protected JpaSpecificationExecutor<WorkSeriesBundleAssignment> getSpecificationExecutor() {
         return workSeriesBundleAssignmentRepository;
     }
+
+
 
     @Override
     protected BiFunction<WorkSeriesSchemaBundle, Organization, WorkSeriesBundleAssignment> getIntersectionMapper() {

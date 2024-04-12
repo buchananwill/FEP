@@ -69,6 +69,16 @@ public abstract class AbstractCrudController<
         );
     }
 
+    /**
+     * Accepts a request body of example DTOs.
+     * */
+    @PostMapping("/listByExampleList")
+    public ResponseEntity<?> getEntitiesFromExampleListBody(@RequestBody List<Dto> exampleList) {
+        return processResponseWithDefaultErrorHandling(
+                () -> ResponseEntity.ok(getBaseService().getDtosFromExampleList(exampleList))
+        );
+    }
+
 
 
     // GET a page of entities

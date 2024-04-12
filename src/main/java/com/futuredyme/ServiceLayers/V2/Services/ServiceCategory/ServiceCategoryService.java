@@ -4,7 +4,9 @@ import com.futuredyme.Dto.Generic.Primary.ServiceCategoryDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
 import com.futuredyme.ServiceLayers.Repositories.ServiceCategoryRepository;
+import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
@@ -55,5 +57,14 @@ public class ServiceCategoryService extends AbstractBaseService<ServiceCategory,
     @Override
     protected JpaSpecificationExecutor<ServiceCategory> getSpecificationExecutor() {
         return serviceCategoryRepository;
+    }
+
+    @Override
+    protected Specification<ServiceCategory> createSpecFromDto(ServiceCategoryDto serviceCategoryDto) {
+        Long id = serviceCategoryDto.getId();
+        String name = serviceCategoryDto.getName();
+        Specification<ServiceCategory> specId = SpecificationUtils.createSpecification(ID_PATH_FUNCTION, id);
+        Specification<ServiceCategory> specName = SpecificationUtils.createSpecification(root -> root.get("name"), name);
+        return specId.and(specName);
     }
 }

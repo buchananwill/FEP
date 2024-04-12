@@ -47,7 +47,8 @@ public class ActionTemplates {
               putOne,
               deleteOne,
               getDtoListByBodyList,
-              getDtoListByParamList
+              getDtoListByParamList,
+              getDtoListByExampleList
             } = generateBaseEndpointSet<
               %1$s,
               %2$s

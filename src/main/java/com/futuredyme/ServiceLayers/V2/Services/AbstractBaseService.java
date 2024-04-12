@@ -1,18 +1,23 @@
 package com.futuredyme.ServiceLayers.V2.Services;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.persistence.criteria.Path;
+import jakarta.persistence.criteria.Root;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.transaction.annotation.Transactional;
+import org.yaml.snakeyaml.events.Event;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -21,6 +26,8 @@ import java.util.function.Function;
 public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity, Dto, IdClass>,
         Dto extends DtoWrapper<Entity, Dto, IdClass>,
         IdClass> implements BaseService<Entity, Dto, IdClass> {
+
+    protected Function<Root<Entity>, Path<IdClass>> ID_PATH_FUNCTION = root -> root.get("id");
 
     protected Function<Dto, Entity> getEntityCreateAndSaveFunction() {
         return getEntityCreationFunction().andThen(getRepository()::save);
@@ -36,6 +43,10 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
     protected abstract JpaRepository<Entity, IdClass> getRepository();
 
     protected abstract JpaSpecificationExecutor<Entity> getSpecificationExecutor();
+
+    protected Specification<Entity> createSpecFromDto(Dto dto) {
+        throw new IllegalArgumentException("Not implemented");
+    };
 
 
 
@@ -69,6 +80,12 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
 
         return byIdPresent.orElseGet(() -> getEntityCreateAndSaveFunction().apply(dto));
 
+    }
+
+    @Override
+    public List<Dto> getDtosFromExampleList(List<Dto> exampleList) {
+        Optional<Specification<Entity>> reduce = exampleList.stream().map(this::createSpecFromDto).reduce(Specification::or);
+        return reduce.map(entitySpecification -> getSpecificationExecutor().findAll(entitySpecification).stream().map(Entity::convertToDto).toList()).orElseGet(ArrayList::new);
     }
 
     @Transactional

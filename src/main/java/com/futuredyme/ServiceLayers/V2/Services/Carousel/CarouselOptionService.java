@@ -18,7 +18,7 @@ import java.util.function.BiFunction;
 import java.util.function.Predicate;
 
 @Service
-public class CarouselOptionServiceBiBi extends AbstractBiIntersectionService<CarouselOption, CarouselOptionDto, Carousel, UUID, WorkProjectSeriesSchema, UUID> {
+public class CarouselOptionService extends AbstractBiIntersectionService<CarouselOption, CarouselOptionDto, Carousel, UUID, WorkProjectSeriesSchema, UUID> {
 
     private final CarouselOptionRepository carouselOptionRepository;
 
@@ -26,7 +26,7 @@ public class CarouselOptionServiceBiBi extends AbstractBiIntersectionService<Car
 
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
 
-    public CarouselOptionServiceBiBi(CarouselOptionRepository carouselOptionRepository, CarouselRepository carouselRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository) {
+    public CarouselOptionService(CarouselOptionRepository carouselOptionRepository, CarouselRepository carouselRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository) {
         this.carouselOptionRepository = carouselOptionRepository;
         this.carouselRepository = carouselRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;

@@ -5,8 +5,10 @@ import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeDomainRepository;
+import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
@@ -35,6 +37,12 @@ public class KnowledgeDomainService extends AbstractBaseService<KnowledgeDomain,
             return new KnowledgeDomain(name, referenceById);
 
         });
+    }
+
+    @Override
+    protected Specification<KnowledgeDomain> createSpecFromDto(KnowledgeDomainDto knowledgeDomainDto) {
+        Long serviceCategoryId = knowledgeDomainDto.getServiceCategoryId();
+        return SpecificationUtils.createSpecification(root -> root.get("serviceCategory").get("id"), serviceCategoryId);
     }
 
     @NotNull

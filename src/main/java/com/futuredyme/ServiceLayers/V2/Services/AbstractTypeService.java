@@ -6,9 +6,12 @@ import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Interfaces.TypeFor;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
+import jakarta.persistence.criteria.Path;
+import jakarta.persistence.criteria.Root;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.util.Optional;
+import java.util.function.Function;
 
 public abstract class AbstractTypeService<
         Entity extends EntityWithType<Entity, TypeForE, DtoForType>,
@@ -17,8 +20,9 @@ public abstract class AbstractTypeService<
         > extends AbstractBaseService<TypeForE, DtoForType, Long> implements TypeService<Entity, TypeForE, DtoForType> {
 
 
+    protected Function<Root<Entity>, Path<Long>> TYPE_ID_PATH_FUNCTION = root -> root.get("type").get("id");
+    protected Function<Root<TypeForE>, Path<String>> TYPE_NAME_PATH_FUNCTION = root -> root.get("name");
 
-    
     @Override
     public TypeForE getOrCreateEntity(DtoForType dto) {
         // Try to find by ID first
@@ -29,7 +33,7 @@ public abstract class AbstractTypeService<
 
 
         // If not found, try to find by name
-        Specification<TypeForE> specification = SpecificationUtils.createSpecification(root -> root.get("name"), dto.getName());
+        Specification<TypeForE> specification = SpecificationUtils.createSpecification(TYPE_NAME_PATH_FUNCTION, dto.getName());
         Optional<TypeForE> existingTypeByName = getSpecificationExecutor().findOne(specification);
         return existingTypeByName.orElseGet(() -> getEntityCreateAndSaveFunction().apply(dto));
 

@@ -7,7 +7,7 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForBiIntersections;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BiIntersectionService;
-import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselOrderItemServiceBiBi;
+import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselOrderItemService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -25,9 +25,9 @@ public class CarouselOrderItemController extends AbstractCrudControllerForBiInte
 
     private static final Logger logger = LoggerFactory.getLogger(CarouselOrderItemController.class);
 
-    private final CarouselOrderItemServiceBiBi carouselOrderItemService;
+    private final CarouselOrderItemService carouselOrderItemService;
 
-    public CarouselOrderItemController(CarouselOrderItemServiceBiBi carouselOrderItemService) {
+    public CarouselOrderItemController(CarouselOrderItemService carouselOrderItemService) {
         this.carouselOrderItemService = carouselOrderItemService;
     }
 

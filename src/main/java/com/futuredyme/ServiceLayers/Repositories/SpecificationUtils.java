@@ -9,7 +9,7 @@ import java.util.function.Function;
 
 public class SpecificationUtils {
 
-    public static <T> Specification<T> createSpecification(Function<Root<T>, Path<?>> rootPathFunction, Object variable) {
+    public static <T, U> Specification<T> createSpecification(Function<Root<T>, Path<U>> rootPathFunction, U variable) {
         return (root, query, criteriaBuilder) -> {
             if (variable ==null) {
                 return criteriaBuilder.isTrue(criteriaBuilder.literal(true));
@@ -30,11 +30,5 @@ public class SpecificationUtils {
         };
     }
 
-
-    static <T> Specification<T> includeNullSpecification(Object criteriaInput, Specification<T> notNullInputSpecification) {
-        if (criteriaInput==null) {
-            return (root, query, criteriaBuilder) -> criteriaBuilder.isTrue(criteriaBuilder.literal(true));
-        } else return notNullInputSpecification;
-    }
 
 }
