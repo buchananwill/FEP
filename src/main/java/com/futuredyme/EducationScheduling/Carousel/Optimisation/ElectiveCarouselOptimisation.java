@@ -11,7 +11,7 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeClosure;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.ServiceLayers.Hibernate.Find;
-import com.futuredyme.ServiceLayers.Services.Academic.StudentService;
+import com.futuredyme.ServiceLayers.V1.Services.StudentService;
 import org.hibernate.Session;
 import org.jetbrains.annotations.NotNull;
 

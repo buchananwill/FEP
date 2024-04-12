@@ -3,7 +3,7 @@ package com.futuredyme.ServiceLayers.Hibernate.UpdateBean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
-import static com.futuredyme.ServiceLayers.Controllers.V1.PartyController.UPDATE_ACADEMIC;
+import static com.futuredyme.AcademicServer.UPDATE_ACADEMIC;
 
 @Configuration
 @Profile(UPDATE_ACADEMIC)

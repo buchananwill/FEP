@@ -4,7 +4,7 @@ import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;
-import com.futuredyme.ServiceLayers.Services.Utils.MappingFunctions;
+import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;

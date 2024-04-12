@@ -5,6 +5,7 @@ import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Person.Person;
 import com.futuredyme.Entities.Party.Person.PersonName;
 import com.futuredyme.Entities.Party.Person.PersonNameJoin;
+import com.futuredyme.Entities.Physical.Asset.AssetType;
 import com.futuredyme.Entities.Roles.Party.*;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
@@ -32,7 +33,7 @@ import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollme
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
-import com.futuredyme.ServiceLayers.Database.Utils;
+import com.futuredyme.ServiceLayers.V1.Utils;
 import org.hibernate.Session;
 import org.hibernate.graph.GraphSemantic;
 import org.hibernate.graph.RootGraph;
@@ -605,5 +606,12 @@ public class Find {
     public static List<KnowledgeLevel> findAllKnowledgeLevels(Session session) {
         return session.createSelectionQuery("from KnowledgeLevel ", KnowledgeLevel.class)
                 .getResultList();
+    }
+
+    public static AssetType getAssetType(Session session, String assetTypeName) {
+        return session.createSelectionQuery("from AssetType at " +
+                "where at.name = :assetTypeName", AssetType.class)
+                .setParameter("assetTypeName", assetTypeName)
+                .uniqueResult();
     }
 }

@@ -1,0 +1,50 @@
+package com.futuredyme.ServiceLayers.Utils;
+
+import com.futuredyme.Entities.Interfaces.Identifiable;
+import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
+import com.futuredyme.Entities.Party.Organization.Organization;
+import com.futuredyme.Dto.Generic.Graph.GraphDto;
+import com.futuredyme.Dto.Generic.Secondary.OrganizationDto;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+public class MappingFunctions {
+
+    /**
+     * Aligns with the front end: entities with an ID equal to or greater than this offset are assumed un-persisted, and treated as such.
+     * */
+    public static final Long TRANSIENT_ID_OFFSET = (long) Math.pow(2, 50);
+
+    public static GraphDto<OrganizationDto> getOrganizationDtoGraphDto(List<Organization> organization) {
+        GraphDtoBuilder<Organization, OrganizationRelationship, OrganizationDto> organizationGraphBuilder = new GraphDtoBuilder<>();
+        return organizationGraphBuilder.getExhaustiveGraphDto(organization);
+    }
+
+    public static <T extends Identifiable<U>, U> List<U> getIds(List<T> elementsWithLongIds) {
+        return elementsWithLongIds.stream().map(Identifiable::getId).distinct().toList();
+    }
+
+    @NotNull
+    public static <T extends Identifiable<I>, I> Map<I, T> mapIdsToEntities(Collection<T> allById) {
+        return allById.stream().collect(Collectors.toMap(
+                T::getId,
+                Function.identity()
+        ));
+    }
+
+
+    @NotNull
+    public static <A, B, C> Map<A, List<B>> joinMapsOnCommonKey(Map<C, List<B>> layerIdList, Map<C, A> layerIdClassLayerMap) {
+        Map<A, List<B>> layerToListMap = new HashMap<>();
+        for (C layerIdClass : layerIdList.keySet()) {
+            List<B> ws = layerIdList.get(layerIdClass);
+            A layer = layerIdClassLayerMap.get(layerIdClass);
+            if (layer == null || ws == null) throw new IllegalArgumentException(String.format("Null matching: %s, %s", layer, ws));
+            layerToListMap.put(layer, ws);
+        }
+        return layerToListMap;
+    }
+}

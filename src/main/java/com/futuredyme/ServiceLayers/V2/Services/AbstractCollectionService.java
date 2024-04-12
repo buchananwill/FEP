@@ -3,7 +3,7 @@ package com.futuredyme.ServiceLayers.V2.Services;
 import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.*;
-import com.futuredyme.ServiceLayers.Services.Utils.CollectionEntityHandler;
+import com.futuredyme.ServiceLayers.Utils.CollectionEntityHandler;
 import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;

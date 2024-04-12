@@ -10,7 +10,6 @@ import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
 import com.futuredyme.ServiceLayers.Hibernate.Find;
-import com.futuredyme.ServiceLayers.Services.Academic.PremisesService;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
@@ -57,10 +56,10 @@ public class JuddVenueAssetCreation {
         try {
             tx = session.beginTransaction();
 
-            this.classRoom = PremisesService.getAssetType(session, AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME);
-            this.building = PremisesService.getAssetType(session, AssetTypes.BUILDING_ASSET_TYPE_NAME);
-            this.campus = PremisesService.getAssetType(session, AssetTypes.CAMPUS_ASSET_TYPE_NAME);
-            this.floor = PremisesService.getAssetType(session, AssetTypes.FLOOR_OF_BUILDING_ASSET_TYPE_NAME);
+            this.classRoom = Find.getAssetType(session, AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME);
+            this.building = Find.getAssetType(session, AssetTypes.BUILDING_ASSET_TYPE_NAME);
+            this.campus = Find.getAssetType(session, AssetTypes.CAMPUS_ASSET_TYPE_NAME);
+            this.floor = Find.getAssetType(session, AssetTypes.FLOOR_OF_BUILDING_ASSET_TYPE_NAME);
             OrganizationType secondarySchoolOrgType = Find.findUniquelyNamedEntityByName(session, InitializeTypes.SECONDARY_SCHOOL, OrganizationType.class);
 
             theSchool = new Organization("The Judd School", secondarySchoolOrgType);

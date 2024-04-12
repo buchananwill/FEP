@@ -5,12 +5,14 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Profile;
 
-import static com.futuredyme.ServiceLayers.Controllers.V1.PartyController.UPDATE_ACADEMIC;
+import static com.futuredyme.AcademicServer.UPDATE_ACADEMIC;
 
 @SpringBootApplication
 @Profile(UPDATE_ACADEMIC)
 @ComponentScan(basePackages = {"com.futuredyme", "org.javatozod"})
 public class AcademicServer {
+    public static final String UPDATE_ACADEMIC = "update-academic";
+
     public static void main(String[] args) {
         SpringApplication springApplication = new SpringApplication(AcademicServer.class);
         springApplication.setAdditionalProfiles(UPDATE_ACADEMIC);

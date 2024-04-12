@@ -8,7 +8,7 @@ import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeL
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
-import com.futuredyme.ServiceLayers.Services.Academic.StudentService;
+import com.futuredyme.ServiceLayers.V1.Services.StudentService;
 
 import java.util.*;
 import java.util.stream.Collectors;
