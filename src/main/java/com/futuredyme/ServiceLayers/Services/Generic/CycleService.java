@@ -3,7 +3,7 @@ package com.futuredyme.ServiceLayers.Services.Generic;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.ServiceLayers.Repositories.CycleSubspanRepository;
-import com.futuredyme.Dto.Generic.Primary.CycleDto;
+import com.futuredyme.Dto.Generic.Primary.CycleWithCycleSubspanListDto;
 import com.futuredyme.Dto.Generic.Secondary.CycleSubspanLeanDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,12 +25,12 @@ public class CycleService {
     }
 
     @Transactional
-    public CycleDto getCycleModel(Long cycleId) {
+    public CycleWithCycleSubspanListDto getCycleModel(Long cycleId) {
         List<CycleSubspan> byParentCycleId = cycleSubspanRepository.findByParentCycle_Id(cycleId);
         List<CycleSubspanLeanDto> list = byParentCycleId.stream().map(CycleSubspanLeanDto::extract).toList();
         CycleSubspan cycleSubspan = byParentCycleId.get(0);
         Cycle parentCycle = cycleSubspan.getParentCycle();
-        return new CycleDto(
+        return new CycleWithCycleSubspanListDto(
                 cycleId,
                 list,
                 parentCycle.getCycleLengthInDays(),

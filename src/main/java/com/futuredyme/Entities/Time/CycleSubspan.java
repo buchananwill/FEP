@@ -46,6 +46,11 @@ public class CycleSubspan implements Comparable<CycleSubspan>, LongIdentifiable,
     @Basic
     @Id
     private Long id; // persistence ID - generated from content of the object at inception.
+
+    public void setTimeSpan(TimeSpan timeSpan) {
+        this.timeSpan = timeSpan;
+    }
+
     @ManyToOne (cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     @NotNull
     private TimeSpan timeSpan;

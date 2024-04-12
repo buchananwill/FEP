@@ -2,7 +2,10 @@ package com.futuredyme.ServiceLayers.V2.Services.Time;
 
 import com.futuredyme.Dto.Generic.Secondary.TimeSpanDto;
 import com.futuredyme.Entities.Time.CycleSubspan;
+import com.futuredyme.Entities.Time.TimeDivision;
+import com.futuredyme.Entities.Time.TimeDivisionDto;
 import com.futuredyme.Entities.Time.TimeSpan;
+import com.futuredyme.ServiceLayers.Repositories.TimeSpanRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractTypeService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -15,10 +18,11 @@ public class TimeSpanService extends AbstractTypeService<CycleSubspan, TimeSpan,
 
     private final TimeSpanRepository timeSpanRepository;
 
-    private final
+    private final TimeDivisionService timeDivisionService;
 
-    public TimeSpanService(TimeSpanRepository timeSpanRepository) {
+    public TimeSpanService(TimeSpanRepository timeSpanRepository, TimeDivisionService timeDivisionService) {
         this.timeSpanRepository = timeSpanRepository;
+        this.timeDivisionService = timeDivisionService;
     }
 
 
@@ -30,18 +34,20 @@ public class TimeSpanService extends AbstractTypeService<CycleSubspan, TimeSpan,
     @Override
     protected Function<TimeSpanDto, TimeSpan> getEntityCreationFunction() {
         return (timeSpanDto -> {
-
+            TimeDivision endTimeDivision = timeDivisionService.getOrCreateEntity(new TimeDivisionDto(timeSpanDto.getEndTimeDivisionId(), timeSpanDto.getEndTimeDivisionInstant()));
+            TimeDivision startTimeDivision = timeDivisionService.getOrCreateEntity(new TimeDivisionDto(timeSpanDto.getStartTimeDivisionId(), timeSpanDto.getStartTimeDivisionInstant()));
+            return new TimeSpan(startTimeDivision, endTimeDivision, timeSpanDto.getName());
         })
                 ;
     }
 
     @Override
     protected JpaRepository<TimeSpan, Long> getRepository() {
-        return null;
+        return timeSpanRepository;
     }
 
     @Override
     protected JpaSpecificationExecutor<TimeSpan> getSpecificationExecutor() {
-        return null;
+        return timeSpanRepository;
     }
 }

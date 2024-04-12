@@ -31,4 +31,6 @@ public interface BaseService<
     Page<Dto> getDtoPage(Pageable pageable);
     List<Dto> getDtoList();
 
+    @Transactional
+    Entity getOrCreateEntity(Dto dto);
 }

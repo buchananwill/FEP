@@ -14,9 +14,9 @@ import java.util.List;
  */
 @GenerateZodSchema
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record CycleDto(Long id,
-                       List<CycleSubspanLeanDto> cycleSubspans,
-                       int cycleLengthInDays,
-                       DayOfWeek cycleDayZero
+public record CycleWithCycleSubspanListDto(Long id,
+                                           List<CycleSubspanLeanDto> cycleSubspans,
+                                           int cycleLengthInDays,
+                                           DayOfWeek cycleDayZero
 ) implements Serializable {
 }

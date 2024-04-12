@@ -37,6 +37,14 @@ public class TimeSpan implements Comparable<TimeSpan>, TypeFor<CycleSubspan, Tim
     private TimeDivision endTimeDivision;
     @OneToMany(mappedBy = "timeSpan", fetch = FetchType.LAZY)
     private Collection<CycleSubspan> cycleSubspans = new ArrayList<>();
+    @Column(name = "name")
+    private String name;
+
+    public TimeSpan(TimeDivision startTimeDivision, TimeDivision endTimeDivision, String name) {
+        this.startTimeDivision = startTimeDivision;
+        this.endTimeDivision = endTimeDivision;
+        this.name = name;
+    }
 
     public TimeSpan(LocalTime startTimeDivision, LocalTime endTimeDivision) {
         if (startTimeDivision.isAfter(endTimeDivision)) {
@@ -45,9 +53,6 @@ public class TimeSpan implements Comparable<TimeSpan>, TypeFor<CycleSubspan, Tim
         this.startTimeDivision = TimeDivision.Factory.getTimeDivision(startTimeDivision);
         this.endTimeDivision = TimeDivision.Factory.getTimeDivision(endTimeDivision);
     }
-
-    @Column(name = "name")
-    private String name;
 
 
     public TimeSpan() {
@@ -80,6 +85,30 @@ public class TimeSpan implements Comparable<TimeSpan>, TypeFor<CycleSubspan, Tim
         return this.endTimeDivision.compareTo(other.getEndTimeDivision());
     }
 
+    public TimeDivision getStartTimeDivision() {
+        return startTimeDivision;
+    }
+
+    protected void setStartTimeDivision(TimeDivision startTimeDivision) {
+        this.startTimeDivision = startTimeDivision;
+    }
+
+    public TimeDivision getEndTimeDivision() {
+        return endTimeDivision;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    protected void setId(Long id) {
+        this.id = id;
+    }
+
+    protected void setEndTimeDivision(TimeDivision endTimeDivision) {
+        this.endTimeDivision = endTimeDivision;
+    }
+
     @Override
     public int hashCode() {
         if (id != null) return Objects.hash(id);
@@ -97,46 +126,12 @@ public class TimeSpan implements Comparable<TimeSpan>, TypeFor<CycleSubspan, Tim
             return this.startTimeDivision.equals(that.getStartTimeDivision()) && endTimeDivision.equals(that.getEndTimeDivision());
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public TimeDivision getStartTimeDivision() {
-        return startTimeDivision;
-    }
-
-    protected void setStartTimeDivision(TimeDivision startTimeDivision) {
-        this.startTimeDivision = startTimeDivision;
-    }
-
-    public TimeDivision getEndTimeDivision() {
-        return endTimeDivision;
-    }
-
-    protected void setEndTimeDivision(TimeDivision endTimeDivision) {
-        this.endTimeDivision = endTimeDivision;
-    }
-
-    protected void setId(Long id) {
-        this.id = id;
-    }
-
     public Collection<CycleSubspan> getCycleSubspans() {
         return cycleSubspans;
     }
 
     public void setCycleSubspans(Collection<CycleSubspan> cycleSubspan) {
         this.cycleSubspans = cycleSubspan;
-    }
-
-    @Override
-    public String getName() {
-        return name;
-    }
-
-    @Override
-    public void setName(String name) {
-        this.name = name;
     }
 
     @Override
@@ -149,6 +144,16 @@ public class TimeSpan implements Comparable<TimeSpan>, TypeFor<CycleSubspan, Tim
                 getEndTimeDivision().getInstant(),
                 getName()
         );
+    }
+
+    @Override
+    public String getName() {
+        return name;
+    }
+
+    @Override
+    public void setName(String name) {
+        this.name = name;
     }
 
     @Override

@@ -12,10 +12,12 @@ import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.stereotype.Service;
 
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
+@Service
 public class CycleSubspanService extends AbstractBaseWithTypeService<
         CycleSubspan,
         CycleSubspanDto,
@@ -27,9 +29,12 @@ public class CycleSubspanService extends AbstractBaseWithTypeService<
 
     private final CycleRepository cycleRepository;
 
-    public CycleSubspanService(CycleSubspanRepository cycleSubspanRepository, CycleRepository cycleRepository) {
+    private final TimeSpanService timeSpanService;
+
+    public CycleSubspanService(CycleSubspanRepository cycleSubspanRepository, CycleRepository cycleRepository, TimeSpanService timeSpanService) {
         this.cycleSubspanRepository = cycleSubspanRepository;
         this.cycleRepository = cycleRepository;
+        this.timeSpanService = timeSpanService;
     }
 
 
@@ -46,14 +51,14 @@ public class CycleSubspanService extends AbstractBaseWithTypeService<
 
     @Override
     protected TypeService<CycleSubspan, TimeSpan, TimeSpanDto> getTypeService() {
-        return null;
+        return timeSpanService;
     }
 
 
 
     @Override
     protected Function<CycleSubspanDto, TimeSpanDto> getTypeDtoFromDtoExtractor() {
-        return CycleSubspanDto::getTimeSpan;
+        return CycleSubspanDto::getTimeSpanDto;
     }
 
     @Override

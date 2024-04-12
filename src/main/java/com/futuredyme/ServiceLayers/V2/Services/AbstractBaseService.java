@@ -3,6 +3,7 @@ package com.futuredyme.ServiceLayers.V2.Services;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.data.domain.Page;
@@ -14,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
 
 public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity, Dto, IdClass>,
@@ -57,6 +59,15 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
         Entity createdEntity = getEntityCreateAndSaveFunction().apply(entityDto);
         getRepository().flush();
         return createdEntity.convertToDto();
+
+    }
+
+    @Override
+    public Entity getOrCreateEntity(Dto dto) {
+        // Try to find by ID first
+        Optional<Entity> byIdPresent = getRepository().findById(dto.getId());
+
+        return byIdPresent.orElseGet(() -> getEntityCreateAndSaveFunction().apply(dto));
 
     }
 

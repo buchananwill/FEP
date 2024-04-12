@@ -31,7 +31,15 @@ public class TimeDivision implements Comparable<TimeDivision>, SelfSerializing<T
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    public void setInstant(LocalTime instant) {
+        this.instant = instant;
+    }
+
     private LocalTime instant;
+
+    public TimeDivision(LocalTime instant) {
+        this.instant = instant;
+    }
 
     protected TimeDivision() {
     }

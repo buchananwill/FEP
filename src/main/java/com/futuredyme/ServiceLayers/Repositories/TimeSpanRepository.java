@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.V2.Services.Time;
+package com.futuredyme.ServiceLayers.Repositories;
 
 import com.futuredyme.Entities.Time.TimeSpan;
 import org.springframework.data.jpa.repository.JpaRepository;

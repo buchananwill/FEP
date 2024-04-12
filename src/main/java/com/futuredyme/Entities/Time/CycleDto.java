@@ -1,0 +1,62 @@
+package com.futuredyme.Entities.Time;
+
+import com.futuredyme.Dto.Interfaces.DtoWrapper;
+
+import java.io.Serializable;
+import java.time.DayOfWeek;
+import java.util.Objects;
+
+/**
+ * DTO for {@link Cycle}
+ */
+public class CycleDto implements Serializable, DtoWrapper<Cycle, CycleDto, Long> {
+    private final Long id;
+    private final int cycleLengthInDays;
+    private final DayOfWeek cycleDayZero;
+
+    public CycleDto(Long id, int cycleLengthInDays, DayOfWeek cycleDayZero) {
+        this.id = id;
+        this.cycleLengthInDays = cycleLengthInDays;
+        this.cycleDayZero = cycleDayZero;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public int getCycleLengthInDays() {
+        return cycleLengthInDays;
+    }
+
+    public DayOfWeek getCycleDayZero() {
+        return cycleDayZero;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        CycleDto entity = (CycleDto) o;
+        return Objects.equals(this.id, entity.id) &&
+                Objects.equals(this.cycleLengthInDays, entity.cycleLengthInDays) &&
+                Objects.equals(this.cycleDayZero, entity.cycleDayZero);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, cycleLengthInDays, cycleDayZero);
+    }
+
+    @Override
+    public String toString() {
+        return getClass().getSimpleName() + "(" +
+                "id = " + id + ", " +
+                "cycleLengthInDays = " + cycleLengthInDays + ", " +
+                "cycleDayZero = " + cycleDayZero + ")";
+    }
+
+    @Override
+    public CycleDto unWrapDto() {
+        return this;
+    }
+}

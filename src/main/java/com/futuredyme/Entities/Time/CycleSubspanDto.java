@@ -47,7 +47,7 @@ public class CycleSubspanDto implements Serializable, DtoWrapper<CycleSubspan, C
         return id;
     }
 
-    public TimeSpanDto getTimeSpan() {
+    public TimeSpanDto getTimeSpanDto() {
         return timeSpan;
     }
 

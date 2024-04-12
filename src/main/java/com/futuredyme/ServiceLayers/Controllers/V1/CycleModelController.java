@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.Controllers.V1;
 
-import com.futuredyme.Dto.Generic.Primary.CycleDto;
+import com.futuredyme.Dto.Generic.Primary.CycleWithCycleSubspanListDto;
 import com.futuredyme.Dto.Generic.Secondary.CycleSubspanLeanDto;
 import com.futuredyme.ServiceLayers.Services.Generic.CycleService;
 import org.springframework.http.ResponseEntity;
@@ -26,7 +26,7 @@ public class CycleModelController {
         return ResponseEntity.ok(cycleService.getAllCycleSubspans(cycleId));
     }
     @GetMapping(value = "/{cycleId}")
-    public ResponseEntity<CycleDto> getCycleModel(@PathVariable Long cycleId) {
+    public ResponseEntity<CycleWithCycleSubspanListDto> getCycleModel(@PathVariable Long cycleId) {
         return ResponseEntity.ok(cycleService.getCycleModel(cycleId));
     }
 }

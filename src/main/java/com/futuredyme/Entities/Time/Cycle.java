@@ -1,6 +1,7 @@
 package com.futuredyme.Entities.Time;
 
 import com.futuredyme.EducationScheduling.Functions.CycleModel;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -50,7 +51,7 @@ import java.util.stream.Stream;
 
 @Entity
 @Audited
-public class Cycle implements CycleModel {
+public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long> {
 
     private static final Comparator<CycleSubspanGroup> treeOrderComparator = Comparator
             .comparing(CycleSubspanGroup::getSize)
@@ -68,6 +69,11 @@ public class Cycle implements CycleModel {
 
     public Cycle(int cycleLengthInDays) {
         setCycleLengthInDays(cycleLengthInDays);
+    }
+
+    public Cycle(int cycleLengthInDays, DayOfWeek cycleDayZero) {
+        this.cycleLengthInDays = cycleLengthInDays;
+        this.cycleDayZero = cycleDayZero;
     }
 
     public Cycle() {
@@ -151,4 +157,8 @@ public class Cycle implements CycleModel {
     }
 
 
+    @Override
+    public CycleDto convertToDto() {
+        return new CycleDto(getId(), getCycleLengthInDays(), getCycleDayZero());
+    }
 }
