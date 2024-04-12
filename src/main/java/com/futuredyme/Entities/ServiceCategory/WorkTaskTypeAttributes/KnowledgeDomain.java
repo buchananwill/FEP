@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes;
 
-import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
+import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;

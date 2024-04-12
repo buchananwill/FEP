@@ -1,7 +1,7 @@
 package com.futuredyme.Entities.Time;
 
-import com.futuredyme.Dto.CycleSubspanDto;
-import com.futuredyme.Dto.Generic.Secondary.TimeSpanDto;
+import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
+import com.futuredyme.Dto.Generic.Tertiary.TimeSpanDto;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;

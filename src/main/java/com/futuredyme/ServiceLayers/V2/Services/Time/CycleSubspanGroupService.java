@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Services.Time;
 
-import com.futuredyme.Dto.Generic.Secondary.CycleSubspanGroupDto;
-import com.futuredyme.Dto.Generic.Secondary.CycleSubspanJoinDto;
+import com.futuredyme.Dto.Generic.Primary.CycleSubspanGroupDto;
+import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanJoinDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
@@ -11,7 +11,6 @@ import com.futuredyme.ServiceLayers.Repositories.CycleSubspanJoinRepository;
 import com.futuredyme.ServiceLayers.Repositories.CycleSubspanRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
-import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionService;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;

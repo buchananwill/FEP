@@ -4,7 +4,7 @@ import com.futuredyme.Entities.Calendar.Calendar;
 import com.futuredyme.Entities.Calendar.Event;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.ServiceLayers.Database.SessionManager;
-import com.futuredyme.Dto.Generic.Primary.EventDto;
+import com.futuredyme.Dto.Generic.Secondary.EventDto;
 import com.futuredyme.ServiceLayers.Hibernate.Find;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;

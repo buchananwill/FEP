@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes;
 
-import com.futuredyme.Dto.Generic.Primary.KnowledgeLevelDto;
+import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.ServiceCategory.ServiceCategory;

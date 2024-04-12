@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.WorkTask.Suitability;
 
-import com.futuredyme.Dto.Generic.Secondary.ProviderRoleTypeWorkTaskTypeSuitabilityDto;
+import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleTypeWorkTaskTypeSuitabilityDto;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;

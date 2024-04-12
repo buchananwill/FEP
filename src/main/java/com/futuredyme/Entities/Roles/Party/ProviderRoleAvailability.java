@@ -8,7 +8,7 @@ import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.AvailabilityCode;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Time.CycleSubspan;
-import com.futuredyme.Dto.Generic.Secondary.ProviderRoleAvailabilityDto;
+import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleAvailabilityDto;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 

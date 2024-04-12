@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Carousel;
 
-import com.futuredyme.Dto.Generic.Secondary.CarouselGroupOptionDto;
+import com.futuredyme.Dto.Generic.Tertiary.CarouselGroupOptionDto;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;

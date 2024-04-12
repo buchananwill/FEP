@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.WorkSeriesProjectSchema;
 
-import com.futuredyme.Dto.Generic.Secondary.WorkSeriesSchemaBundleLeanDto;
+import com.futuredyme.Dto.Generic.Primary.WorkSeriesSchemaBundleLeanDto;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleItem;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;

@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services.Asset;
 
-import com.futuredyme.Dto.Generic.Primary.AssetDto;
+import com.futuredyme.Dto.Generic.Secondary.AssetDto;
 import com.futuredyme.Dto.Generic.Types.AssetTypeDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Party;

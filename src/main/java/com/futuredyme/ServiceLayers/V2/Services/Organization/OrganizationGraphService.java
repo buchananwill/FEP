@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Services.Organization;
 
 import com.futuredyme.Dto.Generic.Graph.GraphDto;
-import com.futuredyme.Dto.Generic.Primary.OrganizationDto;
+import com.futuredyme.Dto.Generic.Secondary.OrganizationDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationRelationshipRepository;

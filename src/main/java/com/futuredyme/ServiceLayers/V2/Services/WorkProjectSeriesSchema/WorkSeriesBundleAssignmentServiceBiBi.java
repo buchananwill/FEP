@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema;
 
-import com.futuredyme.Dto.Generic.Secondary.WorkSeriesBundleAssignmentDto;
-import com.futuredyme.Dto.Generic.Secondary.WorkSeriesSchemaBundleLeanDto;
+import com.futuredyme.Dto.Generic.Tertiary.WorkSeriesBundleAssignmentDto;
+import com.futuredyme.Dto.Generic.Primary.WorkSeriesSchemaBundleLeanDto;
 import com.futuredyme.Dto.Generic.Utility.LongLongTuple;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Organization.Organization;

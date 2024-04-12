@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.Time;
 
-import com.futuredyme.Dto.TimeDivisionDto;
+import com.futuredyme.Dto.Generic.Primary.TimeDivisionDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;

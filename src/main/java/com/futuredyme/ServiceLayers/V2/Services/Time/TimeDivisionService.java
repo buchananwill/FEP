@@ -2,7 +2,7 @@ package com.futuredyme.ServiceLayers.V2.Services.Time;
 
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Time.TimeDivision;
-import com.futuredyme.Dto.TimeDivisionDto;
+import com.futuredyme.Dto.Generic.Primary.TimeDivisionDto;
 import com.futuredyme.ServiceLayers.Repositories.TimeDivisionRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import org.springframework.data.jpa.repository.JpaRepository;

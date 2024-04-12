@@ -1,10 +1,10 @@
 package com.futuredyme.ServiceLayers.Controllers.V1;
 
 import com.futuredyme.Dto.Generic.Parameterized.IntersectionTableRequestBody;
-import com.futuredyme.Dto.Generic.Primary.NewProviderRoleDto;
-import com.futuredyme.Dto.Generic.Secondary.ProviderRoleAvailabilityDto;
-import com.futuredyme.Dto.Generic.Secondary.ProviderRoleDto;
-import com.futuredyme.Dto.Generic.Secondary.ProviderRoleTypeWorkTaskTypeSuitabilityDto;
+import com.futuredyme.Dto.Bespoke.NewProviderRoleDto;
+import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleAvailabilityDto;
+import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleDto;
+import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleTypeWorkTaskTypeSuitabilityDto;
 import com.futuredyme.ServiceLayers.Services.Generic.ProviderRoleServiceV1;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

@@ -6,7 +6,7 @@ import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
-import com.futuredyme.Dto.Generic.Primary.ProductDto;
+import com.futuredyme.Dto.Generic.Secondary.ProductDto;
 import jakarta.persistence.*;
 
 import java.util.*;

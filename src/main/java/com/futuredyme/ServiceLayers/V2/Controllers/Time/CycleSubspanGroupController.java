@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Time;
 
-import com.futuredyme.Dto.Generic.Secondary.CycleSubspanGroupDto;
+import com.futuredyme.Dto.Generic.Primary.CycleSubspanGroupDto;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Entities.Time.CycleSubspanJoin;

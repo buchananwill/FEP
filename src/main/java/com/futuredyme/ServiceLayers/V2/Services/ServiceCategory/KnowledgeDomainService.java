@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services.ServiceCategory;
 
-import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
+import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;

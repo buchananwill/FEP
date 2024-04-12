@@ -1,5 +1,6 @@
 package com.futuredyme.Dto.Generic.Secondary;
 
+import com.futuredyme.Dto.Generic.Tertiary.CarouselOrderItemDto;
 import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrder;

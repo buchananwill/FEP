@@ -4,7 +4,7 @@ import com.futuredyme.Entities.Interfaces.IdSettable;
 import com.futuredyme.Entities.Interfaces.ItemEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Dto.Generic.Secondary.CarouselGroupOptionDto;
+import com.futuredyme.Dto.Generic.Tertiary.CarouselGroupOptionDto;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 

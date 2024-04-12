@@ -1,0 +1,45 @@
+package com.futuredyme.ServiceLayers.V2.Controllers.ServiceCategory;
+
+import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
+import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.ServiceLayers.V2.ApiV2;
+import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudBatchController;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
+import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.KnowledgeDomainBatchService;
+import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.KnowledgeDomainService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RequestMapping(ApiV2.API_V_2 + "/serviceCategories/knowledgeDomains")
+@RestController
+public class KnowledgeDomainController extends AbstractCrudBatchController<KnowledgeDomain, KnowledgeDomainDto, Long> {
+
+    private final KnowledgeDomainService knowledgeDomainService;
+
+    private final KnowledgeDomainBatchService knowledgeDomainBatchService;
+
+    private static final Logger logger = LoggerFactory.getLogger(KnowledgeDomainController.class);
+
+    public KnowledgeDomainController(KnowledgeDomainService knowledgeDomainService, KnowledgeDomainBatchService knowledgeDomainBatchService) {
+        this.knowledgeDomainService = knowledgeDomainService;
+        this.knowledgeDomainBatchService = knowledgeDomainBatchService;
+    }
+
+    @Override
+    protected BaseBatchService<KnowledgeDomain, KnowledgeDomainDto, Long> getBatchingService() {
+        return knowledgeDomainBatchService;
+    }
+
+    @Override
+    protected BaseService<KnowledgeDomain, KnowledgeDomainDto, Long> getBaseService() {
+        return knowledgeDomainService;
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+}

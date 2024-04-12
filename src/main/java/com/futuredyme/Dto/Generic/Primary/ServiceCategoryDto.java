@@ -5,6 +5,7 @@ import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
+import java.util.Collection;
 import java.util.Objects;
 
 /**
@@ -16,20 +17,22 @@ public class ServiceCategoryDto implements Serializable, DtoWrapper<ServiceCateg
     private final Long id;
     private final String knowledgeDomainDescriptor;
     private final String knowledgeLevelDescriptor;
+    private final Collection<Long> knowledgeDomainIds;
+    private final Collection<Long> knowledgeLevelIds;
 
-    public ServiceCategoryDto(Long id, String name, String knowledgeDomainDescriptor, String knowledgeLevelDescriptor) {
+    public ServiceCategoryDto(Long id, String name, String knowledgeDomainDescriptor, String knowledgeLevelDescriptor,
+                              Collection<Long> knowledgeDomainIds,
+                              Collection<Long> knowledgeLevelIds) {
         this.name = name;
         this.id = id;
         this.knowledgeDomainDescriptor = knowledgeDomainDescriptor;
         this.knowledgeLevelDescriptor = knowledgeLevelDescriptor;
+        this.knowledgeDomainIds = knowledgeDomainIds;
+        this.knowledgeLevelIds = knowledgeLevelIds;
     }
 
     public static ServiceCategoryDto extract(ServiceCategory serviceCategory) {
-        return new ServiceCategoryDto(
-                serviceCategory.getId(), serviceCategory.getName(),
-                serviceCategory.getKnowledgeDomainDescriptor(),
-                serviceCategory.getKnowledgeLevelDescriptor()
-        );
+        return serviceCategory.convertToDto();
     }
 
     public String getName() {
@@ -76,5 +79,13 @@ public class ServiceCategoryDto implements Serializable, DtoWrapper<ServiceCateg
     @Override
     public ServiceCategoryDto unWrapDto() {
         return this;
+    }
+
+    public Collection<Long> getKnowledgeDomainIds() {
+        return knowledgeDomainIds;
+    }
+
+    public Collection<Long> getKnowledgeLevelIds() {
+        return knowledgeLevelIds;
     }
 }

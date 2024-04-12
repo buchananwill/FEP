@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services.Organization;
 
-import com.futuredyme.Dto.Generic.Primary.OrganizationDto;
+import com.futuredyme.Dto.Generic.Secondary.OrganizationDto;
 import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Organization.Organization;

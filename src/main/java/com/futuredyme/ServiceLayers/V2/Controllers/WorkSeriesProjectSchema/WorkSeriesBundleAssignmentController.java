@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.WorkSeriesProjectSchema;
 
-import com.futuredyme.Dto.Generic.Secondary.WorkSeriesBundleAssignmentDto;
+import com.futuredyme.Dto.Generic.Tertiary.WorkSeriesBundleAssignmentDto;
 import com.futuredyme.Dto.Generic.Utility.LongLongTuple;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;

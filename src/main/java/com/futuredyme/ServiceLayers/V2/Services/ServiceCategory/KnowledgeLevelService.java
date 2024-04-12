@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services.ServiceCategory;
 
-import com.futuredyme.Dto.Generic.Primary.KnowledgeLevelDto;
+import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;

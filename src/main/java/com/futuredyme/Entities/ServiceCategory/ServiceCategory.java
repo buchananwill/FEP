@@ -133,10 +133,14 @@ public class ServiceCategory implements LongIdentifiable, Nameable, SelfSerializ
 
     @Override
     public ServiceCategoryDto convertToDto() {
+        List<Long> knowledgeDomainIdList = getKnowledgeDomains().stream().map(KnowledgeDomain::getId).toList();
+        List<Long> knowledgeLevelIdList = getKnowledgeLevels().stream().map(KnowledgeLevel::getId).toList();
         return new ServiceCategoryDto(
                 this.getId(), this.getName(),
                 getKnowledgeDomainDescriptor(),
-                getKnowledgeLevelDescriptor()
+                getKnowledgeLevelDescriptor(),
+                knowledgeDomainIdList,
+                knowledgeLevelIdList
         );
     }
 

@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services.Carousel;
 
-import com.futuredyme.Dto.Generic.Secondary.CarouselOrderItemDto;
+import com.futuredyme.Dto.Generic.Tertiary.CarouselOrderItemDto;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrder;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem;

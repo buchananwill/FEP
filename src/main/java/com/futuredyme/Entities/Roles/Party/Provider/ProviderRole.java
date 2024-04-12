@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.Roles.Party.Provider;
 
-import com.futuredyme.Dto.Generic.Secondary.ProviderRoleDto;
+import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleDto;
 import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;

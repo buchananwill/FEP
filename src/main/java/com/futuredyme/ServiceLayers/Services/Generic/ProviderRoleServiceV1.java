@@ -11,10 +11,10 @@ import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeD
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.ServiceLayers.Repositories.CycleSubspanRepository;
 import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
-import com.futuredyme.Dto.Generic.Primary.NewProviderRoleDto;
-import com.futuredyme.Dto.Generic.Secondary.ProviderRoleDto;
-import com.futuredyme.Dto.Generic.Secondary.ProviderRoleTypeWorkTaskTypeSuitabilityDto;
-import com.futuredyme.Dto.Generic.Secondary.ProviderRoleAvailabilityDto;
+import com.futuredyme.Dto.Bespoke.NewProviderRoleDto;
+import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleDto;
+import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleTypeWorkTaskTypeSuitabilityDto;
+import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleAvailabilityDto;
 import com.futuredyme.ServiceLayers.Specifications.WorkTaskCompetencySpec;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBiIntersectionService;
 import org.springframework.data.jpa.domain.Specification;

@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability;
 
-import com.futuredyme.Dto.Generic.Secondary.AssetRoleWorkTaskSuitabilityDto;
+import com.futuredyme.Dto.Generic.Tertiary.AssetRoleWorkTaskSuitabilityDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Physical.Asset.Asset;
 import com.futuredyme.Entities.Physical.Asset.AssetRepository;

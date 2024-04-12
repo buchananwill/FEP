@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.CarouselScheduling;
 
-import com.futuredyme.Dto.Generic.Secondary.CarouselOrderItemDto;
+import com.futuredyme.Dto.Generic.Tertiary.CarouselOrderItemDto;
 import com.futuredyme.Entities.Interfaces.IdSettable;
 import com.futuredyme.Entities.Interfaces.ItemEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;

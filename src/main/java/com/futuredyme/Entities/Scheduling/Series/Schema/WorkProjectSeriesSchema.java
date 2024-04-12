@@ -1,7 +1,7 @@
 package com.futuredyme.Entities.Scheduling.Series.Schema;
 
 
-import com.futuredyme.Dto.Generic.Primary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;

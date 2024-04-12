@@ -6,7 +6,7 @@ import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.TriIntersectionEntityRead;
 import com.futuredyme.Entities.Physical.Asset.Asset;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Dto.Generic.Secondary.AssetRoleWorkTaskSuitabilityDto;
+import com.futuredyme.Dto.Generic.Tertiary.AssetRoleWorkTaskSuitabilityDto;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 

@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.Scheduling.Series.Bundle;
 
-import com.futuredyme.Dto.Generic.Secondary.WorkSeriesBundleAssignmentDto;
+import com.futuredyme.Dto.Generic.Tertiary.WorkSeriesBundleAssignmentDto;
 import com.futuredyme.Entities.Interfaces.IdSettable;
 import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;

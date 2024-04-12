@@ -2,7 +2,7 @@ package com.futuredyme.ServiceLayers.V2.Services.Time;
 
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Time.Cycle;
-import com.futuredyme.Dto.CycleDto;
+import com.futuredyme.Dto.Generic.Primary.CycleDto;
 import com.futuredyme.ServiceLayers.Repositories.CycleRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import org.springframework.data.jpa.repository.JpaRepository;

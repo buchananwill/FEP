@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.Time;
 
-import com.futuredyme.Dto.Generic.Secondary.TimeSpanDto;
+import com.futuredyme.Dto.Generic.Tertiary.TimeSpanDto;
 import com.futuredyme.Entities.Interfaces.TypeFor;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;

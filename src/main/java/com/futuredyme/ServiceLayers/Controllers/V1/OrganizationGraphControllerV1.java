@@ -4,7 +4,7 @@ import com.futuredyme.Entities.Closures.CircularHierarchyException;
 import com.futuredyme.Dto.Generic.Graph.GraphDtoPutRequestBody;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.Dto.Generic.Graph.GraphDto;
-import com.futuredyme.Dto.Generic.Primary.OrganizationDto;
+import com.futuredyme.Dto.Generic.Secondary.OrganizationDto;
 import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
 import com.futuredyme.ServiceLayers.Services.Generic.OrganizationsService;
 import org.springframework.http.ResponseEntity;
