@@ -43,7 +43,7 @@ public abstract class AbstractCrudControllerWithType<
 
     // GET all, no pagination.
     @GetMapping("/types/listAll")
-    public ResponseEntity<?> getAll() {
+    public ResponseEntity<?> getAllTypes() {
         return processResponseWithNotFoundSadPath(
                 () -> ResponseEntity.ok(getBaseService().getDtoList())
         );
