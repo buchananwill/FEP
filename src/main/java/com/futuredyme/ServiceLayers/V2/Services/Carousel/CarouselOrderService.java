@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services.Carousel;
 
+import com.futuredyme.Dto.Generic.Tertiary.CarouselOrderItemDto;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrder;
 import com.futuredyme.Dto.Generic.Secondary.CarouselOrderDto;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem;
@@ -20,7 +21,7 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 
 @Service
-public class CarouselOrderService extends AbstractCollectionBatchService<CarouselOrder, CarouselOrderDto, UUID, CarouselOrderItem, WorkProjectSeriesSchema, UUID> {
+public class CarouselOrderService extends AbstractCollectionBatchService<CarouselOrder, CarouselOrderDto, UUID, CarouselOrderItem, WorkProjectSeriesSchema, UUID, CarouselOrderItemDto> {
 
     @Override
     protected JpaSpecificationExecutor<CarouselOrder> getSpecificationExecutor() {

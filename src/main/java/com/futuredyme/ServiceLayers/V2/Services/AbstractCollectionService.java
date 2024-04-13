@@ -2,8 +2,9 @@ package com.futuredyme.ServiceLayers.V2.Services;
 
 import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Dto.Interfaces.IntersectionDto;
 import com.futuredyme.Entities.Interfaces.*;
-import com.futuredyme.ServiceLayers.Utils.CollectionEntityHandler;
+import com.futuredyme.ServiceLayers.Utils.ListEntityHandler;
 import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
@@ -12,26 +13,28 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public abstract class AbstractCollectionService<
         CollectionE extends CollectionEntity<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem> & SelfSerializing<CollectionE, DtoForCollection, CollectionIdType>,
-        DtoForCollection extends DtoWrapper<CollectionE, DtoForCollection, CollectionIdType> & CollectionDto<ReferencedIdType>, CollectionIdType,
-        ItemEntity extends ItemEntityRead<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem> & LongIdentifiable & IntersectionEntityRead<CollectionE, EntityReferencedByItem>,
+        DtoForCollection extends DtoWrapper<CollectionE, DtoForCollection, CollectionIdType> & CollectionDto<ItemDto, ReferencedIdType>, CollectionIdType,
+        ItemEntity extends ItemEntityRead<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem> & SelfSerializing<ItemEntity, ItemDto, Long> & IntersectionEntityRead<CollectionE, EntityReferencedByItem>,
         EntityReferencedByItem extends Identifiable<ReferencedIdType>,
-        ReferencedIdType
+        ReferencedIdType,
+        ItemDto extends DtoWrapper<ItemEntity, ItemDto, Long> & IntersectionDto<CollectionIdType, ReferencedIdType>
         >
         extends AbstractBaseService<CollectionE, DtoForCollection, CollectionIdType>
-        implements CollectionService<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem, ReferencedIdType, DtoForCollection> {
+        implements CollectionService<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem, ReferencedIdType, DtoForCollection, ItemDto> {
 
     @Override
     protected Function<DtoForCollection, CollectionE> getEntityCreateAndSaveFunction() {
         return (dto) -> {
             CollectionE createdEntity = getEntityCreationWithoutItemsFunction().apply(dto);
             CollectionE savedE = getRepository().save(createdEntity);
-            if (!dto.getElementIdList().isEmpty()) {
+            if (!dto.getElementIdSet().isEmpty()) {
                 savedE = getCollectionHandler().addOrRemoveItems(savedE, dto);
             }
             return savedE;
@@ -44,15 +47,19 @@ public abstract class AbstractCollectionService<
     }
 
     abstract protected Function<DtoForCollection, CollectionE> getEntityCreationWithoutItemsFunction();
+    
+    protected BiConsumer<ItemEntity, ItemDto> getMetaDataPatcher() {
+        return (itemEntity, itemDto) -> {};
+    }
 
     @NotNull
-    protected CollectionEntityHandler<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem, ReferencedIdType, DtoForCollection> getCollectionHandler() {
-        return new CollectionEntityHandler<>(
+    protected ListEntityHandler<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem, ReferencedIdType, DtoForCollection, ItemDto> getCollectionHandler() {
+        return new ListEntityHandler<>(
                 getRepository(),
                 getItemRepository(),
                 getEntityReferencedRepository(),
-                getCollectionElementItemMapper()
-        );
+                getCollectionElementItemMapper(),
+                getMetaDataPatcher());
     }
 
     abstract protected JpaRepository<ItemEntity, Long> getItemRepository();

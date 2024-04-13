@@ -3,7 +3,7 @@ package com.futuredyme.Entities.Scheduling.Series.Bundle;
 import com.futuredyme.Entities.Interfaces.CollectionEntity;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Dto.Generic.Primary.WorkSeriesSchemaBundleLeanDto;
+import com.futuredyme.Dto.Generic.Primary.WorkSeriesSchemaBundleDto;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -11,7 +11,7 @@ import java.util.List;
 
 @Entity
 @Table(name = "work_series_schema_bundle")
-public class WorkSeriesSchemaBundle implements CollectionEntity<WorkSeriesSchemaBundle, Long, WorkSeriesBundleItem, WorkProjectSeriesSchema>, SelfSerializing<WorkSeriesSchemaBundle, WorkSeriesSchemaBundleLeanDto, Long> {
+public class WorkSeriesSchemaBundle implements CollectionEntity<WorkSeriesSchemaBundle, Long, WorkSeriesBundleItem, WorkProjectSeriesSchema>, SelfSerializing<WorkSeriesSchemaBundle, WorkSeriesSchemaBundleDto, Long> {
 
     public static final String CAMEL_CASE = "workSeriesSchemaBundle";
 
@@ -63,7 +63,7 @@ public class WorkSeriesSchemaBundle implements CollectionEntity<WorkSeriesSchema
     }
 
     @Override
-    public WorkSeriesSchemaBundleLeanDto convertToDto() {
-        return WorkSeriesSchemaBundleLeanDto.extract(this);
+    public WorkSeriesSchemaBundleDto convertToDto() {
+        return WorkSeriesSchemaBundleDto.extract(this);
     }
 }

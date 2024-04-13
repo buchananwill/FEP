@@ -21,11 +21,11 @@ import static com.futuredyme.ServiceLayers.Utils.MappingFunctions.TRANSIENT_ID_O
 /**
  * Facilitates the data access for intersection tables.
  * Agnostic about tri-intersection entities, but can be applied to them providing that the arguments encapsulate any necessary references.
- * The difference between IntersectionEntityHandler and IntersectionCollectionHandler is mostly one of presentation/perspective.
+ * The difference between {@link SetEntityHandler} and {@link ListEntityHandler} is whether the Collection (Row) can hold multiple references to the ReferencedEntity (Row).
  * CollectionEntity implies that from a pool of items, we are collecting a subset, potentially with metadata about the inclusion of each item in the set.
  * IntersectionEntity implies that from two pools of items, we want store metadata about the cross-product. Hence, the spreadsheet terminology.
  * */
-public class IntersectionEntityHandler<
+public class SetEntityHandler<
         RowEntity extends Identifiable<U>, U,
         CellEntity extends SelfSerializing<CellEntity, W, Long> & IntersectionEntityRead<RowEntity, ColumnEntity> & IdSettable<Long>,
         W extends DtoWrapper<CellEntity, W, Long> & IntersectionDto<U, I>,
@@ -38,7 +38,7 @@ public class IntersectionEntityHandler<
 
     private final JpaRepository<CellEntity, Long> cellEntityLongJpaRepository;
 
-    public IntersectionEntityHandler(JpaRepository<RowEntity, U> rowEntityUJpaRepository, JpaRepository<ColumnEntity, I> columnEntityJpaRepository, JpaRepository<CellEntity, Long> cellEntityLongJpaRepository) {
+    public SetEntityHandler(JpaRepository<RowEntity, U> rowEntityUJpaRepository, JpaRepository<ColumnEntity, I> columnEntityJpaRepository, JpaRepository<CellEntity, Long> cellEntityLongJpaRepository) {
         this.rowEntityUJpaRepository = rowEntityUJpaRepository;
         this.columnEntityJpaRepository = columnEntityJpaRepository;
         this.cellEntityLongJpaRepository = cellEntityLongJpaRepository;

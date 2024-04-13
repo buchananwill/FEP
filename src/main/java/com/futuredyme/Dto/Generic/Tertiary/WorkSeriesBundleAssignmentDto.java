@@ -1,6 +1,6 @@
 package com.futuredyme.Dto.Generic.Tertiary;
 
-import com.futuredyme.Dto.Generic.Primary.WorkSeriesSchemaBundleLeanDto;
+import com.futuredyme.Dto.Generic.Primary.WorkSeriesSchemaBundleDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Dto.Interfaces.IntersectionDto;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
@@ -18,9 +18,9 @@ import java.util.Objects;
 public class WorkSeriesBundleAssignmentDto implements Serializable, DtoWrapper<WorkSeriesBundleAssignment, WorkSeriesBundleAssignmentDto, Long>, IntersectionDto<Long, Long> {
     private final Long id;
     private final Long organizationId;
-    private final WorkSeriesSchemaBundleLeanDto workSeriesSchemaBundle;
+    private final WorkSeriesSchemaBundleDto workSeriesSchemaBundle;
 
-    public WorkSeriesBundleAssignmentDto(Long id, Long organizationId, WorkSeriesSchemaBundleLeanDto workSeriesSchemaBundle) {
+    public WorkSeriesBundleAssignmentDto(Long id, Long organizationId, WorkSeriesSchemaBundleDto workSeriesSchemaBundle) {
         this.id = id;
         this.organizationId = organizationId;
         this.workSeriesSchemaBundle = workSeriesSchemaBundle;
@@ -34,7 +34,7 @@ public class WorkSeriesBundleAssignmentDto implements Serializable, DtoWrapper<W
         return organizationId;
     }
 
-    public WorkSeriesSchemaBundleLeanDto getWorkSeriesSchemaBundle() {
+    public WorkSeriesSchemaBundleDto getWorkSeriesSchemaBundle() {
         return workSeriesSchemaBundle;
     }
 
@@ -63,12 +63,17 @@ public class WorkSeriesBundleAssignmentDto implements Serializable, DtoWrapper<W
 
     public static WorkSeriesBundleAssignmentDto extract(WorkSeriesBundleAssignment workSeriesBundleAssignment) {
         List<WorkSeriesBundleItem> itemList = workSeriesBundleAssignment.getSeriesSchemaBundle().getWorkSeriesBundleItems();
-        List<String> strings = WorkSeriesSchemaBundleLeanDto.getStrings(itemList);
-        WorkSeriesSchemaBundleLeanDto workSeriesSchemaBundleLeanDto = new WorkSeriesSchemaBundleLeanDto(workSeriesBundleAssignment.getSeriesSchemaBundle().getId(), workSeriesBundleAssignment.getSeriesSchemaBundle().getName(), strings);
+        List<String> strings = WorkSeriesSchemaBundleDto.getStrings(itemList);
+        WorkSeriesSchemaBundleDto workSeriesSchemaBundleDto = new WorkSeriesSchemaBundleDto(
+                workSeriesBundleAssignment.getSeriesSchemaBundle().getId(),
+                workSeriesBundleAssignment.getSeriesSchemaBundle().getName(),
+                strings,
+                itemList.stream().map(WorkSeriesBundleItem::convertToDto).toList()
+        );
         return new WorkSeriesBundleAssignmentDto(
                 workSeriesBundleAssignment.getId(),
                 workSeriesBundleAssignment.getOrganization().getId(),
-                workSeriesSchemaBundleLeanDto
+                workSeriesSchemaBundleDto
         );
     }
 

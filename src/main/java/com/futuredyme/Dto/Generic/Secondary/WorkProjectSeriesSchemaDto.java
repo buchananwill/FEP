@@ -9,10 +9,7 @@ import org.javatozod.GenerateZodSchema;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -23,16 +20,16 @@ import java.util.stream.IntStream;
 @GenerateZodSchema
 public record WorkProjectSeriesSchemaDto(UUID id,
                                          String name,
-                                         WorkTaskTypeDto workTaskType,
+                                         Long workTaskTypeId,
                                          List<DeliveryAllocationDto> deliveryAllocations,
                                          int workProjectBandwidth,
                                          float userToProviderRatio,
-                                         String shortCode) implements Serializable, DtoWrapper<WorkProjectSeriesSchema, WorkProjectSeriesSchemaDto, UUID>, CollectionDto<Long> {
+                                         String shortCode) implements Serializable, DtoWrapper<WorkProjectSeriesSchema, WorkProjectSeriesSchemaDto, UUID>, CollectionDto<DeliveryAllocationDto, Long> {
     public static WorkProjectSeriesSchemaDto extract(WorkProjectSeriesSchema workProjectSeriesSchema) {
         return new WorkProjectSeriesSchemaDto(
                 workProjectSeriesSchema.getId(),
                 workProjectSeriesSchema.getName(),
-                new WorkTaskTypeDto(workProjectSeriesSchema.getWorkTaskType()),
+                workProjectSeriesSchema.getWorkTaskType().getId(),
                 workProjectSeriesSchema.getDeliveryAllocations().stream().map(DeliveryAllocationDto::extract).toList(),
                 workProjectSeriesSchema.getDefaultSchemaBandwidth(),
                 workProjectSeriesSchema.getUserToProviderRatio(),
@@ -44,7 +41,7 @@ public record WorkProjectSeriesSchemaDto(UUID id,
         return (WorkProjectSeriesSchemaDto schemaDto) -> {
             List<Integer> deliveryAllocations = schemaDto.convertAllocationToIntegerList();
 
-            WorkProjectSeriesSchema schema = new WorkProjectSeriesSchema(workTaskTypeMap.get(schemaDto.workTaskType().getId()));
+            WorkProjectSeriesSchema schema = new WorkProjectSeriesSchema(workTaskTypeMap.get(schemaDto.workTaskTypeId()));
                     schema.addDeliveryAllocations(deliveryAllocations);
                     schema.setWorkProjectBandwidth(schemaDto.workProjectBandwidth());
                     schema.setUserToProviderRatio(schemaDto.userToProviderRatio());
@@ -74,7 +71,14 @@ public record WorkProjectSeriesSchemaDto(UUID id,
     }
 
     @Override
-    public List<Long> getElementIdList() {
-        return deliveryAllocations.stream().map(DeliveryAllocationDto::id).toList();
+    public List<DeliveryAllocationDto> getItemDtoList() {
+        return deliveryAllocations();
+    }
+
+    @Override
+    public Set<Long> getElementIdSet() {
+        Set<Long> longs = new HashSet<>(deliveryAllocations.stream().map(DeliveryAllocationDto::id).toList());
+        longs.add(workTaskTypeId());
+        return longs;
     }
 }

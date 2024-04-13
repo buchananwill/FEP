@@ -3,10 +3,14 @@ package com.futuredyme.Dto.Interfaces;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import java.util.List;
+import java.util.Set;
 
-public interface CollectionDto<IdTypeOfReferencedEntity> {
+public interface CollectionDto<ItemDto, IdTypeOfReferencedEntity> {
 
     @JsonIgnore
-    List<IdTypeOfReferencedEntity> getElementIdList();
+    List<ItemDto> getItemDtoList();
+
+    @JsonIgnore
+    Set<IdTypeOfReferencedEntity> getElementIdSet();
 
 }

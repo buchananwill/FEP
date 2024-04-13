@@ -12,13 +12,15 @@ import org.javatozod.GenerateZodSchema;
 import java.io.Serializable;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * DTO for {@link CarouselGroup}
  */
 @GenerateZodSchema
-public class CarouselGroupDto implements Serializable, DtoWrapper<CarouselGroup, CarouselGroupDto, UUID>, CollectionDto<UUID>, HasName {
+public class CarouselGroupDto implements Serializable, DtoWrapper<CarouselGroup, CarouselGroupDto, UUID>, CollectionDto<CarouselGroupOptionDto, UUID>, HasName {
     private final UUID id;
     private final String name;
     private final List<CarouselLeanDto> carousels;
@@ -89,7 +91,12 @@ public class CarouselGroupDto implements Serializable, DtoWrapper<CarouselGroup,
     }
 
     @Override
-    public List<UUID> getElementIdList() {
-        return getCarouselGroupOptions().stream().map(CarouselGroupOptionDto::getWorkProjectSeriesSchemaId).toList();
+    public List<CarouselGroupOptionDto> getItemDtoList() {
+        return getCarouselGroupOptions();
+    }
+
+    @Override
+    public Set<UUID> getElementIdSet() {
+        return getCarouselGroupOptions().stream().map(CarouselGroupOptionDto::getWorkProjectSeriesSchemaId).collect(Collectors.toSet());
     }
 }

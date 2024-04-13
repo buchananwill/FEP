@@ -10,6 +10,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -124,7 +125,7 @@ public abstract class AbstractCrudController<
     @NotNull
     protected Function<Exception, ResponseEntity<?>> getExceptionResponseEntityFunction() {
         return e -> {
-            getLogger().error(e.getMessage());
+            getLogger().error(Arrays.stream(e.getStackTrace()).map(Object::toString).reduce(String::concat).orElse(e.getMessage()));
             return ResponseEntity.badRequest().build();
         };
     }

@@ -3,6 +3,7 @@ package com.futuredyme.Entities.Scheduling.Series.Bundle;
 import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Entities.Interfaces.ItemEntityRead;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import jakarta.persistence.*;
 
@@ -10,7 +11,7 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "work_series_bundle_item")
-public class WorkSeriesBundleItem implements ItemEntityRead<WorkSeriesSchemaBundle, Long, WorkSeriesBundleItem, WorkProjectSeriesSchema>, IntersectionEntityRead<WorkSeriesSchemaBundle, WorkProjectSeriesSchema>, LongIdentifiable {
+public class WorkSeriesBundleItem implements ItemEntityRead<WorkSeriesSchemaBundle, Long, WorkSeriesBundleItem, WorkProjectSeriesSchema>, IntersectionEntityRead<WorkSeriesSchemaBundle, WorkProjectSeriesSchema>, SelfSerializing<WorkSeriesBundleItem, WorkSeriesBundleItemDto, Long> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -89,5 +90,15 @@ public class WorkSeriesBundleItem implements ItemEntityRead<WorkSeriesSchemaBund
     @Override
     public WorkProjectSeriesSchema getEntityB() {
         return getWorkProjectSeriesSchema();
+    }
+
+    @Override
+    public WorkSeriesBundleItemDto convertToDto() {
+        return new WorkSeriesBundleItemDto(
+                getId(),
+                getPriorityFactor(),
+                getWorkProjectSeriesSchema().getId(),
+                getWorkSeriesSchemaBundle().getId()
+        );
     }
 }

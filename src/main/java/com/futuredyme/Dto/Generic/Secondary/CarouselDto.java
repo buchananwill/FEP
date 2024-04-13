@@ -9,20 +9,22 @@ import org.javatozod.GenerateZodSchema;
 import java.io.Serializable;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * DTO for {@link Carousel}
  */
 @GenerateZodSchema
-public class CarouselDto implements Serializable, CollectionDto<UUID>, DtoWrapper<Carousel, CarouselDto, UUID> {
+public class CarouselDto implements Serializable, CollectionDto<CarouselOptionDto, UUID>, DtoWrapper<Carousel, CarouselDto, UUID> {
     private final UUID id;
     private final String name;
     private final UUID workProjectSeriesSchemaId;
     private final String workProjectSeriesSchemaName;
     private final Integer carouselOrdinal;
     private final UUID carouselGroupId;
-    private final List<CarouselOptionDto> carouselOptions;
+    private final List<CarouselOptionDto> carouselOptionDtos;
 
     public CarouselDto(UUID id, String name, UUID workProjectSeriesSchemaId, String workProjectSeriesSchemaName, Integer carouselOrdinal, UUID carouselGroupId,
                        List<CarouselOptionDto> carouselOptions) {
@@ -32,7 +34,7 @@ public class CarouselDto implements Serializable, CollectionDto<UUID>, DtoWrappe
         this.workProjectSeriesSchemaName = workProjectSeriesSchemaName;
         this.carouselOrdinal = carouselOrdinal;
         this.carouselGroupId = carouselGroupId;
-        this.carouselOptions = carouselOptions;
+        this.carouselOptionDtos = carouselOptions;
     }
 
     public UUID getId() {
@@ -87,13 +89,19 @@ public class CarouselDto implements Serializable, CollectionDto<UUID>, DtoWrappe
                 "carouselGroupId = " + carouselGroupId + ")";
     }
 
+
     @Override
-    public List<UUID> getElementIdList() {
-        return carouselOptions.stream().map(CarouselOptionDto::getWorkProjectSeriesSchemaId).toList();
+    public List<CarouselOptionDto> getItemDtoList() {
+        return getCarouselOptionDtos();
     }
 
-    public List<CarouselOptionDto> getCarouselOptions() {
-        return carouselOptions;
+    @Override
+    public Set<UUID> getElementIdSet() {
+        return carouselOptionDtos.stream().map(CarouselOptionDto::getWorkProjectSeriesSchemaId).collect(Collectors.toSet());
+    }
+
+    public List<CarouselOptionDto> getCarouselOptionDtos() {
+        return carouselOptionDtos;
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema;
 
+import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
@@ -22,16 +23,19 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
 @Service
 public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchService<
         WorkProjectSeriesSchema,
-        WorkProjectSeriesSchemaDto, UUID,
+        WorkProjectSeriesSchemaDto,
+        UUID,
         DeliveryAllocation,
         WorkTaskType,
-        Long
+        Long,
+        DeliveryAllocationDto
         > {
 
     protected Function<Root<WorkProjectSeriesSchema>, Path<WorkTaskType>> WORK_TASK_TYPE_PATH_FUNCTION = root -> root.get("workTaskType");
@@ -66,28 +70,25 @@ public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchServi
     @Override
     protected Function<WorkProjectSeriesSchemaDto, WorkProjectSeriesSchema> getEntityCreationWithoutItemsFunction() {
         return (workProjectSeriesSchemaDto -> {
-            WorkTaskType orCreateType = workTaskTypeService.getOrCreateEntity(workProjectSeriesSchemaDto.workTaskType());
-            return new WorkProjectSeriesSchema(orCreateType);
+            WorkTaskType workTaskType = workTaskTypeService.getEntityById(workProjectSeriesSchemaDto.workTaskTypeId());
+            return new WorkProjectSeriesSchema(workTaskType);
+        });
+    }
+
+    @Override
+    protected BiConsumer<DeliveryAllocation, DeliveryAllocationDto> getMetaDataPatcher() {
+        return ((deliveryAllocation, deliveryAllocationDto) -> {
+            deliveryAllocation.setCount(deliveryAllocationDto.count());
+            deliveryAllocation.setSize(deliveryAllocationDto.deliveryAllocationSize());
+            deliveryAllocation.setPriority(deliveryAllocationDto.priority());
         });
     }
 
     @Override
     protected Specification<WorkProjectSeriesSchema> createSpecFromDto(WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto) {
-        WorkTaskTypeDto workTaskTypeDto = workProjectSeriesSchemaDto.workTaskType();
-        if (workTaskTypeDto!=null) {
-            String name = workTaskTypeDto.getName();
-            Long knowledgeDomainId = workTaskTypeDto.getKnowledgeDomainId();
-            Long knowledgeLevelId = workTaskTypeDto.getKnowledgeLevelId();
-            Integer knowledgeLevelLevelOrdinal = workTaskTypeDto.getKnowledgeLevelLevelOrdinal();
-            Long deliveryValidationTypeId = workTaskTypeDto.getDeliveryValidationTypeId();
-            Long serviceCategoryId = workTaskTypeDto.getServiceCategoryId();
-            Specification<WorkProjectSeriesSchema> specificationName = SpecificationUtils.createSpecification(WORK_TASK_TYPE_PATH_FUNCTION.andThen(node -> node.get("name")), name);
-            Specification<WorkProjectSeriesSchema> specificationDomainId = SpecificationUtils.createSpecification(WORK_TASK_TYPE_PATH_FUNCTION.andThen(node -> node.get("knowledgeDomain").get("id")), knowledgeDomainId);
-            Specification<WorkProjectSeriesSchema> specificationLevelId = SpecificationUtils.createSpecification(WORK_TASK_TYPE_PATH_FUNCTION.andThen(node -> node.get("knowledgeLevel").get("id")), knowledgeLevelId);
-            Specification<WorkProjectSeriesSchema> specificationLevelOrdinal = SpecificationUtils.createSpecification(WORK_TASK_TYPE_PATH_FUNCTION.andThen(node -> node.get("knowledgeLevel").get("levelOrdinal")), knowledgeLevelLevelOrdinal);
-            Specification<WorkProjectSeriesSchema> specificationValidationTypeId = SpecificationUtils.createSpecification(WORK_TASK_TYPE_PATH_FUNCTION.andThen(node -> node.get("validationType").get("id")), deliveryValidationTypeId);
-            Specification<WorkProjectSeriesSchema> specificationServiceCategoryId = SpecificationUtils.createSpecification(WORK_TASK_TYPE_PATH_FUNCTION.andThen(node -> node.get("knowledgeDomain").get("serviceCategory").get("id")), serviceCategoryId);
-            return specificationDomainId.and(specificationLevelId).and(specificationLevelOrdinal).and(specificationValidationTypeId).and(specificationServiceCategoryId).and(specificationName);
+        Long workTaskTypeId = workProjectSeriesSchemaDto.workTaskTypeId();
+        if (workTaskTypeId!=null) {
+            return SpecificationUtils.createSpecification(WORK_TASK_TYPE_PATH_FUNCTION.andThen(node -> node.get("id")), workTaskTypeId);
         } else {
             return SpecificationUtils.createSpecification(WORK_TASK_TYPE_PATH_FUNCTION, null);
         }

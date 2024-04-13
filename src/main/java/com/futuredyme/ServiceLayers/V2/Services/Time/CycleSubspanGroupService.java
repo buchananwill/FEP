@@ -23,7 +23,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
-public class CycleSubspanGroupService extends AbstractCollectionBatchService<CycleSubspanGroup, CycleSubspanGroupDto, Long, CycleSubspanJoin, CycleSubspan, Long> {
+public class CycleSubspanGroupService extends AbstractCollectionBatchService<CycleSubspanGroup, CycleSubspanGroupDto, Long, CycleSubspanJoin, CycleSubspan, Long, CycleSubspanJoinDto> {
 
     private final CycleSubspanGroupRepository cycleSubspanGroupRepository;
 

@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers.V2.Services;
 
 import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Dto.Interfaces.IntersectionDto;
 import com.futuredyme.Entities.Interfaces.*;
 import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionBatchService;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,22 +14,24 @@ import java.util.stream.Collectors;
 
 public abstract class AbstractCollectionBatchService<
         CollectionE extends CollectionEntity<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem> & SelfSerializing<CollectionE, DtoForCollection, CollectionIdType>,
-        DtoForCollection extends DtoWrapper<CollectionE, DtoForCollection, CollectionIdType> & CollectionDto<ReferencedIdType>, CollectionIdType,
-        ItemEntity extends ItemEntityRead<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem> & LongIdentifiable & IntersectionEntityRead<CollectionE, EntityReferencedByItem>,
+        DtoForCollection extends DtoWrapper<CollectionE, DtoForCollection, CollectionIdType> & CollectionDto<ItemDto, ReferencedIdType>, CollectionIdType,
+        ItemEntity extends ItemEntityRead<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem> & SelfSerializing<ItemEntity, ItemDto, Long> & IntersectionEntityRead<CollectionE, EntityReferencedByItem>,
         EntityReferencedByItem extends Identifiable<ReferencedIdType>,
-        ReferencedIdType
+        ReferencedIdType,
+        ItemDto extends DtoWrapper<ItemEntity, ItemDto, Long> & IntersectionDto<CollectionIdType, ReferencedIdType>
         > extends AbstractCollectionService<
         CollectionE,
         DtoForCollection, CollectionIdType,
         ItemEntity,
         EntityReferencedByItem,
-        ReferencedIdType
+        ReferencedIdType,
+        ItemDto
         > implements CollectionBatchService<CollectionE,
         CollectionIdType,
         ItemEntity,
         EntityReferencedByItem,
         ReferencedIdType,
-        DtoForCollection> {
+        DtoForCollection, ItemDto> {
 
     protected abstract Function<Map<CollectionE, List<ItemEntity>>, List<DtoForCollection>> getMapToDtoListFunction();
 

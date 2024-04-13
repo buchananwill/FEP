@@ -1,9 +1,9 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema;
 
-import com.futuredyme.Dto.Generic.Primary.WorkSeriesSchemaBundleLeanDto;
-import com.futuredyme.Entities.Interfaces.Identifiable;
+import com.futuredyme.Dto.Generic.Primary.WorkSeriesSchemaBundleDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleItem;
+import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleItemDto;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
@@ -11,8 +11,6 @@ import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaReposito
 import com.futuredyme.ServiceLayers.Repositories.WorkSeriesBundleItemRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkSeriesSchemaBundleRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
-import jakarta.persistence.criteria.Path;
-import jakarta.persistence.criteria.Root;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -29,7 +27,7 @@ import java.util.stream.Collectors;
 
 @Service
 public class WorkSeriesSchemaBundleService extends AbstractCollectionBatchService<
-        WorkSeriesSchemaBundle, WorkSeriesSchemaBundleLeanDto, Long, WorkSeriesBundleItem, WorkProjectSeriesSchema, UUID> {
+        WorkSeriesSchemaBundle, WorkSeriesSchemaBundleDto, Long, WorkSeriesBundleItem, WorkProjectSeriesSchema, UUID, WorkSeriesBundleItemDto> {
 
 
     private final WorkSeriesSchemaBundleRepository workSeriesSchemaBundleRepository;
@@ -55,15 +53,15 @@ public class WorkSeriesSchemaBundleService extends AbstractCollectionBatchServic
     }
 
     @Override
-    protected Specification<WorkSeriesSchemaBundle> createSpecFromDto(WorkSeriesSchemaBundleLeanDto workSeriesSchemaBundleLeanDto) {
-        List<UUID> uuidList = workSeriesSchemaBundleLeanDto.getWorkProjectSeriesSchemaIds().stream().map(UUID::fromString).toList();
+    protected Specification<WorkSeriesSchemaBundle> createSpecFromDto(WorkSeriesSchemaBundleDto workSeriesSchemaBundleDto) {
+        List<UUID> uuidList = workSeriesSchemaBundleDto.getWorkProjectSeriesSchemaIds().stream().map(UUID::fromString).toList();
         Specification<WorkSeriesBundleItem> itemSpec = SpecificationUtils.createSpecificationIn(root -> root.get("workProjectSeriesSchema").get("id"), uuidList);
         Set<Long> collect = workSeriesBundleItemRepository.findAll(itemSpec).stream().map(WorkSeriesBundleItem::getWorkSeriesSchemaBundle).map(WorkSeriesSchemaBundle::getId).collect(Collectors.toSet());
         return SpecificationUtils.createSpecificationIn(ID_PATH_FUNCTION, collect);
     }
 
     @Override
-    protected Function<WorkSeriesSchemaBundleLeanDto, WorkSeriesSchemaBundle> getEntityCreationWithoutItemsFunction() {
+    protected Function<WorkSeriesSchemaBundleDto, WorkSeriesSchemaBundle> getEntityCreationWithoutItemsFunction() {
         return (workSeriesSchemaBundleLeanDto -> new WorkSeriesSchemaBundle(workSeriesSchemaBundleLeanDto.getName()));
     }
 
@@ -93,7 +91,7 @@ public class WorkSeriesSchemaBundleService extends AbstractCollectionBatchServic
     }
 
     @Override
-    protected PatchFromDto<WorkSeriesSchemaBundle, WorkSeriesSchemaBundleLeanDto> getPutEntityItselfFunction() {
+    protected PatchFromDto<WorkSeriesSchemaBundle, WorkSeriesSchemaBundleDto> getPutEntityItselfFunction() {
         return ((workSeriesSchemaBundle, workSeriesSchemaBundleLeanDto) -> {
             if (!workSeriesSchemaBundle.getName().equals(workSeriesSchemaBundleLeanDto.getName())) {
                 workSeriesSchemaBundle.setName(workSeriesSchemaBundleLeanDto.getName());
@@ -103,21 +101,27 @@ public class WorkSeriesSchemaBundleService extends AbstractCollectionBatchServic
     }
 
     @Override
-    protected Function<Map<WorkSeriesSchemaBundle, List<WorkSeriesBundleItem>>, List<WorkSeriesSchemaBundleLeanDto>> getMapToDtoListFunction() {
+    protected Function<Map<WorkSeriesSchemaBundle, List<WorkSeriesBundleItem>>, List<WorkSeriesSchemaBundleDto>> getMapToDtoListFunction() {
         return (workSeriesSchemaBundleListMap -> workSeriesSchemaBundleListMap.keySet()
                 .stream()
-                .map(workSeriesSchemaBundle -> new WorkSeriesSchemaBundleLeanDto(
+                .map(workSeriesSchemaBundle -> new WorkSeriesSchemaBundleDto(
                         workSeriesSchemaBundle.getId(),
                         workSeriesSchemaBundle.getName(),
-                        workSeriesSchemaBundleListMap.get(workSeriesSchemaBundle).stream().map(workSeriesBundleItem -> workSeriesBundleItem.getWorkProjectSeriesSchema().getId()).map(UUID::toString).toList()
+                        workSeriesSchemaBundleListMap.get(workSeriesSchemaBundle).stream().map(workSeriesBundleItem -> workSeriesBundleItem.getWorkProjectSeriesSchema().getId()).map(UUID::toString).toList(),
+                        workSeriesSchemaBundleListMap.get(workSeriesSchemaBundle).stream().map(item -> new WorkSeriesBundleItemDto(
+                                item.getId(),
+                                item.getPriorityFactor(),
+                                item.getWorkProjectSeriesSchema().getId(),
+                                item.getWorkSeriesSchemaBundle().getId()
+                        )).toList()
                 )).toList());
     }
 
     @Transactional
-    public List<WorkSeriesSchemaBundleLeanDto> getBundlesByItemSchemaIdList(List<UUID> schemaIdList) {
+    public List<WorkSeriesSchemaBundleDto> getBundlesByItemSchemaIdList(List<UUID> schemaIdList) {
         List<WorkSeriesBundleItem> byWorkProjectSeriesSchemaIdIn = workSeriesBundleItemRepository.findByWorkProjectSeriesSchema_IdIn(schemaIdList);
         return byWorkProjectSeriesSchemaIdIn.stream().collect(Collectors.groupingBy(
                 WorkSeriesBundleItem::getWorkSeriesSchemaBundle
-        )).entrySet().stream().map(WorkSeriesSchemaBundleLeanDto::extract).toList();
+        )).entrySet().stream().map(WorkSeriesSchemaBundleDto::extract).toList();
     }
 }

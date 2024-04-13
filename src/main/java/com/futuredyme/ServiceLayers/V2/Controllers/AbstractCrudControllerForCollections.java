@@ -12,11 +12,12 @@ import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionBatchService;
 
 public abstract class AbstractCrudControllerForCollections<
         Entity extends SelfSerializing<Entity, Dto, IdClass> & CollectionEntity<Entity, IdClass, ItemEntity, ReferencedEntity>,
-        Dto extends DtoWrapper<Entity, Dto, IdClass> & CollectionDto<ReferencedIdType>,
+        Dto extends DtoWrapper<Entity, Dto, IdClass> & CollectionDto<ItemDto, ReferencedIdType>,
         IdClass,
-        ItemEntity extends ItemEntityRead<Entity, IdClass, ItemEntity, ReferencedEntity>,
+        ItemEntity extends ItemEntityRead<Entity, IdClass, ItemEntity, ReferencedEntity> & SelfSerializing<ItemEntity, ItemDto, Long>,
         ReferencedEntity extends Identifiable<ReferencedIdType>,
-        ReferencedIdType
+        ReferencedIdType,
+        ItemDto extends DtoWrapper<ItemEntity, ItemDto, Long>
         > extends AbstractCrudBatchController<Entity, Dto, IdClass> {
 
 
@@ -36,7 +37,8 @@ public abstract class AbstractCrudControllerForCollections<
             ItemEntity,
             ReferencedEntity,
             ReferencedIdType,
-            Dto
+            Dto,
+            ItemDto
             > getCollectionBatchService();
 
 

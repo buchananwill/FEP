@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Carousel;
 
+import com.futuredyme.Dto.Generic.Tertiary.CarouselOrderItemDto;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrder;
 import com.futuredyme.Dto.Generic.Secondary.CarouselOrderDto;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem;
@@ -16,7 +17,7 @@ import java.util.UUID;
 
 @Service
 @RequestMapping(value = CarouselGroupController.CAROUSEL_GROUPS_ENDPOINT + "/orders")
-public class CarouselOrderController extends AbstractCrudControllerForCollections<CarouselOrder, CarouselOrderDto, UUID, CarouselOrderItem, WorkProjectSeriesSchema, UUID> {
+public class CarouselOrderController extends AbstractCrudControllerForCollections<CarouselOrder, CarouselOrderDto, UUID, CarouselOrderItem, WorkProjectSeriesSchema, UUID, CarouselOrderItemDto> {
 
     private final Logger logger = LoggerFactory.getLogger(CarouselOrderController.class);
 
@@ -32,7 +33,7 @@ public class CarouselOrderController extends AbstractCrudControllerForCollection
     }
 
     @Override
-    protected CollectionBatchService<CarouselOrder, UUID, CarouselOrderItem, WorkProjectSeriesSchema, UUID, CarouselOrderDto> getCollectionBatchService() {
+    protected CollectionBatchService<CarouselOrder, UUID, CarouselOrderItem, WorkProjectSeriesSchema, UUID, CarouselOrderDto, CarouselOrderItemDto> getCollectionBatchService() {
         return carouselOrderService;
     }
 }

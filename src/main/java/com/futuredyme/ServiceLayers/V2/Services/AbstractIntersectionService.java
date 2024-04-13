@@ -7,7 +7,7 @@ import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
-import com.futuredyme.ServiceLayers.Utils.IntersectionEntityHandler;
+import com.futuredyme.ServiceLayers.Utils.SetEntityHandler;
 import com.futuredyme.ServiceLayers.V2.Interfaces.IntersectionService;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -40,8 +40,8 @@ public abstract class AbstractIntersectionService<
 
 
 
-    protected IntersectionEntityHandler<RowEntity, RowIdClass, CellEntity, W, ColumnEntity, I> getIntersectionHandler() {
-        return new IntersectionEntityHandler<>(
+    protected SetEntityHandler<RowEntity, RowIdClass, CellEntity, W, ColumnEntity, I> getIntersectionHandler() {
+        return new SetEntityHandler<>(
                 getRowEntityUJpaRepository(),
                 getColumnEntityJpaRepository(),
                 getRepository()

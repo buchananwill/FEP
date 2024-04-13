@@ -61,7 +61,7 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
 
     @Override
     public Entity getEntityById(IdClass id) {
-        return null;
+        return getRepository().findById(id).orElseThrow();
     }
 
     @Transactional

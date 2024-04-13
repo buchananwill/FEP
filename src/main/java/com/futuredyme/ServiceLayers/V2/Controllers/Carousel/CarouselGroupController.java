@@ -1,6 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Carousel;
 
 import com.futuredyme.Dto.Generic.Primary.CarouselGroupDto;
+import com.futuredyme.Dto.Generic.Tertiary.CarouselGroupOptionDto;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
@@ -24,7 +25,8 @@ public class CarouselGroupController extends AbstractCrudControllerForCollection
         UUID,
         CarouselGroupOption,
         WorkProjectSeriesSchema,
-        UUID
+        UUID,
+        CarouselGroupOptionDto
         > {
 
     private static final Logger logger = LoggerFactory.getLogger(CarouselGroupController.class);
@@ -37,12 +39,12 @@ public class CarouselGroupController extends AbstractCrudControllerForCollection
     }
 
     @Override
-    protected CollectionService<CarouselGroup, UUID, CarouselGroupOption, WorkProjectSeriesSchema, UUID, CarouselGroupDto> getBaseService() {
+    protected CollectionService<CarouselGroup, UUID, CarouselGroupOption, WorkProjectSeriesSchema, UUID, CarouselGroupDto, CarouselGroupOptionDto> getBaseService() {
         return carouselGroupService;
     }
 
     @Override
-    protected CollectionBatchService<CarouselGroup, UUID, CarouselGroupOption, WorkProjectSeriesSchema, UUID, CarouselGroupDto> getCollectionBatchService() {
+    protected CollectionBatchService<CarouselGroup, UUID, CarouselGroupOption, WorkProjectSeriesSchema, UUID, CarouselGroupDto, CarouselGroupOptionDto> getCollectionBatchService() {
         return carouselGroupService;
     }
 

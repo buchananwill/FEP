@@ -1,6 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Time;
 
 import com.futuredyme.Dto.Generic.Primary.CycleSubspanGroupDto;
+import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanJoinDto;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Entities.Time.CycleSubspanJoin;
@@ -15,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RequestMapping(ApiV2.API_V_2 + "/time/cycleSubspanGroups")
 @RestController
-public class CycleSubspanGroupController extends AbstractCrudControllerForCollections<CycleSubspanGroup, CycleSubspanGroupDto, Long, CycleSubspanJoin, CycleSubspan, Long> {
+public class CycleSubspanGroupController extends AbstractCrudControllerForCollections<CycleSubspanGroup, CycleSubspanGroupDto, Long, CycleSubspanJoin, CycleSubspan, Long, CycleSubspanJoinDto> {
 
     private final CycleSubspanGroupService cycleSubspanGroupService;
 
@@ -31,7 +32,7 @@ public class CycleSubspanGroupController extends AbstractCrudControllerForCollec
     }
 
     @Override
-    protected CollectionBatchService<CycleSubspanGroup, Long, CycleSubspanJoin, CycleSubspan, Long, CycleSubspanGroupDto> getCollectionBatchService() {
+    protected CollectionBatchService<CycleSubspanGroup, Long, CycleSubspanJoin, CycleSubspan, Long, CycleSubspanGroupDto, CycleSubspanJoinDto> getCollectionBatchService() {
         return cycleSubspanGroupService;
     }
 }

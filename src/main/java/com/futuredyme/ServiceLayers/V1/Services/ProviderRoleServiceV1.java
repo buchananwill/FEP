@@ -2,7 +2,7 @@ package com.futuredyme.ServiceLayers.V1.Services;
 
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Party.Provider.*;
-import com.futuredyme.ServiceLayers.Utils.IntersectionEntityHandler;
+import com.futuredyme.ServiceLayers.Utils.SetEntityHandler;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.Entities.Roles.AvailabilityCode;
 import com.futuredyme.Entities.Roles.Party.*;
@@ -44,10 +44,10 @@ public class ProviderRoleServiceV1 {
     private final PersonServiceV1 personServiceV1;
     private final KnowledgeDomainRepository knowledgeDomainRepository;
     private final WorkTaskTypeRepository workTaskTypeRepository;
-    private final IntersectionEntityHandler<Party, Long, ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleTypeWorkTaskTypeSuitabilityDto, WorkTaskType, Long> suitabilityEntityHandler;
+    private final SetEntityHandler<Party, Long, ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleTypeWorkTaskTypeSuitabilityDto, WorkTaskType, Long> suitabilityEntityHandler;
     private final ProviderRoleTypeRepository providerRoleTypeRepository;
 
-    private final IntersectionEntityHandler<ProviderRole, Long, ProviderRoleAvailability, ProviderRoleAvailabilityDto, CycleSubspan, Long> availabilityEntityHandler;
+    private final SetEntityHandler<ProviderRole, Long, ProviderRoleAvailability, ProviderRoleAvailabilityDto, CycleSubspan, Long> availabilityEntityHandler;
 
     public ProviderRoleServiceV1(ProviderRoleRepository providerRoleRepository,
                                  ProviderAvailabilityRepository providerAvailabilityRepository,
@@ -68,12 +68,12 @@ public class ProviderRoleServiceV1 {
         this.knowledgeDomainRepository = knowledgeDomainRepository;
         this.workTaskTypeRepository = workTaskTypeRepository;
         this.providerRoleTypeRepository = providerRoleTypeRepository;
-        suitabilityEntityHandler = new IntersectionEntityHandler<>(
+        suitabilityEntityHandler = new SetEntityHandler<>(
                 partyRepository,
                 workTaskTypeRepository,
                 providerRoleTypeWorkTaskTypeSuitabilityRepository
         );
-        availabilityEntityHandler = new IntersectionEntityHandler<>(
+        availabilityEntityHandler = new SetEntityHandler<>(
                 providerRoleRepository,
                 cycleSubspanRepository,
                 providerAvailabilityRepository

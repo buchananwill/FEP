@@ -10,12 +10,14 @@ import org.javatozod.GenerateZodSchema;
 import java.io.Serializable;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * DTO for {@link CycleSubspanGroup}
  */
 @GenerateZodSchema
-public class CycleSubspanGroupDto implements Serializable, DtoWrapper<CycleSubspanGroup, CycleSubspanGroupDto, Long>, CollectionDto<Long> {
+public class CycleSubspanGroupDto implements Serializable, DtoWrapper<CycleSubspanGroup, CycleSubspanGroupDto, Long>, CollectionDto<CycleSubspanJoinDto, Long> {
     private final List<CycleSubspanJoinDto> cycleSubspanJoins;
     private final Long id;
 
@@ -66,7 +68,12 @@ public class CycleSubspanGroupDto implements Serializable, DtoWrapper<CycleSubsp
     }
 
     @Override
-    public List<Long> getElementIdList() {
-        return cycleSubspanJoins.stream().map(CycleSubspanJoinDto::getCycleSubspanId).toList();
+    public List<CycleSubspanJoinDto> getItemDtoList() {
+        return getCycleSubspanJoins();
+    }
+
+    @Override
+    public Set<Long> getElementIdSet() {
+        return cycleSubspanJoins.stream().map(CycleSubspanJoinDto::getCycleSubspanId).collect(Collectors.toSet());
     }
 }

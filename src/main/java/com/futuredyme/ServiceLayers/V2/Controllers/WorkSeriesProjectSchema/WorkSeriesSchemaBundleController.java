@@ -1,7 +1,8 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.WorkSeriesProjectSchema;
 
-import com.futuredyme.Dto.Generic.Primary.WorkSeriesSchemaBundleLeanDto;
+import com.futuredyme.Dto.Generic.Primary.WorkSeriesSchemaBundleDto;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleItem;
+import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleItemDto;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForCollections;
@@ -17,7 +18,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping(WorkProjectSeriesSchemaController.WORK_PROJECT_SERIES_SCHEMA_URL + "/bundles")
-public class WorkSeriesSchemaBundleController extends AbstractCrudControllerForCollections<WorkSeriesSchemaBundle,WorkSeriesSchemaBundleLeanDto, Long, WorkSeriesBundleItem, WorkProjectSeriesSchema, UUID> {
+public class WorkSeriesSchemaBundleController extends AbstractCrudControllerForCollections<WorkSeriesSchemaBundle, WorkSeriesSchemaBundleDto, Long, WorkSeriesBundleItem, WorkProjectSeriesSchema, UUID, WorkSeriesBundleItemDto> {
     private final WorkSeriesSchemaBundleService workSeriesSchemaBundleService;
 
     private static final Logger logger = LoggerFactory.getLogger(WorkSeriesSchemaBundleController.class);
@@ -32,7 +33,7 @@ public class WorkSeriesSchemaBundleController extends AbstractCrudControllerForC
     }
 
     @Override
-    protected CollectionBatchService<WorkSeriesSchemaBundle, Long, WorkSeriesBundleItem, WorkProjectSeriesSchema, UUID, WorkSeriesSchemaBundleLeanDto> getCollectionBatchService() {
+    protected CollectionBatchService<WorkSeriesSchemaBundle, Long, WorkSeriesBundleItem, WorkProjectSeriesSchema, UUID, WorkSeriesSchemaBundleDto, WorkSeriesBundleItemDto> getCollectionBatchService() {
         return workSeriesSchemaBundleService;
     }
 

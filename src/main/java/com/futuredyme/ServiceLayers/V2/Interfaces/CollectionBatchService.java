@@ -10,9 +10,10 @@ public interface CollectionBatchService<
         ItemEntity extends ItemEntityRead<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem> & LongIdentifiable & IntersectionEntityRead<CollectionE, EntityReferencedByItem>,
         EntityReferencedByItem extends Identifiable<ReferencedIdType>,
         ReferencedIdType,
-        DtoForCollection extends DtoWrapper<CollectionE, DtoForCollection, CollectionIdType> & CollectionDto<ReferencedIdType>
+        DtoForCollection extends DtoWrapper<CollectionE, DtoForCollection, CollectionIdType> & CollectionDto<ItemDto, ReferencedIdType>,
+        ItemDto
         >
-         extends BaseBatchService<CollectionE, DtoForCollection, CollectionIdType>, BaseService<CollectionE, DtoForCollection, CollectionIdType>, CollectionService<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem, ReferencedIdType, DtoForCollection> {
+         extends BaseBatchService<CollectionE, DtoForCollection, CollectionIdType>, BaseService<CollectionE, DtoForCollection, CollectionIdType>, CollectionService<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem, ReferencedIdType, DtoForCollection, ItemDto> {
 
 
 }

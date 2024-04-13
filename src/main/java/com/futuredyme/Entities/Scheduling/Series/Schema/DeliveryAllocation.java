@@ -1,6 +1,8 @@
 package com.futuredyme.Entities.Scheduling.Series.Schema;
 
+import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Entities.Interfaces.ItemEntityRead;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -29,7 +31,7 @@ import java.util.UUID;
 @Entity
 @Table(name = "delivery_allocation")
 @Audited
-public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchema, UUID, DeliveryAllocation, WorkTaskType> {
+public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchema, UUID, DeliveryAllocation, WorkTaskType>, SelfSerializing<DeliveryAllocation, DeliveryAllocationDto, Long> {
 
     public static final String CAMEL_CASE = "deliveryAllocation";
     private static final String ENTITY_A = WorkProjectSeriesSchema.CAMEL_CASE;
@@ -154,4 +156,8 @@ public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchem
     }
 
 
+    @Override
+    public DeliveryAllocationDto convertToDto() {
+        return DeliveryAllocationDto.extract(this);
+    }
 }

@@ -1,6 +1,8 @@
 package com.futuredyme.ServiceLayers.V2.Services.Carousel;
 
 import com.futuredyme.Dto.Generic.Secondary.CarouselDto;
+import com.futuredyme.Dto.Generic.Secondary.CarouselOrderDto;
+import com.futuredyme.Dto.Generic.Tertiary.CarouselOptionDto;
 import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
@@ -29,7 +31,8 @@ public class CarouselService extends AbstractCollectionBatchService<
         CarouselDto, UUID,
         CarouselOption,
         WorkProjectSeriesSchema,
-        UUID
+        UUID,
+        CarouselOptionDto
         > {
 
     @Override

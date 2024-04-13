@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.WorkSeriesProjectSchema;
 
+import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
@@ -28,7 +29,8 @@ public class WorkProjectSeriesSchemaController extends AbstractCrudControllerFor
         UUID,
         DeliveryAllocation,
         WorkTaskType,
-        Long> {
+        Long,
+        DeliveryAllocationDto> {
 
     private static final Logger logger = LoggerFactory.getLogger(WorkProjectSeriesSchemaController.class);
     public static final String WORK_PROJECT_SERIES_SCHEMA_URL = ApiV2.API_V_2 + "/workProjectSeriesSchemas";
@@ -45,7 +47,7 @@ public class WorkProjectSeriesSchemaController extends AbstractCrudControllerFor
     }
 
     @Override
-    protected CollectionBatchService<WorkProjectSeriesSchema, UUID, DeliveryAllocation, WorkTaskType, Long, WorkProjectSeriesSchemaDto> getCollectionBatchService() {
+    protected CollectionBatchService<WorkProjectSeriesSchema, UUID, DeliveryAllocation, WorkTaskType, Long, WorkProjectSeriesSchemaDto, DeliveryAllocationDto> getCollectionBatchService() {
         return workProjectSeriesSchemaService;
     }
 

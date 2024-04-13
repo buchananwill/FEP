@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema;
 
-import com.futuredyme.Dto.Generic.Primary.WorkSeriesSchemaBundleLeanDto;
+import com.futuredyme.Dto.Generic.Primary.WorkSeriesSchemaBundleDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSeriesBundleAssignmentDto;
 import com.futuredyme.Dto.Generic.Utility.LongLongTuple;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
@@ -46,11 +46,11 @@ public class WorkSeriesBundleAssignmentService extends AbstractBiIntersectionSer
         return ((workSeriesBundleAssignment, workSeriesBundleAssignmentDto) -> {
             WorkSeriesSchemaBundle currentAssignment = workSeriesBundleAssignment.getSeriesSchemaBundle();
             WorkSeriesSchemaBundle dtoAssignment;
-            WorkSeriesSchemaBundleLeanDto workSeriesSchemaBundleLeanDto = workSeriesBundleAssignmentDto.getWorkSeriesSchemaBundle();
-            if (workSeriesSchemaBundleLeanDto != null) {
+            WorkSeriesSchemaBundleDto workSeriesSchemaBundleDto = workSeriesBundleAssignmentDto.getWorkSeriesSchemaBundle();
+            if (workSeriesSchemaBundleDto != null) {
                 Long assignmentDtoId = workSeriesBundleAssignmentDto.getId();
                 if (currentAssignment == null || !currentAssignment.getId().equals(assignmentDtoId)) {
-                    dtoAssignment = workSeriesSchemaBundleRepository.findById(workSeriesSchemaBundleLeanDto.getId()).orElseThrow();
+                    dtoAssignment = workSeriesSchemaBundleRepository.findById(workSeriesSchemaBundleDto.getId()).orElseThrow();
                     workSeriesBundleAssignment.setSeriesSchemaBundle(dtoAssignment);
                 }
             } else {
