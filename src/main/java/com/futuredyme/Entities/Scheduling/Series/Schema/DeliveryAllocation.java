@@ -31,12 +31,10 @@ import java.util.UUID;
 @Audited
 public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchema, UUID, DeliveryAllocation, WorkTaskType> {
 
+    public static final String CAMEL_CASE = "deliveryAllocation";
     private static final String ENTITY_A = WorkProjectSeriesSchema.CAMEL_CASE;
-
     // TODO Should this be WorkTaskType, with the internal attribute classed as metadata?
     private static final String ENTITY_B = DeliveryAllocation.CAMEL_CASE;
-
-    public static final String CAMEL_CASE = "deliveryAllocation";
     @Id
     @GeneratedValue
     private Long id;
@@ -57,35 +55,12 @@ public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchem
     })
     private IntegerScalarProduct allocationArea = new IntegerScalarProduct();
 
-    public Integer getPriority() {
-        return priority;
-    }
-
-    public void setPriority(Integer priority) {
-        this.priority = priority;
-    }
-
-    public WorkTaskType getWorkTaskType() {
-        return workTaskType != null ? workTaskType : getWorkProjectSeriesSchema().getWorkTaskType();
-    }
-
-    public void setWorkTaskType(WorkTaskType workTaskType) {
-        this.workTaskType = workTaskType;
-    }
-
-    public IntegerScalarProduct getAllocationArea() {
-        return allocationArea;
-    }
-
-    public void setAllocationArea(IntegerScalarProduct allocationArea) {
-        this.allocationArea = allocationArea;
-    }
-
     public DeliveryAllocation() {
     }
 
     public DeliveryAllocation(WorkProjectSeriesSchema workProjectSeriesSchema, WorkTaskType workTaskType) {
         this.workProjectSeriesSchema = workProjectSeriesSchema;
+        workProjectSeriesSchema.getDeliveryAllocations().add(this);
         this.workTaskType = workTaskType;
     }
 
@@ -100,33 +75,24 @@ public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchem
         }).toList();
     }
 
-    public Integer getCount() {
-        return getAllocationArea().getDimensionX();
+    public IntegerScalarProduct getAllocationArea() {
+        return allocationArea;
     }
 
-    public void setCount(Integer count) {
-        getAllocationArea().setDimensionX(count);
+    public void setAllocationArea(IntegerScalarProduct allocationArea) {
+        this.allocationArea = allocationArea;
+    }
+
+    public Integer getPriority() {
+        return priority;
+    }
+
+    public void setPriority(Integer priority) {
+        this.priority = priority;
     }
 
     public Long getId() {
         return id;
-    }
-
-
-    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
-        return workProjectSeriesSchema;
-    }
-
-    public void setCourse(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        this.workProjectSeriesSchema = workProjectSeriesSchema;
-    }
-
-    public Integer getSize() {
-        return getAllocationArea().getDimensionY();
-    }
-
-    public void setSize(Integer size) {
-        getAllocationArea().setDimensionY(size);
     }
 
     @Override
@@ -137,6 +103,21 @@ public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchem
                 '}';
     }
 
+    public Integer getSize() {
+        return getAllocationArea().getDimensionY();
+    }
+
+    public Integer getCount() {
+        return getAllocationArea().getDimensionX();
+    }
+
+    public void setCount(Integer count) {
+        getAllocationArea().setDimensionX(count);
+    }
+
+    public void setSize(Integer size) {
+        getAllocationArea().setDimensionY(size);
+    }
 
     public DeliveryAllocation copyTo(WorkProjectSeriesSchema schema) {
         DeliveryAllocation deliveryAllocation = new DeliveryAllocation();
@@ -146,14 +127,30 @@ public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchem
         return deliveryAllocation;
     }
 
+    public void setCourse(WorkProjectSeriesSchema workProjectSeriesSchema) {
+        this.workProjectSeriesSchema = workProjectSeriesSchema;
+    }
+
     @Override
     public WorkProjectSeriesSchema getEntityA() {
         return getWorkProjectSeriesSchema();
     }
 
+    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
+        return workProjectSeriesSchema;
+    }
+
     @Override
     public WorkTaskType getEntityB() {
         return getWorkTaskType();
+    }
+
+    public WorkTaskType getWorkTaskType() {
+        return workTaskType != null ? workTaskType : getWorkProjectSeriesSchema().getWorkTaskType();
+    }
+
+    public void setWorkTaskType(WorkTaskType workTaskType) {
+        this.workTaskType = workTaskType;
     }
 
 

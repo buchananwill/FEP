@@ -1,6 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema;
 
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
@@ -11,6 +12,8 @@ import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaReposito
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
+import jakarta.persistence.criteria.Path;
+import jakarta.persistence.criteria.Root;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -30,6 +33,8 @@ public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchServi
         WorkTaskType,
         Long
         > {
+
+    protected Function<Root<WorkProjectSeriesSchema>, Path<WorkTaskType>> WORK_TASK_TYPE_PATH_FUNCTION = root -> root.get("workTaskType");
 
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
 
@@ -64,6 +69,28 @@ public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchServi
             WorkTaskType orCreateType = workTaskTypeService.getOrCreateEntity(workProjectSeriesSchemaDto.workTaskType());
             return new WorkProjectSeriesSchema(orCreateType);
         });
+    }
+
+    @Override
+    protected Specification<WorkProjectSeriesSchema> createSpecFromDto(WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto) {
+        WorkTaskTypeDto workTaskTypeDto = workProjectSeriesSchemaDto.workTaskType();
+        if (workTaskTypeDto!=null) {
+            String name = workTaskTypeDto.getName();
+            Long knowledgeDomainId = workTaskTypeDto.getKnowledgeDomainId();
+            Long knowledgeLevelId = workTaskTypeDto.getKnowledgeLevelId();
+            Integer knowledgeLevelLevelOrdinal = workTaskTypeDto.getKnowledgeLevelLevelOrdinal();
+            Long deliveryValidationTypeId = workTaskTypeDto.getDeliveryValidationTypeId();
+            Long serviceCategoryId = workTaskTypeDto.getServiceCategoryId();
+            Specification<WorkProjectSeriesSchema> specificationName = SpecificationUtils.createSpecification(WORK_TASK_TYPE_PATH_FUNCTION.andThen(node -> node.get("name")), name);
+            Specification<WorkProjectSeriesSchema> specificationDomainId = SpecificationUtils.createSpecification(WORK_TASK_TYPE_PATH_FUNCTION.andThen(node -> node.get("knowledgeDomain").get("id")), knowledgeDomainId);
+            Specification<WorkProjectSeriesSchema> specificationLevelId = SpecificationUtils.createSpecification(WORK_TASK_TYPE_PATH_FUNCTION.andThen(node -> node.get("knowledgeLevel").get("id")), knowledgeLevelId);
+            Specification<WorkProjectSeriesSchema> specificationLevelOrdinal = SpecificationUtils.createSpecification(WORK_TASK_TYPE_PATH_FUNCTION.andThen(node -> node.get("knowledgeLevel").get("levelOrdinal")), knowledgeLevelLevelOrdinal);
+            Specification<WorkProjectSeriesSchema> specificationValidationTypeId = SpecificationUtils.createSpecification(WORK_TASK_TYPE_PATH_FUNCTION.andThen(node -> node.get("validationType").get("id")), deliveryValidationTypeId);
+            Specification<WorkProjectSeriesSchema> specificationServiceCategoryId = SpecificationUtils.createSpecification(WORK_TASK_TYPE_PATH_FUNCTION.andThen(node -> node.get("knowledgeDomain").get("serviceCategory").get("id")), serviceCategoryId);
+            return specificationDomainId.and(specificationLevelId).and(specificationLevelOrdinal).and(specificationValidationTypeId).and(specificationServiceCategoryId).and(specificationName);
+        } else {
+            return SpecificationUtils.createSpecification(WORK_TASK_TYPE_PATH_FUNCTION, null);
+        }
     }
 
     @Override

@@ -85,7 +85,7 @@ public class CollectionEntityHandler<
         return allById;
     }
 
-    private CollectionE addOrRemoveItems(DtoForCollection collectionDto, CollectionE collectionE, Set<ItemEntity> deletionSet, Map<ReferencedIdType, EntityReferencedByItem> idToSchemaMap) {
+    private CollectionE addOrRemoveItems(DtoForCollection collectionDto, CollectionE collectionE, Set<ItemEntity> deletionSet, Map<ReferencedIdType, EntityReferencedByItem> idToReferencedEntityMap) {
         Set<ReferencedIdType> elementIds = new HashSet<>(collectionDto.getElementIdList());
         List<ItemEntity> intersectionItems = collectionE.getIntersectionItems();
         Map<ReferencedIdType, ItemEntity> referencedIdTypeItemEntityMap = intersectionItems.stream().collect(Collectors.toMap(
@@ -101,7 +101,7 @@ public class CollectionEntityHandler<
 
         for (ReferencedIdType elementId : elementIds) {
             if (!referencedIdTypeItemEntityMap.containsKey(elementId)) {
-                collectionElementItemMapper.apply(collectionE, idToSchemaMap.get(elementId));
+                collectionElementItemMapper.apply(collectionE, idToReferencedEntityMap.get(elementId));
             }
         }
         return collectionE;
