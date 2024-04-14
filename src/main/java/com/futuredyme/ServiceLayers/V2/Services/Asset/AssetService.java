@@ -33,10 +33,18 @@ public class AssetService extends AbstractBaseWithTypeService<Asset, AssetDto, L
         this.partyRepository = partyRepository;
     }
 
-    @Override
-    protected PatchFromDto<Asset, AssetDto> getPuttingFunction() {
-        return null;
-    }
+//    @Override
+//    protected PatchFromDto<Asset, AssetDto> getPuttingFunction() {
+//        return ((asset, assetDto) -> {
+//            asset.setName(assetDto.name());
+//            Party owner = asset.getOwner();
+//            if (owner == null || !owner.getId().equals(assetDto.ownerId())) {
+//                Party referenceById = partyRepository.getReferenceById(assetDto.ownerId());
+//                asset.setOwner(referenceById);
+//            }
+//            return asset;
+//        });
+//    }
 
     @Override
     protected JpaRepository<Asset, Long> getRepository() {
@@ -48,10 +56,7 @@ public class AssetService extends AbstractBaseWithTypeService<Asset, AssetDto, L
         return assetRepository;
     }
 
-    @Override
-    protected Specification<Asset> createSpecFromDto(AssetDto assetDto) {
-        throw new IllegalArgumentException("Not implemented");
-    }
+
 
     @Override
     protected TypeService<Asset, AssetType, AssetTypeDto> getTypeService() {

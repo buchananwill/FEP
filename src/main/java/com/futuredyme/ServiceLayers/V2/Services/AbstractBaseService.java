@@ -91,8 +91,9 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
     @Transactional
     @Override
     public Dto putEntity(IdClass id, Dto dto) {
-        return getRepository().findById(id).map(getCurriedPatchingFunction(dto)).map(Entity::convertToDto).orElseThrow();
-
+        Dto updatedDto = getRepository().findById(id).map(getCurriedPatchingFunction(dto)).map(Entity::convertToDto).orElseThrow();
+        getRepository().flush();
+        return updatedDto;
     }
 
     @Transactional

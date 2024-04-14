@@ -42,6 +42,20 @@ public abstract class AbstractBaseWithTypeService<
         };
     }
 
+    @Override
+    protected PatchFromDto<Entity, Dto> getPuttingFunction() {
+        return ((entity, dto) -> {
+            getPatchWithoutType().apply(entity, dto);
+            DtoForType dtoForType = getTypeDtoFromDtoExtractor().apply(dto);
+            Long id = entity.getType().getId();
+            if (!id.equals(dtoForType.getId())) {
+                TypeForEntity retrievedType = getTypeService().getOrCreateEntity(dtoForType);
+                entity.setType(retrievedType);
+            }
+            return entity;
+        });
+    }
+
 
     @Override
     public List<Dto> getDtoListByTypeIdList(List<Long> id) {
