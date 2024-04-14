@@ -90,8 +90,7 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     @JoinColumn(name = "work_task_type_id", nullable = false)
     private WorkTaskType workTaskType;
 
-    // TODO Decide a solution to make it easy to transmit new delivery allocations for a size that was previously "undefined"
-    @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = {CascadeType.ALL}, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = {CascadeType.ALL}, fetch = FetchType.LAZY, orphanRemoval = true)
     private List<DeliveryAllocation> deliveryAllocations = new ArrayList<>();
 
     @Column(name = "work_project_bandwidth")

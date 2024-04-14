@@ -5,6 +5,7 @@ import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Dto.Interfaces.IntersectionDto;
 import com.futuredyme.Entities.Interfaces.*;
 import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionBatchService;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -75,6 +76,9 @@ public abstract class AbstractCollectionBatchService<
     @Transactional
     @Override
     public void deleteEntitiesFromIdList(List<CollectionIdType> idList) {
-        getRepository().deleteAllByIdInBatch(idList);
+        JpaRepository<CollectionE, CollectionIdType> repository = getRepository();
+        List<CollectionE> allById = repository.findAllById(idList);
+        repository.deleteAll(allById);
+        repository.flush();
     }
 }

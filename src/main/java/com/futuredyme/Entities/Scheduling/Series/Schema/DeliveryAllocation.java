@@ -34,13 +34,13 @@ import java.util.UUID;
 public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchema, UUID, DeliveryAllocation, WorkTaskType>, SelfSerializing<DeliveryAllocation, DeliveryAllocationDto, Long> {
 
     public static final String CAMEL_CASE = "deliveryAllocation";
-    private static final String ENTITY_A = WorkProjectSeriesSchema.CAMEL_CASE;
-    // TODO Should this be WorkTaskType, with the internal attribute classed as metadata?
-    private static final String ENTITY_B = DeliveryAllocation.CAMEL_CASE;
+
     @Id
     @GeneratedValue
     private Long id;
-    @ManyToOne(fetch = FetchType.LAZY)
+
+    @JoinColumn(name = "work_project_series_schema_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private WorkProjectSeriesSchema workProjectSeriesSchema;
 
     @ManyToOne

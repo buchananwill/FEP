@@ -80,6 +80,13 @@ public abstract class AbstractCollectionService<
         });
     }
 
+    @Override
+    public void deleteEntity(CollectionIdType id) {
+        JpaRepository<CollectionE, CollectionIdType> repository = getRepository();
+        repository.findById(id).ifPresent(repository::delete);
+        repository.flush();
+    }
+
     protected Map<CollectionIdType, List<ItemEntity>> getCollectionIdToItemEntityList(List<CollectionIdType> idList) {
         return getItemExecutor().findAll(
                 getCollectionIdItemSpecification(idList)).stream().collect(Collectors.groupingBy(itemEntity -> itemEntity.getEntityA().getId()));

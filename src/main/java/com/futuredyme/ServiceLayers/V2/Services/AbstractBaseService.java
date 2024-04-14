@@ -99,6 +99,7 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
     @Override
     public void deleteEntity(IdClass id) {
         getRepository().deleteById(id);
+        getRepository().flush();
     }
 
     @Transactional(readOnly = true)

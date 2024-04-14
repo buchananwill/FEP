@@ -87,11 +87,8 @@ public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchServi
     @Override
     protected Specification<WorkProjectSeriesSchema> createSpecFromDto(WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto) {
         Long workTaskTypeId = workProjectSeriesSchemaDto.workTaskTypeId();
-        if (workTaskTypeId!=null) {
-            return SpecificationUtils.createSpecification(WORK_TASK_TYPE_PATH_FUNCTION.andThen(node -> node.get("id")), workTaskTypeId);
-        } else {
-            return SpecificationUtils.createSpecification(WORK_TASK_TYPE_PATH_FUNCTION, null);
-        }
+            return SpecificationUtils.createSpecification(root -> root.get("workTaskType").get("id"), workTaskTypeId);
+
     }
 
     @Override
