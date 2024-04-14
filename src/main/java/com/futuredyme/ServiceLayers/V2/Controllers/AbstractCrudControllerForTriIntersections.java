@@ -57,7 +57,8 @@ public abstract class AbstractCrudControllerForTriIntersections<
                                 rowIdColumnIdRequestBody.idListTypeT(),
                                 rowIdColumnIdRequestBody.idListTypeU(),
                                 layerId)
-                )
+                ),
+                getLogger()
         );
     }
 
@@ -71,7 +72,8 @@ public abstract class AbstractCrudControllerForTriIntersections<
         return processResponseWithDefaultErrorHandling(
                 () -> ResponseEntity.ok(
                         getIntersectionService().getRowLists(rowIdList, layerId)
-                )
+                ),
+                getLogger()
         );
     }
 
@@ -84,7 +86,8 @@ public abstract class AbstractCrudControllerForTriIntersections<
         return processResponseWithDefaultErrorHandling(
                 () -> ResponseEntity.ok(
                         getIntersectionService().getColumnLists(columnIdList, layerId)
-                )
+                ),
+                getLogger()
         );
     }
 
@@ -101,7 +104,8 @@ public abstract class AbstractCrudControllerForTriIntersections<
                                 rowIdColumnIdRequestBody.idListTypeU(),
                                 layerId
                         )
-                )
+                ),
+                getLogger()
         );
     }
 

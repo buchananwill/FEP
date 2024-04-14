@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Party.Organization;
 
+import com.futuredyme.Dto.Generic.Graph.GraphDto;
 import com.futuredyme.Dto.Generic.Secondary.OrganizationDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
@@ -36,11 +37,12 @@ public class OrganizationGraphController extends AbstractCrudControllerForGraphs
     }
 
     @GetMapping("/graphs/byOrganizationType/{organizationType}")
-    public ResponseEntity<?> getAssignmentsByOrganizationType(@PathVariable Long organizationType) {
+    public ResponseEntity<GraphDto<OrganizationDto>> getAssignmentsByOrganizationType(@PathVariable Long organizationType) {
 
 
         return processWithDefaultExceptionHandling(
-                () -> ResponseEntity.ok(organizationGraphService.getGraphByOrgTypeId(organizationType))
+                () -> ResponseEntity.ok(organizationGraphService.getGraphByOrgTypeId(organizationType)),
+                getLogger()
         );
     }
 }

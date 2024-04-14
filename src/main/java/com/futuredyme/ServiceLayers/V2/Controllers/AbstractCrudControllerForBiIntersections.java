@@ -50,8 +50,8 @@ public abstract class AbstractCrudControllerForBiIntersections<
                 () -> ResponseEntity.ok(
                         getIntersectionService().getIntersectionTable(
                                 rowIdColumnIdRequestBody.idListTypeT(),
-                                rowIdColumnIdRequestBody.idListTypeU())
-                )
+                                rowIdColumnIdRequestBody.idListTypeU())),
+                getLogger()
         );
     }
 
@@ -65,7 +65,8 @@ public abstract class AbstractCrudControllerForBiIntersections<
         return processResponseWithDefaultErrorHandling(
                 () -> ResponseEntity.ok(
                         getIntersectionService().getRowLists(rowIdList)
-                )
+                ),
+                getLogger()
         );
     }
 
@@ -78,7 +79,8 @@ public abstract class AbstractCrudControllerForBiIntersections<
         return processResponseWithDefaultErrorHandling(
                 () -> ResponseEntity.ok(
                         getIntersectionService().getColumnLists(columnIdList)
-                )
+                ),
+                getLogger()
         );
     }
 
@@ -94,7 +96,8 @@ public abstract class AbstractCrudControllerForBiIntersections<
                                 rowIdColumnIdRequestBody.idListTypeT(),
                                 rowIdColumnIdRequestBody.idListTypeU()
                         )
-                )
+                ),
+                getLogger()
         );
     }
 

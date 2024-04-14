@@ -34,7 +34,7 @@ public abstract class AbstractCollectionService<
         return (dto) -> {
             CollectionE createdEntity = getEntityCreationWithoutItemsFunction().apply(dto);
             CollectionE savedE = getRepository().save(createdEntity);
-            if (!dto.getElementIdSet().isEmpty()) {
+            if (!dto.getElementIdSet().isEmpty() || !savedE.getIntersectionItems().isEmpty()) {
                 savedE = getCollectionHandler().addOrRemoveItems(savedE, dto);
             }
             return savedE;

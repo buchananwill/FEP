@@ -105,6 +105,24 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
         return carouselGroupOptions;
     }
 
+    public WorkProjectSeriesSchema(UUID id, String name, String shortCode, WorkTaskType workTaskType, int workProjectBandwidth, float userToProviderRatio) {
+        this.id = id;
+        this.name = name;
+        this.shortCode = shortCode;
+        this.workTaskType = workTaskType;
+        this.workProjectBandwidth = workProjectBandwidth;
+        this.userToProviderRatio = userToProviderRatio;
+    }
+
+    public WorkProjectSeriesSchema(String name, String shortCode, WorkTaskType workTaskType, int workProjectBandwidth, float userToProviderRatio) {
+        setId(UUID.randomUUID());
+        this.name = name;
+        this.shortCode = shortCode;
+        this.workTaskType = workTaskType;
+        this.workProjectBandwidth = workProjectBandwidth;
+        this.userToProviderRatio = userToProviderRatio;
+    }
+
     /**
      * Constructor for use by application logic, via Builder.
      */

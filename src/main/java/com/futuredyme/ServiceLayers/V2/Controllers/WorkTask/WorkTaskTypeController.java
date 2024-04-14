@@ -59,7 +59,8 @@ public class WorkTaskTypeController extends AbstractCrudBatchController<WorkTask
     @PostMapping("/byWorkProjectSeriesSchemaIdList")
     ResponseEntity<?> getWorkTaskTypesBySchemaIdList(@RequestBody List<UUID> uuidList) {
         return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(workTaskTypeBatchService.getWorkTaskTypesBySchemaIdList(uuidList))
+                () -> ResponseEntity.ok(workTaskTypeBatchService.getWorkTaskTypesBySchemaIdList(uuidList)),
+                getLogger()
         );
     }
 

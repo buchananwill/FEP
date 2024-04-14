@@ -39,7 +39,7 @@ public class WorkTaskTypeGraphController extends AbstractCrudControllerForGraphs
 
 
     @GetMapping(value = "/graphs/byName")
-    public ResponseEntity<?> getGraph(@RequestParam(value = "typeNameLike", required = true) String typeNameLike) {
+    public ResponseEntity<GraphDto<WorkTaskTypeDto>> getGraph(@RequestParam(value = "typeNameLike", required = true) String typeNameLike) {
         return processWithDefaultExceptionHandling(
                 () -> {
                     if (typeNameLike == null) {
@@ -48,7 +48,8 @@ public class WorkTaskTypeGraphController extends AbstractCrudControllerForGraphs
 
                     GraphDto<WorkTaskTypeDto> graphDto = workTaskTypeGraphService.getWorkTaskTypeDtoGraphDtoByNameLike(typeNameLike);
                     return ResponseEntity.ok(graphDto);
-                }
+                },
+                getLogger()
         );
     }
 }

@@ -29,7 +29,7 @@ public abstract class AbstractCrudBatchWithTypeController<
     public ResponseEntity<?> createEntitiesFromDtoList(@RequestBody List<Dto> dtoList) {
         return AbstractCrudController.processResponseWithErrorHandling(
                 () -> ResponseEntity.ok(getBatchingService().createAndSaveEntitiesFromDtoList(dtoList)),
-                getExceptionResponseEntityFunction()
+                getExceptionResponseEntityFunction(getLogger())
         );
     }
 
@@ -41,7 +41,8 @@ public abstract class AbstractCrudBatchWithTypeController<
                 () -> {
                     List<Dto> dtoListByTypeIdList = getBaseWithTypeService().getDtoListByTypeIdList(id);
                     return ResponseEntity.ok(dtoListByTypeIdList);
-                }
+                },
+                getLogger()
         );
     }
 
@@ -49,7 +50,8 @@ public abstract class AbstractCrudBatchWithTypeController<
     public ResponseEntity<?> putEntitiesFromDtoList(@RequestBody List<Dto> dtoList) {
         return AbstractCrudController.processResponseWithErrorHandling(
                 () -> ResponseEntity.ok(getBatchingService().updateEntitiesFromDtoList(dtoList)),
-                getExceptionResponseEntityFunction()
+                getExceptionResponseEntityFunction(getLogger())
+
         );
     }
     @DeleteMapping
@@ -68,7 +70,7 @@ public abstract class AbstractCrudBatchWithTypeController<
     public ResponseEntity<?> createTypesFromDtoList(@RequestBody List<DtoForType> typeDtoList) {
         return AbstractCrudController.processResponseWithErrorHandling(
                 () -> ResponseEntity.ok(getTypeBatchingService().createAndSaveEntitiesFromDtoList(typeDtoList)),
-                getExceptionResponseEntityFunction()
+                getExceptionResponseEntityFunction(getLogger())
         );
     }
 
@@ -77,7 +79,7 @@ public abstract class AbstractCrudBatchWithTypeController<
     public ResponseEntity<?> updateTypesFromDtoList(@RequestBody List<DtoForType> typeDtoList) {
         return AbstractCrudController.processResponseWithErrorHandling(
                 () -> ResponseEntity.ok(getTypeBatchingService().updateEntitiesFromDtoList(typeDtoList)),
-                getExceptionResponseEntityFunction()
+                getExceptionResponseEntityFunction(getLogger())
         );
     }
 

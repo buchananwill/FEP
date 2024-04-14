@@ -32,8 +32,6 @@ public class WorkSeriesSchemaBundleDto implements Serializable, Nameable, LongId
 
     private String name;
 
-
-
     public WorkSeriesSchemaBundleDto(
             Long id,
             String name,

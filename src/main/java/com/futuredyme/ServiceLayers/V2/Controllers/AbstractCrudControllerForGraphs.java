@@ -28,10 +28,10 @@ public abstract class AbstractCrudControllerForGraphs<
     protected abstract GraphService<Entity, Dto, EntityClosure> getGraphService();
     protected abstract Logger getLogger();
 
-    protected ResponseEntity<?> processWithDefaultExceptionHandling(Supplier<ResponseEntity<?>> responseEntitySupplier) {
+    static protected <ExpectedResponse> ResponseEntity<ExpectedResponse> processWithDefaultExceptionHandling(Supplier<ResponseEntity<ExpectedResponse>> responseEntitySupplier, Logger logger) {
         return AbstractCrudController.processResponseWithErrorHandling(
                 responseEntitySupplier,
-                (e) -> AbstractCrudController.getExceptionResponseEntityFunction(getLogger()).apply(e)
+                AbstractCrudController.getExceptionResponseEntityFunction(logger)
         );
     }
     @GetMapping("/graphs/byRootId/{id}")
@@ -45,7 +45,8 @@ public abstract class AbstractCrudControllerForGraphs<
                     () -> {
                         GraphDto<Dto> entitiesWithDepthCondition = getGraphService().getEntitiesWithDepthCondition(id, depth, depthOp);
                         return ResponseEntity.ok(entitiesWithDepthCondition);
-                    }
+                    },
+                    getLogger()
             );
         }
     }
@@ -53,7 +54,7 @@ public abstract class AbstractCrudControllerForGraphs<
 
     // GET the entire graph
     @GetMapping("/graphs")
-    public ResponseEntity<?> getGraph() {
+    public ResponseEntity<GraphDto<Dto>> getGraph() {
         return AbstractCrudController.processResponseWithNotFoundSadPath(
                 () -> ResponseEntity.ok(getGraphService().getGraph())
         );
@@ -63,15 +64,16 @@ public abstract class AbstractCrudControllerForGraphs<
      * GET a graph using the request body to specify a subset of nodes.
      * */
     @PostMapping("/graphs/byNodeIdList")
-    public ResponseEntity<?> getGraphByNodeIdList(@RequestBody List<Long> idList) {
+    public ResponseEntity<GraphDto<Dto>> getGraphByNodeIdList(@RequestBody List<Long> idList) {
         return processWithDefaultExceptionHandling(
-                () -> ResponseEntity.ok(getGraphService().getGraph(idList))
+                () -> ResponseEntity.ok(getGraphService().getGraph(idList)),
+                getLogger()
         );
     }
 
     // PUT a graph
     @PutMapping("/graphs")
-    public ResponseEntity<Object> putEntityGraph(@RequestBody GraphDtoPutRequestBody<Dto> graphDtoPutRequestBody) {
+    public ResponseEntity<?> putEntityGraph(@RequestBody GraphDtoPutRequestBody<Dto> graphDtoPutRequestBody) {
         try {
             GraphDto<Dto> graphDto = getGraphService().putGraphDto(graphDtoPutRequestBody);
             return ResponseEntity.ok(graphDto);

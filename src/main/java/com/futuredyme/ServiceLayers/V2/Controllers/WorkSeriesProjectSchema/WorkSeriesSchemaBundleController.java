@@ -40,7 +40,8 @@ public class WorkSeriesSchemaBundleController extends AbstractCrudControllerForC
     @PostMapping(value = "/withItemSchemaIdInList")
     public ResponseEntity<?> getBundlesWithSchemasInSchemaIdList(@RequestBody List<UUID> id) {
         return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(workSeriesSchemaBundleService.getBundlesByItemSchemaIdList(id))
+                () -> ResponseEntity.ok(workSeriesSchemaBundleService.getBundlesByItemSchemaIdList(id)),
+                getLogger()
         );
     }
 

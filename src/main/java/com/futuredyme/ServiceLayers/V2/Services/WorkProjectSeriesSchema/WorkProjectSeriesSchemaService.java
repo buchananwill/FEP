@@ -71,7 +71,23 @@ public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchServi
     protected Function<WorkProjectSeriesSchemaDto, WorkProjectSeriesSchema> getEntityCreationWithoutItemsFunction() {
         return (workProjectSeriesSchemaDto -> {
             WorkTaskType workTaskType = workTaskTypeService.getEntityById(workProjectSeriesSchemaDto.workTaskTypeId());
-            return new WorkProjectSeriesSchema(workTaskType);
+            if (workProjectSeriesSchemaDto.id()==null)
+                return new WorkProjectSeriesSchema(
+                        workProjectSeriesSchemaDto.name(),
+                        workProjectSeriesSchemaDto.shortCode(),
+                        workTaskType,
+                        workProjectSeriesSchemaDto.workProjectBandwidth(),
+                        workProjectSeriesSchemaDto.userToProviderRatio()
+                );
+            else
+                return new WorkProjectSeriesSchema(
+                        workProjectSeriesSchemaDto.id(),
+                        workProjectSeriesSchemaDto.name(),
+                        workProjectSeriesSchemaDto.shortCode(),
+                        workTaskType,
+                        workProjectSeriesSchemaDto.workProjectBandwidth(),
+                        workProjectSeriesSchemaDto.userToProviderRatio()
+                        );
         });
     }
 

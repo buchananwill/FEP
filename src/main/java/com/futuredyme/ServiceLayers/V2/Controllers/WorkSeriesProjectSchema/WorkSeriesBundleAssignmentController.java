@@ -47,7 +47,8 @@ public class WorkSeriesBundleAssignmentController extends AbstractCrudController
     @PostMapping("/byLongLongTupleList")
     public ResponseEntity<?> postAssignmentsByLongLongTupleList(@RequestBody List<LongLongTuple> assigmentList) {
         return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(workSeriesBundleAssignmentService.postAssignments(assigmentList))
+                () -> ResponseEntity.ok(workSeriesBundleAssignmentService.postAssignments(assigmentList)),
+                getLogger()
         );
     }
 
