@@ -5,7 +5,7 @@ import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForGraphs;
 import com.futuredyme.ServiceLayers.V2.Interfaces.GraphService;
-import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.ProviderRoleTypeGraphService;
+import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleTypeGraphService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.RequestMapping;

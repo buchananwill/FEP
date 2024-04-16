@@ -27,7 +27,9 @@ import static com.futuredyme.ServiceLayers.Utils.MappingFunctions.TRANSIENT_ID_O
  * */
 
 public abstract class AbstractBiIntersectionService<
-        CellEntity extends SelfSerializing<CellEntity, W, Long> & IntersectionEntityRead<RowEntity, ColumnEntity> & IdSettable<Long>, W extends DtoWrapper<CellEntity, W, Long> & IntersectionDto<RowIdClass, I>, RowEntity extends Identifiable<RowIdClass>,
+        CellEntity extends SelfSerializing<CellEntity, W, Long> & IntersectionEntityRead<RowEntity, ColumnEntity> & IdSettable<Long>,
+        W extends DtoWrapper<CellEntity, W, Long> & IntersectionDto<RowIdClass, I>,
+        RowEntity extends Identifiable<RowIdClass>,
         RowIdClass,
         ColumnEntity extends Identifiable<I>,
         I

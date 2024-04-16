@@ -6,6 +6,7 @@ import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
 import java.util.Collection;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -17,12 +18,12 @@ public class ServiceCategoryDto implements Serializable, DtoWrapper<ServiceCateg
     private final Long id;
     private final String knowledgeDomainDescriptor;
     private final String knowledgeLevelDescriptor;
-    private final Collection<Long> knowledgeDomainIds;
-    private final Collection<Long> knowledgeLevelIds;
+    private final List<Long> knowledgeDomainIds;
+    private final List<Long> knowledgeLevelIds;
 
     public ServiceCategoryDto(Long id, String name, String knowledgeDomainDescriptor, String knowledgeLevelDescriptor,
-                              Collection<Long> knowledgeDomainIds,
-                              Collection<Long> knowledgeLevelIds) {
+                              List<Long> knowledgeDomainIds,
+                              List<Long> knowledgeLevelIds) {
         this.name = name;
         this.id = id;
         this.knowledgeDomainDescriptor = knowledgeDomainDescriptor;

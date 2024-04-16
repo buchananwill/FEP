@@ -1,7 +1,8 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="TsActionFileGenerator" type="Application" factoryName="Application" nameIsGenerated="true">
     <envs>
-      <env name="ACTION_DEST_FOLDER" value="D:\Coding\javascript\fep-nextjs-dashboard-0.0.1\app\api\READ-ONLY-generated-actions\" />
+      <env name="ACTION_DEST_FOLDER" value="D:\Coding\javascript\fep-nextjs-dashboard-0.0.1\app\api\READ-ONLY-generated-actions" />
+      <env name="ENTITY_NAMES_MAP" value="D:\Coding\javascript\fep-nextjs-dashboard-0.0.1\app\api\entity-names-map.ts" />
     </envs>
     <option name="MAIN_CLASS_NAME" value="com.futuredyme.ServiceLayers.V2.FrontEndGeneration.TsActionFileGenerator" />
     <module name="FutureEducationParadigm.main" />

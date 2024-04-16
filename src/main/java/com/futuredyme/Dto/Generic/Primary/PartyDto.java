@@ -12,11 +12,7 @@ import java.util.Objects;
 @GenerateZodSchema
 public class PartyDto implements Serializable {
     private final Long id;
-
-
-
     private final String name;
-
     private final String partyType;
 
     public PartyDto(Long id, String name, String partyType) {
@@ -63,4 +59,5 @@ public class PartyDto implements Serializable {
     public String getPartyType() {
         return partyType;
     }
+
 }

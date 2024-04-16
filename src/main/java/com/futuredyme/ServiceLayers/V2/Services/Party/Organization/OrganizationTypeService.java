@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.V2.Services.Organization;
+package com.futuredyme.ServiceLayers.V2.Services.Party.Organization;
 
 import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
@@ -10,7 +10,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
 import java.util.function.Function;
 
 @Service

@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.V2.Services.Organization;
+package com.futuredyme.ServiceLayers.V2.Services.Party.Organization;
 
 import com.futuredyme.Dto.Generic.Graph.GraphDto;
 import com.futuredyme.Dto.Generic.Secondary.OrganizationDto;

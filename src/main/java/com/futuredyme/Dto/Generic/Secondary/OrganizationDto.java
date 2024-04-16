@@ -4,10 +4,12 @@ import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * DTO for {@link Organization}
@@ -17,16 +19,19 @@ public class OrganizationDto implements Serializable, DtoWrapper<Organization, O
     private final Long id;
     private final String name;
     private final OrganizationTypeDto type;
+    private final Long workSeriesBundleAssignmentId;
 
     @Override
     public OrganizationDto unWrapDto() {
         return this;
     }
 
-    public OrganizationDto(Long id, String name, OrganizationTypeDto type) {
+    public OrganizationDto(Long id, String name, OrganizationTypeDto type,
+                           Long workSeriesBundleAssignmentId) {
         this.id = id;
         this.name = name;
         this.type = type;
+        this.workSeriesBundleAssignmentId = workSeriesBundleAssignmentId;
     }
 
     public static OrganizationDto extract(Organization organization) {
@@ -42,7 +47,8 @@ public class OrganizationDto implements Serializable, DtoWrapper<Organization, O
         return new OrganizationDto(
                 organization.getId(),
                 organization.getName(),
-                typeDto
+                typeDto,
+                Optional.ofNullable(organization.getWorkSeriesBundleDelivery()).map(WorkSeriesBundleAssignment::getId).orElse(null)
         );
     }
 
@@ -79,5 +85,9 @@ public class OrganizationDto implements Serializable, DtoWrapper<Organization, O
                 "getId = " + id + ", " +
                 "name = " + name + ", " +
                 "organizationType = " + type + ")";
+    }
+
+    public Long getWorkSeriesBundleAssignmentId() {
+        return workSeriesBundleAssignmentId;
     }
 }

@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.V2.Services.Party.Roles;
+package com.futuredyme.ServiceLayers.Repositories;
 
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure;
 import org.springframework.data.jpa.repository.JpaRepository;

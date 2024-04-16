@@ -34,10 +34,9 @@ public class ActionTemplates {
      *     <li>Path string</li>
      * </ol>
      * */
-    public static final String BASE = """
-                       
-            export const {
-              getPage,
+
+    public static final String B_EXPORTS = """
+            getPage,
               getAll,
               deleteIdList,
               postList,
@@ -49,6 +48,13 @@ public class ActionTemplates {
               getDtoListByBodyList,
               getDtoListByParamList,
               getDtoListByExampleList
+            """;
+    public static final String BASE = """
+                       
+            const {
+              """ +
+            B_EXPORTS +
+            """
             } = generateBaseEndpointSet<
               %1$s,
               %2$s
@@ -65,9 +71,14 @@ public class ActionTemplates {
      *     <li>Path string</li>
      * </ol>
      */
+
+    public static final String G_EXPORTS = "getGraph, getGraphByNodeList, getGraphByRootId, putGraph";
     public static final String GRAPHS = """
                        
-            export const { getGraph, getGraphByNodeList, getGraphByRootId, putGraph } =
+            const {
+              """
+            +G_EXPORTS+ """
+             } =
              generateGraphEndpointSet<
               %1$s
             >(
@@ -76,19 +87,31 @@ public class ActionTemplates {
                         
                         
             """;
+
+    public static final String W_T_EXPORTS = "getByTypeIdList";
 public static final String WITH_TYPE = """
-        export const { getByTypeIdList } = generateWithTypeEndpointSet<%1$s>(
+        const {
+        """
+        +W_T_EXPORTS+
+        """
+          } = generateWithTypeEndpointSet<%1$s>(
           '%2$s'
         );
                 
         """;
 
-public static final String INTERSECTION = """
-        const {
-          getByRowIdListAndColumnIdList,
+public static final String I_EXPORTS = """
+                  getByRowIdListAndColumnIdList,
           getColumnIdList,
           getByRowIdList,
           getIntersectionTable
+        """;
+
+public static final String INTERSECTION = """
+        const {
+        """
+        +I_EXPORTS+
+        """
         } = generateIntersectionEndpointSet<
           %1$s,
           %4$s,
@@ -98,13 +121,20 @@ public static final String INTERSECTION = """
         );
                 
         """;
-public static final String TRI_INTERSECTION = """
 
-        export const {
+    public static final String T_I_EXPORTS = """
           getByRowIdListAndColumnIdListAndLayerId,
           getByRowIdListAndLayerId,
           getColumnIdListAndLayerId,
           getTriIntersectionTable
+
+        """;
+public static final String TRI_INTERSECTION = """
+
+        const {
+        """
+        + T_I_EXPORTS +
+        """
         } = generateTriIntersectionEndpointSet<
           %1$s,
           %4$s,
@@ -114,5 +144,26 @@ public static final String TRI_INTERSECTION = """
 
         """;
 
+
+public static final String EXPORTS_FOOTER = """
+        export {
+            %1$s
+        }
+                
+        """;
+
+public static final String ENTITY_NAMES_MAP = """
+        import { StringMap } from '../contexts/string-map-context/string-map-reducer';
+                
+        export const EntityNamesMap = {
+          %s
+        } as const;
+        """;
+
+public static final String PROPERTY_DECLARATION = " %1$s: '%2$s'";
+
+
 }
+
+
 

@@ -17,6 +17,7 @@ public class TsActionFileGenerator {
     public static final String JAVA_UTIL_UUID = "java.util.UUID";
     private static final Map<String, List<Set<String>>> entityNameToStringSetMap = new HashMap<>();
     private static final String output_dest = System.getenv("ACTION_DEST_FOLDER");
+    private static final String entityNamesMap = System.getenv("ENTITY_NAMES_MAP");
     private static final String BASE_PACKAGE = "com.futuredyme.ServiceLayers.V2";
     private static final Set<String> batchControllerDerivatives = Set.of(
             AbstractCrudBatchController.class.getTypeName(),
@@ -122,11 +123,17 @@ public class TsActionFileGenerator {
     }
 
     private static void writeFiles() {
+        Set<String> declaredEntityProperties = new HashSet<>();
         for (String entityName : entityNameToStringSetMap.keySet()) {
+            String nameInCamelCase = entityName.substring(0,1).toLowerCase() + entityName.substring(1);
             List<Set<String>> sets = entityNameToStringSetMap.get(entityName);
             String fileName = getFileName(entityName);
-            writeFile(sets.get(0), sets.get(1), fileName);
+            writeFile(sets.get(0), sets.get(1), sets.get(2), fileName);
+            declaredEntityProperties.add(String.format(ActionTemplates.PROPERTY_DECLARATION, nameInCamelCase, entityName));
         }
+        String declarationsJoined = declaredEntityProperties.stream().reduce((joined, next) -> joined + ", \n" + next).orElse("");
+        String entityNameMap = String.format(ActionTemplates.ENTITY_NAMES_MAP, declarationsJoined);
+        writeFile(new HashSet<>(), Set.of(entityNameMap), new HashSet<>(), entityNamesMap);
     }
 
     @NotNull
@@ -159,6 +166,7 @@ public class TsActionFileGenerator {
     private static void cacheComposedFunctionCall(String entityName, boolean batch, boolean graphs, boolean withType, String dtoName, String idType, String fullPath, String typeForT, String typeForU, boolean intersection, String typeForV, boolean triIntersection) {
         Set<String> fileContentBody;
         Set<String> fileContentHeader;
+        Set<String> fileContentExports;
 
         List<Set<String>> stringSetList = entityNameToStringSetMap.computeIfAbsent(entityName, k -> new ArrayList<>());
 
@@ -169,9 +177,12 @@ public class TsActionFileGenerator {
 
             fileContentBody = new LinkedHashSet<>();
             stringSetList.add(fileContentBody);
+            fileContentExports = new LinkedHashSet<>();
+            stringSetList.add(fileContentExports);
         } else {
             fileContentHeader = stringSetList.get(0);
             fileContentBody = stringSetList.get(1);
+            fileContentExports = stringSetList.get(2);
         }
 
 
@@ -182,6 +193,7 @@ public class TsActionFileGenerator {
                             ActionTemplates.BASE,
                             dtoName, idType, fullPath)
             );
+            fileContentExports.add(ActionTemplates.B_EXPORTS);
         }
         if (graphs) {
             fileContentHeader.add(ActionTemplates.GRAPHS_IMPORT);
@@ -192,6 +204,7 @@ public class TsActionFileGenerator {
                             fullPath
                     )
             );
+            fileContentExports.add(ActionTemplates.G_EXPORTS);
         }
         if (withType) {
             fileContentHeader.add(ActionTemplates.WITH_TYPE_IMPORT);
@@ -202,6 +215,7 @@ public class TsActionFileGenerator {
                             fullPath
                     )
             );
+            fileContentExports.add(ActionTemplates.W_T_EXPORTS);
         }
         if (intersection) {
             fileContentHeader.add(ActionTemplates.INTERSECTION_IMPORT);
@@ -215,6 +229,7 @@ public class TsActionFileGenerator {
                             typeForU
                     )
             );
+            fileContentExports.add(ActionTemplates.I_EXPORTS);
         }
         if (triIntersection) {
             fileContentHeader.add(ActionTemplates.TRI_INTERSECTION_IMPORT);
@@ -229,6 +244,7 @@ public class TsActionFileGenerator {
                             typeForV
                     )
             );
+            fileContentExports.add(ActionTemplates.T_I_EXPORTS);
         }
     }
 
@@ -248,7 +264,7 @@ public class TsActionFileGenerator {
         return fileName;
     }
 
-    private static void writeFile(Set<String> fileContentHeader, Set<String> fileContentBody, String fileName) {
+    private static void writeFile(Set<String> fileContentHeader, Set<String> fileContentBody, Set<String> exports, String fileName) {
         StringBuilder contentBuilder = new StringBuilder();
         for (String s : fileContentHeader) {
             contentBuilder.append(s);
@@ -256,6 +272,9 @@ public class TsActionFileGenerator {
         for (String s : fileContentBody) {
             contentBuilder.append(s);
         }
+        String exportConcat = exports.stream().reduce(((s, s2) -> s + ", " + s2)).orElse("");
+        String exportTemplated = String.format(ActionTemplates.EXPORTS_FOOTER, exportConcat);
+        contentBuilder.append(exportTemplated);
 
         String content = contentBuilder.toString();
 

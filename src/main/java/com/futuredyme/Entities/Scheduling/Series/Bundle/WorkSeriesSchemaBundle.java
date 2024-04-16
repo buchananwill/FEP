@@ -7,6 +7,7 @@ import com.futuredyme.Dto.Generic.Primary.WorkSeriesSchemaBundleDto;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 @Entity
@@ -65,5 +66,16 @@ public class WorkSeriesSchemaBundle implements CollectionEntity<WorkSeriesSchema
     @Override
     public WorkSeriesSchemaBundleDto convertToDto() {
         return WorkSeriesSchemaBundleDto.extract(this);
+    }
+
+    @OneToMany(mappedBy = "workSeriesSchemaBundle")
+    private Collection<WorkSeriesBundleAssignment> workSeriesBundleAssignments;
+
+    public Collection<WorkSeriesBundleAssignment> getWorkSeriesBundleAssignments() {
+        return workSeriesBundleAssignments;
+    }
+
+    public void setWorkSeriesBundleAssignments(Collection<WorkSeriesBundleAssignment> workSeriesBundleAssignments) {
+        this.workSeriesBundleAssignments = workSeriesBundleAssignments;
     }
 }

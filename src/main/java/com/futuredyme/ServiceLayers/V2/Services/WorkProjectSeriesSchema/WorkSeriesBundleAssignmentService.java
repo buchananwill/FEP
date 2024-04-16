@@ -11,6 +11,7 @@ import com.futuredyme.ServiceLayers.Repositories.OrganizationRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkSeriesBundleAssignmentRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkSeriesSchemaBundleRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBiIntersectionService;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
@@ -70,6 +71,10 @@ public class WorkSeriesBundleAssignmentService extends AbstractBiIntersectionSer
         return workSeriesBundleAssignmentRepository;
     }
 
+    @Override
+    protected Specification<WorkSeriesBundleAssignment> createSpecFromDto(WorkSeriesBundleAssignmentDto workSeriesBundleAssignmentDto) {
+        return super.createSpecFromDto(workSeriesBundleAssignmentDto);
+    }
 
 
     @Override

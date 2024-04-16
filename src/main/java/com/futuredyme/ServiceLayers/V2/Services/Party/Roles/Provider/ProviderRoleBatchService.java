@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.V2.Services.Party.Roles;
+package com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider;
 
 import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleDto;
 import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;

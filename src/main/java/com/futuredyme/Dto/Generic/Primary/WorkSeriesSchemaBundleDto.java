@@ -4,7 +4,7 @@ import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleItem;
-import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleItemDto;
+import com.futuredyme.Dto.Generic.Tertiary.WorkSeriesBundleItemDto;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
@@ -23,7 +23,7 @@ public class WorkSeriesSchemaBundleDto implements Serializable, Nameable, LongId
     private final Long id;
 
     private final List<String> workProjectSeriesSchemaIds;
-    private List<WorkSeriesBundleItemDto> workSeriesBundleItems = new ArrayList<>();
+    private final List<WorkSeriesBundleItemDto> workSeriesBundleItems;
 
     @Override
     public void setName(String name) {

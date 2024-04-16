@@ -31,8 +31,7 @@ public abstract class Party implements Nameable, LongIdentifiable {
     private List<PartyNode> partyNodes = new ArrayList<>();
     @OneToMany(mappedBy = "party", fetch = FetchType.LAZY)
     private Set<WorkTaskSeriesUnit> workTaskSeriesUnit = new HashSet<>();
-    @OneToOne(mappedBy = "organization", cascade = CascadeType.ALL, orphanRemoval = true)
-    private WorkSeriesBundleAssignment workSeriesBundleAssignment;
+
     @OneToMany(mappedBy = "party", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private Collection<ProviderRole> providerRoles = new ArrayList<>();
     @OneToMany(mappedBy = "party", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
@@ -84,9 +83,7 @@ public abstract class Party implements Nameable, LongIdentifiable {
         return workTaskSeriesUnit;
     }
 
-    public WorkSeriesBundleAssignment getWorkSeriesBundleDelivery() {
-        return workSeriesBundleAssignment;
-    }
+
 
     public Collection<ProviderRole> getProviderRoles() {
         return providerRoles;

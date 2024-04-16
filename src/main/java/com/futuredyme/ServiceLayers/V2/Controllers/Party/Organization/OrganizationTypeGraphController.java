@@ -6,7 +6,7 @@ import com.futuredyme.Entities.Party.Organization.OrganizationTypeClosure;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForGraphs;
 import com.futuredyme.ServiceLayers.V2.Interfaces.GraphService;
-import com.futuredyme.ServiceLayers.V2.Services.Organization.OrganizationTypeGraphService;
+import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationTypeGraphService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.RequestMapping;

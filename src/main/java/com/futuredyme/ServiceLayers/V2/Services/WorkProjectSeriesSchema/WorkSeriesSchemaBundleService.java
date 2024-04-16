@@ -3,7 +3,7 @@ package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema;
 import com.futuredyme.Dto.Generic.Primary.WorkSeriesSchemaBundleDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleItem;
-import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleItemDto;
+import com.futuredyme.Dto.Generic.Tertiary.WorkSeriesBundleItemDto;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;

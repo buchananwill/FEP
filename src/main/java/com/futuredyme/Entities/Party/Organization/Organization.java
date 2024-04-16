@@ -7,6 +7,7 @@ import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Dto.Generic.Secondary.OrganizationDto;
 import com.futuredyme.Entities.Party.Party;
+import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
@@ -27,10 +28,11 @@ public class Organization extends Party implements ClosureNode<Organization, Org
     @Column(unique = true)
     private String name;
 
+    @OneToOne(mappedBy = "organization", cascade = CascadeType.ALL, orphanRemoval = true)
+    private WorkSeriesBundleAssignment workSeriesBundleAssignment;
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth ASC")
     private List<OrganizationRelationship> closuresAsParent = new ArrayList<>();
-
     @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth ASC")
     private List<OrganizationRelationship> closuresAsChild = new ArrayList<>();
@@ -38,7 +40,6 @@ public class Organization extends Party implements ClosureNode<Organization, Org
     @ManyToOne(fetch = FetchType.LAZY)
     @NotAudited
     private OrganizationType type;
-
     protected Organization() {
     }
 
@@ -59,6 +60,10 @@ public class Organization extends Party implements ClosureNode<Organization, Org
         closureManager.addRecursiveRelationship();
     }
 
+    public WorkSeriesBundleAssignment getWorkSeriesBundleDelivery() {
+        return workSeriesBundleAssignment;
+    }
+
     @Override
     public String getPartyType() {
         return ORGANIZATION;
@@ -77,40 +82,32 @@ public class Organization extends Party implements ClosureNode<Organization, Org
         return closureManager;
     }
 
-
-    public List<OrganizationRelationship> getAllClosures() {
-        return closureManager.getAllClosures();
-    }
-
-
-
-
-
-    public void addClosure(OrganizationRelationship closure) {
-        closureManager.addClosure(closure);
-    }
-
-
-    public void attachToParent(Organization parent) {
-        closureManager.attachToParent(parent);
-    }
-
-
-    public List<OrganizationRelationship> detachFromParents() {
-        return closureManager.detachFromParents();
-    }
-
-
-    public Set<Organization> getAllNodes() {
-        return closureManager.getAllNodes();
-    }
-
     public void setClosuresAsChild(List<OrganizationRelationship> closuresAsChild) {
         this.closuresAsChild = closuresAsChild;
     }
 
     public void setClosuresAsParent(List<OrganizationRelationship> closuresAsParent) {
         this.closuresAsParent = closuresAsParent;
+    }
+
+    public List<OrganizationRelationship> getAllClosures() {
+        return closureManager.getAllClosures();
+    }
+
+    public void addClosure(OrganizationRelationship closure) {
+        closureManager.addClosure(closure);
+    }
+
+    public void attachToParent(Organization parent) {
+        closureManager.attachToParent(parent);
+    }
+
+    public List<OrganizationRelationship> detachFromParents() {
+        return closureManager.detachFromParents();
+    }
+
+    public Set<Organization> getAllNodes() {
+        return closureManager.getAllNodes();
     }
 
     public OrganizationType getType() {
@@ -133,5 +130,9 @@ public class Organization extends Party implements ClosureNode<Organization, Org
     @Override
     public OrganizationDto convertToDto() {
         return OrganizationDto.extract(this);
+    }
+
+    public void setWorkSeriesBundleAssignment(WorkSeriesBundleAssignment workSeriesBundleAssignment) {
+        this.workSeriesBundleAssignment = workSeriesBundleAssignment;
     }
 }

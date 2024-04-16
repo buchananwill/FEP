@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.V2.Services.Person;
+package com.futuredyme.ServiceLayers.V2.Services.Party.Person;
 
 import com.futuredyme.Dto.Generic.Primary.PersonDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;

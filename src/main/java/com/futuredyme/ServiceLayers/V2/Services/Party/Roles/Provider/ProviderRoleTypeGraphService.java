@@ -1,8 +1,9 @@
-package com.futuredyme.ServiceLayers.V2.Services.Party.Roles;
+package com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider;
 
 import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure;
+import com.futuredyme.ServiceLayers.Repositories.ProviderRoleTypeClosureRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractGraphService;

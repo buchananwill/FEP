@@ -43,6 +43,7 @@ import java.util.Set;
 public class CycleSubspan implements Comparable<CycleSubspan>, LongIdentifiable, SelfSerializing<CycleSubspan, CycleSubspanDto, Long>, EntityWithType<CycleSubspan, TimeSpan, TimeSpanDto> {
 
     public static final String GRAPH = "cycleSubspansAndTimeSpansAndParentCycle";
+    public static final String CAMEL_CASE = "cycleSubspan";
     @Basic
     @Id
     private Long id; // persistence ID - generated from content of the object at inception.

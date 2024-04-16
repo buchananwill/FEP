@@ -16,7 +16,7 @@ public class WorkSeriesBundleAssignment implements IntersectionEntityRead<Organi
     private Long id;
 
     @OneToOne(optional = false)
-    @JoinColumn(name = "party_id")
+    @JoinColumn(name = "organization_id")
     private Organization organization;
 
     @ManyToOne
@@ -34,6 +34,8 @@ public class WorkSeriesBundleAssignment implements IntersectionEntityRead<Organi
     public WorkSeriesBundleAssignment(Organization organization, WorkSeriesSchemaBundle workSeriesSchemaBundle) {
         this.organization = organization;
         this.workSeriesSchemaBundle = workSeriesSchemaBundle;
+        organization.setWorkSeriesBundleAssignment(this);
+        workSeriesSchemaBundle.getWorkSeriesBundleAssignments().add(this);
     }
 
     protected WorkSeriesBundleAssignment() {

@@ -1,8 +1,8 @@
-package com.futuredyme.Entities.Scheduling.Series.Bundle;
+package com.futuredyme.Dto.Generic.Tertiary;
 
-import com.futuredyme.Dto.Generic.Primary.WorkSeriesSchemaBundleDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Dto.Interfaces.IntersectionDto;
+import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleItem;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
