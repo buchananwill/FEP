@@ -1,26 +1,22 @@
 package com.futuredyme.ServiceLayers.V2.Services;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
-import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
-import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
+import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.criteria.Path;
 import jakarta.persistence.criteria.Root;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.transaction.annotation.Transactional;
-import org.yaml.snakeyaml.events.Event;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Function;
 
 public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity, Dto, IdClass>,
@@ -118,12 +114,21 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
     @Override
     public List<Dto> getDtosFromIdList(List<IdClass> idList) {
         HashSet<IdClass> idSet = new HashSet<>(idList);
-        List<Entity> allById = getRepository().findAllById(idSet);
+        List<Entity> allById = getEntitiesByIdList(idSet);
         if (allById.size() == idSet.size()) {
             return allById.stream().map(Entity::convertToDto).toList();
         } else {
             throw new EntityNotFoundException();
         }
+    }
+
+    @NotNull
+    public List<Entity> getEntitiesByIdList(Collection<IdClass> idSet) {
+        return getRepository().findAllById(idSet);
+    }
+
+    public List<Entity> getEntitiesByDtoList(List<Dto> dtoList) {
+        return MappingFunctions.getEntityListFromDtoListPreserveOrder(dtoList, getRepository()::findAllById);
     }
 
 

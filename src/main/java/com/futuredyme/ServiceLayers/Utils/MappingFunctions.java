@@ -1,6 +1,8 @@
 package com.futuredyme.ServiceLayers.Utils;
 
+import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.Identifiable;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Dto.Generic.Graph.GraphDto;
@@ -46,5 +48,13 @@ public class MappingFunctions {
             layerToListMap.put(layer, ws);
         }
         return layerToListMap;
+    }
+
+    @NotNull
+    public static <E extends SelfSerializing<E,D,I>, D extends DtoWrapper<E,D,I>, I> List<E> getEntityListFromDtoListPreserveOrder(List<D> dtoList, Function<Collection<I>, List<E>> idTo) {
+        @NotNull Map<I, D> ids = mapIdsToEntities(dtoList);
+        List<E> entityList = idTo.apply(ids.keySet());
+        entityList.sort(Comparator.comparingInt(e -> dtoList.indexOf(ids.get(e.getId()))));
+        return entityList;
     }
 }

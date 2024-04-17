@@ -28,6 +28,8 @@ public interface WorkTaskTypeRepository extends JpaRepository<WorkTaskType, Long
 
     List<WorkTaskType> findByNameLikeIgnoreCase(String name);
 
+    boolean existsByName(String name);
 
+    List<WorkTaskType> findByNameIn(Collection<String> names);
 
 }

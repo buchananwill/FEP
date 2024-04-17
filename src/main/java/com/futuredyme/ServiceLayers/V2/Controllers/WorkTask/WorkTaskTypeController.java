@@ -1,5 +1,8 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.WorkTask;
 
+import com.futuredyme.Dto.Bespoke.IntersectionGeneratorMatrix;
+import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
+import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
@@ -47,7 +50,7 @@ public class WorkTaskTypeController extends AbstractCrudBatchController<WorkTask
     }
 
     @GetMapping("/withFilters")
-    ResponseEntity<List<WorkTaskTypeDto>> getWorkTaskTypesByFilterCriteria(
+    public ResponseEntity<List<WorkTaskTypeDto>> getWorkTaskTypesByFilterCriteria(
             @RequestParam(value = "serviceCategoryId", required = false) Long serviceCategoryId,
             @RequestParam(value = "knowledgeDomain", required = false) Long knowledgeDomainId,
             @RequestParam(value = "knowledgeLevelOrdinal", required = false) Integer levelOrdinal,
@@ -57,9 +60,17 @@ public class WorkTaskTypeController extends AbstractCrudBatchController<WorkTask
     }
 
     @PostMapping("/byWorkProjectSeriesSchemaIdList")
-    ResponseEntity<?> getWorkTaskTypesBySchemaIdList(@RequestBody List<UUID> uuidList) {
+    public ResponseEntity<?> getWorkTaskTypesBySchemaIdList(@RequestBody List<UUID> uuidList) {
         return processResponseWithDefaultErrorHandling(
                 () -> ResponseEntity.ok(workTaskTypeBatchService.getWorkTaskTypesBySchemaIdList(uuidList)),
+                getLogger()
+        );
+    }
+
+    @PostMapping("/generateFromIntersectionMatrix")
+    public ResponseEntity<List<WorkTaskTypeDto>> generateWorkTaskTypesFromIntersectionMatrix(@RequestBody IntersectionGeneratorMatrix<KnowledgeDomainDto, KnowledgeLevelDto> intersectionGeneratorMatrix, @RequestParam(value = "validationTypeId") Long validationTypeId) {
+        return processResponseWithDefaultErrorHandling(
+                () -> ResponseEntity.ok(workTaskTypeService.generateWorkTaskTypeDtoListFromMatrix(intersectionGeneratorMatrix, validationTypeId)),
                 getLogger()
         );
     }
