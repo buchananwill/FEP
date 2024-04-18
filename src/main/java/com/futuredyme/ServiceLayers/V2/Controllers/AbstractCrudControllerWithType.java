@@ -8,11 +8,14 @@ import com.futuredyme.Entities.Interfaces.TypeFor;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseWithTypeService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 public abstract class AbstractCrudControllerWithType<
         Entity extends SelfSerializing<Entity, Dto, IdClass> & EntityWithType<Entity, TypeForE, DtoForType>,
@@ -33,7 +36,7 @@ public abstract class AbstractCrudControllerWithType<
 
     // GET a single type by ID
     @GetMapping("/types/{id}")
-    public ResponseEntity<?> getEntityType(@PathVariable Long id) {
+    public ResponseEntity<DtoForType> getEntityType(@PathVariable Long id) {
         try {
             return ResponseEntity.ok(getTypeService().getDtoById(id));
         } catch (Exception e) {
@@ -43,42 +46,47 @@ public abstract class AbstractCrudControllerWithType<
 
     // GET all, no pagination.
     @GetMapping("/types/listAll")
-    public ResponseEntity<?> getAllTypes() {
+    public ResponseEntity<List<DtoForType>> getAllTypes() {
         return processResponseWithNotFoundSadPath(
-                () -> ResponseEntity.ok(getBaseService().getDtoList())
+                () -> ResponseEntity.ok(getTypeService().getDtoList())
         );
 
     }
 
     // POST a new type
     @PostMapping("/types/create")
-    public ResponseEntity<?> createEntityType(@RequestBody DtoForType entityTypeDto) {
+    public ResponseEntity<DtoForType> createEntityType(@RequestBody DtoForType entityTypeDto) {
         DtoForType entityTypeDtoResponse = getTypeService().createEntity(entityTypeDto);
         return ResponseEntity.ok(entityTypeDtoResponse);
     }
 
     // PUT update an existing type
     @PutMapping("/types/{id}")
-    public ResponseEntity<?> updateEntityType(@PathVariable Long id, @RequestBody DtoForType dto) {
+    public ResponseEntity<DtoForType> updateEntityType(@PathVariable Long id, @RequestBody DtoForType dto) {
         DtoForType updatedEntityType = getTypeService().putEntity(id, dto);
         return ResponseEntity.ok(updatedEntityType);
     }
 
     // DELETE a type
     @DeleteMapping("/types/{id}")
-    public ResponseEntity<?> deleteEntityType(@PathVariable Long id) {
-        getTypeService().deleteEntity(id);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<Long> deleteEntityType(@PathVariable Long id) {
+        return processResponseWithDefaultErrorHandling(
+                () -> {
+                    getTypeService().deleteEntity(id);
+                            return ResponseEntity.ok(id);
+                },
+                getLogger()
+        );
     }
 
     // In AbstractCrudControllerWithType.java
 
     // GET a paginated list of types
     @GetMapping("/types")
-    public ResponseEntity<?> getTypesPage(@PageableDefault Pageable pageable) {
-        return AbstractCrudController.processResponseWithErrorHandling(
+    public ResponseEntity<Page<DtoForType>> getTypesPage(@PageableDefault Pageable pageable) {
+        return AbstractCrudController.processResponseWithDefaultErrorHandling(
                 () -> ResponseEntity.ok(getTypeService().getDtoPage(pageable)),
-                e -> ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage())
+                getLogger()
         );
     }
 
