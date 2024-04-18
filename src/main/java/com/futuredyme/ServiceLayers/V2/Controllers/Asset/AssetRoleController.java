@@ -1,0 +1,64 @@
+package com.futuredyme.ServiceLayers.V2.Controllers.Asset;
+
+import com.futuredyme.Entities.Roles.Asset.AssetRole;
+import com.futuredyme.Entities.Roles.Asset.AssetRoleDto;
+import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
+import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeDto;
+import com.futuredyme.ServiceLayers.V2.ApiV2;
+import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudBatchWithTypeController;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BaseWithTypeService;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BatchWithTypeService;
+import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
+import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetRoleBatchService;
+import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetRoleService;
+import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetRoleTypeBatchService;
+import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetRoleTypeService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping(ApiV2.API_V_2 + "/assets/roles")
+public class AssetRoleController extends AbstractCrudBatchWithTypeController<AssetRole, AssetRoleDto, Long, AssetRoleType, AssetRoleTypeDto> {
+
+    private static final Logger logger = LoggerFactory.getLogger(AssetRoleController.class);
+
+    private final AssetRoleService assetRoleService;
+    private final AssetRoleBatchService assetRoleBatchService;
+    private final AssetRoleTypeService assetRoleTypeService;
+    private final AssetRoleTypeBatchService assetRoleTypeBatchService;
+
+    public AssetRoleController(AssetRoleService assetRoleService, AssetRoleBatchService assetRoleBatchService, AssetRoleTypeService assetRoleTypeService, AssetRoleTypeBatchService assetRoleTypeBatchService) {
+        this.assetRoleService = assetRoleService;
+        this.assetRoleBatchService = assetRoleBatchService;
+        this.assetRoleTypeService = assetRoleTypeService;
+        this.assetRoleTypeBatchService = assetRoleTypeBatchService;
+    }
+
+    @Override
+    protected BatchWithTypeService<AssetRole, AssetRoleDto, Long, AssetRoleType, AssetRoleTypeDto> getBatchingService() {
+        return assetRoleBatchService;
+    }
+
+    @Override
+    protected BaseBatchService<AssetRoleType, AssetRoleTypeDto, Long> getTypeBatchingService() {
+        return assetRoleTypeBatchService;
+    }
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+
+    @Override
+    protected TypeService<AssetRole, AssetRoleType, AssetRoleTypeDto> getTypeService() {
+        return assetRoleTypeService;
+    }
+
+    @Override
+    protected BaseWithTypeService<AssetRole, AssetRoleDto, Long, AssetRoleType, AssetRoleTypeDto> getBaseWithTypeService() {
+        return assetRoleService;
+    }
+}

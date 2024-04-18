@@ -1,5 +1,7 @@
 package com.futuredyme.Entities.Roles.Asset;
 
+import com.futuredyme.Entities.Interfaces.EntityWithType;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Physical.Asset.Asset;
 import com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization;
 import jakarta.persistence.*;
@@ -10,7 +12,7 @@ import java.util.*;
 @Entity
 @Table(name = "asset_role")
 @Audited
-public class AssetRole {
+public class AssetRole implements SelfSerializing<AssetRole,AssetRoleDto, Long>, EntityWithType<AssetRole, AssetRoleType, AssetRoleTypeDto> {
 
     @ManyToOne
     private Asset asset; // The asset associated with this role.
@@ -81,4 +83,18 @@ public class AssetRole {
         return Objects.equals(id, assetRole.getId());
     }
 
+    @Override
+    public AssetRoleType getType() {
+        return getAssetRoleType();
+    }
+
+    @Override
+    public void setType(AssetRoleType type) {
+        setAssetRoleType(type);
+    }
+
+    @Override
+    public AssetRoleDto convertToDto() {
+        return AssetRoleDto.extract(this);
+    }
 }

@@ -3,6 +3,8 @@ package com.futuredyme.Entities.Roles.Asset;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.Entities.Interfaces.TypeFor;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAssetRoleTypeRequirement;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -12,7 +14,7 @@ import java.util.*;
 @Entity
 @Table(name = "asset_role_type")
 @Audited
-public class AssetRoleType implements LongIdentifiable, ClosureNode<AssetRoleType, AssetRoleTypeClosure> {
+public class AssetRoleType implements LongIdentifiable, ClosureNode<AssetRoleType, AssetRoleTypeClosure>, SelfSerializing<AssetRoleType, AssetRoleTypeDto, Long>, TypeFor<AssetRole, AssetRoleType, AssetRoleTypeDto> {
 
     public static final String CAMEL_CASE = "assetRoleType";
     @Transient
@@ -101,12 +103,8 @@ public class AssetRoleType implements LongIdentifiable, ClosureNode<AssetRoleTyp
         return closureManager.getAllNodes();
     }
 
-    public Set<AssetRole> getAssetRolesOfType() {
+    public Set<AssetRole> getAssetRoles() {
         return assetRoles;
-    }
-
-    public void setAssetRolesOfType(Set<AssetRole> assetRolesOfTypeInstance) {
-        this.assetRoles = assetRolesOfTypeInstance;
     }
 
     @PrePersist
@@ -153,5 +151,14 @@ public class AssetRoleType implements LongIdentifiable, ClosureNode<AssetRoleTyp
                 "'" + name + '\'' +
                 '}';
     }
-    
+
+    @Override
+    public AssetRoleTypeDto convertToDto() {
+        return AssetRoleTypeDto.extract(this);
+    }
+
+    @Override
+    public Collection<AssetRole> getEntities() {
+        return getAssetRoles();
+    }
 }
