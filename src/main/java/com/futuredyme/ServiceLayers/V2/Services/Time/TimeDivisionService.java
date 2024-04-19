@@ -25,7 +25,7 @@ public class TimeDivisionService extends AbstractBaseService<TimeDivision, TimeD
         return timeDivisionRepository.findById(timeDivisionDto.getId()).orElseGet(
                 () -> timeDivisionRepository
                 .findByInstant(timeDivisionDto.getInstant())
-                .orElseGet(()->getEntityCreateAndSaveFunction().apply(timeDivisionDto))
+                .orElseGet(() -> getEntityCreateAndSaveFunction().apply(timeDivisionDto))
         );
     }
 

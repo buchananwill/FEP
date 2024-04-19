@@ -3,6 +3,7 @@ package com.futuredyme.ServiceLayers.V2.Interfaces;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -13,6 +14,9 @@ public interface BaseBatchService<Entity extends SelfSerializing<Entity, Dto, Id
 
     @Transactional
     List<Dto> createAndSaveEntitiesFromDtoList(List<Dto> dtoList);
+
+    @NotNull List<Entity> createAndSaveEntities(List<Dto> entityDto);
+
     @Transactional
     List<Dto> updateEntitiesFromDtoList(List<Dto> dtoList);
     @Transactional

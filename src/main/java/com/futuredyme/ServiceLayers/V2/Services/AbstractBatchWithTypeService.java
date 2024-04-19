@@ -56,7 +56,7 @@ public abstract class AbstractBatchWithTypeService<
     }
 
     @Override
-    protected @NotNull List<Entity> createAndSaveEntities(List<Dto> entityDtoList) {
+    public @NotNull List<Entity> createAndSaveEntities(List<Dto> entityDtoList) {
         Function<Dto, Entity> entityCreationFunction = getAbstractBaseService().getEntityCreateAndSaveFunction();
         Map<IdClass, Entity> entitiesWithType = CreateEntityFromDto.createEntitiesWithType(
                 entityDtoList,

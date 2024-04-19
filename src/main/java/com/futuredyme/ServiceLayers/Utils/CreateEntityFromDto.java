@@ -4,6 +4,7 @@ import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Entities.Interfaces.*;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.HashMap;
@@ -27,12 +28,12 @@ public class CreateEntityFromDto {
             Function<W, E> entityConstructor,
             BiConsumer<E, T> entityTypeSetter,
             BaseBatchService<T, DT, Long> batchingServiceForType) {
-        List<DT> types = unPersistedEntityDtoList.stream().map(dtoTypeAccessor).toList();
-        Map<Long, DT> incomingIdMap = MappingFunctions.mapIdsToEntities(types);
-        List<DT> entitiesFromDtoList = batchingServiceForType.createAndSaveEntitiesFromDtoList(types);
-        Map<Long, DT> longDTMap = MappingFunctions.mapIdsToEntities(entitiesFromDtoList);
-        Map<String, DT> nameMap = entitiesFromDtoList.stream().collect(Collectors.toMap(
-                HasName::getName,
+        List<DT> volatileTypeList = unPersistedEntityDtoList.stream().map(dtoTypeAccessor).toList();
+//        Map<Long, DT> incomingIdMap = MappingFunctions.mapIdsToEntities(volatileTypeList);
+        @NotNull List<T> typeDtoListPreProcessed = batchingServiceForType.createAndSaveEntities(volatileTypeList);
+        @NotNull Map<Long, T> longDTMap = MappingFunctions.mapIdsToEntities(typeDtoListPreProcessed);
+        Map<String, T> nameMap = typeDtoListPreProcessed.stream().collect(Collectors.toMap(
+                T::getName,
                 Function.identity()
         ));
         Map<Long, T> typeMap = typeRepository.findAllById(longDTMap.keySet()).stream().collect(Collectors.toMap(
@@ -44,9 +45,10 @@ public class CreateEntityFromDto {
             E entity =  entityConstructor.apply(dto);
             T type = typeMap.get(dtoTypeAccessor.apply(dto).getId());
             if (type == null) {
-                String name = incomingIdMap.get(dtoTypeAccessor.apply(dto).getId()).getName();
-                DT dt = nameMap.get(name);
-                type = typeMap.get(dt.getId());
+                ;
+//                String name = incomingIdMap.get(dtoTypeAccessor.apply(dto).getId()).getName();
+                type = nameMap.get(dtoTypeAccessor.apply(dto).getName());
+//                type = typeMap.get(dt.getId());
             }
             entityTypeSetter.accept(entity, type);
 

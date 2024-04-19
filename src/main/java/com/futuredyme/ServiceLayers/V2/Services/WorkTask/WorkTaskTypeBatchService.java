@@ -126,7 +126,7 @@ public class WorkTaskTypeBatchService extends AbstractBatchService<
     }
 
     @Override
-    protected @NotNull List<WorkTaskType> createAndSaveEntities(List<WorkTaskTypeDto> entityDto) {
+    public @NotNull List<WorkTaskType> createAndSaveEntities(List<WorkTaskTypeDto> entityDto) {
         return createNewWorkTaskTypesFromDtoList(entityDto).values().stream().toList();
     }
 
