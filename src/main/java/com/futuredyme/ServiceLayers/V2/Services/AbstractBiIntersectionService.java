@@ -58,6 +58,15 @@ public abstract class AbstractBiIntersectionService<
         );
     }
 
+    @Override
+    public @org.jetbrains.annotations.NotNull List<CellEntity> createAndSaveEntities(List<W> dtoList) {
+        return getIntersectionHandler().createAndSaveCellEntities(
+                dtoList,
+                getIntersectionMapper(),
+                (dto, cellEntity) -> getPuttingFunction().apply(dto, cellEntity)
+        );
+    }
+
     /**
      * Inserts transient entities in place of null values for the cross-product.
      * */

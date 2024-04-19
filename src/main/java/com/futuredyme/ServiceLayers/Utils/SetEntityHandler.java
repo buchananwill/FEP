@@ -45,6 +45,12 @@ public class SetEntityHandler<
     }
 
     public List<W> createIntersectionEntitiesFromDtoList(List<W> dtoList, BiFunction<ColumnEntity, RowEntity, CellEntity> intersectionMapper, BiConsumer<CellEntity, W> patchingFunction) {
+        List<CellEntity> newEntityList = createAndSaveCellEntities(dtoList, intersectionMapper, patchingFunction);
+        return convertCellEntityListToDtoList(newEntityList);
+    }
+
+    @org.jetbrains.annotations.NotNull
+    public List<CellEntity> createAndSaveCellEntities(List<W> dtoList, BiFunction<ColumnEntity, RowEntity, CellEntity> intersectionMapper, BiConsumer<CellEntity, W> patchingFunction) {
         List<I> columnIdList = getColumnIdList(dtoList);
         Map<I, ColumnEntity> iColumnEntityMap = getIdToColumnEntityMap(columnIdList);
         List<U> getRowIdList = getRowIdList(dtoList);
@@ -59,14 +65,21 @@ public class SetEntityHandler<
             newEntityList.add(newCellEntity);
         }
         cellEntityLongJpaRepository.saveAll(newEntityList);
-        return convertCellEntityListToDtoList(newEntityList);
+        return newEntityList;
     }
 
     @org.jetbrains.annotations.NotNull
     public List<W> getPatchedIntersectionEntityDtos(Map<Boolean, List<W>> isExistingPartitionMap, Predicate<W> saveEntityPredicate, BiFunction<ColumnEntity, RowEntity, CellEntity> intersectionMapper, BiConsumer<CellEntity, W> patchingFunction) {
+        List<CellEntity> allById = patchAndCreateEntities(isExistingPartitionMap, saveEntityPredicate, intersectionMapper, patchingFunction);
+
+        return convertCellEntityListToDtoList(allById);
+    }
+
+    @org.jetbrains.annotations.NotNull
+    public List<CellEntity> patchAndCreateEntities(Map<Boolean, List<W>> isExistingPartitionMap, Predicate<W> saveEntityPredicate, BiFunction<ColumnEntity, RowEntity, CellEntity> intersectionMapper, BiConsumer<CellEntity, W> patchingFunction) {
         List<W> list = isExistingPartitionMap.get(false).stream().filter(saveEntityPredicate).distinct().toList();
 
-        List<W> newEntitiesFromDtoList = this.createIntersectionEntitiesFromDtoList(
+        @org.jetbrains.annotations.NotNull List<CellEntity> newEntitiesFromDtoList = this.createAndSaveCellEntities(
                 list,
                 intersectionMapper,
                 patchingFunction
@@ -77,11 +90,9 @@ public class SetEntityHandler<
         for (CellEntity cellEntity : allById) {
             patchingFunction.accept(cellEntity, idToDtoMap.get(cellEntity.getId()));
         }
-        List<W> updatedDtoList = convertCellEntityListToDtoList(allById);
-
-        List<W> allPatchedDtoList = new ArrayList<>(updatedDtoList);
-        allPatchedDtoList.addAll(newEntitiesFromDtoList);
-        return allPatchedDtoList;
+        List<CellEntity> allEntities = new ArrayList<>(newEntitiesFromDtoList);
+        allEntities.addAll(allById);
+        return allById;
     }
 
     /**

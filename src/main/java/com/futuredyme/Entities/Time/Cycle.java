@@ -60,13 +60,29 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
     @Id
     @GeneratedValue
     private Long id;
-    @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, mappedBy = "parentCycle", fetch = FetchType.LAZY)
-    private Set<CycleSubspan> cycleSubspans = new TreeSet<>();
+    @OneToMany(cascade = {CascadeType.REMOVE}, mappedBy = "parentCycle", fetch = FetchType.LAZY, orphanRemoval = true)
+    private List<CycleSubspan> cycleSubspans = new ArrayList<>();
 
-    private int cycleLengthInDays;
+    private Integer cycleLengthInDays;
     private DayOfWeek cycleDayZero;
     @Transient
     private Set<Integer> validCycleSubspanGroupSizes = new HashSet<>();
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Cycle cycle)) return false;
+        if (id != null && cycle.getId() != null) return Objects.equals(id, cycle.id);
+        return cycleLengthInDays.equals(cycle.getCycleLengthInDays()) && cycleDayZero == cycle.cycleDayZero;
+    }
+
+    /**
+     * The hashcode uses these two data fields so that {@link CycleSubspan} has a reproducible hashcode/ID.
+     * */
+    @Override
+    public int hashCode() {
+        return Objects.hash(cycleLengthInDays, cycleDayZero);
+    }
 
     public Cycle(int cycleLengthInDays) {
         setCycleLengthInDays(cycleLengthInDays);
@@ -96,7 +112,7 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
 
     @Override
     public List<CycleSubspan> getCycleSubSpans() {
-        return (new ArrayList<>(cycleSubspans));
+        return cycleSubspans;
     }
 
     @Override
@@ -110,11 +126,11 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
     }
 
     @Override
-    public int getCycleLengthInDays() {
+    public Integer getCycleLengthInDays() {
         return cycleLengthInDays;
     }
 
-    public void setCycleLengthInDays(int cycleLengthInDays) {
+    public void setCycleLengthInDays(Integer cycleLengthInDays) {
         this.cycleLengthInDays = cycleLengthInDays;
     }
 
@@ -128,10 +144,11 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
     }
 
     @Override
-    public Set<CycleSubspanGroup> getValidCycleSubspanGroups() {
-        TreeSet<CycleSubspanGroup> cycleSubspanGroups = new TreeSet<>(treeOrderComparator);
+    public List<CycleSubspanGroup> getValidCycleSubspanGroups() {
+//        TreeSet<CycleSubspanGroup> cycleSubspanGroups = new TreeSet<>(treeOrderComparator);
+        List<CycleSubspanGroup> cycleSubspanGroups = new ArrayList<>();
         for (CycleSubspan cycleSubspan : cycleSubspans) {
-            Set<CycleSubspanJoin> cycleSubspanJoins = cycleSubspan.getCycleSubspanJoins();
+            List<CycleSubspanJoin> cycleSubspanJoins = cycleSubspan.getCycleSubspanJoins();
             for (CycleSubspanJoin cycleSubspanJoin : cycleSubspanJoins) {
                 CycleSubspanGroup cycleSubspanGroup = cycleSubspanJoin.getCycleSubspanGroup();
                 cycleSubspanGroups.add(cycleSubspanGroup);

@@ -15,14 +15,14 @@ import java.util.Objects;
 public class CycleSubspanDto implements Serializable, DtoWrapper<CycleSubspan, CycleSubspanDto, Long> {
     private final Long id;
     @NotNull
-    private final TimeSpanDto timeSpan;
+    private final TimeSpanDto timeSpanDto;
     private final Long parentCycleId;
     private final String description;
     private final int zeroIndexedCycleDay;
 
     public CycleSubspanDto(Long id, TimeSpanDto timeSpan, Long parentCycleId, String description, int zeroIndexedCycleDay) {
         this.id = id;
-        this.timeSpan = timeSpan;
+        this.timeSpanDto = timeSpan;
         this.parentCycleId = parentCycleId;
         this.description = description;
         this.zeroIndexedCycleDay = zeroIndexedCycleDay;
@@ -48,7 +48,7 @@ public class CycleSubspanDto implements Serializable, DtoWrapper<CycleSubspan, C
     }
 
     public TimeSpanDto getTimeSpanDto() {
-        return timeSpan;
+        return timeSpanDto;
     }
 
     public Long getParentCycleId() {
@@ -69,7 +69,7 @@ public class CycleSubspanDto implements Serializable, DtoWrapper<CycleSubspan, C
         if (o == null || getClass() != o.getClass()) return false;
         CycleSubspanDto entity = (CycleSubspanDto) o;
         return Objects.equals(this.id, entity.id) &&
-                Objects.equals(this.timeSpan, entity.timeSpan) &&
+                Objects.equals(this.timeSpanDto, entity.timeSpanDto) &&
                 Objects.equals(this.parentCycleId, entity.parentCycleId) &&
                 Objects.equals(this.description, entity.description) &&
                 Objects.equals(this.zeroIndexedCycleDay, entity.zeroIndexedCycleDay);
@@ -77,14 +77,14 @@ public class CycleSubspanDto implements Serializable, DtoWrapper<CycleSubspan, C
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, timeSpan, parentCycleId, description, zeroIndexedCycleDay);
+        return Objects.hash(id, timeSpanDto, parentCycleId, description, zeroIndexedCycleDay);
     }
 
     @Override
     public String toString() {
         return getClass().getSimpleName() + "(" +
                 "id = " + id + ", " +
-                "timeSpan = " + timeSpan + ", " +
+                "timeSpan = " + timeSpanDto + ", " +
                 "parentCycleId = " + parentCycleId + ", " +
                 "description = " + description + ", " +
                 "zeroIndexedCycleDay = " + zeroIndexedCycleDay + ")";

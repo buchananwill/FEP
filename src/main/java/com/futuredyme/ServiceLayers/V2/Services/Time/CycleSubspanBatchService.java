@@ -7,9 +7,12 @@ import com.futuredyme.Entities.Time.TimeSpan;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchWithTypeService;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 
 @Service
@@ -27,6 +30,16 @@ public class CycleSubspanBatchService extends AbstractBatchWithTypeService<Cycle
     @Override
     protected AbstractBaseWithTypeService<CycleSubspan, CycleSubspanDto, Long, TimeSpan, TimeSpanDto> getBaseWithTypeService() {
         return cycleSubspanService;
+    }
+
+    @Override
+    public @NotNull List<CycleSubspan> createAndSaveEntities(List<CycleSubspanDto> entityDtoList) {
+        BiFunction<TimeSpan, CycleSubspanDto, CycleSubspan> createEntityWithTypeAndDtoFunction = cycleSubspanService.getCreateEntityWithTypeAndDtoFunction();
+        List<CycleSubspan> list = entityDtoList.stream().map(cycleSubspanDto -> {
+            TimeSpan orCreateEntity = timeSpanBatchService.getAbstractBaseService().getOrCreateEntity(cycleSubspanDto.getTimeSpanDto());
+            return createEntityWithTypeAndDtoFunction.apply(orCreateEntity, cycleSubspanDto);
+        }).toList();
+        return cycleSubspanService.getRepository().saveAll(list);
     }
 
     @Override

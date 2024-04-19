@@ -28,8 +28,7 @@ public class CreateEntityFromDto {
             Function<W, E> entityConstructor,
             BiConsumer<E, T> entityTypeSetter,
             BaseBatchService<T, DT, Long> batchingServiceForType) {
-        List<DT> volatileTypeList = unPersistedEntityDtoList.stream().map(dtoTypeAccessor).toList();
-//        Map<Long, DT> incomingIdMap = MappingFunctions.mapIdsToEntities(volatileTypeList);
+        List<DT> volatileTypeList = unPersistedEntityDtoList.stream().map(dtoTypeAccessor).distinct().toList();
         @NotNull List<T> typeDtoListPreProcessed = batchingServiceForType.createAndSaveEntities(volatileTypeList);
         @NotNull Map<Long, T> longDTMap = MappingFunctions.mapIdsToEntities(typeDtoListPreProcessed);
         Map<String, T> nameMap = typeDtoListPreProcessed.stream().collect(Collectors.toMap(

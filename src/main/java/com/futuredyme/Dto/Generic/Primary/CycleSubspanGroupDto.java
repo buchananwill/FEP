@@ -72,6 +72,9 @@ public class CycleSubspanGroupDto implements Serializable, DtoWrapper<CycleSubsp
         return getCycleSubspanJoins();
     }
 
+    /**
+     * Returns the list of CycleSubspan IDs.
+     * */
     @Override
     public Set<Long> getElementIdSet() {
         return cycleSubspanJoins.stream().map(CycleSubspanJoinDto::getCycleSubspanId).collect(Collectors.toSet());

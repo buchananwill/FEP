@@ -13,13 +13,13 @@ public interface CycleModel {
     Stream<CycleSubspan> stream();
     int getCycleLengthInWeeks();
 
-    int getCycleLengthInDays();
+    Integer getCycleLengthInDays();
 
     long getCycleLengthInSeconds();
 
     Set<Integer> getValidCycleSubspanGroupSizes();
 
-    Set<CycleSubspanGroup> getValidCycleSubspanGroups();
+    List<CycleSubspanGroup> getValidCycleSubspanGroups();
 
     DayOfWeek getCycleStartDay();
 }

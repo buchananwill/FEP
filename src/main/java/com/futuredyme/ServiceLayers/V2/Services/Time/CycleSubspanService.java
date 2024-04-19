@@ -82,6 +82,8 @@ public class CycleSubspanService extends AbstractBaseWithTypeService<
         };
     }
 
+
+
     @Override
     protected PatchFromDto<CycleSubspan, CycleSubspanDto> getPatchWithoutType() {
         return (cycleSubspan, cycleSubspanDto) -> {

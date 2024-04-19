@@ -30,31 +30,28 @@ public class CycleSubspanGroup implements
     public static final String CYCLE_SUBSPAN_GROUP = "cycleSubspanGroup";
     @Column(name = "size", nullable = false)
     private Integer size;
+
     @OneToMany(cascade = {CascadeType.ALL}, fetch = FetchType.LAZY, mappedBy = "cycleSubspanGroup")
     private List<CycleSubspanJoin> cycleSubspanJoins = new ArrayList<>();
+
     @Id
-    private Long id; // Generated from the constituent subspans at the moment of this object's instantiation.
+    @GeneratedValue
+    private Long id;
 
     public CycleSubspanGroup(List<CycleSubspan> cycleSubspanList) {
         ArrayList<CycleSubspan> cycleSubspans = new ArrayList<>(cycleSubspanList);
         cycleSubspans.sort(Comparator.naturalOrder());
-        this.id = (long) Objects.hash(cycleSubspans);
         cycleSubspanList.forEach(this::addCycleSubspanJoin);
 
     }
 
     private void addCycleSubspanJoin(CycleSubspan cycleSubspan) {
         CycleSubspanJoin cycleSubspanJoin = new CycleSubspanJoin(cycleSubspan, this);
-        cycleSubspanJoins.add(cycleSubspanJoin);
-        cycleSubspan.getCycleSubspanJoins().add(cycleSubspanJoin);
+
 
     }
 
     public CycleSubspanGroup() {
-    }
-
-    public List<CycleSubspanJoin> getCycleSubspanJoins() {
-        return cycleSubspanJoins;
     }
 
     public Duration getTotalDuration() {
@@ -164,6 +161,10 @@ public class CycleSubspanGroup implements
     @Override
     public List<CycleSubspanJoin> getIntersectionItems() {
         return getCycleSubspanJoins();
+    }
+
+    public List<CycleSubspanJoin> getCycleSubspanJoins() {
+        return cycleSubspanJoins;
     }
 
     @Override

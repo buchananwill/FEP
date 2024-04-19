@@ -349,7 +349,7 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
                 if (!cacheOfSmallerCycleSubspanGroups.containsKey(size)) {
                 Set<CycleSubspanGroup> smallerGroups = cycleSubSpans.stream()
                         .map(CycleSubspan::getCycleSubspanJoins)
-                        .flatMap(Set::stream)
+                        .flatMap(Collection::stream)
                         .map(CycleSubspanJoin::getCycleSubspanGroup)
                         .filter(cycleSubspanGroup -> cycleSubspanGroup.getSize().equals(size))
                         .filter(cycleSubspanGroup -> cycleSubSpans.containsAll(cycleSubspanGroup.getCycleSubSpans()))

@@ -14,10 +14,10 @@ import java.util.Objects;
 @GenerateZodSchema
 public class CycleDto implements Serializable, DtoWrapper<Cycle, CycleDto, Long> {
     private final Long id;
-    private final int cycleLengthInDays;
+    private final Integer cycleLengthInDays;
     private final DayOfWeek cycleDayZero;
 
-    public CycleDto(Long id, int cycleLengthInDays, DayOfWeek cycleDayZero) {
+    public CycleDto(Long id, Integer cycleLengthInDays, DayOfWeek cycleDayZero) {
         this.id = id;
         this.cycleLengthInDays = cycleLengthInDays;
         this.cycleDayZero = cycleDayZero;

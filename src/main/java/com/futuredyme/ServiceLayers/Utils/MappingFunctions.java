@@ -39,11 +39,11 @@ public class MappingFunctions {
 
 
     @NotNull
-    public static <A, B, C> Map<A, List<B>> joinMapsOnCommonKey(Map<C, List<B>> layerIdList, Map<C, A> layerIdClassLayerMap) {
-        Map<A, List<B>> layerToListMap = new HashMap<>();
-        for (C layerIdClass : layerIdList.keySet()) {
-            List<B> ws = layerIdList.get(layerIdClass);
-            A layer = layerIdClassLayerMap.get(layerIdClass);
+    public static <A, B, C> Map<A, B> joinMapsOnCommonKey(Map<C, A> mapCtoA, Map<C, B> mapCtoB) {
+        Map<A, B> layerToListMap = new HashMap<>();
+        for (C layerIdClass : mapCtoB.keySet()) {
+            B ws = mapCtoB.get(layerIdClass);
+            A layer = mapCtoA.get(layerIdClass);
             if (layer == null || ws == null) throw new IllegalArgumentException(String.format("Null matching: %s, %s", layer, ws));
             layerToListMap.put(layer, ws);
         }

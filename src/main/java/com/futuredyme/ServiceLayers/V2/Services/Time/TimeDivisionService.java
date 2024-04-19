@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalTime;
 import java.util.function.Function;
 
 @Service
@@ -22,11 +23,19 @@ public class TimeDivisionService extends AbstractBaseService<TimeDivision, TimeD
 
     @Override
     public TimeDivision getOrCreateEntity(TimeDivisionDto timeDivisionDto) {
-        return timeDivisionRepository.findById(timeDivisionDto.getId()).orElseGet(
-                () -> timeDivisionRepository
-                .findByInstant(timeDivisionDto.getInstant())
-                .orElseGet(() -> getEntityCreateAndSaveFunction().apply(timeDivisionDto))
-        );
+        TimeDivision timeDivision = null;
+        Long id = timeDivisionDto.getId();
+        LocalTime instant = timeDivisionDto.getInstant();
+        if (id != null) {
+            timeDivision = timeDivisionRepository.findById(id).orElse(null);
+        }
+        if (timeDivision == null) {
+            timeDivision = timeDivisionRepository.findByInstant(instant).orElse(null);
+        }
+        if (timeDivision == null) {
+            timeDivision = getEntityCreateAndSaveFunction().apply(timeDivisionDto);
+        }
+       return timeDivision;
     }
 
     @Override

@@ -5,6 +5,7 @@ import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Dto.Interfaces.IntersectionDto;
 import com.futuredyme.Entities.Interfaces.*;
 import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionBatchService;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -51,16 +52,23 @@ public abstract class AbstractCollectionBatchService<
     @Transactional
     @Override
     public List<DtoForCollection> createAndSaveEntitiesFromDtoList(List<DtoForCollection> entityDtoList) {
-        Function<DtoForCollection, CollectionE> creatorFunction = getEntityCreationWithoutItemsFunction();
-        List<CollectionE> entityList = entityDtoList.stream().map(creatorFunction).toList();
-        getRepository().saveAll(entityList);
-        List<CollectionE> updatedCollections = getCollectionHandler().addOrRemoveItems(entityDtoList, entityList);
+        List<CollectionE> updatedCollections = createAndSaveEntities(entityDtoList);
         getRepository().flush();
         return updatedCollections.stream().map(CollectionE::convertToDto).toList();
     }
 
+    @Override
+    @NotNull
+    public List<CollectionE> createAndSaveEntities(List<DtoForCollection> entityDtoList) {
+        Function<DtoForCollection, CollectionE> creatorFunction = getEntityCreationWithoutItemsFunction();
+        Map<DtoForCollection, CollectionE> dtoForCollectionCollectionEMap = entityDtoList.stream().collect(Collectors.toMap(
+                Function.identity(),
+                creatorFunction
+        ));
+        getRepository().saveAll(dtoForCollectionCollectionEMap.values());
 
-
+        return getCollectionHandler().addOrRemoveItems(dtoForCollectionCollectionEMap).values().stream().toList();
+    }
 
 
     @Transactional

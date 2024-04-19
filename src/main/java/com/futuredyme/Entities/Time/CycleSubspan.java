@@ -12,9 +12,7 @@ import org.hibernate.envers.Audited;
 import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalTime;
-import java.util.HashSet;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 @NamedEntityGraph(
         name = CycleSubspan.GRAPH,
@@ -38,21 +36,24 @@ import java.util.Set;
 )
 
 @Entity
-@Table(name = "cycle_subspan")
+@Table(name = "cycle_subspan", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_cycle_subspan_time_span_id", columnNames = {"timespan_id", "zero_indexed_cycle_day", "cycle_id"})
+})
 @Audited
-public class CycleSubspan implements Comparable<CycleSubspan>, LongIdentifiable, SelfSerializing<CycleSubspan, CycleSubspanDto, Long>, EntityWithType<CycleSubspan, TimeSpan, TimeSpanDto> {
+public class CycleSubspan implements
+        Comparable<CycleSubspan>,
+        LongIdentifiable,
+        SelfSerializing<CycleSubspan, CycleSubspanDto, Long>,
+        EntityWithType<CycleSubspan, TimeSpan, TimeSpanDto> {
 
     public static final String GRAPH = "cycleSubspansAndTimeSpansAndParentCycle";
     public static final String CAMEL_CASE = "cycleSubspan";
+
     @Basic
     @Id
-    private Long id; // persistence ID - generated from content of the object at inception.
-
-    public void setTimeSpan(TimeSpan timeSpan) {
-        this.timeSpan = timeSpan;
-    }
-
-    @ManyToOne (cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
+    @GeneratedValue
+    private Long id;
+    @ManyToOne (fetch = FetchType.LAZY)
     @NotNull
     private TimeSpan timeSpan;
     @ManyToOne(fetch = FetchType.LAZY)
@@ -60,23 +61,20 @@ public class CycleSubspan implements Comparable<CycleSubspan>, LongIdentifiable,
     private Cycle parentCycle;
     @Basic
     private String description;
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "cycleSubspan")
-    private Set<CycleSubspanJoin> cycleSubspanJoins = new HashSet<>();
+    @OneToMany(cascade = CascadeType.REMOVE, fetch = FetchType.LAZY, mappedBy = "cycleSubspan")
+    private List<CycleSubspanJoin> cycleSubspanJoins = new ArrayList<>();
     @Transient
     private CycleSubspanGroup singletonGroup = null;
     @Basic
+    @Column(name = "zero_indexed_cycle_day")
     @NotNull
-    private int zeroIndexedCycleDay;
+    private Integer zeroIndexedCycleDay;
     public CycleSubspan(TimeSpan timeSpan, int zeroIndexedDayNumber, String description, Cycle parentCycle) {
         this.setParentCycle(parentCycle);
         this.timeSpan = timeSpan;
         zeroIndexedCycleDay = zeroIndexedDayNumber;
         this.setDescription(description);
-        this.id = (long) (Objects.hash(timeSpan, zeroIndexedDayNumber, parentCycle));
     }
-
-
-
     public CycleSubspan() {
     }
 
@@ -106,6 +104,10 @@ public class CycleSubspan implements Comparable<CycleSubspan>, LongIdentifiable,
         return timeSpan;
     }
 
+    public void setTimeSpan(TimeSpan timeSpan) {
+        this.timeSpan = timeSpan;
+    }
+
     public Long getId() {
         return id;
     }
@@ -124,8 +126,8 @@ public class CycleSubspan implements Comparable<CycleSubspan>, LongIdentifiable,
 
     @Override
     public int hashCode() {
-        if (id != null) return Objects.hash(id);
-        else return Objects.hash(timeSpan, zeroIndexedCycleDay, parentCycle);
+
+            return Objects.hash(timeSpan, zeroIndexedCycleDay, parentCycle);
     }
 
     @Override
@@ -164,7 +166,7 @@ public class CycleSubspan implements Comparable<CycleSubspan>, LongIdentifiable,
         return timeSpan.getEndTime();
     }
 
-    public Set<CycleSubspanJoin> getCycleSubspanJoins() {
+    public List<CycleSubspanJoin> getCycleSubspanJoins() {
         return cycleSubspanJoins;
     }
 
@@ -186,6 +188,6 @@ public class CycleSubspan implements Comparable<CycleSubspan>, LongIdentifiable,
 
     @Override
     public void setType(TimeSpan type) {
-        // BLANK AS CYCLESUBSPANS ARE CONSIDERED BOUND TO THEIR TIMESPAN
+        // BLANK AS CYCLE_SUBSPANS ARE CONSIDERED BOUND TO THEIR TIMESPAN
     }
 }

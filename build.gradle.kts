@@ -2,6 +2,7 @@ plugins {
     id("org.springframework.boot") version "3.2.2"
     id("java")
     id("org.hibernate.orm") version "6.4.3.Final"
+    id("org.springdoc.openapi-gradle-plugin") version "1.8.0"
 
 }
 
@@ -38,6 +39,10 @@ dependencies {
     // https://mvnrepository.com/artifact/com.cosium.spring.data/spring-data-jpa-entity-graph
     implementation("com.cosium.spring.data:spring-data-jpa-entity-graph:3.2.2")
 // https://mvnrepository.com/artifact/com.cosium.spring.data/spring-data-jpa-entity-graph-generator
+
+    // https://mvnrepository.com/artifact/com.fasterxml.jackson.datatype/jackson-datatype-jsr310
+    implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.17.0")
+
 
 
 

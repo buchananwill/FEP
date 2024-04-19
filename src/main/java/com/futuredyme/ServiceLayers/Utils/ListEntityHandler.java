@@ -48,8 +48,8 @@ public class ListEntityHandler<
     }
 
     @NotNull
-    private Map<ReferencedIdType, EntityReferencedByItem> getIdToElementMap(List<DtoForCollection> collectionList) {
-        Set<ReferencedIdType> referencedIds = collectionList.stream().map(DtoForCollection::getElementIdSet).flatMap(Collection::stream).collect(Collectors.toSet());
+    private Map<ReferencedIdType, EntityReferencedByItem> getIdToElementMap(Collection<DtoForCollection> collectionDtoCollection) {
+        Set<ReferencedIdType> referencedIds = collectionDtoCollection.stream().map(DtoForCollection::getElementIdSet).flatMap(Collection::stream).collect(Collectors.toSet());
         return MappingFunctions.mapIdsToEntities(elementJpaRepository.findAllById(referencedIds));
     }
 
@@ -77,17 +77,25 @@ public class ListEntityHandler<
 
     @NotNull
     public List<CollectionE> addOrRemoveItems(List<DtoForCollection> dtoList, List<CollectionE> allById) {
-        Map<ReferencedIdType, EntityReferencedByItem> idToSchemaMap = getIdToElementMap(dtoList);
         Map<CollectionIdType, CollectionE> idToCollectionMap = MappingFunctions.mapIdsToEntities(allById);
+        Map<CollectionIdType, DtoForCollection> collectionIdTypeDtoForCollectionMap = MappingFunctions.mapIdsToEntities(dtoList);
+        Map<DtoForCollection, CollectionE> dtoForCollectionCollectionEMap = MappingFunctions.joinMapsOnCommonKey(collectionIdTypeDtoForCollectionMap, idToCollectionMap);
+
+        addOrRemoveItems(dtoForCollectionCollectionEMap);
+
+        return allById;
+    }
+
+    public Map<DtoForCollection, CollectionE> addOrRemoveItems(Map<DtoForCollection, CollectionE> dtoForCollectionCollectionEMap) {
         Set<ItemEntity> deletionSet = new HashSet<>();
-
-        for (DtoForCollection collectionDto : dtoList) {
-            CollectionE collectionE = idToCollectionMap.get(collectionDto.getId());
-            addOrRemoveItems(collectionDto, collectionE, deletionSet, idToSchemaMap);
-
+        Map<ReferencedIdType, EntityReferencedByItem> idToSchemaMap = getIdToElementMap(dtoForCollectionCollectionEMap.keySet());
+        for (Map.Entry<DtoForCollection, CollectionE> collectionEDtoForCollectionEntry : dtoForCollectionCollectionEMap.entrySet()) {
+            CollectionE collectionDto = collectionEDtoForCollectionEntry.getValue();
+            DtoForCollection collectionE = collectionEDtoForCollectionEntry.getKey();
+            addOrRemoveItems(collectionE, collectionDto, deletionSet, idToSchemaMap);
         }
         itemJpaRepository.deleteAll(deletionSet);
-        return allById;
+        return dtoForCollectionCollectionEMap;
     }
 
     private CollectionE addOrRemoveItems(DtoForCollection collectionDto, CollectionE collectionE, Set<ItemEntity> deletionSet, Map<ReferencedIdType, EntityReferencedByItem> idToReferencedEntityMap) {

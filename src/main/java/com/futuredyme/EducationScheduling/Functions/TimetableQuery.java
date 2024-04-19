@@ -31,10 +31,10 @@ public class TimetableQuery {
 
     public TimetableQuery(CycleModel timetable) {
         this.cycle = timetable;
-        this.cycleSubspanGroups = timetable.getValidCycleSubspanGroups();
+        this.cycleSubspanGroups = new HashSet<>(timetable.getValidCycleSubspanGroups());
         this.cycleSubspans = new HashSet<>(timetable.getCycleSubSpans());
         this.cycleLengthInSeconds = timetable.getCycleLengthInSeconds();
-        this.cycleSubspanJoinSet = cycleSubspans.stream().map(CycleSubspan::getCycleSubspanJoins).flatMap(Set::stream).collect(Collectors.toSet());
+        this.cycleSubspanJoinSet = cycleSubspans.stream().map(CycleSubspan::getCycleSubspanJoins).flatMap(Collection::stream).collect(Collectors.toSet());
         cachePhaseDifferenceValues();
         cacheSeedSequence();
     }

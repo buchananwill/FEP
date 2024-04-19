@@ -52,22 +52,30 @@ public abstract class AbstractTriIntersectionService<
 
     @Override
     public List<W> createAndSaveEntitiesFromDtoList(List<W> dtoList) {
-        Function<Map.Entry<Layer, List<W>>, List<W>> layerMapper = entry -> getIntersectionHandler().createIntersectionEntitiesFromDtoList(
+        List<CellEntity> cellEntities = createAndSaveEntities(dtoList);
+        return cellEntities.stream().map(CellEntity::convertToDto).toList();
+
+    }
+
+    @Override
+    @org.jetbrains.annotations.NotNull
+    public List<CellEntity> createAndSaveEntities(List<W> dtoList) {
+        Function<Map.Entry<Layer, List<W>>, List<CellEntity>> layerMapper = entry -> getIntersectionHandler().createAndSaveCellEntities(
                 entry.getValue(),
                 getIntersectionMapper(entry.getKey()),
                 (dto, cellEntity) -> getPuttingFunction().apply(dto, cellEntity));
 
         return applyLayerMapper(dtoList, layerMapper);
-
     }
 
+
     @org.jetbrains.annotations.NotNull
-    private List<W> applyLayerMapper(List<W> dtoList, Function<Map.Entry<Layer, List<W>>, List<W>> layerMapper) {
+    private List<CellEntity> applyLayerMapper(List<W> dtoList, Function<Map.Entry<Layer, List<W>>, List<CellEntity>> layerMapper) {
         Map<LayerIdClass, List<W>> layerIdList = dtoList.stream().collect(Collectors.groupingBy(W::getIdEntityC));
         Map<LayerIdClass, Layer> layerIdClassLayerMap = MappingFunctions.mapIdsToEntities(getLayerRepository().findAllById(layerIdList.keySet()));
-        Map<Layer, List<W>> layerToListMap = MappingFunctions.joinMapsOnCommonKey(layerIdList, layerIdClassLayerMap);
+        Map<Layer, List<W>> layerToListMap = MappingFunctions.joinMapsOnCommonKey(layerIdClassLayerMap, layerIdList);
 
-        List<W> list = layerToListMap.entrySet().stream().map(layerMapper).flatMap(Collection::stream).toList();
+        List<CellEntity> list = layerToListMap.entrySet().stream().map(layerMapper).flatMap(Collection::stream).toList();
         getRepository().flush();
         return list;
     }
@@ -75,16 +83,16 @@ public abstract class AbstractTriIntersectionService<
     @Transactional
     @Override
     public List<W> updateEntitiesFromDtoList(List<W> ws) {
-        Function<Map.Entry<Layer, List<W>>, List<W>> layerMapper = entry -> {
+        Function<Map.Entry<Layer, List<W>>, List<CellEntity>> layerMapper = entry -> {
         Map<Boolean, List<W>> isExistingAlreadyMap = entry.getValue().stream().collect(Collectors.partitioningBy(w -> w.getId() < TRANSIENT_ID_OFFSET));
-                return getIntersectionHandler().getPatchedIntersectionEntityDtos(
+                return getIntersectionHandler().patchAndCreateEntities(
                 isExistingAlreadyMap,
                 getSaveTransientEntityPredicate(),
                 getIntersectionMapper(entry.getKey()),
                 (entity, dto) -> getPuttingFunction().apply(entity, dto));
 
         };
-        return applyLayerMapper(ws, layerMapper);
+        return applyLayerMapper(ws, layerMapper).stream().map(CellEntity::convertToDto).toList();
     }
 
     /**

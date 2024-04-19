@@ -1,19 +1,23 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
-import com.futuredyme.Entities.Time.CycleSubspanGroup;
-import com.futuredyme.Entities.Time.TimeSpan;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.Time.CycleSubspan;
+import com.futuredyme.Entities.Time.CycleSubspanGroup;
+import com.futuredyme.Entities.Time.TimeSpan;
 import com.futuredyme.Sandbox.CycleModelGenerator;
+import com.futuredyme.ServiceLayers.Repositories.CycleRepository;
+import com.futuredyme.ServiceLayers.Repositories.CycleSubspanGroupRepository;
+import com.futuredyme.ServiceLayers.Repositories.CycleSubspanRepository;
+import com.futuredyme.ServiceLayers.Repositories.TimeSpanRepository;
 import org.hibernate.SessionFactory;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.*;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 @Component
@@ -22,22 +26,34 @@ public class JuddTimetableConstants {
 
     private final SessionFactory sessionFactory;
 
-    public JuddTimetableConstants(SessionFactory sessionFactory) {
+    private final TimeSpanRepository timeSpanRepository;
+
+    private final CycleSubspanRepository cycleSubspanRepository;
+
+    private final CycleSubspanGroupRepository cycleSubspanGroupRepository;
+
+    private final CycleRepository cycleRepository;
+
+    public JuddTimetableConstants(SessionFactory sessionFactory, TimeSpanRepository timeSpanRepository, CycleSubspanRepository cycleSubspanRepository, CycleSubspanGroupRepository cycleSubspanGroupRepository, CycleRepository cycleRepository) {
         this.sessionFactory = sessionFactory;
+        this.timeSpanRepository = timeSpanRepository;
+        this.cycleSubspanRepository = cycleSubspanRepository;
+        this.cycleSubspanGroupRepository = cycleSubspanGroupRepository;
+        this.cycleRepository = cycleRepository;
     }
 
+    @Transactional
     public void run() {
-        this.sessionFactory.inTransaction(session -> {
-            Cycle cycle = this.buildTimetable();
-            cycle.getValidCycleSubspanGroups().forEach(session::persist);
-            List<TimeSpan> list = cycle.getCycleSubSpans().stream()
-                    .map(CycleSubspan::getTimeSpan).toList();
+        Cycle cycle = this.buildTimetable();
+        List<CycleSubspanGroup> validCycleSubspanGroups = cycle.getValidCycleSubspanGroups();
+        List<CycleSubspan> cycleSubspanList = validCycleSubspanGroups.stream().map(CycleSubspanGroup::getCycleSubSpans).flatMap(Collection::stream).toList();
+        List<TimeSpan> timeSpanList = cycleSubspanList.stream().map(CycleSubspan::getTimeSpan).toList();
+        cycleRepository.save(cycle);
+        timeSpanRepository.saveAll(timeSpanList);
+        cycleSubspanRepository.saveAll(cycleSubspanList);
+        validCycleSubspanGroups.forEach(CycleSubspanGroup::prePersist);
+        cycleSubspanGroupRepository.saveAllAndFlush(validCycleSubspanGroups);
 
-            list.forEach(session::persist);
-            session.persist(cycle);
-            session.flush();
-                }
-        );
     }
 
     private static final int NUMBER_OF_PERIODS = 6;
@@ -165,10 +181,20 @@ public class JuddTimetableConstants {
                     LocalTime periodStartTime = getPeriodStartTime(week, day, period);
                     LocalTime periodEndTime = getPeriodEndTime(week, day, period);
                     TimeSpan timeSpan = timeDivisionMap.computeIfAbsent(periodStartTime, k -> new TimeSpan(periodStartTime, periodEndTime));
-
+                    int zicd = week * DayOfWeek.values().length + dayValue;
+                    if (timeSpan.getName() == null) {
+                        if (day.equals(DayOfWeek.MONDAY)) {
+                            String name = period == 0 ? "Registration" :
+                                    period > 2 ? String.format("Period %s", period + 1) :
+                                            String.format("Period %s Monday", period + 1);
+                            timeSpan.setName(name);
+                        } else {
+                            timeSpan.setName(String.format("Period %s", period + 1));
+                        }
+                    }
                     juddCycle.addCycleSubspan(new CycleSubspan(
                             timeSpan,
-                            (week * DayOfWeek.values().length + dayValue),
+                            zicd,
                             "Period " + period,
                             juddCycle
                     ));
@@ -187,12 +213,12 @@ public class JuddTimetableConstants {
         Function<List<CycleSubspan>, Boolean> continuousLessonCalculator = CycleModelGenerator.getContinuousLessonCalculator(juddCycle, exceptionTimes);
 
 
-        Set<CycleSubspanGroup> validCycleSubspanGroups = juddCycle.getValidCycleSubspanGroupSizes().stream()
+        List<CycleSubspanGroup> validCycleSubspanGroups = juddCycle.getValidCycleSubspanGroupSizes().stream()
                 .flatMap(size -> IntStream.range(0, juddCycle.getCycleSubSpans().size() - size + 1)
                         .mapToObj(i -> juddCycle.getCycleSubSpans().subList(i, i + size))
                         .filter(continuousLessonCalculator::apply)
                         .map(CycleSubspanGroup::new))
-                .collect(Collectors.toSet());
+                .toList();
 
 
 

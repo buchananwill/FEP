@@ -78,12 +78,14 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "cycle_subspan_join", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_cyclesubspanjoin", columnNames = {"cycle_subspan_id", "cycle_subspan_group_id"})
+        @UniqueConstraint(name = "uc_cycle_subspan_join", columnNames = {"cycle_subspan_id", "cycle_subspan_group_id"})
 })
 @Audited
 public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>, ItemEntityRead<CycleSubspanGroup, Long, CycleSubspanJoin, CycleSubspan>, SelfSerializing<CycleSubspanJoin, CycleSubspanJoinDto, Long> {
     public static final String CYCLE_SUBSPAN_JOINS_GRAPH = "cycleSubspanJoinsGraph";
     public static final String CYCLE_SUBSPAN_JOIN_WITH_GROUPS_AND_SPANS_ID_ONLY = "CycleSubspanJoin.withGroupsAndSpansIdOnly";
+
+
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -91,7 +93,7 @@ public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>, ItemEntit
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cycle_subspan_id", nullable = false)
     private CycleSubspan cycleSubspan;
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
     @JoinColumn(name = "cycle_subspan_group_id", nullable = false)
     private CycleSubspanGroup cycleSubspanGroup;
     /**
@@ -106,6 +108,9 @@ public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>, ItemEntit
     public CycleSubspanJoin(CycleSubspan cycleSubspan, CycleSubspanGroup cycleSubspanGroup) {
         this.cycleSubspan = cycleSubspan;
         this.cycleSubspanGroup = cycleSubspanGroup;
+        cycleSubspanGroup.getCycleSubspanJoins().add(this);
+        cycleSubspan.getCycleSubspanJoins().add(this);
+        cycleSubspanGroup.prePersist();
     }
 
     public Integer getJoinOrdinal() {
