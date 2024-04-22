@@ -59,7 +59,7 @@ public class InitializeWorkTaskTypes implements Consumer<Session> {
             for (KnowledgeDomain knowledgeDomain : knowledgeDomainMap.values()) {
                 if (knowledgeDomain.getName().equals(AcademicConstants.GENERAL)) continue;
                 WorkTaskType subjectLessonBaseType = subjectBaseTypeMap.computeIfAbsent(knowledgeDomain, k -> {
-                    WorkTaskType workTaskType = new WorkTaskType(String.format("%s: %s", TEACHING, knowledgeDomain.getName()), k, null, attendance);
+                    WorkTaskType workTaskType = new WorkTaskType(String.format("%s", knowledgeDomain.getName()), k, null, attendance);
                     session.persist(workTaskType);
                     workTaskType.attachToParent(secondaryTeaching);
                     return workTaskType;
@@ -69,10 +69,10 @@ public class InitializeWorkTaskTypes implements Consumer<Session> {
                 workTaskType.attachToParent(subjectLessonBaseType);
                 workTaskTypes.add(workTaskType);
                 if (knowledgeDomain.getName().equalsIgnoreCase(AcademicConstants.MATHS) && (knowledgeLevel.getName().contains(AcademicConstants.YEAR_12.toString()) || knowledgeLevel.getName().contains(AcademicConstants.YEAR_13.toString()))) {
-                    WorkTaskType fMaths1 = new WorkTaskType(String.format("%s: %s: %s", TEACHING, AcademicConstants.FURTHER_MATHS_1, knowledgeLevel.getName()), knowledgeDomain, knowledgeLevel, attendance);
+                    WorkTaskType fMaths1 = new WorkTaskType(String.format("%s: %s", AcademicConstants.FURTHER_MATHS_1, knowledgeLevel.getName()), knowledgeDomain, knowledgeLevel, attendance);
                     session.persist(fMaths1);
                     fMaths1.attachToParent(workTaskType);
-                    WorkTaskType fMaths2 = new WorkTaskType(String.format("%s: %s: %s", TEACHING, AcademicConstants.FURTHER_MATHS_2, knowledgeLevel.getName()), knowledgeDomain, knowledgeLevel, attendance);
+                    WorkTaskType fMaths2 = new WorkTaskType(String.format("%s: %s", AcademicConstants.FURTHER_MATHS_2, knowledgeLevel.getName()), knowledgeDomain, knowledgeLevel, attendance);
 
                     session.persist(fMaths2);
                     fMaths2.attachToParent(workTaskType);
@@ -81,7 +81,7 @@ public class InitializeWorkTaskTypes implements Consumer<Session> {
                 }
             }
 
-            WorkTaskType carouselWorkTaskType = new WorkTaskType(String.format("%s via %s: %s", TEACHING, AcademicConstants.CAROUSEL_WORK_TASK_TYPE, knowledgeLevel.getName())
+            WorkTaskType carouselWorkTaskType = new WorkTaskType(String.format("via %s: %s", AcademicConstants.CAROUSEL_WORK_TASK_TYPE, knowledgeLevel.getName())
                     , knowledgeDomainMap.get(GENERAL), knowledgeLevel, attendance
             );
 
