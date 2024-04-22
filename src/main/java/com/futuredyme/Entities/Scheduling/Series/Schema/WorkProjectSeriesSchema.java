@@ -261,19 +261,7 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     @org.jetbrains.annotations.NotNull
     public void constructSchemaName() {
         String wttName = getWorkTaskType().getName();
-        String subjectPart;
-        String yearPart;
-//        if (wttName.contains("Carousel")) {
-//            int lastIndexOfVia = wttName.lastIndexOf("via");
-//            subjectPart = wttName.substring(lastIndexOfVia+4);
-//            yearPart = wttName.substring(0, lastIndexOfVia);
-//        } else {
-////            int lastIndexOfColon = wttName.lastIndexOf(":");
-////            subjectPart = wttName.substring(lastIndexOfColon+2);
-////            yearPart = wttName.substring(0, lastIndexOfColon);
-//            subjectPart = wttName;
-//            yearPart = "";
-//        }
+
         String constructedName = wttName + " " + getDeliveryAllocationsPerCycle() + " periods per cycle as: " + getDeliveryAllocations();
         setName(constructedName);
     }

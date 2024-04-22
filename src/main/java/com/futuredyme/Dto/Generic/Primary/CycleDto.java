@@ -6,6 +6,7 @@ import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
 import java.time.DayOfWeek;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -17,10 +18,13 @@ public class CycleDto implements Serializable, DtoWrapper<Cycle, CycleDto, Long>
     private final Integer cycleLengthInDays;
     private final DayOfWeek cycleDayZero;
 
-    public CycleDto(Long id, Integer cycleLengthInDays, DayOfWeek cycleDayZero) {
+    private final List<Integer> cycleSubspanGroupSizes;
+
+    public CycleDto(Long id, Integer cycleLengthInDays, DayOfWeek cycleDayZero, List<Integer> cycleSubspanGroupSizes) {
         this.id = id;
         this.cycleLengthInDays = cycleLengthInDays;
         this.cycleDayZero = cycleDayZero;
+        this.cycleSubspanGroupSizes = cycleSubspanGroupSizes;
     }
 
     public Long getId() {

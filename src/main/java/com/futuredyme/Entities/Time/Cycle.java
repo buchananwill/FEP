@@ -177,6 +177,16 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
 
     @Override
     public CycleDto convertToDto() {
-        return new CycleDto(getId(), getCycleLengthInDays(), getCycleDayZero());
+        return new CycleDto(
+                getId(),
+                getCycleLengthInDays(),
+                getCycleDayZero(),
+                getCycleSubSpans().stream().map(CycleSubspan::getCycleSubspanJoins)
+                        .flatMap(Collection::stream)
+                        .map(CycleSubspanJoin::getCycleSubspanGroup)
+                        .map(CycleSubspanGroup::getSize)
+                        .distinct()
+                        .toList()
+        );
     }
 }
