@@ -6,6 +6,7 @@ import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleAssignme
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleItem;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Poi.Xssf.XssfReadWrite;
 import com.futuredyme.ServiceLayers.Hibernate.Find;
 import org.hibernate.Session;
@@ -17,6 +18,7 @@ import org.springframework.context.annotation.Profile;
 import java.io.IOException;
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @org.springframework.stereotype.Component
@@ -95,6 +97,14 @@ public class HierarchyTestGenerator implements Consumer<Session> {
                     workProjectSeriesSchema -> workProjectSeriesSchema
             ));
 
+            Map<Integer, KnowledgeLevel> fromKnowledgeLevelKl = session.createSelectionQuery("from KnowledgeLevel kl", KnowledgeLevel.class)
+                    .getResultList()
+                    .stream()
+                    .collect(Collectors.toMap(
+                            KnowledgeLevel::getLevelOrdinal,
+                            Function.identity()
+                    ));
+
             Map<String, WorkSeriesSchemaBundle> workSeriesSchemaBundleMap = new HashMap<>();
             for (int i = 0; i < schemaNameList.size(); i++) {
                 WorkProjectSeriesSchema workProjectSeriesSchema = nameToSchemaMap.get(schemaNameList.get(i));
@@ -105,7 +115,11 @@ public class HierarchyTestGenerator implements Consumer<Session> {
                         optionalBundleKey = schemaBundleAssignmentList.get(bundleAssignment);
                         if (optionalBundleKey == null) continue;
                         String bundleKey = optionalBundleKey;
-                        WorkSeriesSchemaBundle workSeriesSchemaBundle = workSeriesSchemaBundleMap.computeIfAbsent(bundleKey, k -> new WorkSeriesSchemaBundle(String.format("Year %s: Bundle %s",currentYear, bundleKey)));
+                        WorkSeriesSchemaBundle workSeriesSchemaBundle = workSeriesSchemaBundleMap.computeIfAbsent(bundleKey, k -> {
+                            WorkSeriesSchemaBundle computedBundle = new WorkSeriesSchemaBundle(String.format("Year %s: Bundle %s", currentYear, bundleKey));
+                            Optional.ofNullable(fromKnowledgeLevelKl.get(currentYear)).ifPresent(computedBundle::setKnowledgeLevel);
+                            return computedBundle;
+                        });
                         addToBundle(workProjectSeriesSchema, workSeriesSchemaBundle);
                     }
                 }
@@ -121,12 +135,13 @@ public class HierarchyTestGenerator implements Consumer<Session> {
                 String s = organizationNames.get(i);
                 Organization organization = organizationMap.get(s);
                 String bundleStringKey = organizationSheet.get(i+1).get(2);
-                if (bundleStringKey == null) continue;;
+                if (bundleStringKey == null) continue;
                 WorkSeriesSchemaBundle workSeriesSchemaBundle = workSeriesSchemaBundleMap.get(bundleStringKey);
                 if (workSeriesSchemaBundle == null) {
                     System.out.println(String.format("Year: %s, bundleStringKey: %s, organization: %s", currentYear, bundleStringKey, s));
+                } else {
+                    bundleDeliveries.add(new WorkSeriesBundleAssignment(organization, workSeriesSchemaBundle));
                 }
-                bundleDeliveries.add(new WorkSeriesBundleAssignment(organization, workSeriesSchemaBundle));
             }
 
             bundleDeliveries.forEach(session::persist);

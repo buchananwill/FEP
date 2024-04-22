@@ -68,7 +68,10 @@ public class WorkSeriesBundleAssignmentDto implements Serializable, DtoWrapper<W
                 workSeriesBundleAssignment.getSeriesSchemaBundle().getId(),
                 workSeriesBundleAssignment.getSeriesSchemaBundle().getName(),
                 strings,
-                itemList.stream().map(WorkSeriesBundleItem::convertToDto).toList()
+                itemList.stream().map(WorkSeriesBundleItem::convertToDto).toList(),
+                workSeriesBundleAssignment.getSeriesSchemaBundle().getKnowledgeLevel().getName(),
+                workSeriesBundleAssignment.getSeriesSchemaBundle().getKnowledgeLevel().getId(),
+                workSeriesBundleAssignment.getSeriesSchemaBundle().getKnowledgeLevel().getLevelOrdinal()
         );
         return new WorkSeriesBundleAssignmentDto(
                 workSeriesBundleAssignment.getId(),

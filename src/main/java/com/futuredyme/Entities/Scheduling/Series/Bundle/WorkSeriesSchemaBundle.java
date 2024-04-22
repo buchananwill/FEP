@@ -4,6 +4,7 @@ import com.futuredyme.Entities.Interfaces.CollectionEntity;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Dto.Generic.Primary.WorkSeriesSchemaBundleDto;
+import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -24,8 +25,14 @@ public class WorkSeriesSchemaBundle implements CollectionEntity<WorkSeriesSchema
     @Column(name = "name", unique = true, length = 36)
     private String name;
 
+    @ManyToOne
+    @JoinColumn(name = "knowledge_level_id")
+    private KnowledgeLevel knowledgeLevel;
+
     @OneToMany(mappedBy = "workSeriesSchemaBundle", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<WorkSeriesBundleItem> workSeriesBundleItems = new ArrayList<>();
+    @OneToMany(mappedBy = "workSeriesSchemaBundle")
+    private Collection<WorkSeriesBundleAssignment> workSeriesBundleAssignments = new ArrayList<>();
 
     protected WorkSeriesSchemaBundle() {
     }
@@ -34,20 +41,20 @@ public class WorkSeriesSchemaBundle implements CollectionEntity<WorkSeriesSchema
         this.name = name;
     }
 
+    public KnowledgeLevel getKnowledgeLevel() {
+        return knowledgeLevel;
+    }
+
+    public void setKnowledgeLevel(KnowledgeLevel knowledgeLevel) {
+        this.knowledgeLevel = knowledgeLevel;
+    }
+
     public String getName() {
         return name;
     }
 
     public void setName(String name) {
         this.name = name;
-    }
-
-    public List<WorkSeriesBundleItem> getWorkSeriesBundleItems() {
-        return workSeriesBundleItems;
-    }
-
-    public void setWorkSeriesBundleItems(List<WorkSeriesBundleItem> workSeriesBundleItems) {
-        this.workSeriesBundleItems = workSeriesBundleItems;
     }
 
     public Long getId() {
@@ -63,13 +70,18 @@ public class WorkSeriesSchemaBundle implements CollectionEntity<WorkSeriesSchema
         return getWorkSeriesBundleItems();
     }
 
+    public List<WorkSeriesBundleItem> getWorkSeriesBundleItems() {
+        return workSeriesBundleItems;
+    }
+
+    public void setWorkSeriesBundleItems(List<WorkSeriesBundleItem> workSeriesBundleItems) {
+        this.workSeriesBundleItems = workSeriesBundleItems;
+    }
+
     @Override
     public WorkSeriesSchemaBundleDto convertToDto() {
         return WorkSeriesSchemaBundleDto.extract(this);
     }
-
-    @OneToMany(mappedBy = "workSeriesSchemaBundle")
-    private Collection<WorkSeriesBundleAssignment> workSeriesBundleAssignments;
 
     public Collection<WorkSeriesBundleAssignment> getWorkSeriesBundleAssignments() {
         return workSeriesBundleAssignments;

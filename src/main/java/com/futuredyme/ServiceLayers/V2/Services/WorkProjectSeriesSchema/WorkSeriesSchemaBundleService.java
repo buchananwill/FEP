@@ -54,10 +54,19 @@ public class WorkSeriesSchemaBundleService extends AbstractCollectionBatchServic
 
     @Override
     protected Specification<WorkSeriesSchemaBundle> createSpecFromDto(WorkSeriesSchemaBundleDto workSeriesSchemaBundleDto) {
-        List<UUID> uuidList = workSeriesSchemaBundleDto.getWorkProjectSeriesSchemaIds().stream().map(UUID::fromString).toList();
-        Specification<WorkSeriesBundleItem> itemSpec = SpecificationUtils.createSpecificationIn(root -> root.get("workProjectSeriesSchema").get("id"), uuidList);
-        Set<Long> collect = workSeriesBundleItemRepository.findAll(itemSpec).stream().map(WorkSeriesBundleItem::getWorkSeriesSchemaBundle).map(WorkSeriesSchemaBundle::getId).collect(Collectors.toSet());
-        return SpecificationUtils.createSpecificationIn(ID_PATH_FUNCTION, collect);
+        Specification<WorkSeriesSchemaBundle> completeSpec;
+        Integer knowledgeLevelLevelOrdinal = workSeriesSchemaBundleDto.getKnowledgeLevelLevelOrdinal();
+        completeSpec = SpecificationUtils.createSpecification(root -> root.get("knowledgeLevel").get("levelOrdinal"), knowledgeLevelLevelOrdinal);
+        List<String> stringUuidList = workSeriesSchemaBundleDto.getWorkProjectSeriesSchemaIds();
+        List<UUID> uuidList;
+        if (stringUuidList != null) {
+            uuidList = stringUuidList.stream().map(UUID::fromString).toList();
+            Specification<WorkSeriesBundleItem> itemSpec = SpecificationUtils.createSpecificationIn(root -> root.get("workProjectSeriesSchema").get("id"), uuidList);
+            Set<Long> collect = workSeriesBundleItemRepository.findAll(itemSpec).stream().map(WorkSeriesBundleItem::getWorkSeriesSchemaBundle).map(WorkSeriesSchemaBundle::getId).collect(Collectors.toSet());
+            Specification<WorkSeriesSchemaBundle> specificationIn = SpecificationUtils.createSpecificationIn(ID_PATH_FUNCTION, collect);
+            completeSpec = completeSpec.and(specificationIn);
+        }
+        return completeSpec;
     }
 
     @Override
@@ -113,7 +122,10 @@ public class WorkSeriesSchemaBundleService extends AbstractCollectionBatchServic
                                 item.getPriorityFactor(),
                                 item.getWorkProjectSeriesSchema().getId(),
                                 item.getWorkSeriesSchemaBundle().getId()
-                        )).toList()
+                        )).toList(),
+                        workSeriesSchemaBundle.getKnowledgeLevel().getName(),
+                        workSeriesSchemaBundle.getKnowledgeLevel().getId(),
+                        workSeriesSchemaBundle.getKnowledgeLevel().getLevelOrdinal()
                 )).toList());
     }
 

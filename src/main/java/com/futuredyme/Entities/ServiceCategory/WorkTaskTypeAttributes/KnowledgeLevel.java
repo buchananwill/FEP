@@ -3,6 +3,7 @@ package com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import jakarta.persistence.*;
@@ -55,6 +56,17 @@ public class KnowledgeLevel implements LongIdentifiable, SelfSerializing<Knowled
 
     @OneToMany(mappedBy = "knowledgeLevel", orphanRemoval = true, cascade = CascadeType.ALL)
     private List<WorkTaskType> workTaskTypes = new ArrayList<>();
+
+    @OneToMany(mappedBy = "knowledgeLevel", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<WorkSeriesSchemaBundle> workSeriesSchemaBundles = new ArrayList<>();
+
+    public List<WorkSeriesSchemaBundle> getWorkSeriesSchemaBundles() {
+        return workSeriesSchemaBundles;
+    }
+
+    public void setWorkSeriesSchemaBundles(List<WorkSeriesSchemaBundle> workSeriesSchemaBundles) {
+        this.workSeriesSchemaBundles = workSeriesSchemaBundles;
+    }
 
     public KnowledgeLevel(String name, int levelOrdinal, ServiceCategory serviceCategory) {
         this.setName(name);
