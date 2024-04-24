@@ -1,6 +1,7 @@
 package com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes;
 
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
+import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
@@ -59,6 +60,17 @@ public class KnowledgeLevel implements LongIdentifiable, SelfSerializing<Knowled
 
     @OneToMany(mappedBy = "knowledgeLevel", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<WorkSeriesSchemaBundle> workSeriesSchemaBundles = new ArrayList<>();
+
+    @OneToMany(mappedBy = "knowledgeLevel", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CarouselGroup> carouselGroups = new ArrayList<>();
+
+    public List<CarouselGroup> getCarouselGroups() {
+        return carouselGroups;
+    }
+
+    public void setCarouselGroups(List<CarouselGroup> carouselGroups) {
+        this.carouselGroups = carouselGroups;
+    }
 
     public List<WorkSeriesSchemaBundle> getWorkSeriesSchemaBundles() {
         return workSeriesSchemaBundles;
@@ -125,9 +137,7 @@ public class KnowledgeLevel implements LongIdentifiable, SelfSerializing<Knowled
                 getId(),
                 getName(),
                 getLevelOrdinal(),
-                getServiceCategory().getId(),
-                getServiceCategory().getKnowledgeLevelDescriptor(),
-                getWorkTaskTypes().size()
+                getServiceCategory().getId()
         );
     }
 

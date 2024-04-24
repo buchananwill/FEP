@@ -17,10 +17,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -54,9 +51,18 @@ public class WorkSeriesSchemaBundleService extends AbstractCollectionBatchServic
 
     @Override
     protected Specification<WorkSeriesSchemaBundle> createSpecFromDto(WorkSeriesSchemaBundleDto workSeriesSchemaBundleDto) {
-        Specification<WorkSeriesSchemaBundle> completeSpec;
-        Integer knowledgeLevelLevelOrdinal = workSeriesSchemaBundleDto.getKnowledgeLevelLevelOrdinal();
-        completeSpec = SpecificationUtils.createSpecification(root -> root.get("knowledgeLevel").get("levelOrdinal"), knowledgeLevelLevelOrdinal);
+        Specification<WorkSeriesSchemaBundle> completeSpec =
+                Optional.ofNullable(workSeriesSchemaBundleDto.getKnowledgeLevel())
+                .map(kl -> {
+                    Integer levelOrdinal = kl.getLevelOrdinal();
+                    Long serviceCategoryId = kl.getServiceCategoryId();
+                    Specification<WorkSeriesSchemaBundle> specificationLevelOrdinal = SpecificationUtils.createSpecification(root -> root.get("knowledgeLevel").get("levelOrdinal"), levelOrdinal);
+                    Specification<WorkSeriesSchemaBundle> specificationServiceCategoryId = SpecificationUtils.createSpecification(root -> root.get("knowledgeLevel").get("serviceCategory").get("id"), serviceCategoryId);
+                    return specificationLevelOrdinal.and(specificationServiceCategoryId);
+                })
+                .orElse(SpecificationUtils.createSpecification(workSeriesSchemaBundleRoot -> workSeriesSchemaBundleRoot.get("id"), null));
+
+
         List<String> stringUuidList = workSeriesSchemaBundleDto.getWorkProjectSeriesSchemaIds();
         List<UUID> uuidList;
         if (stringUuidList != null) {
@@ -123,9 +129,7 @@ public class WorkSeriesSchemaBundleService extends AbstractCollectionBatchServic
                                 item.getWorkProjectSeriesSchema().getId(),
                                 item.getWorkSeriesSchemaBundle().getId()
                         )).toList(),
-                        workSeriesSchemaBundle.getKnowledgeLevel().getName(),
-                        workSeriesSchemaBundle.getKnowledgeLevel().getId(),
-                        workSeriesSchemaBundle.getKnowledgeLevel().getLevelOrdinal()
+                        workSeriesSchemaBundle.getKnowledgeLevel().convertToDto()
                 )).toList());
     }
 

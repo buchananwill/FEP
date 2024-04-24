@@ -5,8 +5,10 @@ import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Dto.Generic.Primary.CarouselGroupDto;
+import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
 
 import java.util.*;
 
@@ -30,6 +32,11 @@ public class CarouselGroup implements
     @Column(name = "id", nullable = false)
     private UUID id;
 
+    @ManyToOne
+    @JoinColumn(name = "knowledge_level_id")
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
+    private KnowledgeLevel knowledgeLevel;
+
     @Column(name = "name", unique = true)
     private String name;
 
@@ -47,6 +54,14 @@ public class CarouselGroup implements
      * Hibernate
      * */
     protected CarouselGroup() {
+    }
+
+    public KnowledgeLevel getKnowledgeLevel() {
+        return knowledgeLevel;
+    }
+
+    public void setKnowledgeLevel(KnowledgeLevel knowledgeLevel) {
+        this.knowledgeLevel = knowledgeLevel;
     }
 
     public String getName() {

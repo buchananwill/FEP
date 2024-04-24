@@ -1,5 +1,6 @@
 package com.futuredyme.Dto.Generic.Primary;
 
+import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.Nameable;
@@ -24,9 +25,7 @@ public class WorkSeriesSchemaBundleDto implements Serializable, Nameable, LongId
 
     private final List<String> workProjectSeriesSchemaIds;
     private final List<WorkSeriesBundleItemDto> workSeriesBundleItems;
-    private String knowledgeLevelName;
-    private Long knowledgeLevelId;
-    private Integer knowledgeLevelLevelOrdinal;
+    private KnowledgeLevelDto knowledgeLevel;
 
     @Override
     public void setName(String name) {
@@ -40,16 +39,12 @@ public class WorkSeriesSchemaBundleDto implements Serializable, Nameable, LongId
             String name,
             List<String> workProjectSeriesSchemaIds,
             List<WorkSeriesBundleItemDto> workSeriesBundleItems,
-            String knowledgeLevelName,
-            Long knowledgeLevelId,
-            Integer knowledgeLevelLevelOrdinal) {
+            KnowledgeLevelDto knowledgeLevel) {
         this.id = id;
         this.name = name;
         this.workProjectSeriesSchemaIds = workProjectSeriesSchemaIds;
         this.workSeriesBundleItems = workSeriesBundleItems;
-        this.knowledgeLevelName = knowledgeLevelName;
-        this.knowledgeLevelId = knowledgeLevelId;
-        this.knowledgeLevelLevelOrdinal = knowledgeLevelLevelOrdinal;
+        this.knowledgeLevel = knowledgeLevel;
     }
 
     public Long getId() {
@@ -93,9 +88,7 @@ public class WorkSeriesSchemaBundleDto implements Serializable, Nameable, LongId
                         item.getWorkProjectSeriesSchema().getId(),
                         item.getWorkSeriesSchemaBundle().getId()
                 )).toList(),
-                workSeriesSchemaBundleListEntry.getKey().getKnowledgeLevel().getName(),
-                workSeriesSchemaBundleListEntry.getKey().getKnowledgeLevel().getId(),
-                workSeriesSchemaBundleListEntry.getKey().getKnowledgeLevel().getLevelOrdinal()
+                workSeriesSchemaBundleListEntry.getKey().getKnowledgeLevel().convertToDto()
 
         );
     }
@@ -118,9 +111,7 @@ public class WorkSeriesSchemaBundleDto implements Serializable, Nameable, LongId
                         item.getWorkProjectSeriesSchema().getId(),
                         item.getWorkSeriesSchemaBundle().getId()
                 )).toList(),
-                workSeriesSchemaBundle.getKnowledgeLevel().getName(),
-                workSeriesSchemaBundle.getKnowledgeLevel().getId(),
-                workSeriesSchemaBundle.getKnowledgeLevel().getLevelOrdinal()
+                workSeriesSchemaBundle.getKnowledgeLevel().convertToDto()
         );
     }
 
@@ -147,15 +138,7 @@ public class WorkSeriesSchemaBundleDto implements Serializable, Nameable, LongId
         return workSeriesBundleItems;
     }
 
-    public String getKnowledgeLevelName() {
-        return knowledgeLevelName;
-    }
-
-    public Long getKnowledgeLevelId() {
-        return knowledgeLevelId;
-    }
-
-    public Integer getKnowledgeLevelLevelOrdinal() {
-        return knowledgeLevelLevelOrdinal;
+    public KnowledgeLevelDto getKnowledgeLevel() {
+        return knowledgeLevel;
     }
 }

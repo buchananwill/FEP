@@ -1,6 +1,7 @@
 package com.futuredyme.Dto.Generic.Primary;
 
 import com.futuredyme.Dto.Generic.Secondary.CarouselLeanDto;
+import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Generic.Tertiary.CarouselGroupOptionDto;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
@@ -25,12 +26,15 @@ public class CarouselGroupDto implements Serializable, DtoWrapper<CarouselGroup,
     private final String name;
     private final List<CarouselLeanDto> carousels;
     private final List<CarouselGroupOptionDto> carouselGroupOptions;
+    private final KnowledgeLevelDto knowledgeLevel;
 
-    public CarouselGroupDto(UUID id, String name, List<CarouselLeanDto> carousels, List<CarouselGroupOptionDto> carouselGroupOptions) {
+    public CarouselGroupDto(UUID id, String name, List<CarouselLeanDto> carousels, List<CarouselGroupOptionDto> carouselGroupOptions,
+                            KnowledgeLevelDto knowledgeLevel) {
         this.id = id;
         this.name = name;
         this.carousels = carousels;
         this.carouselGroupOptions = carouselGroupOptions;
+        this.knowledgeLevel = knowledgeLevel;
     }
 
     static public CarouselGroupDto extract(CarouselGroup carouselGroup) {
@@ -40,7 +44,8 @@ public class CarouselGroupDto implements Serializable, DtoWrapper<CarouselGroup,
                 carouselGroup.getId(),
                 carouselGroup.getName(),
                 leanDtoList,
-                list
+                list,
+                carouselGroup.getKnowledgeLevel().convertToDto()
         );
     }
 
@@ -98,5 +103,9 @@ public class CarouselGroupDto implements Serializable, DtoWrapper<CarouselGroup,
     @Override
     public Set<UUID> getElementIdSet() {
         return getCarouselGroupOptions().stream().map(CarouselGroupOptionDto::getWorkProjectSeriesSchemaId).collect(Collectors.toSet());
+    }
+
+    public KnowledgeLevelDto getKnowledgeLevel() {
+        return knowledgeLevel;
     }
 }

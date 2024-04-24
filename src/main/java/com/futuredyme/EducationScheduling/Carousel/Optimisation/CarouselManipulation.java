@@ -102,11 +102,14 @@ public class CarouselManipulation {
     }
 
     private void compileSplitFungibleSets(int howMany) {
-        String currentName = carouselOptionHashMap.keySet().stream().findFirst().orElseThrow().getCarouselGroup().getName();
+        CarouselGroup carouselGroupOriginal = carouselOptionHashMap.keySet().stream().findFirst().orElseThrow().getCarouselGroup();
+        String currentName = carouselGroupOriginal.getName();
         List<CarouselGroup> carouselGroups = new ArrayList<>();
         for (int i = 0; i < howMany; i++) {
-            carouselGroups.add(new CarouselGroup(UUID.randomUUID()));
-            carouselGroups.get(i).setName(currentName + "." + i);
+            CarouselGroup carouselGroup = new CarouselGroup(UUID.randomUUID());
+            carouselGroups.add(carouselGroup);
+            carouselGroup.setName(currentName + "." + i);
+            carouselGroup.setKnowledgeLevel(carouselGroupOriginal.getKnowledgeLevel());
         }
         for (Carousel carousel : carouselOptionHashMap.keySet()) {
             carouselGroups.forEach(carousel::copyToCarouselGroup);

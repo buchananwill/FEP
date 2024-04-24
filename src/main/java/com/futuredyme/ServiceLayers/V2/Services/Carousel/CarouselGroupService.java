@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers.V2.Services.Carousel;
 
 import com.futuredyme.Dto.Generic.Primary.CarouselGroupDto;
 import com.futuredyme.Dto.Generic.Secondary.CarouselLeanDto;
+import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Generic.Tertiary.CarouselGroupOptionDto;
 import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
@@ -9,11 +10,9 @@ import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
 import com.futuredyme.Entities.CarouselScheduling.CarouselRepository;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.ServiceLayers.Repositories.CarouselGroupOptionRepository;
-import com.futuredyme.ServiceLayers.Repositories.CarouselGroupRepository;
-import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
-import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
+import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
+import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.KnowledgeLevelService;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -42,11 +41,14 @@ public class CarouselGroupService extends AbstractCollectionBatchService<
 
     private final CarouselRepository carouselRepository;
 
-    public CarouselGroupService(CarouselGroupRepository carouselGroupRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, CarouselGroupOptionRepository carouselGroupOptionRepository, CarouselRepository carouselRepository) {
+    private final KnowledgeLevelService knowledgeLevelService;
+
+    public CarouselGroupService(CarouselGroupRepository carouselGroupRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, CarouselGroupOptionRepository carouselGroupOptionRepository, CarouselRepository carouselRepository, KnowledgeLevelService knowledgeLevelService) {
         this.carouselGroupRepository = carouselGroupRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.carouselGroupOptionRepository = carouselGroupOptionRepository;
         this.carouselRepository = carouselRepository;
+        this.knowledgeLevelService = knowledgeLevelService;
     }
 
 
@@ -63,6 +65,9 @@ public class CarouselGroupService extends AbstractCollectionBatchService<
         return dto -> {
             UUID id = dto.getId() == null ? UUID.randomUUID() : dto.getId();
             CarouselGroup carouselGroup = new CarouselGroup(id);
+            Optional.ofNullable(dto.getKnowledgeLevel())
+                    .map(knowledgeLevelService::getOrCreateEntity)
+                    .ifPresent(carouselGroup::setKnowledgeLevel);
             carouselGroup.setName(dto.getName());
             dto.getCarousels().forEach(carouselLeanDto -> {
                 UUID carouselId = Optional.ofNullable(carouselLeanDto.getId()).orElse(UUID.randomUUID());
@@ -125,7 +130,8 @@ public class CarouselGroupService extends AbstractCollectionBatchService<
                     carouselGroup.getId(),
                     carouselGroup.getName(),
                     collect.get(carouselGroup.getId()),
-                    carouselGroupListMap.get(carouselGroup).stream().map(CarouselGroupOption::convertToDto).toList()
+                    carouselGroupListMap.get(carouselGroup).stream().map(CarouselGroupOption::convertToDto).toList(),
+                    carouselGroup.getKnowledgeLevel().convertToDto()
             )).toList();
         });
     }

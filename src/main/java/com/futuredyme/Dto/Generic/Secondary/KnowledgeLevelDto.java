@@ -16,17 +16,12 @@ public class KnowledgeLevelDto implements Serializable, DtoWrapper<KnowledgeLeve
     private final Long id;
     private final Integer levelOrdinal;
     private final Long serviceCategoryId;
-    private final String knowledgeLevelDescriptor;
 
-    private final Integer workTaskTypeCount;
-
-    public KnowledgeLevelDto(Long id, String name, Integer levelOrdinal, Long serviceCategoryId, String knowledgeLevelDescriptor, Integer workTaskTypeCount) {
+    public KnowledgeLevelDto(Long id, String name, Integer levelOrdinal, Long serviceCategoryId) {
         this.name = name;
         this.id = id;
         this.levelOrdinal = levelOrdinal;
         this.serviceCategoryId = serviceCategoryId;
-        this.knowledgeLevelDescriptor = knowledgeLevelDescriptor;
-        this.workTaskTypeCount = workTaskTypeCount;
     }
 
     public String getName() {
@@ -45,10 +40,6 @@ public class KnowledgeLevelDto implements Serializable, DtoWrapper<KnowledgeLeve
         return serviceCategoryId;
     }
 
-    public String getKnowledgeLevelDescriptor() {
-        return knowledgeLevelDescriptor;
-    }
-
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -57,13 +48,12 @@ public class KnowledgeLevelDto implements Serializable, DtoWrapper<KnowledgeLeve
         return Objects.equals(this.name, entity.name) &&
                 Objects.equals(this.id, entity.id) &&
                 Objects.equals(this.levelOrdinal, entity.levelOrdinal) &&
-                Objects.equals(this.serviceCategoryId, entity.serviceCategoryId) &&
-                Objects.equals(this.knowledgeLevelDescriptor, entity.knowledgeLevelDescriptor);
+                Objects.equals(this.serviceCategoryId, entity.serviceCategoryId);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(name, id, levelOrdinal, serviceCategoryId, knowledgeLevelDescriptor);
+        return Objects.hash(name, id, levelOrdinal, serviceCategoryId);
     }
 
     @Override
@@ -73,20 +63,15 @@ public class KnowledgeLevelDto implements Serializable, DtoWrapper<KnowledgeLeve
                 "id = " + id + ", " +
                 "levelOrdinal = " + levelOrdinal + ", " +
                 "serviceCategoryId = " + serviceCategoryId + ", " +
-                "serviceCategoryKnowledgeLevelDescriptor = " + knowledgeLevelDescriptor + ")";
+                "serviceCategoryKnowledgeLevelDescriptor = " + ")";
     }
 
     public static KnowledgeLevelDto extract(KnowledgeLevel knowledgeLevel) {
         return new KnowledgeLevelDto(
                 knowledgeLevel.getId(), knowledgeLevel.getName(),
                 knowledgeLevel.getLevelOrdinal(),
-                knowledgeLevel.getServiceCategory().getId(),
-                knowledgeLevel.getServiceCategory().getKnowledgeLevelDescriptor(),
-                knowledgeLevel.getWorkTaskTypes().size());
-    }
-
-    public Integer getWorkTaskTypeCount() {
-        return workTaskTypeCount;
+                knowledgeLevel.getServiceCategory().getId()
+        );
     }
 
     @Override

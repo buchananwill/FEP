@@ -171,6 +171,7 @@ public class JuddStudentsGenerator {
                 KnowledgeLevel knowledgeLevel = juddCourses.getKnowledgeLevel(i);
                 Set<WorkProjectSeriesSchema> optionalCourses = juddCourses.getOptionalCourses(knowledgeLevel);
                 CarouselGroup carouselGroup = new CarouselGroup(UUID.randomUUID());
+                carouselGroup.setKnowledgeLevel(knowledgeLevel);
                 carouselGroupList.add(carouselGroup);
                 carouselGroup.setName(getCarouseGroupName(i));
                 for (int j = 0; j < howMany; j++) {
