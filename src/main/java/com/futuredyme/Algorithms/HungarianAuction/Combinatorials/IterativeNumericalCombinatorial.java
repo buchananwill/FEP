@@ -3,11 +3,11 @@ package com.futuredyme.Algorithms.HungarianAuction.Combinatorials;
 public class IterativeNumericalCombinatorial {
         private int[] currentCombination;
         private int currentElementToIncrement;
-        private final int elements;
+        private final int elementSizeLimit;
         private final int combinationSize;
 
     public IterativeNumericalCombinatorial(int n, int r) {
-        elements = n;
+        elementSizeLimit = n;
         currentElementToIncrement = (r-1); // Start by incrementing the right-most element.
         combinationSize = r;
 
@@ -20,9 +20,12 @@ public class IterativeNumericalCombinatorial {
 
 
     private int nextElementToIncrement() {
-        int r = currentCombination.length;
-        int i = r-1;
-        while (i >= 0 && currentCombination[i] == elements - r + i) {
+        int numberOfElements = currentCombination.length;
+        int i = numberOfElements-1;
+        // This loop always attempts to increment the rightmost element that is not yet at its limit.
+        // The purpose of this is to try to leave the lowest values untouched, until all the larger values have been explored.
+        // In binary terms, this results in modifying the LSB after all the higher bits have been tried.
+        while (i >= 0 && currentCombination[i] == elementSizeLimit - numberOfElements + i) {
             i--;
         }
 
@@ -56,7 +59,7 @@ public class IterativeNumericalCombinatorial {
         // Then modify our state ready for the next call.
 
 
-        // Increment the rightmost element and reset subsequent elements
+        // Increment the element at the pointer and reset subsequent elements
         currentCombination[currentElementToIncrement]++;
         for (int j = currentElementToIncrement + 1; j < currentCombination.length; j++) {
             currentCombination[j] = currentCombination[j - 1] + 1;
