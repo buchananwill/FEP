@@ -10,7 +10,10 @@ import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
 import com.futuredyme.Entities.CarouselScheduling.CarouselRepository;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.ServiceLayers.Repositories.*;
+import com.futuredyme.ServiceLayers.Repositories.CarouselGroupOptionRepository;
+import com.futuredyme.ServiceLayers.Repositories.CarouselGroupRepository;
+import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
+import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.KnowledgeLevelService;
 import org.springframework.data.jpa.domain.Specification;
@@ -101,6 +104,12 @@ public class CarouselGroupService extends AbstractCollectionBatchService<
     @Override
     protected Specification<CarouselGroupOption> getCollectionIdItemSpecification(List<UUID> idList) {
         return SpecificationUtils.createSpecificationIn(root -> root.get("carouselGroup").get("id"), idList);
+    }
+
+    @Override
+    protected Specification<CarouselGroup> createSpecFromDto(CarouselGroupDto carouselGroupDto) {
+        Integer nullableInteger = Optional.ofNullable(carouselGroupDto.getKnowledgeLevel()).map(KnowledgeLevelDto::getLevelOrdinal).orElse(null);
+        return SpecificationUtils.createSpecification(root -> root.get("knowledgeLevel").get("levelOrdinal"), nullableInteger);
     }
 
     @Override

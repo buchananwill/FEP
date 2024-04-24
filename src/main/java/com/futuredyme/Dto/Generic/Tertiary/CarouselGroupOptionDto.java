@@ -1,8 +1,8 @@
 package com.futuredyme.Dto.Generic.Tertiary;
 
+import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Dto.Interfaces.IntersectionDto;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
-import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
@@ -16,25 +16,19 @@ import java.util.UUID;
 public class CarouselGroupOptionDto implements Serializable, DtoWrapper<CarouselGroupOption, CarouselGroupOptionDto, Long>, IntersectionDto<UUID, UUID> {
     private final Long id;
     private final UUID carouselGroupId;
-    private final String carouselGroupName;
     private final UUID workProjectSeriesSchemaId;
-    private final String workProjectSeriesSchemaName;
 
-    public CarouselGroupOptionDto(Long id, UUID carouselGroupId, String carouselGroupName, UUID workProjectSeriesSchemaId, String workProjectSeriesSchemaName) {
+    public CarouselGroupOptionDto(Long id, UUID carouselGroupId, UUID workProjectSeriesSchemaId) {
         this.id = id;
         this.carouselGroupId = carouselGroupId;
-        this.carouselGroupName = carouselGroupName;
         this.workProjectSeriesSchemaId = workProjectSeriesSchemaId;
-        this.workProjectSeriesSchemaName = workProjectSeriesSchemaName;
     }
 
     public static CarouselGroupOptionDto extract(CarouselGroupOption carouselGroupOption) {
         return new CarouselGroupOptionDto(
                 carouselGroupOption.getId(),
                 carouselGroupOption.getCarouselGroup().getId(),
-                carouselGroupOption.getCarouselGroup().getName(),
-                carouselGroupOption.getWorkProjectSeriesSchema().getId(),
-                carouselGroupOption.getWorkProjectSeriesSchema().getName()
+                carouselGroupOption.getWorkProjectSeriesSchema().getId()
         );
     }
 
@@ -42,20 +36,9 @@ public class CarouselGroupOptionDto implements Serializable, DtoWrapper<Carousel
         return id;
     }
 
-    public UUID getCarouselGroupId() {
-        return carouselGroupId;
-    }
-
-    public String getCarouselGroupName() {
-        return carouselGroupName;
-    }
-
-    public UUID getWorkProjectSeriesSchemaId() {
-        return workProjectSeriesSchemaId;
-    }
-
-    public String getWorkProjectSeriesSchemaName() {
-        return workProjectSeriesSchemaName;
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, carouselGroupId, workProjectSeriesSchemaId);
     }
 
     @Override
@@ -65,14 +48,9 @@ public class CarouselGroupOptionDto implements Serializable, DtoWrapper<Carousel
         CarouselGroupOptionDto entity = (CarouselGroupOptionDto) o;
         return Objects.equals(this.id, entity.id) &&
                 Objects.equals(this.carouselGroupId, entity.carouselGroupId) &&
-                Objects.equals(this.carouselGroupName, entity.carouselGroupName) &&
-                Objects.equals(this.workProjectSeriesSchemaId, entity.workProjectSeriesSchemaId) &&
-                Objects.equals(this.workProjectSeriesSchemaName, entity.workProjectSeriesSchemaName);
-    }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, carouselGroupId, carouselGroupName, workProjectSeriesSchemaId, workProjectSeriesSchemaName);
+                Objects.equals(this.workProjectSeriesSchemaId, entity.workProjectSeriesSchemaId);
+
     }
 
     @Override
@@ -80,9 +58,8 @@ public class CarouselGroupOptionDto implements Serializable, DtoWrapper<Carousel
         return getClass().getSimpleName() + "(" +
                 "id = " + id + ", " +
                 "carouselGroupId = " + carouselGroupId + ", " +
-                "carouselGroupName = " + carouselGroupName + ", " +
-                "workProjectSeriesSchemaId = " + workProjectSeriesSchemaId + ", " +
-                "workProjectSeriesSchemaName = " + workProjectSeriesSchemaName + ")";
+
+                "workProjectSeriesSchemaId = " + workProjectSeriesSchemaId + ")";
     }
 
     @Override
@@ -98,11 +75,19 @@ public class CarouselGroupOptionDto implements Serializable, DtoWrapper<Carousel
         return getCarouselGroupId();
     }
 
+    public UUID getCarouselGroupId() {
+        return carouselGroupId;
+    }
+
     /**
      * {@link com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema}
      * */
     @Override
     public UUID getIdEntityB() {
         return getWorkProjectSeriesSchemaId();
+    }
+
+    public UUID getWorkProjectSeriesSchemaId() {
+        return workProjectSeriesSchemaId;
     }
 }
