@@ -46,6 +46,17 @@ public class CarouselGroup implements
     @OneToMany(mappedBy = "carouselGroup", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CarouselGroupOption> carouselGroupOptions = new ArrayList<>();
 
+    @OneToMany(mappedBy = "carouselGroup", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CarouselOrder> carouselOrders = new ArrayList<>();
+
+    public List<CarouselOrder> getCarouselOrders() {
+        return carouselOrders;
+    }
+
+    public void setCarouselOrders(List<CarouselOrder> carouselOrders) {
+        this.carouselOrders = carouselOrders;
+    }
+
     public CarouselGroup(UUID uuid) {
         setId(uuid);
     }

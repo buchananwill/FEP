@@ -59,6 +59,7 @@ public class CarouselGroupService extends AbstractCollectionBatchService<
     protected PatchFromDto<CarouselGroup, CarouselGroupDto> getPutEntityItselfFunction() {
         return (carouselGroup, carouselGroupDto) -> {
             carouselGroup.setName(carouselGroupDto.getName());
+            // Todo: Implement updating the carousels attached to this group.
             return carouselGroup;
         };
     }
@@ -72,6 +73,7 @@ public class CarouselGroupService extends AbstractCollectionBatchService<
                     .map(knowledgeLevelService::getOrCreateEntity)
                     .ifPresent(carouselGroup::setKnowledgeLevel);
             carouselGroup.setName(dto.getName());
+            // Todo: add WorkSeriesProjectSchema to the Carousels
             dto.getCarousels().forEach(carouselLeanDto -> {
                 UUID carouselId = Optional.ofNullable(carouselLeanDto.getId()).orElse(UUID.randomUUID());
                 new Carousel(carouselId, carouselGroup);

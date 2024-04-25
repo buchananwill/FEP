@@ -51,7 +51,10 @@ public class CarouselOrder implements CollectionEntity<CarouselOrder, UUID, Caro
 
     @Id
     private UUID id;
-    // Generically speaking, an order for a service product.
+
+    @ManyToOne
+    @JoinColumn(name = "carousel_group_id")
+    private CarouselGroup carouselGroup;
 
     @OneToMany(mappedBy = "carouselOrder", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private List<CarouselOrderItem> carouselOrderItems = new ArrayList<>();
@@ -74,24 +77,12 @@ public class CarouselOrder implements CollectionEntity<CarouselOrder, UUID, Caro
         this.userRole = userRole;
     }
 
-    public UUID getId() {
-        return id;
+    public CarouselGroup getCarouselGroup() {
+        return carouselGroup;
     }
 
-    public void setId(UUID carouselOrderId) {
-        this.id = carouselOrderId;
-    }
-
-    public UserRole getUserRole() {
-        return userRole;
-    }
-
-    public void setUserRole(UserRole userRole) {
-        this.userRole = userRole;
-    }
-
-    public List<CarouselOrderItem> getOrderItems() {
-        return carouselOrderItems;
+    public void setCarouselGroup(CarouselGroup carouselGroup) {
+        this.carouselGroup = carouselGroup;
     }
 
     /**
@@ -119,6 +110,10 @@ public class CarouselOrder implements CollectionEntity<CarouselOrder, UUID, Caro
         return getOrderItems();
     }
 
+    public List<CarouselOrderItem> getOrderItems() {
+        return carouselOrderItems;
+    }
+
     @Override
     public CarouselOrderDto convertToDto() {
         return new CarouselOrderDto(
@@ -126,5 +121,21 @@ public class CarouselOrder implements CollectionEntity<CarouselOrder, UUID, Caro
                 getOrderItems().stream().map(CarouselOrderItem::convertToDto).toList(),
                 getUserRole().getId()
         );
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public void setId(UUID carouselOrderId) {
+        this.id = carouselOrderId;
+    }
+
+    public UserRole getUserRole() {
+        return userRole;
+    }
+
+    public void setUserRole(UserRole userRole) {
+        this.userRole = userRole;
     }
 }
