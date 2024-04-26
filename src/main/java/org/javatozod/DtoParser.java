@@ -11,12 +11,12 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.stream.Collectors;
 
 import static com.futuredyme.AcademicServer.UPDATE_ACADEMIC;
@@ -159,7 +159,14 @@ public class DtoParser {
         if (fieldType.equalsIgnoreCase("list")) {
             return getListSchemaShape(field, extraImport);
         }
-        if (fieldType.toLowerCase().contains("date") || fieldType.toLowerCase().contains("time")) {
+        if (
+                fieldType.toLowerCase().contains("date")
+                || fieldType.toLowerCase().contains("time")
+                && !(
+                fieldType.equalsIgnoreCase("timespandto")
+                        || fieldType.equalsIgnoreCase("timedivisiondto")
+        )
+        ) {
             return getDateTimeField(fieldType, extraImport);
 
         } else return getNonCollectionFieldType(extraImport, fieldType);
