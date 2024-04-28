@@ -109,7 +109,7 @@ public class CycleSubspanGroupService extends AbstractCollectionBatchService<Cyc
     @Transactional(readOnly = true)
     public List<CycleSubspanGroupEditDto> getGroupEditList(Long cycleId) {
         Map<CycleSubspan, List<CycleSubspanJoin>> cycleSubspanListMap = getJoinOrdinalOneListMap(cycleId);
-        List<CycleSubspanGroupEditDto> list = cycleSubspanListMap.entrySet()
+        return cycleSubspanListMap.entrySet()
                 .stream()
                 .sorted(Map.Entry.comparingByKey())
                 .map(entry -> {
@@ -128,7 +128,6 @@ public class CycleSubspanGroupService extends AbstractCollectionBatchService<Cyc
                     entry.getKey().getParentCycle().getMaxGroupSize()
             );
         }).toList();
-        return list;
     }
 
     @NotNull
