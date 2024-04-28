@@ -195,7 +195,7 @@ public class JuddTimetableConstants {
                     juddCycle.addCycleSubspan(new CycleSubspan(
                             timeSpan,
                             zicd,
-                            "Period " + period,
+                            timeSpan.getName(),
                             juddCycle
                     ));
                 }

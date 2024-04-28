@@ -4,6 +4,7 @@ import com.futuredyme.Dto.Generic.Primary.CycleDto;
 import com.futuredyme.EducationScheduling.Functions.CycleModel;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import jakarta.persistence.*;
+import jakarta.persistence.criteria.CriteriaBuilder;
 import org.hibernate.envers.Audited;
 
 import java.time.DayOfWeek;
@@ -65,8 +66,20 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
 
     private Integer cycleLengthInDays;
     private DayOfWeek cycleDayZero;
+
+    @Column(name = "max_group_size", nullable = false)
+    private Integer maxGroupSize = 2;
+
     @Transient
     private Set<Integer> validCycleSubspanGroupSizes = new HashSet<>();
+
+    public Integer getMaxGroupSize() {
+        return maxGroupSize;
+    }
+
+    public void setMaxGroupSize(Integer maxGroupSize) {
+        this.maxGroupSize = maxGroupSize;
+    }
 
     @Override
     public boolean equals(Object o) {
@@ -181,12 +194,7 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
                 getId(),
                 getCycleLengthInDays(),
                 getCycleDayZero(),
-                getCycleSubSpans().stream().map(CycleSubspan::getCycleSubspanJoins)
-                        .flatMap(Collection::stream)
-                        .map(CycleSubspanJoin::getCycleSubspanGroup)
-                        .map(CycleSubspanGroup::getSize)
-                        .distinct()
-                        .toList()
+                getMaxGroupSize()
         );
     }
 }

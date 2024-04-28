@@ -18,7 +18,7 @@ public class CycleSubspanDto implements Serializable, DtoWrapper<CycleSubspan, C
     private final TimeSpanDto timeSpanDto;
     private final Long parentCycleId;
     private final String description;
-    private final int zeroIndexedCycleDay;
+    private final Integer zeroIndexedCycleDay;
 
     public CycleSubspanDto(Long id, TimeSpanDto timeSpan, Long parentCycleId, String description, int zeroIndexedCycleDay) {
         this.id = id;

@@ -15,5 +15,12 @@ public interface CycleSubspanJoinRepository extends JpaRepository<CycleSubspanJo
             "join fetch CycleSubspan cs on csj.cycleSubspan = cs")
     List<CycleSubspanJoin> findAllWithGraph();
 
+    @EntityGraph(value = CycleSubspanJoin.CYCLE_SUBSPAN_JOINS_GRAPH, type = EntityGraph.EntityGraphType.LOAD)
+    @Query("select csj from CycleSubspanJoin csj " +
+            "join fetch CycleSubspanGroup csg on csj.cycleSubspanGroup = csg " +
+            "join fetch CycleSubspan cs on csj.cycleSubspan = cs " +
+            "where cs.parentCycle.id = :cycleId")
+    List<CycleSubspanJoin> findAllWithGraph(Long cycleId);
+
 
 }

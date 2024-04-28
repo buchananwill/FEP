@@ -27,10 +27,7 @@ public class TimeSpanDto implements Serializable, TypeDto<TimeSpan, TimeSpanDto>
     private Long startTimeDivisionId;
     private Long endTimeDivisionId;
     private String name;
-    public TimeSpanDto(LocalTime startTimeDivisionInstant, LocalTime endTimeDivisionInstant) {
-        this.startTimeDivisionInstant = startTimeDivisionInstant;
-        this.endTimeDivisionInstant = endTimeDivisionInstant;
-    }
+
     public TimeSpanDto(Long id, Long startTimeDivisionId, LocalTime startTimeDivisionInstant, Long endTimeDivisionId, LocalTime endTimeDivisionInstant, String name) {
         this.id = id;
         this.startTimeDivisionId = startTimeDivisionId;
