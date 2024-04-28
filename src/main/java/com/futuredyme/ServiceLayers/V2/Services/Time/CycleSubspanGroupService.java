@@ -151,13 +151,13 @@ public class CycleSubspanGroupService extends AbstractCollectionBatchService<Cyc
     @Transactional
     public List<CycleSubspanGroupEditDto> putGroupEditList(List<CycleSubspanGroupEditDto> dtoList) {
         Set<CycleSubspanGroup> deletionSet = new HashSet<>();
-        Set<CycleSubspanGroup> creationSet = new HashSet<>();
+        List<CycleSubspanGroup> creationSet = new ArrayList<>();
         Long parentCycleId = dtoList.get(0).getParentCycleId();
         Map<CycleSubspan, List<CycleSubspanJoin>> joinOrdinalOneListMap = getJoinOrdinalOneListMap(parentCycleId);
         Map<Long, CycleSubspanGroupEditDto> longCycleSubspanGroupEditDtoMap = MappingFunctions.mapIdsToEntities(dtoList);
         Map<Long, CycleSubspan> longCycleSubspanMap = MappingFunctions.mapIdsToEntities(cycleSubspanRepository.findAllById(longCycleSubspanGroupEditDtoMap.keySet()));
         Map<CycleSubspanGroupEditDto, CycleSubspan> cycleSubspanGroupEditDtoCycleSubspanMap = MappingFunctions.joinMapsOnCommonKey(longCycleSubspanGroupEditDtoMap, longCycleSubspanMap);
-        List<CycleSubspan> cycleSubspans = new ArrayList<>(cycleSubspanGroupEditDtoCycleSubspanMap.values());
+        List<CycleSubspan> cycleSubspans = cycleSubspanRepository.findByParentCycle_Id(parentCycleId);
         cycleSubspans.sort(Comparator.naturalOrder());
 
         // From the DTO list, make any CycleSubspanGroups that don't yet exist.
@@ -169,6 +169,7 @@ public class CycleSubspanGroupService extends AbstractCollectionBatchService<Cyc
             for (Integer groupSize : dto.getSizesStartingAtCycleSubspanId()) {
                 if (noJoins || cycleSubspanJoins.stream().noneMatch(join -> join.getCycleSubspanGroup().getSize().equals(groupSize))) {
                     int i = cycleSubspans.indexOf(cycleSubspan);
+                    if (i + groupSize >= cycleSubspans.size()) throw new IllegalArgumentException("Request attempted to wrap around end of cycle.");
                     List<CycleSubspan> cycleSubspansForNewGroup = new ArrayList<>();
                     for (int j = i; j < i+groupSize; j++) {
                         int safeIndex = j % cycleSubspans.size();
@@ -179,12 +180,14 @@ public class CycleSubspanGroupService extends AbstractCollectionBatchService<Cyc
             }
         }
 
-        // From all the CycleSubspans, validate every join that already was in the database against the list of DTOs.
-        for (CycleSubspan cycleSubspan : cycleSubspans) {
+        // From all the CycleSubspans that had joins, validate every join that already was in the database against the list of DTOs.
+        for (CycleSubspan cycleSubspan : joinOrdinalOneListMap.keySet()) {
             List<CycleSubspanJoin> cycleSubspanJoins = joinOrdinalOneListMap.get(cycleSubspan);
             boolean noJoins = cycleSubspanJoins == null;
             if (!noJoins) {
                 CycleSubspanGroupEditDto dto = longCycleSubspanGroupEditDtoMap.get(cycleSubspan.getId());
+                // If no DTO received for this CycleSubspan, make no changes.
+                if (dto ==null) continue;
                 for (CycleSubspanJoin cycleSubspanJoin : cycleSubspanJoins) {
                     Integer size = cycleSubspanJoin.getCycleSubspanGroup().getSize();
                     if (!dto.getSizesStartingAtCycleSubspanId().contains(size)) {
