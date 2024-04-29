@@ -71,8 +71,9 @@ public class CycleSubspanService extends AbstractBaseWithTypeService<
                 .map(id -> SpecificationUtils.createSpecification(timespanPath.andThen(path -> path.get("id")), id));
         Long parentCycleId = cycleSubspanDto.getParentCycleId();
         Specification<CycleSubspan> specification = SpecificationUtils.createSpecification(root -> root.get("parentCycle").get("id"), parentCycleId);
+        Specification<CycleSubspan> zeroIndexedCycleDay = SpecificationUtils.createSpecification(root -> root.get("zeroIndexedCycleDay"), cycleSubspanDto.getZeroIndexedCycleDay());
         if (timespanIdOrNull.isPresent()) specification = specification.or(timespanIdOrNull.get());
-        return specification;
+        return specification.and(zeroIndexedCycleDay);
 
     }
 
