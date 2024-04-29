@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.WorkSeriesProjectSchema;
 
+import com.futuredyme.Dto.Bespoke.LessonAllocationInit;
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
@@ -13,12 +14,10 @@ import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProj
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -57,6 +56,11 @@ public class WorkProjectSeriesSchemaController extends AbstractCrudControllerFor
                 processResponseWithNotFoundSadPath(
                 () -> ResponseEntity.ok(workProjectSeriesSchemaService.getWorkProjectSeriesSchemasByWorkTaskTypeIdList(id))
         );
+    }
+
+    @PostMapping("/createFromSchoolYearPlans")
+    public ResponseEntity<?> createFromSchoolYearPlans(@RequestBody Map<Integer, Map<String, LessonAllocationInit>> schoolYearPlans) {
+        return ResponseEntity.ok(workProjectSeriesSchemaService.createFromSchoolYearPlans(schoolYearPlans));
     }
 
 

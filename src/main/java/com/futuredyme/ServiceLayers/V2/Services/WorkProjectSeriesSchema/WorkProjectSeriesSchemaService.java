@@ -1,10 +1,11 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema;
 
+import com.futuredyme.Dto.Bespoke.LessonAllocationInit;
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
-import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
+import com.futuredyme.Entities.Scheduling.Series.Schema.IntegerScalarProduct;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.ServiceLayers.Repositories.DeliveryAllocationRepository;
@@ -19,7 +20,9 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -151,5 +154,39 @@ public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchServi
     @Override
     protected Function<Map<WorkProjectSeriesSchema, List<DeliveryAllocation>>, List<WorkProjectSeriesSchemaDto>> getMapToDtoListFunction() {
         return map -> map.keySet().stream().map(WorkProjectSeriesSchema::convertToDto).toList();
+    }
+
+    @Transactional
+    public List<WorkProjectSeriesSchemaDto> createFromSchoolYearPlans(Map<Integer, Map<String, LessonAllocationInit>> schoolYearPlans) {
+        List<WorkProjectSeriesSchema> allSavedSchemas = new ArrayList<>();
+        for (Integer schoolYearInt : schoolYearPlans.keySet()) {
+            List<WorkProjectSeriesSchema> newSchemas = new ArrayList<>();
+            Map<String, LessonAllocationInit> stringLessonAllocationInitMap = schoolYearPlans.get(schoolYearInt);
+            Specification<WorkTaskType> wttSpec = SpecificationUtils.createSpecification(root -> root.get("knowledgeLevel").get("levelOrdinal"), schoolYearInt);
+            List<WorkTaskType> workTaskTypes = workTaskTypeRepository.findAll(wttSpec);
+            for (WorkTaskType workTaskType : workTaskTypes) {
+                LessonAllocationInit lessonAllocationInit = stringLessonAllocationInitMap.get(workTaskType.getKnowledgeDomain().getName());
+                if (lessonAllocationInit == null) continue;
+                WorkProjectSeriesSchema workProjectSeriesSchema = new WorkProjectSeriesSchema(workTaskType);
+                int remainingForSinglePeriods = addDoubleAllocation(lessonAllocationInit, workProjectSeriesSchema);
+                new DeliveryAllocation(workProjectSeriesSchema, new IntegerScalarProduct(remainingForSinglePeriods, 1));
+                workProjectSeriesSchema.constructSchemaName();
+                newSchemas.add(workProjectSeriesSchema);
+            }
+            allSavedSchemas.addAll(workProjectSeriesSchemaRepository.saveAll(newSchemas));
+        }
+        workProjectSeriesSchemaRepository.flush();
+
+        return allSavedSchemas.stream().map(WorkProjectSeriesSchema::convertToDto).toList();
+    }
+
+    private static int addDoubleAllocation(LessonAllocationInit lessonAllocationInit, WorkProjectSeriesSchema workProjectSeriesSchema) {
+        int totalPeriods = lessonAllocationInit.totalPeriods();
+        if (lessonAllocationInit.doubleLessons() > 0) {
+            DeliveryAllocation deliveryAllocation = new DeliveryAllocation(workProjectSeriesSchema, new IntegerScalarProduct(lessonAllocationInit.doubleLessons(), 2));
+            totalPeriods = totalPeriods - deliveryAllocation.getAllocationArea().getArea();
+            if (totalPeriods < 0) throw new IllegalArgumentException("Number of double lessons exceeds total number of periods!");
+        }
+        return totalPeriods;
     }
 }

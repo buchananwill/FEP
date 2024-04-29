@@ -60,6 +60,12 @@ public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchem
     public DeliveryAllocation() {
     }
 
+    public DeliveryAllocation(WorkProjectSeriesSchema workProjectSeriesSchema, IntegerScalarProduct allocationArea) {
+        this.workProjectSeriesSchema = workProjectSeriesSchema;
+        this.allocationArea = allocationArea;
+        workProjectSeriesSchema.getDeliveryAllocations().add(this);
+    }
+
     public DeliveryAllocation(WorkProjectSeriesSchema workProjectSeriesSchema, WorkTaskType workTaskType) {
         this.workProjectSeriesSchema = workProjectSeriesSchema;
         workProjectSeriesSchema.getDeliveryAllocations().add(this);

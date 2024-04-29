@@ -8,12 +8,19 @@ import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
 import com.futuredyme.Entities.Time.TimeSpan;
 import com.futuredyme.ServiceLayers.Repositories.CycleRepository;
 import com.futuredyme.ServiceLayers.Repositories.CycleSubspanRepository;
+import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
+import jakarta.persistence.criteria.Path;
+import jakarta.persistence.criteria.Root;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
@@ -54,7 +61,28 @@ public class CycleSubspanService extends AbstractBaseWithTypeService<
         return timeSpanService;
     }
 
+    // Todo: move the timespan spec into the timespan service and add time-based criteria?
+    @Override
+    protected Specification<CycleSubspan> createSpecFromDto(CycleSubspanDto cycleSubspanDto) {
+        Function<Root<CycleSubspan>, Path<TimeSpan>> timespanPath = root -> root.get("timespan");
+        Optional<TimeSpanDto> timeSpanDtoOptional = Optional.ofNullable(cycleSubspanDto.getTimeSpanDto());
+        Optional<Specification<CycleSubspan>> timespanIdOrNull = timeSpanDtoOptional
+                .map(TimeSpanDto::getId)
+                .map(id -> SpecificationUtils.createSpecification(timespanPath.andThen(path -> path.get("id")), id));
+        Long parentCycleId = cycleSubspanDto.getParentCycleId();
+        Specification<CycleSubspan> specification = SpecificationUtils.createSpecification(root -> root.get("parentCycle").get("id"), parentCycleId);
+        if (timespanIdOrNull.isPresent()) specification = specification.or(timespanIdOrNull.get());
+        return specification;
 
+    }
+
+    @Override
+    public List<CycleSubspanDto> getDtosFromExampleList(List<CycleSubspanDto> exampleList) {
+        Optional<Specification<CycleSubspan>> entitySpecification = super.getEntitySpecification(exampleList);
+        Optional<List<CycleSubspan>> cycleSubspans = entitySpecification.map(super::getEntitiesFromSpecificationOptional);
+                return cycleSubspans.map(list -> list.stream().sorted().map(CycleSubspan::convertToDto).toList())
+                        .orElseGet(ArrayList::new);
+    }
 
     @Override
     protected Function<CycleSubspanDto, TimeSpanDto> getTypeDtoFromDtoExtractor() {

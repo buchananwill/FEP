@@ -101,10 +101,6 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CarouselGroupOption> carouselGroupOptions = new ArrayList<>();
 
-    public List<CarouselGroupOption> getCarouselGroupOptions() {
-        return carouselGroupOptions;
-    }
-
     public WorkProjectSeriesSchema(UUID id, String name, String shortCode, WorkTaskType workTaskType, int workProjectBandwidth, float userToProviderRatio) {
         this.id = id;
         this.name = name;
@@ -112,6 +108,7 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
         this.workTaskType = workTaskType;
         this.workProjectBandwidth = workProjectBandwidth;
         this.userToProviderRatio = userToProviderRatio;
+        workTaskType.getWorkProjectSeriesSchemas().add(this);
     }
 
     public WorkProjectSeriesSchema(String name, String shortCode, WorkTaskType workTaskType, int workProjectBandwidth, float userToProviderRatio) {
@@ -121,6 +118,7 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
         this.workTaskType = workTaskType;
         this.workProjectBandwidth = workProjectBandwidth;
         this.userToProviderRatio = userToProviderRatio;
+        workTaskType.getWorkProjectSeriesSchemas().add(this);
     }
 
     /**
@@ -136,6 +134,10 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
      * Constructor for Hibernate
      * */
     protected WorkProjectSeriesSchema() {
+    }
+
+    public List<CarouselGroupOption> getCarouselGroupOptions() {
+        return carouselGroupOptions;
     }
 
     public String getShortCode() {
@@ -161,10 +163,6 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
         List<DeliveryAllocation> deliveryAllocationList = DeliveryAllocation.convertIntegerListToDeliveryAllocations(lessonsTokens);
         deliveryAllocationList.forEach(deliveryAllocation -> deliveryAllocation.setCourse(this));
         this.setDeliveryAllocations(deliveryAllocationList);
-    }
-
-    public int getDeliveryAllocationsPerCycle() {
-        return deliveryAllocations.stream().map(deliveryAllocation -> (deliveryAllocation.getSize() * deliveryAllocation.getCount())).reduce(Integer::sum).orElse(0);
     }
 
     @Override
@@ -264,6 +262,10 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
 
         String constructedName = wttName + " " + getDeliveryAllocationsPerCycle() + " periods per cycle as: " + getDeliveryAllocations();
         setName(constructedName);
+    }
+
+    public int getDeliveryAllocationsPerCycle() {
+        return deliveryAllocations.stream().map(deliveryAllocation -> (deliveryAllocation.getSize() * deliveryAllocation.getCount())).reduce(Integer::sum).orElse(0);
     }
 
     @Override

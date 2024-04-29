@@ -89,4 +89,5 @@ public class CycleSubspanDto implements Serializable, DtoWrapper<CycleSubspan, C
                 "description = " + description + ", " +
                 "zeroIndexedCycleDay = " + zeroIndexedCycleDay + ")";
     }
+
 }

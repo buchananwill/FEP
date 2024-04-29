@@ -26,7 +26,7 @@ public abstract class AbstractCrudBatchWithTypeController<
 
 
     @PostMapping()
-    public ResponseEntity<?> createEntitiesFromDtoList(@RequestBody List<Dto> dtoList) {
+    public ResponseEntity<List<Dto>> createEntitiesFromDtoList(@RequestBody List<Dto> dtoList) {
         return AbstractCrudController.processResponseWithErrorHandling(
                 () -> ResponseEntity.ok(getBatchingService().createAndSaveEntitiesFromDtoList(dtoList)),
                 getExceptionResponseEntityFunction(getLogger())
@@ -36,7 +36,7 @@ public abstract class AbstractCrudBatchWithTypeController<
 
 
     @GetMapping("/listByType")
-    public ResponseEntity<?> getEntitiesByTypeIdList(@RequestParam List<Long> id) {
+    public ResponseEntity<List<Dto>> getEntitiesByTypeIdList(@RequestParam List<Long> id) {
         return processResponseWithDefaultErrorHandling(
                 () -> {
                     List<Dto> dtoListByTypeIdList = getBaseWithTypeService().getDtoListByTypeIdList(id);
@@ -47,7 +47,7 @@ public abstract class AbstractCrudBatchWithTypeController<
     }
 
     @PutMapping
-    public ResponseEntity<?> putEntitiesFromDtoList(@RequestBody List<Dto> dtoList) {
+    public ResponseEntity<List<Dto>> putEntitiesFromDtoList(@RequestBody List<Dto> dtoList) {
         return AbstractCrudController.processResponseWithErrorHandling(
                 () -> ResponseEntity.ok(getBatchingService().updateEntitiesFromDtoList(dtoList)),
                 getExceptionResponseEntityFunction(getLogger())
@@ -55,19 +55,19 @@ public abstract class AbstractCrudBatchWithTypeController<
         );
     }
     @DeleteMapping
-    public ResponseEntity<?> deleteEntitiesFromDtoList(@RequestBody List<IdClass> idList) {
-        return AbstractCrudController.processResponseWithErrorHandling(
+    public ResponseEntity<List<IdClass>> deleteEntitiesFromDtoList(@RequestBody List<IdClass> idList) {
+        return AbstractCrudController.processResponseWithDefaultErrorHandling(
                 () -> {
                     getBatchingService().deleteEntitiesFromIdList(idList);
-                    return ResponseEntity.ok().build();
+                    return ResponseEntity.ok(idList);
                 },
-                getExceptionResponseEntityFunction()
+                getLogger()
         );
     }
 
     // POST: Create types in batch
     @PostMapping("/types")
-    public ResponseEntity<?> createTypesFromDtoList(@RequestBody List<DtoForType> typeDtoList) {
+    public ResponseEntity<List<DtoForType>> createTypesFromDtoList(@RequestBody List<DtoForType> typeDtoList) {
         return AbstractCrudController.processResponseWithErrorHandling(
                 () -> ResponseEntity.ok(getTypeBatchingService().createAndSaveEntitiesFromDtoList(typeDtoList)),
                 getExceptionResponseEntityFunction(getLogger())
@@ -76,7 +76,7 @@ public abstract class AbstractCrudBatchWithTypeController<
 
     // PUT: Update types in batch
     @PutMapping("/types/batch")
-    public ResponseEntity<?> updateTypesFromDtoList(@RequestBody List<DtoForType> typeDtoList) {
+    public ResponseEntity<List<DtoForType>> updateTypesFromDtoList(@RequestBody List<DtoForType> typeDtoList) {
         return AbstractCrudController.processResponseWithErrorHandling(
                 () -> ResponseEntity.ok(getTypeBatchingService().updateEntitiesFromDtoList(typeDtoList)),
                 getExceptionResponseEntityFunction(getLogger())
@@ -85,13 +85,13 @@ public abstract class AbstractCrudBatchWithTypeController<
 
     // DELETE: Delete types in batch
     @DeleteMapping("/types/batch")
-    public ResponseEntity<?> deleteTypesFromIdList(@RequestBody List<Long> typeIdList) {
+    public ResponseEntity<List<Long>> deleteTypesFromIdList(@RequestBody List<Long> typeIdList) {
         return AbstractCrudController.processResponseWithErrorHandling(
                 () -> {
                     getTypeBatchingService().deleteEntitiesFromIdList(typeIdList);
-                    return ResponseEntity.ok().build();
+                    return ResponseEntity.ok(typeIdList);
                 },
-                getExceptionResponseEntityFunction()
+                getExceptionResponseEntityFunction(getLogger())
         );
     }
 
