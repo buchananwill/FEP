@@ -7,10 +7,12 @@ import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
 import com.futuredyme.Entities.Time.TimeSpan;
 import com.futuredyme.ServiceLayers.Repositories.CycleRepository;
+import com.futuredyme.ServiceLayers.Repositories.CycleSubspanJoinRepository;
 import com.futuredyme.ServiceLayers.Repositories.CycleSubspanRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.criteria.Path;
 import jakarta.persistence.criteria.Root;
 import org.springframework.data.jpa.domain.Specification;
@@ -38,10 +40,13 @@ public class CycleSubspanService extends AbstractBaseWithTypeService<
 
     private final TimeSpanService timeSpanService;
 
-    public CycleSubspanService(CycleSubspanRepository cycleSubspanRepository, CycleRepository cycleRepository, TimeSpanService timeSpanService) {
+    protected final CycleSubspanJoinRepository cycleSubspanJoinRepository;
+
+    public CycleSubspanService(CycleSubspanRepository cycleSubspanRepository, CycleRepository cycleRepository, TimeSpanService timeSpanService, CycleSubspanJoinRepository cycleSubspanJoinRepository) {
         this.cycleSubspanRepository = cycleSubspanRepository;
         this.cycleRepository = cycleRepository;
         this.timeSpanService = timeSpanService;
+        this.cycleSubspanJoinRepository = cycleSubspanJoinRepository;
     }
 
 
@@ -111,7 +116,14 @@ public class CycleSubspanService extends AbstractBaseWithTypeService<
         };
     }
 
+    @Override
+    public void deleteEntity(Long id) {
+        Optional<CycleSubspan> cycleSubspan = cycleSubspanRepository.findById(id);
+        if (cycleSubspan.isEmpty()) throw new EntityNotFoundException();
+        cycleSubspanRepository.delete(cycleSubspan.get());
+        cycleSubspanRepository.flush();
 
+    }
 
     @Override
     protected PatchFromDto<CycleSubspan, CycleSubspanDto> getPatchWithoutType() {

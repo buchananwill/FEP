@@ -8,6 +8,7 @@ import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchWithTypeService;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -55,5 +56,13 @@ public class CycleSubspanBatchService extends AbstractBatchWithTypeService<Cycle
     @Override
     protected BiConsumer<CycleSubspan, TimeSpan> getEntityTypeSetter() {
         return CycleSubspan::setTimeSpan;
+    }
+
+    @Override
+    public void deleteEntitiesFromIdList(List<Long> idList) {
+        JpaRepository<CycleSubspan, Long> repository = cycleSubspanService.getRepository();
+        List<CycleSubspan> allById = repository.findAllById(idList);
+        repository.deleteAll(allById);
+        repository.flush();
     }
 }

@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.WorkSeriesProjectSchema;
 
-import com.futuredyme.Dto.Bespoke.LessonAllocationInit;
+import com.futuredyme.Dto.Bespoke.SchoolYearPlanInitDto;
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
@@ -17,7 +17,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -59,7 +58,7 @@ public class WorkProjectSeriesSchemaController extends AbstractCrudControllerFor
     }
 
     @PostMapping("/createFromSchoolYearPlans")
-    public ResponseEntity<?> createFromSchoolYearPlans(@RequestBody Map<Integer, Map<String, LessonAllocationInit>> schoolYearPlans) {
+    public ResponseEntity<?> createFromSchoolYearPlans(@RequestBody SchoolYearPlanInitDto schoolYearPlans) {
         return ResponseEntity.ok(workProjectSeriesSchemaService.createFromSchoolYearPlans(schoolYearPlans));
     }
 

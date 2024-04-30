@@ -168,7 +168,7 @@ public class CycleSubspanGroupService extends AbstractCollectionBatchService<Cyc
             for (Integer groupSize : dto.getSizesStartingAtCycleSubspanId()) {
                 if (noJoins || cycleSubspanJoins.stream().noneMatch(join -> join.getCycleSubspanGroup().getSize().equals(groupSize))) {
                     int i = cycleSubspans.indexOf(cycleSubspan);
-                    if (i + groupSize >= cycleSubspans.size()) throw new IllegalArgumentException("Request attempted to wrap around end of cycle.");
+                    if (i + groupSize > cycleSubspans.size()) throw new IllegalArgumentException("Request attempted to wrap around end of cycle.");
                     List<CycleSubspan> cycleSubspansForNewGroup = new ArrayList<>();
                     for (int j = i; j < i+groupSize; j++) {
                         int safeIndex = j % cycleSubspans.size();
