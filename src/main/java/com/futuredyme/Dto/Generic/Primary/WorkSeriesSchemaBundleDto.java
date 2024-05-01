@@ -1,5 +1,6 @@
 package com.futuredyme.Dto.Generic.Primary;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
@@ -15,6 +16,8 @@ import org.jetbrains.annotations.NotNull;
 import java.io.Serializable;
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static com.futuredyme.ServiceLayers.Utils.MappingFunctions.TRANSIENT_ID_OFFSET;
 
 /**
  * DTO for {@link WorkSeriesSchemaBundle}
@@ -124,14 +127,42 @@ public class WorkSeriesSchemaBundleDto implements Serializable, Nameable, LongId
         return this;
     }
 
+
+    // Todo: replace this with generic code (in the list entity handler?) that can create the dtos generically, or create the items without needing a dto for each one.
+    @JsonIgnore
     @Override
     public List<WorkSeriesBundleItemDto> getItemDtoList() {
-        return getWorkSeriesBundleItems();
+        Set<UUID> elementIdSet = getElementIdSet();
+        List<WorkSeriesBundleItemDto> workSeriesBundleItemsFromDto = new ArrayList<>(getWorkSeriesBundleItems());
+        if (elementIdSet.size() > workSeriesBundleItemsFromDto.size()) {
+            Set<UUID> uuidSet = getWorkSeriesBundleItems().stream().map(WorkSeriesBundleItemDto::getIdEntityB).collect(Collectors.toSet());
+            long tranisentIdCounter = TRANSIENT_ID_OFFSET;
+            for (UUID uuid : elementIdSet) {
+                if (!uuidSet.contains(uuid)) {
+                    workSeriesBundleItemsFromDto.add(
+                            new WorkSeriesBundleItemDto(
+                                    tranisentIdCounter,
+                                    1D,
+                                    uuid,
+                                    getId()
+                            )
+                    );
+                    tranisentIdCounter++;
+                }
+            }
+        }
+        return workSeriesBundleItemsFromDto;
     }
 
+    @JsonIgnore
     @Override
     public Set<UUID> getElementIdSet() {
-        return workProjectSeriesSchemaIds.stream().map(UUID::fromString).collect(Collectors.toSet());
+        Set<UUID> uuidSet = workProjectSeriesSchemaIds.stream().map(UUID::fromString).collect(Collectors.toSet());
+        Set<UUID> uuidSet2 = getWorkSeriesBundleItems().stream().map(WorkSeriesBundleItemDto::getIdEntityB).collect(Collectors.toSet());
+        HashSet<UUID> all = new HashSet<>();
+        all.addAll(uuidSet);
+        all.addAll(uuidSet2);
+        return all;
     }
 
     public List<WorkSeriesBundleItemDto> getWorkSeriesBundleItems() {

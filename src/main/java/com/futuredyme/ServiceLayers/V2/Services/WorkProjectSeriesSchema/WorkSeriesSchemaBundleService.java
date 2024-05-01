@@ -6,11 +6,13 @@ import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleItem;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSeriesBundleItemDto;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkSeriesBundleItemRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkSeriesSchemaBundleRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
+import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.KnowledgeLevelService;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -33,10 +35,13 @@ public class WorkSeriesSchemaBundleService extends AbstractCollectionBatchServic
 
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
 
-    public WorkSeriesSchemaBundleService(WorkSeriesSchemaBundleRepository workSeriesSchemaBundleRepository, WorkSeriesBundleItemRepository workSeriesBundleItemRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository) {
+    private final KnowledgeLevelService knowledgeLevelService;
+
+    public WorkSeriesSchemaBundleService(WorkSeriesSchemaBundleRepository workSeriesSchemaBundleRepository, WorkSeriesBundleItemRepository workSeriesBundleItemRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, KnowledgeLevelService knowledgeLevelService) {
         this.workSeriesSchemaBundleRepository = workSeriesSchemaBundleRepository;
         this.workSeriesBundleItemRepository = workSeriesBundleItemRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
+        this.knowledgeLevelService = knowledgeLevelService;
     }
 
     @Override
@@ -77,7 +82,12 @@ public class WorkSeriesSchemaBundleService extends AbstractCollectionBatchServic
 
     @Override
     protected Function<WorkSeriesSchemaBundleDto, WorkSeriesSchemaBundle> getEntityCreationWithoutItemsFunction() {
-        return (workSeriesSchemaBundleLeanDto -> new WorkSeriesSchemaBundle(workSeriesSchemaBundleLeanDto.getName()));
+        return (workSeriesSchemaBundleDto -> {
+            KnowledgeLevel knowledgeLevel = knowledgeLevelService.getOrCreateEntity(workSeriesSchemaBundleDto.getKnowledgeLevel());
+            WorkSeriesSchemaBundle workSeriesSchemaBundle = new WorkSeriesSchemaBundle(workSeriesSchemaBundleDto.getName());
+            workSeriesSchemaBundle.setKnowledgeLevel(knowledgeLevel);
+            return workSeriesSchemaBundle;
+        });
     }
 
     @Override
@@ -107,9 +117,9 @@ public class WorkSeriesSchemaBundleService extends AbstractCollectionBatchServic
 
     @Override
     protected PatchFromDto<WorkSeriesSchemaBundle, WorkSeriesSchemaBundleDto> getPutEntityItselfFunction() {
-        return ((workSeriesSchemaBundle, workSeriesSchemaBundleLeanDto) -> {
-            if (!workSeriesSchemaBundle.getName().equals(workSeriesSchemaBundleLeanDto.getName())) {
-                workSeriesSchemaBundle.setName(workSeriesSchemaBundleLeanDto.getName());
+        return ((workSeriesSchemaBundle, workSeriesSchemaBundleDto) -> {
+            if (!workSeriesSchemaBundle.getName().equals(workSeriesSchemaBundleDto.getName())) {
+                workSeriesSchemaBundle.setName(workSeriesSchemaBundleDto.getName());
             }
             return workSeriesSchemaBundle;
         });
