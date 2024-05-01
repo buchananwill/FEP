@@ -4,6 +4,7 @@ import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Dto.Interfaces.IntersectionDto;
 import com.futuredyme.Entities.Interfaces.*;
+import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionBatchService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -65,7 +66,10 @@ public abstract class AbstractCollectionBatchService<
                 Function.identity(),
                 creatorFunction
         ));
-        getRepository().saveAll(dtoForCollectionCollectionEMap.values());
+        Map<CollectionIdType, CollectionE> collectionIdTypeCollectionEMapBeforeSaving = MappingFunctions.mapIdsToEntities(dtoForCollectionCollectionEMap.values());
+
+        Map<CollectionIdType, CollectionE> collectionIdTypeCollectionEMap = MappingFunctions.mapIdsToEntities(getRepository().saveAll(dtoForCollectionCollectionEMap.values()));
+
 
         return getCollectionHandler().addOrRemoveItems(dtoForCollectionCollectionEMap).values().stream().toList();
     }

@@ -20,11 +20,11 @@ public class WorkSeriesBundleItem implements ItemEntityRead<WorkSeriesSchemaBund
     @Column(name = "priority_factor")
     private Double priorityFactor;
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "work_project_series_schema_id", nullable = false)
     private WorkProjectSeriesSchema workProjectSeriesSchema;
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "work_series_schema_bundle_id", nullable = false)
     private WorkSeriesSchemaBundle workSeriesSchemaBundle;
 
