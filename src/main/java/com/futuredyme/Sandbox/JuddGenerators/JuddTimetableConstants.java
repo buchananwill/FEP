@@ -45,9 +45,9 @@ public class JuddTimetableConstants {
     @Transactional
     public void run() {
         Cycle cycle = this.buildTimetable();
-        List<CycleSubspanGroup> validCycleSubspanGroups = cycle.getValidCycleSubspanGroups();
-        List<CycleSubspan> cycleSubspanList = validCycleSubspanGroups.stream().map(CycleSubspanGroup::getCycleSubSpans).flatMap(Collection::stream).toList();
-        List<TimeSpan> timeSpanList = cycleSubspanList.stream().map(CycleSubspan::getTimeSpan).toList();
+        Set<CycleSubspanGroup> validCycleSubspanGroups = new HashSet<>(cycle.getValidCycleSubspanGroups());
+        List<CycleSubspan> cycleSubspanList = validCycleSubspanGroups.stream().map(CycleSubspanGroup::getCycleSubSpans).flatMap(Collection::stream).distinct().toList();
+        List<TimeSpan> timeSpanList = cycleSubspanList.stream().map(CycleSubspan::getTimeSpan).distinct().toList();
         cycleRepository.save(cycle);
         timeSpanRepository.saveAll(timeSpanList);
         cycleSubspanRepository.saveAll(cycleSubspanList);

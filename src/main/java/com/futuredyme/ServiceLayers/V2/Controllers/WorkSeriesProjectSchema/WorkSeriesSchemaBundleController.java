@@ -18,7 +18,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping(WorkProjectSeriesSchemaController.WORK_PROJECT_SERIES_SCHEMA_URL + "/bundles")
-public class WorkSeriesSchemaBundleController extends AbstractCrudControllerForCollections<WorkSeriesSchemaBundle, WorkSeriesSchemaBundleDto, Long, WorkSeriesBundleItem, WorkProjectSeriesSchema, UUID, WorkSeriesBundleItemDto> {
+public class WorkSeriesSchemaBundleController extends AbstractCrudControllerForCollections<WorkSeriesSchemaBundle, WorkSeriesSchemaBundleDto, WorkSeriesBundleItem, WorkProjectSeriesSchema, UUID, WorkSeriesBundleItemDto> {
     private final WorkSeriesSchemaBundleService workSeriesSchemaBundleService;
 
     private static final Logger logger = LoggerFactory.getLogger(WorkSeriesSchemaBundleController.class);
@@ -33,7 +33,7 @@ public class WorkSeriesSchemaBundleController extends AbstractCrudControllerForC
     }
 
     @Override
-    protected CollectionBatchService<WorkSeriesSchemaBundle, Long, WorkSeriesBundleItem, WorkProjectSeriesSchema, UUID, WorkSeriesSchemaBundleDto, WorkSeriesBundleItemDto> getCollectionBatchService() {
+    protected CollectionBatchService<WorkSeriesSchemaBundle, WorkSeriesBundleItem, WorkProjectSeriesSchema, UUID, WorkSeriesSchemaBundleDto, WorkSeriesBundleItemDto> getCollectionBatchService() {
         return workSeriesSchemaBundleService;
     }
 

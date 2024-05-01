@@ -81,7 +81,7 @@ import java.util.Objects;
         @UniqueConstraint(name = "uc_cycle_subspan_join", columnNames = {"cycle_subspan_id", "cycle_subspan_group_id"})
 })
 @Audited
-public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>, ItemEntityRead<CycleSubspanGroup, Long, CycleSubspanJoin, CycleSubspan>, SelfSerializing<CycleSubspanJoin, CycleSubspanJoinDto, Long> {
+public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>, ItemEntityRead<CycleSubspanGroup, CycleSubspanJoin, CycleSubspan>, SelfSerializing<CycleSubspanJoin, CycleSubspanJoinDto, Long> {
     public static final String CYCLE_SUBSPAN_JOINS_GRAPH = "cycleSubspanJoinsGraph";
     public static final String CYCLE_SUBSPAN_JOIN_WITH_GROUPS_AND_SPANS_ID_ONLY = "CycleSubspanJoin.withGroupsAndSpansIdOnly";
 

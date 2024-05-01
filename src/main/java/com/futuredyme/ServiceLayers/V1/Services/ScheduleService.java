@@ -77,12 +77,12 @@ public class ScheduleService {
             // Get the joins with the first period involved
             List<CycleSubspanJoin> firstListOfJoins = Find.findCycleSubspanJoinsBySubspanId(session, firstPeriod);
 
-            Set<Long> cycleSubspanGroupIdSet = firstListOfJoins.stream().map(CycleSubspanJoin::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
+            Set<UUID> cycleSubspanGroupIdSet = firstListOfJoins.stream().map(CycleSubspanJoin::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
 
             // Get all the groups from these joins
             List<CycleSubspanGroup> cycleSubspanGroupsByIds = Find.findCycleSubspanGroupsByIds(session, cycleSubspanGroupIdSet);
 
-            Set<Long> groupIdSet = cycleSubspanGroupsByIds.stream().map(CycleSubspanGroup::getId).collect(Collectors.toSet());
+            Set<UUID> groupIdSet = cycleSubspanGroupsByIds.stream().map(CycleSubspanGroup::getId).collect(Collectors.toSet());
 
             // Get all the joins pertaining to any of these groups
             List<CycleSubspanJoin> cycleSubspanJoinsByGroupIds = Find.findCycleSubspanJoinsByGroupIds(session, groupIdSet);
@@ -102,7 +102,7 @@ public class ScheduleService {
             // Find second singleton group
             CycleSubspan secondCycleSubspan = cycleSubspans.get(0).equals(firstCycleSubspan) ? cycleSubspans.get(1) : cycleSubspans.get(0);
             List<CycleSubspanJoin> secondListOfJoins = Find.findCycleSubspanJoinsBySubspanId(session, secondCycleSubspan.getId());
-            Set<Long> secondGroupIdSet = secondListOfJoins.stream().map(CycleSubspanJoin::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
+            Set<UUID> secondGroupIdSet = secondListOfJoins.stream().map(CycleSubspanJoin::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
             List<CycleSubspanJoin> secondCompleteJoinsList = Find.findCycleSubspanJoinsByGroupIds(session, secondGroupIdSet);
             Map<CycleSubspanGroup, List<CycleSubspanJoin>> secondGroupListMap = secondCompleteJoinsList.stream().collect(Collectors.groupingBy(CycleSubspanJoin::getCycleSubspanGroup));
             CycleSubspanGroup secondCycleSubspanGroup = secondGroupListMap.entrySet().stream().filter(entry -> entry.getValue().size() == 1).findFirst().orElseThrow().getKey();
@@ -152,9 +152,8 @@ public class ScheduleService {
     }
 
     @NotNull
-    private static Map<Long, List<CycleSubspanJoin>> getCycleSubspanGroupIdListMap(List<CycleSubspanJoin> cycleSubspanJoinList) {
-        Map<Long, List<CycleSubspanJoin>> groupIdToJoinsMap = cycleSubspanJoinList.stream().collect(Collectors.groupingBy(csj -> csj.getCycleSubspanGroup().getId()));
-        return groupIdToJoinsMap;
+    private static Map<UUID, List<CycleSubspanJoin>> getCycleSubspanGroupIdListMap(List<CycleSubspanJoin> cycleSubspanJoinList) {
+        return cycleSubspanJoinList.stream().collect(Collectors.groupingBy(csj -> csj.getCycleSubspanGroup().getId()));
     }
 
     private static List<WorkTaskSeriesUnit> replaceAllDeliveries(List<WorkTaskSeries> workTaskSeriesList, CycleSubspanGroup cycleSubspanGroup) {

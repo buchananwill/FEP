@@ -13,21 +13,22 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public abstract class AbstractCollectionService<
-        CollectionE extends CollectionEntity<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem> & SelfSerializing<CollectionE, DtoForCollection, CollectionIdType>,
-        DtoForCollection extends DtoWrapper<CollectionE, DtoForCollection, CollectionIdType> & CollectionDto<ItemDto, ReferencedIdType>, CollectionIdType,
-        ItemEntity extends ItemEntityRead<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem> & SelfSerializing<ItemEntity, ItemDto, Long> & IntersectionEntityRead<CollectionE, EntityReferencedByItem>,
+        CollectionE extends CollectionEntity<CollectionE, ItemEntity, EntityReferencedByItem> & SelfSerializing<CollectionE, DtoForCollection, UUID>,
+        DtoForCollection extends DtoWrapper<CollectionE, DtoForCollection, UUID> & CollectionDto<ItemDto, ReferencedIdType>,
+        ItemEntity extends ItemEntityRead<CollectionE, ItemEntity, EntityReferencedByItem> & SelfSerializing<ItemEntity, ItemDto, Long> & IntersectionEntityRead<CollectionE, EntityReferencedByItem>,
         EntityReferencedByItem extends Identifiable<ReferencedIdType>,
         ReferencedIdType,
-        ItemDto extends DtoWrapper<ItemEntity, ItemDto, Long> & IntersectionDto<CollectionIdType, ReferencedIdType>
+        ItemDto extends DtoWrapper<ItemEntity, ItemDto, Long> & IntersectionDto<UUID, ReferencedIdType>
         >
-        extends AbstractBaseService<CollectionE, DtoForCollection, CollectionIdType>
-        implements CollectionService<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem, ReferencedIdType, DtoForCollection, ItemDto> {
+        extends AbstractBaseService<CollectionE, DtoForCollection, UUID>
+        implements CollectionService<CollectionE, ItemEntity, EntityReferencedByItem, ReferencedIdType, DtoForCollection, ItemDto> {
 
     @Override
     protected Function<DtoForCollection, CollectionE> getEntityCreateAndSaveFunction() {
@@ -53,7 +54,7 @@ public abstract class AbstractCollectionService<
     }
 
     @NotNull
-    protected ListEntityHandler<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem, ReferencedIdType, DtoForCollection, ItemDto> getCollectionHandler() {
+    protected ListEntityHandler<CollectionE, ItemEntity, EntityReferencedByItem, ReferencedIdType, DtoForCollection, ItemDto> getCollectionHandler() {
         return new ListEntityHandler<>(
                 getRepository(),
                 getItemRepository(),
@@ -68,7 +69,7 @@ public abstract class AbstractCollectionService<
 
     abstract protected JpaSpecificationExecutor<ItemEntity> getItemExecutor();
 
-    abstract protected Specification<ItemEntity> getCollectionIdItemSpecification(List<CollectionIdType> idList);
+    abstract protected Specification<ItemEntity> getCollectionIdItemSpecification(List<UUID> idList);
 
     abstract protected BiFunction<CollectionE, EntityReferencedByItem, ItemEntity> getCollectionElementItemMapper();
 
@@ -81,13 +82,13 @@ public abstract class AbstractCollectionService<
     }
 
     @Override
-    public void deleteEntity(CollectionIdType id) {
-        JpaRepository<CollectionE, CollectionIdType> repository = getRepository();
+    public void deleteEntity(UUID id) {
+        JpaRepository<CollectionE, UUID> repository = getRepository();
         repository.findById(id).ifPresent(repository::delete);
         repository.flush();
     }
 
-    protected Map<CollectionIdType, List<ItemEntity>> getCollectionIdToItemEntityList(List<CollectionIdType> idList) {
+    protected Map<UUID, List<ItemEntity>> getCollectionIdToItemEntityList(List<UUID> idList) {
         return getItemExecutor().findAll(
                 getCollectionIdItemSpecification(idList)).stream().collect(Collectors.groupingBy(itemEntity -> itemEntity.getEntityA().getId()));
     }

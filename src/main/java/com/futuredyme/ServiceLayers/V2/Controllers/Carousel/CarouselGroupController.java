@@ -22,7 +22,6 @@ import java.util.UUID;
 public class CarouselGroupController extends AbstractCrudControllerForCollections<
         CarouselGroup,
         CarouselGroupDto,
-        UUID,
         CarouselGroupOption,
         WorkProjectSeriesSchema,
         UUID,
@@ -39,12 +38,12 @@ public class CarouselGroupController extends AbstractCrudControllerForCollection
     }
 
     @Override
-    protected CollectionService<CarouselGroup, UUID, CarouselGroupOption, WorkProjectSeriesSchema, UUID, CarouselGroupDto, CarouselGroupOptionDto> getBaseService() {
+    protected CollectionService<CarouselGroup, CarouselGroupOption, WorkProjectSeriesSchema, UUID, CarouselGroupDto, CarouselGroupOptionDto> getBaseService() {
         return carouselGroupService;
     }
 
     @Override
-    protected CollectionBatchService<CarouselGroup, UUID, CarouselGroupOption, WorkProjectSeriesSchema, UUID, CarouselGroupDto, CarouselGroupOptionDto> getCollectionBatchService() {
+    protected CollectionBatchService<CarouselGroup, CarouselGroupOption, WorkProjectSeriesSchema, UUID, CarouselGroupDto, CarouselGroupOptionDto> getCollectionBatchService() {
         return carouselGroupService;
     }
 

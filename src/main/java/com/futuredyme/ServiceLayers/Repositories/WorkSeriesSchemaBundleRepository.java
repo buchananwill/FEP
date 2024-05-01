@@ -4,5 +4,7 @@ import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
-public interface WorkSeriesSchemaBundleRepository extends JpaRepository<WorkSeriesSchemaBundle, Long>, JpaSpecificationExecutor<WorkSeriesSchemaBundle> {
+import java.util.UUID;
+
+public interface WorkSeriesSchemaBundleRepository extends JpaRepository<WorkSeriesSchemaBundle, UUID>, JpaSpecificationExecutor<WorkSeriesSchemaBundle> {
 }

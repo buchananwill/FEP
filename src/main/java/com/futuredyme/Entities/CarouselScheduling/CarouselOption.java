@@ -48,7 +48,7 @@ import java.util.UUID;
         }
 )
 @Audited
-public class CarouselOption implements LongIdentifiable, SelfSerializing<CarouselOption, CarouselOptionDto, Long>, ItemEntityRead<Carousel, UUID, CarouselOption, WorkProjectSeriesSchema>, IdSettable<Long> {
+public class CarouselOption implements LongIdentifiable, SelfSerializing<CarouselOption, CarouselOptionDto, Long>, ItemEntityRead<Carousel, CarouselOption, WorkProjectSeriesSchema>, IdSettable<Long> {
 
 
     public static final String CAROUSEL_OPTION_GRAPH = "CarouselOption.graph";

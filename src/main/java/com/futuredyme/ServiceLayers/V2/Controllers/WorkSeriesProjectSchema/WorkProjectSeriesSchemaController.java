@@ -17,14 +17,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping(WorkProjectSeriesSchemaController.WORK_PROJECT_SERIES_SCHEMA_URL)
 public class WorkProjectSeriesSchemaController extends AbstractCrudControllerForCollections<
         WorkProjectSeriesSchema,
         WorkProjectSeriesSchemaDto,
-        UUID,
         DeliveryAllocation,
         WorkTaskType,
         Long,
@@ -45,7 +43,7 @@ public class WorkProjectSeriesSchemaController extends AbstractCrudControllerFor
     }
 
     @Override
-    protected CollectionBatchService<WorkProjectSeriesSchema, UUID, DeliveryAllocation, WorkTaskType, Long, WorkProjectSeriesSchemaDto, DeliveryAllocationDto> getCollectionBatchService() {
+    protected CollectionBatchService<WorkProjectSeriesSchema, DeliveryAllocation, WorkTaskType, Long, WorkProjectSeriesSchemaDto, DeliveryAllocationDto> getCollectionBatchService() {
         return workProjectSeriesSchemaService;
     }
 

@@ -11,17 +11,18 @@ import java.io.Serializable;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
  * DTO for {@link CycleSubspanGroup}
  */
 @GenerateZodSchema
-public class CycleSubspanGroupDto implements Serializable, DtoWrapper<CycleSubspanGroup, CycleSubspanGroupDto, Long>, CollectionDto<CycleSubspanJoinDto, Long> {
+public class CycleSubspanGroupDto implements Serializable, DtoWrapper<CycleSubspanGroup, CycleSubspanGroupDto, UUID>, CollectionDto<CycleSubspanJoinDto, Long> {
     private final List<CycleSubspanJoinDto> cycleSubspanJoins;
-    private final Long id;
+    private final UUID id;
 
-    public CycleSubspanGroupDto(Long id, List<CycleSubspanJoinDto> cycleSubspanJoins) {
+    public CycleSubspanGroupDto(UUID id, List<CycleSubspanJoinDto> cycleSubspanJoins) {
         this.cycleSubspanJoins = cycleSubspanJoins;
         this.id = id;
     }
@@ -36,7 +37,7 @@ public class CycleSubspanGroupDto implements Serializable, DtoWrapper<CycleSubsp
         return cycleSubspanJoins;
     }
 
-    public Long getId() {
+    public UUID getId() {
         return id;
     }
 

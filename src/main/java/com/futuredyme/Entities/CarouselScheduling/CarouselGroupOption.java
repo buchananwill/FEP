@@ -16,7 +16,7 @@ import java.util.UUID;
         @UniqueConstraint(name = "uc_carousel_group_option", columnNames = {"carousel_group_id", "work_project_series_schema_id"})
 })
 @Audited
-public class CarouselGroupOption implements ItemEntityRead<CarouselGroup, UUID, CarouselGroupOption, WorkProjectSeriesSchema>, SelfSerializing<CarouselGroupOption, CarouselGroupOptionDto, Long>, IdSettable<Long> {
+public class CarouselGroupOption implements ItemEntityRead<CarouselGroup, CarouselGroupOption, WorkProjectSeriesSchema>, SelfSerializing<CarouselGroupOption, CarouselGroupOptionDto, Long>, IdSettable<Long> {
     public static final String ENTITY_A = CarouselGroup.CAMEL_CASE;
     public static final String ENTITY_B = WorkProjectSeriesSchema.CAMEL_CASE;
     @Id

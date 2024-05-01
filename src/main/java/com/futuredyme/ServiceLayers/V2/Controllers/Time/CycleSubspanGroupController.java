@@ -19,7 +19,7 @@ import java.util.List;
 
 @RequestMapping(ApiV2.API_V_2 + "/time/cycleSubspanGroups")
 @RestController
-public class CycleSubspanGroupController extends AbstractCrudControllerForCollections<CycleSubspanGroup, CycleSubspanGroupDto, Long, CycleSubspanJoin, CycleSubspan, Long, CycleSubspanJoinDto> {
+public class CycleSubspanGroupController extends AbstractCrudControllerForCollections<CycleSubspanGroup, CycleSubspanGroupDto, CycleSubspanJoin, CycleSubspan, Long, CycleSubspanJoinDto> {
 
     private final CycleSubspanGroupService cycleSubspanGroupService;
 
@@ -35,7 +35,7 @@ public class CycleSubspanGroupController extends AbstractCrudControllerForCollec
     }
 
     @Override
-    protected CollectionBatchService<CycleSubspanGroup, Long, CycleSubspanJoin, CycleSubspan, Long, CycleSubspanGroupDto, CycleSubspanJoinDto> getCollectionBatchService() {
+    protected CollectionBatchService<CycleSubspanGroup, CycleSubspanJoin, CycleSubspan, Long, CycleSubspanGroupDto, CycleSubspanJoinDto> getCollectionBatchService() {
         return cycleSubspanGroupService;
     }
 

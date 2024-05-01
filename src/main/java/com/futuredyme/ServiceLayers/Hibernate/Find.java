@@ -170,7 +170,7 @@ public class Find {
                 .setEntityGraph(cycleSubspanJoinsGraph, GraphSemantic.LOAD)
                 .getResultList();
 
-        Set<Long> csgIds = fromCycleSubspanJoin.stream().map(CycleSubspanJoin::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
+        Set<UUID> csgIds = fromCycleSubspanJoin.stream().map(CycleSubspanJoin::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
 
         // Caching the CycleSubspanGroups, because Hibernate is a dumb-ass.
         findCycleSubspanGroupsByIds(openSession, csgIds);
@@ -178,7 +178,7 @@ public class Find {
         return fromCycleSubspanJoin;
     }
 
-    public static List<CycleSubspanGroup> findCycleSubspanGroupsByIds(Session openSession, Set<Long> csgIds) {
+    public static List<CycleSubspanGroup> findCycleSubspanGroupsByIds(Session openSession, Set<UUID> csgIds) {
         RootGraph<CycleSubspanGroup> entityGraph = openSession.createEntityGraph(CycleSubspanGroup.class, CycleSubspanGroup.CYCLE_SUBSPAN_GROUP);
         return openSession.createSelectionQuery("from CycleSubspanGroup csg " +
                 "where csg.id in :cycleSubspanGroups", CycleSubspanGroup.class)
@@ -236,13 +236,13 @@ public class Find {
                 .getResultList();
     }
 
-    public static List<CycleSubspanJoin> findCycleSubspanJoinsByGroupIds(Session session, Set<Long> cycleSubspanId) {
+    public static List<CycleSubspanJoin> findCycleSubspanJoinsByGroupIds(Session session, Set<UUID> cycleSubspanGroupIdSet) {
         RootGraph<CycleSubspanJoin> cycleSubspanJoinRootGraph = session.createEntityGraph(CycleSubspanJoin.class, CycleSubspanJoin.CYCLE_SUBSPAN_JOIN_WITH_GROUPS_AND_SPANS_ID_ONLY);
         return session.createSelectionQuery("from CycleSubspanJoin csj " +
                         "join CycleSubspanGroup csg on csg.id = csj.cycleSubspanGroup.id " +
                         "where csg.id in :idSet", CycleSubspanJoin.class)
                 .setEntityGraph(cycleSubspanJoinRootGraph, GraphSemantic.LOAD)
-                .setParameter("idSet", cycleSubspanId)
+                .setParameter("idSet", cycleSubspanGroupIdSet)
                 .getResultList();
     }
 

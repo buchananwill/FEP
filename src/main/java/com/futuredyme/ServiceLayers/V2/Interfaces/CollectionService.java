@@ -5,17 +5,17 @@ import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.*;
 
 import java.util.List;
+import java.util.UUID;
 
 public interface CollectionService<
-        CollectionE extends CollectionEntity<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem> & SelfSerializing<CollectionE, DtoForCollection, CollectionIdType>,
-        CollectionIdType,
-        ItemEntity extends ItemEntityRead<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem> & LongIdentifiable & IntersectionEntityRead<CollectionE, EntityReferencedByItem>,
+        CollectionE extends CollectionEntity<CollectionE, ItemEntity, EntityReferencedByItem> & SelfSerializing<CollectionE, DtoForCollection, UUID>,
+        ItemEntity extends ItemEntityRead<CollectionE, ItemEntity, EntityReferencedByItem> & LongIdentifiable & IntersectionEntityRead<CollectionE, EntityReferencedByItem>,
         EntityReferencedByItem extends Identifiable<ReferencedIdType>,
         ReferencedIdType,
-        DtoForCollection extends DtoWrapper<CollectionE, DtoForCollection, CollectionIdType> & CollectionDto<ItemDto, ReferencedIdType>,
+        DtoForCollection extends DtoWrapper<CollectionE, DtoForCollection, UUID> & CollectionDto<ItemDto, ReferencedIdType>,
         ItemDto
         >
-         extends BaseService<CollectionE, DtoForCollection, CollectionIdType> {
+         extends BaseService<CollectionE, DtoForCollection, UUID> {
 
 
 }

@@ -142,7 +142,7 @@ public class CycleMetricsService {
                     .setParameter("id", UUID.fromString(lessonCycleId))
                     .setEntityGraph(entityGraph, GraphSemantic.FETCH)
                     .getResultList();
-            Set<Long> cycleSubspanGroupIdSet = serviceProductSeriesMetrics.stream().map(WorkProjectSeriesMetric::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
+            Set<UUID> cycleSubspanGroupIdSet = serviceProductSeriesMetrics.stream().map(WorkProjectSeriesMetric::getCycleSubspanGroup).map(CycleSubspanGroup::getId).collect(Collectors.toSet());
             List<CycleSubspanJoin> cycleSubspanJoinsByGroupIds = Find.findCycleSubspanJoinsByGroupIds(session, cycleSubspanGroupIdSet);
             Map<CycleSubspanGroup, List<CycleSubspan>> cycleSubspanGroupListMap = new HashMap<>();
             cycleSubspanJoinsByGroupIds.stream().distinct().forEach(cycleSubspanJoin -> {

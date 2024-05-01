@@ -17,7 +17,7 @@ import java.util.UUID;
 
 @Service
 @RequestMapping(value = CarouselGroupController.CAROUSEL_GROUPS_ENDPOINT + "/orders")
-public class CarouselOrderController extends AbstractCrudControllerForCollections<CarouselOrder, CarouselOrderDto, UUID, CarouselOrderItem, WorkProjectSeriesSchema, UUID, CarouselOrderItemDto> {
+public class CarouselOrderController extends AbstractCrudControllerForCollections<CarouselOrder, CarouselOrderDto, CarouselOrderItem, WorkProjectSeriesSchema, UUID, CarouselOrderItemDto> {
 
     private final Logger logger = LoggerFactory.getLogger(CarouselOrderController.class);
 
@@ -33,7 +33,7 @@ public class CarouselOrderController extends AbstractCrudControllerForCollection
     }
 
     @Override
-    protected CollectionBatchService<CarouselOrder, UUID, CarouselOrderItem, WorkProjectSeriesSchema, UUID, CarouselOrderDto, CarouselOrderItemDto> getCollectionBatchService() {
+    protected CollectionBatchService<CarouselOrder, CarouselOrderItem, WorkProjectSeriesSchema, UUID, CarouselOrderDto, CarouselOrderItemDto> getCollectionBatchService() {
         return carouselOrderService;
     }
 }

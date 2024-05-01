@@ -36,7 +36,6 @@ import java.util.function.Function;
 public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchService<
         WorkProjectSeriesSchema,
         WorkProjectSeriesSchemaDto,
-        UUID,
         DeliveryAllocation,
         WorkTaskType,
         Long,

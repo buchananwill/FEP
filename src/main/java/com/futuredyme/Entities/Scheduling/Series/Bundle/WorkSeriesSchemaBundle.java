@@ -10,19 +10,19 @@ import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 
 @Entity
 @Table(name = "work_series_schema_bundle")
 public class WorkSeriesSchemaBundle implements
-        CollectionEntity<WorkSeriesSchemaBundle, Long, WorkSeriesBundleItem, WorkProjectSeriesSchema>,
-        SelfSerializing<WorkSeriesSchemaBundle, WorkSeriesSchemaBundleDto, Long> {
+        CollectionEntity<WorkSeriesSchemaBundle, WorkSeriesBundleItem, WorkProjectSeriesSchema>,
+        SelfSerializing<WorkSeriesSchemaBundle, WorkSeriesSchemaBundleDto, UUID> {
 
     public static final String CAMEL_CASE = "workSeriesSchemaBundle";
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
-    private Long id;
+    private UUID id;
 
     @Column(name = "name", unique = true, length = 36)
     private String name;
@@ -36,11 +36,13 @@ public class WorkSeriesSchemaBundle implements
     @OneToMany(mappedBy = "workSeriesSchemaBundle")
     private Collection<WorkSeriesBundleAssignment> workSeriesBundleAssignments = new ArrayList<>();
 
+    /** For <strong>Hibernate</strong>. */
     protected WorkSeriesSchemaBundle() {
     }
 
     public WorkSeriesSchemaBundle(String name) {
         this.name = name;
+        setId(UUID.randomUUID());
     }
 
     public KnowledgeLevel getKnowledgeLevel() {
@@ -59,11 +61,11 @@ public class WorkSeriesSchemaBundle implements
         this.name = name;
     }
 
-    public Long getId() {
+    public UUID getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(UUID id) {
         this.id = id;
     }
 

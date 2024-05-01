@@ -5,6 +5,7 @@ import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.Nameable;
+import com.futuredyme.Entities.Interfaces.UuidIdentifiable;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleItem;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSeriesBundleItemDto;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
@@ -23,8 +24,8 @@ import static com.futuredyme.ServiceLayers.Utils.MappingFunctions.TRANSIENT_ID_O
  * DTO for {@link WorkSeriesSchemaBundle}
  */
 @GenerateZodSchema
-public class WorkSeriesSchemaBundleDto implements Serializable, Nameable, LongIdentifiable, DtoWrapper<WorkSeriesSchemaBundle, WorkSeriesSchemaBundleDto, Long>, CollectionDto<WorkSeriesBundleItemDto, UUID> {
-    private final Long id;
+public class WorkSeriesSchemaBundleDto implements Serializable, Nameable, UuidIdentifiable, DtoWrapper<WorkSeriesSchemaBundle, WorkSeriesSchemaBundleDto, UUID>, CollectionDto<WorkSeriesBundleItemDto, UUID> {
+    private final UUID id;
 
     private final List<String> workProjectSeriesSchemaIds;
     private final List<WorkSeriesBundleItemDto> workSeriesBundleItems;
@@ -38,7 +39,7 @@ public class WorkSeriesSchemaBundleDto implements Serializable, Nameable, LongId
     private String name;
 
     public WorkSeriesSchemaBundleDto(
-            Long id,
+            UUID id,
             String name,
             List<String> workProjectSeriesSchemaIds,
             List<WorkSeriesBundleItemDto> workSeriesBundleItems,
@@ -50,7 +51,7 @@ public class WorkSeriesSchemaBundleDto implements Serializable, Nameable, LongId
         this.knowledgeLevel = knowledgeLevel;
     }
 
-    public Long getId() {
+    public UUID getId() {
         return id;
     }
 

@@ -45,7 +45,7 @@ import java.util.stream.Collectors;
         }
 )
 @Audited
-public class CarouselOrder implements CollectionEntity<CarouselOrder, UUID, CarouselOrderItem, WorkProjectSeriesSchema>, SelfSerializing<CarouselOrder, CarouselOrderDto, UUID> {
+public class CarouselOrder implements CollectionEntity<CarouselOrder, CarouselOrderItem, WorkProjectSeriesSchema>, SelfSerializing<CarouselOrder, CarouselOrderDto, UUID> {
 
     public static final String CAMEL_CASE = "carouselOrder";
 

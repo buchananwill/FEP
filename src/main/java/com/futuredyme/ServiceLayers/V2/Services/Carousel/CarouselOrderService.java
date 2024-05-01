@@ -21,7 +21,7 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 
 @Service
-public class CarouselOrderService extends AbstractCollectionBatchService<CarouselOrder, CarouselOrderDto, UUID, CarouselOrderItem, WorkProjectSeriesSchema, UUID, CarouselOrderItemDto> {
+public class CarouselOrderService extends AbstractCollectionBatchService<CarouselOrder, CarouselOrderDto, CarouselOrderItem, WorkProjectSeriesSchema, UUID, CarouselOrderItemDto> {
 
     @Override
     protected JpaSpecificationExecutor<CarouselOrder> getSpecificationExecutor() {

@@ -11,7 +11,7 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "work_series_bundle_item")
-public class WorkSeriesBundleItem implements ItemEntityRead<WorkSeriesSchemaBundle, Long, WorkSeriesBundleItem, WorkProjectSeriesSchema>, IntersectionEntityRead<WorkSeriesSchemaBundle, WorkProjectSeriesSchema>, SelfSerializing<WorkSeriesBundleItem, WorkSeriesBundleItemDto, Long> {
+public class WorkSeriesBundleItem implements ItemEntityRead<WorkSeriesSchemaBundle, WorkSeriesBundleItem, WorkProjectSeriesSchema>, IntersectionEntityRead<WorkSeriesSchemaBundle, WorkProjectSeriesSchema>, SelfSerializing<WorkSeriesBundleItem, WorkSeriesBundleItemDto, Long> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)

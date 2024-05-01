@@ -25,8 +25,8 @@ import java.util.stream.Stream;
 @Audited
 public class CycleSubspanGroup implements
         Comparable<CycleSubspanGroup>,
-        CollectionEntity<CycleSubspanGroup, Long, CycleSubspanJoin, CycleSubspan>,
-        SelfSerializing<CycleSubspanGroup, CycleSubspanGroupDto, Long> {
+        CollectionEntity<CycleSubspanGroup, CycleSubspanJoin, CycleSubspan>,
+        SelfSerializing<CycleSubspanGroup, CycleSubspanGroupDto, UUID> {
     public static final String CYCLE_SUBSPAN_GROUP = "cycleSubspanGroup";
     @Column(name = "size", nullable = false)
     private Integer size;
@@ -35,14 +35,13 @@ public class CycleSubspanGroup implements
     private List<CycleSubspanJoin> cycleSubspanJoins = new ArrayList<>();
 
     @Id
-    @GeneratedValue
-    private Long id;
+    private UUID id;
 
     public CycleSubspanGroup(List<CycleSubspan> cycleSubspanList) {
         ArrayList<CycleSubspan> cycleSubspans = new ArrayList<>(cycleSubspanList);
         cycleSubspans.sort(Comparator.naturalOrder());
         cycleSubspanList.forEach(this::addCycleSubspanJoin);
-
+        setId(UUID.randomUUID());
     }
 
     private void addCycleSubspanJoin(CycleSubspan cycleSubspan) {
@@ -51,6 +50,7 @@ public class CycleSubspanGroup implements
 
     }
 
+    /** For <strong>Hibernate</strong> */
     public CycleSubspanGroup() {
     }
 
@@ -97,7 +97,7 @@ public class CycleSubspanGroup implements
         return this.streamPeriods().toList();
     }
 
-    public Long getId() {
+    public UUID getId() {
         return id;
     }
 
@@ -105,7 +105,7 @@ public class CycleSubspanGroup implements
         return cycleSubspanJoins.stream().sorted().map(CycleSubspanJoin::getCycleSubspan);
     }
 
-    public void setId(Long id) {
+    public void setId(UUID id) {
         this.id = id;
     }
 

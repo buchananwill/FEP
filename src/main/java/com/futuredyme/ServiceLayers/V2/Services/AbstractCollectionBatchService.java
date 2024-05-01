@@ -12,25 +12,25 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public abstract class AbstractCollectionBatchService<
-        CollectionE extends CollectionEntity<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem> & SelfSerializing<CollectionE, DtoForCollection, CollectionIdType>,
-        DtoForCollection extends DtoWrapper<CollectionE, DtoForCollection, CollectionIdType> & CollectionDto<ItemDto, ReferencedIdType>, CollectionIdType,
-        ItemEntity extends ItemEntityRead<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem> & SelfSerializing<ItemEntity, ItemDto, Long> & IntersectionEntityRead<CollectionE, EntityReferencedByItem>,
+        CollectionE extends CollectionEntity<CollectionE, ItemEntity, EntityReferencedByItem> & SelfSerializing<CollectionE, DtoForCollection, UUID>,
+        DtoForCollection extends DtoWrapper<CollectionE, DtoForCollection, UUID> & CollectionDto<ItemDto, ReferencedIdType>,
+        ItemEntity extends ItemEntityRead<CollectionE, ItemEntity, EntityReferencedByItem> & SelfSerializing<ItemEntity, ItemDto, Long> & IntersectionEntityRead<CollectionE, EntityReferencedByItem>,
         EntityReferencedByItem extends Identifiable<ReferencedIdType>,
         ReferencedIdType,
-        ItemDto extends DtoWrapper<ItemEntity, ItemDto, Long> & IntersectionDto<CollectionIdType, ReferencedIdType>
+        ItemDto extends DtoWrapper<ItemEntity, ItemDto, Long> & IntersectionDto<UUID, ReferencedIdType>
         > extends AbstractCollectionService<
         CollectionE,
-        DtoForCollection, CollectionIdType,
+        DtoForCollection,
         ItemEntity,
         EntityReferencedByItem,
         ReferencedIdType,
         ItemDto
         > implements CollectionBatchService<CollectionE,
-        CollectionIdType,
         ItemEntity,
         EntityReferencedByItem,
         ReferencedIdType,
@@ -40,8 +40,8 @@ public abstract class AbstractCollectionBatchService<
 
 
     @Override
-    public List<DtoForCollection> getDtosFromIdList(List<CollectionIdType> idList) {
-        Map<CollectionIdType, List<ItemEntity>> collectionIdToItemEntityList = getCollectionIdToItemEntityList(idList);
+    public List<DtoForCollection> getDtosFromIdList(List<UUID> idList) {
+        Map<UUID, List<ItemEntity>> collectionIdToItemEntityList = getCollectionIdToItemEntityList(idList);
         Map<CollectionE, List<ItemEntity>> collect = getRepository().findAllById(idList).stream().collect(Collectors.toMap(
                 Function.identity(),
                 collection -> collectionIdToItemEntityList.get(collection.getId())
@@ -66,12 +66,13 @@ public abstract class AbstractCollectionBatchService<
                 Function.identity(),
                 creatorFunction
         ));
-        Map<CollectionIdType, CollectionE> collectionIdTypeCollectionEMapBeforeSaving = MappingFunctions.mapIdsToEntities(dtoForCollectionCollectionEMap.values());
+        Map<UUID, DtoForCollection> uuidDtoForCollectionMap = MappingFunctions.mapIdsToEntities(entityDtoList);
 
-        Map<CollectionIdType, CollectionE> collectionIdTypeCollectionEMap = MappingFunctions.mapIdsToEntities(getRepository().saveAll(dtoForCollectionCollectionEMap.values()));
+        Map<UUID, CollectionE> uuidCollectionEMap = MappingFunctions.mapIdsToEntities(getRepository().saveAll(dtoForCollectionCollectionEMap.values()));
 
+        Map<DtoForCollection, CollectionE> dtoForCollectionCollectionEMapSaved = MappingFunctions.joinMapsOnCommonKey(uuidDtoForCollectionMap, uuidCollectionEMap);
 
-        return getCollectionHandler().addOrRemoveItems(dtoForCollectionCollectionEMap).values().stream().toList();
+        return getCollectionHandler().addOrRemoveItems(dtoForCollectionCollectionEMapSaved).values().stream().toList();
     }
 
 
@@ -87,8 +88,8 @@ public abstract class AbstractCollectionBatchService<
 
     @Transactional
     @Override
-    public void deleteEntitiesFromIdList(List<CollectionIdType> idList) {
-        JpaRepository<CollectionE, CollectionIdType> repository = getRepository();
+    public void deleteEntitiesFromIdList(List<UUID> idList) {
+        JpaRepository<CollectionE, UUID> repository = getRepository();
         List<CollectionE> allById = repository.findAllById(idList);
         repository.deleteAll(allById);
         repository.flush();

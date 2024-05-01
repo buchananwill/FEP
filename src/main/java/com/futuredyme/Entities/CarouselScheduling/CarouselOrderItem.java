@@ -56,7 +56,7 @@ import java.util.UUID;
 })
 
 @Audited
-public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, UUID, CarouselOrderItem, WorkProjectSeriesSchema>, SelfSerializing<CarouselOrderItem, CarouselOrderItemDto, Long>, IdSettable<Long> {
+public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, CarouselOrderItem, WorkProjectSeriesSchema>, SelfSerializing<CarouselOrderItem, CarouselOrderItemDto, Long>, IdSettable<Long> {
     public static final String CAROUSEL_ORDER_ITEM_GRAPH = "CarouselOrderItem.Graph";
     public static final String ENTITY_A = CarouselOrder.CAMEL_CASE;
     public static final String ENTITY_B = WorkProjectSeriesSchema.CAMEL_CASE;

@@ -20,7 +20,6 @@ import java.util.UUID;
 public class CarouselController extends AbstractCrudControllerForCollections<
         Carousel,
         CarouselDto,
-        UUID,
         CarouselOption,
         WorkProjectSeriesSchema,
         UUID,
@@ -41,7 +40,7 @@ public class CarouselController extends AbstractCrudControllerForCollections<
     }
 
     @Override
-    protected CollectionBatchService<Carousel, UUID, CarouselOption, WorkProjectSeriesSchema, UUID, CarouselDto, CarouselOptionDto> getCollectionBatchService() {
+    protected CollectionBatchService<Carousel, CarouselOption, WorkProjectSeriesSchema, UUID, CarouselDto, CarouselOptionDto> getCollectionBatchService() {
         return carouselService;
     }
 

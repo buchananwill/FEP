@@ -23,7 +23,7 @@ import java.util.*;
 @Table(name = "carousel_group")
 @Audited
 public class CarouselGroup implements
-        CollectionEntity<CarouselGroup, UUID, CarouselGroupOption, WorkProjectSeriesSchema>,
+        CollectionEntity<CarouselGroup, CarouselGroupOption, WorkProjectSeriesSchema>,
         SelfSerializing<CarouselGroup, CarouselGroupDto, UUID>,
         Nameable {
     public static final String GRAPH = "CarouselGroup.graph";

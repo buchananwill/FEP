@@ -31,7 +31,7 @@ import java.util.UUID;
 @Entity
 @Table(name = "delivery_allocation")
 @Audited
-public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchema, UUID, DeliveryAllocation, WorkTaskType>, SelfSerializing<DeliveryAllocation, DeliveryAllocationDto, Long> {
+public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchema, DeliveryAllocation, WorkTaskType>, SelfSerializing<DeliveryAllocation, DeliveryAllocationDto, Long> {
 
     public static final String CAMEL_CASE = "deliveryAllocation";
 

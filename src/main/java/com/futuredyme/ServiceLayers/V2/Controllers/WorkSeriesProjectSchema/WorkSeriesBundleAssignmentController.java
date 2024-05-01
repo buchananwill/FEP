@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers.V2.Controllers.WorkSeriesProjectSchema;
 
 import com.futuredyme.Dto.Generic.Tertiary.WorkSeriesBundleAssignmentDto;
 import com.futuredyme.Dto.Generic.Utility.LongLongTuple;
+import com.futuredyme.Dto.Generic.Utility.StringLongTuple;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
@@ -14,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping(WorkProjectSeriesSchemaController.WORK_PROJECT_SERIES_SCHEMA_URL + "/bundleAssignments")
@@ -23,7 +25,7 @@ public class WorkSeriesBundleAssignmentController extends AbstractCrudController
         Organization,
         Long,
         WorkSeriesSchemaBundle,
-        Long> {
+        UUID> {
 
     private static final Logger logger = LoggerFactory.getLogger(WorkSeriesBundleAssignmentController.class);
 
@@ -39,13 +41,13 @@ public class WorkSeriesBundleAssignmentController extends AbstractCrudController
     }
 
     @Override
-    protected BiIntersectionService<WorkSeriesBundleAssignment, WorkSeriesBundleAssignmentDto, Organization, Long, WorkSeriesSchemaBundle, Long> getIntersectionService() {
+    protected BiIntersectionService<WorkSeriesBundleAssignment, WorkSeriesBundleAssignmentDto, Organization, Long, WorkSeriesSchemaBundle, UUID> getIntersectionService() {
         return workSeriesBundleAssignmentService;
     }
 
 
-    @PostMapping("/byLongLongTupleList")
-    public ResponseEntity<?> postAssignmentsByLongLongTupleList(@RequestBody List<LongLongTuple> assigmentList) {
+    @PostMapping("/byStringLongTupleList")
+    public ResponseEntity<?> postAssignmentsByLongLongTupleList(@RequestBody List<StringLongTuple> assigmentList) {
         return processResponseWithDefaultErrorHandling(
                 () -> ResponseEntity.ok(workSeriesBundleAssignmentService.postAssignments(assigmentList)),
                 getLogger()

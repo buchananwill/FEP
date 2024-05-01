@@ -3,6 +3,7 @@ package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema;
 import com.futuredyme.Dto.Generic.Primary.WorkSeriesSchemaBundleDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSeriesBundleAssignmentDto;
 import com.futuredyme.Dto.Generic.Utility.LongLongTuple;
+import com.futuredyme.Dto.Generic.Utility.StringLongTuple;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
@@ -28,7 +29,7 @@ public class WorkSeriesBundleAssignmentService extends AbstractBiIntersectionSer
         WorkSeriesBundleAssignment, WorkSeriesBundleAssignmentDto, Organization,
         Long,
         WorkSeriesSchemaBundle,
-        Long> {
+        UUID> {
 
     private final WorkSeriesBundleAssignmentRepository workSeriesBundleAssignmentRepository;
 
@@ -88,7 +89,7 @@ public class WorkSeriesBundleAssignmentService extends AbstractBiIntersectionSer
     }
 
     @Override
-    protected JpaRepository<WorkSeriesSchemaBundle, Long> getColumnEntityJpaRepository() {
+    protected JpaRepository<WorkSeriesSchemaBundle, UUID> getColumnEntityJpaRepository() {
         return workSeriesSchemaBundleRepository;
     }
 
@@ -111,13 +112,13 @@ public class WorkSeriesBundleAssignmentService extends AbstractBiIntersectionSer
      * This is a generalizable logic pattern. Write a type-generic method taking functional parameters if necessary.
      * */
     @Transactional
-    public List<WorkSeriesBundleAssignmentDto> postAssignments(List<LongLongTuple> deliveryList) {
+    public List<WorkSeriesBundleAssignmentDto> postAssignments(List<StringLongTuple> deliveryList) {
 
-        Set<Long> organizationIdSet = deliveryList.stream().map(LongLongTuple::longOne).collect(Collectors.toCollection(HashSet::new));
+        Set<Long> organizationIdSet = deliveryList.stream().map(StringLongTuple::aLong).collect(Collectors.toCollection(HashSet::new));
         List<Long> organizationIdList = new ArrayList<>(organizationIdSet);
-        List<Long> bundleIdList = deliveryList.stream().map(LongLongTuple::longTwo).toList();
+        List<UUID> bundleIdList = deliveryList.stream().map(StringLongTuple::string).map(UUID::fromString).toList();
 
-        Map<Long, WorkSeriesSchemaBundle> bundleIdToBundleMap = workSeriesSchemaBundleRepository.findAllById(bundleIdList).stream().collect(Collectors.toMap(
+        Map<UUID, WorkSeriesSchemaBundle> bundleIdToBundleMap = workSeriesSchemaBundleRepository.findAllById(bundleIdList).stream().collect(Collectors.toMap(
                 WorkSeriesSchemaBundle::getId,
                 Function.identity()
         ));
@@ -126,12 +127,12 @@ public class WorkSeriesBundleAssignmentService extends AbstractBiIntersectionSer
                 Function.identity()
         ));
         List<WorkSeriesBundleAssignment> postedDeliveries = new ArrayList<>();
-        for (LongLongTuple longLongTuple : deliveryList) {
-            WorkSeriesSchemaBundle workSeriesSchemaBundle = bundleIdToBundleMap.get(longLongTuple.longTwo());
-            Optional.ofNullable(partyIdToDeliveryMap.get(longLongTuple.longOne()))
+        for (StringLongTuple stringLongTuple : deliveryList) {
+            WorkSeriesSchemaBundle workSeriesSchemaBundle = bundleIdToBundleMap.get(UUID.fromString(stringLongTuple.string()));
+            Optional.ofNullable(partyIdToDeliveryMap.get(stringLongTuple.aLong()))
                     .ifPresent(delivery -> {
                         delivery.setSeriesSchemaBundle(workSeriesSchemaBundle);
-                        organizationIdSet.remove(longLongTuple.longOne());
+                        organizationIdSet.remove(stringLongTuple.aLong());
                         postedDeliveries.add(delivery);
                     });
         }
@@ -140,11 +141,11 @@ public class WorkSeriesBundleAssignmentService extends AbstractBiIntersectionSer
                 Organization::getId,
                 Function.identity()
         ));
-        for (LongLongTuple tuple : deliveryList) {
-            Long l = tuple.longOne();
+        for (StringLongTuple tuple : deliveryList) {
+            Long l = tuple.aLong();
             if (!organizationIdSet.contains(l)) continue;
             Organization organization = partyMap.get(l);
-            WorkSeriesSchemaBundle schemaBundle = bundleIdToBundleMap.get(tuple.longTwo());
+            WorkSeriesSchemaBundle schemaBundle = bundleIdToBundleMap.get(UUID.fromString(tuple.string()));
             WorkSeriesBundleAssignment workSeriesBundleAssignment = new WorkSeriesBundleAssignment(organization, schemaBundle);
             postedDeliveries.add(workSeriesBundleAssignment);
         }

@@ -28,7 +28,7 @@ import java.util.function.Function;
 @Service
 public class CarouselService extends AbstractCollectionBatchService<
         Carousel,
-        CarouselDto, UUID,
+        CarouselDto,
         CarouselOption,
         WorkProjectSeriesSchema,
         UUID,

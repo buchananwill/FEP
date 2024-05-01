@@ -10,12 +10,13 @@ import org.javatozod.GenerateZodSchema;
 import java.io.Serializable;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 /**
  * DTO for {@link WorkSeriesBundleAssignment}
  */
 @GenerateZodSchema
-public class WorkSeriesBundleAssignmentDto implements Serializable, DtoWrapper<WorkSeriesBundleAssignment, WorkSeriesBundleAssignmentDto, Long>, IntersectionDto<Long, Long> {
+public class WorkSeriesBundleAssignmentDto implements Serializable, DtoWrapper<WorkSeriesBundleAssignment, WorkSeriesBundleAssignmentDto, Long>, IntersectionDto<Long, UUID> {
     private final Long id;
     private final Long organizationId;
     private final WorkSeriesSchemaBundleDto workSeriesSchemaBundle;
@@ -89,7 +90,7 @@ public class WorkSeriesBundleAssignmentDto implements Serializable, DtoWrapper<W
     }
 
     @Override
-    public Long getIdEntityB() {
+    public UUID getIdEntityB() {
         return workSeriesSchemaBundle.getId();
     }
 }

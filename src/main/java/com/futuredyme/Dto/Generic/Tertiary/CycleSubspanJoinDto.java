@@ -7,14 +7,15 @@ import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
 import java.util.Objects;
+import java.util.UUID;
 
 /**
  * DTO for {@link CycleSubspanJoin}
  */
 @GenerateZodSchema
-public class CycleSubspanJoinDto implements Serializable, DtoWrapper<CycleSubspanJoin, CycleSubspanJoinDto, Long>, IntersectionDto<Long, Long> {
+public class CycleSubspanJoinDto implements Serializable, DtoWrapper<CycleSubspanJoin, CycleSubspanJoinDto, Long>, IntersectionDto<UUID, Long> {
     private final Long id;
-    private final Long cycleSubspanGroupId;
+    private final UUID cycleSubspanGroupId;
     private final Integer cycleSubspanGroupSize;
     private final Integer joinOrdinal;
     private final Long cycleSubspanId;
@@ -22,7 +23,7 @@ public class CycleSubspanJoinDto implements Serializable, DtoWrapper<CycleSubspa
 
     public CycleSubspanJoinDto(
             Long id,
-            Long cycleSubspanGroupId,
+            UUID cycleSubspanGroupId,
             Integer cycleSubspanGroupSize,
             Integer joinOrdinal,
             Long cycleSubspanId,
@@ -77,12 +78,12 @@ public class CycleSubspanJoinDto implements Serializable, DtoWrapper<CycleSubspa
         return cycleSubspanGroupSize;
     }
 
-    public Long getCycleSubspanGroupId() {
+    public UUID getCycleSubspanGroupId() {
         return cycleSubspanGroupId;
     }
 
     @Override
-    public Long getIdEntityA() {
+    public UUID getIdEntityA() {
         return getCycleSubspanGroupId();
     }
 

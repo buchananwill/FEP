@@ -27,7 +27,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
-public class CycleSubspanGroupService extends AbstractCollectionBatchService<CycleSubspanGroup, CycleSubspanGroupDto, Long, CycleSubspanJoin, CycleSubspan, Long, CycleSubspanJoinDto> {
+public class CycleSubspanGroupService extends AbstractCollectionBatchService<CycleSubspanGroup, CycleSubspanGroupDto, CycleSubspanJoin, CycleSubspan, Long, CycleSubspanJoinDto> {
 
     private final CycleSubspanGroupRepository cycleSubspanGroupRepository;
 
@@ -42,7 +42,7 @@ public class CycleSubspanGroupService extends AbstractCollectionBatchService<Cyc
     }
 
     @Override
-    protected JpaRepository<CycleSubspanGroup, Long> getRepository() {
+    protected JpaRepository<CycleSubspanGroup, UUID> getRepository() {
         return cycleSubspanGroupRepository;
     }
 
@@ -72,7 +72,7 @@ public class CycleSubspanGroupService extends AbstractCollectionBatchService<Cyc
     }
 
     @Override
-    protected Specification<CycleSubspanJoin> getCollectionIdItemSpecification(List<Long> idList) {
+    protected Specification<CycleSubspanJoin> getCollectionIdItemSpecification(List<UUID> idList) {
         return SpecificationUtils.createSpecificationIn(root -> root.get("cycleSubspanGroup").get("id"), idList);
     }
 

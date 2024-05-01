@@ -43,7 +43,7 @@ import java.util.stream.Collectors;
         }
 )
 @Audited
-public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<Carousel, UUID, CarouselOption, WorkProjectSeriesSchema>, SelfSerializing<Carousel, CarouselDto, UUID> {
+public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<Carousel, CarouselOption, WorkProjectSeriesSchema>, SelfSerializing<Carousel, CarouselDto, UUID> {
 
     public static final String CAMEL_CASE = "carousel";
 

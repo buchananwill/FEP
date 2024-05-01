@@ -18,16 +18,15 @@ import java.util.stream.Collectors;
  * Handles updating of the collections themselves. Adds or removes items based on the list of referenced IDs in the CollectionDto.
  * */
 public class ListEntityHandler<
-        CollectionE extends CollectionEntity<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem> & SelfSerializing<CollectionE, DtoForCollection, CollectionIdType>,
-        CollectionIdType,
-        ItemEntity extends ItemEntityRead<CollectionE, CollectionIdType, ItemEntity, EntityReferencedByItem> & SelfSerializing<ItemEntity, ItemDto, Long> & IntersectionEntityRead<CollectionE, EntityReferencedByItem>,
+        CollectionE extends CollectionEntity<CollectionE, ItemEntity, EntityReferencedByItem> & SelfSerializing<CollectionE, DtoForCollection, UUID>,
+        ItemEntity extends ItemEntityRead<CollectionE, ItemEntity, EntityReferencedByItem> & SelfSerializing<ItemEntity, ItemDto, Long> & IntersectionEntityRead<CollectionE, EntityReferencedByItem>,
         EntityReferencedByItem extends Identifiable<ReferencedIdType>,
         ReferencedIdType,
-        DtoForCollection extends DtoWrapper<CollectionE, DtoForCollection, CollectionIdType> & CollectionDto<ItemDto, ReferencedIdType>,
-        ItemDto extends DtoWrapper<ItemEntity, ItemDto, Long> & IntersectionDto<CollectionIdType, ReferencedIdType>
+        DtoForCollection extends DtoWrapper<CollectionE, DtoForCollection, UUID> & CollectionDto<ItemDto, ReferencedIdType>,
+        ItemDto extends DtoWrapper<ItemEntity, ItemDto, Long> & IntersectionDto<UUID, ReferencedIdType>
         > {
     
-    private final JpaRepository<CollectionE, CollectionIdType> collectionJpaRepository;
+    private final JpaRepository<CollectionE, UUID> collectionJpaRepository;
 
     private final JpaRepository<ItemEntity, Long> itemJpaRepository;
 
@@ -39,7 +38,7 @@ public class ListEntityHandler<
     private final BiFunction<CollectionE, EntityReferencedByItem, ItemEntity> collectionElementItemMapper;
     private final BiConsumer<ItemEntity, ItemDto> metaDataPatcher;
 
-    public ListEntityHandler(JpaRepository<CollectionE, CollectionIdType> collectionJpaRepository, JpaRepository<ItemEntity, Long> itemJpaRepository, JpaRepository<EntityReferencedByItem, ReferencedIdType> elementReferencedJpaRepository, BiFunction<CollectionE, EntityReferencedByItem, ItemEntity> collectionElementItemMapper, BiConsumer<ItemEntity, ItemDto> metaDataPatcher) {
+    public ListEntityHandler(JpaRepository<CollectionE, UUID> collectionJpaRepository, JpaRepository<ItemEntity, Long> itemJpaRepository, JpaRepository<EntityReferencedByItem, ReferencedIdType> elementReferencedJpaRepository, BiFunction<CollectionE, EntityReferencedByItem, ItemEntity> collectionElementItemMapper, BiConsumer<ItemEntity, ItemDto> metaDataPatcher) {
         this.collectionJpaRepository = collectionJpaRepository;
         this.itemJpaRepository = itemJpaRepository;
         this.elementJpaRepository = elementReferencedJpaRepository;
@@ -64,22 +63,22 @@ public class ListEntityHandler<
 
     @NotNull
     public List<CollectionE> updateCollectionsThemselves(List<DtoForCollection> dtoList, PatchFromDto<CollectionE, DtoForCollection> collectionPatchingFunction, List<CollectionE> allById) {
-        Map<CollectionIdType, DtoForCollection> collectionIdTypeDtoForCollectionMap = MappingFunctions.mapIdsToEntities(dtoList);
-        return allById.stream().map(entity -> collectionPatchingFunction.apply(entity, collectionIdTypeDtoForCollectionMap.get(entity.getId()))).toList();
+        Map<UUID, DtoForCollection> UUIDDtoForCollectionMap = MappingFunctions.mapIdsToEntities(dtoList);
+        return allById.stream().map(entity -> collectionPatchingFunction.apply(entity, UUIDDtoForCollectionMap.get(entity.getId()))).toList();
     }
 
     @NotNull
     public List<CollectionE> addOrRemoveItems(List<DtoForCollection> dtoList) {
-        List<CollectionIdType> ids = MappingFunctions.getIds(dtoList);
+        List<UUID> ids = MappingFunctions.getIds(dtoList);
         List<CollectionE> entityList = collectionJpaRepository.findAllById(ids);
         return addOrRemoveItems(dtoList, entityList);
     }
 
     @NotNull
     public List<CollectionE> addOrRemoveItems(List<DtoForCollection> dtoList, List<CollectionE> allById) {
-        Map<CollectionIdType, CollectionE> idToCollectionMap = MappingFunctions.mapIdsToEntities(allById);
-        Map<CollectionIdType, DtoForCollection> collectionIdTypeDtoForCollectionMap = MappingFunctions.mapIdsToEntities(dtoList);
-        Map<DtoForCollection, CollectionE> dtoForCollectionCollectionEMap = MappingFunctions.joinMapsOnCommonKey(collectionIdTypeDtoForCollectionMap, idToCollectionMap);
+        Map<UUID, CollectionE> idToCollectionMap = MappingFunctions.mapIdsToEntities(allById);
+        Map<UUID, DtoForCollection> UUIDDtoForCollectionMap = MappingFunctions.mapIdsToEntities(dtoList);
+        Map<DtoForCollection, CollectionE> dtoForCollectionCollectionEMap = MappingFunctions.joinMapsOnCommonKey(UUIDDtoForCollectionMap, idToCollectionMap);
 
         addOrRemoveItems(dtoForCollectionCollectionEMap);
 

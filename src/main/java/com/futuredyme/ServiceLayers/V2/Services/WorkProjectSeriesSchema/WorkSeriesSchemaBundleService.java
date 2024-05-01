@@ -26,7 +26,13 @@ import java.util.stream.Collectors;
 
 @Service
 public class WorkSeriesSchemaBundleService extends AbstractCollectionBatchService<
-        WorkSeriesSchemaBundle, WorkSeriesSchemaBundleDto, Long, WorkSeriesBundleItem, WorkProjectSeriesSchema, UUID, WorkSeriesBundleItemDto> {
+        WorkSeriesSchemaBundle,
+        WorkSeriesSchemaBundleDto,
+        WorkSeriesBundleItem,
+        WorkProjectSeriesSchema,
+        UUID,
+        WorkSeriesBundleItemDto
+        > {
 
 
     private final WorkSeriesSchemaBundleRepository workSeriesSchemaBundleRepository;
@@ -45,7 +51,7 @@ public class WorkSeriesSchemaBundleService extends AbstractCollectionBatchServic
     }
 
     @Override
-    protected JpaRepository<WorkSeriesSchemaBundle, Long> getRepository() {
+    protected JpaRepository<WorkSeriesSchemaBundle, UUID> getRepository() {
         return workSeriesSchemaBundleRepository;
     }
 
@@ -73,7 +79,7 @@ public class WorkSeriesSchemaBundleService extends AbstractCollectionBatchServic
         if (stringUuidList != null) {
             uuidList = stringUuidList.stream().map(UUID::fromString).toList();
             Specification<WorkSeriesBundleItem> itemSpec = SpecificationUtils.createSpecificationIn(root -> root.get("workProjectSeriesSchema").get("id"), uuidList);
-            Set<Long> collect = workSeriesBundleItemRepository.findAll(itemSpec).stream().map(WorkSeriesBundleItem::getWorkSeriesSchemaBundle).map(WorkSeriesSchemaBundle::getId).collect(Collectors.toSet());
+            Set<UUID> collect = workSeriesBundleItemRepository.findAll(itemSpec).stream().map(WorkSeriesBundleItem::getWorkSeriesSchemaBundle).map(WorkSeriesSchemaBundle::getId).collect(Collectors.toSet());
             Specification<WorkSeriesSchemaBundle> specificationIn = SpecificationUtils.createSpecificationIn(ID_PATH_FUNCTION, collect);
             completeSpec = completeSpec.and(specificationIn);
         }
@@ -86,6 +92,7 @@ public class WorkSeriesSchemaBundleService extends AbstractCollectionBatchServic
             KnowledgeLevel knowledgeLevel = knowledgeLevelService.getOrCreateEntity(workSeriesSchemaBundleDto.getKnowledgeLevel());
             WorkSeriesSchemaBundle workSeriesSchemaBundle = new WorkSeriesSchemaBundle(workSeriesSchemaBundleDto.getName());
             workSeriesSchemaBundle.setKnowledgeLevel(knowledgeLevel);
+            workSeriesSchemaBundle.setId(workSeriesSchemaBundleDto.getId());
             return workSeriesSchemaBundle;
         });
     }
@@ -106,7 +113,7 @@ public class WorkSeriesSchemaBundleService extends AbstractCollectionBatchServic
     }
 
     @Override
-    protected Specification<WorkSeriesBundleItem> getCollectionIdItemSpecification(List<Long> idList) {
+    protected Specification<WorkSeriesBundleItem> getCollectionIdItemSpecification(List<UUID> idList) {
         return SpecificationUtils.createSpecificationIn(workSeriesBundleItemRoot -> workSeriesBundleItemRoot.get("workSeriesSchemaBundle").get("id"), idList);
     }
 

@@ -13,13 +13,13 @@ import java.util.UUID;
  * DTO for {@link WorkSeriesBundleItem}
  */
 @GenerateZodSchema
-public class WorkSeriesBundleItemDto implements Serializable, DtoWrapper<WorkSeriesBundleItem, WorkSeriesBundleItemDto, Long>, IntersectionDto<Long, UUID> {
+public class WorkSeriesBundleItemDto implements Serializable, DtoWrapper<WorkSeriesBundleItem, WorkSeriesBundleItemDto, Long>, IntersectionDto<UUID, UUID> {
     private final Long id;
     private final Double priorityFactor;
     private final UUID workProjectSeriesSchemaId;
-    private final Long workSeriesSchemaBundleId;
+    private final UUID workSeriesSchemaBundleId;
 
-    public WorkSeriesBundleItemDto(Long id, Double priorityFactor, UUID workProjectSeriesSchemaId, Long workSeriesSchemaBundleId) {
+    public WorkSeriesBundleItemDto(Long id, Double priorityFactor, UUID workProjectSeriesSchemaId, UUID workSeriesSchemaBundleId) {
         this.id = id;
         this.priorityFactor = priorityFactor;
         this.workProjectSeriesSchemaId = workProjectSeriesSchemaId;
@@ -38,7 +38,7 @@ public class WorkSeriesBundleItemDto implements Serializable, DtoWrapper<WorkSer
         return workProjectSeriesSchemaId;
     }
 
-    public Long getWorkSeriesSchemaBundleId() {
+    public UUID getWorkSeriesSchemaBundleId() {
         return workSeriesSchemaBundleId;
     }
 
@@ -73,7 +73,7 @@ public class WorkSeriesBundleItemDto implements Serializable, DtoWrapper<WorkSer
     }
 
     @Override
-    public Long getIdEntityA() {
+    public UUID getIdEntityA() {
         return getWorkSeriesSchemaBundleId();
     }
 
