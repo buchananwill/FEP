@@ -98,7 +98,7 @@ public class ListEntityHandler<
     }
 
     private CollectionE addOrRemoveItems(DtoForCollection collectionDto, CollectionE collectionE, Set<ItemEntity> deletionSet, Map<ReferencedIdType, EntityReferencedByItem> idToReferencedEntityMap) {
-//        Set<ReferencedIdType> elementIds = new HashSet<>(collectionDto.getElementIdSet());
+        Set<ReferencedIdType> elementIds = new HashSet<>(collectionDto.getElementIdSet());
         List<ItemEntity> intersectionItems = collectionE.getIntersectionItems();
         Map<Long, ItemEntity> idToItemMap = intersectionItems.stream().collect(Collectors.toMap(
                         ItemEntity::getId,
@@ -111,7 +111,7 @@ public class ListEntityHandler<
 //                        Function.identity()
 //                )
 //        );
-        Map<Boolean, List<ItemEntity>> deleteIfTrue = idToItemMap.values().stream().collect(Collectors.partitioningBy(item -> !longItemDtoMap.containsKey(item.getId())));
+        Map<Boolean, List<ItemEntity>> deleteIfTrue = idToItemMap.values().stream().collect(Collectors.partitioningBy(item -> !elementIds.contains(item.getEntityB().getId())));
         List<ItemEntity> notDeleting = new ArrayList<>(deleteIfTrue.get(false));
         intersectionItems.clear();
         intersectionItems.addAll(notDeleting);
