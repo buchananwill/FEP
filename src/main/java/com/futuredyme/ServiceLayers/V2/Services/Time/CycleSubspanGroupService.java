@@ -122,7 +122,7 @@ public class CycleSubspanGroupService extends AbstractCollectionBatchService<Cyc
                     cycleSubspanDto.getId(),
                     cycleSubspanDto.getTimeSpanDto(),
                     cycleId,
-                    cycleSubspanDto.getDescription(),
+                    cycleSubspanDto.getName(),
                     cycleSubspanDto.getZeroIndexedCycleDay(),
                     sizesList,
                     entry.getKey().getParentCycle().getMaxGroupSize()

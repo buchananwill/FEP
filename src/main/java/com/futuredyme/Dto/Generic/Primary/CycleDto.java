@@ -19,14 +19,17 @@ public class CycleDto implements Serializable, DtoWrapper<Cycle, CycleDto, Long>
     private final DayOfWeek cycleDayZero;
 
     private final Integer maxGroupSize;
+    private final Integer cycleLengthInWeeks;
 
     public CycleDto(Long id, Integer cycleLengthInDays, DayOfWeek cycleDayZero,
-                    Integer maxGroupSize) {
+                    Integer maxGroupSize,
+                    Integer cycleLengthInWeeks) {
         this.id = id;
         this.cycleLengthInDays = cycleLengthInDays;
         this.cycleDayZero = cycleDayZero;
 
         this.maxGroupSize = maxGroupSize;
+        this.cycleLengthInWeeks = cycleLengthInWeeks;
     }
 
     public Long getId() {
@@ -73,4 +76,7 @@ public class CycleDto implements Serializable, DtoWrapper<Cycle, CycleDto, Long>
         return maxGroupSize;
     }
 
+    public Integer getCycleLengthInWeeks() {
+        return cycleLengthInWeeks;
+    }
 }

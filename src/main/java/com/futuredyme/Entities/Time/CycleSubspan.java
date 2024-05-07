@@ -4,6 +4,7 @@ import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
 import com.futuredyme.Dto.Generic.Tertiary.TimeSpanDto;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
+import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -20,7 +21,7 @@ import java.util.*;
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "timeSpan", subgraph = "timeSpan.subgraph"),
                 @NamedAttributeNode(value = "parentCycle"),
-                @NamedAttributeNode(value = "description"),
+                @NamedAttributeNode(value = "name"),
                 @NamedAttributeNode(value = "zeroIndexedCycleDay"),
         },
         subgraphs = {
@@ -44,7 +45,8 @@ public class CycleSubspan implements
         Comparable<CycleSubspan>,
         LongIdentifiable,
         SelfSerializing<CycleSubspan, CycleSubspanDto, Long>,
-        EntityWithType<CycleSubspan, TimeSpan, TimeSpanDto> {
+        EntityWithType<CycleSubspan, TimeSpan, TimeSpanDto>, Nameable
+{
 
     public static final String GRAPH = "cycleSubspansAndTimeSpansAndParentCycle";
     public static final String CAMEL_CASE = "cycleSubspan";
@@ -60,7 +62,7 @@ public class CycleSubspan implements
     @JoinColumn(name = "cycle_id")
     private Cycle parentCycle;
     @Basic
-    private String description;
+    private String name;
     @OneToMany(cascade = CascadeType.REMOVE, fetch = FetchType.LAZY, mappedBy = "cycleSubspan")
     private List<CycleSubspanJoin> cycleSubspanJoins = new ArrayList<>();
     @Transient
@@ -69,21 +71,21 @@ public class CycleSubspan implements
     @Column(name = "zero_indexed_cycle_day")
     @NotNull
     private Integer zeroIndexedCycleDay;
-    public CycleSubspan(TimeSpan timeSpan, int zeroIndexedDayNumber, String description, Cycle parentCycle) {
+    public CycleSubspan(TimeSpan timeSpan, int zeroIndexedDayNumber, String name, Cycle parentCycle) {
         this.setParentCycle(parentCycle);
         this.timeSpan = timeSpan;
         zeroIndexedCycleDay = zeroIndexedDayNumber;
-        this.setDescription(description);
+        this.setName(name);
     }
     public CycleSubspan() {
     }
 
-    public String getDescription() {
-        return description;
+    public String getName() {
+        return name;
     }
 
-    public void setDescription(String description) {
-        this.description = description;
+    public void setName(String name) {
+        this.name = name;
     }
 
     @Override

@@ -44,7 +44,7 @@ public class CycleSubspanJoinDto implements Serializable, DtoWrapper<CycleSubspa
                 cycleSubspanJoin.getCycleSubspanGroup().getSize(),
                 cycleSubspanJoin.getJoinOrdinal(),
                 cycleSubspanJoin.getCycleSubspan().getId(),
-                cycleSubspanJoin.getCycleSubspan().getDescription()
+                cycleSubspanJoin.getCycleSubspan().getName()
         );
     }
 

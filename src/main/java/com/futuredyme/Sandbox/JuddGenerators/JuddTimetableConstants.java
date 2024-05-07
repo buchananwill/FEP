@@ -173,7 +173,7 @@ public class JuddTimetableConstants {
     public Cycle buildTimetable() {
         Map<LocalTime, TimeSpan> timeDivisionMap = new HashMap<>();
 
-        Cycle juddCycle = new Cycle(14);
+        Cycle juddCycle = new Cycle(2);
         for (int week = 0; week < juddCycle.getCycleLengthInWeeks(); week++) {
             for (int dayValue = 0; dayValue < getSchoolDays().length; dayValue++) {
                 DayOfWeek day = getSchoolDays()[dayValue];

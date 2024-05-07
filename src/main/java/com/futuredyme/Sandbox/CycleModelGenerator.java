@@ -19,8 +19,8 @@ public class CycleModelGenerator {
    private final List<TimeSpan> timeSpanList = new ArrayList<>();
     private final Cycle cycle;
 
-    public CycleModelGenerator(LocalTime cycleDayStartTime, LocalTime cycleDayEndTime, Integer timespanLengthInMinutes, Integer cycleLengthInDays, DayOfWeek cycleStartDay) {
-        cycle = new Cycle(cycleLengthInDays);
+    public CycleModelGenerator(LocalTime cycleDayStartTime, LocalTime cycleDayEndTime, Integer timespanLengthInMinutes, Integer cycleLengthInWeeks, DayOfWeek cycleStartDay) {
+        cycle = new Cycle(cycleLengthInWeeks);
         cycle.setCycleStartDay(cycleStartDay);
         generateTimeSpans(cycleDayStartTime, cycleDayEndTime, timespanLengthInMinutes);
     }
@@ -28,7 +28,7 @@ public class CycleModelGenerator {
     public static void main(String[] args) {
         LocalTime startTime = LocalTime.of(7,0);
         LocalTime endTime = LocalTime.of(19,0);
-        CycleModelGenerator cycleModelGenerator = new CycleModelGenerator(startTime, endTime, 15, 7, DayOfWeek.MONDAY);
+        CycleModelGenerator cycleModelGenerator = new CycleModelGenerator(startTime, endTime, 15, 1, DayOfWeek.MONDAY);
         for (int i = 0; i < 5; i++) {
             cycleModelGenerator.addDay(i, startTime, endTime);
         }

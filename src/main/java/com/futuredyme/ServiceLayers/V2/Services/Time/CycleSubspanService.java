@@ -98,7 +98,7 @@ public class CycleSubspanService extends AbstractBaseWithTypeService<
     @Override
     protected PatchFromDto<CycleSubspan, CycleSubspanDto> getPuttingFunction() {
         return  ((cycleSubspan, cycleSubspanDto) -> {
-            cycleSubspan.setDescription(cycleSubspanDto.getDescription());
+            cycleSubspan.setName(cycleSubspanDto.getName());
             return cycleSubspan;
         });
     }
@@ -110,7 +110,7 @@ public class CycleSubspanService extends AbstractBaseWithTypeService<
             return new CycleSubspan(
                     timeSpan,
                     cycleSubspanDto.getZeroIndexedCycleDay(),
-                    cycleSubspanDto.getDescription(),
+                    cycleSubspanDto.getName(),
                     cycle
             );
         };
@@ -128,7 +128,7 @@ public class CycleSubspanService extends AbstractBaseWithTypeService<
     @Override
     protected PatchFromDto<CycleSubspan, CycleSubspanDto> getPatchWithoutType() {
         return (cycleSubspan, cycleSubspanDto) -> {
-            cycleSubspan.setDescription(cycleSubspanDto.getDescription());
+            cycleSubspan.setName(cycleSubspanDto.getName());
             return cycleSubspan;
         };
     }

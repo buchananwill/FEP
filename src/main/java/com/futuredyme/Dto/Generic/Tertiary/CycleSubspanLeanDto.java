@@ -20,7 +20,7 @@ public record CycleSubspanLeanDto(Long id,
                                   @PositiveOrZero Integer zeroIndexedCycleDay,
                                   Long timeSpanId,
                                   Long parentCycleId,
-                                  String description) implements Serializable, LongIdentifiable {
+                                  String name) implements Serializable, LongIdentifiable {
     public static CycleSubspanLeanDto extract(CycleSubspan cycleSubspan) {
         return new CycleSubspanLeanDto(
                 cycleSubspan.getId(),
@@ -29,7 +29,7 @@ public record CycleSubspanLeanDto(Long id,
                 cycleSubspan.getZeroIndexedCycleDay(),
                 cycleSubspan.getTimeSpan().getId(),
                 cycleSubspan.getParentCycle().getId(),
-                cycleSubspan.getDescription()
+                cycleSubspan.getName()
         );
     }
 

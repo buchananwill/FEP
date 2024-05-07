@@ -46,7 +46,7 @@ public class CycleSubspanGroupEditDto implements Serializable, LongIdentifiable 
         id = cycleSubspanDto.getId();
         timeSpanDto = cycleSubspanDto.getTimeSpanDto();
         parentCycleId = cycleSubspanDto.getParentCycleId();
-        description = cycleSubspanDto.getDescription();
+        description = cycleSubspanDto.getName();
         zeroIndexedCycleDay = cycleSubspanDto.getZeroIndexedCycleDay();
         this.sizesStartingAtCycleSubspanId = sizesStartingAtCycleSubspanId;
         this.maxGroupSize = maxGroupSize;

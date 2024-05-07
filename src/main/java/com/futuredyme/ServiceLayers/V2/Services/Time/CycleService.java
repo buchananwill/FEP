@@ -29,7 +29,7 @@ public class CycleService extends AbstractBaseService<Cycle, CycleDto, Long> {
     @Override
     protected PatchFromDto<Cycle, CycleDto> getPuttingFunction() {
         return (cycle, cycleDto) -> {
-            cycle.setCycleLengthInDays(cycleDto.getCycleLengthInDays());
+            cycle.setCycleLengthInWeeks(cycleDto.getCycleLengthInWeeks());
             cycle.setCycleStartDay(cycleDto.getCycleDayZero());
             return cycle;
         };
