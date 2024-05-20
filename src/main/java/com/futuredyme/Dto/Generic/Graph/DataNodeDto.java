@@ -1,6 +1,8 @@
 package com.futuredyme.Dto.Generic.Graph;
 
-public record DataNode<T>(
+import com.futuredyme.Entities.Interfaces.Identifiable;
+
+public record DataNodeDto<T extends Identifiable<?>>(
         T data,
         Long id,
         Integer distanceFromRoot

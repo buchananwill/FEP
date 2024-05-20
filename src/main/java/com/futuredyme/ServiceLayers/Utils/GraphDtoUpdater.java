@@ -6,7 +6,7 @@ import com.futuredyme.Entities.Closures.Closure;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Dto.Generic.Graph.ClosureDto;
-import com.futuredyme.Dto.Generic.Graph.DataNode;
+import com.futuredyme.Dto.Generic.Graph.DataNodeDto;
 import com.futuredyme.Dto.Generic.Graph.GraphDto;
 import com.futuredyme.Dto.Generic.Graph.GraphDtoPutRequestBody;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
@@ -87,23 +87,23 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W,
         nodeRepository.deleteAll(nodesForDeletion);
 
         // Re-attach the surviving child nodes according to the DTO copies
-        Set<Long> parentIdsToReattachTo = survivingClosuresForReattachment.stream().map(ClosureDto::getTarget).collect(Collectors.toSet());
+        Set<Long> parentIdsToReattachTo = survivingClosuresForReattachment.stream().map(ClosureDto::getSource).collect(Collectors.toSet());
         Map<Long, N> parentMap = MappingFunctions.mapIdsToEntities(nodeRepository.findAllById(parentIdsToReattachTo));
         Map<Long, N> childMap = MappingFunctions.mapIdsToEntities(childrenNodesNotGettingDeleted);
         for (ClosureDto closureDto : survivingClosuresForReattachment) {
-            N parent = parentMap.get(closureDto.getTarget());
-            N child = childMap.get(closureDto.getSource());
+            N parent = parentMap.get(closureDto.getSource());
+            N child = childMap.get(closureDto.getTarget());
             child.getClosureManager().attachToParent(parent);
         }
 
         // Get the new nodes and closures from the request body.
         GraphDto<W> graphDto = graphDtoPutRequestBody.getGraphDto();
-        List<DataNode<W>> nodes = graphDto.nodes();
-        Map<Long, W> dtoMap = nodes.stream().map(DataNode::data).collect(Collectors.toMap(
+        List<DataNodeDto<W>> nodes = graphDto.nodes();
+        Map<Long, W> dtoMap = nodes.stream().map(DataNodeDto::data).collect(Collectors.toMap(
                 Identifiable::getId,
                 Function.identity()
         ));
-        Map<Boolean, List<W>> partitionByIsNotTransient = nodes.stream().map(DataNode::data).collect(Collectors.partitioningBy(dto -> dto.getId() < MappingFunctions.TRANSIENT_ID_OFFSET));
+        Map<Boolean, List<W>> partitionByIsNotTransient = nodes.stream().map(DataNodeDto::data).collect(Collectors.partitioningBy(dto -> dto.getId() < MappingFunctions.TRANSIENT_ID_OFFSET));
         List<ClosureDto> closureDtos = graphDto.closureDtos().stream().filter(closure -> closure.getValue() == 1).toList();
 
         // Update the existing nodes.
@@ -121,8 +121,8 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W,
 
         // Make any new direct attachments.
         for (ClosureDto closureDto : closureDtos) {
-            W source = dtoMap.get(closureDto.getSource());
-            W target = dtoMap.get(closureDto.getTarget());
+            W source = dtoMap.get(closureDto.getTarget());
+            W target = dtoMap.get(closureDto.getSource());
             N sourceNonNull = getEntityNonNull(existingNodesMap, source, newNodesMap);
             N targetNonNull = getEntityNonNull(existingNodesMap, target, newNodesMap);
             sourceNonNull.getClosureManager().attachToParent(targetNonNull);

@@ -20,8 +20,8 @@ import java.util.Objects;
 public final class ClosureDto implements LongIdentifiable{
     private final Long id;
     private final String closureType;
-    private final Long target; // Parent
-    private final Long source; // Child
+    private final Long source; // Parent
+    private final Long target; // Child
     private final Integer value;
     private final Float weighting;
 
@@ -31,15 +31,15 @@ public final class ClosureDto implements LongIdentifiable{
     public ClosureDto(
             Long id, // Id of the closure
             String closureType, // T.class
-            Long target, // Parent
-            Long source, // Child
+            Long source, // Parent
+            Long target, // Child
             Integer value, // Closure depth
             Float weighting
     ) {
         this.id = id;
         this.closureType = closureType;
-        this.target = target;
         this.source = source;
+        this.target = target;
         this.value = value;
         this.weighting = weighting;
     }
@@ -64,12 +64,12 @@ public final class ClosureDto implements LongIdentifiable{
         return closureType;
     }
 
-    public Long getTarget() {
-        return target;
-    }
-
     public Long getSource() {
         return source;
+    }
+
+    public Long getTarget() {
+        return target;
     }
 
     public Integer getValue() {
@@ -82,7 +82,7 @@ public final class ClosureDto implements LongIdentifiable{
 
     @Override
     public int hashCode() {
-        return Objects.hash(target, source, value, closureType);
+        return Objects.hash(source, target, value, closureType);
     }
 
     @Override
@@ -90,8 +90,8 @@ public final class ClosureDto implements LongIdentifiable{
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
         var that = (ClosureDto) obj;
-        return Objects.equals(this.target, that.target) &&
-                Objects.equals(this.source, that.source) &&
+        return Objects.equals(this.source, that.source) &&
+                Objects.equals(this.target, that.target) &&
                 Objects.equals(this.value, that.value) &&
                 Objects.equals(this.closureType, that.closureType);
     }
@@ -101,8 +101,8 @@ public final class ClosureDto implements LongIdentifiable{
         return "ClosureDto[" +
                 "id=" + id + ", " +
                 "closureType=" + closureType + ", " +
-                "target=" + target + ", " +
-                "source=" + source + ", " +
+                "target=" + source + ", " +
+                "source=" + target + ", " +
                 "value=" + value + ", " +
                 "weighting=" + weighting + ']';
     }

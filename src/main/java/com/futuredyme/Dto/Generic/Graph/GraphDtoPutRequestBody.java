@@ -1,8 +1,10 @@
 package com.futuredyme.Dto.Generic.Graph;
 
+import com.futuredyme.Entities.Interfaces.Identifiable;
+
 import java.util.List;
 
-public class GraphDtoPutRequestBody<T> {
+public class GraphDtoPutRequestBody<T extends Identifiable<?>> {
     private final GraphDto<T> graphDto;
 
     private final List<Long> deletedNodeIdList;
