@@ -79,13 +79,24 @@ public abstract class AbstractCrudControllerWithType<
         );
     }
 
-    // In AbstractCrudControllerWithType.java
+
 
     // GET a paginated list of types
     @GetMapping("/types")
     public ResponseEntity<Page<DtoForType>> getTypesPage(@PageableDefault Pageable pageable) {
         return AbstractCrudController.processResponseWithDefaultErrorHandling(
                 () -> ResponseEntity.ok(getTypeService().getDtoPage(pageable)),
+                getLogger()
+        );
+    }
+
+    /**
+     * Accepts a request body of example DTOs for the TYPE.
+     * */
+    @PostMapping("/types/listByExampleList")
+    public ResponseEntity<List<DtoForType>> getTypeEntitiesFromExampleListBody(@RequestBody List<DtoForType> exampleList) {
+        return processResponseWithDefaultErrorHandling(
+                () -> ResponseEntity.ok(getTypeService().getDtosFromExampleList(exampleList)),
                 getLogger()
         );
     }

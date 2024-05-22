@@ -5,7 +5,9 @@ import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationTypeRepository;
+import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractTypeService;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
@@ -25,7 +27,10 @@ public class OrganizationTypeService extends AbstractTypeService<Organization, O
         this.organizationTypeRepository = organizationTypeRepository;
     }
 
-
+    @Override
+    protected Specification<OrganizationType> createSpecFromDto(OrganizationTypeDto organizationTypeDto) {
+        return SpecificationUtils.createSpecification(root -> root.get("name"), organizationTypeDto.getName());
+    }
 
     @Override
     public JpaRepository<OrganizationType, Long> getRepository() {

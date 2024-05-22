@@ -47,13 +47,13 @@ public class WorkSeriesBundleAssignmentService extends AbstractBiIntersectionSer
     protected PatchFromDto<WorkSeriesBundleAssignment, WorkSeriesBundleAssignmentDto> getPuttingFunction() {
         return ((workSeriesBundleAssignment, workSeriesBundleAssignmentDto) -> {
             WorkSeriesSchemaBundle currentAssignment = workSeriesBundleAssignment.getSeriesSchemaBundle();
-            WorkSeriesSchemaBundle dtoAssignment;
+            WorkSeriesSchemaBundle assignmentReferencedByDto;
             WorkSeriesSchemaBundleDto workSeriesSchemaBundleDto = workSeriesBundleAssignmentDto.getWorkSeriesSchemaBundle();
             if (workSeriesSchemaBundleDto != null) {
-                Long assignmentDtoId = workSeriesBundleAssignmentDto.getId();
+                UUID assignmentDtoId = workSeriesSchemaBundleDto.getId();
                 if (currentAssignment == null || !currentAssignment.getId().equals(assignmentDtoId)) {
-                    dtoAssignment = workSeriesSchemaBundleRepository.findById(workSeriesSchemaBundleDto.getId()).orElseThrow();
-                    workSeriesBundleAssignment.setSeriesSchemaBundle(dtoAssignment);
+                    assignmentReferencedByDto = workSeriesSchemaBundleRepository.findById(workSeriesSchemaBundleDto.getId()).orElseThrow();
+                    workSeriesBundleAssignment.setSeriesSchemaBundle(assignmentReferencedByDto);
                 }
             } else {
                 workSeriesBundleAssignment.setSeriesSchemaBundle(null);
