@@ -20,7 +20,7 @@ import java.util.*;
 @Audited
 public class Organization extends Party implements ClosureNode<Organization, OrganizationRelationship>, SelfSerializing<Organization, OrganizationDto, Long>, EntityWithType<Organization, OrganizationType, OrganizationTypeDto> {
 
-    public static final String ORGANIZATION = "Organization";
+    public static final String PASCAL_CASE = "Organization";
     public static final String CAMEL_CASE = "organization";
     @Transient
     private final ClosureManager<Organization, OrganizationRelationship> closureManager = new ClosureManager<>(this, OrganizationRelationship::new);
@@ -66,7 +66,7 @@ public class Organization extends Party implements ClosureNode<Organization, Org
 
     @Override
     public String getPartyType() {
-        return ORGANIZATION;
+        return PASCAL_CASE;
     }
 
     public List<OrganizationRelationship> getClosuresAsParent() {
