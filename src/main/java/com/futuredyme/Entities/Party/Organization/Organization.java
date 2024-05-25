@@ -60,7 +60,7 @@ public class Organization extends Party implements ClosureNode<Organization, Org
         closureManager.addRecursiveRelationship();
     }
 
-    public WorkSeriesBundleAssignment getWorkSeriesBundleDelivery() {
+    public WorkSeriesBundleAssignment getWorkSeriesBundleAssignment() {
         return workSeriesBundleAssignment;
     }
 

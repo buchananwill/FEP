@@ -19,47 +19,12 @@ import java.util.UUID;
 public class WorkSeriesBundleAssignmentDto implements Serializable, DtoWrapper<WorkSeriesBundleAssignment, WorkSeriesBundleAssignmentDto, Long>, IntersectionDto<Long, UUID> {
     private final Long id;
     private final Long organizationId;
-    private final WorkSeriesSchemaBundleDto workSeriesSchemaBundle;
+    private final UUID workSeriesSchemaBundleId;
 
     public WorkSeriesBundleAssignmentDto(Long id, Long organizationId, WorkSeriesSchemaBundleDto workSeriesSchemaBundle) {
         this.id = id;
         this.organizationId = organizationId;
-        this.workSeriesSchemaBundle = workSeriesSchemaBundle;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public Long getOrganizationId() {
-        return organizationId;
-    }
-
-    public WorkSeriesSchemaBundleDto getWorkSeriesSchemaBundle() {
-        return workSeriesSchemaBundle;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        WorkSeriesBundleAssignmentDto entity = (WorkSeriesBundleAssignmentDto) o;
-        return Objects.equals(this.id, entity.id) &&
-                Objects.equals(this.organizationId, entity.organizationId) &&
-                Objects.equals(this.workSeriesSchemaBundle, entity.workSeriesSchemaBundle);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, organizationId, workSeriesSchemaBundle);
-    }
-
-    @Override
-    public String toString() {
-        return getClass().getSimpleName() + "(" +
-                "id = " + id + ", " +
-                "partyId = " + organizationId + ", " +
-                "workSeriesSchemaBundle = " + workSeriesSchemaBundle + ")";
+        this.workSeriesSchemaBundleId = workSeriesSchemaBundle.getId();
     }
 
     public static WorkSeriesBundleAssignmentDto extract(WorkSeriesBundleAssignment workSeriesBundleAssignment) {
@@ -79,6 +44,41 @@ public class WorkSeriesBundleAssignmentDto implements Serializable, DtoWrapper<W
         );
     }
 
+    public UUID getWorkSeriesSchemaBundleId() {
+        return workSeriesSchemaBundleId;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public Long getOrganizationId() {
+        return organizationId;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, organizationId, workSeriesSchemaBundleId);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        WorkSeriesBundleAssignmentDto entity = (WorkSeriesBundleAssignmentDto) o;
+        return Objects.equals(this.id, entity.id) &&
+                Objects.equals(this.organizationId, entity.organizationId) &&
+                Objects.equals(this.workSeriesSchemaBundleId, entity.workSeriesSchemaBundleId);
+    }
+
+    @Override
+    public String toString() {
+        return getClass().getSimpleName() + "(" +
+                "id = " + id + ", " +
+                "partyId = " + organizationId + ", " +
+                "workSeriesSchemaBundleId = " + workSeriesSchemaBundleId + ")";
+    }
+
     @Override
     public WorkSeriesBundleAssignmentDto unWrapDto() {
         return this;
@@ -91,6 +91,6 @@ public class WorkSeriesBundleAssignmentDto implements Serializable, DtoWrapper<W
 
     @Override
     public UUID getIdEntityB() {
-        return workSeriesSchemaBundle.getId();
+        return workSeriesSchemaBundleId;
     }
 }

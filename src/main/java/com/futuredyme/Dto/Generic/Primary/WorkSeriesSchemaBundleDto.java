@@ -2,15 +2,14 @@ package com.futuredyme.Dto.Generic.Primary;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
+import com.futuredyme.Dto.Generic.Tertiary.WorkSeriesBundleItemDto;
 import com.futuredyme.Dto.Interfaces.CollectionDto;
-import com.futuredyme.Entities.Interfaces.LongIdentifiable;
+import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.UuidIdentifiable;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleItem;
-import com.futuredyme.Dto.Generic.Tertiary.WorkSeriesBundleItemDto;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import org.javatozod.GenerateZodSchema;
 import org.jetbrains.annotations.NotNull;
 
@@ -26,7 +25,6 @@ import static com.futuredyme.ServiceLayers.Utils.MappingFunctions.TRANSIENT_ID_O
 @GenerateZodSchema
 public class WorkSeriesSchemaBundleDto implements Serializable, Nameable, UuidIdentifiable, DtoWrapper<WorkSeriesSchemaBundle, WorkSeriesSchemaBundleDto, UUID>, CollectionDto<WorkSeriesBundleItemDto, UUID> {
     private final UUID id;
-
     private final List<String> workProjectSeriesSchemaIds;
     private final List<WorkSeriesBundleItemDto> workSeriesBundleItems;
     private KnowledgeLevelDto knowledgeLevel;

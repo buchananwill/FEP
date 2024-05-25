@@ -1,5 +1,6 @@
 package com.futuredyme.Dto.Generic.Secondary;
 
+import com.futuredyme.Dto.Generic.Tertiary.WorkSeriesBundleAssignmentDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
@@ -19,7 +20,7 @@ public class OrganizationDto implements Serializable, DtoWrapper<Organization, O
     private final Long id;
     private final String name;
     private final OrganizationTypeDto type;
-    private final Long workSeriesBundleAssignmentId;
+    private final WorkSeriesBundleAssignmentDto workSeriesBundleAssignment;
 
     @Override
     public OrganizationDto unWrapDto() {
@@ -27,11 +28,11 @@ public class OrganizationDto implements Serializable, DtoWrapper<Organization, O
     }
 
     public OrganizationDto(Long id, String name, OrganizationTypeDto type,
-                           Long workSeriesBundleAssignmentId) {
+                           WorkSeriesBundleAssignmentDto workSeriesBundleAssignment) {
         this.id = id;
         this.name = name;
         this.type = type;
-        this.workSeriesBundleAssignmentId = workSeriesBundleAssignmentId;
+        this.workSeriesBundleAssignment = workSeriesBundleAssignment;
     }
 
     public static OrganizationDto extract(Organization organization) {
@@ -48,7 +49,7 @@ public class OrganizationDto implements Serializable, DtoWrapper<Organization, O
                 organization.getId(),
                 organization.getName(),
                 typeDto,
-                Optional.ofNullable(organization.getWorkSeriesBundleDelivery()).map(WorkSeriesBundleAssignment::getId).orElse(null)
+                Optional.ofNullable(organization.getWorkSeriesBundleAssignment()).map(WorkSeriesBundleAssignment::convertToDto).orElse(null)
         );
     }
 
@@ -87,7 +88,7 @@ public class OrganizationDto implements Serializable, DtoWrapper<Organization, O
                 "organizationType = " + type + ")";
     }
 
-    public Long getWorkSeriesBundleAssignmentId() {
-        return workSeriesBundleAssignmentId;
+    public WorkSeriesBundleAssignmentDto getWorkSeriesBundleAssignment() {
+        return workSeriesBundleAssignment;
     }
 }

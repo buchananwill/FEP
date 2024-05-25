@@ -48,11 +48,10 @@ public class WorkSeriesBundleAssignmentService extends AbstractBiIntersectionSer
         return ((workSeriesBundleAssignment, workSeriesBundleAssignmentDto) -> {
             WorkSeriesSchemaBundle currentAssignment = workSeriesBundleAssignment.getSeriesSchemaBundle();
             WorkSeriesSchemaBundle assignmentReferencedByDto;
-            WorkSeriesSchemaBundleDto workSeriesSchemaBundleDto = workSeriesBundleAssignmentDto.getWorkSeriesSchemaBundle();
-            if (workSeriesSchemaBundleDto != null) {
-                UUID assignmentDtoId = workSeriesSchemaBundleDto.getId();
+            UUID assignmentDtoId = workSeriesBundleAssignmentDto.getWorkSeriesSchemaBundleId();
+            if (assignmentDtoId != null) {
                 if (currentAssignment == null || !currentAssignment.getId().equals(assignmentDtoId)) {
-                    assignmentReferencedByDto = workSeriesSchemaBundleRepository.findById(workSeriesSchemaBundleDto.getId()).orElseThrow();
+                    assignmentReferencedByDto = workSeriesSchemaBundleRepository.findById(assignmentDtoId).orElseThrow();
                     workSeriesBundleAssignment.setSeriesSchemaBundle(assignmentReferencedByDto);
                 }
             } else {
@@ -95,7 +94,7 @@ public class WorkSeriesBundleAssignmentService extends AbstractBiIntersectionSer
 
     @Override
     protected Predicate<WorkSeriesBundleAssignmentDto> getSaveTransientEntityPredicate() {
-        return workSeriesBundleAssignmentDto -> workSeriesBundleAssignmentDto.getWorkSeriesSchemaBundle() != null;
+        return workSeriesBundleAssignmentDto -> workSeriesBundleAssignmentDto.getWorkSeriesSchemaBundleId() != null;
     }
 
     @Override
@@ -112,28 +111,28 @@ public class WorkSeriesBundleAssignmentService extends AbstractBiIntersectionSer
      * This is a generalizable logic pattern. Write a type-generic method taking functional parameters if necessary.
      * */
     @Transactional
-    public List<WorkSeriesBundleAssignmentDto> postAssignments(List<StringLongTuple> deliveryList) {
+    public List<WorkSeriesBundleAssignmentDto> postAssignments(List<StringLongTuple> assignmentList) {
 
-        Set<Long> organizationIdSet = deliveryList.stream().map(StringLongTuple::aLong).collect(Collectors.toCollection(HashSet::new));
+        Set<Long> organizationIdSet = assignmentList.stream().map(StringLongTuple::aLong).collect(Collectors.toCollection(HashSet::new));
         List<Long> organizationIdList = new ArrayList<>(organizationIdSet);
-        List<UUID> bundleIdList = deliveryList.stream().map(StringLongTuple::string).map(UUID::fromString).toList();
+        List<UUID> bundleIdList = assignmentList.stream().map(StringLongTuple::string).map(UUID::fromString).toList();
 
         Map<UUID, WorkSeriesSchemaBundle> bundleIdToBundleMap = workSeriesSchemaBundleRepository.findAllById(bundleIdList).stream().collect(Collectors.toMap(
                 WorkSeriesSchemaBundle::getId,
                 Function.identity()
         ));
-        Map<Long, WorkSeriesBundleAssignment> partyIdToDeliveryMap = workSeriesBundleAssignmentRepository.findByOrganization_IdIn(organizationIdList).stream().collect(Collectors.toMap(
-                delivery -> delivery.getOrganization().getId(),
+        Map<Long, WorkSeriesBundleAssignment> organizationIdToAssignmentMap = workSeriesBundleAssignmentRepository.findByOrganization_IdIn(organizationIdList).stream().collect(Collectors.toMap(
+                bundleAssignment -> bundleAssignment.getOrganization().getId(),
                 Function.identity()
         ));
-        List<WorkSeriesBundleAssignment> postedDeliveries = new ArrayList<>();
-        for (StringLongTuple stringLongTuple : deliveryList) {
-            WorkSeriesSchemaBundle workSeriesSchemaBundle = bundleIdToBundleMap.get(UUID.fromString(stringLongTuple.string()));
-            Optional.ofNullable(partyIdToDeliveryMap.get(stringLongTuple.aLong()))
-                    .ifPresent(delivery -> {
-                        delivery.setSeriesSchemaBundle(workSeriesSchemaBundle);
-                        organizationIdSet.remove(stringLongTuple.aLong());
-                        postedDeliveries.add(delivery);
+        List<WorkSeriesBundleAssignment> postedAssignments = new ArrayList<>();
+        for (StringLongTuple bundleIdOrganizationIdTuple : assignmentList) {
+            WorkSeriesSchemaBundle workSeriesSchemaBundle = bundleIdToBundleMap.get(UUID.fromString(bundleIdOrganizationIdTuple.string()));
+            Optional.ofNullable(organizationIdToAssignmentMap.get(bundleIdOrganizationIdTuple.aLong()))
+                    .ifPresent(assignment -> {
+                        assignment.setSeriesSchemaBundle(workSeriesSchemaBundle);
+                        organizationIdSet.remove(bundleIdOrganizationIdTuple.aLong());
+                        postedAssignments.add(assignment);
                     });
         }
         List<Organization> allById = organizationRepository.findAllById(organizationIdList);
@@ -141,16 +140,16 @@ public class WorkSeriesBundleAssignmentService extends AbstractBiIntersectionSer
                 Organization::getId,
                 Function.identity()
         ));
-        for (StringLongTuple tuple : deliveryList) {
+        for (StringLongTuple tuple : assignmentList) {
             Long l = tuple.aLong();
             if (!organizationIdSet.contains(l)) continue;
             Organization organization = partyMap.get(l);
             WorkSeriesSchemaBundle schemaBundle = bundleIdToBundleMap.get(UUID.fromString(tuple.string()));
             WorkSeriesBundleAssignment workSeriesBundleAssignment = new WorkSeriesBundleAssignment(organization, schemaBundle);
-            postedDeliveries.add(workSeriesBundleAssignment);
+            postedAssignments.add(workSeriesBundleAssignment);
         }
-        List<WorkSeriesBundleAssignment> bundleDeliveries = workSeriesBundleAssignmentRepository.saveAllAndFlush(postedDeliveries);
-        return bundleDeliveries.stream().map(WorkSeriesBundleAssignmentDto::extract).toList();
+        List<WorkSeriesBundleAssignment> bundleAssignments = workSeriesBundleAssignmentRepository.saveAllAndFlush(postedAssignments);
+        return bundleAssignments.stream().map(WorkSeriesBundleAssignmentDto::extract).toList();
 
     }
 }
