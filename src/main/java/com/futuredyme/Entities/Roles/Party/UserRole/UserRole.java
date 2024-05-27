@@ -3,6 +3,7 @@ package com.futuredyme.Entities.Roles.Party.UserRole;
 import com.futuredyme.Dto.Generic.Tertiary.UserRoleDto;
 import com.futuredyme.Dto.Generic.Types.UserRoleTypeDto;
 import com.futuredyme.Entities.Calendar.Calendar;
+import com.futuredyme.Entities.CarouselScheduling.CarouselOrder;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
@@ -54,14 +55,8 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
     @ManyToOne
     @JoinColumn(name = "user_role_type_id")
     private UserRoleType userRoleType;
-
-    public UserRoleType getUserRoleType() {
-        return userRoleType;
-    }
-
-    public void setUserRoleType(UserRoleType userRoleType) {
-        this.userRoleType = userRoleType;
-    }
+    @OneToOne(mappedBy = "userRole")
+    private CarouselOrder carouselOrder;
 
     public UserRole(ServiceCategory serviceCategory, Party party) {
         setServiceCategory(serviceCategory);
@@ -71,6 +66,14 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
     }
 
     protected UserRole() {
+    }
+
+    public UserRoleType getUserRoleType() {
+        return userRoleType;
+    }
+
+    public void setUserRoleType(UserRoleType userRoleType) {
+        this.userRoleType = userRoleType;
     }
 
     @Override
@@ -134,5 +137,13 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
     @Override
     public UserRoleDto convertToDto() {
         return UserRoleDto.extract(this);
+    }
+
+    public CarouselOrder getCarouselOrder() {
+        return carouselOrder;
+    }
+
+    public void setCarouselOrder(CarouselOrder carouselOrder) {
+        this.carouselOrder = carouselOrder;
     }
 }

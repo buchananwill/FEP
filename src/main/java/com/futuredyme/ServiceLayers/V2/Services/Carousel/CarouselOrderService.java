@@ -13,27 +13,21 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class CarouselOrderService extends AbstractCollectionBatchService<CarouselOrder, CarouselOrderDto, CarouselOrderItem, WorkProjectSeriesSchema, UUID, CarouselOrderItemDto> {
 
-    @Override
-    protected JpaSpecificationExecutor<CarouselOrder> getSpecificationExecutor() {
-        return carouselOrderRepository;
-    }
-
     private final CarouselOrderRepository carouselOrderRepository;
-
     private final CarouselOrderItemRepository carouselOrderItemRepository;
-
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
-
     private final UserRoleRepository userRoleRepository;
 
     public CarouselOrderService(CarouselOrderRepository carouselOrderRepository, CarouselOrderItemRepository carouselOrderItemRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, UserRoleRepository userRoleRepository) {
@@ -45,6 +39,20 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
 
     @Override
     protected JpaRepository<CarouselOrder, UUID> getRepository() {
+        return carouselOrderRepository;
+    }
+
+    @Override
+    protected Specification<CarouselOrder> createSpecFromDto(CarouselOrderDto carouselOrderDto) {
+        UUID carouselGroupId = carouselOrderDto.getCarouselGroupId();
+        Long userRoleId = carouselOrderDto.getUserRoleId();
+        Specification<CarouselOrder> carouselGroupSpec = SpecificationUtils.createSpecification(root -> root.get("carouselGroup").get("id"), carouselGroupId);
+        Specification<CarouselOrder> userRoleSpec = SpecificationUtils.createSpecification(root -> root.get("userRole").get("id"), userRoleId);
+        return carouselGroupSpec.and(userRoleSpec);
+    }
+
+    @Override
+    protected JpaSpecificationExecutor<CarouselOrder> getSpecificationExecutor() {
         return carouselOrderRepository;
     }
 
@@ -87,12 +95,17 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
     }
 
     @Override
+
     protected Function<Map<CarouselOrder, List<CarouselOrderItem>>, List<CarouselOrderDto>> getMapToDtoListFunction() {
         return carouselOrderListMap -> carouselOrderListMap.keySet().stream()
                 .map(order -> new CarouselOrderDto(
                         order.getId(),
-                        carouselOrderListMap.get(order).stream().map(CarouselOrderItem::convertToDto).toList(),
-                        order.getUserRole().getId()
+                        carouselOrderListMap.get(order).stream().map(CarouselOrderItem::convertToDto).toList().stream().collect(Collectors.toMap(
+                                        CarouselOrderItemDto::getWorkProjectSeriesSchemaId,
+                                        Function.identity()
+                                )),
+                        order.getUserRole().getId(),
+                        order.getCarouselGroup().getId()
                 )).toList();
     }
 }

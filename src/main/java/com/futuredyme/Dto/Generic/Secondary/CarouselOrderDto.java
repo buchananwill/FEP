@@ -1,16 +1,18 @@
 package com.futuredyme.Dto.Generic.Secondary;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.futuredyme.Dto.Generic.Tertiary.CarouselOrderItemDto;
 import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrder;
 import org.javatozod.GenerateZodSchema;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
+import javax.swing.text.html.Option;
 import java.io.Serializable;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -18,25 +20,32 @@ import java.util.stream.Collectors;
  */
 @GenerateZodSchema
 public class CarouselOrderDto implements Serializable, DtoWrapper<CarouselOrder, CarouselOrderDto, UUID>, CollectionDto<CarouselOrderItemDto, UUID> {
+    @Nullable
     private final UUID id;
-    private final List<CarouselOrderItemDto> carouselOrderItems;
+    @NotNull
+    private final Map<UUID, CarouselOrderItemDto> carouselOrderItems;
+    @Nullable
     private final Long userRoleId;
+    @Nullable
+    private final UUID carouselGroupId;
 
-    public CarouselOrderDto(UUID id, List<CarouselOrderItemDto> carouselOrderItems, Long userRoleId) {
+    public CarouselOrderDto(@Nullable UUID id, @Nullable Map<UUID, CarouselOrderItemDto> carouselOrderItems, @Nullable Long userRoleId,
+                            @Nullable UUID carouselGroupId) {
         this.id = id;
-        this.carouselOrderItems = carouselOrderItems;
+        this.carouselOrderItems = Optional.ofNullable(carouselOrderItems).orElse(new HashMap<>());
         this.userRoleId = userRoleId;
+        this.carouselGroupId = carouselGroupId;
     }
 
     public UUID getId() {
         return id;
     }
 
-    public List<CarouselOrderItemDto> getCarouselOrderItems() {
+    public @NotNull Map<UUID, CarouselOrderItemDto> getCarouselOrderItems() {
         return carouselOrderItems;
     }
 
-    public Long getUserRoleId() {
+    public @Nullable Long getUserRoleId() {
         return userRoleId;
     }
 
@@ -69,12 +78,18 @@ public class CarouselOrderDto implements Serializable, DtoWrapper<CarouselOrder,
     }
 
     @Override
+    @JsonIgnore
     public List<CarouselOrderItemDto> getItemDtoList() {
-        return getCarouselOrderItems();
+        return carouselOrderItems.values().stream().toList();
     }
 
     @Override
+    @JsonIgnore
     public Set<UUID> getElementIdSet() {
-        return carouselOrderItems.stream().map(CarouselOrderItemDto::getWorkProjectSeriesSchemaId).collect(Collectors.toSet());
+        return carouselOrderItems.keySet();
+    }
+
+    public @Nullable UUID getCarouselGroupId() {
+        return carouselGroupId;
     }
 }

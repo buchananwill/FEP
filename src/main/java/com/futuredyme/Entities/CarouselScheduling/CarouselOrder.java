@@ -1,6 +1,7 @@
 package com.futuredyme.Entities.CarouselScheduling;
 
 import com.futuredyme.Dto.Generic.Secondary.CarouselOrderDto;
+import com.futuredyme.Dto.Generic.Tertiary.CarouselOrderItemDto;
 import com.futuredyme.Entities.Interfaces.CollectionEntity;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
@@ -10,6 +11,7 @@ import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -118,8 +120,12 @@ public class CarouselOrder implements CollectionEntity<CarouselOrder, CarouselOr
     public CarouselOrderDto convertToDto() {
         return new CarouselOrderDto(
                 getId(),
-                getOrderItems().stream().map(CarouselOrderItem::convertToDto).toList(),
-                getUserRole().getId()
+                getOrderItems().stream().map(CarouselOrderItem::convertToDto).toList().stream().collect(Collectors.toMap(
+                                CarouselOrderItemDto::getWorkProjectSeriesSchemaId,
+                                Function.identity()
+                        )),
+                getUserRole().getId(),
+                getCarouselGroup().getId()
         );
     }
 

@@ -17,6 +17,8 @@ import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static com.futuredyme.AcademicServer.UPDATE_ACADEMIC;
@@ -62,6 +64,7 @@ public class DtoParser {
             throw new RuntimeException(e);
         }
     }
+
 
     public void parseDtoRecords() throws IOException {
         // Pseudocode for generating a Zod schema from a Java DTO
@@ -156,6 +159,9 @@ public class DtoParser {
 
     private String constructFieldType(Field field, Set<String> extraImport) {
         String fieldType = field.getType().getSimpleName();
+        if (fieldType.equalsIgnoreCase("Map")) {
+            return getMapSchemaShape(field, extraImport);
+        }
         if (fieldType.equalsIgnoreCase("list")) {
             return getListSchemaShape(field, extraImport);
         }
@@ -231,21 +237,52 @@ public class DtoParser {
         return String.format("z.array(%s)", schemaName);
     }
 
+    private String getMapSchemaShape(Field field, Set<String> extraImport) {
+        // Extract key and value types from the generic type
+        String genericType = field.getGenericType().getTypeName();
+        Matcher matcher = Pattern.compile("java.util.Map<([^,]+),\\s*([^>]+)>").matcher(genericType);
+        if (!matcher.find()) {
+            throw new IllegalArgumentException("Could not parse Map types");
+        }
+
+        String keyType = extractTypeNameAfterLastDot(matcher.group(1).trim());
+        String valueType = extractTypeNameAfterLastDot(matcher.group(2).trim());
+
+        // Use the existing non-collection field type method to get the Zod types
+        String zodKeyType = getNonCollectionFieldType(extraImport, keyType);
+        String zodValueType = getNonCollectionFieldType(extraImport, valueType);
+
+        return String.format("z.record(%s, %s)", zodKeyType, zodValueType);
+    }
+
     public String extractGenericFieldTypeName(Field field, Set<String> extraImport) {
         String genericTypeName = field.getGenericType().getTypeName();
-        int lastDotIndex = genericTypeName.lastIndexOf(".");
-        int lastAngleBracketIndex = genericTypeName.lastIndexOf(">");
+        String simpleFieldTypeName = extractTypeNameAfterLastDot(genericTypeName);
+        String fieldTypeWithinBrackets = extractTypeNameWithinAngleBrackets(genericTypeName);
 
-        if (lastDotIndex != -1 && lastAngleBracketIndex != -1 && lastDotIndex < lastAngleBracketIndex) {
-            String fieldType = genericTypeName.substring(lastDotIndex + 1, lastAngleBracketIndex);
-            if (fieldType.toLowerCase().contains("list")) {
-                throw new IllegalArgumentException(String.format("Recursive Lists not currently supported: %s", fieldType));
-            } else {
-                return getNonCollectionFieldType(extraImport, fieldType);
-            }
+        if (simpleFieldTypeName.toLowerCase().contains("list")) {
+            throw new IllegalArgumentException(String.format("Recursive Lists not currently supported: %s", simpleFieldTypeName));
+        } else {
+            return getNonCollectionFieldType(extraImport, fieldTypeWithinBrackets);
         }
-        throw new IllegalArgumentException(String.format("Could not find simple type name: %s", genericTypeName));
     }
+
+    private String extractTypeNameAfterLastDot(String genericTypeName) {
+        int lastDotIndex = genericTypeName.lastIndexOf(".");
+        if (lastDotIndex != -1) {
+            return genericTypeName.substring(lastDotIndex + 1);
+        }
+        throw new IllegalArgumentException(String.format("Could not find type name after last dot in: %s", genericTypeName));
+    }
+
+    private String extractTypeNameWithinAngleBrackets(String genericTypeName) {
+        int lastAngleBracketIndex = genericTypeName.lastIndexOf(">");
+        if (lastAngleBracketIndex != -1) {
+            return genericTypeName.substring(0, lastAngleBracketIndex);
+        }
+        throw new IllegalArgumentException(String.format("Could not find type name within angle brackets in: %s", genericTypeName));
+    }
+
 
     private String getSchemaField(String fieldType, Set<String> extraImport) {
         String schemaName = getSchemaName(fieldType);
@@ -272,11 +309,12 @@ public class DtoParser {
         return Arrays.stream(annotatedClass.getDeclaredFields()).filter(f -> f.isAnnotationPresent(GenerateSelectiveContextListener.class)).collect(Collectors.toSet());
     }
 
-    public String getSimpleTypeField(String simpleName) {
-        return simpleName.equals("string") ? "z.string()"
-                : simpleName.equals("boolean") ? "z.boolean()"
-                : "z.number()";
+    private String getSimpleTypeField(String simpleName) {
+        return switch (simpleName) {
+            case "string" -> "z.string()";
+            case "boolean" -> "z.boolean()";
+            default -> "z.number()";
+        };
     }
-
 
 }

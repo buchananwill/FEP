@@ -15,8 +15,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.UUID;
 
+import static com.futuredyme.ServiceLayers.V2.Controllers.Carousel.CarouselGroupController.CAROUSEL_GROUPS_ENDPOINT;
+
 @RestController
-@RequestMapping(ApiV2.API_V_2 + "/carousels/orders/items")
+@RequestMapping(CAROUSEL_GROUPS_ENDPOINT + "/orders/items")
 public class CarouselOrderItemController extends AbstractCrudControllerForBiIntersections<
         CarouselOrderItem, CarouselOrderItemDto, CarouselOrder,
         UUID,
