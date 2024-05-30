@@ -93,7 +93,7 @@ public class CarouselOrder implements CollectionEntity<CarouselOrder, CarouselOr
     @PrePersist
     private void confirmSequencePositions() {
         carouselOrderItems.forEach(elective -> {
-            elective.setServiceProductCycleOrder(this);
+            elective.setCarouselOrder(this);
             int indexOf = carouselOrderItems.indexOf(elective);
             elective.setPreferencePosition(indexOf + 1);
         });

@@ -99,7 +99,7 @@ public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<
     }
 
     public Set<CarouselOrderItem> getSubscribers() {
-        return carouselOptions.stream().map(CarouselOption::getSubscribers).flatMap(Set::stream).collect(Collectors.toSet());
+        return carouselOptions.stream().map(CarouselOption::getAssignedCarouselOrderItems).flatMap(Set::stream).collect(Collectors.toSet());
     }
 
     public WorkTaskTypeBandwidthToken getBandwidthPerKnowledgeDomain(KnowledgeDomain knowledgeDomain) {
@@ -117,7 +117,7 @@ public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<
     public Set<CarouselOrderItem> getSubscribersByCourse(WorkProjectSeriesSchema workProjectSeriesSchema) {
         return carouselOptions.stream()
                 .filter(carouselOption -> carouselOption.getWorkProjectSeriesSchema().equals(workProjectSeriesSchema))
-                .flatMap(carouselOption -> carouselOption.getSubscribers().stream().filter(CarouselOrderItem::isActive))
+                .flatMap(carouselOption -> carouselOption.getAssignedCarouselOrderItems().stream().filter(CarouselOrderItem::isActive))
                 .collect(Collectors.toSet());
     }
 

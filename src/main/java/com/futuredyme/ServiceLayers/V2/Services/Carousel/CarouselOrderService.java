@@ -1,6 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Services.Carousel;
 
 import com.futuredyme.Dto.Generic.Tertiary.CarouselOrderItemDto;
+import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrder;
 import com.futuredyme.Dto.Generic.Secondary.CarouselOrderDto;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem;
@@ -13,11 +14,11 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -30,11 +31,14 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
     private final UserRoleRepository userRoleRepository;
 
-    public CarouselOrderService(CarouselOrderRepository carouselOrderRepository, CarouselOrderItemRepository carouselOrderItemRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, UserRoleRepository userRoleRepository) {
+    private final CarouselOptionService carouselOptionService;
+
+    public CarouselOrderService(CarouselOrderRepository carouselOrderRepository, CarouselOrderItemRepository carouselOrderItemRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, UserRoleRepository userRoleRepository, CarouselOptionService carouselOptionService) {
         this.carouselOrderRepository = carouselOrderRepository;
         this.carouselOrderItemRepository = carouselOrderItemRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.userRoleRepository = userRoleRepository;
+        this.carouselOptionService = carouselOptionService;
     }
 
     @Override
@@ -59,9 +63,26 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
     @Override
     protected Function<CarouselOrderDto, CarouselOrder> getEntityCreationWithoutItemsFunction() {
         return carouselOrderDto -> {
-            UserRole referenceById = userRoleRepository.getReferenceById(carouselOrderDto.getUserRoleId());
+            Long userRoleId = carouselOrderDto.getUserRoleId();
+            if (userRoleId == null) throw new IllegalArgumentException("Must supply userRoleId for Carousel Order");
+            UserRole referenceById = userRoleRepository.getReferenceById(userRoleId);
             return new CarouselOrder(referenceById);
         };
+    }
+
+    @Override
+    protected BiConsumer<CarouselOrderItem, CarouselOrderItemDto> getMetaDataPatcher() {
+        return ((carouselOrderItem, carouselOrderItemDto) -> {
+            Long assignedOptionIdFromDto = carouselOrderItemDto.getCarouselOptionId();
+            if (assignedOptionIdFromDto == null) {
+                carouselOrderItem.setCarouselOption(null);
+            } else {
+                CarouselOption entityById = carouselOptionService.getEntityById(assignedOptionIdFromDto);
+                carouselOrderItem.setCarouselOption(entityById);
+            }
+            carouselOrderItem.setActive(carouselOrderItemDto.getActive());
+            carouselOrderItem.setPreferencePosition(carouselOrderItemDto.getPreferencePosition());
+        });
     }
 
     @Override

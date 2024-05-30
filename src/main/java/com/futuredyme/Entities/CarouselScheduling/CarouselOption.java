@@ -9,7 +9,6 @@ import org.hibernate.envers.Audited;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
-import java.util.UUID;
 
 @Entity
 @Table(name = "carousel_option", uniqueConstraints = {
@@ -62,7 +61,7 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
     @JoinColumn(name = "workProjectSeriesSchema_id")
     private WorkProjectSeriesSchema workProjectSeriesSchema;
     @OneToMany(mappedBy = "assignedCarouselOption")
-    private Set<CarouselOrderItem> subscribers = new HashSet<>();
+    private Set<CarouselOrderItem> assignedCarouselOptions = new HashSet<>();
 
     public CarouselOption(Carousel carousel, WorkProjectSeriesSchema workProjectSeriesSchema) {
         this.carousel = carousel;
@@ -102,8 +101,8 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
         return id;
     }
 
-    public Set<CarouselOrderItem> getSubscribers() {
-        return subscribers;
+    public Set<CarouselOrderItem> getAssignedCarouselOrderItems() {
+        return assignedCarouselOptions;
     }
 
     public void copyToCarousel(Carousel copiedCarousel) {

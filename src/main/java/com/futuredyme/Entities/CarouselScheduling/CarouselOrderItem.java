@@ -9,7 +9,6 @@ import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
 import java.util.Objects;
-import java.util.UUID;
 
 /**
  * ServiceProductCycleOrderItem
@@ -65,12 +64,18 @@ public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, Carousel
     @Column(name = "id", nullable = false)
     private Long id;
 
+    /**
+     * Hash-basis: treat as immutable
+     * */
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "carousel_order_id")
     private CarouselOrder carouselOrder;
 
 
-    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    /**
+     * Hash-basis: treat as immutable
+     * */
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "work_project_series_schema_id")
     private WorkProjectSeriesSchema workProjectSeriesSchema;
 
@@ -80,7 +85,7 @@ public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, Carousel
     @Column(name = "preference_position")
     private Integer preferencePosition;
     private Boolean active;
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "assigned_carousel_option_id")
     private CarouselOption assignedCarouselOption;
 
@@ -89,16 +94,16 @@ public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, Carousel
 
     public CarouselOrderItem(CarouselOrder carouselOrder, WorkProjectSeriesSchema workProjectSeriesSchema) {
         setCourse(workProjectSeriesSchema);
-        setServiceProductCycleOrder(carouselOrder);
+        setCarouselOrder(carouselOrder);
         carouselOrder.getOrderItems().add(this);
         setActive(true);
     }
 
-    public void setCourse(WorkProjectSeriesSchema workProjectSeriesSchema) {
+    protected void setCourse(WorkProjectSeriesSchema workProjectSeriesSchema) {
         this.workProjectSeriesSchema = workProjectSeriesSchema;
     }
 
-    public void setServiceProductCycleOrder(CarouselOrder carouselOrder) {
+    protected void setCarouselOrder(CarouselOrder carouselOrder) {
         this.carouselOrder = carouselOrder;
     }
 
@@ -143,7 +148,11 @@ public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, Carousel
     }
 
     public void setCarouselOption(CarouselOption carouselOption) {
+        if (this.assignedCarouselOption != null) {
+            assignedCarouselOption.getAssignedCarouselOrderItems().remove(this);
+        }
         this.assignedCarouselOption = carouselOption;
+        if (carouselOption != null) carouselOption.getAssignedCarouselOrderItems().add(this);
     }
 
     @Override

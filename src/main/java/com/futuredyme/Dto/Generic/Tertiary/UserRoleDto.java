@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.futuredyme.Dto.Generic.Types.UserRoleTypeDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
+import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
 import java.time.LocalDate;
@@ -14,6 +15,7 @@ import java.time.LocalDateTime;
  */
 
 @JsonIgnoreProperties(ignoreUnknown = true)
+@GenerateZodSchema
 public record UserRoleDto(
         String name,
         Long id,

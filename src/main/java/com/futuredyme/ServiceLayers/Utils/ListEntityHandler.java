@@ -46,13 +46,6 @@ public class ListEntityHandler<
         this.metaDataPatcher = metaDataPatcher;
     }
 
-    @NotNull
-    private Map<ReferencedIdType, EntityReferencedByItem> getIdToElementMap(Collection<DtoForCollection> collectionDtoCollection) {
-        Set<ReferencedIdType> referencedIds = collectionDtoCollection.stream().map(DtoForCollection::getElementIdSet).flatMap(Collection::stream).collect(Collectors.toSet());
-        return MappingFunctions.mapIdsToEntities(elementJpaRepository.findAllById(referencedIds));
-    }
-
-
     public List<DtoForCollection> putCollections(List<DtoForCollection> dtoList, PatchFromDto<CollectionE, DtoForCollection> collectionPutSelfFunction) {
         List<CollectionE> allById = addOrRemoveItems(dtoList);
         List<CollectionE> fullyUpdatedEntities = updateCollectionsThemselves(dtoList, collectionPutSelfFunction, allById);
@@ -62,16 +55,16 @@ public class ListEntityHandler<
     }
 
     @NotNull
-    public List<CollectionE> updateCollectionsThemselves(List<DtoForCollection> dtoList, PatchFromDto<CollectionE, DtoForCollection> collectionPatchingFunction, List<CollectionE> allById) {
-        Map<UUID, DtoForCollection> UUIDDtoForCollectionMap = MappingFunctions.mapIdsToEntities(dtoList);
-        return allById.stream().map(entity -> collectionPatchingFunction.apply(entity, UUIDDtoForCollectionMap.get(entity.getId()))).toList();
-    }
-
-    @NotNull
     public List<CollectionE> addOrRemoveItems(List<DtoForCollection> dtoList) {
         List<UUID> ids = MappingFunctions.getIds(dtoList);
         List<CollectionE> entityList = collectionJpaRepository.findAllById(ids);
         return addOrRemoveItems(dtoList, entityList);
+    }
+
+    @NotNull
+    public List<CollectionE> updateCollectionsThemselves(List<DtoForCollection> dtoList, PatchFromDto<CollectionE, DtoForCollection> collectionPatchingFunction, List<CollectionE> allById) {
+        Map<UUID, DtoForCollection> UUIDDtoForCollectionMap = MappingFunctions.mapIdsToEntities(dtoList);
+        return allById.stream().map(entity -> collectionPatchingFunction.apply(entity, UUIDDtoForCollectionMap.get(entity.getId()))).toList();
     }
 
     @NotNull
@@ -95,6 +88,12 @@ public class ListEntityHandler<
         }
         itemJpaRepository.deleteAll(deletionSet);
         return dtoForCollectionCollectionEMap;
+    }
+
+    @NotNull
+    private Map<ReferencedIdType, EntityReferencedByItem> getIdToElementMap(Collection<DtoForCollection> collectionDtoCollection) {
+        Set<ReferencedIdType> referencedIds = collectionDtoCollection.stream().map(DtoForCollection::getElementIdSet).flatMap(Collection::stream).collect(Collectors.toSet());
+        return MappingFunctions.mapIdsToEntities(elementJpaRepository.findAllById(referencedIds));
     }
 
     private CollectionE addOrRemoveItems(DtoForCollection collectionDto, CollectionE collectionE, Set<ItemEntity> deletionSet, Map<ReferencedIdType, EntityReferencedByItem> idToReferencedEntityMap) {
