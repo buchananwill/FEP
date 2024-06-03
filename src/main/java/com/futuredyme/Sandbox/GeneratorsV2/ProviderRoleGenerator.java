@@ -22,11 +22,14 @@ import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRol
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.KnowledgeDomainService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
 
 import static com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes.TEACHER_PROVIDER_ROLE_TYPE_NAME;
 import static com.futuredyme.ServiceLayers.Utils.MappingFunctions.TRANSIENT_ID_OFFSET;
@@ -71,30 +74,30 @@ public class ProviderRoleGenerator {
                 null,
                 null,
                 null
-        )));
+        ))); // Work Task Type is same in both scenarios
+
         ProviderRoleType namedRoleType = providerRoleTypeService.getOrCreateEntity(new ProviderRoleTypeDto(providerRoleTypeName, null));
 
         // Set up lists
-        List<Person> personList = new ArrayList<>();
-        List<ProviderRoleTypeWorkTaskTypeSuitability> suitabilityList = new ArrayList<>();
-        List<ProviderRole> providerRoles = new ArrayList<>();
+        List<ProviderRoleTypeWorkTaskTypeSuitability> suitabilityList = new ArrayList<>(); // List of referenced entity 1
+        List<ProviderRole> providerRoles = new ArrayList<>(); // List of wrapper/dependent entity/bi-intersection entity 2
+
+        CurryNamedRoleType roleTypeSuitabilityFunction = getCurriedRoleTypeSuitabilityFunction(namedRoleType);
+        Function<Person, ProviderRole> roleFromPerson = (person) -> {
+            ProviderRole providerRole = new ProviderRole(knowledgeDomain, person);
+            providerRole.setType(namedRoleType);
+            return providerRole;
+        };
+
 
         // Create teachers
         for (int i = 0; i < howMany; i++) {
-            PersonDto personDto = new PersonDto(TRANSIENT_ID_OFFSET + i, LocalDate.now(), RandomNameGenerator.getRandomFirstName(), RandomNameGenerator.getRandomLastName());
-            Person person = personService.getOrCreateEntity(personDto);
-            personList.add(person);
-            for (WorkTaskType workTaskType : entitiesFromDtoExampleList) {
-                ProviderRoleTypeWorkTaskTypeSuitability providerRoleTypeWorkTaskTypeSuitability = new ProviderRoleTypeWorkTaskTypeSuitability(
-                        person,
-                        namedRoleType,
-                        workTaskType
-                );
-                suitabilityList.add(providerRoleTypeWorkTaskTypeSuitability);
-            }
-            ProviderRole providerRole = new ProviderRole(knowledgeDomain, person);
-            providerRole.setType(namedRoleType);
-            providerRoles.add(providerRole);
+            // Converts counter to base entities
+            Person person = convertToPerson(i);
+
+            Function<WorkTaskType, ProviderRoleTypeWorkTaskTypeSuitability> suitabilityFunction = roleTypeSuitabilityFunction.apply(person);
+            entitiesFromDtoExampleList.stream().map(suitabilityFunction).forEach(suitabilityList::add);
+            providerRoles.add(roleFromPerson.apply(person));
         }
 
         // Save teachers and suitabilities
@@ -112,6 +115,26 @@ public class ProviderRoleGenerator {
         providerRoleAvailabilityRepository.saveAllAndFlush(availabilityList);
         return providerRolesSaved;
     }
+    private Person convertToPerson(int i) {
+        PersonDto personDto = new PersonDto(TRANSIENT_ID_OFFSET + i, LocalDate.now(), RandomNameGenerator.getRandomFirstName(), RandomNameGenerator.getRandomLastName());
+        return personService.getOrCreateEntity(personDto);
+    }
+
+    @NotNull
+    private static Function<WorkTaskType, ProviderRoleTypeWorkTaskTypeSuitability> getSuitabilityFunction(Person person, ProviderRoleType namedRoleType) {
+        return (workTaskType -> new ProviderRoleTypeWorkTaskTypeSuitability(
+                person, // base entity - same on each loop
+                namedRoleType, // reference 1 - same on each loop
+                workTaskType // reference 2
+        ));
+    }
+
+    private static CurryNamedRoleType getCurriedRoleTypeSuitabilityFunction(ProviderRoleType namedRoleType) {
+        return (person) -> getSuitabilityFunction(person, namedRoleType);
+    }
+
+
+    interface CurryNamedRoleType extends Function<Person, Function<WorkTaskType, ProviderRoleTypeWorkTaskTypeSuitability>>{}
 
 
 }
