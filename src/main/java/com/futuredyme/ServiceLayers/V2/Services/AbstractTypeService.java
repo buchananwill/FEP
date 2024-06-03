@@ -26,9 +26,9 @@ public abstract class AbstractTypeService<
     @Override
     public TypeForE getOrCreateEntity(DtoForType dto) {
         // Try to find by ID first
-        Optional<TypeForE> existingTypeById = getRepository().findById(dto.getId());
-        if (existingTypeById.isPresent()) {
-            return existingTypeById.get();
+        Optional<TypeForE> typeForE = Optional.ofNullable(dto.getId()).flatMap(id -> getRepository().findById(id));
+        if (typeForE.isPresent()) {
+            return typeForE.get();
         }
 
 

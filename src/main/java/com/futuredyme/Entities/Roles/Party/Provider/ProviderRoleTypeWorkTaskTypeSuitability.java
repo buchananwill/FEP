@@ -10,6 +10,7 @@ import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleTypeWorkTaskTypeSuitabili
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
@@ -59,10 +60,13 @@ public class ProviderRoleTypeWorkTaskTypeSuitability implements
     protected ProviderRoleTypeWorkTaskTypeSuitability() {
     }
 
-    public ProviderRoleTypeWorkTaskTypeSuitability(Party party, ProviderRoleType providerRoleType, WorkTaskType workTaskType) {
+    public ProviderRoleTypeWorkTaskTypeSuitability(@NotNull Party party,@NotNull ProviderRoleType providerRoleType,@NotNull WorkTaskType workTaskType) {
         this.party = party;
         this.providerRoleType = providerRoleType;
         this.workTaskType = workTaskType;
+        party.getWorkTaskTypeProviderRoleTypeSuitabilities().add(this);
+        providerRoleType.getWorkTaskTypeProviderRoleTypeSuitabilities().add(this);
+        workTaskType.getProviderRoleTypeWorkTaskTypeSuitabilities().add(this);
     }
 
     @Override

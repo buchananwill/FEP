@@ -81,10 +81,16 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
     @Override
     @Transactional(readOnly = true)
     public List<Dto> getDtosFromExampleList(List<Dto> exampleList) {
-        Optional<Specification<Entity>> reduce = getEntitySpecification(exampleList);
-        List<Entity> entitiesFromSpecificationOptional = reduce.map(this::getEntitiesFromSpecificationOptional).orElseGet(ArrayList::new);
+        List<Entity> entitiesFromSpecificationOptional = getEntitiesFromDtoExampleList(exampleList);
         return entitiesFromSpecificationOptional.stream().map(Entity::convertToDto).toList();
     }
+
+    @NotNull
+    public List<Entity> getEntitiesFromDtoExampleList(List<Dto> exampleList) {
+        Optional<Specification<Entity>> reduce = getEntitySpecification(exampleList);
+        return reduce.map(this::getEntitiesFromSpecificationOptional).orElseGet(ArrayList::new);
+    }
+
 
     @NotNull
     protected Optional<Specification<Entity>> getEntitySpecification(List<Dto> exampleList) {

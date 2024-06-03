@@ -16,8 +16,11 @@ import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRol
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleTypeService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping(ProviderRoleController.PROVIDER_ROLES_ENDPOINT)
@@ -68,5 +71,13 @@ public class ProviderRoleController extends AbstractCrudBatchWithTypeController<
     @Override
     protected BaseWithTypeService<ProviderRole, ProviderRoleDto, Long, ProviderRoleType, ProviderRoleTypeDto> getBaseWithTypeService() {
         return providerRoleService;
+    }
+
+    @PostMapping("/generate/{providerRoleTypeName}")
+    public ResponseEntity<Map<Long, List<ProviderRoleDto>>> generateProviderRoles(@RequestBody Map<Long, Integer> knowledgeDomainCountMap, @PathVariable String providerRoleTypeName) {
+        return processResponseWithDefaultErrorHandling(
+                () -> ResponseEntity.ok(providerRoleService.generateProviderRolesFromKnowledgeDomainMap(knowledgeDomainCountMap, providerRoleTypeName)),
+                getLogger()
+        );
     }
 }

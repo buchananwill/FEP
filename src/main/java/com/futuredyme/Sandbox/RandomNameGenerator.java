@@ -29,6 +29,14 @@ public class RandomNameGenerator {
             "Baker", "Scott", "Phillips", "Carter", "Evans", "Edwards", "Collins", "Stewart", "Sanchez",
             "Morris", "Rogers", "Reed", "Cook", "Morgan", "Bell"
     );
+
+    public static String getRandomFirstName() {
+        return FIRST_NAMES.get(Math.round((float) Math.floor(Math.random()*FIRST_NAMES.size())));
+    }
+    public static String getRandomLastName() {
+        return LAST_NAMES.get(Math.round((float) Math.floor(Math.random()*FIRST_NAMES.size())));
+    }
+
     public static final String NO_MORE_NAMES = "No more names available!";
     private final List<NameEntry> firstNames;
     private final List<NameEntry> lastNames;

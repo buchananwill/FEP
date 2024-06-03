@@ -7,6 +7,7 @@ import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Sandbox.GeneratorsV2.ProviderRoleGenerator;
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeDomainRepository;
 import com.futuredyme.ServiceLayers.Repositories.PartyRepository;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleRepository;
@@ -15,9 +16,13 @@ import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class ProviderRoleService extends AbstractBaseWithTypeService<
@@ -36,13 +41,16 @@ public class ProviderRoleService extends AbstractBaseWithTypeService<
 
     private final PartyRepository partyRepository;
 
+    private final ProviderRoleGenerator providerRoleGenerator;
 
 
-    public ProviderRoleService(ProviderRoleRepository providerRoleRepository, ProviderRoleTypeService providerRoleTypeService, KnowledgeDomainRepository knowledgeDomainRepository, PartyRepository partyRepository) {
+
+    public ProviderRoleService(ProviderRoleRepository providerRoleRepository, ProviderRoleTypeService providerRoleTypeService, KnowledgeDomainRepository knowledgeDomainRepository, PartyRepository partyRepository, ProviderRoleGenerator providerRoleGenerator) {
         this.providerRoleRepository = providerRoleRepository;
         this.providerRoleTypeService = providerRoleTypeService;
         this.knowledgeDomainRepository = knowledgeDomainRepository;
         this.partyRepository = partyRepository;
+        this.providerRoleGenerator = providerRoleGenerator;
     }
 
     @Override
@@ -117,5 +125,18 @@ public class ProviderRoleService extends AbstractBaseWithTypeService<
         if (!nameFromDto.equals(name)) {
             providerRole.setName(nameFromDto);
         }
+    }
+
+    @Transactional
+    public List<ProviderRole> generateProviderRoles(Integer howMany, Long knowledgeDomainId, String providerRoleTypeName) {
+        return providerRoleGenerator.generateRoles(howMany, knowledgeDomainId, providerRoleTypeName);
+    }
+
+    @Transactional
+    public Map<Long, List<ProviderRoleDto>> generateProviderRolesFromKnowledgeDomainMap(Map<Long, Integer> knowledgeDomainMap, String providerRoleTypeName) {
+        return knowledgeDomainMap.entrySet().stream().collect(Collectors.toMap(
+                Map.Entry::getKey,
+                entry -> generateProviderRoles(entry.getValue(), entry.getKey(), providerRoleTypeName).stream().map(ProviderRole::convertToDto).toList()
+        ));
     }
 }

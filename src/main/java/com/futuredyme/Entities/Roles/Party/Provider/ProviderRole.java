@@ -5,6 +5,7 @@ import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Party.Party;
+import com.futuredyme.Entities.Party.Person.Person;
 import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
 import com.futuredyme.Entities.Calendar.Calendar;
 import com.futuredyme.Entities.Roles.Party.PartyRole;
@@ -69,6 +70,7 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole>, Entit
 
     protected ProviderRole() {
     }
+
 
     public ProviderRoleType getType() {
         return type;

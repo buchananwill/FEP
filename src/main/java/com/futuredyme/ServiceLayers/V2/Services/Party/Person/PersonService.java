@@ -58,8 +58,11 @@ public class PersonService extends AbstractBaseService<Person,
 
     private void updateDateOfBirth(Person person, PersonDto personDto) {
         LocalDate localDate = personDto.dateOfBirth();
-        if (person.getDateOfBirth().equals(localDate)) {
-            person.setDateOfBirth(localDate);
+        if (localDate != null) {
+            LocalDate dateOfBirth = person.getDateOfBirth();
+            if (dateOfBirth != null && !dateOfBirth.equals(localDate)) {
+                person.setDateOfBirth(localDate);
+            }
         }
     }
 
