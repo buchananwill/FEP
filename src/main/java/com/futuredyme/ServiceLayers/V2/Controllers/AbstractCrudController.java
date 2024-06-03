@@ -5,6 +5,7 @@ import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -101,7 +102,9 @@ public abstract class AbstractCrudController<
         );
     }
 
-    protected abstract Logger getLogger();
+    protected Logger getLogger() {
+        return LoggerFactory.getLogger(this.getClass());
+    };
 
     @NotNull
     static <ExpectedResponse> Function<Exception, ResponseEntity<ExpectedResponse>> getExceptionResponseEntityFunction(Logger logger) {

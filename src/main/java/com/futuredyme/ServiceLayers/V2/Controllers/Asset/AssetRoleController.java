@@ -16,8 +16,11 @@ import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetRoleTypeBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetRoleTypeService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping(ApiV2.API_V_2 + "/assets/roles")
@@ -61,4 +64,13 @@ public class AssetRoleController extends AbstractCrudBatchWithTypeController<Ass
     protected BaseWithTypeService<AssetRole, AssetRoleDto, Long, AssetRoleType, AssetRoleTypeDto> getBaseWithTypeService() {
         return assetRoleService;
     }
+
+    @PostMapping("/generate/{assetRoleTypeName}")
+    public ResponseEntity<Map<Long, List<AssetRoleDto>>> generateAssetRoles(@RequestBody Map<Long, Integer> knowledgeDomainCountMap, @PathVariable String assetRoleTypeName, @RequestParam(defaultValue = "false") Boolean isMoveable) {
+        return processResponseWithDefaultErrorHandling(
+                () -> ResponseEntity.ok(assetRoleService.generateAssetRolesFromKnowledgeDomainMap(knowledgeDomainCountMap, assetRoleTypeName, isMoveable)),
+                getLogger()
+        );
+    }
+
 }

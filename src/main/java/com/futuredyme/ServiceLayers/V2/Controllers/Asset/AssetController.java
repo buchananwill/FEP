@@ -1,9 +1,11 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Asset;
 
 import com.futuredyme.Dto.Generic.Secondary.AssetDto;
+import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleDto;
 import com.futuredyme.Dto.Generic.Types.AssetTypeDto;
 import com.futuredyme.Entities.Physical.Asset.Asset;
 import com.futuredyme.Entities.Physical.Asset.AssetType;
+import com.futuredyme.Entities.Roles.Asset.AssetRoleDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudBatchWithTypeController;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;
@@ -16,14 +18,17 @@ import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetTypeBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetTypeService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping(ApiV2.API_V_2 + "/assets")
 public class AssetController extends AbstractCrudBatchWithTypeController<Asset, AssetDto, Long, AssetType, AssetTypeDto> {
 
-    private final Logger logger = LoggerFactory.getLogger(AssetController.class);
+//    private final Logger logger = LoggerFactory.getLogger(AssetController.class);
 
     private final AssetBatchService assetBatchService;
 
@@ -50,10 +55,10 @@ public class AssetController extends AbstractCrudBatchWithTypeController<Asset, 
         return assetTypeBatchService;
     }
 
-    @Override
-    protected Logger getLogger() {
-        return logger;
-    }
+//    @Override
+//    protected Logger getLogger() {
+//        return logger;
+//    }
 
     @Override
     protected TypeService<Asset, AssetType, AssetTypeDto> getTypeService() {
@@ -64,4 +69,6 @@ public class AssetController extends AbstractCrudBatchWithTypeController<Asset, 
     protected BaseWithTypeService<Asset, AssetDto, Long, AssetType, AssetTypeDto> getBaseWithTypeService() {
         return assetService;
     }
+
+
 }

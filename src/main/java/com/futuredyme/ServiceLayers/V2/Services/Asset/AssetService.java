@@ -1,22 +1,30 @@
 package com.futuredyme.ServiceLayers.V2.Services.Asset;
 
 import com.futuredyme.Dto.Generic.Secondary.AssetDto;
+import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleDto;
 import com.futuredyme.Dto.Generic.Types.AssetTypeDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Physical.Asset.Asset;
 import com.futuredyme.Entities.Physical.Asset.AssetRepository;
 import com.futuredyme.Entities.Physical.Asset.AssetType;
+import com.futuredyme.Entities.Roles.Asset.AssetRole;
+import com.futuredyme.Entities.Roles.Asset.AssetRoleDto;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
+import com.futuredyme.Sandbox.GeneratorsV2.AssetRoleGenerator;
 import com.futuredyme.ServiceLayers.Repositories.PartyRepository;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class AssetService extends AbstractBaseWithTypeService<Asset, AssetDto, Long, AssetType, AssetTypeDto> {
@@ -27,24 +35,11 @@ public class AssetService extends AbstractBaseWithTypeService<Asset, AssetDto, L
 
     private final PartyRepository partyRepository;
 
-    public AssetService(AssetTypeService assetTypeService, AssetRepository assetRepository, PartyRepository partyRepository) {
+    public AssetService(AssetTypeService assetTypeService, AssetRepository assetRepository, PartyRepository partyRepository, AssetRoleGenerator assetRoleGenerator) {
         this.assetTypeService = assetTypeService;
         this.assetRepository = assetRepository;
         this.partyRepository = partyRepository;
     }
-
-//    @Override
-//    protected PatchFromDto<Asset, AssetDto> getPuttingFunction() {
-//        return ((asset, assetDto) -> {
-//            asset.setName(assetDto.name());
-//            Party owner = asset.getOwner();
-//            if (owner == null || !owner.getId().equals(assetDto.ownerId())) {
-//                Party referenceById = partyRepository.getReferenceById(assetDto.ownerId());
-//                asset.setOwner(referenceById);
-//            }
-//            return asset;
-//        });
-//    }
 
     @Override
     protected JpaRepository<Asset, Long> getRepository() {
@@ -94,4 +89,7 @@ public class AssetService extends AbstractBaseWithTypeService<Asset, AssetDto, L
             return asset;
         };
     }
+
+
+
 }

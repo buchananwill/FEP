@@ -6,14 +6,19 @@ import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleDto;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeDto;
+import com.futuredyme.Sandbox.GeneratorsV2.AssetRoleGenerator;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class AssetRoleService extends AbstractBaseWithTypeService<AssetRole, AssetRoleDto, Long, AssetRoleType, AssetRoleTypeDto> {
@@ -24,10 +29,13 @@ public class AssetRoleService extends AbstractBaseWithTypeService<AssetRole, Ass
 
     private final AssetService assetService;
 
-    public AssetRoleService(AssetRoleRepository assetRoleRepository, AssetRoleTypeService assetRoleTypeService, AssetService assetService) {
+    private final AssetRoleGenerator assetRoleGenerator;
+
+    public AssetRoleService(AssetRoleRepository assetRoleRepository, AssetRoleTypeService assetRoleTypeService, AssetService assetService, AssetRoleGenerator assetRoleGenerator) {
         this.assetRoleRepository = assetRoleRepository;
         this.assetRoleTypeService = assetRoleTypeService;
         this.assetService = assetService;
+        this.assetRoleGenerator = assetRoleGenerator;
     }
 
     @Override
@@ -65,5 +73,18 @@ public class AssetRoleService extends AbstractBaseWithTypeService<AssetRole, Ass
             return assetRole;
         };
 
+    }
+
+    @Transactional
+    public List<AssetRole> generateAssetRoles(Integer howMany, Long knowledgeDomainId, String providerRoleTypeName, Boolean isMoveable) {
+        return assetRoleGenerator.generateRoles(howMany, knowledgeDomainId, providerRoleTypeName, isMoveable);
+    }
+
+    @Transactional
+    public Map<Long, List<AssetRoleDto>> generateAssetRolesFromKnowledgeDomainMap(Map<Long, Integer> knowledgeDomainMap, String providerRoleTypeName, Boolean isMoveable) {
+        return knowledgeDomainMap.entrySet().stream().collect(Collectors.toMap(
+                Map.Entry::getKey,
+                entry -> generateAssetRoles(entry.getValue(), entry.getKey(), providerRoleTypeName, isMoveable).stream().map(AssetRole::convertToDto).toList()
+        ));
     }
 }
