@@ -2,7 +2,7 @@ package com.futuredyme.ServiceLayers.V2.Controllers.Party.Roles;
 
 import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleAvailabilityDto;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
-import com.futuredyme.Entities.Roles.Party.ProviderRoleAvailability;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForBiIntersections;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BiIntersectionService;

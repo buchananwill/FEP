@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.Repositories;
 
-import com.futuredyme.Entities.Roles.Party.ProviderRoleAvailability;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Collection;

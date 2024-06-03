@@ -4,7 +4,7 @@ import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleAvailabilityDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Roles.AvailabilityCode;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
-import com.futuredyme.Entities.Roles.Party.ProviderRoleAvailability;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.ServiceLayers.Repositories.CycleSubspanRepository;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleRepository;

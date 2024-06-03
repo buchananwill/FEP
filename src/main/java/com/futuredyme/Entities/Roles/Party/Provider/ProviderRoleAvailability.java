@@ -1,4 +1,4 @@
-package com.futuredyme.Entities.Roles.Party;
+package com.futuredyme.Entities.Roles.Party.Provider;
 
 import com.futuredyme.Entities.Interfaces.IdSettable;
 import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
@@ -6,7 +6,6 @@ import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.AvailabilityCode;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleAvailabilityDto;
 import jakarta.persistence.*;
