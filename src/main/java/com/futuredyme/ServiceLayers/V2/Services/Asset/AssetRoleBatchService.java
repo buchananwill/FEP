@@ -1,9 +1,9 @@
 package com.futuredyme.ServiceLayers.V2.Services.Asset;
 
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
-import com.futuredyme.Entities.Roles.Asset.AssetRoleDto;
+import com.futuredyme.Dto.Generic.Secondary.AssetRoleDto;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
-import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeDto;
+import com.futuredyme.Dto.Generic.Types.AssetRoleTypeDto;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchWithTypeService;

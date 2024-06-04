@@ -4,7 +4,9 @@ import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleTypeRepository;
+import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractTypeService;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
@@ -39,5 +41,11 @@ public class ProviderRoleTypeService extends AbstractTypeService<ProviderRole, P
     @Override
     protected JpaSpecificationExecutor<ProviderRoleType> getSpecificationExecutor() {
         return providerRoleTypeRepository;
+    }
+
+    @Override
+    protected Specification<ProviderRoleType> createSpecFromDto(ProviderRoleTypeDto providerRoleTypeDto) {
+        String name = providerRoleTypeDto.getName();
+        return SpecificationUtils.createSpecification(providerRoleTypeRoot -> providerRoleTypeRoot.get("name"), name);
     }
 }

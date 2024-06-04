@@ -9,11 +9,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -24,19 +26,22 @@ public abstract class AbstractCrudController<
         IdClass
         > {
 
+    public static final String DUPLICATE_KEY_VALUE = "duplicate key value";
+
     // GET a single entity by ID
     @GetMapping("/{id}")
     public ResponseEntity<Dto> getEntity(@PathVariable IdClass id) {
         return processResponseWithNotFoundSadPath(
-                () -> ResponseEntity.ok(getBaseService().getDtoById(id))
+                () -> ResponseEntity.ok(getBaseService().getDtoById(id)),
+                getLogger()
         );
 
     }
 
-    public static <DtoType> ResponseEntity<DtoType> processResponseWithNotFoundSadPath(Supplier<ResponseEntity<DtoType>> happyPath) {
+    public static <DtoType> ResponseEntity<DtoType> processResponseWithNotFoundSadPath(Supplier<ResponseEntity<DtoType>> happyPath, Logger logger) {
         return processResponseWithErrorHandling(
                 happyPath,
-                getResponseNotFoundEntityFunction()
+                getResponseNotFoundEntityFunction(logger)
         );
     }
 
@@ -51,15 +56,22 @@ public abstract class AbstractCrudController<
     }
 
     @NotNull
-    static <ExpectedResponse> Function<Exception, ResponseEntity<ExpectedResponse>> getResponseNotFoundEntityFunction() {
-        return (e) -> ResponseEntity.notFound().build();
+    static <ExpectedResponse> Function<Exception, ResponseEntity<ExpectedResponse>> getResponseNotFoundEntityFunction(Logger logger) {
+        return (e) -> {
+            if (e instanceof NoSuchElementException) return ResponseEntity.notFound().build();
+            else {
+                logger.error(e.getMessage());
+                return ResponseEntity.internalServerError().build();
+            }
+        };
     }
 
     // GET all, no pagination.
     @GetMapping("/listAll")
     public ResponseEntity<List<Dto>> getAll() {
         return processResponseWithNotFoundSadPath(
-                () -> ResponseEntity.ok(getBaseService().getDtoList())
+                () -> ResponseEntity.ok(getBaseService().getDtoList()),
+                getLogger()
         );
 
     }
@@ -70,7 +82,8 @@ public abstract class AbstractCrudController<
     @GetMapping("/listById")
     public ResponseEntity<List<Dto>> getEntitiesFromIdList(@RequestParam List<IdClass> id) {
         return AbstractCrudController.processResponseWithNotFoundSadPath(
-                () -> ResponseEntity.ok(getBaseService().getDtosFromIdList(id))
+                () -> ResponseEntity.ok(getBaseService().getDtosFromIdList(id)),
+                getLogger()
         );
     }
 
@@ -80,7 +93,8 @@ public abstract class AbstractCrudController<
     @PostMapping("/listById")
     public ResponseEntity<List<Dto>> getEntitiesFromIdListBody(@RequestBody List<IdClass> id) {
         return AbstractCrudController.processResponseWithNotFoundSadPath(
-                () -> ResponseEntity.ok(getBaseService().getDtosFromIdList(id))
+                () -> ResponseEntity.ok(getBaseService().getDtosFromIdList(id)),
+                getLogger()
         );
     }
 
@@ -113,6 +127,20 @@ public abstract class AbstractCrudController<
             return ResponseEntity.badRequest().build();
         };
     }
+    @NotNull
+    static <ExpectedResponse> Function<Exception, ResponseEntity<ExpectedResponse>> getConflictResponseEntityFunction(Logger logger) {
+        return e -> {
+            if (e.getMessage().contains(DUPLICATE_KEY_VALUE)) {
+            logger.error(e.getMessage());
+            return ResponseEntity.status(HttpStatusCode.valueOf(409)).build();
+
+            } else {
+                return ResponseEntity.badRequest().build();
+            }
+        };
+    }
+
+
 
     // GET a page of entities
     @GetMapping()
@@ -131,10 +159,10 @@ public abstract class AbstractCrudController<
     public ResponseEntity<Dto> createEntity(@RequestBody Dto entityDto) {
         return processResponseWithErrorHandling(
                 () -> {
-                    Dto wrapperResponseEntity = getBaseService().createEntity(entityDto);
-                    return ResponseEntity.ok(wrapperResponseEntity);
+                    Dto responseDto = getBaseService().createEntity(entityDto);
+                    return ResponseEntity.ok(responseDto);
                 },
-                getExceptionResponseEntityFunction());
+                getConflictResponseEntityFunction(getLogger()));
 
     }
 

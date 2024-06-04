@@ -38,7 +38,8 @@ public abstract class AbstractCrudControllerForGraphs<
     public ResponseEntity<?> getGraphByRootId(@PathVariable Long id, @RequestParam(required = false) Integer depth, @RequestParam(required = false) String depthOp) {
         if (depth == null)
             return AbstractCrudController.processResponseWithNotFoundSadPath(
-                    () -> ResponseEntity.ok(getGraphService().getGraphByRootId(id))
+                    () -> ResponseEntity.ok(getGraphService().getGraphByRootId(id)),
+                    getLogger()
             );
         else {
             return processWithDefaultExceptionHandling(
@@ -56,7 +57,8 @@ public abstract class AbstractCrudControllerForGraphs<
     @GetMapping("/graphs")
     public ResponseEntity<GraphDto<Dto>> getGraph() {
         return AbstractCrudController.processResponseWithNotFoundSadPath(
-                () -> ResponseEntity.ok(getGraphService().getGraph())
+                () -> ResponseEntity.ok(getGraphService().getGraph()),
+                getLogger()
         );
     }
 

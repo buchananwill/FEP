@@ -45,7 +45,7 @@ public class AssetRoleTypeWorkTaskTypeSuitability implements
     }
 
     @Column(name = "suitability_rating", nullable = false)
-    private Float rating = 0F;
+    private Float rating = 1F;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "asset_role_type_id", nullable = false)

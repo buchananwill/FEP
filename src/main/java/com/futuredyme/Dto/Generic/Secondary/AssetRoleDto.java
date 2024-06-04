@@ -1,6 +1,8 @@
-package com.futuredyme.Entities.Roles.Asset;
+package com.futuredyme.Dto.Generic.Secondary;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Entities.Roles.Asset.AssetRole;
+import com.futuredyme.Dto.Generic.Types.AssetRoleTypeDto;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;

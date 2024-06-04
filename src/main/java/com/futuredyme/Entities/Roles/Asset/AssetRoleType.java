@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Roles.Asset;
 
+import com.futuredyme.Dto.Generic.Types.AssetRoleTypeDto;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;

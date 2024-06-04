@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Services.Asset;
 
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
-import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeDto;
+import com.futuredyme.Dto.Generic.Types.AssetRoleTypeDto;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import org.springframework.stereotype.Service;

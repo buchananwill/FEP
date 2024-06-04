@@ -1,5 +1,7 @@
 package com.futuredyme.Entities.Roles.Asset;
 
+import com.futuredyme.Dto.Generic.Secondary.AssetRoleDto;
+import com.futuredyme.Dto.Generic.Types.AssetRoleTypeDto;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Physical.Asset.Asset;
@@ -12,7 +14,7 @@ import java.util.*;
 @Entity
 @Table(name = "asset_role")
 @Audited
-public class AssetRole implements SelfSerializing<AssetRole,AssetRoleDto, Long>, EntityWithType<AssetRole, AssetRoleType, AssetRoleTypeDto> {
+public class AssetRole implements SelfSerializing<AssetRole, AssetRoleDto, Long>, EntityWithType<AssetRole, AssetRoleType, AssetRoleTypeDto> {
 
     @ManyToOne
     private Asset asset; // The asset associated with this role.

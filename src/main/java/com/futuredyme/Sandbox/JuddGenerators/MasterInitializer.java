@@ -56,8 +56,8 @@ public class MasterInitializer {
 //        this.juddTimetableConstants.run(); // 5
 //        this.juddTeachersGenerator.run(); // 6
 //        this.juddVenueAssetCreation.run(); // 7
-//        this.juddStudentsGenerator.run(); // 9
-//        runInit(this.hierarchyTestGenerator); // 8
+//        this.juddStudentsGenerator.run(); // 8
+//        runInit(this.hierarchyTestGenerator); // 9
     }
 
     public void runInit(Consumer<Session> initConsumer) {

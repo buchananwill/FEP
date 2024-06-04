@@ -2,9 +2,11 @@ package com.futuredyme.ServiceLayers.V2.Services.Asset;
 
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
-import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeDto;
+import com.futuredyme.Dto.Generic.Types.AssetRoleTypeDto;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeRepository;
+import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractTypeService;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
@@ -18,6 +20,12 @@ public class AssetRoleTypeService extends AbstractTypeService<AssetRole, AssetRo
 
     public AssetRoleTypeService(AssetRoleTypeRepository assetRoleTypeRepository) {
         this.assetRoleTypeRepository = assetRoleTypeRepository;
+    }
+
+    @Override
+    protected Specification<AssetRoleType> createSpecFromDto(AssetRoleTypeDto assetRoleTypeDto) {
+        String name = assetRoleTypeDto.getName();
+        return SpecificationUtils.createSpecification(root -> root.get("name"), name);
     }
 
     @Override

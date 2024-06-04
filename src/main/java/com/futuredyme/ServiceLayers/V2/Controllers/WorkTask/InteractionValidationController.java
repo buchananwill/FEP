@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.WorkTask;
 
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation.InteractionBasedValidation;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation.InteractionBasedValidationDto;
+import com.futuredyme.Dto.Generic.Primary.InteractionBasedValidationDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudBatchController;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;

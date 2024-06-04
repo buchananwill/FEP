@@ -1,6 +1,7 @@
 package com.futuredyme.Sandbox.GeneratorsV2;
 
 
+import com.futuredyme.Dto.Generic.Types.AssetRoleTypeDto;
 import com.futuredyme.Dto.Generic.Types.AssetTypeDto;
 import com.futuredyme.Entities.Physical.Asset.Asset;
 import com.futuredyme.Entities.Physical.Asset.AssetRepository;
@@ -41,13 +42,13 @@ public class AssetRoleGenerator {
         this.workTaskTypeService = workTaskTypeService;
     }
 
-    public List<AssetRole> generateRoles(Integer howMany, Long knowledgeDomainId, String assetRoleTypeName, Boolean isMoveable) {
+    public List<AssetRole> generateRoles(Integer howMany, Long knowledgeDomainId, String assetRoleTypeName, Boolean isMoveable, String assetTypeName) {
         
         // Retrieve existing data context
         KnowledgeDomain knowledgeDomain = knowledgeDomainService.getEntityById(knowledgeDomainId);
-        AssetType assetType = assetTypeService.getOrCreateEntity(new AssetTypeDto(null, assetRoleTypeName, isMoveable));
+        AssetType assetType = assetTypeService.getOrCreateEntity(new AssetTypeDto(null, assetTypeName, isMoveable));
         Function<Integer, Asset> integerAssetFunction = (Integer i) -> {
-            Asset asset = new Asset(knowledgeDomain.getName() + " " + assetRoleTypeName + " " +  i, assetType);
+            Asset asset = new Asset(knowledgeDomain.getName() + " " + assetTypeName + " " +  i, assetType);
             return assetRepository.save(asset);
         };
 

@@ -127,10 +127,12 @@ public class CarouselManipulation {
 
     private void updateCarouselOptionAssignments() {
         for (Map.Entry<CarouselOption, Set<CarouselOrderItem>> entry : balancedCarouselOptionMap.entrySet()) {
+
             CarouselOption option = entry.getKey();
             Set<CarouselOrderItem> orderItemSet = entry.getValue();
             for (CarouselOrderItem carouselOrderItem : orderItemSet) {
                 carouselOrderItem.setCarouselOption(option);
+                carouselOrderItem.getCarouselOrder().setCarouselGroup(option.getCarousel().getCarouselGroup()); // TODO Replace with more detailed code connected an order with a CarouselGroup
             }
         }
     }

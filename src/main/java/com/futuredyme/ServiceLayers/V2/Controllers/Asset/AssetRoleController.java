@@ -1,9 +1,9 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Asset;
 
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
-import com.futuredyme.Entities.Roles.Asset.AssetRoleDto;
+import com.futuredyme.Dto.Generic.Secondary.AssetRoleDto;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
-import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeDto;
+import com.futuredyme.Dto.Generic.Types.AssetRoleTypeDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudBatchWithTypeController;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;
@@ -66,9 +66,9 @@ public class AssetRoleController extends AbstractCrudBatchWithTypeController<Ass
     }
 
     @PostMapping("/generate/{assetRoleTypeName}")
-    public ResponseEntity<Map<Long, List<AssetRoleDto>>> generateAssetRoles(@RequestBody Map<Long, Integer> knowledgeDomainCountMap, @PathVariable String assetRoleTypeName, @RequestParam(defaultValue = "false") Boolean isMoveable) {
+    public ResponseEntity<Map<Long, List<AssetRoleDto>>> generateAssetRoles(@RequestBody Map<Long, Integer> knowledgeDomainCountMap, @PathVariable String assetRoleTypeName, @RequestParam(defaultValue = "false") Boolean isMoveable, @RequestParam(defaultValue = "room") String assetTypeName) {
         return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(assetRoleService.generateAssetRolesFromKnowledgeDomainMap(knowledgeDomainCountMap, assetRoleTypeName, isMoveable)),
+                () -> ResponseEntity.ok(assetRoleService.generateAssetRolesFromKnowledgeDomainMap(knowledgeDomainCountMap, assetRoleTypeName, isMoveable, assetTypeName)),
                 getLogger()
         );
     }

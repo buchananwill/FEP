@@ -41,7 +41,8 @@ public class CycleSubspanGroupController extends AbstractCrudControllerForCollec
 
     @GetMapping("/cycleSubspanGroupEditList/{cycleId}")
     public ResponseEntity<List<CycleSubspanGroupEditDto>> getCycleSubspanGroupEditList(@PathVariable Long cycleId) {
-        return processResponseWithNotFoundSadPath(() -> ResponseEntity.ok(cycleSubspanGroupService.getGroupEditList(cycleId)));
+        return processResponseWithNotFoundSadPath(() -> ResponseEntity.ok(cycleSubspanGroupService.getGroupEditList(cycleId)),
+                getLogger());
     }
     @PutMapping("/cycleSubspanGroupEditList")
     public ResponseEntity<List<CycleSubspanGroupEditDto>> putCycleSubspanGroupEditList(@RequestBody List<CycleSubspanGroupEditDto> dtoList) {

@@ -4,6 +4,7 @@ import com.futuredyme.Dto.Generic.Types.AssetTypeDto;
 import com.futuredyme.Entities.Physical.Asset.Asset;
 import com.futuredyme.Entities.Physical.Asset.AssetType;
 import com.futuredyme.Entities.Physical.Asset.AssetTypeRepository;
+import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractTypeService;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -39,6 +40,10 @@ public class AssetTypeService extends AbstractTypeService<Asset, AssetType, Asse
 
     @Override
     protected Specification<AssetType> createSpecFromDto(AssetTypeDto assetTypeDto) {
-        throw new IllegalArgumentException("Not implemented");
+        String name = assetTypeDto.getName();
+        boolean isMoveable = assetTypeDto.getIsMoveable();
+        Specification<AssetType> specName = SpecificationUtils.createSpecification(root -> root.get("name"), name);
+        Specification<AssetType> specMoveable = SpecificationUtils.createSpecification(root -> root.get("isMoveable"), isMoveable);
+        return specName.and(specMoveable);
     }
 }

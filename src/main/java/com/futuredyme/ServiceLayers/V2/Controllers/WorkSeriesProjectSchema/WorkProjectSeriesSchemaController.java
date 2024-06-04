@@ -11,8 +11,6 @@ import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudController;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForCollections;
 import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,8 +25,6 @@ public class WorkProjectSeriesSchemaController extends AbstractCrudControllerFor
         WorkTaskType,
         Long,
         DeliveryAllocationDto> {
-
-    private static final Logger logger = LoggerFactory.getLogger(WorkProjectSeriesSchemaController.class);
     public static final String WORK_PROJECT_SERIES_SCHEMA_URL = ApiV2.API_V_2 + "/workProjectSeriesSchemas";
 
     private final WorkProjectSeriesSchemaService workProjectSeriesSchemaService;
@@ -37,10 +33,7 @@ public class WorkProjectSeriesSchemaController extends AbstractCrudControllerFor
         this.workProjectSeriesSchemaService = workProjectSeriesSchemaService;
     }
 
-    @Override
-    protected Logger getLogger() {
-        return logger;
-    }
+
 
     @Override
     protected CollectionBatchService<WorkProjectSeriesSchema, DeliveryAllocation, WorkTaskType, Long, WorkProjectSeriesSchemaDto, DeliveryAllocationDto> getCollectionBatchService() {
@@ -51,7 +44,8 @@ public class WorkProjectSeriesSchemaController extends AbstractCrudControllerFor
     public ResponseEntity<?> getWorkProjectSeriesSchemaByWorkTypeIdList(@RequestParam List<Long> id) {
         return AbstractCrudController.
                 processResponseWithNotFoundSadPath(
-                () -> ResponseEntity.ok(workProjectSeriesSchemaService.getWorkProjectSeriesSchemasByWorkTaskTypeIdList(id))
+                () -> ResponseEntity.ok(workProjectSeriesSchemaService.getWorkProjectSeriesSchemasByWorkTaskTypeIdList(id)),
+                        getLogger()
         );
     }
 

@@ -1,6 +1,8 @@
-package com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation;
+package com.futuredyme.Dto.Generic.Primary;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation.InteractionBasedValidation;
+import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -8,6 +10,7 @@ import java.util.Objects;
 /**
  * DTO for {@link InteractionBasedValidation}
  */
+@GenerateZodSchema
 public class InteractionBasedValidationDto implements Serializable, DtoWrapper<InteractionBasedValidation, InteractionBasedValidationDto, Long> {
     private final String name;
     private final Long id;

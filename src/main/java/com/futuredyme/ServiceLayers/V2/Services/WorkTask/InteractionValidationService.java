@@ -2,9 +2,11 @@ package com.futuredyme.ServiceLayers.V2.Services.WorkTask;
 
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation.InteractionBasedValidation;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation.InteractionBasedValidationDto;
+import com.futuredyme.Dto.Generic.Primary.InteractionBasedValidationDto;
 import com.futuredyme.ServiceLayers.Repositories.InteractionBasedValidationRepository;
+import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
@@ -23,6 +25,12 @@ public class InteractionValidationService extends AbstractBaseService<Interactio
     @Override
     protected Function<InteractionBasedValidationDto, InteractionBasedValidation> getEntityCreationFunction() {
         return interactionBasedValidationDto -> new InteractionBasedValidation(interactionBasedValidationDto.getName());
+    }
+
+    @Override
+    protected Specification<InteractionBasedValidation> createSpecFromDto(InteractionBasedValidationDto interactionBasedValidationDto) {
+        String name = interactionBasedValidationDto.getName();
+        return SpecificationUtils.createSpecification(interactionBasedValidationRoot -> interactionBasedValidationRoot.get("name"), name);
     }
 
     @Override

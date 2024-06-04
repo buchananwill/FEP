@@ -3,9 +3,9 @@ package com.futuredyme.ServiceLayers.V2.Services.Asset;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Physical.Asset.Asset;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
-import com.futuredyme.Entities.Roles.Asset.AssetRoleDto;
+import com.futuredyme.Dto.Generic.Secondary.AssetRoleDto;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
-import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeDto;
+import com.futuredyme.Dto.Generic.Types.AssetRoleTypeDto;
 import com.futuredyme.Sandbox.GeneratorsV2.AssetRoleGenerator;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
@@ -76,15 +76,15 @@ public class AssetRoleService extends AbstractBaseWithTypeService<AssetRole, Ass
     }
 
     @Transactional
-    public List<AssetRole> generateAssetRoles(Integer howMany, Long knowledgeDomainId, String providerRoleTypeName, Boolean isMoveable) {
-        return assetRoleGenerator.generateRoles(howMany, knowledgeDomainId, providerRoleTypeName, isMoveable);
+    public List<AssetRole> generateAssetRoles(Integer howMany, Long knowledgeDomainId, String providerRoleTypeName, Boolean isMoveable, String assetTypeName) {
+        return assetRoleGenerator.generateRoles(howMany, knowledgeDomainId, providerRoleTypeName, isMoveable, assetTypeName);
     }
 
     @Transactional
-    public Map<Long, List<AssetRoleDto>> generateAssetRolesFromKnowledgeDomainMap(Map<Long, Integer> knowledgeDomainMap, String providerRoleTypeName, Boolean isMoveable) {
+    public Map<Long, List<AssetRoleDto>> generateAssetRolesFromKnowledgeDomainMap(Map<Long, Integer> knowledgeDomainMap, String assetRoleTypeName, Boolean isMoveable, String assetTypeName) {
         return knowledgeDomainMap.entrySet().stream().collect(Collectors.toMap(
                 Map.Entry::getKey,
-                entry -> generateAssetRoles(entry.getValue(), entry.getKey(), providerRoleTypeName, isMoveable).stream().map(AssetRole::convertToDto).toList()
+                entry -> generateAssetRoles(entry.getValue(), entry.getKey(), assetRoleTypeName, isMoveable, assetTypeName).stream().map(AssetRole::convertToDto).toList()
         ));
     }
 }

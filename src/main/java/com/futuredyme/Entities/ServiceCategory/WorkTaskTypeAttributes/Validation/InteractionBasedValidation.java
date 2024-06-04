@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation;
 
+import com.futuredyme.Dto.Generic.Primary.InteractionBasedValidationDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;

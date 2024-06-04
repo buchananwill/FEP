@@ -11,7 +11,6 @@ import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -37,34 +36,31 @@ public abstract class AbstractCrudControllerWithType<
     // GET a single type by ID
     @GetMapping("/types/{id}")
     public ResponseEntity<DtoForType> getEntityType(@PathVariable Long id) {
-        try {
-            return ResponseEntity.ok(getTypeService().getDtoById(id));
-        } catch (Exception e) {
-            return ResponseEntity.notFound().build();
-        }
+        return processResponseWithNotFoundSadPath(() -> ResponseEntity.ok(getTypeService().getDtoById(id)), getLogger());
     }
 
     // GET all, no pagination.
     @GetMapping("/types/listAll")
     public ResponseEntity<List<DtoForType>> getAllTypes() {
-        return processResponseWithNotFoundSadPath(
-                () -> ResponseEntity.ok(getTypeService().getDtoList())
-        );
-
+        return processResponseWithNotFoundSadPath(() -> ResponseEntity.ok(getTypeService().getDtoList()), getLogger());
     }
 
     // POST a new type
     @PostMapping("/types/create")
     public ResponseEntity<DtoForType> createEntityType(@RequestBody DtoForType entityTypeDto) {
-        DtoForType entityTypeDtoResponse = getTypeService().createEntity(entityTypeDto);
-        return ResponseEntity.ok(entityTypeDtoResponse);
+        return processResponseWithErrorHandling(() -> {
+            DtoForType responseDto = getTypeService().createEntity(entityTypeDto);
+            return ResponseEntity.ok(responseDto);
+        }, getConflictResponseEntityFunction(getLogger()));
     }
 
     // PUT update an existing type
     @PutMapping("/types/{id}")
     public ResponseEntity<DtoForType> updateEntityType(@PathVariable Long id, @RequestBody DtoForType dto) {
+        return processResponseWithDefaultErrorHandling(() -> {
         DtoForType updatedEntityType = getTypeService().putEntity(id, dto);
         return ResponseEntity.ok(updatedEntityType);
+        }, getLogger());
     }
 
     // DELETE a type
