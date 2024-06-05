@@ -1,14 +1,11 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
-import com.futuredyme.Entities.Time.Cycle;
-import com.futuredyme.Entities.Time.CycleSubspan;
-import com.futuredyme.Entities.Time.CycleSubspanGroup;
-import com.futuredyme.Entities.Time.TimeSpan;
-import com.futuredyme.Sandbox.CycleModelGenerator;
+import com.futuredyme.Entities.Time.*;
 import com.futuredyme.ServiceLayers.Repositories.CycleRepository;
 import com.futuredyme.ServiceLayers.Repositories.CycleSubspanGroupRepository;
 import com.futuredyme.ServiceLayers.Repositories.CycleSubspanRepository;
 import com.futuredyme.ServiceLayers.Repositories.TimeSpanRepository;
+import com.futuredyme.Sandbox.GeneratorsV2.CycleSubspanGroupGenerator;
 import org.hibernate.SessionFactory;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
@@ -17,13 +14,13 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.*;
-import java.util.function.Function;
-import java.util.stream.IntStream;
 
 @Component
 @Profile("init-judd")
 public class JuddTimetableConstants {
 
+    public static final int JUDD_CYCLE_LENGTH_IN_WEEKS = 2;
+    public static final int JUDD_MAX_GROUP_SIZE = 2;
     private final SessionFactory sessionFactory;
 
     private final TimeSpanRepository timeSpanRepository;
@@ -51,7 +48,7 @@ public class JuddTimetableConstants {
         cycleRepository.save(cycle);
         timeSpanRepository.saveAll(timeSpanList);
         cycleSubspanRepository.saveAll(cycleSubspanList);
-        validCycleSubspanGroups.forEach(CycleSubspanGroup::prePersist);
+        validCycleSubspanGroups.forEach(CycleSubspanGroup::onJoinsChange);
         cycleSubspanGroupRepository.saveAllAndFlush(validCycleSubspanGroups);
 
     }
@@ -173,7 +170,8 @@ public class JuddTimetableConstants {
     public Cycle buildTimetable() {
         Map<LocalTime, TimeSpan> timeDivisionMap = new HashMap<>();
 
-        Cycle juddCycle = new Cycle(2);
+        Cycle juddCycle = new Cycle(JUDD_CYCLE_LENGTH_IN_WEEKS);
+        juddCycle.setMaxGroupSize(JUDD_MAX_GROUP_SIZE);
         for (int week = 0; week < juddCycle.getCycleLengthInWeeks(); week++) {
             for (int dayValue = 0; dayValue < getSchoolDays().length; dayValue++) {
                 DayOfWeek day = getSchoolDays()[dayValue];
@@ -202,24 +200,12 @@ public class JuddTimetableConstants {
             }
         }
 
-        juddCycle.addValidSubspanGroupSize(1);
-        juddCycle.addValidSubspanGroupSize(2);
-
         Set<LocalTime> exceptionTimes = Set.of(
                 LocalTime.of(9, 40),
                 LocalTime.of(10, 25)
         );
 
-        Function<List<CycleSubspan>, Boolean> continuousLessonCalculator = CycleModelGenerator.getContinuousLessonCalculator(juddCycle, exceptionTimes);
-
-
-        List<CycleSubspanGroup> validCycleSubspanGroups = juddCycle.getValidCycleSubspanGroupSizes().stream()
-                .flatMap(size -> IntStream.range(0, juddCycle.getCycleSubSpans().size() - size + 1)
-                        .mapToObj(i -> juddCycle.getCycleSubSpans().subList(i, i + size))
-                        .filter(continuousLessonCalculator::apply)
-                        .map(CycleSubspanGroup::new))
-                .toList();
-
+        CycleSubspanGroupGenerator.generateContiguousCycleSubspanGroups(juddCycle, exceptionTimes);
 
 
         juddCycle.setCycleStartDay(DayOfWeek.MONDAY);

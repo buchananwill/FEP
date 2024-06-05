@@ -110,7 +110,7 @@ public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>, ItemEntit
         this.cycleSubspanGroup = cycleSubspanGroup;
         cycleSubspanGroup.getCycleSubspanJoins().add(this);
         cycleSubspan.getCycleSubspanJoins().add(this);
-        cycleSubspanGroup.prePersist();
+        cycleSubspanGroup.onJoinsChange();
     }
 
     public Integer getJoinOrdinal() {
@@ -150,10 +150,6 @@ public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>, ItemEntit
 
     public CycleSubspanGroup getCycleSubspanGroup() {
         return cycleSubspanGroup;
-    }
-
-    protected void setCycleSubspanGroup(CycleSubspanGroup cycleSubspanGroup) {
-        this.cycleSubspanGroup = cycleSubspanGroup;
     }
 
     public CycleSubspan getCycleSubspan() {

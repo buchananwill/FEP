@@ -7,7 +7,6 @@ import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
 import java.time.DayOfWeek;
-import java.time.Duration;
 import java.time.LocalTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -52,14 +51,6 @@ public class CycleSubspanGroup implements
 
     /** For <strong>Hibernate</strong> */
     public CycleSubspanGroup() {
-    }
-
-    public Duration getTotalDuration() {
-        Duration totalDuration = Duration.ofSeconds(0);
-        for (CycleSubspanJoin cycleSubspanJoin : this.cycleSubspanJoins) {
-            totalDuration = totalDuration.plus(cycleSubspanJoin.getCycleSubspan().getDuration());
-        }
-        return totalDuration;
     }
 
     public LocalTime getStartTime() {
@@ -123,7 +114,7 @@ public class CycleSubspanGroup implements
 
     @Override
     public String toString() {
-        return "Lesson{" + "timetablePeriods=" + cycleSubspanJoins + ", length=" + getSize() + '}';
+        return "Lesson{" + "timetablePeriods=" + cycleSubspanJoins + ", size=" + getSize() + '}';
     }
 
     public Integer getSize() {
@@ -135,8 +126,8 @@ public class CycleSubspanGroup implements
         this.size = size;
     }
 
-    @PrePersist
-    public void prePersist() {
+
+    public void onJoinsChange() {
         List<CycleSubspanJoin> list = cycleSubspanJoins.stream().sorted().toList();
         for (int i = 0; i < list.size(); i++) {
             list.get(i).setJoinOrdinal(i+1);

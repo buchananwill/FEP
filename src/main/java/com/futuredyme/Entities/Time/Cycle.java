@@ -63,8 +63,6 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
     private DayOfWeek cycleDayZero;
     @Column(name = "max_group_size", nullable = false)
     private Integer maxGroupSize = 2;
-    @Transient
-    private Set<Integer> validCycleSubspanGroupSizes = new HashSet<>();
 
     public Cycle(int cycleLengthInWeeks) {
         setCycleLengthInWeeks(cycleLengthInWeeks);
@@ -105,10 +103,6 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
         this.id = id;
     }
 
-    public void addValidSubspanGroupSize(int validLessonTimeSize) {
-        validCycleSubspanGroupSizes.add(validLessonTimeSize);
-    }
-
     @Override
     public List<CycleSubspan> getCycleSubSpans() {
         return cycleSubspans;
@@ -141,12 +135,15 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
     }
 
     public Set<Integer> getValidCycleSubspanGroupSizes() {
-        return new HashSet<>(validCycleSubspanGroupSizes);
+        Set<Integer> sizesSet = new HashSet<>();
+        for (int i = 1 ; i <= maxGroupSize; i++) {
+            sizesSet.add(i);
+        }
+        return sizesSet;
     }
 
     @Override
     public List<CycleSubspanGroup> getValidCycleSubspanGroups() {
-//        TreeSet<CycleSubspanGroup> cycleSubspanGroups = new TreeSet<>(treeOrderComparator);
         List<CycleSubspanGroup> cycleSubspanGroups = new ArrayList<>();
         for (CycleSubspan cycleSubspan : cycleSubspans) {
             List<CycleSubspanJoin> cycleSubspanJoins = cycleSubspan.getCycleSubspanJoins();

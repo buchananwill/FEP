@@ -23,7 +23,7 @@ public class CycleSubspanGroupEditDto implements Serializable, LongIdentifiable 
     @NotNull
     private final TimeSpanDto timeSpanDto;
     private final Long parentCycleId;
-    private final String description;
+    private final String name;
     @NotNull
     private final Integer zeroIndexedCycleDay;
 
@@ -33,11 +33,11 @@ public class CycleSubspanGroupEditDto implements Serializable, LongIdentifiable 
     private final Integer maxGroupSize;
 
     @JsonCreator
-    public CycleSubspanGroupEditDto(Long id, TimeSpanDto timeSpanDto, Long parentCycleId, String description, Integer zeroIndexedCycleDay, @Nullable List<Integer> sizesStartingAtCycleSubspanId, Integer maxGroupSize) {
+    public CycleSubspanGroupEditDto(Long id, TimeSpanDto timeSpanDto, Long parentCycleId, String name, Integer zeroIndexedCycleDay, @Nullable List<Integer> sizesStartingAtCycleSubspanId, Integer maxGroupSize) {
         this.id = id;
         this.timeSpanDto = timeSpanDto;
         this.parentCycleId = parentCycleId;
-        this.description = description;
+        this.name = name;
         this.zeroIndexedCycleDay = zeroIndexedCycleDay;
         this.sizesStartingAtCycleSubspanId = sizesStartingAtCycleSubspanId == null ? new ArrayList<>() : sizesStartingAtCycleSubspanId;
         this.maxGroupSize = maxGroupSize;
@@ -46,7 +46,7 @@ public class CycleSubspanGroupEditDto implements Serializable, LongIdentifiable 
         id = cycleSubspanDto.getId();
         timeSpanDto = cycleSubspanDto.getTimeSpanDto();
         parentCycleId = cycleSubspanDto.getParentCycleId();
-        description = cycleSubspanDto.getName();
+        name = cycleSubspanDto.getName();
         zeroIndexedCycleDay = cycleSubspanDto.getZeroIndexedCycleDay();
         this.sizesStartingAtCycleSubspanId = sizesStartingAtCycleSubspanId;
         this.maxGroupSize = maxGroupSize;
@@ -65,8 +65,8 @@ public class CycleSubspanGroupEditDto implements Serializable, LongIdentifiable 
         return parentCycleId;
     }
 
-    public String getDescription() {
-        return description;
+    public String getName() {
+        return name;
     }
 
     public Integer getZeroIndexedCycleDay() {
@@ -75,7 +75,7 @@ public class CycleSubspanGroupEditDto implements Serializable, LongIdentifiable 
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, timeSpanDto, parentCycleId, description, zeroIndexedCycleDay);
+        return Objects.hash(id, timeSpanDto, parentCycleId, name, zeroIndexedCycleDay);
     }
 
     @Override
@@ -86,7 +86,7 @@ public class CycleSubspanGroupEditDto implements Serializable, LongIdentifiable 
         return Objects.equals(this.id, entity.id) &&
                 Objects.equals(this.timeSpanDto, entity.timeSpanDto) &&
                 Objects.equals(this.parentCycleId, entity.parentCycleId) &&
-                Objects.equals(this.description, entity.description) &&
+                Objects.equals(this.name, entity.name) &&
                 Objects.equals(this.zeroIndexedCycleDay, entity.zeroIndexedCycleDay);
     }
 
@@ -96,7 +96,7 @@ public class CycleSubspanGroupEditDto implements Serializable, LongIdentifiable 
                 "id = " + id + ", " +
                 "timeSpan = " + timeSpanDto + ", " +
                 "parentCycleId = " + parentCycleId + ", " +
-                "description = " + description + ", " +
+                "description = " + name + ", " +
                 "zeroIndexedCycleDay = " + zeroIndexedCycleDay + ")";
     }
 
