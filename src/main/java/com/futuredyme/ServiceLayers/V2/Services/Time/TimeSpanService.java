@@ -57,7 +57,7 @@ public class TimeSpanService extends AbstractTypeService<CycleSubspan, TimeSpan,
     @Override
     public TimeSpan getOrCreateEntity(TimeSpanDto dto) {
         // Try to find by ID first
-        Optional<TimeSpan> existingTypeById = getRepository().findById(dto.getId());
+        Optional<TimeSpan> existingTypeById = Optional.ofNullable(dto.getId()).flatMap(id -> getRepository().findById(id));
         if (existingTypeById.isPresent()) {
             return existingTypeById.get();
         }

@@ -1,9 +1,11 @@
 package com.futuredyme.ServiceLayers.V2.Services.Time;
 
 import com.futuredyme.Dto.Generic.Tertiary.TimeSpanDto;
+import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
 import com.futuredyme.Entities.Time.TimeSpan;
+import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchWithTypeService;
@@ -12,6 +14,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -41,6 +44,17 @@ public class CycleSubspanBatchService extends AbstractBatchWithTypeService<Cycle
             return createEntityWithTypeAndDtoFunction.apply(orCreateEntity, cycleSubspanDto);
         }).toList();
         return cycleSubspanService.getRepository().saveAll(list);
+    }
+
+    @Override
+    protected @NotNull List<CycleSubspan> updateEntities(List<CycleSubspanDto> cycleSubspanDtos) {
+        List<CycleSubspan> cycleSubspans = super.updateEntities(cycleSubspanDtos);
+        PatchFromDto<CycleSubspan, CycleSubspanDto> puttingFunction = cycleSubspanService.getPuttingFunction();
+        Map<Long, CycleSubspanDto> longCycleSubspanDtoMap = MappingFunctions.mapIdsToEntities(cycleSubspanDtos);
+        Map<Long, CycleSubspan> longCycleSubspanMap = MappingFunctions.mapIdsToEntities(cycleSubspans);
+        Map<CycleSubspan, CycleSubspanDto> cycleSubspanCycleSubspanDtoMap = MappingFunctions.joinMapsOnCommonKey(longCycleSubspanMap, longCycleSubspanDtoMap);
+        cycleSubspanCycleSubspanDtoMap.forEach(puttingFunction::apply);
+        return cycleSubspanCycleSubspanDtoMap.keySet().stream().toList();
     }
 
     @Override

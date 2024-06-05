@@ -190,6 +190,10 @@ public class CycleSubspan implements
 
     @Override
     public void setType(TimeSpan type) {
-        // BLANK AS CYCLE_SUBSPANS ARE CONSIDERED BOUND TO THEIR TIMESPAN
+        if (this.timeSpan != null) {
+            this.timeSpan.getCycleSubspans().remove(this);
+        }
+        this.timeSpan = type;
+        type.getCycleSubspans().add(this);
     }
 }

@@ -98,7 +98,15 @@ public class CycleSubspanService extends AbstractBaseWithTypeService<
     @Override
     protected PatchFromDto<CycleSubspan, CycleSubspanDto> getPuttingFunction() {
         return  ((cycleSubspan, cycleSubspanDto) -> {
-            cycleSubspan.setName(cycleSubspanDto.getName());
+            if (!cycleSubspan.getName().equals(cycleSubspanDto.getName())) {
+                cycleSubspan.setName(cycleSubspanDto.getName());
+            }
+            TimeSpanDto timeSpanDto = cycleSubspanDto.getTimeSpanDto();
+            Boolean timeSpanEquals = Optional.ofNullable(cycleSubspan.getTimeSpan()).map(TimeSpan::convertToDto).map(dto -> dto.equals(timeSpanDto)).orElse(false);
+            if (timeSpanDto != null && !timeSpanEquals) {
+                TimeSpan replacementTimespan = timeSpanService.getOrCreateEntity(timeSpanDto);
+                cycleSubspan.setType(replacementTimespan);
+            }
             return cycleSubspan;
         });
     }
