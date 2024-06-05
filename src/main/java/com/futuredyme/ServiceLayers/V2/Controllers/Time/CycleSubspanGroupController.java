@@ -1,10 +1,10 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Time;
 
 import com.futuredyme.Dto.Generic.Primary.CycleSubspanGroupDto;
+import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanGroupEditDto;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanJoinDto;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
-import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanGroupEditDto;
 import com.futuredyme.Entities.Time.CycleSubspanJoin;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForCollections;
@@ -47,5 +47,13 @@ public class CycleSubspanGroupController extends AbstractCrudControllerForCollec
     @PutMapping("/cycleSubspanGroupEditList")
     public ResponseEntity<List<CycleSubspanGroupEditDto>> putCycleSubspanGroupEditList(@RequestBody List<CycleSubspanGroupEditDto> dtoList) {
         return processResponseWithDefaultErrorHandling(() -> ResponseEntity.ok(cycleSubspanGroupService.putGroupEditList(dtoList)), getLogger());
+    }
+
+    @PostMapping("/generateByContiguous/{cycleId}")
+    public ResponseEntity<List<CycleSubspanGroupDto>> generateByContiguous(@PathVariable Long cycleId) {
+        return processResponseWithDefaultErrorHandling(
+                () -> ResponseEntity.ok(cycleSubspanGroupService.generateDefaultContiguousCycleSubspanGroups(cycleId)),
+                getLogger()
+        );
     }
 }

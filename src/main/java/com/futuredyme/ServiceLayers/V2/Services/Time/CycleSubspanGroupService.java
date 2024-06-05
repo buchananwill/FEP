@@ -2,16 +2,14 @@ package com.futuredyme.ServiceLayers.V2.Services.Time;
 
 import com.futuredyme.Dto.Generic.Primary.CycleSubspanGroupDto;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
+import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanGroupEditDto;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanJoinDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
-import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanGroupEditDto;
 import com.futuredyme.Entities.Time.CycleSubspanJoin;
-import com.futuredyme.ServiceLayers.Repositories.CycleSubspanGroupRepository;
-import com.futuredyme.ServiceLayers.Repositories.CycleSubspanJoinRepository;
-import com.futuredyme.ServiceLayers.Repositories.CycleSubspanRepository;
-import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
+import com.futuredyme.Sandbox.GeneratorsV2.CycleSubspanGroupGenerator;
+import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
 import org.jetbrains.annotations.NotNull;
@@ -35,10 +33,13 @@ public class CycleSubspanGroupService extends AbstractCollectionBatchService<Cyc
 
     private final CycleSubspanJoinRepository cycleSubspanJoinRepository;
 
-    public CycleSubspanGroupService(CycleSubspanGroupRepository cycleSubspanGroupRepository, CycleSubspanRepository cycleSubspanRepository, CycleSubspanJoinRepository cycleSubspanJoinRepository) {
+    private final CycleRepository cycleRepository;
+
+    public CycleSubspanGroupService(CycleSubspanGroupRepository cycleSubspanGroupRepository, CycleSubspanRepository cycleSubspanRepository, CycleSubspanJoinRepository cycleSubspanJoinRepository, CycleRepository cycleRepository) {
         this.cycleSubspanGroupRepository = cycleSubspanGroupRepository;
         this.cycleSubspanRepository = cycleSubspanRepository;
         this.cycleSubspanJoinRepository = cycleSubspanJoinRepository;
+        this.cycleRepository = cycleRepository;
     }
 
     @Override
@@ -202,4 +203,13 @@ public class CycleSubspanGroupService extends AbstractCollectionBatchService<Cyc
         // Use the get method to return the updated groups.
         return getGroupEditList(parentCycleId);
     }
+
+    @Transactional
+    public List<CycleSubspanGroupDto> generateDefaultContiguousCycleSubspanGroups(Long cycleId) {
+        return cycleRepository.findById(cycleId).map(cycle -> CycleSubspanGroupGenerator.generateContiguousCycleSubspanGroups(cycle, new HashSet<>())).map(list -> {
+            cycleSubspanGroupRepository.saveAllAndFlush(list);
+            return list.stream().map(CycleSubspanGroup::convertToDto).toList();
+        }).orElse(new ArrayList<>());
+    }
+
 }
