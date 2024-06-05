@@ -69,7 +69,7 @@ public class CycleSubspanService extends AbstractBaseWithTypeService<
     // Todo: move the timespan spec into the timespan service and add time-based criteria?
     @Override
     protected Specification<CycleSubspan> createSpecFromDto(CycleSubspanDto cycleSubspanDto) {
-        Function<Root<CycleSubspan>, Path<TimeSpan>> timespanPath = root -> root.get("timespan");
+        Function<Root<CycleSubspan>, Path<TimeSpan>> timespanPath = root -> root.get("timeSpan");
         Optional<TimeSpanDto> timeSpanDtoOptional = Optional.ofNullable(cycleSubspanDto.getTimeSpanDto());
         Optional<Specification<CycleSubspan>> timespanIdOrNull = timeSpanDtoOptional
                 .map(TimeSpanDto::getId)

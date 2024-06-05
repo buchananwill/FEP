@@ -23,7 +23,7 @@ public class CycleService extends AbstractBaseService<Cycle, CycleDto, Long> {
 
     @Override
     protected Function<CycleDto, Cycle> getEntityCreationFunction() {
-        return cycleDto -> new Cycle(cycleDto.getCycleLengthInDays(), cycleDto.getCycleDayZero());
+        return cycleDto -> new Cycle(cycleDto.getCycleLengthInWeeks(), cycleDto.getCycleDayZero());
     }
 
     @Override
