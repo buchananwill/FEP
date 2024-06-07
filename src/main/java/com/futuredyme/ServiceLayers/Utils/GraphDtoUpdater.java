@@ -128,9 +128,6 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W,
             sourceNonNull.getClosureManager().attachToParent(targetNonNull);
         }
 
-
-
-        N organizationRoot = allNodes.stream().sorted(Comparator.comparingInt(n -> n.getClosuresAsChild().size())).toList().get(0);
         nodeRepository.flush();
         GraphDtoBuilder<N,C,W> graphDtoBuilder = new GraphDtoBuilder<>();
         return graphDtoBuilder.getExhaustiveGraphDto(allNodes);
