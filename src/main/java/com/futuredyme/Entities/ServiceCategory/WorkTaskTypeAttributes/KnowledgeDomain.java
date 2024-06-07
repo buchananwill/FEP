@@ -4,8 +4,8 @@ import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
-import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
 
@@ -55,14 +55,6 @@ public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<Knowle
     }
 
     protected KnowledgeDomain() {
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long subjectId) {
-        this.id = subjectId;
     }
 
     @Override
@@ -125,8 +117,15 @@ public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<Knowle
                 getId(),
                 getServiceCategory().getId(),
                 getServiceCategory().getKnowledgeDomainDescriptor(),
-                getName(),
-                getWorkTaskTypes().size()
+                getName()
         );
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long subjectId) {
+        this.id = subjectId;
     }
 }

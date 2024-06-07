@@ -24,14 +24,14 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W,
 
         private final JpaRepository<N, Long> nodeRepository;
 
-        private final Function<List<W>, Map<W, N>> unPersistedDtoListToNewEntityMap;
+        private final Function<List<W>, Map<W, N>> unPersistedDtoListToNewEntityMappper;
 
         private final Function<List<W>, List<N>> updateDtoListToExistingEntityList;
 
-    public GraphDtoUpdater(JpaRepository<C, Long> closureRepository, JpaRepository<N, Long> nodeRepository, Function<List<W>, Map<W, N>> unPersistedDtoListToNewEntityMap, Function<List<W>, List<N>> updateDtoListToExistingEntityList) {
+    public GraphDtoUpdater(JpaRepository<C, Long> closureRepository, JpaRepository<N, Long> nodeRepository, Function<List<W>, Map<W, N>> unPersistedDtoListToNewEntityMappper, Function<List<W>, List<N>> updateDtoListToExistingEntityList) {
         this.closureRepository = closureRepository;
         this.nodeRepository = nodeRepository;
-        this.unPersistedDtoListToNewEntityMap = unPersistedDtoListToNewEntityMap;
+        this.unPersistedDtoListToNewEntityMappper = unPersistedDtoListToNewEntityMappper;
         this.updateDtoListToExistingEntityList = updateDtoListToExistingEntityList;
     }
 
@@ -112,7 +112,7 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W,
 
         // Create the new nodes.
         List<W> unPersistedNodes = partitionByIsNotTransient.get(false);
-        Map<W, N> newNodesMap = unPersistedDtoListToNewEntityMap.apply(unPersistedNodes);
+        Map<W, N> newNodesMap = unPersistedDtoListToNewEntityMappper.apply(unPersistedNodes);
         nodeRepository.saveAll(newNodesMap.values());
 
         Map<Long, N> existingNodesMap = MappingFunctions.mapIdsToEntities(updatedNodes);

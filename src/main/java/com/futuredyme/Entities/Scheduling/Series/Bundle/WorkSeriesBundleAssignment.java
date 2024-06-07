@@ -6,6 +6,7 @@ import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import jakarta.persistence.*;
+import org.jetbrains.annotations.Nullable;
 
 @Entity
 @Table(name = "work_series_bundle_assignment")
@@ -31,11 +32,11 @@ public class WorkSeriesBundleAssignment implements IntersectionEntityRead<Organi
         this.workSeriesSchemaBundle = workSeriesSchemaBundle;
     }
 
-    public WorkSeriesBundleAssignment(Organization organization, WorkSeriesSchemaBundle workSeriesSchemaBundle) {
+    public WorkSeriesBundleAssignment(Organization organization, @Nullable WorkSeriesSchemaBundle workSeriesSchemaBundle) {
         this.organization = organization;
         this.workSeriesSchemaBundle = workSeriesSchemaBundle;
         organization.setWorkSeriesBundleAssignment(this);
-        workSeriesSchemaBundle.getWorkSeriesBundleAssignments().add(this);
+        if (workSeriesSchemaBundle != null) workSeriesSchemaBundle.getWorkSeriesBundleAssignments().add(this);
     }
 
     protected WorkSeriesBundleAssignment() {

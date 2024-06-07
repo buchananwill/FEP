@@ -41,7 +41,7 @@ public class WorkProjectSeriesSchemaController extends AbstractCrudControllerFor
     }
 
     @GetMapping("/listByWorkTaskTypeId")
-    public ResponseEntity<?> getWorkProjectSeriesSchemaByWorkTypeIdList(@RequestParam List<Long> id) {
+    public ResponseEntity<List<WorkProjectSeriesSchemaDto>> getWorkProjectSeriesSchemaByWorkTypeIdList(@RequestParam List<Long> id) {
         return AbstractCrudController.
                 processResponseWithNotFoundSadPath(
                 () -> ResponseEntity.ok(workProjectSeriesSchemaService.getWorkProjectSeriesSchemasByWorkTaskTypeIdList(id)),
@@ -50,7 +50,7 @@ public class WorkProjectSeriesSchemaController extends AbstractCrudControllerFor
     }
 
     @PostMapping("/createFromSchoolYearPlans")
-    public ResponseEntity<?> createFromSchoolYearPlans(@RequestBody SchoolYearPlanInitDto schoolYearPlans) {
+    public ResponseEntity<List<WorkProjectSeriesSchemaDto>> createFromSchoolYearPlans(@RequestBody SchoolYearPlanInitDto schoolYearPlans) {
         return ResponseEntity.ok(workProjectSeriesSchemaService.createFromSchoolYearPlans(schoolYearPlans));
     }
 

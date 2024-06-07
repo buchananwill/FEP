@@ -61,10 +61,8 @@ public class ServiceCategoryService extends AbstractBaseService<ServiceCategory,
 
     @Override
     protected Specification<ServiceCategory> createSpecFromDto(ServiceCategoryDto serviceCategoryDto) {
-        Long id = serviceCategoryDto.getId();
+
         String name = serviceCategoryDto.getName();
-        Specification<ServiceCategory> specId = SpecificationUtils.createSpecification(ID_PATH_FUNCTION, id);
-        Specification<ServiceCategory> specName = SpecificationUtils.createSpecification(root -> root.get("name"), name);
-        return specId.and(specName);
+        return (SpecificationUtils.createSpecification(root -> root.get("name"), name));
     }
 }

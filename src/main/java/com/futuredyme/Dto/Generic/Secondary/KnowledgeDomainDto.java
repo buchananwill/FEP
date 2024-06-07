@@ -17,14 +17,11 @@ public class KnowledgeDomainDto implements Serializable, DtoWrapper<KnowledgeDom
     private final String knowledgeDomainDescriptor;
     private final String name;
 
-    private final int workTaskTypeCount;
-
-    public KnowledgeDomainDto(Long id, Long serviceCategoryId, String serviceCategoryKnowledgeDomainDescriptor, String name, int workTaskTypeCount) {
+    public KnowledgeDomainDto(Long id, Long serviceCategoryId, String serviceCategoryKnowledgeDomainDescriptor, String name) {
         this.id = id;
         this.serviceCategoryId = serviceCategoryId;
         this.knowledgeDomainDescriptor = serviceCategoryKnowledgeDomainDescriptor;
         this.name = name;
-        this.workTaskTypeCount = workTaskTypeCount;
     }
 
     public Long getId() {
@@ -73,12 +70,8 @@ public class KnowledgeDomainDto implements Serializable, DtoWrapper<KnowledgeDom
                 knowledgeDomain.getId(),
                 knowledgeDomain.getServiceCategory().getId(),
                 knowledgeDomain.getServiceCategory().getKnowledgeDomainDescriptor(),
-                knowledgeDomain.getName(),
-                knowledgeDomain.getWorkTaskTypes().size());
-    }
-
-    public int getWorkTaskTypeCount() {
-        return workTaskTypeCount;
+                knowledgeDomain.getName()
+        );
     }
 
     @Override

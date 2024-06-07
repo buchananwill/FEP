@@ -6,6 +6,8 @@ import com.futuredyme.Dto.Generic.Utility.StringLongTuple;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
+import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
+import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkSeriesSchemaBundleRepository;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
@@ -17,6 +19,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
@@ -41,12 +44,12 @@ public class OrganizationService extends AbstractBaseWithTypeService<
     }
 
     @Override
-    protected JpaSpecificationExecutor<Organization> getSpecificationExecutor() {
+    public JpaRepository<Organization, Long> getRepository() {
         return organizationRepository;
     }
 
     @Override
-    public JpaRepository<Organization, Long> getRepository() {
+    protected JpaSpecificationExecutor<Organization> getSpecificationExecutor() {
         return organizationRepository;
     }
 
@@ -57,7 +60,17 @@ public class OrganizationService extends AbstractBaseWithTypeService<
 
     @Override
     protected BiFunction<OrganizationType, OrganizationDto, Organization> getCreateEntityWithTypeAndDtoFunction() {
-        return (type, dto) -> new Organization(dto.getName(), type);
+        return (type, dto) -> {
+            Organization organization = new Organization(dto.getName(), type);
+            // If present, the assignment entity must be instantiated even if the assignment itself is null.
+            Optional.ofNullable(dto.getWorkSeriesBundleAssignment())
+                    .ifPresent(assignmentDto -> {
+                        WorkSeriesSchemaBundle workSeriesSchemaBundle = Optional.ofNullable(assignmentDto.getWorkSeriesSchemaBundleId())
+                                .flatMap(workSeriesSchemaBundleRepository::findById).orElse(null);
+                        new WorkSeriesBundleAssignment(organization, workSeriesSchemaBundle);
+                    });
+            return organization;
+        };
     }
 
     @Override
@@ -69,6 +82,7 @@ public class OrganizationService extends AbstractBaseWithTypeService<
     protected PatchFromDto<Organization, OrganizationDto> getPatchWithoutType() {
         return (organization, organizationDto) -> {
             organization.setName(organizationDto.getName());
+            updateAssignment(organization, organizationDto);
             return organization;
         };
 
@@ -82,15 +96,24 @@ public class OrganizationService extends AbstractBaseWithTypeService<
             organization.setName(organizationDto.getName());
             organization.setType(organizationType);
 
-            // The WorkSeriesBundleAssignmentDto is now nested, so the updating must be handled here if present.
-            Optional.ofNullable(organizationDto.getWorkSeriesBundleAssignment()).ifPresent(
-                    workSeriesBundleAssignmentDto -> {
-                        StringLongTuple bundleIdOrganizationIdTuple = new StringLongTuple(workSeriesBundleAssignmentDto.getWorkSeriesSchemaBundleId().toString(), organization.getId());
-                        workSeriesBundleAssignmentService.postAssignments(List.of(bundleIdOrganizationIdTuple));
-                    }
-            );
+            updateAssignment(organization, organizationDto);
             return organization;
         };
+    }
+
+    private void updateAssignment(Organization organization, OrganizationDto organizationDto) {
+        // The WorkSeriesBundleAssignmentDto is now nested, so the updating must be handled here if present.
+        Optional.ofNullable(organizationDto.getWorkSeriesBundleAssignment()).ifPresent(
+                workSeriesBundleAssignmentDto -> {
+                    Optional<String> s = Optional.ofNullable(workSeriesBundleAssignmentDto.getWorkSeriesSchemaBundleId()).map(UUID::toString);
+                    if (s.isPresent()) {
+                        StringLongTuple bundleIdOrganizationIdTuple = new StringLongTuple(s.get(), organization.getId());
+                        workSeriesBundleAssignmentService.postAssignments(List.of(bundleIdOrganizationIdTuple));
+                    } else {
+                        organization.getWorkSeriesBundleAssignment().setSeriesSchemaBundle(null);
+                    }
+                }
+        );
     }
 
 
