@@ -34,6 +34,7 @@ import com.futuredyme.Sandbox.Utils;
 import com.futuredyme.ServiceLayers.Hibernate.Find;
 import com.futuredyme.ServiceLayers.Utils.GraphDtoUpdater;
 import com.futuredyme.ServiceLayers.V1.Services.StudentService;
+import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User.UserRoleService;
 import org.hibernate.HibernateException;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -64,6 +65,8 @@ public class StudentGenerator {
     * */
 
     private final PersonGenerator personGenerator;
+
+    private final UserRoleService userRoleService;
 
     private static final Logger logger = LoggerFactory.getLogger(StudentGenerator.class);
     private static final String optionsFilePath = System.getenv("OPTIONS_FILE_PATH");
@@ -97,11 +100,14 @@ public class StudentGenerator {
 
     private UserRoleType studentUserRoleType;
 
-    public StudentGenerator(PersonGenerator personGenerator, SessionFactory sessionFactory) {
+    public StudentGenerator(PersonGenerator personGenerator, UserRoleService userRoleService, SessionFactory sessionFactory) {
         this.personGenerator = personGenerator;
+        this.userRoleService = userRoleService;
 
         this.sessionFactory = sessionFactory;
     }
+
+
 
     public void run() {
         try (Session openSession = sessionFactory.openSession()) {
@@ -168,12 +174,6 @@ public class StudentGenerator {
             RandomElectiveSubjects randomElectiveSubjects = new RandomElectiveSubjects(juddCourses);
             persistEntityList(openSession, allStudents);
             persistEntityList(openSession, partyNodeList);
-            /*Map<UserPartyRole, List<ServiceProductCycleSchema>> year9Electives = Utils.randomiseElectives(new ArrayList<>(this.getStudentsInCohort(9)), randomElectiveSubjects, integerKnowledgeLevelMap.get(9), 5, personElectiveRankingMap);
-            for (int i = 10; i < 14; i++) {
-                List<UserPartyRole> userPartyRoleList = new ArrayList<>(this.getStudentsInCohort(i));
-                Map<UserPartyRole, List<ServiceProductCycleSchema>> nextElectives = Utils.randomiseElectives(userPartyRoleList, randomElectiveSubjects, integerKnowledgeLevelMap.get(i), 4, personElectiveRankingMap);
-
-            }*/
 
             List<CarouselGroup> carouselGroupList = new ArrayList<>();
 
@@ -378,7 +378,7 @@ public class StudentGenerator {
 
     private List<UserRole> getStudentsInCohort(int cohortInt) {
         Set<Party> personsInCohort = new HashSet<>(getPersonsInCohort(cohortInt));
-        return allStudents.stream().filter(userPartyRole -> personsInCohort.contains(userPartyRole.getParty())).toList();
+        return allStudents.stream().filter(userRole -> personsInCohort.contains(userRole.getParty())).toList();
     }
 //
 //    private ProviderRole getNextFormGroup() {

@@ -20,7 +20,7 @@ import java.util.*;
 
 
 @NamedEntityGraph(
-        name = UserRole.USER_PARTY_ROLE_GRAPH,
+        name = UserRole.USER_ROLE,
         attributeNodes = {
                 @NamedAttributeNode(value = "serviceCategory", subgraph = "serviceCategory.subgraph"),
                 @NamedAttributeNode(value = "party"),
@@ -40,7 +40,7 @@ import java.util.*;
 @Audited
 public class UserRole extends Role implements PartyRole<UserRole>, EntityWithType<UserRole, UserRoleType, UserRoleTypeDto>, SelfSerializing<UserRole, UserRoleDto, Long> {
 
-    public static final String USER_PARTY_ROLE_GRAPH = "userPartyRole";
+    public static final String USER_ROLE = "userRole";
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "service_category_id", nullable = false)
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
@@ -49,14 +49,14 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
 
     private Collection<PartyRoleRelationship> partyRoleRelationships = new HashSet<>();
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     private Party party;
 
     @ManyToOne
     @JoinColumn(name = "user_role_type_id")
     private UserRoleType userRoleType;
-    @OneToOne(mappedBy = "userRole")
-    private CarouselOrder carouselOrder;
+    @OneToMany(mappedBy = "userRole")
+    private List<CarouselOrder> carouselOrders = new ArrayList<>();
 
     public UserRole(ServiceCategory serviceCategory, Party party) {
         setServiceCategory(serviceCategory);
@@ -98,9 +98,8 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
         return this.party;
     }
 
-    protected UserRole setParty(Party partyAssignedToRole) {
+    protected void setParty(Party partyAssignedToRole) {
         this.party = partyAssignedToRole;
-        return this;
     }
 
     @Override
@@ -119,9 +118,8 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
         return serviceCategory;
     }
 
-    protected UserRole setServiceCategory(ServiceCategory serviceCategory) {
+    protected void setServiceCategory(ServiceCategory serviceCategory) {
         this.serviceCategory = serviceCategory;
-        return this;
     }
 
     @Override
@@ -139,11 +137,9 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
         return UserRoleDto.extract(this);
     }
 
-    public CarouselOrder getCarouselOrder() {
-        return carouselOrder;
+    public List<CarouselOrder> getCarouselOrders() {
+        return carouselOrders;
     }
 
-    public void setCarouselOrder(CarouselOrder carouselOrder) {
-        this.carouselOrder = carouselOrder;
-    }
+
 }

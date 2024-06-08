@@ -49,12 +49,12 @@ public class ElectiveService {
 
             List<CarouselOrderItem> carouselOrderItemsByCarouselGroupId = Find.findCarouselOrderItemsByCarouselGroupId(session, carouselGroupId);
 
-            Set<Long> userPartyRoleIds = carouselOrderItemsByCarouselGroupId.stream().map(CarouselOrderItem::getCarouselOrder).map(CarouselOrder::getUserRole).map(UserRole::getId).collect(Collectors.toSet());
+            Set<Long> userRoleIds = carouselOrderItemsByCarouselGroupId.stream().map(CarouselOrderItem::getCarouselOrder).map(CarouselOrder::getUserRole).map(UserRole::getId).collect(Collectors.toSet());
          ;
-            List<UserRole> userRoles = Find.findUserPartyRolesByIdSet(session, userPartyRoleIds);
+            List<UserRole> userRoles = Find.findUserRolesByIdSet(session, userRoleIds);
 
 
-            List<CarouselOrderItem> electiveRankingsFromUserRoleIds = Find.findServiceProductOrderItemsFromUserRoleIds(session, userPartyRoleIds);
+            List<CarouselOrderItem> electiveRankingsFromUserRoleIds = Find.findServiceProductOrderItemsFromUserRoleIds(session, userRoleIds);
 
             Map<UUID, WorkProjectSeriesSchema> idMap = electiveRankingsFromUserRoleIds.stream()
                     .map(CarouselOrderItem::getAssignedCarousel)

@@ -10,7 +10,7 @@ public record LessonEnrollmentDTO(Long id, String lessonCycleId, Long periodId, 
                 workTaskSeriesUnitEnrollment.getId(),
                 workTaskSeriesUnitEnrollment.getServiceProductCycleEnrollment().getWorkProjectSeries().getId().toString(),
                 workTaskSeriesUnitEnrollment.getCycleSubspan().getId(),
-                workTaskSeriesUnitEnrollment.getUserPartyRole().getId()
+                workTaskSeriesUnitEnrollment.getUserRole().getId()
         );
     }
 }

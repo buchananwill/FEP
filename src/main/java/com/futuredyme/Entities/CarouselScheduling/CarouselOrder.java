@@ -20,7 +20,8 @@ import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "carousel_order", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_id", columnNames = {"user_role_id"})
+        @UniqueConstraint(name = "uc_id", columnNames = {"user_role_id"}),
+        @UniqueConstraint(name = "uc_carouselorder", columnNames = {"carousel_group_id", "user_role_id"})
 })
 @NamedQueries({
         @NamedQuery(name = "CarouselOrder.findByServiceUserId", query = "select s from CarouselOrder s where s.userRole.id in :serviceUserIdSet")
@@ -61,7 +62,7 @@ public class CarouselOrder implements CollectionEntity<CarouselOrder, CarouselOr
     @OneToMany(mappedBy = "carouselOrder", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     private List<CarouselOrderItem> carouselOrderItems = new ArrayList<>();
 
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "user_role_id")
     private UserRole userRole;
 

@@ -31,13 +31,8 @@ public class ServiceCategory implements LongIdentifiable, Nameable, SelfSerializ
     @OneToMany(mappedBy = "serviceCategory", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<UserRole> userRoles = new LinkedHashSet<>();
 
-    public Set<UserRole> getUserPartyRoles() {
+    public Set<UserRole> getUserRoles() {
         return userRoles;
-    }
-
-    public ServiceCategory setUserPartyRoles(Set<UserRole> userRoles) {
-        this.userRoles = userRoles;
-        return this;
     }
 
     protected ServiceCategory() {

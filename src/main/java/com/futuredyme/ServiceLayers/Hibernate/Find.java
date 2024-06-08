@@ -49,12 +49,12 @@ public class Find {
         return openSession.createSelectionQuery("select upr from UserRole upr " +
                         "where upr.name = :name ", UserRole.class)
                 .setParameter("name", PartyAndRoleTypes.STUDENT_USER_ROLE_TYPE_NAME)
-                .setEntityGraph(Utils.getUserPartyRoleGraph(openSession), GraphSemantic.LOAD)
+                .setEntityGraph(Utils.getUserRoleGraph(openSession), GraphSemantic.LOAD)
                 .getResultList();
     }
 
     public static List<UserRole> findUserRolesByPartyIdSet(Session session, Set<Long> idSet) {
-        RootGraph<UserRole> entityGraph = session.createEntityGraph(UserRole.class, UserRole.USER_PARTY_ROLE_GRAPH);
+        RootGraph<UserRole> entityGraph = session.createEntityGraph(UserRole.class, UserRole.USER_ROLE);
         return session.createSelectionQuery("select upr from UserRole upr " +
                 "join Person p on p = upr.party " +
                 "where p.id in :idSet", UserRole.class)
@@ -371,7 +371,7 @@ public class Find {
         RootGraph<WorkTaskSeriesUnitEnrollment> entityGraph = session.createEntityGraph(WorkTaskSeriesUnitEnrollment.class, WorkTaskSeriesUnitEnrollment.WORK_TASK_SERIES_UNIT_GRAPH);
         return session.createNamedQuery(WorkTaskSeriesUnitEnrollment.FIND_BY_SCHEDULE_ID_AND_USER_ROLE_PARTY_ID, WorkTaskSeriesUnitEnrollment.class)
                 .setParameter("scheduleId", scheduleId)
-                .setParameter("userPartyRoleId", studentId)
+                .setParameter("userRoleId", studentId)
                 .setEntityGraph(entityGraph, GraphSemantic.LOAD)
                 .getResultList();
 
@@ -414,11 +414,11 @@ public class Find {
                 .getResultList();
     }
 
-    public static List<UserRole> findUserPartyRolesByIdSet(Session session, Set<Long> userPartyRoleIds) {
-        RootGraph<UserRole> entityGraph = session.createEntityGraph(UserRole.class, UserRole.USER_PARTY_ROLE_GRAPH);
+    public static List<UserRole> findUserRolesByIdSet(Session session, Set<Long> userRoleIds) {
+        RootGraph<UserRole> entityGraph = session.createEntityGraph(UserRole.class, UserRole.USER_ROLE);
         return session.createSelectionQuery("from UserRole upr " +
                 "where upr.id in :idSet", UserRole.class)
-                .setParameter("idSet", userPartyRoleIds)
+                .setParameter("idSet", userRoleIds)
                 .setEntityGraph(entityGraph, GraphSemantic.LOAD)
                 .getResultList();
     }

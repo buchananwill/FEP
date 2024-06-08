@@ -64,14 +64,14 @@ public class StudentService {
                 .setParameter("yearGroupCohort", String.format("Entry Year %s", yearGroupCohortInt))
                 .uniqueResult();
 
-        SelectionQuery<UserRole> userPartyRoles = session.createSelectionQuery("from UserRole ur " +
+        SelectionQuery<UserRole> userRoles = session.createSelectionQuery("from UserRole ur " +
                         "join Person p on ur.party = p " +
                         "join PartyNode pn on pn.party = p " +
                         "join PartyNodeRelationship pr on pr.child = pn " +
                         "where pr.parent = :parentNode", UserRole.class)
                 .setParameter("parentNode", organizationNode);
 
-        return getUserRoleEntityGraph(userPartyRoles, session).getResultList();
+        return getUserRoleEntityGraph(userRoles, session).getResultList();
     }
 
     public static int convertYearGroupIntToEntryYear(Integer yearGroupRankInt) {

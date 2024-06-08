@@ -36,7 +36,7 @@ public class WorkProjectSeriesEnrollment implements LongIdentifiable, Intersecti
     public WorkProjectSeriesEnrollment(UserRole userRole, WorkProjectSeries workProjectSeries, LocalDate fromDate) {
         this.fromDate = fromDate;
         this.workProjectSeries = workProjectSeries;
-        setUserPartyRole(userRole);
+        setUserRole(userRole);
     }
 
     public WorkProjectSeriesEnrollment() {
@@ -58,7 +58,7 @@ public class WorkProjectSeriesEnrollment implements LongIdentifiable, Intersecti
         return userRole;
     }
 
-    protected void setUserPartyRole(UserRole userRole) {
+    protected void setUserRole(UserRole userRole) {
         this.userRole = userRole;
         workProjectSeries.getWorkTaskSeriesSetView().forEach(workTaskSeries ->
                         workTaskSeries.getCycleSubspanGroup().getCycleSubSpans().forEach(cycleSubspan -> workTaskSeriesUnitEnrollments.add(

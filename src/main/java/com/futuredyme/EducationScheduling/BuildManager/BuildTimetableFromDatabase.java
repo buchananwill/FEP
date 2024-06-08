@@ -84,7 +84,7 @@ public class BuildTimetableFromDatabase {
     private BuildMetric buildMetric;
     private Map<Carousel, List<CarouselOrderItem>> carouselListMap;
 
-    private Map<UserRole, CarouselGroup> userPartyRoleCarouselGroupMap;
+    private Map<UserRole, CarouselGroup> userPartyCarouselGroupMap;
 
     private final WorkProjectSeriesRepository workProjectSeriesRepository;
     private final CycleSubspanJoinRepository cycleSubspanJoinRepository;
@@ -186,7 +186,7 @@ public class BuildTimetableFromDatabase {
                 Set<AbstractCycleBox> childBoxes = formGroupBox.getChildBoxes();
                 for (AbstractCycleBox childBox : childBoxes) {
                     Party owner = childBox.getOwner();
-                    Optional<UserRole> first = userPartyRoleCarouselGroupMap.keySet().stream().filter(role -> role.getParty().equals(owner)).findFirst();
+                    Optional<UserRole> first = userPartyCarouselGroupMap.keySet().stream().filter(role -> role.getParty().equals(owner)).findFirst();
                     if (first.isEmpty()) continue;
                     UserRole userRole = first.get();
                     Set<CanTessellate<CycleFactory, CycleWorkerGrouping>> contentsIncludingParents = childBox.getCompletedCanTessellatesIncludingParents();
@@ -250,14 +250,14 @@ public class BuildTimetableFromDatabase {
 
         List<CarouselOrderItem> carouselOrderItemsFromUserRoleIds = carouselOrderItemRepository.findByCarouselOrder_UserRole_IdIn(userRoleIds);
 
-        userPartyRoleCarouselGroupMap = new HashMap<>();
+        userPartyCarouselGroupMap = new HashMap<>();
         Set<Carousel> carouselSet = new HashSet<>();
         for (CarouselOrderItem carouselOrderItemFromUserRoleId : carouselOrderItemsFromUserRoleIds) {
             CarouselOption carouselOption = carouselOrderItemFromUserRoleId.getCarouselOption();
             if (carouselOption == null) continue;
             Carousel carousel = carouselOption.getCarousel();
             carouselSet.add(carousel);
-            userPartyRoleCarouselGroupMap.putIfAbsent(carouselOrderItemFromUserRoleId.getCarouselOrder().getUserRole(), carousel.getCarouselGroup());
+            userPartyCarouselGroupMap.putIfAbsent(carouselOrderItemFromUserRoleId.getCarouselOrder().getUserRole(), carousel.getCarouselGroup());
         }
 
 

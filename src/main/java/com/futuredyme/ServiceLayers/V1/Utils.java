@@ -15,13 +15,13 @@ import java.util.stream.Collectors;
 
 public class Utils {
     public static SelectionQuery<UserRole> getUserRoleEntityGraph(SelectionQuery<UserRole> selectionQuery, Session session) {
-        RootGraph<UserRole> userPartyRoleGraph = getUserPartyRoleGraph(session);
-        return selectionQuery.setEntityGraph(userPartyRoleGraph, GraphSemantic.LOAD);
+        RootGraph<UserRole> userRoleGraph = getUserRoleGraph(session);
+        return selectionQuery.setEntityGraph(userRoleGraph, GraphSemantic.LOAD);
 
     }
 
-    public static RootGraph<UserRole> getUserPartyRoleGraph(Session openSession) {
-        return openSession.createEntityGraph(UserRole.class, "userPartyRole");
+    public static RootGraph<UserRole> getUserRoleGraph(Session openSession) {
+        return openSession.createEntityGraph(UserRole.class, "userRole");
     }
 
     public static Map<Long, List<PersonNameJoin>> getPartyIdToNameMap(Session session, Map<Long, Long> roleIdPartyIdMap) {

@@ -156,12 +156,7 @@ public class JuddStudentsGenerator {
             RandomElectiveSubjects randomElectiveSubjects = new RandomElectiveSubjects(juddCourses);
             persistEntityList(openSession, allStudents);
             persistEntityList(openSession, partyNodeList);
-            /*Map<UserPartyRole, List<ServiceProductCycleSchema>> year9Electives = Utils.randomiseElectives(new ArrayList<>(this.getStudentsInCohort(9)), randomElectiveSubjects, integerKnowledgeLevelMap.get(9), 5, personElectiveRankingMap);
-            for (int i = 10; i < 14; i++) {
-                List<UserPartyRole> userPartyRoleList = new ArrayList<>(this.getStudentsInCohort(i));
-                Map<UserPartyRole, List<ServiceProductCycleSchema>> nextElectives = Utils.randomiseElectives(userPartyRoleList, randomElectiveSubjects, integerKnowledgeLevelMap.get(i), 4, personElectiveRankingMap);
 
-            }*/
 
             List<CarouselGroup> carouselGroupList = new ArrayList<>();
 
@@ -366,7 +361,7 @@ public class JuddStudentsGenerator {
 
     private List<UserRole> getStudentsInCohort(int cohortInt) {
         Set<Party> personsInCohort = new HashSet<>(getPersonsInCohort(cohortInt));
-        return allStudents.stream().filter(userPartyRole -> personsInCohort.contains(userPartyRole.getParty())).toList();
+        return allStudents.stream().filter(userRole -> personsInCohort.contains(userRole.getParty())).toList();
     }
 //
 //    private ProviderRole getNextFormGroup() {

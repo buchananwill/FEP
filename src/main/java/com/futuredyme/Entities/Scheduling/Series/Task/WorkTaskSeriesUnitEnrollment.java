@@ -22,7 +22,7 @@ import java.util.Objects;
                 "join Schedule s on s = wtsue.schedule " +
                 "join UserRole upr on upr = wtsue.userRole " +
                 "where s.id = :scheduleId " +
-                "and upr.id = :userPartyRoleId"
+                "and upr.id = :userRoleId"
 )
 @NamedEntityGraphs(
         @NamedEntityGraph(
@@ -46,7 +46,7 @@ import java.util.Objects;
 )
 @Audited
 public class WorkTaskSeriesUnitEnrollment implements IntersectionEntityRead<Party, CycleSubspan> {
-    public static final String FIND_BY_SCHEDULE_ID_AND_USER_ROLE_PARTY_ID = "WorkTaskSeriesUnitEnrollment.findByScheduleIdAndUserPartyRoleId";
+    public static final String FIND_BY_SCHEDULE_ID_AND_USER_ROLE_PARTY_ID = "WorkTaskSeriesUnitEnrollment.findByScheduleIdAndUserRoleId";
     public static final String WORK_TASK_SERIES_UNIT_GRAPH = "WorkTaskSeriesUnitEnrollment.graph";
     @ManyToOne(cascade = CascadeType.PERSIST, optional = false)
     @JoinColumn(name = "schedule_id", nullable = false)
@@ -66,7 +66,7 @@ public class WorkTaskSeriesUnitEnrollment implements IntersectionEntityRead<Part
     private CycleSubspan cycleSubspan;
 
     @ManyToOne(cascade = CascadeType.ALL, optional = false)
-    @JoinColumn(name = "user_party_role_id", nullable = false)
+    @JoinColumn(name = "user_role_id", nullable = false)
     private UserRole userRole;
 
     @ManyToOne(cascade = CascadeType.ALL, optional = false)
@@ -93,7 +93,7 @@ public class WorkTaskSeriesUnitEnrollment implements IntersectionEntityRead<Part
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof WorkTaskSeriesUnitEnrollment that)) return false;
-        return Objects.equals(schedule, that.getSchedule()) && Objects.equals(workProjectSeriesEnrollment, that.getServiceProductCycleEnrollment()) && Objects.equals(cycleSubspan, that.getCycleSubspan()) && Objects.equals(userRole, that.getUserPartyRole());
+        return Objects.equals(schedule, that.getSchedule()) && Objects.equals(workProjectSeriesEnrollment, that.getServiceProductCycleEnrollment()) && Objects.equals(cycleSubspan, that.getCycleSubspan()) && Objects.equals(userRole, that.getUserRole());
     }
 
     @Override
@@ -103,7 +103,7 @@ public class WorkTaskSeriesUnitEnrollment implements IntersectionEntityRead<Part
 
     public WorkTaskSeriesUnitEnrollment(WorkProjectSeriesEnrollment workProjectSeriesEnrollment, UserRole userRole, CycleSubspan cycleSubspan, Schedule schedule) {
         setServiceProductSeriesEnrollment(workProjectSeriesEnrollment);
-        setUserPartyRole(userRole);
+        setUserRole(userRole);
         setCycleSubspan(cycleSubspan);
         setSchedule(schedule);
     }
@@ -133,11 +133,11 @@ public class WorkTaskSeriesUnitEnrollment implements IntersectionEntityRead<Part
         this.cycleSubspan = cycleSubspan;
     }
 
-    public UserRole getUserPartyRole() {
+    public UserRole getUserRole() {
         return userRole;
     }
 
-    protected void setUserPartyRole(UserRole userRole) {
+    protected void setUserRole(UserRole userRole) {
         this.userRole = userRole;
         setParty(userRole.getParty());
     }
