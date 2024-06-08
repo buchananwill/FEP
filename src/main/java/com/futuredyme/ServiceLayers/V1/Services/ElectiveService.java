@@ -124,7 +124,7 @@ public class ElectiveService {
         Map<Long, ElectiveDTO> responseMap = new HashMap<>();
         for (Carousel carousel : carouselList) {
             List<ElectiveDTO> intermediateList = new ArrayList<>();
-            for (CarouselOption option : carousel.getOptions()) {
+            for (CarouselOption option : carousel.getCarouselOptions()) {
                 Long optionId = option.getId();
                 UUID courseUuid = option.getWorkProjectSeriesSchema().getId();
                 String courseDescription = ElectiveDTO.getSubjectDescription(idMap.get(courseUuid).getWorkTaskType());
@@ -156,7 +156,7 @@ public class ElectiveService {
     }
 
     private List<Integer> getRowsAndColumns(List<Carousel> carouselList) {
-        Integer rows = carouselList.stream().map(Carousel::getOptions).max(Comparator.comparing(List::size)).map(List::size).orElse(0);
+        Integer rows = carouselList.stream().map(Carousel::getCarouselOptions).max(Comparator.comparing(List::size)).map(List::size).orElse(0);
         int columns = carouselList.isEmpty() ? 0 : carouselList.size();
         return List.of(rows, columns);
     }

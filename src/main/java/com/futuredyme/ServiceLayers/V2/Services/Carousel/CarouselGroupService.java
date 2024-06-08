@@ -83,7 +83,6 @@ public class CarouselGroupService extends AbstractCollectionBatchService<
                     .map(knowledgeLevelService::getOrCreateEntity)
                     .ifPresent(carouselGroup::setKnowledgeLevel);
             carouselGroup.setName(dto.getName());
-            // Todo: add WorkProjectSeriesSchema to the Carousels
             dto.getCarousels().forEach(carouselLeanDto -> {
                 UUID carouselId = Optional.ofNullable(carouselLeanDto.getId()).orElse(UUID.randomUUID());
                 Carousel carousel = new Carousel(carouselId, carouselGroup);

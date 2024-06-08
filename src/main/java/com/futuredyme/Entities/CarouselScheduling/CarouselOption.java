@@ -54,11 +54,11 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
     public static final String CAROUSEL_OPTION_FIND_BY_CAROUSEL_ID_SET = "CarouselOption.findByCarouselIdSet";
     @Id
     private Long id;
-    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "carousel_id", nullable = false)
     private Carousel carousel;
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "workProjectSeriesSchema_id")
+    @JoinColumn(name = "workProjectSeriesSchema_id", nullable = false)
     private WorkProjectSeriesSchema workProjectSeriesSchema;
     @OneToMany(mappedBy = "assignedCarouselOption")
     private Set<CarouselOrderItem> assignedCarouselOptions = new HashSet<>();
@@ -67,6 +67,9 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
         this.carousel = carousel;
         this.workProjectSeriesSchema = workProjectSeriesSchema;
         this.id = (long) Objects.hash(carousel, workProjectSeriesSchema);
+        carousel.getCarouselOptions().add(this);
+        workProjectSeriesSchema.getCarouselOptions().add(this);
+        carousel.computeDeliveryAllocation();
     }
 
     protected CarouselOption() {
@@ -107,7 +110,7 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
 
     public void copyToCarousel(Carousel copiedCarousel) {
         CarouselOption copiedCarouselOption = new CarouselOption(copiedCarousel, this.getWorkProjectSeriesSchema());
-        copiedCarousel.getOptions().add(copiedCarouselOption);
+        copiedCarousel.getCarouselOptions().add(copiedCarouselOption);
     }
 
     @Override

@@ -118,7 +118,7 @@ public class CarouselManipulation {
                 carouselGroup -> carouselGroup,
                 carouselGroup -> carouselGroup.getCarousels().stream().collect(Collectors.toMap(
                         carousel -> carousel,
-                        Carousel::getOptions
+                        Carousel::getCarouselOptions
                 ))
         ));
         carouselGroupMapMap.values().forEach(this::compileFungibleOptionSetMap);

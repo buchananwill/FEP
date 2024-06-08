@@ -5,6 +5,7 @@ import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
+import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
 import com.futuredyme.Entities.Interfaces.CollectionEntity;
 import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
@@ -271,5 +272,16 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     @Override
     public WorkProjectSeriesSchemaDto convertToDto() {
         return WorkProjectSeriesSchemaDto.extract(this);
+    }
+
+    @OneToMany(mappedBy = "workProjectSeriesSchema")
+    private Collection<CarouselOption> carouselOptions;
+
+    public Collection<CarouselOption> getCarouselOptions() {
+        return carouselOptions;
+    }
+
+    public void setCarouselOptions(Collection<CarouselOption> carouselOptions) {
+        this.carouselOptions = carouselOptions;
     }
 }

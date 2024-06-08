@@ -1,19 +1,25 @@
 package com.futuredyme.Entities.CarouselScheduling;
 
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Dto.Generic.Secondary.CarouselDto;
+import com.futuredyme.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.Entities.Interfaces.CollectionEntity;
 import com.futuredyme.Entities.Interfaces.Identifiable;
+import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
-import com.futuredyme.Entities.Interfaces.Nameable;
+import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
+import com.futuredyme.Entities.Scheduling.Series.Schema.IntegerScalarProduct;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 
@@ -164,7 +170,7 @@ public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<
         copiedCarousel.setName(buildName(carouselOrdinal, carouselGroup));
         copiedCarousel.setWorkProjectSeriesSchema(workProjectSeriesSchema.shallowCopy());
         copiedCarousel.getWorkProjectSeriesSchema().setName(String.format("Carousel Schema for %s", copiedCarousel.getName()));
-        this.getOptions().forEach(carouselOption -> carouselOption.copyToCarousel(copiedCarousel));
+        this.getCarouselOptions().forEach(carouselOption -> carouselOption.copyToCarousel(copiedCarousel));
 
 
     }
@@ -192,7 +198,7 @@ public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<
         this.name = name;
     }
 
-    public List<CarouselOption> getOptions() {
+    public List<CarouselOption> getCarouselOptions() {
         return carouselOptions;
     }
 
@@ -211,7 +217,7 @@ public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<
 
     @Override
     public List<CarouselOption> getIntersectionItems() {
-        return carouselOptions;
+        return getCarouselOptions();
     }
 
     @Override
@@ -225,5 +231,62 @@ public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<
                 getCarouselGroup().getId(),
                 carouselOptions.stream().map(CarouselOption::convertToDto).toList()
         );
+    }
+
+    public void computeDeliveryAllocation() {
+        WorkProjectSeriesSchema workProjectSeriesSchema = getWorkProjectSeriesSchema();
+        if (workProjectSeriesSchema == null) return; // TODO: Require Carousels to have a WPSS?
+        // We need:
+        // 1. A flat list of every delivery allocation integer list.
+        // 2. Order the lists by integer size.
+        // 3. While the head of this list is the largest integer size, keep removing units and adding them to the allocation.
+        // 4. Every time a unit is transferred, also remove the head of every other queue.
+        // 5. When the head of this queue is no longer the largest size, check every other queue for what is now the largest size.
+        // 6. Repeats steps 3-5 until all the queues are empty.
+        List<List<EntryToken<CycleFactory, CycleWorkerGrouping>>> entryTokenList = carouselOptions.stream()
+                .map(CarouselOption::getWorkProjectSeriesSchema)
+                .map(WorkProjectSeriesSchema::getAllocationEntryTokens)
+                .map(list -> {
+                    List<EntryToken<CycleFactory, CycleWorkerGrouping>> sortableList = new LinkedList<>(list);
+                    sortableList.sort((token1, token2) -> token2.size() - token1.size());
+                    return sortableList;
+                }).collect(Collectors.toCollection(ArrayList::new));
+        int largestToken = 0;
+        int maxTokens = 0;
+        Map<Integer, IntegerScalarProduct> allocationAreaMap = new HashMap<>();
+        Map<Integer, DeliveryAllocation> sizeToDeliveryAllocationMap = workProjectSeriesSchema.getDeliveryAllocations()
+                .stream()
+                .collect(Collectors.toMap(
+                        DeliveryAllocation::getSize,
+                        Function.identity()
+                ));
+        do {
+            maxTokens = 0;
+            largestToken = 0;
+            for (List<EntryToken<CycleFactory, CycleWorkerGrouping>> entryTokens : entryTokenList) {
+                if (entryTokens.isEmpty()) continue;
+                EntryToken<CycleFactory, CycleWorkerGrouping> entryToken = entryTokens.remove(0);
+                maxTokens = Math.max(maxTokens, entryTokens.size());
+                largestToken = Math.max(largestToken, entryToken.size());
+            }
+            if (largestToken > 0) {
+                Integer sizeForThisToken = largestToken;
+                IntegerScalarProduct integerScalarProduct = allocationAreaMap.computeIfAbsent(largestToken, k -> new IntegerScalarProduct(0, sizeForThisToken));
+                integerScalarProduct.setDimensionX(integerScalarProduct.getDimensionX()+1);
+            }
+        } while (maxTokens > 0 && largestToken > 0);
+        allocationAreaMap.values().forEach(isp -> {
+            DeliveryAllocation deliveryAllocationOrNull = sizeToDeliveryAllocationMap.get(isp.getDimensionY());
+            if (deliveryAllocationOrNull!=null) {
+                deliveryAllocationOrNull.setAllocationArea(isp);
+            } else {
+                new DeliveryAllocation(this.workProjectSeriesSchema, isp);
+            }
+        });
+        for (DeliveryAllocation deliveryAllocation : sizeToDeliveryAllocationMap.values()) {
+            if (!allocationAreaMap.containsKey(deliveryAllocation.getSize())) {
+                deliveryAllocation.setCount(0);
+            }
+        }
     }
 }
