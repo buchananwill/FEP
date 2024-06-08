@@ -110,7 +110,7 @@ public class ListEntityHandler<
 //                        Function.identity()
 //                )
 //        );
-        Map<Boolean, List<ItemEntity>> deleteIfTrue = idToItemMap.values().stream().collect(Collectors.partitioningBy(item -> !elementIds.contains(item.getEntityB().getId())));
+        Map<Boolean, List<ItemEntity>> deleteIfTrue = idToItemMap.values().stream().collect(Collectors.partitioningBy(item -> (!elementIds.contains(item.getEntityB().getId())) || !longItemDtoMap.containsKey(item.getId())));
         List<ItemEntity> notDeleting = new ArrayList<>(deleteIfTrue.get(false));
         intersectionItems.clear();
         intersectionItems.addAll(notDeleting);

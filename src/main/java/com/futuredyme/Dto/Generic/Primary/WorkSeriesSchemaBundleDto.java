@@ -161,7 +161,7 @@ public class WorkSeriesSchemaBundleDto implements Serializable, Nameable, UuidId
         HashSet<UUID> all = new HashSet<>();
         all.addAll(uuidSet);
         all.addAll(uuidSet2);
-        return uuidSet;
+        return all;
     }
 
     public List<WorkSeriesBundleItemDto> getWorkSeriesBundleItems() {
