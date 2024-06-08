@@ -11,9 +11,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -88,9 +86,13 @@ public abstract class AbstractCollectionService<
         repository.flush();
     }
 
+
     protected Map<UUID, List<ItemEntity>> getCollectionIdToItemEntityList(List<UUID> idList) {
-        return getItemExecutor().findAll(
+        Map<UUID, List<ItemEntity>> uuidListMap = getItemExecutor().findAll(
                 getCollectionIdItemSpecification(idList)).stream().collect(Collectors.groupingBy(itemEntity -> itemEntity.getEntityA().getId()));
+        Map<UUID, List<ItemEntity>> responseList = new HashMap<>(uuidListMap);
+        idList.stream().filter(uuid -> !responseList.containsKey(uuid)).forEach(uuid -> responseList.put(uuid, new ArrayList<>()));
+        return responseList;
     }
 
     abstract protected PatchFromDto<CollectionE, DtoForCollection> getPutEntityItselfFunction();

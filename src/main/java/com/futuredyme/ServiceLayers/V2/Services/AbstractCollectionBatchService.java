@@ -10,9 +10,7 @@ import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -44,7 +42,7 @@ public abstract class AbstractCollectionBatchService<
         Map<UUID, List<ItemEntity>> collectionIdToItemEntityList = getCollectionIdToItemEntityList(idList);
         Map<CollectionE, List<ItemEntity>> collect = getRepository().findAllById(idList).stream().collect(Collectors.toMap(
                 Function.identity(),
-                collection -> collectionIdToItemEntityList.get(collection.getId())
+                collection -> Optional.ofNullable(collectionIdToItemEntityList.get(collection.getId())).orElseGet(ArrayList::new)
         ));
         return getMapToDtoListFunction().apply(collect);
 

@@ -63,10 +63,10 @@ public class CarouselService extends AbstractCollectionBatchService<
     @Override
     protected Function<CarouselDto, Carousel> getEntityCreationWithoutItemsFunction() {
         return carouselDto -> {
-            CarouselGroup referenceById = carouselGroupService.getRepository().getReferenceById(carouselDto.getId());
+            CarouselGroup carouselGroup = carouselGroupService.getRepository().findById(carouselDto.getId()).orElseThrow();
             return new Carousel(
                     Optional.ofNullable(carouselDto.getId()).orElse(UUID.randomUUID()),
-                    referenceById
+                    carouselGroup
             );
         };
     }

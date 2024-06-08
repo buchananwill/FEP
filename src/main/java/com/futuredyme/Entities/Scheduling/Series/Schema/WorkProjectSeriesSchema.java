@@ -256,7 +256,7 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
         return getDeliveryAllocations();
     }
 
-    @org.jetbrains.annotations.NotNull
+
     public void constructSchemaName() {
         String wttName = getWorkTaskType().getName();
 

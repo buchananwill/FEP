@@ -56,6 +56,21 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
         this.deliveryValidationTypeId = deliveryValidationTypeId;
     }
 
+    public static WorkTaskTypeDto createDomainNameLevelOrdinalExampleDto(String domainName, Integer levelOrdinal) {
+        return new WorkTaskTypeDto(
+                null,
+                null,
+                null,
+                domainName,
+                null,
+                null,
+                levelOrdinal,
+                null,
+                null,
+                null
+        );
+    }
+
     @Override
     public WorkTaskTypeDto unWrapDto() {
         return this;
