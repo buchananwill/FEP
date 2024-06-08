@@ -4,10 +4,6 @@ package com.futuredyme.Sandbox.GeneratorsV2;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
-import com.futuredyme.ServiceLayers.Repositories.CycleSubspanRepository;
-import com.futuredyme.ServiceLayers.V2.Services.Party.Person.PersonService;
-import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleAvailabilityRepository;
-import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.KnowledgeDomainService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -18,7 +14,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 
-public class RoleGenerator<BaseEntity, RoleEntity, RoleSuitabilityEntity> {
+public class RoleSuitabilityGenerator<BaseEntity, RoleEntity, RoleSuitabilityEntity> {
     private final JpaRepository<RoleEntity, Long> roleRepository;
     private final JpaRepository<RoleSuitabilityEntity, Long> roleSuitabilityRepository;
 
@@ -34,7 +30,7 @@ public class RoleGenerator<BaseEntity, RoleEntity, RoleSuitabilityEntity> {
 
     private final WorkTaskTypeService workTaskTypeService;
 
-    public RoleGenerator(JpaRepository<RoleEntity, Long> roleEntityLongJpaRepository, JpaRepository<RoleSuitabilityEntity, Long> suitabilityRepository, Function<Integer, BaseEntity> baseEntityCreatorFunction, CurriedNamedRoleType<BaseEntity, RoleSuitabilityEntity> curriedRoleTypeFunction, Function<BaseEntity, RoleEntity> roleEntityFunction, Consumer<List<RoleEntity>> postCreationRoleConsumer, KnowledgeDomainService knowledgeDomainService, WorkTaskTypeService workTaskTypeService) {
+    public RoleSuitabilityGenerator(JpaRepository<RoleEntity, Long> roleEntityLongJpaRepository, JpaRepository<RoleSuitabilityEntity, Long> suitabilityRepository, Function<Integer, BaseEntity> baseEntityCreatorFunction, CurriedNamedRoleType<BaseEntity, RoleSuitabilityEntity> curriedRoleTypeFunction, Function<BaseEntity, RoleEntity> roleEntityFunction, Consumer<List<RoleEntity>> postCreationRoleConsumer, KnowledgeDomainService knowledgeDomainService, WorkTaskTypeService workTaskTypeService) {
         this.roleRepository = roleEntityLongJpaRepository;
         this.roleSuitabilityRepository = suitabilityRepository;
         this.baseEntityCreatorFunction = baseEntityCreatorFunction;

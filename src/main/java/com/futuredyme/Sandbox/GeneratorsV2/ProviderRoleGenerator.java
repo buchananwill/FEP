@@ -40,21 +40,23 @@ public class ProviderRoleGenerator {
 
     private final ProviderRoleAvailabilityRepository providerRoleAvailabilityRepository;
     private final ProviderRoleTypeService providerRoleTypeService;
-    private final PersonService personService;
+
     private final KnowledgeDomainService knowledgeDomainService;
 
     private final CycleSubspanRepository cycleSubspanRepository;
     private final WorkTaskTypeService workTaskTypeService;
 
-    public ProviderRoleGenerator(ProviderRoleRepository providerRoleRepository, ProviderRoleTypeWorkTaskTypeSuitabilityRepository providerRoleTypeWorkTaskTypeSuitabilityRepository, ProviderRoleAvailabilityRepository providerRoleAvailabilityRepository, ProviderRoleTypeService providerRoleTypeService, PersonService personService, KnowledgeDomainService knowledgeDomainService, CycleSubspanRepository cycleSubspanRepository, WorkTaskTypeService workTaskTypeService) {
+    private final PersonGenerator personGenerator;
+
+    public ProviderRoleGenerator(ProviderRoleRepository providerRoleRepository, ProviderRoleTypeWorkTaskTypeSuitabilityRepository providerRoleTypeWorkTaskTypeSuitabilityRepository, ProviderRoleAvailabilityRepository providerRoleAvailabilityRepository, ProviderRoleTypeService providerRoleTypeService, PersonService personService, KnowledgeDomainService knowledgeDomainService, CycleSubspanRepository cycleSubspanRepository, WorkTaskTypeService workTaskTypeService, PersonGenerator personGenerator) {
         this.providerRoleRepository = providerRoleRepository;
         this.providerRoleTypeWorkTaskTypeSuitabilityRepository = providerRoleTypeWorkTaskTypeSuitabilityRepository;
         this.providerRoleAvailabilityRepository = providerRoleAvailabilityRepository;
         this.providerRoleTypeService = providerRoleTypeService;
-        this.personService = personService;
         this.knowledgeDomainService = knowledgeDomainService;
         this.cycleSubspanRepository = cycleSubspanRepository;
         this.workTaskTypeService = workTaskTypeService;
+        this.personGenerator = personGenerator;
     }
 
     public List<ProviderRole> generateRoles(Integer howMany, Long knowledgeDomainId, String providerRoleTypeName) {
@@ -63,10 +65,10 @@ public class ProviderRoleGenerator {
         KnowledgeDomain knowledgeDomain = knowledgeDomainService.getEntityById(knowledgeDomainId);
         ProviderRoleType namedRoleType = providerRoleTypeService.getOrCreateEntity(new ProviderRoleTypeDto(providerRoleTypeName, null));
         Function<Person, ProviderRole> roleFromPerson = getRoleFromPersonFunction(knowledgeDomain, namedRoleType);
-        RoleGenerator<Person, ProviderRole, ProviderRoleTypeWorkTaskTypeSuitability> roleGenerator = getRoleGenerator(namedRoleType, roleFromPerson);
+        RoleSuitabilityGenerator<Person, ProviderRole, ProviderRoleTypeWorkTaskTypeSuitability> roleSuitabilityGenerator = getRoleGenerator(namedRoleType, roleFromPerson);
 
 
-        return roleGenerator.generateRoles(howMany, knowledgeDomainId);
+        return roleSuitabilityGenerator.generateRoles(howMany, knowledgeDomainId);
     }
 
     @NotNull
@@ -79,13 +81,13 @@ public class ProviderRoleGenerator {
     }
 
     @NotNull
-    private RoleGenerator<Person, ProviderRole, ProviderRoleTypeWorkTaskTypeSuitability> getRoleGenerator(ProviderRoleType namedRoleType, Function<Person, ProviderRole> roleFromPerson) {
+    private RoleSuitabilityGenerator<Person, ProviderRole, ProviderRoleTypeWorkTaskTypeSuitability> getRoleGenerator(ProviderRoleType namedRoleType, Function<Person, ProviderRole> roleFromPerson) {
         CurriedNamedRoleType<Person, ProviderRoleTypeWorkTaskTypeSuitability> roleTypeSuitabilityFunction = getCurriedRoleTypeSuitabilityFunction(namedRoleType);
 
         // Create availabilities consumer
         Consumer<List<ProviderRole>> postCreationConsumer = getPostCreationConsumer();
 
-        return new RoleGenerator<>(
+        return new RoleSuitabilityGenerator<>(
                 providerRoleRepository,
                 providerRoleTypeWorkTaskTypeSuitabilityRepository,
                 this::convertToPerson,
@@ -112,8 +114,7 @@ public class ProviderRoleGenerator {
     }
 
     private Person convertToPerson(int i) {
-        PersonDto personDto = new PersonDto(TRANSIENT_ID_OFFSET + i, LocalDate.now(), RandomNameGenerator.getRandomFirstName(), RandomNameGenerator.getRandomLastName());
-        return personService.getOrCreateEntity(personDto);
+        return personGenerator.get();
     }
 
     @NotNull

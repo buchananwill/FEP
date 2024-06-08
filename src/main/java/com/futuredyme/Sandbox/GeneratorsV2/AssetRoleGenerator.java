@@ -57,10 +57,10 @@ public class AssetRoleGenerator {
             assetRole.setName(knowledgeDomain.getName() + " " + assetRole.getAssetRoleType().getName());
             return assetRole;
         });
-        RoleGenerator<Asset, AssetRole, AssetRoleTypeWorkTaskTypeSuitability> roleGenerator = getRoleGenerator(namedRoleType, roleFromAsset, integerAssetFunction);
+        RoleSuitabilityGenerator<Asset, AssetRole, AssetRoleTypeWorkTaskTypeSuitability> roleSuitabilityGenerator = getRoleGenerator(namedRoleType, roleFromAsset, integerAssetFunction);
 
 
-        return roleGenerator.generateRoles(howMany, knowledgeDomainId);
+        return roleSuitabilityGenerator.generateRoles(howMany, knowledgeDomainId);
     }
 
     @NotNull
@@ -69,13 +69,13 @@ public class AssetRoleGenerator {
     }
 
     @NotNull
-    private RoleGenerator<Asset, AssetRole, AssetRoleTypeWorkTaskTypeSuitability> getRoleGenerator(AssetRoleType namedRoleType, Function<Asset, AssetRole> roleFromAsset, Function<Integer, Asset> integerAssetFunction) {
+    private RoleSuitabilityGenerator<Asset, AssetRole, AssetRoleTypeWorkTaskTypeSuitability> getRoleGenerator(AssetRoleType namedRoleType, Function<Asset, AssetRole> roleFromAsset, Function<Integer, Asset> integerAssetFunction) {
         CurriedNamedRoleType<Asset, AssetRoleTypeWorkTaskTypeSuitability> roleTypeSuitabilityFunction = getCurriedRoleTypeSuitabilityFunction(namedRoleType);
 
         // Create availabilities consumer
         Consumer<List<AssetRole>> postCreationConsumer = getPostCreationConsumer();
 
-        return new RoleGenerator<>(
+        return new RoleSuitabilityGenerator<>(
                 assetRoleRepository,
                 assetRoleTypeWorkTaskTypeSuitabilityRepository,
                 integerAssetFunction,
