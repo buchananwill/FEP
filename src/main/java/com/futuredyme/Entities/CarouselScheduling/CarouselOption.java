@@ -6,9 +6,7 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
-import java.util.HashSet;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 @Entity
 @Table(name = "carousel_option", uniqueConstraints = {
@@ -132,5 +130,14 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
     @Override
     public WorkProjectSeriesSchema getEntityB() {
         return getWorkProjectSeriesSchema();
+    }
+
+    public void prepareToRemove() {
+        List<CarouselOrderItem> assignedCarouselOrderItems = new ArrayList<>(this.getAssignedCarouselOrderItems());
+        for (CarouselOrderItem coi : assignedCarouselOrderItems) {
+            coi.setCarouselOption(null);
+        }
+        getCarousel().getCarouselOptions().remove(this);
+        getWorkProjectSeriesSchema().getCarouselOptions().remove(this);
     }
 }

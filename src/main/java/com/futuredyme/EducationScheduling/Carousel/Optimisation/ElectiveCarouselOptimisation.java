@@ -59,8 +59,7 @@ public class ElectiveCarouselOptimisation {
 
     }
 
-    public static List<CarouselOption> assignElectivesToCarousel(CarouselMatrix<WorkProjectSeriesSchema> matrix, List<CarouselOrder> carouselOrderList, List<Carousel> carousels) {
-        List<CarouselOption> replacedOptions = new ArrayList<>();
+    public static void assignElectivesToCarousels(CarouselMatrix<WorkProjectSeriesSchema> matrix, List<CarouselOrder> carouselOrderList, List<Carousel> carousels) {
         ArrayDeque<Carousel> carouselArrayDeque = new ArrayDeque<>(carousels);
         List<List<CarouselElement<WorkProjectSeriesSchema>>> fullGroupingsList = matrix.getFullGroupingsList();
         if (fullGroupingsList.size() != carouselArrayDeque.size()) throw new IllegalArgumentException(String.format("Carousel number and grouping number not matching: %s, %s", carouselArrayDeque, fullGroupingsList));
@@ -73,7 +72,7 @@ public class ElectiveCarouselOptimisation {
                     Carousel carousel = carouselArrayDeque.pollFirst();
                     if (carousel != null) {
                         List<CarouselOption> carouselOptions = carousel.getCarouselOptions();
-                        replacedOptions.addAll(carouselOptions);
+
                         carouselOptions.clear();
                         carousel.addAll(list);
                     }
@@ -97,8 +96,8 @@ public class ElectiveCarouselOptimisation {
                 carouselOrderItem.setAssignedCarousel(carousel);
             }
         });
-        replacedOptions.forEach(co -> co.setCarousel(null));
-        return replacedOptions;
+
+
     }
 
     public static void initialiseAndPersistCarousels(Session session, Integer yearGroupCohortInt, int knowledgeLevelOrdinal, CarouselGroup carouselGroup) {
@@ -126,7 +125,7 @@ public class ElectiveCarouselOptimisation {
                 .toList();
 
 
-        assignElectivesToCarousel(carouselMatrix, carouselOrders, carousels);
+        assignElectivesToCarousels(carouselMatrix, carouselOrders, carousels);
         if (carousels.size() > schemaList.size()) {
             throw new IllegalArgumentException("Not enough schemas for carousels!");
         };

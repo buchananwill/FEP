@@ -102,21 +102,11 @@ public class UserRoleGenerator {
     private void updateCarouselAssignments(CarouselGroup carouselGroup, List<CarouselOrder> carouselOrderListSaved) {
         CarouselMatrix<WorkProjectSeriesSchema> workProjectSeriesSchemaCarouselMatrix = ElectiveCarouselOptimisation.convertElectiveRankingsToMatrix(carouselOrderListSaved, carouselGroup);
         List<CarouselOption> carouselOptions = carouselGroup.getCarouselOptions();
-        for (CarouselOption option : carouselOptions) {
-            List<CarouselOrderItem> assignedCarouselOrderItems = new ArrayList<>(option.getAssignedCarouselOrderItems());
-            for (CarouselOrderItem coi : assignedCarouselOrderItems) {
-                coi.setCarouselOption(null);
-            }
-            assignedCarouselOrderItems.clear();
-            option.getCarousel().getCarouselOptions().remove(option);
-            option.getWorkProjectSeriesSchema().getCarouselOptions().remove(option);
-        }
+        carouselOptions.forEach(CarouselOption::prepareToRemove);
         carouselOptionRepository.deleteAll(carouselOptions);
         carouselOptionRepository.flush();
-        List<CarouselOption> replacedOptions = ElectiveCarouselOptimisation.assignElectivesToCarousel(workProjectSeriesSchemaCarouselMatrix, carouselOrderListSaved, carouselGroup.getCarousels());
-        Set<Long> deletionIdSet = replacedOptions.stream().map(CarouselOption::getId).collect(Collectors.toSet());
-//        carouselOptionRepository.deleteAllById(deletionIdSet);
-//        carouselOptionRepository.flush();
+        ElectiveCarouselOptimisation.assignElectivesToCarousels(workProjectSeriesSchemaCarouselMatrix, carouselOrderListSaved, carouselGroup.getCarousels());
+
 
         List<CarouselOrderItem> orderItemList = carouselOrderListSaved.stream()
                 .map(CarouselOrder::getOrderItems)
