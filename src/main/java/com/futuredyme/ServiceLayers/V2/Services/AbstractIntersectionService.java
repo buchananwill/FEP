@@ -52,8 +52,8 @@ public abstract class AbstractIntersectionService<
     protected abstract Predicate<W> getSaveTransientEntityPredicate();
 
     @Override
-    public void deleteEntitiesFromIdList(List<Long> dtoList) {
-        getRepository().deleteAllByIdInBatch(dtoList);
+    public void deleteEntitiesFromIdList(List<Long> idList) {
+        getRepository().deleteAllByIdInBatch(idList);
     }
 
 

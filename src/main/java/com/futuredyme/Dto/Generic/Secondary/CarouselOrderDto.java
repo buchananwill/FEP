@@ -1,6 +1,7 @@
 package com.futuredyme.Dto.Generic.Secondary;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.futuredyme.Dto.Generic.Primary.CarouselGroupDto;
 import com.futuredyme.Dto.Generic.Tertiary.CarouselOrderItemDto;
 import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
@@ -9,11 +10,8 @@ import org.javatozod.GenerateZodSchema;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import javax.swing.text.html.Option;
 import java.io.Serializable;
 import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 /**
  * DTO for {@link CarouselOrder}
@@ -37,7 +35,16 @@ public class CarouselOrderDto implements Serializable, DtoWrapper<CarouselOrder,
         this.carouselGroupId = carouselGroupId;
     }
 
-    public UUID getId() {
+    public static CarouselOrderDto exampleWithCarouselGroupDto(CarouselGroupDto carouselGroupDto) {
+        return new CarouselOrderDto(
+                null,
+                null,
+                null,
+                carouselGroupDto.getId()
+        );
+    }
+
+    public @Nullable UUID getId() {
         return id;
     }
 

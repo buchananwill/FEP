@@ -1,6 +1,9 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Carousel;
 
+import com.futuredyme.Dto.Generic.Primary.CarouselGroupDto;
 import com.futuredyme.Dto.Generic.Tertiary.CarouselOrderItemDto;
+import com.futuredyme.Dto.Generic.Utility.ChordMapWithMetaData;
+import com.futuredyme.Dto.Generic.Utility.HeatMapSeries;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrder;
 import com.futuredyme.Dto.Generic.Secondary.CarouselOrderDto;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem;
@@ -10,10 +13,14 @@ import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselOrderService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Service;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -37,4 +44,29 @@ public class CarouselOrderController extends AbstractCrudControllerForCollection
     protected CollectionBatchService<CarouselOrder, CarouselOrderItem, WorkProjectSeriesSchema, UUID, CarouselOrderDto, CarouselOrderItemDto> getCollectionBatchService() {
         return carouselOrderService;
     }
+
+    @PostMapping("/coAppearanceHeatMap")
+    public ResponseEntity<List<HeatMapSeries<String>>> getCoAppearanceHeatMap(@RequestBody CarouselGroupDto carouselGroupDto) {
+        return processResponseWithDefaultErrorHandling(
+                () -> ResponseEntity.ok(carouselOrderService.getCoAppearanceHeatMap(carouselGroupDto)),
+                getLogger()
+        );
+    }
+    @PostMapping("/coAppearanceChordMap")
+    public ResponseEntity<ChordMapWithMetaData<Map<String, List<String>>>> getCoAppearanceChordMap(@RequestBody CarouselGroupDto carouselGroupDto) {
+        return processResponseWithDefaultErrorHandling(
+                () -> ResponseEntity.ok(carouselOrderService.getChordMap(carouselGroupDto)),
+                getLogger()
+        );
+    }
+    @PostMapping("/resetCarouselGroupAssignments")
+    public ResponseEntity<List<CarouselOrderDto>> resetCarouselGroupAssignments(@RequestBody CarouselGroupDto carouselGroupDto) {
+        return processResponseWithDefaultErrorHandling(
+                () -> ResponseEntity.ok(carouselOrderService.resetCarouselGroupAssignments(carouselGroupDto)),
+                getLogger()
+        );
+    }
+
+
+
 }

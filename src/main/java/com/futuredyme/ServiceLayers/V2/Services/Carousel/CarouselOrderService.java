@@ -1,23 +1,33 @@
 package com.futuredyme.ServiceLayers.V2.Services.Carousel;
 
+import com.futuredyme.DataStructures.BiMap;
+import com.futuredyme.Dto.Generic.Primary.CarouselGroupDto;
+import com.futuredyme.Dto.Generic.Secondary.CarouselOrderDto;
 import com.futuredyme.Dto.Generic.Tertiary.CarouselOrderItemDto;
+import com.futuredyme.Dto.Generic.Utility.ChordMapWithMetaData;
+import com.futuredyme.Dto.Generic.Utility.HeatMapDatumWithLabel;
+import com.futuredyme.Dto.Generic.Utility.HeatMapSeries;
+import com.futuredyme.EducationScheduling.Carousel.Matrix.CarouselMatrix;
+import com.futuredyme.EducationScheduling.Carousel.Optimisation.CarouselManipulation;
+import com.futuredyme.EducationScheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
+import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrder;
-import com.futuredyme.Dto.Generic.Secondary.CarouselOrderDto;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.Repositories.*;
+import com.futuredyme.ServiceLayers.Utils.DataViz.CoAppearanceTupleMapper;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -26,6 +36,8 @@ import java.util.stream.Collectors;
 @Service
 public class CarouselOrderService extends AbstractCollectionBatchService<CarouselOrder, CarouselOrderDto, CarouselOrderItem, WorkProjectSeriesSchema, UUID, CarouselOrderItemDto> {
 
+    public static final String KEYS = "keys";
+    public static final String ENTITY_IDS = "entityIds";
     private final CarouselOrderRepository carouselOrderRepository;
     private final CarouselOrderItemRepository carouselOrderItemRepository;
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
@@ -39,6 +51,68 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.userRoleRepository = userRoleRepository;
         this.carouselOptionService = carouselOptionService;
+    }
+
+    @Transactional(readOnly = true)
+    public List<HeatMapSeries<String>> getCoAppearanceHeatMap(CarouselGroupDto carouselGroupDto) {
+        List<CarouselOrder> entitiesFromDtoExampleList = getEntitiesFromDtoExampleList(List.of(CarouselOrderDto.exampleWithCarouselGroupDto(carouselGroupDto)));
+        Set<Set<WorkProjectSeriesSchema>> schemaSetSet = entitiesFromDtoExampleList.stream()
+                .map(CarouselOrder::getOrderItems)
+                .map(list -> list.stream().filter(CarouselOrderItem::isActive).map(CarouselOrderItem::getWorkProjectSeriesSchema).toList())
+                .map(HashSet::new)
+                .collect(Collectors.toSet());
+        CoAppearanceTupleMapper<WorkProjectSeriesSchema> schemaCoAppearanceTupleMapper = new CoAppearanceTupleMapper<>(schemaSetSet);
+        BiMap<WorkProjectSeriesSchema, WorkProjectSeriesSchema, AtomicInteger> coAppearanceCountMap = schemaCoAppearanceTupleMapper.getCoAppearanceCountMap();
+
+        List<HeatMapSeries<String>> heatMapSeriesList = coAppearanceCountMap.entrySet().stream()
+                .map(CarouselOrderService::convertToHeatMapSeries)
+                .sorted((dataSeries1, dataSeries2) -> {
+                    Float series1Sum = dataSeries1.data().stream().map(HeatMapDatumWithLabel::y).reduce(Float::sum).orElse(0F);
+                    Float series2Sum = dataSeries2.data().stream().map(HeatMapDatumWithLabel::y).reduce(Float::sum).orElse(0F);
+                    return series2Sum.compareTo(series1Sum);
+                })
+                .toList();
+        Map<String, HeatMapSeries<String>> entityIdToSeriesMap = heatMapSeriesList.stream().collect(Collectors.toMap(
+                HeatMapSeries::entityId,
+                series -> series
+        ));
+        return heatMapSeriesList.stream()
+                .map(series -> {
+                    Map<String, HeatMapDatumWithLabel<String>> datumMap = series.data().stream().collect(Collectors.toMap(
+                            HeatMapDatumWithLabel::entityId,
+                            datum -> datum
+                    ));
+                    List<HeatMapDatumWithLabel<String>> sortedInnerList = heatMapSeriesList.stream()
+                            .map(HeatMapSeries::entityId)
+                            .map(entityId -> Optional.ofNullable(datumMap.get(entityId)).orElse(new HeatMapDatumWithLabel<String>(entityId, entityIdToSeriesMap.get(entityId).id(), 0F)))
+                            .toList();
+                    return new HeatMapSeries<>(series.entityId(), series.id(), sortedInnerList);
+                }).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public ChordMapWithMetaData<Map<String, List<String>>> getChordMap(CarouselGroupDto carouselGroupDto) {
+        List<HeatMapSeries<String>> coAppearanceHeatMap = getCoAppearanceHeatMap(carouselGroupDto);
+        List<List<Integer>> simplifiedListList = coAppearanceHeatMap.stream().map(series -> series.data().stream().map(HeatMapDatumWithLabel::y).map(Math::round).toList()).toList();
+        Map<String, List<String>> metaDataList = new HashMap<>();
+        coAppearanceHeatMap.forEach(series -> {
+            metaDataList.computeIfAbsent(KEYS, k -> new ArrayList<>()).add(series.id());
+            metaDataList.computeIfAbsent(ENTITY_IDS, k -> new ArrayList<>()).add(series.entityId());
+        });
+        return new ChordMapWithMetaData<>(metaDataList, simplifiedListList);
+    }
+
+    @Transactional
+    public List<CarouselOrderDto> resetCarouselGroupAssignments(CarouselGroupDto carouselGroupDto) {
+        CarouselOrderDto carouselOrderDto = CarouselOrderDto.exampleWithCarouselGroupDto(carouselGroupDto);
+        List<CarouselOrder> carouselOrderList = super.getEntitiesFromDtoExampleList(List.of(carouselOrderDto));
+        if (carouselOrderList.isEmpty()) return new ArrayList<>();
+        CarouselGroup carouselGroup = carouselOrderList.get(0).getCarouselGroup();
+        List<CarouselOrder> carouselOrders = this.resetCarouselAssignments(carouselGroup, carouselOrderList);
+        carouselOrderRepository.flush();
+                return carouselOrders.stream()
+                .map(CarouselOrder::convertToDto)
+                .toList();
     }
 
     @Override
@@ -129,4 +203,53 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
                         order.getCarouselGroup().getId()
                 )).toList();
     }
+
+    private static HeatMapSeries<String> convertToHeatMapSeries(Map.Entry<WorkProjectSeriesSchema, Map<WorkProjectSeriesSchema, AtomicInteger>> outerEntry) {
+        WorkProjectSeriesSchema row = outerEntry.getKey();
+        Map<WorkProjectSeriesSchema, AtomicInteger> dataSeries = outerEntry.getValue();
+        List<HeatMapDatumWithLabel<String>> heatMapDatumList = dataSeries.entrySet().stream()
+                .map(innerEntry -> {
+                            WorkProjectSeriesSchema column = innerEntry.getKey();
+                            int count = innerEntry.getValue().get();
+                            return new HeatMapDatumWithLabel<>(
+                                    column.getId().toString(),
+                                    column.getSubjectNamePrefix(),
+                                    (float) count
+                            );
+                        }
+
+                ).toList();
+
+        return new HeatMapSeries<>(
+                row.getId().toString(),
+                row.getSubjectNamePrefix(),
+                heatMapDatumList
+        );
+    }
+
+    public List<CarouselOrder> resetCarouselAssignments(CarouselGroup carouselGroup, List<CarouselOrder> carouselOrderList) {
+        // Remove old options.
+        CarouselMatrix<WorkProjectSeriesSchema> workProjectSeriesSchemaCarouselMatrix = ElectiveCarouselOptimisation.convertElectiveRankingsToMatrix(carouselOrderList, carouselGroup);
+        List<CarouselOption> carouselOptions = carouselGroup.getCarouselOptions();
+        carouselOptionService.deleteEntitiesInList(carouselOptions);
+
+        // Set up new ones.
+        ElectiveCarouselOptimisation.assignElectivesToCarousels(workProjectSeriesSchemaCarouselMatrix, carouselOrderList, carouselGroup.getCarousels());
+        List<CarouselOrderItem> orderItemList = carouselOrderList.stream()
+                .map(CarouselOrder::getOrderItems)
+                .flatMap(List::stream)
+                .filter(CarouselOrderItem::isActive)
+                .toList();
+        List<CarouselOption> carouselOptionList = carouselGroup.getCarouselOptions();
+        carouselOptionService.saveAll(carouselOptionList);
+
+        // Optimise.
+        Map<CarouselOption, List<CarouselOrderItem>> activeItemsGroupedByCarouselOption = orderItemList.stream().collect(Collectors.groupingBy(CarouselOrderItem::getCarouselOption));
+        Map<WorkProjectSeriesSchema, List<CarouselOrderItem>> activeItemsGroupedBySchema = orderItemList.stream().collect(Collectors.groupingBy(CarouselOrderItem::getWorkProjectSeriesSchema));
+        CarouselManipulation carouselManipulation = new CarouselManipulation(new ArrayList<>(activeItemsGroupedByCarouselOption.keySet()), orderItemList);
+        carouselManipulation.balanceCarousels();
+        return carouselOrderList;
+    }
+
+
 }

@@ -12,7 +12,9 @@ import com.futuredyme.ServiceLayers.V2.Services.AbstractBiIntersectionService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Predicate;
@@ -68,6 +70,12 @@ public class CarouselOptionService extends AbstractBiIntersectionService<Carouse
     }
 
     @Override
+    public void deleteEntitiesFromIdList(List<Long> idList) {
+
+        super.deleteEntitiesFromIdList(idList);
+    }
+
+    @Override
     protected String getEntityBFieldName() {
         return WorkProjectSeriesSchema.CAMEL_CASE;
     }
@@ -78,4 +86,15 @@ public class CarouselOptionService extends AbstractBiIntersectionService<Carouse
     }
 
 
+    @Transactional
+    public void deleteEntitiesInList(List<CarouselOption> carouselOptions) {
+        carouselOptions.forEach(CarouselOption::prepareToRemove);
+        List<Long> list = carouselOptions.stream().map(CarouselOption::getId).toList();
+        this.deleteEntitiesFromIdList(list);
+        getRepository().flush();
+    }
+
+    public List<CarouselOption> saveAll(List<CarouselOption> carouselOptionList) {
+        return getRepository().saveAll(carouselOptionList);
+    }
 }

@@ -284,4 +284,10 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     public void setCarouselOptions(Collection<CarouselOption> carouselOptions) {
         this.carouselOptions = carouselOptions;
     }
+
+    public String getSubjectNamePrefix() {
+        String wttName = getWorkTaskType().getName();
+        int colonIndex = wttName.indexOf(":");
+        return colonIndex > 0 ? wttName.substring(0, colonIndex) : wttName;
+    }
 }
